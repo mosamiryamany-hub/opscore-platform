@@ -95,7 +95,12 @@ async function decryptFile(input, output, key) {
     const decipher = crypto.createDecipheriv('aes-256-gcm', key, nonce);
     decipher.setAuthTag(tag);
     const source = fs.createReadStream(input, { start: header.length, end: stat.size - 17 });
-    await pipeline(source, decipher, fs.createWriteStream(output, { flags: 'wx', mode: 0o600 }));
+    try {
+      await pipeline(source, decipher, fs.createWriteStream(output, { flags: 'wx', mode: 0o600 }));
+    } catch (error) {
+      await fs.promises.rm(output, { force: true });
+      throw error;
+    }
   } finally { await handle.close(); }
 }
 async function main() {
@@ -117,26 +122,28 @@ async function main() {
   const database = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
   const username = decodeURIComponent(url.username);
   const password = decodeURIComponent(url.password);
-  await fs.promises.writeFile(passFile, [host, port, database, username, password].map(pgPassEscape).join(':') + '\n', { mode: 0o600, flag: 'wx' });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const finalPath = path.join(outputDir, 'opscore-' + stamp + '.pgdump.aesgcm');
+  const finalPath = path.join(outputDir, 'opscore-' + stamp + '-' + crypto.randomBytes(8).toString('hex') + '.pgdump.aesgcm');
   const tempPath = finalPath + '.tmp';
-  let inlineCaFile = '';
-  const caValue = String(process.env.OPSC_PG_CA_CERT || '').trim();
-  if (caValue.includes('-----BEGIN CERTIFICATE-----')) {
-    inlineCaFile = path.join(work, 'postgres-ca.pem');
-    await fs.promises.writeFile(inlineCaFile, caValue, { mode: 0o600, flag: 'wx' });
-  }
-  const tlsEnv = resolveBackupTls(url, process.env, inlineCaFile);
-  const env = { ...process.env, ...tlsEnv, PGPASSFILE: passFile };
-  delete env.PGPASSWORD;
   try {
+    await fs.promises.chmod(work, 0o700);
+    await fs.promises.writeFile(passFile, [host, port, database, username, password].map(pgPassEscape).join(':') + '\n', { mode: 0o600, flag: 'wx' });
+    let inlineCaFile = '';
+    const caValue = String(process.env.OPSC_PG_CA_CERT || '').trim();
+    if (caValue.includes('-----BEGIN CERTIFICATE-----')) {
+      inlineCaFile = path.join(work, 'postgres-ca.pem');
+      await fs.promises.writeFile(inlineCaFile, caValue, { mode: 0o600, flag: 'wx' });
+    }
+    const tlsEnv = resolveBackupTls(url, process.env, inlineCaFile);
+    const env = { ...process.env, ...tlsEnv, PGPASSFILE: passFile };
+    delete env.PGPASSWORD;
     await run('pg_dump', ['--format=custom', '--no-owner', '--no-acl', '--file', dump, '--host', host, '--port', port, '--username', username, '--dbname', database], env);
     await encryptFile(dump, tempPath, key);
     await decryptFile(tempPath, verified, key);
     await run('pg_restore', ['--list', verified], env);
     const digest = await sha256File(tempPath);
-    await fs.promises.rename(tempPath, finalPath);
+    await fs.promises.link(tempPath, finalPath);
+    await fs.promises.unlink(tempPath);
     const now = Date.now();
     for (const name of await fs.promises.readdir(outputDir)) {
       if (!/^opscore-.*\.pgdump\.aesgcm$/.test(name)) continue;
