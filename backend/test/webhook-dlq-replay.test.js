@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { replayDeadLetter, assertAdmin } = require('../src/webhook-dlq-replay');
 
 const ORG = 'org_alpha';
-const ID = '4f3d2c1b-0000-4000-8000-1234567890ab';
+const ID = 'whd_ci_worker_dlq';
 const dead = { id: ID, organization_id: ORG, status: 'dead_letter', attempts: 6, max_attempts: 6, dead_lettered_at: '2026-11-28T10:00:00Z' };
 
 function fakeClient(behaviour = {}) {
