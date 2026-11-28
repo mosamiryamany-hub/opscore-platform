@@ -29,8 +29,8 @@ test('permanent webhook target and secret failures are not retried', () => {
 
 test('claim query uses a bounded row lock and the worker revalidates endpoint URLs', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '../scripts/postgres-webhook-worker.js'), 'utf8');
-  assert.match(source, /LIMIT 1\\s+FOR UPDATE SKIP LOCKED/);
-  assert.match(source, /validateWebhookUrl\\(delivery\\.endpoint\\.url\\)/);
+  assert.match(source, /LIMIT 1\s+FOR UPDATE SKIP LOCKED/);
+  assert.match(source, /validateWebhookUrl\(delivery\.endpoint\.url\)/);
 });
 
 test('migration declares durable retry state, claim locking and dead-letter indexes', () => {
