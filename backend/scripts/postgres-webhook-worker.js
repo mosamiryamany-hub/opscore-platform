@@ -42,7 +42,7 @@ function classifyResponse(statusCode) {
 }
 function classifyError(error) {
   const code = String(error && (error.code || error.message) || '').toUpperCase();
-  if (/WEBHOOK_HOST_NOT_PUBLIC|WEBHOOK_URL_INVALID|WEBHOOK_URL_PROTOCOL|WEBHOOK_URL_CREDENTIALS|WEBHOOK_URL_LOCAL|WEBHOOK_SECRET|WEBHOOK_ENCRYPTION|INVALID_IV_LENGTH|AUTHENTICATION_FAILED/.test(code)) return 'dead_letter';
+  if (/WEBHOOK_TARGET_FORBIDDEN|WEBHOOK_URL_INVALID|WEBHOOK_SECRET|WEBHOOK_ENCRYPTION|INVALID_IV_LENGTH|AUTHENTICATION_FAILED/.test(code)) return 'dead_letter';
   return 'retry';
 }
 async function withTenantTransaction(fn) {
@@ -97,7 +97,8 @@ async function claimOne() {
       `UPDATE public.webhook_deliveries
        SET status='dead_letter', dead_lettered_at=COALESCE(dead_lettered_at,now()),
            lease_until=NULL, last_error=COALESCE(last_error,'MAX_ATTEMPTS_EXHAUSTED'), updated_at=now()
-       WHERE organization_id=$1 AND status='processing' AND lease_until < now() AND attempts >= max_attempts`, [ORG]
+       WHERE organization_id=$1 AND attempts >= LEAST(max_attempts,$2)
+         AND ((status='processing' AND lease_until < now()) OR status IN ('queued','failed','accepted'))`, [ORG, MAX_ATTEMPTS]
     );
     const result = await client.query(
       `WITH candidate AS (
