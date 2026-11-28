@@ -93,6 +93,8 @@ async function replayDeadLetter(options) {
       throw new WebhookDlqError('WEBHOOK_DLQ_REPLAY_NOT_APPLIED');
     }
 
+    // Serialize audit-chain appends per tenant, including the empty-ledger case.
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [organizationId]);
     const prior = await client.query(
       'SELECT event_hash, created_at FROM public.audit_log ' +
       'WHERE organization_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE',
