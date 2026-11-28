@@ -111,7 +111,6 @@ restore() {
   compose exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "DO \$\$ DECLARE r RECORD; BEGIN FOR r IN SELECT nspname FROM pg_namespace WHERE nspname NOT IN ('pg_catalog','information_schema') AND nspname NOT LIKE 'pg_toast%' AND nspname NOT LIKE 'pg_temp%' LOOP EXECUTE format('DROP SCHEMA %I CASCADE', r.nspname); END LOOP; END \$\$; CREATE SCHEMA public; ALTER SCHEMA public OWNER TO neondb_owner;" >/dev/null
   compose exec -T db psql -U postgres -c "ALTER DATABASE \"$DB\" OWNER TO neondb_owner;" >/dev/null
   compose exec -T db pg_restore -U postgres -d "$DB" --no-owner - < "$FILE" || fail "pg_restore failed; pre-restore backup was retained"
-    || fail "pg_restore failed; pre-restore backup was retained"
   log "RESTORE_OK ${FILE}"
 }
 
