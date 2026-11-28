@@ -28,8 +28,30 @@ docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required"
 tar -C "$ROOT" --exclude=.git -cf - . | tar -C "$TMP" -xf -
 
 cd "$TMP"
+# Preconfigure the disposable test target with the migration runner's explicit
+# self-hosted opt-in. Secrets are generated only inside this temporary copy.
+cd backend
+cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
+set_env() {
+  local key="$1" value="$2"
+  sed -i "s|^${key}=.*|${key}=${value}|" .env.self-hosted
+}
+set_env POSTGRES_SUPERUSER_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_RUNTIME_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_MIGRATOR_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_WORKER_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSC_MIGRATION_ALLOW_SELF_HOSTED 1
+set_env OPSC_MIGRATION_CONFIRM_HOST db
+set_env OPSC_MIGRATION_CONFIRM_DATABASE opscore
+chmod 600 .env.self-hosted
+cd "$TMP"
+
 echo "[acceptance] B1-B3 install + health gate"
-./install.sh
+if ! ./install.sh; then
+  echo "[acceptance] installer failed; service diagnostics:" >&2
+  (cd backend && docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color --tail=200 migrate db app caddy) || true
+  exit 1
+fi
 
 cd "$TMP/backend"
 COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
