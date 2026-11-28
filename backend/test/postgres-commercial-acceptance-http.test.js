@@ -579,6 +579,50 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           const networkResponses = [];
           const apiResponses = [];
           const page = await context.newPage();
+          const assertNoNavigationOverlap = async (targetPage, label) => {
+            await targetPage.evaluate(() => window.scrollTo(0, 0));
+            await targetPage.waitForTimeout(40);
+            const geometry = await targetPage.evaluate(() => {
+              const nav = document.querySelector('.dispatcher-shell > .topbar');
+              const hero = document.querySelector('.dispatcher-hero');
+              if (!nav || !hero) return { missing: true };
+              const navRect = nav.getBoundingClientRect();
+              const heroRect = hero.getBoundingClientRect();
+              const titleRect = hero.querySelector('h1')?.getBoundingClientRect() || null;
+              const controls = [...nav.querySelectorAll(':scope > .brand, :scope > a, :scope > button')]
+                .map((node, index) => {
+                  const rect = node.getBoundingClientRect();
+                  return { index, label: node.className || node.textContent?.trim() || node.tagName,
+                    left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+                });
+              const controlOverlaps = [];
+              for (let left = 0; left < controls.length; left += 1) {
+                for (let right = left + 1; right < controls.length; right += 1) {
+                  const a = controls[left], b = controls[right];
+                  const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                  const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                  if (overlapX > 1 && overlapY > 1) controlOverlaps.push({ a: a.label, b: b.label, overlapX, overlapY });
+                }
+              }
+              return {
+                missing: false,
+                scrollY: window.scrollY,
+                direction: document.documentElement.getAttribute('dir'),
+                nav: { top: navRect.top, bottom: navRect.bottom, height: navRect.height },
+                hero: { top: heroRect.top, bottom: heroRect.bottom },
+                title: titleRect ? { top: titleRect.top, bottom: titleRect.bottom } : null,
+                navOverlapsHero: navRect.bottom > heroRect.top + 1,
+                navOverlapsTitle: Boolean(titleRect && navRect.bottom > titleRect.top + 1),
+                controlOverlaps
+              };
+            });
+            assert.equal(geometry.missing, false, label + ': navigation and hero must exist');
+            assert.equal(geometry.scrollY, 0, label + ': visual layout must be measured at the document start');
+            assert.equal(geometry.navOverlapsHero, false, label + ': navigation must not overlap the hero: ' + JSON.stringify(geometry));
+            assert.equal(geometry.navOverlapsTitle, false, label + ': navigation must not cover the page title: ' + JSON.stringify(geometry));
+            assert.deepEqual(geometry.controlOverlaps, [], label + ': navigation controls must not overlap each other: ' + JSON.stringify(geometry));
+            return geometry;
+          };
           let viewportRaceRequestCount = 0;
           let delayedViewportResponseReleased = false;
           await page.route('**/api/v1/map/viewport?*', async route => {
@@ -680,6 +724,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             'tenant A MapLibre queryRenderedFeatures must contain only tenant A PostGIS geometry');
           const canvasPngA = await page.locator('.maplibregl-canvas').screenshot();
           fs.writeFileSync(path.join(browserOutputDir, 'tenant-a-maplibre-canvas.png'), canvasPngA);
+          const tenantANavigationGeometry = await assertNoNavigationOverlap(page, 'tenant-a-render');
           const pagePngA = await page.screenshot({ fullPage: true });
           fs.writeFileSync(path.join(browserOutputDir, 'tenant-a-full-page-render.png'), pagePngA);
           // Verify actual feature-colored pixels in the WebGL canvas. MapLibre's
@@ -733,6 +778,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           assert.equal(delayedViewportResponseReleased, true, 'the delayed real viewport response must be released');
           assert.equal(latestAppliedAfterRelease, latestAppliedBeforeRelease,
             'a stale response completing last must not replace the newest applied viewport sequence');
+          const initialMobileNavigationGeometry = await assertNoNavigationOverlap(page, 'tenant-a-initial-mobile');
+          await page.screenshot({ path: path.join(browserOutputDir, 'dispatcher-map-postgres-authenticated-375-viewport.png') });
           await page.screenshot({ path: path.join(browserOutputDir, 'dispatcher-map-postgres-authenticated-375.png'), fullPage: true });
           const responsiveViewports = [
             { width: 320, height: 740 },
@@ -743,9 +790,11 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             { width: 1920, height: 1080 }
           ];
           const responsiveChecks = [];
+          const responsiveNavigationGeometry = [];
           for (const viewport of responsiveViewports) {
             await page.setViewportSize(viewport);
-            await page.waitForTimeout(100);
+            const navigation = await assertNoNavigationOverlap(page, 'dispatcher-' + viewport.width);
+            responsiveNavigationGeometry.push({ width: viewport.width, direction: 'ltr', ...navigation });
             const layout = await page.evaluate(() => ({
               viewport: document.documentElement.clientWidth,
               document: document.documentElement.scrollWidth,
@@ -767,6 +816,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             body: document.body.scrollWidth
           }));
           await page.setViewportSize({ width: 375, height: 812 });
+          const rtlNavigationGeometry = await assertNoNavigationOverlap(page, 'dispatcher-mobile-rtl');
+          await page.screenshot({ path: path.join(browserOutputDir, 'dispatcher-map-postgres-authenticated-rtl-viewport.png') });
           const rtlMobileLayout = await page.evaluate(() => ({
             direction: document.documentElement.getAttribute('dir'),
             viewport: document.documentElement.clientWidth,
@@ -849,6 +900,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           assert.deepEqual(renderedB, [spatialFeatureBId], 'tenant B browser source must contain only tenant B geometry');
           assert.equal(renderedB.includes(spatialFeatureAId), false);
           assert.deepEqual(pageBErrors, []);
+          const tenantBNavigationGeometry = await assertNoNavigationOverlap(pageB, 'tenant-b-render');
           await pageB.screenshot({ path: path.join(browserOutputDir, 'dispatcher-map-postgres-authenticated-tenant-b.png'), fullPage: true });
           await contextB.close();
 
@@ -869,6 +921,13 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             pageErrors,
             tenantBPageErrors: pageBErrors,
             rtl: 'PASS',
+            navigationGeometry: {
+              initialMobile: initialMobileNavigationGeometry,
+              responsive: responsiveNavigationGeometry,
+              rtlMobile: rtlNavigationGeometry,
+              tenantA: tenantANavigationGeometry,
+              tenantB: tenantBNavigationGeometry
+            },
             productionCertification: false
           }, null, 2) + '\n');
           record('dispatcher-map-authenticated-chromium-postgis-render',
