@@ -90,7 +90,10 @@ backup() {
   STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
   FILE="backups/opscore-${STAMP}-$.dump"
   DB="$(configured_db)"
-  compose exec -T db pg_dump -U postgres -Fc -d "$DB" > "$FILE"
+  if ! compose exec -T db pg_dump -U postgres -Fc -d "$DB" > "$FILE"; then
+    rm -f "$FILE"
+    fail "pg_dump failed; no backup was retained"
+  fi
   chmod 600 "$FILE"
   # Validate the custom-format archive using pg_restore bundled in the DB image.
   compose exec -T db pg_restore --list - < "$FILE" >/dev/null 2>&1 || { rm -f "$FILE"; fail "backup verification failed (archive is unreadable)"; }
@@ -126,6 +129,7 @@ restore() {
     fail "staging database validation failed; original database was not changed"
   fi
 
+  compose stop app
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
   if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null; then
@@ -137,6 +141,8 @@ restore() {
     compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null 2>&1 || true
     fail "post-swap database validation failed; previous database was restored"
   fi
+  compose start app
+  health_gate
   log "RESTORE_OK ${FILE}; previous database retained as ${BACKUP_DB}"
 }
 
