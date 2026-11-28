@@ -22,7 +22,7 @@ Optional modes:
 
 ```bash
 ./install.sh --backup              # consistent pg_dump -Fc under backend/backups/
-./install.sh --restore FILE.dump   # restore a verified custom-format dump
+./install.sh --restore FILE.dump --yes  # verify, back up current DB, then restore (destructive)
 ./install.sh --wipe --yes          # destroy containers and volumes (explicit confirmation required)
 ```
 
@@ -82,3 +82,10 @@ For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, p
 - Full buyer handoff attestation
 
 Those remain separate gates.
+
+## Installer safety gates (current behavior)
+
+- Existing `.env.self-hosted` files are preserved but validated; placeholder/weak or short secrets fail closed and permissions are reset to `0600`.
+- The health gate permits certificate bypass only for localhost's local Caddy certificate. Public buyer hostnames must pass normal certificate validation.
+- `--backup` verifies the custom-format archive using `pg_restore` inside the database container, so the host does not need PostgreSQL client binaries.
+- `--restore FILE --yes` requires explicit destructive confirmation and creates a verified pre-restore backup before replacing the database schema. Keep the resulting backup off-host before a real buyer restore drill.
