@@ -34,7 +34,8 @@ cd backend
 cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
 set_env() {
   local key="$1" value="$2"
-  sed -i "s|^${key}=.*|${key}=${value}|" .env.self-hosted
+  awk -v key="$key" -v value="$value" 'BEGIN { FS=OFS="=" } $1 == key { $2=value } { print }' .env.self-hosted > .env.self-hosted.tmp
+  mv .env.self-hosted.tmp .env.self-hosted
 }
 set_env POSTGRES_SUPERUSER_PASSWORD "$(openssl rand -hex 24)"
 set_env OPSCORE_RUNTIME_PASSWORD "$(openssl rand -hex 24)"
