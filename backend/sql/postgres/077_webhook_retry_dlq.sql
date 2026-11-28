@@ -70,8 +70,9 @@ BEGIN
       RAISE EXCEPTION 'WEBHOOK_WORKER_ROLE_MUST_NOT_BYPASS_RLS';
     END IF;
     EXECUTE 'GRANT USAGE ON SCHEMA public, opscore_security TO opscore_worker';
-    EXECUTE 'GRANT SELECT ON TABLE public.webhook_endpoints TO opscore_worker';
-    EXECUTE 'GRANT SELECT, UPDATE ON TABLE public.webhook_deliveries TO opscore_worker';
+    EXECUTE 'GRANT SELECT (id,organization_id,url,active,secret_ciphertext) ON TABLE public.webhook_endpoints TO opscore_worker';
+    EXECUTE 'GRANT SELECT (id,organization_id,endpoint_id,event_type,payload_json,status,attempts,max_attempts,next_attempt_at,created_at,lease_until,last_error,updated_at,dead_lettered_at) ON TABLE public.webhook_deliveries TO opscore_worker';
+    EXECUTE 'GRANT UPDATE (status,attempts,max_attempts,last_attempt_at,lease_until,updated_at,dead_lettered_at,last_error,response_code,next_attempt_at) ON TABLE public.webhook_deliveries TO opscore_worker';
     EXECUTE 'GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_worker';
     EXECUTE 'GRANT EXECUTE ON FUNCTION public.opscore_current_tenant() TO opscore_worker';
     EXECUTE 'GRANT EXECUTE ON FUNCTION public.opscore_access_mode() TO opscore_worker';
@@ -83,9 +84,11 @@ BEGIN
     EXECUTE 'CREATE POLICY webhook_worker_tenant_access ON public.webhook_endpoints AS PERMISSIVE FOR SELECT TO opscore_worker USING (organization_id = public.opscore_current_tenant())';
     EXECUTE 'DROP POLICY IF EXISTS webhook_worker_tenant_access ON public.webhook_deliveries';
     EXECUTE 'CREATE POLICY webhook_worker_tenant_access ON public.webhook_deliveries AS PERMISSIVE FOR ALL TO opscore_worker USING (organization_id = public.opscore_current_tenant()) WITH CHECK (organization_id = public.opscore_current_tenant())';
-    IF NOT has_table_privilege('opscore_worker','public.webhook_endpoints','SELECT')
-       OR NOT has_table_privilege('opscore_worker','public.webhook_deliveries','SELECT')
-       OR NOT has_table_privilege('opscore_worker','public.webhook_deliveries','UPDATE')
+    IF NOT has_column_privilege('opscore_worker','public.webhook_endpoints','secret_ciphertext','SELECT')
+       OR NOT has_column_privilege('opscore_worker','public.webhook_endpoints','url','SELECT')
+       OR NOT has_column_privilege('opscore_worker','public.webhook_deliveries','payload_json','SELECT')
+       OR NOT has_column_privilege('opscore_worker','public.webhook_deliveries','attempts','UPDATE')
+       OR NOT has_column_privilege('opscore_worker','public.webhook_deliveries','status','UPDATE')
        OR has_table_privilege('opscore_worker','public.webhook_deliveries','DELETE')
        OR has_table_privilege('opscore_worker','public.webhook_deliveries','INSERT')
        OR NOT has_function_privilege('opscore_worker','opscore_security.verified_rls_context()','EXECUTE')
