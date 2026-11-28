@@ -15,6 +15,7 @@ function fakeClient(behaviour = {}) {
       calls.push({ sql, params });
       if (/FROM public\.webhook_deliveries/.test(sql)) return { rows: behaviour.selectRows || [], rowCount: (behaviour.selectRows || []).length };
       if (/UPDATE public\.webhook_deliveries/.test(sql)) return { rows: behaviour.updateApplied === false ? [] : [{ id: ID }], rowCount: behaviour.updateApplied === false ? 0 : 1 };
+      if (/pg_advisory_xact_lock/.test(sql)) return { rows: [], rowCount: 1 };
       if (/FROM public\.audit_log/.test(sql)) return { rows: behaviour.auditRows || [], rowCount: (behaviour.auditRows || []).length };
       if (/INSERT INTO public\.audit_log/.test(sql)) {
         if (behaviour.auditFails) throw new Error('AUDIT_INSERT_FAILED');
