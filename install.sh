@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # OpsCore one-command self-hosted installer (Level B wrapper).
-# Wraps the existing Compose stack; adds no new runtime behavior.
+# Wraps the existing Compose stack with fail-closed setup and recovery guardrails.
 # Usage:
 #   ./install.sh              install + start + health gate (prints timings)
 #   ./install.sh --wipe       stop and DELETE all data volumes (destructive)
@@ -156,7 +156,9 @@ health_gate() {
   local HOST="${OPSCORE_PUBLIC_HOST:-$(env_value OPSCORE_PUBLIC_HOST)}" PORT="${CADDY_HTTPS_PORT:-$(env_value CADDY_HTTPS_PORT)}"
   HOST="${HOST:-localhost}"
   PORT="${PORT:-443}"
-  local URL="https://${HOST}:${PORT}/api/health"
+  local URL_HOST="$HOST"
+  [ "$HOST" = "::1" ] && URL_HOST="[::1]"
+  local URL="https://${URL_HOST}:${PORT}/api/health"
   local CURL_TLS=()
   # Caddy's local development certificate is intentionally untrusted. Only localhost
   # may bypass CA validation; public buyer hostnames must pass normal TLS verification.
