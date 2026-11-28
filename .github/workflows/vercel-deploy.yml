@@ -24,7 +24,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: vercel-production
+  # PR verification must not occupy the production-release concurrency lane.
+  # Keep main pushes and explicitly dispatched production releases serialized.
+  group: ${{ github.event_name == 'pull_request' && format('vercel-pr-{0}', github.event.pull_request.number) || 'vercel-production' }}
   cancel-in-progress: false
 
 jobs:
