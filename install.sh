@@ -116,7 +116,9 @@ restore() {
 }
 
 health_gate() {
-  local HOST="${OPSCORE_PUBLIC_HOST:-localhost}" PORT="${CADDY_HTTPS_PORT:-443}"
+  local HOST="${OPSCORE_PUBLIC_HOST:-$(env_value OPSCORE_PUBLIC_HOST)}" PORT="${CADDY_HTTPS_PORT:-$(env_value CADDY_HTTPS_PORT)}"
+  HOST="${HOST:-localhost}"
+  PORT="${PORT:-443}"
   local URL="https://${HOST}:${PORT}/api/health"
   local CURL_TLS=()
   # Caddy's local development certificate is intentionally untrusted. Only localhost
