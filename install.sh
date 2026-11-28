@@ -149,10 +149,17 @@ restore() {
 
   log "restoring archive into isolated staging database $STAGE_DB"
   compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"
-  if ! compose exec -T -i db pg_restore -U postgres -d "$STAGE_DB" --no-owner - < "$FILE"; then
+  RESTORE_CONTAINER_FILE="/tmp/opscore-restore-$-$(basename "$FILE")"
+  if ! compose cp "$FILE" "db:$RESTORE_CONTAINER_FILE" >/dev/null; then
+    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
+    fail "could not copy restore archive into DB container; original database was not changed"
+  fi
+  if ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" --no-owner "$RESTORE_CONTAINER_FILE"; then
+    compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null 2>&1 || true
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
     fail "staging restore failed; original database was not changed"
   fi
+  compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null
   if ! compose exec -T db psql -U postgres -d "$STAGE_DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
     fail "staging database validation failed; original database was not changed"
