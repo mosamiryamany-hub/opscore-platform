@@ -96,6 +96,19 @@ wipe() {
   log "wipe complete: containers stopped, volumes deleted"
 }
 
+verify_archive() {
+  local FILE="$1" CONTAINER_FILE
+  CONTAINER_FILE="/tmp/opscore-archive-verify-$-$(basename "$FILE")"
+  # Compose exec stdin piping is not reliable across all Docker Compose versions.
+  # Copy the exact artifact into the DB container, then validate it by filename.
+  compose cp "$FILE" "db:$CONTAINER_FILE" >/dev/null
+  if ! compose exec -T db pg_restore --list "$CONTAINER_FILE" >/dev/null; then
+    compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null 2>&1 || true
+    return 1
+  fi
+  compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null
+}
+
 backup() {
   require_docker
   validate_env
@@ -109,8 +122,10 @@ backup() {
     fail "pg_dump failed; no backup was retained"
   fi
   chmod 600 "$FILE"
-  # Validate the custom-format archive using pg_restore bundled in the DB image.
-  compose exec -T -i db pg_restore --list - < "$FILE" >/dev/null 2>&1 || { rm -f "$FILE"; fail "backup verification failed (archive is unreadable)"; }
+  if ! verify_archive "$FILE"; then
+    rm -f "$FILE"
+    fail "backup verification failed (pg_restore rejected the copied archive)"
+  fi
   log "BACKUP_OK ${FILE} ($(wc -c < "$FILE") bytes)"
 }
 
@@ -121,7 +136,7 @@ restore() {
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database contents. Re-run: ./install.sh --restore FILE --yes"
   [ -f "$FILE" ] || fail "restore file not found: $FILE"
   DB="$(configured_db)"
-  compose exec -T db pg_restore --list - < "$FILE" >/dev/null 2>&1 || fail "not a valid custom-format pg_dump archive"
+  verify_archive "$FILE" || fail "not a valid custom-format pg_dump archive"
   log "creating verified pre-restore backup"
   backup
 
