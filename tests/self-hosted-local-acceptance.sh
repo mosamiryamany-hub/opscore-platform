@@ -119,7 +119,16 @@ COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hoste
 
 echo "[acceptance] attachment volume: recreate the app container"
 "${COMPOSE[@]}" up -d --force-recreate --no-deps app >/dev/null
-"${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+# The recreated container needs a moment before it serves traffic; poll the
+# in-container health endpoint instead of assuming the first probe wins.
+recreated_healthy=0
+for _attempt in $(seq 1 60); do
+  if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then
+    recreated_healthy=1; break
+  fi
+  sleep 2
+done
+[ "$recreated_healthy" = "1" ] || { echo "recreated app container never became healthy" >&2; exit 1; }
 SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$SURVIVOR" = "sentinel-before-recreate" ] || { echo "attachment did not survive app container recreation (got: $SURVIVOR)" >&2; exit 1; }
 
