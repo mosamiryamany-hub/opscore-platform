@@ -77,13 +77,13 @@ services:
       # container recreation. PostgreSQL-provider attachments live in the DB, but a
       # filesystem write inside the container layer is unrecoverable once the
       # container is replaced, so the file root is always a named volume.
-      - opscore-app-files:/app/data/files
+      - opscore-app-files:/var/lib/opscore/files
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3000
       DATABASE_ENGINE: postgres
-      OPSC_REPOSITORY_PATH: /app/data/files
+      OPSC_REPOSITORY_PATH: /var/lib/opscore/files
       OPSC_DATABASE_URL: "postgresql://opscore_runtime:${OPSCORE_RUNTIME_PASSWORD}@db:5432/${POSTGRES_DB:-opscore}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
       OPSC_PG_SSL_MODE: verify-full
       OPSC_PG_SSL_REJECT_UNAUTHORIZED: "true"

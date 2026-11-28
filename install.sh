@@ -118,11 +118,11 @@ files_archive_for() {
 
 backup_files() {
   local OUT="$1"
-  if ! compose exec -T app sh -c 'test -d /app/data/files' >/dev/null 2>&1; then
+  if ! compose exec -T app sh -c 'test -d /var/lib/opscore/files' >/dev/null 2>&1; then
     rm -f "$OUT"
-    fail "app files volume is not mounted at /app/data/files; refusing to record an incomplete backup"
+    fail "app files volume is not mounted at /var/lib/opscore/files; refusing to record an incomplete backup"
   fi
-  if ! compose exec -T app sh -c 'tar -czf - -C /app/data files 2>/dev/null' > "$OUT"; then
+  if ! compose exec -T app sh -c 'tar -czf - -C /var/lib/opscore files 2>/dev/null' > "$OUT"; then
     rm -f "$OUT"
     fail "attachment archive failed; no backup was retained"
   fi
@@ -212,7 +212,7 @@ restore() {
   FILES="$(files_archive_for "$FILE")"
   if [ -s "$FILES" ]; then
     log "restoring attachment files from $FILES"
-    compose exec -T app sh -c 'tar -xzf - -C /app/data' < "$FILES" \
+    compose exec -T app sh -c 'tar -xzf - -C /var/lib/opscore' < "$FILES" \
       || log "WARN attachment archive restore failed; database recovery succeeded and files volume is unchanged"
   else
     log "WARN no attachment archive found for $FILE; files volume left unchanged"
