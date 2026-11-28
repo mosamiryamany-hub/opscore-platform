@@ -44,7 +44,8 @@ fi
 # Fresh generated secrets should pass the mocked install, and public TLS must not use -k.
 rm -f "$TMP/backend/.env.self-hosted"
 : > "$CURL_ARGS_LOG"
-(cd "$TMP" && OPSCORE_PUBLIC_HOST=buyer.example ./install.sh) >/dev/null
+sed -i "s/^OPSCORE_PUBLIC_HOST=.*/OPSCORE_PUBLIC_HOST=buyer.example/" "$TMP/backend/.env.self-hosted"
+(cd "$TMP" && ./install.sh) >/dev/null
 if grep -Eq -- '(^| )-k( |$)' "$CURL_ARGS_LOG"; then
   echo "FAIL: public health check bypassed TLS verification" >&2
   exit 1
@@ -52,7 +53,8 @@ fi
 
 # Local Caddy's development certificate may use -k only on loopback.
 : > "$CURL_ARGS_LOG"
-(cd "$TMP" && OPSCORE_PUBLIC_HOST=localhost ./install.sh) >/dev/null
+sed -i "s/^OPSCORE_PUBLIC_HOST=.*/OPSCORE_PUBLIC_HOST=localhost/" "$TMP/backend/.env.self-hosted"
+(cd "$TMP" && ./install.sh) >/dev/null
 grep -Eq -- '(^| )-k( |$)' "$CURL_ARGS_LOG"
 
 # Restore must require explicit confirmation before any destructive command.
