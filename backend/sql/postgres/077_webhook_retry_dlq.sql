@@ -52,4 +52,39 @@ CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_dead_letter
   ON public.webhook_deliveries (organization_id, dead_lettered_at DESC)
   WHERE status = 'dead_letter';
 
+
+-- Dedicated worker role: narrowly grant only webhook read/update and signed-tenant helpers.
+DO $webhook_worker_grants$
+DECLARE
+  worker_exists boolean;
+  worker_bypass boolean;
+  worker_super boolean;
+BEGIN
+  SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_worker')
+    INTO worker_exists;
+  IF worker_exists THEN
+    SELECT rolsuper, rolbypassrls
+      INTO worker_super, worker_bypass
+    FROM pg_catalog.pg_roles WHERE rolname='opscore_worker';
+    IF worker_super IS DISTINCT FROM false OR worker_bypass IS DISTINCT FROM false THEN
+      RAISE EXCEPTION 'WEBHOOK_WORKER_ROLE_MUST_NOT_BYPASS_RLS';
+    END IF;
+    GRANT USAGE ON SCHEMA public, opscore_security TO opscore_worker;
+    GRANT SELECT ON TABLE public.webhook_endpoints TO opscore_worker;
+    GRANT SELECT, UPDATE ON TABLE public.webhook_deliveries TO opscore_worker;
+    GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_worker;
+    GRANT EXECUTE ON FUNCTION public.opscore_current_tenant() TO opscore_worker;
+    GRANT EXECUTE ON FUNCTION public.opscore_access_mode() TO opscore_worker;
+    IF NOT has_table_privilege('opscore_worker','public.webhook_endpoints','SELECT')
+       OR NOT has_table_privilege('opscore_worker','public.webhook_deliveries','SELECT')
+       OR NOT has_table_privilege('opscore_worker','public.webhook_deliveries','UPDATE')
+       OR has_table_privilege('opscore_worker','public.webhook_deliveries','DELETE')
+       OR has_table_privilege('opscore_worker','public.webhook_deliveries','INSERT')
+       OR NOT has_function_privilege('opscore_worker','opscore_security.verified_rls_context()','EXECUTE') THEN
+      RAISE EXCEPTION 'WEBHOOK_WORKER_PRIVILEGE_CONTRACT_FAILED';
+    END IF;
+  END IF;
+END
+$webhook_worker_grants$;
+
 COMMIT;
