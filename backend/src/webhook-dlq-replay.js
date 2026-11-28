@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 
 const ADMIN_ROLES = new Set(['owner', 'admin']);
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DELIVERY_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const ORG_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
 class WebhookDlqError extends Error {
@@ -29,7 +29,7 @@ function assertInputs(organizationId, deliveryId) {
   if (typeof organizationId !== 'string' || !ORG_RE.test(organizationId)) {
     throw new WebhookDlqError('WEBHOOK_DLQ_ORGANIZATION_INVALID');
   }
-  if (typeof deliveryId !== 'string' || !UUID_RE.test(deliveryId)) {
+  if (typeof deliveryId !== 'string' || !DELIVERY_ID_RE.test(deliveryId)) {
     throw new WebhookDlqError('WEBHOOK_DLQ_DELIVERY_ID_INVALID');
   }
 }
