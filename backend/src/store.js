@@ -3061,7 +3061,7 @@ class Store {
     }
   }
   webhookDeliveries(ctx) {
-    return this.db.prepare('SELECT id,endpoint_id,event_type,status,attempts,response_code,last_error,created_at,updated_at FROM webhook_deliveries WHERE organization_id=? ORDER BY created_at DESC LIMIT 100').all(ctx.organizationId);
+    return this.db.prepare('SELECT id,endpoint_id,event_type,status,attempts,max_attempts,next_attempt_at,response_code,last_error,dead_lettered_at,created_at,updated_at FROM webhook_deliveries WHERE organization_id=? ORDER BY created_at DESC LIMIT 100').all(ctx.organizationId);
   }
   storeAttachment(ctx, {workOrderId, fileName, mediaType, contentBase64}) {
     requireRole(ctx.role, 'write');
@@ -5721,7 +5721,7 @@ class Store {
     const t = now();
     for (const e of endpoints) {
       const did = id('whd');
-      this.db.prepare('INSERT INTO webhook_deliveries VALUES (?,?,?,?,?,?,?,?,?,?,?)').run(did, e.id, ctx.organizationId, eventType, JSON.stringify(payload), 'queued', 0, null, null, t, t);
+      this.db.prepare('INSERT INTO webhook_deliveries (id,endpoint_id,organization_id,event_type,payload_json,status,attempts,response_code,last_error,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)').run(did, e.id, ctx.organizationId, eventType, JSON.stringify(payload), 'queued', 0, null, null, t, t);
       created.push(did);
     }
     return created;
