@@ -3029,9 +3029,13 @@ class Store {
     if (!d)
       throw new Error('NOT_FOUND');
     if (String(this.config.databaseEngine || '').trim().toLowerCase() === 'postgres') {
+      if (['delivered', 'dead_letter', 'processing'].includes(String(d.status))) {
+        return { id: deliveryId, status: d.status, delivery: 'not_rescheduled', signatureAlgorithm: 'HMAC-SHA-256' };
+      }
       const scheduledAt = now();
-      this.db.prepare("UPDATE webhook_deliveries SET status='queued',next_attempt_at=?,updated_at=? WHERE id=? AND organization_id=? AND status NOT IN ('delivered','dead_letter')")
+      const changed = this.db.prepare("UPDATE webhook_deliveries SET status='queued',next_attempt_at=?,updated_at=? WHERE id=? AND organization_id=? AND status IN ('queued','failed','accepted')")
         .run(scheduledAt, scheduledAt, deliveryId, ctx.organizationId);
+      if (Number(changed.changes || changed.rowCount || 0) !== 1) throw new Error('WEBHOOK_DELIVERY_STATE_CHANGED');
       return { id: deliveryId, status: 'queued', delivery: 'scheduled_for_postgres_worker', signatureAlgorithm: 'HMAC-SHA-256' };
     }
     const address = await resolvePublicWebhookHost(new URL(d.url).hostname);
