@@ -133,15 +133,19 @@ restore() {
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
   if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null; then
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null 2>&1 || true
-    compose start app >/dev/null 2>&1 || true
-    fail "database swap failed; rollback database retained as $BACKUP_DB"
+    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
+      compose start app >/dev/null 2>&1 || true
+      fail "database swap failed; original database restored; staging database $STAGE_DB retained"
+    fi
+    fail "database swap and automatic rollback failed; previous database remains $BACKUP_DB and app is stopped"
   fi
   if ! compose exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null 2>&1 || true
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null 2>&1 || true
-    compose start app >/dev/null 2>&1 || true
-    fail "post-swap database validation failed; previous database was restored"
+    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null &&
+       compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
+      compose start app >/dev/null 2>&1 || true
+      fail "post-swap validation failed; original database restored; failed restore retained as $STAGE_DB"
+    fi
+    fail "post-swap validation and automatic rollback failed; previous database remains $BACKUP_DB and app is stopped"
   fi
   compose start app
   health_gate
