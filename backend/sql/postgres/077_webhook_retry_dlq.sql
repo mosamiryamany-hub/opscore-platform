@@ -69,16 +69,16 @@ BEGIN
     IF worker_super IS DISTINCT FROM false OR worker_bypass IS DISTINCT FROM false THEN
       RAISE EXCEPTION 'WEBHOOK_WORKER_ROLE_MUST_NOT_BYPASS_RLS';
     END IF;
-    GRANT USAGE ON SCHEMA public, opscore_security TO opscore_worker;
-    GRANT SELECT ON TABLE public.webhook_endpoints TO opscore_worker;
-    GRANT SELECT, UPDATE ON TABLE public.webhook_deliveries TO opscore_worker;
-    GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_worker;
-    GRANT EXECUTE ON FUNCTION public.opscore_current_tenant() TO opscore_worker;
-    GRANT EXECUTE ON FUNCTION public.opscore_access_mode() TO opscore_worker;
-    ALTER TABLE public.webhook_endpoints ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.webhook_endpoints FORCE ROW LEVEL SECURITY;
-    ALTER TABLE public.webhook_deliveries ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.webhook_deliveries FORCE ROW LEVEL SECURITY;
+    EXECUTE 'GRANT USAGE ON SCHEMA public, opscore_security TO opscore_worker';
+    EXECUTE 'GRANT SELECT ON TABLE public.webhook_endpoints TO opscore_worker';
+    EXECUTE 'GRANT SELECT, UPDATE ON TABLE public.webhook_deliveries TO opscore_worker';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_worker';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.opscore_current_tenant() TO opscore_worker';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.opscore_access_mode() TO opscore_worker';
+    EXECUTE 'ALTER TABLE public.webhook_endpoints ENABLE ROW LEVEL SECURITY';
+    EXECUTE 'ALTER TABLE public.webhook_endpoints FORCE ROW LEVEL SECURITY';
+    EXECUTE 'ALTER TABLE public.webhook_deliveries ENABLE ROW LEVEL SECURITY';
+    EXECUTE 'ALTER TABLE public.webhook_deliveries FORCE ROW LEVEL SECURITY';
     EXECUTE 'DROP POLICY IF EXISTS webhook_worker_tenant_access ON public.webhook_endpoints';
     EXECUTE 'CREATE POLICY webhook_worker_tenant_access ON public.webhook_endpoints AS PERMISSIVE FOR SELECT TO opscore_worker USING (organization_id = public.opscore_current_tenant())';
     EXECUTE 'DROP POLICY IF EXISTS webhook_worker_tenant_access ON public.webhook_deliveries';
