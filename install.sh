@@ -27,7 +27,7 @@ gen_secret() { openssl rand -hex 24; }
 
 env_value() {
   local KEY="$1"
-  sed -n "s/^\${KEY}=//p" .env.self-hosted | tail -n 1
+  sed -n "s/^${KEY}=//p" .env.self-hosted | tail -n 1
 }
 
 validate_env() {
@@ -76,8 +76,9 @@ write_env() {
 
 wipe() {
   require_docker
+  validate_env
   [ "${1:-}" = "--yes" ] || fail "wipe deletes ALL data. Re-run with: ./install.sh --wipe --yes"
-  compose down -v --remove-orphans || true
+  compose down -v --remove-orphans
   log "wipe complete: containers stopped, volumes deleted"
 }
 
