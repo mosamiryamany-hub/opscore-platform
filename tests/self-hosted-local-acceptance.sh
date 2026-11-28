@@ -33,7 +33,8 @@ echo "[acceptance] B1-B3 install + health gate"
 
 cd "$TMP/backend"
 COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
-DB="${POSTGRES_DB:-opscore}"
+DB="$(sed -n 's/^POSTGRES_DB=//p' .env.self-hosted | tail -n 1)"
+DB="${DB:-opscore}"
 
 echo "[acceptance] create pre-backup sentinel"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
@@ -58,4 +59,8 @@ EXTRA="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
 [ "$EXTRA" = "0" ] || { echo "restore unexpectedly retained post-backup mutation (count=$EXTRA)" >&2; exit 1; }
 
-echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, rollback retention, and data recovery"
+ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_before_%';")"
+[ "$ROLLBACK_COUNT" -ge 1 ] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
+
+echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
