@@ -37,10 +37,10 @@ set_env() {
   awk -v key="$key" -v value="$value" 'BEGIN { FS=OFS="=" } $1 == key { $2=value } { print }' .env.self-hosted > .env.self-hosted.tmp
   mv .env.self-hosted.tmp .env.self-hosted
 }
-set_env POSTGRES_SUPERUSER_PASSWORD "$(openssl rand -hex 24)""
-set_env OPSCORE_RUNTIME_PASSWORD "$(openssl rand -hex 24)""
-set_env OPSCORE_MIGRATOR_PASSWORD "$(openssl rand -hex 24)""
-set_env OPSCORE_WORKER_PASSWORD "$(openssl rand -hex 24)""
+set_env POSTGRES_SUPERUSER_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_RUNTIME_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_MIGRATOR_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_WORKER_PASSWORD "$(openssl rand -hex 24)"
 set_env OPSC_MIGRATION_ALLOW_SELF_HOSTED 1
 set_env OPSC_MIGRATION_CONFIRM_HOST db
 set_env OPSC_MIGRATION_CONFIRM_DATABASE opscore
