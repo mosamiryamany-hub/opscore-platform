@@ -73,7 +73,11 @@ echo "[acceptance] mutate DB after backup"
   "INSERT INTO public.local_acceptance_probe VALUES (2, 'after-backup');" >/dev/null
 
 echo "[acceptance] restore verified archive and run post-restore health gate"
-./../install.sh --restore "$BACKUP" --yes
+if ! ./../install.sh --restore "$BACKUP" --yes; then
+  echo "[acceptance] restore failed; migration and service diagnostics:" >&2
+  "${COMPOSE[@]}" logs --no-color --tail=300 migrate app db >&2 || true
+  exit 1
+fi
 
 COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
   "SELECT count(*) FROM public.local_acceptance_probe WHERE id=1 AND marker='before-backup';")"
