@@ -115,9 +115,11 @@ jobs:
             SELECT NOT rolcanlogin AND NOT rolsuper AND rolbypassrls
               AND NOT rolcreatedb AND rolcreaterole
               INTO migration_owner_ok FROM pg_roles WHERE rolname='neondb_owner';
-            SELECT has_table_privilege('opscore_worker','public.webhook_endpoints','SELECT')
-              AND has_table_privilege('opscore_worker','public.webhook_deliveries','SELECT')
-              AND has_table_privilege('opscore_worker','public.webhook_deliveries','UPDATE')
+            SELECT has_column_privilege('opscore_worker','public.webhook_endpoints','secret_ciphertext','SELECT')
+              AND has_column_privilege('opscore_worker','public.webhook_endpoints','url','SELECT')
+              AND has_column_privilege('opscore_worker','public.webhook_deliveries','payload_json','SELECT')
+              AND has_column_privilege('opscore_worker','public.webhook_deliveries','attempts','UPDATE')
+              AND has_column_privilege('opscore_worker','public.webhook_deliveries','status','UPDATE')
               AND NOT has_table_privilege('opscore_worker','public.webhook_deliveries','INSERT')
               AND NOT has_table_privilege('opscore_worker','public.webhook_deliveries','DELETE')
               AND has_function_privilege('opscore_worker','opscore_security.verified_rls_context()','EXECUTE')
