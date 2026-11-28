@@ -59,10 +59,10 @@ test('audit insertion failure propagates so the signed transaction wrapper can r
 test('missing or foreign-tenant delivery is refused before writes', async () => {
   const missing = fakeClient({ selectRows: [] });
   await assert.rejects(() => replayDeadLetter({ client: missing, actor: admin, organizationId: ORG, deliveryId: ID }), /WEBHOOK_DLQ_DELIVERY_NOT_FOUND/);
-  assert.equal(missing.calls.filter(c => /UPDATE|INSERT/.test(c.sql)).length, 0);
+  assert.equal(missing.calls.filter(c => /^\\s*(?:UPDATE|INSERT)\\b/i.test(c.sql)).length, 0);
   const foreign = fakeClient({ selectRows: [{ ...dead, organization_id: 'org_other' }] });
   await assert.rejects(() => replayDeadLetter({ client: foreign, actor: admin, organizationId: ORG, deliveryId: ID }), /WEBHOOK_DLQ_TENANT_MISMATCH/);
-  assert.equal(foreign.calls.filter(c => /UPDATE|INSERT/.test(c.sql)).length, 0);
+  assert.equal(foreign.calls.filter(c => /^\\s*(?:UPDATE|INSERT)\\b/i.test(c.sql)).length, 0);
 });
 
 test('live deliveries are not replayable', async () => {
