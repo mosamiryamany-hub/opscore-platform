@@ -1,0 +1,30 @@
+name: Self-hosted installer safety checks
+
+on:
+  pull_request:
+    paths:
+      - "install.sh"
+      - "docs/self-hosted/**"
+      - "tests/self-hosted-installer.test.sh"
+      - ".github/workflows/self-hosted-installer-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "install.sh"
+      - "docs/self-hosted/**"
+      - "tests/self-hosted-installer.test.sh"
+      - ".github/workflows/self-hosted-installer-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  installer-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax
+        run: bash -n install.sh tests/self-hosted-installer.test.sh
+      - name: Installer guard tests
+        run: bash tests/self-hosted-installer.test.sh
