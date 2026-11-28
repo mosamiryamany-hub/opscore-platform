@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Disposable, real Docker acceptance test for the self-hosted runtime.
+# It copies the checkout to a temp directory and uses an isolated Compose project,
+# so it never touches the operator's working tree or existing Compose volumes.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d)"
+PROJECT="opscore-local-acceptance-${GITHUB_RUN_ID:-$$}"
+export COMPOSE_PROJECT_NAME="$PROJECT"
+
+cleanup() {
+  if [ -d "$TMP/backend" ]; then
+    (
+      cd "$TMP/backend"
+      docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down -v --remove-orphans >/dev/null 2>&1 || true
+    )
+  fi
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+command -v docker >/dev/null 2>&1 || { echo "Docker is required" >&2; exit 2; }
+docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required" >&2; exit 2; }
+
+# Test only a disposable copy: installer secrets, certificates, and backup artifacts
+# are created under TMP, never in the checked-out repository.
+tar -C "$ROOT" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+
+cd "$TMP"
+echo "[acceptance] B1-B3 install + health gate"
+./install.sh
+
+cd "$TMP/backend"
+COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
+DB="${POSTGRES_DB:-opscore}"
+
+echo "[acceptance] create pre-backup sentinel"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "CREATE TABLE public.local_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.local_acceptance_probe VALUES (1, 'before-backup');" >/dev/null
+
+echo "[acceptance] create and verify backup"
+./../install.sh --backup
+BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+[ -n "$BACKUP" ] && [ -s "$BACKUP" ] || { echo "backup artifact missing/empty" >&2; exit 1; }
+
+echo "[acceptance] mutate DB after backup"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (2, 'after-backup');" >/dev/null
+
+echo "[acceptance] restore verified archive and run post-restore health gate"
+./../install.sh --restore "$BACKUP" --yes
+
+COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=1 AND marker='before-backup';")"
+[ "$COUNT" = "1" ] || { echo "restore did not recover the backup sentinel (count=$COUNT)" >&2; exit 1; }
+EXTRA="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$EXTRA" = "0" ] || { echo "restore unexpectedly retained post-backup mutation (count=$EXTRA)" >&2; exit 1; }
+
+echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, rollback retention, and data recovery"
