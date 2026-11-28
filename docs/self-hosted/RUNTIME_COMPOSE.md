@@ -10,6 +10,16 @@ From the repository root, on a host with Docker Engine 24+ and Compose v2:
 ./install.sh
 ```
 
+On the first invocation, the installer generates secrets and then **stops before starting Compose** until the operator explicitly confirms the self-hosted migration target. In `backend/.env.self-hosted`, review the target and set:
+
+```dotenv
+OPSC_MIGRATION_ALLOW_SELF_HOSTED=1
+OPSC_MIGRATION_CONFIRM_HOST=db
+OPSC_MIGRATION_CONFIRM_DATABASE=opscore
+```
+
+Use the exact values of `OPSC_MIGRATION_EXPECTED_HOST` and `POSTGRES_DB` if you changed their defaults. Keep `OPSC_PRODUCTION_HOLD=true` during smoke testing. Then rerun `./install.sh`. The installer does not silently enable this migration gate.
+
 What the installer does, in order:
 
 1. Verifies Docker / Compose availability.
@@ -22,7 +32,7 @@ Optional modes:
 
 ```bash
 ./install.sh --backup              # consistent pg_dump -Fc under backend/backups/
-./install.sh --restore FILE.dump   # restore a verified custom-format dump
+./install.sh --restore backups/FILE.dump --yes  # path is relative to backend/
 ./install.sh --wipe --yes          # destroy containers and volumes (explicit confirmation required)
 ```
 
@@ -82,3 +92,10 @@ For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, p
 - Full buyer handoff attestation
 
 Those remain separate gates.
+
+## Installer safety gates (current behavior)
+
+- Existing `.env.self-hosted` files are preserved but validated; placeholder/weak or short secrets fail closed and permissions are reset to `0600`.
+- The health gate reads the configured host and port from `.env.self-hosted` (unless explicitly overridden in the process environment). Certificate bypass is limited to localhost's local Caddy certificate; public buyer hostnames must pass normal certificate validation.
+- `--backup` verifies the custom-format archive using `pg_restore` inside the database container, so the host does not need PostgreSQL client binaries.
+- `--restore backups/FILE.dump --yes` requires explicit destructive confirmation, verifies the archive, creates a fresh backup, restores into a separate staging database, and swaps databases only after the staging restore passes. The previous database is retained under a generated `*_before_*` name; the app is stopped during the swap and restarted with the health gate afterward. Keep both the dump and retained database until the buyer signs off, then retire them using an approved retention procedure.

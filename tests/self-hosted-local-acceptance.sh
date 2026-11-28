@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Disposable, real Docker acceptance test for the self-hosted runtime.
+# It copies the checkout to a temp directory and uses an isolated Compose project,
+# so it never touches the operator's working tree or existing Compose volumes.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d)"
+PROJECT="opscore-local-acceptance-${GITHUB_RUN_ID:-$$}"
+export COMPOSE_PROJECT_NAME="$PROJECT"
+
+cleanup() {
+  local original_status="$?" cleanup_status=0 residual
+  trap - EXIT
+  if [ -f "$TMP/backend/.env.self-hosted" ]; then
+    (
+      cd "$TMP/backend"
+      docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down -v --remove-orphans
+    ) || cleanup_status=1
+  fi
+  for resource in containers volumes networks; do
+    case "$resource" in
+      containers) residual="$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT")" ;;
+      volumes) residual="$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
+      networks) residual="$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
+    esac
+    if [ -n "$residual" ]; then
+      echo "[acceptance] CLEANUP_FAIL: residual $resource for project $PROJECT: $residual" >&2
+      cleanup_status=1
+    fi
+  done
+  rm -rf "$TMP"
+  if [ "$cleanup_status" -ne 0 ]; then
+    echo "[acceptance] CLEANUP_FAIL: disposable Docker resources were not fully removed" >&2
+    exit 1
+  fi
+  echo "[acceptance] CLEANUP_PASS: disposable containers, volumes, and networks removed"
+  exit "$original_status"
+}
+trap cleanup EXIT
+
+command -v docker >/dev/null 2>&1 || { echo "Docker is required" >&2; exit 2; }
+docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required" >&2; exit 2; }
+
+# Test only a disposable copy: installer secrets, certificates, and backup artifacts
+# are created under TMP, never in the checked-out repository.
+tar -C "$ROOT" --exclude=.git -cf - . | tar -C "$TMP" -xf -
+
+cd "$TMP"
+# Preconfigure the disposable test target with the migration runner's explicit
+# self-hosted opt-in. Secrets are generated only inside this temporary copy.
+cd backend
+cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
+set_env() {
+  local key="$1" value="$2"
+  awk -v key="$key" -v value="$value" 'BEGIN { FS=OFS="=" } $1 == key { $2=value } { print }' .env.self-hosted > .env.self-hosted.tmp
+  mv .env.self-hosted.tmp .env.self-hosted
+}
+set_env POSTGRES_SUPERUSER_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_RUNTIME_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_MIGRATOR_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSCORE_WORKER_PASSWORD "$(openssl rand -hex 24)"
+set_env OPSC_MIGRATION_ALLOW_SELF_HOSTED 1
+set_env OPSC_MIGRATION_CONFIRM_HOST db
+set_env OPSC_MIGRATION_CONFIRM_DATABASE opscore
+chmod 600 .env.self-hosted
+cd "$TMP"
+
+echo "[acceptance] B1-B3 install + health gate"
+if ! ./install.sh; then
+  echo "[acceptance] installer failed; service diagnostics:" >&2
+  (cd backend && docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color --tail=200 migrate db app caddy) || true
+  exit 1
+fi
+
+cd "$TMP/backend"
+COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
+DB="$(sed -n 's/^POSTGRES_DB=//p' .env.self-hosted | tail -n 1)"
+DB="${DB:-opscore}"
+
+echo "[acceptance] create pre-backup sentinel"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "CREATE TABLE public.local_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.local_acceptance_probe VALUES (1, 'before-backup');" >/dev/null
+
+echo "[acceptance] create and verify backup"
+./../install.sh --backup
+BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+[ -n "$BACKUP" ] && [ -s "$BACKUP" ] || { echo "backup artifact missing/empty" >&2; exit 1; }
+
+echo "[acceptance] mutate DB after backup"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (2, 'after-backup');" >/dev/null
+
+echo "[acceptance] restore verified archive and run post-restore health gate"
+if ! ./../install.sh --restore "$BACKUP" --yes; then
+  echo "[acceptance] restore failed; migration and service diagnostics:" >&2
+  "${COMPOSE[@]}" logs --no-color --tail=300 migrate app db >&2 || true
+  exit 1
+fi
+
+COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=1 AND marker='before-backup';")"
+[ "$COUNT" = "1" ] || { echo "restore did not recover the backup sentinel (count=$COUNT)" >&2; exit 1; }
+EXTRA="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$EXTRA" = "0" ] || { echo "restore unexpectedly retained post-backup mutation (count=$EXTRA)" >&2; exit 1; }
+
+ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_before_%';")"
+[ "$ROLLBACK_COUNT" -ge 1 ] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
+
+echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
