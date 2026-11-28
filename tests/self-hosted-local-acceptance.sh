@@ -36,10 +36,10 @@ set_env() {
   local key="$1" value="$2"
   sed -i "s|^${key}=.*|${key}=${value}|" .env.self-hosted
 }
-set_env POSTGRES_SUPERUSER_PASSWORD "$(openssl rand -hex 24)"
-set_env OPSCORE_RUNTIME_PASSWORD "$(openssl rand -hex 24)"
-set_env OPSCORE_MIGRATOR_PASSWORD "$(openssl rand -hex 24)"
-set_env OPSCORE_WORKER_PASSWORD "$(openssl rand -hex 24)"
+set_env POSTGRES_SUPERUSER_PASSWORD "$(openssl rand -hex 24)""
+set_env OPSCORE_RUNTIME_PASSWORD "$(openssl rand -hex 24)""
+set_env OPSCORE_MIGRATOR_PASSWORD "$(openssl rand -hex 24)""
+set_env OPSCORE_WORKER_PASSWORD "$(openssl rand -hex 24)""
 set_env OPSC_MIGRATION_ALLOW_SELF_HOSTED 1
 set_env OPSC_MIGRATION_CONFIRM_HOST db
 set_env OPSC_MIGRATION_CONFIRM_DATABASE opscore
