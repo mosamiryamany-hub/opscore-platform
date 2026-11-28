@@ -36,6 +36,10 @@ test('AES-256-GCM backup round-trip succeeds and tampering is rejected', async (
     bytes[bytes.length - 1] ^= 0x01;
     fs.writeFileSync(tampered, bytes, { mode: 0o600 });
     await assert.rejects(() => decryptFile(tampered, rejected, key));
+    assert.equal(fs.existsSync(rejected), false, 'failed authenticated decryption must not leave partial plaintext');
+    const wrongKeyOutput = path.join(dir, 'wrong-key.dump');
+    await assert.rejects(() => decryptFile(encrypted, wrongKeyOutput, crypto.randomBytes(32)));
+    assert.equal(fs.existsSync(wrongKeyOutput), false, 'wrong-key decryption must not leave partial plaintext');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
