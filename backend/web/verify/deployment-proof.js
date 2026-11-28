@@ -1,5 +1,6 @@
 'use strict';
-(async function () {
+ (async function () {
+  const REPO_BASE = (typeof window !== 'undefined' && window.OPSCORE_REPO_URL) || 'https://github.com/your-org/your-repo';
   const byId = id => document.getElementById(id);
   const set = (id, value) => { const el = byId(id); if (el) el.textContent = value == null || value === '' ? '—' : String(value); };
   try {
@@ -15,7 +16,7 @@
     const sha = proof.source && proof.source.commitSha;
     if (/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(String(sha || ''))) {
       const link = byId('commit-link');
-      link.href = 'https://github.com/mosamiryamany-hub/opscore-platform/commit/' + encodeURIComponent(sha);
+      link.href = REPO_BASE + '/commit/' + encodeURIComponent(sha);
       link.hidden = false;
     }
     byId('status').textContent = 'IDENTIFIED';

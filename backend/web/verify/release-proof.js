@@ -1,6 +1,7 @@
 'use strict';
 
 (async function loadReleaseProof() {
+  const REPO_BASE = (typeof window !== 'undefined' && window.OPSCORE_REPO_URL) || 'https://github.com/your-org/your-repo';
   const $ = (id) => document.getElementById(id);
   const set = (id, value, state) => {
     const el = $(id);
@@ -33,7 +34,7 @@
     const pipeline = $('pipeline');
     if (pipeline) {
       if (proof.ci && proof.ci.status === 'PASS' && proof.ci.pipelineId) {
-        pipeline.href = 'https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/' + encodeURIComponent(proof.ci.pipelineId);
+        pipeline.href = REPO_BASE + '/actions/runs/' + encodeURIComponent(proof.ci.pipelineId);
         pipeline.textContent = String(proof.ci.pipelineId);
       } else {
         pipeline.removeAttribute('href');
