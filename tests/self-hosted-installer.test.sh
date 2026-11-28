@@ -53,7 +53,7 @@ fi
 # Local Caddy's development certificate may use -k only on loopback.
 : > "$CURL_ARGS_LOG"
 (cd "$TMP" && OPSCORE_PUBLIC_HOST=localhost ./install.sh) >/dev/null
-grep -q -- ' -k ' "$CURL_ARGS_LOG"
+grep -Eq -- '(^| )-k( |$)' "$CURL_ARGS_LOG"
 
 # Restore must require explicit confirmation before any destructive command.
 if (cd "$TMP" && ./install.sh --restore nonexistent.dump) >/dev/null 2>&1; then
