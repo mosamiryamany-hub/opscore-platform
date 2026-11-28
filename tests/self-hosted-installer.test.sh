@@ -43,7 +43,18 @@ fi
 
 # Fresh generated secrets should pass the mocked install, and public TLS must not use -k.
 rm -f "$TMP/backend/.env.self-hosted"
-(cd "$TMP" && ./install.sh) >/dev/null # create generated, valid secrets
+# The first run creates secrets, then must stop before Compose until the operator
+# explicitly confirms the self-hosted migration target.
+if (cd "$TMP" && ./install.sh) >"$TMP/migration-gate.log" 2>&1; then
+  echo "FAIL: installer bypassed the self-hosted migration confirmation gate" >&2
+  exit 1
+fi
+grep -q "OPSC_MIGRATION_ALLOW_SELF_HOSTED=1" "$TMP/migration-gate.log"
+sed -i \
+  -e "s/^OPSC_MIGRATION_ALLOW_SELF_HOSTED=.*/OPSC_MIGRATION_ALLOW_SELF_HOSTED=1/" \
+  -e "s/^OPSC_MIGRATION_CONFIRM_HOST=.*/OPSC_MIGRATION_CONFIRM_HOST=db/" \
+  -e "s/^OPSC_MIGRATION_CONFIRM_DATABASE=.*/OPSC_MIGRATION_CONFIRM_DATABASE=opscore/" \
+  "$TMP/backend/.env.self-hosted"
 sed -i "s/^OPSCORE_PUBLIC_HOST=.*/OPSCORE_PUBLIC_HOST=buyer.example/" "$TMP/backend/.env.self-hosted"
 : > "$CURL_ARGS_LOG"
 (cd "$TMP" && ./install.sh) >/dev/null
