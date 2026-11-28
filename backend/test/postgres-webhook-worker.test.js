@@ -2,6 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const policy = require('../scripts/postgres-webhook-worker');
+const fs = require('node:fs');
+const path = require('node:path');
 
 test('HTTP response classification retries only transient status classes', () => {
   for (const code of [200, 201, 299]) assert.equal(policy.classifyResponse(code), 'delivered');
@@ -14,6 +16,22 @@ test('retry delay is bounded exponential with jitter', () => {
   assert.equal(policy.retryDelayMs(1, () => 1), 2500);
   assert.equal(policy.retryDelayMs(2, () => 0), 3000);
   assert.ok(policy.retryDelayMs(100, () => 1) <= 3600000);
+});
+
+test('permanent webhook target and secret failures are not retried', () => {
+  for (const code of ['WEBHOOK_TARGET_FORBIDDEN', 'WEBHOOK_URL_INVALID', 'SECRET_CIPHERTEXT_INVALID']) {
+    assert.equal(policy.classifyError({ code }), 'dead_letter');
+  }
+  for (const code of ['ETIMEDOUT', 'ECONNRESET', 'EAI_AGAIN', 'NETWORK_ERROR']) {
+    assert.equal(policy.classifyError({ code }), 'retry');
+  }
+});
+
+test('migration declares durable retry state, claim locking and dead-letter indexes', () => {
+  const sql = fs.readFileSync(path.resolve(__dirname, '../sql/postgres/077_webhook_retry_dlq.sql'), 'utf8');
+  for (const token of ['next_attempt_at', 'max_attempts', 'lease_until', 'last_attempt_at', 'dead_lettered_at', 'dead_letter']) {
+    assert.ok(sql.includes(token), 'migration missing ' + token);
+  }
 });
 
 test('worker configuration fails closed without tenant and credentials', () => {
