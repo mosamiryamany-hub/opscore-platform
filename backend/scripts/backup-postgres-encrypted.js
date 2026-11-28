@@ -113,7 +113,6 @@ async function main() {
   await fs.promises.mkdir(outputDir, { recursive: true, mode: 0o700 });
   await fs.promises.chmod(outputDir, 0o700);
   const work = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-pg-backup-'));
-  await fs.promises.chmod(work, 0o700);
   const dump = path.join(work, 'database.dump');
   const verified = path.join(work, 'verified.dump');
   const passFile = path.join(work, '.pgpass');
