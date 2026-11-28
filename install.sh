@@ -55,6 +55,20 @@ configured_db() {
   printf '%s' "${DB:-opscore}"
 }
 
+validate_migration_gate() {
+  local TARGET ALLOW EXPECTED_HOST CONFIRM_HOST DB CONFIRM_DB
+  TARGET="$(env_value OPSC_MIGRATION_TARGET_CLASS)"
+  [ "${TARGET:-self-hosted}" = "self-hosted" ] || return 0
+  ALLOW="$(env_value OPSC_MIGRATION_ALLOW_SELF_HOSTED)"
+  EXPECTED_HOST="$(env_value OPSC_MIGRATION_EXPECTED_HOST)"
+  CONFIRM_HOST="$(env_value OPSC_MIGRATION_CONFIRM_HOST)"
+  DB="$(configured_db)"
+  CONFIRM_DB="$(env_value OPSC_MIGRATION_CONFIRM_DATABASE)"
+  [ "$ALLOW" = "1" ] || fail "self-hosted migrations are fail-closed; set OPSC_MIGRATION_ALLOW_SELF_HOSTED=1 in backend/.env.self-hosted after reviewing this local target"
+  [ -n "$EXPECTED_HOST" ] && [ "$CONFIRM_HOST" = "$EXPECTED_HOST" ] || fail "confirm the migration host by setting OPSC_MIGRATION_CONFIRM_HOST=$EXPECTED_HOST (expected host: $EXPECTED_HOST)"
+  [ "$CONFIRM_DB" = "$DB" ] || fail "confirm the migration database by setting OPSC_MIGRATION_CONFIRM_DATABASE=$DB"
+}
+
 write_env() {
   umask 077
   if [ ! -f .env.self-hosted ]; then
@@ -186,6 +200,7 @@ case "${1:-install}" in
     require_docker
     B1_START=$(date +%s)
     write_env
+    validate_migration_gate
     mkdir -p .secrets
     if [ ! -f .secrets/postgres-server.crt ] || [ ! -f .secrets/postgres-server.key ] || [ ! -f .secrets/postgres-ca.crt ]; then
       sh ./scripts/generate-self-hosted-db-certs.sh .secrets
@@ -193,7 +208,11 @@ case "${1:-install}" in
     compose config --quiet || fail "compose config invalid"
     log "B1 secrets+config OK in $(( $(date +%s) - B1_START ))s"
     B2_START=$(date +%s)
-    compose up --build -d
+    if ! compose up --build -d; then
+      log "Compose startup failed; printing migration and service diagnostics"
+      compose logs --no-color --tail=200 migrate db app caddy || true
+      fail "B2 stack startup failed; inspect the logs above before retrying"
+    fi
     log "B2 stack up in $(( $(date +%s) - B2_START ))s"
     B3_START=$(date +%s)
     health_gate
