@@ -171,7 +171,8 @@ async function deliver(delivery) {
       'x-opscore-signature': signature,
       'x-opscore-timestamp': String(timestamp),
       'x-opscore-event': delivery.event_type,
-      'x-opscore-delivery': delivery.id
+      'x-opscore-delivery': delivery.id,
+      'idempotency-key': crypto.createHash('sha256').update(ORG + ':' + delivery.id).digest('hex')
     }, address, 10000);
     const result = classifyResponse(response.statusCode);
     if (result === 'delivered') return finish(delivery, 'delivered', { responseCode: response.statusCode });
