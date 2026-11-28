@@ -26,13 +26,12 @@ function validateConfig(env = process.env) {
   if (!organizationId || organizationId.length > 128 || /[\u0000-\u001f\u007f]/.test(organizationId)) throw new Error('WEBHOOK_WORKER_ORGANIZATION_REQUIRED');
   if (!env.DATABASE_URL && !env.OPSC_DATABASE_URL) throw new Error('DATABASE_URL_REQUIRED');
   if (!env.OPSC_WEBHOOK_ENCRYPTION_KEY) throw new Error('WEBHOOK_ENCRYPTION_KEY_REQUIRED');
-  if (!/^[a-f0-9]{64}$/i.test(String(env.OPSC_TENANT_CONTEXT_HMAC_KEY || '')) &&
-      !String(env.OPSC_TENANT_CONTEXT_KEY_JSON || '').trim()) throw new Error('TENANT_CONTEXT_SIGNING_KEY_REQUIRED');
+  createSignedRlsSessionContext({ tenantId: organizationId, userId: USER, accessMode: 'system', backendPid: 1, transactionId: '1', requestId: 'worker-config-preflight', env });
 }
 function retryDelayMs(attempt, random = Math.random) {
   const n = Math.max(1, Number(attempt) || 1);
   const cap = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * (2 ** Math.min(30, n - 1)));
-  return Math.max(0, Math.floor(cap * (0.75 + random() * 0.5)));
+  return Math.min(MAX_DELAY_MS, Math.max(0, Math.floor(cap * (0.75 + random() * 0.5))));
 }
 function classifyResponse(statusCode) {
   const code = Number(statusCode);
