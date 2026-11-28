@@ -38,6 +38,18 @@ test('worker configuration fails closed without tenant and credentials', () => {
   assert.throws(() => policy.validateConfig({}), /WEBHOOK_WORKER_ORGANIZATION_REQUIRED/);
 });
 
+test('worker validates the signed RLS key before starting', () => {
+  const valid = {
+    OPSC_WEBHOOK_WORKER_ORGANIZATION_ID: 'org_test',
+    DATABASE_URL: 'postgres://localhost/opscore',
+    OPSC_WEBHOOK_ENCRYPTION_KEY: 'unit-test-encryption-key',
+    OPSC_TENANT_CONTEXT_HMAC_KEY: 'a'.repeat(64),
+    OPSC_TENANT_CONTEXT_KEY_ID: 'unit-test-key'
+  };
+  assert.doesNotThrow(() => policy.validateConfig(valid));
+  assert.throws(() => policy.validateConfig({ ...valid, OPSC_TENANT_CONTEXT_HMAC_KEY: 'bad' }), /TENANT_CONTEXT_SIGNING_KEY_REQUIRED/);
+});
+
 test('worker configuration rejects malformed tenant identifiers', () => {
   assert.throws(() => policy.validateConfig({ OPSC_WEBHOOK_WORKER_ORGANIZATION_ID: 'bad\norg' }), /WEBHOOK_WORKER_ORGANIZATION_REQUIRED/);
 });
