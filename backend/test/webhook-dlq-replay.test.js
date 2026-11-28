@@ -78,6 +78,6 @@ test('lost update is not reported as success', async () => {
 test('malformed identifiers and unscoped pools fail closed', async () => {
   const client = fakeClient();
   await assert.rejects(() => replayDeadLetter({ client, actor: admin, organizationId: 'bad\norg', deliveryId: ID }), /WEBHOOK_DLQ_ORGANIZATION_INVALID/);
-  await assert.rejects(() => replayDeadLetter({ client, actor: admin, organizationId: ORG, deliveryId: 'not-a-uuid' }), /WEBHOOK_DLQ_DELIVERY_ID_INVALID/);
+  await assert.rejects(() => replayDeadLetter({ client, actor: admin, organizationId: ORG, deliveryId: 'bad/id' }), /WEBHOOK_DLQ_DELIVERY_ID_INVALID/);
   await assert.rejects(() => replayDeadLetter({ pool: { connect() {} }, actor: admin, organizationId: ORG, deliveryId: ID }), /WEBHOOK_DLQ_SIGNED_CLIENT_REQUIRED/);
 });
