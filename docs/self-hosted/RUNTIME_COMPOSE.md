@@ -86,7 +86,7 @@ For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, p
 
 - pgBackRest / independent PITR
 - Multi-node HA
-- Production backup scheduling or off-host retention
+- Production backup scheduling, off-host retention, and encryption at rest for the backup artifacts (the backup itself is not encrypted; `--backup` produces a `pg_dump` plus an attachment archive)
 - Mobile store binaries
 - Licensed map/telephony providers
 - Full buyer handoff attestation
@@ -97,5 +97,7 @@ Those remain separate gates.
 
 - Existing `.env.self-hosted` files are preserved but validated; placeholder/weak or short secrets fail closed and permissions are reset to `0600`.
 - The health gate reads the configured host and port from `.env.self-hosted` (unless explicitly overridden in the process environment). Certificate bypass is limited to localhost's local Caddy certificate; public buyer hostnames must pass normal certificate validation.
+- Attachments and evidence written through the local file provider are stored in the `opscore-app-files` named volume mounted at `/app/data/files`, so they survive container recreation and image upgrades. Never bind that path to the container layer.
+- `--backup` writes two artifacts: `backups/opscore-<stamp>.dump` (PostgreSQL, custom format) and `backups/opscore-files-<stamp>.tar.gz` (the attachment file root). Keep them together; a database-only backup is not a complete recovery point when the local file provider holds attachments.
 - `--backup` verifies the custom-format archive using `pg_restore` inside the database container, so the host does not need PostgreSQL client binaries.
-- `--restore backups/FILE.dump --yes` requires explicit destructive confirmation, verifies the archive, creates a fresh backup, restores into a separate staging database, and swaps databases only after the staging restore passes. The previous database is retained under a generated `*_before_*` name; the app is stopped during the swap and restarted with the health gate afterward. Keep both the dump and retained database until the buyer signs off, then retire them using an approved retention procedure.
+- `--restore backups/FILE.dump --yes` requires explicit destructive confirmation, verifies the archive, creates a fresh backup, restores into a separate staging database, and swaps databases only after the staging restore passes. The previous database is retained under a generated `*_before_*` name; the app is stopped during the swap and restarted with the health gate afterward. When a matching `opscore-files-*.tar.gz` artifact exists next to the dump, the attachment file root is restored from it after the swap. Keep both the dump and retained database until the buyer signs off, then retire them using an approved retention procedure.

@@ -109,4 +109,30 @@ ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc 
   "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_before_%';")"
 [ "$ROLLBACK_COUNT" -ge 1 ] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
 
+# --- Attachment durability: the file root must survive container recreation ---
+# The app container is disposable; a filesystem write inside the container layer is
+# lost on replace, so this proves the named volume plus the file component of the
+# backup actually protect stored attachments.
+echo "[acceptance] attachment volume: write sentinel outside the container layer"
+COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
+"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /app/data/files && printf "sentinel-before-recreate" > /app/data/files/local-acceptance-attachment.txt'
+
+echo "[acceptance] attachment volume: recreate the app container"
+"${COMPOSE[@]}" up -d --force-recreate --no-deps app >/dev/null
+"${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /app/data/files/local-acceptance-attachment.txt' | tr -d '\r')"
+[ "$SURVIVOR" = "sentinel-before-recreate" ] || { echo "attachment did not survive app container recreation (got: $SURVIVOR)" >&2; exit 1; }
+
+echo "[acceptance] attachment volume: file component is included in backup and restored"
+./../install.sh --backup
+FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
+[ -n "$FILES_ARCHIVE" ] && [ -s "$FILES_ARCHIVE" ] || { echo "attachment archive missing/empty" >&2; exit 1; }
+tar -xzOf "$FILES_ARCHIVE" files/local-acceptance-attachment.txt | grep -q 'sentinel-before-recreate' \
+  || { echo "attachment archive does not contain the stored attachment" >&2; exit 1; }
+"${COMPOSE[@]}" exec -T app sh -c 'printf "mutated-after-backup" > /app/data/files/local-acceptance-attachment.txt'
+FILES_DUMP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+./../install.sh --restore "$FILES_DUMP" --yes
+RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /app/data/files/local-acceptance-attachment.txt' | tr -d '\r')"
+[ "$RESTORED" = "sentinel-before-recreate" ] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"

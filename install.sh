@@ -109,11 +109,31 @@ verify_archive() {
   compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null
 }
 
+# Attachments written by the local file provider live in the app files volume.
+# PostgreSQL-provider attachments are already inside pg_dump, but the volume is
+# archived too so a backup is a complete recovery point for both providers.
+files_archive_for() {
+  printf '%s/opscore-files-%s.tar.gz' "$(dirname "$1")" "$(basename "$1" | sed -n 's/^opscore-\(.*\)\.dump$/\1/p')"
+}
+
+backup_files() {
+  local OUT="$1"
+  if ! compose exec -T app sh -c 'test -d /app/data/files' >/dev/null 2>&1; then
+    rm -f "$OUT"
+    fail "app files volume is not mounted at /app/data/files; refusing to record an incomplete backup"
+  fi
+  if ! compose exec -T app sh -c 'tar -czf - -C /app/data files 2>/dev/null' > "$OUT"; then
+    rm -f "$OUT"
+    fail "attachment archive failed; no backup was retained"
+  fi
+  chmod 600 "$OUT"
+}
+
 backup() {
   require_docker
   validate_env
   mkdir -p backups
-  local STAMP FILE DB
+  local STAMP FILE FILES DB
   STAMP="$(date -u +%Y%m%dT%H%M%S%N)"
   FILE="backups/opscore-${STAMP}.dump"
   DB="$(configured_db)"
@@ -126,7 +146,10 @@ backup() {
     rm -f "$FILE"
     fail "backup verification failed (pg_restore rejected the copied archive)"
   fi
+  FILES="$(files_archive_for "$FILE")"
+  backup_files "$FILES"
   log "BACKUP_OK ${FILE} ($(wc -c < "$FILE") bytes)"
+  log "BACKUP_FILES_OK ${FILES} ($(wc -c < "$FILES") bytes)"
 }
 
 restore() {
@@ -185,6 +208,15 @@ restore() {
   fi
   compose start app
   health_gate
+  local FILES
+  FILES="$(files_archive_for "$FILE")"
+  if [ -s "$FILES" ]; then
+    log "restoring attachment files from $FILES"
+    compose exec -T app sh -c 'tar -xzf - -C /app/data' < "$FILES" \
+      || log "WARN attachment archive restore failed; database recovery succeeded and files volume is unchanged"
+  else
+    log "WARN no attachment archive found for $FILE; files volume left unchanged"
+  fi
   log "RESTORE_OK ${FILE}; previous database retained as ${BACKUP_DB}"
 }
 

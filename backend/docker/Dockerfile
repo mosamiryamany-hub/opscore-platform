@@ -3,7 +3,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY . .
-RUN chown -R node:node /app
+# Pre-create the attachment file root with container-user ownership so a named
+# volume mounted at this path is writable by the non-root node user.
+RUN mkdir -p /app/data/files && chown -R node:node /app
 USER node
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 EXPOSE 3000
