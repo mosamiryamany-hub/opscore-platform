@@ -109,7 +109,7 @@ restore() {
   backup
   compose exec -T db psql -U postgres -d "$DB" -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
   compose exec -T db psql -U postgres -d "$DB" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;" >/dev/null
-  compose exec -T db psql -U postgres -c "ALTER DATABASE \\"$DB\\" OWNER TO neondb_owner;" >/dev/null 2>&1 || true
+  compose exec -T db psql -U postgres -c "ALTER DATABASE \"$DB\" OWNER TO neondb_owner;" >/dev/null 2>&1 || true
   compose exec -T db pg_restore -U postgres -d "$DB" --no-owner --no-privileges - < "$FILE" \
     || fail "pg_restore failed; pre-restore backup was retained"
   log "RESTORE_OK ${FILE}"
