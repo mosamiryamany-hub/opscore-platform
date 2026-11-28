@@ -18,7 +18,7 @@ jobs:
 
   self-hosted-compose-acceptance:
     name: self-hosted-compose-fresh-db-acceptance
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feat/self-hosted-runtime-compose-caddy' || github.head_ref == 'feat/self-hosted-production-target-20261128' || github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' || github.head_ref == 'feat/postgres-webhook-retry-dlq-20261128') || github.head_ref == 'fix/webhook-idempotency-header-20261128' || github.head_ref == 'ci/enable-webhook-idempotency-postgres-acceptance-20261128')
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feat/self-hosted-runtime-compose-caddy' || github.head_ref == 'feat/self-hosted-production-target-20261128' || github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' || github.head_ref == 'feat/postgres-webhook-retry-dlq-20261128' || github.head_ref == 'fix/webhook-idempotency-header-20261128' || github.head_ref == 'ci/enable-webhook-idempotency-postgres-acceptance-20261128'))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
