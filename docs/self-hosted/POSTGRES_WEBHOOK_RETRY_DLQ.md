@@ -25,7 +25,7 @@ Then start the opt-in worker profile:
 docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml --profile webhooks up --build -d webhook-worker
 ```
 
-The service connects as `opscore_worker` over verified TLS. Migration 077 grants that role only SELECT on webhook endpoints and SELECT/UPDATE on webhook deliveries, plus the signed RLS helpers. It does not grant INSERT, DELETE, BYPASSRLS, or DDL.
+The service connects as `opscore_worker` over verified TLS. Migration 077 grants that role column-scoped SELECT on webhook endpoints and column-scoped SELECT/UPDATE on webhook deliveries, plus the signed RLS helpers. It does not grant table-level INSERT, DELETE, BYPASSRLS, or DDL.
 
 ## Delivery policy
 
