@@ -110,7 +110,7 @@ backup() {
   fi
   chmod 600 "$FILE"
   # Validate the custom-format archive using pg_restore bundled in the DB image.
-  compose exec -T db pg_restore --list - < "$FILE" >/dev/null 2>&1 || { rm -f "$FILE"; fail "backup verification failed (archive is unreadable)"; }
+  compose exec -T -i db pg_restore --list - < "$FILE" >/dev/null 2>&1 || { rm -f "$FILE"; fail "backup verification failed (archive is unreadable)"; }
   log "BACKUP_OK ${FILE} ($(wc -c < "$FILE") bytes)"
 }
 
@@ -134,7 +134,7 @@ restore() {
 
   log "restoring archive into isolated staging database $STAGE_DB"
   compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"
-  if ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" --no-owner - < "$FILE"; then
+  if ! compose exec -T -i db pg_restore -U postgres -d "$STAGE_DB" --no-owner - < "$FILE"; then
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
     fail "staging restore failed; original database was not changed"
   fi
