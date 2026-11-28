@@ -154,7 +154,7 @@ restore() {
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
     fail "could not copy restore archive into DB container; original database was not changed"
   fi
-  if ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" --no-owner "$RESTORE_CONTAINER_FILE"; then
+  if ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" "$RESTORE_CONTAINER_FILE"; then
     compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null 2>&1 || true
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
     fail "staging restore failed; original database was not changed"
