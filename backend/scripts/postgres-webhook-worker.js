@@ -4,7 +4,7 @@
 const crypto = require('node:crypto');
 const { createPostgresPool } = require('../src/adapters/postgres');
 const { createSignedRlsSessionContext } = require('../src/signed-tenant-context');
-const { decryptSecret, hmacSha256, resolvePublicWebhookHost, httpsPostPinned } = require('../src/security');
+const { decryptSecret, hmacSha256, validateWebhookUrl, resolvePublicWebhookHost, httpsPostPinned } = require('../src/security');
 
 const ORG = String(process.env.OPSC_WEBHOOK_WORKER_ORGANIZATION_ID || '').trim();
 const USER = String(process.env.OPSC_WEBHOOK_WORKER_USER_ID || 'system-webhook-worker').trim();
@@ -162,8 +162,9 @@ async function deliver(delivery) {
     const timestamp = Date.now();
     const canonical = timestamp + '.' + delivery.event_type + '.' + body;
     const signature = 'sha256=' + hmacSha256(secret, canonical);
-    const address = await resolvePublicWebhookHost(new URL(delivery.endpoint.url).hostname);
-    const response = await httpsPostPinned(delivery.endpoint.url, body, {
+    const endpointUrl = validateWebhookUrl(delivery.endpoint.url);
+    const address = await resolvePublicWebhookHost(new URL(endpointUrl).hostname);
+    const response = await httpsPostPinned(endpointUrl, body, {
       'content-type': 'application/json',
       'x-opscore-signature': signature,
       'x-opscore-timestamp': String(timestamp),
