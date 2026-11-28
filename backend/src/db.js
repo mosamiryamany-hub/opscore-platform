@@ -644,6 +644,11 @@ function openDb(dbPath = config.sqlitePath) {
   addColumn(db, 'stripe_events', 'event_created', 'INTEGER NOT NULL DEFAULT 0');
   // Backward-compatible local upgrade from the first 0.1 schema.
   addColumn(db, 'webhook_endpoints', 'secret_ciphertext', 'TEXT');
+  addColumn(db, 'webhook_deliveries', 'next_attempt_at', 'TEXT NOT NULL DEFAULT \'\'');
+  addColumn(db, 'webhook_deliveries', 'max_attempts', 'INTEGER NOT NULL DEFAULT 8');
+  addColumn(db, 'webhook_deliveries', 'lease_until', 'TEXT');
+  addColumn(db, 'webhook_deliveries', 'last_attempt_at', 'TEXT');
+  addColumn(db, 'webhook_deliveries', 'dead_lettered_at', 'TEXT');
   addColumn(db, 'audit_log', 'previous_hash', 'TEXT NOT NULL DEFAULT \'\'');
   addColumn(db, 'audit_log', 'event_hash', 'TEXT NOT NULL DEFAULT \'\'');
   addColumn(db, 'work_orders', 'number', 'TEXT DEFAULT NULL');
