@@ -128,7 +128,7 @@ jobs:
               (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.webhook_endpoints'::regclass)
               AND (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.webhook_deliveries'::regclass)
               AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='webhook_endpoints' AND policyname='webhook_worker_tenant_access' AND roles::text[] @> ARRAY['opscore_worker']::text[])
-              AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='webhook_deliveries' AND policyname='webhook_worker_tenant_access' AND roles @> ARRAY['opscore_worker'])
+              AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='webhook_deliveries' AND policyname='webhook_worker_tenant_access' AND roles::text[] @> ARRAY['opscore_worker']::text[])
               INTO webhook_worker_rls_ok;
             SELECT count(*) INTO ledger_count FROM public.schema_migrations;
             IF migrator_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATOR_ROLE_INVALID'; END IF;
