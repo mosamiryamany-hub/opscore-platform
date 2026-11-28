@@ -157,7 +157,9 @@ async function deliver(delivery) {
     try { payload = JSON.parse(delivery.payload_json); }
     catch { return finish(delivery, 'dead_letter', { error: 'PAYLOAD_JSON_INVALID' }); }
     const masterKey = process.env.OPSC_WEBHOOK_ENCRYPTION_KEY;
-    const secret = decryptSecret(delivery.endpoint.secret_ciphertext, masterKey);
+    let secret;
+    try { secret = decryptSecret(delivery.endpoint.secret_ciphertext, masterKey); }
+    catch (_) { throw Object.assign(new Error('WEBHOOK_SECRET_DECRYPTION_FAILED'), { code: 'WEBHOOK_SECRET_DECRYPTION_FAILED' }); }
     const body = JSON.stringify(payload);
     const timestamp = Date.now();
     const canonical = timestamp + '.' + delivery.event_type + '.' + body;
