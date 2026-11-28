@@ -3028,6 +3028,12 @@ class Store {
     const d = this.db.prepare('SELECT d.*,e.url,e.secret_ciphertext FROM webhook_deliveries d JOIN webhook_endpoints e ON e.id=d.endpoint_id WHERE d.id=? AND d.organization_id=? AND e.active=1').get(deliveryId, ctx.organizationId);
     if (!d)
       throw new Error('NOT_FOUND');
+    if (String(this.config.databaseEngine || '').trim().toLowerCase() === 'postgres') {
+      const scheduledAt = now();
+      this.db.prepare("UPDATE webhook_deliveries SET status='queued',next_attempt_at=?,updated_at=? WHERE id=? AND organization_id=? AND status NOT IN ('delivered','dead_letter')")
+        .run(scheduledAt, scheduledAt, deliveryId, ctx.organizationId);
+      return { id: deliveryId, status: 'queued', delivery: 'scheduled_for_postgres_worker', signatureAlgorithm: 'HMAC-SHA-256' };
+    }
     const address = await resolvePublicWebhookHost(new URL(d.url).hostname);
     const signed = this.signWebhook(d, d.event_type, JSON.parse(d.payload_json));
     const attempts = d.attempts + 1;
