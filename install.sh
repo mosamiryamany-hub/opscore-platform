@@ -88,7 +88,7 @@ backup() {
   mkdir -p backups
   local STAMP FILE DB
   STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-  FILE="backups/opscore-${STAMP}.dump"
+  FILE="backups/opscore-${STAMP}-$.dump"
   DB="$(configured_db)"
   compose exec -T db pg_dump -U postgres -Fc -d "$DB" > "$FILE"
   chmod 600 "$FILE"
@@ -100,18 +100,44 @@ backup() {
 restore() {
   require_docker
   validate_env
-  local FILE="${1:-}" CONFIRM="${2:-}" DB
+  local FILE="${1:-}" CONFIRM="${2:-}" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database contents. Re-run: ./install.sh --restore FILE --yes"
   [ -f "$FILE" ] || fail "restore file not found: $FILE"
   DB="$(configured_db)"
   compose exec -T db pg_restore --list - < "$FILE" >/dev/null 2>&1 || fail "not a valid custom-format pg_dump archive"
   log "creating verified pre-restore backup"
   backup
-  compose exec -T db psql -U postgres -d "$DB" -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
-  compose exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "DO \$\$ DECLARE r RECORD; BEGIN FOR r IN SELECT nspname FROM pg_namespace WHERE nspname NOT IN ('pg_catalog','information_schema') AND nspname NOT LIKE 'pg_toast%' AND nspname NOT LIKE 'pg_temp%' LOOP EXECUTE format('DROP SCHEMA %I CASCADE', r.nspname); END LOOP; END \$\$; CREATE SCHEMA public; ALTER SCHEMA public OWNER TO neondb_owner;" >/dev/null
-  compose exec -T db psql -U postgres -c "ALTER DATABASE \"$DB\" OWNER TO neondb_owner;" >/dev/null
-  compose exec -T db pg_restore -U postgres -d "$DB" --no-owner - < "$FILE" || fail "pg_restore failed; pre-restore backup was retained"
-  log "RESTORE_OK ${FILE}"
+
+  STAMP="$(date -u +%Y%m%dT%H%M%S)"
+  PREFIX="${DB:0:20}"
+  STAGE_DB="${PREFIX}_restore_${STAMP}_$$"
+  BACKUP_DB="${PREFIX}_before_${STAMP}_$$"
+  EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname IN ('$STAGE_DB','$BACKUP_DB')")"
+  [ -z "$EXISTS" ] || fail "temporary restore/rollback database name already exists; retry"
+
+  log "restoring archive into isolated staging database $STAGE_DB"
+  compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"
+  if ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" --no-owner - < "$FILE"; then
+    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
+    fail "staging restore failed; original database was not changed"
+  fi
+  if ! compose exec -T db psql -U postgres -d "$STAGE_DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
+    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
+    fail "staging database validation failed; original database was not changed"
+  fi
+
+  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
+  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
+  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null; then
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null 2>&1 || true
+    fail "database swap failed; rollback database retained as $BACKUP_DB"
+  fi
+  if ! compose exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null 2>&1 || true
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null 2>&1 || true
+    fail "post-swap database validation failed; previous database was restored"
+  fi
+  log "RESTORE_OK ${FILE}; previous database retained as ${BACKUP_DB}"
 }
 
 health_gate() {
