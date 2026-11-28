@@ -53,9 +53,9 @@ function auditCanonical(event) {
  */
 async function replayDeadLetter(options) {
   const opts = options || {};
-  const { pool, actor, organizationId, deliveryId } = opts;
-  if (!pool || typeof pool.connect !== 'function') {
-    throw new WebhookDlqError('WEBHOOK_DLQ_TENANT_POOL_REQUIRED');
+  const { client, actor, organizationId, deliveryId } = opts;
+  if (!client || typeof client.query !== 'function') {
+    throw new WebhookDlqError('WEBHOOK_DLQ_SIGNED_CLIENT_REQUIRED');
   }
   const who = assertAdmin(actor);
   assertInputs(organizationId, deliveryId);
@@ -63,12 +63,8 @@ async function replayDeadLetter(options) {
     ? opts.reason.trim().slice(0, 500)
     : 'operator_replay';
 
-  const client = await pool.connect();
-  let inTransaction = false;
+  // Transaction lifecycle belongs to withSignedTenantClient; never open a second transaction here.
   try {
-    await client.query('BEGIN');
-    inTransaction = true;
-
     const found = await client.query(
       'SELECT id, organization_id, status, attempts, dead_lettered_at, max_attempts ' +
       'FROM public.webhook_deliveries WHERE id = $1 AND organization_id = $2 FOR UPDATE',
@@ -136,16 +132,10 @@ async function replayDeadLetter(options) {
         deliveryId, JSON.stringify(metadata), createdAt, previousHash, eventHash]
     );
 
-    await client.query('COMMIT');
-    inTransaction = false;
     return { status: 'REQUEUED', deliveryId, organizationId, actorId: who.id, reason, auditEventHash: eventHash };
   } catch (error) {
-    if (inTransaction) {
-      try { await client.query('ROLLBACK'); } catch (_) { /* preserve original error */ }
-    }
+    // Throwing propagates to withSignedTenantClient, which rolls back the whole unit.
     throw error;
-  } finally {
-    client.release();
   }
 }
 
