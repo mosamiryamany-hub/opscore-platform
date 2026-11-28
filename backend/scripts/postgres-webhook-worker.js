@@ -22,7 +22,8 @@ function boundedInt(value, fallback, min, max) {
   return Number.isSafeInteger(n) && n >= min && n <= max ? n : fallback;
 }
 function validateConfig(env = process.env) {
-  if (!ORG || ORG.length > 128 || /[\u0000-\u001f\u007f]/.test(ORG)) throw new Error('WEBHOOK_WORKER_ORGANIZATION_REQUIRED');
+  const organizationId = String(env.OPSC_WEBHOOK_WORKER_ORGANIZATION_ID || '').trim();
+  if (!organizationId || organizationId.length > 128 || /[\u0000-\u001f\u007f]/.test(organizationId)) throw new Error('WEBHOOK_WORKER_ORGANIZATION_REQUIRED');
   if (!env.DATABASE_URL && !env.OPSC_DATABASE_URL) throw new Error('DATABASE_URL_REQUIRED');
   if (!env.OPSC_WEBHOOK_ENCRYPTION_KEY) throw new Error('WEBHOOK_ENCRYPTION_KEY_REQUIRED');
   if (!/^[a-f0-9]{64}$/i.test(String(env.OPSC_TENANT_CONTEXT_HMAC_KEY || '')) &&
@@ -40,14 +41,15 @@ function classifyResponse(statusCode) {
   return 'dead_letter';
 }
 function classifyError(error) {
-  const code = String(error && error.code || '').toUpperCase();
-  if (['TIMEOUT','ETIMEDOUT','ECONNRESET','ECONNREFUSED','EAI_AGAIN','ENOTFOUND','EHOSTUNREACH','NETWORK_ERROR','DNS_ERROR'].includes(code)) return 'retry';
+  const code = String(error && (error.code || error.message) || '').toUpperCase();
+  if (/WEBHOOK_HOST_NOT_PUBLIC|WEBHOOK_URL_INVALID|WEBHOOK_URL_PROTOCOL|WEBHOOK_URL_CREDENTIALS|WEBHOOK_URL_LOCAL|WEBHOOK_SECRET|WEBHOOK_ENCRYPTION|INVALID_IV_LENGTH|AUTHENTICATION_FAILED/.test(code)) return 'dead_letter';
   return 'retry';
 }
 async function withTenantTransaction(fn) {
   const client = await pool.connect();
   let open = false;
   let destroy = false;
+  let commitAttempted = false;
   try {
     await client.query('BEGIN');
     open = true;
@@ -63,11 +65,13 @@ async function withTenantTransaction(fn) {
       [assertion.payload, assertion.signature, requestId, ORG, USER]
     );
     const result = await fn(client);
+    commitAttempted = true;
     await client.query('COMMIT');
     open = false;
     return result;
   } catch (error) {
-    if (open) {
+    if (commitAttempted) destroy = true;
+    if (open && !commitAttempted) {
       try { await client.query('ROLLBACK'); open = false; }
       catch (_) { destroy = true; }
     }
@@ -89,6 +93,12 @@ async function withTenantTransaction(fn) {
 async function claimOne() {
   return withTenantTransaction(async client => {
     // A crashed worker's lease is reclaimable; a live lease is never stolen.
+    await client.query(
+      `UPDATE public.webhook_deliveries
+       SET status='dead_letter', dead_lettered_at=COALESCE(dead_lettered_at,now()),
+           lease_until=NULL, last_error=COALESCE(last_error,'MAX_ATTEMPTS_EXHAUSTED'), updated_at=now()
+       WHERE organization_id=$1 AND status='processing' AND lease_until < now() AND attempts >= max_attempts`, [ORG]
+    );
     const result = await client.query(
       `WITH candidate AS (
          SELECT d.id
@@ -142,16 +152,16 @@ async function deliver(delivery) {
   if (!delivery.endpoint || Number(delivery.endpoint.active) !== 1 || !delivery.endpoint.secret_ciphertext) {
     return finish(delivery, 'dead_letter', { error: 'ENDPOINT_INACTIVE_OR_SECRET_UNAVAILABLE' });
   }
-  let payload;
-  try { payload = JSON.parse(delivery.payload_json); }
-  catch { return finish(delivery, 'dead_letter', { error: 'PAYLOAD_JSON_INVALID' }); }
-  const masterKey = process.env.OPSC_WEBHOOK_ENCRYPTION_KEY;
-  const secret = decryptSecret(delivery.endpoint.secret_ciphertext, masterKey);
-  const body = JSON.stringify(payload);
-  const timestamp = Date.now();
-  const canonical = timestamp + '.' + delivery.event_type + '.' + body;
-  const signature = 'sha256=' + hmacSha256(secret, canonical);
   try {
+    let payload;
+    try { payload = JSON.parse(delivery.payload_json); }
+    catch { return finish(delivery, 'dead_letter', { error: 'PAYLOAD_JSON_INVALID' }); }
+    const masterKey = process.env.OPSC_WEBHOOK_ENCRYPTION_KEY;
+    const secret = decryptSecret(delivery.endpoint.secret_ciphertext, masterKey);
+    const body = JSON.stringify(payload);
+    const timestamp = Date.now();
+    const canonical = timestamp + '.' + delivery.event_type + '.' + body;
+    const signature = 'sha256=' + hmacSha256(secret, canonical);
     const address = await resolvePublicWebhookHost(new URL(delivery.endpoint.url).hostname);
     const response = await httpsPostPinned(delivery.endpoint.url, body, {
       'content-type': 'application/json',
