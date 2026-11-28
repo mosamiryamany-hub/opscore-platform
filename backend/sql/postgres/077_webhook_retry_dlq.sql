@@ -74,6 +74,7 @@ BEGIN
     GRANT SELECT, UPDATE ON TABLE public.webhook_deliveries TO opscore_worker;
     GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_worker;
     GRANT EXECUTE ON FUNCTION public.opscore_current_tenant() TO opscore_worker;
+    GRANT EXECUTE ON FUNCTION public.opscore_access_mode() TO opscore_worker;
     ALTER TABLE public.webhook_endpoints ENABLE ROW LEVEL SECURITY;
     ALTER TABLE public.webhook_endpoints FORCE ROW LEVEL SECURITY;
     ALTER TABLE public.webhook_deliveries ENABLE ROW LEVEL SECURITY;
@@ -88,7 +89,8 @@ BEGIN
        OR has_table_privilege('opscore_worker','public.webhook_deliveries','DELETE')
        OR has_table_privilege('opscore_worker','public.webhook_deliveries','INSERT')
        OR NOT has_function_privilege('opscore_worker','opscore_security.verified_rls_context()','EXECUTE')
-       OR NOT has_function_privilege('opscore_worker','public.opscore_current_tenant()','EXECUTE') THEN
+       OR NOT has_function_privilege('opscore_worker','public.opscore_current_tenant()','EXECUTE')
+       OR NOT has_function_privilege('opscore_worker','public.opscore_access_mode()','EXECUTE') THEN
       RAISE EXCEPTION 'WEBHOOK_WORKER_PRIVILEGE_CONTRACT_FAILED';
     END IF;
   END IF;
