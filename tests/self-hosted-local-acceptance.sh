@@ -10,13 +10,32 @@ PROJECT="opscore-local-acceptance-${GITHUB_RUN_ID:-$$}"
 export COMPOSE_PROJECT_NAME="$PROJECT"
 
 cleanup() {
-  if [ -d "$TMP/backend" ]; then
+  local original_status="$?" cleanup_status=0 residual
+  trap - EXIT
+  if [ -f "$TMP/backend/.env.self-hosted" ]; then
     (
       cd "$TMP/backend"
-      docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down -v --remove-orphans >/dev/null 2>&1 || true
-    )
+      docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down -v --remove-orphans
+    ) || cleanup_status=1
   fi
+  for resource in containers volumes networks; do
+    case "$resource" in
+      containers) residual="$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT")" ;;
+      volumes) residual="$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
+      networks) residual="$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
+    esac
+    if [ -n "$residual" ]; then
+      echo "[acceptance] CLEANUP_FAIL: residual $resource for project $PROJECT: $residual" >&2
+      cleanup_status=1
+    fi
+  done
   rm -rf "$TMP"
+  if [ "$cleanup_status" -ne 0 ]; then
+    echo "[acceptance] CLEANUP_FAIL: disposable Docker resources were not fully removed" >&2
+    exit 1
+  fi
+  echo "[acceptance] CLEANUP_PASS: disposable containers, volumes, and networks removed"
+  exit "$original_status"
 }
 trap cleanup EXIT
 
