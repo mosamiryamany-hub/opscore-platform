@@ -98,7 +98,7 @@ wipe() {
 
 verify_archive() {
   local FILE="$1" CONTAINER_FILE
-  CONTAINER_FILE="/tmp/opscore-archive-verify-$-$(basename "$FILE")"
+  CONTAINER_FILE="/tmp/opscore-archive-verify-$(date +%s%N)-$(basename "$FILE")"
   # Compose exec stdin piping is not reliable across all Docker Compose versions.
   # Copy the exact artifact into the DB container, then validate it by filename.
   compose cp "$FILE" "db:$CONTAINER_FILE" >/dev/null
@@ -149,7 +149,7 @@ restore() {
 
   log "restoring archive into isolated staging database $STAGE_DB"
   compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"
-  RESTORE_CONTAINER_FILE="/tmp/opscore-restore-$-$(basename "$FILE")"
+  RESTORE_CONTAINER_FILE="/tmp/opscore-restore-$(date +%s%N)-$(basename "$FILE")"
   if ! compose cp "$FILE" "db:$RESTORE_CONTAINER_FILE" >/dev/null; then
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
     fail "could not copy restore archive into DB container; original database was not changed"
