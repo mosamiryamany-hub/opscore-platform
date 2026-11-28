@@ -10,6 +10,16 @@ From the repository root, on a host with Docker Engine 24+ and Compose v2:
 ./install.sh
 ```
 
+On the first invocation, the installer generates secrets and then **stops before starting Compose** until the operator explicitly confirms the self-hosted migration target. In `backend/.env.self-hosted`, review the target and set:
+
+```dotenv
+OPSC_MIGRATION_ALLOW_SELF_HOSTED=1
+OPSC_MIGRATION_CONFIRM_HOST=db
+OPSC_MIGRATION_CONFIRM_DATABASE=opscore
+```
+
+Use the exact values of `OPSC_MIGRATION_EXPECTED_HOST` and `POSTGRES_DB` if you changed their defaults. Keep `OPSC_PRODUCTION_HOLD=true` during smoke testing. Then rerun `./install.sh`. The installer does not silently enable this migration gate.
+
 What the installer does, in order:
 
 1. Verifies Docker / Compose availability.
