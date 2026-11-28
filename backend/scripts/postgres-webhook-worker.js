@@ -107,8 +107,8 @@ async function claimOne() {
            AND ((d.status IN ('queued','failed','accepted') AND d.next_attempt_at <= now())
              OR (d.status='processing' AND d.lease_until < now()))
          ORDER BY d.next_attempt_at ASC, d.created_at ASC, d.id ASC
-         FOR UPDATE SKIP LOCKED
          LIMIT 1
+         FOR UPDATE SKIP LOCKED
        )
        UPDATE public.webhook_deliveries d
        SET status='processing', attempts=d.attempts+1,
