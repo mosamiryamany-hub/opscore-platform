@@ -43,8 +43,9 @@ fi
 
 # Fresh generated secrets should pass the mocked install, and public TLS must not use -k.
 rm -f "$TMP/backend/.env.self-hosted"
-: > "$CURL_ARGS_LOG"
+(cd "$TMP" && ./install.sh) >/dev/null # create generated, valid secrets
 sed -i "s/^OPSCORE_PUBLIC_HOST=.*/OPSCORE_PUBLIC_HOST=buyer.example/" "$TMP/backend/.env.self-hosted"
+: > "$CURL_ARGS_LOG"
 (cd "$TMP" && ./install.sh) >/dev/null
 if grep -Eq -- '(^| )-k( |$)' "$CURL_ARGS_LOG"; then
   echo "FAIL: public health check bypassed TLS verification" >&2
