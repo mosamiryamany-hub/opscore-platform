@@ -87,8 +87,8 @@ backup() {
   validate_env
   mkdir -p backups
   local STAMP FILE DB
-  STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-  FILE="backups/opscore-${STAMP}-$.dump"
+  STAMP="$(date -u +%Y%m%dT%H%M%S%N)"
+  FILE="backups/opscore-${STAMP}.dump"
   DB="$(configured_db)"
   if ! compose exec -T db pg_dump -U postgres -Fc -d "$DB" > "$FILE"; then
     rm -f "$FILE"
