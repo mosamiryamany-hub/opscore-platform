@@ -3500,6 +3500,34 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries')
     return json(res, 200, store.webhookDeliveries(c));
+  const webhookReplay = url.pathname.match(/^\/api\/v1\/webhook-deliveries\/([^/]+)\/replay$/);
+  if (req.method === 'POST' && webhookReplay) {
+    try {
+      if (c.apiKeyId) throw new Error('WEBHOOK_DLQ_REPLAY_FORBIDDEN');
+      const { assertAdmin, replayDeadLetter } = require('./webhook-dlq-replay');
+      assertAdmin({ id: c.userId, role: c.role });
+      if (!c.sessionId || !c.userId || !c.organizationId || store.db?.engine !== 'postgres') {
+        throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
+      }
+      const { getPool, withSignedTenantClient } = require('./postgres-runtime');
+      return body(req).then(async b => {
+        const result = await withSignedTenantClient(
+          getPool(config),
+          { sessionId: c.sessionId, userId: c.userId, tenantId: c.organizationId },
+          client => replayDeadLetter({
+            client,
+            actor: { id: c.userId, role: c.role },
+            organizationId: c.organizationId,
+            deliveryId: decodeURIComponent(webhookReplay[1]),
+            reason: b.reason
+          })
+        );
+        return json(res, 200, result);
+      }).catch(e => fail(res, e));
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/webhook-deliveries/deliver') {
     try {
       requireScope(c, 'write');
