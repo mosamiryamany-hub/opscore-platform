@@ -42,7 +42,7 @@ test('catalog has 101 selectable locales (100 machine drafts plus English source
   assert.equal(summary.qualifiedForProduction,0);
   // The active 101-locale manifest uses canonical codes; do not assert legacy
   // catalogue entries that are not shipped or exposed by the UI.
-  assert.equal(cc.getLanguage('zh').name,'Chinese (Simplified)');
+  assert.equal(cc.getLanguage('zh-Hans').name,'Chinese (Simplified)');
   assert.equal(cc.getLanguage('zh').duplicateOf,null);
   assert.equal(cc.getLanguage('ar').dir,'rtl');
   assert.equal(cc.getLanguage('tl').nativeName,'Tagalog');
