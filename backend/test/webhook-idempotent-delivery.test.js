@@ -47,9 +47,9 @@ test('the same delivery replayed twice produces one receiver-side effect', async
 });
 
 test('idempotency keys are stable per delivery and distinct across tenants', () => {
-  const a = idempotencyKey('org_alpha', 'id-1');
-  const b = idempotencyKey('org_alpha', 'id-1');
-  const c = idempotencyKey('org_beta', 'id-1');
+  const a = webhookIdempotencyKey('org_alpha', 'id-1');
+  const b = webhookIdempotencyKey('org_alpha', 'id-1');
+  const c = webhookIdempotencyKey('org_beta', 'id-1');
   assert.equal(a, b);
   assert.notEqual(a, c);
   assert.match(a, /^[0-9a-f]{64}$/);
