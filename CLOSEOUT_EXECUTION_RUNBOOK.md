@@ -72,7 +72,7 @@ Buyer-owned items remain separate: Android/iOS signing, native builds, physical-
 
 ## 6. Commercial rights boundary
 
-The seller may advertise and negotiate before a buyer is identified, subject to the current delivery hold. Owner-authorized list prices (2026-11-24) are L1 USD 3,000 (use only), L2 USD 6,000 (use/modify/redistribute under expressly selected forms), and L3 15,000 (USD assumed pending explicit currency confirmation; exclusive license **or** assignment of specified rights, as the signed Schedule selects). Do not quote or execute the L3 price until its currency is confirmed. These prices are seller-selected, not independent valuations or executed offers.
+Commercial amounts are buyer-specific; no public fixed list price or default currency is published. Each transaction’s amount, currency, taxes, payment schedule and rights must be agreed in the named buyer’s written offer/order/contract and executed License Schedule. Do not quote, execute or charge until seller legal identity, merchant jurisdiction, tax treatment, payment-provider terms and the exact deliverable are reviewed. The delivery hold remains in force until the applicable acceptance and transfer gates are satisfied.
 
 The repository is `UNLICENSED`. **NO LICENSE GRANT** is made by repository access, an offer, a technical report, a release artifact or a deployment. Before granting licensed use or delivery rights, the rights holder and the named buyer must sign a License Schedule that pins the exact source commit/package digest and specific rights.
 
