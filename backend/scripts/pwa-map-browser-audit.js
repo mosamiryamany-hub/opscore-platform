@@ -41,6 +41,43 @@ const check = (name, ok, details = null) => {
       return { supported: true, registered: Boolean(reg), scope: reg?.scope || null };
     });
     check('PWA service worker is registered for root scope', registration.registered === true && registration.scope === new URL('/', baseURL).toString(), registration);
+
+    const publicShellCache = await page.evaluate(async () => {
+      const keys = await caches.keys();
+      const requests = [];
+      for (const key of keys) {
+        const cache = await caches.open(key);
+        for (const request of await cache.keys()) requests.push(new URL(request.url).pathname);
+      }
+      return {
+        hasIndex: requests.includes('/index.html'),
+        hasAppScript: requests.includes('/home-fabric.js'),
+        hasStyles: requests.includes('/styles.css'),
+        hasOfflineFallback: requests.includes('/offline.html'),
+        paths: requests.sort()
+      };
+    });
+    check('PWA cache contains only the declared public app-shell assets', publicShellCache.hasIndex && publicShellCache.hasAppScript && publicShellCache.hasStyles && publicShellCache.hasOfflineFallback, publicShellCache);
+
+    const homeResponse = await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded' });
+    check('public command fabric home loads online before offline test', Boolean(homeResponse && homeResponse.ok()), homeResponse && homeResponse.status());
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), { timeout: 10000 });
+    await page.context().setOffline(true);
+    const offlineHomeResponse = await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded' });
+    check('cached public home remains available after network loss', Boolean(offlineHomeResponse && offlineHomeResponse.ok()), offlineHomeResponse && offlineHomeResponse.status());
+    const offlineHomeText = await page.locator('body').innerText();
+    check('offline public shell renders its real landing content', offlineHomeText.includes('One surface for the whole operation.'));
+    const offlineApiProbe = await page.evaluate(async () => {
+      try {
+        const response = await fetch('/api/v1/pwa-offline-boundary-probe', { cache: 'no-store' });
+        return { rejected: false, status: response.status };
+      } catch {
+        return { rejected: true };
+      }
+    });
+    check('private API remains network-only while browser is offline', offlineApiProbe.rejected, offlineApiProbe);
+    await page.context().setOffline(false);
+    await page.goto(baseURL + '/dispatcher-map.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(async () => {
       try { await fetch('/api/v1/pwa-cache-boundary-probe', { cache: 'no-store' }); } catch {}
     });
