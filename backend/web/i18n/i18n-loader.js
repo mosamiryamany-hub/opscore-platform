@@ -70,7 +70,7 @@
     "az": "Maşın tərcüməsi — hələ ana dili daşıyıcısı tərəfindən yoxlanmayıb.",
     "ka": "მანქანური თარგმანი — ჯერ არ შემოწმებულა მშობლიური მოსაუბრეს მიერ.",
     "mn": "Машины орчуулга — төрөлх хэлтэн хянаагүй байна.",
-    "en": "English source locale — translations into other languages are machine-assisted drafts pending native-speaker review.",
+    "en": "English source locale.",
     "fr": "Traduction automatique — pas encore relue par un locuteur natif.",
     "ru": "Машинный перевод — ещё не проверен носителем языка.",
     "de": "Maschinenübersetzung — noch nicht von einem Muttersprachler geprüft.",
