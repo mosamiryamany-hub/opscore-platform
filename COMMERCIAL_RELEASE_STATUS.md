@@ -33,7 +33,7 @@ The existing `/api/verify/release` endpoint supports an explicit Ed25519 self-ho
 
 ## Commercial boundary
 
-The rights holder may advertise, demonstrate, quote and negotiate the offer before a buyer is identified; no pre-sale signature or separate License Schedule is required. If a sale proceeds, the accepted buyer-specific offer/order/contract states the exact deliverable and permitted use, modification and redistribution rights. Package metadata remains `UNLICENSED`; this status template does not itself grant rights.
+The rights holder may advertise, demonstrate, quote and negotiate the offer before a buyer is identified; no pre-sale signature or separate License Schedule is required. If a sale proceeds, the buyer-specific written offer states the proposed exact deliverable and commercial terms. Any license grant requires a License Schedule executed by the named buyer and rights holder, pinning the exact deliverable and permitted use, modification and redistribution rights. Package metadata remains `UNLICENSED`; this status template does not itself grant rights.
 
 CI, a package hash, SBOM or provenance attestation is not an independent certification and does not grant buyer rights.
 
