@@ -25,9 +25,10 @@ const check = (name, ok, details = null) => {
     const manifest = await page.evaluate(async () => {
       const response = await fetch('/manifest.webmanifest', { cache: 'no-store' });
       const value = await response.json();
-      return { ok: response.ok, name: value.name, startUrl: value.start_url, iconCount: Array.isArray(value.icons) ? value.icons.length : 0 };
+      return { ok: response.ok, name: value.name, startUrl: value.start_url, description: value.description, iconCount: Array.isArray(value.icons) ? value.icons.length : 0 };
     });
     check('manifest is parseable and has an app icon', manifest.ok && manifest.startUrl === '/' && manifest.iconCount > 0, manifest);
+    check('manifest states the browser and mobile offline boundary', manifest.description.includes('public command-fabric shell') && manifest.description.includes('mobile app'), manifest.description);
     check('MapLibre dependency is exact-version pinned', (await page.locator('link[href*="maplibre-gl@6.20.0"]').count()) === 1);
     check('map page describes last check-in semantics', (await page.locator('body').innerText()).includes('not continuous GPS tracking'));
     check('map list begins without fabricated pins', await page.locator('#pointCount').innerText() === '—' || await page.locator('#pointCount').innerText() === '0');
