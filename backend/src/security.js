@@ -75,10 +75,9 @@ function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
 function hashToken(token) {
-
-  // codeql[js/insufficient-password-hash] False positive: hashes high-entropy random API/session tokens (32 or 64 random bytes), not human passwords.
-
-  return crypto.createHash('sha256').update(token).digest('hex'); // lgtm[js/insufficient-password-hash]
+  // All callers pass CSPRNG-generated opaque tokens (32+ random bytes), never user passwords.
+  // codeql[js/insufficient-password-hash]
+  return crypto.createHash('sha256').update(token).digest('hex');
 }
 function hmacSha256(secret, payload) {
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
