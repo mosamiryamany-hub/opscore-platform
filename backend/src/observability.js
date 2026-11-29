@@ -78,12 +78,29 @@ function prometheusMetrics(snapshot, service = 'opscore') {
   ];
   if (snapshot && typeof snapshot === 'object') {
     for (const [k, v] of Object.entries(snapshot)) {
-      if (k === 'requests') continue;
+      if (k === 'requests' || k === 'httpRequestLatency') continue;
       if (typeof v === 'number' && Number.isFinite(v)) {
         lines.push(`# TYPE opscore_${k} gauge`);
         lines.push(`opscore_${k}{service="${esc(service)}"} ${v}`);
       }
     }
+  }
+
+  const latency = snapshot?.httpRequestLatency;
+  if (latency && Array.isArray(latency.buckets) && Number.isFinite(Number(latency.count)) && Number.isFinite(Number(latency.sumMs))) {
+    lines.push('# HELP opscore_http_request_duration_ms HTTP request duration in milliseconds; process-local histogram.');
+    lines.push('# TYPE opscore_http_request_duration_ms histogram');
+    let previous = -1;
+    for (const bucket of latency.buckets) {
+      const le = String(bucket.le);
+      const count = Number(bucket.count);
+      if (!Number.isFinite(count) || count < previous || count > Number(latency.count)) continue;
+      if (le !== '+Inf' && !/^\d+(?:\.\d+)?$/.test(le)) continue;
+      previous = count;
+      lines.push(`opscore_http_request_duration_ms_bucket{service="${esc(service)}",le="${esc(le)}"} ${count}`);
+    }
+    lines.push(`opscore_http_request_duration_ms_sum{service="${esc(service)}"} ${Number(latency.sumMs)}`);
+    lines.push(`opscore_http_request_duration_ms_count{service="${esc(service)}"} ${Number(latency.count)}`);
   }
   return lines.join('\n') + '\n';
 }
