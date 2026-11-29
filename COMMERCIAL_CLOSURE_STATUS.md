@@ -11,7 +11,7 @@
 
 Current source baseline: main commit `ad45c4adf7683741b05293d6a7932150ea886231`. Secure Release run [45671764767](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/45671764767) completed successfully and issued `OpsCore-release.zip` SHA-256 `5ec2a2124efd313c3f4fc2df19a62f504bb3ea5e2f606825d10502e37c1b8cd8` (2,787,323 bytes), with a Cosign keyless Sigstore bundle. The exact source commit and package SHA-256 must be pinned to the buyer-specific transaction record if a sale proceeds. Main CI run 45671764879 succeeded; Vercel source/contract and isolated PostgreSQL acceptance run 45671764855 succeeded. Production deployment and Production Neon PITR remained SKIPPED, so no Production certification is implied.
 
-The seller may advertise, publish, present, demonstrate, quote and negotiate the source-code candidate before a buyer is known. No pre-sale signature or separate License Schedule is required for these activities. If a sale proceeds, the accepted buyer-specific offer/order/contract records the exact deliverable and the selected rights; no rights beyond those terms are implied.
+The seller may advertise, publish, present, demonstrate, quote and negotiate the source-code candidate before a buyer is known. No pre-sale signature or separate License Schedule is required for these activities. If a sale proceeds, the current buyer-specific written offer records the proposed exact deliverable and commercial terms. Any license grant requires a License Schedule executed by the named buyer and rights holder, pinning the exact deliverable and selected rights; no additional rights are implied.
 
 ## Current evidence
 
