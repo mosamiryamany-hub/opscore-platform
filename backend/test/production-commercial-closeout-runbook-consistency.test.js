@@ -133,6 +133,8 @@ test('Runtime locale availability and active qualification matrix reflect the cu
     assert.equal(String(fields[8] || '').replaceAll('"', ''), 'not_run');
   }
   assert.match(currentCloseoutRunbook, /101 selectable locales/);
+  assert.match(currentCloseoutRunbook, /no public fixed list price/i);
+  assert.doesNotMatch(currentCloseoutRunbook, /USD\\s?3,000|USD\\s?6,000|15,000/);
   assert.match(currentCloseoutRunbook, /active language qualification matrix contains 101 rows/);
   assert.match(buyerResiduals, /101 selectable locales/);
   assert.match(buyerResiduals, /active qualification matrix contains 101 rows/);
