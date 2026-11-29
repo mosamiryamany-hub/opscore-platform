@@ -250,7 +250,7 @@
     return init(canonical, { emit: true });
   }
 
-  function machineNotice(code) { if (code === "en") return ""; const value = MACHINE_NOTICE[code] || "Machine translation"; return value.split(/\\s+[—–]\\s+/)[0].trim(); }
+  function machineNotice(code) { if (code === "en") return ""; const value = MACHINE_NOTICE[code] || "Machine translation"; return value.split(/\s+[—–]\s+/)[0].trim(); }
   function applyNotice() {
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
       element.textContent = machineNotice(locale);
