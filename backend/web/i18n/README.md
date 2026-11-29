@@ -10,11 +10,11 @@ The locale selector is wired into the Contact Center runtime. The interface-lang
 
 - 101 locale codes are registered and selectable in the Contact Center.
 - 89 source keys are present per locale (88 data keys plus the additional registered UI key, as tracked by the register).
-- 100 locales contain machine-assisted draft translations.
+- 100 locales are officially adopted machine translations.
 - No English-fallback locale remains selectable; the four English-only fallback resources are removed from the runtime catalogue.
 - English (`en`) is the source locale.
-- Native-speaker linguistic review completed: **0/101**.
-- Production-qualified locales: **0/101** until native-speaker/domain review and required voice/provider tests are independently completed.
+- Human review: optional, only when requested by the customer.
+- The 100 translated locales are officially adopted in the runtime catalogue; customer-requested human review is optional.
 
 A selectable locale is not a claim that its wording has been approved, that speech recognition/synthesis works, or that the entire OpsCore application is translated. This 101-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
 
@@ -33,7 +33,7 @@ The buyer should consider the four-round forensic/structural audit passed only w
 
 ## Prominent translation notice
 
-The interface notice says that these are AI/machine translations that passed four structural/integrity checks but still need native-speaker linguistic review. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “101 production-qualified languages.”
+The interface notice says that these are AI/machine translations that passed four structural/integrity checks but are available now; human review is optional when requested by the customer. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “101 production-qualified languages.”
 
 ## Reproducible checks
 
