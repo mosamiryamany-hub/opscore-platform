@@ -80,3 +80,32 @@ test('invalid or degenerate latitude and longitude bounds fail closed', async ()
   assert.equal(splitViewportBounds({ west: 0, south: Number.NaN, east: 10, north: 20 }), null);
   assert.equal(splitViewportBounds({ west: 10, south: 0, east: 10, north: 20 }), null);
 });
+
+test('split responses deduplicate stable feature IDs and enforce a global cap', async () => {
+  const { mergeViewportFeatureRows } = await viewportHelpers;
+  const merged = mergeViewportFeatureRows([
+    { spatialFeatures: [{ id: 'a' }, { id: 'b' }] },
+    { spatialFeatures: [{ id: 'b' }, { id: 'c' }] }
+  ]);
+  assert.deepEqual(merged, [{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+
+  const bounded = mergeViewportFeatureRows([
+    { spatialFeatures: Array.from({ length: 700 }, (_, i) => ({ id: 'east-' + i })) },
+    { spatialFeatures: Array.from({ length: 700 }, (_, i) => ({ id: 'west-' + i })) }
+  ]);
+  assert.equal(bounded.length, 1000);
+  assert.equal(new Set(bounded.map(item => item.id)).size, 1000);
+});
+
+test('rows without IDs are retained but identified rows are still deduplicated', async () => {
+  const { mergeViewportFeatureRows } = await viewportHelpers;
+  assert.deepEqual(mergeViewportFeatureRows([
+    { spatialFeatures: [{ name: 'anonymous' }, { id: 0 }] },
+    { spatialFeatures: [{ name: 'anonymous' }, { id: 0 }] }
+  ]), [{ name: 'anonymous' }, { id: 0 }, { name: 'anonymous' }]);
+});
+
+test('zero merge cap returns an empty list', async () => {
+  const { mergeViewportFeatureRows } = await viewportHelpers;
+  assert.deepEqual(mergeViewportFeatureRows([{ spatialFeatures: [{ id: 'a' }] }], 0), []);
+});
