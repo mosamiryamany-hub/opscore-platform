@@ -3,7 +3,7 @@
 **Seller offer:** May be advertised, listed, presented, demonstrated, quoted and negotiated before a buyer is identified. No pre-sale signature or separate License Schedule is required for customer acquisition. If a sale proceeds, the accepted buyer-specific offer/order/contract states the exact deliverable and permitted rights; a separate Schedule is optional.
 
 Delivery: source-code package; archive name OPSCORE.zip.  
-Commercial class: PASS_WITH_SCOPE_BOUNDARIES.  
+Commercial class: COMMERCIAL_CANDIDATE_WITH_SCOPE_BOUNDARIES.  
 Production certification: NOT_ESTABLISHED.
 
 ## Included
