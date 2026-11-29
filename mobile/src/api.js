@@ -160,6 +160,24 @@ export const api = {
   resolveSyncConflict: (id, payload) => request(`/api/v1/sync/conflicts/${encodeURIComponent(id)}/resolve`, { method:'POST', body:JSON.stringify(payload) }),
   aiStatus: () => request('/api/v1/ai/status'),
   aiWorkOrderSummary: id => request(`/api/v1/ai/work-orders/${encodeURIComponent(id)}/summary`, { method:'POST', body:'{}' }),
+  initiateEvidenceUpload: (id, payload, idempotencyKey, authSnapshot) => request(`/api/v1/work-orders/${ encodeURIComponent(id) }/evidence-uploads`, {
+    method: 'POST',
+    authSnapshot,
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {},
+    body: JSON.stringify(payload)
+  }),
+  putEvidenceUploadChunk: (uploadId, index, contentBase64, authSnapshot) => request(`/api/v1/evidence-uploads/${ encodeURIComponent(uploadId) }/chunks/${ encodeURIComponent(index) }`, {
+    method: 'PUT',
+    authSnapshot,
+    headers: { 'Idempotency-Key': `${uploadId}:${index}` },
+    body: JSON.stringify({ contentBase64 })
+  }),
+  completeEvidenceUpload: (uploadId, authSnapshot) => request(`/api/v1/evidence-uploads/${ encodeURIComponent(uploadId) }/complete`, {
+    method: 'POST',
+    authSnapshot,
+    headers: { 'Idempotency-Key': `${uploadId}:complete` },
+    body: '{}'
+  }),
   attachment: (id, payload, idempotencyKey, authSnapshot) => request(`/api/v1/work-orders/${ encodeURIComponent(id) }/attachments`, {
     method: 'POST',
     authSnapshot,
