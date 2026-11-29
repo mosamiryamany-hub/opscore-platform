@@ -37,19 +37,20 @@ test('browser voice signaling allows only the required OpenAI API origin on Cont
   assert.match(csp, /frame-ancestors 'none'/);
 });
 
-test('commercial pricing publishes only the approved two options and preserves IP ownership boundary', () => {
+test('commercial pricing publishes buyer-specific offer terms without stale fixed prices and preserves IP ownership boundary', () => {
   const pricing = fs.readFileSync(path.join(__dirname, '..', 'web', 'pricing.html'), 'utf8');
-  assert.match(pricing, /US\$2,000/);
-  assert.match(pricing, /US\$6,000/);
+  assert.match(pricing, /No public fixed list price is published/);
+  assert.match(pricing, /Buyer-specific written quote/);
+  assert.doesNotMatch(pricing, /US\\$\\s?\\d|15,000|6,000|3,000|2,000/);
   assert.match(pricing, /resale and sublicensing rights/i);
   assert.match(pricing, /Neither option transfers ownership/i);
   assert.doesNotMatch(pricing, /\[(?:ENTITY_LEGAL_NAME|PRICE|CURRENCY|UPDATE_DATE)\]/);
 });
 
-test('release proof distinguishes published price options from buyer-executed license', () => {
+test('release proof contains no stale list prices and distinguishes buyer-executed license', () => {
   const proof = fs.readFileSync(path.join(__dirname, '..', 'web', 'verify', 'release.html'), 'utf8');
-  assert.match(proof, /US\$2,000/);
-  assert.match(proof, /US\$6,000/);
+  assert.match(proof, /no public fixed list price/i);
+  assert.doesNotMatch(proof, /US\\$\\s?\\d|15,000|6,000|3,000|2,000/);
   assert.match(proof, /NOT YET EXECUTED — BUYER SCHEDULE REQUIRED/);
   assert.match(proof, /NO LICENSE GRANT is effective merely by publication/);
 });
