@@ -204,6 +204,10 @@ const report = {
   failedRounds: rounds.filter(x => x.status === 'FAIL').length,
   status: rounds.length === 4 && rounds.every(x => x.status === 'PASS') ? 'PASS' : 'FAIL',
   localeFiles: 101,
+  sourceLocales: 1,
+  machineDraftTranslations: 100,
+  englishFallbackLocales: 0,
+  nativeSpeakerReviewedLocales: 0,
   productionQualifiedLocales: 0,
   rounds
 };
