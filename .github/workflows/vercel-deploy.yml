@@ -960,9 +960,9 @@ jobs:
         run: node scripts/production-candidate-environment.js publish
 
       - name: Load dedicated release HMAC key from GitHub production environment secret
-        if: \${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
         env:
-          OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: \${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}
+          OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: ${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}
         run: |
           set -euo pipefail
           node <<'NODE'
