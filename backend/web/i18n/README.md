@@ -16,7 +16,7 @@ The locale selector is wired into the Contact Center runtime. The interface-lang
 - Human review: optional, only when requested by the customer.
 - The 100 translated locales are officially adopted in the runtime catalogue; customer-requested human review is optional.
 
-A selectable locale is not a claim that its wording has been approved, that speech recognition/synthesis works, or that the entire OpsCore application is translated. This 101-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
+Official adoption means the locale is enabled and maintained in the Contact Center catalogue. The two-word machine-translation disclosure remains visible; customer-requested human review is optional. ASR/TTS provider acceptance is independent. This 101-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
 
 Nine previously flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdrawn from the runtime catalogue and locale resource directory pending complete linguistic remediation and native-speaker review. Their source history remains in Git; they are not selectable by the runtime.
 
@@ -26,14 +26,14 @@ The reproducible CI command `npm run contact-center:i18n:forensic` writes `backe
 
 1. Inventory, strict JSON parse, and duplicate-key scan for all 101 locale files.
 2. Exact key-set, non-empty value, and placeholder parity against the English source.
-3. Locale-code parity across resource files, server catalogue, loader allow-list, manifest, and provenance register; reconcile the 1/100/4 coverage counts.
+3. Locale-code parity across resource files, server catalogue, loader allow-list, manifest, and provenance register; reconcile the 1/100/0 coverage counts.
 4. Runtime notice wiring and safety: loader ordering, visible notice selector, `textContent` rendering, no `innerHTML =` assignment in the locale loader, and required runtime test files.
 
 The buyer should consider the four-round forensic/structural audit passed only when the generated report says `status: PASS` and `passedRounds: 4` for the exact delivered commit. The audit validates file integrity and integration safety; it does **not** validate the linguistic meaning of every translation.
 
 ## Prominent translation notice
 
-The interface notice says that these are AI/machine translations that passed four structural/integrity checks but are available now; human review is optional when requested by the customer. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “101 production-qualified languages.”
+Each translated language displays the concise two-word disclosure “ترجمة آلية” in Arabic or its localized equivalent. This accurately identifies machine translation without suggesting native-speaker review.
 
 ## Reproducible checks
 
