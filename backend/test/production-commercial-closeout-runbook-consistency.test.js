@@ -129,12 +129,12 @@ test('Runtime locale availability and qualification matrix match the 100 transla
   assert.equal(languageQualificationRows.length, 101);
   for (const row of languageQualificationRows) {
     const fields = row.split(',');
-    assert.equal(String(fields[4] || '').replaceAll('"', ''), 'planned_not_qualified');
+    assert.ok(['registered_machine_draft', 'source_locale'].includes(String(fields[4] || '').replaceAll('"', '')));
     assert.equal(String(fields[8] || '').replaceAll('"', ''), 'not_run');
   }
   assert.match(currentCloseoutRunbook, /101 selectable locales/);
   assert.match(currentCloseoutRunbook, /101 qualification rows/);
-  assert.match(buyerResiduals, /105 selectable locales/);
+  assert.match(buyerResiduals, /101 selectable locales/);
   assert.match(buyerResiduals, /qualification matrix.*101 rows/);
   assert.doesNotMatch(buyerResiduals, /114 locales are listed; 109 are machine-assisted/);
 });
