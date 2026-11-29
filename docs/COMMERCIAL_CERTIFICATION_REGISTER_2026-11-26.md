@@ -1,3 +1,5 @@
+> **Historical evidence snapshot — superseded for Contact Center language counts on 2026-11-29.** This register records an earlier 105-locale runtime state and pre-change qualification status. Current runtime scope is 101 locales (1 English source + 100 machine-assisted drafts); current-branch validation is pending CI. Do not reuse the historical language totals or forensic result as current evidence. All other run identities and findings remain historical to their stated commit/run.
+
 # OpsCore — Compliance Readiness & Current Evidence Register
 
 **Register update date:** 2026-11-26  
