@@ -17,63 +17,110 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ops-delete-named-neon-branches-production
+  cancel-in-progress: false
+
 jobs:
   delete:
-    if: ${{ github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'DELETE_TWO_VALUELESS_NEON_BRANCHES' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'DELETE_TWO_VALUELESS_NEON_BRANCHES' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - name: Delete exactly two named non-primary branches
+      - name: Preflight and delete exactly two explicitly named ephemeral branches
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           ID1: ${{ github.event.inputs.branch_id_1 }}
           NAME1: ${{ github.event.inputs.expected_name_1 }}
           ID2: ${{ github.event.inputs.branch_id_2 }}
           NAME2: ${{ github.event.inputs.expected_name_2 }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
           python3 <<'PY'
-          import json, os, re, urllib.request, urllib.error
-          key=os.environ["NEON_API_KEY"]
+          import json, os, re, time, urllib.request, urllib.error
+          key=str(os.environ.get("NEON_API_KEY") or "").strip()
           project="summer-leaf-18448271"
-          never={"br-proud-salad-bcshhdap"}  # primary only — stale proof branches may be replaced
-          targets=[(os.environ["ID1"].strip(), os.environ["NAME1"].strip()), (os.environ["ID2"].strip(), os.environ["NAME2"].strip())]
+          never={
+            "br-proud-salad-bcshhdap", "br-hidden-bird-bckz8qgt",
+            "br-summer-resonance-bceigjta", "br-muddy-lake-bckrn7md",
+            "br-damp-star-bclcgf7a", "br-tiny-truth-bcv92n8t",
+            "br-solitary-dew-bcirgkpe", "br-billowing-fog-bcjo8m7h"
+          }
+          allowed_prefixes=("tmp-", "test-accept-", "ephemeral-")
+          protected_markers=(
+            "prod", "production", "restore", "recovery", "snapshot", "migration",
+            "signed", "commercial", "preview", "catalog", "release", "handoff",
+            "backup", "vercel", "digital-twin", "gis", "crm"
+          )
+          if os.environ.get("GITHUB_EVENT_NAME")!="workflow_dispatch" or os.environ.get("GITHUB_REF")!="refs/heads/main":
+            raise SystemExit("NEON_DELETE_MAIN_MANUAL_DISPATCH_REQUIRED")
+          if not key:
+            raise SystemExit("NEON_API_KEY_REQUIRED")
+          targets=[
+            (os.environ["ID1"].strip(), os.environ["NAME1"].strip()),
+            (os.environ["ID2"].strip(), os.environ["NAME2"].strip())
+          ]
+          ids=[item[0] for item in targets]
+          if len(set(ids))!=2:
+            raise SystemExit("NEON_DELETE_TARGET_IDS_MUST_BE_DISTINCT")
+          for branch_id, expected_name in targets:
+            if not re.fullmatch(r"br-[a-z0-9-]{8,80}", branch_id) or not expected_name:
+              raise SystemExit("NEON_DELETE_EXACT_ID_AND_NAME_REQUIRED")
           def api(method, path):
-            req=urllib.request.Request(f"https://console.neon.tech/api/v2/projects/{project}{path}", method=method,
-              headers={"Authorization":f"Bearer {key}","Accept":"application/json"})
+            req=urllib.request.Request(
+              f"https://console.neon.tech/api/v2/projects/{project}{path}",
+              method=method,
+              headers={"Authorization":f"Bearer {key}","Accept":"application/json"}
+            )
             try:
-              with urllib.request.urlopen(req, timeout=30) as r:
-                raw=r.read().decode() or "{}"
-                return r.status, json.loads(raw) if raw.strip() else {}
-            except urllib.error.HTTPError as e:
-              return e.code, json.loads(e.read().decode() or "{}")
-          _, inv=api("GET","/branches?limit=100")
-          by_id={b.get("id"):b for b in (inv.get("branches") or [])}
-          for bid, expected in targets:
-            if not re.fullmatch(r"br-[a-z0-9-]{8,80}", bid):
-              raise SystemExit("BAD_ID "+bid)
-            if bid in never:
-              raise SystemExit("NEVER_DELETE "+bid)
-            b=by_id.get(bid)
-            if not b:
-              raise SystemExit("NOT_FOUND "+bid)
-            if b.get("primary") or b.get("protected") or b.get("default"):
-              raise SystemExit("PROTECTED "+bid)
-            actual=str(b.get("name") or "").strip()
-            if actual != expected:
-              raise SystemExit(f"NAME_MISMATCH {bid} {actual!r}!={expected!r}")
-            st,body=api("DELETE", f"/branches/{bid}")
-            print("delete_http", bid, actual, st, json.dumps(body)[:300])
-            if st not in (200,202,204):
-              raise SystemExit("DELETE_FAILED "+bid)
-            import time
+              with urllib.request.urlopen(req, timeout=30) as response:
+                raw=response.read().decode() or "{}"
+                return response.status, json.loads(raw) if raw.strip() else {}
+            except urllib.error.HTTPError as error:
+              raw=error.read().decode(errors="replace")
+              try: body=json.loads(raw) if raw.strip() else {}
+              except json.JSONDecodeError: body={"detail":raw[:200]}
+              return error.code, body
+          status, inventory=api("GET","/branches?limit=100")
+          if status!=200:
+            raise SystemExit("NEON_BRANCH_INVENTORY_FAILED")
+          branches=inventory.get("branches") or []
+          by_id={b.get("id"):b for b in branches}
+          validated=[]
+          # Validate BOTH targets before issuing the first destructive request.
+          for branch_id, expected_name in targets:
+            if branch_id in never:
+              raise SystemExit("NEON_DELETE_TARGET_IS_KEEP_LIST:"+branch_id)
+            item=by_id.get(branch_id)
+            if not item:
+              raise SystemExit("NEON_DELETE_TARGET_NOT_FOUND:"+branch_id)
+            actual=str(item.get("name") or "").strip()
+            normalized=actual.lower()
+            if actual!=expected_name:
+              raise SystemExit("NEON_DELETE_NAME_MISMATCH:"+branch_id)
+            if item.get("primary") or item.get("default") or item.get("protected"):
+              raise SystemExit("NEON_DELETE_TARGET_PROTECTED:"+branch_id)
+            if not normalized.startswith(allowed_prefixes):
+              raise SystemExit("NEON_DELETE_TARGET_NOT_EPHEMERAL:"+branch_id)
+            if any(marker in normalized for marker in protected_markers):
+              raise SystemExit("NEON_DELETE_TARGET_PROTECTED_NAME:"+branch_id)
+            validated.append((branch_id,actual))
+          print("NEON_DELETE_PREFLIGHT=PASS targets=2")
+          for branch_id, name in validated:
+            status, body=api("DELETE",f"/branches/{branch_id}")
+            print("delete_http",branch_id,name,status)
+            if status not in (200,202,204):
+              raise SystemExit("NEON_DELETE_FAILED:"+branch_id)
             time.sleep(2)
-          _, inv2=api("GET","/branches?limit=100")
-          left={b.get("id") for b in (inv2.get("branches") or [])}
-          for bid,_ in targets:
-            if bid in left:
-              raise SystemExit("STILL_PRESENT "+bid)
-            print("verified_deleted", bid)
-          print("branch_count_after", len(left))
-          for b in inv2.get("branches") or []:
-            print("branch", b.get("id"), b.get("name"), "primary="+str(b.get("primary")))
+          status, refreshed=api("GET","/branches?limit=100")
+          if status!=200:
+            raise SystemExit("NEON_DELETE_POSTCHECK_INVENTORY_FAILED")
+          remaining={b.get("id") for b in (refreshed.get("branches") or [])}
+          for branch_id,_ in validated:
+            if branch_id in remaining:
+              raise SystemExit("NEON_DELETE_POSTCHECK_FAILED:"+branch_id)
+            print("verified_deleted",branch_id)
+          print("branch_count_after",len(remaining))
           PY
