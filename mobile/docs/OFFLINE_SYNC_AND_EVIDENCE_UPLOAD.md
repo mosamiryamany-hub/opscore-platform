@@ -36,6 +36,10 @@ If network or process failure occurs during upload, the encrypted evidence stays
 - Browser PWA offline behavior is a separate public read-only shell and does not queue authenticated browser writes or attachments.
 - CI/source tests do not substitute for physical-device proof of process termination/restart, network handoff, credential expiry, same-identity reauthentication, cross-organization isolation, or camera/gallery uploads.
 
+## Conflict review
+
+The native Sync Center lists open server conflicts using only the conflict ID, operation, entity ID, client event ID and error code; it does not render the original stored mutation payload. The operator may explicitly acknowledge a conflict or request a server retry where the backend allows it. Server idempotency conflicts are never retryable. This UI does not perform a local-vs-server data merge; conflicts requiring a merge remain blocked for governed server-side/manual reconciliation.
+
 ## Required device acceptance
 
 1. Begin a multi-chunk upload, interrupt the network after at least one accepted chunk, restart the app, and verify repeated chunks are acknowledged without duplication.
