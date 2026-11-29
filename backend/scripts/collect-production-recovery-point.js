@@ -488,10 +488,12 @@ async function main() {
 
     // Measure the first clone completely and verify its deletion before allocating
     // the second clone. This is the key single-free-slot capacity invariant.
+    const referenceMaterializationStartedAt = Date.now();
     const referenceCreatedResponse = await createTemporaryBranch(projectId, reference.name, parentBranchId, targetTimestampUtc);
     reference.id = referenceCreatedResponse.id;
     referenceCreated = true;
     referenceBranch = await waitForBranch(projectId, reference);
+    const referenceMaterializationDurationMs = Date.now() - referenceMaterializationStartedAt;
     const referenceSnapshot = await inspectBranch(reference);
     identity = referenceSnapshot.identity;
     referenceCatalog = referenceSnapshot.catalog;
@@ -506,19 +508,23 @@ async function main() {
     }
 
     // Create the second clone only after the reference clone is confirmed absent.
+    const recoveryMaterializationStartedAt = Date.now();
     const recoveryCreatedResponse = await createTemporaryBranch(projectId, recovery.name, parentBranchId, targetTimestampUtc);
     recovery.id = recoveryCreatedResponse.id;
     recoveryCreated = true;
     recoveryBranch = await waitForBranch(projectId, recovery);
+    const recoveryMaterializationDurationMs = Date.now() - recoveryMaterializationStartedAt;
+    restoreCompletedAt = new Date().toISOString();
+    restoreDurationMs = referenceMaterializationDurationMs + recoveryMaterializationDurationMs;
+    targetPointAgeAtCompletionMs = Date.parse(restoreCompletedAt) - Date.parse(targetTimestampUtc);
     const recoverySnapshot = await inspectBranch(recovery);
     recoveryCatalog = recoverySnapshot.catalog;
     recoveryManifest = recoverySnapshot.manifest;
     recoveryPolicyTableCount = recoverySnapshot.policyTableCount;
 
-    restoreCompletedAt = new Date().toISOString();
-    restoreDurationMs = Date.parse(restoreCompletedAt) - Date.parse(restoreStartedAt);
-    targetPointAgeAtCompletionMs = Date.parse(restoreCompletedAt) - Date.parse(targetTimestampUtc);
-    if (!Number.isSafeInteger(restoreDurationMs) || restoreDurationMs < 0
+    if (!Number.isSafeInteger(referenceMaterializationDurationMs) || referenceMaterializationDurationMs < 0
+        || !Number.isSafeInteger(recoveryMaterializationDurationMs) || recoveryMaterializationDurationMs < 0
+        || !Number.isSafeInteger(restoreDurationMs) || restoreDurationMs < 0
         || !Number.isSafeInteger(targetPointAgeAtCompletionMs) || targetPointAgeAtCompletionMs < 0) {
       throw new Error('PITR_RESTORE_TIMING_INVALID');
     }
@@ -718,6 +724,8 @@ async function main() {
       restoreStartedAt,
       restoreCompletedAt,
       restoreDurationMs,
+      referenceMaterializationDurationMs,
+      recoveryMaterializationDurationMs,
       targetPointAgeAtCompletionMs,
       restoredBranchId: reference.id,
       comparisonBranchId: recovery.id,
