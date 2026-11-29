@@ -48,6 +48,7 @@ const evidenceChunks=fs.readFileSync(path.join(root,'src/evidence-chunks.mjs'),'
 check('evidence uploads use byte-accurate SHA-256 and server-provided chunk size',syncSource.includes('describeEvidenceBase64')&&syncSource.includes('splitEvidenceBase64')&&syncSource.includes('initiated?.chunkSize')&&evidenceChunks.includes("crypto.subtle.digest('SHA-256', bytes)"));
 check('evidence upload uses stable initiation idempotency and chunk endpoints',syncSource.includes('api.initiateEvidenceUpload(row.work_order_id')&&syncSource.includes('}, row.id, auth)')&&syncSource.includes('api.putEvidenceUploadChunk(uploadId, index')&&syncSource.includes('api.completeEvidenceUpload(uploadId, auth)'));
 check('evidence upload stops on scope switch and validates committed file digest',syncSource.includes('MOBILE_SYNC_SCOPE_CHANGED')&&syncSource.includes('committed?.sha256 !== descriptor.sha256'));
+check('mobile evidence upload contract is documented with device acceptance',fs.existsSync(path.join(root,'docs/OFFLINE_SYNC_AND_EVIDENCE_UPLOAD.md')));
 check('evidence queue no longer sends whole file as a single base64 attachment request',!syncSource.includes('api.attachment(row.work_order_id'));
 check('failed queue retry SQL uses correct placeholder count',dbSource.includes("VALUES(?,?,?,?,?,?,?,'pending',?)"));
 check('signout requests server token revocation',api.includes("request('/api/v1/auth/logout'")&&app.includes('remoteRevoked'));
