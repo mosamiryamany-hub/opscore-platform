@@ -1,4 +1,5 @@
 import { toSpatialFeatureCollection } from './dispatcher-map-geojson.mjs';
+import { buildViewportQueries } from './dispatcher-map-viewport.mjs';
 let maplibregl = null;
 
 const $ = id => document.getElementById(id);
@@ -294,41 +295,50 @@ function updateMapPoints() {
 }
 
 
-function currentViewportQuery() {
+function currentViewportQueries() {
   if (!state.map) return null;
-  const bounds = state.map.getBounds();
-  const west = bounds.getWest();
-  const south = Math.max(-90, bounds.getSouth());
-  const east = bounds.getEast();
-  const north = Math.min(90, bounds.getNorth());
-  if (![west, south, east, north].every(Number.isFinite) || west < -180 || east > 180 || west >= east || south >= north) return null;
-  return new URLSearchParams({
-    west: String(west), south: String(south), east: String(east), north: String(north), limit: '1000'
-  });
+  return buildViewportQueries(state.map.getBounds());
 }
 
 async function refreshSpatialFeatures() {
   if (!state.map || !state.spatialSourceReady) return;
-  const query = currentViewportQuery();
-  if (!query) {
+  const queries = currentViewportQueries();
+  if (!queries?.length) {
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = 'GIS viewport unavailable';
-    message('The current map crosses the antimeridian or has no valid geographic viewport; the GIS API does not accept split-envelope requests yet.', 'warning');
+    message('The current map does not have a valid geographic viewport.', 'warning');
     return;
   }
   const sequence = ++state.viewportSequence;
   try {
-    state.viewportRequestCount += 1;
-    const data = await request('/api/v1/map/viewport?' + query.toString());
+    state.viewportRequestCount += queries.length;
+    const responses = await Promise.all(
+      queries.map(query => request('/api/v1/map/viewport?' + query.toString()))
+    );
     if (sequence !== state.viewportSequence) return;
     state.lastAppliedViewportSequence = sequence;
-    state.spatialFeatures = toSpatialFeatureCollection(data.spatialFeatures);
+
+    // Each antimeridian half is independently tenant-authorized by the server.
+    // Deduplicate the merged rows by their stable server feature ID and preserve
+    // the global 1,000-feature ceiling across both requests.
+    const rows = responses.flatMap(data => Array.isArray(data?.spatialFeatures) ? data.spatialFeatures : []);
+    const seenFeatureIds = new Set();
+    const boundedRows = [];
+    for (const row of rows) {
+      const rawId = row?.id ?? row?.featureId;
+      const featureId = rawId == null ? '' : String(rawId);
+      if (featureId && seenFeatureIds.has(featureId)) continue;
+      if (featureId) seenFeatureIds.add(featureId);
+      boundedRows.push(row);
+      if (boundedRows.length >= 1000) break;
+    }
+    state.spatialFeatures = toSpatialFeatureCollection(boundedRows);
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
     const count = state.spatialFeatures.features.length;
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = count + ' authorized GIS features';
-    if (data.spatialFeatures === undefined) {
+    if (responses.every(data => data?.spatialFeatures === undefined)) {
       message('Technician check-ins are loaded. The signed GIS feature layer is not enabled for this deployment.', 'neutral');
     } else {
       message(count
