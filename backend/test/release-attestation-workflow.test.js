@@ -26,7 +26,7 @@ test('production release HMAC key is sourced from the GitHub production environm
 
 test('release key loader fails closed and does not remove the production PITR evidence gate', () => {
   const section = sectionAfter(workflow, 'Load dedicated release HMAC key from GitHub production environment secret');
-  assert.ok(section.includes(String.raw`if (value.length < 32 || /[\\r\\n]/.test(value))`));
+  assert.ok(section.includes(String.raw`if (value.length < 32 || /[\r\n]/.test(value))`));
   assert.ok(workflow.includes('Verify collector-produced full-data PITR evidence before embed'));
 });
 
