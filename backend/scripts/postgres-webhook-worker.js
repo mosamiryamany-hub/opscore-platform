@@ -4,6 +4,7 @@
 const crypto = require('node:crypto');
 const { createPostgresPool } = require('../src/adapters/postgres');
 const { createSignedRlsSessionContext } = require('../src/signed-tenant-context');
+const { webhookIdempotencyKey } = require('../src/webhook-idempotency');
 const { decryptSecret, hmacSha256, validateWebhookUrl, resolvePublicWebhookHost, httpsPostPinned } = require('../src/security');
 
 const ORG = String(process.env.OPSC_WEBHOOK_WORKER_ORGANIZATION_ID || '').trim();
@@ -171,7 +172,8 @@ async function deliver(delivery) {
       'x-opscore-signature': signature,
       'x-opscore-timestamp': String(timestamp),
       'x-opscore-event': delivery.event_type,
-      'x-opscore-delivery': delivery.id
+      'x-opscore-delivery': delivery.id,
+      'idempotency-key': webhookIdempotencyKey(ORG, delivery.id)
     }, address, 10000);
     const result = classifyResponse(response.statusCode);
     if (result === 'delivered') return finish(delivery, 'delivered', { responseCode: response.statusCode });
