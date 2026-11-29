@@ -960,23 +960,70 @@ jobs:
         run: node scripts/production-candidate-environment.js publish
 
       - name: Load dedicated release HMAC key from GitHub production environment secret
-        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        if: \${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
         env:
-          OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: ${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}
+          OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: \${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}
         run: |
           set -euo pipefail
           node <<'NODE'
           const fs = require('node:fs');
           const value = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '').trim();
-          if (value.length < 32 || /[\\r\\n]/.test(value)) {
+          if (value.length < 32 || /[\r\n]/.test(value)) {
             throw new Error('RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID');
           }
           if (!process.env.GITHUB_ENV) throw new Error('GITHUB_ENV_REQUIRED');
-          process.stdout.write('::add-mask::' + value + '\\n');
+          process.stdout.write('::add-mask::' + value + '\n');
           fs.appendFileSync(process.env.GITHUB_ENV,
-            'OPSC_RELEASE_PACKAGE_ATTESTATION_KEY=' + value + '\\n',
+            'OPSC_RELEASE_PACKAGE_ATTESTATION_KEY=' + value + '\n',
             { mode: 0o600 });
-          process.stdout.write('RELEASE_ARCHIVE_HMAC_KEY_SOURCE=GITHUB_PRODUCTION_ENVIRONMENT_SECRET\\n');
+          process.stdout.write('RELEASE_ARCHIVE_HMAC_KEY_SOURCE=GITHUB_PRODUCTION_ENVIRONMENT_SECRET\n');
+          NODE
+
+      - name: Verify collector-produced full-data PITR evidence before embed
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          OPSC_EXPECTED_COMMIT: ${{ github.sha }}
+          OPSC_EXPECTED_PIPELINE_ID: ${{ github.run_id }}
+          OPSC_EXPECTED_PROBE_DEPLOYMENT_ID: ${{ steps.candidate_deployment.outputs.id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const file = 'backend/docs/verification/PRODUCTION_NATIVE_PITR_EVIDENCE.json';
+          if (!fs.existsSync(file)) throw new Error('FULL_DATA_PITR_EVIDENCE_MISSING');
+          const evidence = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const expectedCommit = String(process.env.OPSC_EXPECTED_COMMIT || '').toLowerCase();
+          const expectedPipeline = String(process.env.OPSC_EXPECTED_PIPELINE_ID || '');
+          const expectedDeployment = String(process.env.OPSC_EXPECTED_PROBE_DEPLOYMENT_ID || '');
+          const { evidenceSha256, ...payload } = evidence;
+          const computed = crypto.createHash('sha256').update(JSON.stringify(payload), 'utf8').digest('hex');
+          if (evidence.schemaVersion !== 'opscore.production-native-pitr.v2' ||
+              evidence.status !== 'PASS' ||
+              evidence.environment !== 'production' ||
+              evidence.verificationScope !== 'production-root-historical-branch-full-data-content-hash-and-rls-match' ||
+              evidence.sourceCommit !== expectedCommit ||
+              String(evidence.pipelineId || '') !== expectedPipeline ||
+              String(evidence.deploymentId || '') !== expectedDeployment ||
+              evidence.sourceBranchId !== 'br-proud-salad-bcshhdap' ||
+              evidence.cleanup?.status !== 'PASS' ||
+              evidence.cleanup?.restoredBranchDeleted !== true ||
+              evidence.cleanup?.comparisonBranchDeleted !== true ||
+              !/^[a-f0-9]{64}$/.test(String(evidenceSha256 || '')) ||
+              evidenceSha256 !== computed ||
+              evidence.contentIntegrity?.status !== 'PASS' ||
+              evidence.contentIntegrity?.algorithm !== 'SHA-256' ||
+              Number(evidence.contentIntegrity?.tableCountCompared) < 130 ||
+              Number(evidence.contentIntegrity?.mismatchCount) !== 0 ||
+              Number(evidence.contentIntegrity?.rowsCompared) <= 0 ||
+              JSON.stringify(evidence.contentIntegrity?.rlsExceptionTables || []) !== JSON.stringify(['spatial_ref_sys']) ||
+              Number(evidence.contentIntegrity?.rlsPolicyTableCount) < 135 ||
+              Number(evidence.contentIntegrity?.rlsPolicyMismatchCount) !== 0 ||
+              Number(evidence.contentIntegrity?.forceRlsMismatchCount) !== 0) {
+            throw new Error('FULL_DATA_PITR_EVIDENCE_NOT_EXACT_OR_NOT_VERIFIED');
+          }
+          fs.copyFileSync(file, 'backend/src/embedded-evidence/PRODUCTION_NATIVE_PITR_EVIDENCE.json');
+          console.log('FULL_DATA_PITR_EVIDENCE=PASS schema=v2 tables=' + evidence.contentIntegrity.tableCountCompared);
           NODE
 
       - name: Materialize signed package attestation for embed
