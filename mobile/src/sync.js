@@ -115,6 +115,12 @@ async function flushEvidenceQueue(scope, auth) {
       await evidenceSetStatus(row.id, 'committed', null, scope);
       sent += 1;
     } catch (error) {
+      // A scope switch is not an upload failure. Leave the old identity's row
+      // untouched so it can resume only after that same identity signs in again.
+      if (error?.message === 'MOBILE_SYNC_SCOPE_CHANGED') {
+        remaining += rows.length - sent - failed - remaining;
+        break;
+      }
       // Stop at the first authorization boundary. Keep every unsent attachment
       // encrypted and queued; do not retry the same expired/forbidden credential.
       if (await recordAccessGate(error, scope)) throw error;
