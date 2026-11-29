@@ -163,6 +163,6 @@ test('every one of the 101 locales loads, carries a localized machine notice or 
     const active = await harness.window.OpsCoreI18n.setLocale(entry.code);
     assert.equal(active, entry.code);
     assert.equal(harness.html.dir, entry.dir, `${entry.code} direction`);
-    assert.ok(harness.window.OpsCoreI18n.machineNotice(entry.code).length > 0 && !/[—–]/.test(machineNotice(entry.code)), `${entry.code} notice`);
+    const notice = harness.window.OpsCoreI18n.machineNotice(entry.code);\n    if (entry.code === 'en') assert.equal(notice, '');\n    else { assert.ok(notice.length > 0 && !/[—–]/.test(notice), `${entry.code} notice`); assert.equal(notice.trim().split(/\\s+/).length, 2, `${entry.code} concise notice`); }\n    if (entry.code === 'ar') assert.equal(notice, 'ترجمة آلية');
   }
 });
