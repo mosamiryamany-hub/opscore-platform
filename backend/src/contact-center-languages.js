@@ -6,7 +6,7 @@
  * 100 machine-translated target languages plus the English source, sector-neutral field operations (utilities, facilities,
  * logistics, maintenance, telecom, construction - not one vertical only).
  * Registration in this catalogue is a *rollout target*, NOT provider
- * certification: every locale stays machine-assisted and unverified until text,
+ * certification: the English locale is the source; the other 100 locales remain machine-assisted drafts until text,
  * ASR, TTS, accent and escalation acceptance tests pass with a native reviewer.
  *
  * Codes that are not ISO 639-1 keep their ISO 639-3 / BCP-47 subtags and are
@@ -153,7 +153,7 @@ function summary() {
     qualifiedForProduction: 0,
     translationProvenance: 'machine_assisted_draft',
     nativeReviewStatus: 'not_native_reviewed',
-    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. Every language is a machine-assisted draft and must pass provider-specific acceptance tests with a native reviewer before being advertised as production-supported.'
+    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. The 100 translated locales are machine-assisted drafts and must pass provider-specific acceptance tests with a native reviewer before being advertised as production-supported; English is the source locale.'
   };
 }
 
