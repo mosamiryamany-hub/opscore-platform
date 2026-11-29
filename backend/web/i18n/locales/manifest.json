@@ -701,7 +701,7 @@
       "status": "machine_draft"
     },
     {
-      "code": "zh",
+      "code": "zh-Hans",
       "englishName": "Chinese (Simplified)",
       "nativeName": "简体中文",
       "dir": "ltr",
