@@ -35,6 +35,7 @@ check('sync replay is held while auth or forbidden gate is set',syncSource.inclu
 check('auth gate clears only after same user and organization are verified',dbSource.includes('LOCAL_SYNC_AUTH_GATE_REQUIRES_VERIFIED_IDENTITY')&&app.includes('m?.user?.id')&&app.includes('m?.organization?.id')&&app.includes('clearSyncAuthRequired'));
 check('forbidden gate needs explicit operator retry and does not revoke login',dbSource.includes('LOCAL_SYNC_FORBIDDEN_GATE_REQUIRES_EXPLICIT_RETRY')&&app.includes('clearSyncForbidden(undefined,true)')&&app.includes('markSyncForbidden'));
 check('all API 401s trigger centralized app session expiry handling',authExpiredApi.includes('notifyAuthExpired()')&&fs.readFileSync(path.join(root,'src/auth.js'),'utf8').includes('setAuthExpiredHandler'));
+check('login replay handles 403 as signed-in paused Sync Center and preserves queue',app.includes("setAuth(a);setMe({user:a.user,organization:a.organization,role:a.role})")&&app.includes("markSyncForbidden('ACCESS_FORBIDDEN',scope);setScreen('sync')")&&app.includes('The queue was preserved and replay is paused.'));
 check('401/403 do not dead-letter or discard queued evidence',syncSource.includes('if (await recordAccessGate(error, scope)) throw error')&&syncSource.includes('if (!(await recordAccessGate(error, scope)))')&&dbSource.includes('DELETE FROM sync_scope_state'));
 
 const cryptoSource=fs.readFileSync(path.join(root,'src/local-crypto.js'),'utf8');
