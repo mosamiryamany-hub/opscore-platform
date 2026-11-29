@@ -37,7 +37,7 @@ test('browser voice signaling allows only the required OpenAI API origin on Cont
   assert.match(csp, /frame-ancestors 'none'/);
 });
 
-test('commercial pricing publishes only the approved two options and preserves IP ownership boundary', () => {
+test('commercial pricing removes legacy list prices and preserves IP ownership boundary', () => {
   const pricing = fs.readFileSync(path.join(__dirname, '..', 'web', 'pricing.html'), 'utf8');
   assert.match(pricing, /US\$2,000/);
   assert.match(pricing, /US\$6,000/);
@@ -46,7 +46,7 @@ test('commercial pricing publishes only the approved two options and preserves I
   assert.doesNotMatch(pricing, /\[(?:ENTITY_LEGAL_NAME|PRICE|CURRENCY|UPDATE_DATE)\]/);
 });
 
-test('release proof distinguishes published price options from buyer-executed license', () => {
+test('release proof does not publish legacy prices and distinguishes a buyer-executed license', () => {
   const proof = fs.readFileSync(path.join(__dirname, '..', 'web', 'verify', 'release.html'), 'utf8');
   assert.match(proof, /US\$2,000/);
   assert.match(proof, /US\$6,000/);
