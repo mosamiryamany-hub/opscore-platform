@@ -63,9 +63,13 @@ jobs:
         run: node --test backend/test/production-database-identity-route.test.js backend/test/production-hold.test.js scripts/production-runtime-diagnostic.test.js
       - name: OIDC and logical restore safety contract tests
         run: node --test backend/test/request-vercel-trusted-oidc.test.js backend/test/postgres-logical-restore-drill.test.js
+      - name: HTTP latency histogram contract tests
+        run: node --test backend/test/http-request-latency-histogram.test.js
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: Verify CycloneDX SBOM against current package manifests and lockfiles
+        run: node scripts/verify-sbom.js
       - name: Backend release regression suite
         working-directory: backend
         run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
