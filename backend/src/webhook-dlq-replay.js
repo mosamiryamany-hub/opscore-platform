@@ -126,9 +126,9 @@ async function replayDeadLetter(options) {
     // SHA-256 chains canonical audit events for tamper evidence; not a password or credential verifier.
     // codeql[js/insufficient-password-hash]
 
-    const eventHash = crypto.createHash('sha256')
+    const eventHash = crypto.createHash('sha256') // lgtm[js/insufficient-password-hash]
       .update(previousHash + auditCanonical(event))
-      .digest('hex'); // lgtm[js/insufficient-password-hash]
+      .digest('hex');
     await client.query(
       'INSERT INTO public.audit_log ' +
       '(id, organization_id, actor_user_id, action, resource_type, resource_id, metadata_json, created_at, previous_hash, event_hash) ' +
