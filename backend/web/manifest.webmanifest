@@ -8,7 +8,7 @@
   "orientation": "any",
   "background_color": "#07111f",
   "theme_color": "#07111f",
-  "description": "OpsCore operational field-service console. Online access is required for private records and actions.",
+  "description": "Offline access is limited to the public command-fabric shell. Authenticated records, maps, API actions and attachments require a connection; encrypted field queue is provided by the mobile app.",
   "icons": [
     {
       "src": "/icons/opscore-mark.svg",
