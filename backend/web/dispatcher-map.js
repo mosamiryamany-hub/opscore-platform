@@ -1,5 +1,5 @@
 import { toSpatialFeatureCollection } from './dispatcher-map-geojson.mjs';
-import { buildViewportQueries } from './dispatcher-map-viewport.mjs';
+import { buildViewportQueries, mergeViewportFeatureRows } from './dispatcher-map-viewport.mjs';
 let maplibregl = null;
 
 const $ = id => document.getElementById(id);
@@ -302,14 +302,19 @@ function currentViewportQueries() {
 
 async function refreshSpatialFeatures() {
   if (!state.map || !state.spatialSourceReady) return;
+  // Advance the sequence before validating the new bounds so a pending response
+  // for the previous viewport can never repopulate an invalid/currently stale view.
+  const sequence = ++state.viewportSequence;
   const queries = currentViewportQueries();
   if (!queries?.length) {
+    state.spatialFeatures = { type: 'FeatureCollection', features: [] };
+    const source = state.map.getSource('tenant-spatial-features');
+    if (source) source.setData(state.spatialFeatures);
     const countNode = $('spatialFeatureCount');
     if (countNode) countNode.textContent = 'GIS viewport unavailable';
     message('The current map does not have a valid geographic viewport.', 'warning');
     return;
   }
-  const sequence = ++state.viewportSequence;
   try {
     state.viewportRequestCount += queries.length;
     const responses = await Promise.all(
@@ -319,19 +324,8 @@ async function refreshSpatialFeatures() {
     state.lastAppliedViewportSequence = sequence;
 
     // Each antimeridian half is independently tenant-authorized by the server.
-    // Deduplicate the merged rows by their stable server feature ID and preserve
-    // the global 1,000-feature ceiling across both requests.
-    const rows = responses.flatMap(data => Array.isArray(data?.spatialFeatures) ? data.spatialFeatures : []);
-    const seenFeatureIds = new Set();
-    const boundedRows = [];
-    for (const row of rows) {
-      const rawId = row?.id ?? row?.featureId;
-      const featureId = rawId == null ? '' : String(rawId);
-      if (featureId && seenFeatureIds.has(featureId)) continue;
-      if (featureId) seenFeatureIds.add(featureId);
-      boundedRows.push(row);
-      if (boundedRows.length >= 1000) break;
-    }
+    // Stable feature IDs are deduplicated and the global cap is retained.
+    const boundedRows = mergeViewportFeatureRows(responses, 1000);
     state.spatialFeatures = toSpatialFeatureCollection(boundedRows);
     const source = state.map.getSource('tenant-spatial-features');
     if (source) source.setData(state.spatialFeatures);
