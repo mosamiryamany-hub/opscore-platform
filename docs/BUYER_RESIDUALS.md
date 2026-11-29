@@ -1,4 +1,4 @@
-# Buyer and seller residuals — reconciled 2026-11-23
+# Operational acceptance and ownership boundaries — reconciled 2026-11-23
 
 **Neon/Production ledger register reconciled 2026-11-22** by a read-only ledger query; every figure carried from that register below is labelled with its read date and was not silently promoted to a 2026-11-23 measurement.
 
@@ -88,7 +88,7 @@ These paths are currently absent on the live domain and are open gates: `/terms`
 
 ## Closeout decision
 
-**OPEN / HOLD for Production qualification.** Historical PR, commit and deployment references above are not current status evidence. For every release decision, resolve the latest exact main commit and its own Secure Release artifact, OpsCore CI run, Vercel/PostgreSQL acceptance run, and any Production-bound acceptance evidence. A passing source/isolated-PostgreSQL workflow does not establish public Production deployment, Neon PITR/restore/RPO/RTO, public/legal page availability or full managed-WAF policy. Buyer residuals remain separate: licensed maps/road routing, licensed telephony/call-center provider account and license, native-speaker review of 0/101 locale resources, production qualification of 0/101 selectable locales, and signed Android/iOS builds, device QA and store release.
+**OPEN / HOLD for Production qualification.** Historical PR, commit and deployment references above are not current status evidence. For every release decision, resolve the latest exact main commit and its own Secure Release artifact, OpsCore CI run, Vercel/PostgreSQL acceptance run, and any Production-bound acceptance evidence. A passing source/isolated-PostgreSQL workflow does not establish public Production deployment, Neon PITR/restore/RPO/RTO, public/legal page availability or full managed-WAF policy. Separately scoped delivery choices remain: licensed maps/road routing, licensed telephony/call-center provider account and license, and signed Android/iOS builds, device QA and store release.
 
  
 ## Latest measured full-site closeout update — 2026-11-23 (supersedes earlier status above)
