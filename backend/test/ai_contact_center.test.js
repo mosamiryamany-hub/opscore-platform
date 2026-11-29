@@ -35,7 +35,11 @@ test('catalog has 101 unique target languages and never claims qualification wit
     assert.equal(cc.getLanguage(code), null, `${code} must not be supported in the 101-locale runtime`);
   }
   assert.deepEqual(summary.duplicateRows,[]);
-  assert.equal(summary.qualifiedForProduction,0);\n  assert.equal(summary.translationProvenance,'machine_translated');\n  assert.equal(summary.nativeReviewStatus,'optional_customer_requested');\n  assert.equal(cc.getLanguage('ar').catalogStatus,'official_machine_translation');\n  assert.equal(cc.getLanguage('en').catalogStatus,'source_locale');
+  assert.equal(summary.qualifiedForProduction,0);
+  assert.equal(summary.translationProvenance,'machine_translated');
+  assert.equal(summary.nativeReviewStatus,'optional_customer_requested');
+  assert.equal(cc.getLanguage('ar').catalogStatus,'official_machine_translation');
+  assert.equal(cc.getLanguage('en').catalogStatus,'source_locale');
   // The active 101-locale manifest uses canonical codes; do not assert legacy
   // catalogue entries that are not shipped or exposed by the UI.
   assert.equal(cc.getLanguage('zh').name,'Mandarin Chinese');
