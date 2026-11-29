@@ -85,8 +85,8 @@ test('per-locale coverage register matches the real English-fallback key set on 
   assert.equal(register.catalogueLanguages, 101);
   assert.deepEqual(register.withdrawnLocales.map(item => item.code).sort(), ['es','hy','ml','ms','my','sr','sw','te','uz']);
   assert.equal(register.locales.en.status, 'source');
-  assert.equal(register.locales.ar.status, 'draft_translation_pending_native_review');
-  assert.equal(register.locales.ff.status, 'draft_translation_pending_native_review');
+  assert.equal(register.locales.ar.status, 'official_machine_translation');
+  assert.equal(register.locales.ff.status, 'official_machine_translation');
   
   assert.deepEqual(register.locales.ar.englishFallbackKeys, []);
   for (const file of localeFiles) {
@@ -106,10 +106,10 @@ test('per-locale coverage register matches the real English-fallback key set on 
   const expectedFallback = Object.values(register.locales).filter(item => item.status === 'english_fallback_pending').length;
   assert.equal(register.summary.englishFallbackLocales, 0);
   assert.equal(expectedFallback, 0);
-  assert.equal(register.summary.draftTranslationLocales, 100);
-  assert.equal(register.summary.draftTranslationLocales + expectedFallback + 1, 101);
+  assert.equal(register.summary.machineTranslatedLocales, 100);
+  assert.equal(register.summary.machineTranslatedLocales + expectedFallback + 1, 101);
   assert.equal(register.summary.catalogue, 101);
-  assert.ok(register.summary.draftTranslationLocaleCodes.length === register.summary.draftTranslationLocales);
+  assert.ok(register.summary.machineTranslatedLocaleCodes.length === register.summary.machineTranslatedLocales);
 });
 
 test('loader canonicalises requested locale case and still resolves RTL direction', async () => {
