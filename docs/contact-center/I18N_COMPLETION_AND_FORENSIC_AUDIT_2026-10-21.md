@@ -1,3 +1,5 @@
+> **Historical snapshot — superseded on 2026-11-29.** This document records the earlier 114-locale state and is retained as audit history. The current runtime catalogue is 101 locales: 100 machine-assisted draft translations plus the English source locale; the four English-fallback locales were removed from runtime selection. See `backend/docs/contact-center/I18N_COMPLETION_REGISTER.json` and the current CI forensic report for current scope. Historical results below must not be read as current counts.
+
 # Contact Center i18n — Completion Pass and Forensic Audit
 
 **Release candidate:** OpsCore FIELD v0.11.62 (integrated package)
