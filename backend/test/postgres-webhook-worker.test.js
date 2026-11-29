@@ -59,3 +59,16 @@ test('worker validates the signed RLS key before starting', () => {
 test('worker configuration rejects malformed tenant identifiers', () => {
   assert.throws(() => policy.validateConfig({ OPSC_WEBHOOK_WORKER_ORGANIZATION_ID: 'bad\norg' }), /WEBHOOK_WORKER_ORGANIZATION_REQUIRED/);
 });
+
+test('actual worker sends the stable tenant-scoped idempotency header', () => {
+  const { webhookIdempotencyKey } = require('../src/webhook-idempotency');
+  const source = fs.readFileSync(path.resolve(__dirname, '../scripts/postgres-webhook-worker.js'), 'utf8');
+  assert.match(source, /'idempotency-key': webhookIdempotencyKey\(ORG, delivery\.id\)/);
+  const first = webhookIdempotencyKey('org_alpha', 'whd_ci_worker_dlq');
+  const retry = webhookIdempotencyKey('org_alpha', 'whd_ci_worker_dlq');
+  const otherTenant = webhookIdempotencyKey('org_beta', 'whd_ci_worker_dlq');
+  assert.equal(first, retry);
+  assert.notEqual(first, otherTenant);
+  assert.match(first, /^[0-9a-f]{64}$/);
+  assert.throws(() => webhookIdempotencyKey('org_alpha', 'bad\\nkey'), /WEBHOOK_IDEMPOTENCY_INPUT_INVALID/);
+});
