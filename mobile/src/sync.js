@@ -4,6 +4,9 @@ import {
   evidencePending,
   evidenceSetStatus,
   getLocalScope,
+  getSyncScopeState,
+  markSyncAuthRequired,
+  markSyncForbidden,
   markError,
   markFailed,
   pending,
@@ -20,7 +23,29 @@ function authScope(auth) {
 
 function retryableUploadError(error) {
   const status = Number(error?.status || 0);
-  return !status || status === 408 || status === 425 || status === 429 || status === 401 || status >= 500;
+  // Authentication and authorization failures are scope gates, never backoff retries.
+  return !status || status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
+function makeScopeGateError(state) {
+  const authRequired = state === 'auth_required';
+  const error = new Error(authRequired ? 'MOBILE_SYNC_AUTH_REQUIRED' : 'MOBILE_SYNC_FORBIDDEN');
+  error.status = authRequired ? 401 : 403;
+  error.code = authRequired ? 'AUTH_REQUIRED' : 'ACCESS_FORBIDDEN';
+  return error;
+}
+
+async function recordAccessGate(error, scope) {
+  const status = Number(error?.status || 0);
+  if (status === 401) {
+    await markSyncAuthRequired('SESSION_EXPIRED', scope);
+    return true;
+  }
+  if (status === 403) {
+    await markSyncForbidden('ACCESS_FORBIDDEN', scope);
+    return true;
+  }
+  return false;
 }
 
 async function flushEvidenceQueue(scope, auth) {
@@ -41,6 +66,9 @@ async function flushEvidenceQueue(scope, auth) {
       await evidenceSetStatus(row.id, 'committed', null, scope);
       sent += 1;
     } catch (error) {
+      // Stop at the first authorization boundary. Keep every unsent attachment
+      // encrypted and queued; do not retry the same expired/forbidden credential.
+      if (await recordAccessGate(error, scope)) throw error;
       const canRetry = retryableUploadError(error);
       const status = canRetry ? 'queued' : 'failed';
       await evidenceSetStatus(row.id, status, error?.message || 'EVIDENCE_UPLOAD_FAILED', scope);
@@ -57,6 +85,14 @@ async function flushQueueOnce() {
   const auth = await loadAuth();
   if (!auth?.token || authScope(auth) !== scope) {
     throw new Error('MOBILE_SYNC_AUTH_SCOPE_MISMATCH');
+  }
+
+  // A persisted access gate survives app restarts and network reconnection.
+  // The auth_required gate is cleared only after App.js verifies /me against
+  // the exact saved user + organization; forbidden requires an explicit retry.
+  const scopeState = await getSyncScopeState(scope);
+  if (scopeState.state === 'auth_required' || scopeState.state === 'forbidden') {
+    throw makeScopeGateError(scopeState.state);
   }
 
   let failed = 0;
@@ -101,9 +137,13 @@ async function flushQueueOnce() {
       }
     } catch (error) {
       regularError = error;
-      for (const row of rows) {
-        if (events.some(event => event.clientEventId === row.client_event_id)) {
-          await markError(row.client_event_id, error?.message || 'SYNC_REQUEST_FAILED', scope);
+      // A 401/403 pauses the entire scope without incrementing retry counters or
+      // dead-lettering events. They remain intact until the same identity is verified.
+      if (!(await recordAccessGate(error, scope))) {
+        for (const row of rows) {
+          if (events.some(event => event.clientEventId === row.client_event_id)) {
+            await markError(row.client_event_id, error?.message || 'SYNC_REQUEST_FAILED', scope);
+          }
         }
       }
     }
@@ -114,7 +154,7 @@ async function flushQueueOnce() {
   // Evidence is retried from its encrypted local store, never by copying base64 bytes into sync_queue.
   let evidence = { sent: 0, failed: 0, remaining: 0 };
   let evidenceError = null;
-  if (getLocalScope() === scope) {
+  if (getLocalScope() === scope && !regularError) {
     try {
       evidence = await flushEvidenceQueue(scope, auth);
     } catch (error) {
