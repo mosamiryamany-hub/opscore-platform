@@ -113,11 +113,11 @@ if(register.locales.en.status!=='source') fail.push('register: en must be source
 if(register.summary.productionQualified!==0) fail.push('register claims production qualification');
 if(register.catalogueLanguages!==101 || register.summary.catalogue!==101) fail.push('register catalogue count != 101');
 if(register.withdrawnLocales.map(x=>x.code).sort().join(',')!=='es,hy,ml,ms,my,sr,sw,te,uz') fail.push('withdrawn locale register mismatch');
-if(register.nativeReviewStatus!=='not_native_reviewed') fail.push('register must state not_native_reviewed');
-const draftCount=st.filter(x=>x==='draft_translation_pending_native_review').length;
-if(draftCount!==100) fail(`machine drafts=${draftCount}, expected 100`);
-if(register.summary.draftTranslationLocales!==draftCount) fail.push('register summary draft count stale');
-ok.push(`honesty: 0 production-qualified, ${draftCount} machine drafts, ${st.filter(x=>x==='english_fallback_pending').length} declared fallbacks`);
+if(register.nativeReviewStatus!=='optional_customer_requested') fail.push('register must state optional_customer_requested');
+const machineTranslatedCount=st.filter(x=>x==='official_machine_translation').length;
+if(machineTranslatedCount!==100) fail(`official machine translations=${machineTranslatedCount}, expected 100`);
+if(register.summary.machineTranslatedLocales!==machineTranslatedCount) fail.push('register summary draft count stale');
+ok.push(`honesty: 0 production-qualified, ${machineTranslatedCount} official machine translations, ${st.filter(x=>x==='english_fallback_pending').length} declared fallbacks`);
 
 console.log('== FORENSIC LANGUAGE-PACK AUDIT ==');
 ok.forEach(x=>console.log('PASS  '+x));
