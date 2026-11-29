@@ -11,8 +11,7 @@
  *
  * Codes that are not ISO 639-1 keep their ISO 639-3 / BCP-47 subtags and are
  * used verbatim by the loader, the manifest and the locale files:
- *   ktu (Kituba), tig (Tigre), din (Dinka), nus (Nuer), ber (Tamazight),
- *   sat (Santali), pau (Palauan), yue (Cantonese).
+ *   ktu (Kituba), tig (Tigre), ber (Tamazight), sat (Santali), yue (Cantonese).
  * 'no' is Norwegian (covers nb/nn at the UI level), 'tl' is Tagalog.
  */
 const CATALOGUE = [
