@@ -78,6 +78,7 @@ function hashToken(token) {
   // All callers pass CSPRNG-generated opaque tokens (32+ random bytes), never user passwords.
 
   // codeql[js/insufficient-password-hash]
+
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 function hmacSha256(secret, payload) {
