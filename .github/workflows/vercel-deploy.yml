@@ -68,6 +68,8 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: Verify CycloneDX SBOM against current package manifests and lockfiles
+        run: node scripts/verify-sbom.js
       - name: Backend release regression suite
         working-directory: backend
         run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
