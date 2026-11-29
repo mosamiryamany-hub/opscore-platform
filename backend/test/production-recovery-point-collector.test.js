@@ -26,19 +26,33 @@ test('collector binds the exact Production deployment, root branch, database, ro
   assert.doesNotMatch(collector, /db_try_fail/);
 });
 
-test('native PITR uses two independent timestamped sibling branches from the exact Production root', () => {
+test('native PITR uses two independent timestamped sibling branches sequentially from the exact Production root', () => {
   assert.match(collector, /parent_timestamp/);
   assert.match(collector, /OPSC_PRODUCTION_PITR_LOOKBACK_SECONDS/);
-  assert.match(collector, /createTemporaryBranch\(projectId, reference\.name, parentBranchId, targetTimestampUtc\)/);
-  assert.match(collector, /createTemporaryBranch\(projectId, recovery\.name, parentBranchId, targetTimestampUtc\)/);
+  assert.match(collector, /createTemporaryBranch\(projectId, branch\.name, parentBranchId, targetTimestampUtc\)/);
+  assert.match(collector, /inspectAndCleanup\(reference, 'reference'\)/);
+  assert.match(collector, /inspectAndCleanup\(recovery, 'recovery'\)/);
   assert.match(collector, /const recovery = \{ id: null, name: prefix \+ '-clone', parentBranchId \}/);
   assert.doesNotMatch(collector, /recovery\.parentBranchId = reference\.id/);
   assert.match(collector, /endpoints: \[\{ type: 'read_write' \}\]/);
   assert.match(collector, /TEMPORARY_BRANCH_IDENTITY_MISMATCH/);
-  assert.match(collector, /branches\.length \+ 2 > limit/);
+  assert.match(collector, /branches\.length \+ 1 > limit/);
   assert.match(collector, /NEON_BRANCH_CAPACITY_INSUFFICIENT/);
 });
 
+test('the reference clone is hashed and deleted before the recovery clone is created', () => {
+  assert.match(collector, /const referenceSnapshot = await inspectAndCleanup\(reference, 'reference'\);[\s\S]*const recoverySnapshot = await inspectAndCleanup\(recovery, 'recovery'\);/);
+  assert.match(collector, /const deleted = await deleteTemporaryBranch\(projectId, branch\);[\s\S]*referenceCreated = false/);
+  assert.match(collector, /temporaryBranchesPeak: 1/);
+  assert.match(collector, /REFERENCE_HASHED_AND_DELETED_BEFORE_RECOVERY_BRANCH_CREATED/);
+  assert.doesNotMatch(collector, /branches\.length \+ 2 > limit/);
+});
+test('PITR restore timing excludes the first clone inventory and cleanup phase', () => {
+  assert.match(collector, /let probeStartedAt = new Date\(\)\.toISOString\(\);/);
+  assert.match(collector, /if \(kind === 'recovery'\) restoreStartedAt = new Date\(\)\.toISOString\(\);/);
+  assert.match(collector, /if \(kind === 'recovery'\) restoreCompletedAt = new Date\(\)\.toISOString\(\);/);
+  assert.match(collector, /const restoreDurationMs = Date\.parse\(restoreCompletedAt\) - Date\.parse\(restoreStartedAt\);/);
+});
 test('all SQL probes run in explicit read-only transactions, including streamed COPY', () => {
   assert.match(collector, /default_transaction_read_only=on/);
   assert.match(collector, /BEGIN TRANSACTION READ ONLY/);
@@ -51,9 +65,9 @@ test('every physical public table is content-hashed with duplicate-preserving de
   assert.match(collector, /pg_catalog\.to_jsonb\(t\)::text/);
   assert.match(collector, /public\.digest/);
   assert.match(collector, /ORDER BY 1/);
-  assert.match(collector, /const physicalTableNames = referenceCatalog\.tables/);
-  assert.match(collector, /filter\(row => row\.relation_kind === 'r'\)/);
-  assert.match(collector, /for \(let index = 0; index < physicalTableNames\.length; index\+\+\)/);
+  assert.match(collector, /const physicalTables = catalog\.tables\.filter\(table => table\.relation_kind === 'r'\)/);
+  assert.match(collector, /catalog\.tables\.filter\(table => table\.relation_kind === 'r'\)/);
+  assert.match(collector, /for \(const table of physicalTables\)/);
   assert.match(collector, /sourceData\.sha256 === restoredData\.sha256/);
   assert.match(collector, /sourceData\.rowCount === restoredData\.rowCount/);
   assert.ok(collector.includes("c.relkind IN ('r','p')"));
@@ -95,7 +109,7 @@ test('recovery and PITR evidence are both v2/v4, source-bound, content-bound and
 
 test('capacity and probe failure never prune or delete any pre-existing branch', () => {
   assert.match(collector, /NEON_BRANCH_CAPACITY_INSUFFICIENT/);
-  assert.match(collector, /Only the two exact branches created by this invocation may be deleted/);
+  assert.match(collector, /Only the exact temporary branches created by this invocation may be deleted/);
   assert.match(collector, /CLEANUP_TARGET_NOT_EXACT_UNPROTECTED_TEMPORARY_CHILD/);
   assert.match(collector, /TEMPORARY_BRANCH_DELETE_NOT_VERIFIED/);
   assert.match(collector, /if \(recoveryCreated\)/);
