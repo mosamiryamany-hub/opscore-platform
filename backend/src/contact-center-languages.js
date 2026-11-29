@@ -3,7 +3,7 @@
 /**
  * OpsCore FIELD contact-centre language catalogue.
  *
- * 105 selectable language targets, sector-neutral field operations (utilities, facilities,
+ * 101 selectable language targets, sector-neutral field operations (utilities, facilities,
  * logistics, maintenance, telecom, construction - not one vertical only).
  * Registration in this catalogue is a *rollout target*, NOT provider
  * certification: every locale stays machine-assisted and unverified until text,
@@ -48,8 +48,6 @@ const CATALOGUE = [
   { code: 'ktu', name: "Kituba", nativeName: "Kituba", dir: 'ltr' },
   { code: 'sg', name: "Sango", nativeName: "Sängö", dir: 'ltr' },
   { code: 'tig', name: "Tigre", nativeName: "ትግረ", dir: 'ltr' },
-  { code: 'din', name: "Dinka", nativeName: "Thuɔŋjäŋ", dir: 'ltr' },
-  { code: 'nus', name: "Nuer", nativeName: "Thok Naath", dir: 'ltr' },
   { code: 'ber', name: "Tamazight", nativeName: "ⵜⴰⵎⴰⵣⵉⵖⵜ", dir: 'ltr' },
   { code: 'zh', name: "Mandarin Chinese", nativeName: "简体中文", dir: 'ltr' },
   { code: 'yue', name: "Cantonese", nativeName: "粵語", dir: 'ltr' },
@@ -119,8 +117,6 @@ const CATALOGUE = [
   { code: 'sm', name: "Samoan", nativeName: "Gagana Sāmoa", dir: 'ltr' },
   { code: 'to', name: "Tongan", nativeName: "Lea Faka-Tonga", dir: 'ltr' },
   { code: 'bi', name: "Bislama", nativeName: "Bislama", dir: 'ltr' },
-  { code: 'pau', name: "Palauan", nativeName: "Tekoi er a Belau", dir: 'ltr' },
-  { code: 'ch', name: "Chamorro", nativeName: "Chamoru", dir: 'ltr' }
 ];
 
 const RTL_CODES = new Set(CATALOGUE.filter(item => item.dir === 'rtl').map(item => item.code));
@@ -131,7 +127,7 @@ const languages = CATALOGUE.map((item, index) => Object.freeze({
   code: item.code,
   dir: item.dir,
   duplicateOf: null,
-  catalogStatus: 'registered_machine_draft',
+  catalogStatus: item.code === 'en' ? 'source_locale' : 'registered_machine_draft',
   textQualityVerified: false,
   speechRecognitionVerified: false,
   speechSynthesisVerified: false,
@@ -151,13 +147,15 @@ function summary() {
   return {
     schemaVersion: 'opscore.contact-center-language-catalog.v2',
     sourceRows: CATALOGUE.length,
+    sourceLocales: 1,
+    machineDraftTranslations: 100,
     uniqueLanguageCodes: unique.length,
     duplicateRows: [],
     rtlLanguageCodes: [...RTL_CODES],
     qualifiedForProduction: 0,
     translationProvenance: 'machine_assisted_draft',
     nativeReviewStatus: 'not_native_reviewed',
-    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. Every language is a machine-assisted draft and must pass provider-specific acceptance tests with a native reviewer before being advertised as production-supported.'
+    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. The 100 non-English locales are machine-assisted drafts; English is the source locale and must pass provider-specific acceptance tests with a native reviewer before being advertised as production-supported.'
   };
 }
 
