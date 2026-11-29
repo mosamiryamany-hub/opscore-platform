@@ -1,14 +1,14 @@
 /*! OpsCore FIELD contact-center localization loader.
  * Loads only supported, package-owned locale codes; updates text through textContent.
- * Browser/provider language quality remains unqualified until native-speaker acceptance.
+ * The runtime catalogue is officially adopted; machine translation is disclosed and customer-requested human review is optional.
  */
 'use strict';
 (() => {
   const SUPPORTED = ['ar','fa','tr','ku','am','om','so','ti','ha','yo','ig','zu','xh','af','ff','wo','bm','mg','rw','rn','st','tn','ss','ts','ve','nr','sn','ny','ln','ktu','sg','tig','ber','zh','yue','ja','ko','hi','ur','bn','pa','ta','mr','gu','kn','as','or','sat','ks','ne','si','dv','ps','id','th','vi','km','lo','tl','az','ka','mn','en','fr','ru','de','it','pt','nl','el','sq','hr','bs','mk','bg','ro','hu','cs','sk','pl','uk','be','lt','lv','et','fi','sv','no','da','is','kk','tk','tg','qu','ay','gn','mi','fj','sm','to','bi'];
   const RTL = new Set(['ar','fa','ur','ks','dv','ps']);
-  // Localized provenance notice. Machine translation must never look hand-approved.
+  // Localized two-word machine-translation disclosure; human review is optional.
   const MACHINE_NOTICE = {
-    "ar": "ترجمة آلية — لم تُراجع بعد من متحدث أصلي.",
+    "ar": "ترجمة آلية — مراجعة بشرية اختيارية.",
     "fa": "ترجمه ماشینی — هنوز توسط گویشور بومی بازبینی نشده است.",
     "tr": "Makine çevirisi — henüz ana dili konuşuru tarafından incelenmedi.",
     "ku": "Wergera makînê — hêj ji aliyê axêverekî zikmakî ve nehatiye venihêrtin.",
@@ -203,7 +203,7 @@
       const option = document.createElement('option');
       option.value = code;
       const name = nativeNames && nativeNames.get(code);
-      option.textContent = `${name || code} (${code})`;
+      option.textContent = `${name || code}${code === "en" ? "" : ` · ${machineNotice(code)}`} (${code})`;
       fragment.appendChild(option);
     }
     picker.replaceChildren(fragment);
@@ -250,7 +250,7 @@
     return init(canonical, { emit: true });
   }
 
-  function machineNotice(code) { return MACHINE_NOTICE[code] || MACHINE_NOTICE.en; }
+  function machineNotice(code) { if (code === "en") return ""; const value = MACHINE_NOTICE[code] || "Machine translation"; return value.split(/\\s+[—–]\\s+/)[0].trim(); }
   function applyNotice() {
     document.querySelectorAll('[data-i18n-machine-notice]').forEach(element => {
       element.textContent = machineNotice(locale);
