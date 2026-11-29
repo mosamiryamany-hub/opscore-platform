@@ -9,11 +9,11 @@ Production certification: NOT_ESTABLISHED.
 ## Included
 - Web console, backend HTTP API and operational workflows.
 - Auth/session/tenant controls, migrations and PostgreSQL RLS implementation.
-- Contact Center module and 114 locale resources with visible machine-translation notice.
+- Contact Center module and 101 locale resources with visible machine-translation notice.
 - Expo Android/iOS source, tests, verification scripts, release packaging and evidence.
 
 ## Translation
-1 English source, 109 machine-assisted drafts, 4 explicit English fallbacks, 89 keys/locale. Four structural/forensic rounds pass in CI. Native-speaker reviewed = 0/114; production-qualified = 0/114. The AI/machine-translation notice remains visible.
+1 English source locale plus 100 machine-assisted draft translations (101 selectable locale resources total), 89 keys/locale. No English-fallback locale is selectable. Four structural/forensic rounds pass in CI. Native-speaker reviewed = 0/101; production-qualified = 0/101. The AI/machine-translation notice remains visible.
 
 ## Mobile security
 
