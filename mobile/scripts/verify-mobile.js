@@ -36,6 +36,10 @@ check('auth gate clears only after same user and organization are verified',dbSo
 check('forbidden gate needs explicit operator retry and does not revoke login',dbSource.includes('LOCAL_SYNC_FORBIDDEN_GATE_REQUIRES_EXPLICIT_RETRY')&&app.includes('clearSyncForbidden(undefined,true)')&&app.includes('markSyncForbidden'));
 check('all API 401s trigger centralized app session expiry handling',authExpiredApi.includes('notifyAuthExpired()')&&fs.readFileSync(path.join(root,'src/auth.js'),'utf8').includes('setAuthExpiredHandler'));
 check('login replay handles 403 as signed-in paused Sync Center and preserves queue',app.includes("setAuth(a);setMe({user:a.user,organization:a.organization,role:a.role})")&&app.includes("markSyncForbidden('ACCESS_FORBIDDEN',scope);setScreen('sync')")&&app.includes('The queue was preserved and replay is paused.'));
+check('Sync Center reads server conflicts and displays only safe conflict metadata',app.includes("api.syncConflicts('open')")&&app.includes('conflict.error_code')&&app.includes('conflict.client_event_id')&&!app.includes('conflict.payload'));
+check('Sync Center conflict actions require explicit operator choices and respect server retry prohibition',app.includes("api.resolveSyncConflict(conflict.id")&&app.includes("resolveConflict(conflict,'acknowledge')")&&app.includes("confirmConflictRetry(conflict)")&&app.includes("SYNC_IDEMPOTENCY_CONFLICT"));
+check('Sync Center does not claim to merge local and server conflict payloads',app.includes('No payload merge is performed by this action.')&&app.includes('local and server versions'));
+
 check('401/403 do not dead-letter or discard queued evidence',syncSource.includes('if (await recordAccessGate(error, scope)) throw error')&&syncSource.includes('if (!(await recordAccessGate(error, scope)))')&&dbSource.includes('DELETE FROM sync_scope_state'));
 
 const cryptoSource=fs.readFileSync(path.join(root,'src/local-crypto.js'),'utf8');
