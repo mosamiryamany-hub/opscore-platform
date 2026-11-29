@@ -118,24 +118,24 @@ test('legacy migration branch job is explicitly classified as destructive DDL-on
   assert.match(runbook, /replacement helper in PR #212 explicitly contains no Neon DELETE operation/);
 });
 
-test('Runtime locale availability is separated from the 114-row language qualification matrix', () => {
+test('Runtime locale availability and active qualification matrix reflect the current 101-locale scope', () => {
   const localeStatuses = localesManifest.locales.reduce((counts, locale) => {
     counts[locale.status] = (counts[locale.status] || 0) + 1;
     return counts;
   }, {});
-  assert.equal(localesManifest.localeCount, 105);
-  assert.equal(localesManifest.locales.length, 105);
-  assert.deepEqual(localeStatuses, { machine_draft: 100, english_fallback: 4, source: 1 });
-  assert.equal(languageQualificationRows.length, 114);
+  assert.equal(localesManifest.localeCount, 101);
+  assert.equal(localesManifest.locales.length, 101);
+  assert.deepEqual(localeStatuses, { machine_draft: 100, source: 1 });
+  assert.equal(languageQualificationRows.length, 101);
   for (const row of languageQualificationRows) {
     const fields = row.split(',');
-    assert.equal(String(fields[4] || '').replaceAll('"', ''), 'planned_not_qualified');
+    assert.equal(String(fields[4] || '').replaceAll('"', ''), fields[2] === 'en' ? 'source_locale' : 'machine_assisted_draft');
     assert.equal(String(fields[8] || '').replaceAll('"', ''), 'not_run');
   }
-  assert.match(currentCloseoutRunbook, /105 selectable locales/);
-  assert.match(currentCloseoutRunbook, /114 source rows/);
-  assert.match(buyerResiduals, /105 selectable locales/);
-  assert.match(buyerResiduals, /qualification matrix.*114 source rows/);
+  assert.match(currentCloseoutRunbook, /101 selectable locales/);
+  assert.match(currentCloseoutRunbook, /101 active qualification rows/);
+  assert.match(buyerResiduals, /101 selectable locales/);
+  assert.match(buyerResiduals, /qualification matrix.*101 active rows/);
   assert.doesNotMatch(buyerResiduals, /114 locales are listed; 109 are machine-assisted/);
 });
 
