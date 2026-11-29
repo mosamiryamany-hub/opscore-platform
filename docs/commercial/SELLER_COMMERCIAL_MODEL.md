@@ -60,4 +60,4 @@ The current external release statement sets `distributionAuthorized` to `false`,
 
 Before enabling checkout, the seller must supply verified legal identity and seller location, select governing law/forum with local counsel, configure payment and tax calculation/invoicing, publish approved terms/privacy/refund disclosures, and test receipt, failure, cancellation and refund paths without charging a real customer. No seller jurisdiction or payment processor is identified in the current information.
 
-**NO LICENSE GRANT** until a named buyer and the rights holder execute a Schedule that pins the deliverable and selected rights. The listed prices do not change `licenseGrant` or `distributionAuthorized` in any existing signed release statement.
+**NO LICENSE GRANT** until a named buyer and the rights holder execute a Schedule that pins the exact deliverable, selected rights, and agreed transaction-specific price and currency. A quotation or offer alone does not change `licenseGrant` or `distributionAuthorized`; the signed Schedule and separately authorized exact-hash release controls remain independent gates.
