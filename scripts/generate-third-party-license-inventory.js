@@ -3,7 +3,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
@@ -87,7 +86,6 @@ function main() {
 
   const source = sourceCommit();
   const blobSha = sourceBlobSha(source);
-  const sha256 = crypto.createHash('sha256').update(fs.readFileSync(sbomPath)).digest('hex');
   const generated = {
     schemaVersion: 'opscore.third-party-license-inventory.v1',
     generatedAt: new Date().toISOString().slice(0, 10),
@@ -96,7 +94,6 @@ function main() {
       commit: source,
       path: sbomRelative,
       gitBlobSha: blobSha,
-      sha256,
       format: bom.bomFormat,
       specVersion: bom.specVersion,
       components: components.length
@@ -118,7 +115,6 @@ function main() {
     output: inventoryRelative,
     sourceCommit: source,
     sourceBlobSha: blobSha,
-    sourceSha256: sha256,
     components: components.length,
     unclassifiedCount: generated.totals.unclassifiedCount
   }) + '\n');
