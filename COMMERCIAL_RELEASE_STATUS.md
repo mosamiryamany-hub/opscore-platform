@@ -40,7 +40,7 @@ CI, a package hash, SBOM or provenance attestation is not an independent certifi
 ## Residuals
 
 - Expo mobile source only; no signed Android/iOS APK/AAB/IPA, native signing/build, physical-device QA or app-store publication is included.
-- Machine-assisted translations require native-speaker review; no linguistic certification is claimed.
+- Contact Center provides 101 selectable locales: 1 English source and 100 officially adopted machine translations. Human review is optional and customer-requested; no native-speaker or linguistic certification is claimed.
 - Licensed maps/road-routing and live external provider integrations are not included.
 - Payment processing is disabled until provider setup, signed webhook verification and buyer-environment acceptance.
 - No ISO 27001, SOC 2, PCI DSS or other accredited external certificate is claimed.
