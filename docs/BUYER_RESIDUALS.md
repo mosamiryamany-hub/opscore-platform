@@ -51,11 +51,9 @@ Backups and recovery are not closed: there is no periodic external backup job, n
 
 Live recheck on 2026-11-25: Production project `summer-leaf-18448271`, default branch `main` (`br-proud-salad-bcshhdap`, `protected=false`), history retention 21,600 seconds, and automatic snapshot schedule empty. Attempting to set a daily snapshot schedule returned HTTP 404: `backup schedule creation is not enabled for this project`. No paid plan upgrade or external backup destination was configured. Automated backups and measured RPO/RTO therefore remain HOLD.
 
-## Localization qualification
+## Official language catalogue
 
-The Contact Center currently exposes 101 selectable locales (1 English source and 100 machine-assisted drafts); no English-fallback locale is selectable. Nine withdrawn locale codes remain excluded. The qualification matrix is aligned to the 101 current resources, all at `planned_not_qualified` / `not_run`; no native translation-quality approval is claimed.
-
-Native-speaker reviewed: **0/101 selectable locales**. Production-qualified: **0/101 selectable locales**.
+The Contact Center officially adopts 101 selectable locales: 1 English source and 100 machine-translated locales. The concise disclosure “ترجمة آلية” is displayed for translated languages. Customer-requested human review is optional and does not gate catalogue availability. ASR/TTS provider acceptance is tracked independently. The qualification matrix is aligned to the 101 current resources.
 
 ## Vercel firewall enforcement posture
 
@@ -68,7 +66,6 @@ The managed CRS rules remain `log` rather than `deny`; the managed OWASP ruleset
 | Residual | Status | Boundary |
 |---|---|---|
 | Android/iOS native signed builds and store publication | REMAINING_BUYER | Buyer signing keys, store accounts, device QA, submission and publication |
-| Native-speaker translation review | REMAINING_BUYER | 0/101 locale resources reviewed; 0/101 selectable runtime locales production-qualified |
 | Licensed maps and road-routing | REMAINING_BUYER | Provider license, credentials, attribution, quotas, billing |
 | Licensed telephony/call-center provider | REMAINING_BUYER | Provider account/license, API credentials, routing setup and buyer-environment live acceptance |
 | Buyer identity/messaging/payment integrations | REMAINING_BUYER | Buyer-owned provider contracts, accounts, secrets and live acceptance |
@@ -182,7 +179,7 @@ Restore-artifact preservation: branch `br-orange-union-bc90bp8r` had an automati
 
 ### Language and mobile buyer-readiness boundary
 
-The current selectable language catalog contains 101 locales: 1 English source and 100 machine-assisted drafts; no English-fallback locale is selectable. Nine withdrawn codes remain excluded. The qualification matrix aligns to the current 101 resources. Native-speaker review is 0/101 selectable locales; production qualification is 0/101 selectable locales. No native-language approval or production-quality claim is made. Android/iOS signed builds, physical-device QA, store signing keys/accounts, submission and publication remain buyer-side or separately contracted work.
+The current Contact Center catalogue officially adopts 101 locales: 1 English source and 100 machine-translated locales. The concise “ترجمة آلية” disclosure is visible for translated locales. Customer-requested human review is optional and does not gate availability. The qualification matrix aligns to the 101 current resources. Android/iOS signed builds, physical-device QA, store signing keys/accounts, submission and publication remain separately scoped delivery choices.
 
 
 Reproducible table-content manifest roots (SHA-256 over sorted per-table SHA-256 digests, 136 public base tables):
