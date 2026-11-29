@@ -32,11 +32,13 @@ test('release proof page publishes successful CI evidence separately from Produc
   assert.match(html, /NO LICENSE GRANT/);
   assert.match(html, /no public fixed list price/i);
   assert.doesNotMatch(html, /US\\$\\s?\\d|15,000|6,000|3,000|2,000/);
-  assert.match(html, /114 INTERFACE \/ 105 CONVERSATION/);
+  assert.match(html, /no public fixed list price/i);
+  assert.doesNotMatch(html, /US\\$\\s?\\d|15,000|6,000|3,000|2,000/);
+  assert.match(html, /101 INTERFACE \/ 101 CONVERSATION/);
   assert.match(html, /No English-fallback locale is selectable or shipped/);
-  assert.match(html, /Nine options \(ms, sw, hy, uz, my, ml, es, sr, te\) are English-fallback-only/);
+  assert.match(html, /Nine previously flagged codes \\(ms, sw, hy, uz, my, ml, es, sr, te\\) remain withdrawn/);
   assert.match(html, /disabled for customer conversations/);
-  assert.match(html, /0 \/ 114 REVIEWED/);
+  assert.match(html, /0\\/100 machine-drafted locales/);
 });
 
 test('release proof renderer distinguishes native deployment identity and live catalog configuration from Action attestation', async () => {
