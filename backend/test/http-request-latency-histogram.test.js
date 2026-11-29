@@ -39,8 +39,8 @@ test('Prometheus export emits a valid bounded histogram without dynamic route la
     errors: 1,
     httpRequestLatency: snapshotHttpLatencyHistogram(histogram)
   });
-  assert.match(output, /opscore_http_requests_total\\{service="opscore"\\} 4/);
-  assert.match(output, /opscore_http_errors_total\\{service="opscore"\\} 1/);
+  assert.ok(output.includes('opscore_http_requests_total{service="opscore"} 4'));
+  assert.ok(output.includes('opscore_http_errors_total{service="opscore"} 1'));
   assert.match(output, /# TYPE opscore_http_request_duration_ms histogram/);
   assert.match(output, /opscore_http_request_duration_ms_bucket\{service="opscore",le="50"\} 1/);
   assert.match(output, /opscore_http_request_duration_ms_bucket\{service="opscore",le="100"\} 2/);
