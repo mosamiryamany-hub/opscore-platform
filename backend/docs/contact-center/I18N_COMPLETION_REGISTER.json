@@ -4,691 +4,691 @@
   "keyCount": 89,
   "dataKeyCount": 88,
   "catalogueLanguages": 101,
-  "translationProvenance": "machine_assisted_draft",
-  "nativeReviewStatus": "not_native_reviewed",
-  "note": "Canonical coverage: 1 English source locale, 100 machine-assisted draft translations, 4 explicit English fallback locales. All 105 remaining locales are selectable in Contact Center and show a machine-translation notice. Four structural/integrity rounds are enforced in CI. None is native-speaker reviewed or production-qualified. Nine locales (ms, sw, hy, uz, my, ml, es, sr, te) were withdrawn from the supported runtime scope pending complete linguistic remediation and native-speaker review.",
+  "translationProvenance": "machine_translated",
+  "nativeReviewStatus": "optional_customer_requested",
+  "note": "Official runtime catalogue: 1 English source locale and 100 officially adopted machine-translated locales (101 selectable resources total). The two-word disclosure is shown as “ترجمة آلية”. Customer-requested human review is optional and does not block catalogue availability. Four structural/integrity audit rounds are enforced in CI; these checks do not constitute native-speaker, ASR/TTS, domain or third-party certification. Nine separately withdrawn locale codes remain outside this 101-resource catalogue.",
   "locales": {
     "ar": {
       "englishName": "Arabic",
       "nativeName": "العربية",
       "dir": "rtl",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "fa": {
       "englishName": "Persian",
       "nativeName": "فارسی",
       "dir": "rtl",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "tr": {
       "englishName": "Turkish",
       "nativeName": "Türkçe",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ku": {
       "englishName": "Kurdish (Kurmanji)",
       "nativeName": "Kurdî (Kurmancî)",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "am": {
       "englishName": "Amharic",
       "nativeName": "አማርኛ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "om": {
       "englishName": "Oromo",
       "nativeName": "Afaan Oromoo",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "so": {
       "englishName": "Somali",
       "nativeName": "Soomaali",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ti": {
       "englishName": "Tigrinya",
       "nativeName": "ትግርኛ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ha": {
       "englishName": "Hausa",
       "nativeName": "Hausa",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "yo": {
       "englishName": "Yoruba",
       "nativeName": "Yorùbá",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ig": {
       "englishName": "Igbo",
       "nativeName": "Igbo",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "zu": {
       "englishName": "Zulu",
       "nativeName": "isiZulu",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "xh": {
       "englishName": "Xhosa",
       "nativeName": "isiXhosa",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "af": {
       "englishName": "Afrikaans",
       "nativeName": "Afrikaans",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ff": {
       "englishName": "Fula",
       "nativeName": "Fulfulde",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "wo": {
       "englishName": "Wolof",
       "nativeName": "Wolof",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "bm": {
       "englishName": "Bambara",
       "nativeName": "Bamanankan",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "mg": {
       "englishName": "Malagasy",
       "nativeName": "Malagasy",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "rw": {
       "englishName": "Kinyarwanda",
       "nativeName": "Ikinyarwanda",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "rn": {
       "englishName": "Kirundi",
       "nativeName": "Ikirundi",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "st": {
       "englishName": "Sesotho",
       "nativeName": "Sesotho",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "tn": {
       "englishName": "Tswana",
       "nativeName": "Setswana",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ss": {
       "englishName": "Swazi",
       "nativeName": "siSwati",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ts": {
       "englishName": "Tsonga",
       "nativeName": "Xitsonga",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ve": {
       "englishName": "Venda",
       "nativeName": "Tshivenda",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "nr": {
       "englishName": "Ndebele",
       "nativeName": "isiNdebele",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "sn": {
       "englishName": "Shona",
       "nativeName": "chiShona",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ny": {
       "englishName": "Chichewa",
       "nativeName": "Chichewa",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ln": {
       "englishName": "Lingala",
       "nativeName": "Lingála",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ktu": {
       "englishName": "Kituba",
       "nativeName": "Kituba",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "sg": {
       "englishName": "Sango",
       "nativeName": "Sängö",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "tig": {
       "englishName": "Tigre",
       "nativeName": "ትግረ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ber": {
       "englishName": "Tamazight",
       "nativeName": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "zh": {
       "englishName": "Mandarin Chinese",
       "nativeName": "简体中文",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "yue": {
       "englishName": "Cantonese",
       "nativeName": "粵語",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ja": {
       "englishName": "Japanese",
       "nativeName": "日本語",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ko": {
       "englishName": "Korean",
       "nativeName": "한국어",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "hi": {
       "englishName": "Hindi",
       "nativeName": "हिन्दी",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ur": {
       "englishName": "Urdu",
       "nativeName": "اردو",
       "dir": "rtl",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "bn": {
       "englishName": "Bengali",
       "nativeName": "বাংলা",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "pa": {
       "englishName": "Punjabi",
       "nativeName": "ਪੰਜਾਬੀ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ta": {
       "englishName": "Tamil",
       "nativeName": "தமிழ்",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "mr": {
       "englishName": "Marathi",
       "nativeName": "मराठी",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "gu": {
       "englishName": "Gujarati",
       "nativeName": "ગુજરાતી",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "kn": {
       "englishName": "Kannada",
       "nativeName": "ಕನ್ನಡ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "as": {
       "englishName": "Assamese",
       "nativeName": "অসমীয়া",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "or": {
       "englishName": "Odia",
       "nativeName": "ଓଡ଼ିଆ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "sat": {
       "englishName": "Santali",
       "nativeName": "ᱥᱟᱱᱛᱟᱲᱤ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ks": {
       "englishName": "Kashmiri",
       "nativeName": "کٲشُر",
       "dir": "rtl",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ne": {
       "englishName": "Nepali",
       "nativeName": "नेपाली",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "si": {
       "englishName": "Sinhala",
       "nativeName": "සිංහල",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "dv": {
       "englishName": "Dhivehi",
       "nativeName": "ދިވެހި",
       "dir": "rtl",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ps": {
       "englishName": "Pashto",
       "nativeName": "پښتو",
       "dir": "rtl",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "id": {
       "englishName": "Indonesian",
       "nativeName": "Bahasa Indonesia",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "th": {
       "englishName": "Thai",
       "nativeName": "ไทย",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "vi": {
       "englishName": "Vietnamese",
       "nativeName": "Tiếng Việt",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "km": {
       "englishName": "Khmer",
       "nativeName": "ខ្មែរ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "lo": {
       "englishName": "Lao",
       "nativeName": "ລາວ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "tl": {
       "englishName": "Tagalog",
       "nativeName": "Filipino",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "az": {
       "englishName": "Azerbaijani",
       "nativeName": "Azərbaycan dili",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ka": {
       "englishName": "Georgian",
       "nativeName": "ქართული",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "mn": {
       "englishName": "Mongolian",
       "nativeName": "Монгол",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "en": {
       "englishName": "English",
@@ -698,425 +698,426 @@
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
       "translationProvenance": "source_english",
-      "nativeReviewStatus": "n/a"
+      "nativeReviewStatus": "not_applicable",
+      "approvalRequired": false
     },
     "fr": {
       "englishName": "French",
       "nativeName": "Français",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ru": {
       "englishName": "Russian",
       "nativeName": "Русский",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "de": {
       "englishName": "German",
       "nativeName": "Deutsch",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "it": {
       "englishName": "Italian",
       "nativeName": "Italiano",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "pt": {
       "englishName": "Portuguese",
       "nativeName": "Português",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "nl": {
       "englishName": "Dutch",
       "nativeName": "Nederlands",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "el": {
       "englishName": "Greek",
       "nativeName": "Ελληνικά",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "sq": {
       "englishName": "Albanian",
       "nativeName": "Shqip",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "hr": {
       "englishName": "Croatian",
       "nativeName": "Hrvatski",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "bs": {
       "englishName": "Bosnian",
       "nativeName": "Bosanski",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "mk": {
       "englishName": "Macedonian",
       "nativeName": "Македонски",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "bg": {
       "englishName": "Bulgarian",
       "nativeName": "Български",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ro": {
       "englishName": "Romanian",
       "nativeName": "Română",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "hu": {
       "englishName": "Hungarian",
       "nativeName": "Magyar",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "cs": {
       "englishName": "Czech",
       "nativeName": "Čeština",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "sk": {
       "englishName": "Slovak",
       "nativeName": "Slovenčina",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "pl": {
       "englishName": "Polish",
       "nativeName": "Polski",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "uk": {
       "englishName": "Ukrainian",
       "nativeName": "Українська",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "be": {
       "englishName": "Belarusian",
       "nativeName": "Беларуская",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "lt": {
       "englishName": "Lithuanian",
       "nativeName": "Lietuvių",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "lv": {
       "englishName": "Latvian",
       "nativeName": "Latviešu",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "et": {
       "englishName": "Estonian",
       "nativeName": "Eesti",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "fi": {
       "englishName": "Finnish",
       "nativeName": "Suomi",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "sv": {
       "englishName": "Swedish",
       "nativeName": "Svenska",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "no": {
       "englishName": "Norwegian",
       "nativeName": "Norsk",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "da": {
       "englishName": "Danish",
       "nativeName": "Dansk",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "is": {
       "englishName": "Icelandic",
       "nativeName": "Íslenska",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "kk": {
       "englishName": "Kazakh",
       "nativeName": "Қазақ тілі",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "tk": {
       "englishName": "Turkmen",
       "nativeName": "Türkmençe",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "tg": {
       "englishName": "Tajik",
       "nativeName": "Тоҷикӣ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "qu": {
       "englishName": "Quechua",
       "nativeName": "Runasimi",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "ay": {
       "englishName": "Aymara",
       "nativeName": "Aymar aru",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "gn": {
       "englishName": "Guarani",
       "nativeName": "Avañeʼẽ",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "mi": {
       "englishName": "Maori",
       "nativeName": "Te Reo Māori",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "fj": {
       "englishName": "Fijian",
       "nativeName": "Na Vosa Vakaviti",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "sm": {
       "englishName": "Samoan",
       "nativeName": "Gagana Sāmoa",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "to": {
       "englishName": "Tongan",
       "nativeName": "Lea Faka-Tonga",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     },
     "bi": {
       "englishName": "Bislama",
       "nativeName": "Bislama",
       "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
+      "status": "official_machine_translation",
       "englishFallbackKeys": [],
       "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
+      "translationProvenance": "machine_translated",
+      "nativeReviewStatus": "optional_customer_requested",
+      "approvalRequired": false
     }
   },
   "summary": {
@@ -1129,8 +1130,11 @@
       "ur"
     ],
     "englishFallbackLocales": 0,
-    "draftTranslationLocales": 100,
-    "draftTranslationLocaleCodes": [
+    "catalogue": 101,
+    "untranslated": 0,
+    "productionQualified": 0,
+    "machineTranslatedLocales": 100,
+    "machineTranslatedLocaleCodes": [
       "af",
       "am",
       "ar",
@@ -1232,18 +1236,16 @@
       "zh",
       "zu"
     ],
-    "catalogue": 101,
-    "machineDrafted": 100,
-    "untranslated": 0,
-    "productionQualified": 0
+    "officiallyAdoptedLocales": 100,
+    "machineTranslated": 100
   },
-  "approvalRequired": true,
+  "approvalRequired": false,
   "forensicAudit": {
     "rounds": 4,
     "status": "REQUIRES_CURRENT_CI_REPORT",
     "resultPath": "backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.json",
     "roundsDescription": [
-      "all 105 locale files: strict JSON and duplicate-key integrity",
+      "all 101 locale files: strict JSON and duplicate-key integrity",
       "exact 89-key parity, non-empty string leaves, and placeholder parity",
       "server catalogue, loader allow-list, manifest, and provenance-register reconciliation",
       "visible notice wiring, script order, textContent rendering, and no innerHTML assignment"
