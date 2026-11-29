@@ -133,9 +133,9 @@ test('Runtime locale availability and qualification matrix match the 100 transla
     assert.equal(String(fields[8] || '').replaceAll('"', ''), 'not_run');
   }
   assert.match(currentCloseoutRunbook, /101 selectable locales/);
-  assert.match(currentCloseoutRunbook, /101 qualification rows/);
+  assert.match(currentCloseoutRunbook, /qualification matrix is aligned to these 101 resources/);
   assert.match(buyerResiduals, /101 selectable locales/);
-  assert.match(buyerResiduals, /qualification matrix.*101 rows/);
+  assert.match(buyerResiduals, /qualification matrix is aligned to the 101 current resources/);
   assert.doesNotMatch(buyerResiduals, /114 locales are listed; 109 are machine-assisted/);
 });
 
