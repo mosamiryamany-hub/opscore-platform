@@ -1259,7 +1259,7 @@
       "code": "ms",
       "englishName": "Malay",
       "status": "withdrawn_pending_native_review",
-      "finding": "No decisive semantic defect confirmed in the inspected high-risk sample. Withdrawn to enforce the requested 105-locale release scope; native-speaker review remains outstanding."
+      "finding": "No decisive semantic defect confirmed in the inspected high-risk sample. Withdrawn from the current runtime scope; native-speaker review remains outstanding."
     },
     {
       "code": "sw",
@@ -1295,7 +1295,7 @@
       "code": "es",
       "englishName": "Spanish",
       "status": "withdrawn_pending_native_review",
-      "finding": "No decisive semantic defect confirmed in the inspected high-risk sample. Withdrawn to enforce the requested 105-locale release scope; native-speaker review remains outstanding."
+      "finding": "No decisive semantic defect confirmed in the inspected high-risk sample. Withdrawn from the current runtime scope; native-speaker review remains outstanding."
     },
     {
       "code": "sr",
