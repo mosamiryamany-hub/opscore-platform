@@ -32,7 +32,7 @@ source_row,language,code,duplicate_of_row,catalog_status,text_quality_verified,s
 "31","Sango","sg","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
 "32","Tigre","tig","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
 "33","Standard Moroccan Tamazight","zgh","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
-"34","Chinese (Simplified)","zh","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
+"34","Chinese (Simplified)","zh-Hans","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
 "35","Cantonese","yue","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
 "36","Japanese","ja","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
 "37","Korean","ko","","machine_assisted_draft","false","false","false","not_run","","","Machine-assisted draft; not tested against a concrete provider/model and native-speaker acceptance suite."
