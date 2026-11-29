@@ -360,17 +360,6 @@
       "nativeReviewStatus": "not_native_reviewed",
       "approvalRequired": true
     },
-    "ber": {
-      "englishName": "Tamazight",
-      "nativeName": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
-      "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
-      "englishFallbackKeys": [],
-      "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
-    },
     "zh": {
       "englishName": "Chinese (Simplified)",
       "nativeName": "简体中文",
@@ -1117,6 +1106,17 @@
       "translationProvenance": "machine_assisted_draft",
       "nativeReviewStatus": "not_native_reviewed",
       "approvalRequired": true
+    },
+    "zgh": {
+      "englishName": "Standard Moroccan Tamazight",
+      "nativeName": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+      "dir": "ltr",
+      "status": "draft_translation_pending_native_review",
+      "englishFallbackKeys": [],
+      "englishFallbackCount": 0,
+      "translationProvenance": "machine_assisted_draft",
+      "nativeReviewStatus": "not_native_reviewed",
+      "approvalRequired": true
     }
   },
   "summary": {
@@ -1138,7 +1138,6 @@
       "ay",
       "az",
       "be",
-      "ber",
       "bg",
       "bi",
       "bm",
@@ -1229,6 +1228,7 @@
       "xh",
       "yo",
       "yue",
+      "zgh",
       "zh",
       "zu"
     ],
