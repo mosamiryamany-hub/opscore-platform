@@ -140,6 +140,14 @@ test('malformed translation lookup uses literal fallback and parameter values st
 });
 
 
+test('Traditional Chinese browser tags do not silently select the Simplified Chinese resource', async () => {
+  const harness = makeHarness({ languages: ['zh-TW'], storedLocale: 'zh-TW' });
+  await harness.window.OpsCoreI18n.ready;
+  assert.equal(harness.window.OpsCoreI18n.locale, 'en');
+  assert.equal(await harness.window.OpsCoreI18n.setLocale('zh-TW'), 'en');
+  assert.equal(await harness.window.OpsCoreI18n.setLocale('zh-Hans'), 'zh-Hans');
+});
+
 test('invalid persisted locale falls back to the English default', async () => {
   const harness = makeHarness({languages:['ar-EG','en-US'],storedLocale:'../../invalid'});
   await harness.window.OpsCoreI18n.ready;
@@ -148,7 +156,7 @@ test('invalid persisted locale falls back to the English default', async () => {
 });
 
 test('explicit package locale codes can be selected independently of browser locale', async () => {
-  for (const code of ['zh','yue','tl','no','bi']) {
+  for (const code of ['zh-Hans','yue','tl','no','bi']) {
     const harness = makeHarness({ languages: ['ar-EG'] });
     await harness.window.OpsCoreI18n.ready;
     assert.equal(harness.window.OpsCoreI18n.locale, 'en');
