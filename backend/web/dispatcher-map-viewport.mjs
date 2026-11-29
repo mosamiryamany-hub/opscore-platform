@@ -80,6 +80,7 @@ export function buildViewportQueries(bounds) {
 export function mergeViewportFeatureRows(responses, maximum = 1000) {
   const cap = Number.isSafeInteger(maximum) ? Math.max(0, maximum) : 1000;
   const rows = [];
+  if (cap === 0) return rows;
   const seenFeatureIds = new Set();
 
   for (const response of Array.isArray(responses) ? responses : []) {
