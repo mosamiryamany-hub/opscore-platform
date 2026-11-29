@@ -38,14 +38,22 @@ test('browser voice signaling allows only the required OpenAI API origin on Cont
 });
 
 test('commercial pricing removes legacy list prices and preserves IP ownership boundary', () => {
+  const root = path.join(__dirname, '..', '..');
   const pricing = fs.readFileSync(path.join(__dirname, '..', 'web', 'pricing.html'), 'utf8');
-  const licenseNotice = fs.readFileSync(path.join(__dirname, '..', '..', 'NO_LICENSE_GRANT_NOTICE.txt'), 'utf8');
-  const salesPage = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'commercial', 'COMMERCIAL_SALES_PAGE.html'), 'utf8');
+  const licenseNotice = fs.readFileSync(path.join(root, 'NO_LICENSE_GRANT_NOTICE.txt'), 'utf8');
+  const salesPage = fs.readFileSync(path.join(root, 'docs', 'commercial', 'COMMERCIAL_SALES_PAGE.html'), 'utf8');
+  const sellerRunbook = fs.readFileSync(path.join(root, 'CLOSEOUT_EXECUTION_RUNBOOK.md'), 'utf8');
+  const licenseFramework = fs.readFileSync(path.join(root, 'docs', 'commercial', 'LICENSE_FRAMEWORK.md'), 'utf8');
+  const sellerModel = fs.readFileSync(path.join(root, 'docs', 'commercial', 'SELLER_COMMERCIAL_MODEL.md'), 'utf8');
+  const legacyNumericPrice = /(?:Owner-authorized list prices|L1 USD\s*\$?\s*3,000|L2 USD\s*\$?\s*6,000|L3\s*15,000)/i;
   assert.match(salesPage, /Any license grant requires a License Schedule executed by the named buyer and rights holder/);
   assert.doesNotMatch(salesPage, /A separate License Schedule is optional/);
   assert.match(licenseNotice, /No public or legacy list prices are published or authoritative/);
   assert.doesNotMatch(licenseNotice, /USD\s*\$?\s*[\d,]+|Owner-authorized list prices/i);
   assert.match(licenseNotice, /A license grant to a named buyer is effective only after/);
+  assert.doesNotMatch(sellerRunbook, legacyNumericPrice);
+  assert.doesNotMatch(licenseFramework, legacyNumericPrice);
+  assert.doesNotMatch(sellerModel, legacyNumericPrice);
   assert.match(pricing, /Custom offer/);
   assert.match(pricing, /No public list price is stated/);
   assert.doesNotMatch(pricing, /US\$\s*[\d,]+/);
