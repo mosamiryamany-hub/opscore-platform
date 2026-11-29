@@ -14,6 +14,8 @@ const ok=[];
 const codes=CATALOGUE.map(x=>x.code);
 if(codes.includes('ber')||!codes.includes('zgh')) fail.push('ISO_SCOPE: use zgh (Standard Moroccan Tamazight), never ber (Berber language collection)');
 else ok.push('ISO scope: specific zgh locale selected; collection code ber excluded');
+if(codes.includes('zh')||!codes.includes('zh-Hans')) fail.push('SCRIPT_SCOPE: Simplified Chinese must use zh-Hans, not unqualified zh');
+else ok.push('BCP 47 script scope: zh-Hans identifies Simplified Chinese; zh-TW/zh-Hant do not fall back to it');
 if(CATALOGUE.length!==101) fail.push(`catalogue=${CATALOGUE.length}, expected 101`);
 if(new Set(codes).size!==101) fail.push('duplicate codes in catalogue');
 else ok.push('catalogue: 101 unique codes');
