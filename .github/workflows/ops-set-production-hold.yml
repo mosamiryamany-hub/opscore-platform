@@ -51,9 +51,11 @@ jobs:
           import json, os, sys
           data=json.load(open(os.environ["RUNNER_TEMP"]+"/env-before.json", encoding="utf-8"))
           envs=data if isinstance(data, list) else data.get("envs") or []
-          rows=[e for e in envs if e.get("key")=="OPSC_PRODUCTION_HOLD" and set(e.get("target") or [])=={"production"}]
+          rows=[e for e in envs if e.get("key")=="OPSC_PRODUCTION_HOLD" and "production" in (e.get("target") or [])]
           if len(rows)>1:
             raise SystemExit("PRODUCTION_HOLD_ENV_NOT_UNIQUE")
+          if rows and set(rows[0].get("target") or [])!={"production"}:
+            raise SystemExit("PRODUCTION_HOLD_ENV_TARGET_NOT_PRODUCTION_ONLY")
           print(rows[0].get("id","") if rows else "")
           PY
           )"
