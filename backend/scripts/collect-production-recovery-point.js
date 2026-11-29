@@ -5,9 +5,9 @@
  * Collect full-data recovery and native Neon PITR evidence without modifying
  * the Production root branch or deleting any pre-existing branch.
  *
- * Two independent temporary, read-only sibling branches are created from the
- * exact Production root branch at the same explicit historical timestamp. Their
- * full data, schema, and RLS manifests are compared independently.
+ * Two independent temporary, read-only sibling branches are created sequentially
+ * from the exact Production root branch at the same explicit historical timestamp.
+ * The first is measured and deleted before the second is created, requiring one slot.
  *
  * Every public base/partitioned root table is compared using a deterministic
  * SHA-256 stream of row hashes. Column catalogs, RLS/FORCE RLS flags and the
@@ -366,7 +366,7 @@ async function main() {
   if (!parent || parent.current_state !== 'ready' || parent.primary !== true) {
     throw new Error('PRODUCTION_PARENT_BRANCH_NOT_READY_OR_NOT_PRIMARY');
   }
-  if (branches.length + 2 > limit) {
+  if (branches.length + 1 > limit) {
     const blocked = {
       schemaVersion: 'opscore.production-recovery-point.v4',
       status: 'BLOCKED',
@@ -379,7 +379,7 @@ async function main() {
       tableCountCompared: null,
       mismatchCount: null,
       verificationScope: 'branch-clone-public-full-table-content-hash-and-core-tenant-row-counts',
-      blockers: [{ code: 'NEON_BRANCH_CAPACITY_INSUFFICIENT', detail: branches.length + '+2>' + limit + '; no existing branch was deleted' }],
+      blockers: [{ code: 'NEON_BRANCH_CAPACITY_INSUFFICIENT', detail: branches.length + '+1>' + limit + '; no existing branch was deleted' }],
       sourceCommitHint: deploymentIdentity.commitSha,
       pipelineId: deploymentIdentity.ciPipelineId,
       deploymentId: deploymentIdentity.deploymentId,
@@ -444,40 +444,88 @@ async function main() {
     referenceBranchDeleted: false,
     recoveryBranchDeleted: false
   };
+  let referenceCleanupResult = null;
+  let rlsPolicyTableCount = 0;
+  let rlsPolicyMismatchCount = 0;
+  let forceRlsMismatchCount = 0;
+  let observedRlsExceptions = [];
+  let rlsExceptionsExact = false;
+  let rowsCompared = 0;
+  let mismatchCount = 0;
+  let restoreDurationMs = 0;
+  let targetPointAgeAtCompletionMs = 0;
+  let coreTenantTableRowCountsMatch = false;
+  let recoveryPolicyTableCount = 0;
 
   try {
+    const inspectBranch = async branch => {
+      const uri = await connectionUri(projectId, branch.id, databaseName, roleName);
+      const branchIdentity = JSON.parse(psql(uri,
+        "SELECT json_build_object('database',current_database(),'role',current_user,'server_version',current_setting('server_version'))::text;"));
+      if (branchIdentity.database !== databaseName || branchIdentity.role !== roleName) {
+        throw new Error('RECOVERY_CLONE_DATABASE_IDENTITY_MISMATCH');
+      }
+      const catalog = await readCatalog(uri);
+      if (catalog.tables.length < 136) throw new Error('RECOVERY_TABLE_INVENTORY_BELOW_REQUIRED_BASELINE');
+      const physicalTables = catalog.tables.filter(row => row.relation_kind === 'r');
+      if (physicalTables.length < 130) throw new Error('RECOVERY_PHYSICAL_TABLE_COUNT_BELOW_REQUIRED_BASELINE');
+      const rlsExceptions = catalog.tables
+        .filter(row => row.row_security_enabled !== true || row.force_row_security !== true)
+        .map(row => row.table_name)
+        .sort();
+      const policyTableCount = catalog.tables.filter(row =>
+        row.row_security_enabled === true && row.force_row_security === true
+      ).length;
+      if (JSON.stringify(rlsExceptions) !== JSON.stringify(['spatial_ref_sys']) || policyTableCount < 135) {
+        throw new Error('RECOVERY_RLS_BASELINE_INVALID');
+      }
+      const data = await readFullDataManifest(uri, catalog);
+      if (data.results.length < 130 || !Number.isSafeInteger(data.rowsCompared) || data.rowsCompared <= 0) {
+        throw new Error('RECOVERY_FULL_DATA_MANIFEST_INCOMPLETE');
+      }
+      return { identity: branchIdentity, catalog, manifest: manifestDigest(catalog), data, rlsExceptions, policyTableCount };
+    };
+
+    // Measure the first clone completely and verify its deletion before allocating
+    // the second clone. This is the key single-free-slot capacity invariant.
     const referenceCreatedResponse = await createTemporaryBranch(projectId, reference.name, parentBranchId, targetTimestampUtc);
     reference.id = referenceCreatedResponse.id;
     referenceCreated = true;
     referenceBranch = await waitForBranch(projectId, reference);
+    const referenceSnapshot = await inspectBranch(reference);
+    identity = referenceSnapshot.identity;
+    referenceCatalog = referenceSnapshot.catalog;
+    referenceManifest = referenceSnapshot.manifest;
+    rlsPolicyTableCount = referenceSnapshot.policyTableCount;
+    observedRlsExceptions = referenceSnapshot.rlsExceptions;
 
+    referenceCleanupResult = await deleteTemporaryBranch(projectId, reference);
+    referenceCreated = false;
+    if (referenceCleanupResult.status !== 'PASS' || referenceCleanupResult.deleted !== true) {
+      throw new Error('REFERENCE_TEMPORARY_BRANCH_CLEANUP_NOT_VERIFIED');
+    }
+
+    // Create the second clone only after the reference clone is confirmed absent.
     const recoveryCreatedResponse = await createTemporaryBranch(projectId, recovery.name, parentBranchId, targetTimestampUtc);
     recovery.id = recoveryCreatedResponse.id;
     recoveryCreated = true;
     recoveryBranch = await waitForBranch(projectId, recovery);
+    const recoverySnapshot = await inspectBranch(recovery);
+    recoveryCatalog = recoverySnapshot.catalog;
+    recoveryManifest = recoverySnapshot.manifest;
+    recoveryPolicyTableCount = recoverySnapshot.policyTableCount;
+
     restoreCompletedAt = new Date().toISOString();
-    const restoreDurationMs = Date.parse(restoreCompletedAt) - Date.parse(restoreStartedAt);
-    const targetPointAgeAtCompletionMs = Date.parse(restoreCompletedAt) - Date.parse(targetTimestampUtc);
+    restoreDurationMs = Date.parse(restoreCompletedAt) - Date.parse(restoreStartedAt);
+    targetPointAgeAtCompletionMs = Date.parse(restoreCompletedAt) - Date.parse(targetTimestampUtc);
     if (!Number.isSafeInteger(restoreDurationMs) || restoreDurationMs < 0
         || !Number.isSafeInteger(targetPointAgeAtCompletionMs) || targetPointAgeAtCompletionMs < 0) {
       throw new Error('PITR_RESTORE_TIMING_INVALID');
     }
-
-    const referenceUri = await connectionUri(projectId, reference.id, databaseName, roleName);
-    const recoveryUri = await connectionUri(projectId, recovery.id, databaseName, roleName);
-    const referenceIdentity = JSON.parse(psql(referenceUri,
-      "SELECT json_build_object('database',current_database(),'role',current_user,'server_version',current_setting('server_version'))::text;"));
-    const recoveryIdentity = JSON.parse(psql(recoveryUri,
-      "SELECT json_build_object('database',current_database(),'role',current_user,'server_version',current_setting('server_version'))::text;"));
-    if (referenceIdentity.database !== databaseName || recoveryIdentity.database !== databaseName
-        || referenceIdentity.role !== roleName || recoveryIdentity.role !== roleName
-        || referenceIdentity.server_version !== recoveryIdentity.server_version) {
+    if (identity.server_version !== recoverySnapshot.identity.server_version) {
       throw new Error('RECOVERY_CLONE_DATABASE_IDENTITY_MISMATCH');
     }
-    identity = referenceIdentity;
 
-    referenceCatalog = await readCatalog(referenceUri);
-    recoveryCatalog = await readCatalog(recoveryUri);
     if (referenceCatalog.tables.length !== recoveryCatalog.tables.length) {
       throw new Error('RECOVERY_TABLE_INVENTORY_COUNT_MISMATCH');
     }
@@ -487,66 +535,46 @@ async function main() {
       throw new Error('RECOVERY_TABLE_INVENTORY_MISMATCH');
     }
 
-    const refManifest = manifestDigest(referenceCatalog);
-    const recManifest = manifestDigest(recoveryCatalog);
-    referenceManifest = refManifest;
-    recoveryManifest = recManifest;
-
-    const allowedRlsExceptions = ['spatial_ref_sys'];
-    const observedRlsExceptions = referenceCatalog.tables
-      .filter(row => row.row_security_enabled !== true || row.force_row_security !== true)
-      .map(row => row.table_name)
-      .sort();
-    const rlsPolicyTableCount = referenceCatalog.tables.filter(row =>
-      row.row_security_enabled === true && row.force_row_security === true
-    ).length;
-    const recoveryPolicyTableCount = recoveryCatalog.tables.filter(row =>
-      row.row_security_enabled === true && row.force_row_security === true
-    ).length;
-    const recoveryByName = new Map(recoveryCatalog.tables.map(row => [row.table_name, row]));
     const catalogPolicyEqual = JSON.stringify(referenceCatalog.policies) === JSON.stringify(recoveryCatalog.policies);
-    const rlsExceptionsExact = JSON.stringify(observedRlsExceptions) === JSON.stringify(allowedRlsExceptions);
-    const rlsPolicyMismatchCount = (catalogPolicyEqual && rlsExceptionsExact
-      && recoveryPolicyTableCount === rlsPolicyTableCount) ? 0 : 1;
-    let forceRlsMismatchCount = 0;
+    rlsExceptionsExact = JSON.stringify(observedRlsExceptions) === JSON.stringify(recoverySnapshot.rlsExceptions)
+      && JSON.stringify(observedRlsExceptions) === JSON.stringify(['spatial_ref_sys']);
+    rlsPolicyMismatchCount = catalogPolicyEqual && rlsExceptionsExact
+      && recoveryPolicyTableCount === rlsPolicyTableCount ? 0 : 1;
+    const recoveryByName = new Map(recoveryCatalog.tables.map(row => [row.table_name, row]));
     for (const table of referenceCatalog.tables) {
       const other = recoveryByName.get(table.table_name);
       if (!other || Boolean(table.force_row_security) !== Boolean(other.force_row_security)) {
-        if (!allowedRlsExceptions.includes(table.table_name)) forceRlsMismatchCount += 1;
+        if (table.table_name !== 'spatial_ref_sys') forceRlsMismatchCount += 1;
       }
     }
 
-    // Keep the full relation inventory above for schema/RLS policy comparison,
-    // but hash each physical storage relation exactly once. Partitioned parents
-    // are represented by their physical leaf partitions (relkind='r'), avoiding
-    // double-counting rows exposed through both the parent and its partitions.
-    const physicalTableNames = referenceCatalog.tables
-      .filter(row => row.relation_kind === 'r')
-      .map(row => row.table_name);
-    if (physicalTableNames.length < 130) {
-      throw new Error('RECOVERY_PHYSICAL_TABLE_COUNT_BELOW_REQUIRED_BASELINE');
-    }
-    for (let index = 0; index < physicalTableNames.length; index++) {
-      const tableName = physicalTableNames[index];
-      const sourceData = await streamTableDigest(referenceUri, tableName);
-      const restoredData = await streamTableDigest(recoveryUri, tableName);
-      const status = sourceData.rowCount === restoredData.rowCount && sourceData.sha256 === restoredData.sha256
+    const recoveryDataByName = new Map(recoverySnapshot.data.results.map(row => [row.table, row]));
+    tableResults = referenceSnapshot.data.results.map(source => {
+      const restored = recoveryDataByName.get(source.table);
+      const status = restored
+        && source.rowCount === restored.rowCount
+        && source.sha256 === restored.sha256
+        && source.rowSecurityEnabled === restored.rowSecurityEnabled
+        && source.forceRowSecurity === restored.forceRowSecurity
         ? 'PASS' : 'MISMATCH';
-      tableResults.push({
+      return {
         schema: 'public',
-        table: tableName,
+        table: source.table,
         status,
-        sourceSha256: sourceData.sha256,
-        recoverySha256: restoredData.sha256,
-        sourceRowCount: sourceData.rowCount,
-        recoveryRowCount: restoredData.rowCount
-      });
+        sourceSha256: source.sha256,
+        recoverySha256: restored ? restored.sha256 : null,
+        sourceRowCount: source.rowCount,
+        recoveryRowCount: restored ? restored.rowCount : null
+      };
+    });
+    rowsCompared = referenceSnapshot.data.rowsCompared;
+    if (rowsCompared !== recoverySnapshot.data.rowsCompared) {
+      throw new Error('RECOVERY_TOTAL_ROW_COUNT_MISMATCH');
     }
 
-    const rowsCompared = tableResults.reduce((total, row) => total + row.sourceRowCount, 0);
     const tableMismatchCount = tableResults.filter(row => row.status !== 'PASS').length;
-    const manifestMismatchCount = refManifest === recManifest ? 0 : 1;
-    const mismatchCount = tableMismatchCount + manifestMismatchCount + rlsPolicyMismatchCount + forceRlsMismatchCount;
+    const manifestMismatchCount = referenceManifest === recoveryManifest ? 0 : 1;
+    mismatchCount = tableMismatchCount + manifestMismatchCount + rlsPolicyMismatchCount + forceRlsMismatchCount;
     const requiredCoreTables = ['organizations','users','memberships','sessions','assets','sites','work_orders','customers'];
     const coreTablesPresent = requiredCoreTables.every(name => tableResults.some(row => row.table === name));
     rowResultsValid = referenceCatalog.tables.length >= 136
@@ -560,7 +588,7 @@ async function main() {
       && forceRlsMismatchCount === 0
       && recoveryPolicyTableCount === rlsPolicyTableCount
       && coreTablesPresent
-      && refManifest === recManifest
+      && referenceManifest === recoveryManifest
       && mismatchCount === 0;
     if (!rowResultsValid) throw new Error('PRODUCTION_FULL_DATA_RECOVERY_CONTENT_MISMATCH');
 
@@ -591,24 +619,29 @@ async function main() {
     const cleanupResults = [];
     if (recoveryCreated) {
       try {
-        cleanupResults.push(await deleteTemporaryBranch(projectId, recovery));
+        const result = await deleteTemporaryBranch(projectId, recovery);
+        cleanupResults.push({ ...result, branchId: recovery.id, branchName: recovery.name });
         recoveryCreated = false;
       } catch (error) {
-        cleanupResults.push({ status: 'FAIL', deleted: false, reasonCode: safeReason(error) });
+        cleanupResults.push({ status: 'FAIL', deleted: false, branchId: recovery.id, branchName: recovery.name, reasonCode: safeReason(error) });
       }
     }
-    if (referenceCreated) {
+    if (referenceCleanupResult) {
+      cleanupResults.push({ ...referenceCleanupResult, branchId: reference.id, branchName: reference.name });
+    } else if (referenceCreated) {
       try {
-        cleanupResults.push(await deleteTemporaryBranch(projectId, reference));
+        const result = await deleteTemporaryBranch(projectId, reference);
+        cleanupResults.push({ ...result, branchId: reference.id, branchName: reference.name });
         referenceCreated = false;
       } catch (error) {
-        cleanupResults.push({ status: 'FAIL', deleted: false, reasonCode: safeReason(error) });
+        cleanupResults.push({ status: 'FAIL', deleted: false, branchId: reference.id, branchName: reference.name, reasonCode: safeReason(error) });
       }
     }
     cleanup = {
-      status: cleanupResults.length === 2 && cleanupResults.every(item => item.status === 'PASS') ? 'PASS' : 'FAIL',
-      referenceBranchDeleted: cleanupResults.length === 2 && cleanupResults[1].deleted === true,
-      recoveryBranchDeleted: cleanupResults.length === 2 && cleanupResults[0].deleted === true,
+      status: cleanupResults.length === 2 && cleanupResults.every(item => item.status === 'PASS' && item.deleted === true) ? 'PASS' : 'FAIL',
+      referenceBranchDeleted: cleanupResults.some(item => item.branchId === reference.id && item.deleted === true),
+      recoveryBranchDeleted: cleanupResults.some(item => item.branchId === recovery.id && item.deleted === true),
+      strategy: 'SEQUENTIAL_SINGLE_TEMPORARY_BRANCH',
       branches: cleanupResults
     };
     recoveryPointStatus = cleanup.status === 'PASS' ? 'PASS' : 'FAIL';
@@ -630,6 +663,7 @@ async function main() {
       referenceBranchId: reference.id,
       recoveryBranchId: recovery.id,
       cleanup,
+      branchAllocationStrategy: 'SEQUENTIAL_SINGLE_TEMPORARY_BRANCH',
       evidenceClass: 'PRODUCTION_FULL_DATA_RECOVERY_AND_NATIVE_PITR'
     };
     const recoveryEvidence = {
@@ -646,7 +680,7 @@ async function main() {
       mismatchCount: 0,
       contentIntegrity,
       cleanup,
-      note: 'Two independent read-only sibling branches were created directly from the Production root branch at the same explicit historical timestamp. All physical public tables were compared using streaming per-row SHA-256 hashes and exact row counts; all public table/partition catalog metadata and full RLS/FORCE RLS policy inventories were compared. The explicit non-tenant metadata exception is spatial_ref_sys. Both exact temporary branches created by this run were deleted and absence verified. This proves repeatable historical branch materialization and full equality between independent results; it is not an application-level recovery rehearsal or an RPO/RTO guarantee.'
+      note: 'Two independent read-only sibling branches were created sequentially from the Production root branch at the same explicit historical timestamp; the reference branch was fully measured and verified absent before the comparison branch was created. All physical public tables were compared using streaming per-row SHA-256 hashes and exact row counts; all public table/partition catalog metadata and full RLS/FORCE RLS policy inventories were compared. The explicit non-tenant metadata exception is spatial_ref_sys. Both exact temporary branches created by this run were deleted and absence verified one at a time. This proves repeatable historical branch materialization and full equality between independent results; it is not an application-level recovery rehearsal or an RPO/RTO guarantee.'
     };
     writeEvidence(recoveryPath, recoveryEvidence);
 
@@ -720,25 +754,32 @@ async function main() {
     const cleanupResults = [];
     if (recoveryCreated) {
       try {
-        cleanupResults.push(await deleteTemporaryBranch(projectId, recovery));
+        const result = await deleteTemporaryBranch(projectId, recovery);
+        cleanupResults.push({ ...result, branchId: recovery.id, branchName: recovery.name });
         recoveryCreated = false;
       } catch (cleanupError) {
-        cleanupResults.push({ status: 'FAIL', deleted: false, reasonCode: safeReason(cleanupError) });
+        cleanupResults.push({ status: 'FAIL', deleted: false, branchId: recovery.id, branchName: recovery.name, reasonCode: safeReason(cleanupError) });
       }
     }
-    if (referenceCreated) {
+    if (referenceCleanupResult) {
+      cleanupResults.push({ ...referenceCleanupResult, branchId: reference.id, branchName: reference.name });
+    } else if (referenceCreated) {
       try {
-        cleanupResults.push(await deleteTemporaryBranch(projectId, reference));
+        const result = await deleteTemporaryBranch(projectId, reference);
+        cleanupResults.push({ ...result, branchId: reference.id, branchName: reference.name });
         referenceCreated = false;
       } catch (cleanupError) {
-        cleanupResults.push({ status: 'FAIL', deleted: false, reasonCode: safeReason(cleanupError) });
+        cleanupResults.push({ status: 'FAIL', deleted: false, branchId: reference.id, branchName: reference.name, reasonCode: safeReason(cleanupError) });
       }
     }
-    const cleanupPass = cleanupResults.length === 2 && cleanupResults.every(item => item.status === 'PASS');
+    const expectedCleanupCount = Number(Boolean(reference.id)) + Number(Boolean(recovery.id));
+    const cleanupPass = cleanupResults.length === expectedCleanupCount
+      && cleanupResults.every(item => item.status === 'PASS' && item.deleted === true);
     cleanup = {
       status: cleanupPass ? 'PASS' : (cleanupResults.length ? 'FAIL' : 'NOT_REQUIRED'),
-      referenceBranchDeleted: cleanupResults.length === 2 && cleanupResults[1].deleted === true,
-      recoveryBranchDeleted: cleanupResults.length === 2 && cleanupResults[0].deleted === true,
+      referenceBranchDeleted: cleanupResults.some(item => item.branchId === reference.id && item.deleted === true),
+      recoveryBranchDeleted: cleanupResults.some(item => item.branchId === recovery.id && item.deleted === true),
+      strategy: 'SEQUENTIAL_SINGLE_TEMPORARY_BRANCH',
       branches: cleanupResults
     };
     const failBase = {
