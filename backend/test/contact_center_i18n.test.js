@@ -157,7 +157,7 @@ test('explicit package locale codes can be selected independently of browser loc
   }
 });
 
-test('every one of the 101 locales loads, carries a localized machine notice or declared English notice, and sets direction', async () => {
+test('all 101 locales load and each non-English locale carries its own machine-translation notice', async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(localeRoot, 'manifest.json'), 'utf8'));
   assert.equal(manifest.locales.length, 101);
   for (const entry of manifest.locales) {
