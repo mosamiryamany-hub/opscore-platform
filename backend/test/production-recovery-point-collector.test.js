@@ -58,7 +58,7 @@ test('every physical public table is content-hashed with duplicate-preserving de
   assert.match(collector, /pg_catalog\.to_jsonb\(t\)::text/);
   assert.match(collector, /public\.digest/);
   assert.match(collector, /ORDER BY 1/);
-  assert.match(collector, /const physicalTables = catalog\.tables\.filter\(table => table\.relation_kind === 'r'\)/);
+  assert.match(collector, /const physicalTables = catalog\.tables\.filter\(row => row\.relation_kind === 'r'\)/);
   assert.match(collector, /for \(const table of physicalTables\)/);
   assert.match(collector, /source\.rowCount === restored\.rowCount/);
   assert.match(collector, /source\.sha256 === restored\.sha256/);
