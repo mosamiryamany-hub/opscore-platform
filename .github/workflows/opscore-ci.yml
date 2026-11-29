@@ -280,6 +280,7 @@ jobs:
           set -euo pipefail
           npm run contact-center:i18n
           npm run contact-center:i18n:forensic
+          npm run contact-center:i18n:deep
           node --test test/contact_center_i18n.test.js test/contact_center_i18n_completion.test.js
           node scripts/contact-center-language-matrix.js > /tmp/opscore-language-qualification.csv
           cmp ../docs/contact-center/LANGUAGE_QUALIFICATION_MATRIX.csv /tmp/opscore-language-qualification.csv
