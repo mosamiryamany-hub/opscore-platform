@@ -42,8 +42,8 @@
       "approvalRequired": true
     },
     "ku": {
-      "englishName": "Kurdish (Kurmanji)",
-      "nativeName": "Kurdî (Kurmancî)",
+      "englishName": "Kurdish",
+      "nativeName": "Kurdî",
       "dir": "ltr",
       "status": "draft_translation_pending_native_review",
       "englishFallbackKeys": [],
@@ -284,7 +284,7 @@
       "approvalRequired": true
     },
     "nr": {
-      "englishName": "Ndebele",
+      "englishName": "Southern Ndebele",
       "nativeName": "isiNdebele",
       "dir": "ltr",
       "status": "draft_translation_pending_native_review",
@@ -372,7 +372,7 @@
       "approvalRequired": true
     },
     "zh": {
-      "englishName": "Mandarin Chinese",
+      "englishName": "Chinese (Simplified)",
       "nativeName": "简体中文",
       "dir": "ltr",
       "status": "draft_translation_pending_native_review",
@@ -648,7 +648,7 @@
     },
     "tl": {
       "englishName": "Tagalog",
-      "nativeName": "Filipino",
+      "nativeName": "Tagalog",
       "dir": "ltr",
       "status": "draft_translation_pending_native_review",
       "englishFallbackKeys": [],
