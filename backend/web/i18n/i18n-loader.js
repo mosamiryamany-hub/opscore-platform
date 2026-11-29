@@ -169,8 +169,8 @@
       const normalized = candidate.trim().toLowerCase();
       let code = null;
       // Map only unambiguous BCP-47 tags. Traditional Chinese zh-TW/zh-Hant is not silently served the Simplified Chinese pack.
-      if (normalized.startsWith('yue') || normalized.startsWith('zh-hk')) code = 'yue';
-      else if (normalized.startsWith('zh-Hans')) code = 'zh-Hans';
+      if (normalized.startsWith('yue')) code = 'yue';
+      else if (normalized === 'zh-hans' || normalized.startsWith('zh-cn') || normalized.startsWith('zh-sg')) code = 'zh-Hans';
       else if (normalized.startsWith('fil') || normalized === 'tl' || normalized.startsWith('tl-')) code = 'tl';
       else if (normalized.startsWith('nn') || normalized === 'no' || normalized.startsWith('no-') || normalized.startsWith('nb')) code = 'no';
       else code = SUPPORTED.find(item => item.toLowerCase() === normalized.split('-')[0]) || null;
