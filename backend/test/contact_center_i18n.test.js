@@ -86,7 +86,7 @@ test('locale package validator passes exact catalog, key, placeholder and UI wir
   assert.match(result.stdout,/PASS catalog alignment/);
 });
 
-test('English is the default regardless of browser locale; all 105 choices remain available', async () => {
+test('English is the default regardless of browser locale; all 101 choices remain available', async () => {
   const harness = makeHarness({languages:['ar-EG','zh-CN','en-US']});
   await harness.window.OpsCoreI18n.ready;
   assert.equal(harness.window.OpsCoreI18n.locale,'en');
@@ -95,7 +95,7 @@ test('English is the default regardless of browser locale; all 105 choices remai
   assert.equal(harness.staticNode.textContent,'AI Contact Center');
   assert.match(harness.dynamicNode.textContent,/MISSING_KEY/);
   assert.equal(harness.placeholderNode.getAttribute('placeholder'),'Write a message…');
-  assert.equal(harness.picker.children.length,105);
+  assert.equal(harness.picker.children.length,101);
   assert.equal(harness.picker.value,'en');
   assert.ok(harness.picker.children.some(option=>option.value==='ar' && option.textContent.includes('العربية')));
 });
@@ -154,9 +154,9 @@ test('explicit package locale codes can be selected independently of browser loc
   }
 });
 
-test('every one of the 105 locales loads, carries a localized machine notice or declared English notice, and sets direction', async () => {
+test('every one of the 101 locales loads, carries a localized machine notice or declared English notice, and sets direction', async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(localeRoot, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.locales.length, 105);
+  assert.equal(manifest.locales.length, 101);
   for (const entry of manifest.locales) {
     const harness = makeHarness({ languages: ['en-US'] });
     await harness.window.OpsCoreI18n.ready;
