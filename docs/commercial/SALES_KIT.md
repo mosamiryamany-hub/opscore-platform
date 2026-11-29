@@ -23,7 +23,7 @@ The current source has automated CI and isolated PostgreSQL/RLS test evidence on
 - Provider-neutral self-hosted production qualification is **BLOCKED**. The existing release-verification endpoint now has a distinct Ed25519 self-hosted operator-attestation mode, but signed tenant context remains Vercel-gated, PostgreSQL migration targeting remains Neon-specific, and the signed measurements are not independently collected by the verifier.
 - The exact-head Secure Release archive for the 2026-11-24 evidence cut is not established. Historical packages, hashes, deployment IDs and pipeline reports are not current delivery evidence.
 - Expo source only; no signed APK/AAB/IPA, native signing, physical-device QA or store publication.
-- Translation catalog includes machine-assisted drafts and fallback locales. Native-speaker review and production language qualification are not established; do not claim native-quality translations.
+- Translation catalogue contains 100 machine-assisted draft translations plus the English source locale; no English-fallback locale remains. Native-speaker review and production language qualification are not established; do not claim native-quality translations.
 - Licensed maps, road routing, attribution, quotas and traffic ETA are not included.
 - External identity, email/SMS/WhatsApp, telephony, payments, webhook, object-storage, KMS/HSM and cloud provider accounts/credentials/live acceptance are buyer-specific.
 - Payment processing is disabled until a provider is selected, credentials are configured, signed webhooks are verified and buyer-environment payment flows pass.
