@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.contact-center-i18n-manifest.v1",
-  "localeCount": 105,
+  "localeCount": 101,
   "baseLocale": "en",
   "keyCount": 89,
   "translationProvenance": "machine_assisted_draft",
   "nativeReviewStatus": "not_native_reviewed",
-  "note": "105 selectable Contact Center locales: 1 English source locale, 100 machine-assisted draft translations, and 4 explicit English-fallback locales (din, nus, pau, ch). All show a machine-translation notice. Nine previously flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdrawn from runtime selection pending linguistic remediation and native-speaker review. Four structural/integrity audit rounds do not establish linguistic approval. 0/105 locales are production-qualified.",
+  "note": "101 selectable Contact Center locales: 1 English source locale and 100 machine-assisted draft translations. No English-fallback locales remain selectable. All translations carry a machine-translation notice. Nine withdrawn locales remain excluded pending linguistic remediation and native-speaker review. Structural/integrity audit rounds do not establish linguistic approval. 0/101 locales are production-qualified.",
   "locales": [
     {
       "code": "af",
@@ -99,13 +99,6 @@
       "status": "machine_draft"
     },
     {
-      "code": "ch",
-      "englishName": "Chamorro",
-      "nativeName": "Chamoru",
-      "dir": "ltr",
-      "status": "english_fallback"
-    },
-    {
       "code": "cs",
       "englishName": "Czech",
       "nativeName": "Čeština",
@@ -125,13 +118,6 @@
       "nativeName": "Deutsch",
       "dir": "ltr",
       "status": "machine_draft"
-    },
-    {
-      "code": "din",
-      "englishName": "Dinka",
-      "nativeName": "Thuɔŋjäŋ",
-      "dir": "ltr",
-      "status": "english_fallback"
     },
     {
       "code": "dv",
@@ -421,13 +407,6 @@
       "status": "machine_draft"
     },
     {
-      "code": "nus",
-      "englishName": "Nuer",
-      "nativeName": "Thok Naath",
-      "dir": "ltr",
-      "status": "english_fallback"
-    },
-    {
       "code": "ny",
       "englishName": "Chichewa",
       "nativeName": "Chichewa",
@@ -454,13 +433,6 @@
       "nativeName": "ਪੰਜਾਬੀ",
       "dir": "ltr",
       "status": "machine_draft"
-    },
-    {
-      "code": "pau",
-      "englishName": "Palauan",
-      "nativeName": "Tekoi er a Belau",
-      "dir": "ltr",
-      "status": "english_fallback"
     },
     {
       "code": "pl",
