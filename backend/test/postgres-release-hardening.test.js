@@ -75,7 +75,7 @@ test('commercial sales HTML has balanced document and section structure and no o
   }
   assert.doesNotMatch(html, /Gumroad|Codespine|Launch Price|Regular Price|\$\s?(?:39|49|147|250|500)\b/i);
   assert.match(html, /Buyer responsibilities/);
-  assert.match(html, /AI\/machine translation notice/);
+  assert.match(html, /Machine-translation disclosure/);\n  assert.match(html, /ترجمة آلية/);
   assert.match(html, /NOT_ESTABLISHED/);
 });
 
