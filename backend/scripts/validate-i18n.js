@@ -39,7 +39,7 @@ try {
   if (!fs.existsSync(loaderPath)) throw new Error('LOCALE_LOADER_MISSING');
   const files = fs.readdirSync(localesDir).filter(name => name.endsWith('.json') && name !== 'manifest.json').sort();
   const codes = files.map(name => name.slice(0, -5));
-  if (files.length !== 105) fail(`Expected 105 locale JSON files; found ${files.length}`);
+  if (files.length !== 101) fail(`Expected 101 locale JSON files; found ${files.length}`);
   if (new Set(codes).size !== codes.length) fail('Duplicate locale filenames detected');
   for (const code of sourceCodeSet) if (!codes.includes(code)) fail(`Missing locale file for catalog code ${code}`);
   for (const code of codes) if (!sourceCodeSet.has(code)) fail(`Locale ${code} is not in the server language catalog`);
@@ -58,7 +58,7 @@ try {
   if (sourceFlat.nativeName !== 'English') fail('en.json nativeName must be English');
   const manifest = readJson(path.join(localesDir, 'manifest.json'));
   if (manifest.schemaVersion !== 'opscore.contact-center-i18n-manifest.v1') fail('Locale manifest schema version is invalid');
-  if (manifest.localeCount !== 105 || !Array.isArray(manifest.locales) || manifest.locales.length !== 105) fail('Locale manifest must enumerate exactly 105 locales');
+  if (manifest.localeCount !== 101 || !Array.isArray(manifest.locales) || manifest.locales.length !== 101) fail('Locale manifest must enumerate exactly 101 locales');
   const manifestCodes = manifest.locales.map(item => item && item.code);
   if (new Set(manifestCodes).size !== manifestCodes.length) fail('Locale manifest contains duplicate language codes');
   for (const code of codes) if (!manifestCodes.includes(code)) fail(`Locale manifest misses ${code}`);
@@ -102,6 +102,8 @@ try {
   }
 
   if (completionRegister) {
+    if (completionRegister.catalogueLanguages !== 101 || completionRegister.summary.catalogue !== 101) fail('Completion register must define exactly 101 selectable locales');
+    if (completionRegister.summary.draftTranslationLocales !== 100 || completionRegister.summary.englishFallbackLocales !== 0 || completionRegister.summary.untranslated !== 0) fail('Completion register must define 100 machine drafts, zero English fallbacks and zero untranslated locales');
     let fallbackLocales = 0, completedLocales = 0;
     for (const code of codes) {
       const declared = new Set((completionRegister.locales && completionRegister.locales[code] && completionRegister.locales[code].englishFallbackKeys) || []);
@@ -122,7 +124,7 @@ try {
   if (!supportedMatch) fail('Locale loader supported-code table was not found');
   else {
     const loaderCodes = [...supportedMatch[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
-    if (loaderCodes.length !== 105 || new Set(loaderCodes).size !== 105) fail('Loader must list exactly 105 unique locales');
+    if (loaderCodes.length !== 101 || new Set(loaderCodes).size !== 101) fail('Loader must list exactly 101 unique locales');
     for (const code of sourceCodeSet) if (!loaderCodes.includes(code)) fail(`Loader does not support catalog code ${code}`);
     for (const code of loaderCodes) if (!sourceCodeSet.has(code)) fail(`Loader supports unknown locale ${code}`);
   }
