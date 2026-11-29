@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { execFileSync } = require('node:child_process');
+
 const root = path.resolve(__dirname, '..');
 function readJson(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }
 function purl(name, version) { return `pkg:npm/${name.split('/').map(encodeURIComponent).join('/')}@${encodeURIComponent(version)}`; }
