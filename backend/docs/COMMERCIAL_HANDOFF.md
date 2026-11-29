@@ -10,7 +10,7 @@
 6. Perform production database, backup/restore, TLS/WAF, KMS, observability and isolation acceptance.
 
 ## Translation status
-The Contact Center runtime exposes 105 selectable locales: 1 English source, 100 machine-assisted drafts and 4 explicit English fallbacks; 9 flagged codes are withdrawn. The separate qualification register contains 114 source rows. Four structural integrity rounds are enforced in CI; these do not constitute native-speaker review. Native-speaker review is 0/114 source rows and production qualification is 0/105 selectable runtime locales. The in-app machine-translation notice must remain visible.
+The Contact Center runtime exposes 101 selectable locales: 1 English source and 100 machine-assisted drafts; no English-fallback locale remains; 9 flagged codes are withdrawn. The separate qualification register contains 114 source rows. Four structural integrity rounds are enforced in CI; these do not constitute native-speaker review. Native-speaker review is 0/114 source rows and production qualification is 0/101 selectable runtime locales. The in-app machine-translation notice must remain visible.
 
 ## Buyer-owned scope
 External providers and accounts, licenses, credentials, webhooks, maps, KMS, cloud operations, mobile builds/signing/device tests/store distribution and dependency maintenance are buyer-owned unless the accepted buyer-specific transaction terms state otherwise. The archive contains mobile source only and no signed binaries.
