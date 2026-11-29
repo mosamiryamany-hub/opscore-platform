@@ -34,8 +34,6 @@ test('release proof page publishes successful CI evidence separately from Produc
   assert.match(html, /No English-fallback locale is selectable/);
   assert.match(html, /0 \/ 101 REVIEWED/);
   assert.doesNotMatch(html, /114 INTERFACE|105 CONVERSATION|13 explicit English-fallback|0 \/ 114 REVIEWED/);
-  assert.match(html, /Nine options \(ms, sw, hy, uz, my, ml, es, sr, te\) are English-fallback-only/);
-  assert.match(html, /0 \/ 114 REVIEWED/);
 });
 
 test('release proof renderer distinguishes native deployment identity and live catalog configuration from Action attestation', async () => {
