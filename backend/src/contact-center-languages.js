@@ -6,13 +6,12 @@
  * 101 selectable language targets, sector-neutral field operations (utilities, facilities,
  * logistics, maintenance, telecom, construction - not one vertical only).
  * Registration in this catalogue is a *rollout target*, NOT provider
- * certification: every locale stays machine-assisted and unverified until text,
+ * certification: every non-English locale stays machine-assisted and unverified until text,
  * ASR, TTS, accent and escalation acceptance tests pass with a native reviewer.
  *
  * Codes that are not ISO 639-1 keep their ISO 639-3 / BCP-47 subtags and are
  * used verbatim by the loader, the manifest and the locale files:
- *   ktu (Kituba), tig (Tigre), din (Dinka), nus (Nuer), ber (Tamazight),
- *   sat (Santali), pau (Palauan), yue (Cantonese).
+ *   ktu (Kituba), tig (Tigre), ber (Tamazight), sat (Santali), yue (Cantonese).
  * 'no' is Norwegian (covers nb/nn at the UI level), 'tl' is Tagalog.
  */
 const CATALOGUE = [
@@ -155,7 +154,7 @@ function summary() {
     qualifiedForProduction: 0,
     translationProvenance: 'machine_assisted_draft',
     nativeReviewStatus: 'not_native_reviewed',
-    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. The 100 non-English locales are machine-assisted drafts; English is the source locale and must pass provider-specific acceptance tests with a native reviewer before being advertised as production-supported.'
+    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. The 100 non-English locales are machine-assisted drafts; each requires provider-specific acceptance tests and native-speaker review before being advertised as production-supported.'
   };
 }
 
