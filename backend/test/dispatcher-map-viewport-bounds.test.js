@@ -25,7 +25,7 @@ test('regular viewport remains one canonical request with the 1000-feature ceili
 });
 
 test('unwrapped antimeridian viewport is split into two valid canonical envelopes', async () => {
-  const { splitViewportBounds, buildViewportQueries } = await viewportHelpers;
+  const { splitViewportBounds, buildViewportQueries, mergeViewportFeatureRows } = await viewportHelpers;
   const envelopes = splitViewportBounds({ west: 170, south: -20, east: 190, north: 20 });
   assert.deepEqual(envelopes, [
     { west: 170, south: -20, east: 180, north: 20 },
