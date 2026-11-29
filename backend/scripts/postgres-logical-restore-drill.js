@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { Pool } = require('pg');
+const { encryptFile, decryptFile } = require('./backup-postgres-encrypted');
 
 const SOURCE_DATABASE = 'opscore_http_acceptance';
 const TARGET_DATABASE = 'opscore_restore_target';
@@ -292,6 +293,9 @@ async function main() {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-logical-restore-'));
   const passFile = path.join(workDir, '.pgpass');
   const archiveFile = path.join(workDir, 'source.dump');
+  const encryptedArchiveFile = path.join(workDir, 'source.dump.aesgcm');
+  const verifiedArchiveFile = path.join(workDir, 'source.verified.dump');
+  const encryptionKey = crypto.randomBytes(32);
   const tocFile = path.join(workDir, 'source.list');
   const reportPath = String(process.env.OPSC_RESTORE_DRILL_REPORT_PATH || path.join(os.tmpdir(), 'POSTGRES_LOGICAL_RESTORE_DRILL_RESULT.json'));
   const containerPassPath = '/tmp/opscore-restore-' + runId + '.pgpass';
@@ -378,6 +382,18 @@ async function main() {
     if (!Number.isSafeInteger(archiveBytes) || archiveBytes < 1024) throw new Error('RESTORE_ARCHIVE_EMPTY_OR_INVALID');
     const archiveSha256 = await sha256File(archiveFile);
     record('custom_format_dump_created', 'PASS', 'pg_dump custom archive bytes=' + archiveBytes + '; sha256=' + archiveSha256);
+
+    await encryptFile(archiveFile, encryptedArchiveFile, encryptionKey);
+    const encryptedArchiveBytes = fs.statSync(encryptedArchiveFile).size;
+    const encryptedArchiveSha256 = await sha256File(encryptedArchiveFile);
+    await decryptFile(encryptedArchiveFile, verifiedArchiveFile, encryptionKey);
+    const verifiedArchiveSha256 = await sha256File(verifiedArchiveFile);
+    if (verifiedArchiveSha256 !== archiveSha256) throw new Error('RESTORE_ENCRYPTED_ARCHIVE_ROUNDTRIP_MISMATCH');
+    await fs.promises.rename(verifiedArchiveFile, archiveFile);
+    record('encrypted_archive_authenticated_decryption', 'PASS',
+      'AES-256-GCM ciphertext bytes=' + encryptedArchiveBytes +
+      '; ciphertext sha256=' + encryptedArchiveSha256 +
+      '; decrypted custom archive sha256 matches source=' + archiveSha256);
 
     const listResult = await runProcess('docker', dockerPassArgs(
       containerId, containerPassPath, 'pg_restore', '--list'
@@ -469,7 +485,7 @@ async function main() {
     record('restored_fixture_rls_and_data_verified', 'PASS', 'Fixture rows, JSONB payloads, tenant index, RLS, FORCE RLS, and policy were restored exactly.');
 
     report.status = 'PASS';
-    report.archive = { format: 'pg_dump custom', bytes: archiveBytes, sha256: archiveSha256 };
+    report.archive = { format: 'pg_dump custom', bytes: archiveBytes, sha256: archiveSha256, encryption: 'AES-256-GCM', encryptedBytes: encryptedArchiveBytes, encryptedSha256: encryptedArchiveSha256, authenticatedDecryption: 'PASS' };
     report.catalogSummary = beforeCatalog.summary;
     report.tableCount = beforeTables.length;
     report.restoredFixture = { schema: fixtureSchema, rowCount: restoredFixture.rows.length, rlsEnabled: true, forceRlsEnabled: true, tenantIndexPresent: true, policyCount: 1 };
