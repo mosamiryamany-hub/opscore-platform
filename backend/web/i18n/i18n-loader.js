@@ -4,7 +4,7 @@
  */
 'use strict';
 (() => {
-  const SUPPORTED = ['ar','fa','tr','ku','am','om','so','ti','ha','yo','ig','zu','xh','af','ff','wo','bm','mg','rw','rn','st','tn','ss','ts','ve','nr','sn','ny','ln','ktu','sg','tig','zgh','zh','yue','ja','ko','hi','ur','bn','pa','ta','mr','gu','kn','as','or','sat','ks','ne','si','dv','ps','id','th','vi','km','lo','tl','az','ka','mn','en','fr','ru','de','it','pt','nl','el','sq','hr','bs','mk','bg','ro','hu','cs','sk','pl','uk','be','lt','lv','et','fi','sv','no','da','is','kk','tk','tg','qu','ay','gn','mi','fj','sm','to','bi'];
+  const SUPPORTED = ['ar','fa','tr','ku','am','om','so','ti','ha','yo','ig','zu','xh','af','ff','wo','bm','mg','rw','rn','st','tn','ss','ts','ve','nr','sn','ny','ln','ktu','sg','tig','zgh','zh-Hans','yue','ja','ko','hi','ur','bn','pa','ta','mr','gu','kn','as','or','sat','ks','ne','si','dv','ps','id','th','vi','km','lo','tl','az','ka','mn','en','fr','ru','de','it','pt','nl','el','sq','hr','bs','mk','bg','ro','hu','cs','sk','pl','uk','be','lt','lv','et','fi','sv','no','da','is','kk','tk','tg','qu','ay','gn','mi','fj','sm','to','bi'];
   const RTL = new Set(['ar','fa','ur','ks','dv','ps']);
   // Localized provenance notice. Machine translation must never look hand-approved.
   const MACHINE_NOTICE = {
@@ -41,7 +41,7 @@
     "sg": "Gbëgë ti masini — a bâa na zo ti ndîngo ti kodoro pëpe.",
     "tig": "ትርጉም መሽን — ክሳብ ሕጂ ብተዛራቢ ወላዲ ኣይተረጋገጸን።",
     "zgh": "Tasuqilt n umecṭi — ur tettwasenqed ara s umeslay aneṣli.",
-    "zh": "机器翻译 —— 尚未经过母语者审校。",
+    "zh-Hans": "机器翻译 —— 尚未经过母语者审校。",
     "yue": "機器翻譯 —— 未經母語者審核。",
     "ja": "機械翻訳 — ネイティブスピーカーによる確認は未実施です。",
     "ko": "기계 번역 — 아직 원어민 검수를 받지 않았습니다.",
@@ -168,9 +168,9 @@
       if (typeof candidate !== 'string') continue;
       const normalized = candidate.trim().toLowerCase();
       let code = null;
-      // Map BCP-47 browser tags onto the 101 package-owned locale codes (zh-CN/zh-TW -> zh, yue/zh-HK -> yue, fil -> tl, nb/nn -> no).
+      // Map only unambiguous BCP-47 tags. Traditional Chinese zh-TW/zh-Hant is not silently served the Simplified Chinese pack.
       if (normalized.startsWith('yue') || normalized.startsWith('zh-hk')) code = 'yue';
-      else if (normalized.startsWith('zh')) code = 'zh';
+      else if (normalized.startsWith('zh-Hans')) code = 'zh-Hans';
       else if (normalized.startsWith('fil') || normalized === 'tl' || normalized.startsWith('tl-')) code = 'tl';
       else if (normalized.startsWith('nn') || normalized === 'no' || normalized.startsWith('no-') || normalized.startsWith('nb')) code = 'no';
       else code = SUPPORTED.find(item => item.toLowerCase() === normalized.split('-')[0]) || null;
