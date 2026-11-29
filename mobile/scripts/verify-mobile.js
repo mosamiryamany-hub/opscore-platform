@@ -44,7 +44,11 @@ check('server mobile login includes explicit identity ids',fs.readFileSync(path.
 check('generic sync payloads and mission cache are encrypted',dbSource.includes('encryptPayloadText(payload, queueAad(scope, eventId))')&&dbSource.includes('encryptPayloadText(JSON.stringify(mission), missionAad(scope))')&&cryptoSource.includes("name: 'AES-GCM'"));
 check('legacy plaintext attachment queue is migrated to encrypted evidence',dbSource.includes("WHERE operation='attachment'")&&dbSource.includes('migrateLegacyAttachmentEvents(db)')&&dbSource.includes('encryptLocalEvidence(payload.contentBase64, aad)'));
 check('new photo capture does not enqueue base64 as generic attachment',app.includes('evidenceEnqueue({id:localId')&&!app.includes("queue('attachment'"));
-check('evidence retry uses stable idempotency key and auth snapshot',syncSource.includes('api.attachment(row.work_order_id')&&syncSource.includes('}, row.id, auth)'));
+const evidenceChunks=fs.readFileSync(path.join(root,'src/evidence-chunks.mjs'),'utf8');
+check('evidence uploads use byte-accurate SHA-256 and server-provided chunk size',syncSource.includes('describeEvidenceBase64')&&syncSource.includes('splitEvidenceBase64')&&syncSource.includes('initiated?.chunkSize')&&evidenceChunks.includes("crypto.subtle.digest('SHA-256', bytes)"));
+check('evidence upload uses stable initiation idempotency and chunk endpoints',syncSource.includes('api.initiateEvidenceUpload(row.work_order_id')&&syncSource.includes('}, row.id, auth)')&&syncSource.includes('api.putEvidenceUploadChunk(uploadId, index')&&syncSource.includes('api.completeEvidenceUpload(uploadId, auth)'));
+check('evidence upload stops on scope switch and validates committed file digest',syncSource.includes('MOBILE_SYNC_SCOPE_CHANGED')&&syncSource.includes('committed?.sha256 !== descriptor.sha256'));
+check('evidence queue no longer sends whole file as a single base64 attachment request',!syncSource.includes('api.attachment(row.work_order_id'));
 check('failed queue retry SQL uses correct placeholder count',dbSource.includes("VALUES(?,?,?,?,?,?,?,'pending',?)"));
 check('signout requests server token revocation',api.includes("request('/api/v1/auth/logout'")&&app.includes('remoteRevoked'));
 check('request timeout aborts fetch even with caller signal',api.includes('signal: controller.signal')&&api.includes('externalSignal?.addEventListener'));
