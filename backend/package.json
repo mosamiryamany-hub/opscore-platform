@@ -32,6 +32,7 @@
     "buyer:preflight": "node scripts/buyer-preflight.js",
     "verify:installation": "node scripts/installation-verification.js",
     "worker": "node scripts/operational-worker.js",
+    "worker:webhooks:postgres": "node scripts/postgres-webhook-worker.js",
     "domain:neutrality": "node scripts/domain-neutrality-gate.js",
     "runtime:gate": "node scripts/runtime-version-gate.js",
     "demo": "node bin/opscore.js demo",

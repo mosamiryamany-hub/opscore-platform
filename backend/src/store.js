@@ -3033,6 +3033,16 @@ class Store {
     const d = this.db.prepare('SELECT d.*,e.url,e.secret_ciphertext FROM webhook_deliveries d JOIN webhook_endpoints e ON e.id=d.endpoint_id WHERE d.id=? AND d.organization_id=? AND e.active=1').get(deliveryId, ctx.organizationId);
     if (!d)
       throw new Error('NOT_FOUND');
+    if (String(this.config.databaseEngine || '').trim().toLowerCase() === 'postgres') {
+      if (['delivered', 'dead_letter', 'processing'].includes(String(d.status))) {
+        return { id: deliveryId, status: d.status, delivery: 'not_rescheduled', signatureAlgorithm: 'HMAC-SHA-256' };
+      }
+      const scheduledAt = now();
+      const changed = this.db.prepare("UPDATE webhook_deliveries SET status='queued',next_attempt_at=?,updated_at=? WHERE id=? AND organization_id=? AND status IN ('queued','failed','accepted')")
+        .run(scheduledAt, scheduledAt, deliveryId, ctx.organizationId);
+      if (Number(changed.changes || changed.rowCount || 0) !== 1) throw new Error('WEBHOOK_DELIVERY_STATE_CHANGED');
+      return { id: deliveryId, status: 'queued', delivery: 'scheduled_for_postgres_worker', signatureAlgorithm: 'HMAC-SHA-256' };
+    }
     const address = await resolvePublicWebhookHost(new URL(d.url).hostname);
     const signed = this.signWebhook(d, d.event_type, JSON.parse(d.payload_json));
     const attempts = d.attempts + 1;
@@ -3066,7 +3076,7 @@ class Store {
     }
   }
   webhookDeliveries(ctx) {
-    return this.db.prepare('SELECT id,endpoint_id,event_type,status,attempts,response_code,last_error,created_at,updated_at FROM webhook_deliveries WHERE organization_id=? ORDER BY created_at DESC LIMIT 100').all(ctx.organizationId);
+    return this.db.prepare('SELECT id,endpoint_id,event_type,status,attempts,max_attempts,next_attempt_at,response_code,last_error,dead_lettered_at,created_at,updated_at FROM webhook_deliveries WHERE organization_id=? ORDER BY created_at DESC LIMIT 100').all(ctx.organizationId);
   }
   storeAttachment(ctx, {workOrderId, fileName, mediaType, contentBase64}) {
     requireRole(ctx.role, 'write');
@@ -5726,7 +5736,7 @@ class Store {
     const t = now();
     for (const e of endpoints) {
       const did = id('whd');
-      this.db.prepare('INSERT INTO webhook_deliveries VALUES (?,?,?,?,?,?,?,?,?,?,?)').run(did, e.id, ctx.organizationId, eventType, JSON.stringify(payload), 'queued', 0, null, null, t, t);
+      this.db.prepare('INSERT INTO webhook_deliveries (id,endpoint_id,organization_id,event_type,payload_json,status,attempts,response_code,last_error,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)').run(did, e.id, ctx.organizationId, eventType, JSON.stringify(payload), 'queued', 0, null, null, t, t);
       created.push(did);
     }
     return created;
