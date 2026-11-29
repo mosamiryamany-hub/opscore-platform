@@ -11,7 +11,7 @@
  *
  * Codes that are not ISO 639-1 keep their ISO 639-3 / BCP-47 subtags and are
  * used verbatim by the loader, the manifest and the locale files:
- *   ktu (Kituba), tig (Tigre), ber (Tamazight), sat (Santali), yue (Cantonese).
+ *   ktu (Kituba), tig (Tigre), zgh (Standard Moroccan Tamazight), sat (Santali), yue (Cantonese).
  * 'no' is Norwegian (covers nb/nn at the UI level), 'tl' is Tagalog.
  */
 const CATALOGUE = [
@@ -47,7 +47,7 @@ const CATALOGUE = [
   { code: 'ktu', name: "Kituba", nativeName: "Kituba", dir: 'ltr' },
   { code: 'sg', name: "Sango", nativeName: "Sängö", dir: 'ltr' },
   { code: 'tig', name: "Tigre", nativeName: "ትግረ", dir: 'ltr' },
-  { code: 'ber', name: "Tamazight", nativeName: "ⵜⴰⵎⴰⵣⵉⵖⵜ", dir: 'ltr' },
+  { code: 'zgh', name: "Standard Moroccan Tamazight", nativeName: "ⵜⴰⵎⴰⵣⵉⵖⵜ", dir: 'ltr' },
   { code: 'zh', name: "Chinese (Simplified)", nativeName: "简体中文", dir: 'ltr' },
   { code: 'yue', name: "Cantonese", nativeName: "粵語", dir: 'ltr' },
   { code: 'ja', name: "Japanese", nativeName: "日本語", dir: 'ltr' },
