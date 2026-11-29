@@ -91,7 +91,7 @@ Any right not **expressly** granted in the signed Schedule is **reserved** to th
 6. For L2: allowed distribution forms; for L3: exclusive vs assignment language  
 7. Confidentiality and compliance audit rights  
 8. Support / updates (if any) — scope only, not fitness warranty  
-9. **Price and payment — use the owner-authorized tier list price unless a seller-approved buyer-specific adjustment is recorded in the signed Schedule**
+9. **Price and payment — state the agreed transaction-specific price and currency in the current buyer-specific written offer and repeat them in the signed Schedule; no default or public tier list price applies**
 10. Term, termination, survival, governing law, dispute forum  
 11. Signatures / authority of signatories  
 
