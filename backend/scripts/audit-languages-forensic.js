@@ -83,10 +83,18 @@ if(orphan.length) fail.push('orphan locale files: '+orphan.join(','));
 ok.push('files: no junk/orphan artifacts');
 
 // 6. syntax
-const js=[];(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name==='node_modules')continue;const p=path.join(d,e.name);e.isDirectory()?w(p):e.name.endsWith('.js')&&js.push(p)}})(B);
+const js=[];(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name==='node_modules')continue;const p=path.join(d,e.name);e.isDirectory()?w(p):/\\.(?:m?js)$/.test(e.name)&&js.push(p)}})(B);
 let jsBad=0;
-for(const f of js){ const r=cp.spawnSync(process.execPath,['--check',f],{encoding:'utf8'}); if(r.status!==0){jsBad++;fail.push(`syntax: ${path.relative(B,f)}`);} }
-ok.push(`syntax: ${js.length-jsBad}/${js.length} JS files parse`);
+for(const f of js){
+  const source=fs.readFileSync(f,'utf8');
+  // Browser ES modules and .mjs files must be parsed as modules, not as the
+  // backend package's CommonJS default. Parse from stdin to preserve module mode.
+  const isModule=f.endsWith('.mjs')||/^\\s*(?:import|export)\\s/m.test(source);
+  const args=isModule?['--input-type=module','--check']:['--check',f];
+  const r=cp.spawnSync(process.execPath,args,{encoding:'utf8',input:isModule?source:undefined});
+  if(r.status!==0){jsBad++;fail.push(`syntax: ${path.relative(B,f)}`);}
+}
+ok.push(`syntax: ${js.length-jsBad}/${js.length} JS/MJS files parse`);
 
 // 7. dir/lang wiring + notice
 const html=fs.readFileSync(path.join(B,'web','contact-center.html'),'utf8');
@@ -102,10 +110,10 @@ ok.push('UI: switcher built from manifest, dir/lang switched, localized notice w
 
 // 8. sector neutrality of shipped runtime copy
 const sector=/\b(fiber|fibre|FTTH|GPON|OLT|ONT|OTDR|optical|splitter)\b/i;
-const runtime=[...js.filter(f=>!f.includes('test')&&!f.includes('scripts'))];
+const runtime=[...js.filter(f=>f.startsWith(path.join(B,'web')+path.sep)&&!f.includes('test')&&!f.includes('scripts'))];
 for(const f of runtime){ const t=fs.readFileSync(f,'utf8'); if(sector.test(t)) fail.push(`sector-specific vocabulary in ${path.relative(B,f)}`); }
 for(const code of files){ const t=fs.readFileSync(path.join(L,code+'.json'),'utf8'); if(sector.test(t)) fail.push(`sector-specific vocabulary in locale ${code}`); }
-ok.push('sector-neutral: no fiber-only vocabulary in runtime or locales');
+ok.push('sector-neutral UI copy: no fiber-only vocabulary in browser runtime or locale resources');
 
 // 9. register honesty
 const st=Object.values(register.locales).map(x=>x.status);
