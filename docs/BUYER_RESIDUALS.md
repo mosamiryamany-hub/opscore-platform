@@ -53,9 +53,9 @@ Live recheck on 2026-11-25: Production project `summer-leaf-18448271`, default b
 
 ## Localization qualification
 
-The Contact Center currently exposes 105 selectable locales (1 English source, 100 machine-assisted drafts, 4 English fallbacks); 9 withdrawn locale codes are excluded. The separate qualification matrix retains 114 source rows, all at `planned_not_qualified` / `not_run`; that historical register is not the current catalog, and no native translation-quality approval is claimed.
+The Contact Center currently exposes 101 selectable locales (1 English source and 100 machine-assisted drafts); no English-fallback locale is selectable. Nine withdrawn locale codes remain excluded. The qualification matrix is aligned to the 101 current resources, all at `planned_not_qualified` / `not_run`; no native translation-quality approval is claimed.
 
-Native-speaker reviewed: **0/105 selectable locales**; the separate 114-row qualification register has **0/114 source rows reviewed**. Production-qualified: **0/105 selectable locales**.
+Native-speaker reviewed: **0/101 selectable locales**. Production-qualified: **0/101 selectable locales**.
 
 ## Vercel firewall enforcement posture
 
@@ -68,7 +68,7 @@ The managed CRS rules remain `log` rather than `deny`; the managed OWASP ruleset
 | Residual | Status | Boundary |
 |---|---|---|
 | Android/iOS native signed builds and store publication | REMAINING_BUYER | Buyer signing keys, store accounts, device QA, submission and publication |
-| Native-speaker translation review | REMAINING_BUYER | 0/114 source rows reviewed; 0/105 selectable runtime locales production-qualified |
+| Native-speaker translation review | REMAINING_BUYER | 0/101 locale resources reviewed; 0/101 selectable runtime locales production-qualified |
 | Licensed maps and road-routing | REMAINING_BUYER | Provider license, credentials, attribution, quotas, billing |
 | Licensed telephony/call-center provider | REMAINING_BUYER | Provider account/license, API credentials, routing setup and buyer-environment live acceptance |
 | Buyer identity/messaging/payment integrations | REMAINING_BUYER | Buyer-owned provider contracts, accounts, secrets and live acceptance |
@@ -88,7 +88,7 @@ These paths are currently absent on the live domain and are open gates: `/terms`
 
 ## Closeout decision
 
-**OPEN / HOLD for Production qualification.** Historical PR, commit and deployment references above are not current status evidence. For every release decision, resolve the latest exact main commit and its own Secure Release artifact, OpsCore CI run, Vercel/PostgreSQL acceptance run, and any Production-bound acceptance evidence. A passing source/isolated-PostgreSQL workflow does not establish public Production deployment, Neon PITR/restore/RPO/RTO, public/legal page availability or full managed-WAF policy. Buyer residuals remain separate: licensed maps/road routing, licensed telephony/call-center provider account and license, native-speaker review of 0/114 source rows, production qualification of 0/105 selectable locales, and signed Android/iOS builds, device QA and store release.
+**OPEN / HOLD for Production qualification.** Historical PR, commit and deployment references above are not current status evidence. For every release decision, resolve the latest exact main commit and its own Secure Release artifact, OpsCore CI run, Vercel/PostgreSQL acceptance run, and any Production-bound acceptance evidence. A passing source/isolated-PostgreSQL workflow does not establish public Production deployment, Neon PITR/restore/RPO/RTO, public/legal page availability or full managed-WAF policy. Buyer residuals remain separate: licensed maps/road routing, licensed telephony/call-center provider account and license, native-speaker review of 0/101 locale resources, production qualification of 0/101 selectable locales, and signed Android/iOS builds, device QA and store release.
 
  
 ## Latest measured full-site closeout update — 2026-11-23 (supersedes earlier status above)
@@ -182,7 +182,7 @@ Restore-artifact preservation: branch `br-orange-union-bc90bp8r` had an automati
 
 ### Language and mobile buyer-readiness boundary
 
-The current selectable language catalog remains 105 locales: 1 English source, 100 machine-assisted drafts, and 4 English fallbacks; 9 withdrawn codes are excluded. The historical qualification register has 114 rows but is not the current selectable catalog. Native-speaker review is 0/105 selectable locales; the separate qualification register has 0/114 source rows reviewed; production qualification is 0/105 selectable locales. No native-language approval or production-quality claim is made. Android/iOS signed builds, physical-device QA, store signing keys/accounts, submission and publication remain buyer-side or separately contracted work.
+The current selectable language catalog contains 101 locales: 1 English source and 100 machine-assisted drafts; no English-fallback locale is selectable. Nine withdrawn codes remain excluded. The qualification matrix aligns to the current 101 resources. Native-speaker review is 0/101 selectable locales; production qualification is 0/101 selectable locales. No native-language approval or production-quality claim is made. Android/iOS signed builds, physical-device QA, store signing keys/accounts, submission and publication remain buyer-side or separately contracted work.
 
 
 Reproducible table-content manifest roots (SHA-256 over sorted per-table SHA-256 digests, 136 public base tables):
