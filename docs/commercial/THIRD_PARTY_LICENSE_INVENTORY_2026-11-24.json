@@ -6,7 +6,6 @@
     "commit": "ff0466f0897f1c753a125968b72c50a2b98c9d34",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
     "gitBlobSha": "888de736fae32427d45b5e4a8f115665baeef8e0",
-    "sha256": "3fe805f87b7641af1583cefcfe83478954fa239c",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 491
