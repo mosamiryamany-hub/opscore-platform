@@ -167,5 +167,6 @@ test('every one of the 101 locales loads, carries a localized machine notice or 
     assert.equal(active, entry.code);
     assert.equal(harness.html.dir, entry.dir, `${entry.code} direction`);
     assert.ok(harness.window.OpsCoreI18n.machineNotice(entry.code).length > 10, `${entry.code} notice`);
+    if (entry.code !== 'en') assert.notEqual(harness.window.OpsCoreI18n.machineNotice(entry.code), harness.window.OpsCoreI18n.machineNotice('en'), `${entry.code} must not fall back to the English notice`);
   }
 });
