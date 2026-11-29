@@ -83,13 +83,13 @@ if(orphan.length) fail.push('orphan locale files: '+orphan.join(','));
 ok.push('files: no junk/orphan artifacts');
 
 // 6. syntax
-const js=[];(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name==='node_modules')continue;const p=path.join(d,e.name);e.isDirectory()?w(p):/\\.(?:m?js)$/.test(e.name)&&js.push(p)}})(B);
+const js=[];(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name==='node_modules')continue;const p=path.join(d,e.name);e.isDirectory()?w(p):/\.(?:m?js)$/.test(e.name)&&js.push(p)}})(B);
 let jsBad=0;
 for(const f of js){
   const source=fs.readFileSync(f,'utf8');
   // Browser ES modules and .mjs files must be parsed as modules, not as the
   // backend package's CommonJS default. Parse from stdin to preserve module mode.
-  const isModule=f.endsWith('.mjs')||/^\\s*(?:import|export)\\s/m.test(source);
+  const isModule=f.endsWith('.mjs')||/^\s*(?:import|export)\s/m.test(source);
   const args=isModule?['--input-type=module','--check']:['--check',f];
   const r=cp.spawnSync(process.execPath,args,{encoding:'utf8',input:isModule?source:undefined});
   if(r.status!==0){jsBad++;fail.push(`syntax: ${path.relative(B,f)}`);}
