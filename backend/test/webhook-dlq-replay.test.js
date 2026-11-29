@@ -1,5 +1,6 @@
 'use strict';
 const test = require('node:test');
+const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { replayDeadLetter, assertAdmin } = require('../src/webhook-dlq-replay');
 
@@ -47,6 +48,19 @@ test('owner replay re-queues one row and writes canonical audit_log fields on th
   assert.equal(audit.params[3], 'webhook_delivery.replayed');
   assert.match(String(audit.params[6]), /vendor fixed endpoint/);
   assert.match(audit.params[9], /^[0-9a-f]{64}$/);
+  const canonical = JSON.stringify({
+    organization_id: ORG,
+    actor_user_id: 'user_9',
+    action: 'webhook_delivery.replayed',
+    resource_type: 'webhook_delivery',
+    resource_id: ID,
+    metadata: JSON.parse(audit.params[6]),
+    created_at: audit.params[7]
+  });
+  const expectedAuditDigest = crypto.createHash('sha256')
+    .update(String(audit.params[8] || '') + canonical)
+    .digest('hex');
+  assert.equal(audit.params[9], expectedAuditDigest, 'stored digest must bind the previous hash and canonical audit event');
   assert.ok(client.calls.findIndex(c => /UPDATE public\.webhook_deliveries/.test(c.sql)) < client.calls.findIndex(c => /INSERT INTO public\.audit_log/.test(c.sql)));
   assert.match(client.calls.find(c => /FROM public\.webhook_deliveries/.test(c.sql)).sql, /FOR UPDATE/);
 });

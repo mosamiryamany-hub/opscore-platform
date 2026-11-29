@@ -1,7 +1,14 @@
 const crypto=require('node:crypto'); const test=require('node:test'); const assert=require('node:assert/strict'); const fs=require('node:fs'); const os=require('node:os'); const path=require('node:path');
-const {Store}=require('../src/store'); const {hashPassword,id,now,validateWebhookUrl,hashToken,hmacSha256}=require('../src/security');
+const {Store}=require('../src/store'); const {hashPassword,id,now,validateWebhookUrl,hashToken,hmacSha256,randomToken}=require('../src/security');
 function fixture(){const p=path.join(os.tmpdir(),`opscore-${crypto.randomUUID()}.db`);const old=process.env.SQLITE_PATH;process.env.SQLITE_PATH=p;delete require.cache[require.resolve('../src/config')];delete require.cache[require.resolve('../src/db')];const d=require('../src/db').openDb();if(old===undefined)delete process.env.SQLITE_PATH;else process.env.SQLITE_PATH=old;return {d,p};}
 function close(f){f.d.close();for(const p of [f.p,`${f.p}-shm`,`${f.p}-wal`]){try{fs.unlinkSync(p)}catch{}}}
+
+test('opaque tokens are generated from 256-bit CSPRNG bytes and remain distinct', () => {
+  const tokens = Array.from({ length: 128 }, () => randomToken());
+  assert.ok(tokens.every(token => /^[A-Za-z0-9_-]{43}$/.test(token)));
+  assert.equal(new Set(tokens).size, tokens.length);
+  assert.equal(hashToken(tokens[0]), crypto.createHash('sha256').update(tokens[0]).digest('hex'));
+});
 
 test('opaque-token hashing and signed-context HMAC helpers preserve their exact purpose',()=>{
   const token=crypto.randomBytes(32).toString('base64url');

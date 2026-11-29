@@ -33,3 +33,7 @@ dedupe on it; the same delivery replayed twice then produces a single effect.
 Passing tests here is unit-level evidence. It is not production behavioural
 certification, not a live external delivery test against a buyer endpoint, and it
 does not change `productionIsolationCertification`.
+
+## CodeQL classification
+
+The precise `js/insufficient-password-hash` alerts on `hashToken` and the replay audit digest are false positives with narrowly scoped inline suppressions. `hashToken` stores only opaque CSPRNG tokens generated from 32 random bytes (API keys concatenate two such tokens); human passwords continue through the scrypt password functions. The webhook replay SHA-256 value is an audit-chain integrity digest over the previous digest plus canonical audit-event fields, not a credential verifier. Regression tests assert the 43-character base64url token format, generated-token uniqueness, and the exact audit-chain digest calculation. The repository-wide CodeQL query suite remains enabled; no query or path exclusion is introduced.
