@@ -1,0 +1,34 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '../..');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/vercel-deploy.yml'), 'utf8');
+const verifier = fs.readFileSync(path.join(root, 'backend/src/release-proof.js'), 'utf8');
+
+function sectionAfter(source, marker) {
+  const start = source.indexOf(marker);
+  assert.notEqual(start, -1, 'missing workflow section: ' + marker);
+  const next = source.indexOf('\n      - name:', start + marker.length);
+  return source.slice(start, next === -1 ? source.length : next);
+}
+
+test('production release HMAC key is sourced from the GitHub production environment secret', () => {
+  const section = sectionAfter(workflow, 'Load dedicated release HMAC key from GitHub production environment secret');
+  assert.ok(section.includes('OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: ${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}'));
+  assert.ok(section.includes('RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID'));
+  assert.ok(!section.includes('api.vercel.com/v1/projects/'));
+  assert.ok(!section.includes('VERCEL_RELEASE_ATTESTATION_ENV_ID'));
+});
+
+test('release evidence does not self-assert signature verification; runtime independently verifies HMAC', () => {
+  const section = sectionAfter(workflow, 'Materialize signed package attestation for embed');
+  assert.ok(!section.includes('attestationVerified: true'));
+  assert.ok(!section.includes('signatureVerified: true'));
+  assert.ok(!section.includes("timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(signature, 'hex'))"));
+  assert.ok(verifier.includes("crypto.createHmac('sha256', keyMaterial)"));
+  assert.ok(verifier.includes('crypto.timingSafeEqual(actualSignature, expectedSignature)'));
+});
