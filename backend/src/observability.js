@@ -74,11 +74,14 @@ function prometheusMetrics(snapshot, service = 'opscore') {
   const lines = [
     '# HELP opscore_http_requests_total Total HTTP requests observed by the process.',
     '# TYPE opscore_http_requests_total counter',
-    `opscore_http_requests_total{service="${esc(service)}"} ${Number(snapshot && snapshot.requests) || 0}`
+    `opscore_http_requests_total{service="${esc(service)}"} ${Number(snapshot && snapshot.requests) || 0}`,
+    '# HELP opscore_http_errors_total HTTP 5xx responses observed by the process.',
+    '# TYPE opscore_http_errors_total counter',
+    `opscore_http_errors_total{service="${esc(service)}"} ${Number(snapshot && snapshot.errors) || 0}`
   ];
   if (snapshot && typeof snapshot === 'object') {
     for (const [k, v] of Object.entries(snapshot)) {
-      if (k === 'requests' || k === 'httpRequestLatency') continue;
+      if (k === 'requests' || k === 'errors' || k === 'httpRequestLatency') continue;
       if (typeof v === 'number' && Number.isFinite(v)) {
         lines.push(`# TYPE opscore_${k} gauge`);
         lines.push(`opscore_${k}{service="${esc(service)}"} ${v}`);
