@@ -27,6 +27,16 @@ check('server-bound signoff API helpers wired',api.includes('/signoff-assurance/
 const dbSource=fs.readFileSync(path.join(root,'src/db.js'),'utf8');
 const authSource=fs.readFileSync(path.join(root,'src/auth.js'),'utf8');
 const syncSource=fs.readFileSync(path.join(root,'src/sync.js'),'utf8');
+const syncPolicy=fs.readFileSync(path.join(root,'src/sync-access-policy.mjs'),'utf8');
+const authExpiredApi=fs.readFileSync(path.join(root,'src/api.js'),'utf8');
+check('sync auth and forbidden states are durable and user-scoped',dbSource.includes('CREATE TABLE IF NOT EXISTS sync_scope_state')&&dbSource.includes('PRIMARY KEY NOT NULL')&&dbSource.includes('markSyncAuthRequired')&&dbSource.includes('markSyncForbidden'));
+check('401 and 403 are distinct non-retryable scope gates',syncPolicy.includes("code === 401")&&syncPolicy.includes("code === 403")&&syncSource.includes('syncAccessStateForHttpStatus')&&!syncSource.includes('status === 401 || status >= 500'));
+check('sync replay is held while auth or forbidden gate is set',syncSource.includes('canReplaySyncScope(scopeState.state)')&&syncPolicy.includes("state === 'auth_required'")&&syncPolicy.includes("state === 'forbidden'"));
+check('auth gate clears only after same user and organization are verified',dbSource.includes('LOCAL_SYNC_AUTH_GATE_REQUIRES_VERIFIED_IDENTITY')&&app.includes('m?.user?.id')&&app.includes('m?.organization?.id')&&app.includes('clearSyncAuthRequired'));
+check('forbidden gate needs explicit operator retry and does not revoke login',dbSource.includes('LOCAL_SYNC_FORBIDDEN_GATE_REQUIRES_EXPLICIT_RETRY')&&app.includes('clearSyncForbidden(undefined,true)')&&app.includes('markSyncForbidden'));
+check('all API 401s trigger centralized app session expiry handling',authExpiredApi.includes('notifyAuthExpired()')&&fs.readFileSync(path.join(root,'src/auth.js'),'utf8').includes('setAuthExpiredHandler'));
+check('401/403 do not dead-letter or discard queued evidence',syncSource.includes('if (await recordAccessGate(error, scope)) throw error')&&syncSource.includes('if (!(await recordAccessGate(error, scope)))')&&dbSource.includes('DELETE FROM sync_scope_state'));
+
 const cryptoSource=fs.readFileSync(path.join(root,'src/local-crypto.js'),'utf8');
 check('mobile identity scope uses explicit user and organization ids',authSource.includes('value?.userId || value?.user?.id')&&authSource.includes('value?.organizationId || value?.organization?.id'));
 check('server mobile login includes explicit identity ids',fs.readFileSync(path.join(root,'../backend/src/server.js'),'utf8').includes('organizationId: out.organizationId || out.organization?.id'));
