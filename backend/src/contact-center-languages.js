@@ -48,7 +48,7 @@ const CATALOGUE = [
   { code: 'sg', name: "Sango", nativeName: "Sängö", dir: 'ltr' },
   { code: 'tig', name: "Tigre", nativeName: "ትግረ", dir: 'ltr' },
   { code: 'zgh', name: "Standard Moroccan Tamazight", nativeName: "ⵜⴰⵎⴰⵣⵉⵖⵜ", dir: 'ltr' },
-  { code: 'zh', name: "Chinese (Simplified)", nativeName: "简体中文", dir: 'ltr' },
+  { code: 'zh-Hans', name: "Chinese (Simplified)", nativeName: "简体中文", dir: 'ltr' },
   { code: 'yue', name: "Cantonese", nativeName: "粵語", dir: 'ltr' },
   { code: 'ja', name: "Japanese", nativeName: "日本語", dir: 'ltr' },
   { code: 'ko', name: "Korean", nativeName: "한국어", dir: 'ltr' },
