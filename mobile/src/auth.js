@@ -2,6 +2,16 @@ import * as SecureStore from 'expo-secure-store';
 import { setLocalScope } from './db';
 
 const KEY = 'opscore.mobile.auth.v1';
+let authExpiredHandler = null;
+
+export function setAuthExpiredHandler(handler) {
+  authExpiredHandler = typeof handler === 'function' ? handler : null;
+  return () => { if (authExpiredHandler === handler) authExpiredHandler = null; };
+}
+
+export async function notifyAuthExpired() {
+  if (authExpiredHandler) await authExpiredHandler();
+}
 
 function normalizeAuth(value) {
   const token = typeof value?.token === 'string' ? value.token : '';
