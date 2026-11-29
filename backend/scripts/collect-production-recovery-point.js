@@ -609,7 +609,7 @@ async function main() {
     };
 
     const coreTenantTables = ['organizations','users','memberships','sessions','assets','sites','work_orders','customers'];
-    const coreTenantTableRowCountsMatch = coreTenantTables.every(tableName =>
+    coreTenantTableRowCountsMatch = coreTenantTables.every(tableName =>
       tableResults.some(row => row.table === tableName && row.status === 'PASS')
     );
     if (!coreTenantTableRowCountsMatch) {
