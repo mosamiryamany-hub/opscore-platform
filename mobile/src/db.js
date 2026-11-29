@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
+import { canClearSyncScopeState } from './sync-access-policy.mjs';
 import {
   decryptLocalEvidence,
   decryptLocalText,
@@ -337,7 +338,10 @@ export async function markSyncForbidden(reason = 'ACCESS_FORBIDDEN', scopeValue 
   return setSyncScopeState('forbidden', reason, scopeValue);
 }
 
-export async function clearSyncAuthRequired(scopeValue = activeScope) {
+export async function clearSyncAuthRequired(scopeValue = activeScope, identityVerified = false) {
+  if (!canClearSyncScopeState('auth_required', identityVerified ? 'same_identity_verified' : null)) {
+    throw new Error('LOCAL_SYNC_AUTH_GATE_REQUIRES_VERIFIED_IDENTITY');
+  }
   const scope = String(scopeValue || 'anonymous');
   return withDb(async db => db.runAsync(
     "DELETE FROM sync_scope_state WHERE scope=? AND state='auth_required'",
@@ -345,7 +349,10 @@ export async function clearSyncAuthRequired(scopeValue = activeScope) {
   ));
 }
 
-export async function clearSyncForbidden(scopeValue = activeScope) {
+export async function clearSyncForbidden(scopeValue = activeScope, explicitRetry = false) {
+  if (!canClearSyncScopeState('forbidden', explicitRetry ? 'explicit_permission_retry' : null)) {
+    throw new Error('LOCAL_SYNC_FORBIDDEN_GATE_REQUIRES_EXPLICIT_RETRY');
+  }
   const scope = String(scopeValue || 'anonymous');
   return withDb(async db => db.runAsync(
     "DELETE FROM sync_scope_state WHERE scope=? AND state='forbidden'",
