@@ -2,7 +2,7 @@
 
 > **HOLD — SOURCE-CODE CANDIDATE ONLY. NO LICENSE GRANT. SELF-HOSTED PRODUCTION NOT YET QUALIFIED.**
 
-This page is technical/commercial orientation only. Marketing, demonstrations, buyer discovery, quotations and negotiation are open without a pre-sale signature or separate License Schedule. This page does not itself grant buyer rights. If a purchase proceeds, the accepted buyer-specific offer/order/contract records the exact deliverable and permitted rights; no use, installation, modification or redistribution right is implied by this page.
+This page is technical/commercial orientation only. Marketing, demonstrations, buyer discovery, quotations and negotiation are open without a pre-sale signature or separate License Schedule. This page does not itself grant buyer rights. If a purchase proceeds, the buyer-specific written offer records the proposed deliverable and commercial terms; any license grant requires a License Schedule executed by the named buyer and rights holder, pinning the exact deliverable and permitted rights. No use, installation, modification or redistribution right is implied by this page.
 
 ## What is being offered
 
