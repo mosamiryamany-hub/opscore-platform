@@ -1,47 +1,17 @@
 NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED
 
-This notice grants no permission or rights to any party. No sale, delivery, redistribution, resale, sublicensing, hosting or commercial exploitation is authorized until the rights holder executes a written License Schedule with the named buyer.
+This notice grants no permission or rights to any party. Repository access, publication, marketing, a demonstration, quotation, offer, technical report, CI result, release artifact or deployment does not authorize use, installation, execution, copying, modification, distribution, resale, sublicensing, hosting or commercial exploitation.
 
-The rights holder may advertise, list, present and demonstrate the software and
-negotiate a potential sale or license before a buyer is identified or signs a
-License Schedule. These seller-side activities do not grant a buyer any rights.
+The rights holder may advertise, list, present, demonstrate, discuss, quote and negotiate a potential sale or license before a buyer is identified. These seller-side activities do not grant buyer rights. No pre-sale signature or License Schedule is required for marketing, buyer discovery or discussion. Any evaluation that requires running, installing, copying or otherwise using the software requires separate express written evaluation authorization or an executed License Schedule.
 
-No license is granted to a named buyer to use, install, run, modify, copy,
-distribute, resell, sublicense, host, or commercially exploit this software or
-accompanying materials any grant happens only after the rights holder and the named buyer execute a
-written License Schedule that references docs/commercial/LICENSE_FRAMEWORK.md
-and pins the exact deliverable (source commit and/or package SHA-256).
+A license grant to a named buyer is effective only after the rights holder and that buyer execute a written License Schedule referencing docs/commercial/LICENSE_FRAMEWORK.md and identifying the exact deliverable by source commit and/or package SHA-256. The Schedule must state the selected tier and precise rights, permitted deployment/distribution scope, territory, term, agreed transaction-specific price and currency, payment, support, restrictions and authorized signatures. A buyer-specific offer or order may describe proposed terms but does not itself grant rights unless the required Schedule is executed.
 
-The executed Schedule controls the rights granted, tier, permitted instances,
-modification/distribution scope, payment terms, support, territory, term and
-other agreed conditions. Deliver only the artifact and rights recorded in that
-Schedule. No offer, listing, demonstration, technical report, public repository,
-release artifact or unsigned template constitutes a grant or authorizes use.
+No public or legacy list prices are published or authoritative. Do not infer a current price from historical documents, archived snapshots, prior drafts or earlier negotiations. Each transaction requires a current seller-approved buyer-specific written offer, and the executed License Schedule must repeat the agreed price and currency. No price is implied by the tier descriptions.
 
-Commercial tiers (Use / Use+Modify / Use+Modify+Distribute) are described only in
-docs/commercial/LICENSE_FRAMEWORK.md. That framework does not itself grant rights.
-Owner-authorized list prices (2026-11-24): L1 Use Only — USD $3,000; L2 Use + Modify + Redistribute — USD $6,000; L3 — 15,000 (USD assumed, currency confirmation pending) for an exclusive license or assignment of specifically identified rights. L3 does not automatically combine exclusivity and assignment. These are list prices, not a valuation or rights grant; do not quote or execute the L3 price until its currency is confirmed. The executed buyer-specific License Schedule must select and define the rights, exact artifact and commercial terms. Existing release statements may separately prohibit distribution; this notice does not override them.
+L1, L2 and L3 are described in docs/commercial/LICENSE_FRAMEWORK.md; this notice and that framework do not themselves grant rights. L3 must expressly identify whether the transaction grants an exclusive license or assigns specifically identified rights; exclusivity and assignment are not automatically combined. Third-party and open-source components remain subject to their own licenses and are not re-licensed by this notice.
 
-CI success, production health, isolation certification, recovery evidence, package
-fingerprints, SBOM or attestation do not create a license.
+No sale, delivery or distribution is authorized while the current exact-hash release statement or other release controls prohibit it. The License Schedule and the separately authorized exact-hash release are independent gates. Do not deliver an artifact or grant rights beyond the exact package and permissions recorded in both applicable records.
 
-Package metadata remains UNLICENSED. Do not add a first-party LICENSE grant file
-unless the rights holder intentionally publishes a public license text.
+CI success, production health, tenant-isolation evidence, recovery evidence, package fingerprints, SBOM or attestation do not create a license and do not prove that every third-party right has been cleared. Package metadata remains UNLICENSED. Do not add a public first-party LICENSE grant file unless the rights holder intentionally publishes a public license text.
+
 NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED
-
-This notice itself grants no permission or rights. Seller-side activities do not grant a buyer any rights by themselves. The rights holder may advertise, list, present, demonstrate, discuss, quote or negotiate the software before a buyer is identified. No pre-sale signature or separate License Schedule is required to acquire or qualify a customer.
-
-If a transaction proceeds, the accepted buyer-specific offer, order, contract or equivalent transaction record states the exact deliverable and the rights, restrictions, price, payment, term and support applicable to that transaction. A separate License Schedule is optional, not a prerequisite to marketing or customer acquisition.
-
-No rights are implied beyond the rights expressly included in the accepted transaction terms and those the seller is entitled to grant. L1 does not include resale; L2 includes redistribution only in the forms expressly stated in the transaction terms; L3 must identify whether it is an exclusive license or an assignment of specifically identified rights. Third-party and open-source components remain under their own licenses and are not re-licensed by this notice.
-
-Commercial tiers are described in docs/commercial/LICENSE_FRAMEWORK.md. That framework is for buyer discussions and does not itself grant rights. Current technical qualification limitations and buyer-owned integrations are described in docs/commercial/SALES_KIT.md and the commercial evidence register.
-
-CI success, Production health, tenant-isolation evidence, recovery evidence, package fingerprints, SBOM or attestation do not create a license or prove that every third-party right has been cleared.
-
-Package metadata remains UNLICENSED as package metadata. Do not add a public first-party LICENSE file unless the rights holder intentionally publishes a public license text.
-
-This notice grants no permission or rights to any party. No sale, delivery, redistribution, resale, sublicensing, hosting or commercial exploitation is authorized until the rights holder executes a written License Schedule with the named buyer.
-
-
-A separate License Schedule is optional; no pre-sale signature or separate License Schedule is required for internal evaluation, and no accepted buyer-specific offer, order, contract or equivalent transaction record exists by default.
