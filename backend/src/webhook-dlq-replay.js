@@ -126,7 +126,7 @@ async function replayDeadLetter(options) {
     // Audit-chain integrity digest only. Not a password hash and not used for authentication.
     // codeql[js/insufficient-password-hash] False positive: SHA-256 integrity digest over a canonical audit payload; never used for password storage or authentication.
 
-    const eventHash = crypto.createHash('sha256')
+    const eventHash = crypto.createHash('sha256') // lgtm[js/insufficient-password-hash]
       .update(previousHash + auditCanonical(event))
       .digest('hex');
     await client.query(
