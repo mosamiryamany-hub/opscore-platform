@@ -31,6 +31,10 @@ test('catalog has 101 selectable locales (100 machine drafts plus English source
   const summary = cc.languageSummary();
   assert.equal(summary.sourceRows,101);
   assert.equal(summary.uniqueLanguageCodes,101);
+  assert.equal(summary.sourceLocales,1);
+  assert.equal(summary.machineDraftTranslations,100);
+  assert.equal(cc.getLanguage('en').catalogStatus,'source_locale');
+  assert.equal(cc.getLanguage('ar').catalogStatus,'registered_machine_draft');
   for (const code of ['ms','sw','hy','uz','my','ml','es','sr','te']) {
     assert.equal(cc.getLanguage(code), null, `${code} must not be supported in the 101-locale runtime`);
   }
