@@ -48,6 +48,8 @@ test('catalog has 101 selectable locales (100 machine drafts plus English source
   assert.equal(cc.getLanguage('tl').nativeName,'Tagalog');
   assert.equal(cc.getLanguage('ku').name,'Kurdish');
   assert.equal(cc.getLanguage('nr').name,'Southern Ndebele');
+  assert.equal(cc.getLanguage('zgh').name,'Standard Moroccan Tamazight');
+  assert.equal(cc.getLanguage('ber'),null);
   assert.equal(cc.getLanguage('cy'),null);
   assert.equal(cc.getLanguage('fo'),null);
 });
