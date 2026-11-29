@@ -75,11 +75,10 @@ function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
 function hashToken(token) {
-  // This helper stores only CSPRNG-generated opaque tokens from randomToken().
-  // Human passwords use hashPassword/scrypt; operator-supplied webhook secrets use keyed HMAC.
+  // Lookup fingerprint for CSPRNG-generated 256-bit+ opaque tokens only; never a human password.
+  // Human passwords use scrypt; operator-supplied webhook secrets use keyed HMAC.
   // codeql[js/insufficient-password-hash]
-
-  return crypto.createHash('sha256').update(token).digest('hex');
+  return crypto.createHash('sha256').update(token).digest('hex'); // lgtm[js/insufficient-password-hash]
 }
 function hmacSha256(secret, payload) {
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
