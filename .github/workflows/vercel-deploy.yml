@@ -965,7 +965,7 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u
-          VERCEL_RELEASE_ATTESTATION_ENV_ID: n1jo0GeoIEBbSDZY
+          VERCEL_RELEASE_ATTESTATION_ENV_ID: XrMFsz6VSQ5RwWQ6
         run: |
           set -euo pipefail
           node <<'NODE'
