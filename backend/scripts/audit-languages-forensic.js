@@ -12,6 +12,8 @@ const ok=[];
 
 // 1. catalogue integrity
 const codes=CATALOGUE.map(x=>x.code);
+if(codes.includes('ber')||!codes.includes('zgh')) fail('ISO_SCOPE: use zgh (Standard Moroccan Tamazight), never ber (Berber language collection)');
+else ok.push('ISO scope: specific zgh locale selected; collection code ber excluded');
 if(CATALOGUE.length!==101) fail.push(`catalogue=${CATALOGUE.length}, expected 101`);
 if(new Set(codes).size!==101) fail.push('duplicate codes in catalogue');
 else ok.push('catalogue: 101 unique codes');
