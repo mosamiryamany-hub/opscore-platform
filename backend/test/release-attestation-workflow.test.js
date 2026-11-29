@@ -32,6 +32,18 @@ test('release key loader fails closed and does not remove the production PITR ev
   assert.ok(workflow.includes('Verify collector-produced full-data PITR evidence before embed'));
 });
 
+test('release migration runbook requires a fresh coordinated key rotation and fail-closed verification', () => {
+  const runbook = fs.readFileSync(path.join(root, 'docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md'), 'utf8');
+  assert.match(runbook, /readable-secret/);
+  assert.match(runbook, /Generate a new 256-bit/);
+  assert.match(runbook, /GitHub[\s\S]*Environment secrets/);
+  assert.match(runbook, /Vercel Production environment variables/);
+  assert.match(runbook, /type to \*\*sensitive\*\*/);
+  assert.match(runbook, /releaseArchiveAttestation\.status=PASS/);
+  assert.match(runbook, /must not be reused/);
+  assert.doesNotMatch(runbook, /OPSC_RELEASE_PACKAGE_ATTESTATION_KEY\s*=\s*[A-Za-z0-9_+/=-]{32,}/);
+});
+
 test('release evidence does not self-assert signature verification; runtime independently verifies HMAC', () => {
   const section = sectionAfter(workflow, 'Materialize signed package attestation for embed');
   assert.ok(!section.includes('attestationVerified: true'));
