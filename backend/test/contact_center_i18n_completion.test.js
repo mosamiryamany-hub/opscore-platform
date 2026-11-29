@@ -28,6 +28,11 @@ const sourceKeys = Object.keys(source).sort();
 
 test('all 101 locales carry the full source key set with non-empty values and no raw English leakage in Arabic', () => {
   assert.equal(localeFiles.length, 101);
+  assert.equal(localeFiles.includes('ber.json'), false, 'Berber collection code must not be selectable as one language');
+  assert.equal(localeFiles.includes('zgh.json'), true, 'Standard Moroccan Tamazight must use its specific ISO 639-3 code');
+  const manifest = JSON.parse(fs.readFileSync(path.join(localeRoot, 'manifest.json'), 'utf8'));
+  assert.ok(manifest.locales.some(entry => entry.code === 'zgh' && entry.englishName === 'Standard Moroccan Tamazight'));
+  assert.equal(manifest.locales.some(entry => entry.code === 'ber'), false);
   assert.equal(sourceKeys.length, 89, 'source key count must be 89 after the completion pass');
   for (const removed of ['din.json','nus.json','pau.json','ch.json']) assert.equal(localeFiles.includes(removed), false, `${removed} must be removed from runtime resources`);
   for (const file of localeFiles) {
