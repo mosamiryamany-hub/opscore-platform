@@ -273,6 +273,20 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: Contact Center locale structural and forensic gates
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run contact-center:i18n
+          npm run contact-center:i18n:forensic
+          node --test test/contact_center_i18n.test.js test/contact_center_i18n_completion.test.js
+          node scripts/contact-center-language-matrix.js > /tmp/opscore-language-qualification.csv
+          cmp ../docs/contact-center/LANGUAGE_QUALIFICATION_MATRIX.csv /tmp/opscore-language-qualification.csv
+          sha256sum docs/verification/I18N_FORENSIC_AUDIT_RESULT.json > /tmp/I18N_FORENSIC_AUDIT_RESULT.sha256
+          echo "CONTACT_CENTER_I18N_SCOPE=101 (1 English source + 100 machine drafts; 0 fallbacks)"
+          echo "I18N_FORENSIC_REPORT_SHA256=$(cut -d' ' -f1 /tmp/I18N_FORENSIC_AUDIT_RESULT.sha256)"
+
       - name: Backend release regression suite
         working-directory: backend
         run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
