@@ -169,12 +169,14 @@ export const api = {
   putEvidenceUploadChunk: (uploadId, index, contentBase64, authSnapshot) => request(`/api/v1/evidence-uploads/${ encodeURIComponent(uploadId) }/chunks/${ encodeURIComponent(index) }`, {
     method: 'PUT',
     authSnapshot,
+    timeoutMs: 60000,
     headers: { 'Idempotency-Key': `${uploadId}:${index}` },
     body: JSON.stringify({ contentBase64 })
   }),
   completeEvidenceUpload: (uploadId, authSnapshot) => request(`/api/v1/evidence-uploads/${ encodeURIComponent(uploadId) }/complete`, {
     method: 'POST',
     authSnapshot,
+    timeoutMs: 60000,
     headers: { 'Idempotency-Key': `${uploadId}:complete` },
     body: '{}'
   }),
