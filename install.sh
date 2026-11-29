@@ -209,15 +209,18 @@ restore() {
   compose start app
   health_gate
   local FILES
-  FILES="$(files_archive_for "$FILE")"
-  if [ -s "$FILES" ]; then
-    log "restoring attachment files from $FILES"
-    compose exec -T app sh -c 'tar -xzf - -C /var/lib/opscore' < "$FILES" \
-      || log "WARN attachment archive restore failed; database recovery succeeded and files volume is unchanged"
-  else
-    log "WARN no attachment archive found for $FILE; files volume left unchanged"
+  FILES="$(files_archive_for "$FILE" 2>/dev/null || true)"
+  if [ -z "${FILES:-}" ] || [ ! -f "$FILES" ] || [ ! -s "$FILES" ]; then
+    fail "ATTACHMENT_ARCHIVE_MISSING: no non-empty attachment archive for ${FILE}; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
   fi
-  log "RESTORE_OK ${FILE}; previous database retained as ${BACKUP_DB}"
+  log "restoring attachment files from $FILES"
+  if ! compose exec -T app sh -c 'tar -xzf - -C /var/lib/opscore' < "$FILES"; then
+    fail "ATTACHMENT_RESTORE_FAILED: archive ${FILES} could not be extracted; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
+  fi
+  if ! compose exec -T app sh -c 'test -d /var/lib/opscore' >/dev/null 2>&1; then
+    fail "ATTACHMENT_VOLUME_UNVERIFIED: /var/lib/opscore is not readable after extraction; RESTORE_OK is withheld"
+  fi
+  log "RESTORE_OK ${FILE}; database and attachments both verified; previous database retained as ${BACKUP_DB}"
 }
 
 health_gate() {
