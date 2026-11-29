@@ -1,4 +1,4 @@
-import { loadAuth } from './auth';
+import { loadAuth, notifyAuthExpired } from './auth';
 import { clientEventId } from './id';
 import * as SecureStore from 'expo-secure-store';
 import { validateServerBaseUrl, parseServerInviteLink } from './server-config';
@@ -86,6 +86,12 @@ async function request(path, options = {}) {
     const e = new Error(data?.error?.code || `HTTP_${ r.status }`);
     e.status = r.status;
     e.data = data;
+    if (r.status === 401) {
+      // Notify the application once for every API surface, not only network
+      // reconnect handlers, so in-screen writes cannot leave an expired session
+      // looking authenticated while local mutations continue to queue.
+      try { await notifyAuthExpired(); } catch { /* Preserve the original HTTP error. */ }
+    }
     throw e;
   }
   if (invalidJson) {
