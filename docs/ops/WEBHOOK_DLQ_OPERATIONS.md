@@ -37,3 +37,8 @@ does not change `productionIsolationCertification`.
 ## CodeQL classification
 
 The precise `js/insufficient-password-hash` alerts on `hashToken` and the replay audit digest are false positives with narrowly scoped inline suppressions. `hashToken` stores only opaque CSPRNG tokens generated from 32 random bytes (API keys concatenate two such tokens); human passwords continue through the scrypt password functions. Operator-supplied webhook endpoint secrets are instead stored with a purpose-separated HMAC-SHA256 fingerprint keyed by the existing webhook encryption key, avoiding an unkeyed verifier for potentially lower-entropy input. The webhook replay SHA-256 value is an audit-chain integrity digest over the previous digest plus canonical audit-event fields, not a credential verifier. Regression tests assert the 43-character base64url token format, generated-token uniqueness, and the exact audit-chain digest calculation. The repository-wide CodeQL query suite remains enabled; no query or path exclusion is introduced.
+
+
+### Replay authentication boundary
+
+The HTTP replay and health routes deliberately reject principals with `apiKeyId`, require a real `sessionId` and tenant/user identity, and perform DB work through `withSignedTenantClient`. API keys with an `admin` scope cannot replay a dead-letter item. The CodeQL flow from the authenticated API-key context into the replay audit event digest is not a password hash: it is SHA-256 over the canonical immutable audit event and previous chain digest. The audit-chain digest algorithm is retained for compatibility with existing `audit_log` verification.
