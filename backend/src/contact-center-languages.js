@@ -127,7 +127,7 @@ const languages = CATALOGUE.map((item, index) => Object.freeze({
   code: item.code,
   dir: item.dir,
   duplicateOf: null,
-  catalogStatus: 'registered_machine_draft',
+  catalogStatus: item.code === 'en' ? 'source_locale' : 'registered_machine_draft',
   textQualityVerified: false,
   speechRecognitionVerified: false,
   speechSynthesisVerified: false,
