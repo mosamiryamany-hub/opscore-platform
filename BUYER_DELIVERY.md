@@ -55,6 +55,6 @@ Seller-reference CI is not buyer-environment acceptance. A buyer deployment requ
 
 ## Rights and resale
 
-Package metadata remains `UNLICENSED`. L1/L2/L3 in `docs/commercial/LICENSE_FRAMEWORK.md` are negotiation options, not grants. Internal-use rights, modification, third-party hosting, OEM, source redistribution, resale and sublicensing are distinct rights. Any redistribution/resale right must be expressly stated in the accepted buyer-specific transaction terms. No such right is implied by this repository. A separate License Schedule is optional, not a pre-sale requirement.
+Package metadata remains `UNLICENSED`. L1/L2/L3 in `docs/commercial/LICENSE_FRAMEWORK.md` are negotiation options, not grants. Internal-use rights, modification, third-party hosting, OEM, source redistribution, resale and sublicensing are distinct rights. Any redistribution/resale right must be expressly stated in the accepted buyer-specific transaction terms. No such right is implied by this repository. A License Schedule executed by the named buyer and rights holder is mandatory before any licensed use or delivery; no pre-sale Schedule is required for marketing or buyer discovery.
 
 **Buyer evaluation and commercial discussion are open. Any actual buyer rights are defined by the accepted transaction terms; technical qualification remains separately disclosed.**
