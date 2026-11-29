@@ -72,3 +72,26 @@ export function buildViewportQueries(bounds) {
     limit: String(perEnvelopeLimit)
   }));
 }
+
+/**
+ * Merge the independently authorized half-viewport responses without exposing
+ * duplicates at the split meridian or exceeding the global feature limit.
+ */
+export function mergeViewportFeatureRows(responses, maximum = 1000) {
+  const cap = Number.isSafeInteger(maximum) ? Math.max(0, maximum) : 1000;
+  const rows = [];
+  const seenFeatureIds = new Set();
+
+  for (const response of Array.isArray(responses) ? responses : []) {
+    const features = Array.isArray(response?.spatialFeatures) ? response.spatialFeatures : [];
+    for (const feature of features) {
+      const rawId = feature?.id ?? feature?.featureId;
+      const featureId = rawId == null ? '' : String(rawId);
+      if (featureId && seenFeatureIds.has(featureId)) continue;
+      if (featureId) seenFeatureIds.add(featureId);
+      rows.push(feature);
+      if (rows.length >= cap) return rows;
+    }
+  }
+  return rows;
+}
