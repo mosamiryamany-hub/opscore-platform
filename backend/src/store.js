@@ -2996,7 +2996,8 @@ class Store {
     if (!key)
       throw new Error('WEBHOOK_ENCRYPTION_KEY_REQUIRED');
     const wid = id('wh'), t = now(), cipher = encryptSecret(secret, key);
-    this.db.prepare('INSERT INTO webhook_endpoints (id,organization_id,url,secret_hash,active,created_by,created_at,secret_ciphertext) VALUES (?,?,?,?,?,?,?,?)').run(wid, ctx.organizationId, url, hashToken(secret), 1, ctx.userId, t, cipher);
+    const secretFingerprint = hmacSha256(key, 'opscore.webhook.secret-fingerprint.v1|' + secret);
+    this.db.prepare('INSERT INTO webhook_endpoints (id,organization_id,url,secret_hash,active,created_by,created_at,secret_ciphertext) VALUES (?,?,?,?,?,?,?,?)').run(wid, ctx.organizationId, url, secretFingerprint, 1, ctx.userId, t, cipher);
     audit(this.db, {
       organizationId: ctx.organizationId,
       actorUserId: ctx.userId,
