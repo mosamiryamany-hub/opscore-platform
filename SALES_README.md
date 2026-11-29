@@ -3,7 +3,7 @@
 
 > **SELLER OFFER OPEN FOR MARKETING, DEMONSTRATION, BUYER DISCOVERY AND NEGOTIATION — NO PRE-SALE SIGNATURE REQUIRED. NO LICENSE GRANT BY DEFAULT.**
 
-OpsCore is a multi-sector operational source package, not a hosted SaaS subscription. The rights holder may advertise, list, present and negotiate this offer before a buyer is identified. This sales material does not itself grant buyer rights. No pre-sale signature or separate License Schedule is required to contact a prospect, demonstrate the product, issue an indicative quote or negotiate. If a purchase proceeds, the accepted buyer-specific offer/order/contract records the pinned package and the permitted rights; no rights beyond those terms are implied.
+OpsCore is a multi-sector operational source package, not a hosted SaaS subscription. The rights holder may advertise, list, present and negotiate this offer before a buyer is identified. This sales material does not itself grant buyer rights. No pre-sale signature or separate License Schedule is required to contact a prospect, demonstrate the product, issue an indicative quote or negotiate. If a purchase proceeds, the current buyer-specific written offer records the proposed pinned package and commercial terms. Any license grant requires a License Schedule executed by the named buyer and rights holder, pinning the exact package and permitted rights; no additional rights are implied.
 
 ## Included
 
