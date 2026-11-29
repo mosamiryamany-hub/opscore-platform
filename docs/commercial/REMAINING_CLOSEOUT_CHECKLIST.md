@@ -39,5 +39,5 @@ Marketing, buyer discovery, demonstrations, quotations and negotiations may proc
 ## Buyer-owned residuals — remain disclosed, not seller tasks
 
 - Android/iOS signing, native builds, physical-device QA, store accounts and publication.
-- Native-speaker review: 0/114 source-language qualification rows; production qualification: 0/105 selectable runtime locales.
+- Contact Center language scope: 101 selectable resources (1 English source + 100 officially adopted machine translations). Human translation review is optional and customer-requested; ASR/TTS provider acceptance is tracked separately.
 - Licensed maps/road-routing, buyer/provider accounts, credentials, attribution, quotas and buyer-specific live acceptance.
