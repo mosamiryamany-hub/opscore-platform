@@ -12,7 +12,7 @@ The locale selector is wired into the Contact Center runtime. The interface-lang
 - 89 source keys are present per locale (88 data keys plus the additional registered UI key, as tracked by the register).
 - 100 non-English locales contain machine-assisted draft translations.
 - English (`en`) is the only source locale; no English-fallback locales remain.
-- Language identifiers are aligned to language-level ISO/CLDR entries. The Tamazight pack uses `zgh` (Standard Moroccan Tamazight), not `ber`, which denotes the broader Berber language collection.
+- Language identifiers are aligned to language-level ISO/CLDR entries. The Tamazight pack uses `zgh` (Standard Moroccan Tamazight), not `ber`, which denotes the broader Berber language collection. The Simplified Chinese pack uses the BCP 47 script-qualified tag `zh-Hans`; Traditional Chinese tags are not silently routed to it.
 - Native-speaker linguistic review completed: **0/100 machine-drafted locales**.
 - Production-qualified locales: **0/101** until native-speaker/domain review and required voice/provider tests are independently completed.
 
