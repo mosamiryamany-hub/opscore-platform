@@ -188,7 +188,7 @@ round('04_RUNTIME_NOTICE_AND_SAFE_INTEGRATION', 'Machine-translation notice is w
   assert(loader.includes('const MACHINE_NOTICE =') && loader.includes('machineNotice(locale)'), 'MACHINE_NOTICE_MAP_OR_APPLY_FUNCTION_MISSING');
   const noticeBlock = /const MACHINE_NOTICE = \{([\s\S]*?)\n  \};/.exec(loader);
   assert(noticeBlock, 'MACHINE_NOTICE_BLOCK_MISSING');
-  const noticeCodes = [...noticeBlock[1].matchAll(/"([a-z0-9-]+)"\s*:/g)].map(match => match[1]).sort();
+  const noticeCodes = [...noticeBlock[1].matchAll(/"([A-Za-z0-9-]+)"\\s*:/ig)].map(match => match[1]).sort();
   assert(setEqual(noticeCodes, supportedCodes), 'MACHINE_NOTICE_CODES_DO_NOT_MATCH_SUPPORTED_LOCALES');
   assert(loader.includes('element.textContent = machineNotice(locale)'), 'MACHINE_NOTICE_NOT_RENDERED_AS_TEXT');
   assert(!/\binnerHTML\s*=/.test(loader), 'UNSAFE_INNERHTML_ASSIGNMENT_IN_LOADER');
