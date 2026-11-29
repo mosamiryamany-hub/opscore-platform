@@ -126,7 +126,7 @@ const languages = CATALOGUE.map((item, index) => Object.freeze({
   code: item.code,
   dir: item.dir,
   duplicateOf: null,
-  catalogStatus: item.code === 'en' ? 'source_locale' : 'registered_machine_draft',
+  catalogStatus: item.code === 'en' ? 'source_locale' : 'official_machine_translation',
   textQualityVerified: false,
   speechRecognitionVerified: false,
   speechSynthesisVerified: false,
@@ -150,9 +150,9 @@ function summary() {
     duplicateRows: [],
     rtlLanguageCodes: [...RTL_CODES],
     qualifiedForProduction: 0,
-    translationProvenance: 'machine_assisted_draft',
-    nativeReviewStatus: 'not_native_reviewed',
-    note: 'Catalogue registration is not proof of ASR, TTS, dialect, accent or intent-detection quality. The 100 translated locales are machine-assisted drafts and must pass provider-specific acceptance tests with a native reviewer before being advertised as production-supported; English is the source locale.'
+    translationProvenance: 'machine_translated',
+    nativeReviewStatus: 'optional_customer_requested',
+    note: 'The 101 Contact Center locales are officially adopted: English is the source and 100 locales are machine-translated. Human review is optional when requested by the customer; ASR, TTS, dialect, accent and intent-detection provider acceptance are tracked separately.'
   };
 }
 
