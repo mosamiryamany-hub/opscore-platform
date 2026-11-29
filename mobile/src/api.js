@@ -1,8 +1,32 @@
 import { loadAuth } from './auth';
 import { clientEventId } from './id';
-const BASE = String(process.env.EXPO_PUBLIC_API_BASE_URL || '').trim();
+import * as SecureStore from 'expo-secure-store';
+import { validateServerBaseUrl, parseServerInviteLink } from './server-config';
 export const MOBILE_VERSION = '0.1.16';
+const SERVER_URL_KEY = 'opscore.mobile.serverurl.v1';
+let runtimeServerUrl = '';
+// Dynamic Base URL (no rebuild): persist an https-origin override in the OS
+// secure store. Accepts a raw origin or an opscore://server/<origin> invite
+// link (the payload a QR code encodes). Same fail-closed contract as build time.
+export async function setServerBaseUrl(input) {
+  const origin = validateServerBaseUrl(String(input || '').trim().startsWith('opscore://') ? parseServerInviteLink(String(input)) : String(input || ''));
+  await SecureStore.setItemAsync(SERVER_URL_KEY, origin, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+  runtimeServerUrl = origin;
+  return origin;
+}
+export async function loadServerBaseUrl() {
+  try {
+    const stored = await SecureStore.getItemAsync(SERVER_URL_KEY);
+    if (stored) runtimeServerUrl = validateServerBaseUrl(stored);
+  } catch (e) { runtimeServerUrl = ''; }
+  return runtimeServerUrl;
+}
+export async function clearServerBaseUrl() {
+  await SecureStore.deleteItemAsync(SERVER_URL_KEY);
+  runtimeServerUrl = '';
+}
 export function apiBase() {
+  const BASE = runtimeServerUrl || String(process.env.EXPO_PUBLIC_API_BASE_URL || '').trim();
   if (!BASE) throw new Error('API_BASE_URL_NOT_CONFIGURED');
   let parsed;
   try { parsed = new URL(BASE); } catch { throw new Error('API_BASE_URL_INVALID'); }

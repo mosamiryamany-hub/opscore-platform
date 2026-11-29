@@ -127,11 +127,23 @@ function assertTarget(url,database,apply,env=process.env){
  if(!hostname)throw new Error('MIGRATION_ENDPOINT_HOST_REQUIRED');
  if(hostname.includes('-pooler'))throw new Error('MIGRATION_DIRECT_CONNECTION_REQUIRED');
  const target=String(env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
- if(!['preview','test','production'].includes(target))throw new Error('MIGRATION_TARGET_CLASS_REQUIRED');
+ if(!['preview','test','production','self-hosted'].includes(target))throw new Error('MIGRATION_TARGET_CLASS_REQUIRED');
  const expectedDatabase=String(env.OPSC_MIGRATION_EXPECTED_DATABASE||'').trim();
  if(!expectedDatabase||expectedDatabase!==database)throw new Error('MIGRATION_EXPECTED_DATABASE_MISMATCH');
  if(target==='test'){
-  if(!['127.0.0.1','localhost','::1'].includes(hostname))throw new Error('MIGRATION_TEST_TARGET_MUST_BE_LOCAL');
+  const composeHostAllowed = env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST === '1'
+    && ['db','postgres','opscore-db'].includes(hostname);
+  if(!['127.0.0.1','localhost','::1'].includes(hostname) && !composeHostAllowed){
+    throw new Error('MIGRATION_TEST_TARGET_MUST_BE_LOCAL');
+  }
+ }else if(target==='self-hosted'){
+  const expectedHost=String(env.OPSC_MIGRATION_EXPECTED_HOST||'').trim().toLowerCase();
+  if(env.OPSC_MIGRATION_ALLOW_SELF_HOSTED!=='1')throw new Error('MIGRATION_SELF_HOSTED_OPT_IN_REQUIRED');
+  if(env.NODE_ENV!=='production')throw new Error('MIGRATION_SELF_HOSTED_REQUIRES_PRODUCTION_MODE');
+  if(!expectedHost||hostname!==expectedHost)throw new Error('MIGRATION_ENDPOINT_HOST_MISMATCH');
+  if(env.OPSC_PG_SSL_MODE!=='verify-full'||url.searchParams.get('sslmode')!=='verify-full'||!url.searchParams.get('sslrootcert')){
+   throw new Error('MIGRATION_SELF_HOSTED_TLS_VERIFICATION_REQUIRED');
+  }
  }else{
   const expectedHost=String(env.OPSC_MIGRATION_EXPECTED_HOST||'').trim().toLowerCase();
   const projectId=String(env.OPSC_MIGRATION_EXPECTED_PROJECT_ID||'').trim();
@@ -146,11 +158,15 @@ function assertTarget(url,database,apply,env=process.env){
   if(env.OPSC_MIGRATION_CONFIRM_DATABASE!==database)throw new Error('MIGRATION_DATABASE_CONFIRMATION_REQUIRED');
   if(target!=='test'){
    if(String(env.OPSC_MIGRATION_CONFIRM_HOST||'').trim().toLowerCase()!==hostname)throw new Error('MIGRATION_HOST_CONFIRMATION_REQUIRED');
-   if(String(env.OPSC_MIGRATION_CONFIRM_PROJECT_ID||'').trim()!==String(env.OPSC_MIGRATION_EXPECTED_PROJECT_ID||'').trim())throw new Error('MIGRATION_PROJECT_CONFIRMATION_REQUIRED');
-   if(String(env.OPSC_MIGRATION_CONFIRM_BRANCH_ID||'').trim()!==String(env.OPSC_MIGRATION_EXPECTED_BRANCH_ID||'').trim())throw new Error('MIGRATION_BRANCH_CONFIRMATION_REQUIRED');
+   if(target!=='self-hosted'){
+    if(String(env.OPSC_MIGRATION_CONFIRM_PROJECT_ID||'').trim()!==String(env.OPSC_MIGRATION_EXPECTED_PROJECT_ID||'').trim())throw new Error('MIGRATION_PROJECT_CONFIRMATION_REQUIRED');
+    if(String(env.OPSC_MIGRATION_CONFIRM_BRANCH_ID||'').trim()!==String(env.OPSC_MIGRATION_EXPECTED_BRANCH_ID||'').trim())throw new Error('MIGRATION_BRANCH_CONFIRMATION_REQUIRED');
+   }
   }
  }
- return target==='production'?'production-explicit-opt-in':'preview-or-test';
+ if(target==='production')return 'production-explicit-opt-in';
+ if(target==='self-hosted')return 'self-hosted-explicit-opt-in';
+ return 'preview-or-test';
 }
 function extractNeonEndpointId(hostname) {
  const host=String(hostname||'').trim().toLowerCase();
@@ -161,6 +177,11 @@ function extractNeonEndpointId(hostname) {
 function expectedMigrationOwnerRole(env=process.env) {
  const target=String(env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
  const configured=String(env.OPSC_MIGRATION_EXPECTED_OWNER_ROLE||'').trim();
+ if((target==='test' && env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST === '1') || (target==='self-hosted' && env.OPSC_MIGRATION_ALLOW_SELF_HOSTED === '1')){
+  // Authenticate as opscore_migrator; main() switches into the non-login neondb_owner compatibility owner for historical SQL.
+  if(configured && configured !== 'opscore_migrator') throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
+  return configured || 'opscore_migrator';
+ }
  if(target==='production'||target==='test'){
   if(configured&&configured!=='neondb_owner')throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
   return 'neondb_owner';
@@ -174,6 +195,7 @@ function expectedMigrationOwnerRole(env=process.env) {
 async function verifyNeonEndpointIdentity(url,env=process.env,fetchImpl=globalThis.fetch) {
  const target=String(env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
  if(target==='test')return {verified:false,skipped:true,reason:'loopback-test-target'};
+ if(target==='self-hosted')return {verified:false,skipped:true,reason:'explicit-self-hosted-target'};
  const hostname=String(url.hostname||'').trim().toLowerCase();
  const endpointId=extractNeonEndpointId(hostname);
  const projectId=String(env.OPSC_MIGRATION_EXPECTED_PROJECT_ID||'').trim();
@@ -398,13 +420,28 @@ async function main(){
     FROM pg_roles r WHERE r.rolname='opscore_runtime'`)).rows[0];
   if(!runtimePreflight||!runtimePreflight.rolcanlogin||runtimePreflight.rolsuper||runtimePreflight.rolbypassrls||runtimePreflight.rolcreaterole||runtimePreflight.rolcreatedb||Number(runtimePreflight.elevated_membership_count)!==0)throw new Error('MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED');
   const neonIdentity=await verifyNeonEndpointIdentity(url);
+  // Historical migrations 046/049/057 intentionally use the canonical
+  // neondb_owner identity. In self-hosted Compose, authenticate as the
+  // dedicated opscore_migrator login, then SET ROLE into its non-login
+  // neondb_owner compatibility owner. Runtime never receives this membership.
+  const migrationTarget=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
+  const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
+    || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
+  const migrationOwnerRole=selfHostedOwnerSwitch?'neondb_owner':info.role;
+  if(selfHostedOwnerSwitch){
+   const membership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
+   if(!membership||membership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+   await client.query('SET ROLE neondb_owner');
+   const activeRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+   if(activeRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_SWITCH_FAILED');
+  }
   await client.query("SELECT pg_advisory_lock(hashtext(current_database()),hashtext('opscore-schema-migrations'))");locked=true;
   const ledgerExists=(await client.query("SELECT to_regclass('public.schema_migrations') AS ledger")).rows[0]?.ledger;
   let ledger;
   if(!ledgerExists){
    // Virgin preview/test DBs: bootstrap ledger only under --apply. Never invent history on production.
    if(!apply){ledger=[];}
-   else if(targetClass!=='preview-or-test'){throw new Error('MIGRATION_LEDGER_MISSING');}
+   else if(!['preview-or-test','self-hosted-explicit-opt-in'].includes(targetClass)){throw new Error('MIGRATION_LEDGER_MISSING');}
    else{
     await client.query("CREATE TABLE public.schema_migrations (filename text PRIMARY KEY, sha256 text NOT NULL, applied_at timestamptz NOT NULL DEFAULT clock_timestamp())");
     ledger=[];
@@ -462,7 +499,7 @@ async function main(){
   for(const migration of plan.pending){
    await client.query('BEGIN');
    try{
-    await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[info.role]);
+    await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
     await client.query(unwrapOuterTransaction(migration.content,migration.filename));
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
     await client.query('COMMIT');applied.push({filename:migration.filename,sha256:migration.sha256});

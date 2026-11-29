@@ -881,6 +881,10 @@ function fail(res, err) {
     CONTACT_CENTER_HANDOFF_NOT_FOUND: [404,'CONTACT_CENTER_HANDOFF_NOT_FOUND'],
     CONTACT_CENTER_HANDOFF_ALREADY_CLAIMED: [409,'CONTACT_CENTER_HANDOFF_ALREADY_CLAIMED'],
     CONTACT_CENTER_HANDOFF_NOT_ASSIGNED_TO_ACTOR: [403,'CONTACT_CENTER_HANDOFF_NOT_ASSIGNED_TO_ACTOR'],
+    CONTACT_CENTER_HANDOFF_NOT_REASSIGNABLE: [409,'CONTACT_CENTER_HANDOFF_NOT_REASSIGNABLE'],
+    INVALID_CUSTOMER: [422,'INVALID_CUSTOMER'],
+    INVALID_ASSIGNEE: [422,'INVALID_ASSIGNEE'],
+    INVALID_OPERATIONAL_JOB: [422,'INVALID_OPERATIONAL_JOB'],
     CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED: [403,'CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED']
   };
   const raw = String(err?.message || 'BAD_REQUEST');
@@ -1002,6 +1006,25 @@ function ctx(req) {
     if (req && typeof req === 'object') authenticatedRequestContexts.set(req, out);
   }
   return out;
+}
+
+// Resolve only a persisted browser/session principal. This intentionally does not
+// call authenticateApiKey: security-sensitive DLQ health/replay routes are session-only.
+function signedSessionCtx(req) {
+  authProviderGate();
+  const raw = sessionTokenFromRequest(req);
+  if (!raw) return null;
+  if (store.db && typeof store.db.setSession === 'function') {
+    try { store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' }); }
+    catch (error) {
+      warn('postgres_identity_context_bind_failed', { error });
+      return null;
+    }
+  }
+  const session = store.session(raw);
+  if (!session || !session.sessionId || !session.userId || !session.organizationId) return null;
+  session.correlationId = null;
+  return session;
 }
 function requireScope(c, scope) {
   if (!c.apiKeyId) return;
@@ -1306,8 +1329,11 @@ function sendFile(res, file, download) {
   const types = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'application/javascript; charset=utf-8',
+    '.mjs': 'application/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
-    '.json': 'application/json; charset=utf-8'
+    '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.svg': 'image/svg+xml; charset=utf-8'
   };
   const headers = {
     'content-type': types[ext] || 'application/octet-stream',
@@ -1321,6 +1347,9 @@ function sendFile(res, file, download) {
   if (path.basename(file) === 'contact-center.html') {
     headers['permissions-policy'] = 'camera=(),microphone=(self),geolocation=(self)';
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + mapTileOrigin() + "; media-src 'self' blob:; connect-src 'self' https://api.openai.com";
+  }
+  if (path.basename(file) === 'dispatcher-map.html') {
+    headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob: https://unpkg.com;";
   }
   if (config.nodeEnv === 'production')
     headers['strict-transport-security'] = 'max-age=31536000; includeSubDomains';
@@ -1861,6 +1890,37 @@ function route(req, res) {
       requireScope(c, 'read');
       if (c.role === 'viewer') throw Object.assign(new Error('FORBIDDEN'), { code:'FORBIDDEN' });
       return json(res, 200, contactCenter.getConversation(db, c, ccConversation[1], process.env, true));
+    } catch (e) { return fail(res, e); }
+  }
+  if (url.pathname === '/api/v1/contact-center/crm/customers' && req.method === 'GET') {
+    try {
+      requireScope(c, 'read');
+      const query = url.searchParams.get('query') || '';
+      return json(res, 200, { schemaVersion:'opscore.contact-center-crm-search.v1', items:contactCenter.listCrmCustomers(db, c, query) });
+    } catch (e) { return fail(res, e); }
+  }
+  const ccCustomerProfile = url.pathname.match(/^\/api\/v1\/contact-center\/conversations\/([A-Za-z0-9_-]+)\/customer-profile$/);
+  if (ccCustomerProfile && req.method === 'GET') {
+    try { requireScope(c, 'read'); return json(res, 200, contactCenter.getConversationCustomer(db, c, ccCustomerProfile[1])); } catch (e) { return fail(res, e); }
+  }
+  const ccCustomerLink = url.pathname.match(/^\/api\/v1\/contact-center\/conversations\/([A-Za-z0-9_-]+)\/customer-link$/);
+  if (ccCustomerLink && req.method === 'POST') {
+    try { requireScope(c, 'write'); return body(req).then(b => json(res, 200, contactCenter.linkConversationCustomer(db, c, ccCustomerLink[1], b.customerId))).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
+  }
+  const ccReassign = url.pathname.match(/^\/api\/v1\/contact-center\/handoffs\/([A-Za-z0-9_-]+)\/reassign$/);
+  if (ccReassign && req.method === 'POST') {
+    try { requireScope(c, 'write'); return body(req).then(b => json(res, 200, contactCenter.reassignHandoff(db, c, ccReassign[1], b))).catch(e => fail(res, e)); } catch (e) { return fail(res, e); }
+  }
+  if (url.pathname === '/api/v1/contact-center/supervisor/agents' && req.method === 'GET') {
+    try { requireScope(c, 'read'); return json(res, 200, { schemaVersion:'opscore.contact-center-supervisor-agents.v1', items:contactCenter.listEligibleAgents(db, c) }); } catch (e) { return fail(res, e); }
+  }
+  if (url.pathname === '/api/v1/contact-center/supervisor/activity' && req.method === 'GET') {
+    try {
+      requireScope(c, 'read');
+      if (!['owner','admin','manager'].includes(c.role)) throw Object.assign(new Error('FORBIDDEN'), { code:'FORBIDDEN' });
+      const activity = store.auditLog(c, { actorUserId:url.searchParams.get('actorUserId') || null, actionPrefix:'contact_center_' });
+      const entries = (activity.entries || []).slice(0,100);
+      return json(res, 200, { schemaVersion:'opscore.contact-center-supervisor-activity.v1', entries, chain:activity.chain });
     } catch (e) { return fail(res, e); }
   }
   const ccErase = url.pathname.match(/^\/api\/v1\/contact-center\/conversations\/([A-Za-z0-9_-]+)\/erase$/);
@@ -3079,7 +3139,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
         south: url.searchParams.get('south'),
         east: url.searchParams.get('east'),
         north: url.searchParams.get('north'),
-        limit: url.searchParams.get('limit')
+        limit: url.searchParams.get('limit'),
+        includeSpatialFeatures: signedWorkOrdersReadEnabled(req, process.env, signedContextProductionReadiness)
       }));
     } catch (e) { return fail(res, e); }
   }
@@ -3338,6 +3399,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       action: url.searchParams.get('action'),
       resourceType: url.searchParams.get('resourceType'),
       actorUserId: url.searchParams.get('actorUserId'),
+      resourceId: url.searchParams.get('resourceId'),
       from: url.searchParams.get('from'),
       to: url.searchParams.get('to')
     }));
@@ -3457,6 +3519,78 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries')
     return json(res, 200, store.webhookDeliveries(c));
+  if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries/health') {
+    try {
+      const dlqSession = signedSessionCtx(req);
+      if (!dlqSession || store.db?.engine !== 'postgres') {
+        throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
+      }
+      const { assertAdmin } = require('./webhook-dlq-replay');
+      assertAdmin({ id: dlqSession.userId, role: dlqSession.role });
+      const { getPool, withSignedTenantClient } = require('./postgres-runtime');
+      const { evaluateHealth } = require('../scripts/webhook-dlq-alerts');
+      return withSignedTenantClient(
+        getPool(config),
+        { sessionId: dlqSession.sessionId, userId: dlqSession.userId, tenantId: dlqSession.organizationId },
+        async client => {
+          const metrics = await client.query(
+            "SELECT " +
+            "count(*) FILTER (WHERE status='delivered' AND created_at >= now() - interval '1 hour')::int AS delivered, " +
+            "count(*) FILTER (WHERE status='failed' AND created_at >= now() - interval '1 hour')::int AS failed, " +
+            "count(*) FILTER (WHERE status='dead_letter')::int AS dlq_backlog, " +
+            "count(*) FILTER (WHERE status='processing' AND lease_until < now())::int AS expired_leases " +
+            "FROM public.webhook_deliveries WHERE organization_id=$1",
+            [dlqSession.organizationId]
+          );
+          const row = metrics.rows?.[0] || {};
+          const health = evaluateHealth({
+            delivered: Number(row.delivered || 0),
+            failed: Number(row.failed || 0),
+            dlqBacklog: Number(row.dlq_backlog || 0),
+            expiredLeases: Number(row.expired_leases || 0)
+          });
+          return json(res, health.status === 'critical' ? 503 : 200, {
+            schemaVersion: 'opscore.webhook-delivery-health.v1',
+            organizationId: dlqSession.organizationId,
+            window: '1h',
+            ...health
+          }, { 'cache-control': 'no-store' });
+        }
+      ).catch(e => fail(res, e));
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
+  const webhookReplay = url.pathname.match(/^\/api\/v1\/webhook-deliveries\/([^/]+)\/replay$/);
+  if (req.method === 'POST' && webhookReplay) {
+    try {
+      // Session-only principal resolution keeps API-key authentication out of the
+      // replay/audit dataflow entirely, rather than relying on a downstream deny check.
+      const dlqSession = signedSessionCtx(req);
+      if (!dlqSession || store.db?.engine !== 'postgres') {
+        throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
+      }
+      const { assertAdmin, replayDeadLetter } = require('./webhook-dlq-replay');
+      assertAdmin({ id: dlqSession.userId, role: dlqSession.role });
+      const { getPool, withSignedTenantClient } = require('./postgres-runtime');
+      return body(req).then(async b => {
+        const result = await withSignedTenantClient(
+          getPool(config),
+          { sessionId: dlqSession.sessionId, userId: dlqSession.userId, tenantId: dlqSession.organizationId },
+          client => replayDeadLetter({
+            client,
+            actor: { id: dlqSession.userId, role: dlqSession.role },
+            organizationId: dlqSession.organizationId,
+            deliveryId: decodeURIComponent(webhookReplay[1]),
+            reason: b.reason
+          })
+        );
+        return json(res, 200, result);
+      }).catch(e => fail(res, e));
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/webhook-deliveries/deliver') {
     try {
       requireScope(c, 'write');
@@ -3621,7 +3755,7 @@ const server = http.createServer({ maxHeaderSize: config.httpMaxHeaders * 1024 }
         if (!productionGate.blocked) {
           const ms = Number(process.hrtime.bigint() - started) / 1000000;
           store.recordRuntimeRequest(req.method || 'UNKNOWN', String((req.url || '').split('?')[0]), res.statusCode || 0, ms);
-          if (Date.now()-lastOtelExport>=60000 && process.env.OTEL_EXPORTER_OTLP_ENDPOINT) { lastOtelExport=Date.now(); exportOtlp(store.runtimeObservability({role:'admin'})).catch(e=>warn('otlp_export_failed',{error:e})); }
+          if (Date.now()-lastOtelExport>=60000 && (process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT || process.env.OTEL_EXPORTER_OTLP_ENDPOINT)) { lastOtelExport=Date.now(); exportOtlp(store.runtimeObservability({role:'admin'})).catch(e=>warn('otlp_export_failed',{error:e})); }
         }
       } catch (metricsError) {
         warn('runtime_metrics_persistence_degraded', { error: metricsError });

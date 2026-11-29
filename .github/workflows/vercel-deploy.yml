@@ -24,7 +24,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: vercel-production
+  # PR verification must not occupy the production-release concurrency lane.
+  # Keep main pushes and explicitly dispatched production releases serialized.
+  group: ${{ github.event_name == 'pull_request' && format('vercel-pr-{0}', github.event.pull_request.number) || 'vercel-production' }}
   cancel-in-progress: false
 
 jobs:
@@ -61,9 +63,13 @@ jobs:
         run: node --test backend/test/production-database-identity-route.test.js backend/test/production-hold.test.js scripts/production-runtime-diagnostic.test.js
       - name: OIDC and logical restore safety contract tests
         run: node --test backend/test/request-vercel-trusted-oidc.test.js backend/test/postgres-logical-restore-drill.test.js
+      - name: HTTP latency histogram contract tests
+        run: node --test backend/test/http-request-latency-histogram.test.js
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: Verify CycloneDX SBOM against current package manifests and lockfiles
+        run: node scripts/verify-sbom.js
       - name: Backend release regression suite
         working-directory: backend
         run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
@@ -953,52 +959,24 @@ jobs:
           BEHAVIORAL: ${{ steps.isolation_cert.outputs.behavioral }}
         run: node scripts/production-candidate-environment.js publish
 
-      - name: Load dedicated release HMAC key from Vercel Production secret
+      - name: Load dedicated release HMAC key from GitHub production environment secret
         if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          VERCEL_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u
-          VERCEL_RELEASE_ATTESTATION_ENV_ID: n1jo0GeoIEBbSDZY
+          OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: ${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}
         run: |
           set -euo pipefail
           node <<'NODE'
           const fs = require('node:fs');
-          const projectId = String(process.env.VERCEL_PROJECT_ID || '').trim();
-          const teamId = String(process.env.VERCEL_TEAM_ID || '').trim();
-          const envId = String(process.env.VERCEL_RELEASE_ATTESTATION_ENV_ID || '').trim();
-          const token = String(process.env.VERCEL_TOKEN || '').trim();
-          if (!projectId || !teamId || !envId || !token) {
-            throw new Error('VERCEL_RELEASE_ATTESTATION_SECRET_LOOKUP_CONFIG_MISSING');
+          const value = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '');
+          if (value.length < 32 || value !== value.trim() || /[\r\n]/.test(value)) {
+            throw new Error('RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID');
           }
-          (async () => {
-            const url = new URL('https://api.vercel.com/v1/projects/' +
-              encodeURIComponent(projectId) + '/env/' + encodeURIComponent(envId));
-            url.searchParams.set('teamId', teamId);
-            const response = await fetch(url, {
-              headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' }
-            });
-            const body = await response.json().catch(() => ({}));
-            if (!response.ok) {
-              throw new Error('VERCEL_RELEASE_ATTESTATION_SECRET_LOOKUP_FAILED_HTTP_' + response.status);
-            }
-            if (body.key !== 'OPSC_RELEASE_PACKAGE_ATTESTATION_KEY' ||
-                !Array.isArray(body.target) || !body.target.includes('production')) {
-              throw new Error('VERCEL_RELEASE_ATTESTATION_SECRET_IDENTITY_OR_TARGET_INVALID');
-            }
-            const value = String(body.value || '').trim();
-            if (value.length < 32 || /[\r\n]/.test(value)) {
-              throw new Error('VERCEL_RELEASE_ATTESTATION_SECRET_VALUE_INVALID');
-            }
-            process.stdout.write('::add-mask::' + value + '\n');
-            fs.appendFileSync(process.env.GITHUB_ENV,
-              'OPSC_RELEASE_PACKAGE_ATTESTATION_KEY=' + value + '\n',
-              { mode: 0o600 });
-            process.stdout.write('RELEASE_ARCHIVE_HMAC_KEY_SOURCE=VERCEL_PRODUCTION_SECRET\\n');
-          })().catch(error => {
-            process.stderr.write(String(error && error.message || error) + '\n');
-            process.exitCode = 1;
-          });
+          if (!process.env.GITHUB_ENV) throw new Error('GITHUB_ENV_REQUIRED');
+          process.stdout.write('::add-mask::' + value + '\n');
+          fs.appendFileSync(process.env.GITHUB_ENV,
+            'OPSC_RELEASE_PACKAGE_ATTESTATION_KEY=' + value + '\n',
+            { mode: 0o600 });
+          process.stdout.write('RELEASE_ARCHIVE_HMAC_KEY_SOURCE=GITHUB_PRODUCTION_ENVIRONMENT_SECRET\n');
           NODE
 
       - name: Verify collector-produced full-data PITR evidence before embed
@@ -1073,15 +1051,13 @@ jobs:
           const evidence = {
             schemaVersion: 'opscore.release-archive-attestation.v1',
             status: 'PASS',
-            attestationVerified: true,
-            signatureVerified: crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(signature, 'hex')),
             sourceCommit: commit,
             pipelineId: Number(pipelineId),
             sha256,
             signatureAlgorithm: 'HMAC-SHA256',
             signature,
             attestedAt: new Date().toISOString(),
-            note: 'Package SHA-256 bound to source commit and pipeline with HMAC attestation from the authorized release runner. This is release-identity attestation, not a marketplace code-signing certificate.'
+            note: 'Package SHA-256 bound to source commit and pipeline with HMAC-SHA256 generated by the authorized GitHub production-environment runner. The deployed runtime independently recomputes and verifies the signature against the bound commit, pipeline, archive digest, and the same key. This is release-identity attestation, not a marketplace code-signing certificate.'
           };
           const out = JSON.stringify(evidence, null, 2) + '\n';
           for (const rel of [
@@ -1280,7 +1256,7 @@ jobs:
       - name: Verify production domain resolves to the exact promoted commit
         id: production_domain_verify
         if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.production_promote.outcome == 'success' }}
-        run: node scripts/production-deployment-smoke.js "https://opscore-platform-fiber-nexus.vercel.app" "$GITHUB_SHA"
+        run: node scripts/production-deployment-smoke.js "https://opscore-platform.vercel.app" "$GITHUB_SHA"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
