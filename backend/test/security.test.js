@@ -10,6 +10,16 @@ test('opaque tokens are generated from 256-bit CSPRNG bytes and remain distinct'
   assert.equal(hashToken(tokens[0]), crypto.createHash('sha256').update(tokens[0]).digest('hex'));
 });
 
+test('operator-supplied webhook secret fingerprints use a keyed purpose-separated HMAC', () => {
+  const key = 'unit-test-webhook-encryption-key';
+  const secret = 'operator-supplied-webhook-signing-secret';
+  const payload = 'opscore.webhook.secret-fingerprint.v1|' + secret;
+  const actual = hmacSha256(key, payload);
+  assert.equal(actual, crypto.createHmac('sha256', key).update(payload).digest('hex'));
+  assert.notEqual(actual, crypto.createHash('sha256').update(secret).digest('hex'));
+  assert.notEqual(actual, hmacSha256('different-encryption-key', payload));
+});
+
 test('opaque-token hashing and signed-context HMAC helpers preserve their exact purpose',()=>{
   const token=crypto.randomBytes(32).toString('base64url');
   const secret=Buffer.from('application-hmac-key-fixture');

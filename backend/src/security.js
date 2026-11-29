@@ -75,8 +75,8 @@ function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
 function hashToken(token) {
-  // Exact exception: callers store/compare only CSPRNG-generated opaque tokens,
-  // never human passwords. Password credentials use hashPassword/scrypt above.
+  // Remaining callers store/compare only CSPRNG-generated opaque tokens from randomToken().
+  // Human passwords use hashPassword/scrypt; operator-supplied webhook secrets use keyed HMAC.
   // codeql[js/insufficient-password-hash]
   return crypto.createHash('sha256').update(token).digest('hex');
 }
