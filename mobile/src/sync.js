@@ -14,6 +14,7 @@ import {
   remove
 } from './db';
 import { clientEventId } from './id';
+import { describeEvidenceBase64, splitEvidenceBase64 } from './evidence-chunks.mjs';
 import { canReplaySyncScope, syncAccessErrorCode, syncAccessStateForHttpStatus } from './sync-access-policy.mjs';
 
 let flushInFlight = null;
@@ -49,6 +50,57 @@ async function recordAccessGate(error, scope) {
   return false;
 }
 
+async function uploadEvidenceResumably(row, scope, auth) {
+  if (getLocalScope() !== scope) throw new Error('MOBILE_SYNC_SCOPE_CHANGED');
+  const descriptor = await describeEvidenceBase64(row.content_base64);
+  if (!descriptor.totalBytes || descriptor.totalBytes > 5 * 1024 * 1024) {
+    throw new Error('ATTACHMENT_SIZE_INVALID');
+  }
+
+  // The stable local evidence ID is the idempotency key for upload initiation.
+  // A lost response therefore resolves to the same server-side upload ID.
+  const initiated = await api.initiateEvidenceUpload(row.work_order_id, {
+    fileName: row.file_name,
+    mediaType: row.media_type,
+    totalBytes: descriptor.totalBytes,
+    sha256: descriptor.sha256
+  }, row.id, auth);
+
+  const uploadId = String(initiated?.uploadId || '');
+  const chunkSize = Number(initiated?.chunkSize);
+  const totalChunks = Number(initiated?.totalChunks);
+  if (!uploadId || !Number.isSafeInteger(chunkSize) || chunkSize <= 0
+      || !Number.isSafeInteger(totalChunks) || totalChunks <= 0) {
+    throw new Error('EVIDENCE_UPLOAD_INIT_RESPONSE_INVALID');
+  }
+
+  const chunks = splitEvidenceBase64(row.content_base64, chunkSize);
+  if (chunks.length !== totalChunks) throw new Error('EVIDENCE_UPLOAD_CHUNK_COUNT_MISMATCH');
+
+  for (let index = 0; index < chunks.length; index += 1) {
+    if (getLocalScope() !== scope) throw new Error('MOBILE_SYNC_SCOPE_CHANGED');
+    try {
+      // The server stores a digest per upload/index and returns duplicate for an
+      // identical retry. Replaying all indexes safely resumes after a process loss.
+      await api.putEvidenceUploadChunk(uploadId, index, chunks[index], auth);
+    } catch (error) {
+      if (error?.message !== 'EVIDENCE_UPLOAD_CLOSED') throw error;
+      // The previous attempt may have completed successfully but lost its HTTP
+      // response. The server's committed-completion endpoint is idempotent.
+      const recovered = await api.completeEvidenceUpload(uploadId, auth);
+      if (recovered?.sha256 === descriptor.sha256 && recovered?.id) return recovered;
+      throw error;
+    }
+  }
+
+  if (getLocalScope() !== scope) throw new Error('MOBILE_SYNC_SCOPE_CHANGED');
+  const committed = await api.completeEvidenceUpload(uploadId, auth);
+  if (!committed?.id || committed?.sha256 !== descriptor.sha256) {
+    throw new Error('EVIDENCE_COMMIT_VERIFICATION_FAILED');
+  }
+  return committed;
+}
+
 async function flushEvidenceQueue(scope, auth) {
   const rows = await evidencePending(scope);
   let sent = 0;
@@ -59,11 +111,7 @@ async function flushEvidenceQueue(scope, auth) {
     // A scope switch prevents any additional request from being started for the previous identity.
     if (getLocalScope() !== scope) break;
     try {
-      await api.attachment(row.work_order_id, {
-        fileName: row.file_name,
-        mediaType: row.media_type,
-        contentBase64: row.content_base64
-      }, row.id, auth);
+      await uploadEvidenceResumably(row, scope, auth);
       await evidenceSetStatus(row.id, 'committed', null, scope);
       sent += 1;
     } catch (error) {
