@@ -5,9 +5,9 @@
  *
  * 100 machine-translated target languages plus the English source, sector-neutral field operations (utilities, facilities,
  * logistics, maintenance, telecom, construction - not one vertical only).
- * Registration in this catalogue is a *rollout target*, NOT provider
- * certification: the English locale is the source; the other 100 locales remain machine-assisted drafts until text,
- * ASR, TTS, accent and escalation acceptance tests pass with a native reviewer.
+ * These 101 locales are officially adopted in the Contact Center catalogue.
+ * English is the source; the other 100 locales are machine-translated. Human review
+ * is optional when requested by the customer; ASR/TTS provider acceptance is separate.
  *
  * Codes that are not ISO 639-1 keep their ISO 639-3 / BCP-47 subtags and are
  * used verbatim by the loader, the manifest and the locale files:
