@@ -4,7 +4,7 @@
 **NO LICENSE GRANT — ALL RIGHTS RESERVED.**
 **Self-hosted production: BLOCKED — NOT QUALIFIED.**
 
-This repository, any deployment, checksum, SBOM, test report, attestation or generated archive does not itself grant buyer rights. The root `NO_LICENSE_GRANT_NOTICE.txt` remains controlling. Marketing, demonstrations, buyer discovery and negotiation are open without a pre-sale signature or separate License Schedule. If a purchase proceeds, the accepted buyer-specific offer/order/contract records the exact deliverable and the permitted rights, restrictions and commercial terms.
+This repository, any deployment, checksum, SBOM, test report, attestation or generated archive does not itself grant buyer rights. The root `NO_LICENSE_GRANT_NOTICE.txt` remains controlling. Marketing, demonstrations, buyer discovery and negotiation are open without a pre-sale signature or separate License Schedule. If a purchase proceeds, the current buyer-specific written offer records the proposed deliverable, rights, restrictions and commercial terms. Any license grant requires a License Schedule executed by the named buyer and rights holder, pinning the exact deliverable and rights.
 
 Seller advertising, listings, demonstrations and negotiations may happen before a buyer is known. These activities do not require a signed agreement and do not themselves grant buyer rights.
 
