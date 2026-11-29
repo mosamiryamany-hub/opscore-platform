@@ -360,17 +360,6 @@
       "nativeReviewStatus": "not_native_reviewed",
       "approvalRequired": true
     },
-    "zh": {
-      "englishName": "Chinese (Simplified)",
-      "nativeName": "简体中文",
-      "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
-      "englishFallbackKeys": [],
-      "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
-    },
     "yue": {
       "englishName": "Cantonese",
       "nativeName": "粵語",
@@ -1117,6 +1106,17 @@
       "translationProvenance": "machine_assisted_draft",
       "nativeReviewStatus": "not_native_reviewed",
       "approvalRequired": true
+    },
+    "zh-Hans": {
+      "englishName": "Chinese (Simplified)",
+      "nativeName": "简体中文",
+      "dir": "ltr",
+      "status": "draft_translation_pending_native_review",
+      "englishFallbackKeys": [],
+      "englishFallbackCount": 0,
+      "translationProvenance": "machine_assisted_draft",
+      "nativeReviewStatus": "not_native_reviewed",
+      "approvalRequired": true
     }
   },
   "summary": {
@@ -1229,7 +1229,7 @@
       "yo",
       "yue",
       "zgh",
-      "zh",
+      "zh-Hans",
       "zu"
     ],
     "catalogue": 101,
