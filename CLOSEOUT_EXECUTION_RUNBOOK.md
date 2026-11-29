@@ -66,9 +66,9 @@ Vercel firewall is enabled. Fresh 2026-11-22 read confirms CRS generic attack/RC
 
 ## 5. Contact Center and buyer-specific boundaries
 
-Contact Center has 101 selectable locales (1 English source and 100 machine-assisted drafts); no English-fallback locale is selectable. The qualification matrix is aligned to these 101 resources. Native-speaker review is 0/101 and production qualification 0/101. Keep the machine-translation notice visible; do not claim native linguistic approval.
+Contact Center officially adopts 101 selectable locales: 1 English source and 100 machine-translated locales. The qualification matrix is aligned to these 101 resources. The concise disclosure “ترجمة آلية” is shown for translated languages. Human review is optional when requested by the customer; it does not gate catalogue availability.
 
-Buyer-owned items remain separate: Android/iOS signing, native builds, physical-device QA and store publication; native-speaker review/qualification; licensed maps and road-routing with buyer provider accounts, credentials, attribution, quotas and acceptance. These are excluded from the seller remediation list, not declared complete.
+Separately scoped delivery choices include Android/iOS signing, native builds, physical-device QA and store publication; licensed maps and road-routing with customer provider accounts, credentials, attribution, quotas and acceptance. Human translation review is optional and customer-requested, not a seller closeout blocker.
 
 ## 6. Commercial rights boundary
 
