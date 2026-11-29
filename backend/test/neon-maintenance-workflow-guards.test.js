@@ -96,3 +96,39 @@ test('Neon maintenance Python helpers parse without writing bytecode files', () 
     assert.equal(result.status, 0, file + ': ' + (result.stderr || result.stdout || 'Python syntax failed'));
   }
 });
+
+
+test('Production hold and branch protection workflows require manual main dispatch', () => {
+  const hold = read('.github/workflows/ops-set-production-hold.yml');
+  const protect = read('.github/workflows/protect-production-neon-branch.yml');
+  assert.ok(hold.includes('workflow_dispatch:'));
+  assert.ok(hold.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(hold.includes("github.ref == 'refs/heads/main'"));
+  assert.ok(hold.includes('I_AUTHORIZE_PRODUCTION_HOLD_CHANGE'));
+  assert.ok(hold.includes('EXPECTED_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u'));
+  assert.ok(hold.includes('EXPECTED_PROJECT_ID: prj_55IixPihXfnI6YSlkmTC0Vh0sV3J'));
+  assert.ok(hold.includes('PRODUCTION_HOLD_ENV_NOT_UNIQUE'));
+  assert.ok(hold.includes('PRODUCTION_HOLD_ENV_TARGET_NOT_PRODUCTION_ONLY'));
+  assert.ok(hold.includes('PRODUCTION_HOLD_READBACK_FAILED'));
+  assert.ok(hold.indexOf('PRODUCTION_HOLD_READBACK_FAILED') < hold.indexOf('Redeploy the exact latest Production deployment'));
+  assert.ok(hold.includes('LATEST_PRODUCTION_DEPLOYMENT_NOT_UNIQUE'));
+  assert.ok(hold.includes('LATEST_PRODUCTION_DEPLOYMENT_ID_INVALID'));
+  assert.ok(hold.includes('concurrency:'));
+  assert.ok(protect.includes("github.ref == 'refs/heads/main'"));
+});
+
+test('two-branch Neon deletion requires both targets to pass ephemeral preflight before the first delete', () => {
+  const workflow = read('.github/workflows/ops-delete-named-neon-branches.yml');
+  assert.ok(workflow.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/main'"));
+  assert.ok(workflow.includes('DELETE_TWO_VALUELESS_NEON_BRANCHES'));
+  assert.ok(workflow.includes('NEON_DELETE_TARGET_IDS_MUST_BE_DISTINCT'));
+  assert.ok(workflow.includes('allowed_prefixes=("tmp-", "test-accept-", "ephemeral-")'));
+  assert.ok(workflow.includes('protected_markers'));
+  assert.ok(workflow.includes('NEON_DELETE_TARGET_NOT_EPHEMERAL'));
+  assert.ok(workflow.includes('NEON_DELETE_TARGET_PROTECTED_NAME'));
+  assert.ok(workflow.includes('NEON_DELETE_PREFLIGHT=PASS targets=2'));
+  assert.ok(workflow.indexOf('validated.append((branch_id,actual))') < workflow.indexOf('for branch_id, name in validated:'));
+  assert.ok(workflow.includes('NEON_DELETE_POSTCHECK_FAILED'));
+  assert.ok(workflow.includes('concurrency:'));
+});
