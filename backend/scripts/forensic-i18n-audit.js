@@ -173,13 +173,13 @@ round('03_REGISTRY_AND_PROVENANCE_ALIGNMENT', 'Server catalogue, loader, manifes
     return acc;
   }, {});
   assert(Object.keys(register.locales || {}).length === 101, 'REGISTER_LOCALE_COUNT_MISMATCH');
-  assert(counts.source === 1 && counts.draft_translation_pending_native_review === 100 && (counts.english_fallback_pending || 0) === 0, 'PROVENANCE_COUNTS_MISMATCH=' + JSON.stringify(counts));
+  assert(counts.source === 1 && counts.official_machine_translation === 100 && (counts.english_fallback_pending || 0) === 0, 'PROVENANCE_COUNTS_MISMATCH=' + JSON.stringify(counts));
   assert(manifest.keyCount === 89, 'MANIFEST_KEY_COUNT=' + manifest.keyCount);
   const expectedMachine=100;
-  assert(counts.draft_translation_pending_native_review === expectedMachine, 'MACHINE_DRAFT_COUNT_MISMATCH');
+  assert(counts.official_machine_translation === expectedMachine, 'OFFICIAL_MACHINE_TRANSLATION_COUNT_MISMATCH');
   assert(register.catalogueLanguages === 101 && register.summary.catalogue === 101, 'REGISTER_CATALOGUE_COUNT_MISMATCH');
   assert(register.withdrawnLocales.map(item => item.code).sort().join(',') === ['es','hy','ml','ms','my','sr','sw','te','uz'].join(','), 'WITHDRAWN_LOCALE_REGISTER_MISMATCH');
-  return { catalogueCodes: registryCodes.length, manifestCodes: manifestCodes.length, sourceLocales: counts.source, machineDrafts: counts.draft_translation_pending_native_review, englishFallbacks: counts.english_fallback_pending, nativeSpeakerReviewedLocales: 0, productionQualifiedLocales: 0 };
+  return { catalogueCodes: registryCodes.length, manifestCodes: manifestCodes.length, sourceLocales: counts.source, officiallyAdoptedMachineTranslations: counts.official_machine_translation, englishFallbacks: counts.english_fallback_pending, nativeSpeakerReviewedLocales: 0, productionQualifiedLocales: 0 };
 });
 
 round('04_RUNTIME_NOTICE_AND_SAFE_INTEGRATION', 'Machine-translation notice is wired into the contact-center runtime safely', () => {
@@ -198,7 +198,7 @@ const report = {
   generatedAt: new Date().toISOString(),
   release: pkg.version,
   auditScope: 'locale file integrity, structural completeness, registry alignment, and runtime-safe notice wiring',
-  explicitNonClaims: ['No native-speaker linguistic approval is asserted.', 'No ASR/TTS or live provider quality is asserted.', 'This report is not a production certification.'],
+  explicitNonClaims: ['Human review is optional and customer-requested; no native-speaker approval is implied.', 'No ASR/TTS or live provider quality is asserted.', 'This report is not a production certification.'],
   totalRounds: 4,
   passedRounds: rounds.filter(x => x.status === 'PASS').length,
   failedRounds: rounds.filter(x => x.status === 'FAIL').length,
