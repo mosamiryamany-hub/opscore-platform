@@ -1,6 +1,6 @@
 # Seller commercial-release closeout checklist
 
-**Buyer-independent rule:** A named buyer, buyer signature, buyer-specific legal review, payment, or transaction schedule is **not** a prerequisite to finish the product, generate its release package, publish an approved offer, or begin sales discussions. This checklist contains seller-owned release work only.
+**Buyer-independent rule:** A named buyer, buyer signature, buyer-specific legal review, payment, or transaction schedule is **not** a prerequisite to finish the product, generate its release package, publish an approved offer, or begin sales discussions. This checklist contains seller-owned release work only. Seller-side marketing and buyer discovery do not grant software use rights.
 
 ## Source-code commercial release — seller-owned gates
 
@@ -32,7 +32,9 @@ GHSA-fc5q-39xc-vjpf is now classified WITHDRAWN by its upstream advisory record,
 
 ## Transaction boundary — explicitly outside product closeout
 
-Marketing, buyer discovery, demonstrations, quotations and negotiations may proceed without a pre-sale signature or separate License Schedule. If a transaction proceeds, the accepted buyer-specific offer/order/contract records the exact released commit/package digest, selected tier, permitted use and redistribution scope, territory, term, price and support. A separate License Schedule is optional and is not a product-completion, release, marketing or buyer-identification gate.
+Marketing, buyer discovery, demonstrations, quotations and negotiations may proceed without a pre-sale signature or License Schedule. If a transaction proceeds, the accepted buyer-specific written offer records the proposed exact released commit/package digest, selected tier, permitted use and redistribution scope, territory, term, agreed price and currency, payment and support.
+
+**A License Schedule is mandatory before any license grant or licensed delivery.** It must be executed by the named buyer and rights holder, pin the exact source commit/package digest, and define the rights and restrictions being granted. A marketing page, offer, order discussion or unsigned template does not grant rights. This transaction gate does not block seller-side product completion, marketing or buyer discovery.
 
 ## Buyer-owned residuals — remain disclosed, not seller tasks
 
