@@ -86,7 +86,10 @@ test('per-locale coverage register matches the real English-fallback key set on 
   assert.deepEqual(register.withdrawnLocales.map(item => item.code).sort(), ['es','hy','ml','ms','my','sr','sw','te','uz']);
   assert.equal(register.locales.en.status, 'source');
   assert.equal(register.locales.ar.status, 'official_machine_translation');
-  assert.equal(register.locales.ff.status, 'official_machine_translation');\n  assert.equal(register.translationProvenance, 'machine_translated');\n  assert.equal(register.nativeReviewStatus, 'optional_customer_requested');\n  assert.equal(register.locales.ar.approvalRequired, false);
+  assert.equal(register.locales.ff.status, 'official_machine_translation');
+  assert.equal(register.translationProvenance, 'machine_translated');
+  assert.equal(register.nativeReviewStatus, 'optional_customer_requested');
+  assert.equal(register.locales.ar.approvalRequired, false);
   
   assert.deepEqual(register.locales.ar.englishFallbackKeys, []);
   for (const file of localeFiles) {
