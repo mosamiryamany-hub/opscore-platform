@@ -173,7 +173,7 @@ round('03_REGISTRY_AND_PROVENANCE_ALIGNMENT', 'Server catalogue, loader, manifes
     return acc;
   }, {});
   assert(Object.keys(register.locales || {}).length === 101, 'REGISTER_LOCALE_COUNT_MISMATCH');
-  assert(counts.source === 1 && counts.draft_translation_pending_native_review === 100 && counts.english_fallback_pending === 4, 'PROVENANCE_COUNTS_MISMATCH=' + JSON.stringify(counts));
+  assert(counts.source === 1 && counts.draft_translation_pending_native_review === 100 && (counts.english_fallback_pending || 0) === 0, 'PROVENANCE_COUNTS_MISMATCH=' + JSON.stringify(counts));
   assert(manifest.keyCount === 89, 'MANIFEST_KEY_COUNT=' + manifest.keyCount);
   const expectedMachine=100;
   assert(counts.draft_translation_pending_native_review === expectedMachine, 'MACHINE_DRAFT_COUNT_MISMATCH');
