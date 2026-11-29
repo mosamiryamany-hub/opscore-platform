@@ -93,7 +93,7 @@ test('per-locale coverage register matches the real English-fallback key set on 
   assert.equal(register.locales.en.status, 'source');
   assert.equal(register.locales.ar.status, 'draft_translation_pending_native_review');
   assert.equal(register.locales.ff.status, 'draft_translation_pending_native_review');
-  assert.equal(register.locales.din.status, 'english_fallback_pending');
+  assert.equal(register.locales.din, undefined, 'removed fallback locale must not remain in the register');
   assert.deepEqual(register.locales.ar.englishFallbackKeys, []);
   for (const file of localeFiles) {
     const code = file.slice(0, -5);
