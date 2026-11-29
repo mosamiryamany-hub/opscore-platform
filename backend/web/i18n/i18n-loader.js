@@ -168,7 +168,7 @@
       if (typeof candidate !== 'string') continue;
       const normalized = candidate.trim().toLowerCase();
       let code = null;
-      // Map BCP-47 browser tags onto the 105 package-owned codes (zh-CN/zh-TW -> zh, yue/zh-HK -> yue, fil -> tl, nb/nn -> no).
+      // Map BCP-47 browser tags onto the 101 package-owned locale resources (zh-CN/zh-TW -> zh, yue/zh-HK -> yue, fil -> tl, nb/nn -> no).
       if (normalized.startsWith('yue') || normalized.startsWith('zh-hk')) code = 'yue';
       else if (normalized.startsWith('zh')) code = 'zh';
       else if (normalized.startsWith('fil') || normalized === 'tl' || normalized.startsWith('tl-')) code = 'tl';
