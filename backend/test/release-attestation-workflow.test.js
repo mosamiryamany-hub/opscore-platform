@@ -20,6 +20,8 @@ test('production release HMAC key is sourced from the GitHub production environm
   const section = sectionAfter(workflow, 'Load dedicated release HMAC key from GitHub production environment secret');
   assert.ok(section.includes('OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: ${{ secrets.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY }}'));
   assert.ok(section.includes('RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID'));
+  assert.ok(section.includes("const value = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '');"));
+  assert.ok(section.includes('value !== value.trim()'), 'reject surrounding whitespace; never normalize key bytes');
   assert.ok(!section.includes('api.vercel.com/v1/projects/'));
   assert.ok(!section.includes('VERCEL_RELEASE_ATTESTATION_ENV_ID'));
 });

@@ -967,8 +967,8 @@ jobs:
           set -euo pipefail
           node <<'NODE'
           const fs = require('node:fs');
-          const value = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '').trim();
-          if (value.length < 32 || /[\r\n]/.test(value)) {
+          const value = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '');
+          if (value.length < 32 || value !== value.trim() || /[\r\n]/.test(value)) {
             throw new Error('RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID');
           }
           if (!process.env.GITHUB_ENV) throw new Error('GITHUB_ENV_REQUIRED');
