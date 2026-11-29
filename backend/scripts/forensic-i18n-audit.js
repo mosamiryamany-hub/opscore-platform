@@ -179,7 +179,7 @@ round('03_REGISTRY_AND_PROVENANCE_ALIGNMENT', 'Server catalogue, loader, manifes
   assert(counts.draft_translation_pending_native_review === expectedMachine, 'MACHINE_DRAFT_COUNT_MISMATCH');
   assert(register.catalogueLanguages === 101 && register.summary.catalogue === 101 && register.summary.englishFallbackLocales === 0 && register.summary.untranslated === 0, 'REGISTER_CATALOGUE_COUNT_MISMATCH');
   assert(register.withdrawnLocales.map(item => item.code).sort().join(',') === ['es','hy','ml','ms','my','sr','sw','te','uz'].join(','), 'WITHDRAWN_LOCALE_REGISTER_MISMATCH');
-  return { catalogueCodes: registryCodes.length, manifestCodes: manifestCodes.length, sourceLocales: counts.source, machineDrafts: counts.draft_translation_pending_native_review, englishFallbacks: counts.english_fallback_pending, nativeSpeakerReviewedLocales: 0, productionQualifiedLocales: 0 };
+  return { catalogueCodes: registryCodes.length, manifestCodes: manifestCodes.length, sourceLocales: counts.source, machineDrafts: counts.draft_translation_pending_native_review, englishFallbacks: counts.english_fallback_pending || 0, nativeSpeakerReviewedLocales: 0, productionQualifiedLocales: 0 };
 });
 
 round('04_RUNTIME_NOTICE_AND_SAFE_INTEGRATION', 'Machine-translation notice is wired into the contact-center runtime safely', () => {
