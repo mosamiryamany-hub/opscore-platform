@@ -1,3 +1,5 @@
+> **Historical snapshot — superseded for Contact Center language scope on 2026-11-29.** The language counts below describe the earlier 2026-11-18 state. The current runtime scope is 101 selectable locales (1 English source + 100 machine-assisted drafts; 0 English fallbacks), with 0/100 machine-drafted locales native-reviewed and 0/101 production-qualified. Preserve the historical findings below as evidence of the earlier state; do not use their language totals as current release counts.
+
 # Production maintenance window — selected schedule and fail-closed runbook
 
 ## Approved window
