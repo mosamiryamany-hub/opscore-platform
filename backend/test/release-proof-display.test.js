@@ -30,7 +30,7 @@ test('release proof page publishes successful CI evidence separately from Produc
   assert.match(html, /Automated Neon backup schedule/);
   assert.match(html, /CRS \/ BOT RULES LOG-ONLY/);
   assert.match(html, /NO LICENSE GRANT/);
-  assert.match(html, /101 TOTAL — 100 MACHINE DRAFTS \+ ENGLISH SOURCE/);
+  assert.match(html, /101 TOTAL — 100 MACHINE-TRANSLATED \+ ENGLISH SOURCE/);
   assert.match(html, /No English-fallback locale is selectable/);
   assert.match(html, /0 \/ 101 REVIEWED/);
   assert.doesNotMatch(html, /114 INTERFACE|105 CONVERSATION|13 explicit English-fallback|0 \/ 114 REVIEWED/);
