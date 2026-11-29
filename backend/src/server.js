@@ -1007,6 +1007,25 @@ function ctx(req) {
   }
   return out;
 }
+
+// Resolve only a persisted browser/session principal. This intentionally does not
+// call authenticateApiKey: security-sensitive DLQ health/replay routes are session-only.
+function signedSessionCtx(req) {
+  authProviderGate();
+  const raw = sessionTokenFromRequest(req);
+  if (!raw) return null;
+  if (store.db && typeof store.db.setSession === 'function') {
+    try { store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' }); }
+    catch (error) {
+      warn('postgres_identity_context_bind_failed', { error });
+      return null;
+    }
+  }
+  const session = store.session(raw);
+  if (!session || !session.sessionId || !session.userId || !session.organizationId) return null;
+  session.correlationId = null;
+  return session;
+}
 function requireScope(c, scope) {
   if (!c.apiKeyId) return;
   const allowed = (c.scopes || []).includes('*') || (c.scopes || []).includes(scope);
@@ -3502,17 +3521,17 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
     return json(res, 200, store.webhookDeliveries(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries/health') {
     try {
-      if (c.apiKeyId) throw new Error('WEBHOOK_DLQ_REPLAY_FORBIDDEN');
-      const { assertAdmin } = require('./webhook-dlq-replay');
-      assertAdmin({ id: c.userId, role: c.role });
-      if (!c.sessionId || !c.userId || !c.organizationId || store.db?.engine !== 'postgres') {
+      const dlqSession = signedSessionCtx(req);
+      if (!dlqSession || store.db?.engine !== 'postgres') {
         throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
       }
+      const { assertAdmin } = require('./webhook-dlq-replay');
+      assertAdmin({ id: dlqSession.userId, role: dlqSession.role });
       const { getPool, withSignedTenantClient } = require('./postgres-runtime');
       const { evaluateHealth } = require('../scripts/webhook-dlq-alerts');
       return withSignedTenantClient(
         getPool(config),
-        { sessionId: c.sessionId, userId: c.userId, tenantId: c.organizationId },
+        { sessionId: dlqSession.sessionId, userId: dlqSession.userId, tenantId: dlqSession.organizationId },
         async client => {
           const metrics = await client.query(
             "SELECT " +
@@ -3521,7 +3540,7 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
             "count(*) FILTER (WHERE status='dead_letter')::int AS dlq_backlog, " +
             "count(*) FILTER (WHERE status='processing' AND lease_until < now())::int AS expired_leases " +
             "FROM public.webhook_deliveries WHERE organization_id=$1",
-            [c.organizationId]
+            [dlqSession.organizationId]
           );
           const row = metrics.rows?.[0] || {};
           const health = evaluateHealth({
@@ -3532,7 +3551,7 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
           });
           return json(res, health.status === 'critical' ? 503 : 200, {
             schemaVersion: 'opscore.webhook-delivery-health.v1',
-            organizationId: c.organizationId,
+            organizationId: dlqSession.organizationId,
             window: '1h',
             ...health
           }, { 'cache-control': 'no-store' });
@@ -3545,21 +3564,23 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
   const webhookReplay = url.pathname.match(/^\/api\/v1\/webhook-deliveries\/([^/]+)\/replay$/);
   if (req.method === 'POST' && webhookReplay) {
     try {
-      if (c.apiKeyId) throw new Error('WEBHOOK_DLQ_REPLAY_FORBIDDEN');
-      const { assertAdmin, replayDeadLetter } = require('./webhook-dlq-replay');
-      assertAdmin({ id: c.userId, role: c.role });
-      if (!c.sessionId || !c.userId || !c.organizationId || store.db?.engine !== 'postgres') {
+      // Session-only principal resolution keeps API-key authentication out of the
+      // replay/audit dataflow entirely, rather than relying on a downstream deny check.
+      const dlqSession = signedSessionCtx(req);
+      if (!dlqSession || store.db?.engine !== 'postgres') {
         throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
       }
+      const { assertAdmin, replayDeadLetter } = require('./webhook-dlq-replay');
+      assertAdmin({ id: dlqSession.userId, role: dlqSession.role });
       const { getPool, withSignedTenantClient } = require('./postgres-runtime');
       return body(req).then(async b => {
         const result = await withSignedTenantClient(
           getPool(config),
-          { sessionId: c.sessionId, userId: c.userId, tenantId: c.organizationId },
+          { sessionId: dlqSession.sessionId, userId: dlqSession.userId, tenantId: dlqSession.organizationId },
           client => replayDeadLetter({
             client,
-            actor: { id: c.userId, role: c.role },
-            organizationId: c.organizationId,
+            actor: { id: dlqSession.userId, role: dlqSession.role },
+            organizationId: dlqSession.organizationId,
             deliveryId: decodeURIComponent(webhookReplay[1]),
             reason: b.reason
           })

@@ -98,6 +98,17 @@ test('malformed identifiers and unscoped pools fail closed', async () => {
   await assert.rejects(() => replayDeadLetter({ pool: { connect() {} }, actor: admin, organizationId: ORG, deliveryId: ID }), /WEBHOOK_DLQ_SIGNED_CLIENT_REQUIRED/);
 });
 
+test('DLQ route resolves a session without invoking the generic API-key authenticator', () => {
+  const serverSource = fs.readFileSync(path.join(__dirname, '../src/server.js'), 'utf8');
+  const helperStart = serverSource.indexOf('function signedSessionCtx(req) {');
+  const helperEnd = serverSource.indexOf('function requireScope(c, scope) {', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart);
+  const helper = serverSource.slice(helperStart, helperEnd);
+  assert.match(helper, /const session = store\.session\(raw\)/);
+  assert.doesNotMatch(helper, /authenticateApiKey/);
+  assert.match(helper, /session\.sessionId/);
+});
+
 test('HTTP DLQ replay is session-only and rejects API-key principals before opening the signed transaction', () => {
   const serverSource = fs.readFileSync(path.join(__dirname, '../src/server.js'), 'utf8');
   const routeStart = serverSource.indexOf("const webhookReplay = url.pathname.match");
@@ -108,8 +119,8 @@ test('HTTP DLQ replay is session-only and rejects API-key principals before open
   );
   assert.ok(routeEnd > routeStart, 'DLQ replay route must have a bounded source section');
   const route = serverSource.slice(routeStart, routeEnd);
-  assert.match(route, /if \(c\.apiKeyId\) throw new Error\('WEBHOOK_DLQ_REPLAY_FORBIDDEN'\)/);
-  assert.match(route, /!c\.sessionId \|\| !c\.userId \|\| !c\.organizationId \|\| store\.db\?\.engine !== 'postgres'/);
+  assert.match(route, /const dlqSession = signedSessionCtx\(req\)/);
+  assert.match(route, /!dlqSession \|\| store\.db\?\.engine !== 'postgres'/);
   assert.match(route, /withSignedTenantClient\(/);
   assert.match(route, /client => replayDeadLetter\(/);
   assert.doesNotMatch(route, /requireScope\(c,\s*['"]admin['"]\)/);
