@@ -40,6 +40,9 @@ test('browser voice signaling allows only the required OpenAI API origin on Cont
 test('commercial pricing removes legacy list prices and preserves IP ownership boundary', () => {
   const pricing = fs.readFileSync(path.join(__dirname, '..', 'web', 'pricing.html'), 'utf8');
   const licenseNotice = fs.readFileSync(path.join(__dirname, '..', '..', 'NO_LICENSE_GRANT_NOTICE.txt'), 'utf8');
+  const salesPage = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'commercial', 'COMMERCIAL_SALES_PAGE.html'), 'utf8');
+  assert.match(salesPage, /Any license grant requires a License Schedule executed by the named buyer and rights holder/);
+  assert.doesNotMatch(salesPage, /A separate License Schedule is optional/);
   assert.match(licenseNotice, /No public or legacy list prices are published or authoritative/);
   assert.doesNotMatch(licenseNotice, /USD\s*\$?\s*[\d,]+|Owner-authorized list prices/i);
   assert.match(licenseNotice, /A license grant to a named buyer is effective only after/);
