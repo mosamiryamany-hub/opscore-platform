@@ -125,11 +125,11 @@ test('Runtime locale availability and qualification matrix match the 100 transla
   }, {});
   assert.equal(localesManifest.localeCount, 101);
   assert.equal(localesManifest.locales.length, 101);
-  assert.deepEqual(localeStatuses, { machine_draft: 100, source: 1 });
+  assert.deepEqual(localeStatuses, { official_machine_translation: 100, source: 1 });
   assert.equal(languageQualificationRows.length, 101);
   for (const row of languageQualificationRows) {
     const fields = row.split(',');
-    assert.ok(['registered_machine_draft', 'source_locale'].includes(String(fields[4] || '').replaceAll('"', '')));
+    assert.ok(['official_machine_translation', 'source_locale'].includes(String(fields[4] || '').replaceAll('"', '')));
     assert.equal(String(fields[8] || '').replaceAll('"', ''), 'not_run');
   }
   assert.match(currentCloseoutRunbook, /101 selectable locales/);
