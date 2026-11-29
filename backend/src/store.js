@@ -12,6 +12,7 @@ const {recordAuthorizationDecision, listAuthorizationDecisions} = require('./aut
 const {integrityGraph} = require('./integrity-graph');
 const {signPdfBuffer, verifyPdfSignature} = require('./pdf-signing');
 const {warn} = require('./observability');
+const {createHttpLatencyHistogram,observeHttpLatency,snapshotHttpLatencyHistogram} = require('./request-latency-histogram');
 
 function isMissingPostgresFunction(error, functionName) {
   if (error?.code !== '42883') return false;
@@ -389,6 +390,7 @@ class Store {
       requests: 0,
       errors: 0,
       totalLatencyMs: 0,
+      httpRequestLatency: createHttpLatencyHistogram(),
       byRoute: new Map(),
       startedAt: now()
     };
@@ -556,7 +558,9 @@ class Store {
     const r = this._runtimeMetrics;
     const normalizedRoute = normalizeMetricRoute(routeName);
     r.requests++;
-    r.totalLatencyMs += Math.max(0, Number(durationMs) || 0);
+    const normalizedDurationMs = Math.max(0, Number(durationMs) || 0);
+    r.totalLatencyMs += normalizedDurationMs;
+    observeHttpLatency(r.httpRequestLatency, normalizedDurationMs);
     if (Number(statusCode) >= 500)
       r.errors++;
     const k = `${ method } ${ normalizedRoute }`, v = r.byRoute.get(k) || {
@@ -590,6 +594,7 @@ class Store {
       errors: r.errors,
       errorRate: r.requests ? Number((r.errors / r.requests).toFixed(4)) : 0,
       avgLatencyMs: r.requests ? Number((r.totalLatencyMs / r.requests).toFixed(2)) : 0,
+      httpRequestLatency: snapshotHttpLatencyHistogram(r.httpRequestLatency),
       routes: [...r.byRoute.entries()].map(([route, v]) => ({
         route,
         ...v,
