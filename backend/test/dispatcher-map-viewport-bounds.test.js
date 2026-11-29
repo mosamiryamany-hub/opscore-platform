@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { splitViewportBounds, buildViewportQueries } = await import('../web/dispatcher-map-viewport.mjs');
+const viewportHelpers = import('../web/dispatcher-map-viewport.mjs');
 
 function queryBounds(query) {
   const params = Object.fromEntries(query.entries());
@@ -15,7 +15,8 @@ function queryBounds(query) {
   };
 }
 
-test('regular viewport remains one canonical request with the 1000-feature ceiling', () => {
+test('regular viewport remains one canonical request with the 1000-feature ceiling', async () => {
+  const { buildViewportQueries } = await viewportHelpers;
   const queries = buildViewportQueries({ west: 30, south: 20, east: 34, north: 24 });
   assert.equal(queries.length, 1);
   assert.deepEqual(queryBounds(queries[0]), {
@@ -23,7 +24,8 @@ test('regular viewport remains one canonical request with the 1000-feature ceili
   });
 });
 
-test('unwrapped antimeridian viewport is split into two valid canonical envelopes', () => {
+test('unwrapped antimeridian viewport is split into two valid canonical envelopes', async () => {
+  const { splitViewportBounds, buildViewportQueries } = await viewportHelpers;
   const envelopes = splitViewportBounds({ west: 170, south: -20, east: 190, north: 20 });
   assert.deepEqual(envelopes, [
     { west: 170, south: -20, east: 180, north: 20 },
@@ -42,7 +44,8 @@ test('unwrapped antimeridian viewport is split into two valid canonical envelope
   }
 });
 
-test('wrapped antimeridian viewport produces the same canonical split', () => {
+test('wrapped antimeridian viewport produces the same canonical split', async () => {
+  const { splitViewportBounds } = await viewportHelpers;
   assert.deepEqual(
     splitViewportBounds({ west: 170, south: -10, east: -170, north: 10 }),
     [
@@ -52,7 +55,8 @@ test('wrapped antimeridian viewport produces the same canonical split', () => {
   );
 });
 
-test('longitude values outside the canonical range are normalized without losing viewport width', () => {
+test('longitude values outside the canonical range are normalized without losing viewport width', async () => {
+  const { splitViewportBounds } = await viewportHelpers;
   assert.deepEqual(
     splitViewportBounds({ west: -200, south: -95, east: -170, north: 95 }),
     [
@@ -62,14 +66,16 @@ test('longitude values outside the canonical range are normalized without losing
   );
 });
 
-test('world-wide bounds use one canonical envelope', () => {
+test('world-wide bounds use one canonical envelope', async () => {
+  const { splitViewportBounds } = await viewportHelpers;
   assert.deepEqual(
     splitViewportBounds({ west: -180, south: -85, east: 180, north: 85 }),
     [{ west: -180, south: -85, east: 180, north: 85 }]
   );
 });
 
-test('invalid or degenerate latitude and longitude bounds fail closed', () => {
+test('invalid or degenerate latitude and longitude bounds fail closed', async () => {
+  const { splitViewportBounds } = await viewportHelpers;
   assert.equal(splitViewportBounds({ west: 0, south: 10, east: 10, north: 10 }), null);
   assert.equal(splitViewportBounds({ west: 0, south: Number.NaN, east: 10, north: 20 }), null);
   assert.equal(splitViewportBounds({ west: 10, south: 0, east: 10, north: 20 }), null);
