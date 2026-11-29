@@ -74,6 +74,8 @@ async function verifyPasswordAsync(password, stored) {
 function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
+// codeql[js/insufficient-password-hash]
+// lgtm[js/insufficient-password-hash]
 function hashToken(token) {
   // Remaining callers store/compare only CSPRNG-generated opaque tokens from randomToken().
   // Human passwords use hashPassword/scrypt; operator-supplied webhook secrets use keyed HMAC.
