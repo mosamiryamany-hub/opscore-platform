@@ -186,6 +186,10 @@ round('04_RUNTIME_NOTICE_AND_SAFE_INTEGRATION', 'Machine-translation notice is w
   assert(html.includes('data-i18n-machine-notice'), 'VISIBLE_MACHINE_TRANSLATION_NOTICE_MISSING');
   assert(html.indexOf('/i18n/i18n-loader.js') >= 0 && html.indexOf('/i18n/i18n-loader.js') < html.indexOf('/contact-center.js'), 'I18N_LOADER_SCRIPT_ORDER_INVALID');
   assert(loader.includes('const MACHINE_NOTICE =') && loader.includes('machineNotice(locale)'), 'MACHINE_NOTICE_MAP_OR_APPLY_FUNCTION_MISSING');
+  const noticeBlock = /const MACHINE_NOTICE = \\{([\\s\\S]*?)\\n  \\};/.exec(loader);
+  assert(noticeBlock, 'MACHINE_NOTICE_BLOCK_MISSING');
+  const noticeCodes = [...noticeBlock[1].matchAll(/\"([a-z0-9-]+)\"\\s*:/g)].map(match => match[1]).sort();
+  assert(setEqual(noticeCodes, supportedCodes), 'MACHINE_NOTICE_CODES_DO_NOT_MATCH_SUPPORTED_LOCALES');
   assert(loader.includes('element.textContent = machineNotice(locale)'), 'MACHINE_NOTICE_NOT_RENDERED_AS_TEXT');
   assert(!/\binnerHTML\s*=/.test(loader), 'UNSAFE_INNERHTML_ASSIGNMENT_IN_LOADER');
   assert(fs.existsSync(path.join(root, 'test', 'contact_center_i18n.test.js')), 'I18N_RUNTIME_TEST_MISSING');
