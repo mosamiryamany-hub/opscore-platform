@@ -62,7 +62,7 @@ const check = (name, ok, details = null) => {
 
     const homeResponse = await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded' });
     check('public command fabric home loads online before offline test', Boolean(homeResponse && homeResponse.ok()), homeResponse && homeResponse.status());
-    await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), { timeout: 10000 });
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 10000 });
     await page.context().setOffline(true);
     const offlineHomeResponse = await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded' });
     check('cached public home remains available after network loss', Boolean(offlineHomeResponse && offlineHomeResponse.ok()), offlineHomeResponse && offlineHomeResponse.status());
