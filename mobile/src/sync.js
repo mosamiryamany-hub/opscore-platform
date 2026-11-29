@@ -14,6 +14,7 @@ import {
   remove
 } from './db';
 import { clientEventId } from './id';
+import { canReplaySyncScope, syncAccessErrorCode, syncAccessStateForHttpStatus } from './sync-access-policy.mjs';
 
 let flushInFlight = null;
 
@@ -28,20 +29,20 @@ function retryableUploadError(error) {
 }
 
 function makeScopeGateError(state) {
-  const authRequired = state === 'auth_required';
-  const error = new Error(authRequired ? 'MOBILE_SYNC_AUTH_REQUIRED' : 'MOBILE_SYNC_FORBIDDEN');
-  error.status = authRequired ? 401 : 403;
-  error.code = authRequired ? 'AUTH_REQUIRED' : 'ACCESS_FORBIDDEN';
+  const descriptor = syncAccessErrorCode(state);
+  const error = new Error(descriptor.message);
+  error.status = descriptor.status;
+  error.code = descriptor.code;
   return error;
 }
 
 async function recordAccessGate(error, scope) {
-  const status = Number(error?.status || 0);
-  if (status === 401) {
+  const state = syncAccessStateForHttpStatus(error?.status);
+  if (state === 'auth_required') {
     await markSyncAuthRequired('SESSION_EXPIRED', scope);
     return true;
   }
-  if (status === 403) {
+  if (state === 'forbidden') {
     await markSyncForbidden('ACCESS_FORBIDDEN', scope);
     return true;
   }
@@ -91,7 +92,7 @@ async function flushQueueOnce() {
   // The auth_required gate is cleared only after App.js verifies /me against
   // the exact saved user + organization; forbidden requires an explicit retry.
   const scopeState = await getSyncScopeState(scope);
-  if (scopeState.state === 'auth_required' || scopeState.state === 'forbidden') {
+  if (!canReplaySyncScope(scopeState.state)) {
     throw makeScopeGateError(scopeState.state);
   }
 
