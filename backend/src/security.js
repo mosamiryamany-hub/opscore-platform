@@ -78,7 +78,8 @@ function hashToken(token) {
   // Lookup fingerprint for CSPRNG-generated 256-bit+ opaque tokens only; never a human password.
   // Human passwords use scrypt; operator-supplied webhook secrets use keyed HMAC.
   // codeql[js/insufficient-password-hash]
-  return crypto.createHash('sha256').update(token).digest('hex'); // lgtm[js/insufficient-password-hash]
+
+  return crypto.createHash('sha256').update(token).digest('hex');
 }
 function hmacSha256(secret, payload) {
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
