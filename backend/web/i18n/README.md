@@ -12,7 +12,6 @@ The locale selector is wired into the Contact Center runtime. The interface-lang
 - 89 source keys are present per locale (88 data keys plus the additional registered UI key, as tracked by the register).
 - 100 non-English locales contain machine-assisted draft translations.
 - English (`en`) is the only source locale; no English-fallback locales remain.
-- English (`en`) is the source locale.
 - Native-speaker linguistic review completed: **0/100 machine-drafted locales**.
 - Production-qualified locales: **0/101** until native-speaker/domain review and required voice/provider tests are independently completed.
 
@@ -33,7 +32,7 @@ The buyer should consider the four-round forensic/structural audit passed only w
 
 ## Prominent translation notice
 
-The interface notice says that these are AI/machine translations that passed four structural/integrity checks but still need native-speaker linguistic review. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “101 production-qualified languages.”
+The interface notice identifies the English source locale and labels every non-English pack as a machine-generated draft that has passed structural/integrity checks but still needs native-speaker linguistic review. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “101 production-qualified languages.”
 
 ## Reproducible checks
 
