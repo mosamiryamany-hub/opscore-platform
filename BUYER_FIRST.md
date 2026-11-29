@@ -50,7 +50,7 @@ Not included or not qualified: seller-hosted services/accounts/data, buyer-speci
 
 ## Before any buyer installation
 
-1. The accepted buyer-specific offer/order/contract records the exact source commit/package digest and permitted rights; a separate License Schedule is optional.
+1. The buyer-specific written offer records the proposed source commit/package digest and commercial terms. A License Schedule executed by the named buyer and rights holder is mandatory before any license grant and must pin the exact source commit/package digest and permitted rights.
 2. The seller produces a fresh exact-head release archive, SHA-256, SBOM, provenance/signature and test evidence.
 3. The self-hosted blockers in the controlling edition document are closed and independently tested, or the buyer receives a clearly limited non-production evaluation scope.
 4. The buyer runs acceptance on buyer-controlled infrastructure and records the exact target, evidence, residuals and responsible operators.
