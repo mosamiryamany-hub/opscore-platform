@@ -1,5 +1,5 @@
 'use strict';
-// Forensic audit: 101-language pack. Fails on any structural, lexical or UI defect.
+// Forensic audit: 100 machine-translated target locales plus English source. Fails on structural, lexical or UI defects.
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
 const B=path.resolve(__dirname,'..'),L=path.join(B,'web','i18n','locales');
 const CAT=require(path.join(B,'src','contact-center-languages.js'));
