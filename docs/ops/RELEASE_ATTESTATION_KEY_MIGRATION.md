@@ -6,7 +6,7 @@
 
 ## Required coordinated key rotation and migration
 
-**Security note:** a metadata-read request for the existing Vercel variable unexpectedly returned `decrypted=true` and plaintext in its tool response, despite requesting non-decrypted metadata. The old key is therefore treated as exposed and must not be copied into another secret store or reused. Its value is intentionally not included in this runbook, PR, source tree, logs, or test output.
+**Security note:** the existing Vercel Production variable is flagged with `readable-secret`. Treat the current key as exposed; do not copy or reuse it. Its value is intentionally not included in this runbook, PR, source tree, logs, or test output.
 
 1. Generate a new 256-bit (or stronger) random key using a trusted cryptographic secret manager or CSPRNG. Do not derive it from a password, repository identifier, timestamp, or other predictable input.
 2. In GitHub, open **Settings → Environments → production → Environment secrets** and create/replace `OPSC_RELEASE_PACKAGE_ATTESTATION_KEY` with the newly generated value.
