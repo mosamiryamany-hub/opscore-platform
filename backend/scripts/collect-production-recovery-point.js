@@ -797,6 +797,8 @@ async function main() {
       databaseName,
       sourceCommit: deploymentIdentity.commitSha,
       pipelineId: String(deploymentIdentity.ciPipelineId),
+      // codeql[js/insufficient-password-hash]
+      // Justification: digests a failure reason string for evidence integrity, not a password.
       evidenceSha256: crypto.createHash('sha256').update(operationFailure).digest('hex'),
       contentIntegrity: {
         status: 'NOT_VERIFIED',
