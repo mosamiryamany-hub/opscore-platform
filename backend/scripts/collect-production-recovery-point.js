@@ -459,6 +459,7 @@ async function main() {
 
   try {
     const inspectBranch = async branch => {
+      const allowedRlsExceptions = ['spatial_ref_sys'];
       const uri = await connectionUri(projectId, branch.id, databaseName, roleName);
       const branchIdentity = JSON.parse(psql(uri,
         "SELECT json_build_object('database',current_database(),'role',current_user,'server_version',current_setting('server_version'))::text;"));
@@ -476,7 +477,7 @@ async function main() {
       const policyTableCount = catalog.tables.filter(row =>
         row.row_security_enabled === true && row.force_row_security === true
       ).length;
-      if (JSON.stringify(rlsExceptions) !== JSON.stringify(['spatial_ref_sys']) || policyTableCount < 135) {
+      if (JSON.stringify(rlsExceptions) !== JSON.stringify(allowedRlsExceptions) || policyTableCount < 135) {
         throw new Error('RECOVERY_RLS_BASELINE_INVALID');
       }
       const data = await readFullDataManifest(uri, catalog);
