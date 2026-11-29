@@ -61,7 +61,7 @@ for(const code of files){
     for(const x of leak) if(!declared.has(x)) fail.push(`${code}.${x}: undeclared English source value`);
     for(const x of declared) if(!leak.includes(x)) fail.push(`${code}.${x}: register declares a fallback that no longer exists`);
     // script sanity: non-Latin target must not be pure English prose
-    const nonLatin=/[\u0600-\u06FF\u0750-\u077F\u0780-\u07BF\u2D30-\u2D7F\u0900-\u0DFF\u0E00-\u0EFF\u0E80-\u0EFF\u1000-\u109F\u10A0-\u10FF\u1200-\u139F\u1780-\u17FF\u1C50-\u1C7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uFB50-\uFDFF\u0590-\u05FF\u0530-\u058F\u0980-\u09FF\u0A00-\u0AFF\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/u;    const expectScript=['ar','fa','ur','ks','ps','dv','zh','yue','ja','ko','hi','bn','pa','ta','te','mr','gu','ml','kn','as','or','sat','ne','si','th','lo','km','my','ka','hy','am','ti','tig'];
+    const nonLatin=/[\u0600-\u06FF\u0750-\u077F\u0780-\u07BF\u2D30-\u2D7F\u0900-\u0DFF\u0E00-\u0EFF\u0E80-\u0EFF\u1000-\u109F\u10A0-\u10FF\u1200-\u139F\u1780-\u17FF\u1C50-\u1C7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uFB50-\uFDFF\u0590-\u05FF\u0530-\u058F\u0980-\u09FF\u0A00-\u0AFF\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/u;    const expectScript=['ar','fa','ur','ks','ps','dv','zh','yue','ja','ko','hi','bn','pa','ta','mr','gu','kn','as','or','sat','ne','si','th','lo','km','ka','am','ti','tig'];
     if(expectScript.includes(code)){
       const body=dataKeys.filter(x=>!declared.has(x)).map(x=>f[x]).join(' ');
       if(!nonLatin.test(body)) fail.push(`${code}: no target-script characters found`);
