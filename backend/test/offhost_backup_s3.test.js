@@ -20,7 +20,8 @@ const {
   validateBucket,
   validateConfig,
   validatePrefix,
-  verifyObjectLock
+  verifyObjectLock,
+  verifyObjectLockNotExpired
 } = require('../scripts/offhost-backup-s3');
 
 function localProtocolEnv(overrides = {}) {
@@ -174,6 +175,29 @@ test('rclone config file contains no static access key or secret', () => {
   assert.match(body, /type = s3/);
   assert.match(body, /provider = Other/);
   assert.doesNotMatch(body, /unit-test-access-key|unit-test-secret-key-value/);
+});
+
+test('remote restore requires an unexpired Object Lock deadline but not a fresh full retention period', () => {
+  const now = Date.now();
+  const metadata = {
+    'object-lock-mode': 'GOVERNANCE',
+    'object-lock-retain-until-date': new Date(now + 2 * 86400000).toISOString()
+  };
+  assert.equal(
+    verifyObjectLockNotExpired(metadata, 'GOVERNANCE', now),
+    metadata['object-lock-retain-until-date']
+  );
+  assert.throws(
+    () => verifyObjectLockNotExpired({
+      'object-lock-mode': 'GOVERNANCE',
+      'object-lock-retain-until-date': new Date(now - 1000).toISOString()
+    }, 'GOVERNANCE', now),
+    /OFFHOST_OBJECT_LOCK_RETENTION_EXPIRED/
+  );
+  assert.throws(
+    () => verifyObjectLockNotExpired(metadata, 'COMPLIANCE', now),
+    /OFFHOST_OBJECT_LOCK_READBACK_FAILED/
+  );
 });
 
 test('remote object path is partitioned by UTC year/month and safe basename', () => {
