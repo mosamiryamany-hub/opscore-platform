@@ -267,10 +267,6 @@ jobs:
       - name: Register disposable Neon credentials with the runner secret masker
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          OPSC_TENANT_CONTEXT_HMAC_KEY: ${{ env.OPSC_TENANT_CONTEXT_HMAC_KEY }}
-          OPSC_PG_ACCEPTANCE_URL: ${{ env.OPSC_PG_ACCEPTANCE_URL }}
-          OPSC_PG_ACCEPTANCE_CLEANUP_URL: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_URL }}
         with:
           script: |
             for (const name of [
@@ -283,6 +279,29 @@ jobs:
               core.setSecret(value);
             }
             console.log('DISPOSABLE_NEON_CREDENTIALS_MASKED');
+      - name: Apply current PostgreSQL migrations to the exact disposable Neon child branch
+        working-directory: backend
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          OPSC_MIGRATION_DATABASE_URL: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_URL }}
+          OPSC_MIGRATION_TARGET_CLASS: preview
+          OPSC_MIGRATION_EXPECTED_DATABASE: opscore_acceptance
+          OPSC_MIGRATION_EXPECTED_HOST: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_HOST }}
+          OPSC_MIGRATION_EXPECTED_PROJECT_ID: sweet-union-58466913
+          OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ env.OPSC_MIGRATION_EXPECTED_BRANCH_ID }}
+          OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner
+          OPSC_MIGRATION_CONFIRM_DATABASE: opscore_acceptance
+          OPSC_MIGRATION_CONFIRM_HOST: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_HOST }}
+          OPSC_MIGRATION_CONFIRM_PROJECT_ID: sweet-union-58466913
+          OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ env.OPSC_MIGRATION_EXPECTED_BRANCH_ID }}
+        run: node scripts/apply-postgres-migrations.js --apply
+      - name: Verify PostGIS migration 074 catalog and tenant RLS on disposable branch
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_DATABASE_URL: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_URL }}
+          OPSC_MIGRATION_EXPECTED_HOST: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_HOST }}
+          OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ env.OPSC_MIGRATION_EXPECTED_BRANCH_ID }}
+        run: node scripts/verify-ci-acceptance-spatial-schema.js
       - name: Verify Docker build context excludes private environment and runtime data
         shell: bash
         run: |
