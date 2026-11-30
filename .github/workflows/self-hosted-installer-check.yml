@@ -42,7 +42,11 @@ jobs:
         with:
           node-version: "22.23.4"
       - name: Bash syntax
-        run: bash -n install.sh tests/self-hosted-installer.test.sh tests/self-hosted-restore-attachment-gate.test.sh backend/scripts/self-hosted-install-hooks.sh
+        run: |
+          bash -n install.sh
+          bash -n tests/self-hosted-installer.test.sh
+          bash -n tests/self-hosted-restore-attachment-gate.test.sh
+          bash -n backend/scripts/self-hosted-install-hooks.sh
       - name: Installer guard tests
         run: bash tests/self-hosted-installer.test.sh
       - name: Encrypted paired recovery contract
