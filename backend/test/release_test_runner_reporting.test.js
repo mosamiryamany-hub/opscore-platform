@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {normalizeTestcaseIdentity,parseSummary,parseTapCases,summarizeResults}=require('../scripts/release-test-runner');
+const {normalizeTestcaseIdentity,parseSummary,parseTapCases,summarizeResults,timeoutForFile}=require('../scripts/release-test-runner');
 const TAP=`TAP version 13
 ok 1 - completed
 ok 2 - optional external gate # SKIP database URL not configured
@@ -41,4 +41,11 @@ test('JUnit TODO testcases normalize to skipped rather than failed',()=>{
  const raw='<testcase name="todo" classname="sample" failure="expected"><skipped type="todo"/><failure message="expected">expected</failure></testcase>';
  const n=normalizeTestcaseIdentity(raw,'sample.test.js',1);
  assert.match(n,/<skipped type="todo"\/>/);assert.doesNotMatch(n,/\bfailure=/);assert.doesNotMatch(n,/<failure\b/);
+});
+test('live PostgreSQL commercial acceptance receives a bounded integration timeout only when its target is configured',()=>{
+ const options={baseTimeoutMs:60000,tenantMatrixTimeoutMs:600000,postgresAcceptanceTimeoutMs:180000};
+ assert.equal(timeoutForFile('postgres-commercial-acceptance-http.test.js',{...options,postgresAcceptanceEnabled:false}),60000);
+ assert.equal(timeoutForFile('postgres-commercial-acceptance-http.test.js',{...options,postgresAcceptanceEnabled:true}),180000);
+ assert.equal(timeoutForFile('ordinary-contract.test.js',{...options,postgresAcceptanceEnabled:true}),60000);
+ assert.equal(timeoutForFile('tenant-isolation-matrix.test.js',{...options,postgresAcceptanceEnabled:true}),600000);
 });
