@@ -19,6 +19,41 @@ test('backup encryption key must decode to exactly 32 bytes', () => {
   assert.throws(() => readKey(Buffer.from('too short').toString('base64')), /BACKUP_KEY_MUST_BE_BASE64_32_BYTES/);
 });
 
+test('empty or unreadable plaintext cannot become a successful encrypted backup', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-empty-'));
+  const empty = path.join(dir, 'empty.dump');
+  const missing = path.join(dir, 'missing.dump');
+  const encrypted = path.join(dir, 'empty.enc');
+  try {
+    fs.writeFileSync(empty, Buffer.alloc(0), { mode: 0o600 });
+    const key = crypto.randomBytes(32);
+    await assert.rejects(() => encryptFile(empty, encrypted, key), /BACKUP_PLAINTEXT_EMPTY/);
+    assert.equal(fs.existsSync(encrypted), false, 'empty plaintext must not produce ciphertext');
+    await assert.rejects(() => encryptFile(missing, encrypted, key), /BACKUP_PLAINTEXT_UNREADABLE/);
+    assert.equal(fs.existsSync(encrypted), false, 'unreadable input must not leave ciphertext');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a valid AES-GCM envelope with zero ciphertext payload is rejected as truncated', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-zero-payload-'));
+  const encrypted = path.join(dir, 'zero-payload.enc');
+  const restored = path.join(dir, 'zero-payload.dump');
+  const key = crypto.randomBytes(32);
+  const nonce = crypto.randomBytes(12);
+  try {
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
+    const payload = Buffer.concat([cipher.update(Buffer.alloc(0)), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    fs.writeFileSync(encrypted, Buffer.concat([Buffer.from('OPSCORE-BACKUP-AESGCM-V1\\n', 'utf8'), nonce, payload, tag]), { mode: 0o600 });
+    await assert.rejects(() => decryptFile(encrypted, restored, key), /BACKUP_CIPHERTEXT_TRUNCATED/);
+    assert.equal(fs.existsSync(restored), false, 'zero-payload ciphertext must not create plaintext');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('AES-256-GCM backup round-trip succeeds and tampering is rejected', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-test-'));
   const input = path.join(dir, 'source.dump');
