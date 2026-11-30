@@ -254,7 +254,13 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     assert.equal(result.versioning, 'ENABLED');
     assert.equal(result.objectLock, 'GOVERNANCE');
     assert.equal(result.sha256, digest);
-    assert.equal(calls.some(args => args.includes('--download')), true);
+    const readback = calls.find(args => args.includes('check'));
+    assert.ok(readback, 'full remote readback command must be issued');
+    const checkIndex = readback.indexOf('check');
+    assert.equal(readback[checkIndex + 1], path.dirname(artifact));
+    assert.equal(readback[checkIndex + 2], 'opscore:opscore-production-backups/tenant-backups/2026/11');
+    assert.equal(readback.includes('--download'), true);
+    assert.equal(readback[readback.indexOf('--include') + 1], '/opscore-unit.pgdump.aesgcm');
     assert.equal(fs.existsSync(configPath), false, 'ephemeral rclone configuration must be removed');
   } finally {
     fs.rmSync(workspace, { recursive: true, force: true });
