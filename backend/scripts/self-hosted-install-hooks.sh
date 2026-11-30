@@ -203,9 +203,36 @@ restore() (
   validate_env
   local FILE="$1" CONFIRM="$2" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
   local APP_STATE=0 WORKER_STATE=0 RESTORE_ACTIVE=0 JOURNAL_INFO=""
-  local PRE_RESTORE_FILE=""
+  local PRE_RESTORE_FILE="" REMOTE_LOCATOR="" REMOTE_FILE="" REMOTE_TMP="" REMOTE_STAMP=""
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database and attachment contents. Re-run: ./install.sh --restore FILE.bundle.aesgcm --yes"
-  [ -f "$FILE" ] || fail "restore bundle not found: $FILE"
+
+  case "$FILE" in
+    s3://*)
+      REMOTE_LOCATOR="$FILE"
+      mkdir -p backups
+      chmod 700 backups
+      REMOTE_STAMP="$(date -u +%Y%m%dT%H%M%S%N)"
+      REMOTE_FILE="backups/opscore-remote-restore-${REMOTE_STAMP}-${BASHPID}.bundle.aesgcm"
+      REMOTE_TMP="${REMOTE_FILE}.partial"
+      compose build backup-tools >/dev/null
+      rm -f "$REMOTE_TMP"
+      if ! compose run --rm --no-deps -T backup-tools node scripts/self-hosted-offhost-backup.js download "$REMOTE_LOCATOR" > "$REMOTE_TMP"; then
+        rm -f "$REMOTE_TMP"
+        fail "OFFHOST_RESTORE_DOWNLOAD_FAILED: remote bundle was not downloaded and verified; no restore was started"
+      fi
+      if [ ! -s "$REMOTE_TMP" ]; then
+        rm -f "$REMOTE_TMP"
+        fail "OFFHOST_RESTORE_DOWNLOAD_EMPTY: refusing to restore an empty remote artifact"
+      fi
+      chmod 600 "$REMOTE_TMP"
+      mv "$REMOTE_TMP" "$REMOTE_FILE"
+      FILE="$REMOTE_FILE"
+      log "OFFHOST_RESTORE_ARTIFACT_VERIFIED $REMOTE_LOCATOR -> $FILE"
+      ;;
+    *)
+      [ -f "$FILE" ] || fail "restore bundle not found: $FILE"
+      ;;
+  esac
   case "$FILE" in
     *.bundle.aesgcm) ;;
     *) fail "RESTORE_BUNDLE_FORMAT_REQUIRED: legacy plaintext .dump/.tar.gz pairs are not accepted by the encrypted recovery path" ;;
