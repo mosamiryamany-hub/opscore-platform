@@ -264,21 +264,6 @@ jobs:
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: python3 scripts/ci_neon_postgres_acceptance.py setup
-      - name: Register disposable Neon credentials with the runner secret masker
-        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          script: |
-            for (const name of [
-              'OPSC_TENANT_CONTEXT_HMAC_KEY',
-              'OPSC_PG_ACCEPTANCE_URL',
-              'OPSC_PG_ACCEPTANCE_CLEANUP_URL'
-            ]) {
-              const value = process.env[name];
-              if (!value) throw new Error(name + '_MISSING');
-              core.setSecret(value);
-            }
-            console.log('DISPOSABLE_NEON_CREDENTIALS_MASKED');
       - name: Apply current PostgreSQL migrations to the exact disposable Neon child branch
         working-directory: backend
         env:
