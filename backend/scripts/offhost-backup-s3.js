@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const net = require('node:net');
 const { spawn } = require('node:child_process');
 
 const REMOTE_NAME = 'opscore';
@@ -18,7 +19,18 @@ function fail(code) {
 
 function isLoopbackHost(hostname) {
   const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
-  return host === '::1' || /^127(?:\.\d{1,3}){3}$/.test(host);
+  if (host === '::1') return true;
+  if (net.isIP(host) !== 4) return false;
+  const octets = host.split('.').map(Number);
+  return octets.length === 4 && octets.every(value => Number.isInteger(value) && value >= 0 && value <= 255) && octets[0] === 127;
+}
+
+function parseBoolean(value, defaultValue, errorCode) {
+  if (value === undefined || value === null || String(value).trim() === '') return defaultValue;
+  const normalized = String(value).trim().toLowerCase();
+  if (['true', '1', 'yes'].includes(normalized)) return true;
+  if (['false', '0', 'no'].includes(normalized)) return false;
+  fail(errorCode);
 }
 
 function parseEndpoint(raw, testMode) {
@@ -107,7 +119,7 @@ function validateConfig(env = process.env) {
   const hasSecretKey = secretAccessKey.length > 0;
   if (hasAccessKey !== hasSecretKey) fail('OFFHOST_STATIC_CREDENTIAL_PAIR_INCOMPLETE');
 
-  const useEnvAuth = String(env.OPSC_OFFHOST_S3_USE_ENV_AUTH || '').toLowerCase() === 'true';
+  const useEnvAuth = parseBoolean(env.OPSC_OFFHOST_S3_USE_ENV_AUTH, false, 'OFFHOST_ENV_AUTH_BOOLEAN_INVALID');
   if (useEnvAuth && (provider !== 'AWS' || hasAccessKey || hasSecretKey)) {
     fail('OFFHOST_ENV_AUTH_CONFIGURATION_INVALID');
   }
@@ -127,8 +139,8 @@ function validateConfig(env = process.env) {
   const prefix = validatePrefix(env.OPSC_OFFHOST_S3_PREFIX || 'opscore');
   const region = String(env.OPSC_OFFHOST_S3_REGION || (provider === 'AWS' ? 'us-east-1' : 'auto'));
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(region)) fail('OFFHOST_REGION_INVALID');
-  const forcePathStyle = String(env.OPSC_OFFHOST_S3_FORCE_PATH_STYLE || (provider === 'AWS' ? 'false' : 'true')).toLowerCase() === 'true';
-  const setAfterUpload = String(env.OPSC_OFFHOST_S3_SET_OBJECT_LOCK_AFTER_UPLOAD || '').toLowerCase() === 'true';
+  const forcePathStyle = parseBoolean(env.OPSC_OFFHOST_S3_FORCE_PATH_STYLE, provider !== 'AWS', 'OFFHOST_PATH_STYLE_BOOLEAN_INVALID');
+  const setAfterUpload = parseBoolean(env.OPSC_OFFHOST_S3_SET_OBJECT_LOCK_AFTER_UPLOAD, false, 'OFFHOST_LOCK_UPLOAD_BOOLEAN_INVALID');
   if (testMode && objectLockMode) fail('OFFHOST_TEST_MODE_CANNOT_SET_OBJECT_LOCK');
   if (testMode && setAfterUpload) fail('OFFHOST_TEST_MODE_CANNOT_SET_OBJECT_LOCK');
 
@@ -308,7 +320,8 @@ async function uploadEncryptedBackup(filePath, options = {}) {
   }
 
   const workspace = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-offhost-s3-'));
-  await fs.promises.chmod(workspace, 0o700);
+  try {
+    await fs.promises.chmod(workspace, 0o700);
   const configPath = path.join(workspace, 'rclone.conf');
   const configBody = buildConfigFile(config);
   await fs.promises.writeFile(configPath, configBody, { mode: 0o600, flag: 'wx' });
@@ -331,7 +344,6 @@ async function uploadEncryptedBackup(filePath, options = {}) {
     secretValues.push(config.accessKeyId, config.secretAccessKey, config.sessionToken);
   }
 
-  try {
     const version = await run(binary, ['--config', configPath, 'version'], childEnv, Math.min(timeoutRaw, 120000), secretValues);
     const parsedVersion = parseRcloneVersion(version.stdout);
     if (!isVersionSupported(parsedVersion)) fail('OFFHOST_RCLONE_VERSION_UNSUPPORTED');
@@ -445,6 +457,7 @@ module.exports = {
   uploadEncryptedBackup,
   validateBucket,
   validateConfig,
+  parseBoolean,
   validatePrefix,
   verifyObjectLock
 };
