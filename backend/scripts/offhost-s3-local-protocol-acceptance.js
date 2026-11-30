@@ -139,9 +139,13 @@ async function main() {
 }
 
 main().catch(error => {
+  const redact = value => String(value || '')
+    .split('OpsCoreLocalTestAccessKey').join('[REDACTED]')
+    .split('OpsCoreLocalTestSecretKeyOnly').join('[REDACTED]');
   process.stderr.write(JSON.stringify({
     status: 'FAIL',
-    code: String(error && error.message || 'LOCAL_S3_PROTOCOL_ACCEPTANCE_FAILED').split(':')[0]
+    code: String(error && error.message || 'LOCAL_S3_PROTOCOL_ACCEPTANCE_FAILED').split(':')[0],
+    detail: redact(error && error.message).slice(0, 1200)
   }) + '\n');
   process.exitCode = 1;
 });
