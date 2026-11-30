@@ -6,10 +6,12 @@ INSTALL="$ROOT/install.sh"
 HOOKS="$ROOT/backend/scripts/self-hosted-install-hooks.sh"
 LAYOUT="$ROOT/backend/scripts/self-hosted-storage-layout.js"
 BUNDLE="$ROOT/backend/scripts/self-hosted-backup-bundle.js"
+OFFHOST="$ROOT/backend/scripts/self-hosted-offhost-backup.js"
+S3_ADAPTER="$ROOT/backend/scripts/offhost-backup-s3.js"
 COMPOSE="$ROOT/backend/docker-compose.self-hosted.yml"
 DOCKERFILE="$ROOT/backend/docker/Dockerfile"
 
-for file in "$INSTALL" "$HOOKS" "$LAYOUT" "$BUNDLE" "$COMPOSE" "$DOCKERFILE"; do
+for file in "$INSTALL" "$HOOKS" "$LAYOUT" "$BUNDLE" "$OFFHOST" "$S3_ADAPTER" "$COMPOSE" "$DOCKERFILE"; do
   [ -f "$file" ] || { echo "FAIL missing $file"; exit 1; }
 done
 fail(){ echo "FAIL $1" >&2; exit 1; }
@@ -27,7 +29,13 @@ grep -q 'self-hosted-storage-layout.js assert-ready' "$COMPOSE" || fail "webhook
 # one authenticated artifact only after the encrypted output is non-empty.
 grep -q 'stop_writers "$APP_STATE" "$WORKER_STATE"' "$HOOKS" || fail "backup/restore does not quiesce app and worker"
 grep -q 'pg_dump -U postgres -Fc' "$HOOKS" || fail "PostgreSQL custom archive generation missing"
-grep -q 'self-hosted-backup-bundle.js pack' "$HOOKS" || fail "backup does not use authenticated bundle packer"
+grep -q 'self-hosted-offhost-backup.js pack' "$HOOKS" || fail "backup does not use paired off-host gateway"
+grep -q 'self-hosted-backup-bundle.js.*pack' "$OFFHOST" || fail "off-host gateway does not use authenticated paired bundle packer"
+grep -q 'uploadEncryptedBackup(bundleFile' "$OFFHOST" || fail "paired bundle is not uploaded through the S3 adapter"
+grep -q 'opscore.self-hosted-backup-bundle.v1' "$OFFHOST" || fail "paired artifact schema is not pinned"
+grep -q 'fullBundleAuthenticated' "$OFFHOST" || fail "off-host gateway does not require full-bundle authentication attestation"
+grep -q 'downloadEncryptedBackup(locator' "$S3_ADAPTER" || fail "paired remote restore download path missing"
+grep -q 'OFFHOST_REMOTE_OUTSIDE_CONFIGURED_PREFIX' "$S3_ADAPTER" || grep -q 'OFFHOST_REMOTE_OBJECT_OUTSIDE_CONFIGURED_PREFIX' "$S3_ADAPTER" || fail "remote restore is not restricted to the configured prefix"
 grep -q 'AES-256-GCM' "$HOOKS" || fail "backup encryption contract not declared"
 grep -q 'BACKUP_BUNDLE_EMPTY' "$HOOKS" || fail "empty recovery artifact is not rejected"
 
