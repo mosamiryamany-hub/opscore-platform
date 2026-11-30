@@ -393,22 +393,21 @@ async function uploadEncryptedBackup(filePath, options = {}) {
     }
     await run(binary, uploadArgs, childEnv, timeoutRaw, secretValues);
 
-    if (!config.testMode) {
-      const statResult = await run(
-        binary,
-        ['--config', configPath, 'lsjson', '--stat', '--metadata', remoteObject],
-        childEnv,
-        Math.min(timeoutRaw, 120000),
-        secretValues
-      );
-      const stat = parseRemoteStat(statResult.stdout);
-      if (stat.size !== fileInfo.size) fail('OFFHOST_REMOTE_SIZE_MISMATCH');
-      if (stat.metadata['opscore-sha256'] !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
-      if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
-        fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
-      }
-      var lockUntil = verifyObjectLock(stat.metadata, config.objectLockMode, startedAt, config.retentionDays);
+    const statResult = await run(
+      binary,
+      ['--config', configPath, 'lsjson', '--stat', '--metadata', remoteObject],
+      childEnv,
+      Math.min(timeoutRaw, 120000),
+      secretValues
+    );
+    const stat = parseRemoteStat(statResult.stdout);
+    if (stat.size !== fileInfo.size) fail('OFFHOST_REMOTE_SIZE_MISMATCH');
+    if (stat.metadata['opscore-sha256'] !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
+    if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
+      fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
     }
+    const lockUntil = config.testMode ? null :
+      verifyObjectLock(stat.metadata, config.objectLockMode, startedAt, config.retentionDays);
 
     const remoteDirectory = remoteObject.slice(0, remoteObject.lastIndexOf('/'));
     const artifactName = path.basename(filePath);
@@ -436,10 +435,161 @@ async function uploadEncryptedBackup(filePath, options = {}) {
       encryption: 'AES-256-GCM (pre-encrypted artifact)',
       versioning: config.testMode ? 'NOT_TESTED_LOCAL_PROTOCOL_ONLY' : 'ENABLED',
       objectLock: config.testMode ? 'NOT_TESTED_LOCAL_PROTOCOL_ONLY' : config.objectLockMode,
-      retainUntil: config.testMode ? null : lockUntil,
+      retainUntil: lockUntil,
       remoteReadback: 'PASS',
       qualification: config.testMode ? 'LOCAL_S3_PROTOCOL_ONLY' : 'EXTERNAL_PROVIDER'
     };
+  } finally {
+    await fs.promises.rm(workspace, { recursive: true, force: true });
+  }
+}
+
+
+function parseRemoteObjectLocator(locator, config) {
+  let parsed;
+  try { parsed = new URL(String(locator || '')); } catch { fail('OFFHOST_REMOTE_OBJECT_LOCATOR_INVALID'); }
+  if (parsed.protocol !== 's3:' || parsed.hostname !== config.bucket ||
+      parsed.username || parsed.password || parsed.port || parsed.search || parsed.hash) {
+    fail('OFFHOST_REMOTE_OBJECT_LOCATOR_INVALID');
+  }
+  let key;
+  try { key = decodeURIComponent(parsed.pathname.replace(/^\/+/, '')); }
+  catch { fail('OFFHOST_REMOTE_OBJECT_LOCATOR_INVALID'); }
+  const parts = key.split('/');
+  if (!key || parts.some(part => !part || part === '.' || part === '..' ||
+      !/^[A-Za-z0-9._-]+$/.test(part))) {
+    fail('OFFHOST_REMOTE_OBJECT_KEY_INVALID');
+  }
+  if (config.prefix && !(key === config.prefix || key.startsWith(config.prefix + '/'))) {
+    fail('OFFHOST_REMOTE_OBJECT_OUTSIDE_CONFIGURED_PREFIX');
+  }
+  if (!parts[parts.length - 1].endsWith('.bundle.aesgcm')) {
+    fail('OFFHOST_REMOTE_OBJECT_FORMAT_INVALID');
+  }
+  return {
+    key,
+    remoteObject: REMOTE_NAME + ':' + config.bucket + '/' + key,
+    basename: parts[parts.length - 1],
+    remoteDirectory: REMOTE_NAME + ':' + config.bucket + '/' + parts.slice(0, -1).join('/')
+  };
+}
+
+async function downloadEncryptedBackup(locator, options = {}) {
+  const env = options.env || process.env;
+  const run = options.runCommand || runProcess;
+  const config = validateConfig(env);
+  const schemaVersion = resolveBackupSchemaVersion(options.schemaVersion || env.OPSC_OFFHOST_BACKUP_SCHEMA ||
+    'opscore.self-hosted-backup-bundle.v1');
+  const outputFile = options.outputFile;
+  if (!outputFile || typeof outputFile !== 'string') fail('OFFHOST_DOWNLOAD_OUTPUT_REQUIRED');
+  const remote = parseRemoteObjectLocator(locator, config);
+  const binary = env.OPSC_RCLONE_BIN || 'rclone';
+  const timeoutRaw = Number(env.OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS || 86400000);
+  if (!Number.isInteger(timeoutRaw) || timeoutRaw < 120000 || timeoutRaw > 172800000) {
+    fail('OFFHOST_COMMAND_TIMEOUT_INVALID');
+  }
+  let outputExists = false;
+  try { await fs.promises.lstat(outputFile); outputExists = true; } catch {}
+  if (outputExists) fail('OFFHOST_DOWNLOAD_OUTPUT_ALREADY_EXISTS');
+
+  const workspace = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-offhost-download-'));
+  try {
+    await fs.promises.chmod(workspace, 0o700);
+    const configPath = path.join(workspace, 'rclone.conf');
+    const configBody = buildConfigFile(config);
+    await fs.promises.writeFile(configPath, configBody, { mode: 0o600, flag: 'wx' });
+    await fs.promises.chmod(configPath, 0o600);
+
+    const childEnv = {
+      PATH: env.PATH || '/usr/local/bin:/usr/bin:/bin',
+      HOME: env.HOME || workspace,
+      TMPDIR: workspace,
+      RCLONE_CONFIG: configPath
+    };
+    const secretValues = [];
+    if (config.useEnvAuth) {
+      copyAllowedAwsEnvironment(env, childEnv);
+      secretValues.push(env.AWS_ACCESS_KEY_ID, env.AWS_SECRET_ACCESS_KEY,
+        env.AWS_SESSION_TOKEN, env.AWS_CONTAINER_AUTHORIZATION_TOKEN);
+    } else {
+      childEnv.RCLONE_CONFIG_OPSCORE_ACCESS_KEY_ID = config.accessKeyId;
+      childEnv.RCLONE_CONFIG_OPSCORE_SECRET_ACCESS_KEY = config.secretAccessKey;
+      if (config.sessionToken) childEnv.RCLONE_CONFIG_OPSCORE_SESSION_TOKEN = config.sessionToken;
+      secretValues.push(config.accessKeyId, config.secretAccessKey, config.sessionToken);
+    }
+
+    const versionResult = await run(binary, ['--config', configPath, 'version'],
+      childEnv, Math.min(timeoutRaw, 120000), secretValues);
+    const parsedVersion = parseRcloneVersion(versionResult.stdout);
+    if (!isVersionSupported(parsedVersion)) fail('OFFHOST_RCLONE_VERSION_UNSUPPORTED');
+
+    if (!config.testMode) {
+      const bucketStatus = await run(
+        binary,
+        ['--config', configPath, 'backend', 'versioning', REMOTE_NAME + ':' + config.bucket],
+        childEnv,
+        Math.min(timeoutRaw, 120000),
+        secretValues
+      );
+      if (!/\benabled\b/i.test(bucketStatus.stdout) || /\bsuspended\b/i.test(bucketStatus.stdout)) {
+        fail('OFFHOST_BUCKET_VERSIONING_NOT_ENABLED');
+      }
+    }
+
+    const statResult = await run(binary,
+      ['--config', configPath, 'lsjson', '--stat', '--metadata', remote.remoteObject],
+      childEnv, Math.min(timeoutRaw, 120000), secretValues);
+    const stat = parseRemoteStat(statResult.stdout);
+    if (!Number.isSafeInteger(stat.size) || stat.size < 1) fail('OFFHOST_REMOTE_SIZE_INVALID');
+    if (!/^[a-f0-9]{64}$/.test(stat.metadata['opscore-sha256'] || '')) {
+      fail('OFFHOST_REMOTE_SHA256_METADATA_MISSING');
+    }
+    if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
+      fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
+    }
+    const lockUntil = config.testMode ? null :
+      verifyObjectLock(stat.metadata, config.objectLockMode, Date.now(), config.retentionDays);
+
+    await run(binary, ['--config', configPath, 'copyto', remote.remoteObject, outputFile, '--stats', '0'],
+      childEnv, timeoutRaw, secretValues);
+    await fs.promises.chmod(outputFile, 0o600);
+    const downloadedInfo = await assertArtifact(outputFile);
+    if (downloadedInfo.size !== stat.size) fail('OFFHOST_DOWNLOAD_SIZE_MISMATCH');
+    const downloadedHash = await computeSha256(outputFile);
+    if (downloadedHash !== stat.metadata['opscore-sha256']) fail('OFFHOST_DOWNLOAD_SHA256_MISMATCH');
+
+    const outputDirectory = path.dirname(outputFile);
+    await run(binary, [
+      '--config', configPath, 'check', outputDirectory, remote.remoteDirectory,
+      '--download', '--one-way', '--checkers', '1',
+      '--include', '/' + remote.basename
+    ], childEnv, timeoutRaw, secretValues);
+
+    const finalInfo = await assertArtifact(outputFile);
+    const finalHash = await computeSha256(outputFile);
+    if (finalHash !== downloadedHash || finalInfo.size !== downloadedInfo.size ||
+        finalInfo.inode !== downloadedInfo.inode || finalInfo.device !== downloadedInfo.device) {
+      fail('OFFHOST_DOWNLOAD_ARTIFACT_CHANGED');
+    }
+
+    return {
+      status: 'PASS',
+      provider: config.provider,
+      bucket: config.bucket,
+      objectKey: remote.key,
+      bytes: finalInfo.size,
+      sha256: finalHash,
+      schemaVersion,
+      encryption: 'AES-256-GCM (authenticated paired bundle)',
+      versioning: config.testMode ? 'NOT_TESTED_LOCAL_PROTOCOL_ONLY' : 'ENABLED',
+      objectLock: config.testMode ? 'NOT_TESTED_LOCAL_PROTOCOL_ONLY' : config.objectLockMode,
+      retainUntil: lockUntil,
+      remoteReadback: 'PASS',
+      qualification: config.testMode ? 'LOCAL_S3_PROTOCOL_ONLY' : 'EXTERNAL_PROVIDER'
+    };
+  } catch (error) {
+    await fs.promises.rm(outputFile, { force: true }).catch(() => {});
+    throw error;
   } finally {
     await fs.promises.rm(workspace, { recursive: true, force: true });
   }
@@ -473,6 +623,8 @@ module.exports = {
   resolveBackupSchemaVersion,
   parseRcloneVersion,
   uploadEncryptedBackup,
+  downloadEncryptedBackup,
+  parseRemoteObjectLocator,
   validateBucket,
   validateConfig,
   parseBoolean,
