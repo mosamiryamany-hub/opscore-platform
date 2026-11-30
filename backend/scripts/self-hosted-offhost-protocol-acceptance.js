@@ -130,7 +130,15 @@ function createPostgresArchive() {
     '--format=custom', '--no-owner', '--no-acl', '--dbname', sourceDatabase
   ], pgEnv, true);
   assert.ok(Buffer.isBuffer(archive) && archive.length > 100, 'pg_dump must produce a non-empty custom-format archive');
-  runPg('pg_restore', ['--list', '-'], pgEnv, false, archive);
+  const validationDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-pg-dump-verify-'));
+  const archiveFile = path.join(validationDir, 'source.pgdump');
+  try {
+    fs.chmodSync(validationDir, 0o700);
+    fs.writeFileSync(archiveFile, archive, { mode: 0o600, flag: 'wx' });
+    runPg('pg_restore', ['--list', archiveFile], pgEnv);
+  } finally {
+    fs.rmSync(validationDir, { recursive: true, force: true });
+  }
   return { archive, pgEnv, restoreDatabase };
 }
 
