@@ -7,12 +7,12 @@ service_was_running() {
 }
 stop_writers() {
   local APP_STATE="$1" WORKER_STATE="$2"
-  if [ "$APP_STATE" = "1" ]; then compose stop app >/dev/null; fi
-  if [ "$WORKER_STATE" = "1" ]; then compose stop webhook-worker >/dev/null; fi
+  if [ "$WORKER_STATE" = "1" ]; then compose stop -t 60 webhook-worker >/dev/null; fi
+  if [ "$APP_STATE" = "1" ]; then compose stop -t 60 app >/dev/null; fi
 }
 start_prior_writers() {
   local APP_STATE="$1" WORKER_STATE="$2"
-  if [ "$APP_STATE" = "1" ]; then compose start app >/dev/null; fi
+  if [ "$APP_STATE" = "1" ]; then compose start app >/dev/null; health_gate || return 1; fi
   if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker >/dev/null; fi
 }
 backup_bundle_locked() {
@@ -78,6 +78,7 @@ recover_restore() (
   for NAME in "$DB" "$STAGE_DB" "$BACKUP_DB"; do
     [[ "$NAME" =~ ^[A-Za-z_][A-Za-z0-9_]{0,62}$ ]] || fail "RESTORE_RECOVERY_DATABASE_IDENTITY_INVALID"
   done
+  [ "$DB" = "$(configured_db)" ] || fail "RESTORE_RECOVERY_DATABASE_DOES_NOT_MATCH_CONFIGURED_TARGET"
   [[ "$APP_STATE" = "0" || "$APP_STATE" = "1" ]] || fail "RESTORE_RECOVERY_APP_STATE_INVALID"
   [[ "$WORKER_STATE" = "0" || "$WORKER_STATE" = "1" ]] || fail "RESTORE_RECOVERY_WORKER_STATE_INVALID"
   compose stop app >/dev/null 2>&1 || true
@@ -125,6 +126,19 @@ recover_restore() (
       fail "RESTORE_RECOVERY_DATABASE_STATE_AMBIGUOUS"
     fi
     log "RESTORE_RECOVERY_DATABASE_SWAP_NOT_STARTED=true"
+  fi
+  if [ "$BACKUP_EXISTS" = "f" ] &&
+     [ "$PHASE" = "PREPARED" ] &&
+     [ "$ACTIVE_GENERATION" = "$TARGET_GENERATION" ] &&
+     [ "$CURRENT_EXISTS" = "t" ] &&
+     [ "$STAGE_EXISTS" = "t" ]; then
+    STAMP="$(date -u +%Y%m%dT%H%M%S)"
+    FAILED_DB="opscore_failed_restore_${STAMP}_$$"
+    [[ "$FAILED_DB" =~ ^[A-Za-z_][A-Za-z0-9_]{0,62}$ ]] || fail "RESTORE_RECOVERY_QUARANTINE_NAME_INVALID"
+    EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='$FAILED_DB'")"
+    [ -z "$EXISTS" ] || fail "RESTORE_RECOVERY_QUARANTINE_DATABASE_EXISTS"
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$FAILED_DB\";" >/dev/null
+    log "RESTORE_RECOVERY_FAILED_DATABASE_RETAINED=$FAILED_DB"
   fi
   compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js rollback >/dev/null
   if [ "$APP_STATE" = "1" ]; then compose start app; health_gate; fi
