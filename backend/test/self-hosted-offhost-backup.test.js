@@ -24,6 +24,32 @@ test('paired bundle off-host policy defaults to local-only when no destination i
   assert.equal(shouldUploadOffhost(env), false);
 });
 
+test('false AWS env-auth defaults do not accidentally enable off-host upload', () => {
+  const env = {
+    OPSC_OFFHOST_BACKUP_REQUIRED: 'false',
+    OPSC_OFFHOST_S3_PROVIDER: '',
+    OPSC_OFFHOST_S3_ENDPOINT: '',
+    OPSC_OFFHOST_S3_BUCKET: '',
+    OPSC_OFFHOST_S3_ACCESS_KEY_ID: '',
+    OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: '',
+    OPSC_OFFHOST_S3_USE_ENV_AUTH: 'false'
+  };
+  assert.equal(hasOffhostConfiguration(env), false);
+  assert.equal(shouldUploadOffhost(env), false);
+});
+
+test('true or malformed non-empty destination settings still trigger fail-closed upload validation', () => {
+  assert.equal(hasOffhostConfiguration({
+    OPSC_OFFHOST_S3_USE_ENV_AUTH: 'true'
+  }), true);
+  assert.equal(hasOffhostConfiguration({
+    OPSC_OFFHOST_S3_BUCKET: 'opscore-backups'
+  }), true);
+  assert.equal(hasOffhostConfiguration({
+    OPSC_OFFHOST_S3_USE_ENV_AUTH: 'enabled'
+  }), true);
+});
+
 test('required backup flag accepts only explicit boolean spellings', () => {
   assert.equal(parseBackupRequired('true'), true);
   assert.equal(parseBackupRequired('1'), true);
