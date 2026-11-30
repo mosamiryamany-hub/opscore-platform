@@ -56,7 +56,8 @@ async function hashPath(file) {
   return { sha256: hash.digest('hex'), bytes };
 }
 async function walkFiles(root) {
-  const resolved = path.resolve(root);
+  let resolved;
+  try { resolved = await fs.promises.realpath(path.resolve(root)); } catch { fail('BACKUP_FILES_ROOT_MISSING'); }
   let rootStat;
   try { rootStat = await fs.promises.lstat(resolved); } catch { fail('BACKUP_FILES_ROOT_MISSING'); }
   if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) fail('BACKUP_FILES_ROOT_INVALID');
