@@ -68,9 +68,9 @@ test('Rotation leaves key retirement and deployment rollback as separate post-so
 test('Initial production migration stores the HMAC signing key as sensitive and the key identifier as encrypted', () => {
   const stepStart = migrationWorkflow.indexOf('- name: Publish HMAC env to Vercel production');
   assert.notEqual(stepStart, -1, 'initial HMAC publication step is missing');
-  const stepEnd = migrationWorkflow.indexOf('\\n      - name:', stepStart + 1);
+  const stepEnd = migrationWorkflow.indexOf('\n      - name:', stepStart + 1);
   const step = migrationWorkflow.slice(stepStart, stepEnd === -1 ? undefined : stepEnd);
-  const publishLine = step.split(/\\r?\\n/).find(line =>
+  const publishLine = step.split(/\r?\n/).find(line =>
     line.includes('OPSC_TENANT_CONTEXT_HMAC_KEY') &&
     line.includes('OPSC_TENANT_CONTEXT_KEY_ID')
   );
