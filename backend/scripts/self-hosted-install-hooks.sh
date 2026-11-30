@@ -65,23 +65,60 @@ recover_restore() (
   set -euo pipefail
   require_docker
   validate_env
-
-  local INFO PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION
-  local APP_STATE WORKER_STATE DB_STATE CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS FAILED_DB STAMP
-
+  local INFO PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE DB_STATE CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS FAILED_DB STAMP EXISTS
   INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
   if [ "$INFO" = "NO_RESTORE_PENDING" ]; then
     log "RESTORE_RECOVERY=NO_PENDING_JOURNAL"
     exit 0
   fi
+  IFS="$(printf '\\t')" read -r PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE <<< "$INFO"
+  case "$PHASE" in PREPARED|SWITCHED) ;; *) fail "RESTORE_RECOVERY_JOURNAL_PHASE_INVALID" ;; esac
+  for NAME in "$DB" "$STAGE_DB" "$BACKUP_DB"; do
+    [[ "$NAME" =~ ^[A-Za-z_][A-Za-z0-9_]{0,62}$ ]] || fail "RESTORE_RECOVERY_DATABASE_IDENTITY_INVALID"
+  done
+  [[ "$APP_STATE" = "0" || "$APP_STATE" = "1" ]] || fail "RESTORE_RECOVERY_APP_STATE_INVALID"
+  [[ "$WORKER_STATE" = "0" || "$WORKER_STATE" = "1" ]] || fail "RESTORE_RECOVERY_WORKER_STATE_INVALID"
+  compose stop app >/dev/null 2>&1 || true
+  compose stop webhook-worker >/dev/null 2>&1 || true
+  DB_STATE="$(compose exec -T db psql -U postgres -d postgres -At -F '|' -v ON_ERROR_STOP=1 -c "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname='$DB'), EXISTS(SELECT 1 FROM pg_database WHERE datname='$STAGE_DB'), EXISTS(SELECT 1 FROM pg_database WHERE datname='$BACKUP_DB');")"
+  IFS='|' read -r CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS <<< "$DB_STATE"
+  for VALUE in "$CURRENT_EXISTS" "$STAGE_EXISTS" "$BACKUP_EXISTS"; do
+    [[ "$VALUE" = "t" || "$VALUE" = "f" ]] || fail "RESTORE_RECOVERY_DATABASE_CATALOG_UNREADABLE"
+  done
+  if [ "$ACTIVE_GENERATION" != "$PREVIOUS_GENERATION" ] && [ "$ACTIVE_GENERATION" != "$TARGET_GENERATION" ]; then
+    fail "RESTORE_RECOVERY_ACTIVE_GENERATION_UNEXPECTED"
+  fi
+  if [ "$BACKUP_EXISTS" = "t" ]; then
+    if [ "$CURRENT_EXISTS" = "t" ]; then
+      STAMP="$(date -u +%Y%m%dT%H%M%S)"
+      FAILED_DB="opscore_failed_restore_${STAMP_$$"
+      [[ "$FAILED_DB" =~ ^[A-Za-z_][A-Za-z0-9_]{0,62}$ ]] || fail "RESTORE_RECOVERY_QUARANTINE_NAME_INVALID"
+      EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='$FAILED_DB'")"
+      [ -z "$EXISTS" ] || fail "RESTORE_RECOVERY_QUARANTINE_DATABASE_EXISTS"
+      compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$FAILED_DB\";" >/dev/null
+      log "RESTORE_RECOVERY_FAILED_DATABASE_RETAINED=$FAILED_DB"
+    fi
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null
+    log "RESTORE_RECOVERY_PREVIOUS_DATABASE_RESTORED=$DB"
+  else
+    if [ "$PHASE" != "PREPARED" ] || [ "$ACTIVE_GENERATION" != "$PREVIOUS_GENERATION" ] || [ "$CURRENT_EXISTS" != "t" ] || [ "$STAGE_EXISTS" != "t" ]; then
+      fail "RESTORE_RECOVERY_DATABASE_STATE_AMBIGUOUS"
+    fi
+    log "RESTORE_RECOVERY_DATABASE_SWAP_NOT_STARTED=true"
+  fi
+  compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js rollback >/dev/null
+  if [ "$APP_STATE" = "1" ]; then compose start app; health_gate; fi
+  if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker; fi
+  log "RESTORE_RECOVERY=PASS; previous database and attachment generation are active"
+)
 
-  IFS=  set -euo pipefail
+restore() (
+  set -euo pipefail
   require_docker
   validate_env
   local FILE="$1" CONFIRM="$2" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
   local APP_STATE=0 WORKER_STATE=0 RESTORE_ACTIVE=0 DB_OLD_RENAMED=0 DB_NEW_RENAMED=0
   local PRE_RESTORE_FILE=""
-
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database and attachment contents. Re-run: ./install.sh --restore FILE.bundle.aesgcm --yes"
   [ -f "$FILE" ] || fail "restore bundle not found: $FILE"
   case "$FILE" in
