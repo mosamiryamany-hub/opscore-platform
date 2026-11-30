@@ -4,8 +4,9 @@
 # Usage:
 #   ./install.sh              install + start + health gate (prints timings)
 #   ./install.sh --wipe       stop and DELETE all data volumes (destructive)
-#   ./install.sh --backup     consistent pg_dump backup to backups/
-#   ./install.sh --restore FILE --yes  backup current DB, then restore (destructive)
+#   ./install.sh --backup     authenticated AES-256-GCM DB+attachments bundle
+#   ./install.sh --restore FILE.bundle.aesgcm --yes  verified paired restore (destructive)
+#   ./install.sh --recover-restore  reconcile an interrupted paired restore before startup
 set -euo pipefail
 
 cd "$(dirname "$0")/backend"
@@ -130,19 +131,6 @@ wipe() {
   [ "${1:-}" = "--yes" ] || fail "wipe deletes ALL data. Re-run with: ./install.sh --wipe --yes"
   compose down -v --remove-orphans
   log "wipe complete: containers stopped, volumes deleted"
-}
-
-verify_archive() {
-  local FILE="$1" CONTAINER_FILE
-  CONTAINER_FILE="/tmp/opscore-archive-verify-$(date +%s%N)-$(basename "$FILE")"
-  # Compose exec stdin piping is not reliable across all Docker Compose versions.
-  # Copy the exact artifact into the DB container, then validate it by filename.
-  compose cp "$FILE" "db:$CONTAINER_FILE" >/dev/null
-  if ! compose exec -T db pg_restore --list "$CONTAINER_FILE" >/dev/null; then
-    compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null 2>&1 || true
-    return 1
-  fi
-  compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null
 }
 
 # Encrypted paired backup/restore hooks are loaded below health_gate().
