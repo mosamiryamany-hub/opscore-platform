@@ -80,7 +80,8 @@ services:
       HOST: 0.0.0.0
       PORT: 3000
       DATABASE_ENGINE: postgres
-      OPSC_REPOSITORY_PATH: /var/lib/opscore/files
+      OPSC_FILES_VOLUME_ROOT: /var/lib/opscore/files
+      OPSC_REPOSITORY_PATH: /var/lib/opscore/files/.opscore/active
       OPSC_DATABASE_URL: "postgresql://opscore_runtime:${OPSCORE_RUNTIME_PASSWORD}@db:5432/${POSTGRES_DB:-opscore}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
       OPSC_PG_SSL_MODE: verify-full
       OPSC_PG_SSL_REJECT_UNAUTHORIZED: "true"
@@ -118,6 +119,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_ENGINE: postgres
+      OPSC_FILES_VOLUME_ROOT: /var/lib/opscore/files
       DATABASE_URL: "postgresql://opscore_worker:${OPSCORE_WORKER_PASSWORD}@db:5432/${POSTGRES_DB:-opscore}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
       OPSC_PG_SSL_MODE: verify-full
       OPSC_PG_SSL_REJECT_UNAUTHORIZED: "true"
@@ -136,9 +138,27 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-    command: ["node", "scripts/postgres-webhook-worker.js"]
+    command: ["sh", "-ec", "node scripts/self-hosted-storage-layout.js assert-ready; exec node scripts/postgres-webhook-worker.js"]
     networks:
       - opscore-internal
+
+  backup-tools:
+    profiles: ["maintenance"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: opscore-app:maintenance
+    restart: "no"
+    environment:
+      NODE_ENV: production
+      OPSC_FILES_VOLUME_ROOT: /var/lib/opscore/files
+      OPSC_REPOSITORY_PATH: /var/lib/opscore/files/.opscore/active
+      OPSC_BACKUP_ENCRYPTION_KEY: ${OPSC_BACKUP_ENCRYPTION_KEY:?set OPSC_BACKUP_ENCRYPTION_KEY}
+    volumes:
+      - opscore-app-files:/var/lib/opscore/files
+    networks:
+      - opscore-internal
+    command: ["node", "scripts/self-hosted-storage-layout.js", "assert-ready"]
 
   caddy:
     image: caddy:2.10.2-alpine
