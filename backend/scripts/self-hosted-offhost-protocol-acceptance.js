@@ -273,9 +273,14 @@ async function main() {
 }
 
 main().catch(error => {
+  const detail = String(error && error.message || 'SELF_HOSTED_PAIRED_OFFHOST_ACCEPTANCE_FAILED')
+    .split('OpsCorePairedLocalAccessKey').join('[REDACTED]')
+    .split('OpsCorePairedLocalSecretKey').join('[REDACTED]')
+    .slice(0, 1600);
   process.stderr.write(JSON.stringify({
     status: 'FAIL',
-    code: String(error && error.message || 'SELF_HOSTED_PAIRED_OFFHOST_ACCEPTANCE_FAILED').split(':')[0]
+    code: String(detail).split(':')[0],
+    detail
   }) + '\n');
   process.exitCode = 1;
 });
