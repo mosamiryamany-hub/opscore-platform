@@ -13,6 +13,14 @@ const { uploadEncryptedBackup } = require('./offhost-backup-s3');
 const MAGIC = Buffer.from('OPSCORE-BACKUP-AESGCM-V1\n', 'utf8');
 const KEY_ENV = 'OPSC_BACKUP_ENCRYPTION_KEY';
 
+function parseOffhostRequired(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (!normalized) return false;
+  if (['1', 'true', 'yes'].includes(normalized)) return true;
+  if (['0', 'false', 'no'].includes(normalized)) return false;
+  throw new Error('BACKUP_OFFHOST_REQUIRED_INVALID');
+}
+
 function parseDatabaseUrl(raw) {
   let url;
   try { url = new URL(String(raw || '')); } catch { throw new Error('BACKUP_DATABASE_URL_INVALID'); }
@@ -188,7 +196,7 @@ async function main() {
     await fs.promises.link(tempPath, finalPath);
     await fs.promises.unlink(tempPath);
     const artifactBytes = (await fs.promises.stat(finalPath)).size;
-    const offhostRequested = ['1', 'true', 'yes'].includes(String(process.env.OPSC_OFFHOST_BACKUP_REQUIRED || '').toLowerCase());
+    const offhostRequested = parseOffhostRequired(process.env.OPSC_OFFHOST_BACKUP_REQUIRED);
     const offhostConfigurationPresent = [
       'OPSC_OFFHOST_S3_BUCKET',
       'OPSC_OFFHOST_S3_PROVIDER',
@@ -242,4 +250,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile, MAGIC };
+module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, parseOffhostRequired, encryptFile, decryptFile, MAGIC };
