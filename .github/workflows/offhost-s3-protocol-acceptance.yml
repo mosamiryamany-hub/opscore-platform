@@ -8,6 +8,7 @@ on:
       - "backend/scripts/install-rclone.sh"
       - "backend/scripts/backup-postgres-encrypted.js"
       - "backend/test/offhost_backup_s3.test.js"
+      - "docs/ops/OFFHOST_S3_BACKUP_RUNBOOK.md"
       - ".github/workflows/offhost-s3-protocol-acceptance.yml"
   workflow_dispatch:
 
