@@ -1,0 +1,60 @@
+name: self-hosted-paired-offhost-acceptance
+
+on:
+  pull_request:
+    paths:
+      - "backend/scripts/offhost-backup-s3.js"
+      - "backend/scripts/install-rclone.sh"
+      - "backend/scripts/self-hosted-backup-bundle.js"
+      - "backend/scripts/self-hosted-storage-layout.js"
+      - "backend/scripts/self-hosted-offhost-backup.js"
+      - "backend/scripts/self-hosted-offhost-protocol-acceptance.js"
+      - "backend/test/offhost_backup_s3.test.js"
+      - "backend/test/self-hosted-offhost-backup.test.js"
+      - "backend/test/self-hosted-backup-bundle.test.js"
+      - ".github/workflows/self-hosted-paired-offhost-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-hosted-paired-offhost-\${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paired-offhost-acceptance:
+    runs-on: ubuntu-24.04
+    container:
+      image: node:22.23.4-bookworm
+    timeout-minutes: 30
+    steps:
+      - name: Install minimal build tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git unzip bash
+          rm -rf /var/lib/apt/lists/*
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install checksum-pinned rclone
+        env:
+          RCLONE_INSTALL_DIR: /usr/local/bin
+        run: bash backend/scripts/install-rclone.sh
+      - name: Syntax checks
+        run: |
+          node --check backend/scripts/offhost-backup-s3.js
+          node --check backend/scripts/self-hosted-backup-bundle.js
+          node --check backend/scripts/self-hosted-storage-layout.js
+          node --check backend/scripts/self-hosted-offhost-backup.js
+          node --check backend/scripts/self-hosted-offhost-protocol-acceptance.js
+          bash -n backend/scripts/install-rclone.sh
+      - name: Adapter, paired bundle, and off-host policy tests
+        run: |
+          node --test \
+            backend/test/offhost_backup_s3.test.js \
+            backend/test/self-hosted-offhost-backup.test.js \
+            backend/test/self-hosted-backup-bundle.test.js
+      - name: Real S3 API upload/readback and full paired bundle recovery
+        env:
+          OPSC_RCLONE_BIN: /usr/local/bin/rclone
+        run: node backend/scripts/self-hosted-offhost-protocol-acceptance.js
