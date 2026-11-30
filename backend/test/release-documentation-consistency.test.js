@@ -346,12 +346,13 @@ test('seller offer is open for acquisition without a pre-sale License Schedule g
   assert.match(buyerDelivery, /Delivery status: HOLD/);
   assert.doesNotMatch(buyerDelivery, /NO DELIVERY BEFORE EXECUTED SCHEDULE/);
   assert.match(buyerDelivery, /Seller advertising, listings, demonstrations and negotiations may happen before a buyer is known/i);
-  assert.match(buyerDelivery, /accepted buyer-specific offer\/order\/contract records the exact deliverable/i);
+  assert.match(buyerDelivery, /the current buyer-specific written offer records the proposed deliverable, rights, restrictions and commercial terms/i);
+  assert.match(buyerDelivery, /A License Schedule executed by the named buyer and rights holder is mandatory before any licensed use or delivery/i);
 
   const closeout = read('docs/commercial/REMAINING_CLOSEOUT_CHECKLIST.md');
-  assert.match(closeout, /without a pre-sale signature or separate License Schedule/i);
+  assert.match(closeout, /without a pre-sale signature or License Schedule/i);
   assert.match(closeout, /Transaction boundary — explicitly outside product closeout/);
-  assert.match(closeout, /accepted buyer-specific offer\/order\/contract records the exact released commit/i);
+  assert.match(closeout, /the accepted buyer-specific written offer records the proposed exact released commit\/package digest/i);
   assert.match(closeout, /A License Schedule is mandatory before any license grant or licensed delivery/i);
   assert.doesNotMatch(closeout, /- \[ \] First signed License Schedule with a named buyer/i);
 
