@@ -6,6 +6,7 @@ on:
       - "backend/scripts/offhost-backup-s3.js"
       - "backend/scripts/install-rclone.sh"
       - "backend/scripts/self-hosted-backup-bundle.js"
+      - "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md"
       - "backend/scripts/self-hosted-storage-layout.js"
       - "backend/scripts/self-hosted-offhost-backup.js"
       - "backend/scripts/self-hosted-offhost-protocol-acceptance.js"
