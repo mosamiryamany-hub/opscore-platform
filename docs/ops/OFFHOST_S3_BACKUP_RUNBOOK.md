@@ -12,7 +12,7 @@ The existing **backend/scripts/backup-postgres-encrypted.js** flow retains its A
 4. Checks that bucket versioning is Enabled.
 5. Uploads the already-encrypted artifact to a unique object key with the selected per-object S3 Object Lock mode and retention period.
 6. Reads the object's metadata back and requires the SHA-256 metadata, artifact schema, Object Lock mode, and a sufficiently distant retention deadline.
-7. Runs rclone check --download against the local artifact and remote object. This reads the remote content and compares it with the local encrypted bytes.
+7. Runs rclone check --download against the local artifact's parent directory and the remote object's parent prefix, with a root-level include filter for the exact artifact basename. This reads the remote content and compares it with the local encrypted bytes without making a second full local copy.
 8. Re-hashes and re-stats the local artifact to detect a change during the transfer.
 9. Only after all of the above succeeds does the existing local-retention cleanup run.
 
@@ -100,7 +100,7 @@ The adapter unit tests exercise config rejection, key hygiene, path safety, rclo
 
 The protocol acceptance workflow starts rclone serve s3 on loopback and performs a real S3 API upload followed by full remote byte readback. That server is explicitly an experimental test server. The local run deliberately disables the production versioning/Object Lock requirements and reports LOCAL_S3_PROTOCOL_ONLY; it does not prove external durability, bucket versioning, WORM behavior, provider compatibility, or independent-account isolation. See the [rclone S3 server limitations and status](https://rclone.org/commands/rclone_serve_s3/).
 
-The production adapter uses the documented rclone S3 flags for Object Lock and rclone check --download for full content comparison. See [rclone S3 Object Lock options](https://rclone.org/s3/) and [rclone check](https://rclone.org/commands/rclone_check/).
+The production adapter uses the documented rclone S3 flags for Object Lock and a filtered, directory-to-directory rclone check --download for full content comparison. See [rclone S3 Object Lock options](https://rclone.org/s3/) and [rclone check](https://rclone.org/commands/rclone_check/).
 
 ## Remaining P0 qualification before commercial closure
 
