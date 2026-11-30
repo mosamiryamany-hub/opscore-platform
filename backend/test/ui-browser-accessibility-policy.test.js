@@ -33,7 +33,7 @@ test('command palette uses named navigation links rather than a nameless listbox
   assert.doesNotMatch(source, /role="listbox"|setAttribute\('role', 'option'\)/);
 });
 
-test('all control-room buttons include their visible room title in the accessible name', () => {
+test('all control-room buttons derive their accessible name from visible content', () => {
   const source = read('web/control-rooms.html');
   const expected = {
     dispatch: 'Dispatch',
@@ -56,12 +56,11 @@ test('all control-room buttons include their visible room title in the accessibl
     const attributes = match[1];
     const body = match[2];
     const id = attributes.match(/\bdata-room="([^"]+)"/)?.[1];
-    const accessibleName = attributes.match(/\baria-label="([^"]+)"/)?.[1];
     const visibleName = body.match(/class="room__name">([^<]+)</)?.[1];
     assert.ok(id && Object.hasOwn(expected, id), 'known room identifier');
     assert.equal(visibleName, expected[id], 'visible room title is unchanged: ' + id);
-    assert.ok(accessibleName && accessibleName.includes(visibleName),
-      'accessible name contains visible room title: ' + id);
+    assert.doesNotMatch(attributes, /\baria-label=/,
+      'button name is derived from its visible content: ' + id);
     assert.match(attributes, /\brole="button"/, 'room retains button semantics: ' + id);
     seen.add(id);
   }
