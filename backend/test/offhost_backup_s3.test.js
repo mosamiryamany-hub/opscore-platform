@@ -334,6 +334,7 @@ test('remote paired bundle download validates bucket, key prefix, metadata, dige
       {
         outputFile: outputArtifact,
         schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
+        expectedSha256: digest,
         env,
         runCommand: async (_binary, args) => {
           calls.push(args.slice());
