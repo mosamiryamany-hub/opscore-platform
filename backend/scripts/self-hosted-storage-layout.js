@@ -204,6 +204,10 @@ function rollbackRestore(root = rootPath()) {
   const current = currentTarget(root);
   if (current !== journal.previousGeneration) createActivePointer(root, journal.previousGeneration);
   fs.rmSync(path.join(root, '.opscore', 'restore-journal.json'), { force: true });
+  // The target generation was created by this restore and is not part of the
+  // retained pre-restore recovery point. Remove it only after the old pointer
+  // is restored and the journal is gone.
+  fs.rmSync(path.join(root, '.opscore', journal.targetGeneration), { recursive: true, force: true });
   return { status: 'ROLLED_BACK', activeGeneration: journal.previousGeneration, failedGeneration: journal.targetGeneration };
 }
 function finalizeRestore(root = rootPath()) {
