@@ -5,7 +5,8 @@
 #   ./install.sh              install + start + health gate (prints timings)
 #   ./install.sh --wipe       stop and DELETE all data volumes (destructive)
 #   ./install.sh --backup     authenticated AES-256-GCM DB+attachments bundle
-#   ./install.sh --restore FILE.bundle.aesgcm --yes  verified paired restore (destructive)
+#   ./install.sh --restore FILE.bundle.aesgcm --yes  verified local paired restore (destructive)
+#   ./install.sh --restore s3://bucket/key --yes       verified off-host paired restore (destructive)
 #   ./install.sh --recover-restore  reconcile an interrupted paired restore before startup
 set -euo pipefail
 
