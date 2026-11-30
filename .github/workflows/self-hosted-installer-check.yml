@@ -5,6 +5,7 @@ on:
     paths:
       - "install.sh"
       - "docs/self-hosted/**"
+      - "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md"
       - "tests/self-hosted-installer.test.sh"
       - "tests/self-hosted-restore-attachment-gate.test.sh"
       - "backend/docker-compose.self-hosted.yml"
