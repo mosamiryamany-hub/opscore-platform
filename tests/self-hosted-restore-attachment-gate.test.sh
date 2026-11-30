@@ -37,7 +37,9 @@ grep -q 'BACKUP_BUNDLE_EMPTY' "$HOOKS" || fail "empty recovery artifact is not r
 unpack_line="$(grep -n 'self-hosted-backup-bundle.js unpack' "$HOOKS" | cut -d: -f1)"
 db_swap_line="$(grep -n 'ALTER DATABASE.*RENAME TO.*BACKUP_DB' "$HOOKS" | cut -d: -f1)"
 file_switch_line="$(grep -n 'self-hosted-storage-layout.js switch' "$HOOKS" | cut -d: -f1)"
-health_line="$(grep -n 'health_gate' "$HOOKS" | tail -n1 | cut -d: -f1)"
+RESTORE_START="$(grep -n '^restore() (' "$HOOKS" | cut -d: -f1)"
+HEALTH_REL="$(tail -n +"$RESTORE_START" "$HOOKS" | grep -n 'health_gate' | head -n1 | cut -d: -f1)"
+health_line="$((RESTORE_START + HEALTH_REL - 1))"
 finalize_line="$(grep -n 'self-hosted-storage-layout.js finalize' "$HOOKS" | cut -d: -f1)"
 success_line="$(grep -n 'log "RESTORE_OK' "$HOOKS" | cut -d: -f1)"
 for value in "$unpack_line" "$db_swap_line" "$file_switch_line" "$health_line" "$finalize_line" "$success_line"; do
