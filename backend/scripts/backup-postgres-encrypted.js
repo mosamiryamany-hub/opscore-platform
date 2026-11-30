@@ -191,11 +191,18 @@ async function main() {
     const offhostRequested = ['1', 'true', 'yes'].includes(String(process.env.OPSC_OFFHOST_BACKUP_REQUIRED || '').toLowerCase());
     const offhostConfigurationPresent = [
       'OPSC_OFFHOST_S3_BUCKET',
+      'OPSC_OFFHOST_S3_PROVIDER',
       'OPSC_OFFHOST_S3_ENDPOINT',
+      'OPSC_OFFHOST_S3_REGION',
       'OPSC_OFFHOST_S3_ACCESS_KEY_ID',
       'OPSC_OFFHOST_S3_SECRET_ACCESS_KEY',
+      'OPSC_OFFHOST_S3_SESSION_TOKEN',
+      'OPSC_OFFHOST_S3_PREFIX',
+      'OPSC_OFFHOST_S3_RETENTION_DAYS',
+      'OPSC_OFFHOST_S3_OBJECT_LOCK_MODE',
       'OPSC_OFFHOST_S3_USE_ENV_AUTH',
-      'OPSC_OFFHOST_S3_OBJECT_LOCK_MODE'
+      'OPSC_OFFHOST_S3_SET_OBJECT_LOCK_AFTER_UPLOAD',
+      'OPSC_OFFHOST_S3_FORCE_PATH_STYLE'
     ].some(name => Boolean(process.env[name]));
     const offHostBackup = (offhostRequested || offhostConfigurationPresent)
       ? await uploadEncryptedBackup(finalPath)
