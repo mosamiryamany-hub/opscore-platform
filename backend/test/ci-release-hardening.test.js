@@ -145,3 +145,16 @@ test('secure release workflow supports version-bound tags and guarded exact-main
   assert.match(read('.github/workflows/vercel-deploy.yml'), /OPSC_RELEASE_TEST_CONCURRENCY=4/);
   assert.match(read('scripts/release-candidate-gate.js'), /OPSC_RELEASE_TEST_CONCURRENCY: process\.env\.OPSC_RELEASE_TEST_CONCURRENCY \|\| '4'/);
 });
+
+test('license hardening requires a buyer-specific signed schedule for grants, not pre-sale marketing', () => {
+  const notice = read('NO_LICENSE_GRANT_NOTICE.txt');
+  const gate = read('backend/scripts/release-hardening-gate.js');
+  assert.match(notice, /This notice grants no permission or rights/i);
+  assert.match(notice, /No pre-sale signature or License Schedule is required for marketing, buyer discovery or discussion/i);
+  assert.match(notice, /A license grant to a named buyer is effective only after the rights holder and that buyer execute a written License Schedule/i);
+  assert.match(notice, /No public or legacy list prices are published or authoritative/i);
+  assert.match(notice, /executed License Schedule must repeat the agreed price and currency/i);
+  assert.match(notice, /exact package and permissions recorded in both applicable records/i);
+  assert.match(gate, /no-license-grant-notice-present/);
+  assert.doesNotMatch(gate, /A separate License Schedule is optional/);
+});
