@@ -135,3 +135,46 @@ Package metadata remains `UNLICENSED`; `NO_LICENSE_GRANT_NOTICE.txt` controls. L
 - Current commercial disposition remains **OPEN / HOLD — NOT COMMERCIALLY CLOSED**. No Production certification, buyer-host acceptance, independent off-host recovery, legal rights grant, or distribution authorization is established by this evidence cut.
 
 **Safety boundary:** This evidence refresh is documentation-only. No merge, Production deployment, Production database mutation, Vercel promotion, Neon branch mutation, or release/distribution authorization was performed.
+
+
+### Follow-up live verification — 2026-11-30 (after the superseding evidence cut)
+
+This follow-up was collected read-only after the section above. It does not replace the frozen `main` SHA or change any production resource.
+
+**Repository inventory**
+- `main` remains `dae046f7369e6c19888f56987289e2c2649b73a2`.
+- Current paginated branch search returned **456 unique branch names** (page counts: 100 + 100 + 100 + 100 + 56). The earlier 546-branch figure belongs to the Phase-0 evidence cut and is not the current live result.
+- The current open-PR search returned **28 open pull requests**. This is a point-in-time search result, not a count of all historical PRs.
+- PRs #579, #580, #581 and #582 remain OPEN / DRAFT / NOT MERGED. No PR was merged during this refresh.
+
+**PR #581 — refreshed exact-head test evidence and independent review**
+- Exact PR head remains `472cedc11d3f7a2189f3760eddafe7e57b94a51f`, base `dae046f7369e6c19888f56987289e2c2649b73a2`; 18 files changed (1,734 additions / 210 deletions; 65 commits).
+- Self-hosted Docker/local runtime acceptance: [46459529233](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/46459529233) — SUCCESS; local-runtime-acceptance job completed successfully.
+- Installer safety checks: [46459529214](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/46459529214) — SUCCESS; Bash syntax, installer guards, encrypted paired recovery contract, JavaScript syntax, and bundle/storage tests completed successfully.
+- Vercel source/contract workflow: [46459529217](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/46459529217) — workflow SUCCESS; source verification and disposable PostgreSQL acceptance passed. Production deployment, Neon Preview acceptance and Production Neon PITR jobs were SKIPPED.
+- OpsCore CI: [46459529340](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/46459529340) — workflow SUCCESS; verify, PostgreSQL 18/PostGIS acceptance and fresh self-hosted Compose acceptance passed. Neon Preview acceptance and Production Neon PITR jobs were SKIPPED.
+- A technical review note was added to PR #581 as a COMMENT review with inline findings. GitHub rejected REQUEST_CHANGES because the connected account is the PR author; no blocking review state is claimed. Findings: the attachment-size limit is effectively unlimited (`Number.MAX_SAFE_INTEGER`); database and encrypted-bundle stdin streams have no practical input cap; and plaintext database/bundle scratch files in `/tmp` can survive abrupt process/host termination because `finally` cleanup is not guaranteed. These findings do not negate passing recovery tests, but prevent commercial acceptance until addressed and retested.
+- Reuse the passing run evidence above. Do not rerun these unchanged suites; after code changes, rerun the affected bundle/storage/installer tests and the real Compose recovery acceptance on the new exact head.
+
+**Vercel — refreshed deployment binding**
+- Accessible project remains `opscore-platform` / `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`, `live=false`, with an empty project-domain list.
+- Most recent deployment record overall is `dpl_SkUkfXNWQme4HuzsBzDSCsABhZoS` (READY, target null), from branch `fix/i18n-100-no-legacy-pricing-2026-11-29`, commit `737a97f8c34930fec575a42c43c8b4922dcb1490`.
+- Most recent deployment record explicitly targeted at Production remains `dpl_21f7hvYvYk3hCnZBuE5kJxMTAJTW` (READY), source commit `1c02a995952462637f7c3f0147dd4f945a9c2178`. It is not current `main` and the project exposes no associated domains in the accessible project record. READY does not prove active domain routing or current-source service.
+- No Vercel deployment, promotion, alias or project setting was changed.
+
+**Neon Production — refreshed exposure and branch inventory**
+- Project `summer-leaf-18448271` (`opscore-production`) remains PostgreSQL 18 with 21,600-second (6-hour) history retention.
+- Default/primary branch `br-proud-salad-bcshhdap` (`main`) remains READY but `protected=false`.
+- Project network settings report an empty IP allowlist, `protected_branches_only=false`, and `block_public_connections=false`. These are unresolved Production access-hardening controls; no settings were changed.
+- Live branch listing returned **9 branches**. Automatic snapshot schedule remains unconfigured; the previously observed manual snapshot is not equivalent to scheduled independent off-host backup.
+- No Production Neon branch, endpoint, role, setting, snapshot, or data was modified.
+
+**Execution order that preserves quality**
+1. Keep #581 unmerged until size/resource budgets and crash-resilient plaintext scratch handling are implemented, documented, and tested on the new exact head.
+2. Review #580 as a separate, narrow hosted PostgreSQL backup hardening change; do not conflate it with the self-hosted paired bundle or claim full restore from its unit tests.
+3. Keep #582 as a documented P0 blocker until an independently administered off-host destination, credentials/IAM, immutable retention, read-back, and a full isolated restore drill are actually configured and evidenced. Do not invent a provider or insert placeholder integrations.
+4. Treat Neon Production IP restrictions, branch protection, and retention/snapshot policy as a separate owner-approved change window. Do not mutate Production as part of repository cleanup.
+5. Restore verifiable Vercel binding for the current main commit and intended domain before any deployment/promotion decision.
+6. Reconcile the 242-item ledger against one frozen `main` SHA only after the evidence mapping is rebuilt. No CLOSED-count increase is made by this follow-up.
+
+**Disposition remains OPEN / HOLD — NOT COMMERCIALLY CLOSED.** This follow-up is evidence documentation and PR review only. No merge, deployment, Production database change, Vercel promotion, Neon mutation, license grant, or distribution authorization occurred.
