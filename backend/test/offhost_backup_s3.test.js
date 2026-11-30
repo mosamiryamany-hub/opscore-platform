@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const {
   buildConfigFile,
   buildRemotePath,
+  downloadEncryptedBackup,
   isVersionSupported,
   parseRemoteStat,
   parseRcloneVersion,
@@ -289,6 +290,94 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     assert.equal(readback.includes('--download'), true);
     assert.equal(readback[readback.indexOf('--include') + 1], '/opscore-unit.pgdump.aesgcm');
     assert.equal(fs.existsSync(configPath), false, 'ephemeral rclone configuration must be removed');
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('remote paired bundle download validates bucket, key prefix, metadata, digest and complete bytes', async () => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-offhost-download-'));
+  const remoteArtifact = path.join(workspace, 'remote.bundle.aesgcm');
+  const outputArtifact = path.join(workspace, 'downloaded.bundle.aesgcm');
+  const bytes = Buffer.from('authenticated paired bundle test fixture');
+  fs.writeFileSync(remoteArtifact, bytes, { mode: 0o600 });
+  const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+  const calls = [];
+  const env = localProtocolEnv();
+  try {
+    const result = await downloadEncryptedBackup(
+      's3://opscore-test-bucket/acceptance/2026/11/opscore-20261130.bundle.aesgcm',
+      {
+        outputFile: outputArtifact,
+        schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
+        env,
+        runCommand: async (_binary, args) => {
+          calls.push(args.slice());
+          if (args[args.length - 1] === 'version') {
+            return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+          }
+          if (args.includes('lsjson')) {
+            return {
+              code: 0,
+              stdout: JSON.stringify({
+                Size: bytes.length,
+                Metadata: {
+                  'opscore-sha256': digest,
+                  'opscore-backup-schema': 'opscore.self-hosted-backup-bundle.v1'
+                }
+              }),
+              stderr: ''
+            };
+          }
+          if (args.includes('copyto')) {
+            await fs.promises.copyFile(remoteArtifact, outputArtifact);
+            return { code: 0, stdout: '', stderr: '' };
+          }
+          if (args.includes('check')) return { code: 0, stdout: '', stderr: '' };
+          throw new Error('UNEXPECTED_RCLONE_COMMAND');
+        }
+      }
+    );
+    assert.equal(result.status, 'PASS');
+    assert.equal(result.schemaVersion, 'opscore.self-hosted-backup-bundle.v1');
+    assert.equal(result.remoteReadback, 'PASS');
+    assert.equal(result.qualification, 'LOCAL_S3_PROTOCOL_ONLY');
+    assert.equal(result.sha256, digest);
+    assert.deepEqual(fs.readFileSync(outputArtifact), bytes);
+    assert.equal(calls.some(args => args.includes('--download')), true);
+    assert.equal(fs.statSync(outputArtifact).mode & 0o777, 0o600);
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('remote paired bundle download rejects bucket and prefix escape attempts before rclone', async () => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-offhost-download-reject-'));
+  const calls = [];
+  try {
+    await assert.rejects(
+      () => downloadEncryptedBackup('s3://another-bucket/acceptance/2026/11/file.bundle.aesgcm', {
+        outputFile: path.join(workspace, 'out.bundle.aesgcm'),
+        env: localProtocolEnv(),
+        runCommand: async (_binary, args) => {
+          calls.push(args.slice());
+          return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+        }
+      }),
+      /OFFHOST_REMOTE_OBJECT_LOCATOR_INVALID/
+    );
+    await assert.rejects(
+      () => downloadEncryptedBackup('s3://opscore-test-bucket/other/2026/11/file.bundle.aesgcm', {
+        outputFile: path.join(workspace, 'out.bundle.aesgcm'),
+        env: localProtocolEnv(),
+        runCommand: async (_binary, args) => {
+          calls.push(args.slice());
+          return { code: 0, stdout: 'rclone v1.76.0\n', stderr: '' };
+        }
+      }),
+      /OFFHOST_REMOTE_OBJECT_OUTSIDE_CONFIGURED_PREFIX/
+    );
+    assert.equal(calls.length, 0, 'invalid remote locators must fail before an external command is started');
   } finally {
     fs.rmSync(workspace, { recursive: true, force: true });
   }
