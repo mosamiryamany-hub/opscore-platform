@@ -1,20 +1,20 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-11-30T12:46:32.322155+00:00  
-**Main tip reviewed:** `10108717133b834d10f8a3457dc5b0c701e6ad7c`  
+**Reconciled (UTC date):** 2026-11-30
+**Main tip reviewed:** `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 2 |
+| CLOSED | 3 |
 | PARTIAL | 23 |
 | OPEN | 150 |
-| BLOCKED | 67 |
+| BLOCKED | 66 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 2/242
+**Closure progress (CLOSED only):** 3/242
 
 ## Why the project is NOT commercially closed
 
@@ -83,7 +83,7 @@
 | 49 | 3 | OPEN | System ops respect tenant bounds |  |
 | 50 | 4 | BLOCKED | Genspark d71b1235 backup patch review | Requires host with Docker + real backup media; not available in auditor environm |
 | 51 | 4 | BLOCKED | Resolve #497 overlap | Requires host with Docker + real backup media; not available in auditor environm |
-| 52 | 4 | BLOCKED | Reject empty plaintext/ciphertext | Requires host with Docker + real backup media; not available in auditor environm |
+| 52 | 4 | CLOSED | Reject empty plaintext/ciphertext | PR #580 merged at `c9b3a5c`; exact-head CI `46439991155` backup safety tests PASS; empty/unreadable plaintext, zero-payload envelope, tamper/wrong-key and output-collision regressions passed. Scope excludes full restore/off-host DR. |
 | 53 | 4 | BLOCKED | pg_dump success without valid file | Requires host with Docker + real backup media; not available in auditor environm |
 | 54 | 4 | BLOCKED | Empty DB valid archive | Requires host with Docker + real backup media; not available in auditor environm |
 | 55 | 4 | BLOCKED | Decrypt pre-change archive | Requires host with Docker + real backup media; not available in auditor environm |
