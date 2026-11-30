@@ -33,7 +33,7 @@ function readJournal(root) {
   try { value = JSON.parse(fs.readFileSync(file, 'utf8')); }
   catch { fail('SELF_HOSTED_RESTORE_JOURNAL_INVALID'); }
   if (!value || value.schemaVersion !== JOURNAL_SCHEMA ||
-      !['PREPARED', 'SWITCHED'].includes(value.phase) ||
+      !['PREPARED', 'SWITCHED', 'ROLLING_BACK'].includes(value.phase) ||
       !/^generations\/[A-Za-z0-9._-]{8,100}$/.test(value.previousGeneration || '') ||
       !/^generations\/[A-Za-z0-9._-]{8,100}$/.test(value.targetGeneration || '') ||
       value.previousGeneration === value.targetGeneration) {
@@ -125,7 +125,7 @@ function ensureLayout(root = rootPath()) {
   if (fs.existsSync(active) || (() => { try { fs.lstatSync(active); return true; } catch { return false; } })()) {
     const target = currentTarget(root);
     const journal = readJournal(root);
-    if (journal && journal.phase === 'PREPARED') {
+    if (journal && (journal.phase === 'PREPARED' || journal.phase === 'ROLLING_BACK')) {
       fail('SELF_HOSTED_RESTORE_RECOVERY_REQUIRED');
     }
     if (journal && journal.phase === 'SWITCHED' && target !== journal.targetGeneration) {
@@ -231,9 +231,26 @@ function switchPreparedRestore(root = rootPath()) {
   writeJournal(root, { ...journal, phase: 'SWITCHED', switchedAt: new Date().toISOString() });
   return { previousGeneration: journal.previousGeneration, activeGeneration: journal.targetGeneration };
 }
+function markRollbackRestore(root = rootPath()) {
+  const journal = readJournal(root);
+  if (!journal) fail('SELF_HOSTED_RESTORE_NOT_PENDING');
+  if (journal.phase === 'ROLLING_BACK') {
+    return { status: 'ROLLBACK_ALREADY_MARKED', phase: journal.phase };
+  }
+  if (!['PREPARED', 'SWITCHED'].includes(journal.phase)) fail('SELF_HOSTED_RESTORE_PHASE_NOT_ROLLBACKABLE');
+  writeJournal(root, {
+    ...journal,
+    phase: 'ROLLING_BACK',
+    rollbackStartedAt: new Date().toISOString()
+  });
+  return { status: 'ROLLBACK_MARKED', phase: 'ROLLING_BACK' };
+}
 function rollbackRestore(root = rootPath()) {
   const journal = readJournal(root);
   if (!journal) return { status: 'NO_RESTORE_PENDING' };
+  if (!['PREPARED', 'SWITCHED', 'ROLLING_BACK'].includes(journal.phase)) {
+    fail('SELF_HOSTED_RESTORE_PHASE_NOT_ROLLBACKABLE');
+  }
   const current = currentTarget(root);
   if (current !== journal.previousGeneration) createActivePointer(root, journal.previousGeneration);
   fs.rmSync(path.join(root, '.opscore', 'restore-journal.json'), { force: true });
@@ -267,6 +284,7 @@ function main(argv = process.argv.slice(2)) {
   if (command === 'init' || command === 'assert-ready') result = assertReady(root);
   else if (command === 'switch') result = switchPreparedRestore(root);
   else if (command === 'rollback') result = rollbackRestore(root);
+  else if (command === 'mark-rollback') result = markRollbackRestore(root);
   else if (command === 'finalize') result = finalizeRestore(root);
   else if (command === 'status') {
     const journal = readJournal(root);
@@ -310,6 +328,6 @@ if (require.main === module) {
 
 module.exports = {
   SCHEMA, JOURNAL_SCHEMA, rootPath, ensureLayout, assertReady, createStagingGeneration,
-  registerPreparedRestore, switchPreparedRestore, rollbackRestore, finalizeRestore,
+  registerPreparedRestore, switchPreparedRestore, markRollbackRestore, rollbackRestore, finalizeRestore,
   removeUnjournaledGeneration, currentTarget, readJournal
 };
