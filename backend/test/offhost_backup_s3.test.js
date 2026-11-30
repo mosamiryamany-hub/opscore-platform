@@ -13,6 +13,7 @@ const {
   isVersionSupported,
   parseRemoteStat,
   parseRcloneVersion,
+  resolveBackupSchemaVersion,
   parseBoolean,
   uploadEncryptedBackup,
   validateBucket,
@@ -51,6 +52,13 @@ function productionEnv(overrides = {}) {
     ...overrides
   };
 }
+
+test('backup schema is strictly allowlisted for PostgreSQL and paired self-hosted bundles', () => {
+  assert.equal(resolveBackupSchemaVersion(undefined), 'opscore.encrypted-postgres-backup.v1');
+  assert.equal(resolveBackupSchemaVersion('opscore.encrypted-postgres-backup.v1'), 'opscore.encrypted-postgres-backup.v1');
+  assert.equal(resolveBackupSchemaVersion('opscore.self-hosted-backup-bundle.v1'), 'opscore.self-hosted-backup-bundle.v1');
+  assert.throws(() => resolveBackupSchemaVersion('opscore.unknown.v99'), /OFFHOST_BACKUP_SCHEMA_UNSUPPORTED/);
+});
 
 test('rclone minimum version is parsed and enforced', () => {
   assert.deepEqual(parseRcloneVersion('rclone v1.76.0\n- os/version: linux'), [1, 76, 0]);
@@ -227,6 +235,7 @@ test('real external upload flow verifies versioning, lock metadata, then full re
   let configPath = '';
   try {
     const result = await uploadEncryptedBackup(artifact, {
+      schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
       env: productionEnv(),
       runCommand: async (binary, args, childEnv) => {
         calls.push(args.slice());
@@ -247,7 +256,7 @@ test('real external upload flow verifies versioning, lock metadata, then full re
               Size: bytes.length,
               Metadata: {
                 'opscore-sha256': digest,
-                'opscore-backup-schema': 'opscore.encrypted-postgres-backup.v1',
+                'opscore-backup-schema': 'opscore.self-hosted-backup-bundle.v1',
                 'object-lock-mode': 'GOVERNANCE',
                 'object-lock-retain-until-date': expectedRetain
               }
@@ -260,6 +269,7 @@ test('real external upload flow verifies versioning, lock metadata, then full re
       }
     });
     assert.equal(result.status, 'PASS');
+    assert.equal(result.schemaVersion, 'opscore.self-hosted-backup-bundle.v1');
     assert.equal(result.remoteReadback, 'PASS');
     assert.equal(result.versioning, 'ENABLED');
     assert.equal(result.objectLock, 'GOVERNANCE');
