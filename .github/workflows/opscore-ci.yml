@@ -100,7 +100,7 @@ jobs:
         run: node scripts/audit-security-definer.js --json > /tmp/a7.json || true
       - name: Upload A7 audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ws03-a7-security-definer-audit
           path: /tmp/a7.json
