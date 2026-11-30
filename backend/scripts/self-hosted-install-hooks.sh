@@ -117,75 +117,9 @@ recover_restore() (
   set -euo pipefail
   require_docker
   validate_env
-  local INFO PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE
-  compose build backup-tools >/dev/null
-  INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
-  if [ "$INFO" = "NO_RESTORE_PENDING" ]; then
-    log "RESTORE_RECOVERY=NO_PENDING_JOURNAL"
-    exit 0
-  fi
-  IFS=$'\t' read -r PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE <<< "$INFO"
-  case "$PHASE" in PREPARED|SWITCHED|ROLLING_BACK) ;; *) fail "RESTORE_RECOVERY_JOURNAL_PHASE_INVALID" ;; esac
-  for NAME in "$DB" "$STAGE_DB" "$BACKUP_DB"; do
-    [[ "$NAME" =~ ^[A-Za-z_][A-Za-z0-9_]{0,62}$ ]] || fail "RESTORE_RECOVERY_DATABASE_IDENTITY_INVALID"
-  done
-  [ "$DB" = "$(configured_db)" ] || fail "RESTORE_RECOVERY_DATABASE_DOES_NOT_MATCH_CONFIGURED_TARGET"
-  [[ "$APP_STATE" = "0" || "$APP_STATE" = "1" ]] || fail "RESTORE_RECOVERY_APP_STATE_INVALID"
-  [[ "$WORKER_STATE" = "0" || "$WORKER_STATE" = "1" ]] || fail "RESTORE_RECOVERY_WORKER_STATE_INVALID"
-  if [ "$ACTIVE_GENERATION" != "$PREVIOUS_GENERATION" ] && [ "$ACTIVE_GENERATION" != "$TARGET_GENERATION" ]; then
-    fail "RESTORE_RECOVERY_ACTIVE_GENERATION_UNEXPECTED"
-  fi
-  compose stop app >/dev/null 2>&1 || true
-  compose stop webhook-worker >/dev/null 2>&1 || true
-
-  if [ "$PHASE" = "SWITCHED" ]; then
-    local DB_STATE CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS
-    DB_STATE="$(compose exec -T db psql -U postgres -d postgres -At -F '|' -v ON_ERROR_STOP=1 -c "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname='$DB'), EXISTS(SELECT 1 FROM pg_database WHERE datname='$STAGE_DB'), EXISTS(SELECT 1 FROM pg_database WHERE datname='$BACKUP_DB');")"
-    IFS='|' read -r CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS <<< "$DB_STATE"
-    [ "$CURRENT_EXISTS" = "t" ] && [ "$BACKUP_EXISTS" = "t" ] && [ "$STAGE_EXISTS" = "f" ] ||
-      fail "RESTORE_RECOVERY_SWITCHED_DATABASE_STATE_AMBIGUOUS"
-    [ "$ACTIVE_GENERATION" = "$TARGET_GENERATION" ] || fail "RESTORE_RECOVERY_SWITCHED_POINTER_MISMATCH"
-    # The durable SWITCHED phase means both candidate resources were selected.
-    # Preserve that pair; it may already have served successful writes.
-    if [ "$APP_STATE" = "1" ]; then
-      if ! compose start app; then fail "RESTORE_RECOVERY_SWITCHED_APP_START_FAILED; journal and both generations retained"; fi
-      if ! health_gate; then
-        compose stop app >/dev/null 2>&1 || true
-        fail "RESTORE_RECOVERY_SWITCHED_HEALTH_FAILED; candidate and previous resources remain retained"
-      fi
-      compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null
-    fi
-    compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js finalize >/dev/null
-    if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker; fi
-    log "RESTORE_RECOVERY=FINALIZED; switched database and attachment generation retained"
-    exit 0
-  fi
-
-  if [ "$PHASE" = "PREPARED" ]; then
-    # Persist rollback intent before any compensating database DDL. If this
-    # process is interrupted, the next invocation resumes ROLLING_BACK.
-    compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
-  fi
-  restore_database_rollback "$DB" "$STAGE_DB" "$BACKUP_DB"
-  compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js rollback >/dev/null
-  if [ "$APP_STATE" = "1" ]; then
-    if ! compose start app; then fail "RESTORE_RECOVERY_ROLLBACK_APP_START_FAILED; previous resource pair is restored"; fi
-    if ! health_gate; then
-      compose stop app >/dev/null 2>&1 || true
-      fail "RESTORE_RECOVERY_ROLLBACK_HEALTH_FAILED; previous resource pair is restored and services remain stopped"
-    fi
-  fi
-  if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker; fi
-  log "RESTORE_RECOVERY=PASS; previous database and attachment generation are active"
-)
-
-restore() (
-  set -euo pipefail
-  require_docker
-  validate_env
   local FILE="$1" CONFIRM="$2" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
-  local APP_STATE=0 WORKER_STATE=0 RESTORE_ACTIVE=0
-  local PRE_RESTORE_FILE="" JOURNAL_INFO=""
+  local APP_STATE=0 WORKER_STATE=0 RESTORE_ACTIVE=0 JOURNAL_INFO=""
+  local PRE_RESTORE_FILE=""
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database and attachment contents. Re-run: ./install.sh --restore FILE.bundle.aesgcm --yes"
   [ -f "$FILE" ] || fail "restore bundle not found: $FILE"
   case "$FILE" in
@@ -196,7 +130,7 @@ restore() (
   DB="$(configured_db)"
   PREFIX="$(printf '%s' "$DB" | cut -c1-20)"
   STAMP="$(date -u +%Y%m%dT%H%M%S)"
-  STAGE_DB="${PREFIX}_restore_${STAMP}_$$"
+  STAGE_DB="${PREFIX}_restore_${STAMP}_${BASHPID}"
   BACKUP_DB="${PREFIX}_before_${STAMP}_${BASHPID}"
   compose build backup-tools >/dev/null
   JOURNAL_INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
@@ -209,15 +143,14 @@ restore() (
     local RC=$?
     trap - EXIT
     if [ "$RESTORE_ACTIVE" = "1" ]; then
-      local JOURNAL_INFO="" PHASE="" ROLLBACK_OK=1
+      local INFO="" PHASE="" ROLLBACK_OK=1 STAGE_EXISTS=""
       compose stop app >/dev/null 2>&1 || true
       compose stop webhook-worker >/dev/null 2>&1 || true
-      JOURNAL_INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info 2>/dev/null)" || ROLLBACK_OK=0
+      INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info 2>/dev/null)" || ROLLBACK_OK=0
 
-      if [ "$ROLLBACK_OK" = "1" ] && [ "$JOURNAL_INFO" = "NO_RESTORE_PENDING" ]; then
-        # No journal means the durable finalize/rollback commit point was crossed.
+      if [ "$ROLLBACK_OK" = "1" ] && [ "$INFO" = "NO_RESTORE_PENDING" ]; then
+        # No journal means the paired operation crossed its durable commit point.
         # Before that point, a bundle failure may have left only the staging DB.
-        local STAGE_EXISTS
         STAGE_EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='$STAGE_DB'")" || ROLLBACK_OK=0
         if [ "$ROLLBACK_OK" = "1" ] && [ "$STAGE_EXISTS" = "1" ]; then
           compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null || ROLLBACK_OK=0
@@ -227,7 +160,7 @@ restore() (
           log "RESTORE_NO_PENDING_JOURNAL=true"
         fi
       elif [ "$ROLLBACK_OK" = "1" ]; then
-        IFS=$'\t' read -r PHASE _ <<< "$JOURNAL_INFO"
+        IFS=$'\t' read -r PHASE _ <<< "$INFO"
         case "$PHASE" in
           PREPARED|SWITCHED)
             compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null || ROLLBACK_OK=0
@@ -272,97 +205,7 @@ restore() (
 
   mkdir -p backups
   chmod 700 backups
-  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore.bundle.aesgcm"
-  backup_bundle_locked "$PRE_RESTORE_FILE" "$DB"
-  log "PRE_RESTORE_BUNDLE_OK $PRE_RESTORE_FILE"
-
-  EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname IN ('$STAGE_DB','$BACKUP_DB')")"
-  [ -z "$EXISTS" ] || fail "temporary restore/rollback database name already exists; retry"
-  log "creating isolated staging database $STAGE_DB"
-  compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"
-
-  log "authenticating bundle and restoring its database stream into staging"
-  if ! cat "$FILE" |
-       compose run --rm --no-deps -T \
-         -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
-         -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$STAGE_DB" \
-         -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$BACKUP_DB" \
-         -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=$APP_STATE" \
-         -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=$WORKER_STATE" \
-         backup-tools node scripts/self-hosted-backup-bundle.js unpack |
-       compose exec -T db pg_restore -U postgres -d "$STAGE_DB"; then
-    fail "RESTORE_STAGING_FAILED: encrypted bundle authentication, attachment staging, or PostgreSQL staging restore failed"
-  fi
-  if ! compose exec -T db psql -U postgres -d "$STAGE_DB" -v ON_ERROR_STOP=1 \
-       -c "SELECT current_database();" >/dev/null; then
-    fail "RESTORE_STAGING_VALIDATION_FAILED: staging database could not be queried"
-  fi
-
-  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
-    -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
-  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
-    -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
-  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
-    -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null
-
-  compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
-  compose start app
-  health_gate
-  compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null
-  compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js finalize >/dev/null
-
-  RESTORE_ACTIVE=0
-  if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker; fi
-  if [ "$APP_STATE" = "0" ]; then compose stop app >/dev/null; fi
-  log "RESTORE_OK $FILE; database and attachment generation were authenticated, staged, switched and health-checked"
-  log "previous database retained as $BACKUP_DB; previous attachment generation retained under .opscore/generations"
-)
-\t'*}"
-        case "$PHASE" in
-          PREPARED|SWITCHED)
-            compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null || ROLLBACK_OK=0
-            ;;
-          ROLLING_BACK) ;;
-          *) ROLLBACK_OK=0 ;;
-        esac
-        if [ "$ROLLBACK_OK" = "1" ]; then
-          if restore_database_rollback "$DB" "$STAGE_DB" "$BACKUP_DB"; then
-            if compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js rollback >/dev/null; then
-              log "RESTORE_ROLLBACK=PASS; previous database and previous attachment generation are active"
-              RESTORE_ACTIVE=0
-            else
-              ROLLBACK_OK=0
-            fi
-          else
-            ROLLBACK_OK=0
-          fi
-        fi
-      fi
-
-      if [ "$ROLLBACK_OK" != "1" ]; then
-        printf '[install:FAIL] RESTORE_ROLLBACK_FAILED; application and webhook worker remain stopped; the recovery journal is retained\n' >&2
-        RC=1
-      fi
-    fi
-
-    if [ "$RESTORE_ACTIVE" = "0" ]; then
-      if ! start_prior_writers "$APP_STATE" "$WORKER_STATE"; then
-        compose stop app >/dev/null 2>&1 || true
-        compose stop webhook-worker >/dev/null 2>&1 || true
-        printf '[install:FAIL] previous resource pair is restored but one or more prior services failed health/start checks\n' >&2
-        RC=1
-      fi
-    fi
-    exit "$RC"
-  }
-  trap cleanup_restore EXIT
-
-  RESTORE_ACTIVE=1
-  stop_writers "$APP_STATE" "$WORKER_STATE"
-
-  mkdir -p backups
-  chmod 700 backups
-  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore.bundle.aesgcm"
+  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore-${BASHPID}.bundle.aesgcm"
   backup_bundle_locked "$PRE_RESTORE_FILE" "$DB"
   log "PRE_RESTORE_BUNDLE_OK $PRE_RESTORE_FILE"
 
