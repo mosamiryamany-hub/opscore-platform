@@ -183,7 +183,7 @@ async function copyFileLimited(sourceFile, outputFile, maximumBytes, errorCode) 
         opened.ino !== initial.ino || opened.size !== initial.size) {
       fail('BACKUP_DUMP_CHANGED_DURING_OPEN');
     }
-    const input = fs.createReadStream(null, { fd: sourceHandle.fd, autoClose: false });
+    const input = fs.createReadStream(sourceFile, { fd: sourceHandle.fd, autoClose: false });
     const copiedBytes = await writeLimitedStream(input, outputFile, maximumBytes, errorCode);
     const finalSource = await sourceHandle.stat();
     if (finalSource.dev !== opened.dev || finalSource.ino !== opened.ino ||
