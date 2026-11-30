@@ -28,26 +28,52 @@ function walk(dir, acc) {
   return acc;
 }
 
+function stripSqlComments(text) {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === '-' && text[i + 1] === '-') {
+      while (i < text.length && text[i] !== '\n') i += 1;
+      continue;
+    }
+    if (text[i] === '/' && text[i + 1] === '*') {
+      i += 2;
+      while (i + 1 < text.length && !(text[i] === '*' && text[i + 1] === '/')) i += 1;
+      i = Math.min(text.length, i + 2);
+      continue;
+    }
+    out += text[i];
+    i += 1;
+  }
+  return out;
+}
+
 function classifySql(text) {
   const findings = [];
+  const cleaned = stripSqlComments(text);
   const re = /SECURITY\s+DEFINER/gi;
   let m;
-  while ((m = re.exec(text)) !== null) {
+  while ((m = re.exec(cleaned)) !== null) {
     const idx = m.index;
-    const line = text.slice(0, idx).split('\n').length;
-    // Bound the enclosing statement window around the declaration.
-    const start = Math.max(0, idx - 4000);
-    const end = Math.min(text.length, idx + 6000);
-    const window = text.slice(start, end);
-    const head = text.slice(start, idx);
-    const tail = text.slice(idx, end);
-    const nameMatch = /(?:CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION|CREATE\s+(?:OR\s+REPLACE\s+)?PROCEDURE)\s+([A-Za-z0-9_."]+)/i.exec(head.slice(-2500));
+    const line = cleaned.slice(0, idx).split('\n').length;
+    const head = cleaned.slice(Math.max(0, idx - 20000), idx);
+    const tail = cleaned.slice(idx, Math.min(cleaned.length, idx + 6000));
+    const createMatch = /CREATE\s+(?:OR\s+REPLACE\s+)?(FUNCTION|PROCEDURE)\s+([A-Za-z0-9_."]+)/ig;
+    let name = '(unresolved)';
+    let kind = null;
+    let cm;
+    while ((cm = createMatch.exec(head)) !== null) {
+      kind = cm[1];
+      name = cm[2];
+    }
+    // Comment-only mentions have no preceding CREATE FUNCTION/PROCEDURE in window.
+    if (!kind) continue;
+    const window = head.slice(-500) + tail;
     const pinned = /SET\s+search_path\s*(=|TO)/i.test(window);
-    // An explicitly schema-qualified call graph is a weaker mitigation; record it.
     const qualified = /SET\s+search_path\s*=\s*''/i.test(window);
     findings.push({
       line,
-      name: nameMatch ? nameMatch[1] : '(unresolved)',
+      name,
       searchPathPinned: pinned,
       searchPathEmpty: qualified,
       snippet: (tail.split('\n')[0] || '').trim().slice(0, 160)
