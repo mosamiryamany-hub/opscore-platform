@@ -6,13 +6,15 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { Readable } = require('node:stream');
 const { spawnSync } = require('node:child_process');
 const storage = require('../scripts/self-hosted-storage-layout');
 const {
   safeRelativePath,
   createWorkspace,
   cleanupOrphanedWorkspaces,
-  copyFileLimited
+  copyFileLimited,
+  writeLimitedStream
 } = require('../scripts/self-hosted-backup-bundle');
 
 const script = path.join(__dirname, '../scripts/self-hosted-backup-bundle.js');
@@ -38,6 +40,25 @@ function run(command, input, root, key, extraEnv = {}) {
     }
   });
 }
+test('bounded stream writer accepts exact limit and rejects one byte over while cleaning partial output', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-stream-limit-'));
+  const exact = path.join(root, 'exact.dump');
+  const overflow = path.join(root, 'overflow.dump');
+  try {
+    assert.equal(await writeLimitedStream(Readable.from([Buffer.from('1234'), Buffer.from('5678')]),
+      exact, 8, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED'), 8);
+    assert.deepEqual(fs.readFileSync(exact), Buffer.from('12345678'));
+    await assert.rejects(
+      writeLimitedStream(Readable.from([Buffer.from('1234'), Buffer.from('56789')]),
+        overflow, 8, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED'),
+      /BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED/
+    );
+    assert.equal(fs.existsSync(overflow), false, 'stream overflow must remove partial plaintext output');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('file-backed database input is streamed under the exact byte budget', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-file-input-limit-'));
   const source = path.join(root, 'source.dump');
