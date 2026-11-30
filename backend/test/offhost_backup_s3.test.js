@@ -114,6 +114,13 @@ test('production configuration fails closed without versioning and object-lock p
     () => validateConfig(productionEnv({ OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: '' })),
     /OFFHOST_STATIC_CREDENTIAL_PAIR_INCOMPLETE/
   );
+  assert.throws(
+    () => validateConfig(productionEnv({
+      OPSC_OFFHOST_S3_USE_ENV_AUTH: 'true',
+      OPSC_OFFHOST_S3_SESSION_TOKEN: 'ignored-token'
+    })),
+    /OFFHOST_SESSION_TOKEN_WITH_ENV_AUTH_INVALID/
+  );
 });
 
 test('COMPLIANCE retention requires an explicit irreversible-retention acknowledgement', () => {
