@@ -88,10 +88,11 @@ function runWithInput(script, input, env, timeoutMs = 120000, args = []) {
   });
 }
 
-function runPg(command, args, env, binary = false) {
+function runPg(command, args, env, binary = false, input = undefined) {
   const result = spawnSync(command, args, {
     env,
     encoding: binary ? null : 'utf8',
+    ...(input !== undefined ? { input } : {}),
     maxBuffer: 128 * 1024 * 1024,
     timeout: 60000
   });
@@ -129,10 +130,7 @@ function createPostgresArchive() {
     '--format=custom', '--no-owner', '--no-acl', '--dbname', sourceDatabase
   ], pgEnv, true);
   assert.ok(Buffer.isBuffer(archive) && archive.length > 100, 'pg_dump must produce a non-empty custom-format archive');
-  runPg('pg_restore', ['--list'], {
-    ...pgEnv,
-    PGPASSWORD: pgEnv.PGPASSWORD
-  }, false, archive);
+  runPg('pg_restore', ['--list', '-'], pgEnv, false, archive);
   return { archive, pgEnv, restoreDatabase };
 }
 
