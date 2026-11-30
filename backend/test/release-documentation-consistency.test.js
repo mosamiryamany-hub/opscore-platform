@@ -257,9 +257,11 @@ test('commercial release remains unlicensed by default without blocking buyer ac
   const packageBuilder = read('scripts/package-release.js');
   assert.equal(fs.existsSync(path.join(root, 'PROPRIETARY_LICENSE.txt')), false);
   assert.match(notice, /NO LICENSE GRANT/i);
-  assert.match(notice, /no pre-sale signature or separate License Schedule is required/i);
-  assert.match(notice, /accepted buyer-specific offer, order, contract or equivalent transaction record/i);
-  assert.match(notice, /A separate License Schedule is optional/i);
+  assert.match(notice, /No pre-sale signature or License Schedule is required for marketing, buyer discovery or discussion/i);
+  assert.match(notice, /current seller-approved buyer-specific written offer/i);
+  assert.match(notice, /A license grant to a named buyer is effective only after the rights holder and that buyer execute a written License Schedule/i);
+  assert.match(notice, /A buyer-specific offer or order may describe proposed terms but does not itself grant rights unless the required Schedule is executed/i);
+  assert.doesNotMatch(notice, /A separate License Schedule is optional/i);
   for (const doc of [buyer, closure, manifest]) {
     assert.match(doc, /NO LICENSE GRANT/i);
   }
@@ -334,9 +336,11 @@ test('seller offer is open for acquisition without a pre-sale License Schedule g
 
   const notice = read('NO_LICENSE_GRANT_NOTICE.txt');
   assert.match(notice, /before a buyer is identified/i);
-  assert.match(notice, /no pre-sale signature or separate License Schedule is required/i);
-  assert.match(notice, /accepted buyer-specific offer, order, contract or equivalent transaction record/i);
-  assert.match(notice, /A separate License Schedule is optional/i);
+  assert.match(notice, /No pre-sale signature or License Schedule is required for marketing, buyer discovery or discussion/i);
+  assert.match(notice, /current seller-approved buyer-specific written offer/i);
+  assert.match(notice, /A buyer-specific offer or order may describe proposed terms but does not itself grant rights unless the required Schedule is executed/i);
+  assert.match(notice, /A license grant to a named buyer is effective only after the rights holder and that buyer execute a written License Schedule/i);
+  assert.doesNotMatch(notice, /A separate License Schedule is optional/i);
 
   const buyerDelivery = read('BUYER_DELIVERY.md');
   assert.match(buyerDelivery, /Delivery status: HOLD/);
@@ -348,10 +352,12 @@ test('seller offer is open for acquisition without a pre-sale License Schedule g
   assert.match(closeout, /without a pre-sale signature or separate License Schedule/i);
   assert.match(closeout, /Transaction boundary — explicitly outside product closeout/);
   assert.match(closeout, /accepted buyer-specific offer\/order\/contract records the exact released commit/i);
-  assert.doesNotMatch(closeout, /required before granting the buyer licensed use or delivery rights/i);
+  assert.match(closeout, /A License Schedule is mandatory before any license grant or licensed delivery/i);
   assert.doesNotMatch(closeout, /- \[ \] First signed License Schedule with a named buyer/i);
 
   const gate = read('backend/scripts/release-hardening-gate.js');
-  assert.match(gate, /no pre-sale signature or separate License Schedule is required/i);
-  assert.match(gate, /accepted buyer-specific offer, order, contract or equivalent transaction record/i);
+  assert.match(gate, /no pre-sale signature or License Schedule is required/i);
+  assert.match(gate, /A license grant to a named buyer is effective only after the rights holder and that buyer execute a written License Schedule/i);
+  assert.match(gate, /current seller-approved buyer-specific written offer/i);
+  assert.doesNotMatch(gate, /A separate License Schedule is optional/i);
 });
