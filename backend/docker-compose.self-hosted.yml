@@ -40,6 +40,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      target: app
     restart: "no"
     volumes:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
@@ -67,6 +68,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      target: app
     restart: unless-stopped
     volumes:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
@@ -113,6 +115,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      target: app
     restart: unless-stopped
     volumes:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
