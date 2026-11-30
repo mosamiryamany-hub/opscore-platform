@@ -39,6 +39,17 @@ function readJournal(root) {
       value.previousGeneration === value.targetGeneration) {
     fail('SELF_HOSTED_RESTORE_JOURNAL_INVALID');
   }
+  if (value.database) {
+    const names = [
+      value.database.databaseName,
+      value.database.stagingDatabaseName,
+      value.database.previousDatabaseName
+    ];
+    if (names.some(name => typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(name)) ||
+        new Set(names).size !== 3) {
+      fail('SELF_HOSTED_RESTORE_DATABASE_RECOVERY_METADATA_INVALID');
+    }
+  }
   return value;
 }
 function writeJournal(root, journal) {
@@ -271,7 +282,8 @@ function main(argv = process.argv.slice(2)) {
       journal.database.stagingDatabaseName,
       journal.database.previousDatabaseName,
       journal.previousGeneration,
-      journal.targetGeneration
+      journal.targetGeneration,
+      currentTarget(root)
     ];
     process.stdout.write(values.join('\t') + '\n');
     return;
