@@ -1,0 +1,32 @@
+#571 [OPEN] docs(baseline): Neon inventory + WS-02 technology compatibility | docs/ws01-neon-ws02-compat-20261130 @ c496a4e3
+#570 [OPEN] docs(baseline): WS-01 infrastructure audit (read-only) | docs/ws01-infrastructure-audit-20261130 @ 3cb2761d
+#569 [OPEN] docs(baseline): WS-00 source baseline inventory (read-only) | docs/ws00-source-baseline-20261130 @ a4e3847d
+#568 [DRAFT] fix(a11y): close serious browser accessibility findings | fix/a11y-browser-audit-violations-2026-11-30 @ 50fa767c
+#567 [DRAFT] feat(i18n): officially adopt 101 Contact Center locales and remove legacy prices | fix/i18n-100-no-legacy-pricing-2026-11-29 @ 93fe0700
+#566 [DRAFT] fix(i18n): keep 100 machine-draft locales and remove legacy pricing | fix/i18n-100-remove-obsolete-pricing-2026-11-29 @ b59c9121
+#563 [DRAFT] fix(recovery): serialize Neon PITR branch probes | fix/neon-pitr-sequential-branch-capacity @ 3076045a
+#562 [DRAFT] fix(recovery): run Neon production PITR probes sequentially | fix/sequential-neon-production-pitr-probe-20261129 @ ec657401
+#559 [OPEN] security: move release attestation signing key out of Vercel env API | fix/release-attestation-github-secret @ 97957008
+#558 [OPEN] security: store production tenant HMAC key as sensitive | fix/production-hmac-secret-visibility @ 51ae0c34
+#553 [DRAFT] fix(licenses): regenerate third-party inventory from current SBOM | fix/sbom-license-inventory-current-20261129 @ b5d6ea8d
+#550 [DRAFT] fix(mobile): gate offline replay on verified auth and permissions | fix/mobile-sync-auth-expiry-20261129 @ f089a182
+#548 [DRAFT] ci(webhooks): enable acceptance for idempotency follow-up | ci/enable-webhook-idempotency-postgres-acceptance-20261128 @ aa681ef6
+#547 [DRAFT] fix(webhooks): send stable Idempotency-Key from PostgreSQL worker | fix/webhook-idempotency-header-20261128 @ 9461bd7e
+#546 [DRAFT] fix(webhooks): make DLQ replay transactional and tenant-authenticated | fix/webhook-dlq-transactional-replay-20261128 @ e385ace0
+#545 [OPEN] feat(webhooks): DLQ replay with admin gate and audit trail, operational alerts, idempotent delivery proof | feat/webhook-dlq-admin-20261128 @ 8659cceb
+#528 [DRAFT] test(self-hosted): fix Migration 063 role-restoration assertion | fix/turnkey-schema-owner-reconcile-2026-11-28 @ 494f51b7
+#522 [OPEN] fix: close current-main UI accessibility violations | fix/ui-accessibility-main-2026-11-28 @ 7829f2ad
+#513 [DRAFT] fix(db): sequence CRM migration after GIS 073–075 | integration/gis-crm-migration-sequence-20261128 @ 1a0d4b6d
+#510 [DRAFT] [Validation only] GIS stack: signed PostGIS, Dispatcher Map and million-row acceptance | test/dispatcher-map-postgres-browser-e2e-20261127 @ d7b855cd
+#509 [DRAFT] GIS: prove authenticated PostGIS rendering in Chromium | test/dispatcher-map-postgres-browser-e2e-20261127 @ d7b855cd
+#508 [DRAFT] GIS: render signed PostGIS features in Dispatcher Map | fix/dispatcher-map-init-order-20261127 @ 075bcf54
+#505 [DRAFT] feat(gis): add signed RLS spatial viewport query contract | feat/gis-signed-rls-query-contract-20261127 @ fef5d72c
+#503 [DRAFT] feat(gis): add tenant-scoped PostGIS spatial feature foundation | feat/postgis-tenant-spatial-schema-20261127 @ 9c7aa399
+#499 [DRAFT] Digital Twin: Chromium RTL/responsive acceptance and expanded PostGIS scale gates | test/twin-browser-rtl-responsive-20261127 @ 5bd74937
+#498 [DRAFT] feat(digital-twin): add authenticated operational twin command room and expansion blueprint | feat/digital-twin-gis-command-suite-20261127 @ fbc7a4cc
+#497 [OPEN] feat(buyer-delivery): secure branding, dynamic mobile origin and encrypted PostgreSQL backups | feat/turnkey-buyer-delivery-20261127 @ a894e87e
+#496 [OPEN] feat(self-hosted): add secure PWA shell, dispatcher map and Android preview pipeline | feat/self-hosted-open-source-stack-20261127 @ 4da2e148
+#494 [OPEN] feat(contact-center): add verified CRM linking and supervisor escalation controls | feat/contact-center-crm-supervisor-rtl-visual-2026-11-27 @ 9ea392b3
+#493 [OPEN] feat(operations): build live control-room workspaces and contact-center agent desk | feat/ops-control-rooms-agent-workspace-v1-2026-11-27 @ dd48545a
+#491 [OPEN] ci(postgres): run skipped live acceptance tests on disposable Neon branch | verify/live-postgres-acceptance-ci-2026-11-27 @ eec7e08e
+#490 [OPEN] feat(auth): add Keycloak multi-provider sign-in (isolated) | feat/keycloak-multi-provider-login-2026-11-27 @ e2150e80
