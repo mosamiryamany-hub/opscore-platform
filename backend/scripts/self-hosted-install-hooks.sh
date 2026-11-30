@@ -197,7 +197,7 @@ restore() (
   PREFIX="$(printf '%s' "$DB" | cut -c1-20)"
   STAMP="$(date -u +%Y%m%dT%H%M%S)"
   STAGE_DB="${PREFIX}_restore_${STAMP}_$$"
-  BACKUP_DB="${PREFIX}_before_${STAMP}_$"
+  BACKUP_DB="${PREFIX}_before_${STAMP}_${BASHPID}"
   compose build backup-tools >/dev/null
   JOURNAL_INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
   [ "$JOURNAL_INFO" = "NO_RESTORE_PENDING" ] ||
