@@ -47,9 +47,9 @@ function waitForPort(port, child, timeoutMs = 15000) {
   });
 }
 
-function runWithInput(script, input, env, timeoutMs = 120000) {
+function runWithInput(script, input, env, timeoutMs = 120000, args = []) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [script], {
+    const child = spawn(process.execPath, [script, ...args], {
       cwd: path.resolve(__dirname, '..'),
       env,
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -192,6 +192,19 @@ async function main() {
     assert.equal(summary.offHostBackup.versioning, 'NOT_TESTED_LOCAL_PROTOCOL_ONLY');
     assert.equal(summary.offHostBackup.bytes, packed.stdout.length);
     assert.equal(summary.offHostBackup.sha256, summary.bundleSha256);
+    assert.ok(summary.offHostBackup.objectKey);
+
+    const remoteLocator = 's3://' + summary.offHostBackup.bucket + '/' + summary.offHostBackup.objectKey;
+    const downloaded = await runWithInput(wrapper, Buffer.alloc(0), env, 120000, ['download', remoteLocator]);
+    assert.equal(downloaded.timedOut, false, 'remote restore download must not time out');
+    assert.equal(downloaded.code, 0, downloaded.stderr || serverError || 'remote paired bundle download failed');
+    assert.deepEqual(downloaded.stdout, packed.stdout, 'downloaded ciphertext must match the published bundle bytes');
+    const downloadSummary = lastJsonLine(downloaded.stderr);
+    assert.equal(downloadSummary.status, 'PASS');
+    assert.equal(downloadSummary.operation, 'DOWNLOAD');
+    assert.equal(downloadSummary.offHostBackup.schemaVersion, 'opscore.self-hosted-backup-bundle.v1');
+    assert.equal(downloadSummary.offHostBackup.remoteReadback, 'PASS');
+    assert.equal(downloadSummary.offHostBackup.sha256, summary.bundleSha256);
 
     const unpackEnv = {
       ...env,
@@ -207,7 +220,7 @@ async function main() {
     const bundleScript = path.join(__dirname, 'self-hosted-backup-bundle.js');
     const unpacked = spawnSync(process.execPath, [bundleScript, 'unpack'], {
       cwd: path.resolve(__dirname, '..'),
-      input: packed.stdout,
+      input: downloaded.stdout,
       env: unpackEnv,
       encoding: null,
       maxBuffer: 8 * 1024 * 1024,
@@ -234,7 +247,7 @@ async function main() {
       encryptedBundleBytes: packed.stdout.length,
       encryptedBundleSha256: summary.bundleSha256,
       uploadedSchemaVersion: summary.offHostBackup.schemaVersion,
-      remoteReadback: summary.offHostBackup.remoteReadback,
+      remoteReadback: summary.offHostBackup.remoteReadback,\n      remoteDownload: downloadSummary.offHostBackup.remoteReadback,
       restoredDatabaseBytes: unpacked.stdout.length,
       restoredAttachmentEntries: 2,
       objectLock: 'NOT_TESTED',
