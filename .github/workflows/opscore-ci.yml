@@ -59,16 +59,17 @@ jobs:
           chmod 600 backend/.env.self-hosted
           sh backend/scripts/generate-self-hosted-db-certs.sh backend/.secrets
       - name: Enforce resolved Compose secret role boundary (WS-03 A1)
+        working-directory: backend
         run: |
           set -euo pipefail
           docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --quiet
           node scripts/assert-compose-secret-boundary.js docker-compose.self-hosted.yml .env.self-hosted
-          test ! -s /dev/null
           if grep -qE '^[[:space:]]*env_file:' docker-compose.self-hosted.yml; then
             echo "::error::self-hosted compose must not share an env_file between services"
             exit 1
           fi
       - name: Assert no service can read a foreign role password (resolved model)
+        working-directory: backend
         run: |
           set -euo pipefail
           docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --format json > /tmp/resolved.json
@@ -97,6 +98,7 @@ jobs:
           console.log("resolved secret boundary PASS");
           '
       - name: SECURITY DEFINER search_path audit (WS-03 A7, report-only)
+        working-directory: backend
         run: node scripts/audit-security-definer.js --json > /tmp/a7.json || true
       - name: Upload A7 audit report
         if: always()
@@ -105,7 +107,6 @@ jobs:
           name: ws03-a7-security-definer-audit
           path: /tmp/a7.json
           if-no-files-found: ignore
-        working-directory: backend
       - name: Build and start fresh self-hosted stack
         working-directory: backend
         run: docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml up --build -d
