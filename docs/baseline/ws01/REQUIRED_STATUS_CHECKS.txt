@@ -1,0 +1,3 @@
+verify
+vercel-contract-verify
+isolated-postgres-rls-and-http-acceptance

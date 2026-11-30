@@ -1,0 +1,27 @@
+{
+  "main_sha": "54023cd9ec46594a36c696e033c9f1a38a83dc6f",
+  "github": {
+    "ruleset": "protect-main",
+    "required_checks": [
+      "verify",
+      "vercel-contract-verify",
+      "isolated-postgres-rls-and-http-acceptance"
+    ],
+    "actions_secrets_count": 15,
+    "environment": "production"
+  },
+  "vercel": {
+    "team": "fiber-nexus",
+    "team_id": "team_GNfb9fwzFwm86So7YnL28l3u",
+    "project_id": "prj_55IixPihXfnI6YSlkmTC0Vh0sV3J",
+    "production_deployment_id": "dpl_GmvhxAffhNvjyuumUBLYQSTnYgfQ",
+    "production_commit": "4df283b4182a",
+    "live_status": "UNVERIFIED",
+    "git_link": null,
+    "env_var_count": 49
+  },
+  "neon": {
+    "list_status": "BLOCKED",
+    "reason": "org_id required; users/me projects_limit=0"
+  }
+}
