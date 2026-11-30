@@ -116,10 +116,12 @@ services:
     restart: unless-stopped
     volumes:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
+      - opscore-app-files:/var/lib/opscore/files
     environment:
       NODE_ENV: production
       DATABASE_ENGINE: postgres
       OPSC_FILES_VOLUME_ROOT: /var/lib/opscore/files
+      OPSC_REPOSITORY_PATH: /var/lib/opscore/files/.opscore/active
       OPSC_REPOSITORY_PATH: /var/lib/opscore/files/.opscore/active
       DATABASE_URL: "postgresql://opscore_worker:${OPSCORE_WORKER_PASSWORD}@db:5432/${POSTGRES_DB:-opscore}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
       OPSC_PG_SSL_MODE: verify-full
