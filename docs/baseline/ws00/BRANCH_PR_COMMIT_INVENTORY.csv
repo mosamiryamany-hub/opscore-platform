@@ -1,0 +1,30 @@
+number,draft,mergeable,mergeable_state,base_sha,head_sha,head_ref,title,commits,changed_files
+568,True,True,clean,54023cd9ec46,50fa767cf058,fix/a11y-browser-audit-violations-2026-11-30,fix(a11y): close serious browser accessibility findings,5,6
+567,True,True,clean,54023cd9ec46,93fe07001071,fix/i18n-100-no-legacy-pricing-2026-11-29,feat(i18n): officially adopt 101 Contact Center locales and remove legacy prices,109,48
+566,True,True,clean,54023cd9ec46,b59c91211dd7,fix/i18n-100-remove-obsolete-pricing-2026-11-29,fix(i18n): keep 100 machine-draft locales and remove legacy pricing,100,44
+563,True,True,clean,54023cd9ec46,3076045a029d,fix/neon-pitr-sequential-branch-capacity,fix(recovery): serialize Neon PITR branch probes,2,2
+562,True,,unknown,60a72d7cec41,ec6574015539,fix/sequential-neon-production-pitr-probe-20261129,fix(recovery): run Neon production PITR probes sequentially,7,2
+559,False,,unknown,70b3212a8682,979570084098,fix/release-attestation-github-secret,security: move release attestation signing key out of Vercel env API,1,1
+558,False,,unknown,70b3212a8682,51ae0c348d3f,fix/production-hmac-secret-visibility,security: store production tenant HMAC key as sensitive,1,1
+553,True,,unknown,33b745ba0c54,b5d6ea8d96ab,fix/sbom-license-inventory-current-20261129,fix(licenses): regenerate third-party inventory from current SBOM,11,4
+550,True,,unknown,33b745ba0c54,f089a1822820,fix/mobile-sync-auth-expiry-20261129,fix(mobile): gate offline replay on verified auth and permissions,28,13
+548,True,False,dirty,07182957698c,aa681ef624d3,ci/enable-webhook-idempotency-postgres-acceptance-20261128,ci(webhooks): enable acceptance for idempotency follow-up,3,1
+547,True,False,dirty,07182957698c,9461bd7e793e,fix/webhook-idempotency-header-20261128,fix(webhooks): send stable Idempotency-Key from PostgreSQL worker,8,4
+546,True,True,clean,22a9a80ddc97,e385ace087e8,fix/webhook-dlq-transactional-replay-20261128,fix(webhooks): make DLQ replay transactional and tenant-authenticated,22,5
+545,False,,unknown,090357583b81,8659cceb80c3,feat/webhook-dlq-admin-20261128,"feat(webhooks): DLQ replay with admin gate and audit trail, operational alerts, idempotent delivery proof",9,7
+528,True,False,dirty,c169ca15dd61,494f51b780e6,fix/turnkey-schema-owner-reconcile-2026-11-28,test(self-hosted): fix Migration 063 role-restoration assertion,3,1
+522,False,,unknown,f68ec555e5b2,7829f2adb210,fix/ui-accessibility-main-2026-11-28,fix: close current-main UI accessibility violations,12,7
+513,True,True,clean,d7b855cd64f8,1a0d4b6d1efb,integration/gis-crm-migration-sequence-20261128,fix(db): sequence CRM migration after GIS 073–075,5,3
+510,True,,unknown,3cc84f92ee6d,d7b855cd64f8,test/dispatcher-map-postgres-browser-e2e-20261127,"[Validation only] GIS stack: signed PostGIS, Dispatcher Map and million-row acceptance",187,45
+509,True,True,unstable,075bcf5405ac,d7b855cd64f8,test/dispatcher-map-postgres-browser-e2e-20261127,GIS: prove authenticated PostGIS rendering in Chromium,81,9
+508,True,True,clean,fef5d72cbd33,075bcf5405ac,fix/dispatcher-map-init-order-20261127,GIS: render signed PostGIS features in Dispatcher Map,19,6
+505,True,True,clean,9c7aa399f7e2,fef5d72cbd33,feat/gis-signed-rls-query-contract-20261127,feat(gis): add signed RLS spatial viewport query contract,10,6
+503,True,True,clean,5bd74937f2bc,9c7aa399f7e2,feat/postgis-tenant-spatial-schema-20261127,feat(gis): add tenant-scoped PostGIS spatial feature foundation,9,3
+499,True,True,clean,fbc7a4cc9fed,5bd74937f2bc,test/twin-browser-rtl-responsive-20261127,Digital Twin: Chromium RTL/responsive acceptance and expanded PostGIS scale gates,13,6
+498,True,True,clean,4da2e148523a,fbc7a4cc9fed,feat/digital-twin-gis-command-suite-20261127,feat(digital-twin): add authenticated operational twin command room and expansion blueprint,33,19
+497,False,,unknown,3cc84f92ee6d,a894e87e9dce,feat/turnkey-buyer-delivery-20261127,"feat(buyer-delivery): secure branding, dynamic mobile origin and encrypted PostgreSQL backups",97,105
+496,False,,unknown,3cc84f92ee6d,4da2e148523a,feat/self-hosted-open-source-stack-20261127,"feat(self-hosted): add secure PWA shell, dispatcher map and Android preview pipeline",22,17
+494,False,True,clean,dd48545a4aa6,9ea392b3eff7,feat/contact-center-crm-supervisor-rtl-visual-2026-11-27,feat(contact-center): add verified CRM linking and supervisor escalation controls,68,20
+493,False,,unknown,3cc84f92ee6d,dd48545a4aa6,feat/ops-control-rooms-agent-workspace-v1-2026-11-27,feat(operations): build live control-room workspaces and contact-center agent desk,1,14
+491,False,,unknown,64a812654998,eec7e08e97aa,verify/live-postgres-acceptance-ci-2026-11-27,ci(postgres): run skipped live acceptance tests on disposable Neon branch,18,12
+490,False,,unknown,3cc84f92ee6d,e2150e80295d,feat/keycloak-multi-provider-login-2026-11-27,feat(auth): add Keycloak multi-provider sign-in (isolated),17,5
