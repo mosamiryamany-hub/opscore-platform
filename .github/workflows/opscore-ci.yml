@@ -331,6 +331,7 @@ jobs:
           node --check backend/web/rooms.js
           node --check backend/src/firewall.js
           node --check backend/src/release-proof.js
+          node --check backend/scripts/verify-ci-acceptance-spatial-schema.js
           node --check backend/src/database-security-proof.js
           node --check scripts/production-deployment-smoke.js
           node --check scripts/production-runtime-diagnostic.js
