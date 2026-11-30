@@ -94,6 +94,8 @@ async function encryptFile(input, output, key) {
   const nonce = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
   const out = fs.createWriteStream(output, { flags: 'wx', mode: 0o600 });
+  let outputCreated = false;
+  out.once('open', () => { outputCreated = true; });
   let plaintextBytes = 0;
   const counter = new Transform({
     transform(chunk, encoding, callback) {
@@ -110,7 +112,7 @@ async function encryptFile(input, output, key) {
     await fs.promises.appendFile(output, tag, { mode: 0o600 });
     return { nonce, tag };
   } catch (error) {
-    await fs.promises.rm(output, { force: true }).catch(() => {});
+    if (outputCreated) await fs.promises.rm(output, { force: true }).catch(() => {});
     if (error && ['ENOENT', 'EACCES', 'EPERM', 'EISDIR'].includes(error.code)) {
       throw new Error('BACKUP_PLAINTEXT_UNREADABLE');
     }
@@ -131,11 +133,14 @@ async function decryptFile(input, output, key) {
     const decipher = crypto.createDecipheriv('aes-256-gcm', key, nonce);
     decipher.setAuthTag(tag);
     const source = fs.createReadStream(input, { start: header.length, end: stat.size - 17 });
+    const restoredOutput = fs.createWriteStream(output, { flags: 'wx', mode: 0o600 });
+    let outputCreated = false;
+    restoredOutput.once('open', () => { outputCreated = true; });
     try {
-      await pipeline(source, decipher, fs.createWriteStream(output, { flags: 'wx', mode: 0o600 }));
+      await pipeline(source, decipher, restoredOutput);
       await assertNonEmptyRegularFile(output, 'BACKUP_PLAINTEXT_EMPTY', 'BACKUP_PLAINTEXT_UNREADABLE');
     } catch (error) {
-      await fs.promises.rm(output, { force: true });
+      if (outputCreated) await fs.promises.rm(output, { force: true });
       throw error;
     }
   } finally { await handle.close(); }
