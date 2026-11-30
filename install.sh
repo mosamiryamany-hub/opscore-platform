@@ -167,6 +167,7 @@ case "${1:-install}" in
   --wipe) shift; wipe "${1:-}" ;;
   --backup) backup ;;
   --restore) restore "${2:-}" "${3:-}" ;;
+  --recover-restore) recover_restore ;;
   install|"")
     require_docker
     B1_START=$(date +%s)
@@ -191,7 +192,7 @@ case "${1:-install}" in
     log "TOTAL $(( $(date +%s) - START_TS ))s"
     log "next: create your organization (real data, no demo rows):"
     log "  docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec app node scripts/bootstrap.js"
-    log "backup/restore/wipe: ./install.sh --backup | --restore FILE --yes | --wipe --yes"
+    log "backup/restore/recovery/wipe: ./install.sh --backup | --restore FILE.bundle.aesgcm --yes | --recover-restore | --wipe --yes"
     ;;
   *) fail "unknown option: $1" ;;
 esac
