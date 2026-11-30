@@ -88,6 +88,54 @@ function runWithInput(script, input, env, timeoutMs = 120000, args = []) {
   });
 }
 
+function runPg(command, args, env, binary = false) {
+  const result = spawnSync(command, args, {
+    env,
+    encoding: binary ? null : 'utf8',
+    maxBuffer: 128 * 1024 * 1024,
+    timeout: 60000
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const stderr = binary ? result.stderr?.toString('utf8') : result.stderr;
+    throw new Error('POSTGRES_ACCEPTANCE_COMMAND_FAILED:' + command + ':' + String(result.status) + ':' + String(stderr || '').slice(0, 1200));
+  }
+  return result.stdout;
+}
+
+function createPostgresArchive() {
+  const pgEnv = {
+    ...process.env,
+    PGHOST: process.env.PGHOST || '127.0.0.1',
+    PGPORT: process.env.PGPORT || '5432',
+    PGUSER: process.env.PGUSER || 'postgres',
+    PGPASSWORD: process.env.PGPASSWORD || 'opscore-offhost-test-password',
+    PGCONNECT_TIMEOUT: '10'
+  };
+  const version = runPg('pg_dump', ['--version'], pgEnv);
+  assert.match(version, /pg_dump \(PostgreSQL\) 18\./, 'paired S3 acceptance must use PostgreSQL 18 pg_dump');
+
+  const sourceDatabase = 'opscore_offhost_source';
+  const restoreDatabase = 'opscore_offhost_restored';
+  runPg('createdb', ['--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER, sourceDatabase], pgEnv);
+  runPg('psql', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--dbname', sourceDatabase, '--no-psqlrc', '--set', 'ON_ERROR_STOP=1',
+    '--command', 'CREATE TABLE public.offhost_recovery_probe (id integer PRIMARY KEY, payload text NOT NULL); INSERT INTO public.offhost_recovery_probe(id,payload) VALUES (1, \'alpha\'), (2, \'beta\');'
+  ], pgEnv);
+
+  const archive = runPg('pg_dump', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--format=custom', '--no-owner', '--no-acl', '--dbname', sourceDatabase
+  ], pgEnv, true);
+  assert.ok(Buffer.isBuffer(archive) && archive.length > 100, 'pg_dump must produce a non-empty custom-format archive');
+  runPg('pg_restore', ['--list'], {
+    ...pgEnv,
+    PGPASSWORD: pgEnv.PGPASSWORD
+  }, false, archive);
+  return { archive, pgEnv, restoreDatabase };
+}
+
 function lastJsonLine(text) {
   const lines = String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   for (let index = lines.length - 1; index >= 0; index -= 1) {
@@ -131,7 +179,8 @@ async function main() {
   const sourceRoot = makeFilesRoot();
   const restoreRoot = makeFilesRoot();
   const key = crypto.randomBytes(32).toString('base64');
-  const databaseBytes = Buffer.from('controlled PostgreSQL custom-format archive bytes for paired bundle test');
+  const postgres = createPostgresArchive();
+  const databaseBytes = postgres.archive;
   const port = await reservePort();
   const accessKey = 'OpsCorePairedLocalAccessKey';
   const secretKey = 'OpsCorePairedLocalSecretKey';
@@ -240,8 +289,28 @@ async function main() {
       timeout: 30000
     });
     assert.equal(unpacked.status, 0, unpacked.stderr?.toString() || 'paired bundle restore validation failed');
-    assert.deepEqual(unpacked.stdout, databaseBytes, 'restored database stream must match original bytes');
+    assert.deepEqual(unpacked.stdout, databaseBytes, 'restored database stream must match original pg_dump archive bytes');
     assert.match(unpacked.stderr.toString(), /"phase":"PREPARED"/);
+
+    const restoredDump = path.join(restoreRoot, 'database-restored.pgdump');
+    await fs.promises.writeFile(restoredDump, unpacked.stdout, { mode: 0o600, flag: 'wx' });
+    const restoreDatabase = postgres.restoreDatabase;
+    runPg('createdb', [
+      '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
+      '--username', postgres.pgEnv.PGUSER, restoreDatabase
+    ], postgres.pgEnv);
+    runPg('pg_restore', [
+      '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
+      '--username', postgres.pgEnv.PGUSER, '--dbname', restoreDatabase,
+      '--no-owner', '--no-acl', '--exit-on-error', restoredDump
+    ], postgres.pgEnv);
+    const restoredProbe = runPg('psql', [
+      '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
+      '--username', postgres.pgEnv.PGUSER, '--dbname', restoreDatabase,
+      '--no-psqlrc', '--tuples-only', '--no-align',
+      '--command', "SELECT string_agg(id::text || ':' || payload, ',' ORDER BY id) FROM public.offhost_recovery_probe;"
+    ], postgres.pgEnv).trim();
+    assert.equal(restoredProbe, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
 
     const switched = storage.switchPreparedRestore(restoreRoot);
     assert.equal(switched.activeGeneration.startsWith('generations/restore-'), true);
@@ -262,7 +331,7 @@ async function main() {
       uploadedSchemaVersion: summary.offHostBackup.schemaVersion,
       remoteReadback: summary.offHostBackup.remoteReadback,
       remoteDownload: downloadSummary.offHostBackup.remoteReadback,
-      restoredDatabaseBytes: unpacked.stdout.length,
+      restoredDatabaseBytes: unpacked.stdout.length,\n      restoredDatabaseProbe: restoredProbe,
       restoredAttachmentEntries: 2,
       objectLock: 'NOT_TESTED',
       bucketVersioning: 'NOT_TESTED',
