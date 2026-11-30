@@ -274,6 +274,26 @@ async function copyRangeToFile(source, offset, bytes, destination, expectedSha25
     await fs.promises.rm(destination, { force: true });
     fail('BACKUP_RESTORE_FILE_DIGEST_MISMATCH');
   }
+  // The recovery journal must never become durable before every staged file's
+  // data and the generation's directory entries have reached stable storage.
+  const handle = await fs.promises.open(destination, 'r+');
+  try { await handle.sync(); } finally { await handle.close(); }
+}
+async function syncTreeDirectories(directory) {
+  const entries = await fs.promises.readdir(directory);
+  for (const name of entries) {
+    const target = path.join(directory, name);
+    const stat = await fs.promises.lstat(target);
+    if (stat.isSymbolicLink()) fail('BACKUP_RESTORE_STAGED_SYMLINK_REJECTED');
+    if (stat.isDirectory()) await syncTreeDirectories(target);
+    else if (!stat.isFile()) fail('BACKUP_RESTORE_STAGED_SPECIAL_FILE_REJECTED');
+    else {
+      const handle = await fs.promises.open(target, 'r+');
+      try { await handle.sync(); } finally { await handle.close(); }
+    }
+  }
+  const handle = await fs.promises.open(directory, 'r');
+  try { await handle.sync(); } finally { await handle.close(); }
 }
 async function stageFilesFromPlain(plainFile, parsed, root, recoveryMetadata) {
   const staging = storage.createStagingGeneration(root);
@@ -294,11 +314,27 @@ async function stageFilesFromPlain(plainFile, parsed, root, recoveryMetadata) {
       offset += entry.bytes;
     }
     if (offset !== parsed.totalLength) fail('BACKUP_BUNDLE_PAYLOAD_LENGTH_MISMATCH');
+    await syncTreeDirectories(staging.directory);
+    storage.syncDirectory(path.join(root, '.opscore', 'generations'));
     const encryptedSha = await sha256File(parsed.encryptedSource || plainFile);
     storage.registerPreparedRestore(root, staging.previousGeneration, staging.generationId, encryptedSha.sha256, recoveryMetadata);
     return { ...staging, bundleSha256: encryptedSha.sha256 };
   } catch (error) {
-    try { fs.rmSync(staging.directory, { recursive: true, force: true }); } catch {}
+    // A directory-fsync error can happen after the journal rename. Never delete
+    // a generation that an on-disk journal may already reference.
+    let journalOwnsGeneration = true;
+    try {
+      const journal = storage.readJournal(root);
+      journalOwnsGeneration = Boolean(journal && journal.targetGeneration === staging.generationId);
+    } catch {
+      journalOwnsGeneration = true;
+    }
+    if (!journalOwnsGeneration) {
+      try {
+        fs.rmSync(staging.directory, { recursive: true, force: true });
+        storage.syncDirectory(path.join(root, '.opscore', 'generations'));
+      } catch {}
+    }
     throw error;
   }
 }
