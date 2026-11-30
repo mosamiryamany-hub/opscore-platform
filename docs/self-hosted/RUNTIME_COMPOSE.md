@@ -33,6 +33,7 @@ Optional modes:
 ```bash
 ./install.sh --backup              # one authenticated AES-256-GCM DB+attachments bundle (50 GiB payload default cap)
 ./install.sh --restore backups/FILE.bundle.aesgcm --yes
+./install.sh --restore s3://bucket/key --yes   # download and verify off-host paired bundle first
 ./install.sh --recover-restore     # reconcile an interrupted paired restore (app remains fail-closed)
 ./install.sh --wipe --yes          # destroy containers and volumes (explicit confirmation required)
 ```
@@ -72,6 +73,8 @@ docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml up 
 curl -kfsS https://localhost/api/health
 ```
 
+**Off-host paired backup (optional):** configure `OPSC_OFFHOST_S3_PROVIDER`, `OPSC_OFFHOST_S3_BUCKET`, an HTTPS endpoint for non-AWS providers, `OPSC_OFFHOST_S3_RETENTION_DAYS`, `OPSC_OFFHOST_S3_OBJECT_LOCK_MODE`, and a dedicated writer key pair in `backend/.env.self-hosted`. Set `OPSC_OFFHOST_BACKUP_REQUIRED=true` to make the external copy mandatory. When any S3 destination setting is present, `./install.sh --backup` fails closed if the destination is incomplete or the upload/metadata/readback checks fail. The one-shot `backup-tools` maintenance image is the only Compose service that receives storage credentials and includes the pinned rclone client; app, migrator, and webhook-worker images do not. `--restore s3://bucket/key --yes` verifies the configured bucket/prefix, expected paired-bundle schema, checksum, retained Object Lock metadata, and full remote byte readback before starting the existing atomic DB+attachment restore. The downloaded encrypted artifact is retained under `backend/backups` for audit/retry. A loopback test or an unconfigured local backup is not an off-host recovery proof. Off-host copy is not scheduled by this command; no RPO/RTO or recovery-site certification is claimed.
+
 **Important:** `--env-file .env.self-hosted` is required because Compose interpolates the database passwords and ports before it starts services. The service-level `env_file` entries do not supply values for Compose-file interpolation. The generated server certificate is valid for the internal Compose DNS name `db`; the app and migrator verify it using the mounted CA certificate and `sslmode=verify-full`. Never disable database TLS in production mode.
 
 For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, point DNS to the host, expose TCP 80/443, and verify HTTPS with the buyer's trusted certificate chain (without `-k`).
@@ -87,7 +90,7 @@ For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, p
 
 - pgBackRest / independent PITR
 - Multi-node HA
-- Production backup scheduling, off-host retention, retention enforcement, and independently administered key custody; `--backup` emits one AES-256-GCM authenticated bundle but does not schedule or off-site that artifact
+- Scheduled backup execution, missed-backup alerting, lifecycle/retention governance outside the per-object lock, independently administered encryption-key custody, a customer-controlled external provider qualification, and a measured recovery-site drill/RPO/RTO. `--backup` can perform an on-demand paired off-host copy when configured, but it does not schedule itself.
 - Mobile store binaries
 - Licensed map/telephony providers
 - Full buyer handoff attestation
