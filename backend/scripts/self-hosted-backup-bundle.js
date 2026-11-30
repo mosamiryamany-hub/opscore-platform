@@ -369,7 +369,9 @@ async function unpack(env = process.env) {
     const recoveryMetadata = {
       databaseName: env.OPSC_RESTORE_DATABASE_NAME,
       stagingDatabaseName: env.OPSC_RESTORE_STAGING_DATABASE_NAME,
-      previousDatabaseName: env.OPSC_RESTORE_PREVIOUS_DATABASE_NAME
+      previousDatabaseName: env.OPSC_RESTORE_PREVIOUS_DATABASE_NAME,
+      appWasRunning: env.OPSC_RESTORE_PREVIOUS_APP_RUNNING === 'true',
+      webhookWorkerWasRunning: env.OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING === 'true'
     };
     const staged = await stageFilesFromPlain(plainFile, parsed, root, recoveryMetadata);
     const dbStart = parsed.dataOffset;
