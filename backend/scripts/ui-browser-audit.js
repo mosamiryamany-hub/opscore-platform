@@ -17,6 +17,7 @@ const viewports = [
   { name: 'desktop', width: 1440, height: 900 }
 ];
 const screenshotPages = new Set(['index.html', 'control-rooms.html', 'contact-center.html', 'contact-center-room.html']);
+const blockingAxeImpacts = new Set(['critical', 'serious']);
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -80,7 +81,7 @@ const screenshotPages = new Set(['index.html', 'control-rooms.html', 'contact-ce
         };
       });
       report.axe.push({ file, ...axe });
-      for (const violation of axe.violations.filter(v => v.impact === 'critical')) report.failures.push({ file, kind: 'axe-critical', violation: violation.id, nodes: violation.nodes });
+      for (const violation of axe.violations.filter(v => blockingAxeImpacts.has(v.impact))) report.failures.push({ file, kind: 'axe-blocking', impact: violation.impact, violation: violation.id, nodes: violation.nodes });
       if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
       await page.close();
     }
