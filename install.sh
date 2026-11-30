@@ -43,6 +43,13 @@ validate_env() {
     esac
     [ "${#VALUE}" -ge 32 ] || fail "$KEY must contain at least 32 characters"
   done
+  # A1 guard: the secrets file is Compose interpolation input ONLY. If any service
+  # regains `env_file:`, every role password reaches every service again.
+  if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
+    fail "docker-compose.self-hosted.yml still uses env_file; every role secret would reach every service"
+  fi
+  node scripts/assert-compose-secret-boundary.js docker-compose.self-hosted.yml .env.self-hosted \
+    || fail "compose secret boundary check failed (resolved model exposes a foreign role secret)"
   local DB
   DB="$(env_value POSTGRES_DB)"
   DB="${DB:-opscore}"
@@ -82,6 +89,15 @@ write_env() {
       -e "s/^OPSCORE_WORKER_PASSWORD=.*/OPSCORE_WORKER_PASSWORD=${WORKER}/" \
       .env.self-hosted
     log "generated .env.self-hosted with fresh secrets (0600). Back this file up offline."
+    cat > .env.app <<'APPENV'
+# Application-visible settings only. Role passwords stay in .env.self-hosted and
+# reach services solely through Compose interpolation of their own variables.
+OPSCORE_PUBLIC_HOST=localhost
+OPSC_EXPECTED_INSTANCES=1
+OPSC_PRODUCTION_HOLD=true
+APPENV
+    chmod 600 .env.app
+    log "generated .env.app with non-secret application settings (0600)."
   else
     log ".env.self-hosted exists; preserving configured secrets"
   fi

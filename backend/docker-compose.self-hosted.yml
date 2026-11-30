@@ -41,8 +41,6 @@ services:
       context: .
       dockerfile: docker/Dockerfile
     restart: "no"
-    env_file:
-      - ${OPSCORE_SELF_HOSTED_ENV_FILE:-.env.self-hosted}
     volumes:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
     environment:
@@ -57,6 +55,7 @@ services:
       OPSC_MIGRATION_EXPECTED_DATABASE: ${OPSC_MIGRATION_EXPECTED_DATABASE:-opscore}
       OPSC_MIGRATION_CONFIRM_DATABASE: ${OPSC_MIGRATION_CONFIRM_DATABASE}
       OPSC_MIGRATION_EXPECTED_OWNER_ROLE: ${OPSC_MIGRATION_EXPECTED_OWNER_ROLE:-opscore_migrator}
+      POSTGRES_DB: ${POSTGRES_DB:-opscore}
     depends_on:
       db:
         condition: service_healthy
@@ -69,8 +68,6 @@ services:
       context: .
       dockerfile: docker/Dockerfile
     restart: unless-stopped
-    env_file:
-      - ${OPSCORE_SELF_HOSTED_ENV_FILE:-.env.self-hosted}
     volumes:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
       # Attachments/evidence written through the local file provider must survive
@@ -87,6 +84,13 @@ services:
       OPSC_DATABASE_URL: "postgresql://opscore_runtime:${OPSCORE_RUNTIME_PASSWORD}@db:5432/${POSTGRES_DB:-opscore}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
       OPSC_PG_SSL_MODE: verify-full
       OPSC_PG_SSL_REJECT_UNAUTHORIZED: "true"
+      OPSC_TENANT_CONTEXT_KEY_JSON: ${OPSC_TENANT_CONTEXT_KEY_JSON:-}
+      OPSC_TENANT_CONTEXT_HMAC_KEY: ${OPSC_TENANT_CONTEXT_HMAC_KEY:-}
+      OPSC_TENANT_CONTEXT_KEY_ID: ${OPSC_TENANT_CONTEXT_KEY_ID:-}
+      OPSC_WEBHOOK_ENCRYPTION_KEY: ${OPSC_WEBHOOK_ENCRYPTION_KEY:-}
+      OPSCORE_PUBLIC_HOST: ${OPSCORE_PUBLIC_HOST:-localhost}
+      OPSC_EXPECTED_INSTANCES: ${OPSC_EXPECTED_INSTANCES:-1}
+      OPSC_PRODUCTION_HOLD: ${OPSC_PRODUCTION_HOLD:-true}
     depends_on:
       db:
         condition: service_healthy
@@ -109,8 +113,6 @@ services:
       context: .
       dockerfile: docker/Dockerfile
     restart: unless-stopped
-    env_file:
-      - ${OPSCORE_SELF_HOSTED_ENV_FILE:-.env.self-hosted}
     volumes:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
     environment:
