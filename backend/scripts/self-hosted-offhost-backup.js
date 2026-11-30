@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
-const { uploadEncryptedBackup } = require('./offhost-backup-s3');
+const { uploadEncryptedBackup, downloadEncryptedBackup } = require('./offhost-backup-s3');
 
 const BUNDLE_SCRIPT = path.join(__dirname, 'self-hosted-backup-bundle.js');
 const BUNDLE_SCHEMA = 'opscore.self-hosted-backup-bundle.v1';
@@ -136,12 +136,33 @@ function resolveArtifactName(value) {
 
 async function main() {
   const command = process.argv[2] || 'pack';
-  if (command !== 'pack') fail('OFFHOST_PAIRED_BUNDLE_COMMAND_INVALID');
+  if (!['pack', 'download'].includes(command)) fail('OFFHOST_PAIRED_BUNDLE_COMMAND_INVALID');
 
   const workspace = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-paired-offhost-'));
-  const bundleFile = path.join(workspace, resolveArtifactName(process.env.OPSC_OFFHOST_ARTIFACT_NAME));
   try {
     await fs.promises.chmod(workspace, 0o700);
+    if (command === 'download') {
+      const locator = process.argv[3] || '';
+      if (!locator) fail('OFFHOST_REMOTE_OBJECT_LOCATOR_REQUIRED');
+      const bundleFile = path.join(workspace, 'remote-paired-backup.bundle.aesgcm');
+      const remoteResult = await downloadEncryptedBackup(locator, {
+        outputFile: bundleFile,
+        schemaVersion: BUNDLE_SCHEMA
+      });
+      await pipeline(fs.createReadStream(bundleFile), process.stdout);
+      process.stderr.write(JSON.stringify({
+        status: 'PASS',
+        operation: 'DOWNLOAD',
+        schemaVersion: remoteResult.schemaVersion,
+        encryption: remoteResult.encryption,
+        bundleBytes: remoteResult.bytes,
+        bundleSha256: remoteResult.sha256,
+        offHostBackup: remoteResult
+      }) + '\\n');
+      return;
+    }
+
+    const bundleFile = path.join(workspace, resolveArtifactName(process.env.OPSC_OFFHOST_ARTIFACT_NAME));
     const { summary, stderr } = await runBundlePack(bundleFile, process.env, process.stdin);
     const offHostBackup = shouldUploadOffhost(process.env)
       ? await uploadEncryptedBackup(bundleFile, { schemaVersion: BUNDLE_SCHEMA })
@@ -167,12 +188,11 @@ async function main() {
       attachmentBytes: summary.fileBytes,
       totalPayloadBytes: summary.totalPayloadBytes,
       offHostBackup
-    }) + '\n');
+    }) + '\\n');
   } finally {
     await fs.promises.rm(workspace, { recursive: true, force: true });
   }
 }
-
 if (require.main === module) {
   main().catch(error => {
     process.stderr.write(JSON.stringify({
