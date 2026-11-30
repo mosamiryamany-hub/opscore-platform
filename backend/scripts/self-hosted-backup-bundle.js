@@ -599,7 +599,7 @@ async function pack(databaseInput, outputFile, env = process.env) {
       bundleBytes: encrypted.bytes,
       bundleSha256: encrypted.sha256,
       fullBundleAuthenticated: true
-    }) + '\\n');
+    }) + '\n');
   } finally {
     await workspace.cleanup();
   }
@@ -644,7 +644,7 @@ async function unpack(env = process.env) {
       fileBytes: parsed.header.files.totalBytes,
       totalPayloadBytes: parsed.header.database.bytes + parsed.header.files.totalBytes,
       configuredMaxTotalBytes: maximumBytes
-    }) + '\\n');
+    }) + '\n');
   } finally {
     await workspace.cleanup();
   }
