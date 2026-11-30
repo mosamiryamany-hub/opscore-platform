@@ -23,7 +23,12 @@ function run(command, input, root, key) {
       ...process.env,
       OPSC_FILES_VOLUME_ROOT: root,
       OPSC_REPOSITORY_PATH: path.join(root, '.opscore', 'active'),
-      OPSC_BACKUP_ENCRYPTION_KEY: key
+      OPSC_BACKUP_ENCRYPTION_KEY: key,
+      OPSC_RESTORE_DATABASE_NAME: 'opscore_test',
+      OPSC_RESTORE_STAGING_DATABASE_NAME: 'opscore_test_stage',
+      OPSC_RESTORE_PREVIOUS_DATABASE_NAME: 'opscore_test_before',
+      OPSC_RESTORE_PREVIOUS_APP_RUNNING: '0',
+      OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING: '0'
     }
   });
 }
