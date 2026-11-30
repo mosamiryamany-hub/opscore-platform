@@ -18,8 +18,14 @@ start_prior_writers() {
       compose stop app >/dev/null 2>&1 || true
       return 1
     fi
+  else
+    compose stop app >/dev/null 2>&1 || true
   fi
-  if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker >/dev/null || return 1; fi
+  if [ "$WORKER_STATE" = "1" ]; then
+    compose start webhook-worker >/dev/null || return 1
+  else
+    compose stop webhook-worker >/dev/null 2>&1 || true
+  fi
 }
 restore_database_rollback() {
   local DB="$1" STAGE_DB="$2" BACKUP_DB="$3"
