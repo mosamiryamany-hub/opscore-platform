@@ -216,6 +216,15 @@ function verifyObjectLock(metadata, expectedMode, startedAt, retentionDays) {
   return new Date(until).toISOString();
 }
 
+function verifyObjectLockNotExpired(metadata, expectedMode, now = Date.now()) {
+  const mode = String(metadata['object-lock-mode'] || '').toUpperCase();
+  const untilRaw = metadata['object-lock-retain-until-date'] || '';
+  const until = Date.parse(untilRaw);
+  if (mode !== expectedMode || !Number.isFinite(until)) fail('OFFHOST_OBJECT_LOCK_READBACK_FAILED');
+  if (until <= now) fail('OFFHOST_OBJECT_LOCK_RETENTION_EXPIRED');
+  return new Date(until).toISOString();
+}
+
 function computeSha256(filePath) {
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash('sha256');
@@ -548,7 +557,7 @@ async function downloadEncryptedBackup(locator, options = {}) {
       fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
     }
     const lockUntil = config.testMode ? null :
-      verifyObjectLock(stat.metadata, config.objectLockMode, Date.now(), config.retentionDays);
+      verifyObjectLockNotExpired(stat.metadata, config.objectLockMode, Date.now());
 
     await run(binary, ['--config', configPath, 'copyto', remote.remoteObject, outputFile, '--stats', '0'],
       childEnv, timeoutRaw, secretValues);
@@ -629,5 +638,6 @@ module.exports = {
   validateConfig,
   parseBoolean,
   validatePrefix,
-  verifyObjectLock
+  verifyObjectLock,
+  verifyObjectLockNotExpired
 };
