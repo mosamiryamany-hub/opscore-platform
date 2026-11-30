@@ -9,6 +9,7 @@ on:
       - "backend/scripts/apply-postgres-migrations.js"
       - "backend/docker/postgres-init/**"
       - "docs/self-hosted/**"
+      - "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md"
       - "tests/self-hosted-local-acceptance.sh"
       - "backend/scripts/self-hosted-*.js"
       - "backend/scripts/self-hosted-*.sh"
