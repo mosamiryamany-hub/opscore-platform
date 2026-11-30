@@ -125,119 +125,7 @@ verify_archive() {
   compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null
 }
 
-# Attachments written by the local file provider live in the app files volume.
-# PostgreSQL-provider attachments are already inside pg_dump, but the volume is
-# archived too so a backup is a complete recovery point for both providers.
-files_archive_for() {
-  printf '%s/opscore-files-%s.tar.gz' "$(dirname "$1")" "$(basename "$1" | sed -n 's/^opscore-\(.*\)\.dump$/\1/p')"
-}
-
-backup_files() {
-  local OUT="$1"
-  if ! compose exec -T app sh -c 'test -d /var/lib/opscore/files' >/dev/null 2>&1; then
-    rm -f "$OUT"
-    fail "app files volume is not mounted at /var/lib/opscore/files; refusing to record an incomplete backup"
-  fi
-  if ! compose exec -T app sh -c 'tar -czf - -C /var/lib/opscore files 2>/dev/null' > "$OUT"; then
-    rm -f "$OUT"
-    fail "attachment archive failed; no backup was retained"
-  fi
-  chmod 600 "$OUT"
-}
-
-backup() {
-  require_docker
-  validate_env
-  mkdir -p backups
-  local STAMP FILE FILES DB
-  STAMP="$(date -u +%Y%m%dT%H%M%S%N)"
-  FILE="backups/opscore-${STAMP}.dump"
-  DB="$(configured_db)"
-  if ! compose exec -T db pg_dump -U postgres -Fc -d "$DB" > "$FILE"; then
-    rm -f "$FILE"
-    fail "pg_dump failed; no backup was retained"
-  fi
-  chmod 600 "$FILE"
-  if ! verify_archive "$FILE"; then
-    rm -f "$FILE"
-    fail "backup verification failed (pg_restore rejected the copied archive)"
-  fi
-  FILES="$(files_archive_for "$FILE")"
-  backup_files "$FILES"
-  log "BACKUP_OK ${FILE} ($(wc -c < "$FILE") bytes)"
-  log "BACKUP_FILES_OK ${FILES} ($(wc -c < "$FILES") bytes)"
-}
-
-restore() {
-  require_docker
-  validate_env
-  local FILE="${1:-}" CONFIRM="${2:-}" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
-  [ "$CONFIRM" = "--yes" ] || fail "restore replaces database contents. Re-run: ./install.sh --restore FILE --yes"
-  [ -f "$FILE" ] || fail "restore file not found: $FILE"
-  DB="$(configured_db)"
-  verify_archive "$FILE" || fail "not a valid custom-format pg_dump archive"
-  log "creating verified pre-restore backup"
-  backup
-
-  STAMP="$(date -u +%Y%m%dT%H%M%S)"
-  PREFIX="${DB:0:20}"
-  STAGE_DB="${PREFIX}_restore_${STAMP}_$$"
-  BACKUP_DB="${PREFIX}_before_${STAMP}_$$"
-  EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname IN ('$STAGE_DB','$BACKUP_DB')")"
-  [ -z "$EXISTS" ] || fail "temporary restore/rollback database name already exists; retry"
-
-  log "restoring archive into isolated staging database $STAGE_DB"
-  compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"
-  RESTORE_CONTAINER_FILE="/tmp/opscore-restore-$(date +%s%N)-$(basename "$FILE")"
-  if ! compose cp "$FILE" "db:$RESTORE_CONTAINER_FILE" >/dev/null; then
-    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    fail "could not copy restore archive into DB container; original database was not changed"
-  fi
-  if ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" "$RESTORE_CONTAINER_FILE"; then
-    compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null 2>&1 || true
-    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    fail "staging restore failed; original database was not changed"
-  fi
-  compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null
-  if ! compose exec -T db psql -U postgres -d "$STAGE_DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
-    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    fail "staging database validation failed; original database was not changed"
-  fi
-
-  compose stop app
-  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
-  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
-  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null; then
-    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
-      compose start app >/dev/null 2>&1 || true
-      fail "database swap failed; original database restored; staging database $STAGE_DB retained"
-    fi
-    fail "database swap and automatic rollback failed; previous database remains $BACKUP_DB and app is stopped"
-  fi
-  if ! compose exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
-    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null &&
-       compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
-      compose start app >/dev/null 2>&1 || true
-      fail "post-swap validation failed; original database restored; failed restore retained as $STAGE_DB"
-    fi
-    fail "post-swap validation and automatic rollback failed; previous database remains $BACKUP_DB and app is stopped"
-  fi
-  compose start app
-  health_gate
-  local FILES
-  FILES="$(files_archive_for "$FILE" 2>/dev/null || true)"
-  if [ -z "${FILES:-}" ] || [ ! -f "$FILES" ] || [ ! -s "$FILES" ]; then
-    fail "ATTACHMENT_ARCHIVE_MISSING: no non-empty attachment archive for ${FILE}; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
-  fi
-  log "restoring attachment files from $FILES"
-  if ! compose exec -T app sh -c 'tar -xzf - -C /var/lib/opscore' < "$FILES"; then
-    fail "ATTACHMENT_RESTORE_FAILED: archive ${FILES} could not be extracted; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
-  fi
-  if ! compose exec -T app sh -c 'test -d /var/lib/opscore' >/dev/null 2>&1; then
-    fail "ATTACHMENT_VOLUME_UNVERIFIED: /var/lib/opscore is not readable after extraction; RESTORE_OK is withheld"
-  fi
-  log "RESTORE_OK ${FILE}; database and attachments both verified; previous database retained as ${BACKUP_DB}"
-}
+# Encrypted paired backup/restore hooks are loaded below health_gate().
 
 health_gate() {
   local HOST="${OPSCORE_PUBLIC_HOST:-$(env_value OPSCORE_PUBLIC_HOST)}" PORT="${CADDY_HTTPS_PORT:-$(env_value CADDY_HTTPS_PORT)}"
@@ -264,6 +152,8 @@ health_gate() {
   done
   fail "health gate did not pass within 120s — inspect: docker compose -f docker-compose.self-hosted.yml logs app"
 }
+
+source scripts/self-hosted-install-hooks.sh
 
 case "${1:-install}" in
   --wipe) shift; wipe "${1:-}" ;;
