@@ -215,7 +215,7 @@ async function main() {
       'OPSC_OFFHOST_S3_FORCE_PATH_STYLE'
     ].some(name => Boolean(process.env[name]));
     const offHostBackup = (offhostRequested || offhostConfigurationPresent)
-      ? await uploadEncryptedBackup(finalPath)
+      ? await uploadEncryptedBackup(finalPath, { schemaVersion: 'opscore.encrypted-postgres-backup.v1' })
       : { status: 'NOT_CONFIGURED', qualification: 'LOCAL_BACKUP_ONLY' };
     // Retain/prune local artifacts only after any configured off-host copy has
     // completed its object-lock metadata check and full remote byte readback.
