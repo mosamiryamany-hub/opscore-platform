@@ -16,7 +16,8 @@ start_prior_writers() {
   if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker >/dev/null; fi
 }
 backup_bundle_locked() {
-  local OUT="$1" DB="$2" TMP="$OUT.partial"
+  local OUT="$1" DB="$2" TMP
+  TMP="${OUT}.partial"
   compose build backup-tools >/dev/null
   rm -f "$TMP"
   umask 077
@@ -233,7 +234,7 @@ restore() (
 
   mkdir -p backups
   chmod 700 backups
-  PRE_RESTORE_FILE="backups/opscore-pre-restore-$STAMP-$$.bundle.aesgcm"
+  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore-$.bundle.aesgcm"
   backup_bundle_locked "$PRE_RESTORE_FILE" "$DB"
   log "PRE_RESTORE_BUNDLE_OK $PRE_RESTORE_FILE"
 
