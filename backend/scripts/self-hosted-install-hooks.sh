@@ -216,8 +216,7 @@ restore() (
 
       if [ "$ROLLBACK_OK" = "1" ] && [ "$JOURNAL_INFO" = "NO_RESTORE_PENDING" ]; then
         # No journal means the durable finalize/rollback commit point was crossed.
-        # A staging DB may still exist only when bundle authentication/restore failed
-        # before the recovery journal was published.
+        # Before that point, a bundle failure may have left only the staging DB.
         local STAGE_EXISTS
         STAGE_EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='$STAGE_DB'")" || ROLLBACK_OK=0
         if [ "$ROLLBACK_OK" = "1" ] && [ "$STAGE_EXISTS" = "1" ]; then
@@ -228,14 +227,52 @@ restore() (
           log "RESTORE_NO_PENDING_JOURNAL=true"
         fi
       elif [ "$ROLLBACK_OK" = "1" ]; then
-        PHASE="${JOURNAL_INFO%%  trap cleanup_restore EXIT
+        IFS=$'\t' read -r PHASE _ <<< "$JOURNAL_INFO"
+        case "$PHASE" in
+          PREPARED|SWITCHED)
+            compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null || ROLLBACK_OK=0
+            ;;
+          ROLLING_BACK) ;;
+          *) ROLLBACK_OK=0 ;;
+        esac
+        if [ "$ROLLBACK_OK" = "1" ]; then
+          if restore_database_rollback "$DB" "$STAGE_DB" "$BACKUP_DB"; then
+            if compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js rollback >/dev/null; then
+              log "RESTORE_ROLLBACK=PASS; previous database and previous attachment generation are active"
+              RESTORE_ACTIVE=0
+            else
+              ROLLBACK_OK=0
+            fi
+          else
+            ROLLBACK_OK=0
+          fi
+        fi
+      fi
+
+      if [ "$ROLLBACK_OK" != "1" ]; then
+        printf '[install:FAIL] RESTORE_ROLLBACK_FAILED; application and webhook worker remain stopped; the recovery journal is retained\n' >&2
+        RC=1
+      fi
+    fi
+
+    if [ "$RESTORE_ACTIVE" = "0" ]; then
+      if ! start_prior_writers "$APP_STATE" "$WORKER_STATE"; then
+        compose stop app >/dev/null 2>&1 || true
+        compose stop webhook-worker >/dev/null 2>&1 || true
+        printf '[install:FAIL] previous resource pair is restored but one or more prior services failed health/start checks\n' >&2
+        RC=1
+      fi
+    fi
+    exit "$RC"
+  }
+  trap cleanup_restore EXIT
 
   RESTORE_ACTIVE=1
   stop_writers "$APP_STATE" "$WORKER_STATE"
 
   mkdir -p backups
   chmod 700 backups
-  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore-$.bundle.aesgcm"
+  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore.bundle.aesgcm"
   backup_bundle_locked "$PRE_RESTORE_FILE" "$DB"
   log "PRE_RESTORE_BUNDLE_OK $PRE_RESTORE_FILE"
 
@@ -265,10 +302,8 @@ restore() (
     -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
     -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
-  DB_OLD_RENAMED=1
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
     -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null
-  DB_NEW_RENAMED=1
 
   compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
   compose start app
@@ -327,7 +362,7 @@ restore() (
 
   mkdir -p backups
   chmod 700 backups
-  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore-$.bundle.aesgcm"
+  PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore.bundle.aesgcm"
   backup_bundle_locked "$PRE_RESTORE_FILE" "$DB"
   log "PRE_RESTORE_BUNDLE_OK $PRE_RESTORE_FILE"
 
@@ -357,10 +392,8 @@ restore() (
     -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
     -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
-  DB_OLD_RENAMED=1
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
     -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null
-  DB_NEW_RENAMED=1
 
   compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
   compose start app
