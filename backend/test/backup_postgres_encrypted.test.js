@@ -46,7 +46,7 @@ test('a valid AES-GCM envelope with zero ciphertext payload is rejected as trunc
     const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
     const payload = Buffer.concat([cipher.update(Buffer.alloc(0)), cipher.final()]);
     const tag = cipher.getAuthTag();
-    fs.writeFileSync(encrypted, Buffer.concat([Buffer.from('OPSCORE-BACKUP-AESGCM-V1\\n', 'utf8'), nonce, payload, tag]), { mode: 0o600 });
+    fs.writeFileSync(encrypted, Buffer.concat([Buffer.from('OPSCORE-BACKUP-AESGCM-V1\n', 'utf8'), nonce, payload, tag]), { mode: 0o600 });
     await assert.rejects(() => decryptFile(encrypted, restored, key), /BACKUP_CIPHERTEXT_TRUNCATED/);
     assert.equal(fs.existsSync(restored), false, 'zero-payload ciphertext must not create plaintext');
   } finally {
