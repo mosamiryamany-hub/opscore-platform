@@ -11,7 +11,8 @@ const storage = require('../scripts/self-hosted-storage-layout');
 const {
   safeRelativePath,
   createWorkspace,
-  cleanupOrphanedWorkspaces
+  cleanupOrphanedWorkspaces,
+  copyFileLimited
 } = require('../scripts/self-hosted-backup-bundle');
 
 const script = path.join(__dirname, '../scripts/self-hosted-backup-bundle.js');
@@ -37,6 +38,54 @@ function run(command, input, root, key, extraEnv = {}) {
     }
   });
 }
+test('file-backed database input is streamed under the exact byte budget', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-file-input-limit-'));
+  const source = path.join(root, 'source.dump');
+  const output = path.join(root, 'copy.dump');
+  try {
+    fs.writeFileSync(source, Buffer.from('12345678'), { mode: 0o600 });
+    assert.equal(await copyFileLimited(source, output, 8, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED'), 8);
+    assert.deepEqual(fs.readFileSync(output), Buffer.from('12345678'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('file-backed database input aborts and removes partial output one byte over budget', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-file-input-overflow-'));
+  const source = path.join(root, 'source.dump');
+  const output = path.join(root, 'copy.dump');
+  try {
+    fs.writeFileSync(source, Buffer.from('123456789'), { mode: 0o600 });
+    await assert.rejects(
+      copyFileLimited(source, output, 8, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED'),
+      /BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED/
+    );
+    assert.equal(fs.existsSync(output), false, 'overflow must not leave a partial plaintext dump');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('file-backed database input rejects symlinks and hardlinks', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-file-input-links-'));
+  const source = path.join(root, 'source.dump');
+  const output = path.join(root, 'copy.dump');
+  const hardlink = path.join(root, 'hardlink.dump');
+  const symlink = path.join(root, 'symlink.dump');
+  try {
+    fs.writeFileSync(source, Buffer.from('database'), { mode: 0o600 });
+    fs.linkSync(source, hardlink);
+    fs.symlinkSync(source, symlink);
+    await assert.rejects(copyFileLimited(hardlink, output, 64, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED'),
+      /BACKUP_DUMP_UNREADABLE/);
+    await assert.rejects(copyFileLimited(symlink, output, 64, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED'));
+    assert.equal(fs.existsSync(output), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 function makeRoot() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-self-hosted-bundle-'));
   fs.mkdirSync(path.join(root, 'org-original'), { recursive: true, mode: 0o700 });
