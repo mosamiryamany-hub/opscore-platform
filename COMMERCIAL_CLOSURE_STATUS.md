@@ -70,3 +70,68 @@ The detailed source-level findings and required corrective plan are in [Self-Hos
 Package metadata remains `UNLICENSED`; `NO_LICENSE_GRANT_NOTICE.txt` controls. L1 internal use does not include resale; L2 resale/redistribution applies only in the forms stated in the accepted buyer-specific transaction terms. Third-party components remain under their own licenses and are not re-licensed by this package.
 
 **Final status: OPEN / HOLD.** A marketing conversation may describe the source candidate within these limits. Do not deliver or describe it as a qualified self-hosted production system until technical blockers, exact-artifact evidence, buyer acceptance and legal authority are resolved.
+
+
+---
+
+## Superseding evidence cut — 2026-11-30
+
+**Source baseline:** `main` at `dae046f7369e6c19888f56987289e2c2649b73a2` (verified from the repository commit history on 2026-11-30). This section supersedes earlier source-SHA and platform-state claims above where they conflict. Earlier sections remain historical evidence.
+
+### Current source and CI evidence
+
+- Current `main` is `dae046f7369e6c19888f56987289e2c2649b73a2`.
+- The exact-main check-run inventory contains **13 checks: 9 SUCCESS, 4 SKIPPED, 0 failures**. Successful jobs include `verify`, `vercel-source-verify`, `vercel-contract-verify`, isolated PostgreSQL/RLS/HTTP acceptance, the PostgreSQL 18 self-hosted fresh-Compose acceptance, and the three CodeQL language analyses. Production deployment, Neon Preview migration/HTTP acceptance, Production Neon PITR, and the PR-only digital-twin wrapper were skipped. These skips are not passes.
+- Main evidence is tied to runs `46431596086`, `46431596400`, and CodeQL run `46431596246`.
+
+### Reusable branch evidence — not merged into main
+
+**PR #581 — encrypted paired self-hosted backup and atomic restore**
+- State: OPEN / DRAFT / NOT MERGED.
+- Exact head: `472cedc11d3f7a2189f3760eddafe7e57b94a51f`; base: `dae046f7369e6c19888f56987289e2c2649b73a2`.
+- Exact-head checks: **18 total; 13 SUCCESS, 5 SKIPPED, 0 failures**. Successful checks include source verification, contract verification, CodeQL, isolated PostgreSQL acceptance, digital-twin PostgreSQL/PostGIS acceptance, fresh self-hosted Compose acceptance, local-runtime acceptance, and installer guards.
+- The local-runtime log records three interrupted-rollback recovery scenarios, each followed by `RESTORE_RECOVERY=PASS`; the run also reports real Compose install/health/backup/staged-restore/data-recovery success and disposable-resource cleanup.
+- The isolated PostgreSQL evidence reports a 346-route caller-bound tenant matrix, a 139-table logical restore, and a separate 67-route signed-tenant route-coverage artifact. These are disposable CI database results, not Production Neon or buyer-host certification.
+- The self-hosted Compose job also verifies fresh PostgreSQL startup, migration/role/RLS checks, the resolved service-secret boundary, webhook-worker DLQ smoke, health, and cleanup.
+- Scope exclusions remain: no customer VPS/buyer host, no Production deployment/database, no off-host backup, no independently administered key custody, and no external recovery-site drill.
+- Code review findings still open in the branch: `MAX_TOTAL_BYTES` is `Number.MAX_SAFE_INTEGER`; stdin and bundle streams do not have a practical configured total-size cap; authenticated plaintext is staged in a temporary file and cleanup is not guaranteed after SIGKILL. Keep #581 HOLD until these are addressed and reverified. The PR description itself still references older run labels and must be reconciled with the exact current run IDs before acceptance.
+
+**PR #582 — independent off-host backup gap**
+- State: OPEN / DRAFT / NOT MERGED.
+- Exact head: `c7d4cc94c019aff9f1d78c150a0ec6c2ab9842bc`; base: `dae046f7369e6c19888f56987289e2c2649b73a2`.
+- Exact-head checks: **16 total; 10 SUCCESS, 6 SKIPPED, 0 failures**. The self-hosted fresh-Compose job and deployment/Neon Preview/Production PITR jobs were skipped.
+- This is a report-only P0 finding. It does not implement an external backup destination, schedule, retention, read-back, or full external restore.
+
+**PR #580 — reject empty encrypted PostgreSQL artifacts**
+- State: OPEN / DRAFT / NOT MERGED; exact head `4b30dc272b929f3350c7f11fae48905b8b27faba`.
+- The diff adds non-empty/readable-file checks, rejects zero-ciphertext envelopes, and protects pre-existing outputs on exclusive-create collisions. It does not prove a full restore, off-host retention, or Production recovery. Its results are not part of `main`.
+
+**PR #579 — explicit release-attestation result semantics**
+- State: OPEN / DRAFT / NOT MERGED; exact head `e570865bc74b72e985462255ffcbc2850296e2e0`.
+- The diff correctly separates HMAC attestation verification from detached Sigstore verification; it explicitly leaves detached verification `NOT_VERIFIED`. It does not close the detached-signature verification requirement and is not part of `main`.
+
+### Live Vercel evidence
+
+- The accessible Vercel project record is `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`, with `live=false` and an empty project-domain list.
+- Its latest Production-target deployment is `dpl_21f7hvYvYk3hCnZBuE5kJxMTAJTW`, state `READY`, but its Git source SHA is `1c02a995952462637f7c3f0147dd4f945a9c2178`, not current `main`. Git comparison shows current `main` is 10 commits ahead of that deployed SHA.
+- That deployment reports an empty alias list. READY is a build/deployment state; it is not proof that the current source is serving the production domain.
+- Access to the previously referenced `fiber-nexus` team scope was denied/not resolvable through the current Vercel connection. Therefore custom-domain routing and the full historical team/project binding remain unverified in this evidence cut.
+
+### Live Neon evidence
+
+- Production project: `opscore-production` / `summer-leaf-18448271`, PostgreSQL 18, organization plan `free_v3`, history retention **21,600 seconds (6 hours)**.
+- Default Production branch: `br-proud-salad-bcshhdap` (`main`), READY, PRIMARY, DEFAULT, but `protected=false`.
+- Automatic snapshot schedule on that branch: **empty**.
+- One manual snapshot is listed: `snap-aged-thunder-bcsxc1a5`, created 2026-11-19. This is not scheduled off-host backup evidence.
+- Nine Production project branches were visible, including restore/PITR/GIS acceptance artefacts. Their existence is useful evidence of prior recovery and feature work, but branch presence alone does not establish a successful, parity-checked Production restore.
+- No Production database was modified during this inspection.
+
+### Closure-register integrity and decision
+
+- The 242-item ledger currently in `main` was generated against `10108717133b834d10f8a3457dc5b0c701e6ad7c`, not the current `dae046f7369e6c19888f56987289e2c2649b73a2`. Its recorded counts (2 CLOSED / 23 PARTIAL / 150 OPEN / 67 BLOCKED) are therefore a **historical evidence cut**, not a newly reconciled current-main scoreboard.
+- The repository's Phase-0 matrix also names an earlier evidence head (`579463562e6d2b56ae031f569575d2ada621e0bc)); the 546-branch inventory and 32-PR inventory were captured at the earlier Phase-0 cut and must be refreshed before being treated as current.
+- `COMMERCIAL_CLOSURE_STATUS.md` previously identified an older 2026-11-25 source SHA; `COMMERCIAL_CLOSURE_GATE_RESULT.json` is dated 2026-11-02. Neither is a current-head commercial attestation.
+- Do **not** promote the old 2/242 count as a current result, and do not increase the CLOSED count from branch-only tests. Rebuild the 242-item evidence mapping against one frozen current-main SHA before issuing a new scoreboard.
+- Current commercial disposition remains **OPEN / HOLD — NOT COMMERCIALLY CLOSED**. No Production certification, buyer-host acceptance, independent off-host recovery, legal rights grant, or distribution authorization is established by this evidence cut.
+
+**Safety boundary:** This evidence refresh is documentation-only. No merge, Production deployment, Production database mutation, Vercel promotion, Neon branch mutation, or release/distribution authorization was performed.
