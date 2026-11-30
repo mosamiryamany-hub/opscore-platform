@@ -126,12 +126,20 @@ function runBundlePack(outputFile, env = process.env, input = process.stdin) {
   });
 }
 
+function resolveArtifactName(value) {
+  const name = String(value || 'opscore-paired-backup.bundle.aesgcm');
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(name) || name.startsWith('.')) {
+    fail('OFFHOST_PAIRED_ARTIFACT_NAME_INVALID');
+  }
+  return name;
+}
+
 async function main() {
   const command = process.argv[2] || 'pack';
   if (command !== 'pack') fail('OFFHOST_PAIRED_BUNDLE_COMMAND_INVALID');
 
   const workspace = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-paired-offhost-'));
-  const bundleFile = path.join(workspace, 'paired-backup.bundle.aesgcm');
+  const bundleFile = path.join(workspace, resolveArtifactName(process.env.OPSC_OFFHOST_ARTIFACT_NAME));
   try {
     await fs.promises.chmod(workspace, 0o700);
     const { summary, stderr } = await runBundlePack(bundleFile, process.env, process.stdin);
@@ -178,6 +186,7 @@ if (require.main === module) {
 module.exports = {
   BUNDLE_SCHEMA,
   OFFHOST_CONFIG_KEYS,
+  resolveArtifactName,
   hasOffhostConfiguration,
   main,
   parseBackupRequired,
