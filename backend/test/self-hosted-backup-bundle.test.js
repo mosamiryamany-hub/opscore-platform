@@ -151,3 +151,58 @@ test('bundle creation refuses symlinks and special entries in the active attachm
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('rollback intent is durable and keeps app startup fail-closed until both resources are restored', () => {
+  const root = makeRoot();
+  try {
+    const staged = storage.createStagingGeneration(root);
+    fs.writeFileSync(path.join(staged.directory, 'replacement.txt'), 'candidate files');
+    const bundleSha256 = crypto.createHash('sha256').update('bundle').digest('hex');
+    storage.registerPreparedRestore(root, staged.previousGeneration, staged.generationId, bundleSha256, {
+      databaseName: 'opscore_test',
+      stagingDatabaseName: 'opscore_test_stage',
+      previousDatabaseName: 'opscore_test_before',
+      appWasRunning: true,
+      webhookWorkerWasRunning: false
+    });
+    storage.switchPreparedRestore(root);
+    const marked = storage.markRollbackRestore(root);
+    assert.equal(marked.phase, 'ROLLING_BACK');
+    assert.equal(storage.readJournal(root).phase, 'ROLLING_BACK');
+    assert.throws(() => storage.assertReady(root), /SELF_HOSTED_RESTORE_RECOVERY_REQUIRED/);
+
+    const rolledBack = storage.rollbackRestore(root);
+    assert.equal(rolledBack.status, 'ROLLED_BACK');
+    assert.equal(storage.currentTarget(root), staged.previousGeneration);
+    assert.equal(storage.readJournal(root), null);
+    assert.equal(fs.existsSync(path.join(root, '.opscore', staged.generationId)), false);
+    assert.equal(fs.existsSync(path.join(root, '.opscore', staged.previousGeneration, 'org-original', 'existing.txt')), true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('rollback intent can be marked idempotently after a crash during compensation', () => {
+  const root = makeRoot();
+  try {
+    const staged = storage.createStagingGeneration(root);
+    fs.writeFileSync(path.join(staged.directory, 'replacement.txt'), 'candidate files');
+    storage.registerPreparedRestore(root, staged.previousGeneration, staged.generationId,
+      crypto.createHash('sha256').update('bundle-2').digest('hex'), {
+        databaseName: 'opscore_test',
+        stagingDatabaseName: 'opscore_test_stage',
+        previousDatabaseName: 'opscore_test_before',
+        appWasRunning: false,
+        webhookWorkerWasRunning: true
+      });
+    const first = storage.markRollbackRestore(root);
+    const second = storage.markRollbackRestore(root);
+    assert.equal(first.status, 'ROLLBACK_MARKED');
+    assert.equal(second.status, 'ROLLBACK_ALREADY_MARKED');
+    const recovered = storage.rollbackRestore(root);
+    assert.equal(recovered.status, 'ROLLED_BACK');
+    assert.equal(storage.readJournal(root), null);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
