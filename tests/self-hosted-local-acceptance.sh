@@ -194,4 +194,57 @@ RECOVERY_JOURNAL="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scri
 RECOVERY_DB_RESIDUE="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
   "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE','$RECOVERY_BACKUP');")"
 [ "$RECOVERY_DB_RESIDUE" = "0" ] || { echo "recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE)" >&2; exit 1; }
+
+# Second retry boundary: the old DB is already live again, while its journal and
+# candidate staging DB still exist. Recovery must recognize this as an idempotent
+# post-DB-rollback state and finish the attachment-pointer rollback.
+echo "[acceptance] recovery fault injection: retry after previous DB rename completed"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (4, 'live-before-second-recovery');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "live-before-second-recovery" > /var/lib/opscore/files/.opscore/active/recovery-second-attachment.txt'
+RECOVERY_STAMP_2="$(date -u +%s)"
+RECOVERY_STAGE_2="${DB:0:20}_fault2_stage_${RECOVERY_STAMP_2}"
+RECOVERY_BACKUP_2="${DB:0:20}_fault2_before_${RECOVERY_STAMP_2}"
+"${COMPOSE[@]}" stop app webhook-worker >/dev/null
+"${COMPOSE[@]}" exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$RECOVERY_STAGE_2"
+if ! cat "$FILES_BUNDLE" |
+     "${COMPOSE[@]}" run --rm --no-deps -T \
+       -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
+       -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$RECOVERY_STAGE_2" \
+       -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$RECOVERY_BACKUP_2" \
+       -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=1" \
+       -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=0" \
+       backup-tools node scripts/self-hosted-backup-bundle.js unpack |
+     "${COMPOSE[@]}" exec -T db pg_restore -U postgres -d "$RECOVERY_STAGE_2"; then
+  echo "second fault-injection bundle could not be staged" >&2
+  exit 1
+fi
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_BACKUP_2\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_STAGE_2\" RENAME TO \"$DB\";" >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
+# Replay the first two compensating database renames, then simulate process death
+# before deleting the stage DB and restoring the previous attachment generation.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_STAGE_2\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_BACKUP_2\" RENAME TO \"$DB\";" >/dev/null
+if "${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null 2>&1; then
+  echo "application storage gate accepted the post-DB-rollback ROLLING_BACK journal" >&2
+  exit 1
+fi
+./../install.sh --recover-restore
+RECOVERED_SECOND_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='live-before-second-recovery';")"
+[ "$RECOVERED_SECOND_MARKER" = "1" ] || { echo "retry lost pre-restore DB after the old DB was already restored" >&2; exit 1; }
+RECOVERED_SECOND_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-second-attachment.txt' | tr -d '\r')"
+[ "$RECOVERED_SECOND_ATTACHMENT" = "live-before-second-recovery" ] || { echo "retry did not restore the previous attachment generation at the second boundary" >&2; exit 1; }
+RECOVERY_JOURNAL_2="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
+[ "$RECOVERY_JOURNAL_2" = "NO_RESTORE_PENDING" ] || { echo "second recovery journal remains pending" >&2; exit 1; }
+RECOVERY_DB_RESIDUE_2="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_2','$RECOVERY_BACKUP_2');")"
+[ "$RECOVERY_DB_RESIDUE_2" = "0" ] || { echo "second recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_2)" >&2; exit 1; }
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
