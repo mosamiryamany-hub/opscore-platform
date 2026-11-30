@@ -69,6 +69,7 @@ test('resolved services with a clean boundary are accepted (positive fixture)', 
     migrate: { OPSC_MIGRATION_DATABASE_URL: 'postgresql://opscore_migrator:migratorsecretvalue@db:5432/opscore' },
     app: { OPSC_DATABASE_URL: 'postgresql://opscore_runtime:runtimesecretvalue@db:5432/opscore' },
     'webhook-worker': { DATABASE_URL: 'postgresql://opscore_worker:workersecretvalue@db:5432/opscore' },
+    'backup-tools': { OPSC_BACKUP_ENCRYPTION_KEY: 'dedicated-backup-key-material-32-bytes' },
     caddy: { OPSCORE_PUBLIC_HOST: 'localhost' }
   };
   const secrets = {
@@ -112,5 +113,16 @@ test('the real compose configuration resolves to a compliant boundary', (t) => {
   assert.equal(report.status, 'PASS');
   const appEntry = report.servicesScanned.find((s) => s.service === 'app');
   assert.ok(appEntry, 'app must be present in the resolved model');
-  assert.equal(appEntry.forbiddenKeysChecked, 3);
+  assert.equal(appEntry.forbiddenKeysChecked, 4);
+});
+test('backup encryption key is isolated to the maintenance-only backup-tools service (negative fixture)', () => {
+  const services = {
+    app: { OPSC_BACKUP_ENCRYPTION_KEY: 'backup-secret-value-32-bytes' },
+    'backup-tools': { OPSC_BACKUP_ENCRYPTION_KEY: 'backup-secret-value-32-bytes' }
+  };
+  const result = evaluateResolvedServices(services, {
+    OPSC_BACKUP_ENCRYPTION_KEY: 'backup-secret-value-32-bytes'
+  });
+  assert.equal(result.ok, false);
+  assert.ok(result.violations.some(v => v.service === 'app' && v.key === 'OPSC_BACKUP_ENCRYPTION_KEY'));
 });
