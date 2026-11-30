@@ -20,7 +20,8 @@ import urllib.request
 from pathlib import Path
 
 PROJECT_ID = "sweet-union-58466913"
-PARENT_BRANCH_ID = "br-solitary-band-bbczy982"
+PARENT_BRANCH_ID = "br-muddy-pine-bbrexgxx"
+PARENT_BRANCH_NAME = "acceptance-clean-security-2026-11-22"
 DATABASE_NAME = "opscore_acceptance"
 RUNTIME_ROLE = "opscore_runtime"
 CLEANUP_ROLE = "neondb_owner"
@@ -174,7 +175,7 @@ def write_metadata(branch_id: str, branch_name: str):
 def setup():
     branches = list_branches()
     primary = [item for item in branches if item.get("id") == PARENT_BRANCH_ID]
-    if len(primary) != 1 or not str(primary[0].get("name") or "").startswith("acceptance/"):
+    if len(primary) != 1 or str(primary[0].get("name") or "") != PARENT_BRANCH_NAME:
         raise RuntimeError("ACCEPTANCE_PARENT_BRANCH_IDENTITY_INVALID")
     if primary[0].get("primary") or primary[0].get("default"):
         raise RuntimeError("ACCEPTANCE_PARENT_MUST_NOT_BE_PRODUCTION_OR_DEFAULT")
@@ -258,6 +259,13 @@ def setup():
         "OPSC_PG_SSL_MODE": "require",
         "OPSC_EXPECTED_INSTANCES": "1",
     }
+    # Register generated credentials with the runner before they enter GITHUB_ENV.
+    # This prevents later Actions step environment summaries from exposing them.
+    for secret_value in (test_hmac_key, runtime_uri, cleanup_uri):
+        if not secret_value or "\\n" in secret_value or "\\r" in secret_value:
+            raise RuntimeError("CI_SECRET_MASK_VALUE_INVALID")
+        print("::add-mask::" + secret_value, flush=True)
+
     with open(github_env, "a", encoding="utf-8") as handle:
         for key, value in values.items():
             if "\n" in value or "\r" in value:
