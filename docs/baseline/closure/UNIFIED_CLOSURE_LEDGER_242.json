@@ -1,11 +1,11 @@
 {
-  "main": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
+  "main": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "generatedAt": "2026-11-30T12:46:32.324373+00:00",
   "counts": {
-    "CLOSED": 2,
+    "CLOSED": 3,
     "PARTIAL": 23,
     "OPEN": 150,
-    "BLOCKED": 67,
+    "BLOCKED": 66,
     "total": 242
   },
   "items": [
@@ -370,8 +370,8 @@
       "id": 52,
       "section": 4,
       "title": "Reject empty plaintext/ciphertext",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "PR #580 merged to main at c9b3a5cc21990997cfa89a1e8625bb0a1170d076. Exact PR head 4b30dc272b929f3350c7f11fae48905b8b27faba: OpsCore CI run 46439991155 verify=success (Encrypted PostgreSQL backup format and safety tests step=success); Vercel source/contract run 46439991266=success. Regression tests cover empty/unreadable plaintext, zero-ciphertext AES-GCM envelope, tamper/wrong key rejection, and exclusive-output collision preservation. Scope is rejection boundary only; no full restore/off-host/DR closure."
     },
     {
       "id": 53,
@@ -1398,7 +1398,7 @@
     {
       "id": 199,
       "section": 12,
-      "title": "Commit\u2192build\u2192artifact\u2192deploy chain",
+      "title": "Commit→build→artifact→deploy chain",
       "status": "OPEN",
       "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
     },
@@ -1468,7 +1468,7 @@
     {
       "id": 209,
       "section": 13,
-      "title": "Vercel domain\u2194commit binding",
+      "title": "Vercel domain↔commit binding",
       "status": "OPEN",
       "evidence": ""
     },
@@ -1703,5 +1703,6 @@
       "status": "OPEN",
       "evidence": ""
     }
-  ]
+  ],
+  "reconciledAt": "2026-11-30"
 }
