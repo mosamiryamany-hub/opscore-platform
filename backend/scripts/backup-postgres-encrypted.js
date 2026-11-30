@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { Transform } = require('node:stream');
 const { spawn } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
+const { uploadEncryptedBackup } = require('./offhost-backup-s3');
 
 const MAGIC = Buffer.from('OPSCORE-BACKUP-AESGCM-V1\n', 'utf8');
 const KEY_ENV = 'OPSC_BACKUP_ENCRYPTION_KEY';
@@ -186,6 +187,21 @@ async function main() {
     const digest = await sha256File(tempPath);
     await fs.promises.link(tempPath, finalPath);
     await fs.promises.unlink(tempPath);
+    const artifactBytes = (await fs.promises.stat(finalPath)).size;
+    const offhostRequested = ['1', 'true', 'yes'].includes(String(process.env.OPSC_OFFHOST_BACKUP_REQUIRED || '').toLowerCase());
+    const offhostConfigurationPresent = [
+      'OPSC_OFFHOST_S3_BUCKET',
+      'OPSC_OFFHOST_S3_ENDPOINT',
+      'OPSC_OFFHOST_S3_ACCESS_KEY_ID',
+      'OPSC_OFFHOST_S3_SECRET_ACCESS_KEY',
+      'OPSC_OFFHOST_S3_USE_ENV_AUTH',
+      'OPSC_OFFHOST_S3_OBJECT_LOCK_MODE'
+    ].some(name => Boolean(process.env[name]));
+    const offHostBackup = (offhostRequested || offhostConfigurationPresent)
+      ? await uploadEncryptedBackup(finalPath)
+      : { status: 'NOT_CONFIGURED', qualification: 'LOCAL_BACKUP_ONLY' };
+    // Retain/prune local artifacts only after any configured off-host copy has
+    // completed its object-lock metadata check and full remote byte readback.
     const now = Date.now();
     for (const name of await fs.promises.readdir(outputDir)) {
       if (!/^opscore-.*\.pgdump\.aesgcm$/.test(name)) continue;
@@ -197,12 +213,13 @@ async function main() {
       schemaVersion: 'opscore.encrypted-postgres-backup.v1',
       status: 'PASS',
       file: path.basename(finalPath),
-      bytes: (await fs.promises.stat(finalPath)).size,
+      bytes: artifactBytes,
       sha256: digest,
       encryption: 'AES-256-GCM',
       restoreListValidation: 'PASS',
+      offHostBackup,
       retentionDays: retention,
-      warning: 'pg_restore --list validates archive readability, not a full database restore. Perform scheduled isolated restore drills.'
+      warning: 'pg_restore --list validates archive readability, not a full database restore. Perform scheduled isolated restore drills; NOT_CONFIGURED means this run is local-only.'
     }, null, 2) + '\n');
   } finally {
     await fs.promises.rm(work, { recursive: true, force: true });
