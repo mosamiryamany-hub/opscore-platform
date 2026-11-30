@@ -132,11 +132,14 @@ function copyTree(source, destination) {
     for (const name of fs.readdirSync(source).sort()) {
       copyTree(path.join(source, name), path.join(destination, name));
     }
+    syncDirectory(destination);
     return;
   }
   if (!stat.isFile() || stat.nlink > 1) fail('SELF_HOSTED_STORAGE_LEGACY_SPECIAL_FILE_REJECTED');
   fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
   fs.chmodSync(destination, 0o600);
+  const fd = fs.openSync(destination, 'r+');
+  try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
 }
 function ensureLayout(root = rootPath()) {
   fs.mkdirSync(root, { recursive: true, mode: 0o700 });
@@ -168,6 +171,8 @@ function ensureLayout(root = rootPath()) {
   const legacyNames = fs.readdirSync(root).filter(name => name !== '.opscore').sort();
   try {
     for (const name of legacyNames) copyTree(path.join(root, name), path.join(generation, name));
+    syncDirectory(generation);
+    syncDirectory(generations);
     const relative = 'generations/' + generationId;
     // Keep the original root intact. The complete copied generation is published
     // through one pointer rename, avoiding partial legacy-file moves after a crash.
@@ -287,6 +292,7 @@ function rollbackRestore(root = rootPath()) {
   // retained pre-restore recovery point. Remove it only after the old pointer
   // is restored and the journal is gone.
   fs.rmSync(path.join(root, '.opscore', journal.targetGeneration), { recursive: true, force: true });
+  syncDirectory(path.join(root, '.opscore', 'generations'));
   return { status: 'ROLLED_BACK', activeGeneration: journal.previousGeneration, failedGeneration: journal.targetGeneration };
 }
 function finalizeRestore(root = rootPath()) {
