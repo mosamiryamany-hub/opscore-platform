@@ -123,6 +123,7 @@ function validateConfig(env = process.env) {
   if (useEnvAuth && (provider !== 'AWS' || hasAccessKey || hasSecretKey)) {
     fail('OFFHOST_ENV_AUTH_CONFIGURATION_INVALID');
   }
+  if (useEnvAuth && sessionToken) fail('OFFHOST_SESSION_TOKEN_WITH_ENV_AUTH_INVALID');
   if (!useEnvAuth && !hasAccessKey) fail('OFFHOST_S3_CREDENTIALS_REQUIRED');
   if (sessionToken && !hasAccessKey && !useEnvAuth) fail('OFFHOST_SESSION_TOKEN_WITHOUT_AUTH');
 
