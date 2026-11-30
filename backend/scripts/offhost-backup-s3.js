@@ -411,7 +411,7 @@ async function uploadEncryptedBackup(filePath, options = {}) {
     );
     const stat = parseRemoteStat(statResult.stdout);
     if (stat.size !== fileInfo.size) fail('OFFHOST_REMOTE_SIZE_MISMATCH');
-    if (stat.metadata['opscore-sha256'] !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
+    if (stat.metadata['opscore-sha256'] !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH:' + JSON.stringify({ expected: initialHash, actual: stat.metadata['opscore-sha256'] || null, metadataKeys: Object.keys(stat.metadata).sort() }));
     if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
       fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
     }
