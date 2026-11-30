@@ -1,52 +1,65 @@
 #!/usr/bin/env bash
-# Negative guard for the self-hosted restore path.
-# Defect this locks out: `restore` printed RESTORE_OK (exit 0) even when the
-# attachments archive was missing, empty, or failed to extract — reporting a
-# successful restore of data that was never restored.
+# Acceptance contract for the encrypted, paired self-hosted recovery path.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$ROOT/install.sh"
-[ -f "$SRC" ] || { echo "FAIL install.sh missing"; exit 1; }
+INSTALL="$ROOT/install.sh"
+HOOKS="$ROOT/backend/scripts/self-hosted-install-hooks.sh"
+LAYOUT="$ROOT/backend/scripts/self-hosted-storage-layout.js"
+BUNDLE="$ROOT/backend/scripts/self-hosted-backup-bundle.js"
+COMPOSE="$ROOT/backend/docker-compose.self-hosted.yml"
+DOCKERFILE="$ROOT/backend/docker/Dockerfile"
 
-# Extract the function that owns RESTORE_OK (from its definition line to the closing brace).
-FN="$(awk '
-  BEGIN{ depth=0; started=0 }
-  !started && /^[A-Za-z_][A-Za-z0-9_]*\(\) *\{/ { name=$0; buf=""; started=0; collecting=1; buf=$0"\n"; collecting=1; started=0; next }
-  collecting { buf=buf $0"\n" }
-  { }
-' "$SRC" | head -0)"
-
-mapfile -t LINES < "$SRC"
-OK_IDX=-1; DEF_IDX=-1
-for i in "${!LINES[@]}"; do
-  if [ "$OK_IDX" -lt 0 ] && grep -q 'log "RESTORE_OK' <<<"${LINES[$i]}"; then OK_IDX=$i; fi
+for file in "$INSTALL" "$HOOKS" "$LAYOUT" "$BUNDLE" "$COMPOSE" "$DOCKERFILE"; do
+  [ -f "$file" ] || { echo "FAIL missing $file"; exit 1; }
 done
-[ "$OK_IDX" -ge 0 ] || { echo "FAIL RESTORE_OK emission not found"; exit 1; }
-# walk back to the owning function definition
-for ((i=OK_IDX; i>=0; i--)); do
-  if grep -qE '^[A-Za-z_][A-Za-z0-9_]*\(\) *\{' <<<"${LINES[$i]}"; then DEF_IDX=$i; break; fi
+fail(){ echo "FAIL $1" >&2; exit 1; }
+
+grep -q 'source scripts/self-hosted-install-hooks.sh' "$INSTALL" || fail "installer does not load encrypted recovery hooks"
+grep -q 'OPSC_BACKUP_ENCRYPTION_KEY' "$INSTALL" || fail "installer does not validate a dedicated backup key"
+grep -q 'OPSC_BACKUP_ENCRYPTION_KEY' "$COMPOSE" || fail "maintenance service does not receive backup key"
+grep -q 'profiles: \["maintenance"\]' "$COMPOSE" || fail "backup tools are not isolated behind maintenance profile"
+grep -q 'opscore-app-files:/var/lib/opscore/files' "$COMPOSE" || fail "named attachment volume missing"
+grep -q '/var/lib/opscore/files/.opscore/active' "$COMPOSE" || fail "app does not use the generation pointer"
+grep -q 'self-hosted-storage-layout.js assert-ready' "$DOCKERFILE" || fail "application does not fail closed on an unresolved restore journal"
+grep -q 'self-hosted-storage-layout.js assert-ready' "$COMPOSE" || fail "webhook worker does not fail closed on an unresolved restore journal"
+
+# Backup must stop writers, stream pg_dump through the bundle encryptor, and publish
+# one authenticated artifact only after the encrypted output is non-empty.
+grep -q 'stop_writers "$APP_STATE" "$WORKER_STATE"' "$HOOKS" || fail "backup/restore does not quiesce app and worker"
+grep -q 'pg_dump -U postgres -Fc' "$HOOKS" || fail "PostgreSQL custom archive generation missing"
+grep -q 'self-hosted-backup-bundle.js pack' "$HOOKS" || fail "backup does not use authenticated bundle packer"
+grep -q 'AES-256-GCM' "$HOOKS" || fail "backup encryption contract not declared"
+grep -q 'BACKUP_BUNDLE_EMPTY' "$HOOKS" || fail "empty recovery artifact is not rejected"
+
+# Restore ordering is critical: authenticate and stage all files + DB first, then
+# swap DB, atomically switch the active file-generation symlink, health-check,
+# and only then finalize/clear the recovery journal.
+unpack_line="$(grep -n 'self-hosted-backup-bundle.js unpack' "$HOOKS" | cut -d: -f1)"
+db_swap_line="$(grep -n 'ALTER DATABASE.*RENAME TO.*BACKUP_DB' "$HOOKS" | cut -d: -f1)"
+file_switch_line="$(grep -n 'self-hosted-storage-layout.js switch' "$HOOKS" | cut -d: -f1)"
+health_line="$(grep -n 'health_gate' "$HOOKS" | tail -n1 | cut -d: -f1)"
+finalize_line="$(grep -n 'self-hosted-storage-layout.js finalize' "$HOOKS" | cut -d: -f1)"
+success_line="$(grep -n 'log "RESTORE_OK' "$HOOKS" | cut -d: -f1)"
+for value in "$unpack_line" "$db_swap_line" "$file_switch_line" "$health_line" "$finalize_line" "$success_line"; do
+  [ -n "$value" ] || fail "restore phase missing"
 done
-[ "$DEF_IDX" -ge 0 ] || { echo "FAIL owning function not found"; exit 1; }
-BODY="$(printf '%s\n' "${LINES[@]:DEF_IDX:OK_IDX-DEF_IDX+1}")"
+[ "$unpack_line" -lt "$db_swap_line" ] || fail "bundle was not staged before database swap"
+[ "$db_swap_line" -lt "$file_switch_line" ] || fail "files switched before database rename"
+[ "$file_switch_line" -lt "$health_line" ] || fail "health gate ran before the paired file switch"
+[ "$health_line" -lt "$finalize_line" ] || fail "restore journal finalized before health gate"
+[ "$finalize_line" -lt "$success_line" ] || fail "RESTORE_OK emitted before restore finalization"
 
-fail(){ echo "FAIL $1"; exit 1; }
+grep -q 'RESTORE_ROLLBACK_FAILED' "$HOOKS" || fail "rollback failure state is not distinguished"
+grep -q 'restore-journal' "$LAYOUT" || grep -q 'JOURNAL_SCHEMA' "$LAYOUT" || fail "durable restore journal missing"
+grep -q 'PREPARED' "$LAYOUT" || fail "prepared state missing"
+grep -q 'SWITCHED' "$LAYOUT" || fail "switched state missing"
+grep -q 'renameSync(temp, active)' "$LAYOUT" || fail "active generation switch is not atomic rename"
+grep -q 'BACKUP_FILES_SYMLINK_REJECTED' "$BUNDLE" || fail "archive creation does not reject symbolic links"
+grep -q 'BACKUP_BUNDLE_PATH_INVALID' "$BUNDLE" || fail "restore path traversal validation missing"
+grep -q 'BACKUP_AUTHENTICATION_FAILED' "$BUNDLE" || grep -q 'setAuthTag' "$BUNDLE" || fail "authenticated decryption contract missing"
 
-# 1. RESTORE_OK must not be reachable unconditionally after a swallowed tar failure.
-grep -qE '\|\| *log "WARN attachment archive restore failed' <<<"$BODY" \
-  && fail "tar extraction failure is still swallowed by || log"
-# 2. The two withholding reasons must exist and precede RESTORE_OK.
-MISS="$(grep -n 'ATTACHMENT_ARCHIVE_MISSING' <<<"$BODY" | cut -d: -f1)"
-EXTR="$(grep -n 'ATTACHMENT_RESTORE_FAILED' <<<"$BODY" | cut -d: -f1)"
-VOLM="$(grep -n 'ATTACHMENT_VOLUME_UNVERIFIED' <<<"$BODY" | cut -d: -f1)"
-OKL="$(grep -n 'log "RESTORE_OK' <<<"$BODY" | cut -d: -f1)"
-[ -n "${MISS:-}" ] || fail "ATTACHMENT_ARCHIVE_MISSING guard missing"
-[ -n "${EXTR:-}" ] || fail "ATTACHMENT_RESTORE_FAILED guard missing"
-[ -n "${VOLM:-}" ] || fail "ATTACHMENT_VOLUME_UNVERIFIED guard missing"
-[ "$MISS" -lt "$OKL" ] || fail "archive-missing guard does not precede RESTORE_OK"
-[ "$EXTR" -lt "$OKL" ] || fail "extraction guard does not precede RESTORE_OK"
-[ "$VOLM" -lt "$OKL" ] || fail "volume guard does not precede RESTORE_OK"
-# 3. Each guard must terminate the function, not log-and-continue.
-grep -cE '^\s*fail "ATTACHMENT_' <<<"$BODY" | grep -qx '3' || fail "expected 3 fail-closed guards, found $(grep -cE '^\s*fail "ATTACHMENT_' <<<"$BODY")"
-# 4. A missing archive must be detected by -s, not assumed.
-grep -qE '\[ ! -s "\$FILES" \]|\[ ! -s "\$\{?FILES' <<<"$BODY" || grep -qE '\[ ! -f "\$FILES" \]' <<<"$BODY" || fail "archive presence/size test missing"
-echo "PASS self-hosted restore attachment gate (4 invariants)"
+if grep -q 'tar -xzf - -C /var/lib/opscore' "$INSTALL" "$HOOKS"; then
+  fail "legacy merge-style tar extraction remains in the active installer"
+fi
+
+echo "PASS self-hosted encrypted paired recovery contract"
