@@ -47,8 +47,16 @@ SH
 cat > "$TMP/fakebin/openssl" <<'SH'
 #!/bin/sh
 case "$*" in
-  *"-base64"*) printf 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\\n' ;;
-  *) printf '0123456789abcdef0123456789abcdef0123456789abcdef\\n' ;;
+  "base64 -d -A")
+    cat >/dev/null
+    printf '%s' '0123456789abcdef0123456789abcdef'
+    ;;
+  *"-base64"*)
+    printf '%s' 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+    ;;
+  *)
+    printf '%s' '0123456789abcdef0123456789abcdef0123456789abcdef'
+    ;;
 esac
 SH
 chmod +x "$TMP/fakebin/docker" "$TMP/fakebin/curl" "$TMP/fakebin/openssl"
