@@ -20,6 +20,14 @@ If off-host configuration is absent, the existing local backup path remains avai
 
 The adapter does not create production buckets. This is intentional: the bucket must be provisioned with Object Lock enabled before use. The backup identity must not have bucket-administration, object-delete, or governance-bypass permissions.
 
+## Current integration boundary: PostgreSQL-only versus paired bundle
+
+The automated integration currently wired into `backend/scripts/backup-postgres-encrypted.js` uploads the standalone encrypted PostgreSQL dump only. It does **not** include the self-hosted files/attachments volume and must not be represented as a complete OpsCore disaster-recovery copy.
+
+The adapter's schema allowlist also accepts `opscore.self-hosted-backup-bundle.v1` so the same verified S3 transport can carry the paired database-plus-files artifact produced by `backend/scripts/self-hosted-backup-bundle.js`. This schema capability is not itself an integration: the paired bundle producer currently exists on the separate Draft PR #581 branch and is not yet on `main`. No production path automatically pipes that paired artifact to this adapter today.
+
+After the paired bundle work is independently reviewed and merged, a separate change must connect the bundle output to `uploadEncryptedBackup` using the exact paired schema, then prove full remote readback and a complete isolated restore of both PostgreSQL and attachment generations. Until that happens, the external-backup feature is qualified only for the standalone PostgreSQL encrypted artifact; the full OpsCore off-host recovery P0 remains open.
+
 ## Required bucket and identity preparation
 
 Provision the destination in an independently administered account or failure domain. Do not use the same database provider's credentials or control plane as the only copy.
