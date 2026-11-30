@@ -156,6 +156,8 @@ services:
       OPSC_FILES_VOLUME_ROOT: /var/lib/opscore/files
       OPSC_REPOSITORY_PATH: /var/lib/opscore/files/.opscore/active
       OPSC_BACKUP_ENCRYPTION_KEY: ${OPSC_BACKUP_ENCRYPTION_KEY:?set OPSC_BACKUP_ENCRYPTION_KEY}
+      OPSC_BACKUP_MAX_TOTAL_BYTES: ${OPSC_BACKUP_MAX_TOTAL_BYTES:-53687091200}
+      OPSC_BACKUP_TMP_DIR: ${OPSC_BACKUP_TMP_DIR:-}
     volumes:
       - opscore-app-files:/var/lib/opscore/files
     networks:

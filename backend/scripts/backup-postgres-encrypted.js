@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { Transform } = require('node:stream');
 const { spawn } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
 
@@ -70,22 +71,59 @@ function run(command, args, env) {
     child.once('close', code => code === 0 ? resolve() : reject(new Error('BACKUP_TOOL_FAILED:' + path.basename(command) + ':' + String(code) + ':' + stderr.replace(/password\s*=\s*\S+/ig, 'password=[REDACTED]').slice(0, 1000))));
   });
 }
+async function assertNonEmptyRegularFile(file, emptyCode, unreadableCode) {
+  let handle;
+  try {
+    const stat = await fs.promises.lstat(file);
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(unreadableCode);
+    if (stat.size === 0) throw new Error(emptyCode);
+    handle = await fs.promises.open(file, 'r');
+    const opened = await handle.stat();
+    if (!opened.isFile()) throw new Error(unreadableCode);
+    if (opened.size === 0) throw new Error(emptyCode);
+    return opened;
+  } catch (error) {
+    if (error && (error.message === emptyCode || error.message === unreadableCode)) throw error;
+    throw new Error(unreadableCode);
+  } finally {
+    if (handle) await handle.close().catch(() => {});
+  }
+}
 async function encryptFile(input, output, key) {
+  await assertNonEmptyRegularFile(input, 'BACKUP_PLAINTEXT_EMPTY', 'BACKUP_PLAINTEXT_UNREADABLE');
   const nonce = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
   const out = fs.createWriteStream(output, { flags: 'wx', mode: 0o600 });
-  out.write(MAGIC);
-  out.write(nonce);
-  await pipeline(fs.createReadStream(input), cipher, out);
-  const tag = cipher.getAuthTag();
-  fs.appendFileSync(output, tag, { mode: 0o600 });
-  return { nonce, tag };
+  let outputCreated = false;
+  out.once('open', () => { outputCreated = true; });
+  let plaintextBytes = 0;
+  const counter = new Transform({
+    transform(chunk, encoding, callback) {
+      plaintextBytes += chunk.length;
+      callback(null, chunk);
+    }
+  });
+  try {
+    out.write(MAGIC);
+    out.write(nonce);
+    await pipeline(fs.createReadStream(input), counter, cipher, out);
+    if (plaintextBytes === 0) throw new Error('BACKUP_PLAINTEXT_EMPTY');
+    const tag = cipher.getAuthTag();
+    await fs.promises.appendFile(output, tag, { mode: 0o600 });
+    return { nonce, tag };
+  } catch (error) {
+    if (outputCreated) await fs.promises.rm(output, { force: true }).catch(() => {});
+    if (error && ['ENOENT', 'EACCES', 'EPERM', 'EISDIR'].includes(error.code)) {
+      throw new Error('BACKUP_PLAINTEXT_UNREADABLE');
+    }
+    throw error;
+  }
 }
 async function decryptFile(input, output, key) {
   const handle = await fs.promises.open(input, 'r');
   try {
     const stat = await handle.stat();
-    if (stat.size < MAGIC.length + 12 + 16) throw new Error('BACKUP_CIPHERTEXT_TRUNCATED');
+    if (stat.size < MAGIC.length + 12 + 16 + 1) throw new Error('BACKUP_CIPHERTEXT_TRUNCATED');
     const header = Buffer.alloc(MAGIC.length + 12);
     await handle.read(header, 0, header.length, 0);
     if (!header.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('BACKUP_FORMAT_INVALID');
@@ -95,10 +133,14 @@ async function decryptFile(input, output, key) {
     const decipher = crypto.createDecipheriv('aes-256-gcm', key, nonce);
     decipher.setAuthTag(tag);
     const source = fs.createReadStream(input, { start: header.length, end: stat.size - 17 });
+    const restoredOutput = fs.createWriteStream(output, { flags: 'wx', mode: 0o600 });
+    let outputCreated = false;
+    restoredOutput.once('open', () => { outputCreated = true; });
     try {
-      await pipeline(source, decipher, fs.createWriteStream(output, { flags: 'wx', mode: 0o600 }));
+      await pipeline(source, decipher, restoredOutput);
+      await assertNonEmptyRegularFile(output, 'BACKUP_PLAINTEXT_EMPTY', 'BACKUP_PLAINTEXT_UNREADABLE');
     } catch (error) {
-      await fs.promises.rm(output, { force: true });
+      if (outputCreated) await fs.promises.rm(output, { force: true });
       throw error;
     }
   } finally { await handle.close(); }
@@ -137,6 +179,7 @@ async function main() {
     const env = { ...process.env, ...tlsEnv, PGPASSFILE: passFile };
     delete env.PGPASSWORD;
     await run('pg_dump', ['--format=custom', '--no-owner', '--no-acl', '--file', dump, '--host', host, '--port', port, '--username', username, '--dbname', database], env);
+    await assertNonEmptyRegularFile(dump, 'BACKUP_DUMP_EMPTY', 'BACKUP_DUMP_UNREADABLE');
     await encryptFile(dump, tempPath, key);
     await decryptFile(tempPath, verified, key);
     await run('pg_restore', ['--list', verified], env);

@@ -13,7 +13,11 @@ const PLAINTEXT_MAGIC = Buffer.from('OPSCORE-SELFHOSTED-BUNDLE-V1\n', 'utf8');
 const KEY_ENV = 'OPSC_BACKUP_ENCRYPTION_KEY';
 const MAX_MANIFEST_BYTES = 64 * 1024 * 1024;
 const MAX_ENTRIES = 200000;
-const MAX_TOTAL_BYTES = Number.MAX_SAFE_INTEGER;
+const DEFAULT_MAX_TOTAL_BYTES = 50 * 1024 * 1024 * 1024;
+const HARD_MAX_TOTAL_BYTES = 1024 * 1024 * 1024 * 1024;
+const WORKSPACE_OWNER_FILE = '.opscore-workspace-owner.json';
+const WORKSPACE_ORPHAN_GRACE_MS = 60 * 60 * 1000;
+const WORKSPACE_PREFIXES = ['opscore-bundle-pack-', 'opscore-bundle-restore-'];
 
 function fail(code) {
   const error = new Error(code);
@@ -26,6 +30,141 @@ function readKey(value) {
   const key = Buffer.from(raw, 'base64');
   if (key.length !== 32 || key.toString('base64') !== raw) fail('BACKUP_KEY_MUST_BE_BASE64_32_BYTES');
   return key;
+}
+function resolveMaxTotalBytes(env = process.env) {
+  const raw = env.OPSC_BACKUP_MAX_TOTAL_BYTES;
+  if (raw === undefined || raw === null || String(raw).trim() === '') return DEFAULT_MAX_TOTAL_BYTES;
+  const text = String(raw).trim();
+  if (!/^\d+$/.test(text)) fail('BACKUP_MAX_TOTAL_BYTES_INVALID');
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) || value < 1 || value > HARD_MAX_TOTAL_BYTES) {
+    fail('BACKUP_MAX_TOTAL_BYTES_INVALID');
+  }
+  return value;
+}
+function readProcessStartTicks(pid) {
+  try {
+    const stat = fs.readFileSync('/proc/' + String(pid) + '/stat', 'utf8');
+    const close = stat.lastIndexOf(')');
+    if (close < 0) return null;
+    // /proc/<pid>/stat starts with state (field 3) after the command name;
+    // starttime is field 22, therefore token index 19 in this suffix.
+    return stat.slice(close + 2).trim().split(/\s+/)[19] || null;
+  } catch {
+    return null;
+  }
+}
+function workspaceOwnerIsAlive(owner) {
+  if (!owner || !Number.isSafeInteger(owner.pid) || owner.pid < 1 ||
+      typeof owner.startTicks !== 'string' || !owner.startTicks) return false;
+  try { process.kill(owner.pid, 0); }
+  catch (error) {
+    if (error && error.code === 'ESRCH') return false;
+    if (error && error.code === 'EPERM') return true;
+    return true;
+  }
+  const observedStartTicks = readProcessStartTicks(owner.pid);
+  // If /proc is unavailable, retain the workspace rather than risk deleting
+  // plaintext belonging to a live operation.
+  if (observedStartTicks === null) return true;
+  return observedStartTicks === owner.startTicks;
+}
+async function syncDirectory(directory) {
+  const handle = await fs.promises.open(directory, 'r');
+  try { await handle.sync(); } finally { await handle.close(); }
+}
+async function cleanupOrphanedWorkspaces(baseDirectory, now = Date.now()) {
+  let removed = 0;
+  const names = await fs.promises.readdir(baseDirectory);
+  for (const name of names) {
+    if (!WORKSPACE_PREFIXES.some(prefix => name.startsWith(prefix))) continue;
+    const directory = path.join(baseDirectory, name);
+    let stat;
+    try { stat = await fs.promises.lstat(directory); } catch { continue; }
+    if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
+    let owner = null;
+    try {
+      owner = JSON.parse(await fs.promises.readFile(path.join(directory, WORKSPACE_OWNER_FILE), 'utf8'));
+    } catch {}
+    if (owner && workspaceOwnerIsAlive(owner)) continue;
+    // If an operation was killed between mkdir and writing its owner record,
+    // retain the ambiguous directory for one hour before treating it as orphaned.
+    if (!owner && now - stat.mtimeMs < WORKSPACE_ORPHAN_GRACE_MS) continue;
+    await fs.promises.rm(directory, { recursive: true, force: true });
+    removed += 1;
+  }
+  if (removed) await syncDirectory(baseDirectory);
+  return removed;
+}
+async function createWorkspace(kind, env = process.env) {
+  if (!['pack', 'restore'].includes(kind)) fail('BACKUP_WORKSPACE_KIND_INVALID');
+  const requestedBase = env.OPSC_BACKUP_TMP_DIR
+    ? path.resolve(String(env.OPSC_BACKUP_TMP_DIR))
+    : path.join(os.tmpdir(), 'opscore-backup-workspaces');
+  await fs.promises.mkdir(requestedBase, { recursive: true, mode: 0o700 });
+  const baseStat = await fs.promises.lstat(requestedBase);
+  if (!baseStat.isDirectory() || baseStat.isSymbolicLink()) fail('BACKUP_WORKSPACE_ROOT_INVALID');
+  if (typeof process.getuid === 'function' && baseStat.uid !== process.getuid()) {
+    fail('BACKUP_WORKSPACE_ROOT_OWNER_INVALID');
+  }
+  await fs.promises.chmod(requestedBase, 0o700);
+  const baseDirectory = await fs.promises.realpath(requestedBase);
+  await cleanupOrphanedWorkspaces(baseDirectory);
+  const directory = await fs.promises.mkdtemp(path.join(baseDirectory, 'opscore-bundle-' + kind + '-'));
+  await fs.promises.chmod(directory, 0o700);
+  const owner = {
+    pid: process.pid,
+    startTicks: readProcessStartTicks(process.pid),
+    createdAt: new Date().toISOString()
+  };
+  if (!owner.startTicks) {
+    await fs.promises.rm(directory, { recursive: true, force: true });
+    fail('BACKUP_WORKSPACE_PROCESS_IDENTITY_UNAVAILABLE');
+  }
+  const ownerPath = path.join(directory, WORKSPACE_OWNER_FILE);
+  const ownerHandle = await fs.promises.open(ownerPath, 'wx', 0o600);
+  try {
+    await ownerHandle.writeFile(JSON.stringify(owner) + '\n');
+    await ownerHandle.sync();
+  } finally { await ownerHandle.close(); }
+  await syncDirectory(directory);
+  await syncDirectory(baseDirectory);
+  return {
+    directory,
+    baseDirectory,
+    async cleanup() {
+      await fs.promises.rm(directory, { recursive: true, force: true });
+      await syncDirectory(baseDirectory);
+    }
+  };
+}
+function makeLimitError(code) {
+  const error = new Error(code);
+  error.code = code;
+  return error;
+}
+async function writeLimitedStream(input, outputFile, maximumBytes, errorCode) {
+  let totalBytes = 0;
+  let outputCreated = false;
+  const meter = new Transform({
+    transform(chunk, encoding, callback) {
+      totalBytes += chunk.length;
+      if (!Number.isSafeInteger(totalBytes) || totalBytes > maximumBytes) {
+        callback(makeLimitError(errorCode));
+        return;
+      }
+      callback(null, chunk);
+    }
+  });
+  const output = fs.createWriteStream(outputFile, { flags: 'wx', mode: 0o600 });
+  output.once('open', () => { outputCreated = true; });
+  try {
+    await pipeline(input, meter, output);
+    return totalBytes;
+  } catch (error) {
+    if (outputCreated) await fs.promises.rm(outputFile, { force: true }).catch(() => {});
+    throw error;
+  }
 }
 function safeRelativePath(value) {
   if (typeof value !== 'string' || value.length < 1 || value.length > 1024 ||
@@ -55,7 +194,7 @@ async function hashPath(file) {
   }
   return { sha256: hash.digest('hex'), bytes };
 }
-async function walkFiles(root) {
+async function walkFiles(root, maximumBytes = DEFAULT_MAX_TOTAL_BYTES) {
   let resolved;
   try { resolved = await fs.promises.realpath(path.resolve(root)); } catch { fail('BACKUP_FILES_ROOT_MISSING'); }
   let rootStat;
@@ -83,7 +222,7 @@ async function walkFiles(root) {
         const measured = await hashPath(absolute);
         if (measured.bytes !== stat.size) fail('BACKUP_FILES_CHANGED_DURING_SCAN');
         totalBytes += measured.bytes;
-        if (!Number.isSafeInteger(totalBytes) || totalBytes > MAX_TOTAL_BYTES) fail('BACKUP_FILES_SIZE_LIMIT_EXCEEDED');
+        if (!Number.isSafeInteger(totalBytes) || totalBytes > maximumBytes) fail('BACKUP_FILES_SIZE_LIMIT_EXCEEDED');
         entries.push({ path: rel, type: 'file', bytes: measured.bytes, sha256: measured.sha256, mode: 0o600 });
         if (entries.length > MAX_ENTRIES) fail('BACKUP_FILES_ENTRY_LIMIT_EXCEEDED');
       } else {
@@ -101,7 +240,7 @@ async function writeAll(stream, chunk) {
     stream.once('error', reject);
   });
 }
-async function* plaintextChunks(databaseFile, filesRoot, header) {
+async function* plaintextChunks(databaseFile, filesRoot, header, maximumBytes = DEFAULT_MAX_TOTAL_BYTES) {
   yield PLAINTEXT_MAGIC;
   const headerBytes = Buffer.from(JSON.stringify(header), 'utf8');
   if (headerBytes.length > MAX_MANIFEST_BYTES) fail('BACKUP_BUNDLE_MANIFEST_TOO_LARGE');
@@ -114,7 +253,14 @@ async function* plaintextChunks(databaseFile, filesRoot, header) {
   if (dbBefore.sha256 !== header.database.sha256 || dbBefore.bytes !== header.database.bytes) {
     fail('BACKUP_DATABASE_DUMP_CHANGED_DURING_BUNDLE');
   }
-  yield* fs.createReadStream(databaseFile);
+  let payloadBytes = 0;
+  for await (const chunk of fs.createReadStream(databaseFile)) {
+    payloadBytes += chunk.length;
+    if (!Number.isSafeInteger(payloadBytes) || payloadBytes > maximumBytes) {
+      fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
+    }
+    yield chunk;
+  }
 
   for (const entry of header.files.entries) {
     if (entry.type !== 'file') continue;
@@ -125,6 +271,10 @@ async function* plaintextChunks(databaseFile, filesRoot, header) {
     let bytes = 0;
     for await (const chunk of fs.createReadStream(file)) {
       bytes += chunk.length;
+      payloadBytes += chunk.length;
+      if (!Number.isSafeInteger(payloadBytes) || payloadBytes > maximumBytes) {
+        fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
+      }
       hash.update(chunk);
       yield chunk;
     }
@@ -133,11 +283,23 @@ async function* plaintextChunks(databaseFile, filesRoot, header) {
     }
   }
 }
-async function encryptPlaintext(plainFile, encryptedFile, key) {
+async function encryptPlaintextStream(plaintextStream, encryptedFile, key, maximumBytes) {
   const nonce = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
   const out = fs.createWriteStream(encryptedFile, { flags: 'wx', mode: 0o600 });
-  await writeAll(out, Buffer.concat([ENCRYPTED_MAGIC, nonce]));
+  let outputCreated = false;
+  out.once('open', () => { outputCreated = true; });
+  let totalBytes = 0;
+  const meter = new Transform({
+    transform(chunk, encoding, callback) {
+      totalBytes += chunk.length;
+      if (!Number.isSafeInteger(totalBytes) || totalBytes > maximumBytes) {
+        callback(makeLimitError('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED'));
+        return;
+      }
+      callback(null, chunk);
+    }
+  });
   const appendTag = new Transform({
     transform(chunk, encoding, callback) { callback(null, chunk); },
     flush(callback) {
@@ -145,14 +307,32 @@ async function encryptPlaintext(plainFile, encryptedFile, key) {
       catch (error) { callback(error); }
     }
   });
-  await pipeline(fs.createReadStream(plainFile), cipher, appendTag, out);
-  const handle = await fs.promises.open(encryptedFile, 'r+');
-  try { await handle.sync(); } finally { await handle.close(); }
+  try {
+    await new Promise((resolve, reject) => {
+      out.once('open', resolve);
+      out.once('error', reject);
+    });
+    await writeAll(out, Buffer.concat([ENCRYPTED_MAGIC, nonce]));
+    await pipeline(plaintextStream, meter, cipher, appendTag, out);
+    const handle = await fs.promises.open(encryptedFile, 'r+');
+    try { await handle.sync(); } finally { await handle.close(); }
+  } catch (error) {
+    out.destroy();
+    if (outputCreated) await fs.promises.rm(encryptedFile, { force: true }).catch(() => {});
+    throw error;
+  }
 }
-async function decryptBundle(encryptedFile, plaintextFile, key) {
+async function encryptPlaintext(plainFile, encryptedFile, key) {
+  return encryptPlaintextStream(fs.createReadStream(plainFile), encryptedFile, key,
+    DEFAULT_MAX_TOTAL_BYTES + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4);
+}
+async function decryptBundle(encryptedFile, plaintextFile, key, maximumBytes = DEFAULT_MAX_TOTAL_BYTES) {
   const handle = await fs.promises.open(encryptedFile, 'r');
   try {
     const stat = await handle.stat();
+    const maximumEncryptedBytes = maximumBytes + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4 +
+      ENCRYPTED_MAGIC.length + 12 + 16;
+    if (stat.size > maximumEncryptedBytes) fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
     if (!stat.isFile() || stat.size < ENCRYPTED_MAGIC.length + 12 + 16 + 1) fail('BACKUP_CIPHERTEXT_TRUNCATED');
     const prefix = Buffer.alloc(ENCRYPTED_MAGIC.length + 12);
     await handle.read(prefix, 0, prefix.length, 0);
@@ -182,7 +362,7 @@ async function readExactly(handle, length, position) {
   }
   return buffer;
 }
-async function parsePlainBundle(plainFile) {
+async function parsePlainBundle(plainFile, maximumBytes = DEFAULT_MAX_TOTAL_BYTES) {
   const handle = await fs.promises.open(plainFile, 'r');
   try {
     const stat = await handle.stat();
@@ -218,8 +398,12 @@ async function parsePlainBundle(plainFile) {
       } else fail('BACKUP_BUNDLE_ENTRY_TYPE_INVALID');
     }
     if (totalFilesBytes !== header.files.totalBytes) fail('BACKUP_BUNDLE_TOTAL_SIZE_MISMATCH');
+    const totalPayloadBytes = header.database.bytes + totalFilesBytes;
+    if (!Number.isSafeInteger(totalPayloadBytes) || totalPayloadBytes > maximumBytes) {
+      fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
+    }
     const dataOffset = PLAINTEXT_MAGIC.length + 4 + headerLength;
-    const expectedLength = dataOffset + header.database.bytes + totalFilesBytes;
+    const expectedLength = dataOffset + totalPayloadBytes;
     if (!Number.isSafeInteger(expectedLength) || expectedLength !== stat.size) fail('BACKUP_BUNDLE_PAYLOAD_LENGTH_MISMATCH');
     const dbDigest = await hashRange(plainFile, dataOffset, header.database.bytes);
     if (dbDigest.sha256 !== header.database.sha256 || dbDigest.bytes !== header.database.bytes) fail('BACKUP_BUNDLE_DATABASE_DIGEST_MISMATCH');
@@ -340,23 +524,38 @@ async function stageFilesFromPlain(plainFile, parsed, root, recoveryMetadata) {
 }
 async function pack(databaseInput, outputFile, env = process.env) {
   const key = readKey(env[KEY_ENV]);
+  const maximumBytes = resolveMaxTotalBytes(env);
   const filesRoot = path.resolve(env.OPSC_REPOSITORY_PATH || '/var/lib/opscore/files/.opscore/active');
   storage.assertReady(path.resolve(env.OPSC_FILES_VOLUME_ROOT || '/var/lib/opscore/files'));
-  const temp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-bundle-pack-'));
-  await fs.promises.chmod(temp, 0o700);
+  const workspace = await createWorkspace('pack', env);
+  const temp = workspace.directory;
   const dbFile = path.join(temp, 'database.dump');
-  const plainFile = path.join(temp, 'bundle.plain');
   const encryptedFile = path.join(temp, 'bundle.aesgcm');
+  const verifiedPlain = path.join(temp, 'verified.plain');
   try {
     if (databaseInput === '-') {
-      await pipeline(process.stdin, fs.createWriteStream(dbFile, { flags: 'wx', mode: 0o600 }));
+      await writeLimitedStream(process.stdin, dbFile, maximumBytes, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED');
     } else {
-      await fs.promises.copyFile(databaseInput, dbFile, fs.constants.COPYFILE_EXCL);
-      await fs.promises.chmod(dbFile, 0o600);
+      let inputStat;
+      try { inputStat = await fs.promises.lstat(databaseInput); }
+      catch { fail('BACKUP_DUMP_UNREADABLE'); }
+      if (!inputStat.isFile() || inputStat.isSymbolicLink() || inputStat.nlink > 1) fail('BACKUP_DUMP_UNREADABLE');
+      if (inputStat.size > maximumBytes) fail('BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED');
+      try {
+        await fs.promises.copyFile(databaseInput, dbFile, fs.constants.COPYFILE_EXCL);
+        await fs.promises.chmod(dbFile, 0o600);
+      } catch {
+        fail('BACKUP_DUMP_UNREADABLE');
+      }
     }
     const database = await sha256File(dbFile);
     if (database.bytes < 1) fail('BACKUP_DUMP_EMPTY');
-    const fileSnapshot = await walkFiles(filesRoot);
+    if (database.bytes > maximumBytes) fail('BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED');
+    const fileSnapshot = await walkFiles(filesRoot, maximumBytes - database.bytes);
+    const totalPayloadBytes = database.bytes + fileSnapshot.totalBytes;
+    if (!Number.isSafeInteger(totalPayloadBytes) || totalPayloadBytes > maximumBytes) {
+      fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
+    }
     const header = {
       schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
       createdAt: new Date().toISOString(),
@@ -364,12 +563,26 @@ async function pack(databaseInput, outputFile, env = process.env) {
       database: { fileName: 'database.dump', bytes: database.bytes, sha256: database.sha256 },
       files: { entries: fileSnapshot.entries, totalBytes: fileSnapshot.totalBytes }
     };
-    await pipeline(Readable.from(plaintextChunks(dbFile, filesRoot, header)), fs.createWriteStream(plainFile, { flags: 'wx', mode: 0o600 }));
-    await encryptPlaintext(plainFile, encryptedFile, key);
-    const verifiedPlain = path.join(temp, 'verified.plain');
-    await decryptBundle(encryptedFile, verifiedPlain, key);
-    const verified = await parsePlainBundle(verifiedPlain);
-    if (verified.header.database.sha256 !== database.sha256) fail('BACKUP_BUNDLE_SELF_VERIFICATION_FAILED');
+    const maximumPlaintextBytes = maximumBytes + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4;
+    await encryptPlaintextStream(
+      Readable.from(plaintextChunks(dbFile, filesRoot, header, maximumBytes)),
+      encryptedFile,
+      key,
+      maximumPlaintextBytes
+    );
+    // The original database dump is no longer needed once the authenticated
+    // bundle has been emitted to private scratch storage.
+    await fs.promises.rm(dbFile, { force: true });
+    await decryptBundle(encryptedFile, verifiedPlain, key, maximumBytes);
+    const verified = await parsePlainBundle(verifiedPlain, maximumBytes);
+    if (verified.header.database.sha256 !== database.sha256 ||
+        verified.header.database.bytes !== database.bytes ||
+        verified.header.files.totalBytes !== fileSnapshot.totalBytes) {
+      fail('BACKUP_BUNDLE_SELF_VERIFICATION_FAILED');
+    }
+    // Remove the authenticated plaintext verification copy before publishing
+    // the encrypted artifact to the caller.
+    await fs.promises.rm(verifiedPlain, { force: true });
     const encrypted = await sha256File(encryptedFile);
     if (!encrypted.bytes) fail('BACKUP_BUNDLE_EMPTY');
     await pipeline(fs.createReadStream(encryptedFile), process.stdout);
@@ -381,26 +594,31 @@ async function pack(databaseInput, outputFile, env = process.env) {
       databaseSha256: database.sha256,
       files: fileSnapshot.entries.length,
       fileBytes: fileSnapshot.totalBytes,
+      totalPayloadBytes,
+      configuredMaxTotalBytes: maximumBytes,
       bundleBytes: encrypted.bytes,
       bundleSha256: encrypted.sha256,
       fullBundleAuthenticated: true
-    }) + '\n');
+    }) + '\\n');
   } finally {
-    await fs.promises.rm(temp, { recursive: true, force: true });
+    await workspace.cleanup();
   }
 }
 async function unpack(env = process.env) {
   const key = readKey(env[KEY_ENV]);
+  const maximumBytes = resolveMaxTotalBytes(env);
+  const maximumEncryptedBytes = maximumBytes + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4 +
+    ENCRYPTED_MAGIC.length + 12 + 16;
   const root = path.resolve(env.OPSC_FILES_VOLUME_ROOT || '/var/lib/opscore/files');
-  const temp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-bundle-restore-'));
-  await fs.promises.chmod(temp, 0o700);
+  const workspace = await createWorkspace('restore', env);
+  const temp = workspace.directory;
   const encryptedFile = path.join(temp, 'bundle.aesgcm');
   const plainFile = path.join(temp, 'bundle.plain');
   try {
-    await pipeline(process.stdin, fs.createWriteStream(encryptedFile, { flags: 'wx', mode: 0o600 }));
+    await writeLimitedStream(process.stdin, encryptedFile, maximumEncryptedBytes, 'BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
     const encrypted = await sha256File(encryptedFile);
-    await decryptBundle(encryptedFile, plainFile, key);
-    const parsed = await parsePlainBundle(plainFile);
+    await decryptBundle(encryptedFile, plainFile, key, maximumBytes);
+    const parsed = await parsePlainBundle(plainFile, maximumBytes);
     parsed.encryptedSource = encryptedFile;
     const recoveryMetadata = {
       databaseName: env.OPSC_RESTORE_DATABASE_NAME,
@@ -423,10 +641,12 @@ async function unpack(env = process.env) {
       stagedGeneration: staged.generationId,
       previousGeneration: staged.previousGeneration,
       fileEntries: parsed.header.files.entries.length,
-      fileBytes: parsed.header.files.totalBytes
-    }) + '\n');
+      fileBytes: parsed.header.files.totalBytes,
+      totalPayloadBytes: parsed.header.database.bytes + parsed.header.files.totalBytes,
+      configuredMaxTotalBytes: maximumBytes
+    }) + '\\n');
   } finally {
-    await fs.promises.rm(temp, { recursive: true, force: true });
+    await workspace.cleanup();
   }
 }
 function main(argv = process.argv.slice(2)) {
@@ -442,6 +662,8 @@ if (require.main === module) {
   });
 }
 module.exports = {
-  ENCRYPTED_MAGIC, PLAINTEXT_MAGIC, readKey, safeRelativePath, walkFiles, sha256File,
-  parsePlainBundle, pack, unpack, encryptPlaintext, decryptBundle
+  ENCRYPTED_MAGIC, PLAINTEXT_MAGIC, DEFAULT_MAX_TOTAL_BYTES, HARD_MAX_TOTAL_BYTES,
+  readKey, resolveMaxTotalBytes, safeRelativePath, walkFiles, sha256File,
+  parsePlainBundle, pack, unpack, encryptPlaintext, decryptBundle,
+  createWorkspace, cleanupOrphanedWorkspaces
 };

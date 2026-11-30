@@ -8,11 +8,15 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const storage = require('../scripts/self-hosted-storage-layout');
-const { safeRelativePath } = require('../scripts/self-hosted-backup-bundle');
+const {
+  safeRelativePath,
+  createWorkspace,
+  cleanupOrphanedWorkspaces
+} = require('../scripts/self-hosted-backup-bundle');
 
 const script = path.join(__dirname, '../scripts/self-hosted-backup-bundle.js');
 
-function run(command, input, root, key) {
+function run(command, input, root, key, extraEnv = {}) {
   return spawnSync(process.execPath, [script, command], {
     cwd: path.join(__dirname, '..'),
     input,
@@ -28,7 +32,8 @@ function run(command, input, root, key) {
       OPSC_RESTORE_STAGING_DATABASE_NAME: 'opscore_test_stage',
       OPSC_RESTORE_PREVIOUS_DATABASE_NAME: 'opscore_test_before',
       OPSC_RESTORE_PREVIOUS_APP_RUNNING: '0',
-      OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING: '0'
+      OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING: '0',
+      ...extraEnv
     }
   });
 }
@@ -206,3 +211,69 @@ test('rollback intent can be marked idempotently after a crash during compensati
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+test('backup bundle enforces the configured total database and attachment byte budget', () => {
+  const root = makeRoot();
+  const secret = key();
+  try {
+    const oversizedDatabase = run('pack', Buffer.from('database payload exceeds cap'), root, secret, {
+      OPSC_BACKUP_MAX_TOTAL_BYTES: '8'
+    });
+    assert.notEqual(oversizedDatabase.status, 0);
+    assert.match(oversizedDatabase.stderr.toString(), /BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED/);
+    assert.equal(oversizedDatabase.stdout.length, 0, 'no partial encrypted artifact is published');
+
+    const active = path.join(root, '.opscore', 'active');
+    fs.writeFileSync(path.join(active, 'large-attachment.bin'), Buffer.alloc(24, 7), { mode: 0o600 });
+    const oversizedPair = run('pack', Buffer.from('db'), root, secret, {
+      OPSC_BACKUP_MAX_TOTAL_BYTES: '16'
+    });
+    assert.notEqual(oversizedPair.status, 0);
+    assert.match(oversizedPair.stderr.toString(), /BACKUP_FILES_SIZE_LIMIT_EXCEEDED/);
+    assert.equal(oversizedPair.stdout.length, 0, 'database plus attachments are bounded as one pair');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('restore rejects a valid authenticated bundle that exceeds the configured payload budget', () => {
+  const root = makeRoot();
+  const secret = key();
+  try {
+    const database = Buffer.from('database larger than the restore budget');
+    const packed = run('pack', database, root, secret, { OPSC_BACKUP_MAX_TOTAL_BYTES: '1024' });
+    assert.equal(packed.status, 0, packed.stderr.toString());
+
+    const restored = run('unpack', packed.stdout, root, secret, { OPSC_BACKUP_MAX_TOTAL_BYTES: '8' });
+    assert.notEqual(restored.status, 0);
+    assert.match(restored.stderr.toString(), /BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED/);
+    assert.equal(restored.stdout.length, 0);
+    assert.equal(storage.readJournal(root), null, 'oversized bundle must be rejected before a restore journal is published');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('orphaned plaintext workspaces are reaped without touching a live workspace', async () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-workspace-test-'));
+  let live;
+  try {
+    live = await createWorkspace('pack', { OPSC_BACKUP_TMP_DIR: base });
+    const orphan = path.join(base, 'opscore-bundle-restore-orphaned');
+    fs.mkdirSync(orphan, { mode: 0o700 });
+    fs.writeFileSync(path.join(orphan, '.opscore-workspace-owner.json'), JSON.stringify({
+      pid: 2147483647,
+      startTicks: '1',
+      createdAt: '2026-11-01T00:00:00.000Z'
+    }) + '\n', { mode: 0o600 });
+    fs.writeFileSync(path.join(orphan, 'bundle.plain'), 'sensitive plaintext residue', { mode: 0o600 });
+
+    const removed = await cleanupOrphanedWorkspaces(base);
+    assert.equal(removed, 1);
+    assert.equal(fs.existsSync(orphan), false, 'workspace owned by an exited process is removed');
+    assert.equal(fs.existsSync(live.directory), true, 'workspace owned by the current process is retained');
+  } finally {
+    if (live) await live.cleanup();
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
