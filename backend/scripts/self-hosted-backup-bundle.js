@@ -275,7 +275,7 @@ async function copyRangeToFile(source, offset, bytes, destination, expectedSha25
     fail('BACKUP_RESTORE_FILE_DIGEST_MISMATCH');
   }
 }
-async function stageFilesFromPlain(plainFile, parsed, root) {
+async function stageFilesFromPlain(plainFile, parsed, root, recoveryMetadata) {
   const staging = storage.createStagingGeneration(root);
   let offset = parsed.dataOffset + parsed.header.database.bytes;
   try {
@@ -295,7 +295,7 @@ async function stageFilesFromPlain(plainFile, parsed, root) {
     }
     if (offset !== parsed.totalLength) fail('BACKUP_BUNDLE_PAYLOAD_LENGTH_MISMATCH');
     const encryptedSha = await sha256File(parsed.encryptedSource || plainFile);
-    storage.registerPreparedRestore(root, staging.previousGeneration, staging.generationId, encryptedSha.sha256);
+    storage.registerPreparedRestore(root, staging.previousGeneration, staging.generationId, encryptedSha.sha256, recoveryMetadata);
     return { ...staging, bundleSha256: encryptedSha.sha256 };
   } catch (error) {
     try { fs.rmSync(staging.directory, { recursive: true, force: true }); } catch {}
@@ -366,7 +366,12 @@ async function unpack(env = process.env) {
     await decryptBundle(encryptedFile, plainFile, key);
     const parsed = await parsePlainBundle(plainFile);
     parsed.encryptedSource = encryptedFile;
-    const staged = await stageFilesFromPlain(plainFile, parsed, root);
+    const recoveryMetadata = {
+      databaseName: env.OPSC_RESTORE_DATABASE_NAME,
+      stagingDatabaseName: env.OPSC_RESTORE_STAGING_DATABASE_NAME,
+      previousDatabaseName: env.OPSC_RESTORE_PREVIOUS_DATABASE_NAME
+    };
+    const staged = await stageFilesFromPlain(plainFile, parsed, root, recoveryMetadata);
     const dbStart = parsed.dataOffset;
     const dbEnd = dbStart + parsed.header.database.bytes - 1;
     await pipeline(fs.createReadStream(plainFile, { start: dbStart, end: dbEnd }), process.stdout);
