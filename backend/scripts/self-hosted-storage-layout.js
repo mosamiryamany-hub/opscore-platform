@@ -127,6 +127,10 @@ function ensureLayout(root = rootPath()) {
   try {
     for (const name of legacyNames) copyTree(path.join(root, name), path.join(generation, name));
     const legacyRoot = path.join(meta, 'legacy', generationId);
+    const relative = 'generations/' + generationId;
+    // Publish the complete, verified generation before moving the legacy root.
+    // A crash during legacy relocation therefore leaves a valid active snapshot.
+    createActivePointer(root, relative);
     if (legacyNames.length) {
       fs.mkdirSync(path.dirname(legacyRoot), { recursive: true, mode: 0o700 });
       fs.mkdirSync(legacyRoot, { mode: 0o700 });
@@ -134,8 +138,6 @@ function ensureLayout(root = rootPath()) {
         fs.renameSync(path.join(root, name), path.join(legacyRoot, name));
       }
     }
-    const relative = 'generations/' + generationId;
-    createActivePointer(root, relative);
     return { schemaVersion: SCHEMA, activeGeneration: relative, restorePending: false, migratedLegacyEntries: legacyNames.length };
   } catch (error) {
     // Before the pointer is published, preserve the original tree and remove only
