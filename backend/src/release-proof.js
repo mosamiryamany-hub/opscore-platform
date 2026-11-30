@@ -594,7 +594,12 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
   return {
     status: 'PASS',
     attestationVerified: true,
-    signatureVerified: true,
+    // This HMAC proves the archive-attestation metadata only. The detached
+    // Sigstore bundle is a separate signature and is not independently
+    // verified by the current runtime, so never promote it to true here.
+    signatureVerified: false,
+    signatureVerificationStatus: 'NOT_VERIFIED',
+    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
     sourceCommit: expectedCommit,
     pipelineId: Number(expectedPipelineId),
     sha256: packageSha,
