@@ -63,4 +63,11 @@ if grep -q 'tar -xzf - -C /var/lib/opscore' "$INSTALL" "$HOOKS"; then
   fail "legacy merge-style tar extraction remains in the active installer"
 fi
 
+grep -q 'PREPARED|SWITCHED|ROLLING_BACK' "$HOOKS" || fail "recovery command does not accept durable ROLLING_BACK phase"
+grep -q 'mark-rollback' "$HOOKS" || fail "rollback intent is not persisted before compensation"
+grep -q 'restore_database_rollback' "$HOOKS" || fail "database rollback is not restartable from catalog state"
+grep -q 'syncTreeDirectories(staging.directory)' "$BUNDLE" || fail "staged attachment generation is not fsynced before journal publication"
+grep -q 'syncDirectory(meta)' "$LAYOUT" || fail "restore journal changes are not directory-fsynced"
+grep -q 'removeJournal(root)' "$LAYOUT" || fail "journal commit-point removal is not durable"
+
 echo "PASS self-hosted encrypted paired recovery contract"
