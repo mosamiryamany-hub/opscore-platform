@@ -150,7 +150,13 @@ restore() (
 
   log "authenticating bundle and restoring its database stream into staging"
   if ! cat "$FILE" |
-       compose run --rm --no-deps -T backup-tools node scripts/self-hosted-backup-bundle.js unpack |
+       compose run --rm --no-deps -T \
+         -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
+         -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$STAGE_DB" \
+         -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$BACKUP_DB" \
+         -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=$APP_STATE" \
+         -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=$WORKER_STATE" \
+         backup-tools node scripts/self-hosted-backup-bundle.js unpack |
        compose exec -T db pg_restore -U postgres -d "$STAGE_DB"; then
     fail "RESTORE_STAGING_FAILED: encrypted bundle authentication, attachment staging, or PostgreSQL staging restore failed"
   fi
