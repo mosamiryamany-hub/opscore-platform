@@ -166,6 +166,39 @@ async function writeLimitedStream(input, outputFile, maximumBytes, errorCode) {
     throw error;
   }
 }
+async function copyFileLimited(sourceFile, outputFile, maximumBytes, errorCode) {
+  let initial;
+  try { initial = await fs.promises.lstat(sourceFile); }
+  catch { fail('BACKUP_DUMP_UNREADABLE'); }
+  if (!initial.isFile() || initial.isSymbolicLink() || initial.nlink > 1) {
+    fail('BACKUP_DUMP_UNREADABLE');
+  }
+  if (initial.size > maximumBytes) fail(errorCode);
+  const noFollow = fs.constants.O_NOFOLLOW || 0;
+  let sourceHandle;
+  try {
+    sourceHandle = await fs.promises.open(sourceFile, fs.constants.O_RDONLY | noFollow);
+    const opened = await sourceHandle.stat();
+    if (!opened.isFile() || opened.nlink > 1 || opened.dev !== initial.dev ||
+        opened.ino !== initial.ino || opened.size !== initial.size) {
+      fail('BACKUP_DUMP_CHANGED_DURING_OPEN');
+    }
+    const input = fs.createReadStream(null, { fd: sourceHandle.fd, autoClose: false });
+    const copiedBytes = await writeLimitedStream(input, outputFile, maximumBytes, errorCode);
+    const finalSource = await sourceHandle.stat();
+    if (finalSource.dev !== opened.dev || finalSource.ino !== opened.ino ||
+        finalSource.size !== opened.size || copiedBytes !== opened.size) {
+      await fs.promises.rm(outputFile, { force: true }).catch(() => {});
+      fail('BACKUP_DUMP_CHANGED_DURING_COPY');
+    }
+    return copiedBytes;
+  } catch (error) {
+    await fs.promises.rm(outputFile, { force: true }).catch(() => {});
+    throw error;
+  } finally {
+    if (sourceHandle) await sourceHandle.close().catch(() => {});
+  }
+}
 function safeRelativePath(value) {
   if (typeof value !== 'string' || value.length < 1 || value.length > 1024 ||
       value.includes('\\') || value.startsWith('/') || value.includes('\0')) {
@@ -536,17 +569,8 @@ async function pack(databaseInput, outputFile, env = process.env) {
     if (databaseInput === '-') {
       await writeLimitedStream(process.stdin, dbFile, maximumBytes, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED');
     } else {
-      let inputStat;
-      try { inputStat = await fs.promises.lstat(databaseInput); }
-      catch { fail('BACKUP_DUMP_UNREADABLE'); }
-      if (!inputStat.isFile() || inputStat.isSymbolicLink() || inputStat.nlink > 1) fail('BACKUP_DUMP_UNREADABLE');
-      if (inputStat.size > maximumBytes) fail('BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED');
-      try {
-        await fs.promises.copyFile(databaseInput, dbFile, fs.constants.COPYFILE_EXCL);
-        await fs.promises.chmod(dbFile, 0o600);
-      } catch {
-        fail('BACKUP_DUMP_UNREADABLE');
-      }
+      await copyFileLimited(databaseInput, dbFile, maximumBytes, 'BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED');
+      await fs.promises.chmod(dbFile, 0o600);
     }
     const database = await sha256File(dbFile);
     if (database.bytes < 1) fail('BACKUP_DUMP_EMPTY');
@@ -663,7 +687,7 @@ if (require.main === module) {
 }
 module.exports = {
   ENCRYPTED_MAGIC, PLAINTEXT_MAGIC, DEFAULT_MAX_TOTAL_BYTES, HARD_MAX_TOTAL_BYTES,
-  readKey, resolveMaxTotalBytes, safeRelativePath, walkFiles, sha256File,
+  readKey, resolveMaxTotalBytes, safeRelativePath, walkFiles, sha256File, copyFileLimited,
   parsePlainBundle, pack, unpack, encryptPlaintext, decryptBundle,
   createWorkspace, cleanupOrphanedWorkspaces
 };
