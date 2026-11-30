@@ -11,6 +11,9 @@ on:
       - "backend/docker/Dockerfile"
       - "backend/scripts/self-hosted-*.js"
       - "backend/scripts/self-hosted-*.sh"
+      - "backend/scripts/offhost-backup-s3.js"
+      - "backend/scripts/install-rclone.sh"
+      - "backend/test/self-hosted-offhost-backup.test.js"
       - "backend/test/self-hosted-backup-bundle.test.js"
       - "backend/test/self-hosted-compose-*.test.js"
       - ".github/workflows/self-hosted-installer-check.yml"
@@ -55,6 +58,8 @@ jobs:
         run: |
           node --check backend/scripts/self-hosted-storage-layout.js
           node --check backend/scripts/self-hosted-backup-bundle.js
+          node --check backend/scripts/self-hosted-offhost-backup.js
+          node --check backend/scripts/offhost-backup-s3.js
       - name: Recovery bundle and storage tests
         working-directory: backend
-        run: node --test test/self-hosted-backup-bundle.test.js test/self-hosted-compose-role-secret-isolation.test.js test/self-hosted-compose-resolved-secret-boundary.test.js
+        run: node --test test/self-hosted-backup-bundle.test.js test/self-hosted-offhost-backup.test.js test/self-hosted-compose-role-secret-isolation.test.js test/self-hosted-compose-resolved-secret-boundary.test.js
