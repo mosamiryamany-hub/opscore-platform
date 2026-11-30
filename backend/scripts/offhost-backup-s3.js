@@ -398,9 +398,12 @@ async function uploadEncryptedBackup(filePath, options = {}) {
       var lockUntil = verifyObjectLock(stat.metadata, config.objectLockMode, startedAt, config.retentionDays);
     }
 
+    const remoteDirectory = remoteObject.slice(0, remoteObject.lastIndexOf('/'));
+    const artifactName = path.basename(filePath);
     await run(binary, [
-      '--config', configPath, 'check', filePath, remoteObject,
-      '--download', '--one-way', '--checkers', '1'
+      '--config', configPath, 'check', path.dirname(filePath), remoteDirectory,
+      '--download', '--one-way', '--checkers', '1',
+      '--include', '/' + artifactName
     ], childEnv, timeoutRaw, secretValues);
 
     const finalHash = await computeSha256(filePath);
