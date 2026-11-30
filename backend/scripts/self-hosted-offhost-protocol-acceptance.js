@@ -174,6 +174,15 @@ async function main() {
     };
 
     const wrapper = path.join(__dirname, 'self-hosted-offhost-backup.js');
+    const invalidDestination = {
+      ...env,
+      OPSC_OFFHOST_S3_BUCKET: ''
+    };
+    const rejected = await runWithInput(wrapper, databaseBytes, invalidDestination);
+    assert.notEqual(rejected.code, 0, 'required off-host mode must reject an incomplete destination');
+    assert.equal(rejected.stdout.length, 0, 'no local bundle is published when mandatory off-host upload cannot be attempted');
+    assert.match(rejected.stderr, /OFFHOST_BUCKET_REQUIRED/);
+
     const packed = await runWithInput(wrapper, databaseBytes, env);
     assert.equal(packed.timedOut, false, 'paired bundle pack/upload must not time out');
     assert.equal(packed.code, 0, packed.stderr || serverError || 'paired bundle upload failed');
