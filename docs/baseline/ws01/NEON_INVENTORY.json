@@ -1,0 +1,476 @@
+{
+  "org_id": "org-red-bread-35633140",
+  "projects": [
+    {
+      "id": "delicate-lake-72003710",
+      "name": "opscore-customer-demo",
+      "pg_version": 18,
+      "region": "aws-us-east-1",
+      "history_retention_seconds": 21600,
+      "settings": {
+        "allowed_ips": {
+          "ips": [],
+          "protected_branches_only": false
+        },
+        "block_public_connections": false,
+        "enable_logical_replication": false,
+        "hipaa": false
+      },
+      "branches": [
+        {
+          "id": "br-divine-pine-bci896ws",
+          "name": "demo-app-acceptance-2026-11-25",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-dark-base-bcq85nh7",
+          "name": "main",
+          "primary": true,
+          "protected": false,
+          "default": true
+        }
+      ],
+      "endpoints": [
+        {
+          "id": "ep-silent-breeze-bcdzvgdz",
+          "type": "read_write",
+          "host": "ep-silent-breeze-bcdzvgdz.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-dark-base-bcq85nh7",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-hidden-fog-bci5emef",
+          "type": "read_write",
+          "host": "ep-hidden-fog-bci5emef.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-divine-pine-bci896ws",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        }
+      ],
+      "databases": [
+        {
+          "name": "opscore_demo",
+          "owner": "neondb_owner"
+        }
+      ]
+    },
+    {
+      "id": "sweet-union-58466913",
+      "name": "opscore-acceptance",
+      "pg_version": 18,
+      "region": "aws-us-east-1",
+      "history_retention_seconds": 21600,
+      "settings": {
+        "allowed_ips": {
+          "ips": [],
+          "protected_branches_only": false
+        },
+        "block_public_connections": false,
+        "enable_logical_replication": false,
+        "hipaa": false
+      },
+      "branches": [
+        {
+          "id": "br-weathered-tree-bbha3dx4",
+          "name": "main",
+          "primary": true,
+          "protected": false,
+          "default": true
+        },
+        {
+          "id": "br-muddy-pine-bbrexgxx",
+          "name": "acceptance-clean-security-2026-11-22",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-empty-boat-bbiv4w12",
+          "name": "acceptance-main-parity-072-20261128",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-solitary-band-bbczy982",
+          "name": "acceptance/migrations-2026-11-19",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-aged-wave-bbce5pj1",
+          "name": "opscore-demo-public-2026-11-25",
+          "primary": false,
+          "protected": false,
+          "default": false
+        }
+      ],
+      "endpoints": [
+        {
+          "id": "ep-polished-lake-bb2ke6mt",
+          "type": "read_write",
+          "host": "ep-polished-lake-bb2ke6mt.c-15.us-east-1.aws.neon.tech",
+          "branch_id": "br-aged-wave-bbce5pj1",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-dry-mouse-bbf5ozwy",
+          "type": "read_write",
+          "host": "ep-dry-mouse-bbf5ozwy.c-15.us-east-1.aws.neon.tech",
+          "branch_id": "br-solitary-band-bbczy982",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-flat-art-bblfg1km",
+          "type": "read_write",
+          "host": "ep-flat-art-bblfg1km.c-15.us-east-1.aws.neon.tech",
+          "branch_id": "br-empty-boat-bbiv4w12",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-round-dawn-bb6260tc",
+          "type": "read_write",
+          "host": "ep-round-dawn-bb6260tc.c-15.us-east-1.aws.neon.tech",
+          "branch_id": "br-weathered-tree-bbha3dx4",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-green-frog-bbyayuh5",
+          "type": "read_write",
+          "host": "ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech",
+          "branch_id": "br-muddy-pine-bbrexgxx",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        }
+      ],
+      "databases": [
+        {
+          "name": "neondb",
+          "owner": "opscore_owner"
+        },
+        {
+          "name": "opscore_acceptance",
+          "owner": "opscore_owner"
+        }
+      ]
+    },
+    {
+      "id": "withered-snow-96046673",
+      "name": "opscore-native-pitr-canary-20261114",
+      "pg_version": 18,
+      "region": "aws-us-east-1",
+      "history_retention_seconds": 21600,
+      "settings": {
+        "allowed_ips": {
+          "ips": [],
+          "protected_branches_only": false
+        },
+        "block_public_connections": false,
+        "enable_logical_replication": false,
+        "hipaa": false
+      },
+      "branches": [
+        {
+          "id": "br-icy-lake-bc4hm6au",
+          "name": "main",
+          "primary": true,
+          "protected": false,
+          "default": true
+        },
+        {
+          "id": "br-winter-sun-bcsqbyiz",
+          "name": "main_old_2026-11-14T07:51:00Z",
+          "primary": false,
+          "protected": false,
+          "default": false
+        }
+      ],
+      "endpoints": [
+        {
+          "id": "ep-restless-salad-bcwb8t4r",
+          "type": "read_write",
+          "host": "ep-restless-salad-bcwb8t4r.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-icy-lake-bc4hm6au",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        }
+      ],
+      "databases": [
+        {
+          "name": "opscore_pitr_probe",
+          "owner": "opscore_pitr_admin"
+        }
+      ]
+    },
+    {
+      "id": "empty-butterfly-33823503",
+      "name": "opscore-pitr-free-proof-20261114",
+      "pg_version": 18,
+      "region": "aws-us-east-1",
+      "history_retention_seconds": 21600,
+      "settings": {
+        "allowed_ips": {
+          "ips": [],
+          "protected_branches_only": false
+        },
+        "block_public_connections": false,
+        "enable_logical_replication": false,
+        "hipaa": false
+      },
+      "branches": [
+        {
+          "id": "br-withered-shape-bcgv03s1",
+          "name": "main",
+          "primary": true,
+          "protected": false,
+          "default": true
+        },
+        {
+          "id": "br-snowy-surf-bccpg88n",
+          "name": "opscore-free-pitr-restored-probe-20261114 (1)",
+          "primary": false,
+          "protected": false,
+          "default": false
+        }
+      ],
+      "endpoints": [
+        {
+          "id": "ep-mute-art-bcs5sc2c",
+          "type": "read_write",
+          "host": "ep-mute-art-bcs5sc2c.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-withered-shape-bcgv03s1",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-dry-scene-bcw3lq32",
+          "type": "read_write",
+          "host": "ep-dry-scene-bcw3lq32.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-snowy-surf-bccpg88n",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        }
+      ],
+      "databases": [
+        {
+          "name": "opscore_pitr_canary",
+          "owner": "opscore_pitr_owner"
+        }
+      ]
+    },
+    {
+      "id": "summer-leaf-18448271",
+      "name": "opscore-production",
+      "pg_version": 18,
+      "region": "aws-us-east-1",
+      "history_retention_seconds": 21600,
+      "settings": {
+        "allowed_ips": {
+          "ips": [],
+          "protected_branches_only": false
+        },
+        "block_public_connections": false,
+        "enable_logical_replication": false,
+        "hipaa": false
+      },
+      "branches": [
+        {
+          "id": "br-proud-salad-bcshhdap",
+          "name": "main",
+          "primary": true,
+          "protected": false,
+          "default": true
+        },
+        {
+          "id": "br-steep-darkness-bcwp4oql",
+          "name": "opscore-production-restore-drill-2026-11-29",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-summer-resonance-bceigjta",
+          "name": "preprod-gis-crm-073-076-20261128",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-hidden-bird-bckz8qgt",
+          "name": "crm-gis-sequence-acceptance-20261128",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-wild-truth-bcahxdgj",
+          "name": "opscore-pre-mig-rollback-46219419048",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-muddy-lake-bckrn7md",
+          "name": "opscore-snapshot-restore-drill-20261127",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-damp-star-bclcgf7a",
+          "name": "signed-rls-gis-acceptance-20261127",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-tiny-truth-bcv92n8t",
+          "name": "gis-spatial-acceptance-20261127",
+          "primary": false,
+          "protected": false,
+          "default": false
+        },
+        {
+          "id": "br-solitary-dew-bcirgkpe",
+          "name": "vercel-dev",
+          "primary": false,
+          "protected": false,
+          "default": false
+        }
+      ],
+      "endpoints": [
+        {
+          "id": "ep-mute-sun-bcahhoei",
+          "type": "read_write",
+          "host": "ep-mute-sun-bcahhoei.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-proud-salad-bcshhdap",
+          "pooler_enabled": false,
+          "current_state": "active"
+        },
+        {
+          "id": "ep-withered-star-bc17i9t5",
+          "type": "read_write",
+          "host": "ep-withered-star-bc17i9t5.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-steep-darkness-bcwp4oql",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-little-base-bc166wj5",
+          "type": "read_write",
+          "host": "ep-little-base-bc166wj5.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-summer-resonance-bceigjta",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-cold-unit-bctjemxh",
+          "type": "read_write",
+          "host": "ep-cold-unit-bctjemxh.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-muddy-lake-bckrn7md",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-icy-bonus-bcqws4w2",
+          "type": "read_write",
+          "host": "ep-icy-bonus-bcqws4w2.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-solitary-dew-bcirgkpe",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-soft-morning-bcli7izi",
+          "type": "read_write",
+          "host": "ep-soft-morning-bcli7izi.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-tiny-truth-bcv92n8t",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-young-bar-bc3qudq5",
+          "type": "read_write",
+          "host": "ep-young-bar-bc3qudq5.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-damp-star-bclcgf7a",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        },
+        {
+          "id": "ep-rough-dust-bc0r7cgd",
+          "type": "read_write",
+          "host": "ep-rough-dust-bc0r7cgd.c-16.us-east-1.aws.neon.tech",
+          "branch_id": "br-hidden-bird-bckz8qgt",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        }
+      ],
+      "databases": [
+        {
+          "name": "neondb",
+          "owner": "neondb_owner"
+        },
+        {
+          "name": "opscore_acceptance",
+          "owner": "neondb_owner"
+        },
+        {
+          "name": "opscore_http_acceptance",
+          "owner": "neondb_owner"
+        }
+      ]
+    },
+    {
+      "id": "orange-cloud-09503728",
+      "name": "nexustwin",
+      "pg_version": 18,
+      "region": "aws-eu-central-1",
+      "history_retention_seconds": 21600,
+      "settings": {
+        "allowed_ips": {
+          "ips": [],
+          "protected_branches_only": false
+        },
+        "block_public_connections": false,
+        "enable_logical_replication": false,
+        "hipaa": false
+      },
+      "branches": [
+        {
+          "id": "br-plain-lake-b94lns8w",
+          "name": "main",
+          "primary": true,
+          "protected": false,
+          "default": true
+        }
+      ],
+      "endpoints": [
+        {
+          "id": "ep-lively-scene-b9sol3gy",
+          "type": "read_write",
+          "host": "ep-lively-scene-b9sol3gy.c-7.eu-central-1.aws.neon.tech",
+          "branch_id": "br-plain-lake-b94lns8w",
+          "pooler_enabled": false,
+          "current_state": "idle"
+        }
+      ],
+      "databases": [
+        {
+          "name": "nexustwin",
+          "owner": "neondb_owner"
+        },
+        {
+          "name": "neondb",
+          "owner": "neondb_owner"
+        }
+      ]
+    }
+  ]
+}
