@@ -117,6 +117,8 @@ test('production configuration fails closed without versioning and object-lock p
   assert.throws(
     () => validateConfig(productionEnv({
       OPSC_OFFHOST_S3_USE_ENV_AUTH: 'true',
+      OPSC_OFFHOST_S3_ACCESS_KEY_ID: '',
+      OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: '',
       OPSC_OFFHOST_S3_SESSION_TOKEN: 'ignored-token'
     })),
     /OFFHOST_SESSION_TOKEN_WITH_ENV_AUTH_INVALID/
