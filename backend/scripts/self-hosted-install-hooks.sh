@@ -119,7 +119,85 @@ backup() (
   log "BACKUP_BUNDLE_FORMAT AES-256-GCM; database and attachment tree are authenticated together"
 )
 
+restore_prior_services() {
+  local APP_STATE="$1" WORKER_STATE="$2"
+  compose start app >/dev/null || return 1
+  if ! health_gate; then
+    compose stop app >/dev/null 2>&1 || true
+    return 1
+  fi
+  if [ "$APP_STATE" = "0" ]; then compose stop app >/dev/null || return 1; fi
+  if [ "$WORKER_STATE" = "1" ]; then
+    compose start webhook-worker >/dev/null || return 1
+  else
+    compose stop webhook-worker >/dev/null 2>&1 || true
+  fi
+}
+
 recover_restore() (
+  set -euo pipefail
+  require_docker
+  validate_env
+  local INFO PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE DB_STATE CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS
+  compose build backup-tools >/dev/null
+  INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
+  if [ "$INFO" = "NO_RESTORE_PENDING" ]; then
+    log "RESTORE_RECOVERY=NO_PENDING_JOURNAL"
+    exit 0
+  fi
+  IFS=$'\t' read -r PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE <<< "$INFO"
+  case "$PHASE" in PREPARED|SWITCHED|ROLLING_BACK) ;; *) fail "RESTORE_RECOVERY_JOURNAL_PHASE_INVALID" ;; esac
+  for NAME in "$DB" "$STAGE_DB" "$BACKUP_DB"; do
+    [[ "$NAME" =~ ^[A-Za-z_][A-Za-z0-9_]{0,62}$ ]] || fail "RESTORE_RECOVERY_DATABASE_IDENTITY_INVALID"
+  done
+  [ "$DB" = "$(configured_db)" ] || fail "RESTORE_RECOVERY_DATABASE_DOES_NOT_MATCH_CONFIGURED_TARGET"
+  [[ "$APP_STATE" = "0" || "$APP_STATE" = "1" ]] || fail "RESTORE_RECOVERY_APP_STATE_INVALID"
+  [[ "$WORKER_STATE" = "0" || "$WORKER_STATE" = "1" ]] || fail "RESTORE_RECOVERY_WORKER_STATE_INVALID"
+  [ "$DB" != "$STAGE_DB" ] && [ "$DB" != "$BACKUP_DB" ] && [ "$STAGE_DB" != "$BACKUP_DB" ] ||
+    fail "RESTORE_RECOVERY_DATABASE_NAMES_NOT_DISTINCT"
+  if [ "$ACTIVE_GENERATION" != "$PREVIOUS_GENERATION" ] && [ "$ACTIVE_GENERATION" != "$TARGET_GENERATION" ]; then
+    fail "RESTORE_RECOVERY_ACTIVE_GENERATION_UNEXPECTED"
+  fi
+  compose stop app >/dev/null 2>&1 || true
+  compose stop webhook-worker >/dev/null 2>&1 || true
+
+  if [ "$PHASE" = "SWITCHED" ]; then
+    DB_STATE="$(compose exec -T db psql -U postgres -d postgres -At -F '|' -v ON_ERROR_STOP=1 -c "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname='$DB'), EXISTS(SELECT 1 FROM pg_database WHERE datname='$STAGE_DB'), EXISTS(SELECT 1 FROM pg_database WHERE datname='$BACKUP_DB');")"
+    IFS='|' read -r CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS <<< "$DB_STATE"
+    [ "$CURRENT_EXISTS" = "t" ] && [ "$BACKUP_EXISTS" = "t" ] && [ "$STAGE_EXISTS" = "f" ] ||
+      fail "RESTORE_RECOVERY_SWITCHED_DATABASE_STATE_AMBIGUOUS"
+    [ "$ACTIVE_GENERATION" = "$TARGET_GENERATION" ] || fail "RESTORE_RECOVERY_SWITCHED_POINTER_MISMATCH"
+    # SWITCHED is the durable paired-resource selection point. Preserve it because
+    # the candidate pair may already have served successful requests.
+    if ! compose start app; then fail "RESTORE_RECOVERY_SWITCHED_APP_START_FAILED; journal and both generations retained"; fi
+    if ! health_gate; then
+      compose stop app >/dev/null 2>&1 || true
+      fail "RESTORE_RECOVERY_SWITCHED_HEALTH_FAILED; candidate and previous resources remain retained"
+    fi
+    compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null
+    compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js finalize >/dev/null
+    if [ "$APP_STATE" = "0" ]; then compose stop app >/dev/null; fi
+    if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker; else compose stop webhook-worker >/dev/null 2>&1 || true; fi
+    log "RESTORE_RECOVERY=FINALIZED; switched database and attachment generation retained"
+    exit 0
+  fi
+
+  if [ "$PHASE" = "PREPARED" ]; then
+    # Persist intent before the first compensating DB operation. If this command
+    # dies during DDL, the next recovery resumes the ROLLING_BACK state.
+    compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
+  fi
+  restore_database_rollback "$DB" "$STAGE_DB" "$BACKUP_DB"
+  compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js rollback >/dev/null
+  if ! restore_prior_services "$APP_STATE" "$WORKER_STATE"; then
+    compose stop app >/dev/null 2>&1 || true
+    compose stop webhook-worker >/dev/null 2>&1 || true
+    fail "RESTORE_RECOVERY_ROLLBACK_HEALTH_FAILED; previous resource pair is restored and services remain stopped"
+  fi
+  log "RESTORE_RECOVERY=PASS; previous database and attachment generation are active"
+)
+
+restore() (
   set -euo pipefail
   require_docker
   validate_env
@@ -161,10 +239,7 @@ recover_restore() (
         if [ "$ROLLBACK_OK" = "1" ] && [ "$STAGE_EXISTS" = "1" ]; then
           compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null || ROLLBACK_OK=0
         fi
-        if [ "$ROLLBACK_OK" = "1" ]; then
-          RESTORE_ACTIVE=0
-          log "RESTORE_NO_PENDING_JOURNAL=true"
-        fi
+        if [ "$ROLLBACK_OK" = "1" ]; then RESTORE_ACTIVE=0; log "RESTORE_NO_PENDING_JOURNAL=true"; fi
       elif [ "$ROLLBACK_OK" = "1" ]; then
         IFS=$'\t' read -r PHASE _ <<< "$INFO"
         case "$PHASE" in
@@ -179,27 +254,21 @@ recover_restore() (
             if compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js rollback >/dev/null; then
               log "RESTORE_ROLLBACK=PASS; previous database and previous attachment generation are active"
               RESTORE_ACTIVE=0
-            else
-              ROLLBACK_OK=0
-            fi
-          else
-            ROLLBACK_OK=0
-          fi
+            else ROLLBACK_OK=0; fi
+          else ROLLBACK_OK=0; fi
         fi
       fi
 
       if [ "$ROLLBACK_OK" != "1" ]; then
         printf '[install:FAIL] RESTORE_ROLLBACK_FAILED; application and webhook worker remain stopped; the recovery journal is retained\n' >&2
         RC=1
-      fi
-    fi
-
-    if [ "$RESTORE_ACTIVE" = "0" ]; then
-      if ! start_prior_writers "$APP_STATE" "$WORKER_STATE"; then
-        compose stop app >/dev/null 2>&1 || true
-        compose stop webhook-worker >/dev/null 2>&1 || true
-        printf '[install:FAIL] previous resource pair is restored but one or more prior services failed health/start checks\n' >&2
-        RC=1
+      elif [ "$RESTORE_ACTIVE" = "0" ]; then
+        if ! restore_prior_services "$APP_STATE" "$WORKER_STATE"; then
+          compose stop app >/dev/null 2>&1 || true
+          compose stop webhook-worker >/dev/null 2>&1 || true
+          printf '[install:FAIL] previous resource pair is restored but service health/start validation failed\n' >&2
+          RC=1
+        fi
       fi
     fi
     exit "$RC"
@@ -208,7 +277,6 @@ recover_restore() (
 
   RESTORE_ACTIVE=1
   stop_writers "$APP_STATE" "$WORKER_STATE"
-
   mkdir -p backups
   chmod 700 backups
   PRE_RESTORE_FILE="backups/opscore-$STAMP-pre-restore-${BASHPID}.bundle.aesgcm"
@@ -252,6 +320,7 @@ recover_restore() (
 
   RESTORE_ACTIVE=0
   if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker; fi
+  if [ "$WORKER_STATE" = "0" ]; then compose stop webhook-worker >/dev/null 2>&1 || true; fi
   if [ "$APP_STATE" = "0" ]; then compose stop app >/dev/null; fi
   log "RESTORE_OK $FILE; database and attachment generation were authenticated, staged, switched and health-checked"
   log "previous database retained as $BACKUP_DB; previous attachment generation retained under .opscore/generations"
