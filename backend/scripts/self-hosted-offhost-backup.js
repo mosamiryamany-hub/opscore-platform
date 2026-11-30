@@ -155,7 +155,8 @@ async function main() {
       const bundleFile = path.join(workspace, 'remote-paired-backup.bundle.aesgcm');
       const remoteResult = await downloadEncryptedBackup(locator, {
         outputFile: bundleFile,
-        schemaVersion: BUNDLE_SCHEMA
+        schemaVersion: BUNDLE_SCHEMA,
+        expectedSha256: process.env.OPSC_OFFHOST_EXPECTED_DOWNLOAD_SHA256
       });
       await pipeline(fs.createReadStream(bundleFile), process.stdout);
       process.stderr.write(JSON.stringify({
