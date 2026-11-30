@@ -10,6 +10,12 @@
 
 The external uploader receives that complete encrypted bundle. It does not receive a standalone database dump in this path. The artifact is published to the host's `backend/backups` directory only after the configured upload, object metadata checks, and full remote byte readback succeed. When no S3 destination is configured, the existing local-only backup mode remains available and reports `LOCAL_PAIRED_BUNDLE_ONLY`.
 
+### Plaintext scratch-storage boundary
+
+The bundle builder temporarily stages the PostgreSQL dump and authenticated plaintext verification/restore stream inside a private workspace. Workspace directories are mode `0700`, files are mode `0600`, normal completion removes the workspace, and the next backup/restore invocation reaps workspaces whose recorded process identity is no longer alive. Ambiguous workspaces without a complete owner record are retained for a one-hour grace period before orphan cleanup.
+
+This lifecycle is cleanup protection, **not application-level encryption at rest for scratch plaintext**. The Docker maintenance container is run with `--rm`, but abrupt host power loss or daemon failure is not a substitute for encrypted host storage. Operators handling sensitive or regulated data must place the Docker data root / host storage on an encrypted filesystem and restrict host-administrator access. Setting `OPSC_BACKUP_TMP_DIR` changes the workspace location; it does not encrypt that location. Do not claim scratch-at-rest encryption from the AES-256-GCM protection of the final published artifact.
+
 ## Configure an S3-compatible destination
 
 The S3 transport runs only in the one-shot `backup-tools` maintenance image. The normal app, migration, and webhook-worker image targets do not contain rclone and do not receive the off-host credentials.
