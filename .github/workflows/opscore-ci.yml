@@ -18,7 +18,7 @@ jobs:
 
   self-hosted-compose-acceptance:
     name: self-hosted-compose-fresh-db-acceptance
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feat/self-hosted-runtime-compose-caddy' || github.head_ref == 'feat/self-hosted-production-target-20261128' || github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' || github.head_ref == 'feat/encrypted-postgres-backup-restore-20261128' || github.head_ref == 'feat/postgres-webhook-retry-dlq-20261128'))
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feat/self-hosted-runtime-compose-caddy' || github.head_ref == 'feat/self-hosted-production-target-20261128' || github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' || github.head_ref == 'feat/encrypted-postgres-backup-restore-20261128' || github.head_ref == 'feat/postgres-webhook-retry-dlq-20261128' || github.head_ref == 'fix/ws03-a1-compose-secret-boundary-20261130'))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -58,8 +58,53 @@ jobs:
           } > backend/.env.self-hosted
           chmod 600 backend/.env.self-hosted
           sh backend/scripts/generate-self-hosted-db-certs.sh backend/.secrets
-      - name: Validate rendered Compose configuration
-        run: docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --quiet
+      - name: Enforce resolved Compose secret role boundary (WS-03 A1)
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --quiet
+          node scripts/assert-compose-secret-boundary.js docker-compose.self-hosted.yml .env.self-hosted
+          test ! -s /dev/null
+          if grep -qE '^[[:space:]]*env_file:' docker-compose.self-hosted.yml; then
+            echo "::error::self-hosted compose must not share an env_file between services"
+            exit 1
+          fi
+      - name: Assert no service can read a foreign role password (resolved model)
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --format json > /tmp/resolved.json
+          node -e '
+          const fs=require("fs");
+          const cfg=JSON.parse(fs.readFileSync("/tmp/resolved.json","utf8"));
+          const secrets={};
+          for (const line of fs.readFileSync(".env.self-hosted","utf8").split(/\r?\n/)) {
+            const m=/^(POSTGRES_SUPERUSER_PASSWORD|OPSCORE_RUNTIME_PASSWORD|OPSCORE_MIGRATOR_PASSWORD|OPSCORE_WORKER_PASSWORD)=(.*)$/.exec(line.trim());
+            if (m) secrets[m[1]]=m[2];
+          }
+          const allowed={db:["POSTGRES_SUPERUSER_PASSWORD","OPSCORE_MIGRATOR_PASSWORD","OPSCORE_RUNTIME_PASSWORD","OPSCORE_WORKER_PASSWORD"],migrate:["OPSCORE_MIGRATOR_PASSWORD"],app:["OPSCORE_RUNTIME_PASSWORD"],"webhook-worker":["OPSCORE_WORKER_PASSWORD"],caddy:[]};
+          const bad=[];
+          for (const [name,svc] of Object.entries(cfg.services||{})) {
+            const env=svc.environment||{};
+            const allow=allowed[name]||[];
+            for (const [k,v] of Object.entries(env)) {
+              if (/^(POSTGRES_SUPERUSER_PASSWORD|OPSCORE_RUNTIME_PASSWORD|OPSCORE_MIGRATOR_PASSWORD|OPSCORE_WORKER_PASSWORD)$/.test(k) && !allow.includes(k)) bad.push(name+" has forbidden key "+k);
+            }
+            const blob=Object.values(env).join("\n");
+            for (const [k,v] of Object.entries(secrets)) {
+              if (!allow.includes(k) && v && v.length>=8 && blob.includes(v)) bad.push(name+" env embeds value of "+k);
+            }
+          }
+          if (bad.length) { for (const b of bad) console.log("::error::"+b); process.exit(1); }
+          console.log("resolved secret boundary PASS");
+          '
+      - name: SECURITY DEFINER search_path audit (WS-03 A7, report-only)
+        run: node scripts/audit-security-definer.js --json > /tmp/a7.json || true
+      - name: Upload A7 audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws03-a7-security-definer-audit
+          path: /tmp/a7.json
+          if-no-files-found: ignore
         working-directory: backend
       - name: Build and start fresh self-hosted stack
         working-directory: backend

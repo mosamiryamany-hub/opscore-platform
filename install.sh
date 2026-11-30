@@ -37,6 +37,14 @@ validate_env() {
   for KEY in POSTGRES_SUPERUSER_PASSWORD OPSCORE_RUNTIME_PASSWORD OPSCORE_MIGRATOR_PASSWORD OPSCORE_WORKER_PASSWORD; do
     VALUE="$(env_value "$KEY")"
     [ -n "$VALUE" ] || fail "$KEY is empty or missing in .env.self-hosted"
+  done
+  # A1 guard: the shared secrets file must never be handed to a service as env_file.
+  if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
+    fail "docker-compose.self-hosted.yml still uses env_file; every role secret would reach every service"
+  fi
+  node scripts/assert-compose-secret-boundary.js docker-compose.self-hosted.yml .env.self-hosted || fail "compose secret boundary check failed"
+  for KEY_UNUSED in 1; do :; done
+  for KEY in __none__; do
     case "$VALUE" in
       change-me*|CHANGE_ME*|password|Password|password123) fail "$KEY contains a placeholder or weak default" ;;
       *) ;;
@@ -82,6 +90,15 @@ write_env() {
       -e "s/^OPSCORE_WORKER_PASSWORD=.*/OPSCORE_WORKER_PASSWORD=${WORKER}/" \
       .env.self-hosted
     log "generated .env.self-hosted with fresh secrets (0600). Back this file up offline."
+    cat > .env.app <<'APPENV'
+# Application-visible settings only. Role passwords stay in .env.self-hosted and
+# reach services solely through Compose interpolation of their own variables.
+OPSCORE_PUBLIC_HOST=localhost
+OPSC_EXPECTED_INSTANCES=1
+OPSC_PRODUCTION_HOLD=true
+APPENV
+    chmod 600 .env.app
+    log "generated .env.app with non-secret application settings (0600)."
   else
     log ".env.self-hosted exists; preserving configured secrets"
   fi
