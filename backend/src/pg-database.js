@@ -110,8 +110,9 @@ class PgDatabase {
   /**
    * Run fn with RLS tenant GUC set. fn may be async.
    */
-  async withTenant(organizationId, fn) {
-    const client = await acquireTenantClient(this.pool, organizationId);
+  async withTenant(organizationId, fn, principal = {}) {
+    // Fail closed: signed field session principal is mandatory for tenant data paths.
+    const client = await acquireTenantClient(this.pool, organizationId, principal);
     try {
       return await tenantAls.run({ client, pending: [] }, async () => {
         try {
@@ -141,18 +142,12 @@ class PgDatabase {
         throw e;
       }
     }
-    const c = await this.pool.connect();
-    try {
-      await c.query('BEGIN');
-      const out = await tenantAls.run({ client: c, pending: [] }, async () => fn(c));
-      await c.query('COMMIT');
-      return out;
-    } catch (e) {
-      try { await c.query('ROLLBACK'); } catch (_) { /* ignore */ }
-      throw e;
-    } finally {
-      c.release();
-    }
+    // Refuse tenant data work on a naked pool connection without signed context.
+    // Callers must enter via withTenant(...) so RLS GUCs are bound first.
+    throw Object.assign(
+      new Error('TENANT_SIGNED_CONTEXT_REQUIRED'),
+      { code: 'TENANT_SIGNED_CONTEXT_REQUIRED' }
+    );
   }
 
   async ping() {

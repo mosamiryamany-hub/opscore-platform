@@ -74,18 +74,170 @@ function prometheusMetrics(snapshot, service = 'opscore') {
   const lines = [
     '# HELP opscore_http_requests_total Total HTTP requests observed by the process.',
     '# TYPE opscore_http_requests_total counter',
-    `opscore_http_requests_total{service="${esc(service)}"} ${Number(snapshot && snapshot.requests) || 0}`
+    `opscore_http_requests_total{service="${esc(service)}"} ${Number(snapshot && snapshot.requests) || 0}`,
+    '# HELP opscore_http_errors_total HTTP 5xx responses observed by the process.',
+    '# TYPE opscore_http_errors_total counter',
+    `opscore_http_errors_total{service="${esc(service)}"} ${Number(snapshot && snapshot.errors) || 0}`
   ];
   if (snapshot && typeof snapshot === 'object') {
     for (const [k, v] of Object.entries(snapshot)) {
-      if (k === 'requests') continue;
+      if (k === 'requests' || k === 'errors' || k === 'httpRequestLatency') continue;
       if (typeof v === 'number' && Number.isFinite(v)) {
         lines.push(`# TYPE opscore_${k} gauge`);
         lines.push(`opscore_${k}{service="${esc(service)}"} ${v}`);
       }
     }
   }
+
+  const latency = snapshot?.httpRequestLatency;
+  if (latency && Array.isArray(latency.buckets) && Number.isFinite(Number(latency.count)) && Number.isFinite(Number(latency.sumMs))) {
+    lines.push('# HELP opscore_http_request_duration_ms HTTP request duration in milliseconds; process-local histogram.');
+    lines.push('# TYPE opscore_http_request_duration_ms histogram');
+    let previous = -1;
+    for (const bucket of latency.buckets) {
+      const le = String(bucket.le);
+      const count = Number(bucket.count);
+      if (!Number.isFinite(count) || count < previous || count > Number(latency.count)) continue;
+      if (le !== '+Inf' && !/^\d+(?:\.\d+)?$/.test(le)) continue;
+      previous = count;
+      lines.push(`opscore_http_request_duration_ms_bucket{service="${esc(service)}",le="${esc(le)}"} ${count}`);
+    }
+    lines.push(`opscore_http_request_duration_ms_sum{service="${esc(service)}"} ${Number(latency.sumMs)}`);
+    lines.push(`opscore_http_request_duration_ms_count{service="${esc(service)}"} ${Number(latency.count)}`);
+  }
   return lines.join('\n') + '\n';
 }
 
-module.exports = { warn, info, prometheusMetrics, redactSensitive, redactString, productionBoundary, isProduction };
+
+function parseOtlpHeaders(raw = '') {
+  const headers = {};
+  for (const pair of String(raw || '').split(',')) {
+    const split = pair.indexOf('=');
+    if (split <= 0) continue;
+    const name = pair.slice(0, split).trim();
+    const rawValue = pair.slice(split + 1).trim();
+    if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) continue;
+    const lowerName = name.toLowerCase();
+    if (['content-type', 'content-length', 'host', 'connection'].includes(lowerName)) continue;
+    let value;
+    try { value = decodeURIComponent(rawValue); } catch { value = rawValue; }
+    headers[name] = value;
+  }
+  return headers;
+}
+
+function resolveOtlpMetricsEndpoint(env = process.env) {
+  const raw = String(env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT || '').trim();
+  if (!raw) return null;
+  let url;
+  try { url = new URL(raw); } catch { throw new Error('OTLP_ENDPOINT_INVALID'); }
+  if (url.username || url.password || url.search || url.hash) throw new Error('OTLP_ENDPOINT_INVALID');
+  const production = String(env.NODE_ENV || '').toLowerCase() === 'production';
+  if (production && url.protocol !== 'https:') throw new Error('OTLP_ENDPOINT_REQUIRES_HTTPS');
+  if (!production && !['https:', 'http:'].includes(url.protocol)) throw new Error('OTLP_ENDPOINT_PROTOCOL_INVALID');
+  if (url.pathname === '/' || url.pathname === '') url.pathname = '/v1/metrics';
+  else if (!url.pathname.endsWith('/v1/metrics')) url.pathname = url.pathname.replace(/\/$/, '') + '/v1/metrics';
+  return url.toString();
+}
+
+function buildOtlpMetricsPayload(snapshot, nowMs = Date.now()) {
+  const endTimeUnixNano = String(Math.max(0, Math.floor(Number(nowMs) * 1000000)));
+  const parsedStart = Date.parse(snapshot?.startedAt || '');
+  const startTimeUnixNano = String(Math.max(0, Math.floor((Number.isFinite(parsedStart) ? parsedStart : nowMs) * 1000000)));
+  const attributes = [{ key: 'service.name', value: { stringValue: 'opscore' } }];
+  const metric = (name, unit, count, isMonotonic = true) => ({
+    name,
+    unit,
+    sum: {
+      dataPoints: [{
+        attributes,
+        startTimeUnixNano,
+        timeUnixNano: endTimeUnixNano,
+        asInt: String(Math.max(0, Math.floor(Number(count) || 0)))
+      }],
+      aggregationTemporality: 2,
+      isMonotonic
+    }
+  });
+  const metrics = [
+    metric('opscore_http_requests_total', '{request}', snapshot?.requests),
+    metric('opscore_http_errors_total', '{request}', snapshot?.errors)
+  ];
+  const latency = snapshot?.httpRequestLatency;
+  if (latency && Array.isArray(latency.buckets) && Number.isFinite(Number(latency.count)) && Number.isFinite(Number(latency.sumMs))) {
+    const bounds = [];
+    const bucketCounts = [];
+    let previousCumulative = 0;
+    for (const bucket of latency.buckets) {
+      const le = String(bucket.le);
+      const cumulative = Number(bucket.count);
+      if (!Number.isFinite(cumulative) || cumulative < previousCumulative || cumulative > Number(latency.count)) {
+        throw new Error('OTLP_HISTOGRAM_BUCKETS_INVALID');
+      }
+      if (le === '+Inf') {
+        bucketCounts.push(cumulative - previousCumulative);
+      } else {
+        const bound = Number(le);
+        if (!Number.isFinite(bound) || bound < 0 || (bounds.length && bound <= bounds[bounds.length - 1])) {
+          throw new Error('OTLP_HISTOGRAM_BOUNDS_INVALID');
+        }
+        bounds.push(bound);
+        bucketCounts.push(cumulative - previousCumulative);
+      }
+      previousCumulative = cumulative;
+    }
+    if (previousCumulative !== Number(latency.count) || bucketCounts.length !== bounds.length + 1) {
+      throw new Error('OTLP_HISTOGRAM_COUNT_MISMATCH');
+    }
+    metrics.push({
+      name: 'opscore_http_request_duration_ms',
+      unit: 'ms',
+      histogram: {
+        dataPoints: [{
+          attributes,
+          startTimeUnixNano,
+          timeUnixNano: endTimeUnixNano,
+          count: String(Math.max(0, Math.floor(Number(latency.count)))),
+          sum: Number(latency.sumMs),
+          explicitBounds: bounds,
+          bucketCounts: bucketCounts.map(value => String(value))
+        }],
+        aggregationTemporality: 2
+      }
+    });
+  }
+  return {
+    resourceMetrics: [{
+      resource: { attributes },
+      scopeMetrics: [{ scope: { name: 'opscore' }, metrics }]
+    }]
+  };
+}
+
+async function exportOtlp(snapshot, options = {}) {
+  const env = options.env || process.env;
+  const endpoint = resolveOtlpMetricsEndpoint(env);
+  if (!endpoint) return { skipped: true, reason: 'OTLP_ENDPOINT_NOT_CONFIGURED' };
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  if (typeof fetchImpl !== 'function') throw new Error('OTLP_FETCH_UNAVAILABLE');
+  const headers = {
+    'content-type': 'application/json',
+    accept: 'application/json',
+    ...parseOtlpHeaders(env.OTEL_EXPORTER_OTLP_HEADERS),
+    ...parseOtlpHeaders(env.OTEL_EXPORTER_OTLP_METRICS_HEADERS)
+  };
+  const timeoutMs = Math.max(1000, Math.min(10000, Number(env.OTEL_EXPORTER_OTLP_TIMEOUT_MS) || 5000));
+  const response = await fetchImpl(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(buildOtlpMetricsPayload(snapshot)),
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  if (!response || !response.ok) {
+    const status = Number(response?.status) || 0;
+    throw new Error('OTLP_EXPORT_HTTP_' + status);
+  }
+  return { exported: true, status: Number(response.status) || 200 };
+}
+
+module.exports = { warn, info, prometheusMetrics, parseOtlpHeaders, resolveOtlpMetricsEndpoint, buildOtlpMetricsPayload, exportOtlp, redactSensitive, redactString, productionBoundary, isProduction };

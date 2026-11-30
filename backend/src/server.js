@@ -1007,6 +1007,25 @@ function ctx(req) {
   }
   return out;
 }
+
+// Resolve only a persisted browser/session principal. This intentionally does not
+// call authenticateApiKey: security-sensitive DLQ health/replay routes are session-only.
+function signedSessionCtx(req) {
+  authProviderGate();
+  const raw = sessionTokenFromRequest(req);
+  if (!raw) return null;
+  if (store.db && typeof store.db.setSession === 'function') {
+    try { store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' }); }
+    catch (error) {
+      warn('postgres_identity_context_bind_failed', { error });
+      return null;
+    }
+  }
+  const session = store.session(raw);
+  if (!session || !session.sessionId || !session.userId || !session.organizationId) return null;
+  session.correlationId = null;
+  return session;
+}
 function requireScope(c, scope) {
   if (!c.apiKeyId) return;
   const allowed = (c.scopes || []).includes('*') || (c.scopes || []).includes(scope);
@@ -3500,6 +3519,78 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries')
     return json(res, 200, store.webhookDeliveries(c));
+  if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries/health') {
+    try {
+      const dlqSession = signedSessionCtx(req);
+      if (!dlqSession || store.db?.engine !== 'postgres') {
+        throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
+      }
+      const { assertAdmin } = require('./webhook-dlq-replay');
+      assertAdmin({ id: dlqSession.userId, role: dlqSession.role });
+      const { getPool, withSignedTenantClient } = require('./postgres-runtime');
+      const { evaluateHealth } = require('../scripts/webhook-dlq-alerts');
+      return withSignedTenantClient(
+        getPool(config),
+        { sessionId: dlqSession.sessionId, userId: dlqSession.userId, tenantId: dlqSession.organizationId },
+        async client => {
+          const metrics = await client.query(
+            "SELECT " +
+            "count(*) FILTER (WHERE status='delivered' AND created_at >= now() - interval '1 hour')::int AS delivered, " +
+            "count(*) FILTER (WHERE status='failed' AND created_at >= now() - interval '1 hour')::int AS failed, " +
+            "count(*) FILTER (WHERE status='dead_letter')::int AS dlq_backlog, " +
+            "count(*) FILTER (WHERE status='processing' AND lease_until < now())::int AS expired_leases " +
+            "FROM public.webhook_deliveries WHERE organization_id=$1",
+            [dlqSession.organizationId]
+          );
+          const row = metrics.rows?.[0] || {};
+          const health = evaluateHealth({
+            delivered: Number(row.delivered || 0),
+            failed: Number(row.failed || 0),
+            dlqBacklog: Number(row.dlq_backlog || 0),
+            expiredLeases: Number(row.expired_leases || 0)
+          });
+          return json(res, health.status === 'critical' ? 503 : 200, {
+            schemaVersion: 'opscore.webhook-delivery-health.v1',
+            organizationId: dlqSession.organizationId,
+            window: '1h',
+            ...health
+          }, { 'cache-control': 'no-store' });
+        }
+      ).catch(e => fail(res, e));
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
+  const webhookReplay = url.pathname.match(/^\/api\/v1\/webhook-deliveries\/([^/]+)\/replay$/);
+  if (req.method === 'POST' && webhookReplay) {
+    try {
+      // Session-only principal resolution keeps API-key authentication out of the
+      // replay/audit dataflow entirely, rather than relying on a downstream deny check.
+      const dlqSession = signedSessionCtx(req);
+      if (!dlqSession || store.db?.engine !== 'postgres') {
+        throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
+      }
+      const { assertAdmin, replayDeadLetter } = require('./webhook-dlq-replay');
+      assertAdmin({ id: dlqSession.userId, role: dlqSession.role });
+      const { getPool, withSignedTenantClient } = require('./postgres-runtime');
+      return body(req).then(async b => {
+        const result = await withSignedTenantClient(
+          getPool(config),
+          { sessionId: dlqSession.sessionId, userId: dlqSession.userId, tenantId: dlqSession.organizationId },
+          client => replayDeadLetter({
+            client,
+            actor: { id: dlqSession.userId, role: dlqSession.role },
+            organizationId: dlqSession.organizationId,
+            deliveryId: decodeURIComponent(webhookReplay[1]),
+            reason: b.reason
+          })
+        );
+        return json(res, 200, result);
+      }).catch(e => fail(res, e));
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/webhook-deliveries/deliver') {
     try {
       requireScope(c, 'write');
@@ -3664,7 +3755,7 @@ const server = http.createServer({ maxHeaderSize: config.httpMaxHeaders * 1024 }
         if (!productionGate.blocked) {
           const ms = Number(process.hrtime.bigint() - started) / 1000000;
           store.recordRuntimeRequest(req.method || 'UNKNOWN', String((req.url || '').split('?')[0]), res.statusCode || 0, ms);
-          if (Date.now()-lastOtelExport>=60000 && process.env.OTEL_EXPORTER_OTLP_ENDPOINT) { lastOtelExport=Date.now(); exportOtlp(store.runtimeObservability({role:'admin'})).catch(e=>warn('otlp_export_failed',{error:e})); }
+          if (Date.now()-lastOtelExport>=60000 && (process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT || process.env.OTEL_EXPORTER_OTLP_ENDPOINT)) { lastOtelExport=Date.now(); exportOtlp(store.runtimeObservability({role:'admin'})).catch(e=>warn('otlp_export_failed',{error:e})); }
         }
       } catch (metricsError) {
         warn('runtime_metrics_persistence_degraded', { error: metricsError });

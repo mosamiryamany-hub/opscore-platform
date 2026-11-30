@@ -15,62 +15,105 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ops-set-production-hold-production
+  cancel-in-progress: false
+
 jobs:
   set-hold:
-    if: github.event.inputs.confirm == 'I_AUTHORIZE_PRODUCTION_HOLD_CHANGE'
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'I_AUTHORIZE_PRODUCTION_HOLD_CHANGE' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Set OPSC_PRODUCTION_HOLD on Vercel Production
+      - name: Validate the exact Vercel Production target
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          EXPECTED_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u
+          EXPECTED_PROJECT_ID: prj_55IixPihXfnI6YSlkmTC0Vh0sV3J
           HOLD_VALUE: ${{ github.event.inputs.hold_value }}
         run: |
           set -euo pipefail
-          test -n "${VERCEL_TOKEN}" && test -n "${VERCEL_ORG_ID}" && test -n "${VERCEL_PROJECT_ID}"
+          test "${GITHUB_EVENT_NAME}" = "workflow_dispatch"
+          test "${GITHUB_REF}" = "refs/heads/main"
+          test "${VERCEL_ORG_ID}" = "${EXPECTED_TEAM_ID}"
+          test "${VERCEL_PROJECT_ID}" = "${EXPECTED_PROJECT_ID}"
           test "${HOLD_VALUE}" = "true" -o "${HOLD_VALUE}" = "false"
-          code=$(curl -sS -o /tmp/envlist.json -w "%{http_code}" \
-            -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-            "https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/env?teamId=${VERCEL_ORG_ID}")
-          echo "list_code=${code}"
-          env_id=$(python3 - <<'PY'
-          import json
-          data=json.load(open("/tmp/envlist.json"))
-          envs=data if isinstance(data,list) else data.get("envs") or []
-          for e in envs:
-            if e.get("key")=="OPSC_PRODUCTION_HOLD" and "production" in (e.get("target") or []):
-              print(e.get("id",""))
-              break
+          test -n "${VERCEL_TOKEN}"
+
+          api="https://api.vercel.com"
+          team="team_GNfb9fwzFwm86So7YnL28l3u"
+          project="prj_55IixPihXfnI6YSlkmTC0Vh0sV3J"
+          curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}"             "${api}/v9/projects/${project}/env?teamId=${team}&limit=100" > "${RUNNER_TEMP}/env-before.json"
+
+          env_id="$(python3 - <<'PY'
+          import json, os, sys
+          data=json.load(open(os.environ["RUNNER_TEMP"]+"/env-before.json", encoding="utf-8"))
+          envs=data if isinstance(data, list) else data.get("envs") or []
+          rows=[e for e in envs if e.get("key")=="OPSC_PRODUCTION_HOLD" and "production" in (e.get("target") or [])]
+          if len(rows)>1:
+            raise SystemExit("PRODUCTION_HOLD_ENV_NOT_UNIQUE")
+          if rows and set(rows[0].get("target") or [])!={"production"}:
+            raise SystemExit("PRODUCTION_HOLD_ENV_TARGET_NOT_PRODUCTION_ONLY")
+          print(rows[0].get("id","") if rows else "")
           PY
-          )
+          )"
+
           if [ -n "${env_id}" ]; then
-            curl -sS -X PATCH \
-              -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-              -H "Content-Type: application/json" \
-              "https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/env/${env_id}?teamId=${VERCEL_ORG_ID}" \
-              -d "{\"value\":\"${HOLD_VALUE}\",\"type\":\"plain\"}"
-            echo "UPDATED id=${env_id} value=${HOLD_VALUE}"
+            curl -fsS -X PATCH               -H "Authorization: Bearer ${VERCEL_TOKEN}"               -H "Content-Type: application/json"               "${api}/v9/projects/${project}/env/${env_id}?teamId=${team}"               -d "{"value":"${HOLD_VALUE}","target":["production"],"type":"plain"}"               > "${RUNNER_TEMP}/env-write.json"
           else
-            curl -sS -X POST \
-              -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-              -H "Content-Type: application/json" \
-              "https://api.vercel.com/v10/projects/${VERCEL_PROJECT_ID}/env?teamId=${VERCEL_ORG_ID}" \
-              -d "{\"key\":\"OPSC_PRODUCTION_HOLD\",\"value\":\"${HOLD_VALUE}\",\"type\":\"plain\",\"target\":[\"production\"]}"
-            echo "CREATED value=${HOLD_VALUE}"
+            curl -fsS -X POST               -H "Authorization: Bearer ${VERCEL_TOKEN}"               -H "Content-Type: application/json"               "${api}/v10/projects/${project}/env?teamId=${team}"               -d "{"key":"OPSC_PRODUCTION_HOLD","value":"${HOLD_VALUE}","type":"plain","target":["production"]}"               > "${RUNNER_TEMP}/env-write.json"
           fi
-          curl -sS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-            "https://api.vercel.com/v6/deployments?projectId=${VERCEL_PROJECT_ID}&target=production&limit=1&teamId=${VERCEL_ORG_ID}" \
-            -o /tmp/depls.json
-          uid=$(python3 -c 'import json;d=json.load(open("/tmp/depls.json"));print((d.get("deployments") or [{}])[0].get("uid",""))')
-          echo "prod_uid=${uid}"
-          if [ -n "${uid}" ]; then
-            curl -sS -X POST \
-              -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-              -H "Content-Type: application/json" \
-              "https://api.vercel.com/v13/deployments?forceNew=1&teamId=${VERCEL_ORG_ID}" \
-              -d "{\"name\":\"opscore-platform\",\"deploymentId\":\"${uid}\",\"target\":\"production\"}" \
-              -o /tmp/redeploy.json || true
-            python3 -c 'import json;d=json.load(open("/tmp/redeploy.json"));print(d.get("id") or d.get("url") or d.get("error") or d)'
-          fi
+
+          curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}"             "${api}/v9/projects/${project}/env?teamId=${team}&limit=100" > "${RUNNER_TEMP}/env-after.json"
+          HOLD_VALUE="${HOLD_VALUE}" python3 - <<'PY'
+          import json, os
+          data=json.load(open(os.environ["RUNNER_TEMP"]+"/env-after.json", encoding="utf-8"))
+          envs=data if isinstance(data, list) else data.get("envs") or []
+          rows=[e for e in envs if e.get("key")=="OPSC_PRODUCTION_HOLD" and set(e.get("target") or [])=={"production"}]
+          if len(rows)!=1 or rows[0].get("value")!=os.environ["HOLD_VALUE"] or rows[0].get("type")!="plain":
+            raise SystemExit("PRODUCTION_HOLD_READBACK_FAILED")
+          print("production_hold_write_and_readback=PASS")
+          PY
+
+      - name: Redeploy the exact latest Production deployment with verified hold value
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          EXPECTED_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u
+          EXPECTED_PROJECT_ID: prj_55IixPihXfnI6YSlkmTC0Vh0sV3J
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/main"
+          test "${VERCEL_ORG_ID}" = "${EXPECTED_TEAM_ID}"
+          test "${VERCEL_PROJECT_ID}" = "${EXPECTED_PROJECT_ID}"
+          api="https://api.vercel.com"
+          curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}"             "${api}/v6/deployments?projectId=${EXPECTED_PROJECT_ID}&target=production&limit=1&teamId=${EXPECTED_TEAM_ID}"             > "${RUNNER_TEMP}/production-deployments.json"
+          uid="$(python3 - <<'PY'
+          import json, os
+          data=json.load(open(os.environ["RUNNER_TEMP"]+"/production-deployments.json", encoding="utf-8"))
+          deployments=data.get("deployments") or []
+          if len(deployments)!=1:
+            raise SystemExit("LATEST_PRODUCTION_DEPLOYMENT_NOT_UNIQUE")
+          deployment=deployments[0]
+          if deployment.get("target")!="production":
+            raise SystemExit("LATEST_DEPLOYMENT_NOT_PRODUCTION")
+          project=deployment.get("project") or {}
+          if project and project.get("id") not in (None, os.environ["EXPECTED_PROJECT_ID"]):
+            raise SystemExit("LATEST_DEPLOYMENT_PROJECT_MISMATCH")
+          uid=str(deployment.get("uid") or "")
+          if not uid.startswith("dpl_"):
+            raise SystemExit("LATEST_PRODUCTION_DEPLOYMENT_ID_INVALID")
+          print(uid)
+          PY
+          )"
+          curl -fsS -X POST             -H "Authorization: Bearer ${VERCEL_TOKEN}"             -H "Content-Type: application/json"             "${api}/v13/deployments?forceNew=1&teamId=${EXPECTED_TEAM_ID}"             -d "{"name":"opscore-platform","deploymentId":"${uid}","target":"production"}"             > "${RUNNER_TEMP}/redeploy.json"
+          python3 - <<'PY'
+          import json, os
+          data=json.load(open(os.environ["RUNNER_TEMP"]+"/redeploy.json", encoding="utf-8"))
+          if not (data.get("id") or data.get("uid")):
+            raise SystemExit("PRODUCTION_HOLD_REDEPLOY_NOT_CREATED")
+          print("production_hold_redeploy_created=true")
+          PY

@@ -12,9 +12,235 @@ permissions:
 jobs:
   twin-postgres-acceptance:
     name: digital-twin-postgres-18-postgis-acceptance
-    if: github.event_name == 'pull_request' && (github.head_ref == 'feat/digital-twin-gis-command-suite-20261127' || github.head_ref == 'test/twin-browser-rtl-responsive-20261127' || github.head_ref == 'feat/postgis-tenant-spatial-schema-20261127' || github.head_ref == 'feat/gis-signed-rls-query-contract-20261127' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127')
+    if: github.event_name == 'pull_request'
     uses: ./.github/workflows/digital-twin-postgres-live.yml
     secrets: inherit
+
+  self-hosted-compose-acceptance:
+    name: self-hosted-compose-fresh-db-acceptance
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feat/self-hosted-runtime-compose-caddy' || github.head_ref == 'feat/self-hosted-production-target-20261128' || github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' || github.head_ref == 'feat/encrypted-postgres-backup-restore-20261128' || github.head_ref == 'feat/postgres-webhook-retry-dlq-20261128' || github.head_ref == 'fix/ws03-a1-compose-secret-boundary-20261130'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify Docker Compose version
+        run: docker compose version
+      - name: Create isolated self-hosted environment file
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf 'POSTGRES_SUPERUSER_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'OPSCORE_RUNTIME_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'OPSCORE_MIGRATOR_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'OPSCORE_WORKER_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'OPSC_WEBHOOK_WORKER_ORGANIZATION_ID=org_ci_webhook_worker\n'
+            printf 'OPSC_WEBHOOK_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)"
+            printf 'OPSC_TENANT_CONTEXT_HMAC_KEY=%s\n' "$(openssl rand -hex 32)"
+            printf 'OPSC_TENANT_CONTEXT_KEY_ID=ci-webhook-worker\n'
+            printf 'POSTGRES_DB=opscore\n'
+            printf 'POSTGRES_PORT=15432\n'
+            printf 'OPSCORE_PUBLIC_HOST=localhost\n'
+            printf 'CADDY_HTTP_PORT=18080\n'
+            printf 'CADDY_HTTPS_PORT=18443\n'
+            printf 'OPSC_EXPECTED_INSTANCES=1\n'
+            printf 'OPSC_PRODUCTION_HOLD=false\n'
+            printf 'OPSC_MIGRATION_TARGET_CLASS=self-hosted\n'
+            printf 'OPSC_MIGRATION_ALLOW_SELF_HOSTED=1\n'
+            printf 'OPSC_MIGRATION_EXPECTED_HOST=db\n'
+            printf 'OPSC_MIGRATION_CONFIRM_HOST=db\n'
+            printf 'OPSC_MIGRATION_EXPECTED_DATABASE=opscore\n'
+            printf 'OPSC_MIGRATION_CONFIRM_DATABASE=opscore\n'
+            printf 'OPSC_MIGRATION_EXPECTED_OWNER_ROLE=opscore_migrator\n'
+            printf 'OPSC_PG_SSL_MODE=verify-full\n'
+          } > backend/.env.self-hosted
+          chmod 600 backend/.env.self-hosted
+          sh backend/scripts/generate-self-hosted-db-certs.sh backend/.secrets
+      - name: Enforce resolved Compose secret role boundary (WS-03 A1)
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --quiet
+          node scripts/assert-compose-secret-boundary.js docker-compose.self-hosted.yml .env.self-hosted
+          if grep -qE '^[[:space:]]*env_file:' docker-compose.self-hosted.yml; then
+            echo "::error::self-hosted compose must not share an env_file between services"
+            exit 1
+          fi
+      - name: Assert no service can read a foreign role password (resolved model)
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml config --format json > /tmp/resolved.json
+          node -e '
+          const fs=require("fs");
+          const cfg=JSON.parse(fs.readFileSync("/tmp/resolved.json","utf8"));
+          const secrets={};
+          for (const line of fs.readFileSync(".env.self-hosted","utf8").split(/\r?\n/)) {
+            const m=/^(POSTGRES_SUPERUSER_PASSWORD|OPSCORE_RUNTIME_PASSWORD|OPSCORE_MIGRATOR_PASSWORD|OPSCORE_WORKER_PASSWORD)=(.*)$/.exec(line.trim());
+            if (m) secrets[m[1]]=m[2];
+          }
+          const allowed={db:["POSTGRES_SUPERUSER_PASSWORD","OPSCORE_MIGRATOR_PASSWORD","OPSCORE_RUNTIME_PASSWORD","OPSCORE_WORKER_PASSWORD"],migrate:["OPSCORE_MIGRATOR_PASSWORD"],app:["OPSCORE_RUNTIME_PASSWORD"],"webhook-worker":["OPSCORE_WORKER_PASSWORD"],caddy:[]};
+          const bad=[];
+          for (const [name,svc] of Object.entries(cfg.services||{})) {
+            const env=svc.environment||{};
+            const allow=allowed[name]||[];
+            for (const [k,v] of Object.entries(env)) {
+              if (/^(POSTGRES_SUPERUSER_PASSWORD|OPSCORE_RUNTIME_PASSWORD|OPSCORE_MIGRATOR_PASSWORD|OPSCORE_WORKER_PASSWORD)$/.test(k) && !allow.includes(k)) bad.push(name+" has forbidden key "+k);
+            }
+            const blob=Object.values(env).join("\n");
+            for (const [k,v] of Object.entries(secrets)) {
+              if (!allow.includes(k) && v && v.length>=8 && blob.includes(v)) bad.push(name+" env embeds value of "+k);
+            }
+          }
+          if (bad.length) { for (const b of bad) console.log("::error::"+b); process.exit(1); }
+          console.log("resolved secret boundary PASS");
+          '
+      - name: SECURITY DEFINER search_path audit (WS-03 A7, report-only)
+        working-directory: backend
+        run: node scripts/audit-security-definer.js --json > /tmp/a7.json || true
+      - name: Upload A7 audit report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ws03-a7-security-definer-audit
+          path: /tmp/a7.json
+          if-no-files-found: ignore
+      - name: Build and start fresh self-hosted stack
+        working-directory: backend
+        run: docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml up --build -d
+      - name: Verify migration completion, least-privilege roles, extensions, and app through Caddy
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
+          migrate_id="$(${compose[@]} ps -aq migrate)"
+          test -n "${migrate_id}" || { echo "Migration container was not created" >&2; exit 1; }
+          migrate_exit="$(docker inspect "${migrate_id}" --format '{{.State.ExitCode}}')"
+          test "${migrate_exit}" = "0" || {
+            ${compose[@]} logs --no-color migrate
+            echo "Self-hosted migration container exited with ${migrate_exit}" >&2
+            exit 1
+          }
+          ready=0
+          for attempt in $(seq 1 36); do
+            if curl --insecure --fail --silent --show-error https://localhost:18443/api/health >/tmp/opscore-health.json; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          test "${ready}" = "1" || {
+            ${compose[@]} ps --all
+            ${compose[@]} logs --no-color db migrate app caddy
+            echo "Self-hosted app did not become healthy through Caddy" >&2
+            exit 1
+          }
+          ${compose[@]} exec -T db psql -U postgres -d opscore -v ON_ERROR_STOP=1 <<'SQL'
+          DO $verify$
+          DECLARE
+            migrator_ok boolean;
+            runtime_ok boolean;
+            worker_ok boolean;
+            migration_owner_ok boolean;
+            webhook_worker_privileges_ok boolean;
+            webhook_worker_rls_ok boolean;
+            ledger_count bigint;
+          BEGIN
+            SELECT rolcanlogin AND NOT rolsuper AND rolbypassrls AND rolinherit
+              AND NOT rolcreatedb AND NOT rolcreaterole
+              INTO migrator_ok FROM pg_roles WHERE rolname='opscore_migrator';
+            SELECT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
+              AND NOT rolcreatedb AND NOT rolcreaterole
+              INTO runtime_ok FROM pg_roles WHERE rolname='opscore_runtime';
+            SELECT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
+              AND NOT rolcreatedb AND NOT rolcreaterole
+              INTO worker_ok FROM pg_roles WHERE rolname='opscore_worker';
+            SELECT NOT rolcanlogin AND NOT rolsuper AND rolbypassrls
+              AND NOT rolcreatedb AND rolcreaterole
+              INTO migration_owner_ok FROM pg_roles WHERE rolname='neondb_owner';
+            SELECT has_column_privilege('opscore_worker','public.webhook_endpoints','secret_ciphertext','SELECT')
+              AND has_column_privilege('opscore_worker','public.webhook_endpoints','url','SELECT')
+              AND has_column_privilege('opscore_worker','public.webhook_deliveries','payload_json','SELECT')
+              AND has_column_privilege('opscore_worker','public.webhook_deliveries','attempts','UPDATE')
+              AND has_column_privilege('opscore_worker','public.webhook_deliveries','status','UPDATE')
+              AND NOT has_column_privilege('opscore_worker','public.webhook_endpoints','secret_hash','SELECT')
+              AND NOT has_table_privilege('opscore_worker','public.webhook_endpoints','SELECT')
+              AND NOT has_table_privilege('opscore_worker','public.webhook_deliveries','SELECT')
+              AND NOT has_table_privilege('opscore_worker','public.webhook_deliveries','UPDATE')
+              AND NOT has_table_privilege('opscore_worker','public.webhook_deliveries','INSERT')
+              AND NOT has_table_privilege('opscore_worker','public.webhook_deliveries','DELETE')
+              AND has_function_privilege('opscore_worker','opscore_security.verified_rls_context()','EXECUTE')
+              INTO webhook_worker_privileges_ok;
+            SELECT
+              (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.webhook_endpoints'::regclass)
+              AND (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.webhook_deliveries'::regclass)
+              AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='webhook_endpoints' AND policyname='webhook_worker_tenant_access' AND roles::text[] @> ARRAY['opscore_worker']::text[])
+              AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='webhook_deliveries' AND policyname='webhook_worker_tenant_access' AND roles::text[] @> ARRAY['opscore_worker']::text[])
+              INTO webhook_worker_rls_ok;
+            SELECT count(*) INTO ledger_count FROM public.schema_migrations;
+            IF migrator_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATOR_ROLE_INVALID'; END IF;
+            IF runtime_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_RUNTIME_ROLE_INVALID'; END IF;
+            IF worker_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_WORKER_ROLE_INVALID'; END IF;
+            IF migration_owner_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATION_OWNER_ROLE_INVALID'; END IF;
+            IF webhook_worker_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_WEBHOOK_WORKER_PRIVILEGES_INVALID'; END IF;
+            IF webhook_worker_rls_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_WEBHOOK_WORKER_RLS_INVALID'; END IF;
+            IF NOT pg_has_role('opscore_migrator','neondb_owner','SET') THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATOR_OWNER_MEMBERSHIP_MISSING'; END IF;
+            IF pg_has_role('opscore_runtime','neondb_owner','MEMBER') THEN RAISE EXCEPTION 'SELF_HOSTED_RUNTIME_HAS_MIGRATION_OWNER_MEMBERSHIP'; END IF;
+            IF ledger_count < 1 THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATION_LEDGER_EMPTY'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname='postgis') THEN RAISE EXCEPTION 'SELF_HOSTED_POSTGIS_MISSING'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname='vector') THEN RAISE EXCEPTION 'SELF_HOSTED_PGVECTOR_MISSING'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname='pgcrypto') THEN RAISE EXCEPTION 'SELF_HOSTED_PGCRYPTO_MISSING'; END IF;
+          END
+          $verify$;
+          SQL
+          worker_key="$(sed -n 's/^OPSC_TENANT_CONTEXT_HMAC_KEY=//p' .env.self-hosted)"
+          test "${#worker_key}" = "64"
+          ${compose[@]} exec -T db psql -U postgres -d opscore -v ON_ERROR_STOP=1 -v worker_key="${worker_key}" <<'SQL'
+          INSERT INTO public.organizations(id,name,created_at)
+            VALUES ('org_ci_webhook_worker','CI webhook worker tenant',now()::text)
+            ON CONFLICT (id) DO NOTHING;
+          INSERT INTO public.users(id,email,password_hash,status,created_at)
+            VALUES ('usr_ci_webhook_worker','webhook-worker-ci@example.invalid','test-only-hash','active',now()::text)
+            ON CONFLICT (id) DO NOTHING;
+          INSERT INTO opscore_security.context_hmac_keys(key_id,secret,enabled,not_before)
+            VALUES ('ci-webhook-worker',decode(:'worker_key','hex'),true,now())
+            ON CONFLICT (key_id) DO UPDATE SET secret=EXCLUDED.secret,enabled=true,not_before=now(),not_after=NULL;
+          INSERT INTO public.webhook_endpoints(id,organization_id,url,secret_hash,active,created_by,created_at,secret_ciphertext)
+            VALUES ('wh_ci_worker_endpoint','org_ci_webhook_worker','https://example.invalid/hook','ci-test-hash',0,'usr_ci_webhook_worker',now()::text,NULL)
+            ON CONFLICT (id) DO NOTHING;
+          INSERT INTO public.webhook_deliveries(id,endpoint_id,organization_id,event_type,payload_json,status,attempts,response_code,last_error,created_at,updated_at,next_attempt_at,max_attempts)
+            VALUES ('whd_ci_worker_dlq','wh_ci_worker_endpoint','org_ci_webhook_worker','ci.test','{}','queued',0,NULL,NULL,now()::text,now()::text,now(),8)
+            ON CONFLICT (id) DO NOTHING;
+          SQL
+          ${compose[@]} --profile webhooks run --rm -e OPSC_WEBHOOK_WORKER_ONCE=true webhook-worker
+          ${compose[@]} exec -T db psql -U postgres -d opscore -v ON_ERROR_STOP=1 <<'SQL'
+          DO $verify_webhook_worker$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM public.webhook_deliveries
+              WHERE id='whd_ci_worker_dlq' AND organization_id='org_ci_webhook_worker'
+                AND status='dead_letter' AND attempts=1 AND dead_lettered_at IS NOT NULL
+                AND last_error='ENDPOINT_INACTIVE_OR_SECRET_UNAVAILABLE'
+            ) THEN
+              RAISE EXCEPTION 'SELF_HOSTED_WEBHOOK_WORKER_DLQ_SMOKE_FAILED';
+            END IF;
+          END
+          $verify_webhook_worker$;
+          SQL
+          echo "SELF_HOSTED_POSTGRES_WEBHOOK_WORKER_DLQ_SMOKE=PASS"
+          cat /tmp/opscore-health.json
+          ${compose[@]} ps --all
+      - name: Always collect self-hosted logs and destroy disposable volumes
+        if: always()
+        working-directory: backend
+        run: |
+          docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color || true
+          docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down --volumes --remove-orphans || true
+          rm -f .env.self-hosted
+          rm -rf .secrets
 
   verify:
     runs-on: ubuntu-24.04
@@ -67,6 +293,8 @@ jobs:
           node --check scripts/production-runtime-diagnostic.js
           node --check scripts/request-vercel-trusted-oidc.js
           node --check backend/scripts/postgres-logical-restore-drill.js
+          node --check backend/scripts/backup-postgres-encrypted.js
+          node --check backend/scripts/postgres-webhook-worker.js
           node --check backend/src/production-database-identity-route.js
           node --check scripts/verify-production-environment.js
           node --check scripts/performance-regression-gate.js
@@ -82,6 +310,10 @@ jobs:
         run: node --test backend/test/production-environment-preflight.test.js
       - name: Production runtime identity and release gate contract tests
         run: node --test backend/test/production-database-identity-route.test.js scripts/production-runtime-diagnostic.test.js
+      - name: Encrypted PostgreSQL backup format and safety tests
+        run: node --test backend/test/backup_postgres_encrypted.test.js
+      - name: PostgreSQL webhook retry and DLQ policy tests
+        run: node --test backend/test/postgres-webhook-worker.test.js
       - name: OIDC and logical restore safety contract tests
         run: node --test backend/test/request-vercel-trusted-oidc.test.js backend/test/postgres-logical-restore-drill.test.js
       - name: Hardened metadata gate

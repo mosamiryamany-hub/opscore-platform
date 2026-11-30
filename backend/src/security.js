@@ -75,6 +75,12 @@ function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
 function hashToken(token) {
+  // Lookup fingerprint for CSPRNG-generated 256-bit+ opaque tokens only; never a human password.
+  // Human passwords use scrypt; operator-supplied webhook secrets use keyed HMAC.
+  // codeql[js/insufficient-password-hash]
+  // Justification: the input is always a 256-bit CSPRNG token produced by randomToken(),
+  // never a human password; SHA-256 here is a lookup fingerprint. Password verification
+  // uses scrypt (verifyPassword) with per-user salt and cost parameters.
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 function hmacSha256(secret, payload) {

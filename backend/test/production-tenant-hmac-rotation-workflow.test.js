@@ -58,3 +58,22 @@ test('Rotation leaves key retirement and deployment rollback as separate post-so
   assert.match(workflow, /Retire old keys only in a separately approved post-soak operation/);
   assert.match(workflow, /No signed-route enablement or traffic-hold flag was changed/);
 });
+
+
+test('Initial production migration publishes HMAC signing material as sensitive', () => {
+  const migrationWorkflow = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '..', '..', '.github', 'workflows', 'production-migration.yml'),
+    'utf8'
+  );
+  const line = migrationWorkflow.split(/\r?\n/).find(candidate =>
+    candidate.includes('OPSC_TENANT_CONTEXT_HMAC_KEY') &&
+    candidate.includes('OPSC_TENANT_CONTEXT_KEY_ID')
+  );
+  assert.ok(line, 'initial HMAC publication line must include both environment entries');
+  const hmacStart = line.indexOf('OPSC_TENANT_CONTEXT_HMAC_KEY');
+  const keyIdStart = line.indexOf('OPSC_TENANT_CONTEXT_KEY_ID');
+  assert.ok(keyIdStart > hmacStart);
+  const hmacEntry = line.slice(hmacStart, keyIdStart);
+  assert.match(hmacEntry, /sensitive/, 'HMAC signing key must be sensitive');
+  assert.doesNotMatch(hmacEntry, /"type":"encrypted"/, 'HMAC signing key must not be encrypted type');
+});

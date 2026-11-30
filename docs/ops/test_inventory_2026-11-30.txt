@@ -1,0 +1,4 @@
+backend/test: 206
+mobile tests: 3
+backend/scripts selftests: 0
+CI workflows: 41

@@ -1,0 +1,41 @@
+name: Self-hosted Docker acceptance
+
+on:
+  pull_request:
+    paths:
+      - "install.sh"
+      - "backend/docker-compose.self-hosted.yml"
+      - "backend/docker/**"
+      - "backend/scripts/apply-postgres-migrations.js"
+      - "backend/docker/postgres-init/**"
+      - "docs/self-hosted/**"
+      - "tests/self-hosted-local-acceptance.sh"
+      - ".github/workflows/self-hosted-local-acceptance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "install.sh"
+      - "backend/docker-compose.self-hosted.yml"
+      - "backend/docker/**"
+      - "backend/scripts/apply-postgres-migrations.js"
+      - "backend/docker/postgres-init/**"
+      - "docs/self-hosted/**"
+      - "tests/self-hosted-local-acceptance.sh"
+      - ".github/workflows/self-hosted-local-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-runtime-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker versions
+        run: |
+          docker version
+          docker compose version
+      - name: Real local runtime acceptance
+        run: bash tests/self-hosted-local-acceptance.sh
