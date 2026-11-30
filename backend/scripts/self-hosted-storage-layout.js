@@ -45,6 +45,10 @@ function readJournal(root) {
       value.database.stagingDatabaseName,
       value.database.previousDatabaseName
     ];
+    if (!value.services || typeof value.services.appWasRunning !== 'boolean' ||
+        typeof value.services.webhookWorkerWasRunning !== 'boolean') {
+      fail('SELF_HOSTED_RESTORE_SERVICE_RECOVERY_METADATA_INVALID');
+    }
     if (names.some(name => typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(name)) ||
         new Set(names).size !== 3) {
       fail('SELF_HOSTED_RESTORE_DATABASE_RECOVERY_METADATA_INVALID');
@@ -214,6 +218,10 @@ function registerPreparedRestore(root, previousGeneration, targetGeneration, bun
       stagingDatabaseName,
       previousDatabaseName
     },
+    services: {
+      appWasRunning: recovery.appWasRunning === true,
+      webhookWorkerWasRunning: recovery.webhookWorkerWasRunning === true
+    },
     preparedAt: new Date().toISOString()
   });
 }
@@ -283,7 +291,9 @@ function main(argv = process.argv.slice(2)) {
       journal.database.previousDatabaseName,
       journal.previousGeneration,
       journal.targetGeneration,
-      currentTarget(root)
+      currentTarget(root),
+      journal.services.appWasRunning ? '1' : '0',
+      journal.services.webhookWorkerWasRunning ? '1' : '0'
     ];
     process.stdout.write(values.join('\t') + '\n');
     return;
