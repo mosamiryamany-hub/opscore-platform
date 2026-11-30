@@ -1140,8 +1140,10 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     write(baseEvidence);
     const valid = readReleaseArchiveAttestation(filePath, env);
     assert.equal(valid.status, 'PASS');
-    assert.equal(valid.attestationVerified, true);
-    assert.equal(valid.signatureVerified, true);
+    assert.equal(valid.attestationVerified, true, 'HMAC proves the archive attestation metadata');
+    assert.equal(valid.signatureVerified, false, 'HMAC must not be misreported as detached Sigstore verification');
+    assert.equal(valid.signatureVerificationStatus, 'NOT_VERIFIED');
+    assert.equal(valid.signatureVerificationReason, 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED');
     assert.equal(valid.sha256, PACKAGE_SHA);
 
     const wrongKey = readReleaseArchiveAttestation(filePath, {
