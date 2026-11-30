@@ -6,6 +6,13 @@ on:
       - "install.sh"
       - "docs/self-hosted/**"
       - "tests/self-hosted-installer.test.sh"
+      - "tests/self-hosted-restore-attachment-gate.test.sh"
+      - "backend/docker-compose.self-hosted.yml"
+      - "backend/docker/Dockerfile"
+      - "backend/scripts/self-hosted-*.js"
+      - "backend/scripts/self-hosted-*.sh"
+      - "backend/test/self-hosted-backup-bundle.test.js"
+      - "backend/test/self-hosted-compose-*.test.js"
       - ".github/workflows/self-hosted-installer-check.yml"
   push:
     branches: [main]
@@ -13,6 +20,13 @@ on:
       - "install.sh"
       - "docs/self-hosted/**"
       - "tests/self-hosted-installer.test.sh"
+      - "tests/self-hosted-restore-attachment-gate.test.sh"
+      - "backend/docker-compose.self-hosted.yml"
+      - "backend/docker/Dockerfile"
+      - "backend/scripts/self-hosted-*.js"
+      - "backend/scripts/self-hosted-*.sh"
+      - "backend/test/self-hosted-backup-bundle.test.js"
+      - "backend/test/self-hosted-compose-*.test.js"
       - ".github/workflows/self-hosted-installer-check.yml"
 
 permissions:
@@ -21,10 +35,22 @@ permissions:
 jobs:
   installer-guards:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
       - name: Bash syntax
-        run: bash -n install.sh tests/self-hosted-installer.test.sh
+        run: bash -n install.sh tests/self-hosted-installer.test.sh tests/self-hosted-restore-attachment-gate.test.sh backend/scripts/self-hosted-install-hooks.sh
       - name: Installer guard tests
         run: bash tests/self-hosted-installer.test.sh
+      - name: Encrypted paired recovery contract
+        run: bash tests/self-hosted-restore-attachment-gate.test.sh
+      - name: Recovery JavaScript syntax
+        run: |
+          node --check backend/scripts/self-hosted-storage-layout.js
+          node --check backend/scripts/self-hosted-backup-bundle.js
+      - name: Recovery bundle and storage tests
+        working-directory: backend
+        run: node --test test/self-hosted-backup-bundle.test.js test/self-hosted-compose-role-secret-isolation.test.js test/self-hosted-compose-resolved-secret-boundary.test.js
