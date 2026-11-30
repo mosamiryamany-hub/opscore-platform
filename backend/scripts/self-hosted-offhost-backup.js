@@ -203,9 +203,23 @@ async function main() {
 }
 if (require.main === module) {
   main().catch(error => {
+    let detail = String(error && error.message || 'OFFHOST_PAIRED_BACKUP_FAILED').slice(0, 1400);
+    for (const name of [
+      'OPSC_OFFHOST_S3_ACCESS_KEY_ID',
+      'OPSC_OFFHOST_S3_SECRET_ACCESS_KEY',
+      'OPSC_OFFHOST_S3_SESSION_TOKEN',
+      'AWS_ACCESS_KEY_ID',
+      'AWS_SECRET_ACCESS_KEY',
+      'AWS_SESSION_TOKEN',
+      'AWS_CONTAINER_AUTHORIZATION_TOKEN'
+    ]) {
+      const secret = String(process.env[name] || '');
+      if (secret) detail = detail.split(secret).join('[REDACTED]');
+    }
     process.stderr.write(JSON.stringify({
       status: 'FAIL',
-      code: String(error && error.message || 'OFFHOST_PAIRED_BACKUP_FAILED').split(':')[0]
+      code: detail.split(':')[0],
+      detail
     }) + '\n');
     process.exitCode = 1;
   });
