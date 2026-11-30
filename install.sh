@@ -37,20 +37,19 @@ validate_env() {
   for KEY in POSTGRES_SUPERUSER_PASSWORD OPSCORE_RUNTIME_PASSWORD OPSCORE_MIGRATOR_PASSWORD OPSCORE_WORKER_PASSWORD; do
     VALUE="$(env_value "$KEY")"
     [ -n "$VALUE" ] || fail "$KEY is empty or missing in .env.self-hosted"
-  done
-  # A1 guard: the shared secrets file must never be handed to a service as env_file.
-  if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
-    fail "docker-compose.self-hosted.yml still uses env_file; every role secret would reach every service"
-  fi
-  node scripts/assert-compose-secret-boundary.js docker-compose.self-hosted.yml .env.self-hosted || fail "compose secret boundary check failed"
-  for KEY_UNUSED in 1; do :; done
-  for KEY in __none__; do
     case "$VALUE" in
       change-me*|CHANGE_ME*|password|Password|password123) fail "$KEY contains a placeholder or weak default" ;;
       *) ;;
     esac
     [ "${#VALUE}" -ge 32 ] || fail "$KEY must contain at least 32 characters"
   done
+  # A1 guard: the secrets file is Compose interpolation input ONLY. If any service
+  # regains `env_file:`, every role password reaches every service again.
+  if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
+    fail "docker-compose.self-hosted.yml still uses env_file; every role secret would reach every service"
+  fi
+  node scripts/assert-compose-secret-boundary.js docker-compose.self-hosted.yml .env.self-hosted \
+    || fail "compose secret boundary check failed (resolved model exposes a foreign role secret)"
   local DB
   DB="$(env_value POSTGRES_DB)"
   DB="${DB:-opscore}"
