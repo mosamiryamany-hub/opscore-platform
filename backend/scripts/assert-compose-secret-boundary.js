@@ -25,6 +25,8 @@ const ROLE_SECRET_KEYS = [
   'OPSCORE_RUNTIME_PASSWORD',
   'OPSCORE_WORKER_PASSWORD'
 ];
+const BACKUP_SECRET_KEYS = ['OPSC_BACKUP_ENCRYPTION_KEY'];
+const SECRET_KEYS = [...ROLE_SECRET_KEYS, ...BACKUP_SECRET_KEYS];
 
 // Which role secrets each service is allowed to observe.
 // db creates the roles, so it holds all four. Every other service holds exactly
@@ -34,6 +36,7 @@ const POLICY = {
   migrate: ['OPSCORE_MIGRATOR_PASSWORD'],
   app: ['OPSCORE_RUNTIME_PASSWORD'],
   'webhook-worker': ['OPSCORE_WORKER_PASSWORD'],
+  'backup-tools': BACKUP_SECRET_KEYS.slice(),
   caddy: []
 };
 
@@ -68,7 +71,7 @@ function evaluateResolvedServices(services, secrets) {
       env[k] = v === null || v === undefined ? '' : String(v);
     }
     const allowed = Object.prototype.hasOwnProperty.call(POLICY, service) ? POLICY[service] : [];
-    const forbidden = ROLE_SECRET_KEYS.filter((k) => !allowed.includes(k));
+    const forbidden = SECRET_KEYS.filter((k) => !allowed.includes(k));
     scanned.push({ service, envKeys: Object.keys(env).length, forbiddenKeysChecked: forbidden.length });
 
     for (const key of forbidden) {
@@ -134,7 +137,7 @@ function main() {
   let secrets = {};
   if (fs.existsSync(envFile)) {
     const parsed = parseEnvFile(fs.readFileSync(envFile, 'utf8'));
-    for (const key of ROLE_SECRET_KEYS) if (parsed[key]) secrets[key] = parsed[key];
+    for (const key of SECRET_KEYS) if (parsed[key]) secrets[key] = parsed[key];
   }
 
   const resolved = loadResolvedConfig(composeFile, envFile);
@@ -163,4 +166,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { evaluateResolvedServices, parseEnvFile, POLICY, ROLE_SECRET_KEYS };
+module.exports = { evaluateResolvedServices, parseEnvFile, POLICY, ROLE_SECRET_KEYS, BACKUP_SECRET_KEYS, SECRET_KEYS };
