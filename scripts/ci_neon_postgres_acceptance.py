@@ -262,7 +262,7 @@ def setup():
     # Register generated credentials with the runner before they enter GITHUB_ENV.
     # This prevents later Actions step environment summaries from exposing them.
     for secret_value in (test_hmac_key, runtime_uri, cleanup_uri):
-        if not secret_value or "\\n" in secret_value or "\\r" in secret_value:
+        if not secret_value or "\n" in secret_value or "\r" in secret_value:
             raise RuntimeError("CI_SECRET_MASK_VALUE_INVALID")
         print("::add-mask::" + secret_value, flush=True)
 
