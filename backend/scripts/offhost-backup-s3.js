@@ -18,7 +18,7 @@ function fail(code) {
 
 function isLoopbackHost(hostname) {
   const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
-  return host === '::1' || host === 'localhost' || /^127(?:\.\d{1,3}){3}$/.test(host);
+  return host === '::1' || /^127(?:\.\d{1,3}){3}$/.test(host);
 }
 
 function parseEndpoint(raw, testMode) {
@@ -89,6 +89,8 @@ function buildConfigFile(config) {
 function validateConfig(env = process.env) {
   const testMode = env.NODE_ENV === 'test' &&
     env.OPSC_OFFHOST_TEST_ALLOW_NONLOCKED === '1';
+  if (!String(env.OPSC_OFFHOST_S3_BUCKET || '').trim()) fail('OFFHOST_BUCKET_REQUIRED');
+  if (!testMode && !String(env.OPSC_OFFHOST_S3_PROVIDER || '').trim()) fail('OFFHOST_PROVIDER_REQUIRED');
   const bucket = validateBucket(env.OPSC_OFFHOST_S3_BUCKET);
   const endpoint = parseEndpoint(env.OPSC_OFFHOST_S3_ENDPOINT, testMode);
   const provider = String(env.OPSC_OFFHOST_S3_PROVIDER || (testMode ? 'Rclone' : 'Other'));
@@ -220,7 +222,7 @@ async function assertArtifact(filePath) {
 function redact(text, secrets) {
   let output = String(text || '');
   for (const secret of secrets) {
-    if (secret && secret.length >= 4) output = output.split(secret).join('[REDACTED]');
+    if (secret) output = output.split(secret).join('[REDACTED]');
   }
   return output;
 }
@@ -238,13 +240,14 @@ function runProcess(binary, args, env, timeoutMs, secrets = []) {
     let stderr = '';
     let settled = false;
     let timedOut = false;
+    let killTimer;
     const append = (current, chunk) => (current + chunk.toString('utf8')).slice(-65536);
     child.stdout.on('data', chunk => { stdout = append(stdout, chunk); });
     child.stderr.on('data', chunk => { stderr = append(stderr, chunk); });
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill('SIGTERM');
-      const killTimer = setTimeout(() => child.kill('SIGKILL'), 5000);
+      killTimer = setTimeout(() => child.kill('SIGKILL'), 5000);
       if (typeof killTimer.unref === 'function') killTimer.unref();
     }, timeoutMs);
     if (typeof timer.unref === 'function') timer.unref();
@@ -252,12 +255,14 @@ function runProcess(binary, args, env, timeoutMs, secrets = []) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (killTimer) clearTimeout(killTimer);
       reject(new Error('OFFHOST_RCLONE_START_FAILED'));
     });
     child.once('close', code => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (killTimer) clearTimeout(killTimer);
       if (timedOut) {
         reject(new Error('OFFHOST_RCLONE_COMMAND_TIMEOUT'));
         return;
