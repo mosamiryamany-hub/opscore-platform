@@ -175,18 +175,34 @@ function createStagingGeneration(root = rootPath()) {
   fs.mkdirSync(directory, { mode: 0o700 });
   return { generationId: relative, directory, previousGeneration };
 }
-function registerPreparedRestore(root, previousGeneration, targetGeneration, bundleSha256) {
+function safeDatabaseName(value, code) {
+  const name = String(value || '');
+  if (!/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(name)) fail(code);
+  return name;
+}
+function registerPreparedRestore(root, previousGeneration, targetGeneration, bundleSha256, recovery = {}) {
   if (readJournal(root)) fail('SELF_HOSTED_RESTORE_ALREADY_IN_PROGRESS');
   const current = currentTarget(root);
   if (current !== previousGeneration) fail('SELF_HOSTED_RESTORE_SOURCE_GENERATION_CHANGED');
   const target = activeRelativeTarget(targetGeneration);
   assertRealDirectory(path.join(root, '.opscore', target), 'SELF_HOSTED_RESTORE_TARGET_GENERATION_MISSING');
   if (!/^[a-f0-9]{64}$/.test(String(bundleSha256 || ''))) fail('SELF_HOSTED_RESTORE_BUNDLE_DIGEST_INVALID');
+  const databaseName = safeDatabaseName(recovery.databaseName, 'SELF_HOSTED_RESTORE_DATABASE_NAME_INVALID');
+  const stagingDatabaseName = safeDatabaseName(recovery.stagingDatabaseName, 'SELF_HOSTED_RESTORE_STAGING_DATABASE_NAME_INVALID');
+  const previousDatabaseName = safeDatabaseName(recovery.previousDatabaseName, 'SELF_HOSTED_RESTORE_PREVIOUS_DATABASE_NAME_INVALID');
+  if (new Set([databaseName, stagingDatabaseName, previousDatabaseName]).size !== 3) {
+    fail('SELF_HOSTED_RESTORE_DATABASE_NAMES_NOT_DISTINCT');
+  }
   writeJournal(root, {
     phase: 'PREPARED',
     previousGeneration,
     targetGeneration: target,
     bundleSha256,
+    database: {
+      databaseName,
+      stagingDatabaseName,
+      previousDatabaseName
+    },
     preparedAt: new Date().toISOString()
   });
 }
@@ -235,7 +251,31 @@ function main(argv = process.argv.slice(2)) {
   else if (command === 'switch') result = switchPreparedRestore(root);
   else if (command === 'rollback') result = rollbackRestore(root);
   else if (command === 'finalize') result = finalizeRestore(root);
-  else if (command === 'remove-generation' && argv[2]) result = (removeUnjournaledGeneration(root, argv[2]), { status: 'REMOVED', generation: argv[2] });
+  else if (command === 'status') {
+    const journal = readJournal(root);
+    result = {
+      status: journal ? journal.phase : 'NO_RESTORE_PENDING',
+      activeGeneration: currentTarget(root),
+      journal
+    };
+  } else if (command === 'recover-info') {
+    const journal = readJournal(root);
+    if (!journal) {
+      process.stdout.write('NO_RESTORE_PENDING\\n');
+      return;
+    }
+    if (!journal.database) fail('SELF_HOSTED_RESTORE_DATABASE_RECOVERY_METADATA_MISSING');
+    const values = [
+      journal.phase,
+      journal.database.databaseName,
+      journal.database.stagingDatabaseName,
+      journal.database.previousDatabaseName,
+      journal.previousGeneration,
+      journal.targetGeneration
+    ];
+    process.stdout.write(values.join('\\t') + '\\n');
+    return;
+  } else if (command === 'remove-generation' && argv[2]) result = (removeUnjournaledGeneration(root, argv[2]), { status: 'REMOVED', generation: argv[2] });
   else fail('SELF_HOSTED_STORAGE_COMMAND_INVALID');
   process.stdout.write(JSON.stringify(result) + '\n');
 }
