@@ -93,3 +93,17 @@ if (cd "$TMP" && ./install.sh --restore nonexistent.dump) >/dev/null 2>&1; then
 fi
 
 echo "installer guard tests passed (Docker/Caddy are mocked; not a VPS E2E)"
+
+# A1 negative control: reintroducing `env_file:` must make install.sh fail closed
+# instead of silently handing every role password to every service.
+printf '\n    env_file:\n      - .env.self-hosted\n' >> "$TMP/backend/docker-compose.self-hosted.yml"
+if (cd "$TMP" && ./install.sh) >"$TMP/envfile-regression.log" 2>&1; then
+  echo "FAIL: installer accepted a compose file that shares env_file between services" >&2
+  exit 1
+fi
+grep -q "still uses env_file" "$TMP/envfile-regression.log" || {
+  echo "FAIL: installer rejected the env_file regression for the wrong reason" >&2
+  cat "$TMP/envfile-regression.log" >&2
+  exit 1
+}
+echo "A1 negative control: env_file regression rejected"
