@@ -15,6 +15,17 @@ function fail(code) {
   error.code = code;
   throw error;
 }
+function syncDirectory(directory) {
+  const fd = fs.openSync(directory, 'r');
+  try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+}
+function removeJournal(root) {
+  const meta = path.join(root, '.opscore');
+  const file = path.join(meta, 'restore-journal.json');
+  fs.unlinkSync(file);
+  // Journal deletion is the durable commit point for both finalize and rollback.
+  syncDirectory(meta);
+}
 function assertRealDirectory(target, code) {
   let stat;
   try { stat = fs.lstatSync(target); } catch { fail(code); }
@@ -28,7 +39,13 @@ function activeRelativeTarget(target) {
 }
 function readJournal(root) {
   const file = path.join(root, '.opscore', 'restore-journal.json');
-  if (!fs.existsSync(file)) return null;
+  let stat;
+  try { stat = fs.lstatSync(file); }
+  catch (error) {
+    if (error && error.code === 'ENOENT') return null;
+    throw error;
+  }
+  if (!stat.isFile() || stat.isSymbolicLink()) fail('SELF_HOSTED_RESTORE_JOURNAL_INVALID');
   let value;
   try { value = JSON.parse(fs.readFileSync(file, 'utf8')); }
   catch { fail('SELF_HOSTED_RESTORE_JOURNAL_INVALID'); }
@@ -61,14 +78,24 @@ function writeJournal(root, journal) {
   const target = path.join(meta, 'restore-journal.json');
   const temp = target + '.tmp-' + crypto.randomBytes(8).toString('hex');
   const payload = JSON.stringify({ ...journal, schemaVersion: JOURNAL_SCHEMA }, null, 2) + '\n';
-  const fd = fs.openSync(temp, 'wx', 0o600);
+  let fd;
   try {
+    fd = fs.openSync(temp, 'wx', 0o600);
     fs.writeFileSync(fd, payload);
     fs.fsyncSync(fd);
-  } finally { fs.closeSync(fd); }
-  fs.renameSync(temp, target);
-  const dir = fs.openSync(meta, 'r');
-  try { fs.fsyncSync(dir); } finally { fs.closeSync(dir); }
+    fs.closeSync(fd);
+    fd = undefined;
+    fs.renameSync(temp, target);
+    syncDirectory(meta);
+  } catch (error) {
+    if (fd !== undefined) {
+      try { fs.closeSync(fd); } catch {}
+    }
+    // If rename already published the journal, this unlink only targets the
+    // temporary name and cannot remove the authoritative recovery record.
+    try { fs.unlinkSync(temp); } catch {}
+    throw error;
+  }
 }
 function currentTarget(root) {
   const active = path.join(root, '.opscore', 'active');
@@ -186,6 +213,8 @@ function createStagingGeneration(root = rootPath()) {
   const relative = 'generations/' + id;
   const directory = path.join(root, '.opscore', relative);
   fs.mkdirSync(directory, { mode: 0o700 });
+  syncDirectory(path.join(root, '.opscore', 'generations'));
+  syncDirectory(directory);
   return { generationId: relative, directory, previousGeneration };
 }
 function safeDatabaseName(value, code) {
@@ -253,7 +282,7 @@ function rollbackRestore(root = rootPath()) {
   }
   const current = currentTarget(root);
   if (current !== journal.previousGeneration) createActivePointer(root, journal.previousGeneration);
-  fs.rmSync(path.join(root, '.opscore', 'restore-journal.json'), { force: true });
+  removeJournal(root);
   // The target generation was created by this restore and is not part of the
   // retained pre-restore recovery point. Remove it only after the old pointer
   // is restored and the journal is gone.
@@ -264,7 +293,7 @@ function finalizeRestore(root = rootPath()) {
   const journal = readJournal(root);
   if (!journal || journal.phase !== 'SWITCHED') fail('SELF_HOSTED_RESTORE_NOT_SWITCHED');
   if (currentTarget(root) !== journal.targetGeneration) fail('SELF_HOSTED_RESTORE_ACTIVE_GENERATION_MISMATCH');
-  fs.rmSync(path.join(root, '.opscore', 'restore-journal.json'), { force: true });
+  removeJournal(root);
   return { status: 'FINALIZED', activeGeneration: journal.targetGeneration, retainedGeneration: journal.previousGeneration };
 }
 function removeUnjournaledGeneration(root, relative) {
@@ -327,7 +356,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  SCHEMA, JOURNAL_SCHEMA, rootPath, ensureLayout, assertReady, createStagingGeneration,
+  SCHEMA, JOURNAL_SCHEMA, rootPath, ensureLayout, assertReady, createStagingGeneration, syncDirectory,
   registerPreparedRestore, switchPreparedRestore, markRollbackRestore, rollbackRestore, finalizeRestore,
   removeUnjournaledGeneration, currentTarget, readJournal
 };
