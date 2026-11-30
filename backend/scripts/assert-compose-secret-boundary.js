@@ -26,7 +26,16 @@ const ROLE_SECRET_KEYS = [
   'OPSCORE_WORKER_PASSWORD'
 ];
 const BACKUP_SECRET_KEYS = ['OPSC_BACKUP_ENCRYPTION_KEY'];
-const SECRET_KEYS = [...ROLE_SECRET_KEYS, ...BACKUP_SECRET_KEYS];
+const OFFHOST_SECRET_KEYS = [
+  'OPSC_OFFHOST_S3_ACCESS_KEY_ID',
+  'OPSC_OFFHOST_S3_SECRET_ACCESS_KEY',
+  'OPSC_OFFHOST_S3_SESSION_TOKEN',
+  'AWS_ACCESS_KEY_ID',
+  'AWS_SECRET_ACCESS_KEY',
+  'AWS_SESSION_TOKEN',
+  'AWS_CONTAINER_AUTHORIZATION_TOKEN'
+];
+const SECRET_KEYS = [...ROLE_SECRET_KEYS, ...BACKUP_SECRET_KEYS, ...OFFHOST_SECRET_KEYS];
 
 // Which role secrets each service is allowed to observe.
 // db creates the roles, so it holds all four. Every other service holds exactly
@@ -36,7 +45,7 @@ const POLICY = {
   migrate: ['OPSCORE_MIGRATOR_PASSWORD'],
   app: ['OPSCORE_RUNTIME_PASSWORD'],
   'webhook-worker': ['OPSCORE_WORKER_PASSWORD'],
-  'backup-tools': BACKUP_SECRET_KEYS.slice(),
+  'backup-tools': [...BACKUP_SECRET_KEYS, ...OFFHOST_SECRET_KEYS],
   caddy: []
 };
 
@@ -166,4 +175,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { evaluateResolvedServices, parseEnvFile, POLICY, ROLE_SECRET_KEYS, BACKUP_SECRET_KEYS, SECRET_KEYS };
+module.exports = { evaluateResolvedServices, parseEnvFile, POLICY, ROLE_SECRET_KEYS, BACKUP_SECRET_KEYS, OFFHOST_SECRET_KEYS, SECRET_KEYS };
