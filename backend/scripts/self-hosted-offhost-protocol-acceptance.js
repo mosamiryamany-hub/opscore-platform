@@ -204,7 +204,11 @@ async function main() {
     assert.ok(summary.offHostBackup.objectKey);
 
     const remoteLocator = 's3://' + summary.offHostBackup.bucket + '/' + summary.offHostBackup.objectKey;
-    const downloaded = await runWithInput(wrapper, Buffer.alloc(0), env, 120000, ['download', remoteLocator]);
+    const downloadEnv = {
+      ...env,
+      OPSC_OFFHOST_EXPECTED_DOWNLOAD_SHA256: summary.bundleSha256
+    };
+    const downloaded = await runWithInput(wrapper, Buffer.alloc(0), downloadEnv, 120000, ['download', remoteLocator]);
     assert.equal(downloaded.timedOut, false, 'remote restore download must not time out');
     assert.equal(downloaded.code, 0, downloaded.stderr || serverError || 'remote paired bundle download failed');
     assert.deepEqual(downloaded.stdout, packed.stdout, 'downloaded ciphertext must match the published bundle bytes');
