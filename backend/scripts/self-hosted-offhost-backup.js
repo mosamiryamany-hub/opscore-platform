@@ -158,7 +158,7 @@ async function main() {
         bundleBytes: remoteResult.bytes,
         bundleSha256: remoteResult.sha256,
         offHostBackup: remoteResult
-      }) + '\\n');
+      }) + '\n');
       return;
     }
 
@@ -188,7 +188,7 @@ async function main() {
       attachmentBytes: summary.fileBytes,
       totalPayloadBytes: summary.totalPayloadBytes,
       offHostBackup
-    }) + '\\n');
+    }) + '\n');
   } finally {
     await fs.promises.rm(workspace, { recursive: true, force: true });
   }
