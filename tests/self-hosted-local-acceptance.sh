@@ -247,4 +247,54 @@ RECOVERY_DB_RESIDUE_2="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres
   "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_2','$RECOVERY_BACKUP_2');")"
 [ "$RECOVERY_DB_RESIDUE_2" = "0" ] || { echo "second recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_2)" >&2; exit 1; }
 
+
+# Third retry boundary: the candidate DB is live and previous DB is under its
+# backup name, but no rollback DDL has run yet. Exercise the helper's first
+# compensating rename (candidate -> staging) and the following previous DB rename.
+echo "[acceptance] recovery fault injection: rollback before the first compensating DB rename"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (5, 'live-before-third-recovery');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "live-before-third-recovery" > /var/lib/opscore/files/.opscore/active/recovery-third-attachment.txt'
+RECOVERY_STAMP_3="$(date -u +%s)"
+RECOVERY_STAGE_3="${DB:0:20}_fault3_stage_${RECOVERY_STAMP_3}"
+RECOVERY_BACKUP_3="${DB:0:20}_fault3_before_${RECOVERY_STAMP_3}"
+"${COMPOSE[@]}" stop app webhook-worker >/dev/null
+"${COMPOSE[@]}" exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$RECOVERY_STAGE_3"
+if ! cat "$FILES_BUNDLE" |
+     "${COMPOSE[@]}" run --rm --no-deps -T \
+       -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
+       -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$RECOVERY_STAGE_3" \
+       -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$RECOVERY_BACKUP_3" \
+       -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=1" \
+       -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=0" \
+       backup-tools node scripts/self-hosted-backup-bundle.js unpack |
+     "${COMPOSE[@]}" exec -T db pg_restore -U postgres -d "$RECOVERY_STAGE_3"; then
+  echo "third fault-injection bundle could not be staged" >&2
+  exit 1
+fi
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_BACKUP_3\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_STAGE_3\" RENAME TO \"$DB\";" >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
+# Simulate interruption immediately after the durable rollback intent, before any
+# compensation. The recoverer must move the candidate aside, restore the old DB,
+# remove the staging candidate, and switch attachments back as one safe sequence.
+if "${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null 2>&1; then
+  echo "application storage gate accepted ROLLING_BACK before compensation" >&2
+  exit 1
+fi
+./../install.sh --recover-restore
+RECOVERED_THIRD_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=5 AND marker='live-before-third-recovery';")"
+[ "$RECOVERED_THIRD_MARKER" = "1" ] || { echo "first rollback compensation lost pre-restore DB" >&2; exit 1; }
+RECOVERED_THIRD_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-third-attachment.txt' | tr -d '\r')"
+[ "$RECOVERED_THIRD_ATTACHMENT" = "live-before-third-recovery" ] || { echo "first rollback compensation did not restore previous attachments" >&2; exit 1; }
+RECOVERY_JOURNAL_3="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
+[ "$RECOVERY_JOURNAL_3" = "NO_RESTORE_PENDING" ] || { echo "third recovery journal remains pending" >&2; exit 1; }
+RECOVERY_DB_RESIDUE_3="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_3','$RECOVERY_BACKUP_3');")"
+[ "$RECOVERY_DB_RESIDUE_3" = "0" ] || { echo "third recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_3)" >&2; exit 1; }
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
