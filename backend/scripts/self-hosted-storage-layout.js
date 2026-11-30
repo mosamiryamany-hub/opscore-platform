@@ -261,7 +261,7 @@ function main(argv = process.argv.slice(2)) {
   } else if (command === 'recover-info') {
     const journal = readJournal(root);
     if (!journal) {
-      process.stdout.write('NO_RESTORE_PENDING\\n');
+      process.stdout.write('NO_RESTORE_PENDING\n');
       return;
     }
     if (!journal.database) fail('SELF_HOSTED_RESTORE_DATABASE_RECOVERY_METADATA_MISSING');
@@ -273,7 +273,7 @@ function main(argv = process.argv.slice(2)) {
       journal.previousGeneration,
       journal.targetGeneration
     ];
-    process.stdout.write(values.join('\\t') + '\\n');
+    process.stdout.write(values.join('\t') + '\n');
     return;
   } else if (command === 'remove-generation' && argv[2]) result = (removeUnjournaledGeneration(root, argv[2]), { status: 'REMOVED', generation: argv[2] });
   else fail('SELF_HOSTED_STORAGE_COMMAND_INVALID');
