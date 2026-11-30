@@ -274,6 +274,13 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     assert.equal(result.versioning, 'ENABLED');
     assert.equal(result.objectLock, 'GOVERNANCE');
     assert.equal(result.sha256, digest);
+    const upload = calls.find(args => args.includes('copyto'));
+    assert.ok(upload, 'encrypted artifact upload command must be issued');
+    assert.equal(
+      upload.includes('opscore-backup-schema=opscore.self-hosted-backup-bundle.v1'),
+      true,
+      'upload must tag the paired self-hosted bundle schema explicitly'
+    );
     const readback = calls.find(args => args.includes('check'));
     assert.ok(readback, 'full remote readback command must be issued');
     const checkIndex = readback.indexOf('check');
