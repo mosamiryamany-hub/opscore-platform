@@ -43,6 +43,12 @@ validate_env() {
     esac
     [ "${#VALUE}" -ge 32 ] || fail "$KEY must contain at least 32 characters"
   done
+  local BACKUP_KEY BACKUP_KEY_BYTES
+  BACKUP_KEY="$(env_value OPSC_BACKUP_ENCRYPTION_KEY)"
+  [[ "$BACKUP_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]] || fail "OPSC_BACKUP_ENCRYPTION_KEY must be Base64 for exactly 32 random bytes"
+  BACKUP_KEY_BYTES="$(printf '%s' "$BACKUP_KEY" | openssl base64 -d -A 2>/dev/null | wc -c | tr -d '[:space:]' || true)"
+  [ "$BACKUP_KEY_BYTES" = "32" ] || fail "OPSC_BACKUP_ENCRYPTION_KEY must decode to exactly 32 bytes"
+
   # A1 guard: the secrets file is Compose interpolation input ONLY. If any service
   # regains `env_file:`, every role password reaches every service again.
   if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
@@ -80,13 +86,15 @@ write_env() {
   umask 077
   if [ ! -f .env.self-hosted ]; then
     cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
-    local SUPER RUNTIME MIGRATOR WORKER
+    local SUPER RUNTIME MIGRATOR WORKER BACKUP_KEY
     SUPER="$(gen_secret)"; RUNTIME="$(gen_secret)"; MIGRATOR="$(gen_secret)"; WORKER="$(gen_secret)"
+    BACKUP_KEY="$(openssl rand -base64 32 | tr -d '\n')"
     sed -i \
       -e "s/^POSTGRES_SUPERUSER_PASSWORD=.*/POSTGRES_SUPERUSER_PASSWORD=${SUPER}/" \
       -e "s/^OPSCORE_RUNTIME_PASSWORD=.*/OPSCORE_RUNTIME_PASSWORD=${RUNTIME}/" \
       -e "s/^OPSCORE_MIGRATOR_PASSWORD=.*/OPSCORE_MIGRATOR_PASSWORD=${MIGRATOR}/" \
       -e "s/^OPSCORE_WORKER_PASSWORD=.*/OPSCORE_WORKER_PASSWORD=${WORKER}/" \
+      -e "s|^OPSC_BACKUP_ENCRYPTION_KEY=.*|OPSC_BACKUP_ENCRYPTION_KEY=${BACKUP_KEY}|" \
       .env.self-hosted
     log "generated .env.self-hosted with fresh secrets (0600). Back this file up offline."
     cat > .env.app <<'APPENV'
@@ -100,6 +108,18 @@ APPENV
     log "generated .env.app with non-secret application settings (0600)."
   else
     log ".env.self-hosted exists; preserving configured secrets"
+    local EXISTING_BACKUP_KEY
+    EXISTING_BACKUP_KEY="$(env_value OPSC_BACKUP_ENCRYPTION_KEY)"
+    if [ -z "$EXISTING_BACKUP_KEY" ] || [ "$EXISTING_BACKUP_KEY" = "change-me-generate-32-byte-base64-key" ]; then
+      BACKUP_KEY="$(openssl rand -base64 32 | tr -d '\n')"
+      if grep -q '^OPSC_BACKUP_ENCRYPTION_KEY=' .env.self-hosted; then
+        sed -i "s|^OPSC_BACKUP_ENCRYPTION_KEY=.*|OPSC_BACKUP_ENCRYPTION_KEY=${BACKUP_KEY}|" .env.self-hosted
+      else
+        printf '\nOPSC_BACKUP_ENCRYPTION_KEY=%s\n' "$BACKUP_KEY" >> .env.self-hosted
+      fi
+      chmod 600 .env.self-hosted
+      log "generated a dedicated AES-256-GCM backup key; store .env.self-hosted in separate secure offline storage"
+    fi
   fi
   validate_env
 }
