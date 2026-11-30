@@ -30,7 +30,7 @@ grep -q 'self-hosted-storage-layout.js assert-ready' "$COMPOSE" || fail "webhook
 grep -q 'stop_writers "$APP_STATE" "$WORKER_STATE"' "$HOOKS" || fail "backup/restore does not quiesce app and worker"
 grep -q 'pg_dump -U postgres -Fc' "$HOOKS" || fail "PostgreSQL custom archive generation missing"
 grep -q 'self-hosted-offhost-backup.js pack' "$HOOKS" || fail "backup does not use paired off-host gateway"
-grep -q 'BUNDLE_SCRIPT=.*self-hosted-backup-bundle.js' "$OFFHOST" || fail "off-host gateway does not resolve the paired bundle packer"
+grep -q "const BUNDLE_SCRIPT = path.join(__dirname, 'self-hosted-backup-bundle.js')" "$OFFHOST" || fail "off-host gateway does not resolve the paired bundle packer"
 grep -q "BUNDLE_SCRIPT, 'pack'" "$OFFHOST" || fail "off-host gateway does not invoke authenticated paired pack command"
 grep -q 'uploadEncryptedBackup(bundleFile' "$OFFHOST" || fail "paired bundle is not uploaded through the S3 adapter"
 grep -q 'opscore.self-hosted-backup-bundle.v1' "$OFFHOST" || fail "paired artifact schema is not pinned"
