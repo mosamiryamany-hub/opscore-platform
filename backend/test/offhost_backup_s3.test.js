@@ -68,6 +68,17 @@ test('bucket and prefix validation reject traversal and unsafe paths', () => {
   assert.throws(() => validatePrefix('safe//empty'), /OFFHOST_PREFIX_INVALID/);
 });
 
+test('bucket and provider identity are explicit for real destinations', () => {
+  assert.throws(
+    () => validateConfig(productionEnv({ OPSC_OFFHOST_S3_BUCKET: '' })),
+    /OFFHOST_BUCKET_REQUIRED/
+  );
+  assert.throws(
+    () => validateConfig(productionEnv({ OPSC_OFFHOST_S3_PROVIDER: '' })),
+    /OFFHOST_PROVIDER_REQUIRED/
+  );
+});
+
 test('production configuration fails closed without versioning and object-lock policy inputs', () => {
   assert.throws(
     () => validateConfig(productionEnv({ OPSC_OFFHOST_S3_OBJECT_LOCK_MODE: '' })),
