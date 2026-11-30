@@ -158,7 +158,8 @@ health_gate() {
     fi
     sleep 2
   done
-  fail "health gate did not pass within 120s — inspect: docker compose -f docker-compose.self-hosted.yml logs app"
+  printf '[install:FAIL] health gate did not pass within 120s — inspect: docker compose -f docker-compose.self-hosted.yml logs app\n' >&2
+  return 1
 }
 
 source scripts/self-hosted-install-hooks.sh
