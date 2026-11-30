@@ -21,7 +21,7 @@ function assertRealDirectory(target, code) {
   if (!stat.isDirectory() || stat.isSymbolicLink()) fail(code);
 }
 function activeRelativeTarget(target) {
-  if (typeof target !== 'string' || !/^generations\/[A-Za-z0-9._-]{8,100}$/.test(target)) {
+  if (typeof target !== 'string' || !/^generations\/(?!\.{1,2}$)[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(target)) {
     fail('SELF_HOSTED_STORAGE_ACTIVE_TARGET_INVALID');
   }
   return target;
@@ -141,19 +141,17 @@ function ensureLayout(root = rootPath()) {
   const legacyNames = fs.readdirSync(root).filter(name => name !== '.opscore').sort();
   try {
     for (const name of legacyNames) copyTree(path.join(root, name), path.join(generation, name));
-    const legacyRoot = path.join(meta, 'legacy', generationId);
     const relative = 'generations/' + generationId;
-    // Publish the complete, verified generation before moving the legacy root.
-    // A crash during legacy relocation therefore leaves a valid active snapshot.
+    // Keep the original root intact. The complete copied generation is published
+    // through one pointer rename, avoiding partial legacy-file moves after a crash.
     createActivePointer(root, relative);
-    if (legacyNames.length) {
-      fs.mkdirSync(path.dirname(legacyRoot), { recursive: true, mode: 0o700 });
-      fs.mkdirSync(legacyRoot, { mode: 0o700 });
-      for (const name of legacyNames) {
-        fs.renameSync(path.join(root, name), path.join(legacyRoot, name));
-      }
-    }
-    return { schemaVersion: SCHEMA, activeGeneration: relative, restorePending: false, migratedLegacyEntries: legacyNames.length };
+    return {
+      schemaVersion: SCHEMA,
+      activeGeneration: relative,
+      restorePending: false,
+      migratedLegacyEntries: legacyNames.length,
+      legacyEntriesPreserved: true
+    };
   } catch (error) {
     // Before the pointer is published, preserve the original tree and remove only
     // the incomplete generation created by this invocation.
