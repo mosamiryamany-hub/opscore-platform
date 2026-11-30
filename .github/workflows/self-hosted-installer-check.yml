@@ -41,12 +41,36 @@ permissions:
 jobs:
   installer-guards:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: opscore-offhost-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
+      - name: Install PostgreSQL 18 client for real off-host recovery acceptance
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ca-certificates curl gnupg
+          sudo install -d -m 0755 /usr/share/keyrings
+          curl --fail --location --proto '=https' --tlsv1.2 https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor --yes -o /usr/share/keyrings/postgresql.gpg
+          echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo "${VERSION_CODENAME}")-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-18
+          pg_dump --version | grep -E "pg_dump \\(PostgreSQL\\) 18\\."
+          until pg_isready -h 127.0.0.1 -p 5432 -U postgres; do sleep 1; done
       - name: Bash syntax
         run: |
           bash -n install.sh
@@ -72,7 +96,11 @@ jobs:
         env:
           RCLONE_INSTALL_DIR: ${{ runner.temp }}/opscore-rclone
         run: bash backend/scripts/install-rclone.sh
-      - name: Paired DB + attachments S3 upload, download, and recovery acceptance
+      - name: Paired PostgreSQL 18 + attachments S3 upload, download, and recovery acceptance
         env:
           OPSC_RCLONE_BIN: ${{ runner.temp }}/opscore-rclone/rclone
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: opscore-offhost-test-password
         run: node backend/scripts/self-hosted-offhost-protocol-acceptance.js
