@@ -22,8 +22,8 @@ const BUYER_RESIDUALS = Object.freeze([
   },
   {
     id: 'nativeTranslationReview',
-    status: 'REMAINING_BUYER',
-    scope: 'Native-speaker review remains 0/114 source-language qualification rows; production language qualification remains 0/105 selectable runtime locales. Nine withdrawn locale codes are excluded from the selectable runtime catalogue.'
+    status: 'OPTIONAL_CUSTOMER_REQUESTED',
+    scope: 'Human translation review is optional and customer-requested; the 101 selectable locales comprise 100 officially adopted machine translations plus the English source. No native-speaker or linguistic certification is claimed; ASR/TTS provider acceptance remains separately scoped.'
   },
   {
     id: 'licensedStreetMap',
@@ -910,7 +910,7 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
   } else {
     noteParts.push('Full Production PostgreSQL HTTP route and business-flow acceptance is NOT_VERIFIED. SQLite route-contract evidence (PASS_CONTRACT_SCOPE), missing evidence, Preview evidence, or evidence for another deployment cannot satisfy this release gate.');
   }
-  noteParts.push('Buyer residuals remain explicitly disclosed: mobile store artifacts, native-speaker translation review, licensed maps/road-routing, and external telephony/call-center provider setup are REMAINING_BUYER; these do not invalidate the seller-reference technical release proof and do not authorize buyer use or distribution.');
+  noteParts.push('Buyer residuals remain explicitly disclosed: mobile store artifacts, licensed maps/road-routing, and external telephony/call-center provider setup are REMAINING_BUYER. Human translation review is OPTIONAL_CUSTOMER_REQUESTED, not a seller closeout blocker; no native-speaker or linguistic certification is claimed. These disclosures do not authorize buyer use or distribution.');
   const releaseNote = noteParts.join(' ');
 
   return {
@@ -939,7 +939,7 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     gates: {
       commercialClosure: releaseVerified ? 'PASS_WITH_BUYER_RESIDUALS' : 'UNVERIFIED',
       mobileStoreArtifacts: 'REMAINING_BUYER',
-      nativeTranslationReview: 'REMAINING_BUYER',
+      nativeTranslationReview: 'OPTIONAL_CUSTOMER_REQUESTED',
       licensedStreetMap: 'REMAINING_BUYER',
       licensedTelephony: 'REMAINING_BUYER',
       livePostgresRls: ciVerified ? 'PASS_TEST_SCOPE' : 'UNVERIFIED',

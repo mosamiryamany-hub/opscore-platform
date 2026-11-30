@@ -189,7 +189,7 @@ test('release proof rejects environment-only CI/package claims without embedded 
     assert.equal(proof.gates.functionalApiRouteAcceptance, 'NOT_VERIFIED');
     assert.equal(proof.gates.productionIsolationCertification, 'NOT_CERTIFIED');
     assert.equal(proof.gates.mobileStoreArtifacts, 'REMAINING_BUYER');
-    assert.equal(proof.gates.nativeTranslationReview, 'REMAINING_BUYER');
+    assert.equal(proof.gates.nativeTranslationReview, 'OPTIONAL_CUSTOMER_REQUESTED');
     assert.equal(proof.gates.licensedStreetMap, 'REMAINING_BUYER');
     assert.equal(proof.gates.licensedTelephony, 'REMAINING_BUYER');
     assert.equal(proof.gates.commercialClosure, 'UNVERIFIED');
@@ -198,9 +198,11 @@ test('release proof rejects environment-only CI/package claims without embedded 
     assert.deepEqual(proof.buyerResiduals.items.map(item => item.id), [
       'mobileStoreArtifacts', 'nativeTranslationReview', 'licensedStreetMap', 'licensedTelephony'
     ]);
+    assert.equal(proof.buyerResiduals.items.find(item => item.id === 'nativeTranslationReview').status, 'OPTIONAL_CUSTOMER_REQUESTED');
     const languageResidual = proof.buyerResiduals.items.find(item => item.id === 'nativeTranslationReview');
-    assert.match(languageResidual.scope, /0\/114 source-language qualification rows/);
-    assert.match(languageResidual.scope, /0\/105 selectable runtime locales/);
+    assert.match(languageResidual.scope, /101 selectable locales comprise 100 officially adopted machine translations plus the English source/);
+    assert.match(languageResidual.scope, /optional and customer-requested/);
+    assert.doesNotMatch(languageResidual.scope, /0\/114|0\/105/);
     assert.match(proof.note, /REMAINING_BUYER/);
     assert.equal(proof.productionAcceptance.evidenceSha256, null);
 
