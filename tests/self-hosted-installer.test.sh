@@ -15,9 +15,26 @@ mkdir -p "$1"
 touch "$1/postgres-server.crt" "$1/postgres-server.key" "$1/postgres-ca.crt"
 SH
 chmod +x "$TMP/backend/scripts/generate-self-hosted-db-certs.sh"
+# The A1 boundary check reads the real compose file and the real validator.
+cp "$ROOT/backend/docker-compose.self-hosted.yml" "$TMP/backend/docker-compose.self-hosted.yml"
+cp "$ROOT/backend/scripts/assert-compose-secret-boundary.js" "$TMP/backend/scripts/assert-compose-secret-boundary.js"
 
 cat > "$TMP/fakebin/docker" <<'SH'
 #!/bin/sh
+# Compose resolution consumed by the A1 secret-boundary check: a compliant model,
+# so install.sh can prove the boundary end-to-end without a real daemon.
+case "$*" in
+  *"config --format json"*)
+    cat <<'JSON'
+{"services":{
+ "db":{"environment":{"POSTGRES_SUPERUSER_PASSWORD":"x","OPSCORE_RUNTIME_PASSWORD":"x","OPSCORE_MIGRATOR_PASSWORD":"x","OPSCORE_WORKER_PASSWORD":"x"}},
+ "migrate":{"environment":{"OPSC_MIGRATION_DATABASE_URL":"postgresql://opscore_migrator@db:5432/opscore"}},
+ "app":{"environment":{"OPSC_DATABASE_URL":"postgresql://opscore_runtime@db:5432/opscore"}},
+ "webhook-worker":{"environment":{"DATABASE_URL":"postgresql://opscore_worker@db:5432/opscore"}},
+ "caddy":{"environment":{"OPSCORE_PUBLIC_HOST":"localhost"}}}}
+JSON
+    ;;
+esac
 exit 0
 SH
 cat > "$TMP/fakebin/curl" <<'SH'
