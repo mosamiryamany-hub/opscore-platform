@@ -687,7 +687,7 @@ if (require.main === module) {
 }
 module.exports = {
   ENCRYPTED_MAGIC, PLAINTEXT_MAGIC, DEFAULT_MAX_TOTAL_BYTES, HARD_MAX_TOTAL_BYTES,
-  readKey, resolveMaxTotalBytes, safeRelativePath, walkFiles, sha256File, copyFileLimited,
+  readKey, resolveMaxTotalBytes, safeRelativePath, walkFiles, sha256File, copyFileLimited, writeLimitedStream,
   parsePlainBundle, pack, unpack, encryptPlaintext, decryptBundle,
   createWorkspace, cleanupOrphanedWorkspaces
 };
