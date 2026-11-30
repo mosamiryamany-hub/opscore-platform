@@ -285,8 +285,9 @@ function runProcess(binary, args, env, timeoutMs, secrets = []) {
         stderr: redact(stderr, secrets)
       };
       if (code !== 0) {
+        const safeArgs = args.map(argument => redact(argument, secrets)).join(' ').slice(0, 1200);
         const summary = result.stderr.replace(/[\r\n]+/g, ' ').slice(0, 800);
-        reject(new Error('OFFHOST_RCLONE_COMMAND_FAILED:' + String(code) + ':' + summary));
+        reject(new Error('OFFHOST_RCLONE_COMMAND_FAILED:' + String(code) + ':args=' + safeArgs + ':stderr=' + summary));
       } else {
         resolve(result);
       }
