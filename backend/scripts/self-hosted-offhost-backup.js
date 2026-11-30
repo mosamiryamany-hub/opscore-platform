@@ -40,7 +40,14 @@ function parseBackupRequired(value) {
 }
 
 function hasOffhostConfiguration(env = process.env) {
-  return OFFHOST_CONFIG_KEYS.some(name => Boolean(String(env[name] ?? '').trim()));
+  return OFFHOST_CONFIG_KEYS.some(name => {
+    const raw = String(env[name] ?? '').trim();
+    if (!raw) return false;
+    // Explicit false values are defaults, not evidence that a destination was
+    // configured. In particular the shipped env template sets USE_ENV_AUTH=false.
+    if (['false', '0', 'no'].includes(raw.toLowerCase())) return false;
+    return true;
+  });
 }
 
 function shouldUploadOffhost(env = process.env) {
