@@ -91,7 +91,7 @@ recover_restore() (
   if [ "$BACKUP_EXISTS" = "t" ]; then
     if [ "$CURRENT_EXISTS" = "t" ]; then
       STAMP="$(date -u +%Y%m%dT%H%M%S)"
-      FAILED_DB="opscore_failed_restore_${STAMP_$$"
+      FAILED_DB="opscore_failed_restore_$(date -u +%Y%m%dT%H%M%S)_$"
       [[ "$FAILED_DB" =~ ^[A-Za-z_][A-Za-z0-9_]{0,62}$ ]] || fail "RESTORE_RECOVERY_QUARANTINE_NAME_INVALID"
       EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='$FAILED_DB'")"
       [ -z "$EXISTS" ] || fail "RESTORE_RECOVERY_QUARANTINE_DATABASE_EXISTS"
