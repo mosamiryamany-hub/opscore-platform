@@ -240,9 +240,9 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       VERCEL_ENV: 'preview',
       OPSC_SIGNED_TENANT_CONTEXT_OPERATIONAL_READ_ENABLED: 'true',
       OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true',
-      OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'true'
+      OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'true',
       FIREWALL_RATE_STATE: 'database',
-      OPSC_TEST_INCLUDE_ERROR_DIAGNOSTICS: 'true',
+      OPSC_TEST_INCLUDE_ERROR_DIAGNOSTICS: 'true'
     },
     stdio: ['ignore', 'pipe', 'pipe']
   });
