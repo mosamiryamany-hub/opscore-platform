@@ -129,7 +129,7 @@ Package metadata remains `UNLICENSED`; `NO_LICENSE_GRANT_NOTICE.txt` controls. L
 ### Closure-register integrity and decision
 
 - The 242-item ledger currently in `main` was generated against `10108717133b834d10f8a3457dc5b0c701e6ad7c`, not the current `dae046f7369e6c19888f56987289e2c2649b73a2`. Its recorded counts (2 CLOSED / 23 PARTIAL / 150 OPEN / 67 BLOCKED) are therefore a **historical evidence cut**, not a newly reconciled current-main scoreboard.
-- The repository's Phase-0 matrix also names an earlier evidence head (`579463562e6d2b56ae031f569575d2ada621e0bc)); the 546-branch inventory and 32-PR inventory were captured at the earlier Phase-0 cut and must be refreshed before being treated as current.
+- The repository's Phase-0 matrix also names an earlier evidence head (`579463562e6d2b56ae031f569575d2ada621e0bc`); the 546-branch inventory and 32-PR inventory were captured at the earlier Phase-0 cut and must be refreshed before being treated as current.
 - `COMMERCIAL_CLOSURE_STATUS.md` previously identified an older 2026-11-25 source SHA; `COMMERCIAL_CLOSURE_GATE_RESULT.json` is dated 2026-11-02. Neither is a current-head commercial attestation.
 - Do **not** promote the old 2/242 count as a current result, and do not increase the CLOSED count from branch-only tests. Rebuild the 242-item evidence mapping against one frozen current-main SHA before issuing a new scoreboard.
 - Current commercial disposition remains **OPEN / HOLD — NOT COMMERCIALLY CLOSED**. No Production certification, buyer-host acceptance, independent off-host recovery, legal rights grant, or distribution authorization is established by this evidence cut.
