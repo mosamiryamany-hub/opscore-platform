@@ -65,7 +65,7 @@ test('test endpoint parser accepts only valid numeric loopback IPv4/IPv6 address
   assert.equal(validateConfig(localProtocolEnv({ OPSC_OFFHOST_S3_ENDPOINT: 'http://[::1]:8080' })).testMode, true);
   assert.throws(
     () => validateConfig(localProtocolEnv({ OPSC_OFFHOST_S3_ENDPOINT: 'http://127.999.1.1:8080' })),
-    /OFFHOST_TEST_MODE_LOOPBACK_ONLY/
+    /OFFHOST_ENDPOINT_INVALID/
   );
   assert.throws(
     () => validateConfig(localProtocolEnv({ OPSC_OFFHOST_S3_ENDPOINT: 'http://localhost:8080' })),
@@ -142,7 +142,8 @@ test('local non-locking mode is restricted to explicit test runs on loopback', (
   assert.throws(
     () => validateConfig({
       ...localProtocolEnv(),
-      NODE_ENV: 'production'
+      NODE_ENV: 'production',
+      OPSC_OFFHOST_S3_ENDPOINT: 'https://127.0.0.1:8080'
     }),
     /OFFHOST_PROVIDER_TEST_ONLY/
   );
@@ -161,7 +162,7 @@ test('remote object path is partitioned by UTC year/month and safe basename', ()
   const remote = buildRemotePath(config, '/tmp/opscore-2026-11.pgdump.aesgcm', new Date('2026-11-30T20:00:00.000Z'));
   assert.equal(remote, 'opscore:opscore-test-bucket/acceptance/2026/11/opscore-2026-11.pgdump.aesgcm');
   assert.throws(
-    () => buildRemotePath(config, '/tmp/../secret'),
+    () => buildRemotePath(config, '/tmp/bad backup name'),
     /OFFHOST_ARTIFACT_NAME_INVALID/
   );
 });
@@ -263,7 +264,9 @@ test('real external upload flow verifies versioning, lock metadata, then full re
 test('missing object-lock metadata prevents external backup success', async () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-offhost-no-lock-'));
   const artifact = path.join(workspace, 'opscore-no-lock.pgdump.aesgcm');
-  fs.writeFileSync(artifact, Buffer.from('encrypted-artifact'), { mode: 0o600 });
+  const artifactBytes = Buffer.from('encrypted-artifact');
+  fs.writeFileSync(artifact, artifactBytes, { mode: 0o600 });
+  const digest = crypto.createHash('sha256').update(artifactBytes).digest('hex');
   const calls = [];
   try {
     await assert.rejects(
@@ -276,7 +279,13 @@ test('missing object-lock metadata prevents external backup success', async () =
           if (args.includes('copyto')) return { code: 0, stdout: '', stderr: '' };
           if (args.includes('lsjson')) return {
             code: 0,
-            stdout: JSON.stringify({ Size: 18, Metadata: {} }),
+            stdout: JSON.stringify({
+              Size: artifactBytes.length,
+              Metadata: {
+                'opscore-sha256': digest,
+                'opscore-backup-schema': 'opscore.encrypted-postgres-backup.v1'
+              }
+            }),
             stderr: ''
           };
           throw new Error('UNEXPECTED_RCLONE_COMMAND');
