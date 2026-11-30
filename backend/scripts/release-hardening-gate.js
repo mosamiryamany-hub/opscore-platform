@@ -56,13 +56,17 @@ check(
 check(
   'no-license-grant-notice-present',
   noLicenseNotice.includes('NO LICENSE GRANT') &&
-    /This notice itself grants no permission or rights/i.test(noLicenseNotice) &&
-    /no pre-sale signature or separate License Schedule is required/i.test(noLicenseNotice) &&
-    /accepted buyer-specific offer, order, contract or equivalent transaction record/i.test(noLicenseNotice) &&
-    /A separate License Schedule is optional/i.test(noLicenseNotice) &&
+    /This notice grants no permission or rights/i.test(noLicenseNotice) &&
+    /no pre-sale signature or License Schedule is required/i.test(noLicenseNotice) &&
+    /marketing, buyer discovery or discussion/i.test(noLicenseNotice) &&
+    /A license grant to a named buyer is effective only after the rights holder and that buyer execute a written License Schedule/i.test(noLicenseNotice) &&
+    /No public or legacy list prices are published or authoritative/i.test(noLicenseNotice) &&
+    /current seller-approved buyer-specific written offer/i.test(noLicenseNotice) &&
+    /executed License Schedule must repeat the agreed price and currency/i.test(noLicenseNotice) &&
+    /does not itself grant rights unless the required Schedule is executed/i.test(noLicenseNotice) &&
     pkg.license === 'UNLICENSED' &&
     !fs.existsSync(path.join(repoRoot, 'PROPRIETARY_LICENSE.txt')),
-  'seller marketing and buyer acquisition are open; transaction-specific terms define any rights if a sale proceeds'
+  'marketing and buyer discovery require no pre-sale grant; a named-buyer License Schedule and exact-hash release remain mandatory for rights and delivery'
 );
 
 const config = read('src/config.js');
