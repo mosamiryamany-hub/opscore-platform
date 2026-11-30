@@ -65,6 +65,14 @@ jobs:
           node --check backend/scripts/offhost-backup-s3.js
           node --check backend/scripts/self-hosted-offhost-protocol-acceptance.js
           bash -n backend/scripts/install-rclone.sh
-      - name: Recovery bundle and storage tests
+      - name: Recovery bundle, S3 adapter, and resolved secret-boundary tests
         working-directory: backend
-        run: node --test test/self-hosted-backup-bundle.test.js test/self-hosted-offhost-backup.test.js test/self-hosted-compose-role-secret-isolation.test.js test/self-hosted-compose-resolved-secret-boundary.test.js
+        run: node --test test/self-hosted-backup-bundle.test.js test/offhost_backup_s3.test.js test/self-hosted-offhost-backup.test.js test/self-hosted-compose-role-secret-isolation.test.js test/self-hosted-compose-resolved-secret-boundary.test.js
+      - name: Install checksum-pinned rclone for paired off-host protocol acceptance
+        env:
+          RCLONE_INSTALL_DIR: /usr/local/bin
+        run: bash backend/scripts/install-rclone.sh
+      - name: Paired DB + attachments S3 upload, download, and recovery acceptance
+        env:
+          OPSC_RCLONE_BIN: /usr/local/bin/rclone
+        run: node backend/scripts/self-hosted-offhost-protocol-acceptance.js
