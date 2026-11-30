@@ -10,6 +10,11 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 
+const migrationWorkflow = fs.readFileSync(
+  path.join(__dirname, '..', '..', '.github', 'workflows', 'production-migration.yml'),
+  'utf8'
+);
+
 test('Production HMAC rotation is manual, typed-confirmation and references the production Environment', () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
@@ -57,4 +62,21 @@ test('Rotation leaves key retirement and deployment rollback as separate post-so
   assert.match(workflow, /No Production deployment was started/);
   assert.match(workflow, /Retire old keys only in a separately approved post-soak operation/);
   assert.match(workflow, /No signed-route enablement or traffic-hold flag was changed/);
+});
+
+
+test('Initial production migration publishes HMAC signing material as sensitive', () => {
+  const line = migrationWorkflow.split(/\r?\n/).find(candidate =>
+    candidate.includes('OPSC_TENANT_CONTEXT_HMAC_KEY') &&
+    candidate.includes('OPSC_TENANT_CONTEXT_KEY_ID')
+  );
+  assert.ok(line, 'initial HMAC publication line must include both environment entries');
+  const hmacStart = line.indexOf('OPSC_TENANT_CONTEXT_HMAC_KEY');
+  const keyIdStart = line.indexOf('OPSC_TENANT_CONTEXT_KEY_ID');
+  assert.ok(keyIdStart > hmacStart);
+  const hmacEntry = line.slice(hmacStart, keyIdStart);
+  const keyIdEntry = line.slice(keyIdStart);
+  assert.match(hmacEntry, /sensitive/, 'HMAC signing key must be sensitive');
+  assert.doesNotMatch(hmacEntry, /encrypted/, 'HMAC signing key must not be encrypted visibility');
+  assert.match(keyIdEntry, /encrypted/, 'key ID remains encrypted');
 });
