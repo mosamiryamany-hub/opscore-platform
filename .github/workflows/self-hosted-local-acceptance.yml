@@ -10,6 +10,9 @@ on:
       - "backend/docker/postgres-init/**"
       - "docs/self-hosted/**"
       - "tests/self-hosted-local-acceptance.sh"
+      - "backend/scripts/self-hosted-*.js"
+      - "backend/scripts/self-hosted-*.sh"
+      - "backend/test/self-hosted-backup-bundle.test.js"
       - ".github/workflows/self-hosted-local-acceptance.yml"
   push:
     branches: [main]
@@ -21,6 +24,9 @@ on:
       - "backend/docker/postgres-init/**"
       - "docs/self-hosted/**"
       - "tests/self-hosted-local-acceptance.sh"
+      - "backend/scripts/self-hosted-*.js"
+      - "backend/scripts/self-hosted-*.sh"
+      - "backend/test/self-hosted-backup-bundle.test.js"
       - ".github/workflows/self-hosted-local-acceptance.yml"
   workflow_dispatch:
 
