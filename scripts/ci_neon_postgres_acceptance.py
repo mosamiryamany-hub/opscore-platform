@@ -253,6 +253,7 @@ def setup():
         "OPSC_PG_ACCEPTANCE_CLEANUP_URL": cleanup_uri,
         "OPSC_PG_ACCEPTANCE_CLEANUP_ROLE": CLEANUP_ROLE,
         "OPSC_PG_ACCEPTANCE_CLEANUP_HOST": host,
+        "OPSC_MIGRATION_EXPECTED_BRANCH_ID": branch_id,
         "OPSC_PG_ACCEPTANCE_STRICT": "true",
         "OPSC_PG_SSL_MODE": "require",
         "OPSC_EXPECTED_INSTANCES": "1",
