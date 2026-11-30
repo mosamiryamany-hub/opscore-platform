@@ -12,9 +12,19 @@ const MIN_RCLONE = [1, 76, 0];
 const DAY_MS = 86400000;
 const MAX_RETENTION_DAYS = 3650;
 const LOCK_CLOCK_TOLERANCE_MS = 120000;
+const SUPPORTED_BACKUP_SCHEMAS = new Set([
+  'opscore.encrypted-postgres-backup.v1',
+  'opscore.self-hosted-backup-bundle.v1'
+]);
 
 function fail(code) {
   throw new Error(code);
+}
+
+function resolveBackupSchemaVersion(value) {
+  const schemaVersion = String(value || 'opscore.encrypted-postgres-backup.v1');
+  if (!SUPPORTED_BACKUP_SCHEMAS.has(schemaVersion)) fail('OFFHOST_BACKUP_SCHEMA_UNSUPPORTED');
+  return schemaVersion;
 }
 
 function isLoopbackHost(hostname) {
@@ -313,6 +323,7 @@ async function uploadEncryptedBackup(filePath, options = {}) {
   const env = options.env || process.env;
   const run = options.runCommand || runProcess;
   const config = validateConfig(env);
+  const schemaVersion = resolveBackupSchemaVersion(options.schemaVersion || env.OPSC_OFFHOST_BACKUP_SCHEMA);
   const fileInfo = await assertArtifact(filePath);
   const initialHash = await computeSha256(filePath);
   const binary = env.OPSC_RCLONE_BIN || 'rclone';
@@ -372,7 +383,7 @@ async function uploadEncryptedBackup(filePath, options = {}) {
       '--config', configPath, 'copyto', filePath, remoteObject,
       '--immutable',
       '--metadata-set', 'opscore-sha256=' + initialHash,
-      '--metadata-set', 'opscore-backup-schema=opscore.encrypted-postgres-backup.v1',
+      '--metadata-set', 'opscore-backup-schema=' + schemaVersion,
       '--stats', '0'
     ];
     if (!config.testMode) {
@@ -393,7 +404,7 @@ async function uploadEncryptedBackup(filePath, options = {}) {
       const stat = parseRemoteStat(statResult.stdout);
       if (stat.size !== fileInfo.size) fail('OFFHOST_REMOTE_SIZE_MISMATCH');
       if (stat.metadata['opscore-sha256'] !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
-      if (stat.metadata['opscore-backup-schema'] !== 'opscore.encrypted-postgres-backup.v1') {
+      if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
         fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
       }
       var lockUntil = verifyObjectLock(stat.metadata, config.objectLockMode, startedAt, config.retentionDays);
@@ -421,6 +432,7 @@ async function uploadEncryptedBackup(filePath, options = {}) {
       objectKey: remoteObject.slice(REMOTE_NAME.length + 1 + config.bucket.length + 1),
       bytes: finalInfo.size,
       sha256: finalHash,
+      schemaVersion,
       encryption: 'AES-256-GCM (pre-encrypted artifact)',
       versioning: config.testMode ? 'NOT_TESTED_LOCAL_PROTOCOL_ONLY' : 'ENABLED',
       objectLock: config.testMode ? 'NOT_TESTED_LOCAL_PROTOCOL_ONLY' : config.objectLockMode,
@@ -458,6 +470,7 @@ module.exports = {
   normalizeMetadata,
   parseRemoteStat,
   parseRetentionDays,
+  resolveBackupSchemaVersion,
   parseRcloneVersion,
   uploadEncryptedBackup,
   validateBucket,
