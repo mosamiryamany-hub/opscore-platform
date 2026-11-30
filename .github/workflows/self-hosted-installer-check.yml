@@ -70,9 +70,9 @@ jobs:
         run: node --test test/self-hosted-backup-bundle.test.js test/offhost_backup_s3.test.js test/self-hosted-offhost-backup.test.js test/self-hosted-compose-role-secret-isolation.test.js test/self-hosted-compose-resolved-secret-boundary.test.js
       - name: Install checksum-pinned rclone for paired off-host protocol acceptance
         env:
-          RCLONE_INSTALL_DIR: /usr/local/bin
+          RCLONE_INSTALL_DIR: ${{ runner.temp }}/opscore-rclone
         run: bash backend/scripts/install-rclone.sh
       - name: Paired DB + attachments S3 upload, download, and recovery acceptance
         env:
-          OPSC_RCLONE_BIN: /usr/local/bin/rclone
+          OPSC_RCLONE_BIN: ${{ runner.temp }}/opscore-rclone/rclone
         run: node backend/scripts/self-hosted-offhost-protocol-acceptance.js
