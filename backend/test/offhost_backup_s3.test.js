@@ -13,6 +13,7 @@ const {
   isVersionSupported,
   parseRemoteStat,
   parseRcloneVersion,
+  parseBoolean,
   uploadEncryptedBackup,
   validateBucket,
   validateConfig,
@@ -57,6 +58,27 @@ test('rclone minimum version is parsed and enforced', () => {
   assert.equal(isVersionSupported([1, 77, 0]), true);
   assert.equal(isVersionSupported([1, 75, 9]), false);
   assert.throws(() => parseRcloneVersion('not-rclone'), /OFFHOST_RCLONE_VERSION_UNREADABLE/);
+});
+
+test('test endpoint parser accepts only valid numeric loopback IPv4/IPv6 addresses', () => {
+  assert.equal(validateConfig(localProtocolEnv({ OPSC_OFFHOST_S3_ENDPOINT: 'http://127.0.0.1:8080' })).testMode, true);
+  assert.equal(validateConfig(localProtocolEnv({ OPSC_OFFHOST_S3_ENDPOINT: 'http://[::1]:8080' })).testMode, true);
+  assert.throws(
+    () => validateConfig(localProtocolEnv({ OPSC_OFFHOST_S3_ENDPOINT: 'http://127.999.1.1:8080' })),
+    /OFFHOST_TEST_MODE_LOOPBACK_ONLY/
+  );
+  assert.throws(
+    () => validateConfig(localProtocolEnv({ OPSC_OFFHOST_S3_ENDPOINT: 'http://localhost:8080' })),
+    /OFFHOST_ENDPOINT_MUST_USE_HTTPS/
+  );
+});
+
+test('boolean configuration rejects ambiguous values instead of silently disabling controls', () => {
+  assert.equal(parseBoolean('true', false, 'INVALID'), true);
+  assert.equal(parseBoolean('0', true, 'INVALID'), false);
+  assert.throws(() => parseBoolean('enabled', false, 'INVALID'), /INVALID/);
+  assert.throws(() => validateConfig(productionEnv({ OPSC_OFFHOST_S3_USE_ENV_AUTH: 'enabled' })), /OFFHOST_ENV_AUTH_BOOLEAN_INVALID/);
+  assert.throws(() => validateConfig(productionEnv({ OPSC_OFFHOST_S3_FORCE_PATH_STYLE: 'sometimes' })), /OFFHOST_PATH_STYLE_BOOLEAN_INVALID/);
 });
 
 test('bucket and prefix validation reject traversal and unsafe paths', () => {
