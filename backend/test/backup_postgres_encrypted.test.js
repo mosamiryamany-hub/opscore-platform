@@ -6,12 +6,20 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile } = require('../scripts/backup-postgres-encrypted');
+const { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, parseOffhostRequired, encryptFile, decryptFile } = require('../scripts/backup-postgres-encrypted');
 
 test('PostgreSQL backup URL parser rejects unsupported protocols and missing credentials', () => {
   assert.equal(parseDatabaseUrl('postgresql://backup:secret@db.example.test:5432/opscore').hostname, 'db.example.test');
   assert.throws(() => parseDatabaseUrl('https://db.example.test/opscore'), /BACKUP_DATABASE_URL_INVALID/);
   assert.throws(() => parseDatabaseUrl('postgresql://backup@db.example.test/opscore'), /BACKUP_DATABASE_URL_INVALID/);
+});
+
+test('off-host required flag rejects unknown values instead of silently disabling remote backup', () => {
+  assert.equal(parseOffhostRequired('true'), true);
+  assert.equal(parseOffhostRequired('1'), true);
+  assert.equal(parseOffhostRequired('false'), false);
+  assert.equal(parseOffhostRequired(undefined), false);
+  assert.throws(() => parseOffhostRequired('enabled'), /BACKUP_OFFHOST_REQUIRED_INVALID/);
 });
 
 test('backup encryption key must decode to exactly 32 bytes', () => {
