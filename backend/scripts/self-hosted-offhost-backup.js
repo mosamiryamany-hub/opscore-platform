@@ -47,6 +47,13 @@ function shouldUploadOffhost(env = process.env) {
   return parseBackupRequired(env.OPSC_OFFHOST_BACKUP_REQUIRED) || hasOffhostConfiguration(env);
 }
 
+async function syncCompletedArtifact(filePath) {
+  const handle = await fs.promises.open(filePath, 'r+');
+  try { await handle.sync(); } finally { await handle.close(); }
+  const directory = await fs.promises.open(path.dirname(filePath), 'r');
+  try { await directory.sync(); } finally { await directory.close(); }
+}
+
 function parsePackSummary(stderr) {
   const lines = String(stderr || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   for (let index = lines.length - 1; index >= 0; index -= 1) {
@@ -118,6 +125,7 @@ function runBundlePack(outputFile, env = process.env, input = process.stdin) {
         fail('OFFHOST_PAIRED_BUNDLE_ARTIFACT_MISMATCH');
       }
       await fs.promises.chmod(outputFile, 0o600);
+      await syncCompletedArtifact(outputFile);
       settled = true;
       resolve({ summary, stderr });
     } catch (error) {
@@ -207,6 +215,7 @@ module.exports = {
   BUNDLE_SCHEMA,
   OFFHOST_CONFIG_KEYS,
   resolveArtifactName,
+  syncCompletedArtifact,
   hasOffhostConfiguration,
   main,
   parseBackupRequired,
