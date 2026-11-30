@@ -177,7 +177,7 @@ async function copyFileLimited(sourceFile, outputFile, maximumBytes, errorCode) 
   const noFollow = fs.constants.O_NOFOLLOW || 0;
   let sourceHandle;
   try {
-    sourceHandle = await fs.promises.open(sourceFile, fs.constants.O_RDONLY | noFollow);
+    sourceHandle = await fs.promises.open(sourceFile, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | noFollow);
     const opened = await sourceHandle.stat();
     if (!opened.isFile() || opened.nlink > 1 || opened.dev !== initial.dev ||
         opened.ino !== initial.ino || opened.size !== initial.size) {
