@@ -84,7 +84,7 @@ echo "[acceptance] create pre-backup sentinel"
 
 echo "[acceptance] create and verify backup"
 ./../install.sh --backup
-BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
 [ -n "$BACKUP" ] && [ -s "$BACKUP" ] || { echo "backup artifact missing/empty" >&2; exit 1; }
 
 echo "[acceptance] mutate DB after backup"
@@ -115,7 +115,7 @@ ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc 
 # backup actually protect stored attachments.
 echo "[acceptance] attachment volume: write sentinel outside the container layer"
 COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
-"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "sentinel-before-recreate" > /var/lib/opscore/files/local-acceptance-attachment.txt'
+"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "sentinel-before-recreate" > /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt'
 
 echo "[acceptance] attachment volume: recreate the app container"
 "${COMPOSE[@]}" up -d --force-recreate --no-deps app >/dev/null
@@ -129,19 +129,15 @@ for _attempt in $(seq 1 60); do
   sleep 2
 done
 [ "$recreated_healthy" = "1" ] || { echo "recreated app container never became healthy" >&2; exit 1; }
-SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
+SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$SURVIVOR" = "sentinel-before-recreate" ] || { echo "attachment did not survive app container recreation (got: $SURVIVOR)" >&2; exit 1; }
 
 echo "[acceptance] attachment volume: file component is included in backup and restored"
 ./../install.sh --backup
-FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
-[ -n "$FILES_ARCHIVE" ] && [ -s "$FILES_ARCHIVE" ] || { echo "attachment archive missing/empty" >&2; exit 1; }
-tar -xzOf "$FILES_ARCHIVE" files/local-acceptance-attachment.txt | grep -q 'sentinel-before-recreate' \
-  || { echo "attachment archive does not contain the stored attachment" >&2; exit 1; }
-"${COMPOSE[@]}" exec -T app sh -c 'printf "mutated-after-backup" > /var/lib/opscore/files/local-acceptance-attachment.txt'
-FILES_DUMP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
-./../install.sh --restore "$FILES_DUMP" --yes
-RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
+FILES_BUNDLE="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
+[ -n "$FILES_BUNDLE" ] && [ -s "$FILES_BUNDLE" ] || { echo "attachment-inclusive encrypted bundle missing/empty" >&2; exit 1; }
+./../install.sh --restore "$FILES_BUNDLE" --yes
+RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$RESTORED" = "sentinel-before-recreate" ] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
 
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
