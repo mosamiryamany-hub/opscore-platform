@@ -23,8 +23,21 @@ const tenantMatrixTimeoutMs = Math.max(
   perFileTimeoutMs,
   Number(process.env.OPSC_TENANT_MATRIX_TIMEOUT_MS || 600000)
 );
-function timeoutForFile(file) {
-  return file === 'tenant-isolation-matrix.test.js' ? tenantMatrixTimeoutMs : perFileTimeoutMs;
+const configuredPostgresAcceptanceTimeoutMs = Number(process.env.OPSC_POSTGRES_ACCEPTANCE_TIMEOUT_MS || 180000);
+if (!Number.isSafeInteger(configuredPostgresAcceptanceTimeoutMs)
+    || configuredPostgresAcceptanceTimeoutMs < 60000
+    || configuredPostgresAcceptanceTimeoutMs > 600000) {
+  throw new Error('RELEASE_TEST_POSTGRES_ACCEPTANCE_TIMEOUT_INVALID');
+}
+const postgresAcceptanceTimeoutMs = Math.max(perFileTimeoutMs, configuredPostgresAcceptanceTimeoutMs);
+function timeoutForFile(file, options = {}) {
+  const base = options.baseTimeoutMs ?? perFileTimeoutMs;
+  const matrix = options.tenantMatrixTimeoutMs ?? tenantMatrixTimeoutMs;
+  const postgresAcceptance = options.postgresAcceptanceTimeoutMs ?? postgresAcceptanceTimeoutMs;
+  const postgresAcceptanceEnabled = options.postgresAcceptanceEnabled ?? Boolean(process.env.OPSC_PG_ACCEPTANCE_URL);
+  if (file === 'tenant-isolation-matrix.test.js') return matrix;
+  if (file === 'postgres-commercial-acceptance-http.test.js' && postgresAcceptanceEnabled) return postgresAcceptance;
+  return base;
 }
 const concurrency = Math.max(1, Math.min(16, Number(process.env.OPSC_RELEASE_TEST_CONCURRENCY || 4)));
 const files = fs.readdirSync(testDir).filter(name => name.endsWith('.test.js')).sort((a, b) => a.localeCompare(b));
@@ -278,7 +291,9 @@ ${e.stderr?.toString?.() || ''}`.trim() });
   const totals=summarizeResults(results,process.versions.node,String(pkg.engines?.node||''));
   const report={
     schemaVersion:'opscore.release-test-runner.v2',release:pkg.version,files:files.length,...totals,
-    perFileTimeoutMs,tenantMatrixTimeoutMs,concurrency,nodeVersion:process.versions.node,
+    perFileTimeoutMs,tenantMatrixTimeoutMs,
+    postgresAcceptanceTimeoutMs: process.env.OPSC_PG_ACCEPTANCE_URL ? postgresAcceptanceTimeoutMs : null,
+    concurrency,nodeVersion:process.versions.node,
     declaredNodeEngine:String(pkg.engines?.node||'UNDECLARED'),
     openHandleFiles:results.filter(x=>x.completedWithOpenHandles).map(x=>({file:x.file,tests:x.tests,pass:x.pass,skipped:x.skipped,todo:x.todo})),
     failedCases:results.filter(x=>!x.ok).map(x=>({file:x.file,tail:x.tail}))
@@ -328,5 +343,5 @@ function summarizeResults(results,nodeVersion,declaredNodeEngine){
   runtimeMinimumSatisfied,runtimeEngineRangeSatisfied,status};
 }
 if(require.main===module)main().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
-module.exports={junitXml,normalizeTestcaseIdentity,parseSummary,parseTapCases,summarizeResults};
+module.exports={junitXml,normalizeTestcaseIdentity,parseSummary,parseTapCases,summarizeResults,timeoutForFile};
 
