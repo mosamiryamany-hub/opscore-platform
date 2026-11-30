@@ -17,6 +17,7 @@ start_prior_writers() {
 }
 backup_bundle_locked() {
   local OUT="$1" DB="$2" TMP="$OUT.partial"
+  compose build backup-tools >/dev/null
   rm -f "$TMP"
   umask 077
   if ! compose exec -T db pg_dump -U postgres -Fc -d "$DB" |
@@ -66,6 +67,7 @@ recover_restore() (
   require_docker
   validate_env
   local INFO PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE DB_STATE CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS FAILED_DB STAMP EXISTS
+  compose build backup-tools >/dev/null
   INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
   if [ "$INFO" = "NO_RESTORE_PENDING" ]; then
     log "RESTORE_RECOVERY=NO_PENDING_JOURNAL"
@@ -87,6 +89,24 @@ recover_restore() (
   done
   if [ "$ACTIVE_GENERATION" != "$PREVIOUS_GENERATION" ] && [ "$ACTIVE_GENERATION" != "$TARGET_GENERATION" ]; then
     fail "RESTORE_RECOVERY_ACTIVE_GENERATION_UNEXPECTED"
+  fi
+  if [ "$PHASE" = "SWITCHED" ]; then
+    if [ "$ACTIVE_GENERATION" != "$TARGET_GENERATION" ] ||
+       [ "$BACKUP_EXISTS" != "t" ] || [ "$CURRENT_EXISTS" != "t" ]; then
+      fail "RESTORE_RECOVERY_SWITCHED_STATE_AMBIGUOUS"
+    fi
+    # A switched pair may already have served writes. Preserve it after a crash.
+    if [ "$APP_STATE" = "1" ]; then
+      compose start app
+      if ! health_gate; then
+        compose stop app >/dev/null 2>&1 || true
+        fail "RESTORE_RECOVERY_SWITCHED_HEALTH_FAILED; candidate and previous resources remain retained"
+      fi
+    fi
+    compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js finalize >/dev/null
+    if [ "$WORKER_STATE" = "1" ]; then compose start webhook-worker; fi
+    log "RESTORE_RECOVERY=FINALIZED; switched database and attachment generation retained"
+    exit 0
   fi
   if [ "$BACKUP_EXISTS" = "t" ]; then
     if [ "$CURRENT_EXISTS" = "t" ]; then
@@ -137,6 +157,15 @@ restore() (
   cleanup_restore() {
     local RC=$?
     trap - EXIT
+    if [ "$RESTORE_ACTIVE" = "1" ]; then
+      local JOURNAL_INFO=""
+      JOURNAL_INFO="$(compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info 2>/dev/null || true)"
+      if [ "$JOURNAL_INFO" = "NO_RESTORE_PENDING" ]; then
+        # Journal removal is the durable commit point. Never undo only PostgreSQL.
+        RESTORE_ACTIVE=0
+        log "RESTORE_FINALIZE_ALREADY_COMMITTED=true"
+      fi
+    fi
     if [ "$RESTORE_ACTIVE" = "1" ]; then
       local ROLLBACK_OK=1
       compose stop app >/dev/null 2>&1 || true
