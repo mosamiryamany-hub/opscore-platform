@@ -78,7 +78,7 @@ backup_bundle_locked() {
   rm -f "$TMP"
   umask 077
   if ! compose exec -T db pg_dump -U postgres -Fc -d "$DB" |
-       compose run --rm --no-deps -T backup-tools node scripts/self-hosted-offhost-backup.js pack > "$TMP"; then
+       compose run --rm --no-deps -T -e "OPSC_OFFHOST_ARTIFACT_NAME=$(basename "$OUT")" backup-tools node scripts/self-hosted-offhost-backup.js pack > "$TMP"; then
     rm -f "$TMP"
     fail "BACKUP_BUNDLE_FAILED: database/attachment snapshot or required off-host upload/readback did not complete; no recovery artifact was published"
   fi
