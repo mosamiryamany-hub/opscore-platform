@@ -140,4 +140,58 @@ FILES_BUNDLE="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.ae
 RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$RESTORED" = "sentinel-before-recreate" ] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
 
+
+# --- Interrupted compensation recovery: crash after candidate DB is moved back to staging ---
+# Start with live-only markers that do not exist in FILES_BUNDLE. The recovery path
+# must restore this pre-restore DB and attachment generation, not the bundle candidate.
+echo "[acceptance] recovery fault injection: add live-only DB and attachment markers"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (3, 'live-before-recovery');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "live-before-recovery" > /var/lib/opscore/files/.opscore/active/recovery-live-attachment.txt'
+RECOVERY_STAMP="$(date -u +%s)"
+RECOVERY_STAGE="${DB:0:20}_fault_stage_${RECOVERY_STAMP}"
+RECOVERY_BACKUP="${DB:0:20}_fault_before_${RECOVERY_STAMP}"
+"${COMPOSE[@]}" stop app webhook-worker >/dev/null
+"${COMPOSE[@]}" exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$RECOVERY_STAGE"
+if ! cat "$FILES_BUNDLE" |
+     "${COMPOSE[@]}" run --rm --no-deps -T \
+       -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
+       -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$RECOVERY_STAGE" \
+       -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$RECOVERY_BACKUP" \
+       -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=1" \
+       -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=0" \
+       backup-tools node scripts/self-hosted-backup-bundle.js unpack |
+     "${COMPOSE[@]}" exec -T db pg_restore -U postgres -d "$RECOVERY_STAGE"; then
+  echo "fault-injection bundle could not be staged" >&2
+  exit 1
+fi
+STAGE_LIVE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$RECOVERY_STAGE" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=3;")"
+[ "$STAGE_LIVE_MARKER" = "0" ] || { echo "fault-injection stage unexpectedly contains post-backup DB marker" >&2; exit 1; }
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_BACKUP\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_STAGE\" RENAME TO \"$DB\";" >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
+# Simulate process death after the candidate was renamed back to staging, but
+# before the previous DB was renamed from RECOVERY_BACKUP to the live DB name.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_STAGE\";" >/dev/null
+if "${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null 2>&1; then
+  echo "application storage gate accepted a ROLLING_BACK journal" >&2
+  exit 1
+fi
+echo "[acceptance] recovery fault injection: resume ROLLING_BACK from database catalog state"
+./../install.sh --recover-restore
+RECOVERED_LIVE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=3 AND marker='live-before-recovery';")"
+[ "$RECOVERED_LIVE_MARKER" = "1" ] || { echo "recovery did not restore pre-restore database after injected interruption" >&2; exit 1; }
+RECOVERED_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-live-attachment.txt' | tr -d '\r')"
+[ "$RECOVERED_ATTACHMENT" = "live-before-recovery" ] || { echo "recovery did not restore pre-restore attachment generation" >&2; exit 1; }
+RECOVERY_JOURNAL="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
+[ "$RECOVERY_JOURNAL" = "NO_RESTORE_PENDING" ] || { echo "recovery journal was not durably finalized" >&2; exit 1; }
+RECOVERY_DB_RESIDUE="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE','$RECOVERY_BACKUP');")"
+[ "$RECOVERY_DB_RESIDUE" = "0" ] || { echo "recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE)" >&2; exit 1; }
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
