@@ -78,6 +78,8 @@ jobs:
 
       - name: Regenerate full and production mobile dependency audits
         working-directory: mobile
+        env:
+          CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/audit-gate.js
 
       - name: Regenerate root runtime dependency audit
