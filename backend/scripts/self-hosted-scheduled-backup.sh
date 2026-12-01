@@ -20,13 +20,19 @@ if ! flock -n 9; then
   exit 75
 fi
 STATE_FILE="$STATE_DIR/last-success.env"
+PREVIOUS_SUCCESS=""
+if [ -e "$STATE_FILE" ] || [ -L "$STATE_FILE" ]; then
+  [ -f "$STATE_FILE" ] && [ ! -L "$STATE_FILE" ] ||
+    fail "last-success checkpoint must be a regular non-symlink file; refusing to reset recovery history"
+  CHECKPOINT_ENTRY_COUNT="$(grep -c '^last_success_epoch=' "$STATE_FILE" || true)"
+  [ "$CHECKPOINT_ENTRY_COUNT" = "1" ] ||
+    fail "last-success checkpoint is malformed; refusing to reset recovery history"
+  PREVIOUS_SUCCESS="$(sed -n 's/^last_success_epoch=//p' "$STATE_FILE")"
+  [[ "$PREVIOUS_SUCCESS" =~ ^[0-9]{1,12}$ ]] ||
+    fail "last-success checkpoint timestamp is invalid; refusing to reset recovery history"
+fi
 LOG_FILE="$(mktemp "$STATE_DIR/backup-run.XXXXXX.log")"
 START_EPOCH="$(date -u +%s)"
-PREVIOUS_SUCCESS=""
-if [ -f "$STATE_FILE" ] && [ ! -L "$STATE_FILE" ]; then
-  PREVIOUS_SUCCESS="$(sed -n 's/^last_success_epoch=//p' "$STATE_FILE" | tail -n 1)"
-fi
-case "$PREVIOUS_SUCCESS" in ''|*[!0-9]*) PREVIOUS_SUCCESS="" ;; esac
 trap 'rm -f "$LOG_FILE"' EXIT
 printf '[opscore-backup-schedule] started_at=%s start_epoch=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$START_EPOCH"
 set +e
