@@ -14,56 +14,56 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; the four merged PRs and 14 changed paths are mapped. Complete branch name inventory now counts 573 unique refs across 7 pages (prefix counts in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md), and all 16 tags were compared against main. Latest tag .20 is 111 commits behind current main; .19/.20 point to the same d62ec commit. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
+      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; four merged PRs and 14 changed paths mapped. Complete branch-name inventory: 573 unique refs across 7 pages. Tag/release inventory: 16 tags and 10 GitHub releases; latest .20 tag is 111 commits behind main and shares target commit with .19. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 38 current open PR heads compared against current main with base branch, ahead/behind and merge base recorded. Submitted-review inventory: 35 PRs have no submitted review; 3 PRs have COMMENTED-only reviews (#581, #510, #491); 0 APPROVED. Current check-run snapshot at 2026-12-01 08:34Z: 496 total — 313 success, 11 failure, 156 skipped, 6 neutral, 7 queued, 1 in progress, 2 other; PR #528 has no check-runs. Full unique-diff adjudication and canonical decisions remain."
+      "evidence": "Current open-PR set is 39. All current heads enumerated; 38-PR detailed matrix is supplemented with PR #603 (+1/0) and PR #602 (+4/0 at PR head; branch ref/head mismatch noted). PR #601 is current combined security candidate. Full code-level dedup decisions for backup, PITR, i18n, accessibility, buyer delivery, GIS, SBOM/mobile and release-proof families are documented; independent review and final canonical dispositions remain."
     },
     {
       "id": 3,
       "section": 1,
       "title": "Deduplicate PR #575 vs #558 HMAC",
       "status": "CLOSED",
-      "evidence": "PRs #575/#558 closed unmerged; current main production-migration workflow publishes OPSC_TENANT_CONTEXT_HMAC_KEY as sensitive and KEY_ID as encrypted; production-tenant-hmac-rotation-workflow.test.js 6/6 passed in current-main PR #594 verify run 46601925280."
+      "evidence": "PRs #575/#558 closed unmerged; current main production-migration workflow publishes OPSC_TENANT_CONTEXT_HMAC_KEY as sensitive and KEY_ID as encrypted; production-tenant-hmac-rotation-workflow.test.js 6/6 passed."
     },
     {
       "id": 4,
       "section": 1,
       "title": "Review PR #497 vs encrypted backup",
       "status": "OPEN",
-      "evidence": "PR #497 is broad/diverged (90 ahead/34 behind, 100+ files in PR file list). File-level comparison proves its encrypted backup script/test are older than current main (8,182/3,387 chars vs 10,277/6,875) and lack current-main empty/unreadable input, restore and exclusive artifact-collision safeguards; do not merge those files. Unique branding-config module/config/public endpoint and mobile server-origin enrollment are absent from main and require isolated extraction/rebase. PR #528 remains stacked and independently unaccepted."
+      "evidence": "PR #497 remains broad/diverged; encrypted backup code must be compared to current main PR #580 changes and paired recovery PR #581/#586/#593. No wholesale merge or decomposition completed."
     },
     {
       "id": 5,
       "section": 1,
       "title": "Unify webhook PR family #545-#548",
       "status": "PARTIAL",
-      "evidence": "PRs #545-#548 closed unmerged; current main has signed-tenant transactional DLQ replay, tenant-scoped health route, worker idempotency header and migration 077. Unit tests passed: worker 9/9, DLQ alerts 5/5, replay 9/9, idempotent delivery 2/2. Full current-main PostgreSQL HTTP/RLS acceptance and external buyer endpoint delivery not yet proved."
+      "evidence": "PRs #545–#548 closed unmerged; current main contains signed-tenant transactional DLQ replay, tenant-scoped health route, idempotency header and migration 077. Unit tests passed worker 9/9, alerts 5/5, replay 9/9, idempotent delivery 2/2; external buyer delivery not proved."
     },
     {
       "id": 6,
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "PR #601 combined candidate on current main (8 ahead/0 behind): release-proof.test.js 18/18 PASS; OpsCore verify SUCCESS; Vercel source-verify SUCCESS; PostgreSQL 18/RLS/HTTP acceptance SUCCESS on both OpsCore and Vercel reusable jobs. Remaining Android Preview in progress and Vercel contract assertion queued. The change correctly separates HMAC attestation from detached Sigstore verification; no merge."
+      "evidence": "Code-level overlap reviewed for #562/#563 PITR, #566/#567 i18n, #522/#568 accessibility, #528/#497 buyer delivery, #553/#598/#601 SBOM/mobile and #579/#600/#601 release proof. #601 combines mobile cross-spawn and HMAC-vs-Sigstore correction; exact-head verify, CodeQL, Vercel source/deploy-bound PG18 and OpsCore PG18 acceptance pass; Android remains in progress and Vercel contract checks queued. No independent review."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #601 combined candidate exact head d78d4c010f9dcb23d4067c3a93f9d608204fd6df: mobile npm ci 479 packages/0 vulnerabilities; installed cross-spawn 7.1.0 and runtime guard pass; full/production audit gates PASS 0 unaccepted; OpsCore verify SUCCESS; Vercel source-verify SUCCESS; PostgreSQL 18 HTTP/RLS acceptance SUCCESS. Android Preview remains IN_PROGRESS; Vercel contract assertion queued; self-hosted compose SKIPPED. PR Draft/unmerged; main remains 7.0.6."
+      "evidence": "Combined Draft PR #601 exact head d78d4c010f9dcb23d4067c3a93f9d608204fd6df: OpsCore verify SUCCESS, mobile npm ci and full/production audit PASS with 0 unaccepted each, release-proof.test.js 18/18, CodeQL SUCCESS, Vercel source/SBOM verification SUCCESS, Vercel deploy-bound PG18 acceptance SUCCESS, OpsCore PG18/PostGIS/HTTP/Dispatcher Map acceptance SUCCESS. Android Preview remains in progress; additional Vercel isolated acceptance and contract verify queued; self-hosted Compose and Neon probes skipped. No review/merge; main still has cross-spawn@7.0.6."
     },
     {
       "id": 8,
       "section": 1,
       "title": "Pin supported Node/PG/PostGIS/Docker versions",
       "status": "PARTIAL",
-      "evidence": "Current main runtime preflight reports Node 22.23.4 and declared range >=22.23.4 <23; complete buyer-tested PostgreSQL/PostGIS/Docker runtime matrix remains."
+      "evidence": "Current main runtime preflight reports Node 22.23.4 and range >=22.23.4 <23; buyer-tested PostgreSQL/PostGIS/Docker matrix incomplete."
     },
     {
       "id": 9,
@@ -77,21 +77,21 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "PR #601 combined candidate carries regenerated CycloneDX 1.6 SBOM and license inventory; Vercel source-verify SUCCESS on exact head validates deterministic serial, source blob/commit, all 491 components and exact license facts. Current main has not been updated; candidate remains Draft/unmerged."
+      "evidence": "Current-main SBOM/license inventory remains 491 components, 15 license expressions, 2 unclassified, INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; NOTICE/upstream license collection incomplete and external legal review not performed. Latest commercial tag .20 is 111 commits behind main and carries 496 components; current main inventory is 491. 16-tag/10-release inventory added to this PR; current-main release package/manifests require regeneration after accepted code changes."
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "WS-00 report now includes complete 38-PR ancestry comparison, submitted-review inventory, four merged-main commits since historical ledger SHA, current combined security candidate #601 and exact-head evidence boundaries. Full 242-item evidence reconciliation remains."
+      "evidence": "Full source baseline, 39-PR current snapshot, 573 branch refs, 16 tags and 10 releases, merged-main delta, and selected code-level overlap evidence are included in the PR. Complete 242-item evidence reconciliation remains."
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "OPEN",
-      "evidence": "All 38 currently open PR heads have current-main ancestry and merge-base comparisons recorded. No claim that all integration branches are rebased cleanly: GIS, buyer-delivery, i18n, PITR, accessibility and old baseline branches remain diverged; actual rebase/build proof remains open."
+      "evidence": "38 current-main ancestry comparisons plus PR #603/#602 addenda; no claim all integration branches are rebased cleanly. GIS, buyer delivery, i18n, PITR and accessibility families remain diverged or stacked."
     },
     {
       "id": 13,
