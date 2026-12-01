@@ -24,6 +24,8 @@ grep -q 'OnCalendar=hourly' "$SYSTEMD/opscore-backup-watchdog.timer" || fail "wa
 grep -q 'OnFailure=opscore-backup-alert.service' "$SYSTEMD/opscore-backup-watchdog.service" || fail "watchdog has no failure notifier"
 grep -q 'OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=true' "$INSTALLER" || fail "systemd installer does not default to mandatory off-host"
 grep -q 'RESTORE_RTO_SECONDS' "$HOOKS" || fail "restore command does not record RTO"
+grep -q 'opscore-maintenance.lock' "$HOOKS" || fail "backup/restore shared maintenance lock missing"
+grep -q 'maintenance_lock' "$HOOKS" || fail "backup/restore functions do not acquire shared lock"
 pass "systemd persistence, watchdog, failure notification and restore RTO contracts"
 
 if command -v systemd-analyze >/dev/null 2>&1; then
