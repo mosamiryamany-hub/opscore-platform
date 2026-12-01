@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "i18n family review: #566 is the safer canonical locale candidate (101 unique codes, zgh/zh-Hans, explicit machine-draft/not-native-reviewed status, zero production-qualified, 4/4 forensic + deep audit pass; artifact 15324213743). #567 has a registry-code contradiction (ber/zh rather than zgh/zh-Hans), omits deep audit from CI, and changes review status to optional; isolate only its unique release-hardening changes. #601 remains combined HMAC/Sigstore + mobile security candidate; no independent reviews."
+      "evidence": "PITR branch family #562/#563 source-compared. Both single-slot sequential, 9 checks pass/5 skipped, no reviews, no Production probe. #562 has stronger per-clone pre-delete identity/catalog/RLS/full-manifest validation; #563 has clearer per-branch cleanup evidence, explicit peak temporary branches=1 and recovery-only timing. No canonical winner: consolidate both strengths and add test for delete returning FAIL (not throwing) before acceptance. No production branch was created."
     },
     {
       "id": 7,
