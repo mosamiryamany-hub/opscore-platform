@@ -1026,3 +1026,10 @@ Still outstanding at the last poll:
 - `self-hosted-compose-fresh-db-acceptance` remained `SKIPPED`, not PASS.
 
 Therefore the cross-spawn audit gate is now proven green in CI for both full and production dependency scopes, and SBOM source verification is green. Do not close item #7 until the remaining required acceptance checks and independent review complete.
+
+
+## 31. Vercel source verification completed on PR #598 exact head
+
+The Vercel `vercel-source-verify` job `142495254473` in run `46604949136` completed **SUCCESS** on exact head `de546669842a84cdccd4ba27789895b64acc6c39`. This includes the CycloneDX SBOM verification against current package manifests and lockfiles.
+
+The Vercel deploy-bound PostgreSQL acceptance job remains in progress; this source-verification success is not a Vercel deployment or Production acceptance. Android Preview remains in progress. Keep PR #598 Draft.
