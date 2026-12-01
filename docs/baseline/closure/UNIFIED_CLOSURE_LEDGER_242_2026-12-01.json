@@ -14,7 +14,7 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main SHA c9b3a5cc21990997cfa89a1e8625bb0a1170d076; complete 1,082-entry tree, 76 PostgreSQL SQL files, 41 workflow YAML files, 218 test paths. All 38 currently open PRs compared to main with ahead/behind and merge-base. Full tags/releases and source-to-artifact inventory remain."
+      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; the four merged PRs and 14 changed paths are mapped. Complete branch name inventory now counts 573 unique refs across 7 pages (prefix counts in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md), and all 16 tags were compared against main. Latest tag .20 is 111 commits behind current main; .19/.20 point to the same d62ec commit. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
     },
     {
       "id": 2,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "PR #601 includes the same independently reconciled CycloneDX SBOM and third-party license inventory previously validated in #598: 491 components, 245 dependency records/880 edges, 491 license records, 15 expressions, 2 unclassified; generation-result summary manifest remains unchanged and full release/provenance/artifact manifests still require refresh."
+      "evidence": "Current-main SBOM/license inventory remains 491 components, 15 license expressions, 2 unclassified, status INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; NOTICE/upstream license collection is incomplete and external legal review not performed. Latest commercial release .20 is 111 commits behind main, has 496 components, and is on the same commit as .19. A 16-tag/10-release inventory is documented in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md; current-main release package and manifests still need regeneration after accepted code changes."
     },
     {
       "id": 11,
