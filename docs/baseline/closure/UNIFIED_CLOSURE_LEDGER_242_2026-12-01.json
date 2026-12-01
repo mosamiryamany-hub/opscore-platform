@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Canonical remediation candidate is PR #595 (branch fix/mobile-cross-spawn-7-1-0-20261201, head de546669842a84cdccd4ba27789895b64acc6c39), with exact override, lockfile SRI for cross-spawn@7.1.0, SBOM and license inventory regeneration, and mobile source assertions. An independent branch-scoped npm lockfile regeneration workflow on duplicate PR #597 completed successfully and generated a byte-identical package-lock.json; PRs #596 and #597 were closed as duplicates, retaining #595. Latest-head CI for #595 (run 46604871176) was queued at last poll; verify, isolated PG18 acceptance and Android Preview have not yet completed. Item remains PARTIAL until exact-head npm ci, both full/production audits, custom gate, mobile tests and Android preview pass."
+      "evidence": "Canonical remediation PR is now #598 (branch fix/mobile-cross-spawn-7-1-0-verify-20261201, head de546669842a84cdccd4ba27789895b64acc6c39). It carries the exact cross-spawn@7.1.0 override and SRI lock entry, mobile verification assertions, and refreshed CycloneDX SBOM/license inventory. PR #595 was superseded/closed and #596/#597 were closed as duplicates; #597's independent npm 10.9.9 / Node 22.23.4 lockfile regeneration workflow completed successfully and produced a byte-identical lockfile. Latest checks for #598 head are still queued/in progress; do not close item until npm ci, full/production audits, custom gate, mobile verification and Android Preview pass on exact current head."
     },
     {
       "id": 8,
