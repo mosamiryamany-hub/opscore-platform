@@ -266,3 +266,42 @@ At the last completed `verify` job read for run `46601925280` (head `97cd382...`
 - The separate `npm audit --omit=dev` command earlier in the same job reported zero vulnerabilities; the custom gate then audited both full and production scopes and failed both. Preserve this distinction rather than conflating the two checks.
 
 The isolated PostgreSQL 18 job had completed migrations, signed tenant-context/RLS tests, composite-FK tests, and Digital Twin/PostGIS gates successfully, but its real HTTP/Dispatcher Map browser acceptance and subsequent evidence/export steps were still running/pending at the last poll. Do not claim the job passed until its final conclusion is observed.
+
+
+## 17. Additional Section 1 branch-ancestry corrections (live compare against current main)
+
+The following comparisons were measured against `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`:
+
+| PR | Current branch relationship | Ahead | Behind | Merge base | Finding |
+|---:|---|---:|---:|---|---|
+| #497 | diverged | 90 | 34 | `4df283b4182a...` | Broad buyer-delivery branch; requires decomposition |
+| #528 | diverged | 81 | 38 | `f68ec555e5b2...` relative to its own head/base comparison | Stacked on #497; do not describe as a small isolated test-only delta against main |
+| #522 | diverged | 13 | 2 | `ddc9559b3271...` | Accessibility branch needs current-main reconciliation |
+| #568 | diverged | 5 | 7 | `54023cd9ec46...` | Accessibility branch shares old baseline with #569-#571 |
+| #567 | diverged | 109 | 7 | `54023cd9ec46...` | Very broad i18n/pricing/release/documentation diff; do not merge as a narrow locale change |
+| #562 | diverged | 7 | 12 | `60a72d7cec41...` | Older PITR sequential-probe implementation |
+| #563 | diverged | 2 | 7 | `54023cd9ec46...` | Newer PITR sequential-probe branch; same core collector and test files as #562 |
+
+#562 and #563 both change `backend/scripts/collect-production-recovery-point.js` and `backend/test/production-recovery-point-collector.test.js`; their comparison is itself diverged (7 ahead / 7 behind, merge base `60a72d7...`) and also carries unrelated SBOM/install/restore-gate paths on the #563 side. They are competing implementations, not a clean fast-forward sequence. A canonical choice requires code-level review of concurrency semantics, branch-capacity handling, production read-only boundaries, and test evidence.
+
+#528's exact base branch is `feat/turnkey-buyer-delivery-20261127`, not `main`. Its compare against current main includes inherited #497 files and substantial branch history. The earlier short description of #528 as a small test-only delta is therefore withdrawn.
+
+#581 and #586 both report current `main` as their ancestry base; compare against current main returned #581 ahead 67 / behind 0 and #586 ahead 140 / behind 0. These are stacked feature branches with a large accumulated commit history; do not infer the number of new commits unique to the later PR from the cumulative main comparison.
+
+## 18. Section 1 acceptance boundary after this pass
+
+This pass has materially advanced source/branch inventory and uncovered real branch conflicts, but Section 1 remains **OPEN / IN PROGRESS**:
+- The 39-PR inventory is enumerated.
+- High-risk review/check evidence has been collected for 10 PRs, not all 39.
+- Branch comparisons have been measured for the baseline trio and selected overlapping families, not all 39.
+- No dependency remediation was made; the mobile audit gate remains failed.
+- No tags/release manifest/dependency SBOM was fully regenerated from current main.
+- The canonical closure ledger remains historical and has not been rewritten.
+- No merge, main write, production write, or external AWS operation occurred.
+
+Next Section 1 tasks, in order:
+1. Finish ancestry/check/review evidence for all remaining open PRs.
+2. Resolve #575/#558 HMAC path and #545-#548 webhook family against current-main code and tests.
+3. Complete dependency tree/SBOM/license/release inventory from the exact main SHA.
+4. Verify Node/PostgreSQL/PostGIS/Docker pins against actual buyer acceptance matrices.
+5. Update the 242-item ledger and evidence matrix only after each item has exact current-tip evidence.
