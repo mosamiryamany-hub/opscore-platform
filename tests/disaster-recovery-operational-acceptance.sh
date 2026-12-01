@@ -97,7 +97,10 @@ mkdir -p "$TMP/restore-root/.opscore/generations/generation-0000"
 ln -s generations/generation-0000 "$TMP/restore-root/.opscore/active"
 export OPSC_FILES_VOLUME_ROOT="$TMP/restore-root" OPSC_BACKUP_TMP_DIR="$TMP/restore-work"
 mkdir -p "$TMP/restore-work"
-cat "$TMP/bundle.aesgcm" | node "$BUNDLE" unpack > "$TMP/restored.dump" 2> "$TMP/unpack.log"
+if ! cat "$TMP/bundle.aesgcm" | node "$BUNDLE" unpack > "$TMP/restored.dump" 2> "$TMP/unpack.log"; then
+  cat "$TMP/unpack.log" >&2
+  fail "clean bundle unpack failed"
+fi
 grep -q '"phase":"PREPARED"' "$TMP/unpack.log" || fail "restore did not remain explicitly PREPARED"
 node "$BUNDLE" attachments-verify > "$TMP/attachments-verify.json"
 node "$LAYOUT" switch > "$TMP/switch.json"
