@@ -920,7 +920,7 @@ Therefore Section 1 item #7 remains PARTIAL until the change is authorized for m
 
 ## 27. Full open-PR ancestry matrix against current main
 
-The live open-PR list was refreshed on 2026-12-01 and contained **40 PRs**. All 40 head SHAs were compared to current `main` (`c9b3a5cc21990997cfa89a1e8625bb0a1170d076`). The figures below are cumulative branch ancestry relative to main, not counts of unique commits in the PR. For stacked PRs, inherited commits are expected and must not be treated as newly implemented work.
+The live open-PR list was refreshed on 2026-12-01 after duplicate closures and contained **39 PRs**. All 40 head SHAs were compared to current `main` (`c9b3a5cc21990997cfa89a1e8625bb0a1170d076`). The figures below are cumulative branch ancestry relative to main, not counts of unique commits in the PR. For stacked PRs, inherited commits are expected and must not be treated as newly implemented work.
 
 | PR | Base branch | Relationship to main | Ahead | Behind | Interpretation |
 |---:|---|---|---:|---:|---|
@@ -939,14 +939,14 @@ The live open-PR list was refreshed on 2026-12-01 and contained **40 PRs**. All 
 | #522 | main | Diverged | 13 | 2 | Accessibility branch requires current-main reconciliation |
 | #528 | stacked on #497 | Diverged | 81 | 38 | Inherits broad buyer-delivery history; not a small isolated migration test |
 | #550 | main | Diverged | 28 | 24 | Offline replay/auth branch is stale |
-| #553 | main | Diverged | 11 | 24 | SBOM/license branch is stale and superseded in part by newer inventory work |
+| #600 | main | Ahead | 2 | 0 | Canonical HMAC-vs-Sigstore semantics correction; CI source verify still blocked by cross-spawn on main |
 | #566 | main | Diverged | 100 | 7 | Broad i18n/pricing branch; compare with #567 |
 | #567 | main | Diverged | 109 | 7 | Official locale registry candidate; large diff, needs careful review |
 | #568 | main | Diverged | 5 | 7 | Accessibility branch shares old baseline with #569–#571 |
 | #569 | main | Diverged | 1 | 7 | Stale baseline documentation |
 | #570 | main | Diverged | 1 | 7 | Stale infrastructure audit |
 | #571 | main | Diverged | 1 | 7 | Stale Neon/compatibility documentation |
-| #579 | main | Diverged | 4 | 1 | Release attestation branch; small but not current-main fast-forward |
+
 | #581 | main | Ahead | 67 | 0 | Encrypted paired recovery candidate |
 | #582 | main | Diverged | 1 | 1 | Backup gap documentation based on older main |
 | #583 | main | Diverged | 3 | 1 | Commercial evidence documentation based on older main |
@@ -969,7 +969,7 @@ The live open-PR list was refreshed on 2026-12-01 and contained **40 PRs**. All 
 - Backup chain #581 → #586 → #593 is intentionally stacked. #585 is an alternative S3 adapter path and needs consolidation against #586 rather than parallel merge.
 - #598 is the selected dependency fix candidate; #596 and #599 were closed unmerged after the stronger/current #598 candidate was independently compared.
 
-The ancestry matrix is now complete for the 40 currently open PRs. The **check-run and review-state matrix is not complete**: only selected high-risk PRs have full check/review evidence recorded. Ancestry completeness does not make any PR merge-ready.
+The ancestry matrix is now complete for the 39 currently open PRs. The **check-run and review-state matrix is not complete**: only selected high-risk PRs have full check/review evidence recorded. Ancestry completeness does not make any PR merge-ready.
 
 ## 28. PR #598 latest-head verification progress
 
@@ -1087,3 +1087,22 @@ The open-PR inventory has grown to **41** after PR #600 was opened. It was separ
 - No production detached Sigstore verification is implemented by this PR; it makes the result more conservative, not more complete.
 
 This PR adds a further release-provenance branch family to Section 1 item #6. Keep item #6 PARTIAL pending its exact-head verify results and canonical/duplicate decision for #579/#600.
+
+
+## 29. Duplicate branch closures and release-proof overlap
+
+Two additional stale/duplicate PRs were closed unmerged after source comparison:
+- **#553** closed: its SBOM verification workflow step, `verify-sbom.js`, and license inventory generator are already present on current `main` in a more robust form. Its generated inventory was stale; the current data refresh is part of #598.
+- **#579** closed: it is the same two-file HMAC-vs-detached-Sigstore semantics correction as #600, but #579 is based on old `dae046f...` and is 4 ahead / 1 behind current main. #600 is the canonical current-main-based candidate (2 ahead / 0 behind).
+
+### PR #600 release-proof review
+
+PR #600 changes only `backend/src/release-proof.js` and `backend/test/release-proof.test.js`. It correctly separates the HMAC archive-attestation proof from detached Sigstore signature verification:
+- Valid HMAC yields `attestationVerified=true`.
+- It explicitly keeps `signatureVerified=false` and returns `DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED`.
+- Missing evidence, invalid metadata/key, and wrong HMAC explicitly return both verification flags false.
+- The targeted `release-proof.test.js` suite passed 18/18 on the PR #600 candidate.
+
+However, PR #600's `vercel-source-verify` failed because its current-main mobile lock still resolves vulnerable `cross-spawn@7.0.6`; the custom audit gate reported one unaccepted finding in both full and production scopes. This is the same separate dependency blocker addressed by PR #598, not evidence that the HMAC/Sigstore logic itself failed. Keep #600 Draft and re-run exact-head checks after the dependency fix is integrated or deliberately stacked. No Production release was run.
+
+The current open-PR count is 39 after closing #553 and #579; the ancestry matrix was adjusted to include #600 and exclude the two closed duplicates.
