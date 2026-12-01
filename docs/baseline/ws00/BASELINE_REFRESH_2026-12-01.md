@@ -893,3 +893,25 @@ PR #598 changes the current-main SBOM and inventory to reference the locked `cro
 | SBOM #553/#598 | #598 for cross-spawn; retain current-main generator/verifier | Latest-head SBOM verification and exact license inventory reconciliation | #553 stale; #598 pending |
 
 No source code was changed in these families during this WS-00 review. This is an evidence-based merge/deduplication disposition, not an implementation or production certification.
+
+
+## 29. Exact-head dependency-gate verification — PR #598
+
+PR #598's exact head `de546669842a84cdccd4ba27789895b64acc6c39` has now completed the OpsCore `verify` job successfully:
+- Run: `46604949057`
+- Job: `142495253027` (`verify`)
+- Backend security dependency audit: passed.
+- Mobile `npm ci --ignore-scripts`: 479 packages installed, 480 audited, zero vulnerabilities.
+- Mobile source verification: passed, including assertions that package override, lockfile and installed copy all resolve to `cross-spawn@7.1.0`, and both original parent ranges remain `^7.0.6`.
+- Mobile custom audit gate: `PASS`; full tree 0 accepted / 0 unaccepted; production tree 0 accepted / 0 unaccepted.
+- The verify job's other backend, provenance, security and regression steps all passed.
+
+**Important boundary:** this proves the candidate branch's dependency gate, not the current `main` branch. Main still resolves `cross-spawn@7.0.6` because no merge was performed. PR #598 remains Draft and needs independent review and the remaining acceptance jobs.
+
+At the last poll:
+- Android Preview run `46604949151`: in progress.
+- Isolated PostgreSQL 18/RLS/HTTP acceptance in run `46604949057`: in progress.
+- Vercel deploy/source checks: queued.
+- Self-hosted Compose fresh-DB acceptance: skipped.
+
+Therefore Section 1 item #7 remains PARTIAL until the change is authorized for main integration and verified on the resulting main tip. No bypass/allowlist exception was introduced.
