@@ -100,12 +100,16 @@ function parsePackSummary(stderr) {
 function runBundlePack(outputFile, env = process.env, input = process.stdin) {
   return new Promise(async (resolve, reject) => {
     let child;
+    let childExit;
     let settled = false;
     let stderr = '';
     const finishError = async error => {
       if (settled) return;
       settled = true;
       if (child && child.exitCode === null) child.kill('SIGTERM');
+      // Do not unlink the partial artifact while the packer may still hold it
+      // open and writing. Wait for its stdio/child close before cleanup.
+      if (childExit) await childExit.catch(() => {});
       await fs.promises.rm(outputFile, { force: true }).catch(() => {});
       reject(error);
     };
@@ -125,7 +129,7 @@ function runBundlePack(outputFile, env = process.env, input = process.stdin) {
       stderr = (stderr + chunk.toString('utf8')).slice(-65536);
     });
 
-    const childExit = new Promise((resolveExit, rejectExit) => {
+    childExit = new Promise((resolveExit, rejectExit) => {
       child.once('error', () => rejectExit(new Error('OFFHOST_PAIRED_BUNDLE_PACK_START_FAILED')));
       child.once('close', (code, signal) => resolveExit({ code, signal }));
     });
