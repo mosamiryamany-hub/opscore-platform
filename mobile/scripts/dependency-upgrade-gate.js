@@ -30,7 +30,10 @@ const checks = [
   ['Expo SQLite SDK 58 line', major(installed('expo-sqlite')) === 58],
   ['node-forge patched version pinned', pkg.overrides?.['node-forge'] === '1.4.4' && everyVersionIs('node-forge', '1.4.4')],
   ['glob absent or fixed line pinned everywhere', allVersions('glob').length === 0 || (pkg.overrides?.glob === '14.0.4' && everyVersionIs('glob', '14.0.4'))],
-  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.8' && everyVersionIs('minimatch', '11.0.8')]
+  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.8' && everyVersionIs('minimatch', '11.0.8')],
+  ['cross-spawn patched command handling pinned everywhere', pkg.overrides?.['cross-spawn'] === '7.1.0' && everyVersionIs('cross-spawn', '7.1.0')],
+  ['ws 7.x patched release and existing patched 8.x release', pkg.overrides?.['ws@^7.0.0'] === '7.5.14' && allVersions('ws').length > 0 && allVersions('ws').every(version => version === '7.5.14' || version === '8.23.0')],
+  ['terser patched source-map handling pinned everywhere', pkg.overrides?.terser === '5.51.3' && everyVersionIs('terser', '5.51.3')]
 ];
 const result = {
   schemaVersion: 'opscore.mobile-dependency-gate.v3',
