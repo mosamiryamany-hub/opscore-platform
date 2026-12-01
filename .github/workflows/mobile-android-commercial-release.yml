@@ -230,7 +230,7 @@ jobs:
             node ../scripts/write-android-build-metadata.js "$out" "$out/build-metadata.json"
           (cd "$out" && sha256sum app-release.apk app-release.aab build-metadata.json > SHA256SUMS)
       - name: Upload signed candidate artifact (not a store submission)
-        uses: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opscore-android-commercial-${{ github.ref_name }}-${{ github.sha }}
           path: ${{ runner.temp }}/opscore-android-commercial-artifact
