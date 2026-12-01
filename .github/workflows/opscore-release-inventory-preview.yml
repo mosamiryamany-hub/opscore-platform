@@ -107,6 +107,8 @@ jobs:
         run: node scripts/release-test-runner.js
 
       - name: Regenerate and verify CycloneDX and third-party license inventories
+        env:
+          CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           node scripts/generate-sbom.js
           node scripts/generate-third-party-license-inventory.js
