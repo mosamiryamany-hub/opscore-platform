@@ -49,28 +49,28 @@ make_fake_install() {
 #!/usr/bin/env bash
 set -eu
 mkdir -p backend/backups
-printf 'authenticated encrypted bundle fixture\\n' > backend/backups/opscore-20261201T020000000.bundle.aesgcm
-printf '[install:1s] BACKUP_BUNDLE_OK backups/opscore-20261201T020000000.bundle.aesgcm (64 encrypted bytes)\\n'
+printf 'authenticated encrypted bundle fixture\n' > backend/backups/opscore-20261201T020000000.bundle.aesgcm
+printf '[install:1s] BACKUP_BUNDLE_OK backups/opscore-20261201T020000000.bundle.aesgcm (64 encrypted bytes)\n'
 FAKE
   case "$mode" in
     PASS)
       cat >> "$TMP/project/install.sh" <<'FAKE'
-printf '%s\\n' '{"status":"PASS","offHostBackup":{"status":"PASS"}}'
+printf '%s\n' '{"status":"PASS","offHostBackup":{"status":"PASS"}}'
 FAKE
       ;;
     LOCAL)
       cat >> "$TMP/project/install.sh" <<'FAKE'
-printf '%s\\n' '{"status":"PASS","offHostBackup":{"status":"NOT_CONFIGURED"}}'
+printf '%s\n' '{"status":"PASS","offHostBackup":{"status":"NOT_CONFIGURED"}}'
 FAKE
       ;;
     FAIL)
       cat >> "$TMP/project/install.sh" <<'FAKE'
-printf '%s\\n' '{"status":"FAIL","offHostBackup":{"status":"FAIL"}}'
+printf '%s\n' '{"status":"FAIL","offHostBackup":{"status":"FAIL"}}'
 FAKE
       ;;
     *) fail "unknown fake mode" ;;
   esac
-  printf 'exit %s\\n' "$rc" >> "$TMP/project/install.sh"
+  printf 'exit %s\n' "$rc" >> "$TMP/project/install.sh"
   chmod 700 "$TMP/project/install.sh"
 }
 
