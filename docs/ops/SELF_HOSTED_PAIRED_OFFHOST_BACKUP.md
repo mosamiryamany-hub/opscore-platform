@@ -133,6 +133,8 @@ The runner atomically records /var/lib/opscore-backup/last-success.env with the 
 
 The paired restore command emits RESTORE_RTO_MILLISECONDS after the database and attachment generation have been switched, the application health gate has passed, and the recovery journal has been finalized. This is the elapsed time in milliseconds for that specific restore execution and environment, from the start of remote download/local restore preparation through service health and restart.
 
+The disposable PostgreSQL 18 loopback S3 acceptance also emits simulatedRtoMilliseconds using a monotonic clock. It measures remote object download, ciphertext verification/decryption, PostgreSQL restore, attachment-generation switch, and recovery-journal finalization. It deliberately excludes application startup and the production health gate; it is CI recovery-path evidence, not a production RTO certification.
+
 **Do not call the observed backup gap a contractual RPO.** It is an operational backup-cadence measurement. A contractual/production RPO still requires a workload-aware recovery drill that measures the last committed business transaction recovered after an incident. Likewise, a single restore duration is not an RTO SLA; repeat the drill at representative customer data sizes and failure modes, and report the measured distribution with the infrastructure and dataset recorded.
 
 ### Disable or remove
