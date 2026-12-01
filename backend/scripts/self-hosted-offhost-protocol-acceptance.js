@@ -168,7 +168,7 @@ function createPostgresArchive() {
   ], pgEnv).trim());
   assert.ok(Number.isSafeInteger(simulatedIncidentEpochMs) && simulatedIncidentEpochMs > snapshotFrontierEpochMs,
     'simulated incident must follow the archived commit frontier');
-  return { archive, pgEnv, restoreDatabase, snapshotFrontierEpoch, simulatedIncidentEpoch };
+  return { archive, pgEnv, restoreDatabase, snapshotFrontierEpochMs, simulatedIncidentEpochMs };
 }
 
 function lastJsonLine(text) {
@@ -347,7 +347,7 @@ async function main() {
     ], postgres.pgEnv).trim();
     const [restoredRows, restoredFrontierRaw, postSnapshotRowsRaw] = restoredProbe.split('|');
     assert.equal(restoredRows, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
-    assert.equal(Number(restoredFrontierRaw) * 1000, postgres.snapshotFrontierEpochMs,
+    assert.equal(Number(restoredFrontierRaw), postgres.snapshotFrontierEpochMs,
       'restore must preserve the last committed timestamp included in the archive');
     assert.equal(Number(postSnapshotRowsRaw), 0,
       'post-snapshot commit must not appear in the simulated point-in-time recovery');
