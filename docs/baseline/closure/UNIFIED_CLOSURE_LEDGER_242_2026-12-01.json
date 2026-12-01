@@ -14,14 +14,14 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; the four merged PRs and 14 changed paths are mapped. Complete branch name inventory now counts 573 unique refs across 7 pages (prefix counts in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md), and all 16 tags were compared against main. Latest tag .20 is 111 commits behind current main; .19/.20 point to the same d62ec commit. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
+      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; the four merged PRs and 14 changed paths are mapped. Complete branch name inventory now counts 575 unique refs across 7 pages (prefix counts in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md), and all 16 tags were compared against main. Latest tag .20 is 111 commits behind current main; .19/.20 point to the same d62ec commit. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 38 current open PRs have ancestry and check/review inventory. Code-level i18n comparison: #566 is canonical locale candidate (101 unique codes, zgh/zh-Hans, 100 machine drafts, zero fallbacks, 4/4 forensic and deep honesty pass); #567's catalogue uses broader ber/zh and does not invoke its deep audit. Keep #567 only for unique release-hardening decomposition. #587/#589/#591/#592 failure causes, #491 timeout and #528 no-check state documented. No approvals; COMMENTED only."
+      "evidence": "All 37 current open PRs have ancestry and check/review inventory. Code-level i18n comparison: #566 is canonical locale candidate (101 unique codes, zgh/zh-Hans, 100 machine drafts, zero fallbacks, 4/4 forensic and deep honesty pass); #567's catalogue uses broader ber/zh and does not invoke its deep audit. Keep #567 only for unique release-hardening decomposition. #587/#589/#591/#592 failure causes, #491 timeout and #528 no-check state documented. No approvals; COMMENTED only."
     },
     {
       "id": 3,
@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 head e9af2f452f10a6052a19835401b62327661ad531 contains the HMAC-vs-detached-Sigstore correction and the new read-only release inventory preview workflow. Parent #600 release-proof tests passed 18/18, with valid HMAC attestation explicitly separated from detached signature (attestationVerified=true, signatureVerified=false); UI continues to require signatureVerified=true before showing detached-signature success. Exact current #601 head has 8 checks: 7 queued, 1 skipped, 0 pass, 0 fail at last poll; no independent approval. No detached Sigstore verification or production release execution is proven."
+      "evidence": "Combined PR #601 head 6ad435c0d6d659fb7a521a7d716de2dfa5ab7831 contains the HMAC-vs-detached-Sigstore correction and the new read-only release inventory preview workflow. Parent #600 release-proof tests passed 18/18, with valid HMAC attestation explicitly separated from detached signature (attestationVerified=true, signatureVerified=false); UI continues to require signatureVerified=true before showing detached-signature success. Exact current #601 head has 8 checks: 7 queued, 1 skipped, 0 pass, 0 fail at last poll; no independent approval. No detached Sigstore verification or production release execution is proven."
     },
     {
       "id": 7,
@@ -84,14 +84,14 @@
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "WS-00 report now contains 40 sections including complete 38-open-PR check/review inventory, branch/tag/release inventory (573 branch names, 16 tags, 10 releases), failure-log triage, file-level #497/#528/#562/#563/#566/#567/#522/#568 branch decisions, exact-head PR #601 evidence, and the new unsigned release-inventory preview workflow. Full 242-item reconciliation and independent external review remain outstanding."
+      "evidence": "WS-00 report now contains 40 sections including complete 37-open-PR check/review inventory, branch/tag/release inventory (573 branch names, 16 tags, 10 releases), failure-log triage, file-level #497/#528/#562/#563/#566/#567/#522/#568 branch decisions, exact-head PR #601 evidence, and the new unsigned release-inventory preview workflow. Full 242-item reconciliation and independent external review remain outstanding."
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "OPEN",
-      "evidence": "All 38 currently open PR heads have an ancestry/check/review inventory against current main; selected high-risk families (#497/#528, #562/#563, #566/#567, #522/#568) have code-level comparisons. No rebase, cherry-pick, integration-branch consolidation or merge decision has been executed. The 573 branch refs have names/counts but not a full per-branch commit SHA/last-activity inventory. Keep open."
+      "evidence": "All 37 currently open PR heads have an ancestry/check/review inventory against current main; selected high-risk families (#497/#528, #562/#563, #566/#567, #522/#568) have code-level comparisons. No rebase, cherry-pick, integration-branch consolidation or merge decision has been executed. The 573 branch refs have names/counts but not a full per-branch commit SHA/last-activity inventory. Keep open."
     },
     {
       "id": 13,
