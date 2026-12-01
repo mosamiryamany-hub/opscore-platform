@@ -41,29 +41,37 @@ check('third-party license inventory exists', fs.existsSync(inventoryPath));
 if (fs.existsSync(inventoryPath)) {
   const inventory = readJson(inventoryPath);
   const sbomRelative = 'docs/sbom/' + path.basename(bomPath);
-  let headBlob = '';
-  let sourceBlob = '';
+  let workingTreeBlob = '';
+  let sourceCommitExists = false;
+  let sourceCommitIsAncestor = false;
   try {
-    headBlob = execFileSync('git', ['rev-parse', 'HEAD:' + sbomRelative], { cwd: root, encoding: 'utf8' }).trim();
+    workingTreeBlob = execFileSync('git', ['hash-object', path.join(root, sbomRelative)], {
+      cwd: root,
+      encoding: 'utf8'
+    }).trim();
   } catch {
+    workingTreeBlob = '';
+  }
+  const sourceCommit = String(inventory.source?.commit || '').trim();
+  if (/^[a-f0-9]{40}$/.test(sourceCommit)) {
     try {
-      // Fallback for checkouts where the pathspec form is unavailable: hash the working tree file.
-      headBlob = execFileSync('git', ['hash-object', path.join(root, sbomRelative)], { cwd: root, encoding: 'utf8' }).trim();
+      execFileSync('git', ['cat-file', '-e', sourceCommit + '^{commit}'], { cwd: root, stdio: 'ignore' });
+      sourceCommitExists = true;
+      execFileSync('git', ['merge-base', '--is-ancestor', sourceCommit, 'HEAD'], { cwd: root, stdio: 'ignore' });
+      sourceCommitIsAncestor = true;
     } catch {
-      headBlob = '';
+      sourceCommitIsAncestor = false;
     }
   }
-  try {
-    sourceBlob = execFileSync('git', ['rev-parse', String(inventory.source?.commit || '') + ':' + sbomRelative], { cwd: root, encoding: 'utf8' }).trim();
-  } catch {
-    sourceBlob = '';
-  }
-  check('license inventory binds to current SBOM Git blob', Boolean(headBlob) && headBlob === inventory.source?.gitBlobSha, inventory.source?.gitBlobSha || 'missing');
-  // Binding is content-addressed: the inventory must cite the SBOM blob present at HEAD.
-  // A historical source.commit is informational and may not exist in shallow CI clones.
-  const sourceOk = Boolean(sourceBlob) && sourceBlob === inventory.source?.gitBlobSha;
-  const headBlobMatches = Boolean(headBlob) && headBlob === inventory.source?.gitBlobSha;
-  check('license inventory source commit contains same SBOM blob', sourceOk || headBlobMatches, inventory.source?.commit || 'missing');
+  check('license inventory binds to generated working-tree SBOM blob',
+    Boolean(workingTreeBlob) && workingTreeBlob === inventory.source?.gitBlobSha,
+    inventory.source?.gitBlobSha || 'missing');
+  // source.commit identifies the exact source tree that supplied the lockfiles.
+  // The generated SBOM may be a worktree artifact in PR preview CI and need not
+  // already exist as a committed blob at that source commit.
+  check('license inventory source commit belongs to current checkout history',
+    sourceCommitExists && sourceCommitIsAncestor,
+    sourceCommit || 'missing');
   check('license inventory is explicitly not legal clearance', inventory.status === 'INVENTORY_ONLY_NOT_LEGAL_CLEARANCE');
   check('license inventory component totals match SBOM', inventory.components?.length === (bom.components || []).length && inventory.totals?.components === (bom.components || []).length);
 
