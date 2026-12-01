@@ -14,7 +14,7 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main SHA c9b3a5cc21990997cfa89a1e8625bb0a1170d076; 1,082-entry complete tree; all 40 currently open PRs compared to main with ahead/behind and merge-base captured. Tags/release inventory and per-PR check/review decisions still incomplete."
+      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is exactly four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c. The intervening merge inventory is #576, #577, #490, #580 and the 14 changed paths were mapped in BASELINE_REFRESH_2026-12-01.md. Full tags, all remote branches, and current release/artifact manifests remain outstanding."
     },
     {
       "id": 2,
