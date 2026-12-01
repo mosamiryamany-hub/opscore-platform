@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:726b5835-0486-459a-805d-61f3d439379d",
+  "serialNumber": "urn:uuid:7f667b80-3c30-45b8-ac33-6afdbb743ad4",
   "version": 1,
   "metadata": {
     "tools": [
@@ -7346,10 +7346,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/cross-spawn@7.0.6",
+      "bom-ref": "pkg:npm/cross-spawn@7.1.0",
       "name": "cross-spawn",
-      "version": "7.0.6",
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "version": "7.1.0",
+      "purl": "pkg:npm/cross-spawn@7.1.0",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -7370,13 +7370,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+          "content": "fcf1d4215d71fe164ba4937c2a6c95d9a6244fca65978463439f539a1c242fff41e0774eb65050da9a2cea207671f551ce91879371d79516bcb1d558acf8c863"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz"
+          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz"
         }
       ]
     },
@@ -18417,7 +18417,7 @@
     {
       "ref": "pkg:npm/%40expo/spawn-async@1.8.0",
       "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6"
+        "pkg:npm/cross-spawn@7.1.0"
       ]
     },
     {
@@ -18507,7 +18507,7 @@
     {
       "ref": "pkg:npm/%40react-native/debugger-shell@0.88.1",
       "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.0",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/fb-dotslash@0.5.8"
       ]
@@ -18798,7 +18798,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/cross-spawn@7.0.6",
+      "ref": "pkg:npm/cross-spawn@7.1.0",
       "dependsOn": [
         "pkg:npm/path-key@3.1.1",
         "pkg:npm/shebang-command@2.0.0",
