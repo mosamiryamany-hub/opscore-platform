@@ -5,6 +5,7 @@ EVENT="${1:-BACKUP_OPERATION_FAILED}"
 HOST="$(hostname 2>/dev/null || printf 'unknown-host')"
 WHEN="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 WEBHOOK="${OPSC_BACKUP_ALERT_WEBHOOK_URL:-}"
+unset OPSC_BACKUP_ALERT_WEBHOOK_URL
 
 fail() { printf '[opscore-backup-alert:FAIL] %s\n' "$*" >&2; exit 1; }
 printf '[opscore-backup-alert] event=%s host=%s time=%s\n' "$EVENT" "$HOST" "$WHEN"
