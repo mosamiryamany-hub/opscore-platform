@@ -17,6 +17,8 @@ On #598 parent head `de546669842a84cdccd4ba27789895b64acc6c39`:
 - Isolated PostgreSQL 18 RLS/HTTP acceptance: SUCCESS.
 - Vercel source verification: SUCCESS.
 - Reusable Vercel PostgreSQL acceptance: SUCCESS.
+- Additional Vercel isolated assertion: SUCCESS.
+- `vercel-contract-verify`: SUCCESS.
 - Android Preview: SUCCESS; artifact ID `15465209614`, SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`.
 - Self-hosted Compose, Production PITR and Neon Preview checks: SKIPPED.
 
