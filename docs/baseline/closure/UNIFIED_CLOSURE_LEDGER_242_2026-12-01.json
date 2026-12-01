@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 38 current open PRs were compared against main and the exact-head check/review count matrix was captured in WS-00 report. No APPROVED or CHANGES_REQUESTED reviews exist; COMMENTED reviews only on #581/#510/#491. #528 has zero checks; #601 and #594 checks are queued; #587/#589/#591/#592 have failures requiring log review. Two previously reviewed duplicates #598/#600 are now closed unmerged after consolidation into #601. Full detailed failure-log disposition for Dependabot PRs and final independent review remain."
+      "evidence": "All 38 current open PRs have current-head ancestry and check/review counts captured. Failure-log triage now identifies #587 stale cosign SHA test expectation, #589/#591/#592 stale SBOM direct-dependency + serial, #491 PostgreSQL HTTP acceptance timeout and CodeQL failure; #528 has zero checks. No approvals; COMMENTED-only on #581/#510/#491. Skipped/cancelled are not PASS. Full canonical PR family decisions and final independent review remain."
     },
     {
       "id": 3,
