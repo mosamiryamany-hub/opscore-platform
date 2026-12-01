@@ -313,6 +313,8 @@ jobs:
         run: node --test backend/test/production-database-identity-route.test.js scripts/production-runtime-diagnostic.test.js
       - name: Encrypted PostgreSQL backup format and safety tests
         run: node --test backend/test/backup_postgres_encrypted.test.js
+      - name: Off-host backup UTC partition boundary tests
+        run: node --test backend/test/offhost_backup_date_partition.test.js
       - name: PostgreSQL webhook retry and DLQ policy tests
         run: node --test backend/test/postgres-webhook-worker.test.js
       - name: OIDC and logical restore safety contract tests
