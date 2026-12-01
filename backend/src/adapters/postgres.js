@@ -161,10 +161,15 @@ async function acquireTenantClient(pool, organizationId, { userId = '', sessionI
 async function releaseTenantClient(client) {
   if (!client) return;
   try {
+    // Explicitly clear tenant/signing GUCs before RESET ALL so a partial failure
+    // cannot leave a prior tenant assertion readable on a recycled backend.
+    await client.query(
+      "SELECT set_config('app.signed_context_payload','',false), set_config('app.signed_context_signature','',false), set_config('app.signed_context_request_id','',false), set_config('app.tenant_id','',false), set_config('app.current_tenant_id','',false), set_config('app.organization_id','',false), set_config('app.user_id','',false), set_config('app.access_mode','',false)"
+    );
     await client.query('RESET ALL');
     client.release();
   } catch (_) {
-    // A failed RESET ALL means the backend's session state is unknown. Destroy
+    // A failed RESET/clear means the backend's session state is unknown. Destroy
     // it rather than returning a partially-cleared connection to the pool.
     try { client.release(true); } catch (__) { /* already released */ }
   }

@@ -282,23 +282,56 @@ function validateWebhookUrl(raw) {
   }
   if (u.protocol !== 'https:' || u.username || u.password || !u.hostname)
     throw new Error('WEBHOOK_URL_INVALID');
+  // Reject credentials, non-https, empty host. Strip IPv6 brackets for checks.
   const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal') || isPrivateAddress(h))
+  // Trailing-dot DNS forms and alternate localhost spellings.
+  const host = h.replace(/\.+$/, '');
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
+      host.endsWith('.internal') || host.endsWith('.intranet') || host.endsWith('.corp') ||
+      host.endsWith('.home') || host.endsWith('.lan') || host === '0' ||
+      isPrivateAddress(host)) {
     throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+  }
+  // Reject numeric hosts that are not valid public dotted-quad / IPv6 (e.g. decimal 2130706433).
+  if (/^\d+$/.test(host) || /^0x[0-9a-f]+$/i.test(host)) {
+    throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+  }
   return u.toString();
 }
 async function resolvePublicWebhookHost(hostname) {
-  const results = await dns.lookup(hostname, {
+  const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  if (!host || isPrivateAddress(host) || host === 'localhost' ||
+      host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+  }
+  const results = await dns.lookup(host, {
     all: true,
     verbatim: true
   });
-  if (!results.length || results.some(x => isPrivateAddress(x.address)))
+  // Fail closed if any A/AAAA is non-public (DNS rebinding to mixed records).
+  if (!results.length || results.some(x => !x.address || isPrivateAddress(x.address)))
     throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+  // Prefer a verified public address; every result was already checked.
   return results[0].address;
 }
 function httpsPostPinned(urlString, body, headers, address, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
-    const u = new URL(urlString);
+    // Re-validate pinned address at send time (defense against caller mistakes / rebinding windows).
+    if (!address || !net.isIP(address) || isPrivateAddress(address)) {
+      reject(Object.assign(new Error('WEBHOOK_TARGET_FORBIDDEN'), { code: 'WEBHOOK_TARGET_FORBIDDEN' }));
+      return;
+    }
+    let u;
+    try {
+      u = new URL(urlString);
+    } catch {
+      reject(Object.assign(new Error('WEBHOOK_URL_INVALID'), { code: 'WEBHOOK_URL_INVALID' }));
+      return;
+    }
+    if (u.protocol !== 'https:') {
+      reject(Object.assign(new Error('WEBHOOK_URL_INVALID'), { code: 'WEBHOOK_URL_INVALID' }));
+      return;
+    }
     const req = https.request({
       protocol: 'https:',
       hostname: u.hostname,
@@ -310,8 +343,18 @@ function httpsPostPinned(urlString, body, headers, address, timeoutMs = 10000) {
       headers,
       timeout: timeoutMs
     }, res => {
+      const code = res.statusCode || 0;
+      // Never follow redirects: a 3xx could bounce onto a private target.
+      if (code >= 300 && code < 400) {
+        res.resume();
+        res.on('end', () => reject(Object.assign(new Error('WEBHOOK_REDIRECT_FORBIDDEN'), {
+          code: 'WEBHOOK_REDIRECT_FORBIDDEN',
+          statusCode: code
+        })));
+        return;
+      }
       res.resume();
-      res.on('end', () => resolve({ statusCode: res.statusCode || 0 }));
+      res.on('end', () => resolve({ statusCode: code }));
     });
     req.on('timeout', () => req.destroy(Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' })));
     req.on('error', reject);
