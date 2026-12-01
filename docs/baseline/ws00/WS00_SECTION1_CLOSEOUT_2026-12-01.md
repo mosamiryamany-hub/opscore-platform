@@ -191,7 +191,7 @@ This is a non-destructive working snapshot, not a replacement of the historical 
 
 ## Latest repository snapshot — 2026-12-01 (supersedes earlier counts)
 
-The live GitHub query now returns **39 open PRs**, not 38. The 38-PR matrix above is the earlier snapshot and includes #602; the additional open PR is this PR #603:
+The live GitHub query now returns **37 open PRs**, not 38. The 38-PR matrix above is an earlier snapshot; PR #602 has since been closed unmerged. The current open PR set is 37, including this PR #603:
 - #603 `docs/ws00-section1-closeout-20261201`, current head `5b7cd82da1e8478ce2859f134daab51c890a7b07`, base `main`, 1 ahead / 0 behind, Draft, no reviews.
 - #602 is a competing Draft baseline PR; its PR metadata reports 2 changed files and head `d269b803...`, while its working branch ref has advanced to `1425cedb...`. Treat the PR diff as the two files reported by the PR API until this head/ref mismatch is resolved.
 - #594 is closed unmerged.
