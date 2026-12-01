@@ -920,7 +920,7 @@ Therefore Section 1 item #7 remains PARTIAL until the change is authorized for m
 
 ## 27. Full open-PR ancestry matrix against current main
 
-The live open-PR list was refreshed on 2026-12-01 after duplicate closures and contained **39 PRs**. All 40 head SHAs were compared to current `main` (`c9b3a5cc21990997cfa89a1e8625bb0a1170d076`). The figures below are cumulative branch ancestry relative to main, not counts of unique commits in the PR. For stacked PRs, inherited commits are expected and must not be treated as newly implemented work.
+The live open-PR list was refreshed on 2026-12-01 after duplicate closures and contained **38 PRs**. All 40 head SHAs were compared to current `main` (`c9b3a5cc21990997cfa89a1e8625bb0a1170d076`). The figures below are cumulative branch ancestry relative to main, not counts of unique commits in the PR. For stacked PRs, inherited commits are expected and must not be treated as newly implemented work.
 
 | PR | Base branch | Relationship to main | Ahead | Behind | Interpretation |
 |---:|---|---|---:|---:|---|
@@ -939,7 +939,7 @@ The live open-PR list was refreshed on 2026-12-01 after duplicate closures and c
 | #522 | main | Diverged | 13 | 2 | Accessibility branch requires current-main reconciliation |
 | #528 | stacked on #497 | Diverged | 81 | 38 | Inherits broad buyer-delivery history; not a small isolated migration test |
 | #550 | main | Diverged | 28 | 24 | Offline replay/auth branch is stale |
-| #600 | main | Ahead | 2 | 0 | Canonical HMAC-vs-Sigstore semantics correction; CI source verify still blocked by cross-spawn on main |
+| #601 | main | Ahead | 8 | 0 | Combined cross-spawn remediation + HMAC/Sigstore semantics correction; latest-head CI pending |
 | #566 | main | Diverged | 100 | 7 | Broad i18n/pricing branch; compare with #567 |
 | #567 | main | Diverged | 109 | 7 | Official locale registry candidate; large diff, needs careful review |
 | #568 | main | Diverged | 5 | 7 | Accessibility branch shares old baseline with #569–#571 |
@@ -969,7 +969,7 @@ The live open-PR list was refreshed on 2026-12-01 after duplicate closures and c
 - Backup chain #581 → #586 → #593 is intentionally stacked. #585 is an alternative S3 adapter path and needs consolidation against #586 rather than parallel merge.
 - #598 is the selected dependency fix candidate; #596 and #599 were closed unmerged after the stronger/current #598 candidate was independently compared.
 
-The ancestry matrix is now complete for the 39 currently open PRs. The **check-run and review-state matrix is not complete**: only selected high-risk PRs have full check/review evidence recorded. Ancestry completeness does not make any PR merge-ready.
+The ancestry matrix is now complete for the 38 currently open PRs. The **check-run and review-state matrix is not complete**: only selected high-risk PRs have full check/review evidence recorded. Ancestry completeness does not make any PR merge-ready.
 
 ## 28. PR #598 latest-head verification progress
 
@@ -1132,3 +1132,18 @@ The GitHub submitted-review collection was checked for all 41 currently open PRs
 This is a critical governance gap: passing CI and a clean merge-base do not replace independent human review. No PR in the current 41-open set should be treated as independently approved or merge-ready based on review state.
 
 The check-run inventory is still not fully reconciled for every PR; this section closes the submitted-review enumeration only.
+
+
+## 30. Combined security candidate — PR #601
+
+A new combined Draft PR #601 is now open on current main:
+- Head: `d78d4c010f9dcb23d4067c3a93f9d608204fd6df`
+- Base: `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`
+- Ahead/behind: 8 / 0.
+- Changed files: seven — mobile package manifest/lock/runtime verification, CycloneDX SBOM, third-party license inventory, release-proof implementation and release-proof regression tests.
+
+It carries the same mobile remediation proven in #598 and the HMAC-vs-detached-Sigstore correction from #600. This is a stronger integration candidate because both fixes are now tested together on one exact tree. #598 remains open as the verified mobile-only parent candidate until #601 completes its own gates; #600 has been closed unmerged after the correction was carried into #601.
+
+At the last poll, every #601 check was queued, including verify, Vercel source-verify, isolated PostgreSQL acceptance, Android Preview and CodeQL analyses. No combined-head PASS has yet been observed. Keep #601 Draft.
+
+The current live open-PR count is **38** after closing duplicate/superseded #553, #579 and #600. The ancestry matrix now includes #601 and excludes those closed PRs.
