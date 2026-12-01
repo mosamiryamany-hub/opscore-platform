@@ -114,18 +114,32 @@ pass "scheduled runner records a confirmed off-host artifact and first checkpoin
 # A present but malformed checkpoint must never be silently treated as a first run.
 GOOD_CHECKPOINT="$TMP/last-success.good"
 cp "$STATE/last-success.env" "$GOOD_CHECKPOINT"
-printf 'last_success_epoch=not-a-timestamp\\n' > "$STATE/last-success.env"
-if env OPSCORE_ROOT="$TMP/project" OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_LOCK_FILE="$LOCK" \\
-  bash "$RUNNER" > "$TMP/checkpoint-malformed.log" 2>&1; then
+printf 'last_success_epoch=not-a-timestamp\n' > "$STATE/last-success.env"
+if env OPSCORE_ROOT="$TMP/project" OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_LOCK_FILE="$LOCK" bash "$RUNNER" > "$TMP/checkpoint-malformed.log" 2>&1; then
   fail "malformed previous checkpoint must fail closed"
 fi
 grep -q 'checkpoint timestamp is invalid' "$TMP/checkpoint-malformed.log" || fail "malformed checkpoint rejection reason missing"
-grep -q '^last_success_epoch=not-a-timestamp
-env OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_WATCHDOG_NOW_EPOCH="$LAST" \
-  bash "$WATCHDOG" > "$TMP/watchdog-pass.log" 2>&1 || fail "fresh checkpoint should pass watchdog"
+grep -q '^last_success_epoch=not-a-timestamp$' "$STATE/last-success.env" || fail "malformed checkpoint was overwritten"
+cp "$GOOD_CHECKPOINT" "$STATE/last-success.env"
+
+# Symlinked checkpoint paths are rejected without following or replacing the target.
+CHECKPOINT_TARGET="$TMP/last-success-target.env"
+cp "$GOOD_CHECKPOINT" "$CHECKPOINT_TARGET"
+ln -s "$CHECKPOINT_TARGET" "$STATE/last-success.env"
+if env OPSCORE_ROOT="$TMP/project" OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_LOCK_FILE="$LOCK" bash "$RUNNER" > "$TMP/checkpoint-symlink.log" 2>&1; then
+  fail "symlinked previous checkpoint must fail closed"
+fi
+grep -q 'regular non-symlink file' "$TMP/checkpoint-symlink.log" || fail "symlinked checkpoint rejection reason missing"
+[ -L "$STATE/last-success.env" ] || fail "symlinked checkpoint path was replaced"
+cmp -s "$GOOD_CHECKPOINT" "$CHECKPOINT_TARGET" || fail "symlink target checkpoint was modified"
+rm "$STATE/last-success.env"
+cp "$GOOD_CHECKPOINT" "$STATE/last-success.env"
+pass "malformed and symlinked previous checkpoints fail closed without losing the last recovery record"
+
+LAST="$(sed -n 's/^last_success_epoch=//p' "$STATE/last-success.env")"
+env OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_WATCHDOG_NOW_EPOCH="$LAST" bash "$WATCHDOG" > "$TMP/watchdog-pass.log" 2>&1 || fail "fresh checkpoint should pass watchdog"
 grep -q 'BACKUP_FRESHNESS_PASS' "$TMP/watchdog-pass.log" || fail "watchdog pass marker missing"
-if env OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_MAX_AGE_HOURS=26 \
-  OPSC_BACKUP_WATCHDOG_NOW_EPOCH="$((LAST + 27 * 3600))" bash "$WATCHDOG" > "$TMP/watchdog-fail.log" 2>&1; then
+if env OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_MAX_AGE_HOURS=26 OPSC_BACKUP_WATCHDOG_NOW_EPOCH="$((LAST + 27 * 3600))" bash "$WATCHDOG" > "$TMP/watchdog-fail.log" 2>&1; then
   fail "stale checkpoint must fail watchdog"
 fi
 grep -q 'missed backup threshold exceeded' "$TMP/watchdog-fail.log" || fail "stale checkpoint failure reason missing"
