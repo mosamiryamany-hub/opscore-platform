@@ -125,6 +125,7 @@ cp "$GOOD_CHECKPOINT" "$STATE/last-success.env"
 # Symlinked checkpoint paths are rejected without following or replacing the target.
 CHECKPOINT_TARGET="$TMP/last-success-target.env"
 cp "$GOOD_CHECKPOINT" "$CHECKPOINT_TARGET"
+rm "$STATE/last-success.env"
 ln -s "$CHECKPOINT_TARGET" "$STATE/last-success.env"
 if env OPSCORE_ROOT="$TMP/project" OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_LOCK_FILE="$LOCK" bash "$RUNNER" > "$TMP/checkpoint-symlink.log" 2>&1; then
   fail "symlinked previous checkpoint must fail closed"
