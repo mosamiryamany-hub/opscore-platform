@@ -78,9 +78,9 @@ The remote restore command first downloads into a private maintenance workspace,
 
 The dedicated workflow starts `rclone serve s3` on loopback and runs the paired encrypted bundle producer, remote upload, remote download, and paired bundle unpack against that local server. It can prove byte-level S3 protocol behavior and the paired bundle path under that test server. It does **not** prove cloud durability, provider-specific Object Lock/WORM, real bucket versioning, independent-account isolation, off-site failure-domain independence, or customer-controlled recovery.
 
-The external destination remains unqualified until an actual customer-owned provider bucket returns successful Versioning/Object Lock metadata and the full paired artifact is downloaded and restored into an isolated PostgreSQL 18/PostGIS target. The following remain separate P0 requirements: scheduled backup execution, missed-run alerting, retention/lifecycle review, independently controlled encryption-key custody, measured RPO/RTO, and a documented recovery-site drill.
+The external destination remains unqualified until an actual customer-owned provider bucket returns successful Versioning/Object Lock metadata and the full paired artifact is downloaded and restored into an isolated PostgreSQL 18/PostGIS target. The following remain separate P0 requirements: installation and activation of the systemd timers on the customer host; delivery verification for the customer's HTTPS alert endpoint; customer-provider retention/lifecycle evidence; independently controlled encryption-key custody; workload-aware production RPO/RTO measurement; and a documented recovery-site drill.
 
-Do not label a local loopback result as an external-provider PASS or close the commercial off-host recovery item from that result alone.
+Do not label a local loopback result as an external-provider PASS or close the commercial off-host recovery item from that result alone. The systemd schedule and alert units in this branch are implementation artifacts until installed, enabled, and observed on the customer host; CI tests of the runner/watchdog do not prove a live timer execution or external notification delivery.
 
 
 ## Scheduled execution, missed-run alerting, and recovery measurements
