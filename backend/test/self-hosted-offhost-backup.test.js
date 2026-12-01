@@ -4,11 +4,43 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   BUNDLE_SCHEMA,
+  buildBundlePackEnvironment,
   hasOffhostConfiguration,
   parseBackupRequired,
   parsePackSummary,
   shouldUploadOffhost
 } = require('../scripts/self-hosted-offhost-backup');
+
+test('bundle pack child receives only its required secrets and storage settings', () => {
+  const env = {
+    PATH: '/usr/bin',
+    HOME: '/home/opscore',
+    NODE_ENV: 'production',
+    OPSC_BACKUP_ENCRYPTION_KEY: 'backup-key-material',
+    OPSC_BACKUP_MAX_TOTAL_BYTES: '4096',
+    OPSC_BACKUP_TMP_DIR: '/secure-scratch',
+    OPSC_FILES_VOLUME_ROOT: '/var/lib/opscore/files',
+    OPSC_REPOSITORY_PATH: '/var/lib/opscore/files/.opscore/active',
+    OPSC_OFFHOST_S3_ACCESS_KEY_ID: 'must-not-cross-process-boundary',
+    OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: 'must-not-cross-process-boundary',
+    AWS_SECRET_ACCESS_KEY: 'must-not-cross-process-boundary',
+    OPSCORE_RUNTIME_PASSWORD: 'must-not-cross-process-boundary',
+    DATABASE_URL: 'must-not-cross-process-boundary'
+  };
+  const child = buildBundlePackEnvironment(env);
+  assert.equal(child.OPSC_BACKUP_ENCRYPTION_KEY, 'backup-key-material');
+  assert.equal(child.OPSC_BACKUP_MAX_TOTAL_BYTES, '4096');
+  assert.equal(child.OPSC_FILES_VOLUME_ROOT, '/var/lib/opscore/files');
+  assert.equal(child.PATH, '/usr/bin');
+  assert.equal(child.NODE_ENV, 'production');
+  for (const key of [
+    'OPSC_OFFHOST_S3_ACCESS_KEY_ID',
+    'OPSC_OFFHOST_S3_SECRET_ACCESS_KEY',
+    'AWS_SECRET_ACCESS_KEY',
+    'OPSCORE_RUNTIME_PASSWORD',
+    'DATABASE_URL'
+  ]) assert.equal(Object.hasOwn(child, key), false, key + ' must not reach the bundle builder');
+});
 
 test('paired bundle off-host policy defaults to local-only when no destination is configured', () => {
   const env = {
