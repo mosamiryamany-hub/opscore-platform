@@ -57,6 +57,7 @@ make_fake_install() {
 #!/usr/bin/env bash
 set -eu
 mkdir -p backend/backups
+rm -f backend/backups/opscore-20261201T020000123456789.bundle.aesgcm
 printf 'authenticated encrypted bundle fixture\n' > backend/backups/opscore-20261201T020000123456789.bundle.aesgcm
 printf '[install:1s] BACKUP_BUNDLE_OK backups/opscore-20261201T020000123456789.bundle.aesgcm (64 encrypted bytes)\n'
 FAKE
