@@ -751,3 +751,23 @@ This closes the **merged-commit delta discovery** subtask for the historical led
 The working ledger now reflects the complete 40-PR ancestry comparison and the four-commit main delta. Item #4 remains OPEN despite PR #580's backup hardening because #497/#528 are still broad/diverged and unreviewed for decomposition. Item #10 remains PARTIAL because PR #598 updates SBOM and license inventory but not the SBOM generation-result manifest or the full release/provenance/artifact set.
 
 Latest working counts: CLOSED 3 / PARTIAL 26 / OPEN 146 / BLOCKED 67 (242 total).
+
+
+## 26. Canonical remediation selection — PR #598
+
+A concurrent duplicate remediation candidate (#599) was reviewed against PR #598. Both carried the same cross-spawn 7.1.0 override, lockfile entry, CycloneDX SBOM and third-party license inventory. PR #598 additionally changes `mobile/scripts/verify-mobile.js` to assert:
+- exactly one locked cross-spawn entry and the root override is 7.1.0;
+- the Expo and React Native parent dependency ranges remain unchanged;
+- the installed `cross-spawn` package actually resolves to 7.1.0 after install.
+
+**Canonical candidate selected: PR #598**, head `de546669842a84cdccd4ba27789895b64acc6c39`, Draft, base `main` at `c9b3a5cc...`. PR #599 was closed unmerged as duplicate; no code lost from the selected candidate.
+
+### Exact-head verification now observed on #598
+
+OpsCore CI verify job `142495253027` completed SUCCESS on the exact PR #598 head. Its logs explicitly show:
+- backend and mobile `npm ci --ignore-scripts` completed;
+- mobile source verification passed the new lockfile and installed-version assertions;
+- `npm audit --omit=dev --audit-level=high` completed;
+- custom gate verdict: `MOBILE_AUDIT_GATE {"verdict":"PASS","fullTree":{"accepted":0,"unaccepted":0},"productionTree":{"accepted":0,"unaccepted":0}}`.
+
+This is the first exact-head evidence that the mobile audit blocker is cleared in CI on the candidate branch. It is not yet a complete PR acceptance: Vercel source SBOM verification, Android Preview, isolated PostgreSQL HTTP/RLS acceptance and independent review remain pending at the last poll. Item #7 remains PARTIAL, not CLOSED.
