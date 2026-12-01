@@ -3,8 +3,8 @@
   "generatedAt": "2026-12-01T08:15:00Z",
   "counts": {
     "CLOSED": 3,
-    "PARTIAL": 24,
-    "OPEN": 148,
+    "PARTIAL": 25,
+    "OPEN": 147,
     "BLOCKED": 67,
     "total": 242
   },
@@ -48,8 +48,8 @@
       "id": 6,
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
-      "status": "OPEN",
-      "evidence": "PR #559/#562/#563/#567/#568/#522/#528 reviewed at metadata/selected ancestry level. #562/#563 are competing diverged PITR branches; #567 is 109 ahead/7 behind and broad; #568 is 5 ahead/7 behind; #522 13 ahead/2 behind; #528 81 ahead/38 behind. Full code/review/check reconciliation remains."
+      "status": "PARTIAL",
+      "evidence": "Selected PR #559/#562/#563/#567/#568/#522/#528 ancestry and status reviewed. PR #559 is closed unmerged but current main loads OPSC_RELEASE_PACKAGE_ATTESTATION_KEY from GitHub production Environment secret, masks it, and has release-attestation-workflow.test.js 4/4 pass in current-main verify. Remaining competing PITR branches (#562/#563), broad i18n (#567), accessibility (#522/#568), and stacked buyer-delivery (#528) still require code-level review and canonical decisions."
     },
     {
       "id": 7,
