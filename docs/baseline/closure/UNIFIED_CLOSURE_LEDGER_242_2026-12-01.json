@@ -84,14 +84,14 @@
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "WS-00 report now contains 40 sections including complete 37-open-PR check/review inventory, branch/tag/release inventory (573 branch names, 16 tags, 10 releases), failure-log triage, file-level #497/#528/#562/#563/#566/#567/#522/#568 branch decisions, exact-head PR #601 evidence, and the new unsigned release-inventory preview workflow. Full 242-item reconciliation and independent external review remain outstanding."
+      "evidence": "WS-00 report now contains 40 sections including complete 37-open-PR check/review inventory, branch/tag/release inventory (575 branch names, 16 tags, 10 releases), failure-log triage, file-level #497/#528/#562/#563/#566/#567/#522/#568 branch decisions, exact-head PR #601 evidence, and the new unsigned release-inventory preview workflow. Full 242-item reconciliation and independent external review remain outstanding."
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "OPEN",
-      "evidence": "All 37 currently open PR heads have an ancestry/check/review inventory against current main; selected high-risk families (#497/#528, #562/#563, #566/#567, #522/#568) have code-level comparisons. No rebase, cherry-pick, integration-branch consolidation or merge decision has been executed. The 573 branch refs have names/counts but not a full per-branch commit SHA/last-activity inventory. Keep open."
+      "evidence": "All 37 currently open PR heads have an ancestry/check/review inventory against current main; selected high-risk families (#497/#528, #562/#563, #566/#567, #522/#568) have code-level comparisons. No rebase, cherry-pick, integration-branch consolidation or merge decision has been executed. The 575 branch refs have names/counts but not a full per-branch commit SHA/last-activity inventory. Keep open."
     },
     {
       "id": 13,
