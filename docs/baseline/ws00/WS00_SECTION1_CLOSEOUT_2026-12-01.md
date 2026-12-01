@@ -54,7 +54,7 @@ Execution remains in the ledger's numbered order. No later section is considered
 | ID | Ledger item | Status | Current decision / evidence boundary |
 |---:|---|---|---|
 | 1 | Re-match main/commits/tags/branches | PARTIAL | Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; the four merged PRs and 14 changed paths are mapped. Complete branch name inventory no |
-| 2 | Review all open PRs for overlap | PARTIAL | All 38 current open PR heads compared against current main with base branch, ahead/behind and merge base recorded in the WS-00 report. Submitted-review inventory independently checked: 35 PRs have no submitted review, 3 PRs have C |
+| 2 | Review all open PRs for overlap | PARTIAL | Historical 38-PR ancestry matrix exists; latest open set is 39. PR #603 and #602 require full current-head reconciliation. Submitted-review inventory independently checked: 35 PRs have no submitted review, 3 PRs have C |
 | 3 | Deduplicate PR #575 vs #558 HMAC | CLOSED | PRs #575/#558 closed unmerged; current main production-migration workflow publishes OPSC_TENANT_CONTEXT_HMAC_KEY as sensitive and KEY_ID as encrypted; production-tenant-hmac-rotation-workflow.test.js 6/6 passed in current-main PR  |
 | 4 | Review PR #497 vs encrypted backup | OPEN | PR #497 is broad/diverged (90 ahead/34 behind, 100+ files in PR file list). File-level comparison proves its encrypted backup script/test are older than current main (8,182/3,387 chars vs 10,277/6,875) and lack current-main empty/ |
 | 5 | Unify webhook PR family #545-#548 | PARTIAL | PRs #545-#548 closed unmerged; current main has signed-tenant transactional DLQ replay, tenant-scoped health route, worker idempotency header and migration 077. Unit tests passed: worker 9/9, DLQ alerts 5/5, replay 9/9, idempotent |
@@ -68,9 +68,9 @@ Execution remains in the ledger's numbered order. No later section is considered
 
 Only item #3 is CLOSED. The other 11 items remain PARTIAL or OPEN; Section 1 itself is not closed.
 
-## 4. All 38 open PRs — current-main ancestry
+## 4. Historical 38-PR ancestry snapshot — current 39-PR refresh outstanding
 
-Every open PR head was compared with current main. Ahead/behind counts below describe the PR head relative to current main; for stacked PRs they include inherited history and are not unique PR-diff size.
+The table below is a historical 38-PR snapshot, not the current full set. Current open-PR API returns 39. PR #603 is newer, and PR #602's branch ref/PR metadata mismatch is unresolved. Do not treat this table as a completed all-current-PR audit. Ahead/behind counts below describe the PR head relative to current main; for stacked PRs they include inherited history and are not unique PR-diff size.
 
 | PR | PR base branch | Head branch | Head | Relation | Ahead | Behind | Merge base |
 |---:|---|---|---|---|---:|---:|---|
@@ -231,3 +231,12 @@ It records 575 unique branch refs across 7 pages, 16 tags, and 10 GitHub release
 | **Total** | **242** |
 
 Only Section 1 item #3 is CLOSED. Section 1 remains **IN PROGRESS**. Do not start Section 2 until all Section 1 exit criteria are evidenced and independently accepted.
+
+
+## Latest execution correction — current exact heads
+
+- Current open PR count is 39. The all-PR ancestry table above is a 38-PR historical snapshot and must not be represented as complete.
+- PR #601 has advanced to `7587cc2a0ad95e21b6745186d1924477f6852dfd`. Fresh runs `46608611416` (OpsCore CI), `46608611456` (Vercel) and `46608611510` (release-inventory preview) were queued/pending at last observation. No current-head result is accepted yet. Earlier `d78d4c0...` successes are predecessor evidence only.
+- PR #601 has no submitted review and remains Draft. Its `mobile/package-lock.json` contains `cross-spawn@7.1.0`; current `main` still contains `cross-spawn@7.0.6`. Therefore the security fix is not on main and item #7 remains PARTIAL.
+- The candidate SBOM at predecessor `d78d4c0...` contains 491 components and records `cross-spawn@7.1.0`; its license inventory points to the exact SBOM blob. This does not prove the current main SBOM or release package has been regenerated. Current-main `backend/SALES_PACKAGE_MANIFEST.json` remains dated 2026-11-30 09:29:31Z, and the commercial release statement explicitly says `commercialClosure=NOT_ATTESTED`, `distributionAuthorized=false`, `productionCertification=false`.
+- WS-00 remains IN PROGRESS. No independent reviewer approval, full 39-PR current-head ancestry/check/review matrix, branch freshness timestamps, final-tip release inventory regeneration, or 242-item reconciliation has been completed. Do not close Section 1 or start Section 2.
