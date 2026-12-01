@@ -1,0 +1,12 @@
+[Unit]
+Description=OpsCore backup failure and missed-run alert delivery
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/opscore/backup-schedule.env
+ExecStart=/bin/bash -ec 'cd "$OPSCORE_ROOT" && exec ./backend/scripts/self-hosted-backup-alert.sh SYSTEMD_BACKUP_OR_WATCHDOG_FAILURE'
+StandardOutput=journal
+StandardError=journal
