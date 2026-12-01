@@ -105,3 +105,71 @@ This proves that a preview APK artifact was produced by that exact PR #593 workf
 ## 10. PR #593 metadata correction required
 
 The PR body still states the obsolete head SHA `9ff70b7e3498604ee12e634ecd6d43517e934393`, while GitHub PR metadata and workflow evidence identify the actual head as `9586e94a71819cb1d4848be08d8e76155316d7d9`. Correct the PR description before independent review. This is metadata reconciliation only; it does not alter the branch code.
+
+
+## 11. Full open pull-request inventory (2026-12-01)
+
+GitHub returned **39 open PRs** on the first page (100 per page; all 39 returned). This is a live inventory snapshot, not a merge recommendation.
+
+| PR | Draft | Base branch | Head branch | Title |
+|---:|:---:|---|---|---|
+| #594 | Yes | `main` | `docs/ws00-refresh-current-main-20261201` | docs(ws00): refresh source baseline against 2026-12-01 main |
+| #593 | Yes | `feat/self-hosted-paired-offhost-backup-20261130` | `feat/self-hosted-backup-schedule-alerting-20261201` | feat(backup): schedule paired off-host backups and alert on missed recovery points |
+| #592 | No | `main` | `dependabot/npm_and_yarn/mobile/expo-location-58.0.23` | chore(deps): bump expo-location from 58.0.22 to 58.0.23 in /mobile |
+| #591 | No | `main` | `dependabot/npm_and_yarn/mobile/expo-58.1.0` | chore(deps): bump expo from 58.0.26 to 58.1.0 in /mobile |
+| #590 | No | `main` | `dependabot/github_actions/actions/checkout-7` | chore(deps): bump actions/checkout from 4 to 7 |
+| #589 | No | `main` | `dependabot/npm_and_yarn/mobile/expo-network-58.0.6` | chore(deps): bump expo-network from 58.0.5 to 58.0.6 in /mobile |
+| #588 | No | `main` | `dependabot/github_actions/actions/setup-java-6.3.0` | chore(deps): bump actions/setup-java from 5.0.0 to 6.3.0 |
+| #587 | No | `main` | `dependabot/github_actions/sigstore/cosign-installer-4.1.4` | chore(deps): bump sigstore/cosign-installer from 4.1.3 to 4.1.4 |
+| #586 | Yes | `fix/self-hosted-encrypted-atomic-recovery-20261130` | `feat/self-hosted-paired-offhost-backup-20261130` | feat(self-hosted): upload and restore paired encrypted bundles off-host |
+| #585 | Yes | `main` | `feat/offhost-s3-object-lock-recovery-20261130` | feat(backup): add S3-compatible off-host encrypted backup path |
+| #584 | Yes | `main` | `docs/ledger-close-item-52-backup-empty-boundary-20261130` | [Draft] docs(closeout): reconcile verified backup artifact boundary |
+| #583 | Yes | `main` | `docs/current-commercial-evidence-refresh-20261130` | [Draft] docs: refresh live commercial evidence and recovery review |
+| #582 | Yes | `main` | `docs/p0-offhost-backup-recovery-gap-20261130` | [Draft] docs: P0 off-host backup and restore evidence gap |
+| #581 | Yes | `main` | `fix/self-hosted-encrypted-atomic-recovery-20261130` | [Draft] Self-hosted encrypted paired backup and atomic restore recovery |
+| #579 | Yes | `main` | `fix/release-attestation-explicit-fail-closed-20261130` | fix(release): distinguish HMAC attestation from detached signature verification |
+| #571 | No | `main` | `docs/ws01-neon-ws02-compat-20261130` | docs(baseline): Neon inventory + WS-02 technology compatibility |
+| #570 | No | `main` | `docs/ws01-infrastructure-audit-20261130` | docs(baseline): WS-01 infrastructure audit (read-only) |
+| #569 | No | `main` | `docs/ws00-source-baseline-20261130` | docs(baseline): WS-00 source baseline inventory (read-only) |
+| #568 | Yes | `main` | `fix/a11y-browser-audit-violations-2026-11-30` | fix(a11y): close serious browser accessibility findings |
+| #567 | Yes | `main` | `fix/i18n-100-no-legacy-pricing-2026-11-29` | feat(i18n): officially adopt 101 Contact Center locales and remove legacy prices |
+| #566 | Yes | `main` | `fix/i18n-100-remove-obsolete-pricing-2026-11-29` | fix(i18n): keep 100 machine-draft locales and remove legacy pricing |
+| #563 | Yes | `main` | `fix/neon-pitr-sequential-branch-capacity` | fix(recovery): serialize Neon PITR branch probes |
+| #562 | Yes | `main` | `fix/sequential-neon-production-pitr-probe-20261129` | fix(recovery): run Neon production PITR probes sequentially |
+| #553 | Yes | `main` | `fix/sbom-license-inventory-current-20261129` | fix(licenses): regenerate third-party inventory from current SBOM |
+| #550 | Yes | `main` | `fix/mobile-sync-auth-expiry-20261129` | fix(mobile): gate offline replay on verified auth and permissions |
+| #528 | Yes | `feat/turnkey-buyer-delivery-20261127` | `fix/turnkey-schema-owner-reconcile-2026-11-28` | test(self-hosted): fix Migration 063 role-restoration assertion |
+| #522 | No | `main` | `fix/ui-accessibility-main-2026-11-28` | fix: close current-main UI accessibility violations |
+| #513 | Yes | `test/dispatcher-map-postgres-browser-e2e-20261127` | `integration/gis-crm-migration-sequence-20261128` | fix(db): sequence CRM migration after GIS 073–075 |
+| #510 | Yes | `main` | `test/dispatcher-map-postgres-browser-e2e-20261127` | [Validation only] GIS stack: signed PostGIS, Dispatcher Map and million-row acceptance |
+| #509 | Yes | `fix/dispatcher-map-init-order-20261127` | `test/dispatcher-map-postgres-browser-e2e-20261127` | GIS: prove authenticated PostGIS rendering in Chromium |
+| #508 | Yes | `feat/gis-signed-rls-query-contract-20261127` | `fix/dispatcher-map-init-order-20261127` | GIS: render signed PostGIS features in Dispatcher Map |
+| #505 | Yes | `feat/postgis-tenant-spatial-schema-20261127` | `feat/gis-signed-rls-query-contract-20261127` | feat(gis): add signed RLS spatial viewport query contract |
+| #503 | Yes | `test/twin-browser-rtl-responsive-20261127` | `feat/postgis-tenant-spatial-schema-20261127` | feat(gis): add tenant-scoped PostGIS spatial feature foundation |
+| #499 | Yes | `feat/digital-twin-gis-command-suite-20261127` | `test/twin-browser-rtl-responsive-20261127` | Digital Twin: Chromium RTL/responsive acceptance and expanded PostGIS scale gates |
+| #498 | Yes | `feat/self-hosted-open-source-stack-20261127` | `feat/digital-twin-gis-command-suite-20261127` | feat(digital-twin): add authenticated operational twin command room and expansion blueprint |
+| #497 | No | `main` | `feat/turnkey-buyer-delivery-20261127` | feat(buyer-delivery): secure branding, dynamic mobile origin and encrypted PostgreSQL backups |
+| #496 | No | `main` | `feat/self-hosted-open-source-stack-20261127` | feat(self-hosted): add secure PWA shell, dispatcher map and Android preview pipeline |
+| #494 | No | `feat/ops-control-rooms-agent-workspace-v1-2026-11-27` | `feat/contact-center-crm-supervisor-rtl-visual-2026-11-27` | feat(contact-center): add verified CRM linking and supervisor escalation controls |
+| #491 | No | `main` | `verify/live-postgres-acceptance-ci-2026-11-27` | ci(postgres): run skipped live acceptance tests on disposable Neon branch |
+
+### Branch-family conflicts and consolidation candidates
+
+- **Backup/recovery:** #581 → #586 → #593 is the current paired encrypted DB+attachment chain. #585 is a separate, main-based standalone PostgreSQL dump/S3 adapter path and overlaps the S3 transport file/API; it is not a safe second merge alongside the paired bundle path without deliberate adapter consolidation. #582/#583/#584 are documentation-only claims around the same recovery gap and need evidence reconciliation.
+- **Stale baseline docs:** #569/#570/#571 were authored from the older `54023cd9...` baseline and are behind current main; do not accept as current evidence.
+- **GIS / Digital Twin:** #498 → #499 and #503 → #505 → #508 → #509, with #510 as validation-only and #513 as a migration integration branch, form overlapping/stacked work. They require a single dependency map and current-main revalidation before any merge.
+- **Buyer delivery / self-hosted:** #496 and #497 are broad main-based feature branches; #528 is stacked on #497 and specifically addresses Migration 063 role restoration. #497 is significantly diverged (90 commits ahead, 34 behind in the observed compare) and must not be merged as a whole without decomposition/rebase and file-level review.
+- **Neon PITR:** #562 and #563 are parallel main-based approaches to sequential branch probes; choose one canonical implementation after comparing code and Neon side effects. No production probe was executed by this inventory.
+- **Accessibility:** #522 and #568 both address accessibility findings from different bases/scopes; deduplicate against current-main findings and each other's file changes.
+- **Mobile / i18n:** #550 handles offline replay auth/permissions; #566 and #567 are competing locale/pricing branches. Preserve the official registry requirement and machine-translation disclosure in the acceptance criteria.
+- **Dependency automation:** #587–#592 are Dependabot PRs. They should be handled as a dependency batch only after security audit gates pass; don't bulk-merge based on version bump alone.
+- **Other cross-cutting:** #553 is SBOM/license inventory, #579 is release attestation, and #491 is live PostgreSQL acceptance. Their evidence and code paths need to be mapped to the 14-domain ledger rather than counted as closed solely because PRs are open.
+
+## 12. WS-00 exit criteria still outstanding
+
+WS-00 remains **IN PROGRESS**. To close it, the current-main inventory must additionally include:
+1. Full branch ancestry and merge-base analysis for all 39 open PRs, with an explicit canonical-vs-duplicate decision for each overlapping family.
+2. Exact status/check/review inventory for all open PRs; distinguish Draft, blocked, failed, skipped, pending and passed.
+3. All merged PRs since the ledger SHA `10108717133b...` and their changed paths, to determine which of the 242 ledger items may have changed.
+4. Regenerated dependency, SBOM, release, and artifact manifests from current `main`.
+5. A reconciled 242-item ledger at current main SHA, with each closure claim tied to exact source/test/runtime evidence.
