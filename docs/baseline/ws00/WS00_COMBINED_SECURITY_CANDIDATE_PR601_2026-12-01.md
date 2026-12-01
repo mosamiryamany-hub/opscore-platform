@@ -45,3 +45,8 @@ Main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. No Production mutation,
 ## Refresh — 2026-12-01 08:45Z
 
 Latest exact PR #601 head is `046dab7b06f197e48409f11a640083720e0a4e26` (17 ahead / 0 behind main, 10 changed files), still Draft, no submitted reviews. Exact-head runs: release inventory preview `46609834727` PENDING; Android Preview `46609834623` QUEUED; OpsCore CI `46609834853` QUEUED; Vercel `46609835046` PENDING. The immediately preceding head's Vercel and release-preview runs were cancelled after the PR advanced; they are not PASS. Candidate not yet accepted.
+
+
+## Refresh — 2026-12-01 08:58Z
+
+Current exact PR #601 head is `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc` (20 ahead / 0 behind main; 10 changed files), Draft, no reviews. Current-head runs: Vercel `46610852955` PENDING; release inventory `46610853066` QUEUED; OpsCore CI `46610852966` QUEUED; Android Preview `46610852949` QUEUED. The latest workflow adds an unsigned external archive digest statement bound to ZIP SHA-256 and byte count; no artifact or exact-head PASS exists. Main remains on cross-spawn 7.0.6.
