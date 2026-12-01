@@ -11,8 +11,8 @@ command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is required"
 [ -x "$ROOT/install.sh" ] || fail "install.sh is missing or not executable"
 mkdir -p "$STATE_DIR" "$(dirname "$LOCK_FILE")"
 [ ! -L "$STATE_DIR" ] || fail "state directory is a symlink"
-[ ! -L "$LOCK_FILE" ] || fail "scheduler lock path is a symlink"
 chmod 700 "$STATE_DIR"
+[ ! -L "$LOCK_FILE" ] || fail "scheduler lock path is a symlink"
 umask 077
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
