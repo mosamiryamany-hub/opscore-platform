@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 38 current open PR heads compared against current main with base branch, ahead/behind and merge base recorded in the WS-00 report. Submitted-review inventory independently checked: 35 PRs have no submitted review, 3 PRs have COMMENTED-only reviews (#581, #510, #491), 0 APPROVED. Current check-run snapshot: 489 total — 305 success, 11 failure, 152 skipped, 6 neutral, 13 queued; PR #528 has no check-runs. Failure/skip/queued states and duplicate branch heads are documented; unique-diff adjudication and final canonical decisions remain."
+      "evidence": "All 38 current open PR heads compared against current main with base branch, ahead/behind and merge base recorded. Submitted-review inventory: 35 PRs have no submitted review; 3 PRs have COMMENTED-only reviews (#581, #510, #491); 0 APPROVED. Current check-run snapshot at 2026-12-01 08:34Z: 496 total — 313 success, 11 failure, 156 skipped, 6 neutral, 7 queued, 1 in progress, 2 other; PR #528 has no check-runs. Full unique-diff adjudication and canonical decisions remain."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 includes HMAC-vs-detached-Sigstore correction: HMAC archive attestation true, detached signature explicitly NOT_VERIFIED, invalid cases false; targeted release-proof.test.js passed 18/18 on the predecessor #600 candidate. #600 closed unmerged after its code was consolidated into #601. All #601 exact-head checks remain queued at last poll; no detached Sigstore verification or production release execution is proven."
+      "evidence": "PR #601 combined candidate on current main (8 ahead/0 behind): release-proof.test.js 18/18 PASS; OpsCore verify SUCCESS; Vercel source-verify SUCCESS; PostgreSQL 18/RLS/HTTP acceptance SUCCESS on both OpsCore and Vercel reusable jobs. Remaining Android Preview in progress and Vercel contract assertion queued. The change correctly separates HMAC attestation from detached Sigstore verification; no merge."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Mobile-only #598 was closed unmerged after its exact-head implementation/evidence was carried into combined PR #601. Parent #598 proved npm ci, mobile guards, full+production audit gate zero unaccepted, SBOM/license verification, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact 15465209614. Combined #601 includes these changes plus HMAC-vs-detached-Sigstore correction, but all eight applicable exact-head checks were queued at last poll. Keep PARTIAL until combined-head CI and independent review pass; main remains unchanged."
+      "evidence": "PR #601 combined candidate exact head d78d4c010f9dcb23d4067c3a93f9d608204fd6df: mobile npm ci 479 packages/0 vulnerabilities; installed cross-spawn 7.1.0 and runtime guard pass; full/production audit gates PASS 0 unaccepted; OpsCore verify SUCCESS; Vercel source-verify SUCCESS; PostgreSQL 18 HTTP/RLS acceptance SUCCESS. Android Preview remains IN_PROGRESS; Vercel contract assertion queued; self-hosted compose SKIPPED. PR Draft/unmerged; main remains 7.0.6."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Current-main SBOM/license inventory remains 491 components, 15 license expressions, 2 unclassified, status INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; NOTICE/upstream license collection is incomplete and external legal review not performed. Latest commercial release .20 is 111 commits behind main, has 496 components, and is on the same commit as .19. A 16-tag/10-release inventory is documented in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md; current-main release package and manifests still need regeneration after accepted code changes."
+      "evidence": "PR #601 combined candidate carries regenerated CycloneDX 1.6 SBOM and license inventory; Vercel source-verify SUCCESS on exact head validates deterministic serial, source blob/commit, all 491 components and exact license facts. Current main has not been updated; candidate remains Draft/unmerged."
     },
     {
       "id": 11,

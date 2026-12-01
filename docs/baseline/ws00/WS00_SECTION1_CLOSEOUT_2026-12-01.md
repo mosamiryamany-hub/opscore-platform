@@ -75,7 +75,7 @@ Every open PR head was compared with current main. Ahead/behind counts below des
 | PR | PR base branch | Head branch | Head | Relation | Ahead | Behind | Merge base |
 |---:|---|---|---|---|---:|---:|---|
 | #601 | `main` | `fix/security-mobile-and-release-attestation` | `d78d4c01` | ahead | 8 | 0 | `c9b3a5cc...` |
-| #603 | `main` | `docs/ws00-section1-closeout-20261201` | `SELF` | ahead | 2 | 0 | `c9b3a5cc...` |
+| #603 | `main` | `docs/ws00-section1-closeout-20261201` | `SELF` | ahead | 3 | 0 | `c9b3a5cc...` |
 | #593 | `feat/self-hosted-paired-offhost-backup-20261130` | `feat/self-hosted-backup-schedule-alerting` | `9586e94a` | ahead | 202 | 0 | `c9b3a5cc...` |
 | #592 | `main` | `dependabot/mobile/expo-location-58.0.23` | `92e6b547` | ahead | 1 | 0 | `c9b3a5cc...` |
 | #591 | `main` | `dependabot/mobile/expo-58.1.0` | `b14ea192` | ahead | 1 | 0 | `c9b3a5cc...` |
@@ -127,15 +127,17 @@ Every open PR head was compared with current main. Ahead/behind counts below des
 
 ## 5. Check-run and submitted-review inventory
 
-Snapshot across the 38 open PR heads: **489 check-runs** total.
+Snapshot across the 38 open PR heads: **496 check-runs** total (snapshot 2026-12-01 08:34Z).
 
 | Conclusion | Count |
 |---|---:|
-| Success | 305 |
+| Success | 313 |
 | Failure | 11 |
-| Skipped | 152 |
+| Skipped | 156 |
 | Neutral | 6 |
-| Queued | 13 |
+| In progress | 1 |
+| Other (unclassified/cancelled) | 2 |
+| Queued | 7 |
 
 - Submitted review states: 35 PRs have no submitted review; 3 PRs have COMMENTED-only reviews (#581, #510, #491); 0 APPROVED reviews. PR #491 has two COMMENTED reviews.
 - PR #528 has no check-runs returned for its selected head; absence of check-runs is not a pass.
@@ -148,7 +150,7 @@ Snapshot across the 38 open PR heads: **489 check-runs** total.
 - #587: `verify`, `vercel-source-verify` and `vercel-contract-verify` failed. The concrete unit-test failure is `release-artifact-attestation.test.js`: it still expects the previous `sigstore/cosign-installer` action SHA after the Dependabot version bump.
 - #491: `CodeQL` and `verify` failed; `postgres-commercial-acceptance-http.test.js` timed out in the recorded run.
 - #510/#509 each have one cancelled check-run; cancelled is not failure, but it is not a pass either.
-- #601 (combined security candidate) has checks queued; no exact-head result is yet available.
+- #601 (combined security candidate): OpsCore verify SUCCESS; Vercel source-verify SUCCESS; PostgreSQL 18/RLS/HTTP acceptance SUCCESS on OpsCore and Vercel reusable jobs; Android Preview IN_PROGRESS; Vercel final contract assertion QUEUED; self-hosted Compose SKIPPED.
 
 ## 6. Canonical security candidate — PR #601
 
@@ -157,7 +159,7 @@ Snapshot across the 38 open PR heads: **489 check-runs** total.
 - Parent mobile-only PR #598 passed OpsCore `verify`, isolated PostgreSQL 18 HTTP/RLS acceptance, mobile full/production audit gates, and Vercel source-verify/SBOM/license checks. Android Preview and final Vercel contract assertion were still pending at the last completed poll.
 - Parent release-only PR #600 passed `release-proof.test.js` 18/18 but failed the mobile audit because it was based on unpatched main. It was closed unmerged and its code is included in #601.
 - #598 and #600 are closed unmerged and superseded by #601. #595 is also closed unmerged. #553 and #579 are closed unmerged.
-- **No claim that #601 is green:** its exact-head OpsCore, Vercel, PostgreSQL and Android checks were queued at the latest poll.
+- **PR #601 is not fully green yet:** exact-head OpsCore verify, Vercel source verification and PostgreSQL 18/RLS/HTTP acceptance have passed; Android Preview is still building and the Vercel contract assertion is queued; self-hosted Compose is skipped.
 
 ## 7. Working closure ledger
 
@@ -173,7 +175,7 @@ This is a non-destructive working snapshot, not a replacement of the historical 
 
 ## 8. Remaining work to close Section 1
 
-1. Obtain exact-head CI completion for PR #601: OpsCore verify, mobile full/production audit, SBOM/license verify, PostgreSQL 18/RLS/HTTP, Android Preview, Vercel contract. Treat every SKIPPED job as unproven.
+1. Obtain exact-head CI completion for PR #601: Android Preview and Vercel contract assertion remain; self-hosted Compose is skipped and is not proven by this PR. Treat every SKIPPED job as unproven.
 2. Independent code review of the combined PR #601, including the release-proof consumer contract after `signatureVerified` becomes false for detached Sigstore.
 3. Finish unique-diff adjudication for every stacked family; no wholesale merge of #497, GIS chain, backup chain, PITR, i18n or accessibility branches.
 4. Reconcile all 242 items against the current main tip and current release artifacts; refresh full dependency, SBOM, license, release and artifact manifests only after the candidate is accepted.
