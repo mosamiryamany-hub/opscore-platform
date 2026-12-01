@@ -1273,3 +1273,77 @@ Distinct contributions:
 Both have successful recorded checks (13/19 on #522 and 11/16 on #568; remaining checks are skipped) and no submitted reviews. #522 is 13 ahead / 2 behind current main; #568 is 5 ahead / 7 behind. Their shared HTML/CSS/JS diffs are not identical.
 
 **Disposition:** consolidate rather than choose one wholesale. Use #522 as the nearer-current-main workflow base, preserve #568's explicit keyboard/accessible-name/contrast policy tests and browser assertions, and wire one canonical browser audit script into the workflow so the tested script is the script actually executed. Reconcile shared UI-file edits manually, then rerun exact-head browser/axe acceptance. Do not treat current passing check counts as proof that both browser audit scripts ran.
+
+
+## 38. Additional code-level branch review — #497, #528 and #567
+
+### PR #497 — buyer-delivery branch is not safe to merge or execute
+
+The branch's backup implementation is older than the current-main encrypted backup path and has these concrete limitations:
+- `pg_dump` writes an unencrypted `database.dump` into a temporary work directory before encryption.
+- The script also decrypts the ciphertext into `verified.dump` in that same temporary directory to run `pg_restore --list`.
+- Cleanup is in a JavaScript `finally` block only. There are no SIGTERM/SIGINT handlers or crash-recovery sweeps for that workspace, so abrupt process termination or host loss can leave plaintext dump files behind.
+- No streaming/file-size cap is enforced on the pg_dump output or the decrypted verification dump.
+- Validation is `pg_restore --list`, explicitly not a full restore; the dump is invoked with `--no-owner --no-acl`, so this path does not establish owner/ACL restoration.
+- Its `.github/workflows/apply-preview-migrations.yml` silently defaults a workflow_dispatch with no branch input to Neon branch ID `br-muddy-pine-bbrexgxx`. The workflow also hardcodes the Neon project and host. Although it rejects the known primary branch ID, the hidden default is not an acceptable substitute for an explicit, verified target.
+
+These findings reinforce the existing file-level decision: do not merge or cherry-pick #497's backup script/test over current main. Any retained branding or mobile enrollment feature must be extracted into a narrow current-main PR. Do not execute the preview migration workflow with its implicit branch default.
+
+### PR #528 — test-only patch, not a migration fix
+
+The complete PR patch changes one assertion in `backend/test/apply-postgres-migrations-target.test.js`; it does not change the migration implementation. It is stacked on #497, has zero check-runs on its current head and has no submitted review. It cannot certify Migration 063 or resolve the broad parent branch. Keep it unmerged until the test is applied to a narrow, current-main migration fix and the real PostgreSQL 18 migration/HTTP acceptance runs.
+
+### PR #567 vs #566 — translation provenance and commercial terms
+
+The direct source review confirms #567 sets every non-English catalogue row to `official_machine_translation`, while the same module reports `qualifiedForProduction: 0`, `humanReviewCompleted: false`, and `nativeReviewStatus: optional_customer_requested`. Its summary says the 101 locales are “officially adopted” and native review is optional. That is not an acceptable representation of linguistic qualification.
+
+#567 also uses the broad `ber` and `zh` identifiers where #566 uses the more specific `zgh` and `zh-Hans` identifiers and tests those exact codes. #566 explicitly retains one English source plus 100 machine-assisted drafts, zero production-qualified locales and mandatory native-speaker review before production claims. **#566 is the safer starting candidate**, but it still needs current-main rebase, language-registry validation, runtime loader/manifest reconciliation and native review; it is not merge-ready.
+
+Both #566 and #567 also modify commercial pricing/legacy-price language. Those are rights-holder/commercial policy changes, not incidental localization refactors; keep them isolated and do not accept either pricing change without explicit owner approval.
+
+## 39. Exact-head release-inventory preview added to PR #601
+
+To regenerate the release inventory without changing main or invoking the secure main/tag release workflow, PR #601 now includes `.github/workflows/opscore-release-inventory-preview.yml` (8 changed files total, 11 commits at the recorded head `e9af2f452f10a6052a19835401b62327661ad531`).
+
+The workflow is deliberately non-production:
+- Trigger: `pull_request` to `main`, path-filtered; it is not `pull_request_target`.
+- Permissions: `contents: read` only; checkout uses the exact PR head and `persist-credentials: false`.
+- No secrets, AWS, Neon, Vercel, deployment, signing key, OIDC token or release publishing.
+- Runs lockfile installs, backend runtime audit, full/production mobile audit, root audit, backend release regression suite, SBOM generation, third-party license inventory generation/verification, API inventory and OpenAPI synchronization.
+- Calls the existing `scripts/package-release.js` to create an unsigned preview ZIP and validates the archive's integrated manifest/checksum counts and exact source commit.
+- It fails closed unless the generated statement says `commercialClosure=NOT_ATTESTED`, `distributionAuthorized=false`, and `productionCertification=false`.
+- Uploads the preview ZIP and exact-head inventory evidence for 7 days only; it does not commit generated artifacts back to the branch.
+
+### Exact-head status at this poll
+
+On `e9af2f452f10a6052a19835401b62327661ad531`:
+- PR #601 remains Draft; no merge.
+- Check-runs: 8 total; 7 queued, 1 skipped; 0 success, 0 failure at this poll.
+- Release inventory preview run: `46608611510`, queued.
+- OpsCore CI run: `46608611416`, queued.
+- Android Preview run: `46608611430`, queued.
+- Vercel run: `46608611456`, pending.
+- Self-hosted Compose fresh-DB acceptance is skipped, not passed.
+
+The preceding parent head `d78d4c0...` had passed its own mobile, Android, release-proof and PostgreSQL checks, but those results do not replace the current head's checks after adding the preview workflow and backend runtime audit step.
+
+### Current release inventory state — do not confuse templates with a current package
+
+The current-main source artifacts inspected during this pass show:
+- `backend/SALES_PACKAGE_MANIFEST.json`: generated 2026-11-30, 717 files.
+- Root `INTEGRATED_PACKAGE_MANIFEST.json`: generated 2026-11-09, 667 files; stale relative to current main.
+- `docs/release/COMMERCIAL_RELEASE_STATEMENT.json`: source template only; `commercialClosure=NOT_ATTESTED`, `distributionAuthorized=false`, `productionCertification=false`.
+- Committed `mobile/mobile-dependency-audit.json` on main reports 26 high findings and is stale against the newer exact-lockfile audit performed on the #598 parent. The mobile audit gate regenerates full and production reports during CI; the new preview workflow repeats this on the exact combined head.
+- Root dependency audit on main reports zero findings.
+- The current SBOM/license baseline is 491 components, 15 distinct license expressions and 2 unclassified components, with `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. The #598 parent regenerated the CycloneDX SBOM and third-party license inventory for `cross-spawn@7.1.0`; the new preview job regenerates and verifies them again on the combined head.
+- Latest commercial tag/release .20 remains 111 commits behind current main. No current-main buyer package, signed release or buyer acceptance is established.
+
+The new preview workflow is the safe path to generate the exact-head dependency, SBOM, license, API/OpenAPI, backend sales-package and integrated package manifests without writing main. Until its artifact is produced and inspected, release inventory regeneration remains **IN PROGRESS**, not closed.
+
+## 40. Independent review gate and current disposition
+
+The repository `.github/CODEOWNERS` assigns all paths to `@mosamiryamany-hub`; deployment-critical paths are also assigned to the same owner. PR #601 is authored by that owner. The current 38-open-PR review inventory contains **zero APPROVED reviews**. I performed a separate file-by-file technical review of the candidate and its competing branches, but that is not an independent GitHub approval and must not be represented as one.
+
+A second authorized collaborator/reviewer is required to satisfy the independent-review gate. Do not self-approve, mark #601 Ready, merge it, or close Section 1 on the strength of this assistant review alone.
+
+**Safety state:** main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`; no Production, Neon, AWS or Vercel mutation was performed. Section 1 remains open until exact-head CI and the unsigned inventory preview pass, the preview artifact is inspected, and an independent reviewer accepts the combined candidate.
