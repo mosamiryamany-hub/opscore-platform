@@ -25,7 +25,7 @@ test('release preview passes the exact PR head to the mobile audit gate', () => 
   const marker = '- name: Regenerate full and production mobile dependency audits';
   const start = workflow.indexOf(marker);
   assert.notEqual(start, -1, 'mobile audit workflow step must exist');
-  const next = workflow.indexOf('\\n      - name:', start + marker.length);
+  const next = workflow.indexOf('      - name: Regenerate root runtime dependency audit', start + marker.length);
   const section = workflow.slice(start, next === -1 ? workflow.length : next);
   assert.ok(section.includes('CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}'));
 });
