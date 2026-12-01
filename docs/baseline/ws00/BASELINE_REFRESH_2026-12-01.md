@@ -1347,3 +1347,24 @@ The repository `.github/CODEOWNERS` assigns all paths to `@mosamiryamany-hub`; d
 A second authorized collaborator/reviewer is required to satisfy the independent-review gate. Do not self-approve, mark #601 Ready, merge it, or close Section 1 on the strength of this assistant review alone.
 
 **Safety state:** main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`; no Production, Neon, AWS or Vercel mutation was performed. Section 1 remains open until exact-head CI and the unsigned inventory preview pass, the preview artifact is inspected, and an independent reviewer accepts the combined candidate.
+
+
+## 39. Combined security candidate #601 — latest head and SBOM provenance correction
+
+PR #601 has advanced to head `6ad435c0d6d659fb7a521a7d716de2dfa5ab7831`, ten changed files, still Draft. It now combines:
+- `cross-spawn@7.1.0` mobile override/lock/runtime guard;
+- regenerated CycloneDX SBOM and third-party license inventory;
+- HMAC archive-attestation vs detached Sigstore verification separation;
+- PR release-inventory preview workflow for dependency audit, SBOM/license verification, API/OpenAPI inventory, mobile preflight and unsigned release preview.
+
+### Independent review finding and correction
+
+Reviewing the new preview workflow found a provenance issue in the existing inventory generator/verifier: when a PR workflow regenerated SBOM in the working tree, the inventory's `gitBlobSha` could still point to the older committed SBOM blob, and verification compared against `HEAD:path` rather than the generated working-tree blob. That could incorrectly label a regenerated inventory as bound to the stale committed blob.
+
+The PR #601 branch now changes:
+- `generate-third-party-license-inventory.js`: `source.commit` records the exact current checkout SHA; `source.gitBlobSha` hashes the actual generated working-tree SBOM using `git hash-object`.
+- `verify-sbom.js`: verifies the working-tree SBOM blob and validates the source commit SHA format. It deliberately does not require the source commit to be present in a shallow checkout.
+
+This is a source-level correction only. The new preview workflow and modified verifier must pass on exact head `6ad435c...` before the provenance fix is accepted. At the last poll, the new-head workflows were queued/pending; no current-head PASS is claimed. Earlier head `d78d4c0...` passed OpsCore CI, Android Preview and Vercel deploy, but those results do not certify the later 10-file head.
+
+The parent mobile-only #598 (closed unmerged after consolidation) had passed both mobile audit scopes, SBOM/license verification, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact `15465209614`. Parent evidence is not a substitute for #601 exact-head checks.
