@@ -1188,3 +1188,21 @@ The following failures were inspected at the recorded exact heads:
 - **#581:** one COMMENTED review exists on an earlier head `472cedc...`; it explicitly raised backup resource-boundary and plaintext temporary-file lifecycle concerns. Later code addressed size limits and stale workspace cleanup, but SIGKILL/power-loss plaintext scratch risk remains documented in Section 15.
 
 **Operational conclusion:** do not bulk-merge Dependabot PRs. Any PR changing a lockfile must regenerate and verify the SBOM/license inventory from that exact lockfile; action SHA changes must update pinned-action contract tests; all skipped/cancelled/timeouts remain non-PASS.
+
+
+## 37. PR #497 backup overlap — file-level reconciliation
+
+A direct comparison of PR #497 head `a894e87e...` with current main confirms its encrypted PostgreSQL backup files are **older than the implementation now on main**:
+- `backend/scripts/backup-postgres-encrypted.js`: main 10,277 chars / blob `646ff993...`; #497 8,182 chars / blob `c044d933...`.
+- `backend/test/backup_postgres_encrypted.test.js`: main 6,875 chars / blob `7c5ea705...`; #497 3,387 chars / blob `fc200ad2...`.
+- Current-main script/tests contain additional empty/unreadable input and ciphertext rejection, restore behavior and exclusive artifact-collision safeguards absent from the older #497 versions. The #497 test file is less than half the current-main length.
+- **Do not merge or cherry-pick #497's backup script/test files over current main.** Its older backup implementation is superseded by main's later hardening and the #581/#586 paired-bundle line.
+
+PR #497 does contain potentially unique functionality not present on main:
+- `backend/src/branding-config.js` and `backend/branding.config.json` with strict tenant-branding input validation;
+- public branding endpoint wiring in its server diff;
+- manual HTTPS mobile server-origin enrollment / deep-link prefill in `mobile/src/server-config.js`.
+
+These unique branding/mobile features need isolated extraction and current-main reimplementation/rebase; they do not justify merging the 100+ file buyer-delivery branch. The broad PR also changes server.js, mobile API, Docker/self-hosted files, migrations 073–076, GIS and Digital Twin assets, and numerous workflows. #528 remains stacked on #497 and must be reconciled independently after the parent decomposition.
+
+**Disposition:** Section 1 item #4 remains OPEN. Backup code overlap is resolved as "do not merge stale backup files"; branding/mobile unique features remain candidates for a separate narrow PR.
