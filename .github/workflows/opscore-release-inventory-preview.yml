@@ -131,11 +131,20 @@ jobs:
           CI_JOB_NAME: pull-request-inventory-preview
         run: node scripts/package-release.js "${{ runner.temp }}/OpsCore-release-preview.zip"
 
+      - name: Write unsigned external preview package digest statement
+        env:
+          CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          CI_JOB_NAME: pull-request-inventory-preview
+          PREVIEW_ZIP: ${{ runner.temp }}/OpsCore-release-preview.zip
+          PREVIEW_STATEMENT: ${{ runner.temp }}/COMMERCIAL_RELEASE_STATEMENT.json
+        run: node scripts/write-release-attestation.js "$PREVIEW_ZIP" "$PREVIEW_STATEMENT"
+
       - name: Verify preview archive metadata and non-release status
         env:
           CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           PREVIEW_ZIP: ${{ runner.temp }}/OpsCore-release-preview.zip
           EXTRACT_ROOT: ${{ runner.temp }}/opscore-release-preview-extracted
+          EXTERNAL_STATEMENT: ${{ runner.temp }}/COMMERCIAL_RELEASE_STATEMENT.json
         run: |
           set -euo pipefail
           test -s "$PREVIEW_ZIP"
@@ -151,6 +160,7 @@ jobs:
           const root = path.resolve(process.argv[2]);
           const manifest = JSON.parse(fs.readFileSync(path.join(root, 'INTEGRATED_PACKAGE_MANIFEST.json'), 'utf8'));
           const statement = JSON.parse(fs.readFileSync(path.join(root, 'docs/release/COMMERCIAL_RELEASE_STATEMENT.json'), 'utf8'));
+          const external = JSON.parse(fs.readFileSync(process.env.EXTERNAL_STATEMENT, 'utf8'));
           const sumsText = fs.readFileSync(path.join(root, 'INTEGRATED_SHA256SUMS.txt'), 'utf8').trim();
           const sums = sumsText ? sumsText.split(/\\r?\\n/) : [];
           if (!Array.isArray(manifest.files) || manifest.files.length === 0) throw new Error('PREVIEW_INTEGRATED_MANIFEST_EMPTY');
@@ -176,8 +186,16 @@ jobs:
             if (bytes.length !== entry.bytes) throw new Error('PREVIEW_FILE_SIZE_MISMATCH: ' + entry.path);
           }
           if (statement.commercialClosure !== 'NOT_ATTESTED') throw new Error('PREVIEW_MUST_NOT_CLAIM_COMMERCIAL_CLOSURE');
-          if (statement.distributionAuthorized !== false || statement.productionCertification !== false) throw new Error('PREVIEW_MUST_NOT_AUTHORIZE_DISTRIBUTION_OR_PRODUCTION');
+          if (statement.distributionAuthorized !== false || statement.productionCertification !== false || statement.licenseGrant !== 'NONE_PENDING_RIGHTS_HOLDER_DECISION') throw new Error('PREVIEW_MUST_NOT_AUTHORIZE_DISTRIBUTION_OR_PRODUCTION_OR_LICENSE');
+          if (statement.productionAcceptance?.status !== 'NOT_VERIFIED_AT_BUILD') throw new Error('PREVIEW_MUST_NOT_CLAIM_PRODUCTION_ACCEPTANCE');
           if (statement.sourceCommit !== process.env.CI_COMMIT_SHA) throw new Error('PREVIEW_SOURCE_COMMIT_MISMATCH');
+          const archiveSha = crypto.createHash('sha256').update(fs.readFileSync(process.env.PREVIEW_ZIP)).digest('hex');
+          const archiveBytes = fs.statSync(process.env.PREVIEW_ZIP).size;
+          if (external.artifact?.sha256?.algorithm !== 'SHA-256' || external.artifact.sha256.value !== archiveSha || external.artifact.bytes !== archiveBytes) throw new Error('PREVIEW_EXTERNAL_ARCHIVE_DIGEST_MISMATCH');
+          if (external.artifact.filename !== path.basename(process.env.PREVIEW_ZIP)) throw new Error('PREVIEW_EXTERNAL_ARCHIVE_FILENAME_MISMATCH');
+          if (external.sourceCommit !== process.env.CI_COMMIT_SHA || external.version !== manifest.version) throw new Error('PREVIEW_EXTERNAL_SOURCE_OR_VERSION_MISMATCH');
+          if (external.commercialClosure !== 'NOT_ATTESTED' || external.licenseGrant !== 'NONE_PENDING_RIGHTS_HOLDER_DECISION' || external.distributionAuthorized !== false || external.productionCertification !== false) throw new Error('PREVIEW_EXTERNAL_STATEMENT_MUST_REMAIN_UNATTESTED');
+          if (external.productionAcceptance?.status !== 'NOT_VERIFIED_AT_BUILD' || external.pipelineId !== null || external.pipelineUrl !== null) throw new Error('PREVIEW_EXTERNAL_STATEMENT_CLAIMS_FORBIDDEN_EVIDENCE');
           console.log('RELEASE_INVENTORY_PREVIEW=' + JSON.stringify({
             version: manifest.version,
             mobileVersion: manifest.mobileVersion,
@@ -187,7 +205,10 @@ jobs:
             sourceCommit: statement.sourceCommit,
             commercialClosure: statement.commercialClosure,
             distributionAuthorized: statement.distributionAuthorized,
-            productionCertification: statement.productionCertification
+            productionCertification: statement.productionCertification,
+            externalArchiveSha256: external.artifact.sha256.value,
+            externalArchiveBytes: external.artifact.bytes,
+            externalCommercialClosure: external.commercialClosure
           }));
           NODE
           sha256sum "$PREVIEW_ZIP"
@@ -206,7 +227,8 @@ jobs:
           cp "$package_root/backend/SALES_PACKAGE_MANIFEST.json" "$RUNNER_TEMP/release-inventory/"
           cp "$package_root/backend/RELEASE_FILE_SHA256SUMS.txt" "$RUNNER_TEMP/release-inventory/"
           cp "$package_root/backend/RELEASE_COMPONENT_SHA256SUMS.txt" "$RUNNER_TEMP/release-inventory/"
-          cp "$package_root/docs/release/COMMERCIAL_RELEASE_STATEMENT.json" "$RUNNER_TEMP/release-inventory/"
+          cp "$package_root/docs/release/COMMERCIAL_RELEASE_STATEMENT.json" "$RUNNER_TEMP/release-inventory/ARCHIVE_COMMERCIAL_RELEASE_STATEMENT.json"
+          cp "$RUNNER_TEMP/COMMERCIAL_RELEASE_STATEMENT.json" "$RUNNER_TEMP/release-inventory/COMMERCIAL_RELEASE_STATEMENT.json"
           cp mobile/mobile-dependency-audit-full.json "$RUNNER_TEMP/release-inventory/"
           cp mobile/mobile-dependency-audit.json "$RUNNER_TEMP/release-inventory/"
           cp mobile/mobile-audit-gate-result.json "$RUNNER_TEMP/release-inventory/"
