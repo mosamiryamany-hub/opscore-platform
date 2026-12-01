@@ -364,7 +364,11 @@ restore() (
   if [ "$APP_STATE" = "0" ]; then compose stop app >/dev/null; fi
   log "RESTORE_OK $FILE; database and attachment generation were authenticated, staged, switched and health-checked"
   RESTORE_END_EPOCH_MS="$(date -u +%s%3N)"
-  [[ "$RESTORE_END_EPOCH_MS" =~ ^[0-9]+$ && "$RESTORE_START_EPOCH_MS" =~ ^[0-9]+$ && "$RESTORE_END_EPOCH_MS" -ge "$RESTORE_START_EPOCH_MS" ]] || fail "RESTORE_RTO_CLOCK_INVALID"
-  log "RESTORE_RTO_MILLISECONDS $(( RESTORE_END_EPOCH_MS - RESTORE_START_EPOCH_MS ))"
+  if [[ "$RESTORE_END_EPOCH_MS" =~ ^[0-9]+$ && "$RESTORE_START_EPOCH_MS" =~ ^[0-9]+$ ]] &&
+     [ "$RESTORE_END_EPOCH_MS" -ge "$RESTORE_START_EPOCH_MS" ]; then
+    log "RESTORE_RTO_MILLISECONDS $(( RESTORE_END_EPOCH_MS - RESTORE_START_EPOCH_MS ))"
+  else
+    log "RESTORE_RTO_UNAVAILABLE wall_clock_anomaly=true; restore completed successfully"
+  fi
   log "previous database retained as $BACKUP_DB; previous attachment generation retained under .opscore/generations"
 )
