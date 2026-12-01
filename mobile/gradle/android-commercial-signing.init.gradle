@@ -20,9 +20,9 @@ if (!new File(signingPath).isFile()) {
 gradle.beforeProject { project ->
   if (project.path == ':app') {
     project.plugins.withId('com.android.application') {
-      project.afterEvaluate {
-        def androidExtension = project.extensions.findByName('android')
-        if (androidExtension == null) throw new GradleException('ANDROID_EXTENSION_NOT_FOUND')
+      def androidComponents = project.extensions.findByName('androidComponents')
+      if (androidComponents == null) throw new GradleException('ANDROID_COMPONENTS_EXTENSION_NOT_FOUND')
+      androidComponents.finalizeDsl { androidExtension ->
         def signing = androidExtension.signingConfigs.findByName('opscoreCommercial')
         if (signing == null) signing = androidExtension.signingConfigs.create('opscoreCommercial')
         signing.storeFile = new File(signingPath)
