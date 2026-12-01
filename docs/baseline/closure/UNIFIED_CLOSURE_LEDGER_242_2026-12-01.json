@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c39: OpsCore verify SUCCESS; mobile npm ci 479 packages / 0 vulnerabilities; runtime guard confirms installed cross-spawn 7.1.0 and original parent ranges; full/production mobile audit gate PASS 0/0 unaccepted. Vercel source-verify SUCCESS, including deterministic SBOM and license inventory checks (491 components, 245 edges, 491 license records, 15 expressions, 2 unclassified). Isolated PostgreSQL 18 HTTP/RLS and Android Preview remain IN_PROGRESS; self-hosted compose SKIPPED. PR #598 Draft/unmerged; main still 7.0.6."
+      "evidence": "Canonical PR #598 head de546669842a84cdccd4ba27789895b64acc6c39: OpsCore verify job 142495253027 and Vercel source-verify job 142495254473 completed SUCCESS. Exact logs show backend/mobile npm ci, mobile override/lockfile/installed-version assertions, npm audit --omit=dev, and custom full+production MOBILE_AUDIT_GATE PASS with zero accepted and zero unaccepted findings; Vercel source SBOM verification passed and audit artifact 15465866297 was uploaded. Android Preview, final PostgreSQL HTTP/RLS acceptance, deploy-bound PG check and independent review still pending; keep PARTIAL."
     },
     {
       "id": 8,
