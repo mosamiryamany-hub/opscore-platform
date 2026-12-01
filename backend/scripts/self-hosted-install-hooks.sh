@@ -204,6 +204,8 @@ restore() (
   local FILE="$1" CONFIRM="$2" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
   local APP_STATE=0 WORKER_STATE=0 RESTORE_ACTIVE=0 JOURNAL_INFO=""
   local PRE_RESTORE_FILE="" REMOTE_LOCATOR="" REMOTE_FILE="" REMOTE_TMP="" REMOTE_STAMP=""
+  local RESTORE_START_EPOCH
+  RESTORE_START_EPOCH="$(date -u +%s)"
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database and attachment contents. Re-run: ./install.sh --restore FILE.bundle.aesgcm --yes or ./install.sh --restore s3://bucket/key --yes"
 
   case "$FILE" in
@@ -350,5 +352,6 @@ restore() (
   if [ "$WORKER_STATE" = "0" ]; then compose stop webhook-worker >/dev/null 2>&1 || true; fi
   if [ "$APP_STATE" = "0" ]; then compose stop app >/dev/null; fi
   log "RESTORE_OK $FILE; database and attachment generation were authenticated, staged, switched and health-checked"
+  log "RESTORE_RTO_SECONDS $(( $(date -u +%s) - RESTORE_START_EPOCH ))"
   log "previous database retained as $BACKUP_DB; previous attachment generation retained under .opscore/generations"
 )
