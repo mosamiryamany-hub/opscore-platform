@@ -43,9 +43,22 @@ if [ "$BACKUP_RC" -ne 0 ]; then
 fi
 RELATIVE_ARTIFACT="$(sed -nE 's/.*BACKUP_BUNDLE_OK (backups\/[^ ]+).*/\1/p' "$LOG_FILE" | tail -n 1)"
 [ -n "$RELATIVE_ARTIFACT" ] || fail "backup command succeeded but did not report BACKUP_BUNDLE_OK"
-case "$RELATIVE_ARTIFACT" in backups/opscore-*.bundle.aesgcm) ;; *) fail "backup artifact path is outside expected backups directory" ;; esac
+case "$RELATIVE_ARTIFACT" in
+  backups/opscore-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].bundle.aesgcm) ;;
+  *) fail "backup artifact name is not the exact generated OpsCore backup format" ;;
+esac
+BACKUP_DIR="$ROOT/backend/backups"
+[ -d "$BACKUP_DIR" ] && [ ! -L "$BACKUP_DIR" ] || fail "backup directory is missing or a symlink"
 ARTIFACT="$ROOT/backend/$RELATIVE_ARTIFACT"
 [ -f "$ARTIFACT" ] && [ ! -L "$ARTIFACT" ] || fail "reported artifact is missing or a symlink"
+command -v realpath >/dev/null 2>&1 || fail "realpath is required for artifact boundary verification"
+BACKUP_DIR_REAL="$(realpath -e "$BACKUP_DIR")"
+ARTIFACT_REAL="$(realpath -e "$ARTIFACT")"
+case "$ARTIFACT_REAL" in
+  "$BACKUP_DIR_REAL"/opscore-*.bundle.aesgcm) ;;
+  *) fail "resolved backup artifact escaped the canonical backups directory" ;;
+esac
+ARTIFACT="$ARTIFACT_REAL"
 BYTES="$(stat -c '%s' "$ARTIFACT")"
 [ "$BYTES" -gt 0 ] || fail "reported backup artifact is empty"
 SHA256="$(sha256sum "$ARTIFACT" | awk '{print $1}')"
