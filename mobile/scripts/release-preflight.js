@@ -27,7 +27,12 @@ const blockedPermissions = [
 let derivedVersionCode = null;
 try { derivedVersionCode = androidVersionCodeFor(pkg.version); } catch {}
 const apiVersion = [...api.matchAll(/export const MOBILE_VERSION\s*=\s*['"]([^'"]+)['"]/g)];
-const hasConfigUi = /setServerBaseUrl|loadServerBaseUrl|Linking\.getInitialURL|Linking\.addEventListener/.test(appSource);
+const hasConfigUi =
+  /setServerBaseUrl\(serverAddress\)/.test(appSource) &&
+  /loadServerBaseUrl\(\)/.test(appSource) &&
+  /Linking\.getInitialURL\(\)/.test(appSource) &&
+  /Linking\.addEventListener\('url'/.test(appSource) &&
+  /parseServerInviteLink\(url\)/.test(appSource);
 const checks = [
   ['package version matches app.json', pkg.version === app.version],
   ['API MOBILE_VERSION matches package version', apiVersion.length === 1 && apiVersion[0][1] === pkg.version],
