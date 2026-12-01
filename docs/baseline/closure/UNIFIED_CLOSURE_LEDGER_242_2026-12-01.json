@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "Current open-PR set refreshed to 39 after closing superseded #553, #579, #595, #596, #597 and #599 and opening canonical #600. All 39 current heads were compared against main; current-head check-run/review counts were captured. Full code-level disposition is documented for HMAC/webhook, cross-spawn/SBOM, PITR, i18n, accessibility, buyer delivery, GIS and release-proof families. The 39-PR inventory is current as of 2026-12-01; no PR is approved for merge solely by this inventory."
+      "evidence": "Current open PR count is 40 after superseding and closing unmerged PRs #598 and #600 in favor of combined PR #601. All 40 currently open heads have been compared against current main; detailed base/ahead/behind/merge-base inventory is in the WS-00 report, with the #601 correction recorded in the latest candidate addendum. Full check/review inventory and unique-diff adjudication for all 40 remain outstanding."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Current main incorrectly sets signatureVerified=true after HMAC-SHA256 archive-attestation verification. PR #600 contains the semantic correction and regression tests, but its Vercel source-verify failed at the mobile dependency audit because its base main still contains cross-spawn@7.0.6; OpsCore verify and PostgreSQL acceptance were still running at last poll. It must be revalidated on a base including PR #598's patched dependency. PITR, i18n, accessibility and buyer-delivery branch families remain unresolved. Additional release-proof family: PR #579 closed unmerged as superseded by main-based Draft PR #600 (2 ahead/0 behind), which corrects HMAC attestation vs detached Sigstore verification. Its current CI is blocked by the independent cross-spawn@7.0.6 audit on main; no independent review yet."
+      "evidence": "PR #601 combines the release-attestation correction with the cross-spawn remediation on a current-main base. It reports HMAC attestation verified but detached Sigstore signature NOT_VERIFIED. Standalone PR #600 had release-proof.test.js 18/18 pass but its mobile audit failed due cross-spawn 7.0.6; it was closed unmerged and superseded by #601. PR #601 CI is queued. PITR, i18n, accessibility and buyer-delivery branch families remain unresolved."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c39: OpsCore CI run 46604949057 SUCCESS, including verify and isolated PostgreSQL 18 HTTP/RLS acceptance; Vercel source-verify job 142495254473 SUCCESS, including SBOM/license reconciliation; mobile npm ci installed 479 packages with 0 vulnerabilities; runtime guard confirms installed cross-spawn 7.1.0; full/production audit gates PASS with zero unaccepted findings. Android Preview remains IN_PROGRESS; Vercel contract assertion queued; self-hosted compose SKIPPED. PR remains Draft/unmerged; main still 7.0.6."
+      "evidence": "Combined PR #601 is now the canonical candidate: it includes cross-spawn@7.1.0 override/lock, runtime installed-version guard, regenerated SBOM/license inventory and release-proof correction. Its base is current main, head d78d4c010f9dcb23d4067c3a93f9d608204fd6df, 8 ahead/0 behind, Draft. Prior mobile/SBOM-only parent head passed OpsCore verify, PostgreSQL 18 HTTP/RLS and Vercel source-verify; latest combined-head CI is queued. Current main remains on 7.0.6 until approved merge."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c39 regenerated CycloneDX SBOM and license inventory from exact backend/mobile lockfiles; Vercel source-verify SUCCESS validates deterministic serial, current SBOM blob, source commit blob, all 491 components and exact license facts. PR remains Draft/unmerged; no final main-tip inventory acceptance yet."
+      "evidence": "Combined PR #601 carries the regenerated CycloneDX SBOM and third-party license inventory from PR #598, previously reconciled and passed by Vercel source-verify on the parent head. Combined-head CI is queued; no final current-main-tip inventory acceptance yet."
     },
     {
       "id": 11,
