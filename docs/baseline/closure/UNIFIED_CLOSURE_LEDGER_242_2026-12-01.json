@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Current-main ancestry and selected code-level review recorded for all high-risk families. PR #600 proposes a current-main correction for HMAC attestation vs detached Sigstore status: current main incorrectly sets signatureVerified=true after HMAC-SHA256; #600 sets attestationVerified=true but signatureVerified=false with explicit NOT_VERIFIED reason. PR #600 CI queued. #562/#563 PITR, #566/#567 i18n and #522/#568 accessibility canonical choices remain provisional; #579 stale branch has same fix but is not merge-ready."
+      "evidence": "Complete 40-open-PR ancestry/check/review inventory recorded. Additional code-level review completed for #562/#563 PITR, #566/#567 i18n, #522/#568 accessibility, #528 Migration 063 test-only stack, #553 SBOM inventory and canonical mobile remediation #598. No PR in these overlapping families is approved for merge as-is: PITR needs a consolidated timing+RLS implementation; i18n #566 is the safer locale candidate but #567 has separate release-hardening scope; accessibility #522 needs #568's nav semantics; #528 is inseparable from broad #497; #553 is stale relative to main and #598. Full rebase, regression tests and final canonical PR dispositions remain."
     },
     {
       "id": 7,
