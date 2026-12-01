@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 41 open PRs enumerated and their heads compared against current main; exact base branch, ahead/behind and merge base recorded in the WS-00 report. Full check/review inventory and unique-diff adjudication for every PR remain outstanding."
+      "evidence": "All 40 open PRs have main-relative ancestry, check-run and review-count inventory. Code-level overlap review additionally covered backup/mobile, PITR, i18n, accessibility, buyer-delivery, SBOM and the full GIS stack. GIS evidence: migrations 073/074/076 and the CRM 076 script/workflow in PR #513 are byte-identical to current main; migration 075 in PR #505 is not identical and retains a post-RESET ROLE ALTER FUNCTION OWNER operation that current main removed with an explanatory PostgreSQL 42501/non-superuser ownership comment. PR #510/#509 share one 45-file aggregate head and are 187 ahead/41 behind; do not merge stale stack wholesale. PR #513's three changed files are already identical to main. Complete final duplicate PR disposition/rebase and independent review remain."
     },
     {
       "id": 3,
@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Selected branch families reviewed. Current main incorrectly returns signatureVerified=true after HMAC-SHA256 archive attestation; PR #600 (2 ahead/0 behind, Draft) changes semantics to attestationVerified=true and detached Sigstore signatureVerified=false with explicit NOT_VERIFIED reason. Its OpsCore verify and Vercel source checks are still running. PITR #562/#563, i18n #566/#567, accessibility #522/#568 and buyer-delivery #497/#528 remain unmerged and require current-main reconciliation."
+      "evidence": "Selected branch families reviewed. Current main incorrectly returns signatureVerified=true after HMAC-SHA256 archive attestation; PR #600 (2 ahead/0 behind, Draft) changes semantics to attestationVerified=true and detached Sigstore signatureVerified=false with explicit NOT_VERIFIED reason. Its OpsCore verify and Vercel source checks are still running. PITR #562/#563, i18n #566/#567, accessibility #522/#568 and buyer-delivery #497/#528 remain unmerged and require current-main reconciliation. GIS stack review: #496/#498/#499/#503/#505/#508/#509/#510/#513 forms a deep, diverged chain; #509 and #510 share exact head. PR #505 migration 075 has an old owner-change ordering that differs from current main; PR #513's entire 3-file diff is already identical to current main. This stack is not safe to merge as a whole."
     },
     {
       "id": 7,
