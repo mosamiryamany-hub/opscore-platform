@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:23b76d6c-d037-42a4-8977-7a1fbe2b040d",
+  "serialNumber": "urn:uuid:f32185a8-4481-4cd9-9d26-548c122421ed",
   "version": 1,
   "metadata": {
     "tools": [
@@ -12206,10 +12206,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/minimatch@11.0.5",
+      "bom-ref": "pkg:npm/minimatch@11.0.10",
       "name": "minimatch",
-      "version": "11.0.5",
-      "purl": "pkg:npm/minimatch@11.0.5",
+      "version": "11.0.10",
+      "purl": "pkg:npm/minimatch@11.0.10",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -12230,13 +12230,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "b273e5569a4571859f2cb1501a10f153205c1cdb4c9569a7de3b63ee911a3be0cff29a8bd08bc0cd784c6269f5cfd01236d826c0b05d17149fe2d31407439328"
+          "content": "2f7fdc8e143913a95fb74542a7fda63b721cef8467bad2b2debcfb886c29ffac3584a70edbada0dab6df69c172c3a7818a0e4e748d27bb93e9b80d3f590b3d4f"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.5.tgz"
+          "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz"
         }
       ]
     },
@@ -17272,10 +17272,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/ws@7.5.13",
+      "bom-ref": "pkg:npm/ws@7.5.14",
       "name": "ws",
-      "version": "7.5.13",
-      "purl": "pkg:npm/ws@7.5.13",
+      "version": "7.5.14",
+      "purl": "pkg:npm/ws@7.5.14",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -17296,13 +17296,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "aec288eb10c11557f8affc7c5f20a118ad38411fd71eba31b3f8d47285afb4464cf133d4fd7fee218f41d42b12cd8c2cf5925bffa6db06eedd3e1156d34080a0"
+          "content": "bbd3a2da743c4999d35007fab292cb285e53caaa06dcd6dbadde1a8ba4a3a383f6e1bc9c0dec2142ab4d3088386c5a67a47fd30f8aa4e08b805614f41c822aba"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ws/-/ws-7.5.13.tgz"
+          "url": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz"
         }
       ]
     },
@@ -18186,7 +18186,7 @@
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/toqr@0.1.1",
         "pkg:npm/wrap-ansi@7.0.0",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -18254,7 +18254,7 @@
         "pkg:npm/chalk@4.1.2",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/ignore@5.3.2",
-        "pkg:npm/minimatch@11.0.5",
+        "pkg:npm/minimatch@11.0.10",
         "pkg:npm/resolve-from@5.0.0",
         "pkg:npm/semver@7.8.6"
       ]
@@ -18524,7 +18524,7 @@
         "pkg:npm/nullthrows@1.1.1",
         "pkg:npm/open@8.4.2",
         "pkg:npm/serve-static@1.16.3",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -19271,7 +19271,7 @@
         "pkg:npm/serialize-error@2.1.0",
         "pkg:npm/source-map@0.5.7",
         "pkg:npm/throat@5.0.0",
-        "pkg:npm/ws@7.5.13",
+        "pkg:npm/ws@7.5.14",
         "pkg:npm/yargs@17.7.3"
       ]
     },
@@ -19295,7 +19295,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/minimatch@11.0.5",
+      "ref": "pkg:npm/minimatch@11.0.10",
       "dependsOn": [
         "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
         "pkg:npm/brace-expansion@5.0.12"
@@ -19478,7 +19478,7 @@
       "ref": "pkg:npm/react-devtools-core@6.1.5",
       "dependsOn": [
         "pkg:npm/shell-quote@1.12.0",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -19530,7 +19530,7 @@
         "pkg:npm/stacktrace-parser@0.1.11",
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/whatwg-fetch@3.6.20",
-        "pkg:npm/ws@7.5.13",
+        "pkg:npm/ws@7.5.14",
         "pkg:npm/yargs@17.7.3"
       ]
     },
