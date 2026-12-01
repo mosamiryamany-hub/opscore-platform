@@ -76,3 +76,32 @@ It does **not** close WS-00. Remaining WS-00 work includes:
 5. Replace stale baseline claims only after their source evidence is rechecked.
 
 **Safety boundary:** no merge, no main write, no Production mutation, no Neon mutation, no AWS/provider operation, and no buyer-acceptance claim was performed.
+
+
+## 8. Current-main CI blockers observed on the refresh PR
+
+The refresh PR (#594) is documentation-only (one changed file), but current-main CI still executes the full repository gates. The latest observed run has:
+
+- `verify`: failed at the mobile dependency audit gate; preceding backend, release, provenance, security, and mobile source-contract steps passed.
+- `digital-twin-postgres-18-postgis-acceptance / isolated-postgres-rls-and-http-acceptance`: passed on disposable PostgreSQL 18.
+- `self-hosted-compose-fresh-db-acceptance`: skipped; this is not a pass.
+- `vercel-source-verify`: failed at the same mobile dependency audit gate.
+- `vercel-contract-verify`: failed because its source/deploy-bound acceptance dependency failed; the underlying disposable PostgreSQL acceptance itself passed.
+
+The mobile audit log identifies the unaccepted root advisory as `cross-spawn <- GHSA-ghv9-86vm-4v8m` in both full and production dependency trees. The checked-in `mobile/audit-allowlist.json` has no entries. This is a real release-gate blocker and must be investigated in the dependency remediation/security workstream; it must not be bypassed by adding an undocumented or indefinite allowlist entry.
+
+## 9. Android preview retry result
+
+The second attempt of workflow run `46599110750` completed successfully on PR #593 head `9586e94a71819cb1d4848be08d8e76155316d7d9`:
+
+- `android-preview`: `success`.
+- Build and upload steps both completed successfully.
+- Artifact: `opscore-mobile-android-preview`, 60,936,855 bytes.
+- Artifact digest: `sha256:9ca8b8bf833de1789ac1e0e5c58b25285e04f9cee17f4c68e31e45f7317f8104`.
+- Artifact ID: `15462909220`, not expired at the time checked.
+
+This proves that a preview APK artifact was produced by that exact PR #593 workflow attempt. It does not prove Play Store signing, production release configuration, device-matrix acceptance, or mobile production readiness.
+
+## 10. PR #593 metadata correction required
+
+The PR body still states the obsolete head SHA `9ff70b7e3498604ee12e634ecd6d43517e934393`, while GitHub PR metadata and workflow evidence identify the actual head as `9586e94a71819cb1d4848be08d8e76155316d7d9`. Correct the PR description before independent review. This is metadata reconciliation only; it does not alter the branch code.
