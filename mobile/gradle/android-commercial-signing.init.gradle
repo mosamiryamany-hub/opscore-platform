@@ -1,0 +1,43 @@
+// Applied only by the isolated Android commercial-release workflow.
+// No key material or passwords are stored in this repository.
+
+final signingPath = System.getenv('ANDROID_SIGNING_KEYSTORE_PATH')
+final signingStorePassword = System.getenv('ANDROID_SIGNING_STORE_PASSWORD')
+final signingKeyAlias = System.getenv('ANDROID_SIGNING_KEY_ALIAS')
+final signingKeyPassword = System.getenv('ANDROID_SIGNING_KEY_PASSWORD')
+final signingStoreType = System.getenv('ANDROID_SIGNING_STORE_TYPE')
+
+if (!signingPath || !signingStorePassword || !signingKeyAlias || !signingKeyPassword || !signingStoreType) {
+  throw new GradleException('ANDROID_COMMERCIAL_SIGNING_CONFIGURATION_MISSING')
+}
+if (!(signingStoreType in ['JKS', 'PKCS12'])) {
+  throw new GradleException('ANDROID_COMMERCIAL_SIGNING_STORE_TYPE_INVALID')
+}
+if (!new File(signingPath).isFile()) {
+  throw new GradleException('ANDROID_COMMERCIAL_SIGNING_KEYSTORE_NOT_FOUND')
+}
+
+gradle.beforeProject { project ->
+  if (project.path == ':app') {
+    project.plugins.withId('com.android.application') {
+      project.afterEvaluate {
+        def androidExtension = project.extensions.findByName('android')
+        if (androidExtension == null) throw new GradleException('ANDROID_EXTENSION_NOT_FOUND')
+        def signing = androidExtension.signingConfigs.findByName('opscoreCommercial')
+        if (signing == null) signing = androidExtension.signingConfigs.create('opscoreCommercial')
+        signing.storeFile = new File(signingPath)
+        signing.storePassword = signingStorePassword
+        signing.keyAlias = signingKeyAlias
+        signing.keyPassword = signingKeyPassword
+        signing.storeType = signingStoreType
+
+        def releaseBuildType = androidExtension.buildTypes.findByName('release')
+        if (releaseBuildType == null) throw new GradleException('ANDROID_RELEASE_BUILD_TYPE_NOT_FOUND')
+        releaseBuildType.signingConfig = signing
+        if (releaseBuildType.signingConfig.name == 'debug') {
+          throw new GradleException('ANDROID_RELEASE_MUST_NOT_USE_DEBUG_CERTIFICATE')
+        }
+      }
+    }
+  }
+}

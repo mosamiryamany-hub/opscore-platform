@@ -1,0 +1,232 @@
+name: OpsCore Android Commercial Release
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/mobile-android-commercial-release.yml'
+  push:
+    tags:
+      - 'opscore-mobile-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-android-commercial-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  candidate-validation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install locked mobile dependencies
+        working-directory: mobile
+        run: npm ci
+      - name: Run source, version, server-origin and config checks
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          node scripts/verify-mobile.js
+          node scripts/release-preflight.js
+          node --test scripts/server-config.test.js scripts/android-versioning.test.js scripts/android-release-config.test.js scripts/bump-version.test.js
+      - name: Fail closed on undocumented High or Critical mobile dependency findings
+        working-directory: mobile
+        run: node scripts/audit-gate.js
+      - name: Generate native Android project and verify merged-source manifest policy
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npx expo prebuild --platform android --no-install --clean
+          python3 scripts/verify-android-manifest.py android/app/src/main/AndroidManifest.xml
+      - name: Build release variants with a one-run ephemeral test certificate
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_keystore="$RUNNER_TEMP/opscore-ephemeral-test.p12"
+          test_password="$(openssl rand -hex 32)"
+          export ANDROID_SIGNING_KEYSTORE_PATH="$test_keystore"
+          export ANDROID_SIGNING_STORE_PASSWORD="$test_password"
+          export ANDROID_SIGNING_KEY_ALIAS="opscore-ci-test"
+          export ANDROID_SIGNING_KEY_PASSWORD="$test_password"
+          export ANDROID_SIGNING_STORE_TYPE="PKCS12"
+          trap 'rm -f "$test_keystore"' EXIT
+          keytool -genkeypair -noprompt -storetype PKCS12 \
+            -keystore "$test_keystore" \
+            -storepass:env ANDROID_SIGNING_STORE_PASSWORD \
+            -keypass:env ANDROID_SIGNING_KEY_PASSWORD \
+            -alias "$ANDROID_SIGNING_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 \
+            -dname 'CN=OpsCore Ephemeral CI Test Only'
+          cd android
+          ./gradlew --no-daemon --no-configuration-cache \
+            --init-script ../gradle/android-commercial-signing.init.gradle \
+            :app:assembleRelease :app:bundleRelease
+          apk='app/build/outputs/apk/release/app-release.apk'
+          aab='app/build/outputs/bundle/release/app-release.aab'
+          test -s "$apk"
+          test -s "$aab"
+          mapfile -t merged_manifests < <(find app/build/intermediates -type f -name AndroidManifest.xml -path '*release*' -path '*merged*' | sort)
+          ((${#merged_manifests[@]} == 1)) || { echo 'GRADLE_MERGED_MANIFEST_NOT_UNIQUE'; exit 1; }
+          merged_manifest="${merged_manifests[0]}"
+          python3 ../scripts/verify-android-manifest.py "$merged_manifest" --merged
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -x "$apksigner"
+          "$apksigner" verify --print-certs "$apk"
+          jarsigner -verify "$aab"
+
+  commercial-release:
+    if: startsWith(github.ref, 'refs/tags/opscore-mobile-v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: android-production
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_RELEASE_KEYSTORE_TYPE: ${{ vars.ANDROID_RELEASE_KEYSTORE_TYPE }}
+      ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+      ANDROID_TEST_CERT_SHA256: ${{ vars.ANDROID_TEST_CERT_SHA256 }}
+      ANDROID_MIN_VERSION_CODE: ${{ vars.ANDROID_MIN_VERSION_CODE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate tag, source ancestry, versionCode and protected key fingerprints
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          expected_tag="opscore-mobile-v$(node -p "require('./package.json').version")"
+          test "$GITHUB_REF_NAME" = "$expected_tag"
+          git -C .. merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          version_code="$(node -p "require('./app.json').expo.android.versionCode")"
+          [[ "$ANDROID_MIN_VERSION_CODE" =~ ^(0|[1-9][0-9]*)$ ]] || { echo 'ANDROID_MIN_VERSION_CODE_MISSING_OR_INVALID'; exit 1; }
+          node -e 'const [candidate, minimum] = process.argv.slice(1).map(BigInt); if (minimum < 0n || minimum > 2100000000n || candidate <= minimum) process.exit(1)' "$version_code" "$ANDROID_MIN_VERSION_CODE" || { echo 'ANDROID_VERSION_CODE_NOT_MONOTONIC_OR_MINIMUM_OUT_OF_RANGE'; exit 1; }
+          [[ "$ANDROID_RELEASE_KEYSTORE_TYPE" == 'JKS' || "$ANDROID_RELEASE_KEYSTORE_TYPE" == 'PKCS12' ]] || { echo 'ANDROID_RELEASE_KEYSTORE_TYPE_INVALID'; exit 1; }
+          normalize_fp() { printf '%s' "$1" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]'; }
+          release_pin="$(normalize_fp "$ANDROID_RELEASE_CERT_SHA256")"
+          test_pin="$(normalize_fp "$ANDROID_TEST_CERT_SHA256")"
+          [[ "$release_pin" =~ ^[A-F0-9]{64}$ ]] || { echo 'ANDROID_RELEASE_CERT_SHA256_MISSING_OR_INVALID'; exit 1; }
+          [[ "$test_pin" =~ ^[A-F0-9]{64}$ ]] || { echo 'ANDROID_TEST_CERT_SHA256_MISSING_OR_INVALID'; exit 1; }
+          test "$release_pin" != "$test_pin" || { echo 'ANDROID_TEST_AND_RELEASE_CERTIFICATES_MUST_DIFFER'; exit 1; }
+          node scripts/verify-mobile.js
+          node scripts/release-preflight.js
+          node --test scripts/server-config.test.js scripts/android-versioning.test.js scripts/android-release-config.test.js scripts/bump-version.test.js
+      - name: Install dependencies and require a clean audited dependency tree
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npm ci
+          node scripts/audit-gate.js
+      - name: Generate native project and verify Android manifest policy
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npx expo prebuild --platform android --no-install --clean
+          python3 scripts/verify-android-manifest.py android/app/src/main/AndroidManifest.xml
+      - name: Decode owner keystore, verify certificate pin and build signed APK/AAB
+        working-directory: mobile
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+          ANDROID_SIGNING_STORE_TYPE: ${{ vars.ANDROID_RELEASE_KEYSTORE_TYPE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_RELEASE_KEYSTORE_BASE64:?ANDROID_RELEASE_KEYSTORE_BASE64_REQUIRED}"
+          : "${ANDROID_RELEASE_STORE_PASSWORD:?ANDROID_RELEASE_STORE_PASSWORD_REQUIRED}"
+          : "${ANDROID_RELEASE_KEY_ALIAS:?ANDROID_RELEASE_KEY_ALIAS_REQUIRED}"
+          : "${ANDROID_RELEASE_KEY_PASSWORD:?ANDROID_RELEASE_KEY_PASSWORD_REQUIRED}"
+          : "${ANDROID_SIGNING_STORE_TYPE:?ANDROID_RELEASE_KEYSTORE_TYPE_REQUIRED}"
+          keystore="$RUNNER_TEMP/opscore-commercial-release.keystore"
+          cert="$RUNNER_TEMP/opscore-commercial-release-cert.der"
+          out="$RUNNER_TEMP/opscore-android-commercial-artifact"
+          mkdir -p "$out"
+          chmod 700 "$out"
+          trap 'rm -f "$keystore" "$cert"' EXIT
+          printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          unset ANDROID_RELEASE_KEYSTORE_BASE64
+          test -s "$keystore"
+          chmod 600 "$keystore"
+          keytool -list -keystore "$keystore" -storetype "$ANDROID_SIGNING_STORE_TYPE" \
+            -storepass:env ANDROID_RELEASE_STORE_PASSWORD -alias "$ANDROID_RELEASE_KEY_ALIAS" >/dev/null
+          keytool -exportcert -keystore "$keystore" -storetype "$ANDROID_SIGNING_STORE_TYPE" \
+            -storepass:env ANDROID_RELEASE_STORE_PASSWORD -alias "$ANDROID_RELEASE_KEY_ALIAS" \
+            -file "$cert" >/dev/null
+          actual_pin="$(openssl dgst -sha256 -binary "$cert" | xxd -p -c 64 | tr '[:lower:]' '[:upper:]')"
+          normalize_fp() { printf '%s' "$1" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]'; }
+          expected_release_pin="$(normalize_fp "$ANDROID_RELEASE_CERT_SHA256")"
+          expected_test_pin="$(normalize_fp "$ANDROID_TEST_CERT_SHA256")"
+          test "$actual_pin" = "$expected_release_pin" || { echo 'ANDROID_RELEASE_CERTIFICATE_PIN_MISMATCH'; exit 1; }
+          test "$actual_pin" != "$expected_test_pin" || { echo 'ANDROID_RELEASE_CERTIFICATE_EQUALS_TEST_CERTIFICATE'; exit 1; }
+          export ANDROID_SIGNING_KEYSTORE_PATH="$keystore"
+          export ANDROID_SIGNING_STORE_PASSWORD="$ANDROID_RELEASE_STORE_PASSWORD"
+          export ANDROID_SIGNING_KEY_ALIAS="$ANDROID_RELEASE_KEY_ALIAS"
+          export ANDROID_SIGNING_KEY_PASSWORD="$ANDROID_RELEASE_KEY_PASSWORD"
+          cd android
+          ./gradlew --no-daemon --no-configuration-cache \
+            --init-script ../gradle/android-commercial-signing.init.gradle \
+            :app:assembleRelease :app:bundleRelease
+          apk='app/build/outputs/apk/release/app-release.apk'
+          aab='app/build/outputs/bundle/release/app-release.aab'
+          test -s "$apk"
+          test -s "$aab"
+          mapfile -t merged_manifests < <(find app/build/intermediates -type f -name AndroidManifest.xml -path '*release*' -path '*merged*' | sort)
+          ((${#merged_manifests[@]} == 1)) || { echo 'GRADLE_MERGED_MANIFEST_NOT_UNIQUE'; exit 1; }
+          merged_manifest="${merged_manifests[0]}"
+          python3 ../scripts/verify-android-manifest.py "$merged_manifest" --merged
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -x "$apksigner"
+          apk_signature_report="$("$apksigner" verify --verbose --print-certs "$apk")"
+          printf '%s\n' "$apk_signature_report"
+          apk_pin="$(printf '%s\n' "$apk_signature_report" | sed -nE 's/^[[:space:]]*Signer #1 certificate SHA-256 digest:[[:space:]]*([A-Fa-f0-9:]+).*$/\1/p' | sed -n '1p' | tr '[:lower:]' '[:upper:]')"
+          test -n "$apk_pin" && test "$apk_pin" = "$actual_pin" || { echo 'APK_CERTIFICATE_FINGERPRINT_MISMATCH'; exit 1; }
+          aab_signature_report="$(keytool -printcert -jarfile "$aab")"
+          printf '%s\n' "$aab_signature_report"
+          aab_pin="$(printf '%s\n' "$aab_signature_report" | sed -nE 's/^[[:space:]]*SHA-?256:[[:space:]]*([A-Fa-f0-9:]+).*$/\1/p' | sed -n '1p' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          test -n "$aab_pin" && test "$aab_pin" = "$actual_pin" || { echo 'AAB_CERTIFICATE_FINGERPRINT_MISMATCH'; exit 1; }
+          jarsigner -verify "$aab"
+          cp "$apk" "$out/app-release.apk"
+          cp "$aab" "$out/app-release.aab"
+          ANDROID_RELEASE_CERT_SHA256_NORMALIZED="$actual_pin" \
+            node ../scripts/write-android-build-metadata.js "$out" "$out/build-metadata.json"
+          (cd "$out" && sha256sum app-release.apk app-release.aab build-metadata.json > SHA256SUMS)
+      - name: Upload signed candidate artifact (not a store submission)
+        uses: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-android-commercial-${{ github.ref_name }}-${{ github.sha }}
+          path: ${{ runner.temp }}/opscore-android-commercial-artifact
+          if-no-files-found: error
+          retention-days: 90
+      - name: Ensure no temporary signing material remains
+        if: always()
+        run: rm -f "$RUNNER_TEMP/opscore-commercial-release.keystore" "$RUNNER_TEMP/opscore-commercial-release-cert.der"
