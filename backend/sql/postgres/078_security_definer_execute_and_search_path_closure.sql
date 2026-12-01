@@ -77,7 +77,42 @@ BEGIN
     IF NOT FOUND THEN
       unclassified := unclassified + 1;
       EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', fn_signature);
-      RAISE WARNING 'OPSC_DEFINER_FUNCTION_UNCLASSIFIED: % — PUBLIC execute revoked, no grant issued', fn_signature;
+
+      -- Unknown SECURITY DEFINER functions receive no application-role EXECUTE.
+      -- The function owner remains the only role allowed to execute its own body.
+      FOR role_name IN
+        SELECT r.rolname
+          FROM pg_catalog.pg_roles r
+         WHERE left(r.rolname, 8) = 'opscore_'
+           AND r.rolname <> fn.owner_role
+         ORDER BY r.rolname
+      LOOP
+        EXECUTE format('REVOKE ALL ON FUNCTION %s FROM %I', fn_signature, role_name);
+      END LOOP;
+
+      SELECT p.proacl INTO fn.function_acl
+        FROM pg_catalog.pg_proc p
+       WHERE p.oid = fn.function_oid;
+      IF fn.function_acl IS NULL OR EXISTS (
+        SELECT 1 FROM pg_catalog.aclexplode(fn.function_acl) AS acl
+         WHERE acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+      ) THEN
+        RAISE EXCEPTION 'OPSC_UNCLASSIFIED_DEFINER_PUBLIC_EXECUTE: %', fn_signature;
+      END IF;
+
+      FOR role_name IN
+        SELECT r.rolname FROM pg_catalog.pg_roles r
+         WHERE left(r.rolname, 8) = 'opscore_'
+           AND r.rolname <> fn.owner_role
+         ORDER BY r.rolname
+      LOOP
+        IF pg_catalog.has_function_privilege(role_name, fn.function_oid, 'EXECUTE') THEN
+          RAISE EXCEPTION 'OPSC_UNCLASSIFIED_DEFINER_EXECUTE_REMAINS: % can execute %',
+            role_name, fn_signature;
+        END IF;
+      END LOOP;
+
+      RAISE WARNING 'OPSC_DEFINER_FUNCTION_UNCLASSIFIED: % — all application EXECUTE revoked', fn_signature;
       CONTINUE;
     END IF;
     classified := classified + 1;
@@ -163,6 +198,20 @@ BEGIN
          AND role_name <> fn.owner_role
          AND NOT (role_name = ANY (entry.allowed_roles)) THEN
         RAISE EXCEPTION 'OPSC_DEFINER_GRANT_OUTSIDE_ALLOWLIST: % holds EXECUTE on %', role_name, fn_signature;
+      END IF;
+    END LOOP;
+    -- Effective privileges include inherited role membership, not only direct ACL rows.
+    FOR role_name IN
+      SELECT r.rolname
+        FROM pg_catalog.pg_roles r
+       WHERE left(r.rolname, 8) = 'opscore_'
+         AND r.rolname <> fn.owner_role
+         AND NOT (r.rolname = ANY (entry.allowed_roles))
+       ORDER BY r.rolname
+    LOOP
+      IF pg_catalog.has_function_privilege(role_name, fn.function_oid, 'EXECUTE') THEN
+        RAISE EXCEPTION 'OPSC_DEFINER_EFFECTIVE_GRANT_OUTSIDE_ALLOWLIST: % can execute %',
+          role_name, fn_signature;
       END IF;
     END LOOP;
   END LOOP;
