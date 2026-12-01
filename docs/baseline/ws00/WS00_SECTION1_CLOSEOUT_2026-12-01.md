@@ -218,7 +218,7 @@ The combined security candidate is not yet fully green. Keep it Draft until Andr
 A separate file is now included in this PR:
 `WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md`.
 
-It records 573 unique branch refs across 7 pages, 16 tags, and 10 GitHub releases. The latest commercial tag .20 is 111 commits behind current main and points to the same commit as .19. The .20 tag itself contains `NO_LICENSE_GRANT_NOTICE.txt`; the license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. The current release name is not evidence of a signed buyer License Schedule.
+It records 575 unique branch refs across 7 pages, 16 tags, and 10 GitHub releases. The latest commercial tag .20 is 111 commits behind current main and points to the same commit as .19. The .20 tag itself contains `NO_LICENSE_GRANT_NOTICE.txt`; the license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. The current release name is not evidence of a signed buyer License Schedule.
 
 ### Current working ledger
 
