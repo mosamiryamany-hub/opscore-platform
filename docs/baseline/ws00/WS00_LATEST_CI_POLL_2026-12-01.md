@@ -35,3 +35,11 @@ On #600 parent head `901f744a92aca0641235ea46595b49fe2e7db3e2`:
 - PR #598 and #600 are closed unmerged as superseded by #601.
 - No merge, Production mutation, Neon probe, AWS/provider operation, or buyer acceptance was performed.
 - Working ledger: 3 CLOSED / 26 PARTIAL / 146 OPEN / 67 BLOCKED (242 total). Section 1 remains in progress.
+
+## Refresh — latest observed head at 2026-12-01 08:43Z
+
+- PR #601 latest exact head: `6ad435c0d6d659fb7a521a7d716de2dfa5ab7831`; 14 commits ahead / 0 behind `main`; 10 changed files; Draft; no submitted reviews.
+- Latest-head runs: OpsCore CI `46609470366` QUEUED; Android Preview `46609470400` QUEUED; Vercel `46609470222` PENDING; release-inventory preview `46609470286` PENDING.
+- Immediately preceding preview run `46609338858` for head `b1c9bd345be3f06555d2c50d0c51bfc94c5ff330` ended CANCELLED. The PR advanced to `6ad435c...`; do not treat cancellation as PASS or failure of the build steps. The current head must finish its own run.
+- `self-hosted-compose-fresh-db-acceptance` remains SKIPPED on the current OpsCore run. No external S3/Object Lock, production PITR, Neon or buyer acceptance is proven.
+- Current `main` remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` and still has `cross-spawn@7.0.6`; PR #601 candidate has `cross-spawn@7.1.0`. No merge.
