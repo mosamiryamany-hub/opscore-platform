@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "PR #601 current head 7fd75a8edbdaa12d315b055252b7409a33f8e109, 23 commits ahead/0 behind, 11 files, Draft. HMAC archive attestation remains separate from detached Sigstore signature (attestationVerified=true, signatureVerified=false); no detached Sigstore verification or production release is proven. Previous head 4c7469d generated package/digest but failed archive verification due double-escaped checksum newline parsing; parser corrected in commit e88290c and regression test added in current head. Current exact-head runs: Vercel 46613075173 pending, release preview 46613075035 queued, OpsCore CI 46613075122 queued, Android Preview 46613075044 queued. No exact-head PASS or independent review."
+      "evidence": "PR #601 current head 6d84dadbc82b649e3e49b3738dfcbc7cdcd882fa, 27 commits ahead/0 behind, 13 files, Draft. HMAC archive attestation remains separate from detached Sigstore signature; no detached signature or production release is proven. Previous preview artifact from 7fd75a8 was independently verified (1,017 files/checksums, outer GitHub artifact digest and nested archive SHA/bytes matched) but its mobile audit evidence recorded synthetic merge SHA f7eada6 rather than checked-out PR head. Current code now binds audit evidence to CI_COMMIT_SHA/checked-out HEAD and rejects mismatches. Current exact-head runs: release preview 46614624039 queued, OpsCore CI 46614623101 queued, Android 46614623107 queued, Vercel 46614623263 pending. No exact-head artifact or independent review yet."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #601 current head 7fd75a8edbdaa12d315b055252b7409a33f8e109 includes cross-spawn@7.1.0 exact override/lock integrity, one lock entry, unchanged Expo/React Native parent ranges and install-time regression guard. Previous exact-head run 46610853066 successfully installed exact lockfiles, passed backend/runtime and mobile audits, release regression, SBOM/license regeneration (491 components, 2 unclassified) and mobile preflight; it then failed only the archive checksum parser. Current head adds a parser correction and regression test, pending its own CI. Main still has cross-spawn@7.0.6. No independent approval."
+      "evidence": "PR #601 current head 6d84dadbc82b649e3e49b3738dfcbc7cdcd882fa includes cross-spawn@7.1.0 exact override/lock integrity, one lock entry, unchanged Expo/React Native parent ranges, and install-time regression guard. Predecessor head 7fd75a8 generated SBOM PASS CycloneDX 1.6 with 491 components/245 dependency edges from both lockfiles; license inventory 491 components/15 expressions/2 unclassified (inventory only); backend/root/mobile audits all zero vulnerabilities. Cross-spawn@7.1.0 MIT was present. The artifact's mobile audit commit field was a synthetic merge SHA; current head fixes that provenance defect and is awaiting exact-head validation. Main still has cross-spawn@7.0.6."
     },
     {
       "id": 8,
@@ -77,21 +77,21 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "PR #601 preview workflow regenerates backend/root/mobile audits, release regression evidence, CycloneDX and third-party license inventory, API/OpenAPI inventories and unsigned package. On previous head 4c7469d, archive SHA-256 was 42cf403e730361c4b8675235f5461b73590d891c0987d7bf341f46e8027d7c24 and the unsigned external statement correctly bound that digest to source commit 4c7469d; archive verification failed due a double-escaped newline parser before artifact upload. Current head 7fd75a8 corrects parser and adds regression test; preview run 46613075035 queued. No current artifact, no signing, no distribution authorization, no production certification, no legal clearance."
+      "evidence": "Predecessor preview run 46613075035 uploaded artifact 15469427869 (outer 3,270,814 bytes, SHA-256 a58dbd86df5c8f194254d03365563332a23d1468b453cdb1d2cf22ad07a7a63b). Nested release ZIP 3,147,851 bytes, SHA-256 176e4a6ba465c7764c6a0ced3bab075bcd930904828f8ff97a6c15c0eade40a8; independent verification passed for all 1,017 files and checksums. Statements remained NOT_ATTESTED/NONE_PENDING_RIGHTS_HOLDER_DECISION/distributionAuthorized=false/productionCertification=false/productionAcceptance=NOT_VERIFIED_AT_BUILD; no signing or legal clearance. The artifact's mobile audit commit metadata was a synthetic merge SHA, so it is predecessor-only. Current head 6d84dad corrects the binding; new preview run 46614624039 is queued and must produce a fresh artifact with audit commit equal to the exact head."
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "WS-00 evidence includes current 37-open-PR ancestry/check/review inventory, 575 branch refs, 16 tags, 10 releases and WS00_PR_FAMILY_REVIEW_2026-12-01.md. Family review identifies local-only S3 proof (no Versioning/Object Lock), Dependabot SBOM mismatches, stale cosign test assertion, PITR/i18n canonicalization and overlapping branches. Exact #601 preview checksum parser root cause and correction are recorded; rerun is pending. Full 242-item reconciliation, artifact inspection and independent external review remain outstanding."
+      "evidence": "WS-00 evidence includes current 37-open-PR ancestry/check/review inventory, 575 branch refs, 16 tags, 10 releases and WS00_PR_FAMILY_REVIEW_2026-12-01.md. Family review covers local-only S3 proof, SBOM mismatches, stale cosign assertion, PITR/i18n/accessibility/GIS overlaps, and independent artifact inspection. Previous #601 preview artifact was fully integrity-verified but exposed a synthetic merge-SHA provenance defect in mobile audit evidence; code correction is now on current head and awaits fresh artifact. Full 242-item reconciliation and independent external review remain outstanding."
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "OPEN",
-      "evidence": "All 37 currently open PR heads have ancestry/check/review inventory; high-risk families have code-level comparisons and explicit no-wholesale-merge decisions. #604 is docs-only but carries >140 commits of inherited ancestry; keep Draft and transfer final accepted documents to a clean branch created directly from current main. Branch/tag/ref inventories are point-in-time and do not contain last-activity records for all 575 refs. No rebase, cherry-pick, integration-branch consolidation or merge executed."
+      "evidence": "All 37 currently open PR heads have ancestry/check/review inventory; high-risk families have code-level comparisons and explicit no-wholesale-merge decisions. #604 remains a docs-only tree diff with >140 commits of inherited ancestry; keep Draft and transfer accepted files to a clean branch from current main. Branch/tag/ref inventories are point-in-time and do not contain last-activity records for all 575 refs. No rebase, cherry-pick, integration-branch consolidation or merge executed."
     },
     {
       "id": 13,
