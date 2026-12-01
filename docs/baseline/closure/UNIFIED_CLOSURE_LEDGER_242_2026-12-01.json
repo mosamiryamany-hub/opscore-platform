@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "PR #601 current head 5fb44bb1f91278c25d634a0985751a509fa865ed, 18 commits ahead/0 behind, 10 files, Draft. HMAC archive attestation is separated from detached Sigstore signature (attestationVerified=true, signatureVerified=false); UI still requires signatureVerified=true before displaying detached-signature success. Parent #600 release-proof tests passed 18/18, but no detached Sigstore verification or production release is proven. Current exact head: 8 checks, 7 queued, 1 skipped, 0 pass, 0 fail; no independent review."
+      "evidence": "PR #601 current head 4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc, 20 commits ahead/0 behind, 10 files, Draft. HMAC archive attestation is separated from detached Sigstore signature (attestationVerified=true, signatureVerified=false); UI still requires signatureVerified=true before displaying detached-signature success. Parent #600 release-proof tests passed 18/18, but no detached Sigstore verification or production release is proven. Current exact head: 8 checks, 7 queued, 1 skipped, 0 pass, 0 fail; no independent review."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #601 current head 5fb44bb1f91278c25d634a0985751a509fa865ed includes cross-spawn@7.1.0 exact override/lock integrity, one lock entry, unchanged Expo/React Native parent ranges, install-time regression guard, regenerated SBOM/license inventory and exact-head provenance verification. Parent #598 passed npm ci, mobile full/production audit with zero unaccepted findings, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact 15465209614; these remain parent-only. Current exact-head checks are 7 queued/1 skipped; no current-head PASS or independent approval."
+      "evidence": "PR #601 current head 4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc includes cross-spawn@7.1.0 exact override/lock integrity, one lock entry, unchanged Expo/React Native parent ranges, install-time regression guard, regenerated SBOM/license inventory and exact-head provenance verification. Parent #598 passed npm ci, mobile full/production audit with zero unaccepted findings, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact 15465209614; these remain parent-only. Current exact-head checks are 7 queued/1 skipped; no current-head PASS or independent approval."
     },
     {
       "id": 8,
@@ -77,21 +77,21 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "PR #601 contains a read-only exact-head release-inventory preview workflow. It regenerates backend runtime, root, mobile full+production audits; release regression evidence; CycloneDX and third-party license inventory; API/OpenAPI inventories; and an unsigned package with backend SALES_PACKAGE_MANIFEST and integrated manifest/checksums. It validates exact PR source SHA and insists NOT_ATTESTED/distributionAuthorized=false/productionCertification=false; contents:read only, no secrets/cloud mutation/signing. Current preview run 46609941790 is queued, no artifact yet. Main source manifests remain stale (backend sales manifest 2026-11-30/717 files; root integrated manifest 2026-11-09/667 files); mobile audit source JSON is stale (26 high) but exact-lockfile parent CI audit was clean. SBOM/license: 491 components, 15 license expressions, 2 unclassified, INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. Latest .20 release tag is 111 commits behind main. No current package or legal clearance."
+      "evidence": "PR #601 exact-head preview workflow regenerates backend runtime, root, mobile full+production audits; backend release regression evidence; CycloneDX and third-party license inventory; API/OpenAPI inventories; and an unsigned package. It independently verifies every integrated-manifest file SHA-256/byte count and the checksum list, writes an external archive digest sidecar, and validates NOT_ATTESTED/NONE_PENDING_RIGHTS_HOLDER_DECISION/distributionAuthorized=false/productionCertification=false/productionAcceptance=NOT_VERIFIED_AT_BUILD. contents:read only; no secrets, cloud mutation, signing or publishing. Current preview run 46610853066 is queued; no artifact yet. Main source manifests remain stale (backend sales manifest 2026-11-30/717 files; root integrated manifest 2026-11-09/667 files); mobile audit source JSON is stale (26 high) but exact-lockfile parent CI audit was clean. SBOM/license: 491 components, 15 license expressions, 2 unclassified, INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. Latest .20 release tag is 111 commits behind main. No current package or legal clearance."
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "WS-00 evidence now has 41 sections, current 37-open-PR check/review inventory, 575 branch names, 16 tags, 10 releases, selected branch-family code reviews, exact-head #601 review and the read-only release-inventory preview workflow. Full 242-item reconciliation, preview artifact inspection and independent external review remain outstanding."
+      "evidence": "WS-00 evidence now has 42 sections, current 37-open-PR check/review inventory, 575 branch names, 16 tags, 10 releases, selected branch-family code reviews, exact-head #601 review and the strengthened unsigned release-inventory preview with independent per-file hash/size validation and external digest sidecar. Full 242-item reconciliation, preview artifact inspection and independent external review remain outstanding."
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "OPEN",
-      "evidence": "All 37 currently open PR heads have current ancestry/check/review inventory; selected high-risk families have code-level comparisons. #604 documentation branch is 128 commits ahead/0 behind main despite a 9-file docs-only tree diff; keep Draft and use a clean main-based branch or squash if accepted. No rebase, cherry-pick, integration-branch consolidation or merge executed. 575 branch refs are counted/named but not all have per-branch commit SHA/last-activity records."
+      "evidence": "All 37 currently open PR heads have current ancestry/check/review inventory; selected high-risk families have code-level comparisons. #604 documentation branch is 131 commits ahead/0 behind main despite a 10-file docs-only tree diff; keep Draft and use a clean main-based branch or squash if accepted. No rebase, cherry-pick, integration-branch consolidation or merge executed. 575 branch refs are counted/named but not all have per-branch commit SHA/last-activity records."
     },
     {
       "id": 13,
