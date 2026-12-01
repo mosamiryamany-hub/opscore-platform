@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 41 open PRs enumerated and current-main ancestry compared. The Section 1 report includes exact base branch, ahead/behind and merge base for the 40-PR snapshot plus PR #600 addendum (2 ahead/0 behind). Full check/review inventory for all 41 and unique-diff adjudication remain outstanding."
+      "evidence": "All 40 currently open PR head SHAs were compared against current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 and a full ahead/behind ancestry matrix was added to docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md. Overlapping GIS, backup, buyer-delivery, PITR, i18n and accessibility branch families are identified. Full per-PR check-run and review-state matrix is still incomplete; ancestry does not imply merge readiness."
     },
     {
       "id": 3,
