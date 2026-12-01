@@ -518,3 +518,18 @@ A later live comparison identified two duplicate remediation branches in additio
 **Current boundary:** PR #595 remains Draft. Latest-head run `46604871176` was queued at the last poll; its `verify`, isolated PostgreSQL acceptance and Android Preview have not yet completed. The earlier code-only head passed verify, but that is not evidence for the current SBOM/inventory head. Do not promote Section 1 item #7 beyond PARTIAL until the latest exact SHA passes npm ci, both audit scopes, the custom audit gate, mobile verification and Android Preview.
 
 The working ledger now has CLOSED 3 / PARTIAL 26 / OPEN 146 / BLOCKED 67 (242 total). This is still a working snapshot, not Section 1 closure.
+
+
+## 25. Canonical PR renumbering — mobile dependency remediation
+
+The remediation owner consolidated the identical code into **PR #598** and closed PR #595 as superseded. The canonical current PR is:
+- PR #598 — `fix/mobile-cross-spawn-7-1-0-verify-20261201`
+- Head: `de546669842a84cdccd4ba27789895b64acc6c39`
+- Draft, open, base remains current main `c9b3a5cc...`
+- Five changed files: `mobile/package.json`, `mobile/package-lock.json`, `mobile/scripts/verify-mobile.js`, CycloneDX SBOM, and third-party license inventory.
+
+Correction to the previous SBOM note: `docs/sbom/SBOM_GENERATION_RESULT.json` is unchanged from main and is not in PR #598's diff. Do not claim that result manifest itself was regenerated.
+
+PR #597's separate npm regeneration workflow completed successfully with Node 22.23.4/npm 10.9.9, verified every resolved `cross-spawn` entry is 7.1.0, and committed a lockfile byte-identical to PR #598. PR #597 was closed as duplicate. PR #596 was also closed after its package and lockfile were proven byte-identical. PR #595 was closed as superseded by #598.
+
+At the latest poll, #598's verify and PostgreSQL acceptance jobs were not complete; Android Preview was queued. Keep the dependency item PARTIAL, and keep #598 Draft until exact-head checks and independent review complete.
