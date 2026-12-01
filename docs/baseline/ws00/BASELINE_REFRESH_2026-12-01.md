@@ -821,3 +821,75 @@ On exact head `de546669842a84cdccd4ba27789895b64acc6c39`:
 - Self-hosted compose acceptance: **SKIPPED**, not passed.
 
 This is a meaningful branch-level security remediation, but PR #598 remains Draft/unmerged and the overall acceptance workflow is not yet green. Current main still contains `cross-spawn@7.0.6`.
+
+## 26. Code-level overlap review — PITR, i18n, accessibility and buyer delivery
+
+### #562 vs #563 — competing Production PITR collectors
+
+Both PRs change only:
+- `backend/scripts/collect-production-recovery-point.js`
+- `backend/test/production-recovery-point-collector.test.js`
+
+Both implement sequential reference/recovery branches and one free-slot capacity. Both have 9 successful check-runs and 5 skipped check-runs on their selected heads. Neither PR ran an authorized Production PITR probe; their descriptions explicitly say no runtime Production probe was executed.
+
+**Material differences found by reading the implementation:**
+- #563 times the second/recovery clone's materialization from before its creation until it reaches ready. That is a meaningful restore-materialization duration. #562 sets `restoreDurationMs` to the sum of both reference and recovery materialization durations, which includes the comparison clone and is not a clean measurement of the recovery clone's restore duration.
+- #562 validates each clone's table count, physical table count, exact RLS exception list, minimum forced-RLS policy count and full data-manifest completeness before proceeding. It also compares per-table `rowSecurityEnabled` and `forceRowSecurity` values in addition to row counts and hashes.
+- #563 does not perform all those per-clone baseline checks before moving to the next clone; it performs aggregate validation after both snapshots. It compares table content and catalog policies and counts, but its per-table row comparison omits the two explicit RLS booleans.
+- #563's `inspectAndCleanup` awaits `deleteTemporaryBranch`; that helper verifies the exact temporary branch is absent and throws if deletion cannot be verified. Because the created flag is only cleared after that awaited call returns, a failed deletion enters the outer cleanup path and the second branch is not created. This is fail-closed; the sequencing is not assumed merely from a test string.
+
+**Disposition:** neither branch is safe to merge unchanged. The consolidation target should retain #563's single-slot timing and explicit peak-branch evidence, while restoring #562's per-clone pre-validation and per-table RLS flag comparison. Add behavior-driven tests for deletion failure preventing second-branch creation, exact cleanup target identity, both cleanup outcomes, and timing boundaries. Do not run a Production probe during this source-level consolidation without the dedicated explicit authorization workflow.
+
+### #566 vs #567 — Contact Center i18n / locale qualification
+
+The two branches share 30 changed paths and are both based on the stale `54023cd9...` baseline; #566 is 100 ahead / 7 behind main, #567 is 109 ahead / 7 behind.
+
+**#566 is the safer language-catalogue candidate:**
+- Exactly 101 locale files: English source plus 100 machine-assisted drafts; zero English-fallback locales.
+- Corrects the broad `ber` collection code to `zgh` (Standard Moroccan Tamazight) and unqualified `zh` to `zh-Hans` (Simplified Chinese).
+- Its tests explicitly reject `ber.json` and `zh.json`, require `zgh.json` and `zh-Hans.json`, and assert 100 draft translations, zero fallback locales and 0/101 production-qualified locales.
+- Runtime loader has a localized per-locale machine-translation disclosure. Native-speaker review remains required before production qualification.
+- Recorded checks: 12 success, 7 skipped.
+
+**#567 is not a safe substitute for the language portion:**
+- It uses `ber` and `zh` rather than the more specific codes above.
+- It labels translations `official_machine_translation` and sets human review to optional/customer-requested. That is a commercial qualification claim, not merely a machine-translation disclosure.
+- It contains additional release-hardening and buyer-document changes not present in #566, so it is not a pure duplicate.
+- Recorded checks: 13 success, 3 skipped.
+
+**Disposition:** retain #566 as the language-catalogue reference for a current-main rebase and revalidation. Decompose #567's unrelated release-hardening and commercial-document changes into separately reviewed changes; do not merge either old branch wholesale.
+
+### #522 vs #568 — accessibility implementation overlap
+
+The branches share four UI files. #522 is based closer to current main (13 ahead / 2 behind); #568 is 5 ahead / 7 behind.
+
+- #522 adds a named `role=listbox` and a broad static-browser audit workflow across 15 pages and 3 viewport sizes, blocking serious and critical axe findings. It also removes misleading fixed ARIA labels from room cards and uses localized visually hidden text for the visible `⌘K` shortcut.
+- #568 changes the palette container to a named `nav` and leaves the generated anchor rows as links, which is semantically more appropriate than treating interactive links as listbox options. It adds focused browser-audit tests and matches the visible shortcut label.
+- Both remove the fixed room-card labels so accessible names can derive from visible room content. Their acceptance scopes differ; neither alone should be treated as the complete union.
+
+**Disposition:** use #522 as the fresher integration base, but carry forward #568's navigation semantics and focused regression coverage. Re-run the combined browser/axe workflow on the rebased result. Do not merge both PRs unchanged.
+
+### #528 and #497 — buyer-delivery dependency
+
+#528 changes only `backend/test/apply-postgres-migrations-target.test.js` and its 29/29 test result is explicitly unit-level. It is based on #497, not main. The PR description says Docker/PostgreSQL 18 acceptance was not rerun because Docker was unavailable in that execution. #497 itself remains 90 ahead / 34 behind and contains broad branding, mobile origin, PostgreSQL backup, TLS and buyer-delivery changes.
+
+**Disposition:** #528 is not an independent main-ready fix. Validate the assertion against the current main migration-runner source if the behavior is still needed; otherwise keep it attached to a decomposed #497 review. No cherry-pick or merge was performed.
+
+### #553 vs #598 — SBOM and license inventory
+
+Current main already contains `scripts/generate-third-party-license-inventory.js`, `scripts/verify-sbom.js`, and the Vercel workflow invocation. PR #553's versions of both scripts are older than current main, and its branch is 11 ahead / 24 behind with two failed check-runs. It is not the right branch to merge for the cross-spawn inventory update.
+
+PR #598 changes the current-main SBOM and inventory to reference the locked `cross-spawn@7.1.0` component and leaves legal status as `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. Latest-head CI on #598 is still queued/in progress; it is not yet accepted.
+
+## 27. Canonical disposition register for the reviewed overlaps
+
+| Family | Preferred path | Required before acceptance | Current decision |
+|---|---|---|---|
+| Mobile cross-spawn | #598 (same code head as closed #595) | Latest-head OpsCore CI, Vercel SBOM verify, Android Preview and independent review | Draft / pending |
+| PITR #562/#563 | Consolidate #563 timing with #562 validation/RLS checks | Behavior tests + current-main rebase + authorized probe only when explicitly approved | No merge-ready canonical PR |
+| i18n #566/#567 | #566 locale semantics; separately decompose #567-only release changes | Current-main rebase, official registry audit, all 101 notice/identifier checks, browser and native-language qualification boundaries | #566 reference candidate only |
+| Accessibility #522/#568 | #522 integration base + #568 navigation semantics | Combined axe/browser workflow and focused regressions on current main | No merge-ready combined PR |
+| Buyer delivery #497/#528 | Decompose #497; #528 is test-only child | Current-main source comparison, migration 063 proof, fresh PG18/Docker acceptance | Not merge-ready |
+| SBOM #553/#598 | #598 for cross-spawn; retain current-main generator/verifier | Latest-head SBOM verification and exact license inventory reconciliation | #553 stale; #598 pending |
+
+No source code was changed in these families during this WS-00 review. This is an evidence-based merge/deduplication disposition, not an implementation or production certification.
