@@ -23,6 +23,8 @@ grep -q 'Persistent=true' "$SYSTEMD/opscore-backup.timer" || fail "backup timer 
 grep -q 'OnCalendar=hourly' "$SYSTEMD/opscore-backup-watchdog.timer" || fail "watchdog does not run hourly"
 grep -q 'OnFailure=opscore-backup-alert.service' "$SYSTEMD/opscore-backup-watchdog.service" || fail "watchdog has no failure notifier"
 grep -q 'OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=true' "$INSTALLER" || fail "systemd installer does not default to mandatory off-host"
+grep -q 'chown root:root "$CONFIG_FILE"' "$INSTALLER" || fail "schedule config is not forced to root ownership"
+grep -q 'chmod 600 "$CONFIG_FILE"' "$INSTALLER" || fail "schedule config is not forced to mode 0600"
 grep -q 'RESTORE_RTO_MILLISECONDS' "$HOOKS" || fail "restore command does not record RTO"
 grep -q 'opscore-maintenance.lock' "$HOOKS" || fail "backup/restore shared maintenance lock missing"
 for function_name in backup recover_restore restore; do
