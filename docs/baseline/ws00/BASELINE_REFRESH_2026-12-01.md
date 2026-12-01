@@ -604,7 +604,7 @@ All **38 currently open PRs** were compared against the same current-main SHA `c
 | PR | Declared base | Relationship to main | Ahead | Behind | Merge base |
 |---:|---|---|---:|---:|---|
 | #601 | main | ahead | 8 | 0 | `c9b3a5cc` |
-| #602 | main | ahead | 2 | 0 | `c9b3a5cc` |
+| #602 | main | ahead | 3 | 0 | `c9b3a5cc` |
 | #593 | #586 branch | ahead | 202 | 0 | `c9b3a5cc` |
 | #592 | main | ahead | 1 | 0 | `c9b3a5cc` |
 | #591 | main | ahead | 1 | 0 | `c9b3a5cc` |
@@ -1210,4 +1210,4 @@ These unique branding/mobile features need isolated extraction and current-main 
 
 ## 38. Documentation PR consolidation
 
-The previous WS-00 documentation PR #594 has been closed as superseded by **PR #602**. PR #602 is a clean two-commit, two-file candidate directly based on current main `c9b3a5cc...`; it carries this report and the refreshed 242-item working ledger. The current 38-open-PR ancestry table therefore lists #602 (2 ahead / 0 behind) instead of #594. No merge occurred; #602 remains Draft.
+The previous WS-00 documentation PR #594 has been closed as superseded by **PR #602**. PR #602 is a clean three-commit, two-file candidate directly based on current main `c9b3a5cc...`; it carries this report and the refreshed 242-item working ledger. The current 38-open-PR ancestry table therefore lists #602 (2 ahead / 0 behind) instead of #594. No merge occurred; #602 remains Draft.
