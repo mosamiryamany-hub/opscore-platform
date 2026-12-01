@@ -75,7 +75,7 @@ Every open PR head was compared with current main. Ahead/behind counts below des
 | PR | PR base branch | Head branch | Head | Relation | Ahead | Behind | Merge base |
 |---:|---|---|---|---|---:|---:|---|
 | #601 | `main` | `fix/security-mobile-and-release-attestation` | `d78d4c01` | ahead | 8 | 0 | `c9b3a5cc...` |
-| #602 | `main` | `docs/ws00-section1-closeout` | `SELF` | ahead | 1 | 0 | `c9b3a5cc...` |
+| #603 | `main` | `docs/ws00-section1-closeout-20261201` | `SELF` | ahead | 2 | 0 | `c9b3a5cc...` |
 | #593 | `feat/self-hosted-paired-offhost-backup-20261130` | `feat/self-hosted-backup-schedule-alerting` | `9586e94a` | ahead | 202 | 0 | `c9b3a5cc...` |
 | #592 | `main` | `dependabot/mobile/expo-location-58.0.23` | `92e6b547` | ahead | 1 | 0 | `c9b3a5cc...` |
 | #591 | `main` | `dependabot/mobile/expo-58.1.0` | `b14ea192` | ahead | 1 | 0 | `c9b3a5cc...` |
