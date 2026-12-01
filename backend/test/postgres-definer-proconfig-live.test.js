@@ -69,7 +69,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
   try {
     const catalog = await client.query(`
       SELECT n.nspname AS schema_name,
-             p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')' AS signature,
+             p.proname || '(' || replace(pg_catalog.oidvectortypes(p.proargtypes), ', ', ',') || ')' AS signature,
              p.proowner::regrole::text AS owner,
              COALESCE(p.proconfig, ARRAY[]::text[]) AS config
         FROM pg_catalog.pg_proc p
@@ -117,7 +117,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
 
     const grants = await client.query(`
       SELECT n.nspname AS schema_name,
-             p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')' AS signature,
+             p.proname || '(' || replace(pg_catalog.oidvectortypes(p.proargtypes), ', ', ',') || ')' AS signature,
              p.proowner::regrole::text AS owner,
              r.rolname AS grantee
         FROM pg_catalog.pg_proc p
@@ -138,7 +138,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
 
     const effective = await client.query(`
       SELECT n.nspname AS schema_name,
-             p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')' AS signature,
+             p.proname || '(' || replace(pg_catalog.oidvectortypes(p.proargtypes), ', ', ',') || ')' AS signature,
              p.proowner::regrole::text AS owner,
              r.rolname AS role_name,
              pg_catalog.has_function_privilege(r.oid, p.oid, 'EXECUTE') AS can_execute
