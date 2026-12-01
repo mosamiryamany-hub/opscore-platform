@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Current-main HMAC release secret handling is verified by 4/4 workflow tests. PR #600 is the canonical current-main-based code candidate separating archive HMAC attestation from detached Sigstore verification; targeted release-proof.test.js passed 18/18. PR #579 is closed as the stale duplicate. PR #600 Vercel source-verify currently fails on the separate main-branch cross-spawn advisory; retest after PR #598 dependency fix is integrated/stacked. No detached Sigstore verification or production release execution is proven."
+      "evidence": "Current main incorrectly sets signatureVerified=true after HMAC-SHA256 archive-attestation verification. PR #600 contains the semantic correction and regression tests, but its Vercel source-verify failed at the mobile dependency audit because its base main still contains cross-spawn@7.0.6; OpsCore verify and PostgreSQL acceptance were still running at last poll. It must be revalidated on a base including PR #598's patched dependency. PITR, i18n, accessibility and buyer-delivery branch families remain unresolved."
     },
     {
       "id": 7,
