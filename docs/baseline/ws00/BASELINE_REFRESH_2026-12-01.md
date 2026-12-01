@@ -1106,3 +1106,14 @@ PR #600 changes only `backend/src/release-proof.js` and `backend/test/release-pr
 However, PR #600's `vercel-source-verify` failed because its current-main mobile lock still resolves vulnerable `cross-spawn@7.0.6`; the custom audit gate reported one unaccepted finding in both full and production scopes. This is the same separate dependency blocker addressed by PR #598, not evidence that the HMAC/Sigstore logic itself failed. Keep #600 Draft and re-run exact-head checks after the dependency fix is integrated or deliberately stacked. No Production release was run.
 
 The current open-PR count is 39 after closing #553 and #579; the ancestry matrix was adjusted to include #600 and exclude the two closed duplicates.
+
+
+## 33. Consolidated exact-head CI run completed
+
+OpsCore CI run `46604949057` on PR #598 head `de546669842a84cdccd4ba27789895b64acc6c39` is now **completed SUCCESS**. It includes the already verified `verify` job and the isolated PostgreSQL 18/PostGIS signed-tenant + HTTP acceptance job. The self-hosted Compose fresh-DB job was SKIPPED.
+
+The Vercel run `46604949136` has completed successfully for:
+- `vercel-source-verify` — SUCCESS
+- deploy-bound PostgreSQL 18/RLS/HTTP acceptance — SUCCESS
+
+Additional downstream Vercel contract/isolated acceptance jobs were queued at the last poll. Android Preview remains in progress. Neon Preview and Production Neon PITR probes are explicitly SKIPPED; no Production certification is established. PR #598 remains Draft.
