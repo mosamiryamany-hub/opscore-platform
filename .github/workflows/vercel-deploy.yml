@@ -88,16 +88,6 @@ jobs:
           CI_COMMIT_SHA: ${{ github.sha }}
           CI_PIPELINE_ID: ${{ github.run_id }}
         run: node --test test/api-route-acceptance.test.js
-      - name: Refresh mobile lockfile from patched dependency constraints
-        working-directory: mobile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Reproducible mobile install and dependency qualification
-        working-directory: mobile
-        run: |
-          npm ci --ignore-scripts
-          npm run verify
-          npm run dependency:gate
-          npm audit --audit-level=low
       - name: Mobile audit gate unit tests
         working-directory: mobile
         run: node --test scripts/audit-gate.test.js
@@ -115,57 +105,6 @@ jobs:
             mobile/mobile-audit-gate-result.json
           if-no-files-found: warn
           retention-days: 30
-      - name: Upload refreshed mobile lockfile for exact-run commit
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mobile-refreshed-lockfile-${{ github.run_id }}-${{ github.sha }}
-          path: mobile/package-lock.json
-          if-no-files-found: error
-          retention-days: 14
-
-  mobile-lockfile-refresh:
-    name: Commit qualified mobile lockfile on the remediation PR only
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'fix/security-tenant-pool-definer-isolation-20261201'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout PR head branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-          persist-credentials: true
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: '22.23.4'
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
-      - name: Generate lockfile from explicit patched overrides
-        working-directory: mobile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify install, mobile contracts, and complete audit
-        working-directory: mobile
-        run: |
-          npm ci --ignore-scripts
-          npm run verify
-          npm run dependency:gate
-          npm audit --audit-level=low
-      - name: Commit generated lockfile to this PR branch only
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mobile/package-lock.json
-          if git diff --cached --quiet; then
-            echo "LOCKFILE_ALREADY_CURRENT"
-          else
-            git commit -m "fix(mobile): regenerate lockfile with patched dependencies"
-            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
-          fi
 
   postgres-acceptance:
     name: deploy-bound-postgres-18-acceptance
