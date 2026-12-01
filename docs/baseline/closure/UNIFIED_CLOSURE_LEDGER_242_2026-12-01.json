@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 38 current open PRs have current-head ancestry and check/review counts captured. Failure-log triage now identifies #587 stale cosign SHA test expectation, #589/#591/#592 stale SBOM direct-dependency + serial, #491 PostgreSQL HTTP acceptance timeout and CodeQL failure; #528 has zero checks. No approvals; COMMENTED-only on #581/#510/#491. Skipped/cancelled are not PASS. Full canonical PR family decisions and final independent review remain."
+      "evidence": "All 38 current open PRs have ancestry and check/review inventory. Code-level i18n comparison: #566 is canonical locale candidate (101 unique codes, zgh/zh-Hans, 100 machine drafts, zero fallbacks, 4/4 forensic and deep honesty pass); #567's catalogue uses broader ber/zh and does not invoke its deep audit. Keep #567 only for unique release-hardening decomposition. #587/#589/#591/#592 failure causes, #491 timeout and #528 no-check state documented. No approvals; COMMENTED only."
     },
     {
       "id": 3,
@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 includes HMAC-vs-detached-Sigstore correction: HMAC archive attestation true, detached signature explicitly NOT_VERIFIED, invalid cases false; targeted release-proof.test.js passed 18/18 on the predecessor #600 candidate. #600 closed unmerged after its code was consolidated into #601. All #601 exact-head checks remain queued at last poll; no detached Sigstore verification or production release execution is proven."
+      "evidence": "i18n family review: #566 is the safer canonical locale candidate (101 unique codes, zgh/zh-Hans, explicit machine-draft/not-native-reviewed status, zero production-qualified, 4/4 forensic + deep audit pass; artifact 15324213743). #567 has a registry-code contradiction (ber/zh rather than zgh/zh-Hans), omits deep audit from CI, and changes review status to optional; isolate only its unique release-hardening changes. #601 remains combined HMAC/Sigstore + mobile security candidate; no independent reviews."
     },
     {
       "id": 7,
