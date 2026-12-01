@@ -85,6 +85,12 @@ jobs:
           OPSC_RELEASE_TEST_CONCURRENCY: '4'
         run: node scripts/release-test-runner.js
 
+      - name: Regenerate and verify CycloneDX and third-party license inventories
+        run: |
+          node scripts/generate-sbom.js
+          node scripts/generate-third-party-license-inventory.js
+          node scripts/verify-sbom.js
+
       - name: Regenerate source-derived API and OpenAPI inventories
         run: |
           node backend/scripts/api-inventory.js
@@ -104,6 +110,7 @@ jobs:
 
       - name: Verify preview archive metadata and non-release status
         env:
+          CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           PREVIEW_ZIP: ${{ runner.temp }}/OpsCore-release-preview.zip
           EXTRACT_ROOT: ${{ runner.temp }}/opscore-release-preview-extracted
         run: |
