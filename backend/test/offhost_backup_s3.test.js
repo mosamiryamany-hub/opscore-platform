@@ -266,7 +266,7 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     const result = await uploadEncryptedBackup(artifact, {
       schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
       env: productionEnv(),
-      now: new Date('2026-11-30T20:00:00.000Z'),
+      now: new Date('2026-12-01T00:00:00.000Z'),
       runCommand: async (binary, args, childEnv) => {
         calls.push(args.slice());
         if (args[args.length - 1] === 'version') {
@@ -315,7 +315,7 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     assert.ok(readback, 'full remote readback command must be issued');
     const checkIndex = readback.indexOf('check');
     assert.equal(readback[checkIndex + 1], path.dirname(artifact));
-    const now = new Date();
+    const now = new Date('2026-12-01T00:00:00.000Z');
     const utcYear = String(now.getUTCFullYear());
     const utcMonth = String(now.getUTCMonth() + 1).padStart(2, '0');
     assert.equal(
