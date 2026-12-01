@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #595 Draft adds exact override cross-spawn@7.1.0 and matching mobile lockfile tarball+SHA-512 integrity. OpsCore CI verify passed on intermediate code head 38ccaff860333247c731f2c5770c1f5af1059509, including mobile npm install, source verification, and both-scope custom dependency gate. Android Preview also succeeded on that head (artifact 15464379106, SHA-256 2cd30a81396f92588e22926bb02d15c496ef2a3128c0f9e301601e05017b1dd4). However Vercel source-verify failed on that same head because SBOM still represented 7.0.6; subsequent commits regenerated SBOM and inventory, but latest PR head 0a6763b5eb96abfb9b980d62173a9c51b8a2ac06 has not yet completed OpsCore CI/Vercel source-verify. Keep open until latest-head npm ci, audit, SBOM, Vercel source, Android and required acceptance all pass."
+      "evidence": "A dedicated remediation PR #596 was created from current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076, pinning cross-spawn to 7.1.0 via package.json override and updating the single lockfile entry with official npm SRI. Exact-head CI run 46604795732 was triggered; npm ci, both audit scopes, custom gate, mobile verification and Android preview are still pending final completion. Do not mark closed until checks prove lockfile installation and both audit scopes pass."
     },
     {
       "id": 8,
