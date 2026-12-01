@@ -711,3 +711,16 @@ The inventory was refreshed against current `main` = `c9b3a5cc21990997cfa89a1e86
 - #581 has one COMMENTED review on an earlier head; its plaintext scratch-file crash-recovery concern remains separately recorded in Section 15.
 
 This completes the **inventory collection** portion of Section 1 item #2. It does not complete the code-level deduplication, branch rebase, canonical selection, or independent merge review.
+
+
+## 25. Remediation PR refresh — final reviewed candidate
+
+The package-only PR #596 was closed unmerged after its first CI exposed the stale SBOM/license inventory dependency. The same isolated branch was completed with:
+- refreshed CycloneDX SBOM commit `08b797abd45c76cc3bb96c1045bae9ccc94335a4`;
+- refreshed third-party license inventory commit `5c76d2989e8f52de205876fe4f90e6bfb58418ed`;
+- a no-file-change CI trigger commit `485f7fa7cf569d41acdfe4307531c485226ac511`.
+
+A replacement Draft PR #599 now points to that exact final branch tip, with four changed files:
+`mobile/package.json`, `mobile/package-lock.json`, `docs/sbom/opscore-v0.11.62.cyclonedx.json`, and `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`.
+
+PR #599 exact-head checks have started (CodeQL queued at last poll). No exact-head result yet proves `npm ci`, both audit scopes, custom mobile gate or SBOM/license verification. Item #7 remains PARTIAL and the security blocker remains open until those checks finish successfully.
