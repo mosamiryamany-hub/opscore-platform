@@ -5,8 +5,6 @@ on:
     paths:
       - "install.sh"
       - "docs/self-hosted/**"
-      - "deploy/systemd/**"
-      - "tests/self-hosted-backup-schedule.test.sh"
       - "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md"
       - "deploy/systemd/**"
       - "tests/self-hosted-backup-schedule.test.sh"
@@ -30,6 +28,8 @@ on:
     paths:
       - "install.sh"
       - "docs/self-hosted/**"
+      - "deploy/systemd/**"
+      - "tests/self-hosted-backup-schedule.test.sh"
       - "tests/self-hosted-installer.test.sh"
       - "tests/self-hosted-restore-attachment-gate.test.sh"
       - "backend/docker-compose.self-hosted.yml"
