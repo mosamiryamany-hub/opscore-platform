@@ -14,14 +14,14 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is exactly four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c. The intervening merge inventory is #576, #577, #490, #580 and the 14 changed paths were mapped in BASELINE_REFRESH_2026-12-01.md. Full tags, all remote branches, and current release/artifact manifests remain outstanding."
+      "evidence": "Current main SHA c9b3a5cc21990997cfa89a1e8625bb0a1170d076; complete 1,082-entry tree, 76 PostgreSQL SQL files, 41 workflow YAML files, 218 test paths. All 38 currently open PRs compared to main with ahead/behind and merge-base. Full tags/releases and source-to-artifact inventory remain."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "Current open-PR set refreshed to 38 after closing superseded #553, #579, #595, #596, #597, #598, #599 and #600 and opening combined canonical #601. The 38 current heads were enumerated; #601 compares 8 ahead/0 behind current main and its latest checks are queued. Full branch-family and prior check/review inventory remains documented; no PR is approved for merge solely by inventory."
+      "evidence": "All 38 currently open PRs compared against current main; submitted-review inventory complete: 35 no reviews, 3 only COMMENTED, 0 APPROVED. Check-run conclusions and full patch-level canonical/duplicate decisions remain incomplete."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 carries the current-main HMAC-vs-detached-Sigstore correction from #600: HMAC attestation true, detached signature remains NOT_VERIFIED, with invalid cases false; targeted release-proof.test.js passed 18/18 on #600's isolated candidate. #600 closed unmerged after its code was carried into #601. Combined-head CI for #601 is pending; no detached Sigstore verification or production release execution is proven. Release-proof correction is now consolidated with mobile/SBOM remediation in Draft PR #601 (7 files, base current main, 8 ahead/0 behind). PR #598 and #600 are closed unmerged as superseded; PR #579 is also closed unmerged. PR #601's exact-head checks are queued; no independent review yet."
+      "evidence": "Canonical combined release-proof candidate is PR #601, current-main base, 8 ahead/0 behind, 7 changed files. Its mobile/SBOM/license files are byte-identical to prior PR #598 and release-proof implementation/tests byte-identical to #600. #598/#600/#579 closed as superseded. PR #601 has no review and its exact-head checks were queued; prior #598 checks cannot replace combined-head verification."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Mobile-only PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c39 now has complete principal CI acceptance: OpsCore CI, Vercel source/deploy, Vercel contract, full+production mobile audit gate (zero accepted/unaccepted), npm ci, SBOM/license verification, isolated PostgreSQL HTTP/RLS and deploy-bound PostgreSQL acceptance all SUCCESS. Android Preview succeeded with artifact 15465209614 (60,936,855 bytes; SHA-256 23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b). Self-hosted compose acceptance and production/preview Neon probes were SKIPPED; CodeQL aggregate neutral. Combined PR #601 now carries the fix with release-proof correction and requires its own exact-head CI. Keep PARTIAL because current main remains unchanged and PR #601 is unverified."
+      "evidence": "PR #601 includes cross-spawn@7.1.0 override, exact npm SRI lock entry, mobile runtime assertions and refreshed SBOM/license inventory. Prior PR #598 exact-head verify passed npm ci (479 packages, 0 vulnerabilities), mobile full/production audit gate (0 unaccepted findings), disposable PG18/RLS/HTTP and Vercel source verification; those exact same five file blobs are included in #601. However #601 combined head has not yet passed its own CI, and main still resolves vulnerable 7.0.6; no merge."
     },
     {
       "id": 8,
@@ -77,14 +77,14 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 carries the regenerated CycloneDX SBOM and third-party license inventory from PR #598, previously reconciled and passed by Vercel source-verify on the parent head. Combined-head CI is queued; no final current-main-tip inventory acceptance yet."
+      "evidence": "PR #601 includes the same independently reconciled CycloneDX SBOM and third-party license inventory previously validated in #598: 491 components, 245 dependency records/880 edges, 491 license records, 15 expressions, 2 unclassified; generation-result summary manifest remains unchanged and full release/provenance/artifact manifests still require refresh."
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "Source baseline, full 40-PR ancestry matrix, four merged-PR path deltas since historical ledger SHA, and selected CI evidence documented in WS-00 refresh. Complete 242-item evidence reconciliation and all PR reviews/check statuses remain."
+      "evidence": "WS-00 report now includes complete 38-PR ancestry comparison, submitted-review inventory, four merged-main commits since historical ledger SHA, current combined security candidate #601 and exact-head evidence boundaries. Full 242-item evidence reconciliation remains."
     },
     {
       "id": 12,
