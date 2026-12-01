@@ -1162,3 +1162,13 @@ PR #598 (mobile-only) was closed unmerged after its verified implementation and 
 - Mobile full/production audit gate reported zero unaccepted findings and SBOM/license verification passed.
 
 PR #601 is now the only open combined candidate. It has seven changed files and is based directly on current main. Its own exact-head checks remain queued at this poll; do not carry forward the parent's PASS labels as if they were #601 results.
+
+
+## 36. Updated Android and Vercel parent-scope evidence for PR #601
+
+The mobile/SBOM parent head `de546669842a84cdccd4ba27789895b64acc6c39` has now completed all previously pending relevant checks:
+- OpsCore CI run `46604949057`: SUCCESS.
+- Vercel run `46604949136`: SUCCESS, including source verification, deploy-bound PostgreSQL acceptance and `vercel-contract-verify`.
+- Android Preview run `46604949151`: SUCCESS; artifact ID `15465209614`, name `opscore-mobile-android-preview`, size 60,936,855 bytes, SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`, expiry 2026-12-15.
+
+The five mobile/SBOM/license file blobs are byte-identical in PR #601, so this evidence validates that unchanged sub-scope on the parent commit. It does **not** certify PR #601's combined head `d78d4c0...`; its own OpsCore/Vercel/Android workflows were still queued at the last poll. Production Neon/PITR probes and self-hosted Compose acceptance were skipped on the parent runs.
