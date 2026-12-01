@@ -59,3 +59,11 @@ Only Section 1 item #3 is CLOSED in the working snapshot. Items #5, #6, #7 and #
 ## Safety
 
 No merge, main write, Production mutation, Neon probe, AWS/provider operation, or buyer acceptance was performed. Main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`.
+
+## Latest exact-head refresh — PR #601 (2026-12-01 08:43Z)
+
+- Latest head `6ad435c0d6d659fb7a521a7d716de2dfa5ab7831`; 14 ahead / 0 behind current main; 10 changed files; Draft; no reviews.
+- Exact-head runs: OpsCore CI `46609470366` QUEUED; Android Preview `46609470400` QUEUED; Vercel `46609470222` PENDING; release-inventory preview `46609470286` PENDING.
+- Previous head `b1c9bd3...` release-inventory run `46609338858` cancelled after PR advancement; no result from that run is treated as PASS.
+- Direct package/lockfile inspection: current main resolves `cross-spawn@7.0.6`; PR #601 resolves `7.1.0` and adds an exact override. Fix remains PR-only.
+- No independent review, no exact-head PASS, no release artifact, and no Android artifact yet. Self-hosted Compose remains skipped. Section 1 remains IN PROGRESS.
