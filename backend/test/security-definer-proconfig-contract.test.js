@@ -149,6 +149,8 @@ test('live catalog test uses stable type-only signatures and checks owner-aware 
     'argument names must not enter catalog identity comparisons');
   assert.match(live, /acldefault\('f', p\.proowner\)/,
     'NULL proacl must be interpreted using PostgreSQL function default ACLs');
+  assert.doesNotMatch(live, /COALESCE\(p\.proacl,\s*ARRAY\[\]/,
+    'live PUBLIC checks must not treat a NULL proacl as an empty ACL');
   assert.match(live, /has_function_privilege/,
     'live test must check effective privileges including role membership');
   assert.match(live, /row\.grantee === row\.owner/,
