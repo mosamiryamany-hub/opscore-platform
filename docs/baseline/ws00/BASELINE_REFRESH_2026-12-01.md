@@ -1256,3 +1256,20 @@ Neither branch should be merged wholesale yet. The canonical implementation shou
 4. a final timing contract that distinguishes clone materialization RTO from full verification/probe duration.
 
 **Disposition:** no canonical winner yet; #563 is the better base for lifecycle/timing instrumentation, while #562 contributes stronger pre-delete validation. Keep both Draft and consolidate only after current-main rebase and exact-head tests. No Production PITR run, branch creation, or Production mutation was performed in this review.
+
+
+## 37. Accessibility branch-family review — #522 vs #568
+
+The branches share four modified runtime files:
+- `backend/web/contact-center.html`
+- `backend/web/control-rooms.html`
+- `backend/web/fabric-core.js`
+- `backend/web/verify/database.html`
+
+Distinct contributions:
+- **#522** adds `.github/workflows/ui-accessibility-acceptance.yml`, a Playwright + axe browser workflow, responsive viewport overflow checks, RTL desktop validation and screenshot/report artifact upload. Its axe scan covers WCAG 2.0 A/AA, WCAG 2.1 A/AA and WCAG 2.2 AA, blocking critical/serious findings.
+- **#568** adds `ui-browser-audit.js` and policy tests. It adds an explicit keyboard-first-focus/skip-link check, blocking axe impact policy, accessible-name assertions for control-room buttons and command palette, and a WCAG AA contrast-ratio test for the database security link.
+
+Both have successful recorded checks (13/19 on #522 and 11/16 on #568; remaining checks are skipped) and no submitted reviews. #522 is 13 ahead / 2 behind current main; #568 is 5 ahead / 7 behind. Their shared HTML/CSS/JS diffs are not identical.
+
+**Disposition:** consolidate rather than choose one wholesale. Use #522 as the nearer-current-main workflow base, preserve #568's explicit keyboard/accessible-name/contrast policy tests and browser assertions, and wire one canonical browser audit script into the workflow so the tested script is the script actually executed. Reconcile shared UI-file edits manually, then rerun exact-head browser/axe acceptance. Do not treat current passing check counts as proof that both browser audit scripts ran.
