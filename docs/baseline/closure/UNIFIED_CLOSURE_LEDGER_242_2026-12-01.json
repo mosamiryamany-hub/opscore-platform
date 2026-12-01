@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #595 Draft latest head 0a6763b5eb96abfb9b980d62173a9c51b8a2ac06 includes cross-spawn@7.1.0 override + lock, regenerated CycloneDX SBOM and refreshed license inventory. On earlier code-only head 38ccaff860333247c731f2c5770c1f5af1059509, OpsCore verify passed and mobile npm ci + full/production custom audit gate passed with 0 unaccepted findings. The first Vercel source-verify correctly failed because the SBOM serial and license inventory still described 7.0.6; both files have now been regenerated and reconciled against the new lockfiles (491 components, 245 dependency edges, 491 license records, 15 expressions, 2 unclassified). CI on latest head is not yet complete; no latest-head SBOM verify pass yet. PR remains Draft/unmerged; current main remains on 7.0.6."
+      "evidence": "PR #595 Draft adds exact override cross-spawn@7.1.0 and matching mobile lockfile tarball+SHA-512 integrity. OpsCore CI verify passed on intermediate code head 38ccaff860333247c731f2c5770c1f5af1059509, including mobile npm install, source verification, and both-scope custom dependency gate. Android Preview also succeeded on that head (artifact 15464379106, SHA-256 2cd30a81396f92588e22926bb02d15c496ef2a3128c0f9e301601e05017b1dd4). However Vercel source-verify failed on that same head because SBOM still represented 7.0.6; subsequent commits regenerated SBOM and inventory, but latest PR head 0a6763b5eb96abfb9b980d62173a9c51b8a2ac06 has not yet completed OpsCore CI/Vercel source-verify. Keep open until latest-head npm ci, audit, SBOM, Vercel source, Android and required acceptance all pass."
     },
     {
       "id": 8,
