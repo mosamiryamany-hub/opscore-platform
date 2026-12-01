@@ -5,7 +5,7 @@
 - Repository: `mosamiryamany-hub/opscore-platform`
 - Current `main`: `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` (unchanged)
 - Current open PR count: **38**.
-- All current PR heads have been enumerated. The historical ancestry and branch-family analysis is retained in `BASELINE_REFRESH_2026-12-01.md`; this snapshot supersedes earlier 40/41/39-PR counts.
+- All current PR heads have been enumerated. The historical ancestry and branch-family analysis is retained in `BASELINE_REFRESH_2026-12-01.md`; branch/tag/release facts are in `WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md`. This snapshot supersedes earlier 40/41/39-PR counts.
 - Superseded candidate PRs #553, #579, #595, #596, #597, #598, #599 and #600 are closed unmerged. **PR #601 is the combined current-main candidate** for mobile dependency remediation, SBOM/license inventory and release-proof semantics.
 
 ## Canonical candidate PR #601 — combined mobile, SBOM and release-proof correction
