@@ -61,6 +61,24 @@ async function syncCompletedArtifact(filePath) {
   try { await directory.sync(); } finally { await directory.close(); }
 }
 
+function buildBundlePackEnvironment(env = process.env) {
+  // The bundle builder only needs the encryption key and attachment/storage
+  // paths. Never forward S3/AWS credentials or unrelated service secrets to
+  // this child process; only the outer wrapper performs remote transport.
+  const allowed = [
+    'OPSC_BACKUP_ENCRYPTION_KEY',
+    'OPSC_BACKUP_MAX_TOTAL_BYTES',
+    'OPSC_BACKUP_TMP_DIR',
+    'OPSC_FILES_VOLUME_ROOT',
+    'OPSC_REPOSITORY_PATH'
+  ];
+  const result = {};
+  for (const name of ['PATH', 'HOME', 'TMPDIR', 'TEMP', 'TMP', 'NODE_ENV', 'TZ', ...allowed]) {
+    if (env[name] !== undefined) result[name] = String(env[name]);
+  }
+  return result;
+}
+
 function parsePackSummary(stderr) {
   const lines = String(stderr || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   for (let index = lines.length - 1; index >= 0; index -= 1) {
@@ -94,7 +112,7 @@ function runBundlePack(outputFile, env = process.env, input = process.stdin) {
 
     try {
       child = spawn(process.execPath, [BUNDLE_SCRIPT, 'pack', '-', '-'], {
-        env,
+        env: buildBundlePackEnvironment(env),
         stdio: ['pipe', 'pipe', 'pipe'],
         windowsHide: true
       });
@@ -236,6 +254,7 @@ if (require.main === module) {
 module.exports = {
   BUNDLE_SCHEMA,
   OFFHOST_CONFIG_KEYS,
+  buildBundlePackEnvironment,
   resolveArtifactName,
   syncCompletedArtifact,
   hasOffhostConfiguration,
