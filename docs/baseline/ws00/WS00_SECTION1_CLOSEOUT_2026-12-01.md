@@ -105,3 +105,8 @@ The detailed code/ancestry/check/review assessment is recorded in `WS00_PR_FAMIL
 Key evidence boundary: #585 and #593 both pass a loopback `rclone serve s3` protocol test, but their logs explicitly say `LOCAL_S3_PROTOCOL_ONLY`; #593 additionally says Object Lock and bucket versioning are NOT_TESTED. Do not treat these as external provider qualification. #587 fails on a stale cosign-installer SHA assertion; #589/#591/#592 fail SBOM-to-lockfile matching after mobile dependency bumps; #491's commercial PostgreSQL HTTP test timed out while isolated PostgreSQL acceptance passed and Production PITR/Neon Preview were skipped.
 
 The live inventory has 37 open PRs and 575 branch refs. There are no approvals or changes-requested reviews; only #581, #510 and #491 have COMMENTED reviews. The current #601 head is `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc`, with its exact-head checks still pending/queued. PR #604 remains Draft and docs-only but has a long inherited commit ancestry; it must not be merged as-is. Section 1 remains IN PROGRESS.
+
+
+## Latest #601 release-preview triage — 2026-12-01 09:04Z
+
+The first exact-head preview on `4c7469d...` generated the package and unsigned digest statement but failed at checksum-line verification because the workflow used a double-escaped newline regex. The package generator emits real newline-separated SHA-256 lines. PR #601 corrected the parser and added a regression test on head `7fd75a8edbdaa12d315b055252b7409a33f8e109`. The rerun is pending/queued; do not mark the candidate green until the new head's preview, CI, Android and Vercel checks finish and the uploaded artifact is inspected.
