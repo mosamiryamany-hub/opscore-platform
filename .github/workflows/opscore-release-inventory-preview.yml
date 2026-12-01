@@ -1,0 +1,172 @@
+name: OpsCore PR release-inventory preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
+      - 'backend/src/**'
+      - 'backend/sql/**'
+      - 'backend/scripts/**'
+      - 'mobile/package.json'
+      - 'mobile/package-lock.json'
+      - 'mobile/scripts/**'
+      - 'scripts/**'
+      - 'docs/sbom/**'
+      - 'docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json'
+      - '.github/workflows/opscore-release-inventory-preview.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opscore-release-inventory-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build-preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            mobile/package-lock.json
+
+      - name: Install backend dependencies from lockfile
+        working-directory: backend
+        run: npm ci --ignore-scripts
+
+      - name: Install mobile dependencies from lockfile
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+
+      - name: Regenerate full and production mobile dependency audits
+        working-directory: mobile
+        run: node scripts/audit-gate.js
+
+      - name: Regenerate root runtime dependency audit
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > root-dependency-audit.json
+          audit_status=$?
+          set -e
+          if [ "$audit_status" -gt 1 ]; then
+            echo "ROOT_NPM_AUDIT_EXECUTION_FAILED status=$audit_status"
+            exit "$audit_status"
+          fi
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('root-dependency-audit.json', 'utf8'));
+          const v = report.metadata && report.metadata.vulnerabilities;
+          if (!v || typeof v.total !== 'number') throw new Error('ROOT_AUDIT_REPORT_INCOMPLETE');
+          console.log('ROOT_AUDIT_SUMMARY=' + JSON.stringify(v));
+          if ((v.high || 0) > 0 || (v.critical || 0) > 0) process.exit(1);
+          NODE
+
+      - name: Run backend release regression suite on exact PR head
+        working-directory: backend
+        env:
+          OPSC_RELEASE_TEST_CONCURRENCY: '4'
+        run: node scripts/release-test-runner.js
+
+      - name: Regenerate source-derived API and OpenAPI inventories
+        run: |
+          node backend/scripts/api-inventory.js
+          node backend/scripts/sync-openapi-inventory.js
+
+      - name: Run mobile release preflight and verification
+        working-directory: mobile
+        run: |
+          node scripts/release-preflight.js
+          npm run verify
+
+      - name: Build unsigned, non-distributable release inventory preview
+        env:
+          CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          CI_JOB_NAME: pull-request-inventory-preview
+        run: node scripts/package-release.js "${{ runner.temp }}/OpsCore-release-preview.zip"
+
+      - name: Verify preview archive metadata and non-release status
+        env:
+          PREVIEW_ZIP: ${{ runner.temp }}/OpsCore-release-preview.zip
+          EXTRACT_ROOT: ${{ runner.temp }}/opscore-release-preview-extracted
+        run: |
+          set -euo pipefail
+          test -s "$PREVIEW_ZIP"
+          unzip -tq "$PREVIEW_ZIP"
+          mkdir -p "$EXTRACT_ROOT"
+          unzip -q "$PREVIEW_ZIP" -d "$EXTRACT_ROOT"
+          package_root="$(find "$EXTRACT_ROOT" -mindepth 1 -maxdepth 1 -type d -name 'OpsCore-FIELD-INTEGRATED-v*' -print -quit)"
+          test -n "$package_root"
+          node - "$package_root" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = process.argv[2];
+          const manifest = JSON.parse(fs.readFileSync(path.join(root, 'INTEGRATED_PACKAGE_MANIFEST.json'), 'utf8'));
+          const statement = JSON.parse(fs.readFileSync(path.join(root, 'docs/release/COMMERCIAL_RELEASE_STATEMENT.json'), 'utf8'));
+          const sums = fs.readFileSync(path.join(root, 'INTEGRATED_SHA256SUMS.txt'), 'utf8').trim().split(/\r?\n/);
+          if (!Array.isArray(manifest.files) || manifest.files.length === 0) throw new Error('PREVIEW_INTEGRATED_MANIFEST_EMPTY');
+          if (sums.length !== manifest.files.length) throw new Error('PREVIEW_CHECKSUM_COUNT_MISMATCH');
+          if (statement.commercialClosure !== 'NOT_ATTESTED') throw new Error('PREVIEW_MUST_NOT_CLAIM_COMMERCIAL_CLOSURE');
+          if (statement.distributionAuthorized !== false || statement.productionCertification !== false) throw new Error('PREVIEW_MUST_NOT_AUTHORIZE_DISTRIBUTION_OR_PRODUCTION');
+          if (statement.sourceCommit !== process.env.CI_COMMIT_SHA) throw new Error('PREVIEW_SOURCE_COMMIT_MISMATCH');
+          console.log('RELEASE_INVENTORY_PREVIEW=' + JSON.stringify({
+            version: manifest.version,
+            mobileVersion: manifest.mobileVersion,
+            generatedAt: manifest.generatedAt,
+            fileCount: manifest.files.length,
+            checksumCount: sums.length,
+            sourceCommit: statement.sourceCommit,
+            commercialClosure: statement.commercialClosure,
+            distributionAuthorized: statement.distributionAuthorized,
+            productionCertification: statement.productionCertification
+          }));
+          NODE
+          sha256sum "$PREVIEW_ZIP"
+
+      - name: Collect exact-head inventory evidence
+        env:
+          PREVIEW_ZIP: ${{ runner.temp }}/OpsCore-release-preview.zip
+          EXTRACT_ROOT: ${{ runner.temp }}/opscore-release-preview-extracted
+        run: |
+          set -euo pipefail
+          package_root="$(find "$EXTRACT_ROOT" -mindepth 1 -maxdepth 1 -type d -name 'OpsCore-FIELD-INTEGRATED-v*' -print -quit)"
+          mkdir -p "$RUNNER_TEMP/release-inventory"
+          cp "$PREVIEW_ZIP" "$RUNNER_TEMP/release-inventory/"
+          cp "$package_root/INTEGRATED_PACKAGE_MANIFEST.json" "$RUNNER_TEMP/release-inventory/"
+          cp "$package_root/INTEGRATED_SHA256SUMS.txt" "$RUNNER_TEMP/release-inventory/"
+          cp "$package_root/backend/SALES_PACKAGE_MANIFEST.json" "$RUNNER_TEMP/release-inventory/"
+          cp "$package_root/backend/RELEASE_FILE_SHA256SUMS.txt" "$RUNNER_TEMP/release-inventory/"
+          cp "$package_root/backend/RELEASE_COMPONENT_SHA256SUMS.txt" "$RUNNER_TEMP/release-inventory/"
+          cp "$package_root/docs/release/COMMERCIAL_RELEASE_STATEMENT.json" "$RUNNER_TEMP/release-inventory/"
+          cp mobile/mobile-dependency-audit-full.json "$RUNNER_TEMP/release-inventory/"
+          cp mobile/mobile-dependency-audit.json "$RUNNER_TEMP/release-inventory/"
+          cp mobile/mobile-audit-gate-result.json "$RUNNER_TEMP/release-inventory/"
+          cp root-dependency-audit.json "$RUNNER_TEMP/release-inventory/"
+          cp docs/sbom/opscore-v*.cyclonedx.json "$RUNNER_TEMP/release-inventory/"
+          cp docs/sbom/SBOM_GENERATION_RESULT.json "$RUNNER_TEMP/release-inventory/"
+          cp docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json "$RUNNER_TEMP/release-inventory/"
+
+      - name: Upload exact-head release inventory preview (unsigned, not for distribution)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-release-inventory-preview-pr-${{ github.event.pull_request.number }}
+          path: ${{ runner.temp }}/release-inventory/
+          if-no-files-found: error
+          retention-days: 7
