@@ -599,12 +599,13 @@ This completes the **ancestry measurement** part of Section 1 item #2. It does n
 
 ## 26. Complete open-PR ancestry comparison against current main
 
-All **40 currently open PRs** were compared against the same current-main SHA `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. "Ahead/behind" below is measured against current main, not necessarily against each PR's declared base branch. For stacked PRs, this cumulative count includes inherited branch history and must not be interpreted as unique work introduced by that PR.
+All **41 currently open PRs** were compared against the same current-main SHA `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. "Ahead/behind" below is measured against current main, not necessarily against each PR's declared base branch. For stacked PRs, this cumulative count includes inherited branch history and must not be interpreted as unique work introduced by that PR.
 
 | PR | Declared base | Relationship to main | Ahead | Behind | Merge base |
 |---:|---|---|---:|---:|---|
+| #600 | main | ahead | 2 | 0 | `c9b3a5cc` |
 | #598 | main | ahead | 6 | 0 | `c9b3a5cc` |
-| #594 | main | ahead | 40 | 0 | `c9b3a5cc` |
+| #594 | main | ahead | 56 | 0 | `c9b3a5cc` |
 | #593 | #586 branch | ahead | 202 | 0 | `c9b3a5cc` |
 | #592 | main | ahead | 1 | 0 | `c9b3a5cc` |
 | #591 | main | ahead | 1 | 0 | `c9b3a5cc` |
@@ -646,7 +647,7 @@ All **40 currently open PRs** were compared against the same current-main SHA `c
 
 ### What the complete ancestry scan establishes
 
-- 13 PRs are ahead-only relative to main; 27 are diverged. None of this is a merge approval.
+- 14 PRs are ahead-only relative to main; 27 are diverged. None of this is a merge approval.
 - The GIS/Digital Twin chain (#498/#499/#503/#505/#508/#509/#510/#513) shares the old merge base `3cc84f92` and is 41 commits behind current main; cumulative ahead counts are very large. This family requires a deliberate rebase/rebuild strategy, not sequential blind merges.
 - #566 and #567 are both broad diverged i18n branches from the same old base; #567 is 109 ahead/7 behind with 48 changed files, #566 is 100 ahead/7 behind with 44 changed files. Treat them as competing alternatives.
 - #562/#563 remain competing PITR branches, each diverged from current main and touching the same collector/test path.
@@ -1073,3 +1074,16 @@ PR #513's entire three-file changed set is byte-identical to current main. It is
 - No Production GIS/PITR probe or deployment was executed as part of this source review.
 
 **Disposition:** do not merge the GIS stack wholesale. Retain current-main migrations 073–076 as canonical. Any remaining GIS UI/API/browser acceptance work must be decomposed into small current-main-based PRs, with migration 075's current-main owner ordering preserved and full exact-head PostgreSQL 18/browser acceptance rerun.
+
+
+## 32. Newly opened PR #600 — release attestation vs detached Sigstore
+
+The open-PR inventory has grown to **41** after PR #600 was opened. It was separately compared to current main:
+- PR #600 `fix/release-attestation-hmac-vs-sigstore-20261201`, head `901f744a...`, ahead 2 / behind 0, merge base current main `c9b3a5cc...`.
+- It changes only `backend/src/release-proof.js` and `backend/test/release-proof.test.js`.
+- Its patch is functionally identical to the older PR #579 patch, but #600 is based on current main while #579 is diverged (4 ahead / 1 behind, merge base `dae046f7...`). #600 is the cleaner canonical candidate; do not merge both.
+- The change correctly distinguishes HMAC archive-attestation verification from detached Sigstore verification: HMAC success sets `attestationVerified=true`, but `signatureVerified=false` and explicitly reports `DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED`. Negative paths explicitly return false flags.
+- PR #600's Vercel source-verify failed because the mobile full/production audit gate still finds `cross-spawn <- GHSA-ghv9-86vm-4v8m` on its unstacked main base. Its dedicated verify job was still in progress at the last poll. This is not evidence that the release-proof code itself failed its tests.
+- No production detached Sigstore verification is implemented by this PR; it makes the result more conservative, not more complete.
+
+This PR adds a further release-provenance branch family to Section 1 item #6. Keep item #6 PARTIAL pending its exact-head verify results and canonical/duplicate decision for #579/#600.
