@@ -138,8 +138,9 @@ export default function App(){const[auth,setAuth]=useState(null),[me,setMe]=useS
     try {
       const origin = parseServerInviteLink(url);
       const existingAuth = await loadAuth();
+      let remoteRevoked = !existingAuth;
       if (existingAuth) {
-        try { await api.logout(); } catch {}
+        try { await api.logout(); remoteRevoked = true; } catch {}
       }
       const cleared = await clearAuth();
       if (!cleared) {
@@ -155,7 +156,7 @@ export default function App(){const[auth,setAuth]=useState(null),[me,setMe]=useS
         setSelectedAppt(null);
         setScreen('mission');
       }
-      Alert.alert('Server configured', `${origin} is saved securely on this device. Sign in again to connect to this server.`);
+      Alert.alert('Server configured', `${origin} is saved securely on this device. Sign in again to connect to this server.${existingAuth && !remoteRevoked ? ' The previous server did not confirm session revocation; revoke that session from its security console.' : ''}`);
     } catch (e) {
       if (mounted) Alert.alert('Server invitation rejected', e.message || 'SERVER_INVITE_INVALID');
     }
