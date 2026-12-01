@@ -222,11 +222,13 @@ printf '%s\n' '{"status":"PASS","offHostBackup":{"status":"NOT_CONFIGURED"}}'
 FAKE
 sudo chmod 755 "$SYSTEMD_ROOT/install.sh"
 sudo rm -rf /tmp/opscore-dr-concurrency-state
-sudo env OPSCORE_ROOT="$SYSTEMD_ROOT" OPSC_BACKUP_STATE_DIR=/tmp/opscore-dr-concurrency-state OPSC_BACKUP_LOCK_FILE=/tmp/opscore-dr-concurrency.lock bash "$ROOT/backend/scripts/self-hosted-scheduled-backup.sh" > "$TMP/flock-1.log" 2>&1 & p1=$!
+sudo env OPSCORE_ROOT="$SYSTEMD_ROOT" OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=false OPSC_BACKUP_STATE_DIR=/tmp/opscore-dr-concurrency-state OPSC_BACKUP_LOCK_FILE=/tmp/opscore-dr-concurrency.lock bash "$ROOT/backend/scripts/self-hosted-scheduled-backup.sh" > "$TMP/flock-1.log" 2>&1 & p1=$!
 sleep .3
 rc2=0
-sudo env OPSCORE_ROOT="$SYSTEMD_ROOT" OPSC_BACKUP_STATE_DIR=/tmp/opscore-dr-concurrency-state OPSC_BACKUP_LOCK_FILE=/tmp/opscore-dr-concurrency.lock bash "$ROOT/backend/scripts/self-hosted-scheduled-backup.sh" > "$TMP/flock-2.log" 2>&1 || rc2=$?
-wait "$p1"
+sudo env OPSCORE_ROOT="$SYSTEMD_ROOT" OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=false OPSC_BACKUP_STATE_DIR=/tmp/opscore-dr-concurrency-state OPSC_BACKUP_LOCK_FILE=/tmp/opscore-dr-concurrency.lock bash "$ROOT/backend/scripts/self-hosted-scheduled-backup.sh" > "$TMP/flock-2.log" 2>&1 || rc2=$?
+rc1=0
+wait "$p1" || rc1=$?
+[ "$rc1" -eq 0 ] || { cat "$TMP/flock-1.log" >&2; fail "primary flock runner failed with exit $rc1"; }
 [ "$rc2" -eq 75 ] || fail "flock did not reject the concurrent runner"
 pass "real systemd service, checkpoint retention, watchdog alert and flock concurrency"
 printf 'DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS\n'
