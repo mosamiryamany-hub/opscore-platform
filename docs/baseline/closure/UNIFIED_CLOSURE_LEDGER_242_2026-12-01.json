@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #598 Draft latest head de546669842a84cdccd4ba27789895b64acc6c39 contains cross-spawn@7.1.0 override, lockfile integrity, SBOM and license inventory regenerated, and mobile verify runtime guard. Earlier code-only head 38ccaff860333247c731f2c5770c1f5af1059509 passed OpsCore verify and mobile audit gate (full and production 0 unaccepted); its Vercel source verify correctly failed due stale SBOM. Latest PR #598 CI is queued/in progress; current main remains on 7.0.6 until merge."
+      "evidence": "Dedicated security remediation PR #599 (superseding closed unmerged #596) is based on current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076, with cross-spawn pinned to 7.1.0 in package.json override and lockfile. CycloneDX SBOM and third-party license inventory have been refreshed on the same branch; inventory remains explicitly not legal clearance. Exact-head CI on 485f7fa7cf569d41acdfe4307531c485226ac511 is queued/in progress; npm ci, both audit scopes, custom gate, verify-sbom and Android preview require final successful results before closure."
     },
     {
       "id": 8,
