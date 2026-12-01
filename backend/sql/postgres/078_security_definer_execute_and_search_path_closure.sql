@@ -42,9 +42,11 @@ BEGIN
            n.nspname AS schema_name,
            p.proname AS function_name,
            pg_catalog.oidvectortypes(p.proargtypes) AS arg_types,
-           p.proacl AS function_acl
+           p.proacl AS function_acl,
+           owner_role.rolname AS owner_role
       FROM pg_catalog.pg_proc p
       JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+      JOIN pg_catalog.pg_roles owner_role ON owner_role.oid = p.proowner
      WHERE p.prosecdef = true
        AND n.nspname IN ('public', 'opscore_security')
      ORDER BY n.nspname, p.proname
@@ -90,12 +92,17 @@ BEGIN
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', fn_signature);
 
     -- 3. Strip EXECUTE from every opscore_* role that is not on this row's allowlist.
+    --    The function owner is never stripped: a SECURITY DEFINER body runs with the
+    --    owner's privileges, so the owner is the execution context of nested calls
+    --    (075 calls the verifier as opscore_auth_definer). CI proved that stripping the
+    --    owner fails closed with "permission denied for function ...".
     --    History check: 023/043/056/057/063/071/075/077 granted these functions to no
     --    other application role, so nothing loses access it previously held.
     FOR role_name IN
       SELECT r.rolname
         FROM pg_catalog.pg_roles r
        WHERE r.rolname LIKE 'opscore\_%'
+         AND r.rolname <> fn.owner_role
          AND NOT (r.rolname = ANY (entry.allowed_roles))
        ORDER BY r.rolname
     LOOP
@@ -152,7 +159,9 @@ BEGIN
 
     FOREACH role_name IN ARRAY exec_holders
     LOOP
-      IF role_name LIKE 'opscore\_%' AND NOT (role_name = ANY (entry.allowed_roles)) THEN
+      IF role_name LIKE 'opscore\_%'
+         AND role_name <> fn.owner_role
+         AND NOT (role_name = ANY (entry.allowed_roles)) THEN
         RAISE EXCEPTION 'OPSC_DEFINER_GRANT_OUTSIDE_ALLOWLIST: % holds EXECUTE on %', role_name, fn_signature;
       END IF;
     END LOOP;

@@ -60,11 +60,9 @@ test('every allowlisted search_path is catalog-first and pg_temp-last', () => {
     const label = `${row.schema}.${row.fn}`;
     assert.equal(row.searchPath[0], 'pg_catalog', `${label} must resolve catalogs first`);
     assert.equal(row.searchPath.at(-1), 'pg_temp', `${label} must place pg_temp last`);
-    const indexOfPublic = row.searchPath.indexOf('public');
-    const indexOfTemp = row.searchPath.indexOf('pg_temp');
-    if (indexOfPublic !== -1) {
-      assert.ok(indexOfPublic < indexOfTemp, `${label} must not let pg_temp shadow public`);
-      assert.ok(indexOfPublic > 0, `${label} must not let public shadow pg_catalog`);
+    const publicIndex = row.searchPath.indexOf('public');
+    if (publicIndex !== -1) {
+      assert.ok(publicIndex > 0 && publicIndex < row.searchPath.length - 1, `${label} places public out of order`);
     }
   }
 });
@@ -111,11 +109,21 @@ test('no blanket grant survives and every grant is role-scoped', () => {
   }
 });
 
-test('privileged definer helpers stay off the runtime allowlist of the password endpoints', () => {
+test('privileged definer helpers stay off roles that never call them', () => {
   const reset = byFn.get('public.opscore_create_password_reset_token');
   assert.equal(reset.roles.includes('opscore_worker'), false, 'workers must not mint password reset tokens');
-  const workerOnly = byFn.get('opscore_security.verified_rls_context');
-  // The 075 definer body executes the verifier as its owner, so the owner must stay allowlisted.
-  assert.deepEqual(workerOnly.roles, ['opscore_runtime', 'opscore_worker']);
-  assert.equal(workerOnly.roles.includes('opscore_app'), false, 'the legacy app role keeps no verifier access');
+
+  const verifier = byFn.get('opscore_security.verified_rls_context');
+  assert.deepEqual(verifier.roles, ['opscore_runtime', 'opscore_worker', 'opscore_auth_definer'],
+    'the 075 definer body executes the verifier as its owner, so the owner stays allowlisted');
+  assert.equal(verifier.roles.includes('opscore_app'), false, 'the legacy app role keeps no verifier access');
+});
+
+test('the migration never revokes from the function owner', () => {
+  // SECURITY DEFINER bodies execute with the owner's privileges; stripping the owner
+  // fails closed at runtime with "permission denied for function ...".
+  assert.match(sql, /r\.rolname <> fn\.owner_role/, 'strip loop must skip the owner');
+  assert.match(sql, /role_name <> fn\.owner_role/, 'allowlist audit must skip the owner');
+  assert.match(sql, /JOIN pg_catalog\.pg_roles owner_role ON owner_role\.oid = p\.proowner/,
+    'owner must be resolved from pg_proc.proowner');
 });
