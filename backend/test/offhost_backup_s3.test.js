@@ -253,7 +253,7 @@ test('object-lock readback rejects wrong mode and insufficient retention', () =>
   );
 });
 
-test('real external upload flow verifies versioning, lock metadata, then full remote byte readback', async () => {
+test('external upload readback path follows injected UTC year/month instead of runner wall clock', async () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-offhost-unit-'));
   const artifact = path.join(workspace, 'opscore-unit.pgdump.aesgcm');
   const bytes = Buffer.from('encrypted-artifact-content-for-offhost-unit-test');
