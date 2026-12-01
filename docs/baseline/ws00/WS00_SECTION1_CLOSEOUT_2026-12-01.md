@@ -86,3 +86,8 @@ The original historical ledger on main remains unchanged. This working snapshot 
 ## 6. Safety boundary
 
 No PR was merged. No write was made to main. No Production, Neon, Vercel, AWS or external buyer environment was mutated. No production PITR probe or buyer acceptance was claimed.
+
+
+### Branch inventory timestamp clarification
+
+The CSV is a point-in-time branch-ref snapshot generated immediately before the documentation PRs #594 and #603 were closed and replaced by #604. Its `open_pr_numbers` column therefore records the open-PR IDs at capture time (including #594/#603), not a live pointer after supersession. The snapshot still records the same branch refs and head SHAs at that capture time. PR #604 is the successor documentation PR on the same branch; do not interpret the CSV's historical PR-number column as current after the replacement.
