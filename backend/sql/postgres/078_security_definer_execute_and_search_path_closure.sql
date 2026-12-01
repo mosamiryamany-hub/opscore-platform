@@ -2,22 +2,26 @@
 -- per-function, per-role EXECUTE allowlist instead of a blanket grant.
 --
 -- Idempotent. Creates no new DEFINER surface. Fail-closed on unclassified functions.
--- Every expectation below is derived from the migration that created the function;
--- no gate or contract is relaxed here.
+-- Every expectation is the one the creating migration declared; no gate is relaxed.
 --
 --  063/066  opscore_security.verified_tenant_context()      -> pg_catalog, opscore_security, pg_temp
 --  071      opscore_security.verified_rls_context()         -> pg_catalog, opscore_security, pg_temp
 --  075      opscore_security.spatial_features_in_viewport() -> pg_catalog, public, opscore_security, pg_temp
---                                                              + row_security = off (PostGIS lives in public)
+--                                                              + row_security = off
+--                                                              (body resolves public.ST_MakeEnvelope /
+--                                                               public.ST_Intersects, geometry is public)
 --  043/064/071 public.opscore_is_privileged()               -> pg_catalog, public, pg_temp
 --  058      public auth plane (9 functions)                 -> pg_catalog, public, pg_temp
 --  057      public.opscore_attest_migration_056(text)       -> pg_catalog, public, pg_temp + row_security = off
 --
--- Roles come from real callers only:
---  opscore_runtime      tenant HTTP / RLS policies / spatial viewport / auth plane (056)
---  opscore_worker       webhook + sync workers (077)
---  opscore_auth_definer SECURITY DEFINER helper trio (071 section 354)
---  opscore_app          legacy auth plane grants (023/036/043/045/052); absent in new installs
+-- Roles come from real callers only (023/035/036/043/052/056/057/063/071/075/077):
+--  opscore_runtime      tenant HTTP + RLS policies + spatial viewport + auth plane (056)
+--  opscore_worker       webhook / sync workers (077)
+--  opscore_app          legacy auth-plane grants (023/036/043/045/052); absent in new installs
+--
+-- Signature text is built with pg_catalog.oidvectortypes(proargtypes) — argument TYPES only.
+-- pg_get_function_identity_arguments() can carry argument names on PostgreSQL 18 and is
+-- therefore unusable inside ALTER/REVOKE/GRANT statements.
 
 DO $migration$
 DECLARE
@@ -27,24 +31,24 @@ DECLARE
   role_exists boolean;
   exec_holders text[];
   pinned text;
+  fn_signature text;
   classified integer := 0;
   unclassified integer := 0;
 BEGIN
   FOR fn IN
-    SELECT n.nspname AS schema_name,
+    SELECT p.oid AS function_oid,
+           n.nspname AS schema_name,
            p.proname AS function_name,
-           pg_catalog.pg_get_function_identity_arguments(p.oid) AS args,
-           COALESCE((
-             SELECT array_agg(cfg ORDER BY cfg)
-               FROM pg_catalog.unnest(COALESCE(p.proconfig, ARRAY[]::text[])) AS cfg
-              WHERE cfg LIKE 'search_path=%'
-           ), ARRAY[]::text[]) AS search_path_config
+           pg_catalog.oidvectortypes(p.proargtypes) AS arg_types,
+           p.proacl AS function_acl
       FROM pg_catalog.pg_proc p
       JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
      WHERE p.prosecdef = true
        AND n.nspname IN ('public', 'opscore_security')
      ORDER BY n.nspname, p.proname
   LOOP
+    fn_signature := format('%I.%I(%s)', fn.schema_name, fn.function_name, fn.arg_types);
+
     SELECT a.schema_name, a.function_name, a.expected_search_path, a.allowed_roles, a.row_security_off
       INTO entry
       FROM (VALUES
@@ -68,102 +72,86 @@ BEGIN
 
     IF NOT FOUND THEN
       unclassified := unclassified + 1;
-      EXECUTE format('REVOKE ALL ON FUNCTION %I.%I(%s) FROM PUBLIC',
-                     fn.schema_name, fn.function_name, fn.args);
-      RAISE WARNING 'OPSC_DEFINER_FUNCTION_UNCLASSIFIED: %.%(%) — PUBLIC execute revoked, no runtime grant issued',
-                    fn.schema_name, fn.function_name, fn.args;
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', fn_signature);
+      RAISE WARNING 'OPSC_DEFINER_FUNCTION_UNCLASSIFIED: % — PUBLIC execute revoked, no grant issued', fn_signature;
       CONTINUE;
     END IF;
     classified := classified + 1;
 
-    -- 1. Pin search_path to the exact contract of the creating migration.
-    EXECUTE format('ALTER FUNCTION %I.%I(%s) SET search_path TO %s',
-                   fn.schema_name, fn.function_name, fn.args, entry.expected_search_path);
+    -- 1. Pin search_path (and row_security where the creating migration declared it).
+    EXECUTE format('ALTER FUNCTION %s SET search_path TO %s', fn_signature, entry.expected_search_path);
     IF entry.row_security_off THEN
-      EXECUTE format('ALTER FUNCTION %I.%I(%s) SET row_security = off',
-                     fn.schema_name, fn.function_name, fn.args);
+      EXECUTE format('ALTER FUNCTION %s SET row_security = off', fn_signature);
     END IF;
 
     -- 2. Never inherit EXECUTE from PUBLIC.
-    EXECUTE format('REVOKE ALL ON FUNCTION %I.%I(%s) FROM PUBLIC',
-                   fn.schema_name, fn.function_name, fn.args);
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', fn_signature);
 
     -- 3. Strip EXECUTE from every opscore_* role that is not on this row's allowlist.
-    --    This matches history: migrations 023/043/056/057/063/071/075/077 never granted
-    --    these functions to any other application role, so nothing loses access it had.
+    --    History check: 023/043/056/057/063/071/075/077 granted these functions to no
+    --    other application role, so nothing loses access it previously held.
     FOR role_name IN
-      SELECT DISTINCT r.rolname
+      SELECT r.rolname
         FROM pg_catalog.pg_roles r
        WHERE r.rolname LIKE 'opscore\_%'
          AND NOT (r.rolname = ANY (entry.allowed_roles))
+       ORDER BY r.rolname
     LOOP
-      EXECUTE format('REVOKE ALL ON FUNCTION %I.%I(%s) FROM %I',
-                     fn.schema_name, fn.function_name, fn.args, role_name);
+      EXECUTE format('REVOKE ALL ON FUNCTION %s FROM %I', fn_signature, role_name);
     END LOOP;
 
-    -- 4. Grant only the allowlisted roles that actually exist.
+    -- 4. Grant only the allowlisted roles that exist.
     FOREACH role_name IN ARRAY entry.allowed_roles
     LOOP
       EXECUTE 'SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = $1)'
          INTO role_exists
         USING role_name;
       IF role_exists THEN
-        EXECUTE format('GRANT EXECUTE ON FUNCTION %I.%I(%s) TO %I',
-                       fn.schema_name, fn.function_name, fn.args, role_name);
+        EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', fn_signature, role_name);
       END IF;
     END LOOP;
 
-    -- 5. Prove the row: exact ordered search_path, no PUBLIC execute, allowlisted grantees only.
-    SELECT string_agg(cfg, ',') INTO pinned
+    -- 5. Prove the row against the catalog.
+    SELECT string_agg(cfg, ',')
+      INTO pinned
       FROM pg_catalog.pg_proc p
-      JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
      CROSS JOIN LATERAL pg_catalog.unnest(COALESCE(p.proconfig, ARRAY[]::text[])) AS cfg
-     WHERE n.nspname = fn.schema_name
-       AND p.proname = fn.function_name
-       AND pg_catalog.pg_get_function_identity_arguments(p.oid) = fn.args
+     WHERE p.oid = fn.function_oid
        AND cfg LIKE 'search_path=%';
 
     IF pinned IS DISTINCT FROM 'search_path=' || entry.expected_search_path THEN
-      RAISE EXCEPTION 'OPSC_DEFINER_SEARCH_PATH_PIN_FAILED: %.%(%) expected [search_path=%] got [%]',
-        fn.schema_name, fn.function_name, fn.args, entry.expected_search_path, COALESCE(pinned, '<none>');
+      RAISE EXCEPTION 'OPSC_DEFINER_SEARCH_PATH_PIN_FAILED: % expected [search_path=%] got [%]',
+        fn_signature, entry.expected_search_path, COALESCE(pinned, '<none>');
+    END IF;
+
+    SELECT p.proacl INTO fn.function_acl FROM pg_catalog.pg_proc p WHERE p.oid = fn.function_oid;
+    IF fn.function_acl IS NULL OR EXISTS (
+      SELECT 1
+        FROM pg_catalog.aclexplode(fn.function_acl) AS acl
+       WHERE acl.grantee = 0
+         AND acl.privilege_type = 'EXECUTE'
+    ) THEN
+      RAISE EXCEPTION 'OPSC_DEFINER_ACL_GRANTS_PUBLIC: %', fn_signature;
     END IF;
 
     SELECT COALESCE(array_agg(DISTINCT r.rolname ORDER BY r.rolname), ARRAY[]::text[])
       INTO exec_holders
-      FROM pg_catalog.pg_proc p
-      JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
-      CROSS JOIN LATERAL pg_catalog.aclexplode(p.proacl) AS acl
+      FROM pg_catalog.aclexplode(fn.function_acl) AS acl
       JOIN pg_catalog.pg_roles r ON r.oid = acl.grantee
-     WHERE n.nspname = fn.schema_name
-       AND p.proname = fn.function_name
-       AND pg_catalog.pg_get_function_identity_arguments(p.oid) = fn.args
-       AND acl.privilege_type = 'EXECUTE';
-
-    IF EXISTS (
-      SELECT 1
-        FROM pg_catalog.pg_proc p
-        CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, ARRAY[]::aclitem[])) AS acl
-       WHERE p.oid = format('%I.%I(%s)', fn.schema_name, fn.function_name, fn.args)::regprocedure
-         AND acl.grantee = 0
-         AND acl.privilege_type = 'EXECUTE'
-    ) THEN
-      RAISE EXCEPTION 'OPSC_DEFINER_ACL_GRANTS_PUBLIC: %.%(%)', fn.schema_name, fn.function_name, fn.args;
-    END IF;
+     WHERE acl.privilege_type = 'EXECUTE';
 
     FOREACH role_name IN ARRAY entry.allowed_roles
     LOOP
       IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = role_name)
-         AND NOT has_function_privilege(role_name, format('%I.%I(%s)', fn.schema_name, fn.function_name, fn.args), 'EXECUTE') THEN
-        RAISE EXCEPTION 'OPSC_DEFINER_ALLOWLISTED_GRANT_MISSING: % lacks EXECUTE on %.%(%)',
-          role_name, fn.schema_name, fn.function_name, fn.args;
+         AND NOT pg_catalog.has_function_privilege(role_name, fn.function_oid, 'EXECUTE') THEN
+        RAISE EXCEPTION 'OPSC_DEFINER_ALLOWLISTED_GRANT_MISSING: % lacks EXECUTE on %', role_name, fn_signature;
       END IF;
     END LOOP;
 
     FOREACH role_name IN ARRAY exec_holders
     LOOP
       IF role_name LIKE 'opscore\_%' AND NOT (role_name = ANY (entry.allowed_roles)) THEN
-        RAISE EXCEPTION 'OPSC_DEFINER_GRANT_OUTSIDE_ALLOWLIST: % holds EXECUTE on %.%(%)',
-          role_name, fn.schema_name, fn.function_name, fn.args;
+        RAISE EXCEPTION 'OPSC_DEFINER_GRANT_OUTSIDE_ALLOWLIST: % holds EXECUTE on %', role_name, fn_signature;
       END IF;
     END LOOP;
   END LOOP;
