@@ -14,14 +14,14 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 verified; full recursive tree 1,082 entries, not truncated. All 40 currently open PR heads were compared against current main. Tags, merged PR inventory since historical ledger SHA, and full current-tip evidence matrix remain outstanding."
+      "evidence": "Current main SHA c9b3a5cc21990997cfa89a1e8625bb0a1170d076; 1,082-entry complete tree; all 40 currently open PRs compared to main with ahead/behind and merge-base captured. Tags/release inventory and per-PR check/review decisions still incomplete."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 40 currently open PRs were enumerated and compared against current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076; per-head check-run counts and review submissions were inventoried. Selected high-risk file-level diffs and duplicate families were reviewed. This closes the inventory subtask, but canonical code review/merge disposition is still pending for overlapping GIS, PITR, i18n, buyer-delivery, backup and accessibility families."
+      "evidence": "40 currently open PRs fully compared against current main; selected high-risk PR check/review evidence captured, duplicate HMAC and cross-spawn branches consolidated. Full check-run/review inventory and patch-level canonical decisions for every family remain."
     },
     {
       "id": 3,
@@ -35,7 +35,7 @@
       "section": 1,
       "title": "Review PR #497 vs encrypted backup",
       "status": "OPEN",
-      "evidence": "PR #497 is 90 ahead / 34 behind current main and diverged; PR #528 inherits broad branch history (81 ahead / 38 behind current main). No merge or branch decomposition completed."
+      "evidence": "PR #497 remains broad/diverged 90 ahead/34 behind and #528 stacked/diverged 81 ahead/38 behind. Current main's PR #580 merged empty/unreadable encrypted PostgreSQL artifact rejection and collision-preservation safeguards; no decomposition/reconciliation of #497 has occurred."
     },
     {
       "id": 5,
@@ -77,14 +77,14 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Source inventory refreshed; PR #598 regenerates CycloneDX 1.6 SBOM and license inventory from exact lockfiles (491 components, 245 edges, 491 matching license records, 15 expressions, 2 unclassified). Latest-head Vercel verify is still pending. No final-main regeneration or acceptance yet."
+      "evidence": "Working ledger refreshed from current main and PR #598 refreshes CycloneDX SBOM plus third-party license inventory against the mobile lockfile. SBOM generation-result manifest is unchanged; full release/provenance/artifact manifest regeneration remains outstanding."
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "Current-main source baseline and selected PR evidence refreshed in docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md; full 242-item evidence reconciliation remains."
+      "evidence": "Source baseline, full 40-PR ancestry matrix, four merged-PR path deltas since historical ledger SHA, and selected CI evidence documented in WS-00 refresh. Complete 242-item evidence reconciliation and all PR reviews/check statuses remain."
     },
     {
       "id": 12,
