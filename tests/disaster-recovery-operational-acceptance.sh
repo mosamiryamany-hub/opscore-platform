@@ -165,7 +165,8 @@ FAKE
 sudo chmod 755 "$SYSTEMD_ROOT/backend/scripts/fail-backup.sh"
 sudo tee /tmp/opscore-dr-fakebin/curl >/dev/null <<'FAKE'
 #!/usr/bin/env bash
-printf 'ALERT_DELIVERED %s\n' "$(date -u +%s)" >> /tmp/opscore-dr-alert.marker
+set -eu
+printf 'ALERT_DELIVERED %s\n' "$(date -u +%s)" >> /var/lib/opscore-backup/opscore-dr-alert.marker
 exit 0
 FAKE
 sudo chmod 755 /tmp/opscore-dr-fakebin/curl
@@ -177,6 +178,7 @@ OPSC_BACKUP_ALERT_WEBHOOK_URL=https://alerts.invalid/test
 PATH=/tmp/opscore-dr-fakebin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 EOF
 sudo chmod 600 /etc/opscore/backup-schedule.env
+sudo rm -f /var/lib/opscore-backup/opscore-dr-alert.marker
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup.service" /etc/systemd/system/opscore-backup.service
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup.timer" /etc/systemd/system/opscore-backup.timer
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-watchdog.service" /etc/systemd/system/opscore-backup-watchdog.service
@@ -206,7 +208,7 @@ sudo journalctl --no-pager -u opscore-backup-watchdog.service -n 80 >&2 || true
 sleep 2
 sudo systemctl status --no-pager --full opscore-backup-alert.service >&2 || true
 sudo journalctl --no-pager -u opscore-backup-alert.service -n 80 >&2 || true
-grep -q ALERT_DELIVERED /tmp/opscore-dr-alert.marker || fail "watchdog did not trigger the alert service"
+sudo grep -q ALERT_DELIVERED /var/lib/opscore-backup/opscore-dr-alert.marker || fail "watchdog did not trigger the alert service"
 # flock must prevent concurrent executions of the scheduler runner.
 sudo cp "$SYSTEMD_ROOT/install.sh" "$SYSTEMD_ROOT/install.sh.fail"
 sudo tee "$SYSTEMD_ROOT/install.sh" >/dev/null <<'FAKE'
