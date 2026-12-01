@@ -1368,3 +1368,27 @@ The PR #601 branch now changes:
 This is a source-level correction only. The new preview workflow and modified verifier must pass on exact head `6ad435c...` before the provenance fix is accepted. At the last poll, the new-head workflows were queued/pending; no current-head PASS is claimed. Earlier head `d78d4c0...` passed OpsCore CI, Android Preview and Vercel deploy, but those results do not certify the later 10-file head.
 
 The parent mobile-only #598 (closed unmerged after consolidation) had passed both mobile audit scopes, SBOM/license verification, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact `15465209614`. Parent evidence is not a substitute for #601 exact-head checks.
+
+
+## 41. Current PR inventory correction and exact-head poll
+
+The live GitHub inventory has moved since the earlier 38-PR snapshot:
+- **37 PRs are currently open**.
+- #594 is closed and superseded by documentation PR #604.
+- #528 is now closed unmerged; its only patch was the single test assertion change described above. It did not implement a migration fix.
+- #598, #599, #600, #553 and #579 are also closed unmerged; their evidence is retained only as parent/branch history.
+- #604 is the current documentation/evidence PR. It has 9 added documentation files, no submitted reviews, 6 checks (5 queued, 1 skipped) at the latest poll, and its branch is 128 commits ahead / 0 behind main despite only the 9-file tree diff. Keep it Draft; if it is ever accepted, use a clean main-based branch or squash-only merge rather than importing the 128-commit history.
+- The current open-PR matrix must use #604, not #594, and must omit #528.
+
+### PR #601 current exact head
+
+Current candidate head: `5fb44bb1f91278c25d634a0985751a509fa865ed`.
+- 18 commits ahead / 0 behind `main`; 10 changed files; Draft.
+- 8 check-runs: 7 queued, 1 skipped, 0 success, 0 failure at this poll.
+- Release inventory preview run `46609941790` is queued; OpsCore CI, isolated PostgreSQL, Android Preview and CodeQL are queued.
+- The latest SBOM verification changes validate source SHA format, exact PR-head identity when `CI_COMMIT_SHA` is supplied, SBOM path/format/spec/component count, and the content-addressed generated working-tree SBOM blob. The generator uses the checked-out HEAD and hashes the actual generated SBOM file.
+- The prior #598 parent PASS results remain parent-only and are not promoted to current-head PASS.
+
+### Current safety boundary
+
+Main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. No merge, main write, Production/Neon/Vercel mutation, AWS operation or buyer release was performed. The exact-head preview and all required checks remain pending; Section 1 remains open.
