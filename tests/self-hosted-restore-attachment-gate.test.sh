@@ -79,4 +79,22 @@ grep -q 'syncTreeDirectories(staging.directory)' "$BUNDLE" || fail "staged attac
 grep -q 'syncDirectory(meta)' "$LAYOUT" || fail "restore journal changes are not directory-fsynced"
 grep -q 'removeJournal(root)' "$LAYOUT" || fail "journal commit-point removal is not durable"
 
+# ---------------------------------------------------------------------------
+# #564 paired-attachment guarantee, in its encrypted-bundle form.
+# A database-only bundle must never be staged, journaled or switched.
+# ---------------------------------------------------------------------------
+grep -q "BACKUP_BUNDLE_ATTACHMENTS_EMPTY" "$BUNDLE" || fail "parser does not refuse a bundle with zero attachment file entries"
+grep -q "ATTACHMENT_ARCHIVE_MISSING" "$BUNDLE" || fail "pack/verify path lost the missing-attachment-archive guard"
+grep -q "ATTACHMENT_VOLUME_UNVERIFIED" "$BUNDLE" || fail "staged attachment volume verification guard missing"
+grep -q "ATTACHMENT_RESTORE_FAILED" "$HOOKS" || fail "installer no longer fails closed when attachment verification fails"
+grep -q "self-hosted-backup-bundle.js attachments-verify" "$HOOKS" || fail "restore path does not run the staged-attachment verifier"
+
+verify_line="$(grep -n 'self-hosted-backup-bundle.js attachments-verify' <<< "$RESTORE_BODY" | cut -d: -f1)"
+[ -n "$verify_line" ] || fail "attachment verification is not inside the restore sequence"
+[ "$unpack_line" -lt "$verify_line" ] || fail "attachment verification ran before the bundle was staged"
+[ "$verify_line" -lt "$db_swap_line" ] || fail "database was renamed before staged attachments were verified"
+[ "$verify_line" -lt "$file_switch_line" ] || fail "file generation switched before staged attachments were verified"
+
+node -e "require(process.argv[1]).verifyStagedAttachments" "$BUNDLE" || fail "verifyStagedAttachments is not exported"
+
 echo "PASS self-hosted encrypted paired recovery contract"
