@@ -91,3 +91,8 @@ No PR was merged. No write was made to main. No Production, Neon, Vercel, AWS or
 ### Branch inventory timestamp clarification
 
 The CSV is a point-in-time branch-ref snapshot generated immediately before the documentation PRs #594 and #603 were closed and replaced by #604. Its `open_pr_numbers` column therefore records the open-PR IDs at capture time (including #594/#603), not a live pointer after supersession. The snapshot still records the same branch refs and head SHAs at that capture time. PR #604 is the successor documentation PR on the same branch; do not interpret the CSV's historical PR-number column as current after the replacement.
+
+
+## Refresh — 2026-12-01 08:44Z
+
+The evidence branch is PR #604 (`docs/ws00-refresh-current-main-20261201`), now at `05f7ef41bede9fad7faf5e9eadda8f82b4d48d7f`. The open-PR inventory was re-read from GitHub and contains 37 PRs; branch-ref CSV contains 575 refs. PR #601 has advanced to `6ad435c0d6d659fb7a521a7d716de2dfa5ab7831`; its current OpsCore/Android/Vercel/release-preview runs are queued or pending, and no exact-head PASS or review exists. Current main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. Section 1 remains IN PROGRESS.
