@@ -99,10 +99,10 @@ The optional systemd integration is host-side and uses the same ./install.sh --b
 
 From the repository root:
 
-\`\`\`bash
+```bash
 sudo bash deploy/systemd/install-backup-schedule.sh
 sudoedit /etc/opscore/backup-schedule.env
-\`\`\`
+```
 
 The installer refuses to configure a commercial schedule unless the local self-hosted environment explicitly requires off-host upload and has provider, bucket, retention and Object Lock mode settings. It installs the units and creates a root-owned, mode-0600 environment file without replacing an existing operator file. It does **not** enable timers or start a backup automatically.
 
@@ -110,7 +110,7 @@ Set OPSC_BACKUP_ALERT_WEBHOOK_URL in /etc/opscore/backup-schedule.env to an HTTP
 
 ### Perform the first backup and activate timers
 
-\`\`\`bash
+```bash
 # Run once, observe the actual external upload and remote readback.
 sudo systemctl start opscore-backup.service
 sudo systemctl status opscore-backup.service
@@ -121,7 +121,7 @@ sudo systemctl enable --now opscore-backup.timer opscore-backup-watchdog.timer
 # Inspect next/last activations and logs.
 systemctl list-timers 'opscore-backup*'
 journalctl -u opscore-backup.service -u opscore-backup-watchdog.service -u opscore-backup-alert.service
-\`\`\`
+```
 
 The backup timer runs daily at 02:00 UTC, with up to 15 minutes of randomized delay and Persistent=true so a missed activation is caught up after the host returns. The watchdog runs hourly. It fails when no successful checkpoint exists or when the last successful backup is more than 26 hours old; systemd's OnFailure starts the HTTPS notifier. A scheduled run is considered successful only when the off-host wrapper reports offHostBackup.status=PASS. Local-only backups are rejected by default rather than being counted as external recovery points.
 
@@ -137,12 +137,12 @@ The paired restore command emits RESTORE_RTO_SECONDS after the database and atta
 
 ### Disable or remove
 
-\`\`\`bash
+```bash
 sudo systemctl disable --now opscore-backup.timer opscore-backup-watchdog.timer
 sudo rm -f /etc/systemd/system/opscore-backup.service /etc/systemd/system/opscore-backup.timer
 sudo rm -f /etc/systemd/system/opscore-backup-watchdog.service /etc/systemd/system/opscore-backup-watchdog.timer
 sudo rm -f /etc/systemd/system/opscore-backup-alert.service
 sudo systemctl daemon-reload
-\`\`\`
+```
 
 This removes scheduling only. It does not delete backup artifacts, customer data, encryption keys, S3 objects, retention locks, or the root-owned configuration file.
