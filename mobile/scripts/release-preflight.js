@@ -47,12 +47,13 @@ const checks = [
   ['production EAS profile exists', Boolean(eas.build?.production)],
   ['submit production profile exists', Boolean(eas.submit?.production)],
   ['source entry exists', fs.existsSync(path.join(root, 'App.js'))],
+  ['self-hosted server onboarding is wired into login and app bootstrap', hasConfigUi],
 ];
 for (const [label, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'} ${label}`);
 const blockers = [
   'commercial Android signing has not been verified on this source run',
   'physical-device install, upgrade, rollback and runtime acceptance have not been performed',
-  'server-origin SecureStore helpers and invite-link parser are not wired into the application UI/bootstrap',
+  'self-hosted server onboarding requires runtime deep-link and physical-device acceptance',
 ];
 const summary = {
   version: pkg.version,
@@ -63,7 +64,7 @@ const summary = {
   permissions: app.android?.permissions || [],
   scheme: app.scheme,
   lockfile: fs.existsSync(path.join(root, 'package-lock.json')) ? 'PRESENT' : 'NOT_INCLUDED',
-  serverConfigUi: hasConfigUi ? 'SOURCE_REFERENCE_FOUND_NOT_RUNTIME_VERIFIED' : 'UNWIRED',
+  serverConfigUi: hasConfigUi ? 'SOURCE_WIRED_RUNTIME_UNVERIFIED' : 'UNWIRED',
   signedAndroid: 'UNVERIFIED',
   signedIOS: 'UNVERIFIED',
   physicalDevice: 'UNVERIFIED',
