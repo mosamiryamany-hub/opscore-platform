@@ -887,7 +887,7 @@ The live open-PR list was refreshed on 2026-12-01 after duplicate closures and c
 | #592 | main | Ahead | 1 | 0 | Dependabot expo-location update |
 | #593 | stacked on #586 | Ahead | 202 | 0 | Scheduled backup/alerting stack; cumulative ancestry includes #581/#586 |
 | #594 | main | Ahead | 38 | 0 | Documentation-only WS-00 refresh and working ledger |
-| #598 | main | Ahead | 6 | 0 | Canonical cross-spawn remediation candidate |
+
 
 **Important branch-family decisions from the matrix:**
 - GIS stack #496/#498/#499/#503/#505/#508/#509/#513 is a single accumulated branch family rooted at merge base `3cc84f92...`, 41 commits behind current main. #510 points to the same head as #509 and is validation-only. Do not merge the chain wholesale; decompose and revalidate against current main.
@@ -1105,3 +1105,60 @@ Therefore #601 is the exact union of the two previously reviewed change sets, no
 PR #601's first exact-head CI runs were queued at the last poll: 8 pending check-runs and one self-hosted Compose check skipped. It has no submitted review yet. Prior #598 exact-head evidence is useful for the unchanged mobile files (verify/audit, disposable PostgreSQL 18 HTTP/RLS, Vercel source verify passed), but must not be substituted for CI on #601's combined SHA. Keep #601 Draft until its own CI and independent review pass.
 
 The live open-PR count is now **38**. Review inventory: 35 have zero submitted reviews; #581 has one COMMENTED owner review; #510 has one COMMENTED security-bot review; #491 has two COMMENTED security-bot reviews. Zero of 38 have an APPROVED review.
+
+
+## 32. Full check-run and review inventory — current 38 open PRs
+
+The following counts were read from the exact current head SHA of each PR at the time of this poll. Statuses are grouped by GitHub check conclusion/state; **SKIPPED is not PASS**, and queued/in-progress checks are not complete.
+
+| PR | Checks | Success | Failure | Skipped | Neutral | Cancelled | Queued / running | Reviews |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| #601 | 9 | 0 | 0 | 1 | 0 | 0 | 8 queued | None |
+| #594 | 6 | 0 | 0 | 1 | 0 | 0 | 5 queued | None |
+| #593 | 12 | 10 | 0 | 2 | 0 | 0 | 0 | None |
+| #592 | 14 | 5 | 2 | 6 | 1 | 0 | 0 | None |
+| #591 | 14 | 5 | 2 | 6 | 1 | 0 | 0 | None |
+| #590 | 15 | 8 | 0 | 6 | 1 | 0 | 0 | None |
+| #589 | 14 | 5 | 2 | 6 | 1 | 0 | 0 | None |
+| #588 | 14 | 7 | 0 | 6 | 1 | 0 | 0 | None |
+| #587 | 13 | 3 | 3 | 6 | 1 | 0 | 0 | None |
+| #586 | 11 | 9 | 0 | 2 | 0 | 0 | 0 | None |
+| #585 | 17 | 11 | 0 | 6 | 0 | 0 | 0 | None |
+| #584 | 16 | 10 | 0 | 6 | 0 | 0 | 0 | None |
+| #583 | 16 | 10 | 0 | 6 | 0 | 0 | 0 | None |
+| #582 | 16 | 10 | 0 | 6 | 0 | 0 | 0 | None |
+| #581 | 18 | 13 | 0 | 5 | 0 | 0 | 0 | 1 COMMENTED |
+| #571 | 14 | 9 | 0 | 5 | 0 | 0 | 0 | None |
+| #570 | 14 | 9 | 0 | 5 | 0 | 0 | 0 | None |
+| #569 | 14 | 9 | 0 | 5 | 0 | 0 | 0 | None |
+| #568 | 16 | 11 | 0 | 5 | 0 | 0 | 0 | None |
+| #567 | 16 | 13 | 0 | 3 | 0 | 0 | 0 | None |
+| #566 | 19 | 12 | 0 | 7 | 0 | 0 | 0 | None |
+| #563 | 14 | 9 | 0 | 5 | 0 | 0 | 0 | None |
+| #562 | 14 | 9 | 0 | 5 | 0 | 0 | 0 | None |
+| #550 | 15 | 10 | 0 | 5 | 0 | 0 | 0 | None |
+| #528 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | None |
+| #522 | 19 | 13 | 0 | 6 | 0 | 0 | 0 | None |
+| #513 | 6 | 4 | 0 | 2 | 0 | 0 | 0 | None |
+| #510 | 24 | 22 | 0 | 1 | 0 | 1 | 0 | 1 COMMENTED |
+| #509 | 24 | 22 | 0 | 1 | 0 | 1 | 0 | None |
+| #508 | 4 | 3 | 0 | 1 | 0 | 0 | 0 | None |
+| #505 | 4 | 2 | 0 | 2 | 0 | 0 | 0 | None |
+| #503 | 4 | 2 | 0 | 2 | 0 | 0 | 0 | None |
+| #499 | 5 | 4 | 0 | 1 | 0 | 0 | 0 | None |
+| #498 | 4 | 2 | 0 | 2 | 0 | 0 | 0 | None |
+| #497 | 18 | 12 | 0 | 6 | 0 | 0 | 0 | None |
+| #496 | 14 | 11 | 0 | 3 | 0 | 0 | 0 | None |
+| #494 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | None |
+| #491 | 20 | 9 | 2 | 9 | 0 | 0 | 0 | 2 COMMENTED |
+
+**Review summary:** no APPROVED or CHANGES_REQUESTED reviews were returned for these 38 open PRs. Only COMMENTED reviews exist on #581, #510 and #491. This is not independent approval. PR #528 has zero check-runs, and PR #601/#594 are still queued. Dependabot failures on #587/#589/#591/#592 require individual failure-log review before any merge decision.
+
+## 33. PR #598 disposition after combined PR #601 creation
+
+PR #598 (mobile-only) was closed unmerged after its verified implementation and evidence were carried into combined PR #601. Its exact-head success evidence remains valid as parent evidence:
+- OpsCore CI, Vercel source/deploy, Vercel contract and isolated PostgreSQL HTTP/RLS acceptance succeeded.
+- Android Preview succeeded with artifact `15465209614` (60,936,855 bytes; SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`).
+- Mobile full/production audit gate reported zero unaccepted findings and SBOM/license verification passed.
+
+PR #601 is now the only open combined candidate. It has seven changed files and is based directly on current main. Its own exact-head checks remain queued at this poll; do not carry forward the parent's PASS labels as if they were #601 results.
