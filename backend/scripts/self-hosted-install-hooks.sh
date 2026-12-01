@@ -209,6 +209,7 @@ recover_restore() (
 
 restore() (
   set -euo pipefail
+  maintenance_lock
   require_docker
   validate_env
   local FILE="$1" CONFIRM="$2" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
