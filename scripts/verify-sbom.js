@@ -51,11 +51,17 @@ if (fs.existsSync(inventoryPath)) {
     workingTreeBlob = '';
   }
   const sourceCommit = String(inventory.source?.commit || '').trim();
-  // source.commit is the source-tree identity at generation time. It can be
-  // an ancestor of HEAD and may not be present in a shallow CI checkout.
-  // The authoritative content binding is the SHA of the actual working-tree
-  // SBOM, which may have been regenerated during a PR preview job.
+  // source.commit identifies the source tree used by the generator. In the
+  // PR inventory-preview workflow the expected SHA is the exact PR head, so
+  // require an exact match there; outside that workflow the content-addressed
+  // working-tree SBOM blob remains the authoritative binding.
   check('license inventory source commit SHA is present', /^[a-f0-9]{40}$/.test(sourceCommit), sourceCommit || 'missing');
+  const expectedSourceCommit = String(process.env.OPSC_EXPECTED_SOURCE_COMMIT || '').trim();
+  if (expectedSourceCommit) {
+    check('expected CI source commit SHA is valid', /^[a-f0-9]{40}$/.test(expectedSourceCommit), expectedSourceCommit);
+    check('license inventory source commit matches exact CI head', sourceCommit === expectedSourceCommit,
+      `expected=${expectedSourceCommit}; actual=${sourceCommit}`);
+  }
   const expectedSourceCommit = String(process.env.CI_COMMIT_SHA || '').trim().toLowerCase();
   if (expectedSourceCommit) {
     check('license inventory source commit matches exact CI checkout', sourceCommit === expectedSourceCommit, expectedSourceCommit);
