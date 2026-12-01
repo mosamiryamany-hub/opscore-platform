@@ -30,6 +30,7 @@ sudo systemctl start docker
 sudo systemctl is-active --quiet docker || fail "docker.service is not active"
 export POSTGRES_SUPERUSER_PASSWORD=dr-test-super OPSCORE_RUNTIME_PASSWORD=dr-test-runtime
 export OPSCORE_MIGRATOR_PASSWORD=dr-test-migrator OPSCORE_WORKER_PASSWORD=dr-test-worker
+export OPSC_BACKUP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
 docker compose -f "$ROOT/backend/docker-compose.self-hosted.yml" config --volumes >/tmp/opscore-compose-volumes.txt
 # The real compose contract must retain the named attachment volume.
 grep -qx 'opscore-app-files' /tmp/opscore-compose-volumes.txt || fail "compose does not expose opscore-app-files"
