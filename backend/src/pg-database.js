@@ -124,6 +124,9 @@ class PgDatabase {
           }
         }
       });
+    } catch (error) {
+      try { await client.query('ROLLBACK'); } catch (_) { /* no open txn */ }
+      throw error;
     } finally {
       await releaseTenantClient(client);
     }
