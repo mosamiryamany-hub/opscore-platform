@@ -3,15 +3,15 @@
 ## Repository baseline
 
 - Current `main`: `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` (commit time 2026-11-30 19:22:08Z).
-- Branch search returned **573 unique branch refs across 7 pages**. No branches were deleted.
-- Open PR count at the latest inventory pass: **38**.
+- Branch search returned **575 unique branch refs across 7 pages**. No branches were deleted.
+- Open PR count at the latest inventory pass: **37**.
 - Branch-prefix counts:
 
 | Prefix | Count |
 |---|---:|
 | `fix/` | 318 |
 | `ops/` | 84 |
-| `docs/` | 49 |
+| `docs/` | 51 |
 | `feat/` | 42 |
 | `chore/` | 14 |
 | `dependabot/` | 8 |
@@ -28,9 +28,9 @@
 | `release/` | 2 |
 | `work/` | 2 |
 | `buyer/`, `close/`, `commercial/`, `debug/`, `diagnose/`, `maintenance/`, `manus/`, `preview/`, `selfhosted/`, `verify/` | 1 each |
-| **Total** | **573** |
+| **Total** | **575** |
 
-The 573 refs are names returned by the branch search; this pass did not fetch each branch's commit SHA, last-commit time or PR association. It is therefore a complete name/count inventory, not a 573-branch freshness or deletion audit. The large `fix/` and `ops/` populations contain many historical experiments and should not be bulk-deleted. No branch cleanup was performed.
+The 575 branch names were independently compared with a fresh 7-page branch search: 575 live names, 575 CSV rows, 575 unique names, exact set match (no missing or extra names). The CSV records a 40-hex head SHA, protected flag and open-PR association for each row; all 575 rows have valid SHA syntax and no duplicate branch names. Five live head refs were sampled: four matched the recorded SHA; the documentation branch moved after the snapshot and is therefore stale by one commit. Last-commit timestamps/freshness for every branch were not captured, and all 575 head SHAs were not individually re-fetched. This is a verified name/count inventory and a point-in-time head register, not a full freshness or deletion audit. The large `fix/` and `ops/` populations contain historical experiments and should not be bulk-deleted. No branch cleanup was performed.
 
 ## Tags
 
@@ -104,7 +104,7 @@ The published personal release explicitly says `productionCertification=false`, 
 
 ## Scope and limitations
 
-- Branch refs: names/counts only; no mass branch mutation.
+- Branch refs: names/counts and point-in-time head SHA/protection/open-PR association; last-commit freshness not fully audited; no mass branch mutation.
 - Tags: refs and main-relative comparisons; no retagging.
 - Releases: metadata and asset manifest only; no archive bytes were downloaded or unpacked in this pass.
 - No merge, main write, Production mutation, AWS operation, Neon probe or buyer acceptance was performed.
