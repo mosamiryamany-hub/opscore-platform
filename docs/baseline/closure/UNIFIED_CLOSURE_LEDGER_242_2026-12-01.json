@@ -3,8 +3,8 @@
   "generatedAt": "2026-12-01T08:15:00Z",
   "counts": {
     "CLOSED": 3,
-    "PARTIAL": 25,
-    "OPEN": 147,
+    "PARTIAL": 26,
+    "OPEN": 146,
     "BLOCKED": 67,
     "total": 242
   },
@@ -55,8 +55,8 @@
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
-      "status": "OPEN",
-      "evidence": "Current mobile audit fails on critical GHSA-ghv9-86vm-4v8m: cross-spawn@7.0.6 via @expo/spawn-async@1.8.0 and @react-native/debugger-shell@0.88.1. No allowlist bypass or lockfile edit. Fixed version 7.1.0 identified; reproducible lockfile regeneration and CI verification outstanding."
+      "status": "PARTIAL",
+      "evidence": "PR #595 Draft branch fix/mobile-cross-spawn-7-1-0-20261201 pins cross-spawn 7.1.0 via npm overrides and updates the single lock entry with registry SHA-512 integrity. Exact head 38ccaff860333247c731f2c5770c1f5af1059509 passed verify job 142491726394: backend and mobile npm ci succeeded; mobile npm ci added 479 packages, found 0 vulnerabilities; npm run verify passed; custom MOBILE_AUDIT_GATE verdict PASS with fullTree accepted=0/unaccepted=0 and productionTree accepted=0/unaccepted=0. PR remains Draft and unmerged; Android Preview and isolated PostgreSQL HTTP/RLS jobs still running at the last poll. Current main remains vulnerable until the reviewed fix is merged."
     },
     {
       "id": 8,
