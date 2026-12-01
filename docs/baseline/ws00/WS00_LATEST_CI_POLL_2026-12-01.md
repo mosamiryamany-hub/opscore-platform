@@ -59,3 +59,11 @@ On #600 parent head `901f744a92aca0641235ea46595b49fe2e7db3e2`:
 - Exact-head workflow runs: Vercel `46610852955` PENDING; release-inventory preview `46610853066` QUEUED; OpsCore CI `46610852966` QUEUED; Android Preview `46610852949` QUEUED. No exact-head PASS is available.
 - The release preview workflow now writes an unsigned external statement bound to the ZIP SHA-256 and byte count. It must remain explicitly NOT_ATTESTED, non-distributable and non-production-certified. No preview artifact has been produced yet.
 - Direct lockfile comparison remains: main `cross-spawn@7.0.6`; #601 `cross-spawn@7.1.0`. No merge.
+
+
+## Refresh — 2026-12-01 09:04Z, checksum-validator correction
+
+- PR #601 latest head: `7fd75a8edbdaa12d315b055252b7409a33f8e109`; 23 commits ahead / 0 behind main; 11 files; Draft; no reviews.
+- Previous head `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc` release-preview run `46610853066` completed FAIL at `Verify preview archive metadata and non-release status` with `PREVIEW_CHECKSUM_LINE_INVALID_OR_DUPLICATE`. All preceding install, dependency audits, release regression, SBOM/license regeneration, API/OpenAPI inventory, mobile preflight, package build and unsigned archive statement steps passed.
+- Root cause confirmed by source: workflow split used a double-escaped regex, while `scripts/package-release.js` writes actual newline-separated SHA-256 records. Corrected to `split(/\\r?\\n/)` in commit `e88290c1d9757b89c45176b3e3321514dbdc3c0b`; added a release-test-runner regression test in commit `7fd75a8edbdaa12d315b055252b7409a33f8e109`.
+- New exact-head runs: Vercel `46613075173` PENDING; release preview `46613075035` QUEUED; OpsCore CI `46613075122` QUEUED; Android Preview `46613075044` QUEUED. The fix is not accepted until these exact-head checks finish and the artifact is inspected.
