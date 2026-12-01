@@ -4,51 +4,45 @@
 
 - Repository: `mosamiryamany-hub/opscore-platform`
 - Current `main`: `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` (unchanged)
-- Current open PR count: **39**.
-- All 39 current PR heads were compared against current main. The detailed historical ancestry, check-run and branch-family evidence is retained in `BASELINE_REFRESH_2026-12-01.md`; this snapshot supersedes its earlier 40/41-PR counts.
-- PRs #553, #579, #595, #596, #597 and #599 are closed unmerged; #598 and #600 are the current candidate branches for mobile dependency remediation and release-proof semantics.
+- Current open PR count: **38**.
+- All current PR heads have been enumerated. The historical ancestry and branch-family analysis is retained in `BASELINE_REFRESH_2026-12-01.md`; this snapshot supersedes earlier 40/41/39-PR counts.
+- Superseded candidate PRs #553, #579, #595, #596, #597, #598, #599 and #600 are closed unmerged. **PR #601 is the combined current-main candidate** for mobile dependency remediation, SBOM/license inventory and release-proof semantics.
 
-## Candidate PR #598 — mobile dependency and SBOM correction
+## Canonical candidate PR #601 — combined mobile, SBOM and release-proof correction
 
-- Head: `de546669842a84cdccd4ba27789895b64acc6c39`
-- Base: current main; Draft and unmerged.
-- Changes: pin `cross-spawn@7.1.0`, lockfile, installed-version regression guard, regenerated CycloneDX SBOM and third-party license inventory.
-- OpsCore CI run `46604949057`:
-  - `verify`: **SUCCESS**.
-  - Isolated PostgreSQL 18 RLS/HTTP acceptance: **SUCCESS**.
-  - Custom mobile audit gate: **PASS**, full tree 0 unaccepted and production tree 0 unaccepted.
-  - Mobile `npm ci` and runtime version guards passed.
-  - Self-hosted Compose fresh-DB acceptance: **SKIPPED**.
-- Vercel run `46604949136`:
-  - `vercel-source-verify`: **SUCCESS**, including SBOM source verification.
-  - Reusable isolated PostgreSQL 18 acceptance: **SUCCESS**.
-  - Additional Vercel isolated assertion job `142498056286` and `vercel-contract-verify` job `142498056370`: queued at last poll.
-  - Production PITR and Neon Preview probes: **SKIPPED**.
-- Android Preview run `46604949151`: **SUCCESS**.
-  - Artifact: `opscore-mobile-android-preview`, ID `15465209614`.
-  - Size: 60,936,855 bytes.
-  - SHA-256: `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`.
-- SBOM: 491 components, 245 dependency edges. License inventory: 491 matching records, 15 license expressions, 2 unclassified components. Legal status remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`.
+- Head: `d78d4c010f9dcb23d4067c3a93f9d608204fd6df`
+- Base: current main `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`; 8 ahead / 0 behind.
+- Draft; 7 changed files; no reviews submitted.
+- Combines the previously reviewed #598 mobile/SBOM correction and #600 HMAC-vs-detached-Sigstore correction.
+- Mobile changes: exact `cross-spawn@7.1.0` override and lockfile integrity, one-entry lock guard, preserved parent semver ranges, installed-version regression check.
+- SBOM/license changes: CycloneDX 1.6, 491 components / 245 dependency edges; 491 license inventory records, 15 license expressions, 2 unclassified components. Legal status remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`.
+- Release-proof changes: valid HMAC attestation returns `attestationVerified: true`; detached Sigstore remains `signatureVerified: false` with explicit `NOT_VERIFIED` reason until implemented.
+- Exact-head OpsCore CI run `46606306111`, Vercel run `46606306152`, and Android run `46606306092` were all **QUEUED** at the last poll. No latest-head PASS is claimed.
 
-**Boundary:** mobile dependency, SBOM, isolated PostgreSQL 18 and Android Preview gates are green on this candidate branch. The remaining Vercel assertion/contract checks are queued. Current main still resolves `cross-spawn@7.0.6` because PR #598 is not merged. Keep Draft pending those checks and independent review.
+### Parent-branch evidence (not a substitute for #601 latest-head CI)
 
-## Candidate PR #600 — HMAC attestation vs detached Sigstore
+On the mobile/SBOM-only parent head `de546669842a84cdccd4ba27789895b64acc6c39` (closed PR #598):
+- OpsCore `verify`: SUCCESS.
+- Mobile `npm ci` and custom full/production audit: PASS, 0 unaccepted findings in both scopes.
+- Isolated PostgreSQL 18 RLS/HTTP acceptance: SUCCESS.
+- Vercel `vercel-source-verify`: SUCCESS.
+- Reusable Vercel PostgreSQL acceptance: SUCCESS.
+- Android Preview: SUCCESS; artifact `opscore-mobile-android-preview`, ID `15465209614`, size 60,936,855 bytes, SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`.
+- Additional Vercel assertion/contract checks were queued; self-hosted Compose, Neon Preview and Production PITR were skipped.
 
-- Head: `901f744a92aca0641235ea46595b49fe2e7db3e2`
-- Base: current main; 2 ahead / 0 behind; Draft.
-- Verified current-main defect: `readReleaseArchiveAttestation` reports `signatureVerified: true` after verifying HMAC-SHA256 archive metadata. This proves the HMAC attestation, not the separate detached Sigstore bundle.
-- Candidate correction reports `attestationVerified: true`, `signatureVerified: false`, and explicit `NOT_VERIFIED` status/reason for detached Sigstore. PR #579 was closed unmerged as the older superseded implementation.
-- OpsCore CI run `46605449251`: `verify` **FAILED only at the mobile custom audit gate**; all earlier backend, release regression, provenance and security checks passed. Exact blocker: `cross-spawn@7.0.6 / GHSA-ghv9-86vm-4v8m` in both full and production trees.
-- Vercel source-verify run `46605449391`: **FAILED at the same mobile audit gate**. SBOM verification, backend release regression, provenance, security audit and route acceptance completed successfully.
-- PostgreSQL 18 acceptance jobs were still in progress at last poll. No PR review has been submitted.
-- Revalidate #600 on a base containing the approved #598 dependency fix; do not bypass or allowlist the mobile advisory.
+On the release-proof-only parent head `901f744a92aca0641235ea46595b49fe2e7db3e2` (closed PR #600):
+- `release-proof.test.js`: 18/18 passed.
+- Full OpsCore and Vercel source verification failed only at the inherited `cross-spawn@7.0.6 / GHSA-ghv9-86vm-4v8m` mobile audit gate.
+- Other backend/release/provenance/security and route-acceptance steps passed.
+
+**Boundary:** parent PR evidence does not certify the combined PR #601. Current main still resolves `cross-spawn@7.0.6`; no fix is present on main until a reviewed, accepted integration.
 
 ## PR #594 — WS-00 evidence package
 
-- Latest head is recorded in the PR body; base is current main; Draft and unmerged.
+- Latest head: `8dae9d75d5f422abb9b670b5ec35e6402095690b`; base current main; Draft and unmerged.
 - Five changed documentation files: baseline refresh, working 242-item ledger, latest evidence snapshot, latest CI poll and CI delta note.
-- No source/runtime code changed by this PR. No independent reviews submitted.
-- The historical append-only baseline report contains older inventory snapshots; use this file as the current snapshot.
+- No source/runtime code changed. No independent reviews submitted.
+- The historical append-only baseline report contains earlier inventory snapshots; use this file as the current concise snapshot.
 
 ## Working closure ledger
 
