@@ -193,6 +193,14 @@ jobs:
             migration_url="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/${db}"
             OPSC_MIGRATION_DATABASE_URL="${migration_url}" OPSC_MIGRATION_TARGET_CLASS=test OPSC_MIGRATION_EXPECTED_DATABASE="${db}" OPSC_MIGRATION_CONFIRM_DATABASE="${db}" OPSC_PG_SSL_MODE=disable npm run db:migrate:postgres -- --apply
           done
+      - name: Verify SECURITY DEFINER catalog ACL and search_path on PostgreSQL 18
+        working-directory: backend
+        env:
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          export OPSCORE_POOL_TEST_ADMIN_DATABASE_URL="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/opscore_http_acceptance"
+          node --test test/postgres-definer-proconfig-live.test.js
       - name: Provision disposable HMAC signing key for signed RLS session purposes
         working-directory: backend
         run: |
