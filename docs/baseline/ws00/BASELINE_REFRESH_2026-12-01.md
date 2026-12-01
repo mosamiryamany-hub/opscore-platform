@@ -1392,3 +1392,26 @@ Current candidate head: `5fb44bb1f91278c25d634a0985751a509fa865ed`.
 ### Current safety boundary
 
 Main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. No merge, main write, Production/Neon/Vercel mutation, AWS operation or buyer release was performed. The exact-head preview and all required checks remain pending; Section 1 remains open.
+
+
+## 42. PR #601 final exact-head poll — external digest sidecar
+
+Current PR #601 head: `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc` (20 commits ahead / 0 behind main; 10 changed files; Draft).
+
+The release-inventory preview workflow has been strengthened again:
+- It regenerates backend runtime, root and mobile full/production dependency audits from exact lockfiles.
+- It regenerates and verifies CycloneDX and third-party license inventory against exact source metadata and the actual working-tree SBOM blob.
+- It regenerates API/OpenAPI inventories and runs the backend release regression suite.
+- It builds the package with the existing release packager, then independently recomputes every file's SHA-256 and byte count against both the integrated manifest and checksum list.
+- It writes an external archive digest sidecar through the existing release-attestation writer with `CI_JOB_NAME=pull-request-inventory-preview` and no pipeline ID. The workflow verifies the actual ZIP SHA-256 and byte count and requires `NOT_ATTESTED`, `NONE_PENDING_RIGHTS_HOLDER_DECISION`, `distributionAuthorized=false`, `productionCertification=false`, and `productionAcceptance=NOT_VERIFIED_AT_BUILD`.
+- It uploads the unsigned ZIP, integrated manifest/checksums, backend sales manifest/checksums, dependency audit reports, SBOM/license inventory and both archive statements for 7 days. It does not sign or publish the ZIP.
+
+Latest exact-head checks:
+- 8 check-runs: 7 queued, 1 skipped, 0 success, 0 failure.
+- OpsCore CI `46610852966`: QUEUED.
+- Android Preview `46610852949`: QUEUED.
+- Release inventory preview `46610853066`: QUEUED.
+- Vercel `46610852955`: PENDING.
+- Self-hosted Compose fresh-DB acceptance: SKIPPED.
+
+No preview artifact has been produced or inspected yet. No prior-head PASS is carried forward. Main remains unchanged at `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`; no Production, Neon, Vercel or AWS mutation occurred.
