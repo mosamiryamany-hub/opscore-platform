@@ -1,6 +1,6 @@
 {
   "main": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "generatedAt": "2026-12-01T08:15:00Z",
+  "generatedAt": "2026-12-01",
   "counts": {
     "CLOSED": 3,
     "PARTIAL": 26,
@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #595 Draft branch fix/mobile-cross-spawn-7-1-0-20261201 pins cross-spawn 7.1.0 via npm overrides and updates the single lock entry with registry SHA-512 integrity. Exact head 38ccaff860333247c731f2c5770c1f5af1059509 passed verify job 142491726394: backend and mobile npm ci succeeded; mobile npm ci added 479 packages, found 0 vulnerabilities; npm run verify passed; custom MOBILE_AUDIT_GATE verdict PASS with fullTree accepted=0/unaccepted=0 and productionTree accepted=0/unaccepted=0. PR remains Draft and unmerged; Android Preview and isolated PostgreSQL HTTP/RLS jobs still running at the last poll. Current main remains vulnerable until the reviewed fix is merged."
+      "evidence": "PR #595 Draft latest head 0a6763b5eb96abfb9b980d62173a9c51b8a2ac06 includes cross-spawn@7.1.0 override + lock, regenerated CycloneDX SBOM and refreshed license inventory. On earlier code-only head 38ccaff860333247c731f2c5770c1f5af1059509, OpsCore verify passed and mobile npm ci + full/production custom audit gate passed with 0 unaccepted findings. The first Vercel source-verify correctly failed because the SBOM serial and license inventory still described 7.0.6; both files have now been regenerated and reconciled against the new lockfiles (491 components, 245 dependency edges, 491 license records, 15 expressions, 2 unclassified). CI on latest head is not yet complete; no latest-head SBOM verify pass yet. PR remains Draft/unmerged; current main remains on 7.0.6."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Current-main tree inventory refreshed in docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md; dependency, SBOM, license, release and artifact manifests still require regeneration."
+      "evidence": "Source tree counts refreshed and, on isolated PR #595 branch, CycloneDX SBOM and third-party license inventory regenerated from exact backend/mobile lockfiles after cross-spawn fix. Deterministic serial and license inventory/source blob reconciliation checked; latest-head Vercel verify still pending. Final current-main inventories not yet regenerated/accepted."
     },
     {
       "id": 11,
