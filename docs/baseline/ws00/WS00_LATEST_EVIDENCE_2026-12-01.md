@@ -4,7 +4,7 @@
 
 - Repository: `mosamiryamany-hub/opscore-platform`
 - Current `main`: `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` (unchanged)
-- Current open PR count: **38**.
+- Current open PR count: **37**.
 - All current PR heads have been enumerated. The historical ancestry and branch-family analysis is retained in `BASELINE_REFRESH_2026-12-01.md`; branch/tag/release facts are in `WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md`. This snapshot supersedes earlier 40/41/39-PR counts.
 - Superseded candidate PRs #553, #579, #595, #596, #597, #598, #599 and #600 are closed unmerged. **PR #601 is the combined current-main candidate** for mobile dependency remediation, SBOM/license inventory and release-proof semantics.
 
@@ -39,7 +39,7 @@ On the release-proof-only parent head `901f744a92aca0641235ea46595b49fe2e7db3e2`
 
 ## PR #594 — WS-00 evidence package
 
-- Latest head: `c4eb37e78e89e7198714e5ec2d4c873b3eee12a5`; base current main; Draft and unmerged.
+- Superseded; not currently open. Historical snapshot only; use PR #604 for the refreshed WS-00 evidence branch.
 - Five changed documentation files: baseline refresh, working 242-item ledger, latest evidence snapshot, latest CI poll and CI delta note.
 - No source/runtime code changed. No independent reviews submitted.
 - The historical append-only baseline report contains earlier inventory snapshots; use this file as the current concise snapshot.
