@@ -721,7 +721,10 @@ async function unpack(env = process.env) {
     await workspace.cleanup();
   }
 }
-function main(argv = process.argv.slice(2)) {
+// main must always return a Promise: sync command paths (attachments-verify)
+// previously returned undefined and crashed `main().catch` with a TypeError
+// exactly when verification SUCCEEDED (latent until run 46666211304).
+async function main(argv = process.argv.slice(2)) {
   const command = argv[0];
   if (command === 'pack') return pack(argv[1] || '-', argv[2] || '-', process.env);
   if (command === 'unpack') return unpack(process.env);
