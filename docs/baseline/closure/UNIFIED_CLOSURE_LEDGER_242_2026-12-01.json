@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Code-level overlap reviewed for #562/#563 PITR, #566/#567 i18n, #522/#568 accessibility, #528/#497 buyer delivery, #553/#598/#601 SBOM/mobile and #579/#600/#601 release proof. PR #601 latest head 7587cc2a... adds read-only release inventory preview workflow; its exact-head CI is queued. Prior d78d4c0 head passed verify, CodeQL, Vercel source/deploy-bound PG18 and OpsCore PG18 acceptance; Android Preview passed. No independent review."
+      "evidence": "Code-level overlap reviewed for #562/#563 PITR, #566/#567 i18n, #522/#568 accessibility, #528/#497 buyer delivery, #553/#598/#601 SBOM/mobile and #579/#600/#601 release proof. PR #601 latest head e9af2f452f10a6052a19835401b62327661ad531 adds backend runtime audit to the read-only inventory workflow; exact-head checks queued/pending. Previous d78d4c0 head passed verify, CodeQL, Vercel source/deploy-bound PG18 and OpsCore PG18 acceptance; Android Preview passed. No independent review."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Combined Draft PR #601 latest head 7587cc2a0ad95e21b6745186d1924477f6852dfd adds exact-head read-only release inventory preview with SBOM/license regeneration. Its latest OpsCore CI, Android Preview, release-inventory preview runs are queued; Vercel pending. The preceding d78d4c0 head passed OpsCore verify, mobile full/production audit (0 unaccepted), release-proof.test.js 18/18, CodeQL, OpsCore PG18/PostGIS/HTTP acceptance, Vercel source/SBOM and deploy-bound PG18 acceptance; Android artifact succeeded. Parent results do not certify latest head. No review/merge; main still has cross-spawn@7.0.6."
+      "evidence": "Combined Draft PR #601 latest head e9af2f452f10a6052a19835401b62327661ad531 (11 ahead/0 behind) adds backend runtime npm audit to exact-head unsigned inventory preview. Current-head OpsCore CI and Android Preview are queued; Vercel and release-inventory preview pending. Prior d78d4c0 parent passed OpsCore verify, mobile full/production audit (0 unaccepted), release-proof.test.js 18/18, CodeQL, OpsCore PG18/PostGIS/HTTP acceptance, Vercel source/SBOM and deploy-bound PG18 acceptance; Android artifact succeeded. Parent results do not certify latest head. No review/merge; main still has cross-spawn@7.0.6."
     },
     {
       "id": 8,
