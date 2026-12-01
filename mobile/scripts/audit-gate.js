@@ -112,6 +112,31 @@ function classifyHighCritical(report, validGhsas, scope) {
   return { accepted, unaccepted };
 }
 
+const COMMIT_SHA_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+
+function resolveAuditCommit(options = {}) {
+  const requested = String(options.requestedCommit ?? process.env.CI_COMMIT_SHA ?? '').trim().toLowerCase();
+  let checkedOut = options.checkoutCommit;
+  if (checkedOut === undefined) {
+    try {
+      checkedOut = execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: mobileDir, encoding: 'utf8'
+      }).trim().toLowerCase();
+    } catch {
+      checkedOut = null;
+    }
+  } else {
+    checkedOut = String(checkedOut || '').trim().toLowerCase() || null;
+  }
+
+  if (requested && !COMMIT_SHA_RE.test(requested)) throw new Error('MOBILE_AUDIT_COMMIT_INVALID');
+  if (checkedOut && !COMMIT_SHA_RE.test(checkedOut)) throw new Error('MOBILE_AUDIT_CHECKOUT_COMMIT_INVALID');
+  if (requested && checkedOut && requested !== checkedOut) {
+    throw new Error('MOBILE_AUDIT_COMMIT_CHECKOUT_MISMATCH');
+  }
+  return requested || checkedOut || null;
+}
+
 function main() {
   // Capture both scopes before producing a verdict; any command/JSON failure aborts closed.
   const fullRaw = runAuditJson('full');
@@ -136,7 +161,7 @@ function main() {
     schemaVersion: 'opscore.mobile-audit-gate.v2',
     verdict,
     generatedAt: new Date().toISOString(),
-    commit: (process.env.GITHUB_SHA || '').trim() || null,
+    commit: resolveAuditCommit(),
     reports: {
       full: {
         file: path.basename(FULL_REPORT_PATH),
@@ -185,5 +210,6 @@ module.exports = {
   classifyHighCritical,
   entryStatuses,
   ghsaFromUrl,
-  runAuditJson
+  runAuditJson,
+  resolveAuditCommit
 };
