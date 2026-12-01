@@ -30,8 +30,8 @@ On #600 parent head `901f744a92aca0641235ea46595b49fe2e7db3e2`:
 ## Repository safety
 
 - Current main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`.
-- Current open PR count: 38.
-- PR #594 and combined PR #601 remain Draft.
+- Current open PR count: 37.
+- PR #594 is no longer open; PR #601 remains Draft.
 - PR #598 and #600 are closed unmerged as superseded by #601.
 - No merge, Production mutation, Neon probe, AWS/provider operation, or buyer acceptance was performed.
 - Working ledger: 3 CLOSED / 26 PARTIAL / 146 OPEN / 67 BLOCKED (242 total). Section 1 remains in progress.
