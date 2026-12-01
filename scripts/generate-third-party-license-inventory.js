@@ -17,31 +17,20 @@ function readJson(file) {
 
 function sourceCommit() {
   try {
-    // Prefer HEAD when the working tree SBOM blob matches HEAD. This keeps the
-    // inventory bound to the release candidate tip rather than an older commit
-    // that last touched the SBOM path while leaving identical content.
-    const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-    const headBlob = execFileSync('git', ['rev-parse', head + ':' + sbomRelative], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
-    const workBlob = execFileSync('git', ['hash-object', sbomPath], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
-    if (headBlob === workBlob) return head;
-    return execFileSync('git', ['log', '-1', '--format=%H', '--', sbomRelative], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
+    // The commit identifies the exact source tree whose lockfiles produced this
+    // inventory. The SBOM itself may be regenerated in the CI worktree, so its
+    // content-addressed blob is recorded separately below.
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   } catch {
     throw new Error('SBOM_SOURCE_COMMIT_UNAVAILABLE');
   }
 }
 
-function sourceBlobSha(commit) {
+function sourceBlobSha() {
   try {
-    return execFileSync('git', ['rev-parse', commit + ':' + sbomRelative], {
+    // Hash the actual generated SBOM in the working tree, not the older blob
+    // that may still be committed at HEAD before a PR inventory refresh.
+    return execFileSync('git', ['hash-object', sbomPath], {
       cwd: root,
       encoding: 'utf8'
     }).trim();
@@ -98,7 +87,7 @@ function main() {
   }).sort((a, b) => a.purl.localeCompare(b.purl));
 
   const source = sourceCommit();
-  const blobSha = sourceBlobSha(source);
+  const blobSha = sourceBlobSha();
   const generated = {
     schemaVersion: 'opscore.third-party-license-inventory.v1',
     generatedAt: new Date().toISOString().slice(0, 10),
