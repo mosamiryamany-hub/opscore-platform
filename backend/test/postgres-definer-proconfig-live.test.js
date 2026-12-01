@@ -46,7 +46,7 @@ const ALLOWLIST = {
   'public.opscore_revoke_session_by_token_hash(text)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_count_users()': ['opscore_runtime', 'opscore_app'],
   'public.opscore_resolve_oidc_identity(text,text)': ['opscore_runtime', 'opscore_app'],
-  'public.opscore_create_password_reset_token(text,text,text,timestamptz)': ['opscore_runtime', 'opscore_app'],
+  'public.opscore_create_password_reset_token(text,text,text,timestamp with time zone)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_validate_password_reset_token(text)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_consume_password_reset_token(text,text)': ['opscore_runtime', 'opscore_app'],
   'public.opscore_attest_migration_056(text)': ['opscore_runtime']
