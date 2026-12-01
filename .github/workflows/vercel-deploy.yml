@@ -88,6 +88,16 @@ jobs:
           CI_COMMIT_SHA: ${{ github.sha }}
           CI_PIPELINE_ID: ${{ github.run_id }}
         run: node --test test/api-route-acceptance.test.js
+      - name: Refresh mobile lockfile from patched dependency constraints
+        working-directory: mobile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Reproducible mobile install and dependency qualification
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts
+          npm run verify
+          npm run dependency:gate
+          npm audit --audit-level=low
       - name: Mobile audit gate unit tests
         working-directory: mobile
         run: node --test scripts/audit-gate.test.js
@@ -105,6 +115,14 @@ jobs:
             mobile/mobile-audit-gate-result.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Upload refreshed mobile lockfile for exact-run commit
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-refreshed-lockfile-${{ github.run_id }}-${{ github.sha }}
+          path: mobile/package-lock.json
+          if-no-files-found: error
+          retention-days: 14
 
   postgres-acceptance:
     name: deploy-bound-postgres-18-acceptance
