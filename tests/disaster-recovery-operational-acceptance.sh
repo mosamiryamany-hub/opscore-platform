@@ -96,6 +96,9 @@ pass "real PostgreSQL dump and attachment volume packed into authenticated bundl
 mkdir -p "$TMP/restore-root/.opscore/generations/generation-0000"
 ln -s generations/generation-0000 "$TMP/restore-root/.opscore/active"
 export OPSC_FILES_VOLUME_ROOT="$TMP/restore-root" OPSC_BACKUP_TMP_DIR="$TMP/restore-work"
+export OPSC_RESTORE_DATABASE_NAME=dr_restored
+export OPSC_RESTORE_STAGING_DATABASE_NAME=dr_restored_stage
+export OPSC_RESTORE_PREVIOUS_DATABASE_NAME=dr_restored_before
 mkdir -p "$TMP/restore-work"
 if ! cat "$TMP/bundle.aesgcm" | node "$BUNDLE" unpack > "$TMP/restored.dump" 2> "$TMP/unpack.log"; then
   cat "$TMP/unpack.log" >&2
