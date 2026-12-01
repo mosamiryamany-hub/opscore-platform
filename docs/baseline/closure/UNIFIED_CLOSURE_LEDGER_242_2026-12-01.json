@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Dedicated security remediation PR #599 (superseding closed unmerged #596) is based on current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076, with cross-spawn pinned to 7.1.0 in package.json override and lockfile. CycloneDX SBOM and third-party license inventory have been refreshed on the same branch; inventory remains explicitly not legal clearance. Exact-head CI on 485f7fa7cf569d41acdfe4307531c485226ac511 is queued/in progress; npm ci, both audit scopes, custom gate, verify-sbom and Android preview require final successful results before closure."
+      "evidence": "Canonical remediation candidate is PR #598 (head de546669842a84cdccd4ba27789895b64acc6c39), based on current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076. It pins cross-spawn 7.1.0, updates the lockfile, refreshes CycloneDX SBOM and license inventory, and adds runtime assertions to verify-mobile.js. Exact-head verify job passed: npm ci, installed version guard, full + production audit scopes and custom MOBILE_AUDIT_GATE all passed with zero accepted/unaccepted findings. Still awaiting Vercel source SBOM verification, Android preview, PostgreSQL acceptance and independent review before closure."
     },
     {
       "id": 8,
