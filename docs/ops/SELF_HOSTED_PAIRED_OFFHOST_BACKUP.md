@@ -131,7 +131,7 @@ To deliberately run local-only scheduling for a non-commercial development host,
 
 The runner atomically records /var/lib/opscore-backup/last-success.env with the last successful completion time, artifact name, byte count, SHA-256, observed execution duration, off-host status, and the time gap from the previous successful completion to the current backup start. A failed run never overwrites the last successful checkpoint.
 
-The paired restore command emits RESTORE_RTO_SECONDS after the database and attachment generation have been switched, the application health gate has passed, and the recovery journal has been finalized. This is the elapsed time for that specific restore execution and environment.
+The paired restore command emits RESTORE_RTO_MILLISECONDS after the database and attachment generation have been switched, the application health gate has passed, and the recovery journal has been finalized. This is the elapsed time in milliseconds for that specific restore execution and environment, from the start of remote download/local restore preparation through service health and restart.
 
 **Do not call the observed backup gap a contractual RPO.** It is an operational backup-cadence measurement. A contractual/production RPO still requires a workload-aware recovery drill that measures the last committed business transaction recovered after an incident. Likewise, a single restore duration is not an RTO SLA; repeat the drill at representative customer data sizes and failure modes, and report the measured distribution with the infrastructure and dataset recorded.
 
