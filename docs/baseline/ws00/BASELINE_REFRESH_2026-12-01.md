@@ -989,3 +989,20 @@ The new mobile runtime checks passed on this head:
 - `installed cross-spawn package is the patched 7.1.0 release`
 
 This is materially stronger than the earlier intermediate-head result: the SBOM source-verification step now passes on the exact current PR head. Nevertheless, item #7 remains **PARTIAL**, because the entire Vercel job, Android Preview, PostgreSQL acceptance jobs and independent PR review are not yet complete.
+
+
+## 30. PostgreSQL 18 acceptance completed on PR #598 exact head
+
+A separate OpsCore CI run on the **same exact commit** `de546669842a84cdccd4ba27789895b64acc6c39` completed:
+- Run: `46604871176`
+- Job: `142494991127`
+- Job conclusion: **SUCCESS**
+- Caller-bound tenant route matrix: `PASS routes=346`
+- Caller-bound logical restore evidence: `PASS tables=139`
+- Disposable PostgreSQL 18/PostGIS migrations, signed tenant context, rejection of raw-GUC forgery, tenant composite-FK integrity, Digital Twin/PostGIS gates and real HTTP/Dispatcher Map browser acceptance all completed.
+
+The same job explicitly emitted `PRODUCTION_TENANT_AND_NEON_PITR_CERTIFICATION=false`. Production Neon historical PITR and isolated Neon Preview probes were skipped, not passed. This is a disposable PostgreSQL 18/HTTP acceptance result, not production tenant or Neon PITR certification.
+
+The latest duplicate CI run `46604949057` is still in progress on the same SHA. Android Preview `46604949151` and Vercel deploy/source verification `46604949136` are also still in progress. The self-hosted Compose fresh-DB job was skipped.
+
+Section 1 item #7 remains PARTIAL because main still has `cross-spawn@7.0.6` and no merge was performed; PR #598 remains Draft pending Android/Vercel completion and independent review.
