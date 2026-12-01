@@ -25,7 +25,15 @@ grep -q 'OnFailure=opscore-backup-alert.service' "$SYSTEMD/opscore-backup-watchd
 grep -q 'OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=true' "$INSTALLER" || fail "systemd installer does not default to mandatory off-host"
 grep -q 'RESTORE_RTO_SECONDS' "$HOOKS" || fail "restore command does not record RTO"
 grep -q 'opscore-maintenance.lock' "$HOOKS" || fail "backup/restore shared maintenance lock missing"
-grep -q 'maintenance_lock' "$HOOKS" || fail "backup/restore functions do not acquire shared lock"
+for function_name in backup recover_restore restore; do
+  awk -v target="$function_name" '
+    $0 ~ "^" target "\\(\\) \\(" { found=1; remaining=5; next }
+    found && remaining-- > 0 && $0 ~ /maintenance_lock/ { locked=1 }
+    found && remaining <= 0 { exit }
+    END { exit !(found && locked) }
+  ' "$HOOKS" || fail "$function_name does not acquire the shared maintenance lock"
+done
+grep -A3 '^wipe() {' "$ROOT/install.sh" | grep -q 'maintenance_lock' || fail "wipe does not acquire the shared maintenance lock"
 pass "systemd persistence, watchdog, failure notification and restore RTO contracts"
 
 if command -v systemd-analyze >/dev/null 2>&1; then
