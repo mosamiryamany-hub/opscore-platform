@@ -109,7 +109,7 @@ The PR body still states the obsolete head SHA `9ff70b7e3498604ee12e634ecd6d4351
 
 ## 11. Full open pull-request inventory (2026-12-01)
 
-GitHub returned **39 open PRs** on the first page (100 per page; all 39 returned). This is a live inventory snapshot, not a merge recommendation.
+GitHub returned **40 open PRs** on the first page (100 per page; all 39 returned). This is a live inventory snapshot, not a merge recommendation.
 
 | PR | Draft | Base branch | Head branch | Title |
 |---:|:---:|---|---|---|
@@ -168,7 +168,7 @@ GitHub returned **39 open PRs** on the first page (100 per page; all 39 returned
 ## 12. WS-00 exit criteria still outstanding
 
 WS-00 remains **IN PROGRESS**. To close it, the current-main inventory must additionally include:
-1. Full branch ancestry and merge-base analysis for all 39 open PRs, with an explicit canonical-vs-duplicate decision for each overlapping family.
+1. Full branch ancestry and merge-base analysis for all 40 open PRs, with an explicit canonical-vs-duplicate decision for each overlapping family.
 2. Exact status/check/review inventory for all open PRs; distinguish Draft, blocked, failed, skipped, pending and passed.
 3. All merged PRs since the ledger SHA `10108717133b...` and their changed paths, to determine which of the 242 ledger items may have changed.
 4. Regenerated dependency, SBOM, release, and artifact manifests from current `main`.
@@ -206,7 +206,7 @@ The main ledger currently records Section 1 as 5 PARTIAL and 7 OPEN, with no CLO
 | ID | Item | Ledger status | Evidence needed now |
 |---:|---|---|---|
 | 1 | Re-match main/commits/tags/branches | PARTIAL | Current main SHA is measured; full tags/branches and commit inventory still incomplete |
-| 2 | Review all open PRs for overlap | PARTIAL | 39 open PRs enumerated; complete per-PR ancestry/check/review analysis still outstanding |
+| 2 | Review all open PRs for overlap | PARTIAL | 40 open PRs enumerated; complete per-PR ancestry/check/review analysis still outstanding |
 | 3 | Deduplicate PR #575 vs #558 HMAC | OPEN | Both are closed, not merged; verify current-main code path and close-out rationale |
 | 4 | Review PR #497 vs encrypted backup | OPEN | #497 is 90 ahead / 34 behind current main and diverged; decompose before accepting |
 | 5 | Unify webhook PR family #545-#548 | OPEN | Fresh-base implementation and tests not established by this audit |
@@ -222,7 +222,7 @@ No item above is marked closed by this addendum. The 242-item ledger itself was 
 
 ## 15. Selected high-risk PR checks and review evidence
 
-This is a targeted high-risk sample, not yet the complete check/review inventory for all 39 open PRs.
+This is a targeted high-risk sample, not yet the complete check/review inventory for all 40 open PRs.
 
 | PR | Check evidence | Review evidence | Interpretation |
 |---:|---|---|---|
@@ -915,3 +915,57 @@ At the last poll:
 - Self-hosted Compose fresh-DB acceptance: skipped.
 
 Therefore Section 1 item #7 remains PARTIAL until the change is authorized for main integration and verified on the resulting main tip. No bypass/allowlist exception was introduced.
+
+
+## 27. Full open-PR ancestry matrix against current main
+
+The live open-PR list was refreshed on 2026-12-01 and contained **40 PRs**. All 40 head SHAs were compared to current `main` (`c9b3a5cc21990997cfa89a1e8625bb0a1170d076`). The figures below are cumulative branch ancestry relative to main, not counts of unique commits in the PR. For stacked PRs, inherited commits are expected and must not be treated as newly implemented work.
+
+| PR | Base branch | Relationship to main | Ahead | Behind | Interpretation |
+|---:|---|---|---:|---:|---|
+| #491 | main | Diverged | 28 | 2 | Live PostgreSQL acceptance branch requires refresh/revalidation |
+| #494 | stacked contact-center | Diverged | 69 | 41 | Large inherited branch; isolate CRM/supervisor changes |
+| #496 | main | Diverged | 22 | 41 | Self-hosted/PWA/GIS branch is stale relative to main |
+| #497 | main | Diverged | 90 | 34 | Broad buyer-delivery branch; do not merge wholesale |
+| #498 | stacked on #496 | Diverged | 55 | 41 | Digital Twin branch inherits stale stack |
+| #499 | stacked on #498 | Diverged | 68 | 41 | Browser/RTL acceptance stack |
+| #503 | stacked on #499 | Diverged | 77 | 41 | PostGIS tenant schema stack |
+| #505 | stacked on #503 | Diverged | 87 | 41 | Signed spatial query contract stack |
+| #508 | stacked on #505 | Diverged | 106 | 41 | Dispatcher Map implementation stack |
+| #509 | stacked on #508 | Diverged | 187 | 41 | Browser E2E branch |
+| #510 | main | Diverged | 187 | 41 | Validation-only branch shares #509 head |
+| #513 | stacked on #510 | Diverged | 192 | 41 | GIS/CRM migration sequence |
+| #522 | main | Diverged | 13 | 2 | Accessibility branch requires current-main reconciliation |
+| #528 | stacked on #497 | Diverged | 81 | 38 | Inherits broad buyer-delivery history; not a small isolated migration test |
+| #550 | main | Diverged | 28 | 24 | Offline replay/auth branch is stale |
+| #553 | main | Diverged | 11 | 24 | SBOM/license branch is stale and superseded in part by newer inventory work |
+| #566 | main | Diverged | 100 | 7 | Broad i18n/pricing branch; compare with #567 |
+| #567 | main | Diverged | 109 | 7 | Official locale registry candidate; large diff, needs careful review |
+| #568 | main | Diverged | 5 | 7 | Accessibility branch shares old baseline with #569–#571 |
+| #569 | main | Diverged | 1 | 7 | Stale baseline documentation |
+| #570 | main | Diverged | 1 | 7 | Stale infrastructure audit |
+| #571 | main | Diverged | 1 | 7 | Stale Neon/compatibility documentation |
+| #579 | main | Diverged | 4 | 1 | Release attestation branch; small but not current-main fast-forward |
+| #581 | main | Ahead | 67 | 0 | Encrypted paired recovery candidate |
+| #582 | main | Diverged | 1 | 1 | Backup gap documentation based on older main |
+| #583 | main | Diverged | 3 | 1 | Commercial evidence documentation based on older main |
+| #584 | main | Ahead | 2 | 0 | Backup empty-artifact boundary documentation |
+| #585 | main | Ahead | 32 | 0 | Standalone S3 upload path; overlaps #586 adapter |
+| #586 | stacked on #581 | Ahead | 140 | 0 | Paired off-host backup/restore stack |
+| #587 | main | Ahead | 1 | 0 | Dependabot cosign installer update |
+| #588 | main | Ahead | 1 | 0 | Dependabot setup-java update |
+| #589 | main | Ahead | 1 | 0 | Dependabot expo-network update |
+| #590 | main | Ahead | 1 | 0 | Dependabot actions/checkout update |
+| #591 | main | Ahead | 1 | 0 | Dependabot Expo update; does not fix cross-spawn 7.0.6 |
+| #592 | main | Ahead | 1 | 0 | Dependabot expo-location update |
+| #593 | stacked on #586 | Ahead | 202 | 0 | Scheduled backup/alerting stack; cumulative ancestry includes #581/#586 |
+| #594 | main | Ahead | 38 | 0 | Documentation-only WS-00 refresh and working ledger |
+| #598 | main | Ahead | 6 | 0 | Canonical cross-spawn remediation candidate |
+
+**Important branch-family decisions from the matrix:**
+- GIS stack #496/#498/#499/#503/#505/#508/#509/#513 is a single accumulated branch family rooted at merge base `3cc84f92...`, 41 commits behind current main. #510 points to the same head as #509 and is validation-only. Do not merge the chain wholesale; decompose and revalidate against current main.
+- Dependabot PRs #587–#592 are one-commit-ahead candidates; their own checks and compatibility tests still need review before merging.
+- Backup chain #581 → #586 → #593 is intentionally stacked. #585 is an alternative S3 adapter path and needs consolidation against #586 rather than parallel merge.
+- #598 is the selected dependency fix candidate; #596 and #599 were closed unmerged after the stronger/current #598 candidate was independently compared.
+
+The ancestry matrix is now complete for the 40 currently open PRs. The **check-run and review-state matrix is not complete**: only selected high-risk PRs have full check/review evidence recorded. Ancestry completeness does not make any PR merge-ready.
