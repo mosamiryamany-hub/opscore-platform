@@ -342,3 +342,13 @@ jobs:
       - name: Mobile dependency audit (documented-risk gate)
         working-directory: mobile
         run: node scripts/audit-gate.js
+      - name: Upload mobile dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mobile-dependency-audit-${{ github.run_id }}
+          path: |
+            mobile/mobile-dependency-audit-full.json
+            mobile/mobile-dependency-audit.json
+            mobile/mobile-audit-gate-result.json
+          if-no-files-found: warn
