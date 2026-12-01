@@ -344,3 +344,23 @@ The open Dependabot Expo upgrade PR #591 was inspected. Its lockfile still resol
 The GitHub-reviewed advisory `GHSA-ghv9-86vm-4v8m` identifies `>=7.0.0, <7.1.0` as affected and `7.1.0` as the fixed 7.x release. It describes Windows command injection when untrusted arguments reach batch files through `cmd.exe`; other platforms are not affected. This project still has a critical audit finding and the fix must be applied to the lockfile with a reproducible npm install, then verified by `npm ci`, both full/production audit scopes, mobile tests and Android preview. No allowlist bypass or unverified lockfile edit has been made.
 
 **Disposition:** Section 1 item #7 remains **OPEN / BLOCKING** until the fixed dependency tree is committed and the custom gate passes. The fix should be isolated from #593 and from the documentation-only #594 branch.
+
+
+## 21. Refreshed 242-item working ledger
+
+A new, non-destructive working snapshot was generated on this branch:
+`docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242_2026-12-01.json`
+
+It preserves all 242 item IDs and updates only the Section 1 items with evidence actually inspected in this pass. The original historical ledger on `main` is unchanged.
+
+| Status | Historical main ledger | Refreshed working snapshot |
+|---|---:|---:|
+| CLOSED | 2 | 3 |
+| PARTIAL | 23 | 24 |
+| OPEN | 150 | 148 |
+| BLOCKED | 67 | 67 |
+| **Total** | **242** | **242** |
+
+The only item promoted to CLOSED is item #3 (duplicate HMAC PR disposition), supported by the current-main workflow source and its 6/6 passing regression test. Item #5 was advanced from OPEN to PARTIAL because its source-level consolidation and 25 targeted unit tests are present, but final PostgreSQL HTTP/RLS acceptance and a real external endpoint delivery are not established. No other item was promoted to CLOSED.
+
+This is a **working evidence snapshot**, not a claim that Section 1 is complete or that any of the 14 sections is commercially closed. The canonical ledger replacement, if desired, must wait for the final independent review and the agreed main-branch merge process.
