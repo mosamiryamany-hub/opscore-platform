@@ -67,3 +67,11 @@ On #600 parent head `901f744a92aca0641235ea46595b49fe2e7db3e2`:
 - Previous head `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc` release-preview run `46610853066` completed FAIL at `Verify preview archive metadata and non-release status` with `PREVIEW_CHECKSUM_LINE_INVALID_OR_DUPLICATE`. All preceding install, dependency audits, release regression, SBOM/license regeneration, API/OpenAPI inventory, mobile preflight, package build and unsigned archive statement steps passed.
 - Root cause confirmed by source: workflow split used a double-escaped regex, while `scripts/package-release.js` writes actual newline-separated SHA-256 records. Corrected to `split(/\\r?\\n/)` in commit `e88290c1d9757b89c45176b3e3321514dbdc3c0b`; added a release-test-runner regression test in commit `7fd75a8edbdaa12d315b055252b7409a33f8e109`.
 - New exact-head runs: Vercel `46613075173` PENDING; release preview `46613075035` QUEUED; OpsCore CI `46613075122` QUEUED; Android Preview `46613075044` QUEUED. The fix is not accepted until these exact-head checks finish and the artifact is inspected.
+
+
+## Refresh — 2026-12-01 09:14Z, mobile audit provenance
+
+- Latest PR #601 head: `6d84dadbc82b649e3e49b3738dfcbc7cdcd882fa`; 27 commits ahead / 0 behind main; 13 files; Draft; no reviews.
+- The previous preview artifact (run `46613075035`, artifact `15469427869`) was independently verified: outer artifact digest matched GitHub; nested package SHA-256 and byte count matched its external statement; 1,017 manifest entries and checksums verified. It is from predecessor head `7fd75a8...` only.
+- Independent inspection found the predecessor mobile audit evidence commit field contained synthetic merge SHA `f7eada6...` instead of the checked-out PR head. Corrected the audit gate to bind `CI_COMMIT_SHA`/git HEAD and fail on mismatch; the preview workflow now passes exact PR head; added `mobile-audit-provenance.test.js`.
+- Current exact-head runs: release preview `46614624039` QUEUED; OpsCore CI `46614623101` QUEUED; Android `46614623107` QUEUED; Vercel `46614623263` PENDING. Do not accept the predecessor artifact as current-head evidence.
