@@ -14,22 +14,21 @@
   - Additional isolated assertion job `142498056286`: queued at last poll.
   - `vercel-contract-verify` job `142498056370`: queued at last poll.
   - Production Neon PITR and isolated Neon Preview probes: **SKIPPED**.
-- Android Preview run `46604949151`:
-  - Mobile dependency install, native project generation, Foojay plugin resolution and Gradle Plugin Portal preference all passed.
-  - APK build step `Build installable preview APK`: still IN_PROGRESS.
-  - Artifact upload has not started; no current-head APK artifact is yet confirmed.
+- Android Preview run `46604949151`: **SUCCESS**.
+  - APK artifact `opscore-mobile-android-preview`, ID `15465209614`.
+  - Size 60,936,855 bytes; SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`.
 
-**Boundary:** the mobile dependency and SBOM source-verification gates are green on the candidate branch. Main still resolves `cross-spawn@7.0.6`; PR #598 remains Draft/unmerged and has no independent review.
+**Boundary:** mobile dependency, SBOM, disposable PostgreSQL 18 and Android Preview gates are green on the candidate branch. The additional Vercel assertion/contract checks are still queued. Main still resolves `cross-spawn@7.0.6`; PR #598 remains Draft/unmerged and has no independent review.
 
 ## PR #600 — HMAC attestation vs detached Sigstore
 
 - Head `901f744a92aca0641235ea46595b49fe2e7db3e2`; base main; 2 ahead / 0 behind; Draft.
-- Current-main defect is confirmed: HMAC-SHA256 archive-attestation verification is returned as `signatureVerified: true`, although detached Sigstore verification is not implemented.
+- Current-main defect: HMAC-SHA256 archive-attestation verification is returned as `signatureVerified: true`, although detached Sigstore verification is not implemented.
 - Candidate fix explicitly separates `attestationVerified: true` from `signatureVerified: false` and emits a detached-Sigstore `NOT_VERIFIED` reason.
 - OpsCore CI verify failed only at the mobile audit gate for `cross-spawn@7.0.6 / GHSA-ghv9-86vm-4v8m`; backend/release/provenance tests passed.
 - Vercel source verify failed at the same mobile gate; SBOM, backend release regression, provenance, security audit and route acceptance steps passed.
 - PostgreSQL acceptance jobs remain in progress; no independent review.
-- Re-run after the #598 dependency remediation is approved and integrated or after #600 is rebased onto that candidate.
+- Re-run after #598 is approved and integrated or after #600 is deliberately stacked on that exact dependency fix.
 
 ## Repository safety
 
