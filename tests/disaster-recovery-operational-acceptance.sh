@@ -145,7 +145,10 @@ pass "wrong-key and checksum/authentication failures preserve active pointer and
 SYSTEMD_ROOT="$TMP/systemd-root"
 sudo mkdir -p "$SYSTEMD_ROOT/backend/scripts" /etc/opscore /var/lib/opscore-backup /tmp/opscore-dr-fakebin
 sudo cp "$ROOT/backend/scripts/self-hosted-scheduled-backup.sh" "$SYSTEMD_ROOT/backend/scripts/"
+sudo cp "$ROOT/backend/scripts/self-hosted-backup-watchdog.sh" "$SYSTEMD_ROOT/backend/scripts/"
+sudo cp "$ROOT/backend/scripts/self-hosted-backup-alert.sh" "$SYSTEMD_ROOT/backend/scripts/"
 sudo chmod 755 "$SYSTEMD_ROOT/backend/scripts/self-hosted-scheduled-backup.sh"
+sudo chmod 755 "$SYSTEMD_ROOT/backend/scripts/self-hosted-backup-watchdog.sh" "$SYSTEMD_ROOT/backend/scripts/self-hosted-backup-alert.sh"
 sudo tee "$SYSTEMD_ROOT/install.sh" >/dev/null <<'FAKE'
 #!/usr/bin/env bash
 set -eu
