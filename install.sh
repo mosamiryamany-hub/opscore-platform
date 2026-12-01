@@ -127,6 +127,7 @@ APPENV
 }
 
 wipe() {
+  maintenance_lock
   require_docker
   validate_env
   [ "${1:-}" = "--yes" ] || fail "wipe deletes ALL data. Re-run with: ./install.sh --wipe --yes"
