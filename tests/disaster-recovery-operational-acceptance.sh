@@ -45,7 +45,7 @@ docker run --rm -v "$VOL":/var/lib/opscore/files alpine:3.20 sh -ec '
   mkdir -p /var/lib/opscore/files/.opscore/generations/generation-0001/invoices
   printf "attachment-alpha\n" > /var/lib/opscore/files/.opscore/generations/generation-0001/invoices/a.txt
   printf "attachment-beta\n" > /var/lib/opscore/files/.opscore/generations/generation-0001/invoices/b.txt
-  ln -s generation-0001 /var/lib/opscore/files/.opscore/active
+  ln -s generations/generation-0001 /var/lib/opscore/files/.opscore/active
 '
 docker run --name "${VOL}-helper" -d -v "$VOL":/var/lib/opscore/files alpine:3.20 sleep 300 >/dev/null
 docker cp "${VOL}-helper:/var/lib/opscore/files/." "$TMP/source-root"
@@ -94,7 +94,7 @@ pass "real PostgreSQL dump and attachment volume packed into authenticated bundl
 
 # Restore into a clean root, decrypt/stage, verify, switch and finalize.
 mkdir -p "$TMP/restore-root/.opscore/generations/generation-0000"
-ln -s generation-0000 "$TMP/restore-root/.opscore/active"
+ln -s generations/generation-0000 "$TMP/restore-root/.opscore/active"
 export OPSC_FILES_VOLUME_ROOT="$TMP/restore-root" OPSC_BACKUP_TMP_DIR="$TMP/restore-work"
 mkdir -p "$TMP/restore-work"
 cat "$TMP/bundle.aesgcm" | node "$BUNDLE" unpack > "$TMP/restored.dump" 2> "$TMP/unpack.log"
@@ -123,7 +123,7 @@ pass "clean restore matches database fixture and every attachment SHA-256"
 # Wrong key and authenticated ciphertext tamper must fail before journal/pointer changes.
 rm -rf "$TMP/failure-root"
 mkdir -p "$TMP/failure-root/.opscore/generations/generation-0000"
-ln -s generation-0000 "$TMP/failure-root/.opscore/active"
+ln -s generations/generation-0000 "$TMP/failure-root/.opscore/active"
 export OPSC_FILES_VOLUME_ROOT="$TMP/failure-root" OPSC_BACKUP_ENCRYPTION_KEY="$(openssl rand -base64 32)" OPSC_BACKUP_TMP_DIR="$TMP/failure-work"
 mkdir -p "$TMP/failure-work"
 if cat "$TMP/bundle.aesgcm" | node "$BUNDLE" unpack > /dev/null 2> "$TMP/wrong-key.log"; then fail "wrong-key restore unexpectedly succeeded"; fi
