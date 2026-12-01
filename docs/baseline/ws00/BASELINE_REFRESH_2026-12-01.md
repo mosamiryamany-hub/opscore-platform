@@ -604,7 +604,7 @@ All **38 currently open PRs** were compared against the same current-main SHA `c
 | PR | Declared base | Relationship to main | Ahead | Behind | Merge base |
 |---:|---|---|---:|---:|---|
 | #601 | main | ahead | 8 | 0 | `c9b3a5cc` |
-| #594 | main | ahead | 80 | 0 | `c9b3a5cc` |
+| #602 | main | ahead | 2 | 0 | `c9b3a5cc` |
 | #593 | #586 branch | ahead | 202 | 0 | `c9b3a5cc` |
 | #592 | main | ahead | 1 | 0 | `c9b3a5cc` |
 | #591 | main | ahead | 1 | 0 | `c9b3a5cc` |
@@ -1206,3 +1206,8 @@ PR #497 does contain potentially unique functionality not present on main:
 These unique branding/mobile features need isolated extraction and current-main reimplementation/rebase; they do not justify merging the 100+ file buyer-delivery branch. The broad PR also changes server.js, mobile API, Docker/self-hosted files, migrations 073–076, GIS and Digital Twin assets, and numerous workflows. #528 remains stacked on #497 and must be reconciled independently after the parent decomposition.
 
 **Disposition:** Section 1 item #4 remains OPEN. Backup code overlap is resolved as "do not merge stale backup files"; branding/mobile unique features remain candidates for a separate narrow PR.
+
+
+## 38. Documentation PR consolidation
+
+The previous WS-00 documentation PR #594 has been closed as superseded by **PR #602**. PR #602 is a clean two-commit, two-file candidate directly based on current main `c9b3a5cc...`; it carries this report and the refreshed 242-item working ledger. The current 38-open-PR ancestry table therefore lists #602 (2 ahead / 0 behind) instead of #594. No merge occurred; #602 remains Draft.
