@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "41 currently open PRs compared against current main with ahead/behind and merge-base captured; selected high-risk check/review inventory collected. Branch-family map now includes HMAC #575/#558/#577, webhook #545-#548, PITR #562/#563, GIS/Digital Twin chain, buyer-delivery #497/#528, mobile security #598 and release-proof #579/#600. Full checks/reviews and canonical decisions for every family remain."
+      "evidence": "All 39 currently open PR head SHAs were compared against current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 and the complete ahead/behind ancestry matrix is in docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md. Duplicate/stale PRs #553 and #579 were closed unmerged after source-level supersession review. Full check-run and review-state matrix for all 39 is still incomplete; ancestry alone does not make any PR merge-ready."
     },
     {
       "id": 3,
@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Selected PR families reviewed, including release-attestation #579/#600: identical code patch, #600 current-main base (2 ahead/0 behind) is cleaner candidate; #579 diverged (4 ahead/1 behind). PR #600 Vercel source-verify fails because it is unstacked on main and still inherits mobile cross-spawn GHSA finding; dedicated verify job still in progress. PITR #562/#563, i18n #566/#567, accessibility #522/#568, buyer #528 and other families remain unresolved."
+      "evidence": "Current-main HMAC release secret handling is verified by 4/4 workflow tests. PR #600 is the canonical current-main-based code candidate separating archive HMAC attestation from detached Sigstore verification; targeted release-proof.test.js passed 18/18. PR #579 is closed as the stale duplicate. PR #600 Vercel source-verify currently fails on the separate main-branch cross-spawn advisory; retest after PR #598 dependency fix is integrated/stacked. No detached Sigstore verification or production release execution is proven."
     },
     {
       "id": 7,
