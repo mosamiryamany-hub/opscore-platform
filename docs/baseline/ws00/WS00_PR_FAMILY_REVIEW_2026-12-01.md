@@ -70,3 +70,10 @@
 ## WS-00 status
 
 Section 1 remains **IN PROGRESS**. The branch/PR audit has produced a current inventory and concrete family decisions, but final exact-head checks for #601, independent review, refreshed release inventories and clean evidence-branch ancestry remain outstanding. Do not begin Section 2 until Section 1 is independently accepted.
+
+
+## PR #601 release-preview failure triage — 2026-12-01 09:04Z
+
+Previous head `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc`, run `46610853066`, completed FAIL only at archive checksum-line verification. The exact error was `PREVIEW_CHECKSUM_LINE_INVALID_OR_DUPLICATE`. The workflow source used a double-escaped newline regex; the package generator writes SHA-256 records separated by real newline characters. The validator therefore treated the multi-line file as one line.
+
+Correction is on PR #601 only: workflow commit `e88290c1d9757b89c45176b3e3321514dbdc3c0b` changes the split to a physical CRLF/LF expression; commit `7fd75a8edbdaa12d315b055252b7409a33f8e109` adds `backend/test/release-inventory-preview-workflow.test.js`, and the release test runner auto-discovers all `*.test.js` files. This is a code-reviewed root-cause correction, not yet a passed test: current exact-head runs are Vercel `46613075173` PENDING, release preview `46613075035` QUEUED, OpsCore CI `46613075122` QUEUED, Android Preview `46613075044` QUEUED. No artifact is available yet.
