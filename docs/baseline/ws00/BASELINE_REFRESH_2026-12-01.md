@@ -1006,3 +1006,23 @@ The same job explicitly emitted `PRODUCTION_TENANT_AND_NEON_PITR_CERTIFICATION=f
 The latest duplicate CI run `46604949057` is still in progress on the same SHA. Android Preview `46604949151` and Vercel deploy/source verification `46604949136` are also still in progress. The self-hosted Compose fresh-DB job was skipped.
 
 Section 1 item #7 remains PARTIAL because main still has `cross-spawn@7.0.6` and no merge was performed; PR #598 remains Draft pending Android/Vercel completion and independent review.
+
+
+## 28. PR #598 security gate — additional exact-head evidence
+
+On exact candidate head `de546669842a84cdccd4ba27789895b64acc6c39`:
+- OpsCore CI verify job `142495253027` completed SUCCESS.
+- Logs show `npm ci --ignore-scripts` for the backend and mobile dependency trees completed.
+- `mobile/scripts/verify-mobile.js` passed the override/lockfile single-entry guard, unchanged parent-range guard, and installed package version guard.
+- `npm audit --omit=dev --audit-level=high` completed.
+- Custom dependency gate reported exactly: `MOBILE_AUDIT_GATE {"verdict":"PASS","fullTree":{"accepted":0,"unaccepted":0},"productionTree":{"accepted":0,"unaccepted":0}}`.
+- Vercel source-verify job `142495254473` subsequently completed SUCCESS. Its logs also show the custom mobile gate PASS and uploaded audit evidence artifact `15465866297` (SHA-256 `5443c2eed365a55b0c87f55a1d2bf1a036055e793bf5d94375116d6e8eac73c4`).
+
+Still outstanding at the last poll:
+- Android Preview job `142495253127` was still building the APK; no artifact completion had yet been confirmed.
+- PostgreSQL 18 HTTP/RLS/browser acceptance job `142495253446` was still running its evidence upload stage.
+- A second deploy-bound PostgreSQL acceptance check was queued.
+- CodeQL aggregate check remained `neutral`, not PASS; individual CodeQL language analyses were successful.
+- `self-hosted-compose-fresh-db-acceptance` remained `SKIPPED`, not PASS.
+
+Therefore the cross-spawn audit gate is now proven green in CI for both full and production dependency scopes, and SBOM source verification is green. Do not close item #7 until the remaining required acceptance checks and independent review complete.
