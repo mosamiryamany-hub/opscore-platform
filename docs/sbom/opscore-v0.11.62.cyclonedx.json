@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:726b5835-0486-459a-805d-61f3d439379d",
+  "serialNumber": "urn:uuid:ffa48309-c778-4000-afac-58e3b00aaa61",
   "version": 1,
   "metadata": {
     "tools": [
@@ -7346,10 +7346,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/cross-spawn@7.0.6",
+      "bom-ref": "pkg:npm/cross-spawn@7.1.0",
       "name": "cross-spawn",
-      "version": "7.0.6",
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "version": "7.1.0",
+      "purl": "pkg:npm/cross-spawn@7.1.0",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -7370,13 +7370,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+          "content": "fcf1d4215d71fe164ba4937c2a6c95d9a6244fca65978463439f539a1c242fff41e0774eb65050da9a2cea207671f551ce91879371d79516bcb1d558acf8c863"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz"
+          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz"
         }
       ]
     },
@@ -12206,10 +12206,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/minimatch@11.0.5",
+      "bom-ref": "pkg:npm/minimatch@11.0.8",
       "name": "minimatch",
-      "version": "11.0.5",
-      "purl": "pkg:npm/minimatch@11.0.5",
+      "version": "11.0.8",
+      "purl": "pkg:npm/minimatch@11.0.8",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -12230,13 +12230,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "b273e5569a4571859f2cb1501a10f153205c1cdb4c9569a7de3b63ee911a3be0cff29a8bd08bc0cd784c6269f5cfd01236d826c0b05d17149fe2d31407439328"
+          "content": "9c542e6124d5ac6bf2b15069b39221fb405d9d814dfc28f70bcd7aafafa9ef22be147ad52c61383b837d005c3292b94d96f3361d8b7e45a775522ae8ea1f3c22"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.5.tgz"
+          "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.8.tgz"
         }
       ]
     },
@@ -12530,10 +12530,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/node-forge@1.4.3",
+      "bom-ref": "pkg:npm/node-forge@1.4.4",
       "name": "node-forge",
-      "version": "1.4.3",
-      "purl": "pkg:npm/node-forge@1.4.3",
+      "version": "1.4.4",
+      "purl": "pkg:npm/node-forge@1.4.4",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -12554,13 +12554,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "3fac337e1eadef46af995f05ad510077fdfab0e3c943e864689557d4b69aa7d27fefb9bb3347b2a330ef73c4b09c37f83fb30ff788306c0028d2b8376155d3fa"
+          "content": "4fa551469177f9ccc819c5d6fcb39ea03ec48f6f1df0217550c1006c9c89454b5832fc97020c543d6da46d489bba6bd5f4b894400ce724e172798725cd224c32"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.3.tgz"
+          "url": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.4.tgz"
         }
       ]
     },
@@ -16192,10 +16192,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/terser@5.51.2",
+      "bom-ref": "pkg:npm/terser@5.51.3",
       "name": "terser",
-      "version": "5.51.2",
-      "purl": "pkg:npm/terser@5.51.2",
+      "version": "5.51.3",
+      "purl": "pkg:npm/terser@5.51.3",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -16216,13 +16216,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "6d69e348db1c9ae23e189cdee99ba99c73fc1bf71372c245f9b5c279092793648742c81b3499cbaea887f636765b84933d55c7da60ca2915f78b03e173d0a7fd"
+          "content": "8f98cf659e92cf4120dae9eeb0a85d4735215251d7277070d809085f227a02a6a35b08a152564e7494be2929d9ce6b5593a98519d9b7847834f8cdac832133e5"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/terser/-/terser-5.51.2.tgz"
+          "url": "https://registry.npmjs.org/terser/-/terser-5.51.3.tgz"
         }
       ]
     },
@@ -17272,10 +17272,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/ws@7.5.13",
+      "bom-ref": "pkg:npm/ws@7.5.14",
       "name": "ws",
-      "version": "7.5.13",
-      "purl": "pkg:npm/ws@7.5.13",
+      "version": "7.5.14",
+      "purl": "pkg:npm/ws@7.5.14",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -17296,13 +17296,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "aec288eb10c11557f8affc7c5f20a118ad38411fd71eba31b3f8d47285afb4464cf133d4fd7fee218f41d42b12cd8c2cf5925bffa6db06eedd3e1156d34080a0"
+          "content": "bbd3a2da743c4999d35007fab292cb285e53caaa06dcd6dbadde1a8ba4a3a383f6e1bc9c0dec2142ab4d3088386c5a67a47fd30f8aa4e08b805614f41c822aba"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ws/-/ws-7.5.13.tgz"
+          "url": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz"
         }
       ]
     },
@@ -18168,7 +18168,7 @@
         "pkg:npm/fetch-nodeshim@0.4.10",
         "pkg:npm/lan-network@0.2.1",
         "pkg:npm/multitars@1.0.2",
-        "pkg:npm/node-forge@1.4.3",
+        "pkg:npm/node-forge@1.4.4",
         "pkg:npm/npm-package-arg@11.0.3",
         "pkg:npm/ora@3.4.0",
         "pkg:npm/picomatch@4.0.7",
@@ -18186,13 +18186,13 @@
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/toqr@0.1.1",
         "pkg:npm/wrap-ansi@7.0.0",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
       "ref": "pkg:npm/%40expo/code-signing-certificates@0.0.7",
       "dependsOn": [
-        "pkg:npm/node-forge@1.4.3"
+        "pkg:npm/node-forge@1.4.4"
       ]
     },
     {
@@ -18254,7 +18254,7 @@
         "pkg:npm/chalk@4.1.2",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/ignore@5.3.2",
-        "pkg:npm/minimatch@11.0.5",
+        "pkg:npm/minimatch@11.0.8",
         "pkg:npm/resolve-from@5.0.0",
         "pkg:npm/semver@7.8.6"
       ]
@@ -18417,7 +18417,7 @@
     {
       "ref": "pkg:npm/%40expo/spawn-async@1.8.0",
       "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6"
+        "pkg:npm/cross-spawn@7.1.0"
       ]
     },
     {
@@ -18507,7 +18507,7 @@
     {
       "ref": "pkg:npm/%40react-native/debugger-shell@0.88.1",
       "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.0",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/fb-dotslash@0.5.8"
       ]
@@ -18524,7 +18524,7 @@
         "pkg:npm/nullthrows@1.1.1",
         "pkg:npm/open@8.4.2",
         "pkg:npm/serve-static@1.16.3",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -18798,7 +18798,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/cross-spawn@7.0.6",
+      "ref": "pkg:npm/cross-spawn@7.1.0",
       "dependsOn": [
         "pkg:npm/path-key@3.1.1",
         "pkg:npm/shebang-command@2.0.0",
@@ -19163,7 +19163,7 @@
       "ref": "pkg:npm/metro-minify-terser@0.87.1",
       "dependsOn": [
         "pkg:npm/flow-enums-runtime@0.0.6",
-        "pkg:npm/terser@5.51.2"
+        "pkg:npm/terser@5.51.3"
       ]
     },
     {
@@ -19271,7 +19271,7 @@
         "pkg:npm/serialize-error@2.1.0",
         "pkg:npm/source-map@0.5.7",
         "pkg:npm/throat@5.0.0",
-        "pkg:npm/ws@7.5.13",
+        "pkg:npm/ws@7.5.14",
         "pkg:npm/yargs@17.7.3"
       ]
     },
@@ -19295,7 +19295,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/minimatch@11.0.5",
+      "ref": "pkg:npm/minimatch@11.0.8",
       "dependsOn": [
         "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
         "pkg:npm/brace-expansion@5.0.12"
@@ -19478,7 +19478,7 @@
       "ref": "pkg:npm/react-devtools-core@6.1.5",
       "dependsOn": [
         "pkg:npm/shell-quote@1.12.0",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -19530,7 +19530,7 @@
         "pkg:npm/stacktrace-parser@0.1.11",
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/whatwg-fetch@3.6.20",
-        "pkg:npm/ws@7.5.13",
+        "pkg:npm/ws@7.5.14",
         "pkg:npm/yargs@17.7.3"
       ]
     },
@@ -19680,7 +19680,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/terser@5.51.2",
+      "ref": "pkg:npm/terser@5.51.3",
       "dependsOn": [
         "pkg:npm/%40jridgewell/source-map@0.3.11",
         "pkg:npm/acorn@8.19.0",
