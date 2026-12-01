@@ -81,3 +81,68 @@ The dedicated workflow starts `rclone serve s3` on loopback and runs the paired 
 The external destination remains unqualified until an actual customer-owned provider bucket returns successful Versioning/Object Lock metadata and the full paired artifact is downloaded and restored into an isolated PostgreSQL 18/PostGIS target. The following remain separate P0 requirements: scheduled backup execution, missed-run alerting, retention/lifecycle review, independently controlled encryption-key custody, measured RPO/RTO, and a documented recovery-site drill.
 
 Do not label a local loopback result as an external-provider PASS or close the commercial off-host recovery item from that result alone.
+
+
+## Scheduled execution, missed-run alerting, and recovery measurements
+
+The optional systemd integration is host-side and uses the same ./install.sh --backup path as the operator command. It does not create a GitHub-hosted schedule or move customer credentials into GitHub Secrets.
+
+### Prerequisites
+
+- The self-hosted stack is installed on a Linux host using systemd, Docker Engine and Docker Compose v2.
+- backend/.env.self-hosted contains a validated external S3 destination, OPSC_OFFHOST_BACKUP_REQUIRED=true, a dedicated bucket with Object Lock enabled/versioning, the chosen retention mode, and the backup encryption key.
+- The bucket's actual provider-specific behavior must still be qualified by the first real upload/readback; the systemd installer only checks that the required configuration fields are present.
+- curl and flock are installed on the host.
+- An HTTPS form-webhook endpoint that accepts a URL-encoded text field is available for external alert delivery. The endpoint is not contacted during unit installation.
+
+### Install the units
+
+From the repository root:
+
+\`\`\`bash
+sudo bash deploy/systemd/install-backup-schedule.sh
+sudoedit /etc/opscore/backup-schedule.env
+\`\`\`
+
+The installer refuses to configure a commercial schedule unless the local self-hosted environment explicitly requires off-host upload and has provider, bucket, retention and Object Lock mode settings. It installs the units and creates a root-owned, mode-0600 environment file without replacing an existing operator file. It does **not** enable timers or start a backup automatically.
+
+Set OPSC_BACKUP_ALERT_WEBHOOK_URL in /etc/opscore/backup-schedule.env to an HTTPS endpoint that accepts a URL-encoded text field. Keep the file owned by root and mode 0600. If no webhook is configured, the notifier fails explicitly and writes a failure to journald; an external host monitor must alert on the failed alert service itself.
+
+### Perform the first backup and activate timers
+
+\`\`\`bash
+# Run once, observe the actual external upload and remote readback.
+sudo systemctl start opscore-backup.service
+sudo systemctl status opscore-backup.service
+
+# Only after the one-shot service has completed successfully:
+sudo systemctl enable --now opscore-backup.timer opscore-backup-watchdog.timer
+
+# Inspect next/last activations and logs.
+systemctl list-timers 'opscore-backup*'
+journalctl -u opscore-backup.service -u opscore-backup-watchdog.service -u opscore-backup-alert.service
+\`\`\`
+
+The backup timer runs daily at 02:00 UTC, with up to 15 minutes of randomized delay and Persistent=true so a missed activation is caught up after the host returns. The watchdog runs hourly. It fails when no successful checkpoint exists or when the last successful backup is more than 26 hours old; systemd's OnFailure starts the HTTPS notifier. A scheduled run is considered successful only when the off-host wrapper reports offHostBackup.status=PASS. Local-only backups are rejected by default rather than being counted as external recovery points.
+
+To deliberately run local-only scheduling for a non-commercial development host, an operator may set OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=false in the root-owned schedule environment file. Do not use that exception for a commercial/customer recovery configuration.
+
+### What is measured
+
+The runner atomically records /var/lib/opscore-backup/last-success.env with the last successful completion time, artifact name, byte count, SHA-256, observed execution duration, off-host status, and the time gap from the previous successful completion to the current backup start. A failed run never overwrites the last successful checkpoint.
+
+The paired restore command emits RESTORE_RTO_SECONDS after the database and attachment generation have been switched, the application health gate has passed, and the recovery journal has been finalized. This is the elapsed time for that specific restore execution and environment.
+
+**Do not call the observed backup gap a contractual RPO.** It is an operational backup-cadence measurement. A contractual/production RPO still requires a workload-aware recovery drill that measures the last committed business transaction recovered after an incident. Likewise, a single restore duration is not an RTO SLA; repeat the drill at representative customer data sizes and failure modes, and report the measured distribution with the infrastructure and dataset recorded.
+
+### Disable or remove
+
+\`\`\`bash
+sudo systemctl disable --now opscore-backup.timer opscore-backup-watchdog.timer
+sudo rm -f /etc/systemd/system/opscore-backup.service /etc/systemd/system/opscore-backup.timer
+sudo rm -f /etc/systemd/system/opscore-backup-watchdog.service /etc/systemd/system/opscore-backup-watchdog.timer
+sudo rm -f /etc/systemd/system/opscore-backup-alert.service
+sudo systemctl daemon-reload
+\`\`\`
+
+This removes scheduling only. It does not delete backup artifacts, customer data, encryption keys, S3 objects, retention locks, or the root-owned configuration file.
