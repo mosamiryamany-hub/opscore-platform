@@ -236,7 +236,12 @@ Only Section 1 item #3 is CLOSED. Section 1 remains **IN PROGRESS**. Do not star
 ## Latest execution correction — current exact heads
 
 - Current open PR count is 39. The all-PR ancestry table above is a 38-PR historical snapshot and must not be represented as complete.
-- PR #601 has advanced to `7587cc2a0ad95e21b6745186d1924477f6852dfd`. Fresh runs `46608611416` (OpsCore CI), `46608611456` (Vercel) and `46608611510` (release-inventory preview) were queued/pending at last observation. No current-head result is accepted yet. Earlier `d78d4c0...` successes are predecessor evidence only.
+- PR #601 has advanced to `e9af2f452f10a6052a19835401b62327661ad531`. Fresh runs `46608611416` (OpsCore CI), `46608611456` (Vercel) and `46608611510` (release-inventory preview) were queued/pending at last observation. No current-head result is accepted yet. Earlier `d78d4c0...` successes are predecessor evidence only.
 - PR #601 has no submitted review and remains Draft. Its `mobile/package-lock.json` contains `cross-spawn@7.1.0`; current `main` still contains `cross-spawn@7.0.6`. Therefore the security fix is not on main and item #7 remains PARTIAL.
 - The candidate SBOM at predecessor `d78d4c0...` contains 491 components and records `cross-spawn@7.1.0`; its license inventory points to the exact SBOM blob. This does not prove the current main SBOM or release package has been regenerated. Current-main `backend/SALES_PACKAGE_MANIFEST.json` remains dated 2026-11-30 09:29:31Z, and the commercial release statement explicitly says `commercialClosure=NOT_ATTESTED`, `distributionAuthorized=false`, `productionCertification=false`.
 - WS-00 remains IN PROGRESS. No independent reviewer approval, full 39-PR current-head ancestry/check/review matrix, branch freshness timestamps, final-tip release inventory regeneration, or 242-item reconciliation has been completed. Do not close Section 1 or start Section 2.
+
+
+## PR #601 latest head correction — 2026-12-01
+
+The combined security candidate advanced again to `e9af2f452f10a6052a19835401b62327661ad531` (11 ahead / 0 behind, 8 changed files). The latest commit adds backend runtime dependency audit to the read-only release-inventory preview workflow. Its exact-head OpsCore CI and Android Preview runs are queued; Vercel is pending; the release-inventory preview run is pending. The previous `7587cc2...` runs were cancelled when this newer commit arrived. No current-head PASS is claimed.
