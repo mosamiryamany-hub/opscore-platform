@@ -31,3 +31,12 @@
 PR #601 was opened to trigger full CI on the combined current-main candidate. Initial OpsCore, Vercel, PostgreSQL and Android checks were queued. No latest-head PASS claim is made until those checks complete.
 
 Main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. No Production mutation, Neon probe, AWS operation, or buyer acceptance was performed. Working ledger remains 3 CLOSED / 26 PARTIAL / 146 OPEN / 67 BLOCKED. Section 1 remains in progress.
+
+
+## Refresh — 2026-12-01 08:43Z (supersedes the older head snapshot above)
+
+- Latest PR #601 head: `6ad435c0d6d659fb7a521a7d716de2dfa5ab7831` (14 ahead / 0 behind main), 10 changed files, Draft, no reviews submitted.
+- Current-head runs: OpsCore CI `46609470366` QUEUED; Android Preview `46609470400` QUEUED; Vercel `46609470222` PENDING; release-inventory preview `46609470286` PENDING.
+- Prior head `b1c9bd345be3f06555d2c50d0c51bfc94c5ff330` release-preview run `46609338858` was cancelled after PR advancement; this is not a completed validation result.
+- Direct file comparison confirms main mobile lock resolves `cross-spawn@7.0.6` while #601 resolves `7.1.0` with exact npm registry tarball URL and SHA-512 integrity; `mobile/package.json` adds exact override. Thus the advisory is not fixed on main.
+- Current candidate is still unaccepted: no exact-head CI PASS, no Android artifact, no release-inventory artifact, and no independent review yet.
