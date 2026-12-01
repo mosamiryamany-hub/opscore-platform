@@ -555,7 +555,7 @@ function readProductionNativePitrEvidence(filePath = embeddedEvidencePath('PRODU
 function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_ARCHIVE_ATTESTATION.json'), env = process.env) {
   let evidence;
   try { evidence = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
-  catch { return { status: 'NOT_VERIFIED', reason: 'EVIDENCE_MISSING_OR_INVALID' }; }
+  catch { return { status: 'NOT_VERIFIED', attestationVerified: false, signatureVerified: false, reason: 'EVIDENCE_MISSING_OR_INVALID' }; }
 
   const expectedCommit = normalizedSha(env.OPSC_RELEASE_CI_COMMIT || env.CI_COMMIT_SHA || env.OPSC_SOURCE_COMMIT_SHA);
   const expectedPipelineId = String(env.OPSC_RELEASE_CI_PIPELINE_ID || env.GITHUB_RUN_ID || '').trim();
@@ -577,7 +577,7 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
     /^[a-f0-9]{64}$/.test(signature) &&
     keyMaterial.length >= 32
   );
-  if (!metadataBound) return { status: 'NOT_VERIFIED', reason: 'ATTESTATION_METADATA_OR_KEY_INVALID' };
+  if (!metadataBound) return { status: 'NOT_VERIFIED', attestationVerified: false, signatureVerified: false, reason: 'ATTESTATION_METADATA_OR_KEY_INVALID' };
 
   const payload = [
     'opscore.release-archive-attestation.v1',
@@ -589,12 +589,17 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
   const actualSignature = Buffer.from(signature, 'hex');
   const signatureVerified = actualSignature.length === expectedSignature.length &&
     crypto.timingSafeEqual(actualSignature, expectedSignature);
-  if (!signatureVerified) return { status: 'NOT_VERIFIED', reason: 'HMAC_SIGNATURE_INVALID' };
+  if (!signatureVerified) return { status: 'NOT_VERIFIED', attestationVerified: false, signatureVerified: false, reason: 'HMAC_SIGNATURE_INVALID' };
 
   return {
     status: 'PASS',
     attestationVerified: true,
-    signatureVerified: true,
+    // This HMAC proves the archive-attestation metadata only. The detached
+    // Sigstore bundle is a separate signature and is not independently
+    // verified by the current runtime, so never promote it to true here.
+    signatureVerified: false,
+    signatureVerificationStatus: 'NOT_VERIFIED',
+    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
     sourceCommit: expectedCommit,
     pipelineId: Number(expectedPipelineId),
     sha256: packageSha,
