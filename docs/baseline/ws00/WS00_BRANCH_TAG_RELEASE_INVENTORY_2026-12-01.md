@@ -3,7 +3,7 @@
 ## Repository baseline
 
 - Current `main`: `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` (commit time 2026-11-30 19:22:08Z).
-- Branch search returned **573 unique branch refs across 7 pages**. No branches were deleted.
+- Branch search returned **575 unique branch refs across 7 pages**. No branches were deleted.
 - Open PR count at the latest inventory pass: **38**.
 - Branch-prefix counts:
 
@@ -11,7 +11,7 @@
 |---|---:|
 | `fix/` | 318 |
 | `ops/` | 84 |
-| `docs/` | 49 |
+| `docs/` | 51 |
 | `feat/` | 42 |
 | `chore/` | 14 |
 | `dependabot/` | 8 |
@@ -28,9 +28,9 @@
 | `release/` | 2 |
 | `work/` | 2 |
 | `buyer/`, `close/`, `commercial/`, `debug/`, `diagnose/`, `maintenance/`, `manus/`, `preview/`, `selfhosted/`, `verify/` | 1 each |
-| **Total** | **573** |
+| **Total** | **575** |
 
-The 573 refs are names returned by the branch search; this pass did not fetch each branch's commit SHA, last-commit time or PR association. It is therefore a complete name/count inventory, not a 573-branch freshness or deletion audit. The large `fix/` and `ops/` populations contain many historical experiments and should not be bulk-deleted. No branch cleanup was performed.
+The companion CSV `WS00_BRANCH_REF_INVENTORY_2026-12-01.csv` contains all 575 unique branch names with head SHA, protected flag and open-PR association. The latest refresh corrected the active PR #603 head and associated PR #602 with its branch ref; that PR's metadata still reports an older head SHA, so the mismatch remains flagged. The CSV does not include last-commit timestamps; this is not a branch-freshness or deletion audit. The large `fix/` and `ops/` populations contain historical experiments and should not be bulk-deleted. No branch cleanup was performed.
 
 ## Tags
 
@@ -96,7 +96,7 @@ The published personal release explicitly says `productionCertification=false`, 
 
 ## Section 1 consequences
 
-1. All 573 branch names and 16 tags have been enumerated, but 573 branch commit SHAs/last-activity dates are not yet inventoried.
+1. All 575 branch names and 16 tags have been enumerated, but 575 branch commit SHAs/last-activity dates are not yet inventoried.
 2. The latest commercial tag .20 is 111 commits behind current main and is on the same source commit as .19.
 3. The .20 tag name/release title must not be interpreted as proof that a buyer license was granted; the tag itself contains the no-grant notice and legal inventory says clearance is not established.
 4. There are 10 GitHub releases, 7 drafts; .18 has multiple alternative artifacts and should not be treated as one canonical release.
