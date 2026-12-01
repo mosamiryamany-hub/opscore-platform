@@ -28,7 +28,7 @@ On the mobile/SBOM-only parent head `de546669842a84cdccd4ba27789895b64acc6c39` (
 - Vercel `vercel-source-verify`: SUCCESS.
 - Reusable Vercel PostgreSQL acceptance: SUCCESS.
 - Android Preview: SUCCESS; artifact `opscore-mobile-android-preview`, ID `15465209614`, size 60,936,855 bytes, SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`.
-- Additional Vercel assertion/contract checks were queued; self-hosted Compose, Neon Preview and Production PITR were skipped.
+- Additional Vercel isolated assertion and `vercel-contract-verify`: SUCCESS. Self-hosted Compose, Neon Preview and Production PITR were skipped.
 
 On the release-proof-only parent head `901f744a92aca0641235ea46595b49fe2e7db3e2` (closed PR #600):
 - `release-proof.test.js`: 18/18 passed.
@@ -39,7 +39,7 @@ On the release-proof-only parent head `901f744a92aca0641235ea46595b49fe2e7db3e2`
 
 ## PR #594 — WS-00 evidence package
 
-- Latest head: `8dae9d75d5f422abb9b670b5ec35e6402095690b`; base current main; Draft and unmerged.
+- Latest head: `c4eb37e78e89e7198714e5ec2d4c873b3eee12a5`; base current main; Draft and unmerged.
 - Five changed documentation files: baseline refresh, working 242-item ledger, latest evidence snapshot, latest CI poll and CI delta note.
 - No source/runtime code changed. No independent reviews submitted.
 - The historical append-only baseline report contains earlier inventory snapshots; use this file as the current concise snapshot.
