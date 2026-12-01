@@ -86,9 +86,18 @@ jobs:
             -alias "$ANDROID_SIGNING_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 \
             -dname 'CN=OpsCore Ephemeral CI Test Only'
           cd android
-          ./gradlew --no-daemon --no-configuration-cache \
-            --init-script ../gradle/android-commercial-signing.init.gradle \
-            :app:assembleRelease :app:bundleRelease
+          gradle_status=1
+          for attempt in 1 2 3; do
+            echo "GRADLE_RELEASE_ATTEMPT=$attempt"
+            if ./gradlew --no-daemon --no-configuration-cache \
+              --init-script ../gradle/android-commercial-signing.init.gradle \
+              :app:assembleRelease :app:bundleRelease; then
+              gradle_status=0
+              break
+            fi
+            [ "$attempt" -lt 3 ] && sleep 10
+          done
+          test "$gradle_status" -eq 0 || { echo 'GRADLE_RELEASE_FAILED_AFTER_RETRIES'; exit 1; }
           apk='app/build/outputs/apk/release/app-release.apk'
           aab='app/build/outputs/bundle/release/app-release.aab'
           test -s "$apk"
@@ -254,9 +263,18 @@ jobs:
           export ANDROID_SIGNING_KEY_ALIAS="$ANDROID_RELEASE_KEY_ALIAS"
           export ANDROID_SIGNING_KEY_PASSWORD="$ANDROID_RELEASE_KEY_PASSWORD"
           cd android
-          ./gradlew --no-daemon --no-configuration-cache \
-            --init-script ../gradle/android-commercial-signing.init.gradle \
-            :app:assembleRelease :app:bundleRelease
+          gradle_status=1
+          for attempt in 1 2 3; do
+            echo "GRADLE_RELEASE_ATTEMPT=$attempt"
+            if ./gradlew --no-daemon --no-configuration-cache \
+              --init-script ../gradle/android-commercial-signing.init.gradle \
+              :app:assembleRelease :app:bundleRelease; then
+              gradle_status=0
+              break
+            fi
+            [ "$attempt" -lt 3 ] && sleep 10
+          done
+          test "$gradle_status" -eq 0 || { echo 'GRADLE_RELEASE_FAILED_AFTER_RETRIES'; exit 1; }
           apk='app/build/outputs/apk/release/app-release.apk'
           aab='app/build/outputs/bundle/release/app-release.aab'
           test -s "$apk"
