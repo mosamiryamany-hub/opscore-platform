@@ -14,7 +14,8 @@ test('release inventory preview splits checksum manifest on actual CRLF or LF bo
   const doubleEscaped = String.raw`const sums = sumsText ? sumsText.split(/\\r?\\n/) : [];`;
   assert.ok(workflow.includes(expected), 'preview verifier must split physical checksum lines');
   assert.ok(!workflow.includes(doubleEscaped), 'double-escaped regex would treat the full multi-line file as one line');
-  assert.deepEqual('digest-a  first.txt\\ndigest-b  second.txt'.split(/\\r?\\n/), [
+  const sample = 'digest-a  first.txt\ndigest-b  second.txt';
+  assert.deepEqual(sample.split(/\r?\n/), [
     'digest-a  first.txt',
     'digest-b  second.txt'
   ]);
