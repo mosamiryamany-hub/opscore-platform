@@ -204,6 +204,8 @@ if sudo systemctl start opscore-backup-watchdog.service; then fail "stale watchd
 sudo systemctl status --no-pager --full opscore-backup-watchdog.service >&2 || true
 sudo journalctl --no-pager -u opscore-backup-watchdog.service -n 80 >&2 || true
 sleep 2
+sudo systemctl status --no-pager --full opscore-backup-alert.service >&2 || true
+sudo journalctl --no-pager -u opscore-backup-alert.service -n 80 >&2 || true
 grep -q ALERT_DELIVERED /tmp/opscore-dr-alert.marker || fail "watchdog did not trigger the alert service"
 # flock must prevent concurrent executions of the scheduler runner.
 sudo cp "$SYSTEMD_ROOT/install.sh" "$SYSTEMD_ROOT/install.sh.fail"
