@@ -8,6 +8,7 @@ on:
       - "backend/scripts/install-rclone.sh"
       - "backend/scripts/backup-postgres-encrypted.js"
       - "backend/test/offhost_backup_s3.test.js"
+      - "backend/test/offhost_backup_date_partition.test.js"
       - "docs/ops/OFFHOST_S3_BACKUP_RUNBOOK.md"
       - ".github/workflows/offhost-s3-protocol-acceptance.yml"
   workflow_dispatch:
@@ -38,7 +39,7 @@ jobs:
           RCLONE_INSTALL_DIR: /usr/local/bin
         run: bash backend/scripts/install-rclone.sh
       - name: Run off-host adapter unit tests
-        run: node --test backend/test/offhost_backup_s3.test.js backend/test/backup_postgres_encrypted.test.js
+        run: node --test backend/test/offhost_backup_date_partition.test.js backend/test/offhost_backup_s3.test.js backend/test/backup_postgres_encrypted.test.js
       - name: Run real loopback S3 protocol upload and download readback
         env:
           OPSC_RCLONE_BIN: /usr/local/bin/rclone
