@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 40 open PRs enumerated and current-main ancestry comparison captured with exact head SHA, PR base branch, ahead/behind and merge base in docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md. Complete latest check/review inventory for all 40 PRs and branch-by-branch code adjudication still outstanding."
+      "evidence": "All 40 currently open PRs were enumerated and compared against current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076; per-head check-run counts and review submissions were inventoried. Selected high-risk file-level diffs and duplicate families were reviewed. This closes the inventory subtask, but canonical code review/merge disposition is still pending for overlapping GIS, PITR, i18n, buyer-delivery, backup and accessibility families."
     },
     {
       "id": 3,
@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Current-main ancestry captured for all 40 open PRs. Selected high-risk code-level review: #562/#563 competing PITR implementations (prefer #563 RTO boundary, rebase/review still needed); #566/#567 competing i18n branches (prefer explicit machine-draft provenance in #566; registry/current-main review outstanding); #522/#568 competing accessibility branches (no canonical accepted); #579/#559 release-attestation source/test disposition recorded. No stale branch accepted or merged."
+      "evidence": "The 40-open-PR inventory includes current head SHA, base branch, main-relative ahead/behind, check-run outcomes and review counts. High-risk branch families #497/#528, #562/#563, #566/#567, #508/#509/#510, #503/#505, #496/#498/#499/#513 and accessibility #522/#568 remain non-canonical or diverged; detailed code review and disposition still outstanding."
     },
     {
       "id": 7,
