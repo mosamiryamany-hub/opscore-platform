@@ -241,7 +241,7 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     const result = await uploadEncryptedBackup(artifact, {
       schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
       env: productionEnv(),
-      now: new Date('2026-11-30T20:00:00.000Z'),
+      now: new Date('2026-12-01T00:00:00.000Z'),
       runCommand: async (binary, args, childEnv) => {
         calls.push(args.slice());
         if (args[args.length - 1] === 'version') {
@@ -290,7 +290,8 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     assert.ok(readback, 'full remote readback command must be issued');
     const checkIndex = readback.indexOf('check');
     assert.equal(readback[checkIndex + 1], path.dirname(artifact));
-    assert.equal(readback[checkIndex + 2], 'opscore:opscore-production-backups/tenant-backups/2026/11');
+    const uploadNow = new Date('2026-12-01T00:00:00.000Z');
+     assert.equal(readback[checkIndex + 2], `opscore:opscore-production-backups/tenant-backups/${uploadNow.getUTCFullYear()}/${String(uploadNow.getUTCMonth() + 1).padStart(2, '0')}`);
     assert.equal(readback.includes('--download'), true);
     assert.equal(readback[readback.indexOf('--include') + 1], '/opscore-unit.pgdump.aesgcm');
     assert.equal(fs.existsSync(configPath), false, 'ephemeral rclone configuration must be removed');
