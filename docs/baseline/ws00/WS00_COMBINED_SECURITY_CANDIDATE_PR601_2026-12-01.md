@@ -40,3 +40,8 @@ Main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. No Production mutation,
 - Prior head `b1c9bd345be3f06555d2c50d0c51bfc94c5ff330` release-preview run `46609338858` was cancelled after PR advancement; this is not a completed validation result.
 - Direct file comparison confirms main mobile lock resolves `cross-spawn@7.0.6` while #601 resolves `7.1.0` with exact npm registry tarball URL and SHA-512 integrity; `mobile/package.json` adds exact override. Thus the advisory is not fixed on main.
 - Current candidate is still unaccepted: no exact-head CI PASS, no Android artifact, no release-inventory artifact, and no independent review yet.
+
+
+## Refresh — 2026-12-01 08:45Z
+
+Latest exact PR #601 head is `046dab7b06f197e48409f11a640083720e0a4e26` (17 ahead / 0 behind main, 10 changed files), still Draft, no submitted reviews. Exact-head runs: release inventory preview `46609834727` PENDING; Android Preview `46609834623` QUEUED; OpsCore CI `46609834853` QUEUED; Vercel `46609835046` PENDING. The immediately preceding head's Vercel and release-preview runs were cancelled after the PR advanced; they are not PASS. Candidate not yet accepted.
