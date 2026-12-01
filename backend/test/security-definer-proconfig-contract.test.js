@@ -115,6 +115,7 @@ test('privileged definer helpers stay off the runtime allowlist of the password 
   const reset = byFn.get('public.opscore_create_password_reset_token');
   assert.equal(reset.roles.includes('opscore_worker'), false, 'workers must not mint password reset tokens');
   const workerOnly = byFn.get('opscore_security.verified_rls_context');
+  // The 075 definer body executes the verifier as its owner, so the owner must stay allowlisted.
   assert.deepEqual(workerOnly.roles, ['opscore_runtime', 'opscore_worker']);
   assert.equal(workerOnly.roles.includes('opscore_app'), false, 'the legacy app role keeps no verifier access');
 });

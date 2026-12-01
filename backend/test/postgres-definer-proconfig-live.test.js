@@ -36,8 +36,8 @@ const EXPECTED_SEARCH_PATH = {
 };
 
 const ALLOWLIST = {
-  'opscore_security.verified_tenant_context()': ['opscore_runtime'],
-  'opscore_security.verified_rls_context()': ['opscore_runtime', 'opscore_worker'],
+  'opscore_security.verified_tenant_context()': ['opscore_runtime', 'opscore_auth_definer'],
+  'opscore_security.verified_rls_context()': ['opscore_runtime', 'opscore_worker', 'opscore_auth_definer'],
   'opscore_security.spatial_features_in_viewport(double precision,double precision,double precision,double precision,integer)': ['opscore_runtime'],
   'public.opscore_is_privileged()': ['opscore_runtime', 'opscore_app'],
   'public.opscore_resolve_login_candidate(text)': ['opscore_runtime', 'opscore_app'],

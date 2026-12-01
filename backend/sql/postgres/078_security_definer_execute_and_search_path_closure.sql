@@ -17,6 +17,8 @@
 -- Roles come from real callers only (023/035/036/043/052/056/057/063/071/075/077):
 --  opscore_runtime      tenant HTTP + RLS policies + spatial viewport + auth plane (056)
 --  opscore_worker       webhook / sync workers (077)
+--  opscore_auth_definer owner of the 075 SECURITY DEFINER body, which calls the verifier
+--                        with the definer's own privileges (a direct caller, not a bypass)
 --  opscore_app          legacy auth-plane grants (023/036/043/045/052); absent in new installs
 --
 -- Signature text is built with pg_catalog.oidvectortypes(proargtypes) — argument TYPES only.
@@ -52,8 +54,8 @@ BEGIN
     SELECT a.schema_name, a.function_name, a.expected_search_path, a.allowed_roles, a.row_security_off
       INTO entry
       FROM (VALUES
-        ('opscore_security', 'verified_tenant_context',       'pg_catalog, opscore_security, pg_temp',               ARRAY['opscore_runtime'],                      false),
-        ('opscore_security', 'verified_rls_context',          'pg_catalog, opscore_security, pg_temp',               ARRAY['opscore_runtime', 'opscore_worker'],     false),
+        ('opscore_security', 'verified_tenant_context',       'pg_catalog, opscore_security, pg_temp',               ARRAY['opscore_runtime', 'opscore_auth_definer'], false),
+        ('opscore_security', 'verified_rls_context',          'pg_catalog, opscore_security, pg_temp',               ARRAY['opscore_runtime', 'opscore_worker', 'opscore_auth_definer'], false),
         ('opscore_security', 'spatial_features_in_viewport',  'pg_catalog, public, opscore_security, pg_temp',       ARRAY['opscore_runtime'],                      true),
         ('public', 'opscore_is_privileged',                   'pg_catalog, public, pg_temp',                         ARRAY['opscore_runtime', 'opscore_app'],        false),
         ('public', 'opscore_resolve_login_candidate',         'pg_catalog, public, pg_temp',                         ARRAY['opscore_runtime', 'opscore_app'],        false),
