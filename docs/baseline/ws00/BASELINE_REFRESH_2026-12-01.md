@@ -1206,3 +1206,29 @@ PR #497 does contain potentially unique functionality not present on main:
 These unique branding/mobile features need isolated extraction and current-main reimplementation/rebase; they do not justify merging the 100+ file buyer-delivery branch. The broad PR also changes server.js, mobile API, Docker/self-hosted files, migrations 073–076, GIS and Digital Twin assets, and numerous workflows. #528 remains stacked on #497 and must be reconciled independently after the parent decomposition.
 
 **Disposition:** Section 1 item #4 remains OPEN. Backup code overlap is resolved as "do not merge stale backup files"; branding/mobile unique features remain candidates for a separate narrow PR.
+
+
+## 35. i18n branch-family decision — #566 vs #567
+
+A source-level comparison was completed for the competing i18n branches.
+
+### Canonical locale candidate: PR #566
+
+PR #566 is the safer candidate for the Contact Center locale catalogue because:
+- It contains 101 unique locale codes and 101 matching manifest entries: one English source + 100 machine-assisted drafts + zero English-fallback locales.
+- It uses the specific locale identifiers `zgh` (Standard Moroccan Tamazight) and `zh-Hans` (Simplified Chinese), not the broader `ber` collection code or unqualified `zh`.
+- Its manifest and completion register explicitly state `machine_assisted_draft`, `not_native_reviewed`, and 0/101 production-qualified; its UI notice states the translations have not been reviewed by a native speaker.
+- It adds a qualification matrix that marks text quality, ASR, TTS and native-speaker review as false/not-run rather than claiming provider or linguistic certification.
+- Exact-head CI run `46296838650` ran `npm run contact-center:i18n`, `npm run contact-center:i18n:forensic`, and `npm run contact-center:i18n:deep`. The four forensic rounds passed 4/4; the deep audit emitted `PASS honesty: 0 production-qualified, 100 machine drafts, 0 declared fallbacks`.
+- Forensic artifact `opscore-contact-center-i18n-forensic`, artifact ID `15324213743`, SHA-256 `f0263b39f90fe960cc39ea92dc539c5fc7543d833b0fbe494f7c85dc9938be0c`, not expired.
+
+### PR #567 — do not accept as the locale canonical branch
+
+PR #567 also has 101 locale rows and passes its recorded checks, but the inspected source contains a registry-identifier contradiction:
+- Its catalogue and manifest contain `ber` and `zh`, while the #566 forensic/deep audit explicitly enforces `zgh` and `zh-Hans` for those targets.
+- Its `audit-languages-forensic.js` does not include those specific ISO/BCP-47 assertions, and its changed CI workflow does not invoke the deep audit script.
+- It changes provenance to `machine_translated` / `official_machine_translation` and makes human review `optional_customer_requested`, whereas #566 truthfully records no native review and zero production-qualified locales.
+
+**Disposition:** Use #566 as the canonical locale implementation candidate after current-main rebase/decomposition and independent review. Do not merge #566 wholesale yet: it is 100 ahead / 7 behind main and must be reconciled with current main. Keep #567 open only to isolate its unique release-hardening/workflow changes; do not merge its locale catalogue as-is. The #567 release-proof changes overlap with the separate combined security candidate #601 and must be deduplicated there.
+
+This decision is based on source and exact-head CI evidence, not on a claim that any of the 100 machine drafts are linguistically approved or production-qualified.
