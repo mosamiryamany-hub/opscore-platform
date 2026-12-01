@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 head 6ad435c0d6d659fb7a521a7d716de2dfa5ab7831 contains the HMAC-vs-detached-Sigstore correction and the new read-only release inventory preview workflow. Parent #600 release-proof tests passed 18/18, with valid HMAC attestation explicitly separated from detached signature (attestationVerified=true, signatureVerified=false); UI continues to require signatureVerified=true before showing detached-signature success. Exact current #601 head has 8 checks: 7 queued, 1 skipped, 0 pass, 0 fail at last poll; no independent approval. No detached Sigstore verification or production release execution is proven."
+      "evidence": "Combined PR #601 head 046dab7b06f197e48409f11a640083720e0a4e26 contains the HMAC-vs-detached-Sigstore correction and the new read-only release inventory preview workflow. Parent #600 release-proof tests passed 18/18, with valid HMAC attestation explicitly separated from detached signature (attestationVerified=true, signatureVerified=false); UI continues to require signatureVerified=true before showing detached-signature success. Exact current #601 head has 8 checks: 7 queued, 1 skipped, 0 pass, 0 fail at last poll; no independent approval. No detached Sigstore verification or production release execution is proven."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 now at head 6ad435c0d6d659fb7a521a7d716de2dfa5ab7831 (10 files) includes cross-spawn 7.1.0, lock/runtime guard, SBOM/license, HMAC-vs-Sigstore correction, and PR release-inventory preview. Independent review found and corrected a provenance bug: generated inventory now hashes working-tree SBOM blob; verifier checks that blob and valid source SHA, safe for shallow CI. Exact-head CI for this latest head is queued/pending; prior #598 parent evidence does not replace it. Keep PARTIAL."
+      "evidence": "Combined PR #601 now at head 046dab7b06f197e48409f11a640083720e0a4e26 (10 files) includes cross-spawn 7.1.0, lock/runtime guard, SBOM/license, HMAC-vs-Sigstore correction, and PR release-inventory preview. Independent review found and corrected a provenance bug: generated inventory now hashes working-tree SBOM blob; verifier checks that blob and valid source SHA, safe for shallow CI. Exact-head CI for this latest head is queued/pending; prior #598 parent evidence does not replace it. Keep PARTIAL."
     },
     {
       "id": 8,
@@ -1705,3 +1705,4 @@
     }
   ]
 }
+
