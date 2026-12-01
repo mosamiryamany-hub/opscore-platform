@@ -74,3 +74,11 @@ No merge, main write, Production mutation, Neon probe, AWS/provider operation, o
 - Head `046dab7b06f197e48409f11a640083720e0a4e26`; 17 ahead / 0 behind current main; 10 changed files; Draft; no reviews.
 - Exact-head runs: release inventory preview `46609834727` PENDING; Android Preview `46609834623` QUEUED; OpsCore CI `46609834853` QUEUED; Vercel `46609835046` PENDING.
 - Previous head `6ad435c...` Vercel/release-preview runs were cancelled after advancement; no PASS carried forward. Current main remains on cross-spawn 7.0.6; fix is PR-only.
+
+
+## Latest exact-head evidence — PR #601 (2026-12-01 08:58Z)
+
+- Head `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc` (20 ahead / 0 behind main), 10 files, Draft, no reviews.
+- Current exact-head runs: Vercel `46610852955` PENDING; release inventory `46610853066` QUEUED; OpsCore CI `46610852966` QUEUED; Android Preview `46610852949` QUEUED.
+- The latest preview workflow creates an unsigned archive-digest statement bound to the ZIP SHA-256 and bytes. No artifact exists yet and no commercial/production authorization is claimed.
+- Main still resolves cross-spawn 7.0.6; #601 resolves 7.1.0. Fix remains PR-only.
