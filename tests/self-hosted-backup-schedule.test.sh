@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNNER="$ROOT/backend/scripts/self-hosted-scheduled-backup.sh"
 WATCHDOG="$ROOT/backend/scripts/self-hosted-backup-watchdog.sh"
 ALERT="$ROOT/backend/scripts/self-hosted-backup-alert.sh"
@@ -43,21 +43,32 @@ fi
 make_fake_install() {
   local mode="$1" rc="$2"
   mkdir -p "$TMP/project/backend/backups"
-  cat > "$TMP/project/install.sh" <<EOF
+  cat > "$TMP/project/install.sh" <<'FAKE'
 #!/usr/bin/env bash
 set -eu
 mkdir -p backend/backups
 printf 'authenticated encrypted bundle fixture\\n' > backend/backups/opscore-20261201T020000000.bundle.aesgcm
 printf '[install:1s] BACKUP_BUNDLE_OK backups/opscore-20261201T020000000.bundle.aesgcm (64 encrypted bytes)\\n'
-EOF
-  if [ "$mode" = "PASS" ]; then
-    printf '%s\n' 'printf '\''{"status":"PASS","offHostBackup":{"status":"PASS"}}\n'\''' >> "$TMP/project/install.sh"
-  elif [ "$mode" = "LOCAL" ]; then
-    printf '%s\n' 'printf '\''{"status":"PASS","offHostBackup":{"status":"NOT_CONFIGURED"}}\n'\''' >> "$TMP/project/install.sh"
-  else
-    printf '%s\n' 'printf '\''{"status":"FAIL","offHostBackup":{"status":"FAIL"}}\n'\''' >> "$TMP/project/install.sh"
-  fi
-  printf 'exit %s\n' "$rc" >> "$TMP/project/install.sh"
+FAKE
+  case "$mode" in
+    PASS)
+      cat >> "$TMP/project/install.sh" <<'FAKE'
+printf '%s\\n' '{"status":"PASS","offHostBackup":{"status":"PASS"}}'
+FAKE
+      ;;
+    LOCAL)
+      cat >> "$TMP/project/install.sh" <<'FAKE'
+printf '%s\\n' '{"status":"PASS","offHostBackup":{"status":"NOT_CONFIGURED"}}'
+FAKE
+      ;;
+    FAIL)
+      cat >> "$TMP/project/install.sh" <<'FAKE'
+printf '%s\\n' '{"status":"FAIL","offHostBackup":{"status":"FAIL"}}'
+FAKE
+      ;;
+    *) fail "unknown fake mode" ;;
+  esac
+  printf 'exit %s\\n' "$rc" >> "$TMP/project/install.sh"
   chmod 700 "$TMP/project/install.sh"
 }
 
