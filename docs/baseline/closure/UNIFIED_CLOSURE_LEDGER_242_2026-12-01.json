@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 39 currently open PR head SHAs were compared against current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 and the complete ahead/behind ancestry matrix is in docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md. Duplicate/stale PRs #553 and #579 were closed unmerged after source-level supersession review. Full check-run and review-state matrix for all 39 is still incomplete; ancestry alone does not make any PR merge-ready."
+      "evidence": "Current open-PR set refreshed to 39 after closing superseded #553, #579, #595, #596, #597 and #599 and opening canonical #600. All 39 current heads were compared against main; current-head check-run/review counts were captured. Full code-level disposition is documented for HMAC/webhook, cross-spawn/SBOM, PITR, i18n, accessibility, buyer delivery, GIS and release-proof families. The 39-PR inventory is current as of 2026-12-01; no PR is approved for merge solely by this inventory."
     },
     {
       "id": 3,
@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Current main incorrectly sets signatureVerified=true after HMAC-SHA256 archive-attestation verification. PR #600 contains the semantic correction and regression tests, but its Vercel source-verify failed at the mobile dependency audit because its base main still contains cross-spawn@7.0.6; OpsCore verify and PostgreSQL acceptance were still running at last poll. It must be revalidated on a base including PR #598's patched dependency. PITR, i18n, accessibility and buyer-delivery branch families remain unresolved."
+      "evidence": "Current main incorrectly sets signatureVerified=true after HMAC-SHA256 archive-attestation verification. PR #600 contains the semantic correction and regression tests, but its Vercel source-verify failed at the mobile dependency audit because its base main still contains cross-spawn@7.0.6; OpsCore verify and PostgreSQL acceptance were still running at last poll. It must be revalidated on a base including PR #598's patched dependency. PITR, i18n, accessibility and buyer-delivery branch families remain unresolved. Additional release-proof family: PR #579 closed unmerged as superseded by main-based Draft PR #600 (2 ahead/0 behind), which corrects HMAC attestation vs detached Sigstore verification. Its current CI is blocked by the independent cross-spawn@7.0.6 audit on main; no independent review yet."
     },
     {
       "id": 7,
