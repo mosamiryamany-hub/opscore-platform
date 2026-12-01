@@ -14,14 +14,14 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; four merged PRs and 14 changed paths mapped. Complete branch-name inventory: 573 unique refs across 7 pages. Tag/release inventory: 16 tags and 10 GitHub releases; latest .20 tag is 111 commits behind main and shares target commit with .19. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
+      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; four merged PRs and 14 changed paths mapped. Complete branch inventory: 575 unique refs across 7 pages, CSV includes head SHA/protected/open PR association; last-commit timestamps/freshness audit remains. Tag/release inventory: 16 tags and 10 GitHub releases; latest .20 tag is 111 commits behind main and shares target commit with .19."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "Current open-PR set is 39. All current heads enumerated; 38-PR detailed matrix is supplemented with PR #603 (+1/0) and PR #602 (+4/0 at PR head; branch ref/head mismatch noted). PR #601 is current combined security candidate. Full code-level dedup decisions for backup, PITR, i18n, accessibility, buyer delivery, GIS, SBOM/mobile and release-proof families are documented; independent review and final canonical dispositions remain."
+      "evidence": "Current open-PR set is 39. All current heads enumerated; detailed 38-PR matrix supplemented with PR #603 (+1/0) and PR #602 (+4/0 at PR head; branch ref/head mismatch recorded). Full code-level dedup decisions for backup, PITR, i18n, accessibility, buyer delivery, GIS, SBOM/mobile and release-proof families are documented; final independent review and canonical dispositions remain."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Code-level overlap reviewed for #562/#563 PITR, #566/#567 i18n, #522/#568 accessibility, #528/#497 buyer delivery, #553/#598/#601 SBOM/mobile and #579/#600/#601 release proof. #601 combines mobile cross-spawn and HMAC-vs-Sigstore correction; exact-head verify, CodeQL, Vercel source/deploy-bound PG18 and OpsCore PG18 acceptance pass; Android remains in progress and Vercel contract checks queued. No independent review."
+      "evidence": "Code-level overlap reviewed for #562/#563 PITR, #566/#567 i18n, #522/#568 accessibility, #528/#497 buyer delivery, #553/#598/#601 SBOM/mobile and #579/#600/#601 release proof. #601 exact-head verify, CodeQL, Vercel source/deploy-bound PG18 and OpsCore PG18 acceptance pass; Android remains in progress and extra Vercel assertion/contract checks queued. No independent review."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Combined Draft PR #601 exact head d78d4c010f9dcb23d4067c3a93f9d608204fd6df: OpsCore verify SUCCESS, mobile npm ci and full/production audit PASS with 0 unaccepted each, release-proof.test.js 18/18, CodeQL SUCCESS, Vercel source/SBOM verification SUCCESS, Vercel deploy-bound PG18 acceptance SUCCESS, OpsCore PG18/PostGIS/HTTP/Dispatcher Map acceptance SUCCESS. Android Preview remains in progress; additional Vercel isolated acceptance and contract verify queued; self-hosted Compose and Neon probes skipped. No review/merge; main still has cross-spawn@7.0.6."
+      "evidence": "Combined Draft PR #601 exact head d78d4c010f9dcb23d4067c3a93f9d608204fd6df: OpsCore CI overall SUCCESS, verify and mobile full/production audit PASS (0 unaccepted each), release-proof.test.js 18/18, CodeQL SUCCESS, Vercel source/SBOM verification SUCCESS, Vercel deploy-bound PG18 acceptance SUCCESS, OpsCore PG18/PostGIS/HTTP/Dispatcher Map acceptance SUCCESS. Android Preview remains in progress; extra Vercel isolated acceptance and contract verify queued; self-hosted Compose and Neon probes skipped. No review/merge; main still has cross-spawn@7.0.6."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Current-main SBOM/license inventory remains 491 components, 15 license expressions, 2 unclassified, INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; NOTICE/upstream license collection incomplete and external legal review not performed. Latest commercial tag .20 is 111 commits behind main and carries 496 components; current main inventory is 491. 16-tag/10-release inventory added to this PR; current-main release package/manifests require regeneration after accepted code changes."
+      "evidence": "Current-main SBOM/license inventory remains 491 components, 15 license expressions, 2 unclassified, INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; NOTICE/upstream license collection incomplete and external legal review not performed. Latest commercial tag .20 is 111 commits behind main and carries 496 components; current main inventory is 491. 16-tag/10-release inventory is in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md; current-main release package/manifests require regeneration after accepted code changes."
     },
     {
       "id": 11,
