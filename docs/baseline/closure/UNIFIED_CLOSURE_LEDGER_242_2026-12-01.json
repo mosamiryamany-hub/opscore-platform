@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #601 exact head e9af2f452f10a6052a19835401b62327661ad531 carries cross-spawn@7.1.0 exact override/lock integrity, one lock entry, unchanged original parent ranges, runtime regression guard, and regenerated SBOM/license inventory. Parent #598 exact head passed npm ci, mobile full/production audit with zero unaccepted findings, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact 15465209614. Those are parent-only proofs. Current combined #601 checks are 7 queued/1 skipped at last poll; the exact-head release inventory preview is also queued. Keep partial until combined-head checks and independent review pass."
+      "evidence": "Combined PR #601 now at head 6ad435c0d6d659fb7a521a7d716de2dfa5ab7831 (10 files) includes cross-spawn 7.1.0, lock/runtime guard, SBOM/license, HMAC-vs-Sigstore correction, and PR release-inventory preview. Independent review found and corrected a provenance bug: generated inventory now hashes working-tree SBOM blob; verifier checks that blob and valid source SHA, safe for shallow CI. Exact-head CI for this latest head is queued/pending; prior #598 parent evidence does not replace it. Keep PARTIAL."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "PR #601 adds a read-only exact-head release inventory preview workflow: lockfile npm ci, backend runtime/root/mobile full+production audits, backend release test runner, CycloneDX SBOM + third-party license inventory generation/verification, API/OpenAPI inventory refresh, package-release archive build, manifest/checksum validation, and 7-day unsigned artifact upload. Workflow has contents:read only and no secrets, AWS, Neon, Vercel, signing or production actions. Its build-preview job is queued; no preview artifact yet. Current-main backend SALES_PACKAGE_MANIFEST is dated 2026-11-30 (717 files), root INTEGRATED_PACKAGE_MANIFEST dated 2026-11-09 (667 files), and release statement remains NOT_ATTESTED template. Current main mobile audit JSON is stale (26 high); parent #598 exact-lockfile CI gate had zero unaccepted findings. Current SBOM/license inventory is 491 components, 15 license expressions, 2 unclassified, INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. Latest commercial .20 tag is 111 commits behind main. Do not call release inventories current until exact-head preview artifact is generated and inspected; legal clearance remains absent."
+      "evidence": "SBOM/license inventory generated on #601 candidate. Review of new PR preview workflow found old generator could bind regenerated working-tree SBOM to stale HEAD blob; #601 now updates generator/verifier to bind actual working-tree blob and source commit SHA. Latest exact-head verification pending. Inventory remains INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; no legal clearance."
     },
     {
       "id": 11,
