@@ -3,9 +3,9 @@
   "generatedAt": "2026-12-01",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "002332de6de2c7595632e709705fa395c55804e2",
+    "commit": "0cbe62868bd8d31302c7ce90855c0c372df6ab2a",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "ff2a902e0ce3c143a1f28463f119bb56d08e83bc",
+    "gitBlobSha": "82ea9ea7b3a848fe90c234f979d7d676774faa29",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 491
@@ -4447,8 +4447,8 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.5",
-      "purl": "pkg:npm/minimatch@11.0.5",
+      "version": "11.0.10",
+      "purl": "pkg:npm/minimatch@11.0.10",
       "licenses": [
         {
           "id": null,
@@ -6281,8 +6281,8 @@
     },
     {
       "name": "ws",
-      "version": "7.5.13",
-      "purl": "pkg:npm/ws@7.5.13",
+      "version": "7.5.14",
+      "purl": "pkg:npm/ws@7.5.14",
       "licenses": [
         {
           "id": null,
