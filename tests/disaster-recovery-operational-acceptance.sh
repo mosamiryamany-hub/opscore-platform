@@ -14,7 +14,7 @@ cleanup() {
   sudo systemctl stop opscore-backup.timer opscore-backup-watchdog.timer opscore-backup.service opscore-backup-watchdog.service >/dev/null 2>&1 || true
   sudo rm -f /etc/systemd/system/opscore-backup.service /etc/systemd/system/opscore-backup.timer /etc/systemd/system/opscore-backup-watchdog.service /etc/systemd/system/opscore-backup-watchdog.timer /etc/systemd/system/opscore-backup-alert.service /etc/opscore/backup-schedule.env
   sudo systemctl daemon-reload >/dev/null 2>&1 || true
-  rm -rf "$TMP"
+  sudo rm -rf "$TMP" >/dev/null 2>&1 || rm -rf "$TMP"
 }
 trap cleanup EXIT
 fail() { echo "DR_ACCEPTANCE_FAIL $*" >&2; exit 1; }
@@ -181,7 +181,11 @@ sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-watchdog.timer" /etc/s
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-alert.service" /etc/systemd/system/opscore-backup-alert.service
 sudo systemctl daemon-reload
 sudo systemd-analyze verify opscore-backup.service opscore-backup.timer opscore-backup-watchdog.service opscore-backup-watchdog.timer opscore-backup-alert.service
-sudo systemctl start opscore-backup.service
+if ! sudo systemctl start opscore-backup.service; then
+  sudo systemctl status --no-pager --full opscore-backup.service >&2 || true
+  sudo journalctl --no-pager -u opscore-backup.service -n 80 >&2 || true
+  fail "systemd backup service failed; see captured unit journal above"
+fi
 sudo test -s /var/lib/opscore-backup/last-success.env
 checkpoint_before="$(sudo sha256sum /var/lib/opscore-backup/last-success.env | awk '{print $1}')"
 sudo sed -i 's#exec ./backend/scripts/self-hosted-scheduled-backup.sh#exec ./backend/scripts/fail-backup.sh#' "$SYSTEMD_ROOT/backend/scripts/self-hosted-scheduled-backup.sh" || true
@@ -194,6 +198,8 @@ checkpoint_after="$(sudo sha256sum /var/lib/opscore-backup/last-success.env | aw
 # Make watchdog stale; OnFailure must invoke the real alert unit using the test curl endpoint.
 sudo sed -i 's/^last_success_epoch=.*/last_success_epoch=1/' /var/lib/opscore-backup/last-success.env
 if sudo systemctl start opscore-backup-watchdog.service; then fail "stale watchdog unexpectedly succeeded"; fi
+sudo systemctl status --no-pager --full opscore-backup-watchdog.service >&2 || true
+sudo journalctl --no-pager -u opscore-backup-watchdog.service -n 80 >&2 || true
 sleep 2
 grep -q ALERT_DELIVERED /tmp/opscore-dr-alert.marker || fail "watchdog did not trigger the alert service"
 # flock must prevent concurrent executions of the scheduler runner.
