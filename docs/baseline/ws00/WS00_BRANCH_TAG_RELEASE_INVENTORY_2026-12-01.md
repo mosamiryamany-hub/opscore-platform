@@ -34,7 +34,7 @@ The 573 refs are names returned by the branch search; this pass did not fetch ea
 
 ## Tags
 
-Git refs returned **15 tags**. Every tag was compared to current main.
+Git refs returned **16 tags**. Every tag was compared to current main.
 
 | Tag | Tag target / comparison to current main | Finding |
 |---|---|---|
@@ -55,8 +55,6 @@ Git refs returned **15 tags**. Every tag was compared to current main.
 | `v0.11.62.19-commercial-source-license` | main +111 / 0 behind | Same target commit as .20 |
 | `v0.11.62.20-commercial-licensed` | main +111 / 0 behind | Latest commercial label, stale against main |
 
-**Correction:** the list contains 16 names, not 15; the API response contained 16 tag refs. The table above has all 16 tags and the count is **16**. (The initial count was under-reported by one and is corrected here.)
-
 Latest tag .20 and .19 both point to the exact same commit `d62ec709a61446f8a8598bd2d4d23d8be9065630` (2026-11-24 11:00:35Z). The .20 tag is a lightweight ref to a commit; the underlying commit signature is GPG-verified, but that does not make the tag itself an annotated signed tag. Current main is 111 commits ahead of that target. No tag points at current main.
 
 The .17 and .18 tags are divergent from main, not simple ancestors. No tag was moved or deleted.
@@ -69,7 +67,7 @@ GitHub returned **10 releases**:
 |---|---:|---:|---|---:|
 | `v0.11.62.17-commercial-source-package` | Yes | No | not published | 2 |
 | `v0.11.62.16-commercial-source-package` | Yes | No | 2026-11-18 | 2 |
-| `v0.11.62.18-commercial-source-package` | Yes | Yes | not published | 17 |
+| `v0.11.62.18-commercial-source-package` | Yes | Yes | not published | 18 |
 | `v0.11.62.8-commercial-closure` | Yes | No | 2026-11-16 | 0 |
 | `v0.11.62.7-production-head` | Yes | No | 2026-11-16 | 0 |
 | `v0.11.62.6-production-head` | Yes | No | 2026-11-13 | 0 |
@@ -78,7 +76,7 @@ GitHub returned **10 releases**:
 | `v0.11.62.20-commercial-licensed` | No | No | 2026-11-24 | 1 |
 | `v0.11.62.19-commercial-source-license` | No | No | 2026-11-24 | 0 |
 
-There are 10 releases total: 3 non-draft and 7 drafts. The .18 draft contains multiple alternative package/statement/checksum artifacts from different workflow runs; it is not a single immutable candidate. The .16 release has a published timestamp but remains marked Draft.
+There are 10 releases total: 3 non-draft and 7 drafts. The .18 draft contains 18 alternative package/statement/checksum assets from different workflow runs; it is not a single immutable candidate. The .16 release has a published timestamp but remains marked Draft.
 
 ### Latest commercial package tag/release (.20)
 
