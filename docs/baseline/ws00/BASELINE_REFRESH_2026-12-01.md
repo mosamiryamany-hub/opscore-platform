@@ -364,3 +364,28 @@ It preserves all 242 item IDs and updates only the Section 1 items with evidence
 The only item promoted to CLOSED is item #3 (duplicate HMAC PR disposition), supported by the current-main workflow source and its 6/6 passing regression test. Item #5 was advanced from OPEN to PARTIAL because its source-level consolidation and 25 targeted unit tests are present, but final PostgreSQL HTTP/RLS acceptance and a real external endpoint delivery are not established. No other item was promoted to CLOSED.
 
 This is a **working evidence snapshot**, not a claim that Section 1 is complete or that any of the 14 sections is commercially closed. The canonical ledger replacement, if desired, must wait for the final independent review and the agreed main-branch merge process.
+
+
+## 22. Additional Section 1 evidence — PR #559 and release attestation
+
+PR #559 is closed and unmerged. Its intended key-custody change is now present on current `main`:
+- `.github/workflows/vercel-deploy.yml` reads `OPSC_RELEASE_PACKAGE_ATTESTATION_KEY` from the GitHub `production` Environment secret, rejects missing/short/whitespace-padded/newline values, masks the value, and writes it to `GITHUB_ENV` for the signing step.
+- `backend/test/release-attestation-workflow.test.js` asserts the GitHub secret source, fail-closed validation, retained PITR evidence gate, and independent HMAC verification.
+- The current-main verify run `46601925280` reported `release-attestation-workflow.test.js tests=4 pass=4 fail=0`.
+
+This is source/test evidence only. It does not prove the GitHub Production Environment secret has been configured with the currently active key, nor that a production release was executed with it.
+
+Section 1 item #6 is therefore advanced to **PARTIAL** in the working ledger. The competing PITR branches #562/#563, broad i18n branch #567, accessibility branches #522/#568, and stacked buyer-delivery branch #528 still require full code-level review and canonical decisions.
+
+## 23. PR #497 encrypted backup overlap — current disposition
+
+PR #497's diff is broad, not a small backup-only change. It includes:
+- an encrypted PostgreSQL dump/restore implementation and tests,
+- PostgreSQL TLS CA normalization changes,
+- branding configuration and public branding API,
+- self-hosted release-proof integration,
+- mobile server-origin configuration stored in SecureStore and API wiring.
+
+The PR is 90 commits ahead / 34 behind current main and diverged from merge base `4df283b...`. PR #528 is stacked on its branch and is also substantially diverged from current main. This is not safe to merge as one unit. The current main already contains a newer encrypted PostgreSQL backup path and paired bundle work on #581/#586; compare behavior and tests before deciding whether any #497-only feature remains needed.
+
+**Disposition:** Section 1 item #4 remains OPEN. No part of #497 or #528 was merged or cherry-picked in this pass.
