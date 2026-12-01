@@ -447,3 +447,25 @@ Both modify the same four UI files and both have successful recorded browser-a11
 The diffs are competing changes to command-palette naming, room-card semantics and the results container. #522 adds a localized visually-hidden label but reuses the existing `nav.operationsConsole` wording for the palette action; #568 uses `aria-label="⌘K"`, which names a shortcut rather than the command-palette action. Neither is accepted without verifying the rendered accessible name, keyboard interaction and screen-reader behavior on the current-main page. Prefer #522's dedicated accessibility workflow as a starting point, not a merge decision.
 
 **Disposition:** Section 1 item #6 remains PARTIAL. The canonical choices are provisional only; all selected PRs still need current-main rebase/reconciliation and independent review.
+
+
+## 26. SBOM verification correction and regeneration status
+
+The first PR #595 code-only head `38ccaff860333247c731f2c5770c1f5af1059509` passed the OpsCore `verify` job and the mobile full/production audit gate. However, its separate Vercel source-verify job **failed** at `Verify CycloneDX SBOM against current package manifests and lockfiles` because:
+- The deterministic SBOM serial no longer matched the changed mobile lockfile.
+- The SBOM and its license inventory still identified `cross-spawn@7.0.6`.
+
+This was a legitimate release gate, not a false positive. The fix PR was extended with regenerated:
+- `docs/sbom/opscore-v0.11.62.cyclonedx.json`
+- `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`
+
+The regenerated files were reconciled against both committed lockfiles:
+- CycloneDX 1.6; 491 components; 245 dependency edges.
+- Deterministic serial: `urn:uuid:7f667b80-3c30-45b8-ac33-6afdbb743ad4`.
+- Exactly one `cross-spawn@7.1.0` SBOM component with the published SHA-512 hash.
+- 491 license inventory records exactly matching the SBOM; 15 expressions; 2 unclassified.
+- Inventory source commit `0c3e1d53...` contains the same SBOM blob referenced by the inventory.
+- Legal status remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`; no clearance or license grant is implied.
+
+The current PR #595 head is now `0a6763b5eb96abfb9b980d62173a9c51b8a2ac06`. CodeQL checks had started, but the latest-head OpsCore and Vercel verification runs had not yet appeared/completed at the last poll. Therefore the SBOM fix is **reconciled at source level but not yet CI-accepted**. Item #7 and item #10 remain PARTIAL; no closure promotion is made.
+
