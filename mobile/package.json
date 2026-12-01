@@ -24,8 +24,11 @@
     "react-native-web": "~0.21.4"
   },
   "overrides": {
-    "node-forge": "1.4.3",
-    "minimatch": "11.0.5",
-    "zod": "4.6.7"
+    "node-forge": "1.4.4",
+    "minimatch": "11.0.8",
+    "zod": "4.6.7",
+    "cross-spawn": "7.1.0",
+    "terser": "5.51.3",
+    "ws@^7.0.0": "7.5.14"
   }
 }
