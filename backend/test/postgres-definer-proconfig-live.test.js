@@ -29,7 +29,7 @@ const EXPECTED_SEARCH_PATH = {
   'public.opscore_revoke_session_by_token_hash(text)': 'pg_catalog, public, pg_temp',
   'public.opscore_count_users()': 'pg_catalog, public, pg_temp',
   'public.opscore_resolve_oidc_identity(text,text)': 'pg_catalog, public, pg_temp',
-  'public.opscore_create_password_reset_token(text,text,text,timestamptz)': 'pg_catalog, public, pg_temp',
+  'public.opscore_create_password_reset_token(text,text,text,timestamp with time zone)': 'pg_catalog, public, pg_temp',
   'public.opscore_validate_password_reset_token(text)': 'pg_catalog, public, pg_temp',
   'public.opscore_consume_password_reset_token(text,text)': 'pg_catalog, public, pg_temp',
   'public.opscore_attest_migration_056(text)': 'pg_catalog, public, pg_temp'
@@ -69,7 +69,8 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
   try {
     const catalog = await client.query(`
       SELECT n.nspname AS schema_name,
-             p.proname || '(' || pg_catalog.pg_get_function_identity_arguments(p.oid) || ')' AS signature,
+             p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')' AS signature,
+             p.proowner::regrole::text AS owner,
              COALESCE(p.proconfig, ARRAY[]::text[]) AS config
         FROM pg_catalog.pg_proc p
         JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
@@ -78,6 +79,12 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
     `);
 
     assert.ok(catalog.rows.length > 0, 'definer inventory must not be empty');
+    assert.equal(catalog.rows.length, Object.keys(EXPECTED_SEARCH_PATH).length,
+      'catalog must contain exactly the classified SECURITY DEFINER inventory');
+    for (const row of catalog.rows) {
+      const label = `${row.schema_name}.${row.signature}`;
+      assert.ok(ALLOWLIST[label], `${label} is an unclassified SECURITY DEFINER function`);
+    }
 
     for (const row of catalog.rows) {
       const label = `${row.schema_name}.${row.signature}`;
@@ -110,11 +117,12 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
 
     const grants = await client.query(`
       SELECT n.nspname AS schema_name,
-             p.proname || '(' || pg_catalog.pg_get_function_identity_arguments(p.oid) || ')' AS signature,
+             p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')' AS signature,
+             p.proowner::regrole::text AS owner,
              r.rolname AS grantee
         FROM pg_catalog.pg_proc p
         JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
-        CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, ARRAY[]::aclitem[])) AS acl
+        CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) AS acl
         JOIN pg_catalog.pg_roles r ON r.oid = acl.grantee
        WHERE p.prosecdef = true
          AND n.nspname IN ('public', 'opscore_security')
@@ -123,10 +131,30 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
 
     for (const row of grants.rows) {
       const label = `${row.schema_name}.${row.signature}`;
-      if (ALLOWLIST[label]) {
-        assert.ok(ALLOWLIST[label].includes(row.grantee),
-          `${row.grantee} holds EXECUTE on ${label} outside the allowlist`);
-      }
+      assert.ok(ALLOWLIST[label], `${label} has a direct EXECUTE grant but is not classified`);
+      assert.ok(row.grantee === row.owner || ALLOWLIST[label].includes(row.grantee),
+        `${row.grantee} holds EXECUTE on ${label} outside the allowlist/owner`);
+    }
+
+    const effective = await client.query(`
+      SELECT n.nspname AS schema_name,
+             p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')' AS signature,
+             p.proowner::regrole::text AS owner,
+             r.rolname AS role_name,
+             pg_catalog.has_function_privilege(r.oid, p.oid, 'EXECUTE') AS can_execute
+        FROM pg_catalog.pg_proc p
+        JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        CROSS JOIN pg_catalog.pg_roles r
+       WHERE p.prosecdef = true
+         AND n.nspname IN ('public', 'opscore_security')
+         AND left(r.rolname, 8) = 'opscore_'
+    `);
+    for (const row of effective.rows) {
+      if (row.role_name === row.owner) continue;
+      const label = `${row.schema_name}.${row.signature}`;
+      const permitted = ALLOWLIST[label]?.includes(row.role_name) === true;
+      assert.equal(row.can_execute, permitted,
+        `${row.role_name} effective EXECUTE on ${label} must be ${permitted}`);
     }
 
     const publicAcl = await client.query(`
