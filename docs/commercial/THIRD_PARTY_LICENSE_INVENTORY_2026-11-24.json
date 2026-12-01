@@ -3,9 +3,9 @@
   "generatedAt": "2026-12-01",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "b4917b47690ae57f4bd262c34e96efcbb01af34f",
+    "commit": "eeda58b5baac167d893b3f3303ef345c24192bff",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "1dd0b499fb046395049e77158eb33e13277a10ed",
+    "gitBlobSha": "37fb315dc0b68ed06ed6aec6d6fe03549f9a679b",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 491
@@ -2692,8 +2692,8 @@
     },
     {
       "name": "cross-spawn",
-      "version": "7.0.6",
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "version": "7.1.2",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "licenses": [
         {
           "id": null,
@@ -4447,8 +4447,8 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.5",
-      "purl": "pkg:npm/minimatch@11.0.5",
+      "version": "11.0.10",
+      "purl": "pkg:npm/minimatch@11.0.10",
       "licenses": [
         {
           "id": null,
