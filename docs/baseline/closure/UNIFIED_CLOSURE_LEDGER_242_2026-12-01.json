@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 38 currently open PRs compared against current main; submitted-review inventory complete: 35 no reviews, 3 only COMMENTED, 0 APPROVED. Check-run conclusions and full patch-level canonical/duplicate decisions remain incomplete."
+      "evidence": "All 38 current open PRs were compared against main and the exact-head check/review count matrix was captured in WS-00 report. No APPROVED or CHANGES_REQUESTED reviews exist; COMMENTED reviews only on #581/#510/#491. #528 has zero checks; #601 and #594 checks are queued; #587/#589/#591/#592 have failures requiring log review. Two previously reviewed duplicates #598/#600 are now closed unmerged after consolidation into #601. Full detailed failure-log disposition for Dependabot PRs and final independent review remain."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Canonical combined release-proof candidate is PR #601, current-main base, 8 ahead/0 behind, 7 changed files. Its mobile/SBOM/license files are byte-identical to prior PR #598 and release-proof implementation/tests byte-identical to #600. #598/#600/#579 closed as superseded. PR #601 has no review and its exact-head checks were queued; prior #598 checks cannot replace combined-head verification."
+      "evidence": "Combined PR #601 includes HMAC-vs-detached-Sigstore correction: HMAC archive attestation true, detached signature explicitly NOT_VERIFIED, invalid cases false; targeted release-proof.test.js passed 18/18 on the predecessor #600 candidate. #600 closed unmerged after its code was consolidated into #601. All #601 exact-head checks remain queued at last poll; no detached Sigstore verification or production release execution is proven."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #601 includes cross-spawn@7.1.0 override, exact npm SRI lock entry, mobile runtime assertions and refreshed SBOM/license inventory. Prior PR #598 exact-head verify passed npm ci (479 packages, 0 vulnerabilities), mobile full/production audit gate (0 unaccepted findings), disposable PG18/RLS/HTTP and Vercel source verification; those exact same five file blobs are included in #601. However #601 combined head has not yet passed its own CI, and main still resolves vulnerable 7.0.6; no merge."
+      "evidence": "Mobile-only #598 was closed unmerged after its exact-head implementation/evidence was carried into combined PR #601. Parent #598 proved npm ci, mobile guards, full+production audit gate zero unaccepted, SBOM/license verification, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact 15465209614. Combined #601 includes these changes plus HMAC-vs-detached-Sigstore correction, but all eight applicable exact-head checks were queued at last poll. Keep PARTIAL until combined-head CI and independent review pass; main remains unchanged."
     },
     {
       "id": 8,
