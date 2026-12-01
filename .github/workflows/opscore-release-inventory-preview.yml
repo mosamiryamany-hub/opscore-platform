@@ -147,12 +147,34 @@ jobs:
           node - "$package_root" <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
-          const root = process.argv[2];
+          const crypto = require('node:crypto');
+          const root = path.resolve(process.argv[2]);
           const manifest = JSON.parse(fs.readFileSync(path.join(root, 'INTEGRATED_PACKAGE_MANIFEST.json'), 'utf8'));
           const statement = JSON.parse(fs.readFileSync(path.join(root, 'docs/release/COMMERCIAL_RELEASE_STATEMENT.json'), 'utf8'));
-          const sums = fs.readFileSync(path.join(root, 'INTEGRATED_SHA256SUMS.txt'), 'utf8').trim().split(/\r?\n/);
+          const sumsText = fs.readFileSync(path.join(root, 'INTEGRATED_SHA256SUMS.txt'), 'utf8').trim();
+          const sums = sumsText ? sumsText.split(/\\r?\\n/) : [];
           if (!Array.isArray(manifest.files) || manifest.files.length === 0) throw new Error('PREVIEW_INTEGRATED_MANIFEST_EMPTY');
-          if (sums.length !== manifest.files.length) throw new Error('PREVIEW_CHECKSUM_COUNT_MISMATCH');
+          if (!Array.isArray(manifest.integrityExclusions) ||
+              !manifest.integrityExclusions.includes('INTEGRATED_PACKAGE_MANIFEST.json') ||
+              !manifest.integrityExclusions.includes('INTEGRATED_SHA256SUMS.txt')) throw new Error('PREVIEW_INTEGRITY_EXCLUSIONS_INVALID');
+          const sumByPath = new Map();
+          for (const line of sums) {
+            const match = /^([a-f0-9]{64})  (.+)$/.exec(line);
+            if (!match || sumByPath.has(match[2])) throw new Error('PREVIEW_CHECKSUM_LINE_INVALID_OR_DUPLICATE');
+            sumByPath.set(match[2], match[1]);
+          }
+          if (sumByPath.size !== manifest.files.length) throw new Error('PREVIEW_CHECKSUM_COUNT_MISMATCH');
+          const seen = new Set();
+          for (const entry of manifest.files) {
+            if (!entry || typeof entry.path !== 'string' || seen.has(entry.path)) throw new Error('PREVIEW_MANIFEST_PATH_INVALID_OR_DUPLICATE');
+            seen.add(entry.path);
+            const filePath = path.resolve(root, entry.path);
+            if (!filePath.startsWith(root + path.sep)) throw new Error('PREVIEW_MANIFEST_PATH_TRAVERSAL');
+            const bytes = fs.readFileSync(filePath);
+            const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+            if (digest !== entry.sha256 || digest !== sumByPath.get(entry.path)) throw new Error('PREVIEW_FILE_HASH_MISMATCH: ' + entry.path);
+            if (bytes.length !== entry.bytes) throw new Error('PREVIEW_FILE_SIZE_MISMATCH: ' + entry.path);
+          }
           if (statement.commercialClosure !== 'NOT_ATTESTED') throw new Error('PREVIEW_MUST_NOT_CLAIM_COMMERCIAL_CLOSURE');
           if (statement.distributionAuthorized !== false || statement.productionCertification !== false) throw new Error('PREVIEW_MUST_NOT_AUTHORIZE_DISTRIBUTION_OR_PRODUCTION');
           if (statement.sourceCommit !== process.env.CI_COMMIT_SHA) throw new Error('PREVIEW_SOURCE_COMMIT_MISMATCH');
