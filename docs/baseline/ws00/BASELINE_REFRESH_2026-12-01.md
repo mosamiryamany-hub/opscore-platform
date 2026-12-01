@@ -1147,3 +1147,22 @@ It carries the same mobile remediation proven in #598 and the HMAC-vs-detached-S
 At the last poll, every #601 check was queued, including verify, Vercel source-verify, isolated PostgreSQL acceptance, Android Preview and CodeQL analyses. No combined-head PASS has yet been observed. Keep #601 Draft.
 
 The current live open-PR count is **38** after closing duplicate/superseded #553, #579 and #600. The ancestry matrix now includes #601 and excludes those closed PRs.
+
+
+## 31. PR #598 mobile-only acceptance now complete
+
+The mobile-only candidate PR #598 exact head `de546669842a84cdccd4ba27789895b64acc6c39` has now completed its principal CI and Android preview runs successfully:
+- OpsCore CI run `46604949057`: SUCCESS.
+- Vercel deploy/source verification run `46604949136`: SUCCESS.
+- Android Preview run `46604949151`: SUCCESS.
+- Exact-head checks include `verify`, `vercel-source-verify`, `vercel-contract-verify`, `isolated-postgres-rls-and-http-acceptance`, `deploy-bound-postgres-18-acceptance / isolated-postgres-rls-and-http-acceptance`, and the isolated Digital Twin PostgreSQL HTTP/RLS acceptance — all SUCCESS.
+- Mobile Android artifact: `opscore-mobile-android-preview`, artifact ID `15465209614`, size 60,936,855 bytes, SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`, not expired.
+
+Non-passing / non-applicable checks remain distinct:
+- `self-hosted-compose-fresh-db-acceptance` was SKIPPED.
+- Production Neon PITR probes and isolated Neon Preview probes were SKIPPED; no production PITR claim.
+- Aggregate CodeQL was NEUTRAL, although individual JS/TS, Actions and Python analyses succeeded.
+
+This establishes that the mobile dependency override/lockfile, both audit scopes, custom gate, SBOM/license verification, Vercel source contracts, isolated PostgreSQL HTTP/RLS acceptance and Android Preview pass on the mobile-only PR #598 head. It does not put the fix on main.
+
+PR #601 is the combined candidate adding the release-proof HMAC-vs-Sigstore correction on top of the #598 tree. Its exact-head CI is still pending; the successful #598 results are parent evidence only and do not replace #601's combined-head tests.
