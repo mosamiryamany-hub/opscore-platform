@@ -535,12 +535,13 @@ PR #597's separate npm regeneration workflow completed successfully with Node 22
 At the latest poll, #598's verify and PostgreSQL acceptance jobs were not complete; Android Preview was queued. Keep the dependency item PARTIAL, and keep #598 Draft until exact-head checks and independent review complete.
 
 
-## 27. Complete ancestry inventory — all 40 open PRs
+## 27. Complete ancestry inventory — all 41 open PRs
 
-All 40 open PRs returned by GitHub at this snapshot were compared against current `main` `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. The ahead/behind values below describe each PR head against current main; for stacked PRs, they include inherited history and are **not** the PR's unique change count.
+All 41 open PRs returned by GitHub at this snapshot were compared against current `main` `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. The ahead/behind values below describe each PR head against current main; for stacked PRs, they include inherited history and are **not** the PR's unique change count.
 
 | PR | PR base branch | Relation to current main | Ahead | Behind | Merge base |
 |---:|---|---|---:|---:|---|
+| #600 | `main` | ahead | 2 | 0 | `c9b3a5cc...` |
 | #598 | `main` | ahead | 6 | 0 | `c9b3a5cc...` |
 | #594 | `main` | ahead | 22 | 0 | `c9b3a5cc...` |
 | #593 | `feat/self-hosted-paired-offhost-backup-20261130` | ahead | 202 | 0 | `c9b3a5cc...` |
@@ -584,7 +585,7 @@ All 40 open PRs returned by GitHub at this snapshot were compared against curren
 
 ### Ancestry conclusions
 
-- 13 PR heads are clean descendants of current main in this comparison: #598, #594, #593, #592, #591, #590, #589, #588, #587, #586, #585, #584 and #581. Clean ancestry does not imply green checks or approval.
+- 14 PR heads are clean descendants of current main in this comparison: #598, #594, #593, #592, #591, #590, #589, #588, #587, #586, #585, #584 and #581. Clean ancestry does not imply green checks or approval.
 - The backup chain is stacked: #581 → #586 → #593. Their 67 / 140 / 202 ahead counts are cumulative, not independent deltas. #585 is a separate S3 adapter branch (32 ahead) and shares adapter surface with #586.
 - The GIS/Digital Twin family is based on old main `3cc84f92...` and is 41 commits behind current main. #509 and #510 have the same head SHA `d7b855cd...`; #510 is validation-only, while #509 is stacked on #508. #498 → #499 → #503 → #505 → #508 → #509/#510 → #513 is not ready for wholesale merge.
 - #496 and #497 are broad, diverged buyer/self-hosted branches; #528 is stacked on #497. None should be merged as a single undivided change.
@@ -785,3 +786,38 @@ A read-only comparison was run against the exact PR #598 head `de546669842a84cdc
 - The cross-spawn lockfile SRI, when decoded from base64, exactly matches the SHA-512 hex recorded in the CycloneDX component.
 
 This is a successful static artifact reconciliation. It is not a substitute for exact-head CI, `npm ci`, both audit scopes, or Android build acceptance. PR #598 remains Draft.
+
+
+## 28. Addendum — PR #600 and release-proof verification semantics
+
+A new current-main security correction is now tracked as PR #600:
+- Branch: `fix/release-attestation-hmac-vs-sigstore-20261201`
+- Head: `901f744a92aca0641235ea46595b49fe2e7db3e2`
+- Base: current `main` `c9b3a5cc...`
+- Ancestry: 2 ahead / 0 behind.
+- Files: `backend/src/release-proof.js` and `backend/test/release-proof.test.js` only.
+- PR #600 is Draft; OpsCore and Vercel workflows were queued at the last poll.
+
+The defect was verified directly on current main: `readReleaseArchiveAttestation` returns `signatureVerified: true` after validating an HMAC-SHA256 over commit/pipeline/archive metadata. That proves the HMAC attestation, but does not independently verify the detached Sigstore bundle. PR #600 changes the result to `attestationVerified: true`, `signatureVerified: false`, with explicit `NOT_VERIFIED` and `DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED` reason; invalid/missing evidence returns explicit false booleans. The tests are updated accordingly. This is a security-honesty correction, not implementation of Sigstore verification.
+
+## 29. PR #553 SBOM/license branch disposition
+
+PR #553 is Draft, has no submitted reviews, is 11 ahead / 24 behind current main, and its recorded `vercel-source-verify` / `vercel-contract-verify` checks failed (its isolated PostgreSQL and verify jobs passed; deployment/Neon probes were skipped).
+
+Its changed files overlap PR #598 only on the third-party license inventory. Its added license-inventory generator and SBOM verifier logic are already present on current main in a more developed form; its Vercel workflow patch adds a second SBOM verification step after a current SBOM verification step already exists. The branch's inventory snapshot is based on an older SBOM and older lockfiles. PR #598 instead regenerates both SBOM and license inventory against the current mobile lockfile change.
+
+**Disposition:** #553 is stale/redundant for the current SBOM refresh. Do not merge it as a whole or add its duplicate workflow step. Its useful intent is covered by the regenerated SBOM/inventory on #598; retain #553 open until the owner decides to close it or its unique changes are explicitly reconciled.
+
+## 30. PR #598 latest CI status
+
+On exact head `de546669842a84cdccd4ba27789895b64acc6c39`:
+- OpsCore `verify`: **SUCCESS**.
+- Mobile `npm ci --ignore-scripts`: 479 packages added, 480 audited, 0 vulnerabilities.
+- Mobile regression guard: override is `7.1.0`, only one lock entry exists, original parent ranges remain unchanged, and installed package resolves to `7.1.0`.
+- Mobile custom audit gate: **PASS**, fullTree accepted=0/unaccepted=0; productionTree accepted=0/unaccepted=0.
+- Isolated PostgreSQL 18 HTTP/RLS acceptance: still **IN_PROGRESS**.
+- Android Preview build: still **IN_PROGRESS**.
+- Vercel source-verify: **QUEUED** after SBOM/inventory regeneration.
+- Self-hosted compose acceptance: **SKIPPED**, not passed.
+
+This is a meaningful branch-level security remediation, but PR #598 remains Draft/unmerged and the overall acceptance workflow is not yet green. Current main still contains `cross-spawn@7.0.6`.
