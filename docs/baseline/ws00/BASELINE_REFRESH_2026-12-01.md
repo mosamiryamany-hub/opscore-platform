@@ -604,7 +604,7 @@ All **40 currently open PRs** were compared against the same current-main SHA `c
 | PR | Declared base | Relationship to main | Ahead | Behind | Merge base |
 |---:|---|---|---:|---:|---|
 | #598 | main | ahead | 6 | 0 | `c9b3a5cc` |
-| #594 | main | ahead | 22 | 0 | `c9b3a5cc` |
+| #594 | main | ahead | 40 | 0 | `c9b3a5cc` |
 | #593 | #586 branch | ahead | 202 | 0 | `c9b3a5cc` |
 | #592 | main | ahead | 1 | 0 | `c9b3a5cc` |
 | #591 | main | ahead | 1 | 0 | `c9b3a5cc` |
@@ -646,7 +646,7 @@ All **40 currently open PRs** were compared against the same current-main SHA `c
 
 ### What the complete ancestry scan establishes
 
-- 14 PRs are ahead-only relative to main; 26 are diverged. None of this is a merge approval.
+- 13 PRs are ahead-only relative to main; 27 are diverged. None of this is a merge approval.
 - The GIS/Digital Twin chain (#498/#499/#503/#505/#508/#509/#510/#513) shares the old merge base `3cc84f92` and is 41 commits behind current main; cumulative ahead counts are very large. This family requires a deliberate rebase/rebuild strategy, not sequential blind merges.
 - #566 and #567 are both broad diverged i18n branches from the same old base; #567 is 109 ahead/7 behind with 48 changed files, #566 is 100 ahead/7 behind with 44 changed files. Treat them as competing alternatives.
 - #562/#563 remain competing PITR branches, each diverged from current main and touching the same collector/test path.
