@@ -28,9 +28,9 @@ const checks = [
   ['Expo Network SDK 58 line', major(installed('expo-network')) === 58],
   ['Expo SecureStore SDK 58 line', major(installed('expo-secure-store')) === 58],
   ['Expo SQLite SDK 58 line', major(installed('expo-sqlite')) === 58],
-  ['node-forge patched version pinned', pkg.overrides?.['node-forge'] === '1.4.3' && everyVersionIs('node-forge', '1.4.3')],
+  ['node-forge patched version pinned', pkg.overrides?.['node-forge'] === '1.4.4' && everyVersionIs('node-forge', '1.4.4')],
   ['glob absent or fixed line pinned everywhere', allVersions('glob').length === 0 || (pkg.overrides?.glob === '14.0.4' && everyVersionIs('glob', '14.0.4'))],
-  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.5' && everyVersionIs('minimatch', '11.0.5')]
+  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.8' && everyVersionIs('minimatch', '11.0.8')]
 ];
 const result = {
   schemaVersion: 'opscore.mobile-dependency-gate.v3',
@@ -48,7 +48,10 @@ const result = {
     expoSqlite: installed('expo-sqlite'),
     nodeForge: allVersions('node-forge'),
     glob: allVersions('glob'),
-    minimatch: allVersions('minimatch')
+    minimatch: allVersions('minimatch'),
+    crossSpawn: allVersions('cross-spawn'),
+    ws: allVersions('ws'),
+    terser: allVersions('terser')
   },
   checks: checks.map(([name, ok]) => ({ name, status: ok ? 'PASS' : 'FAIL' })),
   truthBoundary: 'Dependency alignment only; signed native binaries and physical-device validation are separate acceptance gates.'
