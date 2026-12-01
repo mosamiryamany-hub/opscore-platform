@@ -110,3 +110,10 @@ The live inventory has 37 open PRs and 575 branch refs. There are no approvals o
 ## Latest #601 release-preview triage — 2026-12-01 09:04Z
 
 The first exact-head preview on `4c7469d...` generated the package and unsigned digest statement but failed at checksum-line verification because the workflow used a double-escaped newline regex. The package generator emits real newline-separated SHA-256 lines. PR #601 corrected the parser and added a regression test on head `7fd75a8edbdaa12d315b055252b7409a33f8e109`. The rerun is pending/queued; do not mark the candidate green until the new head's preview, CI, Android and Vercel checks finish and the uploaded artifact is inspected.
+
+
+## Independent artifact integrity and provenance follow-up — 2026-12-01 09:14Z
+
+The predecessor #601 preview artifact (run `46613075035`, artifact ID `15469427869`) was independently unpacked and verified: GitHub outer digest matched local SHA-256; the nested package SHA-256 and byte count matched the external statement; all 1,017 integrated-manifest files and checksum records matched. The artifact correctly remained unsigned/non-distributable with no license grant or production certification. SBOM had 491 components; license inventory had 15 expressions and 2 unclassified, still inventory-only; backend/root/mobile audits reported zero vulnerabilities.
+
+A separate evidence defect was found: the mobile audit gate wrote GitHub's synthetic PR merge SHA into its commit field. PR #601 now corrects this by binding to `CI_COMMIT_SHA`/checked-out HEAD and rejecting mismatches; the preview workflow passes the exact PR head and a regression test was added. Current head `6d84dadbc82b649e3e49b3738dfcbc7cdcd882fa`; its four exact-head workflows are pending/queued. A fresh artifact from this new head is required before accepting the provenance fix.
