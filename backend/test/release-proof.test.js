@@ -1141,6 +1141,8 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     const valid = readReleaseArchiveAttestation(filePath, env);
     assert.equal(valid.status, 'PASS');
     assert.equal(valid.attestationVerified, true, 'HMAC proves the archive attestation metadata');
+    assert.equal(valid.hmacVerified, true, 'HMAC verification is reported independently');
+    assert.equal(valid.hmacVerificationStatus, 'PASS');
     assert.equal(valid.signatureVerified, false, 'HMAC must not be misreported as detached Sigstore verification');
     assert.equal(valid.signatureVerificationStatus, 'NOT_VERIFIED');
     assert.equal(valid.signatureVerificationReason, 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED');
@@ -1152,6 +1154,8 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     });
     assert.equal(wrongKey.status, 'NOT_VERIFIED', 'a wrong HMAC key must not pass');
     assert.equal(wrongKey.attestationVerified, false, 'wrong HMAC must explicitly fail attestation verification');
+    assert.equal(wrongKey.hmacVerified, false);
+    assert.equal(wrongKey.hmacVerificationStatus, 'NOT_VERIFIED');
     assert.equal(wrongKey.signatureVerified, false, 'wrong HMAC must explicitly fail signature verification');
     assert.equal(
       readReleaseArchiveAttestation(filePath, { ...env, OPSC_RELEASE_CI_COMMIT: '0'.repeat(40) }).status,
@@ -1178,6 +1182,8 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     const tampered = readReleaseArchiveAttestation(filePath, env);
     assert.equal(tampered.status, 'NOT_VERIFIED');
     assert.equal(tampered.attestationVerified, false);
+    assert.equal(tampered.hmacVerified, false);
+    assert.equal(tampered.hmacVerificationStatus, 'NOT_VERIFIED');
     assert.equal(tampered.signatureVerified, false);
     write({ ...baseEvidence, signatureVerified: false });
     assert.equal(
