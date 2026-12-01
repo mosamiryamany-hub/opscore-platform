@@ -122,7 +122,7 @@ function createPostgresArchive() {
   runPg('psql', [
     '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
     '--dbname', sourceDatabase, '--no-psqlrc', '--set', 'ON_ERROR_STOP=1',
-    '--command', 'CREATE TABLE public.offhost_recovery_probe (id integer PRIMARY KEY, payload text NOT NULL); INSERT INTO public.offhost_recovery_probe(id,payload) VALUES (1, \'alpha\'), (2, \'beta\');'
+    '--command', 'CREATE TABLE public.offhost_recovery_probe (id integer PRIMARY KEY, payload text NOT NULL, committed_at timestamptz NOT NULL DEFAULT clock_timestamp()); INSERT INTO public.offhost_recovery_probe(id,payload) VALUES (1, \'alpha\'), (2, \'beta\');'
   ], pgEnv);
 
   const archive = runPg('pg_dump', [
@@ -139,7 +139,29 @@ function createPostgresArchive() {
   } finally {
     fs.rmSync(validationDir, { recursive: true, force: true });
   }
-  return { archive, pgEnv, restoreDatabase };
+
+  // Establish a real commit frontier included in the custom archive, then
+  // commit another marker after the archive snapshot to simulate an incident.
+  const snapshotFrontierEpoch = Number(runPg('psql', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--dbname', sourceDatabase, '--no-psqlrc', '--tuples-only', '--no-align',
+    '--command', 'SELECT floor(extract(epoch from max(committed_at)))::bigint FROM public.offhost_recovery_probe;'
+  ], pgEnv).trim());
+  assert.ok(Number.isSafeInteger(snapshotFrontierEpoch) && snapshotFrontierEpoch > 0,
+    'archive must contain a committed database recovery frontier');
+  runPg('psql', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--dbname', sourceDatabase, '--no-psqlrc', '--set', 'ON_ERROR_STOP=1',
+    '--command', "INSERT INTO public.offhost_recovery_probe(id,payload) VALUES (3, 'after-snapshot');"
+  ], pgEnv);
+  const simulatedIncidentEpoch = Number(runPg('psql', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--dbname', sourceDatabase, '--no-psqlrc', '--tuples-only', '--no-align',
+    '--command', 'SELECT floor(extract(epoch from clock_timestamp()))::bigint;'
+  ], pgEnv).trim());
+  assert.ok(Number.isSafeInteger(simulatedIncidentEpoch) && simulatedIncidentEpoch >= snapshotFrontierEpoch,
+    'simulated incident must follow the archived commit frontier');
+  return { archive, pgEnv, restoreDatabase, snapshotFrontierEpoch, simulatedIncidentEpoch };
 }
 
 function lastJsonLine(text) {
@@ -314,9 +336,17 @@ async function main() {
       '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
       '--username', postgres.pgEnv.PGUSER, '--dbname', restoreDatabase,
       '--no-psqlrc', '--tuples-only', '--no-align',
-      '--command', "SELECT string_agg(id::text || ':' || payload, ',' ORDER BY id) FROM public.offhost_recovery_probe;"
+      '--command', "SELECT string_agg(id::text || ':' || payload, ',' ORDER BY id) || '|' || floor(extract(epoch from max(committed_at)))::bigint::text || '|' || count(*) FILTER (WHERE payload='after-snapshot')::text FROM public.offhost_recovery_probe;"
     ], postgres.pgEnv).trim();
-    assert.equal(restoredProbe, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
+    const [restoredRows, restoredFrontierRaw, postSnapshotRowsRaw] = restoredProbe.split('|');
+    assert.equal(restoredRows, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
+    assert.equal(Number(restoredFrontierRaw), postgres.snapshotFrontierEpoch,
+      'restore must preserve the last committed timestamp included in the archive');
+    assert.equal(Number(postSnapshotRowsRaw), 0,
+      'post-snapshot commit must not appear in the simulated point-in-time recovery');
+    const simulatedRpoSeconds = postgres.simulatedIncidentEpoch - postgres.snapshotFrontierEpoch;
+    assert.ok(Number.isSafeInteger(simulatedRpoSeconds) && simulatedRpoSeconds >= 0,
+      'simulated RPO interval must be a valid non-negative duration');
 
     const switched = storage.switchPreparedRestore(restoreRoot);
     assert.equal(switched.activeGeneration.startsWith('generations/restore-'), true);
@@ -338,7 +368,10 @@ async function main() {
       remoteReadback: summary.offHostBackup.remoteReadback,
       remoteDownload: downloadSummary.offHostBackup.remoteReadback,
       restoredDatabaseBytes: unpacked.stdout.length,
-      restoredDatabaseProbe: restoredProbe,
+      restoredDatabaseProbe: restoredRows,
+      simulatedRpoSeconds,
+      rpoEvidenceClass: 'DISPOSABLE_POSTGRESQL_18_LOOPBACK_SIMULATION',
+      productionRpoCertification: false,
       restoredAttachmentEntries: 2,
       objectLock: 'NOT_TESTED',
       bucketVersioning: 'NOT_TESTED',
