@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #598 Draft current head de546669842a84cdccd4ba27789895b64acc6c39: OpsCore verify job passed; mobile npm ci and runtime guard passed; full and production custom audit gates both PASS with zero unaccepted findings. Its Vercel source-verify is queued after SBOM/license inventory regeneration; isolated PostgreSQL HTTP/RLS and Android Preview remain in progress; self-hosted compose is SKIPPED. Current main remains on cross-spawn 7.0.6 until approved merge."
+      "evidence": "PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c39 now has successful OpsCore CI verify job (run 46604949057, job 142495253027): backend security dependency audit passed; mobile npm ci installed 479 packages / audited 480 with 0 vulnerabilities; mobile verify assertions passed; custom audit gate PASS with fullTree 0 accepted/0 unaccepted and productionTree 0/0. However main remains at vulnerable cross-spawn@7.0.6 because no merge was performed; PR #598 remains Draft and independent review, Vercel source verification, Android preview and isolated PostgreSQL acceptance are outstanding. Keep item PARTIAL until authorized main integration and main-tip verification."
     },
     {
       "id": 8,
