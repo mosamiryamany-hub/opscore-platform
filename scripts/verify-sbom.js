@@ -56,15 +56,13 @@ if (fs.existsSync(inventoryPath)) {
   // require an exact match there; outside that workflow the content-addressed
   // working-tree SBOM blob remains the authoritative binding.
   check('license inventory source commit SHA is present', /^[a-f0-9]{40}$/.test(sourceCommit), sourceCommit || 'missing');
-  const expectedSourceCommit = String(process.env.OPSC_EXPECTED_SOURCE_COMMIT || '').trim();
+  const expectedSourceCommit = String(
+    process.env.OPSC_EXPECTED_SOURCE_COMMIT || process.env.CI_COMMIT_SHA || ''
+  ).trim().toLowerCase();
   if (expectedSourceCommit) {
     check('expected CI source commit SHA is valid', /^[a-f0-9]{40}$/.test(expectedSourceCommit), expectedSourceCommit);
     check('license inventory source commit matches exact CI head', sourceCommit === expectedSourceCommit,
       `expected=${expectedSourceCommit}; actual=${sourceCommit}`);
-  }
-  const expectedSourceCommit = String(process.env.CI_COMMIT_SHA || '').trim().toLowerCase();
-  if (expectedSourceCommit) {
-    check('license inventory source commit matches exact CI checkout', sourceCommit === expectedSourceCommit, expectedSourceCommit);
   }
   check('license inventory source path matches SBOM', inventory.source?.path === sbomRelative, inventory.source?.path || 'missing');
   check('license inventory source format matches SBOM',
