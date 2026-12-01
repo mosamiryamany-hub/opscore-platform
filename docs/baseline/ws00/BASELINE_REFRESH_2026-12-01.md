@@ -305,3 +305,42 @@ Next Section 1 tasks, in order:
 3. Complete dependency tree/SBOM/license/release inventory from the exact main SHA.
 4. Verify Node/PostgreSQL/PostGIS/Docker pins against actual buyer acceptance matrices.
 5. Update the 242-item ledger and evidence matrix only after each item has exact current-tip evidence.
+
+
+## 19. Section 1 resolution evidence: HMAC and webhook PR families
+
+### Item 3 — PR #575 vs #558 HMAC duplication
+
+Both PRs are now **closed, unmerged**. Their patch content is functionally the same one-line workflow correction: initial production migration must publish `OPSC_TENANT_CONTEXT_HMAC_KEY` as Vercel `sensitive`, while the non-secret `OPSC_TENANT_CONTEXT_KEY_ID` remains `encrypted`.
+
+Current `main` contains that exact distinction in `.github/workflows/production-migration.yml`. The regression test `backend/test/production-tenant-hmac-rotation-workflow.test.js` asserts the HMAC entry is sensitive and key ID encrypted. On current-main PR #594 head run `46601925280`, the file-level test report is `production-tenant-hmac-rotation-workflow.test.js tests=6 pass=6 fail=0`.
+
+**Disposition:** Section 1 item #3 is evidence-supported as **CLOSED (duplicate PRs resolved in current main)**. This is a code/test disposition only; it does not prove that the Production Vercel environment was mutated or that any HMAC key was rotated.
+
+### Item 5 — webhook PR family #545–#548
+
+PRs #545, #546, #547 and #548 are all **closed, unmerged**. The intended behavior is now present on current `main`:
+- `backend/src/webhook-dlq-replay.js` requires a caller-supplied signed-tenant client, locks the row, enforces tenant scope and dead-letter state, and appends the audit-chain event within the same transaction.
+- `backend/src/server.js` exposes the owner/admin replay route and tenant-scoped health route through `withSignedTenantClient`.
+- `backend/scripts/postgres-webhook-worker.js` sends the stable tenant-scoped `idempotency-key` alongside `x-opscore-delivery`.
+- `backend/src/webhook-idempotency.js`, `backend/scripts/webhook-dlq-alerts.js`, migration `077_webhook_retry_dlq.sql`, and the associated tests/runbook are present.
+
+On current-main PR #594 head run `46601925280`, exact test reports observed:
+- `postgres-webhook-worker.test.js`: 9/9 passed
+- `webhook-dlq-alerts.test.js`: 5/5 passed
+- `webhook-dlq-replay.test.js`: 9/9 passed
+- `webhook-idempotent-delivery.test.js`: 2/2 passed
+
+**Disposition:** Section 1 item #5 is **PARTIAL**, not closed. The source-level family is consolidated on current main and its unit tests pass, but the complete current-main PostgreSQL 18 HTTP/RLS acceptance job had not reached a final conclusion at the last poll, and no real external buyer endpoint delivery was performed. The old PRs themselves remain closed/unmerged; do not reopen or merge them as a bundle.
+
+## 20. Dependency audit root cause — mobile cross-spawn
+
+Current `mobile/package-lock.json` resolves a single `cross-spawn@7.0.6` entry. Its two direct transitive requesters in the lockfile are:
+- `@expo/spawn-async@1.8.0` → `cross-spawn ^7.0.6`
+- `@react-native/debugger-shell@0.88.1` → `cross-spawn ^7.0.6`
+
+The open Dependabot Expo upgrade PR #591 was inspected. Its lockfile still resolves `cross-spawn@7.0.6`, and the same two parent packages still request `^7.0.6`; therefore #591 does **not** remediate this advisory.
+
+The GitHub-reviewed advisory `GHSA-ghv9-86vm-4v8m` identifies `>=7.0.0, <7.1.0` as affected and `7.1.0` as the fixed 7.x release. It describes Windows command injection when untrusted arguments reach batch files through `cmd.exe`; other platforms are not affected. This project still has a critical audit finding and the fix must be applied to the lockfile with a reproducible npm install, then verified by `npm ci`, both full/production audit scopes, mobile tests and Android preview. No allowlist bypass or unverified lockfile edit has been made.
+
+**Disposition:** Section 1 item #7 remains **OPEN / BLOCKING** until the fixed dependency tree is committed and the custom gate passes. The fix should be isolated from #593 and from the documentation-only #594 branch.
