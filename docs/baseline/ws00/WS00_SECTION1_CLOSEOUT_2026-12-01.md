@@ -188,3 +188,46 @@ This is a non-destructive working snapshot, not a replacement of the historical 
 - All security candidates remain Draft until exact-head checks and independent review pass.
 
 **Decision:** Section 1 remains IN PROGRESS. Do not start Section 2 until every Section 1 exit criterion is evidenced and independently accepted.
+
+## Latest repository snapshot — 2026-12-01 (supersedes earlier counts)
+
+The live GitHub query now returns **39 open PRs**, not 38. The 38-PR matrix above is the earlier snapshot and includes #602; the additional open PR is this PR #603:
+- #603 `docs/ws00-section1-closeout-20261201`, current head `5b7cd82da1e8478ce2859f134daab51c890a7b07`, base `main`, 1 ahead / 0 behind, Draft, no reviews.
+- #602 is a competing Draft baseline PR; its PR metadata reports 2 changed files and head `d269b803...`, while its working branch ref has advanced to `1425cedb...`. Treat the PR diff as the two files reported by the PR API until this head/ref mismatch is resolved.
+- #594 is closed unmerged.
+- #601 is the current combined security candidate; the parent #598 and #600 are closed unmerged.
+
+### Combined candidate PR #601 — exact-head CI status
+
+Head `d78d4c010f9dcb23d4067c3a93f9d608204fd6df`, base current main, Draft, 8 ahead / 0 behind:
+- OpsCore CI overall: **SUCCESS**.
+- OpsCore verify: **SUCCESS**, including `MOBILE_AUDIT_GATE PASS` (full tree 0 unaccepted; production tree 0 unaccepted), npm ci, installed `cross-spawn@7.1.0` guard, and `release-proof.test.js` 18/18.
+- CodeQL JavaScript/TypeScript, Python and Actions: **SUCCESS**.
+- Isolated PostgreSQL 18/PostGIS/signed-tenant HTTP and Dispatcher Map browser acceptance: **SUCCESS**.
+- Vercel source verification and SBOM/license checks: **SUCCESS**.
+- Vercel deploy-bound PostgreSQL 18 RLS/HTTP acceptance: **SUCCESS**.
+- Android Preview APK build: **IN PROGRESS**.
+- Additional Vercel isolated acceptance and `vercel-contract-verify`: **QUEUED**.
+- Self-hosted Compose fresh-DB, Production Neon PITR and Neon Preview: **SKIPPED**, not passed.
+- No independent review submitted.
+
+The combined security candidate is not yet fully green. Keep it Draft until Android and remaining Vercel checks complete and an independent review accepts.
+
+### Branch/tag/release inventory
+
+A separate file is now included in this PR:
+`WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md`.
+
+It records 573 unique branch refs across 7 pages, 16 tags, and 10 GitHub releases. The latest commercial tag .20 is 111 commits behind current main and points to the same commit as .19. The .20 tag itself contains `NO_LICENSE_GRANT_NOTICE.txt`; the license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. The current release name is not evidence of a signed buyer License Schedule.
+
+### Current working ledger
+
+| Status | Count |
+|---|---:|
+| CLOSED | 3 |
+| PARTIAL | 26 |
+| OPEN | 146 |
+| BLOCKED | 67 |
+| **Total** | **242** |
+
+Only Section 1 item #3 is CLOSED. Section 1 remains **IN PROGRESS**. Do not start Section 2 until all Section 1 exit criteria are evidenced and independently accepted.
