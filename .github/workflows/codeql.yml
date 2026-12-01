@@ -46,10 +46,11 @@ jobs:
           # Keep this advanced workflow non-uploading until that setting is switched
           # to advanced setup; SARIF remains available as a CI artifact.
           upload: false
+          output: codeql-results
 
       - name: Preserve CodeQL SARIF for review
         uses: actions/upload-artifact@v4
         with:
           name: codeql-sarif-${{ matrix.language }}
-          path: results/*.sarif
+          path: codeql-results/*.sarif
           if-no-files-found: error
