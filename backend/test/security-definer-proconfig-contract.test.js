@@ -127,3 +127,30 @@ test('the migration never revokes from the function owner', () => {
   assert.match(sql, /JOIN pg_catalog\.pg_roles owner_role ON owner_role\.oid = p\.proowner/,
     'owner must be resolved from pg_proc.proowner');
 });
+
+
+test('unclassified SECURITY DEFINER functions fail closed for every application role', () => {
+  assert.match(sql, /REVOKE ALL ON FUNCTION %s FROM %I/,
+    'unclassified functions must revoke direct grants from application roles');
+  assert.match(sql, /OPSC_UNCLASSIFIED_DEFINER_EXECUTE_REMAINS/,
+    'migration must reject inherited EXECUTE that survives direct revocation');
+  assert.match(sql, /OPSC_DEFINER_EFFECTIVE_GRANT_OUTSIDE_ALLOWLIST/,
+    'classified functions must reject inherited EXECUTE outside their allowlist');
+  assert.match(sql, /has_function_privilege\(role_name, fn\.function_oid, 'EXECUTE'\)/,
+    'effective privileges must be checked, not only direct ACL entries');
+});
+
+test('live catalog test uses stable type-only signatures and checks owner-aware effective ACLs', () => {
+  const livePath = path.join(__dirname, 'postgres-definer-proconfig-live.test.js');
+  const live = fs.readFileSync(livePath, 'utf8');
+  assert.match(live, /oidvectortypes\(p\.proargtypes\)/,
+    'live test must not depend on PostgreSQL-version-specific argument names');
+  assert.doesNotMatch(live, /pg_get_function_identity_arguments/,
+    'argument names must not enter catalog identity comparisons');
+  assert.match(live, /acldefault\('f', p\.proowner\)/,
+    'NULL proacl must be interpreted using PostgreSQL function default ACLs');
+  assert.match(live, /has_function_privilege/,
+    'live test must check effective privileges including role membership');
+  assert.match(live, /row\.grantee === row\.owner/,
+    'function owner must be treated separately from explicit application grants');
+});
