@@ -310,7 +310,13 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     assert.ok(readback, 'full remote readback command must be issued');
     const checkIndex = readback.indexOf('check');
     assert.equal(readback[checkIndex + 1], path.dirname(artifact));
-    assert.equal(readback[checkIndex + 2], 'opscore:opscore-production-backups/tenant-backups/2026/11');
+    const now = new Date();
+    const utcYear = String(now.getUTCFullYear());
+    const utcMonth = String(now.getUTCMonth() + 1).padStart(2, '0');
+    assert.equal(
+      readback[checkIndex + 2],
+      `opscore:opscore-production-backups/tenant-backups/${utcYear}/${utcMonth}`
+    );
     assert.equal(readback.includes('--download'), true);
     assert.equal(readback[readback.indexOf('--include') + 1], '/opscore-unit.pgdump.aesgcm');
     assert.equal(fs.existsSync(configPath), false, 'ephemeral rclone configuration must be removed');
