@@ -506,3 +506,15 @@ The package override pins `cross-spawn@7.1.0`; the one lockfile entry now points
 **Important verification boundary:** PR #596 CI run `46604795732` has started. At the last poll, `verify` and isolated PostgreSQL acceptance were still in progress, while the self-hosted compose job was skipped. There is no completed evidence yet that `npm ci` accepts the new lockfile or that the custom full/production audit gate passes. PR #596 remains Draft and must not be merged before exact-head results and independent review.
 
 The working ledger now records item #7 as PARTIAL (remediation branch and exact-head CI started), not CLOSED. Counts: CLOSED 3, PARTIAL 26, OPEN 146, BLOCKED 67. The historical main ledger remains unchanged.
+
+
+## 24. Correction — canonical mobile cross-spawn remediation branch
+
+A later live comparison identified two duplicate remediation branches in addition to the original inventory:
+- **PR #595** `fix/mobile-cross-spawn-7-1-0-20261201`, head `de546669842a84cdccd4ba27789895b64acc6c39`, is retained as the canonical candidate. It includes the exact npm override and lockfile SRI, updated CycloneDX SBOM and third-party license inventory, and additional `verify-mobile.js` assertions that check the installed and locked package version plus unchanged parent semver ranges.
+- PR #596 used byte-identical `mobile/package.json` and `mobile/package-lock.json` to #595, so it was closed as a duplicate.
+- PR #597's branch-scoped npm regeneration workflow completed successfully. Its generated lockfile is byte-for-byte identical to #595's, including the same registry tarball and SHA-512 integrity. It was closed as a duplicate after this independent generation check. Its temporary workflow remains only on the closed branch and was not merged.
+
+**Current boundary:** PR #595 remains Draft. Latest-head run `46604871176` was queued at the last poll; its `verify`, isolated PostgreSQL acceptance and Android Preview have not yet completed. The earlier code-only head passed verify, but that is not evidence for the current SBOM/inventory head. Do not promote Section 1 item #7 beyond PARTIAL until the latest exact SHA passes npm ci, both audit scopes, the custom audit gate, mobile verification and Android Preview.
+
+The working ledger now has CLOSED 3 / PARTIAL 26 / OPEN 146 / BLOCKED 67 (242 total). This is still a working snapshot, not Section 1 closure.
