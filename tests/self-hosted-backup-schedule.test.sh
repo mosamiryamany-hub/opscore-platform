@@ -102,6 +102,21 @@ FAKE
 STATE="$TMP/state"
 LOCK="$TMP/run/opscore-backup.lock"
 mkdir -p "$TMP/project/backend"
+
+# A symlinked state directory must be rejected before chmod can affect its target.
+STATE_LINK_TARGET="$TMP/state-link-target"
+STATE_LINK="$TMP/state-link"
+mkdir -p "$STATE_LINK_TARGET"
+chmod 755 "$STATE_LINK_TARGET"
+ln -s "$STATE_LINK_TARGET" "$STATE_LINK"
+if env OPSCORE_ROOT="$TMP/project" OPSC_BACKUP_STATE_DIR="$STATE_LINK" OPSC_BACKUP_LOCK_FILE="$LOCK" \
+  bash "$RUNNER" > "$TMP/state-dir-symlink.log" 2>&1; then
+  fail "symlinked state directory must fail closed"
+fi
+grep -q 'state directory is a symlink' "$TMP/state-dir-symlink.log" || fail "state directory symlink rejection reason missing"
+[ "$(stat -c '%a' "$STATE_LINK_TARGET")" = "755" ] || fail "symlink target permissions changed before rejection"
+pass "symlinked state directory is rejected without changing target permissions"
+
 make_fake_install PASS 0
 env OPSCORE_ROOT="$TMP/project" OPSC_BACKUP_STATE_DIR="$STATE" OPSC_BACKUP_LOCK_FILE="$LOCK" \
   bash "$RUNNER" > "$TMP/first.log" 2>&1 || fail "scheduled external backup runner failed"
