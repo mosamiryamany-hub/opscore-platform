@@ -390,7 +390,7 @@ branch,head_sha,protected,open_pr_numbers
 "fix/runtime-policy-function-grant-2026-11-11","b54713fcf012029fe3741ab765f6c899e8f7149f","false",""
 "fix/runtime-postgres-tls-proof-2026-11-21","e6c9bfd7aebe79954bbe78dd58e6c40ff7917d2e","false",""
 "fix/sbom-license-inventory-current-20261129","b5d6ea8d96aba063156aa56ea6ef674af9f14646","false",""
-"fix/security-mobile-and-release-attestation-20261201","d78d4c010f9dcb23d4067c3a93f9d608204fd6df","false","601"
+"fix/security-mobile-and-release-attestation-20261201","e9af2f452f10a6052a19835401b62327661ad531","false","601"
 "fix/self-hosted-attachment-volume","b269deba0bf893de815971c4b1ac2808a787fc6c","false",""
 "fix/self-hosted-encrypted-atomic-recovery-20261130","a2f8d45ae51695f425cf4649a713c5653b5771c4","false","581"
 "fix/self-hosted-installer-hardening-2026-11-28","8a9f7b67edd003602959b33ef4a09eef1dad6127","false",""
