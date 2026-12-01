@@ -599,13 +599,12 @@ This completes the **ancestry measurement** part of Section 1 item #2. It does n
 
 ## 26. Complete open-PR ancestry comparison against current main
 
-All **41 currently open PRs** were compared against the same current-main SHA `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. "Ahead/behind" below is measured against current main, not necessarily against each PR's declared base branch. For stacked PRs, this cumulative count includes inherited branch history and must not be interpreted as unique work introduced by that PR.
+All **38 currently open PRs** were compared against the same current-main SHA `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. "Ahead/behind" is measured against current main, not necessarily each PR's declared base. For stacked PRs, the cumulative ahead count includes inherited branch history and is not the unique work introduced by that PR.
 
 | PR | Declared base | Relationship to main | Ahead | Behind | Merge base |
 |---:|---|---|---:|---:|---|
-| #600 | main | ahead | 2 | 0 | `c9b3a5cc` |
-| #598 | main | ahead | 6 | 0 | `c9b3a5cc` |
-| #594 | main | ahead | 56 | 0 | `c9b3a5cc` |
+| #601 | main | ahead | 8 | 0 | `c9b3a5cc` |
+| #594 | main | ahead | 80 | 0 | `c9b3a5cc` |
 | #593 | #586 branch | ahead | 202 | 0 | `c9b3a5cc` |
 | #592 | main | ahead | 1 | 0 | `c9b3a5cc` |
 | #591 | main | ahead | 1 | 0 | `c9b3a5cc` |
@@ -619,7 +618,6 @@ All **41 currently open PRs** were compared against the same current-main SHA `c
 | #583 | main | diverged | 3 | 1 | `dae046f7` |
 | #582 | main | diverged | 1 | 1 | `dae046f7` |
 | #581 | main | ahead | 67 | 0 | `c9b3a5cc` |
-| #579 | main | diverged | 4 | 1 | `dae046f7` |
 | #571 | main | diverged | 1 | 7 | `54023cd9` |
 | #570 | main | diverged | 1 | 7 | `54023cd9` |
 | #569 | main | diverged | 1 | 7 | `54023cd9` |
@@ -628,7 +626,6 @@ All **41 currently open PRs** were compared against the same current-main SHA `c
 | #566 | main | diverged | 100 | 7 | `54023cd9` |
 | #563 | main | diverged | 2 | 7 | `54023cd9` |
 | #562 | main | diverged | 7 | 12 | `60a72d7c` |
-| #553 | main | diverged | 11 | 24 | `33b745ba` |
 | #550 | main | diverged | 28 | 24 | `33b745ba` |
 | #528 | #497 branch | diverged | 81 | 38 | `f68ec555` |
 | #522 | main | diverged | 13 | 2 | `ddc9559b` |
@@ -645,88 +642,17 @@ All **41 currently open PRs** were compared against the same current-main SHA `c
 | #494 | #493 branch | diverged | 69 | 41 | `3cc84f92` |
 | #491 | main | diverged | 28 | 2 | `ddc9559b` |
 
-### What the complete ancestry scan establishes
+### Ancestry findings
 
-- 14 PRs are ahead-only relative to main; 27 are diverged. None of this is a merge approval.
-- The GIS/Digital Twin chain (#498/#499/#503/#505/#508/#509/#510/#513) shares the old merge base `3cc84f92` and is 41 commits behind current main; cumulative ahead counts are very large. This family requires a deliberate rebase/rebuild strategy, not sequential blind merges.
-- #566 and #567 are both broad diverged i18n branches from the same old base; #567 is 109 ahead/7 behind with 48 changed files, #566 is 100 ahead/7 behind with 44 changed files. Treat them as competing alternatives.
-- #562/#563 remain competing PITR branches, each diverged from current main and touching the same collector/test path.
-- #583/#582/#579 share an older `dae046f7` base; their documentation/release claims must be reconciled against current main before acceptance.
-- #593/#586 are stacked on #586/#581 respectively; their 202/140 ahead counts are cumulative ancestry, not unique commit counts.
-- #598 is only 6 commits ahead of current main and has 5 changed files, making it a narrow remediation branch; it remains Draft pending exact-head CI.
+- 13 PRs are ahead-only relative to main; 25 are diverged. None is approved for merge by ancestry alone.
+- The GIS/Digital Twin chain (#498/#499/#503/#505/#508/#509/#510/#513) shares old merge base `3cc84f92` and is 41 commits behind current main; cumulative ahead counts are large. It needs a deliberate rebase/rebuild plan, not blind sequential merges.
+- #566/#567 are competing broad i18n branches from the same old base; #567 is 109 ahead/7 behind with 48 changed files, #566 is 100 ahead/7 behind with 44 changed files.
+- #562/#563 are competing PITR implementations on the same collector/test path.
+- #583/#582 and the stale baseline branches #569–#571 require reconciliation against current main.
+- #593/#586 are stacked; their ahead counts include inherited ancestry.
+- #601 is the current-main combined security candidate, only 8 commits ahead with 7 changed files; it combines the cross-spawn/SBOM correction and release-attestation/Sigstore truthfulness correction.
 
-This closes the **ancestry measurement subtask** for the currently open 40 PRs. It does not close Section 1 item #2 or #12: reviews/check-runs, patch-level dependency maps, canonical/duplicate decisions for every family, and rebase/merge proofs remain incomplete.
-
-## 25. Complete open-PR ancestry, checks and review inventory (2026-12-01)
-
-The inventory was refreshed against current `main` = `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. **40 open PRs** were found. Ahead/behind values below compare each head to current main, even when the PR's actual base is another feature branch. Check counts are GitHub check-run records, not test counts. `SKIP`, `QUEUED`, `IN_PROGRESS`, `CANCELLED` and `NEUTRAL` are not PASS.
-
-| PR | Actual base | Main-relative relation | Check-run result counts | Submitted reviews |
-|---:|---|---:|---|---:|
-| #598 | main | +6 / -0 | 4 success, 1 neutral, 2 skipped, 7 queued, 3 in progress | 0 |
-| #594 | main | +24 / -0 | 5 queued, 1 skipped | 0 |
-| #593 | #586 branch | +202 / -0 | 10 success, 2 skipped | 0 |
-| #592 | main | +1 / -0 | 5 success, 2 failure, 6 skipped, 1 neutral | 0 |
-| #591 | main | +1 / -0 | 5 success, 2 failure, 6 skipped, 1 neutral | 0 |
-| #590 | main | +1 / -0 | 8 success, 6 skipped, 1 neutral | 0 |
-| #589 | main | +1 / -0 | 5 success, 2 failure, 6 skipped, 1 neutral | 0 |
-| #588 | main | +1 / -0 | 7 success, 6 skipped, 1 neutral | 0 |
-| #587 | main | +1 / -0 | 3 success, 3 failure, 6 skipped, 1 neutral | 0 |
-| #586 | #581 branch | +140 / -0 | 9 success, 2 skipped | 0 |
-| #585 | main | +32 / -0 | 11 success, 6 skipped | 0 |
-| #584 | main | +2 / -0 | 10 success, 6 skipped | 0 |
-| #583 | main | diverged +3 / -1 | 10 success, 6 skipped | 0 |
-| #582 | main | diverged +1 / -1 | 10 success, 6 skipped | 0 |
-| #581 | main | +67 / -0 | 13 success, 5 skipped | 1 COMMENTED |
-| #579 | main | diverged +4 / -1 | 10 success, 6 skipped | 0 |
-| #571 | main | diverged +1 / -7 | 9 success, 5 skipped | 0 |
-| #570 | main | diverged +1 / -7 | 9 success, 5 skipped | 0 |
-| #569 | main | diverged +1 / -7 | 9 success, 5 skipped | 0 |
-| #568 | main | diverged +5 / -7 | 11 success, 5 skipped | 0 |
-| #567 | main | diverged +109 / -7 | 13 success, 3 skipped | 0 |
-| #566 | main | diverged +100 / -7 | 12 success, 7 skipped | 0 |
-| #563 | main | diverged +2 / -7 | 9 success, 5 skipped | 0 |
-| #562 | main | diverged +7 / -12 | 9 success, 5 skipped | 0 |
-| #553 | main | diverged +11 / -24 | 7 success, 2 failure, 5 skipped | 0 |
-| #550 | main | diverged +28 / -24 | 10 success, 5 skipped | 0 |
-| #528 | #497 branch | diverged +81 / -38 | No check-runs found on selected head | 0 |
-| #522 | main | diverged +13 / -2 | 13 success, 6 skipped | 0 |
-| #513 | #510 branch | diverged +192 / -41 | 4 success, 2 skipped | 0 |
-| #510 | main | diverged +187 / -41 | 22 success, 1 skipped, 1 cancelled | 1 COMMENTED |
-| #509 | #508 branch | diverged +187 / -41 | 22 success, 1 skipped, 1 cancelled | 0 |
-| #508 | #505 branch | diverged +106 / -41 | 3 success, 1 skipped | 0 |
-| #505 | #503 branch | diverged +87 / -41 | 2 success, 2 skipped | 0 |
-| #503 | #499 branch | diverged +77 / -41 | 2 success, 2 skipped | 0 |
-| #499 | #498 branch | diverged +68 / -41 | 4 success, 1 skipped | 0 |
-| #498 | #496 branch | diverged +55 / -41 | 2 success, 2 skipped | 0 |
-| #497 | main | diverged +90 / -34 | 12 success, 6 skipped | 0 |
-| #496 | main | diverged +22 / -41 | 11 success, 3 skipped | 0 |
-| #494 | ops-control-rooms feature branch | diverged +69 / -41 | 2 success | 0 |
-| #491 | main | diverged +28 / -2 | 9 success, 9 skipped, 2 failure | 2 COMMENTED |
-
-**Important interpretations:**
-- #598's latest head is `de546669842a84cdccd4ba27789895b64acc6c39`; its CI is still queued/in progress. #594's latest head at this inventory pass is `bcae5bb138c4b3ba536c0da9f56cb361899d92bf`; its checks are queued/skipped only.
-- #595, #596 and #597 have since been closed without merge. #598 is the single open canonical PR carrying the #595 implementation at the same code head. #596 duplicated only the package/lock changes; #597 duplicated those and added a branch-scoped self-mutating lockfile workflow. Do not merge or reopen those duplicates.
-- Dependabot PRs #592/#591/#589 have failed checks; #587 also has three failures. They are not ready for bulk merge.
-- #491 has two failed checks and two COMMENTED reviews. Its discussion records previous acceptance-cleanup/schema and sensitive-log concerns; later updates describe a disposable Neon branch migration fix and a separate PostgreSQL 18 HTTP/Dispatcher Map acceptance result. Those are branch-specific CI observations, not Production certification.
-- #510/#509 share the same GIS head SHA. #510's COMMENTED review includes a CodeQL URL-validation finding and prior isolated million-row PostGIS/Preview evidence; do not treat the shared check matrix as two independent runs.
-- #581 has one COMMENTED review on an earlier head; its plaintext scratch-file crash-recovery concern remains separately recorded in Section 15.
-
-This completes the **inventory collection** portion of Section 1 item #2. It does not complete the code-level deduplication, branch rebase, canonical selection, or independent merge review.
-
-
-## 25. Remediation PR refresh — final reviewed candidate
-
-The package-only PR #596 was closed unmerged after its first CI exposed the stale SBOM/license inventory dependency. The same isolated branch was completed with:
-- refreshed CycloneDX SBOM commit `08b797abd45c76cc3bb96c1045bae9ccc94335a4`;
-- refreshed third-party license inventory commit `5c76d2989e8f52de205876fe4f90e6bfb58418ed`;
-- a no-file-change CI trigger commit `485f7fa7cf569d41acdfe4307531c485226ac511`.
-
-A replacement Draft PR #599 now points to that exact final branch tip, with four changed files:
-`mobile/package.json`, `mobile/package-lock.json`, `docs/sbom/opscore-v0.11.62.cyclonedx.json`, and `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`.
-
-PR #599 exact-head checks have started (CodeQL queued at last poll). No exact-head result yet proves `npm ci`, both audit scopes, custom mobile gate or SBOM/license verification. Item #7 remains PARTIAL and the security blocker remains open until those checks finish successfully.
-
+This completes ancestry measurement for the 38 PRs that are open at this snapshot. It does not close Section 1 item #2 or #12: check-run conclusions, independent review, patch-level dependency decisions and actual rebase/merge proof remain required.
 
 ## 27. Merged-main delta since the historical ledger SHA
 
@@ -1166,3 +1092,16 @@ Non-passing / non-applicable checks remain distinct:
 This establishes that the mobile dependency override/lockfile, both audit scopes, custom gate, SBOM/license verification, Vercel source contracts, isolated PostgreSQL HTTP/RLS acceptance and Android Preview pass on the mobile-only PR #598 head. It does not put the fix on main.
 
 PR #601 is the combined candidate adding the release-proof HMAC-vs-Sigstore correction on top of the #598 tree. Its exact-head CI is still pending; the successful #598 results are parent evidence only and do not replace #601's combined-head tests.
+
+
+## 35. Consolidated security candidate — PR #601 supersedes prior branches
+
+The open remediation candidate is now **PR #601** (`fix/security-mobile-and-release-attestation-20261201`, head `d78d4c010f9dcb23d4067c3a93f9d608204fd6df`, base current main). It combines:
+- the exact five mobile/SBOM/license files from PR #598, byte-for-byte identical by blob SHA;
+- the exact two release-proof implementation/test files from PR #600, byte-for-byte identical by blob SHA.
+
+Therefore #601 is the exact union of the two previously reviewed change sets, not a fresh reimplementation. PRs #598 and #600 were closed as superseded; older diverged PR #579 (same release-proof patch as #600) was also closed as superseded. No merge occurred.
+
+PR #601's first exact-head CI runs were queued at the last poll: 8 pending check-runs and one self-hosted Compose check skipped. It has no submitted review yet. Prior #598 exact-head evidence is useful for the unchanged mobile files (verify/audit, disposable PostgreSQL 18 HTTP/RLS, Vercel source verify passed), but must not be substituted for CI on #601's combined SHA. Keep #601 Draft until its own CI and independent review pass.
+
+The live open-PR count is now **38**. Review inventory: 35 have zero submitted reviews; #581 has one COMMENTED owner review; #510 has one COMMENTED security-bot review; #491 has two COMMENTED security-bot reviews. Zero of 38 have an APPROVED review.
