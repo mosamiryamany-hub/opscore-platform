@@ -1033,3 +1033,43 @@ Therefore the cross-spawn audit gate is now proven green in CI for both full and
 The Vercel `vercel-source-verify` job `142495254473` in run `46604949136` completed **SUCCESS** on exact head `de546669842a84cdccd4ba27789895b64acc6c39`. This includes the CycloneDX SBOM verification against current package manifests and lockfiles.
 
 The Vercel deploy-bound PostgreSQL acceptance job remains in progress; this source-verification success is not a Vercel deployment or Production acceptance. Android Preview remains in progress. Keep PR #598 Draft.
+
+## 29. GIS / Digital Twin branch stack — current-main reconciliation
+
+The open stack is:
+`#496 → #498 → #499 → #503 → #505 → #508 → #509`, with #510 exposing the #509 aggregate head directly against main for validation, and #513 stacked on #510 for migration 076 sequencing.
+
+- #496: 17 files (PWA shell, Dispatcher Map, Android Preview workflow).
+- #498: 19 files (Digital Twin UI/API, concurrency/PostGIS gate, migration 073).
+- #499: 6 files (Digital Twin browser acceptance).
+- #503: 3 files (PostGIS live RLS gate and migration 074).
+- #505: 6 files (signed spatial viewport query, migration 075, server wiring and gate).
+- #508: 6 files (Dispatcher Map GeoJSON/rendering and browser audit).
+- #509: 9 files (Preview migration workflow, GIS browser/HTTP acceptance and cleanup safety).
+- #510: 45-file aggregate validation-only PR; exact same head SHA as #509 (`d7b855cd...`), 22 success, 1 skipped, 1 cancelled check-runs; one COMMENTED review.
+- #513: 3 files (migration 076, its PostgreSQL 18 acceptance script and workflow).
+
+### Direct current-main file comparison
+
+| File | Current main vs stacked PR | Finding |
+|---|---|---|
+| `073_digital_twin_snapshot_rls.sql` | PR #498 file is byte-identical to main | Already present on main |
+| `074_tenant_scoped_postgis_spatial_features.sql` | PR #503 file is byte-identical to main | Already present on main |
+| `075_signed_rls_spatial_viewport_query.sql` | PR #505 file differs from main | Stale SQL variant; do not transplant blindly |
+| `076_contact_center_crm_customer_link.sql` | PR #513 file is byte-identical to main | Already present on main |
+| `backend/scripts/postgres-contact-center-crm-acceptance.js` | PR #513 file is byte-identical to main | Already present on main |
+| `.github/workflows/contact-center-crm-postgres-acceptance.yml` | PR #513 file is byte-identical to main | Already present on main |
+
+**Important migration 075 discrepancy:** the PR #505 variant performs `RESET ROLE` and then `ALTER FUNCTION ... OWNER TO opscore_auth_definer`. Current main instead revokes/grants privileges while still running as the function owner, then resets role. The current-main comment explicitly explains that a post-reset owner change fails for non-superuser migrators with PostgreSQL permission error `42501`. The stale PR variant must not replace the current-main migration.
+
+PR #513's entire three-file changed set is byte-identical to current main. It is redundant in source content even though the PR remains open and stacked on the GIS validation branch; no merge is needed to obtain its migration 076 changes.
+
+### Acceptance / safety interpretation
+
+- #509 and #510 have the exact same head, so their 22 successful check-runs are not independent proof of two separate implementations.
+- #510's aggregate head is 187 ahead / 41 behind current main. The whole branch includes old stack content and the stale migration 075 variant; it is not a safe bulk merge candidate.
+- #513 is 192 ahead / 41 behind and inherits #510. Its branch check-run count is 4 success / 2 skipped, but all three changed files already match main.
+- The #510 COMMENTED review includes a CodeQL URL-host validation finding in the HTTP acceptance test. Its current source uses explicit `URL.hostname` checks for map providers; nevertheless the alert's current state and exact-head CodeQL result must be verified before accepting that test file.
+- No Production GIS/PITR probe or deployment was executed as part of this source review.
+
+**Disposition:** do not merge the GIS stack wholesale. Retain current-main migrations 073–076 as canonical. Any remaining GIS UI/API/browser acceptance work must be decomposed into small current-main-based PRs, with migration 075's current-main owner ordering preserved and full exact-head PostgreSQL 18/browser acceptance rerun.
