@@ -14,14 +14,14 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main=c9b3a5cc21990997cfa89a1e8625bb0a1170d076 verified 2026-12-01; tree 1,082 entries (not truncated), 76 PostgreSQL SQL files, 41 workflows, 218 test/test(s) paths; tags and all branch ancestry still incomplete."
+      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 verified; full recursive tree 1,082 entries, not truncated. All 40 currently open PR heads were compared against current main. Tags, merged PR inventory since historical ledger SHA, and full current-tip evidence matrix remain outstanding."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "39 open PRs enumerated; selected high-risk ancestry/check/review evidence captured for 10 PRs and overlapping families; full per-PR inventory remains."
+      "evidence": "All 40 open PRs enumerated and current-main ancestry comparison captured with exact head SHA, PR base branch, ahead/behind and merge base in docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md. Complete latest check/review inventory for all 40 PRs and branch-by-branch code adjudication still outstanding."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Selected PR #559/#562/#563/#567/#568/#522/#528 ancestry and status reviewed. PR #559 is closed unmerged but current main loads OPSC_RELEASE_PACKAGE_ATTESTATION_KEY from GitHub production Environment secret, masks it, and has release-attestation-workflow.test.js 4/4 pass in current-main verify. Remaining competing PITR branches (#562/#563), broad i18n (#567), accessibility (#522/#568), and stacked buyer-delivery (#528) still require code-level review and canonical decisions."
+      "evidence": "Current-main ancestry captured for all 40 open PRs. Selected high-risk code-level review: #562/#563 competing PITR implementations (prefer #563 RTO boundary, rebase/review still needed); #566/#567 competing i18n branches (prefer explicit machine-draft provenance in #566; registry/current-main review outstanding); #522/#568 competing accessibility branches (no canonical accepted); #579/#559 release-attestation source/test disposition recorded. No stale branch accepted or merged."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Canonical remediation PR is now #598 (branch fix/mobile-cross-spawn-7-1-0-verify-20261201, head de546669842a84cdccd4ba27789895b64acc6c39). It carries the exact cross-spawn@7.1.0 override and SRI lock entry, mobile verification assertions, and refreshed CycloneDX SBOM/license inventory. PR #595 was superseded/closed and #596/#597 were closed as duplicates; #597's independent npm 10.9.9 / Node 22.23.4 lockfile regeneration workflow completed successfully and produced a byte-identical lockfile. Latest checks for #598 head are still queued/in progress; do not close item until npm ci, full/production audits, custom gate, mobile verification and Android Preview pass on exact current head."
+      "evidence": "PR #598 Draft latest head de546669842a84cdccd4ba27789895b64acc6c39 contains cross-spawn@7.1.0 override, lockfile integrity, SBOM and license inventory regenerated, and mobile verify runtime guard. Earlier code-only head 38ccaff860333247c731f2c5770c1f5af1059509 passed OpsCore verify and mobile audit gate (full and production 0 unaccepted); its Vercel source verify correctly failed due stale SBOM. Latest PR #598 CI is queued/in progress; current main remains on 7.0.6 until merge."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Source tree counts refreshed and, on isolated PR #595 branch, CycloneDX SBOM and third-party license inventory regenerated from exact backend/mobile lockfiles after cross-spawn fix. Deterministic serial and license inventory/source blob reconciliation checked; latest-head Vercel verify still pending. Final current-main inventories not yet regenerated/accepted."
+      "evidence": "Source inventory refreshed; PR #598 regenerates CycloneDX 1.6 SBOM and license inventory from exact lockfiles (491 components, 245 edges, 491 matching license records, 15 expressions, 2 unclassified). Latest-head Vercel verify is still pending. No final-main regeneration or acceptance yet."
     },
     {
       "id": 11,
