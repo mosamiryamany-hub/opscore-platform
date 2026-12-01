@@ -288,6 +288,7 @@ async function main() {
     assert.ok(summary.offHostBackup.objectKey);
 
     const remoteLocator = 's3://' + summary.offHostBackup.bucket + '/' + summary.offHostBackup.objectKey;
+    const restoreStartedAt = process.hrtime.bigint();
     const downloadEnv = {
       ...env,
       OPSC_OFFHOST_EXPECTED_DOWNLOAD_SHA256: summary.bundleSha256
@@ -364,6 +365,9 @@ async function main() {
     const finalized = storage.finalizeRestore(restoreRoot);
     assert.equal(finalized.status, 'FINALIZED');
     assert.equal(storage.readJournal(restoreRoot), null);
+    const simulatedRtoMilliseconds = Number((process.hrtime.bigint() - restoreStartedAt) / 1000000n);
+    assert.ok(Number.isSafeInteger(simulatedRtoMilliseconds) && simulatedRtoMilliseconds > 0,
+      'simulated restore RTO must be a positive monotonic duration');
 
     process.stdout.write(JSON.stringify({
       status: 'PASS',
@@ -379,6 +383,9 @@ async function main() {
       simulatedRpoMilliseconds,
       rpoEvidenceClass: 'DISPOSABLE_POSTGRESQL_18_LOOPBACK_SIMULATION',
       productionRpoCertification: false,
+      simulatedRtoMilliseconds,
+      rtoEvidenceScope: 'LOOPBACK_REMOTE_DOWNLOAD_DECRYPTION_POSTGRES_RESTORE_ATTACHMENT_SWITCH_FINALIZE; APPLICATION_HEALTH_GATE_NOT_INCLUDED',
+      productionRtoCertification: false,
       restoredAttachmentEntries: 2,
       objectLock: 'NOT_TESTED',
       bucketVersioning: 'NOT_TESTED',
