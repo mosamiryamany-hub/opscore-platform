@@ -158,6 +158,7 @@ grep -q 'webhook is not configured' "$TMP/alert-missing.log" || fail "missing we
 mkdir -p "$TMP/fake-bin"
 cat > "$TMP/fake-bin/curl" <<'CURL'
 #!/usr/bin/env bash
+[ -z "${OPSC_BACKUP_ALERT_WEBHOOK_URL:-}" ] || exit 41
 printf '%s\n' "$@" > "$OPSC_TEST_CURL_CAPTURE_ARGS"
 CONFIG=""
 while [ "$#" -gt 0 ]; do
