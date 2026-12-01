@@ -654,3 +654,60 @@ All **40 currently open PRs** were compared against the same current-main SHA `c
 - #598 is only 6 commits ahead of current main and has 5 changed files, making it a narrow remediation branch; it remains Draft pending exact-head CI.
 
 This closes the **ancestry measurement subtask** for the currently open 40 PRs. It does not close Section 1 item #2 or #12: reviews/check-runs, patch-level dependency maps, canonical/duplicate decisions for every family, and rebase/merge proofs remain incomplete.
+
+## 25. Complete open-PR ancestry, checks and review inventory (2026-12-01)
+
+The inventory was refreshed against current `main` = `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. **40 open PRs** were found. Ahead/behind values below compare each head to current main, even when the PR's actual base is another feature branch. Check counts are GitHub check-run records, not test counts. `SKIP`, `QUEUED`, `IN_PROGRESS`, `CANCELLED` and `NEUTRAL` are not PASS.
+
+| PR | Actual base | Main-relative relation | Check-run result counts | Submitted reviews |
+|---:|---|---:|---|---:|
+| #598 | main | +6 / -0 | 4 success, 1 neutral, 2 skipped, 7 queued, 3 in progress | 0 |
+| #594 | main | +24 / -0 | 5 queued, 1 skipped | 0 |
+| #593 | #586 branch | +202 / -0 | 10 success, 2 skipped | 0 |
+| #592 | main | +1 / -0 | 5 success, 2 failure, 6 skipped, 1 neutral | 0 |
+| #591 | main | +1 / -0 | 5 success, 2 failure, 6 skipped, 1 neutral | 0 |
+| #590 | main | +1 / -0 | 8 success, 6 skipped, 1 neutral | 0 |
+| #589 | main | +1 / -0 | 5 success, 2 failure, 6 skipped, 1 neutral | 0 |
+| #588 | main | +1 / -0 | 7 success, 6 skipped, 1 neutral | 0 |
+| #587 | main | +1 / -0 | 3 success, 3 failure, 6 skipped, 1 neutral | 0 |
+| #586 | #581 branch | +140 / -0 | 9 success, 2 skipped | 0 |
+| #585 | main | +32 / -0 | 11 success, 6 skipped | 0 |
+| #584 | main | +2 / -0 | 10 success, 6 skipped | 0 |
+| #583 | main | diverged +3 / -1 | 10 success, 6 skipped | 0 |
+| #582 | main | diverged +1 / -1 | 10 success, 6 skipped | 0 |
+| #581 | main | +67 / -0 | 13 success, 5 skipped | 1 COMMENTED |
+| #579 | main | diverged +4 / -1 | 10 success, 6 skipped | 0 |
+| #571 | main | diverged +1 / -7 | 9 success, 5 skipped | 0 |
+| #570 | main | diverged +1 / -7 | 9 success, 5 skipped | 0 |
+| #569 | main | diverged +1 / -7 | 9 success, 5 skipped | 0 |
+| #568 | main | diverged +5 / -7 | 11 success, 5 skipped | 0 |
+| #567 | main | diverged +109 / -7 | 13 success, 3 skipped | 0 |
+| #566 | main | diverged +100 / -7 | 12 success, 7 skipped | 0 |
+| #563 | main | diverged +2 / -7 | 9 success, 5 skipped | 0 |
+| #562 | main | diverged +7 / -12 | 9 success, 5 skipped | 0 |
+| #553 | main | diverged +11 / -24 | 7 success, 2 failure, 5 skipped | 0 |
+| #550 | main | diverged +28 / -24 | 10 success, 5 skipped | 0 |
+| #528 | #497 branch | diverged +81 / -38 | No check-runs found on selected head | 0 |
+| #522 | main | diverged +13 / -2 | 13 success, 6 skipped | 0 |
+| #513 | #510 branch | diverged +192 / -41 | 4 success, 2 skipped | 0 |
+| #510 | main | diverged +187 / -41 | 22 success, 1 skipped, 1 cancelled | 1 COMMENTED |
+| #509 | #508 branch | diverged +187 / -41 | 22 success, 1 skipped, 1 cancelled | 0 |
+| #508 | #505 branch | diverged +106 / -41 | 3 success, 1 skipped | 0 |
+| #505 | #503 branch | diverged +87 / -41 | 2 success, 2 skipped | 0 |
+| #503 | #499 branch | diverged +77 / -41 | 2 success, 2 skipped | 0 |
+| #499 | #498 branch | diverged +68 / -41 | 4 success, 1 skipped | 0 |
+| #498 | #496 branch | diverged +55 / -41 | 2 success, 2 skipped | 0 |
+| #497 | main | diverged +90 / -34 | 12 success, 6 skipped | 0 |
+| #496 | main | diverged +22 / -41 | 11 success, 3 skipped | 0 |
+| #494 | ops-control-rooms feature branch | diverged +69 / -41 | 2 success | 0 |
+| #491 | main | diverged +28 / -2 | 9 success, 9 skipped, 2 failure | 2 COMMENTED |
+
+**Important interpretations:**
+- #598's latest head is `de546669842a84cdccd4ba27789895b64acc6c39`; its CI is still queued/in progress. #594's latest head at this inventory pass is `bcae5bb138c4b3ba536c0da9f56cb361899d92bf`; its checks are queued/skipped only.
+- #595, #596 and #597 have since been closed without merge. #598 is the single open canonical PR carrying the #595 implementation at the same code head. #596 duplicated only the package/lock changes; #597 duplicated those and added a branch-scoped self-mutating lockfile workflow. Do not merge or reopen those duplicates.
+- Dependabot PRs #592/#591/#589 have failed checks; #587 also has three failures. They are not ready for bulk merge.
+- #491 has two failed checks and two COMMENTED reviews. Its discussion records previous acceptance-cleanup/schema and sensitive-log concerns; later updates describe a disposable Neon branch migration fix and a separate PostgreSQL 18 HTTP/Dispatcher Map acceptance result. Those are branch-specific CI observations, not Production certification.
+- #510/#509 share the same GIS head SHA. #510's COMMENTED review includes a CodeQL URL-validation finding and prior isolated million-row PostGIS/Preview evidence; do not treat the shared check matrix as two independent runs.
+- #581 has one COMMENTED review on an earlier head; its plaintext scratch-file crash-recovery concern remains separately recorded in Section 15.
+
+This completes the **inventory collection** portion of Section 1 item #2. It does not complete the code-level deduplication, branch rebase, canonical selection, or independent merge review.
