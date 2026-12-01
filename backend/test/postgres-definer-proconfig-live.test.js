@@ -161,7 +161,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
       SELECT count(*)::int AS n
         FROM pg_catalog.pg_proc p
         JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
-        CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, ARRAY[]::aclitem[])) AS acl
+        CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) AS acl
        WHERE p.prosecdef = true
          AND n.nspname IN ('public', 'opscore_security')
          AND acl.grantee = 0
@@ -172,13 +172,13 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
     const negatives = await client.query(`
       SELECT
         (SELECT count(*)::int FROM pg_catalog.pg_proc p
-          CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, ARRAY[]::aclitem[])) AS acl
+          CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) AS acl
           JOIN pg_catalog.pg_roles r ON r.oid = acl.grantee
          WHERE p.oid = 'public.opscore_create_password_reset_token(text,text,text,timestamptz)'::regprocedure
            AND acl.privilege_type = 'EXECUTE'
            AND r.rolname = 'opscore_worker') AS worker_can_reset,
         (SELECT count(*)::int FROM pg_catalog.pg_proc p
-          CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, ARRAY[]::aclitem[])) AS acl
+          CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) AS acl
           JOIN pg_catalog.pg_roles r ON r.oid = acl.grantee
          WHERE p.oid = 'opscore_security.verified_rls_context()'::regprocedure
            AND acl.privilege_type = 'EXECUTE'
