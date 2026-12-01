@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "40 currently open PRs fully compared against current main; selected high-risk PR check/review evidence captured, duplicate HMAC and cross-spawn branches consolidated. Full check-run/review inventory and patch-level canonical decisions for every family remain."
+      "evidence": "All 41 open PRs enumerated and current-main ancestry compared. The Section 1 report includes exact base branch, ahead/behind and merge base for the 40-PR snapshot plus PR #600 addendum (2 ahead/0 behind). Full check/review inventory for all 41 and unique-diff adjudication remain outstanding."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "The 40-open-PR inventory includes current head SHA, base branch, main-relative ahead/behind, check-run outcomes and review counts. High-risk branch families #497/#528, #562/#563, #566/#567, #508/#509/#510, #503/#505, #496/#498/#499/#513 and accessibility #522/#568 remain non-canonical or diverged; detailed code review and disposition still outstanding."
+      "evidence": "Current-main ancestry and selected code-level review recorded for all high-risk families. PR #600 proposes a current-main correction for HMAC attestation vs detached Sigstore status: current main incorrectly sets signatureVerified=true after HMAC-SHA256; #600 sets attestationVerified=true but signatureVerified=false with explicit NOT_VERIFIED reason. PR #600 CI queued. #562/#563 PITR, #566/#567 i18n and #522/#568 accessibility canonical choices remain provisional; #579 stale branch has same fix but is not merge-ready."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Canonical remediation candidate is PR #598 (head de546669842a84cdccd4ba27789895b64acc6c39), based on current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076. It pins cross-spawn 7.1.0, updates the lockfile, refreshes CycloneDX SBOM and license inventory, and adds runtime assertions to verify-mobile.js. Exact-head verify job passed: npm ci, installed version guard, full + production audit scopes and custom MOBILE_AUDIT_GATE all passed with zero accepted/unaccepted findings. Still awaiting Vercel source SBOM verification, Android preview, PostgreSQL acceptance and independent review before closure."
+      "evidence": "PR #598 Draft current head de546669842a84cdccd4ba27789895b64acc6c39: OpsCore verify job passed; mobile npm ci and runtime guard passed; full and production custom audit gates both PASS with zero unaccepted findings. Its Vercel source-verify is queued after SBOM/license inventory regeneration; isolated PostgreSQL HTTP/RLS and Android Preview remain in progress; self-hosted compose is SKIPPED. Current main remains on cross-spawn 7.0.6 until approved merge."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Working ledger refreshed from current main and PR #598 refreshes CycloneDX SBOM plus third-party license inventory against the mobile lockfile. SBOM generation-result manifest is unchanged; full release/provenance/artifact manifest regeneration remains outstanding."
+      "evidence": "PR #598 regenerates CycloneDX 1.6 SBOM and license inventory from exact backend/mobile lockfiles (491 components, 245 edges, 491 matching license records, 15 expressions, 2 unclassified) and passes independent source reconciliation. Vercel verify on latest head queued, not yet passed. Final current-main inventories remain outstanding."
     },
     {
       "id": 11,
