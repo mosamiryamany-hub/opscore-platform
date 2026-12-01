@@ -42,6 +42,9 @@ else
     fail "$CONFIG_FILE exists but OPSCORE_ROOT does not match this checkout; review it manually rather than overwriting operator configuration"
   fi
 fi
+# Tighten an existing operator-owned file without replacing its contents.
+chown root:root "$CONFIG_FILE"
+chmod 600 "$CONFIG_FILE"
 
 for UNIT in \
   opscore-backup.service \
