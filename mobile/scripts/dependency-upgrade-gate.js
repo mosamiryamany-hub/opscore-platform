@@ -30,7 +30,8 @@ const checks = [
   ['Expo SQLite SDK 58 line', major(installed('expo-sqlite')) === 58],
   ['node-forge patched version pinned', pkg.overrides?.['node-forge'] === '1.4.3' && everyVersionIs('node-forge', '1.4.3')],
   ['glob absent or fixed line pinned everywhere', allVersions('glob').length === 0 || (pkg.overrides?.glob === '14.0.4' && everyVersionIs('glob', '14.0.4'))],
-  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.5' && everyVersionIs('minimatch', '11.0.5')]
+  ['minimatch fixed line pinned everywhere', pkg.overrides?.minimatch === '11.0.5' && everyVersionIs('minimatch', '11.0.5')],
+  ['cross-spawn patched line pinned everywhere (GHSA-ghv9-86vm-4v8m)', pkg.overrides?.['cross-spawn'] === '7.1.2' && everyVersionIs('cross-spawn', '7.1.2')]
 ];
 const result = {
   schemaVersion: 'opscore.mobile-dependency-gate.v3',
@@ -48,7 +49,8 @@ const result = {
     expoSqlite: installed('expo-sqlite'),
     nodeForge: allVersions('node-forge'),
     glob: allVersions('glob'),
-    minimatch: allVersions('minimatch')
+    minimatch: allVersions('minimatch'),
+    crossSpawn: allVersions('cross-spawn')
   },
   checks: checks.map(([name, ok]) => ({ name, status: ok ? 'PASS' : 'FAIL' })),
   truthBoundary: 'Dependency alignment only; signed native binaries and physical-device validation are separate acceptance gates.'

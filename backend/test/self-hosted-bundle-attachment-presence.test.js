@@ -264,3 +264,67 @@ test('C1: verifyStagedAttachments refuses to run without a PREPARED journal', ()
   assert.throws(() => bundle.verifyStagedAttachments(root),
     (error) => error && error.code === 'SELF_HOSTED_RESTORE_NOT_PREPARED');
 });
+
+test('C2: failed unpack of an empty-attachment bundle leaves the active pointer untouched and finalize refuses', async () => {
+  const dir = tmp('opsc-empty-pointer-');
+  const { plain } = await realPlaintext(dir);
+  const empty = reframe(plain, (header) => {
+    header.files.entries = [];
+    header.files.totalBytes = 0;
+  });
+  const { encrypted } = await writeBundle(dir, empty);
+  const root = tmp('opsc-empty-ptr-root-');
+  storage.ensureLayout(root);
+  const before = storage.currentTarget(root);
+  const result = cli('unpack', root, fs.readFileSync(encrypted));
+  const output = String(result.stdout || '') + String(result.stderr || '');
+  assert.notEqual(result.status, 0, 'unpack must fail closed: ' + output);
+  assert.match(output, /BACKUP_BUNDLE_ATTACHMENTS_EMPTY/, output);
+  assert.equal(storage.readJournal(root), null, 'no journal may exist after the refused unpack');
+  assert.equal(storage.currentTarget(root), before, 'the active generation must not move');
+  assert.throws(() => storage.finalizeRestore(root),
+    (error) => error && error.code === 'SELF_HOSTED_RESTORE_NOT_SWITCHED',
+    'finalize must refuse without a SWITCHED journal — no RESTORE_OK path exists');
+});
+
+test('C1: storage switch fails closed and keeps the journal PREPARED when the source generation drifted', () => {
+  const root = tmp('opsc-switch-guard-');
+  storage.ensureLayout(root);
+  const previous = storage.currentTarget(root);
+  const staging = storage.createStagingGeneration(root);
+  fs.writeFileSync(path.join(staging.directory, 'f.txt'), ATTACHMENT);
+  storage.registerPreparedRestore(root, previous, staging.generationId, 'a'.repeat(64), {
+    databaseName: 'opscore_test',
+    stagingDatabaseName: 'opscore_stage',
+    previousDatabaseName: 'opscore_before'
+  });
+  const drift = 'generations/drift-0001';
+  fs.mkdirSync(path.join(root, '.opscore', drift), { recursive: true });
+  linkActive(root, 'drift-0001');
+  assert.throws(() => storage.switchPreparedRestore(root),
+    (error) => error && error.code === 'SELF_HOSTED_RESTORE_SOURCE_GENERATION_CHANGED',
+    'switch must refuse when the active pointer no longer matches the prepared source');
+  assert.equal(storage.readJournal(root).phase, 'PREPARED',
+    'a failed switch must leave the journal PREPARED so recovery/rollback stays available');
+});
+
+test('hook contract: attachments-verify CLI exits non-zero with ATTACHMENT_ARCHIVE_MISSING on an empty staged generation', () => {
+  const root = tmp('opsc-verify-cli-empty-');
+  storage.ensureLayout(root);
+  const previous = storage.currentTarget(root);
+  const staging = storage.createStagingGeneration(root);
+  storage.registerPreparedRestore(root, previous, staging.generationId, 'b'.repeat(64), {
+    databaseName: 'opscore_test',
+    stagingDatabaseName: 'opscore_stage',
+    previousDatabaseName: 'opscore_before'
+  });
+  const result = spawnSync(process.execPath, [SCRIPT, 'attachments-verify'], {
+    cwd: path.join(__dirname, '..'),
+    encoding: 'utf8',
+    timeout: 30000,
+    env: { ...process.env, OPSC_FILES_VOLUME_ROOT: root, OPSC_BACKUP_ENCRYPTION_KEY: KEY_B64 }
+  });
+  const output = String(result.stdout || '') + String(result.stderr || '');
+  assert.notEqual(result.status, 0, 'the verifier must exit non-zero: ' + output);
+  assert.match(output, /ATTACHMENT_ARCHIVE_MISSING/, output);
+});
