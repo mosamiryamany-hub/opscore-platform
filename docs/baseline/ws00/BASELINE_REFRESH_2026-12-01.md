@@ -1172,3 +1172,19 @@ The mobile/SBOM parent head `de546669842a84cdccd4ba27789895b64acc6c39` has now c
 - Android Preview run `46604949151`: SUCCESS; artifact ID `15465209614`, name `opscore-mobile-android-preview`, size 60,936,855 bytes, SHA-256 `23d0f5c4b93bb51340f2f62015b654a73f23a55bd9a89fb6075cc9d637ce687b`, expiry 2026-12-15.
 
 The five mobile/SBOM/license file blobs are byte-identical in PR #601, so this evidence validates that unchanged sub-scope on the parent commit. It does **not** certify PR #601's combined head `d78d4c0...`; its own OpsCore/Vercel/Android workflows were still queued at the last poll. Production Neon/PITR probes and self-hosted Compose acceptance were skipped on the parent runs.
+
+
+## 34. Failure-log triage for remaining PR blockers
+
+The following failures were inspected at the recorded exact heads:
+
+- **#587 (cosign-installer 4.1.4):** `verify` fails `release-artifact-attestation.test.js` because the contract test still expects the old pinned action SHA `756fe2d...`; the PR updates to `881c63b...`. Its Vercel source verification hits the same test failure. The PR needs the test expectation updated to the verified new immutable SHA, then the mobile audit gate must be re-run because main still has the cross-spawn advisory.
+- **#589 (expo-network 58.0.6):** Vercel source verification fails because SBOM direct dependency remains `expo-network@58.0.5` and the deterministic serial no longer matches the changed lockfile.
+- **#591 (Expo 58.1.0):** Vercel source verification fails because SBOM direct dependency remains `expo@58.0.26` and the deterministic serial no longer matches the changed lockfile.
+- **#592 (expo-location 58.0.23):** Vercel source verification fails because SBOM direct dependency remains `expo-location@58.0.22` and the deterministic serial no longer matches the changed lockfile.
+- **#491 (live PostgreSQL acceptance):** `verify` timed out in `postgres-commercial-acceptance-http.test.js` (0 tests, timeout); CodeQL also failed. Its old check set is not current-main acceptance evidence.
+- **#528:** no check-runs are associated with its current head; do not treat the absence of failures as success.
+- **#510:** one check was cancelled, 22 succeeded and one skipped; it has a COMMENTED review with no body, not an approval.
+- **#581:** one COMMENTED review exists on an earlier head `472cedc...`; it explicitly raised backup resource-boundary and plaintext temporary-file lifecycle concerns. Later code addressed size limits and stale workspace cleanup, but SIGKILL/power-loss plaintext scratch risk remains documented in Section 15.
+
+**Operational conclusion:** do not bulk-merge Dependabot PRs. Any PR changing a lockfile must regenerate and verify the SBOM/license inventory from that exact lockfile; action SHA changes must update pinned-action contract tests; all skipped/cancelled/timeouts remain non-PASS.
