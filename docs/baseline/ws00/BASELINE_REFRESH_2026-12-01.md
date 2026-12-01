@@ -1211,3 +1211,47 @@ These unique branding/mobile features need isolated extraction and current-main 
 ## 38. Documentation PR consolidation
 
 The previous WS-00 documentation PR #594 has been closed as superseded by **PR #602**. PR #602 is a clean three-commit, two-file candidate directly based on current main `c9b3a5cc...`; it carries this report and the refreshed 242-item working ledger. The current 38-open-PR ancestry table therefore lists #602 (2 ahead / 0 behind) instead of #594. No merge occurred; #602 remains Draft.
+
+
+## Current snapshot — 2026-12-01 (supersedes earlier PR counts)
+
+The latest GitHub open-PR query returns **39 open PRs**. The prior 38-PR ancestry table is a historical snapshot; PR #603 was opened after that snapshot. The current additional rows are:
+
+| PR | Base | Head | Main-relative relation | Current status |
+|---:|---|---|---|---|
+| #602 | main | `docs/ws00-finalized-refresh-20261201` at `482f91e1...` | +5 / 0 | Draft documentation consolidation |
+| #603 | main | `docs/ws00-section1-closeout-20261201` at `5b7cd82d...` | +1 / 0 | Draft competing Section 1 summary |
+
+PR #594 is closed unmerged. PR #602 and #603 are competing documentation-only snapshots; neither is merged or independently reviewed. PR #602 now includes the separate `WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md` file. PR #603's current 38-PR matrix is stale by one PR and does not include the 573-branch / 16-tag / 10-release inventory; do not accept it as the sole final baseline without reconciliation.
+
+### Combined security candidate PR #601 — exact-head CI update
+
+Current candidate head: `d78d4c010f9dcb23d4067c3a93f9d608204fd6df` (8 ahead / 0 behind current main; Draft; 7 changed files).
+
+- OpsCore CI run `46606306111` / `verify` job `142499848998`: **SUCCESS**.
+  - Backend install, syntax, smoke contracts, production preflight, encrypted backup tests, webhook/DLQ tests, OIDC/logical restore safety, performance gate, provenance and backend security checks all passed.
+  - `release-proof.test.js`: 18/18 passed.
+  - Mobile `npm ci` and runtime guards passed.
+  - Custom mobile audit gate: `MOBILE_AUDIT_GATE PASS`, fullTree 0 unaccepted, productionTree 0 unaccepted.
+- CodeQL: JavaScript/TypeScript, Python and Actions analyses completed successfully.
+- PostgreSQL 18 isolated RLS/HTTP acceptance and deploy-bound PostgreSQL 18 acceptance: **IN PROGRESS**.
+- Vercel `vercel-source-verify`: **IN PROGRESS**.
+- Android Preview: **IN PROGRESS**; APK build step still running.
+- Self-hosted Compose fresh-DB acceptance: **SKIPPED**, not PASS.
+- No independent review submitted.
+
+This is the first combined-head OpsCore verification pass. It materially removes the prior cross-spawn audit blocker on the candidate branch, but it does not yet establish full PR acceptance or a current-main fix because PR #601 is unmerged.
+
+### Current ledger state
+
+The working 242-item snapshot remains:
+
+| Status | Count |
+|---|---:|
+| CLOSED | 3 |
+| PARTIAL | 26 |
+| OPEN | 146 |
+| BLOCKED | 67 |
+| **Total** | **242** |
+
+Only Section 1 item #3 is CLOSED. Section 1 remains IN PROGRESS; no later section has started. No merge, main write, Production mutation, Neon probe, AWS operation or buyer acceptance occurred.
