@@ -14,14 +14,14 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; the four merged PRs and 14 changed paths are mapped. Complete branch name inventory now counts 573 unique refs across 7 pages (prefix counts in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md), and all 16 tags were compared against main. Latest tag .20 is 111 commits behind current main; .19/.20 point to the same d62ec commit. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
+      "evidence": "Current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076 is four commits ahead of historical ledger main 10108717133b834d10f8a3457dc5b0c701e6ad7c; four merged PRs and 14 changed paths mapped. Complete branch-name inventory: 573 unique refs across 7 pages. Tag/release inventory: 16 tags and 10 GitHub releases; latest .20 tag is 111 commits behind main and shares target commit with .19. Branch SHA/last-activity inventory for all 573 refs remains outstanding; no branch deletion."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 38 current open PRs have current-head ancestry and check/review counts captured. Failure-log triage now identifies #587 stale cosign SHA test expectation, #589/#591/#592 stale SBOM direct-dependency + serial, #491 PostgreSQL HTTP acceptance timeout and CodeQL failure; #528 has zero checks. No approvals; COMMENTED-only on #581/#510/#491. Skipped/cancelled are not PASS. Full canonical PR family decisions and final independent review remain."
+      "evidence": "Current open-PR set is 39 (after superseded PRs closed and PRs #602/#603 added). All 39 PRs enumerated; current-main ancestry and check/review snapshot is documented, with latest additions #602 (+5/0) and #603 (+1/0), both Draft documentation PRs. Full code-level dedup decisions exist for backup, PITR, i18n, accessibility, buyer delivery, GIS, SBOM/mobile and release-proof families; final independent review and canonical dispositions remain."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 includes HMAC-vs-detached-Sigstore correction: HMAC archive attestation true, detached signature explicitly NOT_VERIFIED, invalid cases false; targeted release-proof.test.js passed 18/18 on the predecessor #600 candidate. #600 closed unmerged after its code was consolidated into #601. All #601 exact-head checks remain queued at last poll; no detached Sigstore verification or production release execution is proven."
+      "evidence": "Combined PR #601 includes HMAC-vs-detached-Sigstore correction: HMAC archive attestation true, detached signature explicitly NOT_VERIFIED, invalid cases false; targeted release-proof.test.js passed 18/18 on the predecessor #600 candidate. #600 closed unmerged after its code was consolidated into #601. All #601 exact-head checks remain queued at last poll; no detached Sigstore verification or production release execution is proven. Latest PR #601 combined security candidate: OpsCore verify SUCCESS including release-proof.test.js 18/18, npm ci, cross-spawn 7.1.0 guard and mobile audit full/production 0 unaccepted; CodeQL succeeded. PostgreSQL 18, Vercel source verify and Android Preview still in progress. PR #602/#603 are competing Draft docs snapshots; neither closes the section."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Mobile-only #598 was closed unmerged after its exact-head implementation/evidence was carried into combined PR #601. Parent #598 proved npm ci, mobile guards, full+production audit gate zero unaccepted, SBOM/license verification, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact 15465209614. Combined #601 includes these changes plus HMAC-vs-detached-Sigstore correction, but all eight applicable exact-head checks were queued at last poll. Keep PARTIAL until combined-head CI and independent review pass; main remains unchanged."
+      "evidence": "Combined Draft PR #601 exact head d78d4c010f9dcb23d4067c3a93f9d608204fd6df now has OpsCore verify SUCCESS: npm ci, release-proof.test.js 18/18, cross-spawn 7.1.0 runtime guards and custom full/production audit PASS with 0 unaccepted findings each. CodeQL checks passed. PostgreSQL 18 RLS/HTTP acceptance, Vercel source verification and Android Preview remain in progress; self-hosted Compose is SKIPPED. PR #601 has no independent review and is unmerged; main still resolves 7.0.6."
     },
     {
       "id": 8,
@@ -77,7 +77,7 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Current-main SBOM/license inventory remains 491 components, 15 license expressions, 2 unclassified, status INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; NOTICE/upstream license collection is incomplete and external legal review not performed. Latest commercial release .20 is 111 commits behind main, has 496 components, and is on the same commit as .19. A 16-tag/10-release inventory is documented in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md; current-main release package and manifests still need regeneration after accepted code changes."
+      "evidence": "Current-main SBOM/license inventory remains 491 components, 15 license expressions, 2 unclassified, status INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; NOTICE/upstream license collection incomplete and external legal review not performed. Latest published commercial tag .20 is 111 commits behind main and carries 496 components; current main inventory is 491. The 16-tag/10-release inventory is documented in WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md; current-main release package/manifests require regeneration after accepted code changes."
     },
     {
       "id": 11,
