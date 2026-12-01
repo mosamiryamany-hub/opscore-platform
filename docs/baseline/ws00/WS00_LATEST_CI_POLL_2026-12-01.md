@@ -51,3 +51,11 @@ On #600 parent head `901f744a92aca0641235ea46595b49fe2e7db3e2`:
 - Latest-head runs: release-inventory preview `46609834727` PENDING; Android Preview `46609834623` QUEUED; OpsCore CI `46609834853` QUEUED; Vercel `46609835046` PENDING.
 - Previous head `6ad435c0d6d659fb7a521a7d716de2dfa5ab7831` Vercel and release-preview runs `46609470222` / `46609470286` were cancelled after the PR advanced. No result is carried forward.
 - Main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` and still resolves cross-spawn 7.0.6; candidate branch resolves 7.1.0. No merge.
+
+
+## Refresh — 2026-12-01 08:58Z, exact PR #601 head
+
+- Latest observed PR #601 head: `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc`; 20 commits ahead / 0 behind current main; 10 changed files; Draft; no reviews.
+- Exact-head workflow runs: Vercel `46610852955` PENDING; release-inventory preview `46610853066` QUEUED; OpsCore CI `46610852966` QUEUED; Android Preview `46610852949` QUEUED. No exact-head PASS is available.
+- The release preview workflow now writes an unsigned external statement bound to the ZIP SHA-256 and byte count. It must remain explicitly NOT_ATTESTED, non-distributable and non-production-certified. No preview artifact has been produced yet.
+- Direct lockfile comparison remains: main `cross-spawn@7.0.6`; #601 `cross-spawn@7.1.0`. No merge.
