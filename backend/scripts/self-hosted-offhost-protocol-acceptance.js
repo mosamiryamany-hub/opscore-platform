@@ -142,24 +142,31 @@ function createPostgresArchive() {
 
   // Establish a real commit frontier included in the custom archive, then
   // commit another marker after the archive snapshot to simulate an incident.
-  const snapshotFrontierEpoch = Number(runPg('psql', [
+  const snapshotFrontierEpochMs = Number(runPg('psql', [
     '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
     '--dbname', sourceDatabase, '--no-psqlrc', '--tuples-only', '--no-align',
-    '--command', 'SELECT floor(extract(epoch from max(committed_at)))::bigint FROM public.offhost_recovery_probe;'
+    '--command', 'SELECT floor(extract(epoch from max(committed_at)) * 1000)::bigint FROM public.offhost_recovery_probe;'
   ], pgEnv).trim());
-  assert.ok(Number.isSafeInteger(snapshotFrontierEpoch) && snapshotFrontierEpoch > 0,
+  assert.ok(Number.isSafeInteger(snapshotFrontierEpochMs) && snapshotFrontierEpochMs > 0,
     'archive must contain a committed database recovery frontier');
+  // A fixed pause creates a measurable post-snapshot interval without tying
+  // the assertion to CI runner clock speed or rounding whole seconds to zero.
+  runPg('psql', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--dbname', sourceDatabase, '--no-psqlrc', '--set', 'ON_ERROR_STOP=1',
+    '--command', 'SELECT pg_sleep(0.25);'
+  ], pgEnv);
   runPg('psql', [
     '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
     '--dbname', sourceDatabase, '--no-psqlrc', '--set', 'ON_ERROR_STOP=1',
     '--command', "INSERT INTO public.offhost_recovery_probe(id,payload) VALUES (3, 'after-snapshot');"
   ], pgEnv);
-  const simulatedIncidentEpoch = Number(runPg('psql', [
+  const simulatedIncidentEpochMs = Number(runPg('psql', [
     '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
     '--dbname', sourceDatabase, '--no-psqlrc', '--tuples-only', '--no-align',
-    '--command', 'SELECT floor(extract(epoch from clock_timestamp()))::bigint;'
+    '--command', 'SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint;'
   ], pgEnv).trim());
-  assert.ok(Number.isSafeInteger(simulatedIncidentEpoch) && simulatedIncidentEpoch >= snapshotFrontierEpoch,
+  assert.ok(Number.isSafeInteger(simulatedIncidentEpochMs) && simulatedIncidentEpochMs > snapshotFrontierEpochMs,
     'simulated incident must follow the archived commit frontier');
   return { archive, pgEnv, restoreDatabase, snapshotFrontierEpoch, simulatedIncidentEpoch };
 }
@@ -340,13 +347,13 @@ async function main() {
     ], postgres.pgEnv).trim();
     const [restoredRows, restoredFrontierRaw, postSnapshotRowsRaw] = restoredProbe.split('|');
     assert.equal(restoredRows, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
-    assert.equal(Number(restoredFrontierRaw), postgres.snapshotFrontierEpoch,
+    assert.equal(Number(restoredFrontierRaw) * 1000, postgres.snapshotFrontierEpochMs,
       'restore must preserve the last committed timestamp included in the archive');
     assert.equal(Number(postSnapshotRowsRaw), 0,
       'post-snapshot commit must not appear in the simulated point-in-time recovery');
-    const simulatedRpoSeconds = postgres.simulatedIncidentEpoch - postgres.snapshotFrontierEpoch;
-    assert.ok(Number.isSafeInteger(simulatedRpoSeconds) && simulatedRpoSeconds >= 0,
-      'simulated RPO interval must be a valid non-negative duration');
+    const simulatedRpoMilliseconds = postgres.simulatedIncidentEpochMs - postgres.snapshotFrontierEpochMs;
+    assert.ok(Number.isSafeInteger(simulatedRpoMilliseconds) && simulatedRpoMilliseconds >= 250,
+      'simulated RPO interval must include the controlled post-snapshot delay');
 
     const switched = storage.switchPreparedRestore(restoreRoot);
     assert.equal(switched.activeGeneration.startsWith('generations/restore-'), true);
@@ -369,7 +376,7 @@ async function main() {
       remoteDownload: downloadSummary.offHostBackup.remoteReadback,
       restoredDatabaseBytes: unpacked.stdout.length,
       restoredDatabaseProbe: restoredRows,
-      simulatedRpoSeconds,
+      simulatedRpoMilliseconds,
       rpoEvidenceClass: 'DISPOSABLE_POSTGRESQL_18_LOOPBACK_SIMULATION',
       productionRpoCertification: false,
       restoredAttachmentEntries: 2,
