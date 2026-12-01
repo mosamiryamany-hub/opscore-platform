@@ -204,6 +204,10 @@ test('remote object path is partitioned by UTC year/month and safe basename', ()
   const config = validateConfig(localProtocolEnv());
   const remote = buildRemotePath(config, '/tmp/opscore-2026-11.pgdump.aesgcm', new Date('2026-11-30T20:00:00.000Z'));
   assert.equal(remote, 'opscore:opscore-test-bucket/acceptance/2026/11/opscore-2026-11.pgdump.aesgcm');
+  const yearEnd = buildRemotePath(config, '/tmp/opscore-year-boundary.pgdump.aesgcm', new Date('2026-12-31T23:59:59.999Z'));
+  assert.equal(yearEnd, 'opscore:opscore-test-bucket/acceptance/2026/12/opscore-year-boundary.pgdump.aesgcm');
+  const yearStart = buildRemotePath(config, '/tmp/opscore-year-boundary.pgdump.aesgcm', new Date('2027-01-01T00:00:00.000Z'));
+  assert.equal(yearStart, 'opscore:opscore-test-bucket/acceptance/2027/01/opscore-year-boundary.pgdump.aesgcm');
   assert.throws(
     () => buildRemotePath(config, '/tmp/bad backup name'),
     /OFFHOST_ARTIFACT_NAME_INVALID/
@@ -262,6 +266,7 @@ test('real external upload flow verifies versioning, lock metadata, then full re
     const result = await uploadEncryptedBackup(artifact, {
       schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
       env: productionEnv(),
+      now: new Date('2026-11-30T20:00:00.000Z'),
       runCommand: async (binary, args, childEnv) => {
         calls.push(args.slice());
         if (args[args.length - 1] === 'version') {
