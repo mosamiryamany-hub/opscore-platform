@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "All 37 current open PRs have ancestry and check/review inventory. Code-level i18n comparison: #566 is canonical locale candidate (101 unique codes, zgh/zh-Hans, 100 machine drafts, zero fallbacks, 4/4 forensic and deep honesty pass); #567's catalogue uses broader ber/zh and does not invoke its deep audit. Keep #567 only for unique release-hardening decomposition. #587/#589/#591/#592 failure causes, #491 timeout and #528 no-check state documented. No approvals; COMMENTED only."
+      "evidence": "Latest GitHub inventory: 37 open PRs. Current heads, ancestry, check-runs and submitted review states are captured in WS-00 evidence. #594 is closed/superseded by #604; #528 is closed unmerged; #598/#599/#600/#553/#579 are closed unmerged and retained as historical evidence. #604 has 9 documentation files, 128 commits ahead/0 behind main, 6 checks (5 queued/1 skipped), no reviews. #601 has 18 commits ahead/0 behind main, 10 files, 8 checks (7 queued/1 skipped), no reviews. Zero APPROVED reviews across current open PRs; COMMENTED-only bot/owner reviews do not satisfy approval."
     },
     {
       "id": 3,
@@ -35,7 +35,7 @@
       "section": 1,
       "title": "Review PR #497 vs encrypted backup",
       "status": "OPEN",
-      "evidence": "PR #497 remains broad/diverged (90 ahead/34 behind) and its backup files are older than current main. Direct code review: it writes plaintext pg_dump database.dump and decrypted verified.dump into a temp directory; cleanup is finally-only (no SIGTERM/SIGINT recovery), no dump/decrypt size cap, pg_restore --list only (not a full restore), and --no-owner/--no-acl do not establish owner/ACL restoration. Its apply-preview-migrations workflow defaults an omitted dispatch branch to hard-coded Neon branch br-muddy-pine-bbrexgxx. Do not run that workflow with the implicit target or merge its stale backup files. Unique branding/mobile-origin features require narrow extraction. PR #528 is one regex assertion change only, zero checks, stacked on #497; it is not a Migration 063 implementation fix."
+      "evidence": "PR #497 remains broad/diverged (90 ahead/34 behind) and its backup files are older than current main. Direct code review: plaintext pg_dump database.dump and decrypted verified.dump in temp workspace; finally-only cleanup, no SIGTERM/SIGINT recovery, no size caps, pg_restore --list only, --no-owner/--no-acl; apply-preview-migrations defaults omitted dispatch branch to br-muddy-pine-bbrexgxx. Do not run that workflow with implicit target or merge stale backup files. #528 is now closed unmerged; it was one regex assertion change only, zero checks, no migration implementation. Unique branding/mobile-origin features require narrow extraction."
     },
     {
       "id": 5,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 head 046dab7b06f197e48409f11a640083720e0a4e26 contains the HMAC-vs-detached-Sigstore correction and the new read-only release inventory preview workflow. Parent #600 release-proof tests passed 18/18, with valid HMAC attestation explicitly separated from detached signature (attestationVerified=true, signatureVerified=false); UI continues to require signatureVerified=true before showing detached-signature success. Exact current #601 head has 8 checks: 7 queued, 1 skipped, 0 pass, 0 fail at last poll; no independent approval. No detached Sigstore verification or production release execution is proven."
+      "evidence": "PR #601 current head 5fb44bb1f91278c25d634a0985751a509fa865ed, 18 commits ahead/0 behind, 10 files, Draft. HMAC archive attestation is separated from detached Sigstore signature (attestationVerified=true, signatureVerified=false); UI still requires signatureVerified=true before displaying detached-signature success. Parent #600 release-proof tests passed 18/18, but no detached Sigstore verification or production release is proven. Current exact head: 8 checks, 7 queued, 1 skipped, 0 pass, 0 fail; no independent review."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 now at head 046dab7b06f197e48409f11a640083720e0a4e26 (10 files) includes cross-spawn 7.1.0, lock/runtime guard, SBOM/license, HMAC-vs-Sigstore correction, and PR release-inventory preview. Independent review found and corrected a provenance bug: generated inventory now hashes working-tree SBOM blob; verifier checks that blob and valid source SHA, safe for shallow CI. Exact-head CI for this latest head is queued/pending; prior #598 parent evidence does not replace it. Keep PARTIAL."
+      "evidence": "PR #601 current head 5fb44bb1f91278c25d634a0985751a509fa865ed includes cross-spawn@7.1.0 exact override/lock integrity, one lock entry, unchanged Expo/React Native parent ranges, install-time regression guard, regenerated SBOM/license inventory and exact-head provenance verification. Parent #598 passed npm ci, mobile full/production audit with zero unaccepted findings, Vercel source/deploy/contract, isolated PostgreSQL HTTP/RLS and Android Preview artifact 15465209614; these remain parent-only. Current exact-head checks are 7 queued/1 skipped; no current-head PASS or independent approval."
     },
     {
       "id": 8,
@@ -77,21 +77,21 @@
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "SBOM/license inventory generated on #601 candidate. Review of new PR preview workflow found old generator could bind regenerated working-tree SBOM to stale HEAD blob; #601 now updates generator/verifier to bind actual working-tree blob and source commit SHA. Latest exact-head verification pending. Inventory remains INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; no legal clearance."
+      "evidence": "PR #601 contains a read-only exact-head release-inventory preview workflow. It regenerates backend runtime, root, mobile full+production audits; release regression evidence; CycloneDX and third-party license inventory; API/OpenAPI inventories; and an unsigned package with backend SALES_PACKAGE_MANIFEST and integrated manifest/checksums. It validates exact PR source SHA and insists NOT_ATTESTED/distributionAuthorized=false/productionCertification=false; contents:read only, no secrets/cloud mutation/signing. Current preview run 46609941790 is queued, no artifact yet. Main source manifests remain stale (backend sales manifest 2026-11-30/717 files; root integrated manifest 2026-11-09/667 files); mobile audit source JSON is stale (26 high) but exact-lockfile parent CI audit was clean. SBOM/license: 491 components, 15 license expressions, 2 unclassified, INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. Latest .20 release tag is 111 commits behind main. No current package or legal clearance."
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "WS-00 report now contains 40 sections including complete 37-open-PR check/review inventory, branch/tag/release inventory (575 branch names, 16 tags, 10 releases), failure-log triage, file-level #497/#528/#562/#563/#566/#567/#522/#568 branch decisions, exact-head PR #601 evidence, and the new unsigned release-inventory preview workflow. Full 242-item reconciliation and independent external review remain outstanding."
+      "evidence": "WS-00 evidence now has 41 sections, current 37-open-PR check/review inventory, 575 branch names, 16 tags, 10 releases, selected branch-family code reviews, exact-head #601 review and the read-only release-inventory preview workflow. Full 242-item reconciliation, preview artifact inspection and independent external review remain outstanding."
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "OPEN",
-      "evidence": "All 37 currently open PR heads have an ancestry/check/review inventory against current main; selected high-risk families (#497/#528, #562/#563, #566/#567, #522/#568) have code-level comparisons. No rebase, cherry-pick, integration-branch consolidation or merge decision has been executed. The 575 branch refs have names/counts but not a full per-branch commit SHA/last-activity inventory. Keep open."
+      "evidence": "All 37 currently open PR heads have current ancestry/check/review inventory; selected high-risk families have code-level comparisons. #604 documentation branch is 128 commits ahead/0 behind main despite a 9-file docs-only tree diff; keep Draft and use a clean main-based branch or squash if accepted. No rebase, cherry-pick, integration-branch consolidation or merge executed. 575 branch refs are counted/named but not all have per-branch commit SHA/last-activity records."
     },
     {
       "id": 13,
@@ -1705,4 +1705,3 @@
     }
   ]
 }
-
