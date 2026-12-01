@@ -1117,3 +1117,18 @@ The Vercel run `46604949136` has completed successfully for:
 - deploy-bound PostgreSQL 18/RLS/HTTP acceptance — SUCCESS
 
 Additional downstream Vercel contract/isolated acceptance jobs were queued at the last poll. Android Preview remains in progress. Neon Preview and Production Neon PITR probes are explicitly SKIPPED; no Production certification is established. PR #598 remains Draft.
+
+
+## 34. Submitted-review inventory for all 41 open PRs
+
+The GitHub submitted-review collection was checked for all 41 currently open PRs. Results:
+- **38/41 have zero submitted reviews.**
+- **0/41 have an APPROVED review.**
+- PR #581 has one `COMMENTED` review from the repository owner, containing four resource-boundary/plaintext-temporary-file findings; it is not an approval.
+- PR #510 has one `COMMENTED` GitHub Advanced Security bot review.
+- PR #491 has two `COMMENTED` GitHub Advanced Security bot reviews.
+- All other 38 PRs have no submitted review records.
+
+This is a critical governance gap: passing CI and a clean merge-base do not replace independent human review. No PR in the current 41-open set should be treated as independently approved or merge-ready based on review state.
+
+The check-run inventory is still not fully reconciled for every PR; this section closes the submitted-review enumeration only.
