@@ -35,7 +35,7 @@
       "section": 1,
       "title": "Review PR #497 vs encrypted backup",
       "status": "OPEN",
-      "evidence": "PR #497 remains broad/diverged 90 ahead/34 behind and #528 stacked/diverged 81 ahead/38 behind. Current main's PR #580 merged empty/unreadable encrypted PostgreSQL artifact rejection and collision-preservation safeguards; no decomposition/reconciliation of #497 has occurred."
+      "evidence": "PR #497 is broad/diverged (90 ahead/34 behind, 100+ files in PR file list). File-level comparison proves its encrypted backup script/test are older than current main (8,182/3,387 chars vs 10,277/6,875) and lack current-main empty/unreadable input, restore and exclusive artifact-collision safeguards; do not merge those files. Unique branding-config module/config/public endpoint and mobile server-origin enrollment are absent from main and require isolated extraction/rebase. PR #528 remains stacked and independently unaccepted."
     },
     {
       "id": 5,
