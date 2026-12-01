@@ -1232,3 +1232,27 @@ PR #567 also has 101 locale rows and passes its recorded checks, but the inspect
 **Disposition:** Use #566 as the canonical locale implementation candidate after current-main rebase/decomposition and independent review. Do not merge #566 wholesale yet: it is 100 ahead / 7 behind main and must be reconciled with current main. Keep #567 open only to isolate its unique release-hardening/workflow changes; do not merge its locale catalogue as-is. The #567 release-proof changes overlap with the separate combined security candidate #601 and must be deduplicated there.
 
 This decision is based on source and exact-head CI evidence, not on a claim that any of the 100 machine drafts are linguistically approved or production-qualified.
+
+
+## 36. PITR competing implementation review — #562 vs #563
+
+Both branches change only:
+- `backend/scripts/collect-production-recovery-point.js`
+- `backend/test/production-recovery-point-collector.test.js`
+
+Both implement the single-slot sequential model: create a reference clone, hash it, delete it, then create/hash/delete a recovery clone. Both check branch capacity using `existing branches + 1`, preserve pre-existing branches, compare full public physical-table content and RLS catalogs, and have no submitted reviews. Both have 9 successful checks and 5 skipped checks; neither has executed an authorized Production PITR probe.
+
+### Distinct strengths
+
+- **#562** has a dedicated `inspectBranch` helper. It validates each clone before deleting it: database/role identity, catalog count >=136, physical table count >=130, exact RLS exception list (`spatial_ref_sys`), policy-table count >=135, complete full-data manifest and positive row count. It then compares the two snapshots. Its timing sums the two branch materialization intervals but excludes inventory hashing and cleanup.
+- **#563** has a dedicated `inspectAndCleanup` helper and more explicit cleanup result records for each branch, including branch IDs/names. It records `temporaryBranchesPeak: 1` and a lifecycle marker proving the first clone was deleted before the second was created. Its `restoreDurationMs` starts with the recovery clone and excludes the reference clone's inventory/cleanup phase, which is closer to measuring the actual recovery clone's elapsed time. It also has a direct test for this timing boundary.
+
+### Required consolidation before acceptance
+
+Neither branch should be merged wholesale yet. The canonical implementation should combine:
+1. #562's per-clone identity/catalog/RLS/full-manifest preconditions before releasing each slot;
+2. #563's explicit `temporaryBranchesPeak=1`, branch lifecycle, per-branch cleanup evidence and recovery-only timing boundary;
+3. tests for delete returning FAIL (not only throwing), ensuring the evidence records a surviving temporary branch and never claims cleanup PASS;
+4. a final timing contract that distinguishes clone materialization RTO from full verification/probe duration.
+
+**Disposition:** no canonical winner yet; #563 is the better base for lifecycle/timing instrumentation, while #562 contributes stronger pre-delete validation. Keep both Draft and consolidate only after current-main rebase and exact-head tests. No Production PITR run, branch creation, or Production mutation was performed in this review.
