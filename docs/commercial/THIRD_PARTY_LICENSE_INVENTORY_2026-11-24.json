@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-12-01",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "8ea41f04098a00f50ef7b87af1624157c2d1ed53",
+    "commit": "b4917b47690ae57f4bd262c34e96efcbb01af34f",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "888de736fae32427d45b5e4a8f115665baeef8e0",
+    "gitBlobSha": "1dd0b499fb046395049e77158eb33e13277a10ed",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 491
@@ -44,7 +44,7 @@
     "MIT OR CC0-1.0; MIT OR Apache-2.0; BSD-3-Clause OR GPL-2.0": "Alternative license expression; do not treat the alternatives as cumulative obligations or select an alternative without legal review."
   },
   "releaseRestrictions": {
-    "licenseGrant": "NO LICENSE GRANT BY DEFAULT \u2014 ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
+    "licenseGrant": "NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
     "thirdPartyNotice": "NOTICE and upstream license text collection NOT COMPLETE.",
     "commercialClearance": "NOT ESTABLISHED.",
     "externalLegalReview": "NOT PERFORMED.",
