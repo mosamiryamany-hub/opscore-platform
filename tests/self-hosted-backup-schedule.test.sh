@@ -22,6 +22,7 @@ grep -q 'OnFailure=opscore-backup-alert.service' "$SYSTEMD/opscore-backup.servic
 grep -q 'Persistent=true' "$SYSTEMD/opscore-backup.timer" || fail "backup timer is not persistent"
 grep -q 'OnCalendar=hourly' "$SYSTEMD/opscore-backup-watchdog.timer" || fail "watchdog does not run hourly"
 grep -q 'OnFailure=opscore-backup-alert.service' "$SYSTEMD/opscore-backup-watchdog.service" || fail "watchdog has no failure notifier"
+! grep -q '^Environment=OPSC_BACKUP_MAX_AGE_HOURS=' "$SYSTEMD/opscore-backup-watchdog.service" || fail "watchdog threshold must come from the root-owned schedule config"
 grep -q 'OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=true' "$INSTALLER" || fail "systemd installer does not default to mandatory off-host"
 grep -q 'chown root:root "$CONFIG_FILE"' "$INSTALLER" || fail "schedule config is not forced to root ownership"
 grep -q 'chmod 600 "$CONFIG_FILE"' "$INSTALLER" || fail "schedule config is not forced to mode 0600"
