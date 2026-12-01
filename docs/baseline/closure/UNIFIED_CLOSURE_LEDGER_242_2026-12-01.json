@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "Current open PR count is 40 after superseding and closing unmerged PRs #598 and #600 in favor of combined PR #601. All 40 currently open heads have been compared against current main; detailed base/ahead/behind/merge-base inventory is in the WS-00 report, with the #601 correction recorded in the latest candidate addendum. Full check/review inventory and unique-diff adjudication for all 40 remain outstanding."
+      "evidence": "41 currently open PRs compared against current main with ahead/behind and merge-base captured; submitted review inventory collected for all 41: 38 have no reviews, 3 have only COMMENTED reviews (one from repo owner on #581, two GitHub Advanced Security bot comments on #491/#510), and 0 have APPROVED reviews. Selected check-run evidence and family mapping documented. Full per-PR check-run conclusion inventory and canonical decisions remain."
     },
     {
       "id": 3,
