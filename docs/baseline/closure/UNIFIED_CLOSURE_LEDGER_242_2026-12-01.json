@@ -21,7 +21,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "PARTIAL",
-      "evidence": "41 currently open PRs compared against current main with ahead/behind and merge-base captured; submitted review inventory collected for all 41: 38 have no reviews, 3 have only COMMENTED reviews (one from repo owner on #581, two GitHub Advanced Security bot comments on #491/#510), and 0 have APPROVED reviews. Selected check-run evidence and family mapping documented. Full per-PR check-run conclusion inventory and canonical decisions remain."
+      "evidence": "All 38 currently open PR head SHAs were compared against current main c9b3a5cc21990997cfa89a1e8625bb0a1170d076; complete ahead/behind matrix in WS-00 report. Duplicate/stale PRs #553/#579/#600 closed unmerged after source review. Full check/review matrix was collected for the 39-PR snapshot immediately before #600 closed; refresh remaining current-head state after #601 opened. No approvals observed; only COMMENTED reviews on #581, #510, #491. PR #528 has no check-runs."
     },
     {
       "id": 3,
@@ -49,14 +49,14 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "PR #601 combines the release-attestation correction with the cross-spawn remediation on a current-main base. It reports HMAC attestation verified but detached Sigstore signature NOT_VERIFIED. Standalone PR #600 had release-proof.test.js 18/18 pass but its mobile audit failed due cross-spawn 7.0.6; it was closed unmerged and superseded by #601. PR #601 CI is queued. PITR, i18n, accessibility and buyer-delivery branch families remain unresolved."
+      "evidence": "Combined PR #601 carries the current-main HMAC-vs-detached-Sigstore correction from #600: HMAC attestation true, detached signature remains NOT_VERIFIED, with invalid cases false; targeted release-proof.test.js passed 18/18 on #600's isolated candidate. #600 closed unmerged after its code was carried into #601. Combined-head CI for #601 is pending; no detached Sigstore verification or production release execution is proven."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "Combined PR #601 is now the canonical candidate: it includes cross-spawn@7.1.0 override/lock, runtime installed-version guard, regenerated SBOM/license inventory and release-proof correction. Its base is current main, head d78d4c010f9dcb23d4067c3a93f9d608204fd6df, 8 ahead/0 behind, Draft. Prior mobile/SBOM-only parent head passed OpsCore verify, PostgreSQL 18 HTTP/RLS and Vercel source-verify; latest combined-head CI is queued. Current main remains on 7.0.6 until approved merge."
+      "evidence": "Mobile-only PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c39 passed npm ci, mobile installed-version guards, full+production MOBILE_AUDIT_GATE with zero unaccepted findings, Vercel source SBOM verification, and isolated PostgreSQL HTTP/RLS + deploy-bound PostgreSQL acceptance. Combined PR #601 now carries the same dependency/lock/SBOM/license changes together with release-proof correction; its exact-head CI is queued at last poll. Keep PARTIAL until #601 full combined CI, Android preview and independent review pass."
     },
     {
       "id": 8,
