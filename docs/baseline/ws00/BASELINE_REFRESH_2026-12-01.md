@@ -594,3 +594,63 @@ All 40 open PRs returned by GitHub at this snapshot were compared against curren
 - PR #598 is the new mobile security + SBOM remediation candidate. Its CI has been queued on the current head; the earlier code-only head passed the mobile gate but failed Vercel SBOM verification before the SBOM was regenerated.
 
 This completes the **ancestry measurement** part of Section 1 item #2. It does not complete item #2: full check/review evidence for every PR, unique-diff analysis for stacked PRs, and independent canonical/duplicate decisions remain outstanding.
+
+
+## 26. Complete open-PR ancestry comparison against current main
+
+All **40 currently open PRs** were compared against the same current-main SHA `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. "Ahead/behind" below is measured against current main, not necessarily against each PR's declared base branch. For stacked PRs, this cumulative count includes inherited branch history and must not be interpreted as unique work introduced by that PR.
+
+| PR | Declared base | Relationship to main | Ahead | Behind | Merge base |
+|---:|---|---|---:|---:|---|
+| #598 | main | ahead | 6 | 0 | `c9b3a5cc` |
+| #594 | main | ahead | 22 | 0 | `c9b3a5cc` |
+| #593 | #586 branch | ahead | 202 | 0 | `c9b3a5cc` |
+| #592 | main | ahead | 1 | 0 | `c9b3a5cc` |
+| #591 | main | ahead | 1 | 0 | `c9b3a5cc` |
+| #590 | main | ahead | 1 | 0 | `c9b3a5cc` |
+| #589 | main | ahead | 1 | 0 | `c9b3a5cc` |
+| #588 | main | ahead | 1 | 0 | `c9b3a5cc` |
+| #587 | main | ahead | 1 | 0 | `c9b3a5cc` |
+| #586 | #581 branch | ahead | 140 | 0 | `c9b3a5cc` |
+| #585 | main | ahead | 32 | 0 | `c9b3a5cc` |
+| #584 | main | ahead | 2 | 0 | `c9b3a5cc` |
+| #583 | main | diverged | 3 | 1 | `dae046f7` |
+| #582 | main | diverged | 1 | 1 | `dae046f7` |
+| #581 | main | ahead | 67 | 0 | `c9b3a5cc` |
+| #579 | main | diverged | 4 | 1 | `dae046f7` |
+| #571 | main | diverged | 1 | 7 | `54023cd9` |
+| #570 | main | diverged | 1 | 7 | `54023cd9` |
+| #569 | main | diverged | 1 | 7 | `54023cd9` |
+| #568 | main | diverged | 5 | 7 | `54023cd9` |
+| #567 | main | diverged | 109 | 7 | `54023cd9` |
+| #566 | main | diverged | 100 | 7 | `54023cd9` |
+| #563 | main | diverged | 2 | 7 | `54023cd9` |
+| #562 | main | diverged | 7 | 12 | `60a72d7c` |
+| #553 | main | diverged | 11 | 24 | `33b745ba` |
+| #550 | main | diverged | 28 | 24 | `33b745ba` |
+| #528 | #497 branch | diverged | 81 | 38 | `f68ec555` |
+| #522 | main | diverged | 13 | 2 | `ddc9559b` |
+| #513 | #509 branch | diverged | 192 | 41 | `3cc84f92` |
+| #510 | main | diverged | 187 | 41 | `3cc84f92` |
+| #509 | #508 branch | diverged | 187 | 41 | `3cc84f92` |
+| #508 | #505 branch | diverged | 106 | 41 | `3cc84f92` |
+| #505 | #503 branch | diverged | 87 | 41 | `3cc84f92` |
+| #503 | #499 branch | diverged | 77 | 41 | `3cc84f92` |
+| #499 | #498 branch | diverged | 68 | 41 | `3cc84f92` |
+| #498 | #496 branch | diverged | 55 | 41 | `3cc84f92` |
+| #497 | main | diverged | 90 | 34 | `4df283b4` |
+| #496 | main | diverged | 22 | 41 | `3cc84f92` |
+| #494 | #493 branch | diverged | 69 | 41 | `3cc84f92` |
+| #491 | main | diverged | 28 | 2 | `ddc9559b` |
+
+### What the complete ancestry scan establishes
+
+- 14 PRs are ahead-only relative to main; 26 are diverged. None of this is a merge approval.
+- The GIS/Digital Twin chain (#498/#499/#503/#505/#508/#509/#510/#513) shares the old merge base `3cc84f92` and is 41 commits behind current main; cumulative ahead counts are very large. This family requires a deliberate rebase/rebuild strategy, not sequential blind merges.
+- #566 and #567 are both broad diverged i18n branches from the same old base; #567 is 109 ahead/7 behind with 48 changed files, #566 is 100 ahead/7 behind with 44 changed files. Treat them as competing alternatives.
+- #562/#563 remain competing PITR branches, each diverged from current main and touching the same collector/test path.
+- #583/#582/#579 share an older `dae046f7` base; their documentation/release claims must be reconciled against current main before acceptance.
+- #593/#586 are stacked on #586/#581 respectively; their 202/140 ahead counts are cumulative ancestry, not unique commit counts.
+- #598 is only 6 commits ahead of current main and has 5 changed files, making it a narrow remediation branch; it remains Draft pending exact-head CI.
+
+This closes the **ancestry measurement subtask** for the currently open 40 PRs. It does not close Section 1 item #2 or #12: reviews/check-runs, patch-level dependency maps, canonical/duplicate decisions for every family, and rebase/merge proofs remain incomplete.
