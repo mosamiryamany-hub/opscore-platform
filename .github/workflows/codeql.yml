@@ -42,3 +42,14 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: /language:${{ matrix.language }}
+          # The repository currently has GitHub's default CodeQL setup enabled.
+          # Keep this advanced workflow non-uploading until that setting is switched
+          # to advanced setup; SARIF remains available as a CI artifact.
+          upload: false
+
+      - name: Preserve CodeQL SARIF for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif-${{ matrix.language }}
+          path: results/*.sarif
+          if-no-files-found: error
