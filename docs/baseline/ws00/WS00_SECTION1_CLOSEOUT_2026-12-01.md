@@ -96,3 +96,12 @@ The CSV is a point-in-time branch-ref snapshot generated immediately before the 
 ## Refresh — 2026-12-01 08:44Z
 
 The evidence branch is PR #604 (`docs/ws00-refresh-current-main-20261201`), now at `05f7ef41bede9fad7faf5e9eadda8f82b4d48d7f`. The open-PR inventory was re-read from GitHub and contains 37 PRs; branch-ref CSV contains 575 refs. PR #601 has advanced to `6ad435c0d6d659fb7a521a7d716de2dfa5ab7831`; its current OpsCore/Android/Vercel/release-preview runs are queued or pending, and no exact-head PASS or review exists. Current main remains `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. Section 1 remains IN PROGRESS.
+
+
+## Independent PR-family review — 2026-12-01 08:58Z
+
+The detailed code/ancestry/check/review assessment is recorded in `WS00_PR_FAMILY_REVIEW_2026-12-01.md`. It covers #497/#528, #581/#586/#593/#585, #562/#563, #566/#567, #522/#568, the GIS chain, Dependabot failures and the #491 timeout.
+
+Key evidence boundary: #585 and #593 both pass a loopback `rclone serve s3` protocol test, but their logs explicitly say `LOCAL_S3_PROTOCOL_ONLY`; #593 additionally says Object Lock and bucket versioning are NOT_TESTED. Do not treat these as external provider qualification. #587 fails on a stale cosign-installer SHA assertion; #589/#591/#592 fail SBOM-to-lockfile matching after mobile dependency bumps; #491's commercial PostgreSQL HTTP test timed out while isolated PostgreSQL acceptance passed and Production PITR/Neon Preview were skipped.
+
+The live inventory has 37 open PRs and 575 branch refs. There are no approvals or changes-requested reviews; only #581, #510 and #491 have COMMENTED reviews. The current #601 head is `4c7469d503fc47c85c2c2ea8ed7cfc78b00a8acc`, with its exact-head checks still pending/queued. PR #604 remains Draft and docs-only but has a long inherited commit ancestry; it must not be merged as-is. Section 1 remains IN PROGRESS.
