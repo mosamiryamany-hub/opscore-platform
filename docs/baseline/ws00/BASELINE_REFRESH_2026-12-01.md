@@ -969,3 +969,23 @@ The live open-PR list was refreshed on 2026-12-01 and contained **40 PRs**. All 
 - #598 is the selected dependency fix candidate; #596 and #599 were closed unmerged after the stronger/current #598 candidate was independently compared.
 
 The ancestry matrix is now complete for the 40 currently open PRs. The **check-run and review-state matrix is not complete**: only selected high-risk PRs have full check/review evidence recorded. Ancestry completeness does not make any PR merge-ready.
+
+## 28. PR #598 latest-head verification progress
+
+Latest checked PR #598 head: `de546669842a84cdccd4ba27789895b64acc6c39` (base remains current `main` `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`). The following are live run observations on that exact head:
+
+| Run / job | Latest state | Evidence |
+|---|---|---|
+| OpsCore CI `46604949057` / verify job `142495253027` | <b>SUCCESS</b> | `npm ci`, mobile source/contracts, and custom mobile audit gate completed; full tree 0 unaccepted, production tree 0 unaccepted |
+| Vercel source verify `46604949136` / job `142495254473` | IN PROGRESS | `Verify CycloneDX SBOM against current package manifests and lockfiles` completed SUCCESS; backend release regression and later provenance/security/route/mobile checks still pending |
+| Android Preview `46604949151` / job `142495253127` | IN PROGRESS | Preview build/upload job has not yet reached a final conclusion |
+| PostgreSQL 18 isolated acceptance `46604949057` / job `142495253446` | IN PROGRESS | No final conclusion yet |
+| Deploy-bound PostgreSQL 18 acceptance `46604949136` / job `142495254879` | IN PROGRESS | No final conclusion yet |
+| Self-hosted Compose fresh DB acceptance | SKIPPED | Not a pass |
+
+The new mobile runtime checks passed on this head:
+- `cross-spawn override and lockfile pin the patched 7.1.0 release`
+- `cross-spawn original Expo and React Native parent ranges remain intact`
+- `installed cross-spawn package is the patched 7.1.0 release`
+
+This is materially stronger than the earlier intermediate-head result: the SBOM source-verification step now passes on the exact current PR head. Nevertheless, item #7 remains **PARTIAL**, because the entire Vercel job, Android Preview, PostgreSQL acceptance jobs and independent PR review are not yet complete.
