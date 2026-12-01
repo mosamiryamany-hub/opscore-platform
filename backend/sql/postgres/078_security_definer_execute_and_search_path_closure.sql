@@ -90,12 +90,15 @@ BEGIN
         EXECUTE format('REVOKE ALL ON FUNCTION %s FROM %I', fn_signature, role_name);
       END LOOP;
 
-      SELECT p.proacl INTO fn.function_acl
-        FROM pg_catalog.pg_proc p
-       WHERE p.oid = fn.function_oid;
-      IF fn.function_acl IS NULL OR EXISTS (
-        SELECT 1 FROM pg_catalog.aclexplode(fn.function_acl) AS acl
-         WHERE acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+      IF EXISTS (
+        SELECT 1
+          FROM pg_catalog.pg_proc p
+          CROSS JOIN LATERAL pg_catalog.aclexplode(
+            COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))
+          ) AS acl
+         WHERE p.oid = fn.function_oid
+           AND acl.grantee = 0
+           AND acl.privilege_type = 'EXECUTE'
       ) THEN
         RAISE EXCEPTION 'OPSC_UNCLASSIFIED_DEFINER_PUBLIC_EXECUTE: %', fn_signature;
       END IF;
