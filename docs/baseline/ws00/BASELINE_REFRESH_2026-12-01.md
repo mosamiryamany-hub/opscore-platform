@@ -389,3 +389,61 @@ PR #497's diff is broad, not a small backup-only change. It includes:
 The PR is 90 commits ahead / 34 behind current main and diverged from merge base `4df283b...`. PR #528 is stacked on its branch and is also substantially diverged from current main. This is not safe to merge as one unit. The current main already contains a newer encrypted PostgreSQL backup path and paired bundle work on #581/#586; compare behavior and tests before deciding whether any #497-only feature remains needed.
 
 **Disposition:** Section 1 item #4 remains OPEN. No part of #497 or #528 was merged or cherry-picked in this pass.
+
+
+## 24. Section 1 dependency remediation progress — PR #595
+
+A separate, isolated code PR was created from the exact current-main SHA:
+- PR #595 — Draft, open, not merged.
+- Branch: `fix/mobile-cross-spawn-7-1-0-20261201`
+- Head: `38ccaff860333247c731f2c5770c1f5af1059509`
+- Changed files only: `mobile/package.json`, `mobile/package-lock.json`.
+
+The change adds an exact npm override for `cross-spawn@7.1.0` and updates the single lock entry to the official registry tarball with the published SHA-512 integrity. Its two parents remain unchanged: `@expo/spawn-async@1.8.0` and `@react-native/debugger-shell@0.88.1`. No audit allowlist exception was introduced.
+
+**Actual CI evidence on exact PR #595 head:**
+- Verify job `142491726394`: SUCCESS.
+- Backend install and mobile `npm ci --ignore-scripts`: SUCCESS.
+- Mobile install: 479 packages added, 480 audited, 0 vulnerabilities.
+- `npm run verify`: SUCCESS.
+- Custom audit gate: `MOBILE_AUDIT_GATE {"verdict":"PASS","fullTree":{"accepted":0,"unaccepted":0},"productionTree":{"accepted":0,"unaccepted":0}}`.
+- The isolated PostgreSQL 18 HTTP/RLS job and Android Preview workflow were still in progress at the last poll; do not count them as passed yet.
+- Self-hosted compose acceptance was SKIPPED, not passed.
+
+**Disposition:** Section 1 item #7 is advanced from OPEN to PARTIAL in the working ledger. This proves the dependency fix and both mobile audit scopes on the isolated PR branch. It does not make current `main` safe yet; the fix remains Draft/unmerged. Do not mark the item CLOSED until the remaining PR checks complete, independent review accepts the lockfile, and the fix is merged through the approved process.
+
+## 25. Selected branch-family review — PITR, i18n and accessibility
+
+### PITR #562 vs #563
+
+Both PRs are Draft/open with no submitted reviews and both have successful source/isolated-Postgres CI, while their Production PITR probes and deployment-bound Neon probes are skipped.
+
+- #562: head `ec657401...`, base `60a72d7...`; 7 ahead / 12 behind current main, diverged.
+- #563: head `3076045a...`, base `54023cd9...`; 2 ahead / 7 behind current main, diverged.
+- The branches are themselves diverged (7 ahead / 7 behind) and modify the same collector and test files.
+
+**Code review finding:** #562 starts `restoreStartedAt` before the reference clone and sets duration to the sum of both clone-materialization durations. That overstates the actual PITR restore duration because the reference clone is a comparison baseline, not the restore under measurement. #563 starts the timer immediately before creating the recovery clone and ends it after that clone reaches ready, which is the better RTO measurement boundary. Both implementations use one temporary branch at a time and `deleteTemporaryBranch` verifies absence by listing branches after DELETE.
+
+**Provisional preference:** #563's timing boundary is preferable, but it is not accepted as merge-ready. It must be rebased onto current main, the cleanup evidence path reviewed after rebase, and its exact tests rerun. No Production PITR probe was run or authorized.
+
+### i18n #566 vs #567
+
+Both are Draft/open, have no submitted reviews, share stale base `54023cd9...`, and are substantially diverged:
+- #566: 100 ahead / 7 behind current main, 44 changed files.
+- #567: 109 ahead / 7 behind current main, 48 changed files.
+- Comparing their heads directly is diverged (109 ahead / 100 behind); they are not a linear sequence.
+
+Current main still has 105 catalogued locale codes and a 105-locale manifest, including four English-fallback locales. #566 changes the target to 101 locales: one English source and 100 explicitly machine-draft translations, with zero English fallbacks; it also updates `zh` to `zh-Hans` and `ber` to `zgh`. That is more transparent about translation provenance than #567's `official_machine_translation` status, which risks conflating an official language code/catalogue with an officially reviewed translation. #566's tests and CI passed on its stale base, but it is still not current-main evidence.
+
+**Provisional preference:** use #566's explicit machine-draft provenance as the safer basis, but rebase and revalidate all locale codes against the authoritative language registry, loader, manifest, RTL metadata and notice coverage before acceptance. Neither PR is merge-ready.
+
+### Accessibility #522 vs #568
+
+Both modify the same four UI files and both have successful recorded browser-a11y/verify/CodeQL checks, but no submitted reviews:
+- #522: 13 ahead / 2 behind current main; based on a more recent accessibility branch `ddc9559...`.
+- #568: 5 ahead / 7 behind current main; based on stale `54023cd9...`.
+- Direct comparison is diverged (5 ahead / 18 behind).
+
+The diffs are competing changes to command-palette naming, room-card semantics and the results container. #522 adds a localized visually-hidden label but reuses the existing `nav.operationsConsole` wording for the palette action; #568 uses `aria-label="⌘K"`, which names a shortcut rather than the command-palette action. Neither is accepted without verifying the rendered accessible name, keyboard interaction and screen-reader behavior on the current-main page. Prefer #522's dedicated accessibility workflow as a starting point, not a merge decision.
+
+**Disposition:** Section 1 item #6 remains PARTIAL. The canonical choices are provisional only; all selected PRs still need current-main rebase/reconciliation and independent review.
