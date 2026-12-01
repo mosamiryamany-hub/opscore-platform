@@ -4,7 +4,7 @@
 
 - Current `main`: `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` (commit time 2026-11-30 19:22:08Z).
 - Branch search returned **575 unique branch refs across 7 pages**. No branches were deleted.
-- Open PR count at the latest inventory pass: **38**.
+- Open PR count at the latest inventory pass: **39**. The detailed 38-PR ancestry table is a prior snapshot; #603 was subsequently opened, and #602 branch-ref/PR metadata still disagree. A complete 39-head ancestry/check/review refresh remains outstanding.
 - Branch-prefix counts:
 
 | Prefix | Count |
