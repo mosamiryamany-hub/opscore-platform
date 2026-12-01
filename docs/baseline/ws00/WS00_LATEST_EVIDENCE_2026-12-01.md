@@ -67,3 +67,10 @@ No merge, main write, Production mutation, Neon probe, AWS/provider operation, o
 - Previous head `b1c9bd3...` release-inventory run `46609338858` cancelled after PR advancement; no result from that run is treated as PASS.
 - Direct package/lockfile inspection: current main resolves `cross-spawn@7.0.6`; PR #601 resolves `7.1.0` and adds an exact override. Fix remains PR-only.
 - No independent review, no exact-head PASS, no release artifact, and no Android artifact yet. Self-hosted Compose remains skipped. Section 1 remains IN PROGRESS.
+
+
+## Latest exact-head refresh — PR #601 (2026-12-01 08:45Z)
+
+- Head `046dab7b06f197e48409f11a640083720e0a4e26`; 17 ahead / 0 behind current main; 10 changed files; Draft; no reviews.
+- Exact-head runs: release inventory preview `46609834727` PENDING; Android Preview `46609834623` QUEUED; OpsCore CI `46609834853` QUEUED; Vercel `46609835046` PENDING.
+- Previous head `6ad435c...` Vercel/release-preview runs were cancelled after advancement; no PASS carried forward. Current main remains on cross-spawn 7.0.6; fix is PR-only.
