@@ -1,9 +1,16 @@
 const fs=require('node:fs');const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const required=['App.js','src/api.js','src/auth.js','src/db.js','src/id.js','src/sync.js','src/sync-result.js','app.json','package.json','eas.json','backend-patch/server.mobile-login.diff'];
+const required=['App.js','src/api.js','src/auth.js','src/server-config.js','src/db.js','src/id.js','src/sync.js','src/sync-result.js','app.json','package.json','eas.json','backend-patch/server.mobile-login.diff'];
 let fail=0;function check(name,ok){console.log(`${ok?'PASS':'FAIL'} ${name}`);if(!ok)fail++;}
 for(const f of required)check(`file:${f}`,fs.existsSync(path.join(root,f)));
 const app=fs.readFileSync(path.join(root,'App.js'),'utf8');const api=fs.readFileSync(path.join(root,'src/api.js'),'utf8');
+const serverConfig=fs.readFileSync(path.join(root,'src/server-config.js'),'utf8');
+check('self-hosted server address can be saved from the login UI',app.includes('Save server address')&&app.includes('setServerBaseUrl(serverAddress)')&&app.includes('loadServerBaseUrl()'));
+check('server invitation deep links are handled at cold and warm start',app.includes('Linking.getInitialURL()')&&app.includes("Linking.addEventListener('url'")&&app.includes('parseServerInviteLink(url)'));
+check('stored server origin is restored before saved authentication is loaded',app.indexOf('await loadServerBaseUrl()')>=0&&app.indexOf('await loadServerBaseUrl()')<app.indexOf('const a = await loadAuth()'));
+check('old server session is revoked before clearing auth and switching origin',app.indexOf('await api.logout()')<app.indexOf('await clearAuth()')&&app.indexOf('await clearAuth()')<app.indexOf('await setServerBaseUrl(origin)'));
+check('server invite parser enforces HTTPS origins and encoded origin payloads',serverConfig.includes("const ALLOWED_PROTOCOLS = ['https:']")&&serverConfig.includes('decodeURIComponent')&&serverConfig.includes('SERVER_URL_MUST_NOT_CONTAIN_CREDENTIALS'));
+
 check('appointment lookup uses technician-scoped API',/appointments\s*:\s*\(\s*params\s*=\s*\{\s*\}\s*\)/.test(api)&&api.includes('/api/v1/appointments'));
 check('offline check-in requires a real appointment id',app.includes("appointment_checkin")&&app.includes('appointment.id'));check('queued field actions attempt immediate sync',app.includes('await enqueue(')&&app.includes('await flushQueue()'));
 check('no fake GPS persistence claim',!app.includes('GPS uploaded')&&!app.includes('GPS persisted')&&!app.includes('mobile_checkin_latitude'));
