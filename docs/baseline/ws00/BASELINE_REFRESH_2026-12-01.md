@@ -173,3 +173,96 @@ WS-00 remains **IN PROGRESS**. To close it, the current-main inventory must addi
 3. All merged PRs since the ledger SHA `10108717133b...` and their changed paths, to determine which of the 242 ledger items may have changed.
 4. Regenerated dependency, SBOM, release, and artifact manifests from current `main`.
 5. A reconciled 242-item ledger at current main SHA, with each closure claim tied to exact source/test/runtime evidence.
+
+
+## 13. Canonical 14-section closure structure (taken from the 242-item ledger)
+
+The authoritative ledger on current main has exactly 14 numbered sections. The following are descriptive titles derived from the actual item sets; the section numbers and item IDs remain authoritative:
+
+| Section | Canonical workstream | Items |
+|---:|---|---:|
+| 1 | Source baseline, branches, PR overlap, dependencies and evidence inventories | 12 |
+| 2 | Tenant isolation, PostgreSQL security, identity, secrets and access control | 23 |
+| 3 | PostgreSQL migrations, schema integrity and upgrade/rollback | 14 |
+| 4 | Backup, paired recovery, off-site storage, immutability, PITR and RPO/RTO | 32 |
+| 5 | Self-hosted installation, runtime, Docker operations and host resilience | 19 |
+| 6 | GIS, PostGIS, spatial performance, map security and providers | 12 |
+| 7 | Mobile/PWA, offline sync, Android/iOS release and device acceptance | 19 |
+| 8 | File/object storage, tenant isolation, lifecycle and attachment recovery | 12 |
+| 9 | Webhooks, transactional outbox, retries, DLQ and redrive | 16 |
+| 10 | White-label branding, tenant onboarding and isolated demo | 12 |
+| 11 | Observability, alerts, SLOs, load and recovery monitoring | 18 |
+| 12 | SBOM, licensing, dependency/container security and release provenance | 15 |
+| 13 | Hosted production controls: Neon, Vercel, GitHub rulesets and approvals | 15 |
+| 14 | Full integration, independent security review and buyer acceptance package | 23 |
+| **Total** | | **242** |
+
+**Correction to the conversational priority sketch:** this numbered ledger is the source of truth. The earlier provisional 14-topic ordering was not an exact transcription of the ledger. Execution must follow the numbered sections above, beginning with Section 1, and must not reorder them without a documented dependency/safety reason.
+
+## 14. Current Section 1 item-by-item status (ledger baseline, not yet re-certified)
+
+The main ledger currently records Section 1 as 5 PARTIAL and 7 OPEN, with no CLOSED items:
+
+| ID | Item | Ledger status | Evidence needed now |
+|---:|---|---|---|
+| 1 | Re-match main/commits/tags/branches | PARTIAL | Current main SHA is measured; full tags/branches and commit inventory still incomplete |
+| 2 | Review all open PRs for overlap | PARTIAL | 39 open PRs enumerated; complete per-PR ancestry/check/review analysis still outstanding |
+| 3 | Deduplicate PR #575 vs #558 HMAC | OPEN | Both are closed, not merged; verify current-main code path and close-out rationale |
+| 4 | Review PR #497 vs encrypted backup | OPEN | #497 is 90 ahead / 34 behind current main and diverged; decompose before accepting |
+| 5 | Unify webhook PR family #545-#548 | OPEN | Fresh-base implementation and tests not established by this audit |
+| 6 | Review PRs #559/#562/#563/#567/#568/#522/#528 | OPEN | Compare branches, checks, reviews, conflicts and canonical path individually |
+| 7 | Dependency audit full tree | OPEN | Current mobile custom audit gate fails; obtain complete full-tree reports and remediation |
+| 8 | Pin supported Node/PG/PostGIS/Docker versions | PARTIAL | Current tree measures Node 22.23.4; all buyer-tested runtime pins not established |
+| 9 | Remove unused packages/workflows after proof | OPEN | No removal performed; first prove references and coverage |
+| 10 | Regenerate inventories on final tip | PARTIAL | This refresh measures source tree; dependency/SBOM/release inventories remain stale or unverified |
+| 11 | Update evidence matrix for current main | PARTIAL | This addendum exists; full matrix reconciliation remains |
+| 12 | Prove integration branches rebased cleanly | OPEN | Branch-family ancestry and merge-base inventory incomplete |
+
+No item above is marked closed by this addendum. The 242-item ledger itself was not modified; its SHA on current main is `808aa40db8df75e58c098d0e310c8e5836e0201d`, and it still records its historical main SHA `10108717133b...`.
+
+## 15. Selected high-risk PR checks and review evidence
+
+This is a targeted high-risk sample, not yet the complete check/review inventory for all 39 open PRs.
+
+| PR | Check evidence | Review evidence | Interpretation |
+|---:|---|---|---|
+| #569 | `verify`, isolated Postgres, CodeQL passed; multiple deployment/compose/Neon probes skipped | No submitted reviews | Historical docs branch; 1 ahead / 7 behind and diverged |
+| #570 | `verify`, isolated Postgres, CodeQL passed; multiple deployment/compose/Neon probes skipped | No submitted reviews | Historical docs branch; 1 ahead / 7 behind and diverged |
+| #571 | `verify`, isolated Postgres, CodeQL passed; multiple deployment/compose/Neon probes skipped | No submitted reviews | Historical docs branch; 1 ahead / 7 behind and diverged |
+| #497 | Main CI, isolated Postgres, self-hosted compose and Android preview passed in its recorded 2026-11-28 run; production/Neon probes skipped | No submitted reviews | 90 ahead / 34 behind, diverged; not merge-ready |
+| #528 | No check-runs returned for the selected head | No submitted reviews | Stacked on #497, 3 ahead / 16 behind current main; not independently accepted |
+| #581 | Isolated Postgres, self-hosted compose, installer, local runtime and Vercel contract checks passed in its recorded run; Neon/deploy probes skipped | One COMMENTED review on earlier head `472cedc...` with four resource-boundary/plaintext-temp findings | Current head later adds aggregate size limits and orphan workspace cleanup tests; abrupt-termination plaintext-at-rest risk remains |
+| #585 | Protocol acceptance and isolated Postgres passed; self-hosted compose and Neon/deploy probes skipped | No submitted reviews | Standalone encrypted PostgreSQL S3 path; overlaps adapter with paired chain |
+| #586 | Verify, isolated Postgres, compose, installer, paired off-host and local runtime passed in its recorded run; Neon probes skipped | No submitted reviews | Paired bundle path includes remote download/restore and both backup schema identifiers |
+| #593 | Verify, paired off-host, compose, installer, local runtime, isolated Postgres and Android preview passed on exact head `9586e94a...`; two Neon probes skipped | No submitted reviews | Draft; Android preview artifact exists, but no AWS/customer-host durability proof |
+| #594 | CodeQL and all three CodeQL language analyses passed; `verify` failed; compose acceptance skipped; isolated Postgres was still running at last poll | No submitted reviews | Draft documentation-only refresh; CI is not green |
+
+### PR #581 review finding re-check
+
+The older COMMENT review raised four concrete points. On current PR #581 head `a2f8d45a...`:
+- Aggregate DB + attachment size bounds are now implemented with configurable `OPSC_BACKUP_MAX_TOTAL_BYTES`, a documented default and hard cap; tests cover oversized DB, oversized pair, and oversized restore.
+- Restore encrypted input is size-checked before decryption; stream paths have byte meters.
+- Orphan workspace cleanup now records PID/start ticks, preserves live workspaces, and reaps stale workspaces on a later workspace creation; tests prove stale removal and live-workspace retention.
+- **Residual remains:** database dump and decrypted plaintext are still written to local workspace files. Cleanup is not guaranteed immediately after SIGKILL/power loss; stale workspaces are only reaped on a later backup/restore invocation (and ambiguous ownerless directories have a grace period). This does not prove crash-resilient encrypted scratch storage. Keep the review concern open for commercial acceptance.
+
+### #585 vs #586 adapter consolidation
+
+The exact changed-file lists share:
+- `backend/scripts/install-rclone.sh`
+- `backend/scripts/offhost-backup-s3.js`
+- `backend/test/offhost_backup_s3.test.js`
+
+The #586 adapter is the broader candidate: it adds `downloadEncryptedBackup` and `verifyObjectLockNotExpired`, retains both `opscore.encrypted-postgres-backup.v1` and `opscore.self-hosted-backup-bundle.v1` schema support, and tests paired bundle download. #585 has upload-only implementation. This is evidence that #586 currently subsumes more of the shared adapter surface, not approval to merge either PR; verify every #585-only safeguard/test/runbook item before retiring or consolidating it.
+
+## 16. Current PR #594 CI blocker details
+
+At the last completed `verify` job read for run `46601925280` (head `97cd382...`):
+- Backend install, syntax, production smoke contracts, pricing/voice policy, contact-center contracts, production preflight/runtime gates, encrypted backup tests, webhook retry/DLQ tests, OIDC/logical restore safety, hardened metadata, backend release regression, performance gate, provenance verification, backend security dependency audit, mobile install and mobile source contracts all passed.
+- The mobile custom dependency gate failed with:
+  `MOBILE_AUDIT_GATE {"verdict":"FAIL","fullTree":{"accepted":0,"unaccepted":1},"productionTree":{"accepted":0,"unaccepted":1}}`
+  `UNACCEPTED_FINDING FULL_TREE cross-spawn <- GHSA-ghv9-86vm-4v8m`
+  `UNACCEPTED_FINDING PRODUCTION_TREE cross-spawn <- GHSA-ghv9-86vm-4v8m`
+- The lockfile currently resolves `cross-spawn@7.0.6`. The audit allowlist is empty. No dependency change or allowlist bypass was made.
+- The separate `npm audit --omit=dev` command earlier in the same job reported zero vulnerabilities; the custom gate then audited both full and production scopes and failed both. Preserve this distinction rather than conflating the two checks.
+
+The isolated PostgreSQL 18 job had completed migrations, signed tenant-context/RLS tests, composite-FK tests, and Digital Twin/PostGIS gates successfully, but its real HTTP/Dispatcher Map browser acceptance and subsequent evidence/export steps were still running/pending at the last poll. Do not claim the job passed until its final conclusion is observed.
