@@ -724,3 +724,30 @@ A replacement Draft PR #599 now points to that exact final branch tip, with four
 `mobile/package.json`, `mobile/package-lock.json`, `docs/sbom/opscore-v0.11.62.cyclonedx.json`, and `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`.
 
 PR #599 exact-head checks have started (CodeQL queued at last poll). No exact-head result yet proves `npm ci`, both audit scopes, custom mobile gate or SBOM/license verification. Item #7 remains PARTIAL and the security blocker remains open until those checks finish successfully.
+
+
+## 27. Merged-main delta since the historical ledger SHA
+
+A direct Git compare from historical ledger SHA `10108717133b834d10f8a3457dc5b0c701e6ad7c` to current main `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` returns exactly four commits and 14 changed paths:
+
+| Merged PR | Merge SHA | Main-branch effect |
+|---:|---|---|
+| #576 | `cc3623849e9a66963f57c1c8d2974ecd135add1a` | Signed tenant-context required for `withTenant` and fail-closed transaction boundary; A7 SECURITY DEFINER audit accuracy; introduced the 242-item closure ledger |
+| #577 | `ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98` | Production migration workflow marks tenant HMAC key as Vercel sensitive, with regression test |
+| #490 | `dae046f7369e6c19888f56987289e2c2649b73a2` | Keycloak multi-provider login with server-side PKCE/state flow, CSP restrictions, tests and deployment docs |
+| #580 | `c9b3a5cc21990997cfa89a1e8625bb0a1170d076` | Encrypted PostgreSQL backup rejects empty/unreadable plaintext and zero-payload ciphertext; preserves existing artifacts on exclusive-create collision; regression tests |
+
+All four PRs were confirmed merged by the GitHub PR API. The 14 changed paths are enumerated in the Git compare result and include:
+- tenant context and security-definer audit scripts/tests,
+- encrypted PostgreSQL backup and its tests,
+- production HMAC workflow and regression test,
+- Keycloak server/control-plane/docs/tests,
+- original 242-item ledger JSON and Markdown.
+
+This closes the **merged-commit delta discovery** subtask for the historical ledger SHA. It does not close every affected ledger item: the new behavior still needs to be mapped to exact acceptance evidence, and the four commits do not establish buyer-host or production acceptance.
+
+### Ledger snapshot adjustment
+
+The working ledger now reflects the complete 40-PR ancestry comparison and the four-commit main delta. Item #4 remains OPEN despite PR #580's backup hardening because #497/#528 are still broad/diverged and unreviewed for decomposition. Item #10 remains PARTIAL because PR #598 updates SBOM and license inventory but not the SBOM generation-result manifest or the full release/provenance/artifact set.
+
+Latest working counts: CLOSED 3 / PARTIAL 26 / OPEN 146 / BLOCKED 67 (242 total).
