@@ -79,7 +79,11 @@ SQL
 sha_a="$(sha256sum "$TMP/source-root/.opscore/active/invoices/a.txt" | awk '{print $1}')"
 sha_b="$(sha256sum "$TMP/source-root/.opscore/active/invoices/b.txt" | awk '{print $1}')"
 docker exec "$PG" psql -U postgres -d dr_source -v ON_ERROR_STOP=1 -c "UPDATE attachment_fixture SET sha256=CASE id WHEN 'a' THEN '$sha_a' WHEN 'b' THEN '$sha_b' END"
+docker exec "$PG" psql -U postgres -d dr_source -Atc "SELECT id || ':' || payload FROM attachment_fixture ORDER BY id" > "$TMP/db-before.txt"
+printf 'DR_ACCEPTANCE_DB_SHA256_BEFORE ' && sha256sum "$TMP/db-before.txt"
 docker exec "$PG" pg_dump -U postgres -Fc -d dr_source > "$TMP/source.dump"
+printf 'DR_ACCEPTANCE_ATTACHMENT_SHA256_BEFORE\n'
+cat "$TMP/volume-hashes-before"
 
 # Pack the real pg_dump plus the copied named-volume generation.
 mkdir -p "$TMP/source-root/.opscore/generations"
@@ -110,6 +114,8 @@ node "$LAYOUT" switch > "$TMP/switch.json"
 node "$LAYOUT" finalize > "$TMP/finalize.json"
 [ "$(readlink "$TMP/restore-root/.opscore/active")" != generation-0000 ] || fail "active pointer did not switch"
 sha256sum "$TMP/restore-root/.opscore/active/invoices/a.txt" "$TMP/restore-root/.opscore/active/invoices/b.txt" > "$TMP/volume-hashes-after"
+printf 'DR_ACCEPTANCE_ATTACHMENT_SHA256_AFTER\n'
+cat "$TMP/volume-hashes-after"
 cut -d' ' -f1 "$TMP/volume-hashes-before" | sort > "$TMP/hash-before-only"
 cut -d' ' -f1 "$TMP/volume-hashes-after" | sort > "$TMP/hash-after-only"
 cmp -s "$TMP/hash-before-only" "$TMP/hash-after-only" || fail "attachment SHA-256 mismatch after restore"
@@ -119,6 +125,7 @@ for _ in $(seq 1 60); do docker exec "$PG_RESTORE" pg_isready -U postgres >/dev/
 docker exec -i "$PG_RESTORE" psql -U postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE dr_restored' >/dev/null
 cat "$TMP/restored.dump" | docker exec -i "$PG_RESTORE" pg_restore -U postgres -d dr_restored --exit-on-error
 docker exec "$PG_RESTORE" psql -U postgres -d dr_restored -Atc "SELECT id || ':' || payload FROM attachment_fixture ORDER BY id" > "$TMP/db-after.txt"
+printf 'DR_ACCEPTANCE_DB_SHA256_AFTER ' && sha256sum "$TMP/db-after.txt"
 printf 'a:attachment-alpha\nb:attachment-beta\n' > "$TMP/db-expected.txt"
 # The query output contains the exact fixture records; reject missing/orphan rows.
 [ "$(wc -l < "$TMP/db-after.txt")" -eq 2 ] || fail "restored database row count mismatch"
