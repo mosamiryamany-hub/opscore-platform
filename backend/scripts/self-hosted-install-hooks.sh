@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # Loaded by install.sh after compose(), fail(), log(), validate_env() and health_gate().
 
+maintenance_lock() {
+  local LOCK_FILE="/run/lock/opscore-maintenance.lock"
+  mkdir -p "$(dirname "$LOCK_FILE")"
+  [ ! -L "$LOCK_FILE" ] || fail "maintenance lock path is a symlink"
+  exec 8>"$LOCK_FILE"
+  flock -n 8 || fail "another backup, restore, recovery or wipe operation already owns the maintenance lock"
+}
+
 service_was_running() {
   local SERVICE="$1"
   compose ps --status running --services 2>/dev/null | grep -Fxq "$SERVICE"
@@ -91,6 +99,7 @@ backup_bundle_locked() {
 }
 backup() (
   set -euo pipefail
+  maintenance_lock
   require_docker
   validate_env
   mkdir -p backups
@@ -136,6 +145,7 @@ restore_prior_services() {
 
 recover_restore() (
   set -euo pipefail
+  maintenance_lock
   require_docker
   validate_env
   local INFO PHASE DB STAGE_DB BACKUP_DB PREVIOUS_GENERATION TARGET_GENERATION ACTIVE_GENERATION APP_STATE WORKER_STATE DB_STATE CURRENT_EXISTS STAGE_EXISTS BACKUP_EXISTS
