@@ -3,13 +3,15 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="${OPSCORE_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 STATE_DIR="${OPSC_BACKUP_STATE_DIR:-/var/lib/opscore-backup}"
-LOCK_FILE="${OPSC_BACKUP_LOCK_FILE:-/run/lock/opscore-backup.lock}"
+LOCK_FILE="${OPSC_BACKUP_LOCK_FILE:-/run/lock/opscore-backup-schedule.lock}"
 fail() { printf '[opscore-backup-schedule:FAIL] %s\n' "$*" >&2; exit 1; }
 command -v flock >/dev/null 2>&1 || fail "flock is required (util-linux)"
 command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is required"
 [ -d "$ROOT" ] || fail "OPSCORE_ROOT does not exist"
 [ -x "$ROOT/install.sh" ] || fail "install.sh is missing or not executable"
 mkdir -p "$STATE_DIR" "$(dirname "$LOCK_FILE")"
+[ ! -L "$STATE_DIR" ] || fail "state directory is a symlink"
+[ ! -L "$LOCK_FILE" ] || fail "scheduler lock path is a symlink"
 chmod 700 "$STATE_DIR"
 umask 077
 exec 9>"$LOCK_FILE"
