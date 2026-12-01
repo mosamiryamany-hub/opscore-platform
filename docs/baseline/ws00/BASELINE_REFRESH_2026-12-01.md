@@ -1262,3 +1262,10 @@ Only Section 1 item #3 is CLOSED. Section 1 remains IN PROGRESS; no later sectio
 The initial branch search snapshot counted 573 refs. The checked-in full branch CSV and a fresh seven-page branch search now agree on **575 unique branch refs**; prefix count `docs/` is 51 (not 49). The CSV records each branch name, head SHA, protected flag and open-PR association. It does not record last-commit timestamps, so branch inactivity/freshness review remains incomplete.
 
 The CSV now includes PR #603's current head `4de587ef049e6edeb7d2f0dafa51335c4c29c89e` and the PR #602 association on its branch ref `1425cedb2c92bad1debdd287d17329442b6805e7`. PR #602 metadata still reports older head `d269b803...` and only two changed files; this mismatch remains an explicit blocker to treating that PR as synchronized.
+
+
+## Latest open-PR count correction — 2026-12-01
+
+A fresh GitHub API query now returns **37 open PRs**. PR #602 has been closed unmerged as a duplicate documentation snapshot; its branch ref remains in the branch inventory but is no longer associated with an open PR. PR #594 was also closed unmerged. PR #603 remains the current Draft Section 1 evidence package. The earlier 38- and 39-PR tables are historical snapshots and must not be used as the current open count.
+
+Current PR #601 head is `7587cc2a0ad95e21b6745186d1924477f6852dfd` (10 ahead / 0 behind). This head adds the read-only unsigned release-inventory preview workflow with exact-head SBOM/license regeneration. Its latest-head OpsCore CI, Android Preview and release-inventory preview workflows are queued; Vercel is pending. The successful d78d4c0 parent-head results do not certify this latest head.
