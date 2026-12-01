@@ -460,7 +460,7 @@ This was a legitimate release gate, not a false positive. The fix PR was extende
 - `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`
 
 The regenerated files were reconciled against both committed lockfiles:
-- CycloneDX 1.6; 491 components; 245 dependency edges.
+- CycloneDX 1.6; 491 components; 245 dependency records / 880 dependency edges.
 - Deterministic serial: `urn:uuid:7f667b80-3c30-45b8-ac33-6afdbb743ad4`.
 - Exactly one `cross-spawn@7.1.0` SBOM component with the published SHA-512 hash.
 - 491 license inventory records exactly matching the SBOM; 15 expressions; 2 unclassified.
@@ -486,7 +486,7 @@ On intermediate code head `38ccaff860333247c731f2c5770c1f5af1059509`:
 - Android Preview `46603912376` completed the APK build and upload; artifact `15464379106`, SHA-256 `2cd30a81396f92588e22926bb02d15c496ef2a3128c0f9e301601e05017b1dd4`.
 - Vercel source-verify `46603912236` FAILED specifically at `Verify CycloneDX SBOM against current package manifests and lockfiles`, because the SBOM on that intermediate head still contained the old `cross-spawn@7.0.6`.
 
-The PR then regenerated the SBOM and third-party inventory in later commits, culminating at `0a6763b5...`. The current SBOM contains 491 components / 245 dependency edges, one `cross-spawn@7.1.0` component with the SHA-512 digest corresponding to the lockfile integrity, and the inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. The generation summary file is unchanged because it already reports 491 components and 245 edges.
+The PR then regenerated the SBOM and third-party inventory in later commits, culminating at `0a6763b5...`. The current SBOM contains 491 components / 245 dependency records / 880 dependency edges, one `cross-spawn@7.1.0` component with the SHA-512 digest corresponding to the lockfile integrity, and the inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. The generation summary file is unchanged because it already reports 491 components and 245 edges.
 
 **Latest-head verification is still outstanding:** the only checks currently observed on `0a6763b5...` are CodeQL dynamic checks; the full OpsCore CI and Vercel source-verify have not yet rerun on this latest head. Therefore Section 1 item #7 is promoted only from OPEN to **PARTIAL**, not CLOSED. PR #595 remains Draft and unmerged.
 
@@ -771,3 +771,17 @@ OpsCore CI verify job `142495253027` completed SUCCESS on the exact PR #598 head
 - custom gate verdict: `MOBILE_AUDIT_GATE {"verdict":"PASS","fullTree":{"accepted":0,"unaccepted":0},"productionTree":{"accepted":0,"unaccepted":0}}`.
 
 This is the first exact-head evidence that the mobile audit blocker is cleared in CI on the candidate branch. It is not yet a complete PR acceptance: Vercel source SBOM verification, Android Preview, isolated PostgreSQL HTTP/RLS acceptance and independent review remain pending at the last poll. Item #7 remains PARTIAL, not CLOSED.
+
+
+## 28. Independent SBOM / lockfile reconciliation for PR #598
+
+A read-only comparison was run against the exact PR #598 head `de546669842a84cdccd4ba27789895b64acc6c39`:
+- Backend + mobile lockfiles contain 489 unique package name/version pairs.
+- CycloneDX contains 491 unique components: those 489 lockfile packages plus the two project roots `opscore-mobile@0.1.16` and `opscore-starter@0.11.62`.
+- **Missing lockfile packages in SBOM: 0. Unexpected SBOM packages: 0.**
+- CycloneDX has 245 dependency records and 880 dependency edges (not 245 edges).
+- License inventory has 491 records, 15 distinct license expressions, and 2 unclassified/none records.
+- The SBOM blob SHA equals the inventory's recorded `gitBlobSha`.
+- The cross-spawn lockfile SRI, when decoded from base64, exactly matches the SHA-512 hex recorded in the CycloneDX component.
+
+This is a successful static artifact reconciliation. It is not a substitute for exact-head CI, `npm ci`, both audit scopes, or Android build acceptance. PR #598 remains Draft.
