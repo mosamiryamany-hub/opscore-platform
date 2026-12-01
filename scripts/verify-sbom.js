@@ -56,6 +56,15 @@ if (fs.existsSync(inventoryPath)) {
   // The authoritative content binding is the SHA of the actual working-tree
   // SBOM, which may have been regenerated during a PR preview job.
   check('license inventory source commit SHA is present', /^[a-f0-9]{40}$/.test(sourceCommit), sourceCommit || 'missing');
+  const expectedSourceCommit = String(process.env.CI_COMMIT_SHA || '').trim().toLowerCase();
+  if (expectedSourceCommit) {
+    check('license inventory source commit matches exact CI checkout', sourceCommit === expectedSourceCommit, expectedSourceCommit);
+  }
+  check('license inventory source path matches SBOM', inventory.source?.path === sbomRelative, inventory.source?.path || 'missing');
+  check('license inventory source format matches SBOM',
+    inventory.source?.format === bom.bomFormat && inventory.source?.specVersion === bom.specVersion);
+  check('license inventory source component count matches SBOM',
+    inventory.source?.components === (bom.components || []).length);
   check('license inventory binds to generated working-tree SBOM blob',
     Boolean(workingTreeBlob) && workingTreeBlob === inventory.source?.gitBlobSha,
     inventory.source?.gitBlobSha || 'missing');
