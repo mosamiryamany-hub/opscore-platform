@@ -490,3 +490,19 @@ The PR then regenerated the SBOM and third-party inventory in later commits, cul
 
 **Latest-head verification is still outstanding:** the only checks currently observed on `0a6763b5...` are CodeQL dynamic checks; the full OpsCore CI and Vercel source-verify have not yet rerun on this latest head. Therefore Section 1 item #7 is promoted only from OPEN to **PARTIAL**, not CLOSED. PR #595 remains Draft and unmerged.
 
+
+
+## 24. Cross-spawn security remediation work started
+
+A separate, isolated remediation PR has been created:
+- PR #596 — `fix(mobile): remediate cross-spawn GHSA-ghv9-86vm-4v8m`
+- Branch: `security/fix-cross-spawn-ghsa-20261201`
+- Base: current `main` `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`
+- Head: `836d8ab5ccb54d1081ae9587e866950d51d87829`
+- Only two files changed: `mobile/package.json` and `mobile/package-lock.json`.
+
+The package override pins `cross-spawn@7.1.0`; the one lockfile entry now points to the official npm tarball and carries the SRI hash independently found in other published npm lockfiles. Both existing parent semver ranges (`^7.0.6`) accept 7.1.0. No audit allowlist was changed.
+
+**Important verification boundary:** PR #596 CI run `46604795732` has started. At the last poll, `verify` and isolated PostgreSQL acceptance were still in progress, while the self-hosted compose job was skipped. There is no completed evidence yet that `npm ci` accepts the new lockfile or that the custom full/production audit gate passes. PR #596 remains Draft and must not be merged before exact-head results and independent review.
+
+The working ledger now records item #7 as PARTIAL (remediation branch and exact-head CI started), not CLOSED. Counts: CLOSED 3, PARTIAL 26, OPEN 146, BLOCKED 67. The historical main ledger remains unchanged.
