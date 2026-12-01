@@ -533,3 +533,64 @@ Correction to the previous SBOM note: `docs/sbom/SBOM_GENERATION_RESULT.json` is
 PR #597's separate npm regeneration workflow completed successfully with Node 22.23.4/npm 10.9.9, verified every resolved `cross-spawn` entry is 7.1.0, and committed a lockfile byte-identical to PR #598. PR #597 was closed as duplicate. PR #596 was also closed after its package and lockfile were proven byte-identical. PR #595 was closed as superseded by #598.
 
 At the latest poll, #598's verify and PostgreSQL acceptance jobs were not complete; Android Preview was queued. Keep the dependency item PARTIAL, and keep #598 Draft until exact-head checks and independent review complete.
+
+
+## 27. Complete ancestry inventory — all 40 open PRs
+
+All 40 open PRs returned by GitHub at this snapshot were compared against current `main` `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. The ahead/behind values below describe each PR head against current main; for stacked PRs, they include inherited history and are **not** the PR's unique change count.
+
+| PR | PR base branch | Relation to current main | Ahead | Behind | Merge base |
+|---:|---|---|---:|---:|---|
+| #598 | `main` | ahead | 6 | 0 | `c9b3a5cc...` |
+| #594 | `main` | ahead | 22 | 0 | `c9b3a5cc...` |
+| #593 | `feat/self-hosted-paired-offhost-backup-20261130` | ahead | 202 | 0 | `c9b3a5cc...` |
+| #592 | `main` | ahead | 1 | 0 | `c9b3a5cc...` |
+| #591 | `main` | ahead | 1 | 0 | `c9b3a5cc...` |
+| #590 | `main` | ahead | 1 | 0 | `c9b3a5cc...` |
+| #589 | `main` | ahead | 1 | 0 | `c9b3a5cc...` |
+| #588 | `main` | ahead | 1 | 0 | `c9b3a5cc...` |
+| #587 | `main` | ahead | 1 | 0 | `c9b3a5cc...` |
+| #586 | `fix/self-hosted-encrypted-atomic-recovery-20261130` | ahead | 140 | 0 | `c9b3a5cc...` |
+| #585 | `main` | ahead | 32 | 0 | `c9b3a5cc...` |
+| #584 | `main` | ahead | 2 | 0 | `c9b3a5cc...` |
+| #583 | `main` | diverged | 3 | 1 | `dae046f7...` |
+| #582 | `main` | diverged | 1 | 1 | `dae046f7...` |
+| #581 | `main` | ahead | 67 | 0 | `c9b3a5cc...` |
+| #579 | `main` | diverged | 4 | 1 | `dae046f7...` |
+| #571 | `main` | diverged | 1 | 7 | `54023cd9...` |
+| #570 | `main` | diverged | 1 | 7 | `54023cd9...` |
+| #569 | `main` | diverged | 1 | 7 | `54023cd9...` |
+| #568 | `main` | diverged | 5 | 7 | `54023cd9...` |
+| #567 | `main` | diverged | 109 | 7 | `54023cd9...` |
+| #566 | `main` | diverged | 100 | 7 | `54023cd9...` |
+| #563 | `main` | diverged | 2 | 7 | `54023cd9...` |
+| #562 | `main` | diverged | 7 | 12 | `60a72d7c...` |
+| #553 | `main` | diverged | 11 | 24 | `33b745ba...` |
+| #550 | `main` | diverged | 28 | 24 | `33b745ba...` |
+| #528 | `feat/turnkey-buyer-delivery-20261127` | diverged | 81 | 38 | `f68ec555...` |
+| #522 | `main` | diverged | 13 | 2 | `ddc9559b...` |
+| #513 | `test/dispatcher-map-postgres-browser-e2e-20261127` | diverged | 192 | 41 | `3cc84f92...` |
+| #510 | `main` | diverged | 187 | 41 | `3cc84f92...` |
+| #509 | `fix/dispatcher-map-init-order-20261127` | diverged | 187 | 41 | `3cc84f92...` |
+| #508 | `feat/gis-signed-rls-query-contract-20261127` | diverged | 106 | 41 | `3cc84f92...` |
+| #505 | `feat/postgis-tenant-spatial-schema-20261127` | diverged | 87 | 41 | `3cc84f92...` |
+| #503 | `test/twin-browser-rtl-responsive-20261127` | diverged | 77 | 41 | `3cc84f92...` |
+| #499 | `feat/digital-twin-gis-command-suite-20261127` | diverged | 68 | 41 | `3cc84f92...` |
+| #498 | `feat/self-hosted-open-source-stack-20261127` | diverged | 55 | 41 | `3cc84f92...` |
+| #497 | `main` | diverged | 90 | 34 | `4df283b4...` |
+| #496 | `main` | diverged | 22 | 41 | `3cc84f92...` |
+| #494 | `feat/ops-control-rooms-agent-workspace-v1-2026-11-27` | diverged | 69 | 41 | `3cc84f92...` |
+| #491 | `main` | diverged | 28 | 2 | `ddc9559b...` |
+
+### Ancestry conclusions
+
+- 13 PR heads are clean descendants of current main in this comparison: #598, #594, #593, #592, #591, #590, #589, #588, #587, #586, #585, #584 and #581. Clean ancestry does not imply green checks or approval.
+- The backup chain is stacked: #581 → #586 → #593. Their 67 / 140 / 202 ahead counts are cumulative, not independent deltas. #585 is a separate S3 adapter branch (32 ahead) and shares adapter surface with #586.
+- The GIS/Digital Twin family is based on old main `3cc84f92...` and is 41 commits behind current main. #509 and #510 have the same head SHA `d7b855cd...`; #510 is validation-only, while #509 is stacked on #508. #498 → #499 → #503 → #505 → #508 → #509/#510 → #513 is not ready for wholesale merge.
+- #496 and #497 are broad, diverged buyer/self-hosted branches; #528 is stacked on #497. None should be merged as a single undivided change.
+- #569/#570/#571 share stale base `54023cd9...` and are each 1 ahead / 7 behind; #568, #566, #567 and #563 share that same stale ancestry family. #562 has a different older base `60a72d7...` and is 7 ahead / 12 behind.
+- #550/#553 share old base `33b745ba...`; #491/#522 share base `ddc9559b...`; #579/#582/#583 derive from `dae046f...`. These require current-main reconciliation.
+- The Dependabot PRs #587–#592 are each one commit ahead of current main, but each remains independently subject to its own test, audit and compatibility gates.
+- PR #598 is the new mobile security + SBOM remediation candidate. Its CI has been queued on the current head; the earlier code-only head passed the mobile gate but failed Vercel SBOM verification before the SBOM was regenerated.
+
+This completes the **ancestry measurement** part of Section 1 item #2. It does not complete item #2: full check/review evidence for every PR, unique-diff analysis for stacked PRs, and independent canonical/duplicate decisions remain outstanding.
