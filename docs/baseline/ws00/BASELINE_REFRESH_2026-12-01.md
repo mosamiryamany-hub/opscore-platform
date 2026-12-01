@@ -1269,3 +1269,16 @@ The CSV now includes PR #603's current head `4de587ef049e6edeb7d2f0dafa51335c4c2
 A fresh GitHub API query now returns **37 open PRs**. PR #602 has been closed unmerged as a duplicate documentation snapshot; its branch ref remains in the branch inventory but is no longer associated with an open PR. PR #594 was also closed unmerged. PR #603 remains the current Draft Section 1 evidence package. The earlier 38- and 39-PR tables are historical snapshots and must not be used as the current open count.
 
 Current PR #601 head is `7587cc2a0ad95e21b6745186d1924477f6852dfd` (10 ahead / 0 behind). This head adds the read-only unsigned release-inventory preview workflow with exact-head SBOM/license regeneration. Its latest-head OpsCore CI, Android Preview and release-inventory preview workflows are queued; Vercel is pending. The successful d78d4c0 parent-head results do not certify this latest head.
+
+
+## PR #601 latest head — `e9af2f452f10a6052a19835401b62327661ad531`
+
+The combined security PR is now 11 commits ahead / 0 behind main, with 8 changed files. The latest workflow change adds `npm audit --omit=dev` for backend runtime dependencies and includes its JSON report in the unsigned inventory preview artifact. The workflow remains read-only: `pull_request`, `contents: read`, exact-head checkout, no persisted credentials, no secrets or signing keys, and no release publishing.
+
+Latest-head run IDs:
+- OpsCore CI `46608819592`: QUEUED.
+- Android Preview `46608819605`: QUEUED.
+- Vercel `46608819657`: PENDING.
+- Release inventory preview `46608819589`: PENDING.
+
+The earlier `d78d4c0...` parent head passed OpsCore verify, CodeQL, both PostgreSQL 18 acceptance gates and Vercel source/deploy-bound PostgreSQL acceptance; Android Preview succeeded. Those parent-head results do not certify the current `e9af2f4...` head. No latest-head PASS is claimed.
