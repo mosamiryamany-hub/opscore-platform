@@ -162,7 +162,7 @@ jobs:
           const statement = JSON.parse(fs.readFileSync(path.join(root, 'docs/release/COMMERCIAL_RELEASE_STATEMENT.json'), 'utf8'));
           const external = JSON.parse(fs.readFileSync(process.env.EXTERNAL_STATEMENT, 'utf8'));
           const sumsText = fs.readFileSync(path.join(root, 'INTEGRATED_SHA256SUMS.txt'), 'utf8').trim();
-          const sums = sumsText ? sumsText.split(/\\r?\\n/) : [];
+          const sums = sumsText ? sumsText.split(/\r?\n/) : [];
           if (!Array.isArray(manifest.files) || manifest.files.length === 0) throw new Error('PREVIEW_INTEGRATED_MANIFEST_EMPTY');
           if (!Array.isArray(manifest.integrityExclusions) ||
               !manifest.integrityExclusions.includes('INTEGRATED_PACKAGE_MANIFEST.json') ||
