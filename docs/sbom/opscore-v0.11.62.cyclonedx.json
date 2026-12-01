@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:4a7018db-2425-4de5-a863-09ae5fe4b216",
+  "serialNumber": "urn:uuid:f32185a8-4481-4cd9-9d26-548c122421ed",
   "version": 1,
   "metadata": {
     "tools": [
@@ -17272,10 +17272,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/ws@7.5.13",
+      "bom-ref": "pkg:npm/ws@7.5.14",
       "name": "ws",
-      "version": "7.5.13",
-      "purl": "pkg:npm/ws@7.5.13",
+      "version": "7.5.14",
+      "purl": "pkg:npm/ws@7.5.14",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -17296,13 +17296,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "aec288eb10c11557f8affc7c5f20a118ad38411fd71eba31b3f8d47285afb4464cf133d4fd7fee218f41d42b12cd8c2cf5925bffa6db06eedd3e1156d34080a0"
+          "content": "bbd3a2da743c4999d35007fab292cb285e53caaa06dcd6dbadde1a8ba4a3a383f6e1bc9c0dec2142ab4d3088386c5a67a47fd30f8aa4e08b805614f41c822aba"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ws/-/ws-7.5.13.tgz"
+          "url": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz"
         }
       ]
     },
@@ -18186,7 +18186,7 @@
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/toqr@0.1.1",
         "pkg:npm/wrap-ansi@7.0.0",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -18524,7 +18524,7 @@
         "pkg:npm/nullthrows@1.1.1",
         "pkg:npm/open@8.4.2",
         "pkg:npm/serve-static@1.16.3",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -19271,7 +19271,7 @@
         "pkg:npm/serialize-error@2.1.0",
         "pkg:npm/source-map@0.5.7",
         "pkg:npm/throat@5.0.0",
-        "pkg:npm/ws@7.5.13",
+        "pkg:npm/ws@7.5.14",
         "pkg:npm/yargs@17.7.3"
       ]
     },
@@ -19478,7 +19478,7 @@
       "ref": "pkg:npm/react-devtools-core@6.1.5",
       "dependsOn": [
         "pkg:npm/shell-quote@1.12.0",
-        "pkg:npm/ws@7.5.13"
+        "pkg:npm/ws@7.5.14"
       ]
     },
     {
@@ -19530,7 +19530,7 @@
         "pkg:npm/stacktrace-parser@0.1.11",
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/whatwg-fetch@3.6.20",
-        "pkg:npm/ws@7.5.13",
+        "pkg:npm/ws@7.5.14",
         "pkg:npm/yargs@17.7.3"
       ]
     },
