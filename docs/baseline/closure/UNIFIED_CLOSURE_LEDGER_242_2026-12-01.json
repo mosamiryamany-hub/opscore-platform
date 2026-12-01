@@ -49,7 +49,7 @@
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "PARTIAL",
-      "evidence": "PITR branch family #562/#563 source-compared. Both single-slot sequential, 9 checks pass/5 skipped, no reviews, no Production probe. #562 has stronger per-clone pre-delete identity/catalog/RLS/full-manifest validation; #563 has clearer per-branch cleanup evidence, explicit peak temporary branches=1 and recovery-only timing. No canonical winner: consolidate both strengths and add test for delete returning FAIL (not throwing) before acceptance. No production branch was created."
+      "evidence": "PITR branch family #562/#563 source-compared. Both single-slot sequential, 9 checks pass/5 skipped, no reviews, no Production probe. #562 has stronger per-clone pre-delete identity/catalog/RLS/full-manifest validation; #563 has clearer per-branch cleanup evidence, explicit peak temporary branches=1 and recovery-only timing. No canonical winner: consolidate both strengths and add test for delete returning FAIL (not throwing) before acceptance. No production branch was created. Accessibility family #522/#568 is complementary: #522 supplies Playwright+axe WCAG/RTL/responsive workflow; #568 adds keyboard skip-link, accessible-name and contrast policy tests. Shared four UI files differ; consolidate #522 as nearer-main workflow base and port #568 policies into the exact executed browser script. Both have successful checks but no reviews; no canonical merged branch yet."
     },
     {
       "id": 7,
