@@ -417,6 +417,7 @@ async function parsePlainBundle(plainFile, maximumBytes = DEFAULT_MAX_TOTAL_BYTE
     }
     const seen = new Set();
     let totalFilesBytes = 0;
+    let fileEntryCount = 0;
     for (const entry of header.files.entries) {
       const rel = safeRelativePath(entry.path);
       if (seen.has(rel)) fail('BACKUP_BUNDLE_DUPLICATE_PATH');
@@ -424,6 +425,7 @@ async function parsePlainBundle(plainFile, maximumBytes = DEFAULT_MAX_TOTAL_BYTE
       if (entry.type === 'directory') {
         if (entry.bytes !== 0) fail('BACKUP_BUNDLE_DIRECTORY_SIZE_INVALID');
       } else if (entry.type === 'file') {
+        fileEntryCount += 1;
         if (!Number.isSafeInteger(entry.bytes) || entry.bytes < 0 ||
             !/^[a-f0-9]{64}$/.test(entry.sha256 || '')) fail('BACKUP_BUNDLE_FILE_ENTRY_INVALID');
         totalFilesBytes += entry.bytes;
@@ -431,6 +433,9 @@ async function parsePlainBundle(plainFile, maximumBytes = DEFAULT_MAX_TOTAL_BYTE
       } else fail('BACKUP_BUNDLE_ENTRY_TYPE_INVALID');
     }
     if (totalFilesBytes !== header.files.totalBytes) fail('BACKUP_BUNDLE_TOTAL_SIZE_MISMATCH');
+    // A paired bundle is database + attachments. Zero file entries means the
+    // attachment half is missing; never stage, journal or switch such a bundle.
+    if (fileEntryCount < 1) fail('BACKUP_BUNDLE_ATTACHMENTS_EMPTY');
     const totalPayloadBytes = header.database.bytes + totalFilesBytes;
     if (!Number.isSafeInteger(totalPayloadBytes) || totalPayloadBytes > maximumBytes) {
       fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
@@ -512,6 +517,48 @@ async function syncTreeDirectories(directory) {
   const handle = await fs.promises.open(directory, 'r');
   try { await handle.sync(); } finally { await handle.close(); }
 }
+// Pack-side policy: a paired bundle is database + attachments. Producing a
+// database-only artifact is refused at the source so no such bundle can exist.
+function assertAttachmentPresence(entries) {
+  const list = Array.isArray(entries) ? entries : [];
+  if (!list.some(entry => entry && entry.type === 'file')) fail('ATTACHMENT_ARCHIVE_MISSING');
+  return list.length;
+}
+function countStagedFiles(directory) {
+  let files = 0;
+  const stack = [directory];
+  while (stack.length) {
+    const current = stack.pop();
+    let entries;
+    try { entries = fs.readdirSync(current, { withFileTypes: true }); }
+    catch { fail('ATTACHMENT_VOLUME_UNVERIFIED'); }
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) fail('BACKUP_RESTORE_STAGED_SYMLINK_REJECTED');
+      if (entry.isDirectory()) stack.push(path.join(current, entry.name));
+      else if (entry.isFile()) files += 1;
+    }
+  }
+  return files;
+}
+// #564 guard chain, renamed for the encrypted paired path:
+//   ATTACHMENT_ARCHIVE_MISSING   - the bundle/staging carries no attachment files
+//   ATTACHMENT_VOLUME_UNVERIFIED - the staged generation is unreadable or not a directory
+// ATTACHMENT_RESTORE_FAILED lives in the installer hook that wraps this verifier.
+function verifyStagedAttachments(root = storage.rootPath()) {
+  const journal = storage.readJournal(root);
+  if (!journal || journal.phase !== 'PREPARED') fail('SELF_HOSTED_RESTORE_NOT_PREPARED');
+  const generation = path.join(root, '.opscore', journal.targetGeneration);
+  let stat;
+  try { stat = fs.statSync(generation); } catch { fail('ATTACHMENT_VOLUME_UNVERIFIED'); }
+  if (!stat.isDirectory()) fail('ATTACHMENT_VOLUME_UNVERIFIED');
+  const attachmentFiles = countStagedFiles(generation);
+  if (attachmentFiles < 1) fail('ATTACHMENT_ARCHIVE_MISSING');
+  return { status: 'PASS', phase: 'PREPARED', stagedGeneration: journal.targetGeneration, attachmentFiles };
+}
+function attachmentsVerify(env = process.env) {
+  const root = path.resolve(env.OPSC_FILES_VOLUME_ROOT || '/var/lib/opscore/files');
+  process.stdout.write(JSON.stringify(verifyStagedAttachments(root)) + '\n');
+}
 async function stageFilesFromPlain(plainFile, parsed, root, recoveryMetadata) {
   const staging = storage.createStagingGeneration(root);
   let offset = parsed.dataOffset + parsed.header.database.bytes;
@@ -576,6 +623,7 @@ async function pack(databaseInput, outputFile, env = process.env) {
     if (database.bytes < 1) fail('BACKUP_DUMP_EMPTY');
     if (database.bytes > maximumBytes) fail('BACKUP_DATABASE_SIZE_LIMIT_EXCEEDED');
     const fileSnapshot = await walkFiles(filesRoot, maximumBytes - database.bytes);
+    assertAttachmentPresence(fileSnapshot.entries);
     const totalPayloadBytes = database.bytes + fileSnapshot.totalBytes;
     if (!Number.isSafeInteger(totalPayloadBytes) || totalPayloadBytes > maximumBytes) {
       fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
@@ -673,10 +721,14 @@ async function unpack(env = process.env) {
     await workspace.cleanup();
   }
 }
-function main(argv = process.argv.slice(2)) {
+// main must always return a Promise: sync command paths (attachments-verify)
+// previously returned undefined and crashed `main().catch` with a TypeError
+// exactly when verification SUCCEEDED (latent until run 46666211304).
+async function main(argv = process.argv.slice(2)) {
   const command = argv[0];
   if (command === 'pack') return pack(argv[1] || '-', argv[2] || '-', process.env);
   if (command === 'unpack') return unpack(process.env);
+  if (command === 'attachments-verify') return attachmentsVerify(process.env);
   fail('SELF_HOSTED_BUNDLE_COMMAND_INVALID');
 }
 if (require.main === module) {
@@ -688,6 +740,7 @@ if (require.main === module) {
 module.exports = {
   ENCRYPTED_MAGIC, PLAINTEXT_MAGIC, DEFAULT_MAX_TOTAL_BYTES, HARD_MAX_TOTAL_BYTES,
   readKey, resolveMaxTotalBytes, safeRelativePath, walkFiles, sha256File, copyFileLimited, writeLimitedStream,
-  parsePlainBundle, pack, unpack, encryptPlaintext, decryptBundle,
+  parsePlainBundle, pack, unpack, encryptPlaintext, decryptBundle, verifyStagedAttachments, attachmentsVerify,
+  assertAttachmentPresence,
   createWorkspace, cleanupOrphanedWorkspaces
 };

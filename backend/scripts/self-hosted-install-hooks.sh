@@ -345,6 +345,16 @@ restore() (
     fail "RESTORE_STAGING_VALIDATION_FAILED: staging database could not be queried"
   fi
 
+  # Paired-attachment contract (#564): the staged attachment generation must be
+  # verified before the database is renamed. ATTACHMENT_ARCHIVE_MISSING and
+  # ATTACHMENT_VOLUME_UNVERIFIED come from the verifier; this hook fails closed
+  # with ATTACHMENT_RESTORE_FAILED so a database-only restore can never proceed.
+  if ! compose run --rm --no-deps -T backup-tools \
+       node scripts/self-hosted-backup-bundle.js attachments-verify >/dev/null; then
+    fail "ATTACHMENT_RESTORE_FAILED: staged attachment generation was not verified before the database switch"
+  fi
+  log "ATTACHMENT_GENERATION_VERIFIED"
+
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
     -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
   compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \

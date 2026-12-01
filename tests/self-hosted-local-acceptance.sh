@@ -82,6 +82,13 @@ echo "[acceptance] create pre-backup sentinel"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "CREATE TABLE public.local_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.local_acceptance_probe VALUES (1, 'before-backup');" >/dev/null
 
+echo "[acceptance] seed one real attachment so the paired bundle carries its file component"
+# Paired-bundle policy refuses a database-only artifact at pack time
+# (ATTACHMENT_ARCHIVE_MISSING). A fresh install legitimately has an empty
+# attachment generation, so the fixture must create the first attachment
+# BEFORE the first backup, not after it.
+"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "sentinel-before-recreate" > /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt'
+
 echo "[acceptance] create and verify backup"
 ./../install.sh --backup
 BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
