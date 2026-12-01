@@ -343,7 +343,7 @@ async function main() {
       '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
       '--username', postgres.pgEnv.PGUSER, '--dbname', restoreDatabase,
       '--no-psqlrc', '--tuples-only', '--no-align',
-      '--command', "SELECT string_agg(id::text || ':' || payload, ',' ORDER BY id) || '|' || floor(extract(epoch from max(committed_at)))::bigint::text || '|' || count(*) FILTER (WHERE payload='after-snapshot')::text FROM public.offhost_recovery_probe;"
+      '--command', "SELECT string_agg(id::text || ':' || payload, ',' ORDER BY id) || '|' || floor(extract(epoch from max(committed_at)) * 1000)::bigint::text || '|' || count(*) FILTER (WHERE payload='after-snapshot')::text FROM public.offhost_recovery_probe;"
     ], postgres.pgEnv).trim();
     const [restoredRows, restoredFrontierRaw, postSnapshotRowsRaw] = restoredProbe.split('|');
     assert.equal(restoredRows, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
