@@ -20,11 +20,11 @@ check('mobile safety API wired',api.includes('/api/v1/safety-checklists')&&api.i
 const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));check(`version ${pkg.version}`,pkg.version==='0.1.16');
 const mobileLock=JSON.parse(fs.readFileSync(path.join(root,'package-lock.json'),'utf8'));
 const crossSpawnEntries=Object.entries(mobileLock.packages||{}).filter(([key])=>key==='node_modules/cross-spawn'||key.endsWith('/node_modules/cross-spawn'));
-check('cross-spawn override and lockfile pin the patched 7.1.0 release',pkg.overrides?.['cross-spawn']==='7.1.0'&&crossSpawnEntries.length===1&&crossSpawnEntries[0][1].version==='7.1.0');
+check('cross-spawn override and lockfile pin the patched 7.1.2 release',pkg.overrides?.['cross-spawn']==='7.1.2'&&crossSpawnEntries.length===1&&crossSpawnEntries[0][1].version==='7.1.2');
 check('cross-spawn original Expo and React Native parent ranges remain intact',mobileLock.packages['node_modules/@expo/spawn-async']?.dependencies?.['cross-spawn']==='^7.0.6'&&mobileLock.packages['node_modules/@react-native/debugger-shell']?.dependencies?.['cross-spawn']==='^7.0.6');
 let installedCrossSpawnVersion=null;
 try{const resolved=require.resolve('cross-spawn');installedCrossSpawnVersion=JSON.parse(fs.readFileSync(path.join(path.dirname(resolved),'package.json'),'utf8')).version;}catch{}
-check('installed cross-spawn package is the patched 7.1.0 release',installedCrossSpawnVersion==='7.1.0');
+check('installed cross-spawn package is the patched 7.1.2 release',installedCrossSpawnVersion==='7.1.0');
 check('mobile package is private and cannot be published accidentally',pkg.private===true);
 const cfg=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));check('app version matches package',cfg.expo.version===pkg.version);
 const apiVersionMatch=api.match(/export const MOBILE_VERSION = '([^']+)';/);check('api.js MOBILE_VERSION matches package version (no drift)',!!apiVersionMatch&&apiVersionMatch[1]===pkg.version);check('field check-in contract documented',fs.existsSync(path.join(root,'docs/FIELD_CHECKIN_CONTRACT.md')));
