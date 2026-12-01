@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-12-01",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "8ea41f04098a00f50ef7b87af1624157c2d1ed53",
+    "commit": "50b58923f2fea1bd92d20c3e6178557fb7c41c3c",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "888de736fae32427d45b5e4a8f115665baeef8e0",
+    "gitBlobSha": "37fb315dc0b68ed06ed6aec6d6fe03549f9a679b",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 491
@@ -44,7 +44,7 @@
     "MIT OR CC0-1.0; MIT OR Apache-2.0; BSD-3-Clause OR GPL-2.0": "Alternative license expression; do not treat the alternatives as cumulative obligations or select an alternative without legal review."
   },
   "releaseRestrictions": {
-    "licenseGrant": "NO LICENSE GRANT BY DEFAULT \u2014 ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
+    "licenseGrant": "NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
     "thirdPartyNotice": "NOTICE and upstream license text collection NOT COMPLETE.",
     "commercialClearance": "NOT ESTABLISHED.",
     "externalLegalReview": "NOT PERFORMED.",
@@ -2692,8 +2692,8 @@
     },
     {
       "name": "cross-spawn",
-      "version": "7.0.6",
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "version": "7.1.2",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "licenses": [
         {
           "id": null,
@@ -4447,8 +4447,8 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.5",
-      "purl": "pkg:npm/minimatch@11.0.5",
+      "version": "11.0.10",
+      "purl": "pkg:npm/minimatch@11.0.10",
       "licenses": [
         {
           "id": null,
