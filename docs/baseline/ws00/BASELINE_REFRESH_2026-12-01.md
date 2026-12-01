@@ -469,3 +469,24 @@ The regenerated files were reconciled against both committed lockfiles:
 
 The current PR #595 head is now `0a6763b5eb96abfb9b980d62173a9c51b8a2ac06`. CodeQL checks had started, but the latest-head OpsCore and Vercel verification runs had not yet appeared/completed at the last poll. Therefore the SBOM fix is **reconciled at source level but not yet CI-accepted**. Item #7 and item #10 remain PARTIAL; no closure promotion is made.
 
+
+
+## 24. Section 1 dependency remediation update — PR #595
+
+A separate Draft PR #595 now carries the mobile advisory fix:
+- Branch: `fix/mobile-cross-spawn-7-1-0-20261201`
+- Latest head: `0a6763b5eb96abfb9b980d62173a9c51b8a2ac06`
+- Base: `main` at `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`
+- Actual changed files: `mobile/package.json`, `mobile/package-lock.json`, `docs/sbom/opscore-v0.11.62.cyclonedx.json`, `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`. `docs/sbom/SBOM_GENERATION_RESULT.json` is unchanged from main; the PR description must not count it as a changed file.
+
+### Verified evidence and remaining gap
+
+On intermediate code head `38ccaff860333247c731f2c5770c1f5af1059509`:
+- OpsCore CI `46603912487` completed SUCCESS. Its verify job included successful mobile dependency installation, mobile source/contracts, and the custom full + production dependency audit gate.
+- Android Preview `46603912376` completed the APK build and upload; artifact `15464379106`, SHA-256 `2cd30a81396f92588e22926bb02d15c496ef2a3128c0f9e301601e05017b1dd4`.
+- Vercel source-verify `46603912236` FAILED specifically at `Verify CycloneDX SBOM against current package manifests and lockfiles`, because the SBOM on that intermediate head still contained the old `cross-spawn@7.0.6`.
+
+The PR then regenerated the SBOM and third-party inventory in later commits, culminating at `0a6763b5...`. The current SBOM contains 491 components / 245 dependency edges, one `cross-spawn@7.1.0` component with the SHA-512 digest corresponding to the lockfile integrity, and the inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`. The generation summary file is unchanged because it already reports 491 components and 245 edges.
+
+**Latest-head verification is still outstanding:** the only checks currently observed on `0a6763b5...` are CodeQL dynamic checks; the full OpsCore CI and Vercel source-verify have not yet rerun on this latest head. Therefore Section 1 item #7 is promoted only from OPEN to **PARTIAL**, not CLOSED. PR #595 remains Draft and unmerged.
+
