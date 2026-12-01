@@ -11,7 +11,7 @@ Type=oneshot
 User=root
 EnvironmentFile=/etc/opscore/backup-schedule.env
 Environment=OPSC_BACKUP_STATE_DIR=/var/lib/opscore-backup
-Environment=OPSC_BACKUP_LOCK_FILE=/run/lock/opscore-backup.lock
+Environment=OPSC_BACKUP_LOCK_FILE=/run/lock/opscore-backup-schedule.lock
 StateDirectory=opscore-backup
 StateDirectoryMode=0700
 UMask=0077
