@@ -56,7 +56,7 @@
       "section": 1,
       "title": "Dependency audit full tree",
       "status": "PARTIAL",
-      "evidence": "PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c6c? (actual head de546669842a84cdccd4ba27789895b64acc6c39): OpsCore CI run 46604949057 SUCCESS, including verify and isolated PostgreSQL 18 HTTP/RLS acceptance; Vercel source-verify job 142495254473 SUCCESS, including SBOM/license reconciliation; mobile npm ci installed 479 packages with 0 vulnerabilities; runtime guard confirms installed cross-spawn 7.1.0; full/production audit gates PASS with zero unaccepted findings. Android Preview still IN_PROGRESS; Vercel contract assertion queued; self-hosted compose SKIPPED. PR remains Draft/unmerged; main still 7.0.6."
+      "evidence": "PR #598 exact head de546669842a84cdccd4ba27789895b64acc6c39: OpsCore CI run 46604949057 SUCCESS, including verify and isolated PostgreSQL 18 HTTP/RLS acceptance; Vercel source-verify job 142495254473 SUCCESS, including SBOM/license reconciliation; mobile npm ci installed 479 packages with 0 vulnerabilities; runtime guard confirms installed cross-spawn 7.1.0; full/production audit gates PASS with zero unaccepted findings. Android Preview remains IN_PROGRESS; Vercel contract assertion queued; self-hosted compose SKIPPED. PR remains Draft/unmerged; main still 7.0.6."
     },
     {
       "id": 8,
