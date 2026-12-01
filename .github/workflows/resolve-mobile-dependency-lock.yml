@@ -1,0 +1,66 @@
+name: Resolve mobile dependency lockfile candidate
+
+on:
+  pull_request:
+    paths:
+      - "mobile/package.json"
+      - ".github/workflows/resolve-mobile-dependency-lock.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-lock:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout PR candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pinned Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23.4"
+      - name: Regenerate lockfile from package manifest
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node - <<'NODE'
+          const lock = require('./package-lock.json');
+          const minimatch = lock.packages?.['node_modules/minimatch'];
+          const crossSpawn = lock.packages?.['node_modules/cross-spawn'];
+          if (minimatch?.version !== '11.0.10') throw new Error('MINIMATCH_LOCK_VERSION_MISMATCH');
+          if (crossSpawn?.version !== '7.1.2') throw new Error('CROSS_SPAWN_LOCK_VERSION_MISMATCH');
+          if (!minimatch.integrity || !minimatch.resolved) throw new Error('MINIMATCH_REGISTRY_INTEGRITY_MISSING');
+          if (!crossSpawn.integrity || !crossSpawn.resolved) throw new Error('CROSS_SPAWN_REGISTRY_INTEGRITY_MISSING');
+          console.log(JSON.stringify({
+            minimatch: { version: minimatch.version, resolved: minimatch.resolved, integrity: minimatch.integrity },
+            crossSpawn: { version: crossSpawn.version, resolved: crossSpawn.resolved, integrity: crossSpawn.integrity }
+          }, null, 2));
+          NODE
+      - name: Run production dependency audit
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          set +e
+          npm audit --omit=dev --json > npm-audit-production.json
+          audit_status=$?
+          set -e
+          node - <<'NODE'
+          const audit = require('./npm-audit-production.json');
+          const findings = audit.metadata?.vulnerabilities || {};
+          const summary = { auditStatus: findings.total === 0 ? 'ZERO_FINDINGS' : 'FINDINGS_REMAIN', vulnerabilities: findings };
+          console.log(JSON.stringify(summary, null, 2));
+          if (findings.total !== 0) process.exitCode = 1;
+          NODE
+          test "$audit_status" -eq 0
+      - name: Upload regenerated lock and audit evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-dependency-lock-candidate-${{ github.sha }}
+          path: |
+            mobile/package-lock.json
+            mobile/npm-audit-production.json
+          if-no-files-found: error
+          retention-days: 7
