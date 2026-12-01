@@ -55,6 +55,16 @@ elif grep -q '"offHostBackup":{"status":"NOT_CONFIGURED"' "$LOG_FILE"; then
 else
   OFFHOST_STATUS="NOT_ATTESTED"
 fi
+REQUIRE_OFFHOST="${OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST:-true}"
+case "$REQUIRE_OFFHOST" in
+  true|1|yes)
+    [ "$OFFHOST_STATUS" = "PASS" ] || fail "scheduled backup requires a confirmed off-host upload; configure the real S3 destination or explicitly set OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST=false for local-only operation"
+    ;;
+  false|0|no)
+    [ "$OFFHOST_STATUS" = "PASS" ] || [ "$OFFHOST_STATUS" = "NOT_CONFIGURED_LOCAL_ONLY" ] || fail "off-host status is not attested"
+    ;;
+  *) fail "OPSC_BACKUP_SCHEDULE_REQUIRE_OFFHOST must be an explicit boolean" ;;
+esac
 BACKUP_GAP_SECONDS="unknown"
 if [ -n "$PREVIOUS_SUCCESS" ]; then
   [ "$START_EPOCH" -ge "$PREVIOUS_SUCCESS" ] || fail "system clock moved backwards relative to last successful backup"
