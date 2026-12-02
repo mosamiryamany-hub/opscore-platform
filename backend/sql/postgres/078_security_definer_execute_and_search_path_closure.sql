@@ -35,8 +35,14 @@ BEGIN
     IF current_user NOT IN ('neondb_owner', 'postgres') THEN
       RAISE EXCEPTION 'OPSC_MIGRATOR_ROLE_BOUNDARY_OWNER_REQUIRED';
     END IF;
-    EXECUTE 'ALTER ROLE opscore_migrator NOINHERIT';
-    EXECUTE 'GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE';
+    -- The boundary mutation needs CREATEROLE. Least-privilege deployment owners
+    -- (self-hosted neondb_owner) legitimately lack it; the init script already
+    -- established the same boundary there, and the assertions below still fail
+    -- closed if the effective state does not match the contract.
+    IF (SELECT r.rolsuper OR r.rolcreaterole FROM pg_catalog.pg_roles r WHERE r.rolname = current_user) THEN
+      EXECUTE 'ALTER ROLE opscore_migrator NOINHERIT';
+      EXECUTE 'GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE';
+    END IF;
     IF (SELECT r.rolinherit FROM pg_catalog.pg_roles r WHERE r.rolname = 'opscore_migrator') IS DISTINCT FROM false THEN
       RAISE EXCEPTION 'OPSC_MIGRATOR_ROLE_MUST_NOT_INHERIT';
     END IF;
