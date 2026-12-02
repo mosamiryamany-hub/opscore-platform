@@ -1,0 +1,82 @@
+name: OpsCore container vulnerability scan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/docker/**"
+      - "backend/docker-compose.self-hosted.yml"
+      - "backend/package.json"
+      - "backend/package-lock.json"
+      - ".github/workflows/self-hosted-container-security.yml"
+  push:
+    branches: [main]
+    paths:
+      - "backend/docker/**"
+      - "backend/docker-compose.self-hosted.yml"
+      - "backend/package.json"
+      - "backend/package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container-vulnerability-scan:
+    name: Trivy CRITICAL/HIGH scan (app, PostgreSQL, Caddy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact candidate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+
+      - name: Build application image from the candidate source
+        run: docker build --pull --file backend/docker/Dockerfile --tag opscore-app:security-scan backend
+
+      - name: Build PostgreSQL 18 + PostGIS + pgvector image from the candidate source
+        run: docker build --pull --file backend/docker/postgres/Dockerfile --tag opscore-postgres:security-scan backend/docker/postgres
+
+      - name: Pull the exact Caddy image tag used by self-hosted Compose
+        run: docker pull caddy:2.10.2-alpine
+
+      - name: Scan application image with Trivy v0.77.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: opscore-app:security-scan
+          version: v0.77.0
+          scanners: vuln
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: "false"
+          exit-code: "1"
+          format: table
+          timeout: 15m
+
+      - name: Scan PostgreSQL image with Trivy v0.77.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: opscore-postgres:security-scan
+          version: v0.77.0
+          scanners: vuln
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: "false"
+          exit-code: "1"
+          format: table
+          timeout: 15m
+
+      - name: Scan Caddy image with Trivy v0.77.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: caddy:2.10.2-alpine
+          version: v0.77.0
+          scanners: vuln
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: "false"
+          exit-code: "1"
+          format: table
+          timeout: 15m
