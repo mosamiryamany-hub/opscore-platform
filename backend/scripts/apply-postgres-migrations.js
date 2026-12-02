@@ -510,7 +510,17 @@ async function main(){
     await client.query(unwrapOuterTransaction(migration.content,migration.filename));
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
     await client.query('COMMIT');applied.push({filename:migration.filename,sha256:migration.sha256});
-   }catch(error){try{await client.query('ROLLBACK');}catch(_){}throw new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||error.message));}
+   }catch(error){
+    try{await client.query('ROLLBACK');}catch(_){}
+    // Preserve a bounded SQL diagnostic while redacting accidental URI/password material.
+    const diagnostic=String(error&&error.message||'unknown database error')
+     .replace(/postgres(?:ql)?:\\/\\/[^\\s'"]+/gi,'[redacted-connection-uri]')
+     .replace(/(password\\s*[:=]\\s*)[^\\s,;]+/gi,'$1[redacted]')
+     .slice(0,240);
+    const wrapped=new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||'UNKNOWN'));
+    wrapped.diagnostic=diagnostic;
+    throw wrapped;
+   }
   }
   const post=(await client.query(String.raw`
 WITH runtime_role AS (
@@ -681,6 +691,6 @@ SELECT
  }
 }
 if (require.main === module) {
- main().catch(error=>emit({status:'FAIL',reason:error.message||String(error),note:'Connection values are never emitted; no production fallback is used.'},1));
+ main().catch(error=>emit({status:'FAIL',reason:error.message||String(error),diagnostic:error.diagnostic||undefined,note:'Connection values are never emitted; database diagnostics are bounded and URI/password material is redacted.'},1));
 }
 module.exports = { readMigrations, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
