@@ -31,24 +31,24 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_runtime') THEN
     EXECUTE format(
-      'CREATE ROLE opscore_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD %L',
+      'CREATE ROLE opscore_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NONOBYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.runtime_password')
     );
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_migrator') THEN
     EXECUTE format(
-      'CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD %L',
+      'CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.migrator_password')
     );
   ELSE
     EXECUTE format(
-      'ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD %L',
+      'ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.migrator_password')
     );
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_worker') THEN
     EXECUTE format(
-      'CREATE ROLE opscore_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD %L',
+      'CREATE ROLE opscore_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NONOBYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.worker_password')
     );
   END IF;
