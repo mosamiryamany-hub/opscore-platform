@@ -69,6 +69,10 @@ DECLARE
   classified integer := 0;
   unclassified integer := 0;
 BEGIN
+  -- Every allowlisted function is owned by the dedicated SECURITY DEFINER role.
+  -- REVOKE / ALTER FUNCTION / GRANT below therefore run as that owner, resolved
+  -- at execution time so the migration stays portable across deployments.
+  EXECUTE pg_catalog.format('SET LOCAL ROLE %I', 'opscore_auth_definer');
   FOR fn IN
     SELECT p.oid AS function_oid,
            n.nspname AS schema_name,
