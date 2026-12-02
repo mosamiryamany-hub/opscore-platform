@@ -1,5 +1,5 @@
 {
-  "main": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
+  "main": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "generatedAt": "2026-11-30T12:46:32.324373+00:00",
   "counts": {
     "CLOSED": 2,
@@ -1398,7 +1398,7 @@
     {
       "id": 199,
       "section": 12,
-      "title": "Commit\u2192build\u2192artifact\u2192deploy chain",
+      "title": "Commit→build→artifact→deploy chain",
       "status": "OPEN",
       "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
     },
@@ -1468,7 +1468,7 @@
     {
       "id": 209,
       "section": 13,
-      "title": "Vercel domain\u2194commit binding",
+      "title": "Vercel domain↔commit binding",
       "status": "OPEN",
       "evidence": ""
     },
@@ -1703,5 +1703,8 @@
       "status": "OPEN",
       "evidence": ""
     }
-  ]
+  ],
+  "reboundFrom": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
+  "reboundAt": "2026-12-02",
+  "rebindNote": "Ledger rebased on the current main tree. Item statuses below are the authored verdicts and are NOT upgraded by this rebinding; see the WS-01 per-item evidence table for what was measured and when."
 }
