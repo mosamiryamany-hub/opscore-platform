@@ -1,4 +1,4 @@
-FROM postgis/postgis:18-3.7
+FROM postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf
 
 USER root
 RUN apt-get update \
