@@ -66,7 +66,7 @@ test('resolved services with a clean boundary are accepted (positive fixture)', 
       OPSCORE_MIGRATOR_PASSWORD: 'migratorsecretvalue',
       OPSCORE_WORKER_PASSWORD: 'workersecretvalue'
     },
-    migrate: { OPSC_MIGRATION_DATABASE_URL: 'postgresql://opscore_migrator:migratorsecretvalue@db:5432/opscore' },
+    migrate: { OPSC_MIGRATION_DATABASE_URL: 'postgresql://postgres:superusersecretvalue@db:5432/opscore' },
     app: { OPSC_DATABASE_URL: 'postgresql://opscore_runtime:runtimesecretvalue@db:5432/opscore' },
     'webhook-worker': { DATABASE_URL: 'postgresql://opscore_worker:workersecretvalue@db:5432/opscore' },
     caddy: { OPSCORE_PUBLIC_HOST: 'localhost' }
