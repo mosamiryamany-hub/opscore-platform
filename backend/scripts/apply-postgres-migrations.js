@@ -497,6 +497,13 @@ async function main(){
   if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
   const applied=[];
   for(const migration of plan.pending){
+   // Historical migrations can RESET ROLE back to session_user. Re-enter the
+   // explicit compatibility owner before each migration; migrator is NOINHERIT.
+   if(selfHostedOwnerSwitch){
+    await client.query('SET ROLE neondb_owner');
+    const activeRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+    if(activeRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
+   }
    await client.query('BEGIN');
    try{
     await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
