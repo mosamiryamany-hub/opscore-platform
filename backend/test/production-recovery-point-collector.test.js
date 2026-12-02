@@ -26,16 +26,23 @@ test('collector binds the exact Production deployment, root branch, database, ro
   assert.doesNotMatch(collector, /db_try_fail/);
 });
 
-test('native PITR uses two independent timestamped sibling branches from the exact Production root', () => {
+test('native PITR uses two independent timestamped sibling branches sequentially from the exact Production root', () => {
   assert.match(collector, /parent_timestamp/);
   assert.match(collector, /OPSC_PRODUCTION_PITR_LOOKBACK_SECONDS/);
   assert.match(collector, /createTemporaryBranch\(projectId, reference\.name, parentBranchId, targetTimestampUtc\)/);
   assert.match(collector, /createTemporaryBranch\(projectId, recovery\.name, parentBranchId, targetTimestampUtc\)/);
   assert.match(collector, /const recovery = \{ id: null, name: prefix \+ '-clone', parentBranchId \}/);
+  const referenceCreate = collector.indexOf('createTemporaryBranch(projectId, reference.name');
+  const referenceDelete = collector.indexOf('referenceCleanupResult = await deleteTemporaryBranch(projectId, reference)');
+  const recoveryCreate = collector.indexOf('createTemporaryBranch(projectId, recovery.name');
+  assert.ok(referenceCreate >= 0 && referenceDelete > referenceCreate && recoveryCreate > referenceDelete,
+    'reference branch must be deleted and absence-verified before recovery branch creation');
+  assert.match(collector, /SEQUENTIAL_SINGLE_TEMPORARY_BRANCH/);
+  assert.match(collector, /REFERENCE_TEMPORARY_BRANCH_CLEANUP_NOT_VERIFIED/);
   assert.doesNotMatch(collector, /recovery\.parentBranchId = reference\.id/);
   assert.match(collector, /endpoints: \[\{ type: 'read_write' \}\]/);
   assert.match(collector, /TEMPORARY_BRANCH_IDENTITY_MISMATCH/);
-  assert.match(collector, /branches\.length \+ 2 > limit/);
+  assert.match(collector, /branches\.length \+ 1 > limit/);
   assert.match(collector, /NEON_BRANCH_CAPACITY_INSUFFICIENT/);
 });
 
@@ -51,11 +58,10 @@ test('every physical public table is content-hashed with duplicate-preserving de
   assert.match(collector, /pg_catalog\.to_jsonb\(t\)::text/);
   assert.match(collector, /public\.digest/);
   assert.match(collector, /ORDER BY 1/);
-  assert.match(collector, /const physicalTableNames = referenceCatalog\.tables/);
-  assert.match(collector, /filter\(row => row\.relation_kind === 'r'\)/);
-  assert.match(collector, /for \(let index = 0; index < physicalTableNames\.length; index\+\+\)/);
-  assert.match(collector, /sourceData\.sha256 === restoredData\.sha256/);
-  assert.match(collector, /sourceData\.rowCount === restoredData\.rowCount/);
+  assert.match(collector, /const physicalTables = catalog\.tables\.filter\(row => row\.relation_kind === 'r'\)/);
+  assert.match(collector, /for \(const table of physicalTables\)/);
+  assert.match(collector, /source\.rowCount === restored\.rowCount/);
+  assert.match(collector, /source\.sha256 === restored\.sha256/);
   assert.ok(collector.includes("c.relkind IN ('r','p')"));
   assert.ok(collector.includes('Partitioned parents'));
   assert.ok(collector.includes('physical leaf partitions'));
@@ -93,7 +99,7 @@ test('recovery and PITR evidence are both v2/v4, source-bound, content-bound and
   assert.match(releaseProof, /pitrRlsExceptionsExact/);
 });
 
-test('capacity and probe failure never prune or delete any pre-existing branch', () => {
+test('capacity uses one free branch slot and probe failure never prunes or deletes pre-existing branches', () => {
   assert.match(collector, /NEON_BRANCH_CAPACITY_INSUFFICIENT/);
   assert.match(collector, /Only the two exact branches created by this invocation may be deleted/);
   assert.match(collector, /CLEANUP_TARGET_NOT_EXACT_UNPROTECTED_TEMPORARY_CHILD/);
