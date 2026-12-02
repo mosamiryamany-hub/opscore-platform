@@ -16,7 +16,7 @@ RUN node -e "console.log('Node bundled OpenSSL:', process.versions.openssl); if 
 
 # Final image: minimal Debian 13 runtime without shared system OpenSSL, shell,
 # package manager, compiler, or build-stage tooling. Node carries its own
-# OpenSSL 3.0.x build; the application process runs as UID/GID 65532.
+# build-time OpenSSL without exposing the QUIC API; the application process runs as UID/GID 65532.
 FROM gcr.io/distroless/base-nossl-debian13:nonroot
 WORKDIR /app
 COPY --from=build-env --chown=65532:65532 /usr/local/bin/node /usr/local/bin/node
