@@ -74,7 +74,9 @@ test('self-hosted Compose uses an isolated postgres bootstrap session and SET RO
   const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '../scripts/apply-postgres-migrations.js'), 'utf8');
   assert.match(source, /SET ROLE neondb_owner/);
-  assert.match(source, /const bypassPolicyOk=selfHostedOwnerSwitch \? !info\.bypass_rls : !!info\.bypass_rls/);
+  assert.match(source, /info\.role==='postgres' && info\.superuser/);
+  assert.match(source, /postgresRoleBoundary=selfHostedOwnerSwitch && migration\.filename==='078_security_definer_execute_and_search_path_closure\.sql'/);
+  assert.match(source, /RESET ROLE/);
   assert.match(source, /MIGRATION_ROLE_NOT_ALLOWED/);
   assert.match(source, /MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED/);
   assert.match(source, /const migrationOwnerRole=selfHostedOwnerSwitch\?'neondb_owner':info\.role/);
