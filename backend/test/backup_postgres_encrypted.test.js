@@ -244,3 +244,32 @@ test('corrupt backup header and ciphertext payload are rejected without leaving 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test('truncated AES-GCM envelopes fail closed at header, nonce, ciphertext and tag boundaries', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-truncated-matrix-'));
+  const input = path.join(dir, 'source.dump');
+  const valid = path.join(dir, 'valid.enc');
+  const key = crypto.randomBytes(32);
+  const magicLength = Buffer.byteLength('OPSCORE-BACKUP-AESGCM-V1\\n', 'utf8');
+  try {
+    fs.writeFileSync(input, Buffer.from('non-empty backup payload for truncation matrix'), { mode: 0o600 });
+    await encryptFile(input, valid, key);
+    const bytes = fs.readFileSync(valid);
+    const cutPoints = [
+      ['partial-header', magicLength - 1],
+      ['partial-nonce', magicLength + 11],
+      ['missing-tag', bytes.length - 16],
+      ['partial-tag', bytes.length - 1]
+    ];
+    for (const [label, end] of cutPoints) {
+      const truncated = path.join(dir, label + '.enc');
+      const restored = path.join(dir, label + '.dump');
+      fs.writeFileSync(truncated, bytes.subarray(0, end), { mode: 0o600 });
+      await assert.rejects(() => decryptFile(truncated, restored, key), undefined, label + ' must be rejected');
+      assert.equal(fs.existsSync(restored), false, label + ' must not leave partial plaintext');
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
