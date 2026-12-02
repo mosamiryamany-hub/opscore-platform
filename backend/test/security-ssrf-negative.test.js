@@ -144,3 +144,36 @@ test('IPv4-mapped IPv6 and invalid literal addresses cannot be pinned', async ()
     /WEBHOOK_TARGET_FORBIDDEN/
   );
 });
+
+
+test('IPv6 webhook targets reject site-local, NAT64, IETF, documentation and transition ranges', () => {
+  for (const address of [
+    'fec0::1',
+    '64:ff9b::a9fe:a9fe',
+    '2001:0::1',
+    '2001:db8::1',
+    '2001:2::1',
+    '2001:20::1',
+    '2002:7f00:1::1',
+    '3fff:0::1'
+  ]) {
+    assert.equal(isPrivateAddress(address), true, address + ' must not be treated as a public webhook target');
+  }
+  assert.equal(isPrivateAddress('2001:4860:4860::8888'), false, 'ordinary public global-unicast IPv6 remains eligible');
+});
+
+test('DNS resolution rejects a special-purpose IPv6 answer even when a public IPv4 answer is also returned', async () => {
+  const originalLookup = dns.lookup;
+  dns.lookup = async () => [
+    { address: '93.184.216.34', family: 4 },
+    { address: '64:ff9b::a9fe:a9fe', family: 6 }
+  ];
+  try {
+    await assert.rejects(
+      () => resolvePublicWebhookHost('mixed-public-special.example'),
+      /WEBHOOK_TARGET_FORBIDDEN/
+    );
+  } finally {
+    dns.lookup = originalLookup;
+  }
+});
