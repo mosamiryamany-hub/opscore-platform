@@ -26,13 +26,13 @@ cat > "$TMP/fakebin/docker" <<'SH'
 # so install.sh can prove the boundary end-to-end without a real daemon.
 case "$*" in
   "version --format {{.Server.Version}}")
-    printf '27.5.1\\n'
+    printf '27.5.1\n'
     ;;
   "compose version --short")
-    printf 'v2.29.7\\n'
+    printf 'v2.29.7\n'
     ;;
   "compose version")
-    printf 'Docker Compose version v2.29.7\\n'
+    printf 'Docker Compose version v2.29.7\n'
     ;;
   *"config --format json"*)
     cat <<'JSON'
