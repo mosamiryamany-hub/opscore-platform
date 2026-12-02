@@ -63,9 +63,11 @@ configured_db() {
 }
 
 validate_migration_gate() {
-  local TARGET ALLOW EXPECTED_HOST CONFIRM_HOST DB CONFIRM_DB
+  local TARGET ALLOW EXPECTED_HOST CONFIRM_HOST DB CONFIRM_DB EXPECTED_ROLE
   TARGET="$(env_value OPSC_MIGRATION_TARGET_CLASS)"
   [ "${TARGET:-self-hosted}" = "self-hosted" ] || return 0
+  EXPECTED_ROLE="$(env_value OPSC_MIGRATION_EXPECTED_OWNER_ROLE)"
+  [ "${EXPECTED_ROLE:-postgres}" = "postgres" ] || fail "self-hosted migration now requires OPSC_MIGRATION_EXPECTED_OWNER_ROLE=postgres; update the existing .env.self-hosted after reviewing the one-shot bootstrap boundary"
   ALLOW="$(env_value OPSC_MIGRATION_ALLOW_SELF_HOSTED)"
   EXPECTED_HOST="$(env_value OPSC_MIGRATION_EXPECTED_HOST)"
   CONFIRM_HOST="$(env_value OPSC_MIGRATION_CONFIRM_HOST)"
