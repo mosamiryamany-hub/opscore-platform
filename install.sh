@@ -154,7 +154,11 @@ files_helper_run() {
   local VOLUME="$1" MODE="$2" SCRIPT="$3"
   local MOUNT="type=volume,src=${VOLUME},dst=/data/files"
   local INPUT=()
-  if [ "$MODE" = "stdin" ]; then INPUT=(-i); fi
+  if [ "$MODE" = "stdin" ]; then
+    INPUT=(-i)
+  else
+    MOUNT="${MOUNT},readonly"
+  fi
   docker run --rm "${INPUT[@]}" \
     --network none --read-only --cap-drop ALL \
     --security-opt no-new-privileges=true --user 65532:65532 \
