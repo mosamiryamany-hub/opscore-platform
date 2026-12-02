@@ -57,6 +57,7 @@ grep -q 'readonly FILES_HELPER_IMAGE=.*busybox:1.38.0-musl@sha256:' "$SRC" || fa
 grep -q 'docker inspect --format .*var/lib/opscore/files' "$SRC" || fail "named files volume is not derived from the live app mount"
 grep -q 'docker run --rm' "$SRC" || fail "isolated helper container invocation missing"
 grep -q -- '--network none --read-only --cap-drop ALL' "$SRC" || fail "helper container hardening options missing"
+grep -Fq 'MOUNT="${MOUNT},readonly"' "$SRC" || fail "backup helper volume mount is not read-only"
 grep -q 'files_helper_run "\$VOLUME" stdout' "$SRC" || fail "backup does not stream the named volume through the helper"
 grep -q 'files_helper_run "\$FILES_VOLUME" stdin' "$SRC" || fail "restore does not extract through the named-volume helper"
 echo "PASS self-hosted restore attachment gate (9 invariants)"
