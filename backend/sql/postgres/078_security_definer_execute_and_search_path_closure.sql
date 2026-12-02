@@ -36,8 +36,21 @@ BEGIN
       RAISE EXCEPTION 'OPSC_MIGRATOR_ROLE_BOUNDARY_OWNER_REQUIRED';
     END IF;
     EXECUTE 'ALTER ROLE opscore_migrator NOINHERIT';
+    EXECUTE 'GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE';
     IF (SELECT r.rolinherit FROM pg_catalog.pg_roles r WHERE r.rolname = 'opscore_migrator') IS DISTINCT FROM false THEN
       RAISE EXCEPTION 'OPSC_MIGRATOR_ROLE_MUST_NOT_INHERIT';
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1
+        FROM pg_catalog.pg_auth_members membership
+        JOIN pg_catalog.pg_roles granted ON granted.oid = membership.roleid
+        JOIN pg_catalog.pg_roles member ON member.oid = membership.member
+       WHERE granted.rolname = 'neondb_owner'
+         AND member.rolname = 'opscore_migrator'
+         AND membership.inherit_option IS FALSE
+         AND membership.set_option IS TRUE
+    ) THEN
+      RAISE EXCEPTION 'OPSC_MIGRATOR_OWNER_MEMBERSHIP_OPTIONS_INVALID';
     END IF;
   END IF;
 END
