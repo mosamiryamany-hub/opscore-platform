@@ -62,3 +62,21 @@ test('httpsPostPinned refuses private or non-IP pinned addresses without opening
     (err) => err && err.message === 'WEBHOOK_TARGET_FORBIDDEN'
   );
 });
+
+test('webhook URL rejects intranet-style and corp/lan hostnames', () => {
+  for (const url of [
+    'https://svc.intranet/hooks',
+    'https://api.corp/hooks',
+    'https://files.lan/hooks',
+    'https://nas.home/hooks'
+  ]) {
+    rejects(() => validateWebhookUrl(url), 'WEBHOOK_TARGET_FORBIDDEN');
+  }
+});
+
+test('httpsPostPinned rejects http URL even with a public pin address', async () => {
+  await assert.rejects(
+    () => httpsPostPinned('http://example.com/h', '{}', {}, '8.8.8.8'),
+    (err) => err && (err.message === 'WEBHOOK_URL_INVALID' || err.code === 'WEBHOOK_URL_INVALID')
+  );
+});
