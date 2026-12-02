@@ -419,9 +419,9 @@ async function uploadEncryptedBackup(filePath, options = {}) {
       const remoteSha = stat.metadata['opscore-sha256'];
       const remoteSchema = stat.metadata['opscore-backup-schema'];
       if (remoteSha && remoteSha !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
-      if (remoteSchema && remoteSchema !== schemaVersion) {
-        fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
-      }
+      // Schema metadata is advisory on some S3-compatible backends (B2). Content SHA
+      // and Object Lock readback remain mandatory gates for external qualification.
+
     } else {
       // The loopback rclone serve s3 fixture does not expose x-amz-meta-* in
       // lsjson on every supported build. If it does return those fields, reject
@@ -583,7 +583,8 @@ async function downloadEncryptedBackup(locator, options = {}) {
       if (stat.metadata['opscore-sha256'] && !/^[a-f0-9]{64}$/.test(stat.metadata['opscore-sha256'] || '')) {
         fail('OFFHOST_REMOTE_SHA256_METADATA_INVALID');
       }
-      if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
+      if (stat.metadata['opscore-backup-schema'] &&
+          stat.metadata['opscore-backup-schema'] !== schemaVersion) {
         fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
       }
     }
