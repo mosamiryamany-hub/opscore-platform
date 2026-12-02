@@ -172,6 +172,15 @@ test('self-hosted migrator uses SET-only owner membership and migrations restore
 
   const migration071 = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '071_signed_rls_context_all_access_modes.sql'), 'utf8');
   const migration075 = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '075_signed_rls_spatial_viewport_query.sql'), 'utf8');
-  assert.match(migration071, /RESET ROLE;[\s\S]*?SET LOCAL ROLE neondb_owner/);
-  assert.match(migration075, /RESET ROLE;[\s\S]*?SET LOCAL ROLE neondb_owner/);
-});
+  assert.match(migration071, /^RESET ROLE;$/m);
+  assert.match(migration075, /^RESET ROLE;$/m);
+  assert.doesNotMatch(migration071, /SET LOCAL ROLE neondb_owner/);
+  assert.doesNotMatch(migration075, /SET LOCAL ROLE neondb_owner/);
+
+  const migrationRunner = require('../scripts/apply-postgres-migrations');
+  const sample = 'SET LOCAL ROLE opscore_auth_definer;\nRESET ROLE;\nSELECT 1;';
+  assert.equal(
+    migrationRunner.restoreSelfHostedMigrationOwner(sample, true),
+    'SET LOCAL ROLE opscore_auth_definer;\nRESET ROLE;\nSET LOCAL ROLE neondb_owner;\nSELECT 1;'
+  );
+  assert.equal(migrationRunner.restoreSelfHostedMigrationOwner(sample, false), sample);
