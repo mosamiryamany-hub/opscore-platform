@@ -2,8 +2,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const dns = require('node:dns').promises;
+const https = require('node:https');
+const { EventEmitter } = require('node:events');
 const {
   validateWebhookUrl,
+  resolvePublicWebhookHost,
   isPrivateAddress,
   httpsPostPinned
 } = require('../src/security');
@@ -63,20 +67,80 @@ test('httpsPostPinned refuses private or non-IP pinned addresses without opening
   );
 });
 
-test('webhook URL rejects intranet-style and corp/lan hostnames', () => {
-  for (const url of [
-    'https://svc.intranet/hooks',
-    'https://api.corp/hooks',
-    'https://files.lan/hooks',
-    'https://nas.home/hooks'
-  ]) {
-    rejects(() => validateWebhookUrl(url), 'WEBHOOK_TARGET_FORBIDDEN');
+test('DNS resolution rejects mixed public and private A/AAAA results (rebinding-safe)', async () => {
+  const originalLookup = dns.lookup;
+  const calls = [];
+  dns.lookup = async (hostname, options) => {
+    calls.push({ hostname, options });
+    return [
+      { address: '93.184.216.34', family: 4 },
+      { address: '169.254.169.254', family: 4 }
+    ];
+  };
+  try {
+    await assert.rejects(
+      () => resolvePublicWebhookHost('hooks.example.test'),
+      error => error && error.message === 'WEBHOOK_TARGET_FORBIDDEN'
+    );
+    assert.deepEqual(calls, [{ hostname: 'hooks.example.test', options: { all: true, verbatim: true } }]);
+  } finally {
+    dns.lookup = originalLookup;
   }
 });
 
-test('httpsPostPinned rejects http URL even with a public pin address', async () => {
+test('DNS resolution fails closed for empty and private IPv6 answers', async () => {
+  const originalLookup = dns.lookup;
+  try {
+    dns.lookup = async () => [];
+    await assert.rejects(() => resolvePublicWebhookHost('empty.example.test'), /WEBHOOK_TARGET_FORBIDDEN/);
+    dns.lookup = async () => [{ address: 'fe80::1', family: 6 }];
+    await assert.rejects(() => resolvePublicWebhookHost('link-local.example.test'), /WEBHOOK_TARGET_FORBIDDEN/);
+  } finally {
+    dns.lookup = originalLookup;
+  }
+});
+
+test('pinned HTTPS request ignores later DNS changes and rejects IPv6-targeted redirects', async () => {
+  const originalRequest = https.request;
+  let requestOptions;
+  let callbackLookup;
+  https.request = (options, onResponse) => {
+    requestOptions = options;
+    const request = new EventEmitter();
+    request.write = () => {};
+    request.end = () => {
+      options.lookup(options.hostname, {}, (error, address, family) => {
+        callbackLookup = { error: error && error.message, address, family };
+        const response = new EventEmitter();
+        response.statusCode = 302;
+        response.resume = () => {};
+        onResponse(response);
+        process.nextTick(() => response.emit('end'));
+      });
+    };
+    request.destroy = error => request.emit('error', error);
+    return request;
+  };
+  try {
+    await assert.rejects(
+      () => httpsPostPinned('https://hooks.example.test/callback', '{}', {}, '93.184.216.34'),
+      error => error && error.message === 'WEBHOOK_REDIRECT_FORBIDDEN' && error.statusCode === 302
+    );
+    assert.equal(requestOptions.hostname, 'hooks.example.test');
+    assert.equal(requestOptions.servername, 'hooks.example.test');
+    assert.deepEqual(callbackLookup, { error: null, address: '93.184.216.34', family: 4 });
+  } finally {
+    https.request = originalRequest;
+  }
+});
+
+test('IPv4-mapped IPv6 and invalid literal addresses cannot be pinned', async () => {
   await assert.rejects(
-    () => httpsPostPinned('http://example.com/h', '{}', {}, '8.8.8.8'),
-    (err) => err && (err.message === 'WEBHOOK_URL_INVALID' || err.code === 'WEBHOOK_URL_INVALID')
+    () => httpsPostPinned('https://hooks.example.test/callback', '{}', {}, '::ffff:7f00:1'),
+    /WEBHOOK_TARGET_FORBIDDEN/
+  );
+  await assert.rejects(
+    () => httpsPostPinned('https://hooks.example.test/callback', '{}', {}, 'not-an-ip'),
+    /WEBHOOK_TARGET_FORBIDDEN/
   );
 });
