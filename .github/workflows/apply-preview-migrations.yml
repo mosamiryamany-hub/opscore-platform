@@ -21,6 +21,8 @@ on:
       - 'backend/sql/postgres/**'
       - 'backend/scripts/apply-postgres-migrations.js'
       - 'backend/scripts/validate-postgres-acceptance-target.js'
+      - 'backend/test/security-definer-proconfig-contract.test.js'
+      - 'backend/test/postgres-definer-proconfig-live.test.js'
   pull_request:
     branches:
       - main
