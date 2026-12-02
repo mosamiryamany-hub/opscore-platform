@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-02",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "a963b56879e3e26692b7e0e4d2da5ece3a0d1245",
+    "commit": "aa9abe3c077692e10dcda35e41eab045c57f95fa",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "82ea9ea7b3a848fe90c234f979d7d676774faa29",
+    "gitBlobSha": "3f1682f1749766c939bb481b86349180ca239794",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 491
@@ -4564,8 +4564,8 @@
     },
     {
       "name": "node-forge",
-      "version": "1.4.3",
-      "purl": "pkg:npm/node-forge@1.4.3",
+      "version": "1.4.4",
+      "purl": "pkg:npm/node-forge@1.4.4",
       "licenses": [
         {
           "id": null,
@@ -5891,8 +5891,8 @@
     },
     {
       "name": "terser",
-      "version": "5.51.2",
-      "purl": "pkg:npm/terser@5.51.2",
+      "version": "5.51.3",
+      "purl": "pkg:npm/terser@5.51.3",
       "licenses": [
         {
           "id": null,

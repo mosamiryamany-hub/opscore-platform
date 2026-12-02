@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:f32185a8-4481-4cd9-9d26-548c122421ed",
+  "serialNumber": "urn:uuid:bb427bfc-9148-483f-9577-f20f806e63e0",
   "version": 1,
   "metadata": {
     "tools": [
@@ -12530,10 +12530,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/node-forge@1.4.3",
+      "bom-ref": "pkg:npm/node-forge@1.4.4",
       "name": "node-forge",
-      "version": "1.4.3",
-      "purl": "pkg:npm/node-forge@1.4.3",
+      "version": "1.4.4",
+      "purl": "pkg:npm/node-forge@1.4.4",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -12554,13 +12554,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "3fac337e1eadef46af995f05ad510077fdfab0e3c943e864689557d4b69aa7d27fefb9bb3347b2a330ef73c4b09c37f83fb30ff788306c0028d2b8376155d3fa"
+          "content": "4fa551469177f9ccc819c5d6fcb39ea03ec48f6f1df0217550c1006c9c89454b5832fc97020c543d6da46d489bba6bd5f4b894400ce724e172798725cd224c32"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.3.tgz"
+          "url": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.4.tgz"
         }
       ]
     },
@@ -16192,10 +16192,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/terser@5.51.2",
+      "bom-ref": "pkg:npm/terser@5.51.3",
       "name": "terser",
-      "version": "5.51.2",
-      "purl": "pkg:npm/terser@5.51.2",
+      "version": "5.51.3",
+      "purl": "pkg:npm/terser@5.51.3",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -16216,13 +16216,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "6d69e348db1c9ae23e189cdee99ba99c73fc1bf71372c245f9b5c279092793648742c81b3499cbaea887f636765b84933d55c7da60ca2915f78b03e173d0a7fd"
+          "content": "8f98cf659e92cf4120dae9eeb0a85d4735215251d7277070d809085f227a02a6a35b08a152564e7494be2929d9ce6b5593a98519d9b7847834f8cdac832133e5"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/terser/-/terser-5.51.2.tgz"
+          "url": "https://registry.npmjs.org/terser/-/terser-5.51.3.tgz"
         }
       ]
     },
@@ -18168,7 +18168,7 @@
         "pkg:npm/fetch-nodeshim@0.4.10",
         "pkg:npm/lan-network@0.2.1",
         "pkg:npm/multitars@1.0.2",
-        "pkg:npm/node-forge@1.4.3",
+        "pkg:npm/node-forge@1.4.4",
         "pkg:npm/npm-package-arg@11.0.3",
         "pkg:npm/ora@3.4.0",
         "pkg:npm/picomatch@4.0.7",
@@ -18192,7 +18192,7 @@
     {
       "ref": "pkg:npm/%40expo/code-signing-certificates@0.0.7",
       "dependsOn": [
-        "pkg:npm/node-forge@1.4.3"
+        "pkg:npm/node-forge@1.4.4"
       ]
     },
     {
@@ -19163,7 +19163,7 @@
       "ref": "pkg:npm/metro-minify-terser@0.87.1",
       "dependsOn": [
         "pkg:npm/flow-enums-runtime@0.0.6",
-        "pkg:npm/terser@5.51.2"
+        "pkg:npm/terser@5.51.3"
       ]
     },
     {
@@ -19680,7 +19680,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/terser@5.51.2",
+      "ref": "pkg:npm/terser@5.51.3",
       "dependsOn": [
         "pkg:npm/%40jridgewell/source-map@0.3.11",
         "pkg:npm/acorn@8.19.0",
