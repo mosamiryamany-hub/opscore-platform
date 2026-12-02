@@ -55,3 +55,13 @@ test('self-hosted compose requires distinct password env vars for each role', ()
     assert.ok(text.includes('${' + key), 'missing interpolation for ' + key);
   }
 });
+
+const roleInitPath = path.resolve(__dirname, '../docker/postgres-init/10-opscore-roles.sh');
+
+test('self-hosted migrator cannot inherit owner or SECURITY DEFINER privileges at login', () => {
+  const init = fs.readFileSync(roleInitPath, 'utf8');
+  assert.match(init, /CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD/);
+  assert.match(init, /ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD/);
+  assert.match(init, /GRANT neondb_owner TO opscore_migrator/);
+  assert.match(init, /explicitly SET ROLE neondb_owner/);
+});
