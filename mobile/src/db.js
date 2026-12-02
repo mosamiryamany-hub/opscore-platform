@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
+import { canClearSyncScopeState } from './sync-access-policy.mjs';
 import {
   decryptLocalEvidence,
   decryptLocalText,
@@ -234,6 +235,12 @@ export async function initDb() {
         last_error TEXT NOT NULL, failed_at TEXT NOT NULL, scope TEXT NOT NULL DEFAULT 'legacy'
       );
       CREATE TABLE IF NOT EXISTS mission_cache_v2 (scope TEXT PRIMARY KEY NOT NULL, payload_json TEXT NOT NULL, saved_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS sync_scope_state (
+        scope TEXT PRIMARY KEY NOT NULL,
+        state TEXT NOT NULL CHECK(state IN ('auth_required','forbidden')),
+        reason TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS evidence_local_v3 (
         id TEXT NOT NULL, scope TEXT NOT NULL, work_order_id TEXT NOT NULL, file_name TEXT NOT NULL,
         media_type TEXT NOT NULL, content_ciphertext TEXT NOT NULL, content_iv TEXT NOT NULL,
@@ -289,7 +296,68 @@ export async function initDb() {
 }
 
 export async function clearLocalData() {
-  return withDb(async db => db.execAsync('DELETE FROM sync_queue; DELETE FROM sync_failed; DELETE FROM mission_cache_v2; DELETE FROM evidence_local_v3;'));
+  return withDb(async db => db.execAsync('DELETE FROM sync_queue; DELETE FROM sync_failed; DELETE FROM mission_cache_v2; DELETE FROM evidence_local_v3; DELETE FROM sync_scope_state;'));
+}
+
+function normalizeSyncReason(reason, fallback) {
+  const value = String(reason || fallback || 'SYNC_ACCESS_BLOCKED')
+    .replace(/[^A-Za-z0-9_.-]/g, '_')
+    .slice(0, 80);
+  return value || fallback || 'SYNC_ACCESS_BLOCKED';
+}
+
+export async function getSyncScopeState(scopeValue = activeScope) {
+  const scope = String(scopeValue || 'anonymous');
+  return withDb(async db => {
+    const row = await db.getFirstAsync(
+      'SELECT state,reason,updated_at FROM sync_scope_state WHERE scope=?',
+      scope
+    );
+    return row || { state: 'ready', reason: null, updated_at: null };
+  });
+}
+
+async function setSyncScopeState(state, reason, scopeValue = activeScope) {
+  if (!['auth_required', 'forbidden'].includes(state)) {
+    throw new Error('LOCAL_SYNC_SCOPE_STATE_INVALID');
+  }
+  const scope = String(scopeValue || 'anonymous');
+  const safeReason = normalizeSyncReason(reason, state === 'auth_required' ? 'SESSION_EXPIRED' : 'ACCESS_FORBIDDEN');
+  return withDb(async db => db.runAsync(
+    `INSERT INTO sync_scope_state(scope,state,reason,updated_at) VALUES(?,?,?,?)
+     ON CONFLICT(scope) DO UPDATE SET state=excluded.state,reason=excluded.reason,updated_at=excluded.updated_at`,
+    scope, state, safeReason, new Date().toISOString()
+  ));
+}
+
+export async function markSyncAuthRequired(reason = 'SESSION_EXPIRED', scopeValue = activeScope) {
+  return setSyncScopeState('auth_required', reason, scopeValue);
+}
+
+export async function markSyncForbidden(reason = 'ACCESS_FORBIDDEN', scopeValue = activeScope) {
+  return setSyncScopeState('forbidden', reason, scopeValue);
+}
+
+export async function clearSyncAuthRequired(scopeValue = activeScope, identityVerified = false) {
+  if (!canClearSyncScopeState('auth_required', identityVerified ? 'same_identity_verified' : null)) {
+    throw new Error('LOCAL_SYNC_AUTH_GATE_REQUIRES_VERIFIED_IDENTITY');
+  }
+  const scope = String(scopeValue || 'anonymous');
+  return withDb(async db => db.runAsync(
+    "DELETE FROM sync_scope_state WHERE scope=? AND state='auth_required'",
+    scope
+  ));
+}
+
+export async function clearSyncForbidden(scopeValue = activeScope, explicitRetry = false) {
+  if (!canClearSyncScopeState('forbidden', explicitRetry ? 'explicit_permission_retry' : null)) {
+    throw new Error('LOCAL_SYNC_FORBIDDEN_GATE_REQUIRES_EXPLICIT_RETRY');
+  }
+  const scope = String(scopeValue || 'anonymous');
+  return withDb(async db => db.runAsync(
+    "DELETE FROM sync_scope_state WHERE scope=? AND state='forbidden'",
+    scope
+  ));
 }
 
 export async function enqueue(event) {
