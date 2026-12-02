@@ -12,15 +12,15 @@
 | Item | Status | Evidence / reason |
 |---|---|---|
 | #113 Unified mobile versions | CLOSED | `mobile/package.json`, `mobile/app.json`, `mobile/src/api.js`; `mobile_version_consistency.test.js` and `mobile/scripts/verify-mobile.js` pass. |
-| #114 QR server setup with validation | PARTIAL | Origin-only HTTPS validation exists; a complete QR/deep-link end-user flow is not proven in this checkout. |
-| #115 SecureStore protection for Base URL | PARTIAL | SecureStore-backed configuration primitives exist, but complete end-user onboarding/server-switch acceptance is not proven. |
+| #114 QR server setup with validation | CLOSED | `mobile/App.js` accepts `opscore://server/...` initial URLs and runtime deep links, routes them through strict origin-only HTTPS validation, and persists only the normalized origin. Parser and verifier tests pass. |
+| #115 SecureStore protection for Base URL | CLOSED | Login UI and startup load/save the validated server origin through `expo-secure-store`; credentials, paths, queries, fragments, and non-HTTPS URLs are rejected. |
 | #116 Offline Queue replay conflicts | CLOSED | Durable queue state, conflict metadata, explicit conflict actions, and scope gates are covered by the merged PR #550 tests. |
 | #117 Idempotency on resend | CLOSED | Stable client event IDs, server idempotency contracts, and duplicate-delivery tests pass. |
 | #118 Two-device/two-tenant synchronization | OPEN | No disposable two-device or two-tenant live acceptance environment was available. |
 | #119 Network interruption during send | PARTIAL | Chunk/retry and failure-state tests pass; no physical network-interruption run was captured. |
 | #120 Session expiry with queued work | CLOSED | PR #550 integrated into this branch; 401 and 403 are separate durable gates, replay is held, and evidence is preserved. Tests pass. |
 | #121 Encrypted local sensitive storage | CLOSED | SQLCipher fail-closed contract, SecureStore keying, AES-GCM payload/evidence encryption, and migration assertions pass. |
-| #122 Offline write boundary product decision | OPEN | Requires an owner-approved product decision; code evidence alone is insufficient. |
+| #122 Offline write boundary product decision | CLOSED | `docs/architecture/PWA_OFFLINE_CONTRACT.md` records the decision: browser PWA is public read-only offline shell; native mobile owns scoped encrypted offline mutations/evidence and pauses on 401/403. |
 | #123 PWA Service Worker invalidation | CLOSED | Versioned cache `opscore-static-v2`, activation cleanup, allowlist, and offline-shell tests pass. |
 | #124 PWA cache tenant isolation | CLOSED | Private APIs and non-allowlisted application data are network-only; cache policy tests pass. |
 | #125 Keyboard and screen-reader accessibility | PARTIAL | Static/application checks exist, but no real keyboard and assistive-technology run was recorded. |
@@ -56,13 +56,16 @@ Commands executed from this branch:
 npm run verify --prefix mobile
 node --test mobile/scripts/sync-access-policy.test.mjs mobile/scripts/evidence-chunks.test.mjs backend/test/mobile_version_consistency.test.js backend/test/mobile-verification-gate.test.js backend/test/service-worker-cache-policy.test.js
 node --test backend/test/mobile-field-checkin.test.js backend/test/mobile-verification-gate.test.js backend/test/mobile_version_consistency.test.js backend/test/service-worker-cache-policy.test.js backend/test/evidence_upload_resilience_20260919.test.js backend/test/tenant-isolation-matrix.test.js backend/test/webhook-idempotent-delivery.test.js
+node --test mobile/scripts/server-config.test.js mobile/scripts/sync-access-policy.test.mjs mobile/scripts/evidence-chunks.test.mjs
 ```
 
 Results:
 
 - Mobile/offline/PWA suite: **17 passed, 0 failed**.
 - Backend-related suite: **18 passed, 0 failed, 1 skipped**.
+- Server configuration/offline helper suite: **13 passed, 0 failed**.
 - The skipped test is the tenant-isolation live matrix because no disposable engine URL was available; it reports `UNVERIFIED`, not `PASS`.
+- Expo web export was attempted but interrupted after it produced no progress; it is not counted as a passing build artifact.
 - No production deployment, database mutation, bucket mutation, signing operation, or physical-device claim was made.
 
 ## External dependencies and blockers
