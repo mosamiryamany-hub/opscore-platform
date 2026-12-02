@@ -81,3 +81,15 @@ The dedicated workflow starts `rclone serve s3` on loopback and runs the paired 
 The external destination remains unqualified until an actual customer-owned provider bucket returns successful Versioning/Object Lock metadata and the full paired artifact is downloaded and restored into an isolated PostgreSQL 18/PostGIS target. The following remain separate P0 requirements: scheduled backup execution, missed-run alerting, retention/lifecycle review, independently controlled encryption-key custody, measured RPO/RTO, and a documented recovery-site drill.
 
 Do not label a local loopback result as an external-provider PASS or close the commercial off-host recovery item from that result alone.
+
+## Backblaze B2 real-provider qualification (manual, isolated)
+
+The loopback S3 workflow is not a provider qualification. Create a dedicated private Backblaze B2 bucket with Object Lock enabled. Do not reuse a production bucket: the drill writes an Object-Lock GOVERNANCE object with seven-day retention, and this workflow intentionally does not delete it. Use a fresh qualification bucket or allow the isolated prefix to retain the test object until expiry. The workflow checks the provider's versioning status and per-object retention metadata.
+
+Create a GitHub Actions environment named `offhost-b2-qualification` and add these environment secrets: `OPSC_B2_ENDPOINT` (exactly `https://s3.<region>.backblazeb2.com`), `OPSC_B2_REGION` (same region token), `OPSC_B2_BUCKET` (dedicated private bucket), `OPSC_B2_APPLICATION_KEY_ID`, and `OPSC_B2_APPLICATION_KEY`. Never put these values in source files or chat.
+
+Create a standard B2 Application Key restricted to the qualification bucket and, where supported, the `opscore/qualification` prefix. Grant only the capabilities required for bucket/versioning inspection, object listing, read/write, and Object Lock retention read/write. B2's S3 List Buckets compatibility path may require `listAllBucketNames` for a bucket-scoped key. Do not use the account master key; do not grant `deleteFiles` or `bypassGovernance` to the qualification identity.
+
+After the environment secrets are saved, manually dispatch the existing **Self-hosted Docker acceptance** workflow from branch `feat/self-hosted-paired-offhost-backup-20261130`. The dedicated job uses two separate PostgreSQL 18/PostGIS 3.7 services: one source and one restore target. It creates a controlled paired database+attachment bundle, encrypts it, uploads to the real B2 endpoint, checks bucket versioning and Object Lock/retain-until metadata, downloads and byte-compares the artifact, restores PostgreSQL into the separate target, checks the restored rows and PostGIS SRID, verifies attachment generation, and finalizes the restore journal. The evidence JSON is retained as a workflow artifact.
+
+The job reports `EXTERNAL_PROVIDER` only when all real provider operations and isolated restore assertions pass. It does not measure production RPO/RTO, prove independent-account administration, qualify scheduled backup alerting, or replace a customer recovery-site drill.

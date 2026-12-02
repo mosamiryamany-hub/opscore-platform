@@ -36,6 +36,7 @@ permissions:
 
 jobs:
   local-runtime-acceptance:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -46,3 +47,141 @@ jobs:
           docker compose version
       - name: Real local runtime acceptance
         run: bash tests/self-hosted-local-acceptance.sh
+
+
+  backblaze-b2-real-provider-qualification:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'mosamiryamany-hub/opscore-platform' && github.ref == 'refs/heads/feat/self-hosted-paired-offhost-backup-20261130'
+    runs-on: ubuntu-24.04
+    environment: offhost-b2-qualification
+    timeout-minutes: 45
+    container:
+      image: node:22.23.4-bookworm
+    services:
+      postgres-source:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: opscore-b2-qualification-password
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      postgres-restore:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: opscore-b2-qualification-password
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Install PostgreSQL 18 client and runtime dependencies
+        run: |
+          set -euo pipefail
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git unzip bash gnupg
+          install -d -m 0755 /usr/share/keyrings
+          curl --fail --location --proto '=https' --tlsv1.2 https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor --yes -o /usr/share/keyrings/postgresql.gpg
+          echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-18
+          pg_dump --version | grep -E "pg_dump \\(PostgreSQL\\) 18\\."
+          until pg_isready -h postgres-source -p 5432 -U postgres; do sleep 1; done
+          until pg_isready -h postgres-restore -p 5432 -U postgres; do sleep 1; done
+          rm -rf /var/lib/apt/lists/*
+      - name: Checkout selected branch without persisted token
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install checksum-pinned rclone
+        env:
+          RCLONE_INSTALL_DIR: /usr/local/bin
+        run: bash backend/scripts/install-rclone.sh
+      - name: Validate B2 endpoint and secret presence without printing values
+        env:
+          OPSC_B2_ENDPOINT: \${{ secrets.OPSC_B2_ENDPOINT }}
+          OPSC_B2_REGION: \${{ secrets.OPSC_B2_REGION }}
+          OPSC_B2_BUCKET: \${{ secrets.OPSC_B2_BUCKET }}
+          OPSC_B2_APPLICATION_KEY_ID: \${{ secrets.OPSC_B2_APPLICATION_KEY_ID }}
+          OPSC_B2_APPLICATION_KEY: \${{ secrets.OPSC_B2_APPLICATION_KEY }}
+        run: |
+          set -euo pipefail
+          for name in OPSC_B2_ENDPOINT OPSC_B2_REGION OPSC_B2_BUCKET OPSC_B2_APPLICATION_KEY_ID OPSC_B2_APPLICATION_KEY; do
+            if [ -z "\${!name:-}" ]; then
+              echo "::error::Missing environment secret: \${name}"
+              exit 2
+            fi
+          done
+          node - <<'NODE'
+          const endpoint = new URL(process.env.OPSC_B2_ENDPOINT);
+          if (endpoint.protocol !== 'https:' ||
+              !/^s3\\.[a-z0-9-]+\\.backblazeb2\\.com$/.test(endpoint.hostname) ||
+              endpoint.pathname !== '/' || endpoint.search || endpoint.hash) {
+            throw new Error('B2_ENDPOINT_INVALID');
+          }
+          if (endpoint.hostname.split('.')[1] !== process.env.OPSC_B2_REGION) {
+            throw new Error('B2_ENDPOINT_REGION_MISMATCH');
+          }
+          if (!/^[a-z0-9][a-z0-9.-]{4,61}[a-z0-9]$/.test(process.env.OPSC_B2_BUCKET)) {
+            throw new Error('B2_BUCKET_NAME_INVALID');
+          }
+          process.stdout.write('B2 qualification inputs present; secret values not displayed.\\n');
+          NODE
+      - name: Real B2 upload, remote readback, and independent PostgreSQL 18/PostGIS restore
+        env:
+          OPSC_OFFHOST_EXTERNAL_PROVIDER_ACCEPTANCE: "1"
+          OPSC_RCLONE_BIN: /usr/local/bin/rclone
+          OPSC_OFFHOST_BACKUP_REQUIRED: "true"
+          OPSC_OFFHOST_S3_PROVIDER: Other
+          OPSC_OFFHOST_S3_ENDPOINT: \${{ secrets.OPSC_B2_ENDPOINT }}
+          OPSC_OFFHOST_S3_REGION: \${{ secrets.OPSC_B2_REGION }}
+          OPSC_OFFHOST_S3_BUCKET: \${{ secrets.OPSC_B2_BUCKET }}
+          OPSC_OFFHOST_S3_ACCESS_KEY_ID: \${{ secrets.OPSC_B2_APPLICATION_KEY_ID }}
+          OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: \${{ secrets.OPSC_B2_APPLICATION_KEY }}
+          OPSC_OFFHOST_S3_PREFIX: \${{ format('opscore/qualification/{0}-{1}', github.run_id, github.run_attempt) }}
+          OPSC_OFFHOST_S3_OBJECT_LOCK_MODE: GOVERNANCE
+          OPSC_OFFHOST_S3_RETENTION_DAYS: "7"
+          OPSC_OFFHOST_S3_FORCE_PATH_STYLE: "true"
+          OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS: "900000"
+          OPSC_BACKUP_MAX_TOTAL_BYTES: "1048576"
+          PGHOST: postgres-source
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: opscore-b2-qualification-password
+          RESTORE_PGHOST: postgres-restore
+          RESTORE_PGPORT: "5432"
+          RESTORE_PGUSER: postgres
+          RESTORE_PGPASSWORD: opscore-b2-qualification-password
+        run: |
+          set -euo pipefail
+          node backend/scripts/self-hosted-offhost-protocol-acceptance.js | tee /tmp/opscore-b2-qualification.json
+          node - <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const fs = require('node:fs');
+          const r = JSON.parse(fs.readFileSync('/tmp/opscore-b2-qualification.json', 'utf8'));
+          if (r.status !== 'PASS' || r.qualification !== 'EXTERNAL_PROVIDER' ||
+              r.externalProviderAcceptance !== true || r.remoteReadback !== 'PASS' ||
+              r.remoteDownload !== 'PASS' || r.objectLock !== 'GOVERNANCE' ||
+              r.bucketVersioning !== 'ENABLED' || !r.retainUntil ||
+              r.restoredDatabaseProbe !== '1:alpha:4326,2:beta:4326' ||
+              !String(r.restoredPostgisVersion || '').startsWith('3.7.')) {
+            throw new Error('B2_EXTERNAL_RECOVERY_EVIDENCE_INCOMPLETE');
+          }
+          process.stdout.write('### Backblaze B2 independent recovery acceptance\\n\\n');
+          process.stdout.write('- Provider: Backblaze B2 S3-compatible API (Other)\\n');
+          process.stdout.write('- Object key: ' + r.objectKey + '\\n');
+          process.stdout.write('- SHA-256: ' + r.encryptedBundleSha256 + '\\n');
+          process.stdout.write('- Remote readback/download: PASS\\n');
+          process.stdout.write('- Versioning: ENABLED; Object Lock: GOVERNANCE until ' + r.retainUntil + '\\n');
+          process.stdout.write('- PostgreSQL 18/PostGIS ' + r.restoredPostgisVersion + ': separate target restored and queried\\n');
+          process.stdout.write('- Attachment generation: two files verified; restore journal finalized\\n');
+          NODE
+      - name: Upload B2 qualification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-backblaze-b2-independent-restore
+          path: /tmp/opscore-b2-qualification.json
+          if-no-files-found: ignore
