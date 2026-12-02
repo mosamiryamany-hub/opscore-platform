@@ -221,9 +221,7 @@ REVOKE ALL PRIVILEGES ON FUNCTION opscore_security.verified_rls_context() FROM P
 REVOKE ALL PRIVILEGES ON FUNCTION opscore_security.verified_rls_context() FROM opscore_runtime;
 GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_runtime;
 RESET ROLE;
--- RESET ROLE returns to session_user (opscore_migrator in self-hosted mode).
--- Re-enter the non-login compatibility owner before creating the remaining helpers.
-SET LOCAL ROLE neondb_owner;
+
 
 CREATE OR REPLACE FUNCTION public.opscore_current_tenant()
 RETURNS text
