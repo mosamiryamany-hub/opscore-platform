@@ -35,17 +35,23 @@ jobs:
             ws7: { version: '7.5.14', resolved: 'https://registry.npmjs.org/ws/-/ws-7.5.14.tgz' },
             expoWs: { version: '8.23.0' },
             crossSpawn: { version: '7.1.2' },
-            minimatch: { version: '11.0.10' }
+            minimatch: { version: '11.0.10' },
+            nodeForge: { version: '1.4.4' },
+            terser: { version: '5.51.3' }
           };
           if (ws7?.version !== expected.ws7.version || ws7?.resolved !== expected.ws7.resolved || !ws7.integrity) throw new Error('WS_7_LOCK_MISMATCH');
           if (expoWs?.version !== expected.expoWs.version) throw new Error('EXPO_WS_VERSION_CHANGED');
           if (entry('cross-spawn')?.version !== expected.crossSpawn.version) throw new Error('CROSS_SPAWN_LOCK_VERSION_MISMATCH');
           if (entry('minimatch')?.version !== expected.minimatch.version) throw new Error('MINIMATCH_LOCK_VERSION_MISMATCH');
+          if (entry('node-forge')?.version !== expected.nodeForge.version) throw new Error('NODE_FORGE_LOCK_VERSION_MISMATCH');
+          if (entry('terser')?.version !== expected.terser.version) throw new Error('TERSER_LOCK_VERSION_MISMATCH');
           console.log(JSON.stringify({
             ws7: { version: ws7.version, resolved: ws7.resolved, integrity: ws7.integrity },
             expoWs: { version: expoWs.version, resolved: expoWs.resolved },
             crossSpawn: { version: entry('cross-spawn').version, integrity: entry('cross-spawn').integrity },
-            minimatch: { version: entry('minimatch').version, integrity: entry('minimatch').integrity }
+            minimatch: { version: entry('minimatch').version, integrity: entry('minimatch').integrity },
+            nodeForge: { version: entry('node-forge').version, integrity: entry('node-forge').integrity },
+            terser: { version: entry('terser').version, integrity: entry('terser').integrity }
           }, null, 2));
           NODE
       - name: Audit full dependency tree
@@ -59,7 +65,12 @@ jobs:
           node - <<'NODE'
           const report = require('./npm-audit-full.json');
           const vulnerabilities = report.metadata?.vulnerabilities || {};
-          console.log(JSON.stringify({ tree: 'full', vulnerabilities }, null, 2));
+          const packages = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
+            name, severity: item.severity, range: item.range,
+            via: (item.via || []).map(v => typeof v === 'string' ? v : { title: v.title, url: v.url, range: v.range, severity: v.severity }),
+            fixAvailable: item.fixAvailable
+          }));
+          console.log(JSON.stringify({ tree: 'full', vulnerabilities, packages }, null, 2));
           if ((vulnerabilities.total || 0) !== 0) process.exitCode = 1;
           NODE
           test "$status" -eq 0
@@ -74,11 +85,20 @@ jobs:
           node - <<'NODE'
           const report = require('./npm-audit-production.json');
           const vulnerabilities = report.metadata?.vulnerabilities || {};
-          console.log(JSON.stringify({ tree: 'production', vulnerabilities }, null, 2));
+          const packages = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
+            name, severity: item.severity, range: item.range,
+            via: (item.via || []).map(v => typeof v === 'string' ? v : { title: v.title, url: v.url, range: v.range, severity: v.severity }),
+            fixAvailable: item.fixAvailable
+          }));
+          console.log(JSON.stringify({ tree: 'production', vulnerabilities, packages }, null, 2));
           if ((vulnerabilities.total || 0) !== 0) process.exitCode = 1;
           NODE
           test "$status" -eq 0
+      - name: Run mobile dependency alignment gate
+        working-directory: mobile
+        run: node scripts/dependency-upgrade-gate.js
       - name: Upload regenerated dependency evidence
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-dependency-lock-ws-7-5-14-${{ github.sha }}
