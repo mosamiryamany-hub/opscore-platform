@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 const { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile } = require('../scripts/backup-postgres-encrypted');
 
 test('PostgreSQL backup URL parser rejects unsupported protocols and missing credentials', () => {
@@ -122,5 +123,93 @@ test('backup honors verify-full and the CA path from the connection URL', () => 
     );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('pg_dump exit 0 without creating a non-empty archive fails before pg_restore', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-pgdump-empty-exit0-'));
+  const bin = path.join(root, 'bin');
+  const outputDir = path.join(root, 'backups');
+  const restoreMarker = path.join(root, 'pg-restore-was-called');
+  const dumpTool = path.join(bin, 'pg_dump');
+  const restoreTool = path.join(bin, 'pg_restore');
+  const script = path.join(__dirname, '../scripts/backup-postgres-encrypted.js');
+  try {
+    fs.mkdirSync(bin, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(dumpTool, '#!/usr/bin/env node\nprocess.exit(0);\n', { mode: 0o700 });
+    fs.writeFileSync(restoreTool,
+      '#!/usr/bin/env node\nrequire("node:fs").writeFileSync(process.env.OPSC_TEST_PG_RESTORE_MARKER, "called");\n',
+      { mode: 0o700 });
+    fs.chmodSync(dumpTool, 0o700);
+    fs.chmodSync(restoreTool, 0o700);
+    const run = spawnSync(process.execPath, [script], {
+      encoding: 'utf8',
+      timeout: 15000,
+      env: {
+        ...process.env,
+        PATH: bin + path.delimiter + (process.env.PATH || ''),
+        OPSC_BACKUP_DATABASE_URL: 'postgresql://backup:test-only@127.0.0.1:5432/opscore',
+        OPSC_BACKUP_ENCRYPTION_KEY: crypto.randomBytes(32).toString('base64'),
+        OPSC_BACKUP_DIR: outputDir,
+        OPSC_TEST_PG_RESTORE_MARKER: restoreMarker
+      }
+    });
+    assert.equal(run.error, undefined, run.error && run.error.message);
+    assert.notEqual(run.status, 0, 'zero-exit pg_dump with no archive must fail closed');
+    assert.match(run.stderr, /BACKUP_DUMP_UNREADABLE/);
+    assert.equal(fs.existsSync(restoreMarker), false, 'pg_restore must not run without a valid dump');
+    assert.deepEqual(fs.readdirSync(outputDir), [], 'no backup artifact may be published');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('backup runtime enforces 0600 files and 0700 working/output directories', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-permissions-'));
+  const bin = path.join(root, 'bin');
+  const outputDir = path.join(root, 'backups');
+  const permissionMarker = path.join(root, 'permission-evidence.json');
+  const dumpTool = path.join(bin, 'pg_dump');
+  const restoreTool = path.join(bin, 'pg_restore');
+  const script = path.join(__dirname, '../scripts/backup-postgres-encrypted.js');
+  try {
+    fs.mkdirSync(bin, { recursive: true, mode: 0o700 });
+    const fakeDump = [
+      '#!/usr/bin/env node',
+      'const fs = require("node:fs");',
+      'const args = process.argv.slice(2);',
+      'const index = args.indexOf("--file");',
+      'if (index < 0 || !args[index + 1]) process.exit(3);',
+      'fs.writeFileSync(args[index + 1], Buffer.from("simulated-valid-custom-archive"), { mode: 0o600 });',
+      'const mode = file => fs.statSync(file).mode & 0o777;',
+      'fs.writeFileSync(process.env.OPSC_TEST_PERMISSION_MARKER, JSON.stringify({ pgpass: mode(process.env.PGPASSFILE), workdir: mode(require("node:path").dirname(process.env.PGPASSFILE)) }));'
+    ].join('\n') + '\n';
+    fs.writeFileSync(dumpTool, fakeDump, { mode: 0o700 });
+    fs.writeFileSync(restoreTool, '#!/usr/bin/env node\nprocess.exit(0);\n', { mode: 0o700 });
+    fs.chmodSync(dumpTool, 0o700);
+    fs.chmodSync(restoreTool, 0o700);
+    const run = spawnSync(process.execPath, [script], {
+      encoding: 'utf8',
+      timeout: 15000,
+      env: {
+        ...process.env,
+        PATH: bin + path.delimiter + (process.env.PATH || ''),
+        OPSC_BACKUP_DATABASE_URL: 'postgresql://backup:test-only@127.0.0.1:5432/opscore',
+        OPSC_BACKUP_ENCRYPTION_KEY: crypto.randomBytes(32).toString('base64'),
+        OPSC_BACKUP_DIR: outputDir,
+        OPSC_TEST_PERMISSION_MARKER: permissionMarker
+      }
+    });
+    assert.equal(run.error, undefined, run.error && run.error.message);
+    assert.equal(run.status, 0, run.stderr || run.stdout);
+    const result = JSON.parse(run.stdout);
+    assert.equal(result.status, 'PASS');
+    assert.equal(result.restoreListValidation, 'PASS');
+    assert.equal(fs.statSync(outputDir).mode & 0o777, 0o700, 'backup output directory must be private');
+    assert.equal(fs.statSync(path.join(outputDir, result.file)).mode & 0o777, 0o600, 'published encrypted artifact must be 0600');
+    const evidence = JSON.parse(fs.readFileSync(permissionMarker, 'utf8'));
+    assert.deepEqual(evidence, { pgpass: 0o600, workdir: 0o700 });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
