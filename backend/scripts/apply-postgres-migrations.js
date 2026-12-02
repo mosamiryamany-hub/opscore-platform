@@ -125,9 +125,9 @@ function unwrapOuterTransaction(content, filename='unknown') {
 function restoreSelfHostedMigrationOwner(content, enabled=false) {
  const source=String(content);
  if(!enabled)return source;
- // Historical migrations use RESET ROLE, which returns to session_user. In the
- // self-hosted path that is opscore_migrator; restore the non-login owner only
- // for the remainder of the current migration transaction, without editing the
+ // Historical migrations use RESET ROLE, which returns to session_user.
+ // The self-hosted one-shot runner authenticates as postgres; restore the
+ // non-login owner for the remainder of the transaction without editing the
  // immutable migration file or changing its recorded checksum.
  return source.replace(/^([ \t]*)RESET ROLE;[ \t]*$/gim, (_,indent)=>indent+'RESET ROLE;\n'+indent+'SET LOCAL ROLE neondb_owner;');
 }
