@@ -222,6 +222,14 @@ REVOKE ALL PRIVILEGES ON FUNCTION opscore_security.verified_rls_context() FROM o
 GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_runtime;
 RESET ROLE;
 
+-- After RESET ROLE, PostgreSQL restores session_user (opscore_migrator on
+-- self-hosted). That role is intentionally NOINHERIT and is not the owner of
+-- public.opscore_current_tenant() created by earlier migrations under
+-- neondb_owner. CREATE OR REPLACE then fails with SQLSTATE 42501
+-- ("must be owner of function"). Re-enter the schema owner for public helper
+-- replacement only; SECURITY DEFINER bodies above already ran as
+-- opscore_auth_definer.
+SET LOCAL ROLE neondb_owner;
 
 CREATE OR REPLACE FUNCTION public.opscore_current_tenant()
 RETURNS text
