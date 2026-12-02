@@ -3,9 +3,9 @@
   "generatedAt": "2026-12-02",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "10efeb95f9fbc8b19cdd19a6d5991eafa464852a",
+    "commit": "f0c331bb49940af366a5c096d1ba56d3d4da19b5",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "614be4785f6620c4baa6d9395c3fdbf46c154460",
+    "gitBlobSha": "d3651bb3aef931e5ebfcedbc3a4a9ff113c90e28",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 491
@@ -2692,8 +2692,8 @@
     },
     {
       "name": "cross-spawn",
-      "version": "7.1.0",
-      "purl": "pkg:npm/cross-spawn@7.1.0",
+      "version": "7.1.2",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "licenses": [
         {
           "id": null,
@@ -4447,8 +4447,8 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.8",
-      "purl": "pkg:npm/minimatch@11.0.8",
+      "version": "11.0.5",
+      "purl": "pkg:npm/minimatch@11.0.5",
       "licenses": [
         {
           "id": null,
@@ -4564,8 +4564,8 @@
     },
     {
       "name": "node-forge",
-      "version": "1.4.4",
-      "purl": "pkg:npm/node-forge@1.4.4",
+      "version": "1.4.3",
+      "purl": "pkg:npm/node-forge@1.4.3",
       "licenses": [
         {
           "id": null,
@@ -5891,8 +5891,8 @@
     },
     {
       "name": "terser",
-      "version": "5.51.3",
-      "purl": "pkg:npm/terser@5.51.3",
+      "version": "5.51.2",
+      "purl": "pkg:npm/terser@5.51.2",
       "licenses": [
         {
           "id": null,
@@ -6281,8 +6281,8 @@
     },
     {
       "name": "ws",
-      "version": "7.5.14",
-      "purl": "pkg:npm/ws@7.5.14",
+      "version": "7.5.13",
+      "purl": "pkg:npm/ws@7.5.13",
       "licenses": [
         {
           "id": null,
