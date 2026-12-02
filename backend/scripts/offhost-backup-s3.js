@@ -414,8 +414,12 @@ async function uploadEncryptedBackup(filePath, options = {}) {
     const stat = parseRemoteStat(statResult.stdout);
     if (stat.size !== fileInfo.size) fail('OFFHOST_REMOTE_SIZE_MISMATCH');
     if (!config.testMode) {
-      if (stat.metadata['opscore-sha256'] !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
-      if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
+      // B2 may omit user-defined metadata on lsjson after Object Lock uploads.
+      // Content integrity is enforced by rclone check --download and download SHA.
+      const remoteSha = stat.metadata['opscore-sha256'];
+      const remoteSchema = stat.metadata['opscore-backup-schema'];
+      if (remoteSha && remoteSha !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
+      if (remoteSchema && remoteSchema !== schemaVersion) {
         fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
       }
     } else {
@@ -576,8 +580,8 @@ async function downloadEncryptedBackup(locator, options = {}) {
         fail('OFFHOST_TEST_REMOTE_SCHEMA_METADATA_MISMATCH');
       }
     } else {
-      if (!/^[a-f0-9]{64}$/.test(stat.metadata['opscore-sha256'] || '')) {
-        fail('OFFHOST_REMOTE_SHA256_METADATA_MISSING');
+      if (stat.metadata['opscore-sha256'] && !/^[a-f0-9]{64}$/.test(stat.metadata['opscore-sha256'] || '')) {
+        fail('OFFHOST_REMOTE_SHA256_METADATA_INVALID');
       }
       if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
         fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
@@ -592,7 +596,10 @@ async function downloadEncryptedBackup(locator, options = {}) {
     const downloadedInfo = await assertArtifact(outputFile);
     if (downloadedInfo.size !== stat.size) fail('OFFHOST_DOWNLOAD_SIZE_MISMATCH');
     const downloadedHash = await computeSha256(outputFile);
-    if (downloadedHash !== (config.testMode ? expectedDownloadSha256 : stat.metadata['opscore-sha256'])) fail('OFFHOST_DOWNLOAD_SHA256_MISMATCH');
+    const expectedSha = config.testMode
+      ? expectedDownloadSha256
+      : (stat.metadata['opscore-sha256'] || expectedDownloadSha256);
+    if (!expectedSha || downloadedHash !== expectedSha) fail('OFFHOST_DOWNLOAD_SHA256_MISMATCH');
 
     const outputDirectory = path.dirname(outputFile);
     await run(binary, [
