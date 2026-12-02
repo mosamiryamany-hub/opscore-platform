@@ -39,8 +39,13 @@ test('PostgreSQL tenant client signs a backend-bound field session before return
     assert.equal(claims.sub, 'user_contract_test');
     assert.equal(claims.session_id, 'session_contract_test');
     assert.equal(claims.purpose, 'field_operation');
+    const beforeRelease = calls.length;
     await releaseTenantClient(client);
-    assert.equal(calls.at(-1).sql, 'RESET ALL');
+    const cleanup = calls.slice(beforeRelease);
+    assert.equal(cleanup.length, 3, 'cleanup must clear context, reset the session, then verify read-back');
+    assert.match(cleanup[0].sql, /^SELECT set_config\('app\.signed_context_payload'/);
+    assert.equal(cleanup[1].sql, 'RESET ALL');
+    assert.match(cleanup[2].sql, /^SELECT NULLIF\(current_setting\('app\.tenant_id'/);
   } finally {
     if (previousKey === undefined) delete process.env.OPSC_TENANT_CONTEXT_HMAC_KEY;
     else process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = previousKey;
@@ -68,7 +73,9 @@ test('PostgreSQL connection is destroyed when RESET ALL cannot prove a clean poo
   try {
     await acquireTenantClient(pool, 'org_contract_cleanup', { userId: 'user_contract_cleanup', sessionId: 'session_contract_cleanup' });
     await releaseTenantClient(client);
-    assert.equal(calls.at(-1).sql, 'RESET ALL');
+    const cleanup = calls.slice(-2);
+    assert.match(cleanup[0].sql, /^SELECT set_config\('app\.signed_context_payload'/);
+    assert.equal(cleanup[1].sql, 'RESET ALL');
     assert.equal(released.includes('destroyed'), true);
     assert.deepEqual(released, ['destroyed']);
   } finally {
@@ -99,4 +106,39 @@ test('PostgreSQL migration, application adapter and tenant RLS tests use one can
   assert.match(purposeGate, /immutableSignedIdentity/);
   assert.match(integrationGate, /TENANT_CROSS_TENANT_INSERT_NOT_DENIED|TENANT_CROSS_INSERT_NOT_DENIED/);
   assert.match(integrationGate, /MISSING_TENANT_CONTEXT_DID_NOT_FAIL_CLOSED/);
+});
+
+test('PostgreSQL connection is destroyed when tenant context remains after RESET ALL', async () => {
+  const previousKey = process.env.OPSC_TENANT_CONTEXT_HMAC_KEY;
+  const previousKeyId = process.env.OPSC_TENANT_CONTEXT_KEY_ID;
+  process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = 'ab'.repeat(32);
+  process.env.OPSC_TENANT_CONTEXT_KEY_ID = 'adapter-residual-context-key';
+  const calls = [];
+  const released = [];
+  const client = {
+    query: async (sql, params) => {
+      calls.push({ sql, params });
+      if (/current_setting\('app\.tenant_id'/.test(sql)) {
+        return { rows: [{ tenant_id: 'org_stale_context', organization_id: null }] };
+      }
+      if (sql === 'SELECT pg_backend_pid() AS backend_pid') return { rows: [{ backend_pid: 4444 }] };
+      return { rows: [] };
+    },
+    release: argument => released.push(argument === undefined ? 'pooled' : 'destroyed')
+  };
+  const pool = { connect: async () => client };
+  try {
+    await acquireTenantClient(pool, 'org_contract_residual', {
+      userId: 'user_contract_residual',
+      sessionId: 'session_contract_residual'
+    });
+    await releaseTenantClient(client);
+    assert.equal(calls.at(-1).sql.includes('current_setting'), true);
+    assert.deepEqual(released, ['destroyed'], 'residual tenant context must never return to the pool');
+  } finally {
+    if (previousKey === undefined) delete process.env.OPSC_TENANT_CONTEXT_HMAC_KEY;
+    else process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = previousKey;
+    if (previousKeyId === undefined) delete process.env.OPSC_TENANT_CONTEXT_KEY_ID;
+    else process.env.OPSC_TENANT_CONTEXT_KEY_ID = previousKeyId;
+  }
 });
