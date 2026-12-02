@@ -45,7 +45,8 @@ services:
       - ./.secrets/postgres-ca.crt:/run/secrets/postgres-ca.crt:ro
     environment:
       DATABASE_ENGINE: postgres
-      OPSC_MIGRATION_DATABASE_URL: "postgresql://opscore_migrator:${OPSCORE_MIGRATOR_PASSWORD}@db:5432/${POSTGRES_DB:-opscore}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
+      # One-shot isolated migration service only; app/worker never receive this secret.
+      OPSC_MIGRATION_DATABASE_URL: "postgresql://postgres:${POSTGRES_SUPERUSER_PASSWORD}@db:5432/${POSTGRES_DB:-opscore}?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
       OPSC_PG_SSL_MODE: verify-full
       OPSC_PG_SSL_REJECT_UNAUTHORIZED: "true"
       OPSC_MIGRATION_TARGET_CLASS: ${OPSC_MIGRATION_TARGET_CLASS:-self-hosted}
