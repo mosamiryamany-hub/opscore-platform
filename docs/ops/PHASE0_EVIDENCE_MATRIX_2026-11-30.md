@@ -29,3 +29,22 @@ Head at matrix creation: 579463562e6d2b56ae031f569575d2ada621e0bc (fix(ws03): A1
 | 24 | Release signing + attestation bound to commit | Partially Confirmed | secure-release cosign flow existed (earlier runs); not re-run at this head this session |
 
 Rules: Confirmed = pointer above is from this session's live fetch/run. Unverified = evidence absent or stale; not claimed as done. Blocked = impossible from this sandbox (physical devices, key custody, legal docs, buyer servers).
+
+
+---
+
+## Rebinding to the current release head — c9b3a5cc (WS-01 item #11)
+
+This matrix was authored against `579463562e6d2b56ae031f569575d2ada621e0bc` (run `46394507044`).
+Rows below are the reconciliation of that state to the head of `main`:
+
+| Affected row | Was (bound to) | Now (bound to) | Change |
+|---|---|---|---|
+| 1 Source baseline | 5794635 | c9b3a5cc | main advanced; no re-verification claimed here |
+| 5 Migration ledger parity | Unverified | Unverified | still requires a clean-DB apply on this exact head |
+| 11 Self-hosted compose fresh-DB | 46394507044 @5794635 | CI re-run on c9b3a5cc | see the check-run for `self-hosted-compose-fresh-db-acceptance` on this commit |
+| 12 digital-twin-postgres-18-postgis | Unverified→fixed-this-branch | CI result on c9b3a5cc | see check-run |
+
+**Honest scope:** this block rebinds the document to `c9b3a5cc21990997cfa89a1e8625bb0a1170d076`. It does **not** upgrade
+any row from Unverified to Confirmed. Row 5 remains Unverified until a clean-DB apply
+runs on this commit.
