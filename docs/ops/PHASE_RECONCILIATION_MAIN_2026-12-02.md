@@ -93,3 +93,34 @@ Do not call a phase complete because its source implementation exists, a preview
 ## Commercial decision
 
 **HOLD — not ready for buyer delivery.** This audit produced a versioned evidence addendum on a separate branch only. It did not merge any PR, alter main, deploy Vercel Production, mutate Neon Production, change secrets, or certify a release.
+
+
+## Additional root-cause inspection — PR #613
+
+The failing run log was traced to the exact migration source on PR head `5eaaa0360d86c4de2bceb08c4c78f0f9d9c07f3f`.
+
+Observed sequence in `backend/sql/postgres/071_signed_rls_context_all_access_modes.sql`:
+1. Migration starts a transaction.
+2. It executes `SET LOCAL ROLE opscore_auth_definer` to create/replace the SECURITY DEFINER verifier.
+3. It then executes plain `RESET ROLE`.
+4. Immediately afterwards it `CREATE OR REPLACE FUNCTION` for `public.opscore_current_tenant()`, `opscore_current_user()`, `opscore_access_mode()`, and `opscore_is_privileged()`.
+
+The self-hosted role bootstrap in `backend/docker/postgres-init/10-opscore-roles.sh` grants `neondb_owner` membership to `opscore_migrator` with SET but not INHERIT, and explicitly documents that PostgreSQL `RESET ROLE` returns to `session_user` (`opscore_migrator`). The migration runner initially performs `SET ROLE neondb_owner`, but that effective role is lost at the migration's `RESET ROLE`.
+
+The log's concrete failure is `must be owner of function opscore_current_tenant` (SQLSTATE 42501) while applying migration 071. This is consistent with the migration returning to the migrator login, which has schema CREATE permission but is not the owner of the pre-existing function it is replacing.
+
+### Root-cause verdict
+
+**Confirmed source-level role-context defect in migration 071 for the self-hosted execution path.** This is not merely an audit script failure. The failure happens before migration 078 can close the SECURITY DEFINER EXECUTE allowlist.
+
+### Safe repair direction (not yet applied)
+
+After the scoped verifier creation, restore the migration's configured owner role—not the session login—before replacing the public helper functions. The implementation must use the migration runner's validated `opscore.fn_owner` contract (or an equally explicit target-aware owner contract), avoid hardcoding a hosted-only role assumption, and keep the transaction-local scope. Add a regression test that proves:
+- authenticated migrator login is non-superuser, NOBYPASSRLS, NOINHERIT;
+- migrator can SET ROLE to the configured migration owner;
+- after creating the verifier and returning from `opscore_auth_definer`, helper replacement executes as the configured migration owner;
+- runtime and worker cannot SET/INHERIT the migration-owner role;
+- both clean-install and upgrade-from-pre-071 paths pass on PostgreSQL 18.
+
+No SQL migration or role policy was changed in this audit. The proposed repair is not considered implemented until same-head Docker acceptance, PostgreSQL 18 migration tests, RLS tenant isolation tests, and the strict SECURITY DEFINER audit all pass.
+
