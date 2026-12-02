@@ -1,21 +1,23 @@
-FROM node:22.23.4-trixie-slim
+FROM node:22.23.4-trixie-slim AS build-env
 WORKDIR /app
 COPY package*.json ./
-# npm is required only while constructing the runtime dependency tree. It and its
-# bundled transitive packages are removed from the final runtime image: the
-# application starts directly with Node and does not execute package-manager code.
-RUN npm ci --omit=dev --ignore-scripts \
-  && npm cache clean --force \
-  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
-  && test ! -e /usr/local/lib/node_modules/npm \
-  && hash -r \
-  && ! command -v npm
+RUN npm ci --omit=dev --ignore-scripts
 COPY . .
-# Pre-create the attachment file root with container-user ownership so a named
-# volume mounted at this path is writable by the non-root node user.
-RUN mkdir -p /var/lib/opscore/files && chown -R node:node /var/lib/opscore /app
-USER node
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
+# Match the UID/GID of distroless' nonroot user. The application file provider
+# needs this directory before the named volume is mounted by Compose.
+RUN mkdir -p /var/lib/opscore/files \
+  && chown -R 65532:65532 /var/lib/opscore /app
+
+# The final image contains only the Node 22 runtime and app dependencies:
+# no npm, shell, compiler, package manager, or build-stage tooling.
+FROM gcr.io/distroless/nodejs22-debian13:nonroot
+WORKDIR /app
+COPY --from=build-env --chown=65532:65532 /app /app
+COPY --from=build-env --chown=65532:65532 /var/lib/opscore/files /var/lib/opscore/files
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 PATH="/nodejs/bin:${PATH}"
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["node", "-e", "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+# Clear the inherited node ENTRYPOINT to preserve the existing
+# Compose command contract for app, migrate, and webhook-worker services.
+ENTRYPOINT []
 CMD ["node","src/server.js"]
