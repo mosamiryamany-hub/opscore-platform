@@ -25,23 +25,31 @@
 -- pg_get_function_identity_arguments() can carry argument names on PostgreSQL 18 and is
 -- therefore unusable inside ALTER/REVOKE/GRANT statements.
 
--- The self-hosted installer hardens the migration login with the local
--- PostgreSQL bootstrap superuser before Compose starts the migrate service.
--- This migration only verifies that boundary; neondb_owner cannot ALTER ROLE.
+-- The self-hosted migration login is a member of neondb_owner only so it can
+-- explicitly SET ROLE for DDL. It must not inherit the owner's SECURITY DEFINER
+-- EXECUTE grants in its own login context, otherwise the effective-ACL allowlist
+-- below correctly sees a privilege leak on opscore_migrator.
 DO $migrator_role_boundary$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_migrator') THEN
-    IF (SELECT r.rolinherit FROM pg_catalog.pg_roles r WHERE r.rolname = 'opscore_migrator') IS DISTINCT FROM false
-       OR NOT EXISTS (
-         SELECT 1
-           FROM pg_catalog.pg_auth_members membership
-           JOIN pg_catalog.pg_roles granted ON granted.oid = membership.roleid
-           JOIN pg_catalog.pg_roles member ON member.oid = membership.member
-          WHERE granted.rolname = 'neondb_owner'
-            AND member.rolname = 'opscore_migrator'
-            AND membership.inherit_option IS FALSE
-            AND membership.set_option IS TRUE
-       ) THEN
+    IF current_user NOT IN ('neondb_owner', 'postgres') THEN
+      RAISE EXCEPTION 'OPSC_MIGRATOR_ROLE_BOUNDARY_OWNER_REQUIRED';
+    END IF;
+    EXECUTE 'ALTER ROLE opscore_migrator NOINHERIT';
+    EXECUTE 'GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE';
+    IF (SELECT r.rolinherit FROM pg_catalog.pg_roles r WHERE r.rolname = 'opscore_migrator') IS DISTINCT FROM false THEN
+      RAISE EXCEPTION 'OPSC_MIGRATOR_ROLE_MUST_NOT_INHERIT';
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1
+        FROM pg_catalog.pg_auth_members membership
+        JOIN pg_catalog.pg_roles granted ON granted.oid = membership.roleid
+        JOIN pg_catalog.pg_roles member ON member.oid = membership.member
+       WHERE granted.rolname = 'neondb_owner'
+         AND member.rolname = 'opscore_migrator'
+         AND membership.inherit_option IS FALSE
+         AND membership.set_option IS TRUE
+    ) THEN
       RAISE EXCEPTION 'OPSC_MIGRATOR_OWNER_MEMBERSHIP_OPTIONS_INVALID';
     END IF;
   END IF;
