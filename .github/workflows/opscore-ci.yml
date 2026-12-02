@@ -273,10 +273,17 @@ jobs:
           }
           trap cleanup EXIT
           docker build --file backend/docker/Dockerfile --tag "$image" backend
-          docker run --rm --entrypoint sh "$image" -ec '
-            test ! -e /app/.env.selfhosted-context-test
-            test -f /app/.env.example
-            test ! -d /app/data
+          docker run --rm --entrypoint node "$image" -e '
+            const fs = require("node:fs");
+            if (fs.existsSync("/app/.env.selfhosted-context-test")) {
+              throw new Error("private build-context sentinel leaked into the image");
+            }
+            if (!fs.existsSync("/app/.env.example")) {
+              throw new Error("safe .env.example file is missing from the image");
+            }
+            if (fs.existsSync("/app/data")) {
+              throw new Error("runtime data directory leaked into the image");
+            }
           '
       - name: Syntax check
         run: |
