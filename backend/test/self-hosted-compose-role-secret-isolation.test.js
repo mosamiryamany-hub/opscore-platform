@@ -62,6 +62,6 @@ test('self-hosted migrator cannot inherit owner or SECURITY DEFINER privileges a
   const init = fs.readFileSync(roleInitPath, 'utf8');
   assert.match(init, /CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD/);
   assert.match(init, /ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD/);
-  assert.match(init, /GRANT neondb_owner TO opscore_migrator/);
+  assert.match(init, /GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE/);
   assert.match(init, /explicitly SET ROLE neondb_owner/);
 });
