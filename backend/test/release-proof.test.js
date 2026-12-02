@@ -1140,14 +1140,19 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     write(baseEvidence);
     const valid = readReleaseArchiveAttestation(filePath, env);
     assert.equal(valid.status, 'PASS');
-    assert.equal(valid.signatureVerified, true);
+    assert.equal(valid.attestationVerified, true, 'HMAC proves the archive attestation metadata');
+    assert.equal(valid.signatureVerified, false, 'HMAC must not be misreported as detached Sigstore verification');
+    assert.equal(valid.signatureVerificationStatus, 'NOT_VERIFIED');
+    assert.equal(valid.signatureVerificationReason, 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED');
     assert.equal(valid.sha256, PACKAGE_SHA);
 
-    assert.equal(
-      readReleaseArchiveAttestation(filePath, { ...env, OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: 'different-secret-key-material' }).status,
-      'NOT_VERIFIED',
-      'a wrong HMAC key must not pass'
-    );
+    const wrongKey = readReleaseArchiveAttestation(filePath, {
+      ...env,
+      OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: 'different-secret-key-material'
+    });
+    assert.equal(wrongKey.status, 'NOT_VERIFIED', 'a wrong HMAC key must not pass');
+    assert.equal(wrongKey.attestationVerified, false, 'wrong HMAC must explicitly fail attestation verification');
+    assert.equal(wrongKey.signatureVerified, false, 'wrong HMAC must explicitly fail signature verification');
     assert.equal(
       readReleaseArchiveAttestation(filePath, { ...env, OPSC_RELEASE_CI_COMMIT: '0'.repeat(40) }).status,
       'NOT_VERIFIED',
@@ -1170,7 +1175,10 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     );
 
     write({ ...baseEvidence, signature: '0'.repeat(64) });
-    assert.equal(readReleaseArchiveAttestation(filePath, env).status, 'NOT_VERIFIED');
+    const tampered = readReleaseArchiveAttestation(filePath, env);
+    assert.equal(tampered.status, 'NOT_VERIFIED');
+    assert.equal(tampered.attestationVerified, false);
+    assert.equal(tampered.signatureVerified, false);
     write({ ...baseEvidence, signatureVerified: false });
     assert.equal(
       readReleaseArchiveAttestation(filePath, env).status,
