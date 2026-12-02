@@ -102,16 +102,16 @@ jobs:
         run: bash backend/scripts/install-rclone.sh
       - name: Validate B2 endpoint and secret presence without printing values
         env:
-          OPSC_B2_ENDPOINT: \${{ secrets.OPSC_B2_ENDPOINT }}
-          OPSC_B2_REGION: \${{ secrets.OPSC_B2_REGION }}
-          OPSC_B2_BUCKET: \${{ secrets.OPSC_B2_BUCKET }}
-          OPSC_B2_APPLICATION_KEY_ID: \${{ secrets.OPSC_B2_APPLICATION_KEY_ID }}
-          OPSC_B2_APPLICATION_KEY: \${{ secrets.OPSC_B2_APPLICATION_KEY }}
+          OPSC_B2_ENDPOINT: ${{ secrets.OPSC_B2_ENDPOINT }}
+          OPSC_B2_REGION: ${{ secrets.OPSC_B2_REGION }}
+          OPSC_B2_BUCKET: ${{ secrets.OPSC_B2_BUCKET }}
+          OPSC_B2_APPLICATION_KEY_ID: ${{ secrets.OPSC_B2_APPLICATION_KEY_ID }}
+          OPSC_B2_APPLICATION_KEY: ${{ secrets.OPSC_B2_APPLICATION_KEY }}
         run: |
           set -euo pipefail
           for name in OPSC_B2_ENDPOINT OPSC_B2_REGION OPSC_B2_BUCKET OPSC_B2_APPLICATION_KEY_ID OPSC_B2_APPLICATION_KEY; do
-            if [ -z "\${!name:-}" ]; then
-              echo "::error::Missing environment secret: \${name}"
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing environment secret: ${name}"
               exit 2
             fi
           done
@@ -136,12 +136,12 @@ jobs:
           OPSC_RCLONE_BIN: /usr/local/bin/rclone
           OPSC_OFFHOST_BACKUP_REQUIRED: "true"
           OPSC_OFFHOST_S3_PROVIDER: Other
-          OPSC_OFFHOST_S3_ENDPOINT: \${{ secrets.OPSC_B2_ENDPOINT }}
-          OPSC_OFFHOST_S3_REGION: \${{ secrets.OPSC_B2_REGION }}
-          OPSC_OFFHOST_S3_BUCKET: \${{ secrets.OPSC_B2_BUCKET }}
-          OPSC_OFFHOST_S3_ACCESS_KEY_ID: \${{ secrets.OPSC_B2_APPLICATION_KEY_ID }}
-          OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: \${{ secrets.OPSC_B2_APPLICATION_KEY }}
-          OPSC_OFFHOST_S3_PREFIX: \${{ format('opscore/qualification/{0}-{1}', github.run_id, github.run_attempt) }}
+          OPSC_OFFHOST_S3_ENDPOINT: ${{ secrets.OPSC_B2_ENDPOINT }}
+          OPSC_OFFHOST_S3_REGION: ${{ secrets.OPSC_B2_REGION }}
+          OPSC_OFFHOST_S3_BUCKET: ${{ secrets.OPSC_B2_BUCKET }}
+          OPSC_OFFHOST_S3_ACCESS_KEY_ID: ${{ secrets.OPSC_B2_APPLICATION_KEY_ID }}
+          OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: ${{ secrets.OPSC_B2_APPLICATION_KEY }}
+          OPSC_OFFHOST_S3_PREFIX: ${{ format('opscore/qualification/{0}-{1}', github.run_id, github.run_attempt) }}
           OPSC_OFFHOST_S3_OBJECT_LOCK_MODE: GOVERNANCE
           OPSC_OFFHOST_S3_RETENTION_DAYS: "7"
           OPSC_OFFHOST_S3_FORCE_PATH_STYLE: "true"
