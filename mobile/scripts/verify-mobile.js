@@ -69,6 +69,9 @@ check('sync center displays backoff queue entries and reports full count',dbSour
 
 check('local database keys SQLCipher before first statement and fails closed without it',dbSource.includes('PRAGMA key')&&dbSource.includes('PRAGMA cipher_version')&&dbSource.includes('LOCAL_DATABASE_SQLCIPHER_UNAVAILABLE')&&!dbSource.includes("dbPromise = SQLite.openDatabaseAsync('opscore-mobile.db')"));
 check('iOS privacy manifest present with declared API access',fs.existsSync(path.join(root,'PrivacyInfo.xcprivacy'))&&fs.readFileSync(path.join(root,'PrivacyInfo.xcprivacy'),'utf8').includes('NSPrivacyAccessedAPIType'));
+check('server origin is loaded from SecureStore before authenticated startup',app.includes('await loadServerBaseUrl()')&&app.includes("import {api,loadServerBaseUrl,setServerBaseUrl} from './src/api'"));
+check('QR/deep-link server invite is validated and persisted',app.includes('Linking.getInitialURL()')&&app.includes("Linking.addEventListener('url'")&&app.includes('setServerBaseUrl(raw)'));
+check('login exposes validated server URL configuration',app.includes('Server URL أو رابط QR opscore://server/...')&&app.includes('Boolean(serverError)'));
 
 
 
