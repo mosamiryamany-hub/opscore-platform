@@ -521,7 +521,13 @@ async function main(){
    try{
     await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
     const migrationSql=unwrapOuterTransaction(migration.content,migration.filename);
+    // Migration 078's immutable role-boundary block explicitly permits postgres
+    // and needs ADMIN OPTION on opscore_migrator. Reset only for that migration,
+    // then return to the non-login owner before writing the migration ledger.
+    const postgresRoleBoundary=selfHostedOwnerSwitch && migration.filename==='078_security_definer_execute_and_search_path_closure.sql';
+    if(postgresRoleBoundary)await client.query('RESET ROLE');
     await client.query(restoreSelfHostedMigrationOwner(migrationSql,selfHostedOwnerSwitch));
+    if(postgresRoleBoundary)await client.query('SET ROLE neondb_owner');
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
     await client.query('COMMIT');applied.push({filename:migration.filename,sha256:migration.sha256});
    }catch(error){
