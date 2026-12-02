@@ -31,7 +31,9 @@ const ROLE_SECRET_KEYS = [
 // the one role it connects as.
 const POLICY = {
   db: ROLE_SECRET_KEYS.slice(),
-  migrate: ['OPSCORE_MIGRATOR_PASSWORD'],
+  // Migration is a one-shot, explicitly opted-in bootstrap job. It alone may
+  // receive the postgres credential; runtime and worker services never do.
+  migrate: ['POSTGRES_SUPERUSER_PASSWORD'],
   app: ['OPSCORE_RUNTIME_PASSWORD'],
   'webhook-worker': ['OPSCORE_WORKER_PASSWORD'],
   caddy: []
@@ -94,9 +96,9 @@ function evaluateResolvedServices(services, secrets) {
     for (const other of Object.keys(POLICY)) {
       if (other === service) continue;
       if (other === 'db') continue;
-      const roleName = other === 'migrate' ? 'opscore_migrator' : other === 'app' ? 'opscore_runtime' : other === 'webhook-worker' ? 'opscore_worker' : null;
+      const roleName = other === 'migrate' ? 'postgres' : other === 'app' ? 'opscore_runtime' : other === 'webhook-worker' ? 'opscore_worker' : null;
       if (!roleName) continue;
-      const allowedRole = service === 'migrate' ? 'opscore_migrator' : service === 'app' ? 'opscore_runtime' : service === 'webhook-worker' ? 'opscore_worker' : null;
+      const allowedRole = service === 'migrate' ? 'postgres' : service === 'app' ? 'opscore_runtime' : service === 'webhook-worker' ? 'opscore_worker' : null;
       if (allowedRole === roleName) continue;
       for (const [k, v] of Object.entries(env)) {
         if (/DATABASE_URL|PG_URL|CONNECTION/i.test(k) && v.includes('://' + roleName + ':')) {
