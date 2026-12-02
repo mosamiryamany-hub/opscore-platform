@@ -3,10 +3,12 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY . .
-# The application uses Node's built-in TLS/crypto APIs, not the OpenSSL QUIC API.
-# The official Node 22 binary bundles OpenSSL 3.0.x; assert it does not dynamically
-# load the system libssl/libcrypto that would add an unrelated system QUIC stack.
-RUN node -e "if (!/^3\\.0\\./.test(process.versions.openssl)) throw new Error('Node must use bundled OpenSSL 3.0.x; got ' + process.versions.openssl)" \
+# OpsCore uses HTTP/TLS but does not use QUIC. Fail the image build if this
+# Node binary exposes the experimental QUIC runtime surface or dynamically loads
+# system OpenSSL. The exact OpenSSL version is recorded rather than guessed.
+RUN node -e "console.log('Node bundled OpenSSL:', process.versions.openssl); if (process.allowedNodeEnvironmentFlags.has('--experimental-quic')) throw new Error('QUIC flag unexpectedly available'); try { require('node:quic'); throw new Error('node:quic unexpectedly available'); } catch (error) { if (error.code !== 'ERR_UNKNOWN_BUILTIN_MODULE') throw error; }" \
+  && node --help > /tmp/node-help.txt \
+  && if grep -q -- '--experimental-quic' /tmp/node-help.txt; then echo 'Node help unexpectedly exposes QUIC' >&2; exit 1; fi \
   && ldd /usr/local/bin/node > /tmp/node-runtime-libraries.txt \
   && if grep -Eq 'lib(ssl|crypto)\\.so' /tmp/node-runtime-libraries.txt; then cat /tmp/node-runtime-libraries.txt; echo 'Node unexpectedly links system OpenSSL' >&2; exit 1; fi \
   && mkdir -p /var/lib/opscore/files \
