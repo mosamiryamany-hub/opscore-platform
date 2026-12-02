@@ -10,7 +10,7 @@ RUN node -e "console.log('Node bundled OpenSSL:', process.versions.openssl); if 
   && node --help > /tmp/node-help.txt \
   && if grep -q -- '--experimental-quic' /tmp/node-help.txt; then echo 'Node help unexpectedly exposes QUIC' >&2; exit 1; fi \
   && ldd /usr/local/bin/node > /tmp/node-runtime-libraries.txt \
-  && if grep -Eq 'lib(ssl|crypto)\\.so' /tmp/node-runtime-libraries.txt; then cat /tmp/node-runtime-libraries.txt; echo 'Node unexpectedly links system OpenSSL' >&2; exit 1; fi \
+  && if grep -Eq 'lib(ssl|crypto)\.so' /tmp/node-runtime-libraries.txt; then cat /tmp/node-runtime-libraries.txt; echo 'Node unexpectedly links system OpenSSL' >&2; exit 1; fi \
   && mkdir -p /var/lib/opscore/files \
   && chown -R 65532:65532 /var/lib/opscore /app
 
