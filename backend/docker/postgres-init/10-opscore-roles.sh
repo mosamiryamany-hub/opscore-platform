@@ -66,7 +66,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS vector;
 ALTER DATABASE :"database_name" OWNER TO neondb_owner;
-GRANT neondb_owner TO opscore_migrator;
+GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE;
 GRANT CREATE, USAGE ON SCHEMA public TO neondb_owner;
 -- Some historical migrations use RESET ROLE after a scoped SET ROLE; PostgreSQL
 -- resets to session_user (opscore_migrator), so retain only the schema DDL needed
