@@ -187,9 +187,10 @@ function expectedMigrationOwnerRole(env=process.env) {
  const target=String(env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
  const configured=String(env.OPSC_MIGRATION_EXPECTED_OWNER_ROLE||'').trim();
  if((target==='test' && env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST === '1') || (target==='self-hosted' && env.OPSC_MIGRATION_ALLOW_SELF_HOSTED === '1')){
-  // Authenticate as opscore_migrator; main() switches into the non-login neondb_owner compatibility owner for historical SQL.
-  if(configured && configured !== 'opscore_migrator') throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
-  return configured || 'opscore_migrator';
+  // Self-hosted bootstrap uses the isolated one-shot postgres identity because
+  // immutable migration 078 must ALTER the dedicated migrator role.
+  if(configured && configured !== 'postgres') throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
+  return configured || 'postgres';
  }
  if(target==='production'||target==='test'){
   if(configured&&configured!=='neondb_owner')throw new Error('MIGRATION_OWNER_ROLE_NOT_ALLOWED');
