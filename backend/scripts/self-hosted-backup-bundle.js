@@ -361,6 +361,10 @@ async function encryptPlaintextStream(plaintextStream, encryptedFile, key, maxim
   }
 }
 async function encryptPlaintext(plainFile, encryptedFile, key) {
+  // An empty plaintext still yields a structurally valid ciphertext, so it must
+  // be refused here rather than published as a "successful" recovery artifact.
+  const stat = await fs.promises.lstat(plainFile);
+  if (!stat.isFile() || stat.size < 1) fail('BACKUP_PLAINTEXT_EMPTY');
   return encryptPlaintextStream(fs.createReadStream(plainFile), encryptedFile, key,
     DEFAULT_MAX_TOTAL_BYTES);
 }
@@ -378,12 +382,16 @@ async function decryptBundle(encryptedFile, plaintextFile, key, maximumBytes = D
     await handle.read(tag, 0, 16, stat.size - 16);
     const decipher = crypto.createDecipheriv('aes-256-gcm', key, prefix.subarray(ENCRYPTED_MAGIC.length));
     decipher.setAuthTag(tag);
+    let createdPlaintext = false;
     const out = fs.createWriteStream(plaintextFile, { flags: 'wx', mode: 0o600 });
+    // Only a file this call actually created may be removed on failure: an
+    // exclusive-create collision must leave the existing artifact untouched.
+    out.on('open', () => { createdPlaintext = true; });
     try {
       await pipeline(fs.createReadStream(encryptedFile, { start: prefix.length, end: stat.size - 17 }), decipher, out);
       await fs.promises.chmod(plaintextFile, 0o600);
     } catch (error) {
-      await fs.promises.rm(plaintextFile, { force: true });
+      if (createdPlaintext) await fs.promises.rm(plaintextFile, { force: true });
       if (error && error.code === 'ERR_CRYPTO_AUTH_FAILED') fail('BACKUP_AUTHENTICATION_FAILED');
       throw error;
     }

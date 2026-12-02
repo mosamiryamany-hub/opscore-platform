@@ -20,6 +20,24 @@ const {
 } = require('../scripts/self-hosted-backup-bundle');
 
 const script = path.join(__dirname, '../scripts/self-hosted-backup-bundle.js');
+// Scratch must be provably volatile or encrypted (see backup-scratch-qualification).
+function qualifiedScratch() {
+  const { qualifyScratch } = require('../scripts/backup-scratch-qualification.js');
+  for (const candidate of ['/dev/shm', '/run', os.tmpdir()]) {
+    try {
+      fs.mkdirSync(candidate, { recursive: true });
+      const probe = fs.mkdtempSync(path.join(candidate, 'opscore-harness-'));
+      fs.chmodSync(probe, 0o700);
+      try { qualifyScratch(probe); return probe; }
+      catch (error) { fs.rmSync(probe, { recursive: true, force: true }); }
+    } catch (error) {}
+  }
+  throw new Error('NO_QUALIFIED_SCRATCH: tmpfs or dm-crypt scratch is required to run these tests');
+}
+if (!process.env.OPSC_BACKUP_TMP_DIR) process.env.OPSC_BACKUP_TMP_DIR = qualifiedScratch();
+const SCRATCH = process.env.OPSC_BACKUP_TMP_DIR;
+process.on('exit', () => { try { fs.rmSync(SCRATCH, { recursive: true, force: true }); } catch (error) {} });
+
 
 function run(command, input, root, key, extraEnv = {}) {
   return spawnSync(process.execPath, [script, command], {
