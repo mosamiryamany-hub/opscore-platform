@@ -11,8 +11,8 @@
 
 | Status | Count |
 |---|---:|
-| CLOSED — requirement-specific implementation merged and matching CI passed | 3 |
-| PARTIAL — some evidence exists but acceptance is incomplete | 32 |
+| CLOSED — requirement-specific acceptance supported by complete evidence | 8 |
+| PARTIAL — candidate evidence exists, but merge or acceptance gates remain | 27 |
 | OPEN — unresolved engineering/verification work | 143 |
 | BLOCKED — external host, buyer, device, provider or approved input required | 64 |
 | NOT APPLICABLE — written scope exclusion | 0 |
@@ -26,8 +26,8 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 
 | Section | Total | Closed | Partial | Open | Blocked | N/A |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1 | 12 | 0 | 5 | 7 | 0 | 0 |
-| 2 | 23 | 2 | 12 | 9 | 0 | 0 |
+| 1 | 12 | 2 | 3 | 7 | 0 | 0 |
+| 2 | 23 | 4 | 10 | 9 | 0 | 0 |
 | 3 | 14 | 0 | 0 | 9 | 5 | 0 |
 | 4 | 32 | 1 | 3 | 0 | 28 | 0 |
 | 5 | 19 | 0 | 0 | 0 | 19 | 0 |
@@ -38,7 +38,7 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 | 10 | 12 | 0 | 0 | 12 | 0 | 0 |
 | 11 | 18 | 0 | 0 | 18 | 0 | 0 |
 | 12 | 15 | 0 | 4 | 11 | 0 | 0 |
-| 13 | 15 | 0 | 3 | 11 | 1 | 0 |
+| 13 | 15 | 1 | 2 | 11 | 1 | 0 |
 | 14 | 23 | 0 | 3 | 14 | 6 | 0 |
 
 ## Evidence inventory — merged and candidate PRs
@@ -53,7 +53,7 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 | #585 | Open Draft; HEAD b3f03082de57b04eb242e29ab5b0ad05208dfa7a | Not merged; S3-compatible off-host path candidate. |
 | #586 | Open Draft; HEAD 197df645618477391236d3b966694c88f26c4fdb | B2 run 46878350221 SUCCESS: read-back/download, GOVERNANCE, versioning, PostgreSQL 18/PostGIS restore probe and 2 attachments. Local S3 runs 46877425330 and 46877425317 FAIL NoSuchBucket; local-runtime-acceptance skipped in B2 run. |
 | #593 | Open Draft; HEAD 3b90021d9750b8b89402284ed0af030beb06f459 | Scheduled paired off-host backups/alerts candidate; not merged. |
-| #605 | Open non-Draft; HEAD d67aace5274b6e1e94dfcd4f14b7f5972517260a | OpsCore CI 46880870611 FAIL at backend regression; Vercel source verification 46880874940 FAIL at SBOM Git-blob binding. |
+Latest OpsCore CI 46898304794 verify SUCCESS; backup 10/10, SSRF 9/9, Mobile Audit PASS; PG18 HTTP/tenant acceptance still in progress and self-hosted Compose skipped. Previous candidate 8ac7d433... PG18 acceptance passed 346 source-derived route matrix and 139-table logical restore, but is not main/buyer-host proof. SBOM source verify passed on ancestor b19103d...; latest candidate Vercel run pending.
 | #606 | Open Draft; HEAD dd6c0da4ed9647b1669099715290d7a8eb8152dd | Android commercial release workflow candidate; no signed buyer/device acceptance. |
 | #607 | Open Draft; HEAD 1aa25bbdf4d41358b135179fe67e745036aa0f9a | Run 46866610325 SUCCESS for Docker named-volume/paired restore, wrong-key/corrupt rejection, systemd watchdog/alert/flock; candidate branch only. |
 | #608 | Open Draft; HEAD 9b2f5b44c64043ad1c42219a48e30dc8c3196ffb | Run 46880900103 SUCCESS for PG18/PostGIS, tenant isolation, signed context, DEFINER ACL/search_path. Neon Preview run 46880899889 SUCCESS, deploy skipped; combined run 46880899927 cancelled. |
@@ -62,15 +62,15 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 
 - Current main SHA is c9b3a5cc21990997cfa89a1e8625bb0a1170d076, which is the merge commit of PR #580. PR #580 OpsCore CI run 46439991155 succeeded.
 - Combined status lookup for current main returned no status entries; the commit-workflow-runs wrapper returned no PR-triggered runs. No statement is made that every required check is green on current main.
-- PR #605 has CI failure 46880870611 and SBOM source-verification failure 46880874940.
+- PR #605's earlier RLS assertion and SBOM binding failures are superseded by fixes: current candidate 5266053... has verify SUCCESS and 10/10 backup plus 9/9 SSRF tests; Vercel source verification passed on ancestor b19103d. The current candidate's real PG18 HTTP/Chromium job is still running; Compose fresh-stack acceptance was skipped.
 - PR #586 B2 provider qualification passed but local S3 acceptance failed NoSuchBucket; the B2 run skipped local runtime acceptance.
 - PR #607 and #608 succeeded on open Draft heads, not main. PR #608 deploy was skipped and a separate combined workflow was cancelled.
 - Vercel/Neon Production have not been changed by this audit; hosted-service proof is separate from buyer self-hosted qualification.
 
 ## Status rules
 
-- CLOSED: specific implementation merged into current main and matching CI evidence passed.
-- PARTIAL: only some requirements have code/test/platform proof, or a required read-back/edge test remains missing.
+- CLOSED: requirement-specific acceptance is fully evidenced. For source-code requirements, implementation must be merged into current main; inventory/review/configuration-readback requirements may close from a complete, independently verified inventory without code changes. Candidate-branch evidence alone remains PARTIAL.
+- PARTIAL: only some requirements have code/test/platform proof, a required read-back/edge test is missing, or implementation is still only on an unmerged PR.
 - OPEN: no sufficient implementation or acceptance evidence.
 - BLOCKED: required buyer-controlled host/device/provider/authorization or environment is not available.
 - NOT APPLICABLE: only after a written scope decision. None of the 242 items was removed from scope in this pass.
@@ -79,8 +79,8 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 
 | ID | Section | Requirement | Historical status | Reconciled status | Evidence / remaining gate |
 |---:|---:|---|---|---|---|
-| 1 | 1 | Re-match main/commits/tags/branches | PARTIAL | **PARTIAL** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
-| 2 | 1 | Review all open PRs for overlap | PARTIAL | **PARTIAL** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
+| 1 | 1 | Re-match main/commits/tags/branches | PARTIAL | **CLOSED** | Read-only inventory is complete: main rechecked at c9b3a5cc21990997cfa89a1e8625bb0a1170d076; all branch pages exhausted (582 branches), all 37 open PRs inventoried, and 17 tags reviewed. Stale commercial tags/releases are separately recorded; this closes the re-match activity, not the underlying open PRs. |
+| 2 | 1 | Review all open PRs for overlap | PARTIAL | **CLOSED** | Changed-file inventories were fetched for all 37 open PRs and cross-PR collisions reviewed. Major overlap families: #605/#608 security, tenant isolation and Mobile/SBOM; #581/#585/#586/#593/#607 paired backup; #601/#605/#606/#608 release/mobile; GIS #498/#499/#503/#505/#508/#509/#510; i18n #566/#567. The #610 backup tests were ported into #605. |
 | 3 | 1 | Deduplicate PR #575 vs #558 HMAC | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 4 | 1 | Review PR #497 vs encrypted backup | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 5 | 1 | Unify webhook PR family #545-#548 | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
@@ -100,7 +100,7 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 | 19 | 2 | Audit pool.query/connect bypass ALS | PARTIAL | **PARTIAL** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 20 | 2 | Invalid/expired/forged context tests | PARTIAL | **PARTIAL** | PR #608 run 46880900103 passed signed-purpose and raw-GUC-forgery tests on PG18; candidate branch only. |
 | 21 | 2 | FORCE RLS all sensitive tables | PARTIAL | **PARTIAL** | PR #608 run 46880900103 passed tenant/catalog checks on PG18; still not merged or bound to final release target. |
-| 22 | 2 | Role privilege review runtime/worker/migrator | PARTIAL | **PARTIAL** | PR #573 merged; OpsCore CI 46393225713, self-hosted Docker acceptance 46393225681, and installer safety 46393225602 succeeded. This proves Compose secret boundary, not every runtime/worker/migrator role path. |
+| 22 | 2 | Role privilege review runtime/worker/migrator | PARTIAL | **CLOSED** | PR #573 is merged. OpsCore CI 46393225713, fresh self-hosted Docker acceptance 46393225681, and installer safety 46393225602 passed. Live Compose acceptance checked migrator NOINHERIT/SET-only owner membership, runtime and worker non-superuser/non-BYPASSRLS roles, worker grants, FORCE RLS policies and app health through Caddy. |
 | 23 | 2 | SECURITY DEFINER unpinned audit | CLOSED | **CLOSED** | PR #576 merged; SECURITY DEFINER audit false-positive correction. OpsCore CI 46421906735 succeeded. Does not close runtime EXECUTE review. |
 | 24 | 2 | Pin search_path all DEFINER | PARTIAL | **PARTIAL** | PR #608 run 46880900103 passed SECURITY DEFINER catalog ACL/search_path checks on PG18; candidate branch only. |
 | 25 | 2 | A7 fail CI if unpinned | PARTIAL | **PARTIAL** | A7 audit exists and #573 uploaded report-only audit successfully; always-required strict CI enforcement is not fully proven. |
@@ -108,7 +108,7 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 | 27 | 2 | SQLi/IDOR/mass-assignment/priv-esc review | PARTIAL | **PARTIAL** | Red Team review exists, but PR #605 run 46880870611 failed its backend release regression. |
 | 28 | 2 | CSRF/XSS/session/cookie/CORS/auth review | PARTIAL | **PARTIAL** | PR #605 remains open; run 46880870611 failed and later checks were skipped. Comprehensive CSRF/XSS/session/CORS acceptance is not evidenced. |
 | 29 | 2 | HMAC rotation/key id lifecycle | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
-| 30 | 2 | Vercel sensitive HMAC publish | OPEN | **PARTIAL** | PR #577 merged; OpsCore CI 46423206740 and Vercel workflow 46423207116 succeeded. No independent non-secret production read-back of Vercel sensitive classification was captured. |
+| 30 | 2 | Vercel sensitive HMAC publish | OPEN | **CLOSED** | PR #577 is merged; OpsCore CI 46423206740 and Vercel workflow 46423207116 passed. Read-only Vercel metadata confirms OPSC_TENANT_CONTEXT_HMAC_KEY exists as sensitive, targets Production, is not decrypted, and has no reported security issues. |
 | 31 | 2 | Signing/backup keys not in logs/API | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 32 | 2 | No secret leak in errors/artifacts | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 33 | 2 | GHA OIDC/permissions/env protection | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
@@ -288,7 +288,7 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 | 207 | 13 | Neon branch protection limits | OPEN | **BLOCKED** | Last Neon Production inspection showed protected=false and Free plan; paid-plan branch-protection entitlement/compensating controls not approved. |
 | 208 | 13 | Compensating controls without protected branches | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 209 | 13 | Vercel domain↔commit binding | OPEN | **OPEN** | Last Vercel Production deployment was on older SHA with no proven binding/alias for current main. |
-| 210 | 13 | Vercel env sensitive flags | OPEN | **PARTIAL** | PR #577 merged the sensitive HMAC workflow path and CI/Vercel checks succeeded; independent non-secret Production read-back remains missing. |
+| 210 | 13 | Vercel env sensitive flags | OPEN | **CLOSED** | Read-only metadata enumerated 49 Vercel env entries: 23 Production-targeted sensitive, 18 encrypted, and 4 plain non-credential settings; no secret values were decrypted. Database credentials, tenant-context HMAC/key JSON and release-attestation keys are sensitive; release identity/policy metadata is encrypted. |
 | 211 | 13 | GitHub rulesets required checks | PARTIAL | **PARTIAL** | GitHub protect-main ruleset is present; full matching required-check proof for the final candidate remains outstanding. |
 | 212 | 13 | Production env approval policies | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 213 | 13 | OPSC_PRODUCTION_AUTODEPLOY risks | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
@@ -322,6 +322,29 @@ The committed ledger is stale: it records 2 CLOSED / 23 PARTIAL / 150 OPEN / 67 
 | 241 | 14 | Package received == tested package | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 | 242 | 14 | Final independent review not CI-only | OPEN | **OPEN** | No new item-specific evidence tied to current main was captured in this pass; historical classification retained conservatively. Revalidate against the exact final candidate SHA before closure. |
 
+
+## Reconciliation addendum — 2026-12-02 (second pass)
+
+### Five additional item closures
+- **#1 and #2:** all branch pages have been exhausted and changed-file overlap inventories cover all 37 open PRs. Inventory totals: 582 branches, 37 open PRs and 17 tags. This closes the re-match/review activity, not the open PRs themselves.
+- **#22:** merged PR #573 and fresh Docker acceptance checked runtime, worker and migrator boundaries, NOINHERIT/SET-only migration-owner membership, worker grants/RLS and application health.
+- **#30:** merged PR #577 plus read-only Vercel metadata confirms the Production tenant-context HMAC variable is present and typed sensitive; the value was not decrypted.
+- **#210:** read-only metadata review covered all 49 environment entries and classified secret-bearing Production variables as sensitive/encrypted; no value was decrypted.
+
+### PR #605 — current candidate evidence, not main closure
+- Current head: 5266053fb9e246f3faf4e1a913237ff1ab9f5d0c; base c9b3a5cc21990997cfa89a1e8625bb0a1170d076.
+- OpsCore CI run 46898304794: verify SUCCESS; encrypted backup tests 10/10; SSRF/DNS-rebinding tests 9/9; Mobile Audit PASS (zero unaccepted HIGH/CRITICAL findings).
+- The newest head's isolated PostgreSQL 18 HTTP/tenant acceptance was still running at this audit poll; its self-hosted Compose fresh-stack job was skipped.
+- On the immediately preceding candidate head 8ac7d433dd098b583ed59fb183f0dda7888f6e83, isolated PG18 job 143518214808 completed successfully: 346 source-derived tenant routes, signed-context and raw-GUC-forgery checks, cross-tenant fixture denials, a 139-table logical restore drill, and real HTTP plus authenticated Chromium Dispatcher Map/PostGIS acceptance. This is disposable CI evidence, not production isolation certification or buyer-host acceptance.
+- Vercel source verification run 46897476800 passed on ancestor b19103db5370913eed711f9c5b22e9c559b649c3, including deterministic SBOM serial, package/lock matching, license-inventory blob and source-commit binding. The latest candidate's Vercel run has not returned yet.
+- PR #605 remains open and unmerged. Code-dependent rows #13/#16/#17/#20/#21/#24/#27/#28/#53/#56/#58/#154/#155 stay PARTIAL where implementation is still on an unmerged PR, acceptance scope remains incomplete, or independent review is absent.
+
+### Remaining boundaries
+- #25 A7 remains PARTIAL: main CI still runs the SECURITY DEFINER audit in report-only mode and tolerates its exit; strict enforcement is not established.
+- #195/#196/#227 remain PARTIAL: backend/mobile dependency audits and CodeQL workflows have some successful runs, but no complete final-release container + secret-SAST + DAST evidence set was established.
+- #204/#231 remain PARTIAL: no final independent legal/security certification or signed review has been obtained.
+- #53/#56/#58 have expanded candidate regression coverage, but are not promoted to main closure before PR merge and same-head required checks.
+- Current main, Vercel Production, Neon Production and buyer-host acceptance have not been changed or certified by this pass.
 ## Required next actions, in dependency order
 
 1. Fix PR #605 RLS pool-release regression and SBOM Git-blob binding; rerun same-head checks and verify no critical job is skipped.
