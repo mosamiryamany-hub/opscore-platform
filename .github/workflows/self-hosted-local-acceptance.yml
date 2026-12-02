@@ -54,6 +54,9 @@ jobs:
     runs-on: ubuntu-24.04
     environment: offhost-b2-qualification
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     container:
       image: node:22.23.4-bookworm
     services:
