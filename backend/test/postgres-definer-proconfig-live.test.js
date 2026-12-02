@@ -157,6 +157,30 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
         `${row.role_name} effective EXECUTE on ${label} must be ${permitted}`);
     }
 
+    const migratorBoundary = await client.query(`
+      SELECT r.rolinherit,
+             membership.inherit_option,
+             membership.set_option,
+             pg_catalog.pg_has_role(r.oid, owner_role.oid, 'SET') AS can_set_owner,
+             pg_catalog.has_function_privilege(r.oid, p.oid, 'EXECUTE') AS can_execute_spatial_definer
+        FROM pg_catalog.pg_roles r
+        JOIN pg_catalog.pg_roles owner_role ON owner_role.rolname = 'neondb_owner'
+        JOIN pg_catalog.pg_auth_members membership
+          ON membership.member = r.oid AND membership.roleid = owner_role.oid
+        JOIN pg_catalog.pg_proc p
+          ON p.oid = 'opscore_security.spatial_features_in_viewport(double precision,double precision,double precision,double precision,integer)'::pg_catalog.regprocedure
+       WHERE r.rolname = 'opscore_migrator'
+    `);
+    if (migratorBoundary.rows.length) {
+      const role = migratorBoundary.rows[0];
+      assert.equal(role.rolinherit, false, 'migration login must be NOINHERIT');
+      assert.equal(role.inherit_option, false, 'owner membership must not inherit privileges');
+      assert.equal(role.set_option, true, 'migration login must retain explicit SET ROLE capability');
+      assert.equal(role.can_set_owner, true, 'migration login must be able to SET ROLE to the owner');
+      assert.equal(role.can_execute_spatial_definer, false,
+        'migration login must not inherit SECURITY DEFINER EXECUTE in its login context');
+    }
+
     const publicAcl = await client.query(`
       SELECT count(*)::int AS n
         FROM pg_catalog.pg_proc p
