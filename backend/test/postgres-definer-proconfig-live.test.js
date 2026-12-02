@@ -110,6 +110,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
 
     const spatial = catalog.rows.find(row => `${row.schema_name}.${row.signature}`.startsWith('opscore_security.spatial_features_in_viewport'));
     assert.ok(spatial, 'spatial viewport function must exist');
+    assert.equal(spatial.owner, 'opscore_auth_definer', 'spatial SECURITY DEFINER must be owned by the dedicated non-login definer');
     assert.ok(spatial.config.includes('row_security=off'), 'spatial viewport must pin row_security=off');
 
     const attest = catalog.rows.find(row => `${row.schema_name}.${row.signature}` === 'public.opscore_attest_migration_056(text)');
@@ -157,6 +158,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
         `${row.role_name} effective EXECUTE on ${label} must be ${permitted}`);
     }
 
+    const migratorExists = await client.query("SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_migrator') AS exists");
     const migratorBoundary = await client.query(`
       SELECT r.rolinherit,
              membership.inherit_option,
@@ -171,7 +173,8 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
           ON p.oid = 'opscore_security.spatial_features_in_viewport(double precision,double precision,double precision,double precision,integer)'::pg_catalog.regprocedure
        WHERE r.rolname = 'opscore_migrator'
     `);
-    if (migratorBoundary.rows.length) {
+    if (migratorExists.rows[0].exists) {
+      assert.equal(migratorBoundary.rows.length, 1, 'existing migrator must have an explicit SET-only neondb_owner membership');
       const role = migratorBoundary.rows[0];
       assert.equal(role.rolinherit, false, 'migration login must be NOINHERIT');
       assert.equal(role.inherit_option, false, 'owner membership must not inherit privileges');
