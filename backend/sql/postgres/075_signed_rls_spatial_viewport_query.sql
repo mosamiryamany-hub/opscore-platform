@@ -182,9 +182,6 @@ GRANT EXECUTE ON FUNCTION opscore_security.spatial_features_in_viewport(
 ) TO opscore_runtime;
 
 RESET ROLE;
--- RESET ROLE returns to session_user (opscore_migrator in self-hosted mode).
--- Re-enter the non-login compatibility owner for the remaining verification steps.
-SET LOCAL ROLE neondb_owner;
 
 -- Force application reads through the signed tenant contract. RLS continues
 -- to govern all direct INSERT/UPDATE/DELETE operations on the base table.
