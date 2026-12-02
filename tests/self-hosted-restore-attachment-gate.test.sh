@@ -49,4 +49,14 @@ OKL="$(grep -n 'log "RESTORE_OK' <<<"$BODY" | cut -d: -f1)"
 grep -cE '^\s*fail "ATTACHMENT_' <<<"$BODY" | grep -qx '3' || fail "expected 3 fail-closed guards, found $(grep -cE '^\s*fail "ATTACHMENT_' <<<"$BODY")"
 # 4. A missing archive must be detected by -s, not assumed.
 grep -qE '\[ ! -s "\$FILES" \]|\[ ! -s "\$\{?FILES' <<<"$BODY" || grep -qE '\[ ! -f "\$FILES" \]' <<<"$BODY" || fail "archive presence/size test missing"
-echo "PASS self-hosted restore attachment gate (4 invariants)"
+# 5. Distroless application containers must not be asked to provide a shell or tar.
+if grep -qE 'compose exec -T app sh|compose exec app sh' "$SRC"; then
+  fail "application shell dependency remains in the backup/restore path"
+fi
+grep -q 'readonly FILES_HELPER_IMAGE=.*busybox:1.38.0-musl@sha256:' "$SRC" || fail "pinned BusyBox helper digest missing"
+grep -q 'docker inspect --format .*var/lib/opscore/files' "$SRC" || fail "named files volume is not derived from the live app mount"
+grep -q 'docker run --rm' "$SRC" || fail "isolated helper container invocation missing"
+grep -q -- '--network none --read-only --cap-drop ALL' "$SRC" || fail "helper container hardening options missing"
+grep -q 'files_helper_run "\$VOLUME" stdout' "$SRC" || fail "backup does not stream the named volume through the helper"
+grep -q 'files_helper_run "\$FILES_VOLUME" stdin' "$SRC" || fail "restore does not extract through the named-volume helper"
+echo "PASS self-hosted restore attachment gate (9 invariants)"
