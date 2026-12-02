@@ -90,7 +90,15 @@ function main() {
   const dirs = extraDirs.length ? extraDirs : (process.env.OPSC_AUDIT_SQL_DIRS ? process.env.OPSC_AUDIT_SQL_DIRS.split(path.delimiter) : DEFAULT_DIRS);
 
   const files = [];
-  for (const dir of dirs) walk(path.resolve(dir), files);
+  const missingDirectories = [];
+  for (const dir of dirs) {
+    const resolved = path.resolve(dir);
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
+      missingDirectories.push(resolved);
+      continue;
+    }
+    walk(resolved, files);
+  }
 
   const perFile = [];
   let total = 0;
@@ -114,6 +122,7 @@ function main() {
     schemaVersion: 'opscore.security-definer-audit.v1',
     mode: strict ? 'strict' : 'report',
     directories: dirs.map((d) => path.basename(path.resolve(d))),
+    missingDirectories,
     filesScanned: files.length,
     definitions: total,
     searchPathPinned: pinned,
@@ -130,7 +139,9 @@ function main() {
     for (const f of findings.slice(0, 20)) console.log('  - ' + f.file + ':' + f.line + ' ' + f.name);
   }
 
-  process.exit(strict && findings.length > 0 ? 1 : 0);
+  // Strict mode is fail-closed: an empty or missing scan target is not evidence
+  // that the repository contains no unsafe SECURITY DEFINER functions.
+  process.exit(strict && (findings.length > 0 || total === 0 || missingDirectories.length > 0) ? 1 : 0);
 }
 
 if (require.main === module) main();
