@@ -529,7 +529,7 @@ async function main(){
      if(reassertedRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
     }
     await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
-    await client.query(unwrapOuterTransaction(migration.content,migration.filename));
+    var submitted=unwrapOuterTransaction(migration.content,migration.filename);await client.query(submitted);
     // A migration body may legitimately end in another role (071/075 switch to the
     // SECURITY DEFINER owner). The ledger write must always run as the schema owner,
     // never as the NOINHERIT login role or the definer role.
@@ -542,7 +542,12 @@ async function main(){
     }
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
     await client.query('COMMIT');applied.push({filename:migration.filename,sha256:migration.sha256});
-   }catch(error){try{await client.query('ROLLBACK');}catch(_){}throw new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||error.message));}
+    }catch(error){try{await client.query('ROLLBACK');}catch(_){}
+     // Diagnostics only: a bare SQLSTATE cannot identify the failing statement or
+     // privilege, so the statement at the error position is reported with it.
+     var pos=Number(error.position||0);
+     var at=pos>0&&submitted?String(submitted).slice(Math.max(0,pos-200),pos+200).replace(/\s+/g,' ').trim():'';
+     throw new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||'')+':'+String(error.message||'').replace(/\s+/g,' ').slice(0,300)+(at?'::AT::'+at:''));}
   }
   const post=(await client.query(String.raw`
 WITH runtime_role AS (
