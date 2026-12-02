@@ -136,9 +136,9 @@ test('pg_dump exit 0 without creating a non-empty archive fails before pg_restor
   const script = path.join(__dirname, '../scripts/backup-postgres-encrypted.js');
   try {
     fs.mkdirSync(bin, { recursive: true, mode: 0o700 });
-    fs.writeFileSync(dumpTool, '#!/usr/bin/env node\\nprocess.exit(0);\\n', { mode: 0o700 });
+    fs.writeFileSync(dumpTool, '#!/usr/bin/env node\nprocess.exit(0);\n', { mode: 0o700 });
     fs.writeFileSync(restoreTool,
-      '#!/usr/bin/env node\\nrequire("node:fs").writeFileSync(process.env.OPSC_TEST_PG_RESTORE_MARKER, "called");\\n',
+      '#!/usr/bin/env node\nrequire("node:fs").writeFileSync(process.env.OPSC_TEST_PG_RESTORE_MARKER, "called");\n',
       { mode: 0o700 });
     fs.chmodSync(dumpTool, 0o700);
     fs.chmodSync(restoreTool, 0o700);
@@ -183,9 +183,9 @@ test('backup runtime enforces 0600 files and 0700 working/output directories', (
       'fs.writeFileSync(args[index + 1], Buffer.from("simulated-valid-custom-archive"), { mode: 0o600 });',
       'const mode = file => fs.statSync(file).mode & 0o777;',
       'fs.writeFileSync(process.env.OPSC_TEST_PERMISSION_MARKER, JSON.stringify({ pgpass: mode(process.env.PGPASSFILE), workdir: mode(require("node:path").dirname(process.env.PGPASSFILE)) }));'
-    ].join('\\n') + '\\n';
+    ].join('\n') + '\n';
     fs.writeFileSync(dumpTool, fakeDump, { mode: 0o700 });
-    fs.writeFileSync(restoreTool, '#!/usr/bin/env node\\nprocess.exit(0);\\n', { mode: 0o700 });
+    fs.writeFileSync(restoreTool, '#!/usr/bin/env node\nprocess.exit(0);\n', { mode: 0o700 });
     fs.chmodSync(dumpTool, 0o700);
     fs.chmodSync(restoreTool, 0o700);
     const run = spawnSync(process.execPath, [script], {
