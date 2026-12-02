@@ -184,3 +184,4 @@ test('self-hosted migrator uses SET-only owner membership and migrations restore
     'SET LOCAL ROLE opscore_auth_definer;\nRESET ROLE;\nSET LOCAL ROLE neondb_owner;\nSELECT 1;'
   );
   assert.equal(migrationRunner.restoreSelfHostedMigrationOwner(sample, false), sample);
+});
