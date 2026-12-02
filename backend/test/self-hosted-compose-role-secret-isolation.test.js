@@ -37,10 +37,12 @@ test('self-hosted compose isolates DB roles: app never receives migrator or supe
   assert.equal(workerBlock.includes('POSTGRES_SUPERUSER_PASSWORD'), false);
   assert.equal(workerBlock.includes('OPSCORE_RUNTIME_PASSWORD'), false, 'worker must not receive runtime password');
 
-  assert.ok(migrateBlock.includes('opscore_migrator'));
+  assert.ok(migrateBlock.includes('postgres'), 'one-shot migration service must authenticate as postgres');
+  assert.equal(migrateBlock.includes('opscore_migrator'), false, 'migration URL must not use the restricted login for migration 078 role administration');
+  assert.equal(migrateBlock.includes('OPSCORE_MIGRATOR_PASSWORD'), false);
   assert.equal(migrateBlock.includes('OPSCORE_RUNTIME_PASSWORD'), false);
   assert.equal(migrateBlock.includes('OPSCORE_WORKER_PASSWORD'), false);
-  assert.equal(migrateBlock.includes('POSTGRES_SUPERUSER_PASSWORD'), false);
+  assert.ok(migrateBlock.includes('POSTGRES_SUPERUSER_PASSWORD'), 'only the one-shot migration service may receive the bootstrap credential');
 });
 
 test('self-hosted compose requires distinct password env vars for each role', () => {
@@ -60,8 +62,8 @@ const roleInitPath = path.resolve(__dirname, '../docker/postgres-init/10-opscore
 
 test('self-hosted migrator cannot inherit owner or SECURITY DEFINER privileges at login', () => {
   const init = fs.readFileSync(roleInitPath, 'utf8');
-  assert.match(init, /CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD/);
-  assert.match(init, /ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD/);
+  assert.match(init, /CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD/);
+  assert.match(init, /ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD/);
   assert.match(init, /GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE/);
   assert.match(init, /explicitly SET ROLE neondb_owner/);
 });
