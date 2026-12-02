@@ -168,6 +168,8 @@ test('self-hosted migrator uses SET-only owner membership and migrations restore
 
   const roleInit = fs.readFileSync(path.join(__dirname, '..', 'docker', 'postgres-init', '10-opscore-roles.sh'), 'utf8');
   assert.match(roleInit, /GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE/);
+  assert.match(roleInit, /CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD/);
+  assert.match(roleInit, /ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD/);
 
   const runner = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'apply-postgres-migrations.js'), 'utf8');
   assert.match(runner, /MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED/);
