@@ -18,12 +18,22 @@ chmod +x "$TMP/backend/scripts/generate-self-hosted-db-certs.sh"
 # The A1 boundary check reads the real compose file and the real validator.
 cp "$ROOT/backend/docker-compose.self-hosted.yml" "$TMP/backend/docker-compose.self-hosted.yml"
 cp "$ROOT/backend/scripts/assert-compose-secret-boundary.js" "$TMP/backend/scripts/assert-compose-secret-boundary.js"
+cp "$ROOT/backend/scripts/check-docker-runtime-versions.js" "$TMP/backend/scripts/check-docker-runtime-versions.js"
 
 cat > "$TMP/fakebin/docker" <<'SH'
 #!/bin/sh
 # Compose resolution consumed by the A1 secret-boundary check: a compliant model,
 # so install.sh can prove the boundary end-to-end without a real daemon.
 case "$*" in
+  "version --format {{.Server.Version}}")
+    printf '27.5.1\\n'
+    ;;
+  "compose version --short")
+    printf 'v2.29.7\\n'
+    ;;
+  "compose version")
+    printf 'Docker Compose version v2.29.7\\n'
+    ;;
   *"config --format json"*)
     cat <<'JSON'
 {"services":{

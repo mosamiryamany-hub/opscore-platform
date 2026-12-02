@@ -1,6 +1,14 @@
-node-constraint: "node":">=22.23.4<23"
-ci-node: 22.23.4 (opscore-ci.yml)
-postgres-image:     image: opscore-postgres:18-postgis-vector
-caddy:   caddy:
-    image: caddy:2.10.2-alpine
-pg-highest-migration: backend/sql/postgres/077_webhook_retry_dlq.sql
+# Reproducible version boundaries — reconciled on 2026-12-02 (candidate branch)
+node-engine: ">=22.23.4 <23" (backend/package.json and root package.json)
+ci-node: 22.23.4 (.github/workflows/opscore-ci.yml; pinned action runtime)
+app-container: node:22.23.4-bookworm-slim (tag-pinned, not image-digest-pinned)
+docker-engine-minimum: ">=24.0.0" (installer enforced by backend/scripts/check-docker-runtime-versions.js)
+docker-compose-minimum: ">=2.0.0" (installer enforced by backend/scripts/check-docker-runtime-versions.js)
+postgres-image: postgis/postgis:18-3.7 (PostgreSQL major 18, PostGIS 3.7; tag-pinned, not digest-pinned)
+pgvector-package: postgresql-18-pgvector (resolved from configured Debian repository at image build; package patch not independently pinned here)
+caddy: caddy:2.10.2-alpine (tag-pinned, not image-digest-pinned)
+pg-highest-migration: backend/sql/postgres/078_security_definer_execute_and_search_path_closure.sql (candidate branch; main remains at 077 until merge)
+version-enforcement-evidence:
+  - backend/test/docker-runtime-version-gate.test.js: boundary and malformed-version tests
+  - tests/self-hosted-installer.test.sh: mocked installer invokes version gate
+truth-boundary: version tags and major/minor constraints are recorded; exact OCI digest reproducibility and distro package snapshotting are not claimed.

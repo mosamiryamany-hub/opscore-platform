@@ -21,6 +21,7 @@ compose() {
 require_docker() {
   command -v docker >/dev/null 2>&1 || fail "Docker Engine 24+ required (https://docs.docker.com/engine/install/)"
   docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 required"
+  node scripts/check-docker-runtime-versions.js || fail "Docker Engine >=24.0.0 and Docker Compose >=2.0.0 are required"
 }
 
 gen_secret() { openssl rand -hex 24; }
