@@ -514,8 +514,8 @@ async function main(){
     try{await client.query('ROLLBACK');}catch(_){}
     // Preserve a bounded SQL diagnostic while redacting accidental URI/password material.
     const diagnostic=String(error&&error.message||'unknown database error')
-     .replace(/postgres(?:ql)?:\\/\\/[^\\s'"]+/gi,'[redacted-connection-uri]')
-     .replace(/(password\\s*[:=]\\s*)[^\\s,;]+/gi,'$1[redacted]')
+     .replace(/postgres(?:ql)?:\/\/[^\s'"]+/gi,'[redacted-connection-uri]')
+     .replace(/(password\s*[:=]\s*)[^\s,;]+/gi,'$1[redacted]')
      .slice(0,240);
     const wrapped=new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||'UNKNOWN'));
     wrapped.diagnostic=diagnostic;
