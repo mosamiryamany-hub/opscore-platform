@@ -1,3 +1,4 @@
+// WS01_CI_TRIGGER: no-op marker to exercise required PR status checks
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const dns = require('node:dns').promises;
