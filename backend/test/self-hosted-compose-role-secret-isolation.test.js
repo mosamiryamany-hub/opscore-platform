@@ -18,7 +18,7 @@ function extractService(text, name) {
 test('self-hosted compose isolates DB roles: app never receives migrator or superuser secrets', () => {
   const text = fs.readFileSync(composePath, 'utf8');
   assert.match(text, /opscore_runtime/);
-  assert.match(text, /opscore_migrator/);
+  // The one-shot migration service authenticates as postgres; the restricted\n  // opscore_migrator role is provisioned by the PostgreSQL init script below.\n  assert.match(fs.readFileSync(path.resolve(__dirname, '../docker/postgres-init/10-opscore-roles.sh'), 'utf8'), /opscore_migrator/);
   assert.match(text, /opscore_worker/);
 
   const appBlock = extractService(text, 'app');
