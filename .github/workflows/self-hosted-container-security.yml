@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   container-vulnerability-scan:
-    name: Trivy CRITICAL/HIGH scan (app, PostgreSQL, Caddy)
+    name: Trivy CRITICAL/HIGH scan (app, PostgreSQL, Caddy, attachment helper)
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -38,6 +38,9 @@ jobs:
 
       - name: Pull the exact Caddy image tag used by self-hosted Compose
         run: docker pull caddy:2.10.2-alpine
+
+      - name: Pull the pinned BusyBox attachment archive helper
+        run: docker pull busybox:1.38.0-musl@sha256:ea2b9914a16a4ac1981994af97b318f7c7d4db76b580c56177f08bf76f4a0be8
 
       - name: Scan application image with Trivy v0.77.0
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -72,6 +75,20 @@ jobs:
         with:
           scan-type: image
           image-ref: caddy:2.10.2-alpine
+          version: v0.77.0
+          scanners: vuln
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: "false"
+          exit-code: "1"
+          format: table
+          timeout: 15m
+
+      - name: Scan pinned attachment helper with Trivy v0.77.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: busybox:1.38.0-musl@sha256:ea2b9914a16a4ac1981994af97b318f7c7d4db76b580c56177f08bf76f4a0be8
           version: v0.77.0
           scanners: vuln
           vuln-type: os,library
