@@ -518,6 +518,16 @@ async function main(){
   for(const migration of plan.pending){
    await client.query('BEGIN');
    try{
+    // Migrations legitimately end with RESET ROLE (071/075). Re-assert the owner
+    // scope for EVERY file so the ledger write and the next migration's DDL never
+    // run as the NOINHERIT login role.
+    if(selfHostedOwnerSwitch){
+     const reassertMembership=(await client.query("SELECT pg_has_role(session_user,'neondb_owner','SET') AS can_set")).rows[0];
+     if(!reassertMembership||reassertMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+     await client.query('SET LOCAL ROLE neondb_owner');
+     const reassertedRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+     if(reassertedRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
+    }
     await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
     await client.query(unwrapOuterTransaction(migration.content,migration.filename));
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
