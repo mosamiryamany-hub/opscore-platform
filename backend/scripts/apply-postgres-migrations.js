@@ -129,7 +129,7 @@ function restoreSelfHostedMigrationOwner(content, enabled=false) {
  // self-hosted path that is opscore_migrator; restore the non-login owner only
  // for the remainder of the current migration transaction, without editing the
  // immutable migration file or changing its recorded checksum.
- return source.replace(/^([ \\t]*)RESET ROLE;[ \\t]*$/gim, (_,indent)=>`${indent}RESET ROLE;\\n${indent}SET LOCAL ROLE neondb_owner;`);
+ return source.replace(/^([ \t]*)RESET ROLE;[ \t]*$/gim, (_,indent)=>indent+'RESET ROLE;\n'+indent+'SET LOCAL ROLE neondb_owner;');
 }
 function assertTarget(url,database,apply,env=process.env){
  const hostname=String(url.hostname||'').trim().toLowerCase();
