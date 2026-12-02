@@ -4,7 +4,7 @@
 const { execFileSync } = require('node:child_process');
 
 function parseVersion(value) {
-  const match = /^(?:v)?(\\d+)\\.(\\d+)\\.(\\d+)(?:[-+][0-9A-Za-z.-]+)?$/.exec(String(value || '').trim());
+  const match = /^(?:v)?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$/.exec(String(value || '').trim());
   return match ? match.slice(1).map(Number) : null;
 }
 
@@ -59,9 +59,9 @@ function main() {
   const engineVersion = readVersion(['version', '--format', '{{.Server.Version}}'], 'DOCKER_ENGINE_VERSION_UNAVAILABLE');
   const composeVersion = readVersion(['compose', 'version', '--short'], 'DOCKER_COMPOSE_VERSION_UNAVAILABLE');
   const result = evaluateDockerRuntimeVersions(engineVersion, composeVersion);
-  process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
+  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
   if (result.status !== 'PASS') {
-    process.stderr.write('DOCKER_RUNTIME_VERSION_UNSUPPORTED: Docker Engine >=24.0.0 and Docker Compose >=2.0.0 are required.\\n');
+    process.stderr.write('DOCKER_RUNTIME_VERSION_UNSUPPORTED: Docker Engine >=24.0.0 and Docker Compose >=2.0.0 are required.\n');
     process.exitCode = 1;
   }
 }
@@ -69,7 +69,7 @@ function main() {
 if (require.main === module) {
   try { main(); }
   catch (error) {
-    process.stderr.write(String(error && error.message || 'DOCKER_RUNTIME_VERSION_CHECK_FAILED') + '\\n');
+    process.stderr.write(String(error && error.message || 'DOCKER_RUNTIME_VERSION_CHECK_FAILED') + '\n');
     process.exitCode = 1;
   }
 }
