@@ -122,6 +122,15 @@ function unwrapOuterTransaction(content, filename='unknown') {
  // The runner owns the transaction so schema changes and their ledger row commit together.
  return source.slice(0,offset)+source.slice(bodyStart,commitStart);
 }
+function restoreSelfHostedMigrationOwner(content, enabled=false) {
+ const source=String(content);
+ if(!enabled)return source;
+ // Historical migrations use RESET ROLE, which returns to session_user. In the
+ // self-hosted path that is opscore_migrator; restore the non-login owner only
+ // for the remainder of the current migration transaction, without editing the
+ // immutable migration file or changing its recorded checksum.
+ return source.replace(/^([ \\t]*)RESET ROLE;[ \\t]*$/gim, (_,indent)=>`${indent}RESET ROLE;\\n${indent}SET LOCAL ROLE neondb_owner;`);
+}
 function assertTarget(url,database,apply,env=process.env){
  const hostname=String(url.hostname||'').trim().toLowerCase();
  if(!hostname)throw new Error('MIGRATION_ENDPOINT_HOST_REQUIRED');
@@ -507,7 +516,8 @@ async function main(){
    await client.query('BEGIN');
    try{
     await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
-    await client.query(unwrapOuterTransaction(migration.content,migration.filename));
+    const migrationSql=unwrapOuterTransaction(migration.content,migration.filename);
+    await client.query(restoreSelfHostedMigrationOwner(migrationSql,selfHostedOwnerSwitch));
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
     await client.query('COMMIT');applied.push({filename:migration.filename,sha256:migration.sha256});
    }catch(error){
@@ -693,4 +703,4 @@ SELECT
 if (require.main === module) {
  main().catch(error=>emit({status:'FAIL',reason:error.message||String(error),diagnostic:error.diagnostic||undefined,note:'Connection values are never emitted; database diagnostics are bounded and URI/password material is redacted.'},1));
 }
-module.exports = { readMigrations, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
+module.exports = { readMigrations, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, restoreSelfHostedMigrationOwner, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
