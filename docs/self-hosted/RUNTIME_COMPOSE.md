@@ -80,6 +80,8 @@ For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, p
 1. PostgreSQL 18 with PostGIS and pgvector, least-privilege application roles, and verified TLS. The app connects only as `opscore_runtime`; the worker connects only as `opscore_worker`. The one-shot `migrate` service alone receives the PostgreSQL bootstrap credential because immutable migration 078 must alter the dedicated `opscore_migrator` role. Ordinary schema DDL runs under `SET ROLE neondb_owner`; only migration 078 temporarily runs as the isolated `postgres` session user. The app and worker never receive the bootstrap credential.
 2. One-shot `migrate` service using `apply-postgres-migrations.js`
 3. Node app image from `docker/Dockerfile` with `/api/health` healthcheck
+
+The application image uses a multi-stage build: dependencies are installed in the Node 22.23.4 Bookworm build stage, while the final runtime is `gcr.io/distroless/base-nossl-debian13:nonroot` with only the Node executable and application files copied in. The build asserts Node's bundled OpenSSL is 3.0.x and that the runtime executable does not dynamically link system `libssl`/`libcrypto`. The final app image intentionally has no shell, `npm`, `tar`, or package manager; backup/restore uses the separately pinned BusyBox helper described below.
 4. Caddy 2 reverse proxy (HTTP/HTTPS ports published)
 
 ## Explicitly not claimed by this compose file alone
