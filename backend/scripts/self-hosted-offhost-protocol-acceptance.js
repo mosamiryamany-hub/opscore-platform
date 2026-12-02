@@ -116,14 +116,37 @@ function createPostgresArchive() {
   const version = runPg('pg_dump', ['--version'], pgEnv);
   assert.match(version, /pg_dump \(PostgreSQL\) 18\./, 'paired S3 acceptance must use PostgreSQL 18 pg_dump');
 
+  const externalMode = process.env.OPSC_OFFHOST_EXTERNAL_PROVIDER_ACCEPTANCE === '1';
+  const restorePgEnv = {
+    ...pgEnv,
+    PGHOST: process.env.RESTORE_PGHOST || pgEnv.PGHOST,
+    PGPORT: process.env.RESTORE_PGPORT || pgEnv.PGPORT,
+    PGUSER: process.env.RESTORE_PGUSER || pgEnv.PGUSER,
+    PGPASSWORD: process.env.RESTORE_PGPASSWORD || pgEnv.PGPASSWORD
+  };
   const sourceDatabase = 'opscore_offhost_source';
   const restoreDatabase = 'opscore_offhost_restored';
+  const sourceServerVersion = runPg('psql', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--dbname', 'postgres', '--no-psqlrc', '--tuples-only', '--no-align',
+    '--command', 'SHOW server_version;'
+  ], pgEnv).trim();
+  assert.match(sourceServerVersion, /^18\\./, 'source must be PostgreSQL 18');
   runPg('createdb', ['--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER, sourceDatabase], pgEnv);
+  const seedSql = externalMode
+    ? 'CREATE EXTENSION postgis; CREATE TABLE public.offhost_recovery_probe (id integer PRIMARY KEY, payload text NOT NULL, geom geometry(Point,4326), committed_at timestamptz NOT NULL DEFAULT clock_timestamp()); INSERT INTO public.offhost_recovery_probe(id,payload,geom) VALUES (1, \'alpha\', ST_SetSRID(ST_MakePoint(31.23,30.05),4326)), (2, \'beta\', ST_SetSRID(ST_MakePoint(30,29),4326));'
+    : 'CREATE TABLE public.offhost_recovery_probe (id integer PRIMARY KEY, payload text NOT NULL, committed_at timestamptz NOT NULL DEFAULT clock_timestamp()); INSERT INTO public.offhost_recovery_probe(id,payload) VALUES (1, \'alpha\'), (2, \'beta\');';
   runPg('psql', [
     '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
     '--dbname', sourceDatabase, '--no-psqlrc', '--set', 'ON_ERROR_STOP=1',
-    '--command', 'CREATE TABLE public.offhost_recovery_probe (id integer PRIMARY KEY, payload text NOT NULL, committed_at timestamptz NOT NULL DEFAULT clock_timestamp()); INSERT INTO public.offhost_recovery_probe(id,payload) VALUES (1, \'alpha\'), (2, \'beta\');'
+    '--command', seedSql
   ], pgEnv);
+  const sourcePostgisVersion = externalMode ? runPg('psql', [
+    '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
+    '--dbname', sourceDatabase, '--no-psqlrc', '--tuples-only', '--no-align',
+    '--command', 'SELECT postgis_lib_version();'
+  ], pgEnv).trim() : null;
+  if (externalMode) assert.match(sourcePostgisVersion, /^3\\.7\\./, 'source must load PostGIS 3.7');
 
   const archive = runPg('pg_dump', [
     '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
@@ -168,7 +191,11 @@ function createPostgresArchive() {
   ], pgEnv).trim());
   assert.ok(Number.isSafeInteger(simulatedIncidentEpochMs) && simulatedIncidentEpochMs > snapshotFrontierEpochMs,
     'simulated incident must follow the archived commit frontier');
-  return { archive, pgEnv, restoreDatabase, snapshotFrontierEpochMs, simulatedIncidentEpochMs };
+  return {
+    archive, pgEnv, restorePgEnv, restoreDatabase,
+    snapshotFrontierEpochMs, simulatedIncidentEpochMs,
+    sourceServerVersion, sourcePostgisVersion
+  };
 }
 
 function lastJsonLine(text) {
@@ -210,46 +237,78 @@ async function stopServer(server) {
 }
 
 async function main() {
+  const externalMode = process.env.OPSC_OFFHOST_EXTERNAL_PROVIDER_ACCEPTANCE === '1';
   const binary = process.env.OPSC_RCLONE_BIN || 'rclone';
+  if (externalMode) {
+    const required = [
+      'OPSC_OFFHOST_S3_ENDPOINT', 'OPSC_OFFHOST_S3_REGION', 'OPSC_OFFHOST_S3_BUCKET',
+      'OPSC_OFFHOST_S3_ACCESS_KEY_ID', 'OPSC_OFFHOST_S3_SECRET_ACCESS_KEY'
+    ];
+    const missing = required.filter(name => !String(process.env[name] || '').trim());
+    assert.deepEqual(missing, [], 'B2 provider inputs are required; secret values are never printed');
+    assert.equal(process.env.OPSC_OFFHOST_S3_PROVIDER, 'Other');
+    const endpoint = new URL(process.env.OPSC_OFFHOST_S3_ENDPOINT);
+    assert.equal(endpoint.protocol, 'https:');
+    assert.match(endpoint.hostname, /^s3\\.[a-z0-9-]+\\.backblazeb2\\.com$/);
+    assert.equal(endpoint.hostname.split('.')[1], process.env.OPSC_OFFHOST_S3_REGION,
+      'B2 endpoint region and signing region must match');
+  }
   const sourceRoot = makeFilesRoot();
   const restoreRoot = makeFilesRoot();
   const key = crypto.randomBytes(32).toString('base64');
   const postgres = createPostgresArchive();
   const databaseBytes = postgres.archive;
-  const port = await reservePort();
+  const port = externalMode ? null : await reservePort();
   const accessKey = 'OpsCorePairedLocalAccessKey';
   const secretKey = 'OpsCorePairedLocalSecretKey';
-  const objectRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-paired-s3-root-'));
-  const server = spawn(binary, [
-    'serve', 's3',
-    '--addr', '127.0.0.1:' + String(port),
-    '--auth-key', accessKey + ',' + secretKey,
-    '--vfs-cache-mode', 'off',
-    objectRoot
-  ], {
-    env: { ...process.env, RCLONE_LOG_LEVEL: 'ERROR' },
-    stdio: ['ignore', 'ignore', 'pipe']
-  });
+  let objectRoot = null;
+  let server = null;
   let serverError = '';
-  server.stderr.on('data', chunk => {
-    if (serverError.length < 12000) serverError += chunk.toString('utf8');
-  });
+  if (!externalMode) {
+    objectRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-paired-s3-root-'));
+    server = spawn(binary, [
+      'serve', 's3',
+      '--addr', '127.0.0.1:' + String(port),
+      '--auth-key', accessKey + ',' + secretKey,
+      '--vfs-cache-mode', 'off',
+      objectRoot
+    ], {
+      env: { ...process.env, RCLONE_LOG_LEVEL: 'ERROR' },
+      stdio: ['ignore', 'ignore', 'pipe']
+    });
+    server.stderr.on('data', chunk => {
+      if (serverError.length < 12000) serverError += chunk.toString('utf8');
+    });
+  }
 
   try {
-    await waitForPort(port, server);
+    if (server) await waitForPort(port, server);
+    const runSuffix = String(process.env.GITHUB_RUN_ID || process.pid) + '-' +
+      String(process.env.GITHUB_RUN_ATTEMPT || '1');
+    const configuredPrefix = String(process.env.OPSC_OFFHOST_S3_PREFIX || 'opscore/qualification').replace(/\\/+$/, '');
     const env = {
       ...process.env,
-      NODE_ENV: 'test',
+      NODE_ENV: externalMode ? 'production' : 'test',
       OPSC_RCLONE_BIN: binary,
-      OPSC_OFFHOST_TEST_ALLOW_NONLOCKED: '1',
+      ...(externalMode ? {} : {
+        OPSC_OFFHOST_TEST_ALLOW_NONLOCKED: '1',
+        OPSC_OFFHOST_S3_PROVIDER: 'Rclone',
+        OPSC_OFFHOST_S3_ENDPOINT: 'http://127.0.0.1:' + String(port),
+        OPSC_OFFHOST_S3_BUCKET: 'opscore-paired-acceptance',
+        OPSC_OFFHOST_S3_ACCESS_KEY_ID: accessKey,
+        OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: secretKey,
+        OPSC_OFFHOST_S3_PREFIX: 'paired-bundle'
+      }),
       OPSC_OFFHOST_BACKUP_REQUIRED: 'true',
-      OPSC_OFFHOST_S3_PROVIDER: 'Rclone',
-      OPSC_OFFHOST_S3_ENDPOINT: 'http://127.0.0.1:' + String(port),
-      OPSC_OFFHOST_S3_BUCKET: 'opscore-paired-acceptance',
-      OPSC_OFFHOST_S3_ACCESS_KEY_ID: accessKey,
-      OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: secretKey,
-      OPSC_OFFHOST_S3_PREFIX: 'paired-bundle',
-      OPSC_OFFHOST_S3_RETENTION_DAYS: '7',
+      ...(externalMode ? {
+        OPSC_OFFHOST_S3_PREFIX: configuredPrefix + '/' + runSuffix,
+        OPSC_OFFHOST_S3_OBJECT_LOCK_MODE: process.env.OPSC_OFFHOST_S3_OBJECT_LOCK_MODE || 'GOVERNANCE',
+        OPSC_OFFHOST_S3_FORCE_PATH_STYLE: process.env.OPSC_OFFHOST_S3_FORCE_PATH_STYLE || 'true',
+        OPSC_OFFHOST_S3_RETENTION_DAYS: process.env.OPSC_OFFHOST_S3_RETENTION_DAYS || '7',
+        OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS: process.env.OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS || '900000'
+      } : {
+        OPSC_OFFHOST_S3_RETENTION_DAYS: '7'
+      }),
       OPSC_BACKUP_ENCRYPTION_KEY: key,
       OPSC_BACKUP_MAX_TOTAL_BYTES: String(1024 * 1024),
       OPSC_BACKUP_TMP_DIR: path.join(sourceRoot, '.opscore', 'backup-workspaces'),
@@ -280,9 +339,16 @@ async function main() {
     assert.equal(summary.offHostBackup.status, 'PASS');
     assert.equal(summary.offHostBackup.schemaVersion, 'opscore.self-hosted-backup-bundle.v1');
     assert.equal(summary.offHostBackup.remoteReadback, 'PASS');
-    assert.equal(summary.offHostBackup.qualification, 'LOCAL_S3_PROTOCOL_ONLY');
-    assert.equal(summary.offHostBackup.objectLock, 'NOT_TESTED_LOCAL_PROTOCOL_ONLY');
-    assert.equal(summary.offHostBackup.versioning, 'NOT_TESTED_LOCAL_PROTOCOL_ONLY');
+    assert.equal(summary.offHostBackup.qualification,
+      externalMode ? 'EXTERNAL_PROVIDER' : 'LOCAL_S3_PROTOCOL_ONLY');
+    assert.equal(summary.offHostBackup.objectLock,
+      externalMode ? 'GOVERNANCE' : 'NOT_TESTED_LOCAL_PROTOCOL_ONLY');
+    assert.equal(summary.offHostBackup.versioning,
+      externalMode ? 'ENABLED' : 'NOT_TESTED_LOCAL_PROTOCOL_ONLY');
+    if (externalMode) {
+      assert.ok(Date.parse(summary.offHostBackup.retainUntil) > Date.now(),
+        'provider must return a future Object Lock retention deadline');
+    }
     assert.equal(summary.offHostBackup.bytes, packed.stdout.length);
     assert.equal(summary.offHostBackup.sha256, summary.bundleSha256);
     assert.ok(summary.offHostBackup.objectKey);
@@ -303,6 +369,13 @@ async function main() {
     assert.equal(downloadSummary.offHostBackup.schemaVersion, 'opscore.self-hosted-backup-bundle.v1');
     assert.equal(downloadSummary.offHostBackup.remoteReadback, 'PASS');
     assert.equal(downloadSummary.offHostBackup.sha256, summary.bundleSha256);
+    assert.equal(downloadSummary.offHostBackup.qualification,
+      externalMode ? 'EXTERNAL_PROVIDER' : 'LOCAL_S3_PROTOCOL_ONLY');
+    if (externalMode) {
+      assert.equal(downloadSummary.offHostBackup.objectLock, 'GOVERNANCE');
+      assert.equal(downloadSummary.offHostBackup.versioning, 'ENABLED');
+      assert.ok(Date.parse(downloadSummary.offHostBackup.retainUntil) > Date.now());
+    }
 
     const unpackEnv = {
       ...env,
@@ -331,27 +404,40 @@ async function main() {
     const restoredDump = path.join(restoreRoot, 'database-restored.pgdump');
     await fs.promises.writeFile(restoredDump, unpacked.stdout, { mode: 0o600, flag: 'wx' });
     const restoreDatabase = postgres.restoreDatabase;
+    const restorePgEnv = postgres.restorePgEnv;
     runPg('createdb', [
-      '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
-      '--username', postgres.pgEnv.PGUSER, restoreDatabase
-    ], postgres.pgEnv);
+      '--host', restorePgEnv.PGHOST, '--port', restorePgEnv.PGPORT,
+      '--username', restorePgEnv.PGUSER, restoreDatabase
+    ], restorePgEnv);
     runPg('pg_restore', [
-      '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
-      '--username', postgres.pgEnv.PGUSER, '--dbname', restoreDatabase,
+      '--host', restorePgEnv.PGHOST, '--port', restorePgEnv.PGPORT,
+      '--username', restorePgEnv.PGUSER, '--dbname', restoreDatabase,
       '--no-owner', '--no-acl', '--exit-on-error', restoredDump
-    ], postgres.pgEnv);
+    ], restorePgEnv);
     const restoredProbe = runPg('psql', [
-      '--host', postgres.pgEnv.PGHOST, '--port', postgres.pgEnv.PGPORT,
-      '--username', postgres.pgEnv.PGUSER, '--dbname', restoreDatabase,
-      '--no-psqlrc', '--tuples-only', '--no-align',
-      '--command', "SELECT string_agg(id::text || ':' || payload, ',' ORDER BY id) || '|' || floor(extract(epoch from max(committed_at)) * 1000)::bigint::text || '|' || count(*) FILTER (WHERE payload='after-snapshot')::text FROM public.offhost_recovery_probe;"
-    ], postgres.pgEnv).trim();
+      '--host', restorePgEnv.PGHOST, '--port', restorePgEnv.PGPORT, '--username', restorePgEnv.PGUSER,
+      '--dbname', restoreDatabase, '--no-psqlrc', '--tuples-only', '--no-align',
+      '--command', (externalMode
+        ? "SELECT string_agg(id::text || ':' || payload || ':' || ST_SRID(geom)::text, ',' ORDER BY id) "
+        : "SELECT string_agg(id::text || ':' || payload, ',' ORDER BY id) ")
+        + "|| '|' || floor(extract(epoch from max(committed_at)) * 1000)::bigint::text "
+        + "|| '|' || count(*) FILTER (WHERE payload='after-snapshot')::text FROM public.offhost_recovery_probe;"
+    ], restorePgEnv).trim();
     const [restoredRows, restoredFrontierRaw, postSnapshotRowsRaw] = restoredProbe.split('|');
     assert.equal(restoredRows, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
     assert.equal(Number(restoredFrontierRaw), postgres.snapshotFrontierEpochMs,
       'restore must preserve the last committed timestamp included in the archive');
     assert.equal(Number(postSnapshotRowsRaw), 0,
       'post-snapshot commit must not appear in the simulated point-in-time recovery');
+    if (externalMode) assert.equal(restoredRows, '1:alpha:4326,2:beta:4326',
+      'independent B2 restore must recover the source PostGIS geometries');
+    const restoredPostgisVersion = externalMode ? runPg('psql', [
+      '--host', restorePgEnv.PGHOST, '--port', restorePgEnv.PGPORT,
+      '--username', restorePgEnv.PGUSER, '--dbname', restoreDatabase,
+      '--no-psqlrc', '--tuples-only', '--no-align', '--command', 'SELECT postgis_lib_version();'
+    ], restorePgEnv).trim() : null;
+    if (externalMode) assert.match(restoredPostgisVersion, /^3\\.7\\./,
+      'independent restore target must load PostGIS 3.7');
     const simulatedRpoMilliseconds = postgres.simulatedIncidentEpochMs - postgres.snapshotFrontierEpochMs;
     assert.ok(Number.isSafeInteger(simulatedRpoMilliseconds) && simulatedRpoMilliseconds >= 250,
       'simulated RPO interval must include the controlled post-snapshot delay');
@@ -371,7 +457,10 @@ async function main() {
 
     process.stdout.write(JSON.stringify({
       status: 'PASS',
-      qualification: 'LOCAL_S3_PROTOCOL_ONLY',
+      qualification: externalMode ? 'EXTERNAL_PROVIDER' : 'LOCAL_S3_PROTOCOL_ONLY',
+      provider: summary.offHostBackup.provider,
+      bucket: summary.offHostBackup.bucket,
+      objectKey: summary.offHostBackup.objectKey,
       schemaVersion: summary.schemaVersion,
       encryptedBundleBytes: packed.stdout.length,
       encryptedBundleSha256: summary.bundleSha256,
@@ -380,6 +469,9 @@ async function main() {
       remoteDownload: downloadSummary.offHostBackup.remoteReadback,
       restoredDatabaseBytes: unpacked.stdout.length,
       restoredDatabaseProbe: restoredRows,
+      sourcePostgresVersion: postgres.sourceServerVersion,
+      sourcePostgisVersion: postgres.sourcePostgisVersion,
+      restoredPostgisVersion,
       simulatedRpoMilliseconds,
       rpoEvidenceClass: 'DISPOSABLE_POSTGRESQL_18_LOOPBACK_SIMULATION',
       productionRpoCertification: false,
@@ -387,15 +479,16 @@ async function main() {
       rtoEvidenceScope: 'LOOPBACK_REMOTE_DOWNLOAD_DECRYPTION_POSTGRES_RESTORE_ATTACHMENT_SWITCH_FINALIZE; APPLICATION_HEALTH_GATE_NOT_INCLUDED',
       productionRtoCertification: false,
       restoredAttachmentEntries: 2,
-      objectLock: 'NOT_TESTED',
-      bucketVersioning: 'NOT_TESTED',
-      externalProviderAcceptance: false
+      objectLock: summary.offHostBackup.objectLock,
+      retainUntil: summary.offHostBackup.retainUntil,
+      bucketVersioning: summary.offHostBackup.versioning,
+      externalProviderAcceptance: externalMode
     }, null, 2) + '\n');
   } finally {
     await stopServer(server);
     await fs.promises.rm(sourceRoot, { recursive: true, force: true });
     await fs.promises.rm(restoreRoot, { recursive: true, force: true });
-    await fs.promises.rm(objectRoot, { recursive: true, force: true });
+    if (objectRoot) await fs.promises.rm(objectRoot, { recursive: true, force: true });
   }
 }
 

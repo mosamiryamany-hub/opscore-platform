@@ -274,11 +274,15 @@ async function writeAll(stream, chunk) {
   });
 }
 async function* plaintextChunks(databaseFile, filesRoot, header, maximumBytes = DEFAULT_MAX_TOTAL_BYTES) {
-  yield PLAINTEXT_MAGIC;
   const headerBytes = Buffer.from(JSON.stringify(header), 'utf8');
   if (headerBytes.length > MAX_MANIFEST_BYTES) fail('BACKUP_BUNDLE_MANIFEST_TOO_LARGE');
   const size = Buffer.alloc(4);
   size.writeUInt32BE(headerBytes.length, 0);
+  let uncompressedBytes = PLAINTEXT_MAGIC.length + size.length + headerBytes.length;
+  if (!Number.isSafeInteger(uncompressedBytes) || uncompressedBytes > maximumBytes) {
+    fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
+  }
+  yield PLAINTEXT_MAGIC;
   yield size;
   yield headerBytes;
 
@@ -286,10 +290,9 @@ async function* plaintextChunks(databaseFile, filesRoot, header, maximumBytes = 
   if (dbBefore.sha256 !== header.database.sha256 || dbBefore.bytes !== header.database.bytes) {
     fail('BACKUP_DATABASE_DUMP_CHANGED_DURING_BUNDLE');
   }
-  let payloadBytes = 0;
   for await (const chunk of fs.createReadStream(databaseFile)) {
-    payloadBytes += chunk.length;
-    if (!Number.isSafeInteger(payloadBytes) || payloadBytes > maximumBytes) {
+    uncompressedBytes += chunk.length;
+    if (!Number.isSafeInteger(uncompressedBytes) || uncompressedBytes > maximumBytes) {
       fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
     }
     yield chunk;
@@ -304,8 +307,8 @@ async function* plaintextChunks(databaseFile, filesRoot, header, maximumBytes = 
     let bytes = 0;
     for await (const chunk of fs.createReadStream(file)) {
       bytes += chunk.length;
-      payloadBytes += chunk.length;
-      if (!Number.isSafeInteger(payloadBytes) || payloadBytes > maximumBytes) {
+      uncompressedBytes += chunk.length;
+      if (!Number.isSafeInteger(uncompressedBytes) || uncompressedBytes > maximumBytes) {
         fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
       }
       hash.update(chunk);
@@ -357,14 +360,13 @@ async function encryptPlaintextStream(plaintextStream, encryptedFile, key, maxim
 }
 async function encryptPlaintext(plainFile, encryptedFile, key) {
   return encryptPlaintextStream(fs.createReadStream(plainFile), encryptedFile, key,
-    DEFAULT_MAX_TOTAL_BYTES + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4);
+    DEFAULT_MAX_TOTAL_BYTES);
 }
 async function decryptBundle(encryptedFile, plaintextFile, key, maximumBytes = DEFAULT_MAX_TOTAL_BYTES) {
   const handle = await fs.promises.open(encryptedFile, 'r');
   try {
     const stat = await handle.stat();
-    const maximumEncryptedBytes = maximumBytes + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4 +
-      ENCRYPTED_MAGIC.length + 12 + 16;
+    const maximumEncryptedBytes = maximumBytes + ENCRYPTED_MAGIC.length + 12 + 16;
     if (stat.size > maximumEncryptedBytes) fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
     if (!stat.isFile() || stat.size < ENCRYPTED_MAGIC.length + 12 + 16 + 1) fail('BACKUP_CIPHERTEXT_TRUNCATED');
     const prefix = Buffer.alloc(ENCRYPTED_MAGIC.length + 12);
@@ -399,6 +401,7 @@ async function parsePlainBundle(plainFile, maximumBytes = DEFAULT_MAX_TOTAL_BYTE
   const handle = await fs.promises.open(plainFile, 'r');
   try {
     const stat = await handle.stat();
+    if (!stat.isFile() || stat.size > maximumBytes) fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
     const magic = await readExactly(handle, PLAINTEXT_MAGIC.length, 0);
     if (!magic.equals(PLAINTEXT_MAGIC)) fail('BACKUP_BUNDLE_MAGIC_INVALID');
     const headerLength = (await readExactly(handle, 4, PLAINTEXT_MAGIC.length)).readUInt32BE(0);
@@ -635,12 +638,17 @@ async function pack(databaseInput, outputFile, env = process.env) {
       database: { fileName: 'database.dump', bytes: database.bytes, sha256: database.sha256 },
       files: { entries: fileSnapshot.entries, totalBytes: fileSnapshot.totalBytes }
     };
-    const maximumPlaintextBytes = maximumBytes + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4;
+    const headerBytes = Buffer.from(JSON.stringify(header), 'utf8');
+    if (headerBytes.length > MAX_MANIFEST_BYTES) fail('BACKUP_BUNDLE_MANIFEST_TOO_LARGE');
+    const totalUncompressedBundleBytes = PLAINTEXT_MAGIC.length + 4 + headerBytes.length + totalPayloadBytes;
+    if (!Number.isSafeInteger(totalUncompressedBundleBytes) || totalUncompressedBundleBytes > maximumBytes) {
+      fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
+    }
     await encryptPlaintextStream(
       Readable.from(plaintextChunks(dbFile, filesRoot, header, maximumBytes)),
       encryptedFile,
       key,
-      maximumPlaintextBytes
+      maximumBytes
     );
     // The original database dump is no longer needed once the authenticated
     // bundle has been emitted to private scratch storage.
@@ -667,6 +675,7 @@ async function pack(databaseInput, outputFile, env = process.env) {
       files: fileSnapshot.entries.length,
       fileBytes: fileSnapshot.totalBytes,
       totalPayloadBytes,
+      totalUncompressedBundleBytes,
       configuredMaxTotalBytes: maximumBytes,
       bundleBytes: encrypted.bytes,
       bundleSha256: encrypted.sha256,
@@ -679,8 +688,7 @@ async function pack(databaseInput, outputFile, env = process.env) {
 async function unpack(env = process.env) {
   const key = readKey(env[KEY_ENV]);
   const maximumBytes = resolveMaxTotalBytes(env);
-  const maximumEncryptedBytes = maximumBytes + MAX_MANIFEST_BYTES + PLAINTEXT_MAGIC.length + 4 +
-    ENCRYPTED_MAGIC.length + 12 + 16;
+  const maximumEncryptedBytes = maximumBytes + ENCRYPTED_MAGIC.length + 12 + 16;
   const root = path.resolve(env.OPSC_FILES_VOLUME_ROOT || '/var/lib/opscore/files');
   const workspace = await createWorkspace('restore', env);
   const temp = workspace.directory;
@@ -715,6 +723,7 @@ async function unpack(env = process.env) {
       fileEntries: parsed.header.files.entries.length,
       fileBytes: parsed.header.files.totalBytes,
       totalPayloadBytes: parsed.header.database.bytes + parsed.header.files.totalBytes,
+      totalUncompressedBundleBytes: parsed.totalLength,
       configuredMaxTotalBytes: maximumBytes
     }) + '\n');
   } finally {
