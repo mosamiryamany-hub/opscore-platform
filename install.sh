@@ -10,6 +10,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/backend"
 START_TS=$(date +%s)
+readonly FILES_HELPER_IMAGE='busybox:1.38.0-musl@sha256:ea2b9914a16a4ac1981994af97b318f7c7d4db76b580c56177f08bf76f4a0be8'
 
 log() { printf '[install:%ss] %s\n' "$(( $(date +%s) - START_TS ))" "$*"; }
 fail() { printf '[install:FAIL] %s\n' "$*" >&2; exit 1; }
@@ -135,13 +136,42 @@ files_archive_for() {
   printf '%s/opscore-files-%s.tar.gz' "$(dirname "$1")" "$(basename "$1" | sed -n 's/^opscore-\(.*\)\.dump$/\1/p')"
 }
 
+app_files_volume() {
+  local APP_CONTAINER VOLUME
+  APP_CONTAINER="$(compose ps -q app)"
+  [ -n "$APP_CONTAINER" ] || return 1
+  VOLUME="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/opscore/files"}}{{if eq .Type "volume"}}{{.Name}}{{end}}{{end}}{{end}}' "$APP_CONTAINER" 2>/dev/null)"
+  [ -n "$VOLUME" ] || return 1
+  docker volume inspect "$VOLUME" >/dev/null 2>&1 || return 1
+  printf '%s' "$VOLUME"
+}
+
+ensure_files_helper() {
+  docker image inspect "$FILES_HELPER_IMAGE" >/dev/null 2>&1 || docker pull "$FILES_HELPER_IMAGE" >/dev/null
+}
+
+files_helper_run() {
+  local VOLUME="$1" MODE="$2" SCRIPT="$3"
+  local MOUNT="type=volume,src=${VOLUME},dst=/data/files"
+  local INPUT=()
+  if [ "$MODE" = "stdin" ]; then INPUT=(-i); fi
+  docker run --rm "${INPUT[@]}" \
+    --network none --read-only --cap-drop ALL \
+    --security-opt no-new-privileges=true --user 65532:65532 \
+    --mount "$MOUNT" "$FILES_HELPER_IMAGE" sh -ec "$SCRIPT"
+}
+
 backup_files() {
-  local OUT="$1"
-  if ! compose exec -T app sh -c 'test -d /var/lib/opscore/files' >/dev/null 2>&1; then
+  local OUT="$1" VOLUME
+  VOLUME="$(app_files_volume)" || {
     rm -f "$OUT"
-    fail "app files volume is not mounted at /var/lib/opscore/files; refusing to record an incomplete backup"
-  fi
-  if ! compose exec -T app sh -c 'tar -czf - -C /var/lib/opscore files 2>/dev/null' > "$OUT"; then
+    fail "app files named volume is not attached at /var/lib/opscore/files; refusing to record an incomplete backup"
+  }
+  ensure_files_helper || {
+    rm -f "$OUT"
+    fail "pinned BusyBox attachment helper is unavailable; no backup was retained"
+  }
+  if ! files_helper_run "$VOLUME" stdout 'test -d /data/files && tar -czf - -C /data files' > "$OUT"; then
     rm -f "$OUT"
     fail "attachment archive failed; no backup was retained"
   fi
@@ -233,11 +263,14 @@ restore() {
     fail "ATTACHMENT_ARCHIVE_MISSING: no non-empty attachment archive for ${FILE}; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
   fi
   log "restoring attachment files from $FILES"
-  if ! compose exec -T app sh -c 'tar -xzf - -C /var/lib/opscore' < "$FILES"; then
+  local FILES_VOLUME
+  FILES_VOLUME="$(app_files_volume)" || fail "ATTACHMENT_VOLUME_UNVERIFIED: app files named volume is not attached; RESTORE_OK is withheld"
+  ensure_files_helper || fail "ATTACHMENT_RESTORE_FAILED: pinned BusyBox attachment helper is unavailable; RESTORE_OK is withheld"
+  if ! files_helper_run "$FILES_VOLUME" stdin 'tar -xzf - -C /data' < "$FILES"; then
     fail "ATTACHMENT_RESTORE_FAILED: archive ${FILES} could not be extracted; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
   fi
-  if ! compose exec -T app sh -c 'test -d /var/lib/opscore' >/dev/null 2>&1; then
-    fail "ATTACHMENT_VOLUME_UNVERIFIED: /var/lib/opscore is not readable after extraction; RESTORE_OK is withheld"
+  if ! files_helper_run "$FILES_VOLUME" stdout 'test -d /data/files' >/dev/null 2>&1; then
+    fail "ATTACHMENT_VOLUME_UNVERIFIED: /var/lib/opscore/files named volume is not readable after extraction; RESTORE_OK is withheld"
   fi
   log "RESTORE_OK ${FILE}; database and attachments both verified; previous database retained as ${BACKUP_DB}"
 }
