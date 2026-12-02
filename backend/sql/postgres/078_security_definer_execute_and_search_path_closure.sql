@@ -69,10 +69,6 @@ DECLARE
   classified integer := 0;
   unclassified integer := 0;
 BEGIN
-  -- Every allowlisted function is owned by the dedicated SECURITY DEFINER role.
-  -- REVOKE / ALTER FUNCTION / GRANT below therefore run as that owner, resolved
-  -- at execution time so the migration stays portable across deployments.
-  EXECUTE pg_catalog.format('SET LOCAL ROLE %I', 'opscore_auth_definer');
   FOR fn IN
     SELECT p.oid AS function_oid,
            n.nspname AS schema_name,
@@ -87,6 +83,13 @@ BEGIN
        AND n.nspname IN ('public', 'opscore_security')
      ORDER BY n.nspname, p.proname
   LOOP
+    -- Function ownership is heterogeneous: legacy objects belong to the migration
+    -- owner, hardened ones to the SECURITY DEFINER role. Act as each function's
+    -- own owner so the DDL below is authorised on every deployment without
+    -- depending on an environment-specific role name.
+    IF fn.owner_role IS DISTINCT FROM current_user THEN
+      EXECUTE pg_catalog.format('SET LOCAL ROLE %I', fn.owner_role);
+    END IF;
     fn_signature := format('%I.%I(%s)', fn.schema_name, fn.function_name, fn.arg_types);
 
     SELECT a.schema_name, a.function_name, a.expected_search_path, a.allowed_roles, a.row_security_off
