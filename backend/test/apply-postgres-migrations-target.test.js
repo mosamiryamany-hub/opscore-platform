@@ -431,11 +431,12 @@ test('runner writes migration ledger before committing the runner-owned transact
   const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '../scripts/apply-postgres-migrations.js'), 'utf8');
   const loopStart = source.indexOf('const applied=[];');
-  const begin = source.indexOf("await client.query('BEGIN');", loopStart);
-  const migration = source.indexOf('await client.query(unwrapOuterTransaction(migration.content,migration.filename));', begin);
-  const ledger = source.indexOf("await client.query('INSERT INTO public.schema_migrations", migration);
-  const commit = source.indexOf("await client.query('COMMIT')", ledger);
-  assert.ok(loopStart >= 0 && begin > loopStart && migration > begin && ledger > migration && commit > ledger);
+  const begin = source.indexOf("client.query('BEGIN');", loopStart);
+  const migration = source.indexOf('client.query(restoreSelfHostedMigrationOwner(migrationSql,selfHostedOwnerSwitch));', begin);
+  const ledger = source.indexOf("client.query('INSERT INTO public.schema_migrations", migration);
+  const commit = source.indexOf("client.query('COMMIT');", ledger);
+  assert.ok(loopStart >= 0 && begin > loopStart && migration > begin && ledger > migration && commit > ledger,
+    'each pending migration must execute, record its checksum, then commit in that order');
 });
 
 test('legacy opscore_app repair is allowed only for an inactive, unowned role with no unexpected elevated memberships', () => {
