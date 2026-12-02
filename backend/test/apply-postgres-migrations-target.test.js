@@ -64,12 +64,12 @@ test('Preview, Production and test migrations require the exact Neon migration o
   );
 });
 
-test('self-hosted Compose authenticates with opscore_migrator and switches to the non-login canonical owner', () => {
+test('self-hosted Compose uses an isolated postgres bootstrap session and SET ROLE for ordinary DDL', () => {
   const env = envFor('test', {
     OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST: '1',
-    OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'opscore_migrator'
+    OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'postgres'
   });
-  assert.equal(expectedMigrationOwnerRole(env), 'opscore_migrator');
+  assert.equal(expectedMigrationOwnerRole(env), 'postgres');
   const fs = require('node:fs');
   const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '../scripts/apply-postgres-migrations.js'), 'utf8');
@@ -89,17 +89,17 @@ test('self-hosted Compose authenticates with opscore_migrator and switches to th
 });
 
 test('self-hosted migration target requires explicit operator opt-in, exact host/database confirmation and verified TLS', () => {
-  const url = new URL('postgresql://opscore_migrator:secret@db/opscore?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt');
+  const url = new URL('postgresql://postgres:secret@db/opscore?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt');
   const env = {
     OPSC_MIGRATION_TARGET_CLASS: 'self-hosted',
     OPSC_MIGRATION_ALLOW_SELF_HOSTED: '1',
-    OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'opscore_migrator',
+    OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'postgres',
     OPSC_MIGRATION_EXPECTED_HOST: 'db',
     OPSC_MIGRATION_EXPECTED_DATABASE: 'opscore',
     OPSC_PG_SSL_MODE: 'verify-full',
     NODE_ENV: 'production'
   };
-  assert.equal(expectedMigrationOwnerRole(env), 'opscore_migrator');
+  assert.equal(expectedMigrationOwnerRole(env), 'postgres');
   assert.equal(assertTarget(url, 'opscore', false, env), 'self-hosted-explicit-opt-in');
   assert.equal(assertTarget(url, 'opscore', true, {
     ...env,
@@ -118,7 +118,7 @@ test('self-hosted migration target requires explicit operator opt-in, exact host
     ...env,
     OPSC_MIGRATION_EXPECTED_HOST: 'other-db'
   }), /MIGRATION_ENDPOINT_HOST_MISMATCH/);
-  assert.throws(() => assertTarget(new URL('postgresql://opscore_migrator:secret@db/opscore'), 'opscore', false, env),
+  assert.throws(() => assertTarget(new URL('postgresql://postgres:secret@db/opscore'), 'opscore', false, env),
     /MIGRATION_SELF_HOSTED_TLS_VERIFICATION_REQUIRED/);
   assert.throws(() => assertTarget(url, 'opscore', false, {
     ...env,
@@ -132,7 +132,7 @@ test('self-hosted migration target skips Neon identity lookup only after explici
     OPSC_MIGRATION_ALLOW_SELF_HOSTED: '1'
   };
   assert.deepEqual(
-    await verifyNeonEndpointIdentity(new URL('postgresql://opscore_migrator:secret@db/opscore'), env),
+    await verifyNeonEndpointIdentity(new URL('postgresql://postgres:secret@db/opscore'), env),
     { verified: false, skipped: true, reason: 'explicit-self-hosted-target' }
   );
 });
