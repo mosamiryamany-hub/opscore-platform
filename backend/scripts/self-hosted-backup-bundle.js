@@ -1,5 +1,7 @@
 'use strict';
 
+const { assertScratchQualified } = require('./backup-scratch-qualification');
+
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -741,6 +743,18 @@ async function main(argv = process.argv.slice(2)) {
   fail('SELF_HOSTED_BUNDLE_COMMAND_INVALID');
 }
 if (require.main === module) {
+  // Fail closed before any plaintext is written: the scratch directory must be
+  // provably volatile or provably encrypted. No environment bypass exists.
+  try {
+    assertScratchQualified(process.env.OPSC_BACKUP_TMP_DIR);
+  } catch (error) {
+    process.stderr.write(JSON.stringify({
+      status: 'FAIL',
+      code: error.code || 'BACKUP_SCRATCH_QUALIFICATION_FAILED',
+      detail: error.message
+    }) + '\n');
+    process.exit(1);
+  }
   main().catch(error => {
     process.stderr.write(String(error && error.code || error && error.message || 'SELF_HOSTED_BUNDLE_FAILED') + '\n');
     process.exitCode = 1;

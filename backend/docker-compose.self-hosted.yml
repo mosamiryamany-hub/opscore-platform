@@ -161,7 +161,7 @@ services:
       OPSC_REPOSITORY_PATH: /var/lib/opscore/files/.opscore/active
       OPSC_BACKUP_ENCRYPTION_KEY: ${OPSC_BACKUP_ENCRYPTION_KEY:?set OPSC_BACKUP_ENCRYPTION_KEY}
       OPSC_BACKUP_MAX_TOTAL_BYTES: ${OPSC_BACKUP_MAX_TOTAL_BYTES:-53687091200}
-      OPSC_BACKUP_TMP_DIR: ${OPSC_BACKUP_TMP_DIR:-}
+      OPSC_BACKUP_TMP_DIR: ${OPSC_BACKUP_TMP_DIR:-/run/opscore-scratch}
       OPSC_OFFHOST_BACKUP_REQUIRED: ${OPSC_OFFHOST_BACKUP_REQUIRED:-false}
       OPSC_OFFHOST_S3_PROVIDER: ${OPSC_OFFHOST_S3_PROVIDER:-}
       OPSC_OFFHOST_S3_ENDPOINT: ${OPSC_OFFHOST_S3_ENDPOINT:-}
@@ -191,6 +191,9 @@ services:
       AWS_EC2_METADATA_DISABLED: ${AWS_EC2_METADATA_DISABLED:-}
     volumes:
       - opscore-app-files:/var/lib/opscore/files
+    tmpfs:
+      # Volatile scratch: plaintext never reaches a persistent block device.
+      - /run/opscore-scratch:rw,noexec,nosuid,nodev,size=2g,mode=0700
     networks:
       - opscore-internal
     command: ["node", "scripts/self-hosted-storage-layout.js", "assert-ready"]

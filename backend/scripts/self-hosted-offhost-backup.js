@@ -1,5 +1,7 @@
 'use strict';
 
+const { assertScratchQualified } = require('./backup-scratch-qualification');
+
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -172,7 +174,17 @@ function resolveArtifactName(value) {
 }
 
 async function main() {
-  const command = process.argv[2] || 'pack';
+  try {
+  assertScratchQualified(process.env.OPSC_BACKUP_TMP_DIR);
+} catch (error) {
+  process.stderr.write(JSON.stringify({
+    status: 'FAIL',
+    code: error.code || 'BACKUP_SCRATCH_QUALIFICATION_FAILED',
+    detail: error.message
+  }) + '\n');
+  process.exit(1);
+}
+const command = process.argv[2] || 'pack';
   if (!['pack', 'download'].includes(command)) fail('OFFHOST_PAIRED_BUNDLE_COMMAND_INVALID');
 
   const workspace = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-paired-offhost-'));
