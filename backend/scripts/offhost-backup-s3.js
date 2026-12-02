@@ -102,7 +102,9 @@ function buildConfigFile(config) {
     'provider = ' + config.provider,
     'env_auth = ' + (config.useEnvAuth ? 'true' : 'false'),
     'region = ' + config.region,
-    'force_path_style = ' + (config.forcePathStyle ? 'true' : 'false')
+    'force_path_style = ' + (config.forcePathStyle ? 'true' : 'false'),
+    // B2 and other restricted keys cannot CreateBucket; never probe/create the bucket.
+    'no_check_bucket = true'
   ];
   if (config.endpoint) lines.push('endpoint = ' + config.endpoint);
   return lines.join('\n') + '\n';
