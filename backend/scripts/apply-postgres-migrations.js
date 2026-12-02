@@ -424,11 +424,14 @@ async function main(){
   const migrationTarget=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
   const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
     || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
-  // Neon migration owners must carry BYPASSRLS as the managed owner identity.
-  // The self-hosted login must NOT bypass RLS: it receives SET-only membership
-  // and acquires owner privileges only inside the explicit SET ROLE boundary.
-  const bypassPolicyOk=selfHostedOwnerSwitch ? !info.bypass_rls : !!info.bypass_rls;
-  if(info.role!==expectedOwnerRole||info.superuser||!bypassPolicyOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
+  // Self-hosted bootstrap is an isolated, one-shot admin operation. The app and
+  // worker never receive this credential. Normal DDL runs after SET ROLE
+  // neondb_owner; immutable migration 078 alone runs as postgres because it
+  // must ALTER the migrator role and PostgreSQL 18 requires ADMIN OPTION.
+  const rolePolicyOk=selfHostedOwnerSwitch
+    ? info.role==='postgres' && info.superuser
+    : info.role===expectedOwnerRole && !info.superuser && !!info.bypass_rls;
+  if(info.role!==expectedOwnerRole||!rolePolicyOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
     (SELECT count(*) FROM pg_roles elevated
      WHERE (elevated.rolsuper OR elevated.rolbypassrls OR elevated.rolcreaterole OR elevated.rolcreatedb)
