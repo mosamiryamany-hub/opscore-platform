@@ -97,9 +97,9 @@ jobs:
           if (bad.length) { for (const b of bad) console.log("::error::"+b); process.exit(1); }
           console.log("resolved secret boundary PASS");
           '
-      - name: SECURITY DEFINER search_path audit (WS-03 A7, report-only)
+      - name: SECURITY DEFINER search_path audit (WS-03 A7, strict)
         working-directory: backend
-        run: node scripts/audit-security-definer.js --json > /tmp/a7.json || true
+        run: node scripts/audit-security-definer.js --strict --json > /tmp/a7.json
       - name: Upload A7 audit report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
