@@ -420,8 +420,14 @@ async function main(){
   if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const targetClass=assertTarget(url,info.database,apply);
   const expectedOwnerRole=expectedMigrationOwnerRole();
-  const bypassOk=!!info.bypass_rls;
-  if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
+  const migrationTarget=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
+  const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
+    || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
+  // Neon migration owners must carry BYPASSRLS as the managed owner identity.
+  // The self-hosted login must NOT bypass RLS: it receives SET-only membership
+  // and acquires owner privileges only inside the explicit SET ROLE boundary.
+  const bypassPolicyOk=selfHostedOwnerSwitch ? !info.bypass_rls : !!info.bypass_rls;
+  if(info.role!==expectedOwnerRole||info.superuser||!bypassPolicyOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
     (SELECT count(*) FROM pg_roles elevated
      WHERE (elevated.rolsuper OR elevated.rolbypassrls OR elevated.rolcreaterole OR elevated.rolcreatedb)
