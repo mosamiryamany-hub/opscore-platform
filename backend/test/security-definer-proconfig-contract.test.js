@@ -156,3 +156,22 @@ test('live catalog test uses stable type-only signatures and checks owner-aware 
   assert.match(live, /row\.grantee === row\.owner/,
     'function owner must be treated separately from explicit application grants');
 });
+
+test('self-hosted migrator uses SET-only owner membership and migrations restore the owner scope', () => {
+  assert.match(sql, /ALTER ROLE opscore_migrator NOINHERIT/);
+  assert.match(sql, /GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE/);
+  assert.match(sql, /membership\.inherit_option IS FALSE/);
+  assert.match(sql, /membership\.set_option IS TRUE/);
+
+  const roleInit = fs.readFileSync(path.join(__dirname, '..', 'docker', 'postgres-init', '10-opscore-roles.sh'), 'utf8');
+  assert.match(roleInit, /GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE/);
+
+  const runner = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'apply-postgres-migrations.js'), 'utf8');
+  assert.match(runner, /MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED/);
+  assert.match(runner, /for\(const migration of plan\.pending\)[\s\S]*?SET ROLE neondb_owner/);
+
+  const migration071 = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '071_signed_rls_context_all_access_modes.sql'), 'utf8');
+  const migration075 = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '075_signed_rls_spatial_viewport_query.sql'), 'utf8');
+  assert.match(migration071, /RESET ROLE;[\s\S]*?SET LOCAL ROLE neondb_owner/);
+  assert.match(migration075, /RESET ROLE;[\s\S]*?SET LOCAL ROLE neondb_owner/);
+});
