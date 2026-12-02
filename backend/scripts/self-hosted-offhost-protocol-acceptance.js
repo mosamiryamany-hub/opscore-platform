@@ -131,7 +131,7 @@ function createPostgresArchive() {
     '--dbname', 'postgres', '--no-psqlrc', '--tuples-only', '--no-align',
     '--command', 'SHOW server_version;'
   ], pgEnv).trim();
-  assert.match(sourceServerVersion, /^18\\./, 'source must be PostgreSQL 18');
+  assert.match(sourceServerVersion, /^18\./, 'source must be PostgreSQL 18');
   runPg('createdb', ['--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER, sourceDatabase], pgEnv);
   const seedSql = externalMode
     ? 'CREATE EXTENSION postgis; CREATE TABLE public.offhost_recovery_probe (id integer PRIMARY KEY, payload text NOT NULL, geom geometry(Point,4326), committed_at timestamptz NOT NULL DEFAULT clock_timestamp()); INSERT INTO public.offhost_recovery_probe(id,payload,geom) VALUES (1, \'alpha\', ST_SetSRID(ST_MakePoint(31.23,30.05),4326)), (2, \'beta\', ST_SetSRID(ST_MakePoint(30,29),4326));'
@@ -146,7 +146,7 @@ function createPostgresArchive() {
     '--dbname', sourceDatabase, '--no-psqlrc', '--tuples-only', '--no-align',
     '--command', 'SELECT postgis_lib_version();'
   ], pgEnv).trim() : null;
-  if (externalMode) assert.match(sourcePostgisVersion, /^3\\.7\\./, 'source must load PostGIS 3.7');
+  if (externalMode) assert.match(sourcePostgisVersion, /^3\.7\./, 'source must load PostGIS 3.7');
 
   const archive = runPg('pg_dump', [
     '--host', pgEnv.PGHOST, '--port', pgEnv.PGPORT, '--username', pgEnv.PGUSER,
@@ -249,7 +249,7 @@ async function main() {
     assert.equal(process.env.OPSC_OFFHOST_S3_PROVIDER, 'Other');
     const endpoint = new URL(process.env.OPSC_OFFHOST_S3_ENDPOINT);
     assert.equal(endpoint.protocol, 'https:');
-    assert.match(endpoint.hostname, /^s3\\.[a-z0-9-]+\\.backblazeb2\\.com$/);
+    assert.match(endpoint.hostname, /^s3\.[a-z0-9-]+\.backblazeb2\.com$/);
     assert.equal(endpoint.hostname.split('.')[1], process.env.OPSC_OFFHOST_S3_REGION,
       'B2 endpoint region and signing region must match');
   }
@@ -285,7 +285,7 @@ async function main() {
     if (server) await waitForPort(port, server);
     const runSuffix = String(process.env.GITHUB_RUN_ID || process.pid) + '-' +
       String(process.env.GITHUB_RUN_ATTEMPT || '1');
-    const configuredPrefix = String(process.env.OPSC_OFFHOST_S3_PREFIX || 'opscore/qualification').replace(/\\/+$/, '');
+    const configuredPrefix = String(process.env.OPSC_OFFHOST_S3_PREFIX || 'opscore/qualification').replace(/\/+$/, '');
     const env = {
       ...process.env,
       NODE_ENV: externalMode ? 'production' : 'test',
@@ -436,7 +436,7 @@ async function main() {
       '--username', restorePgEnv.PGUSER, '--dbname', restoreDatabase,
       '--no-psqlrc', '--tuples-only', '--no-align', '--command', 'SELECT postgis_lib_version();'
     ], restorePgEnv).trim() : null;
-    if (externalMode) assert.match(restoredPostgisVersion, /^3\\.7\\./,
+    if (externalMode) assert.match(restoredPostgisVersion, /^3\.7\./,
       'independent restore target must load PostGIS 3.7');
     const simulatedRpoMilliseconds = postgres.simulatedIncidentEpochMs - postgres.snapshotFrontierEpochMs;
     assert.ok(Number.isSafeInteger(simulatedRpoMilliseconds) && simulatedRpoMilliseconds >= 250,

@@ -118,7 +118,7 @@ jobs:
           node - <<'NODE'
           const endpoint = new URL(process.env.OPSC_B2_ENDPOINT);
           if (endpoint.protocol !== 'https:' ||
-              !/^s3\\.[a-z0-9-]+\\.backblazeb2\\.com$/.test(endpoint.hostname) ||
+              !/^s3\.[a-z0-9-]+\.backblazeb2\.com$/.test(endpoint.hostname) ||
               endpoint.pathname !== '/' || endpoint.search || endpoint.hash) {
             throw new Error('B2_ENDPOINT_INVALID');
           }
