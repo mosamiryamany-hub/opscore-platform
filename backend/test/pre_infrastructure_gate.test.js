@@ -14,5 +14,6 @@ test('pre-infrastructure gate reports only source/deterministic evidence and pre
   assert.ok(report.checks.some(x=>x.id==='postgres-live'&&x.status==='UNVERIFIED'));
   assert.ok(report.checks.some(x=>x.id==='oidc-live'&&x.status==='UNVERIFIED'));
   assert.ok(report.checks.some(x=>x.id==='http-runtime-bounds'&&x.status==='VERIFIED'));
+  assert.ok(report.checks.some(x=>x.id==='docker-install-determinism'&&x.status==='VERIFIED'));
   assert.notEqual(report.status,'FAIL');
 });
