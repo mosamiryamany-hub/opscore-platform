@@ -14,7 +14,9 @@ const {
   createWorkspace,
   cleanupOrphanedWorkspaces,
   copyFileLimited,
-  writeLimitedStream
+  writeLimitedStream,
+  decryptBundle,
+  readKey
 } = require('../scripts/self-hosted-backup-bundle');
 
 const script = path.join(__dirname, '../scripts/self-hosted-backup-bundle.js');
@@ -319,6 +321,56 @@ test('restore rejects a valid authenticated bundle that exceeds the configured p
     assert.equal(restored.stdout.length, 0);
     assert.equal(storage.readJournal(root), null, 'oversized bundle must be rejected before a restore journal is published');
   } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test('backup and restore enforce the complete uncompressed bundle size at the exact byte boundary', async () => {
+  const root = makeRoot();
+  const secret = key();
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-exact-limit-'));
+  const encryptedFile = path.join(scratch, 'seed.bundle.aesgcm');
+  const plaintextFile = path.join(scratch, 'seed.bundle.plain');
+  try {
+    const database = Buffer.from('exact-boundary-database');
+    const seed = run('pack', database, root, secret, { OPSC_BACKUP_MAX_TOTAL_BYTES: '1048576' });
+    assert.equal(seed.status, 0, seed.stderr.toString());
+    fs.writeFileSync(encryptedFile, seed.stdout, { mode: 0o600, flag: 'wx' });
+    await decryptBundle(encryptedFile, plaintextFile, readKey(secret), 1048576);
+    const exactLimitBytes = fs.statSync(plaintextFile).size;
+    assert.ok(exactLimitBytes > database.length, 'measured total includes manifest and framing');
+
+    const exactPack = run('pack', database, root, secret, {
+      OPSC_BACKUP_MAX_TOTAL_BYTES: String(exactLimitBytes)
+    });
+    assert.equal(exactPack.status, 0, exactPack.stderr.toString());
+    assert.match(exactPack.stderr.toString(),
+      new RegExp('"totalUncompressedBundleBytes":' + exactLimitBytes));
+
+    const oneByteOverPack = run('pack', database, root, secret, {
+      OPSC_BACKUP_MAX_TOTAL_BYTES: String(exactLimitBytes - 1)
+    });
+    assert.notEqual(oneByteOverPack.status, 0);
+    assert.match(oneByteOverPack.stderr.toString(), /BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED/);
+    assert.equal(oneByteOverPack.stdout.length, 0, 'no partial encrypted artifact is published');
+
+    const exactRestore = run('unpack', exactPack.stdout, root, secret, {
+      OPSC_BACKUP_MAX_TOTAL_BYTES: String(exactLimitBytes)
+    });
+    assert.equal(exactRestore.status, 0, exactRestore.stderr.toString());
+    assert.deepEqual(exactRestore.stdout, database);
+    assert.equal(storage.rollbackRestore(root).status, 'ROLLED_BACK');
+
+    const oneByteOverRestore = run('unpack', exactPack.stdout, root, secret, {
+      OPSC_BACKUP_MAX_TOTAL_BYTES: String(exactLimitBytes - 1)
+    });
+    assert.notEqual(oneByteOverRestore.status, 0);
+    assert.match(oneByteOverRestore.stderr.toString(), /BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED/);
+    assert.equal(oneByteOverRestore.stdout.length, 0);
+    assert.equal(storage.readJournal(root), null, 'oversized restore rejected before journaling');
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
