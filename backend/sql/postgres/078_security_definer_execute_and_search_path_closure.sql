@@ -39,7 +39,9 @@ BEGIN
     -- (self-hosted neondb_owner) legitimately lack it; the init script already
     -- established the same boundary there, and the assertions below still fail
     -- closed if the effective state does not match the contract.
-    IF (SELECT r.rolsuper OR r.rolcreaterole FROM pg_catalog.pg_roles r WHERE r.rolname = current_user) THEN
+    -- CREATEROLE alone is not enough on PostgreSQL 16+: altering a role also needs
+    -- ADMIN OPTION on it. Superusers pass pg_has_role unconditionally.
+    IF pg_catalog.pg_has_role(current_user, 'opscore_migrator', 'MEMBER WITH ADMIN OPTION') THEN
       EXECUTE 'ALTER ROLE opscore_migrator NOINHERIT';
       EXECUTE 'GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE';
     END IF;
