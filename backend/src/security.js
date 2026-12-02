@@ -267,6 +267,24 @@ function ipv6Private(ip) {
     const mappedIpv4 = `${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`;
     return ipv4Private(mappedIpv4);
   }
+  if (groups.length !== 8) return true;
+
+  // Only current IPv6 global-unicast space is eligible for outbound webhook
+  // targets. This deliberately fails closed for site-local, NAT64, transition,
+  // documentation, benchmarking and other special-purpose address ranges.
+  const words = groups.map(part => parseInt(part, 16));
+  const first = words[0];
+  const second = words[1];
+  if ((first & 0xe000) !== 0x2000) return true; // Not 2000::/3 global unicast.
+  if (
+    first === 0x2001 && (
+      second <= 0x01ff || // IETF protocol assignments, including Teredo.
+      second === 0x0db8 || // Documentation prefix.
+      (second & 0xfff0) === 0x0020 // ORCHIDv2 special-purpose prefix.
+    )
+  ) return true;
+  if (first === 0x2002) return true; // 6to4 embeds an IPv4 destination.
+  if (first === 0x3fff && (second & 0xf000) === 0x0000) return true; // Documentation 3fff::/20.
   return false;
 }
 function isPrivateAddress(address) {
