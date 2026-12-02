@@ -40,7 +40,10 @@ test('PostgreSQL tenant client signs a backend-bound field session before return
     assert.equal(claims.session_id, 'session_contract_test');
     assert.equal(claims.purpose, 'field_operation');
     await releaseTenantClient(client);
-    assert.equal(calls.at(-1).sql, 'RESET ALL');
+    // Sequence after acquire: GUC wipe, RESET ALL, residual tenant probe.
+    assert.ok(calls.length >= 5, 'release must emit wipe + RESET ALL + residual probe');
+    assert.equal(calls.at(-2).sql, 'RESET ALL');
+    assert.match(calls.at(-1).sql, /current_setting\('app\.tenant_id'/);
   } finally {
     if (previousKey === undefined) delete process.env.OPSC_TENANT_CONTEXT_HMAC_KEY;
     else process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = previousKey;

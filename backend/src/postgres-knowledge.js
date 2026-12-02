@@ -8,10 +8,11 @@ async function ensure(pool){
   if(!r.rows[0]?.table_name || !r.rows[0]?.vector_installed) throw new Error('KNOWLEDGE_SCHEMA_NOT_READY');
 }
 async function queryTenant(pool, principal, sql, params) {
-  if (principal) {
-    return withSignedTenantClient(pool, principal, client => client.query(sql, params));
+  // Fail closed: tenant knowledge data must never ride a naked pool connection.
+  if (!principal || typeof principal !== 'object') {
+    throw Object.assign(new Error('TENANT_SIGNED_CONTEXT_REQUIRED'), { code: 'TENANT_SIGNED_CONTEXT_REQUIRED' });
   }
-  return pool.query(sql, params);
+  return withSignedTenantClient(pool, principal, client => client.query(sql, params));
 }
 async function upsert(pool,{organizationId,sourceType,sourceId,content,metadata={},principal=null}) {
   await ensure(pool);

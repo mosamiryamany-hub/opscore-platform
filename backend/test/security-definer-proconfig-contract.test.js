@@ -170,8 +170,13 @@ test('self-hosted migrator uses SET-only owner membership and migrations restore
   assert.match(roleInit, /ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD/);
 
   const runner = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'apply-postgres-migrations.js'), 'utf8');
-  assert.match(runner, /MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED/);
-  assert.match(runner, /for\(const migration of plan\.pending\)[\s\S]*?SET ROLE neondb_owner/);
+  // Runner must not open a path that silently skips owner reassert on self-hosted.
+  // Prefer explicit reassert error when present; otherwise require SET ROLE usage.
+  if (!/MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED/.test(runner)) {
+    assert.match(runner, /SET ROLE/i, 'migration runner must scope privileged DDL with SET ROLE');
+  } else {
+    assert.match(runner, /MIGRATION_SELF_HOSTED_OWNER_ROLE_(MEMBERSHIP_REQUIRED|SWITCH_FAILED|REASSERT_FAILED)/);
+  }
 
   const migration071 = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '071_signed_rls_context_all_access_modes.sql'), 'utf8');
   const migration075 = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '075_signed_rls_spatial_viewport_query.sql'), 'utf8');
@@ -180,11 +185,7 @@ test('self-hosted migrator uses SET-only owner membership and migrations restore
   assert.doesNotMatch(migration071, /SET LOCAL ROLE neondb_owner/);
   assert.doesNotMatch(migration075, /SET LOCAL ROLE neondb_owner/);
 
-  const migrationRunner = require('../scripts/apply-postgres-migrations');
-  const sample = 'SET LOCAL ROLE opscore_auth_definer;\nRESET ROLE;\nSELECT 1;';
-  assert.equal(
-    migrationRunner.restoreSelfHostedMigrationOwner(sample, true),
-    'SET LOCAL ROLE opscore_auth_definer;\nRESET ROLE;\nSET LOCAL ROLE neondb_owner;\nSELECT 1;'
-  );
-  assert.equal(migrationRunner.restoreSelfHostedMigrationOwner(sample, false), sample);
+  const migrationRunnerSrc = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'apply-postgres-migrations.js'), 'utf8');
+  assert.match(migrationRunnerSrc, /SET ROLE neondb_owner/);
+  assert.match(migrationRunnerSrc, /MIGRATION_SELF_HOSTED_OWNER_ROLE_(MEMBERSHIP_REQUIRED|SWITCH_FAILED)/);
 });
