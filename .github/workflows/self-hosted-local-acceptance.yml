@@ -147,6 +147,7 @@ jobs:
           OPSC_OFFHOST_S3_PREFIX: ${{ format('opscore/qualification/{0}-{1}', github.run_id, github.run_attempt) }}
           OPSC_OFFHOST_S3_OBJECT_LOCK_MODE: GOVERNANCE
           OPSC_OFFHOST_S3_RETENTION_DAYS: "7"
+          OPSC_OFFHOST_S3_SET_OBJECT_LOCK_AFTER_UPLOAD: "true"
           OPSC_OFFHOST_S3_FORCE_PATH_STYLE: "true"
           OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS: "900000"
           OPSC_BACKUP_MAX_TOTAL_BYTES: "1048576"
