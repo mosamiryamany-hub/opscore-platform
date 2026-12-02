@@ -161,6 +161,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
     const migratorExists = await client.query("SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_migrator') AS exists");
     const migratorBoundary = await client.query(`
       SELECT r.rolinherit,
+             r.rolbypassrls,
              membership.inherit_option,
              membership.set_option,
              pg_catalog.pg_has_role(r.oid, owner_role.oid, 'SET') AS can_set_owner,
@@ -177,6 +178,7 @@ test('pg_proc.proconfig holds the exact ordered search_path for every SECURITY D
       assert.equal(migratorBoundary.rows.length, 1, 'existing migrator must have an explicit SET-only neondb_owner membership');
       const role = migratorBoundary.rows[0];
       assert.equal(role.rolinherit, false, 'migration login must be NOINHERIT');
+      assert.equal(role.rolbypassrls, false, 'migration login must not bypass tenant RLS outside explicit SET ROLE');
       assert.equal(role.inherit_option, false, 'owner membership must not inherit privileges');
       assert.equal(role.set_option, true, 'migration login must retain explicit SET ROLE capability');
       assert.equal(role.can_set_owner, true, 'migration login must be able to SET ROLE to the owner');
