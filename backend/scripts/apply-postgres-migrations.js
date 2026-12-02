@@ -410,6 +410,20 @@ async function main(){
   let info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
   if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const targetClass=assertTarget(url,info.database,apply);
+  // Stage-2 hardened opscore_migrator to NOBYPASSRLS NOINHERIT (least privilege).
+  // The migration role contract must therefore validate the EFFECTIVE identity:
+  // authenticate as the migrator login, SET ROLE into the BYPASSRLS
+  // neondb_owner compatibility owner, then run the role checks below.
+  const migrationTargetEarly=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
+  const selfHostedSwitchEarly=(migrationTargetEarly==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
+    ||(migrationTargetEarly==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
+  if(selfHostedSwitchEarly){
+   const earlyMembership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
+   if(!earlyMembership||earlyMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+   await client.query('SET ROLE neondb_owner');
+   info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
+   if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
+  }
   const expectedOwnerRole=expectedMigrationOwnerRole();
   const bypassOk=!!info.bypass_rls;
   if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
