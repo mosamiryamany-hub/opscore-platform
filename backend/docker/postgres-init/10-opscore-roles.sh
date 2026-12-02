@@ -37,12 +37,12 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_migrator') THEN
     EXECUTE format(
-      'CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS INHERIT PASSWORD %L',
+      'CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.migrator_password')
     );
   ELSE
     EXECUTE format(
-      'ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS INHERIT PASSWORD %L',
+      'ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.migrator_password')
     );
   END IF;
@@ -56,8 +56,9 @@ END
 $do$;
 SQL
 
-# Self-hosted migrator needs CREATE on the application database and ability to manage
-# least-privilege objects. Superuser remains postgres (init only).
+# Self-hosted migrator uses NOINHERIT: it must explicitly SET ROLE neondb_owner
+# for DDL, rather than inheriting owner/SECURITY DEFINER privileges at login.
+# Superuser remains postgres (init only).
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
   -v database_name="$POSTGRES_DB" <<'SQL'
 -- Install privileged extensions before the non-superuser migrator starts.
