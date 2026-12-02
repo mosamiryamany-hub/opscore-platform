@@ -8,6 +8,7 @@ RUN npm ci --omit=dev --ignore-scripts \
   && npm cache clean --force \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
   && test ! -e /usr/local/lib/node_modules/npm \
+  && hash -r \
   && ! command -v npm
 COPY . .
 # Pre-create the attachment file root with container-user ownership so a named
