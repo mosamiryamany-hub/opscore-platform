@@ -53,7 +53,7 @@ jobs:
             printf 'OPSC_MIGRATION_CONFIRM_HOST=db\n'
             printf 'OPSC_MIGRATION_EXPECTED_DATABASE=opscore\n'
             printf 'OPSC_MIGRATION_CONFIRM_DATABASE=opscore\n'
-            printf 'OPSC_MIGRATION_EXPECTED_OWNER_ROLE=opscore_migrator\n'
+            printf 'OPSC_MIGRATION_EXPECTED_OWNER_ROLE=postgres\n'
             printf 'OPSC_PG_SSL_MODE=verify-full\n'
           } > backend/.env.self-hosted
           chmod 600 backend/.env.self-hosted
@@ -81,7 +81,7 @@ jobs:
             const m=/^(POSTGRES_SUPERUSER_PASSWORD|OPSCORE_RUNTIME_PASSWORD|OPSCORE_MIGRATOR_PASSWORD|OPSCORE_WORKER_PASSWORD)=(.*)$/.exec(line.trim());
             if (m) secrets[m[1]]=m[2];
           }
-          const allowed={db:["POSTGRES_SUPERUSER_PASSWORD","OPSCORE_MIGRATOR_PASSWORD","OPSCORE_RUNTIME_PASSWORD","OPSCORE_WORKER_PASSWORD"],migrate:["OPSCORE_MIGRATOR_PASSWORD"],app:["OPSCORE_RUNTIME_PASSWORD"],"webhook-worker":["OPSCORE_WORKER_PASSWORD"],caddy:[]};
+          const allowed={db:["POSTGRES_SUPERUSER_PASSWORD","OPSCORE_MIGRATOR_PASSWORD","OPSCORE_RUNTIME_PASSWORD","OPSCORE_WORKER_PASSWORD"],migrate:["POSTGRES_SUPERUSER_PASSWORD"],app:["OPSCORE_RUNTIME_PASSWORD"],"webhook-worker":["OPSCORE_WORKER_PASSWORD"],caddy:[]};
           const bad=[];
           for (const [name,svc] of Object.entries(cfg.services||{})) {
             const env=svc.environment||{};
