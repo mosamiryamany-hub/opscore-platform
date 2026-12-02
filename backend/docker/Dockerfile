@@ -1,5 +1,12 @@
-FROM node:22.23.4-bookworm-slim
+FROM node:22.23.4-trixie-slim
 WORKDIR /app
+# Keep the Node 22 runtime but replace the image-bundled npm (10.x) with the
+# current npm 12 line. npm 12.2.3 requires Node >=22.22.2, satisfied by 22.23.4.
+RUN npm install --global npm@12.2.3 \
+  && test "$(npm --version)" = "12.2.3" \
+  && apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+  && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY . .
