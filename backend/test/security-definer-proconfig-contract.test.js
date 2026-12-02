@@ -158,13 +158,11 @@ test('live catalog test uses stable type-only signatures and checks owner-aware 
 });
 
 test('self-hosted migrator uses SET-only owner membership and migrations restore the owner scope', () => {
-  // Migration 078 verifies the boundary only: Neon migration owners cannot
-  // ALTER ROLE. Provisioning belongs to the self-hosted bootstrap script.
-  assert.match(sql, /rolinherit[\s\S]*?IS DISTINCT FROM false/);
+  // The immutable 078 migration provisions the NOINHERIT + SET-only boundary.
+  assert.match(sql, /ALTER ROLE opscore_migrator NOINHERIT/);
+  assert.match(sql, /GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE/);
   assert.match(sql, /membership\.inherit_option IS FALSE/);
   assert.match(sql, /membership\.set_option IS TRUE/);
-  assert.doesNotMatch(sql, /ALTER ROLE opscore_migrator/);
-  assert.doesNotMatch(sql, /GRANT neondb_owner TO opscore_migrator/);
 
   const roleInit = fs.readFileSync(path.join(__dirname, '..', 'docker', 'postgres-init', '10-opscore-roles.sh'), 'utf8');
   assert.match(roleInit, /GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE/);
