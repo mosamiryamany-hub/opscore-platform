@@ -435,13 +435,7 @@ async function main(){
     FROM pg_roles r WHERE r.rolname='opscore_runtime'`)).rows[0];
   if(!runtimePreflight||!runtimePreflight.rolcanlogin||runtimePreflight.rolsuper||runtimePreflight.rolbypassrls||runtimePreflight.rolcreaterole||runtimePreflight.rolcreatedb||Number(runtimePreflight.elevated_membership_count)!==0)throw new Error('MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED');
   const neonIdentity=await verifyNeonEndpointIdentity(url);
-  // Historical migrations 046/049/057 intentionally use the canonical
-  // neondb_owner identity. In self-hosted Compose, authenticate as the
-  // dedicated opscore_migrator login, then SET ROLE into its non-login
-  // neondb_owner compatibility owner. Runtime never receives this membership.
-  const migrationTarget=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
-  const selfHostedOwnerSwitch=(migrationTarget==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
-    || (migrationTarget==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
+  // The explicit owner switch was validated before any migration work.
   const migrationOwnerRole=selfHostedOwnerSwitch?'neondb_owner':info.role;
   if(selfHostedOwnerSwitch){
    const membership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
