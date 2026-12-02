@@ -424,7 +424,12 @@ async function main(){
    info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
    if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   }
-  const expectedOwnerRole=expectedMigrationOwnerRole();
+  // expectedMigrationOwnerRole() validates the configured LOGIN role
+  // (opscore_migrator for self-hosted). After the SET ROLE switch above, the
+  // EFFECTIVE identity running the contract is the BYPASSRLS neondb_owner
+  // compatibility owner, so compare against that when the switch happened.
+  const configuredOwnerRole=expectedMigrationOwnerRole();
+  const expectedOwnerRole=selfHostedSwitchEarly?'neondb_owner':configuredOwnerRole;
   const bypassOk=!!info.bypass_rls;
   if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,

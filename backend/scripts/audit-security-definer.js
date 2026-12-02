@@ -132,7 +132,9 @@ function main() {
     findings
   };
 
-  if (jsonOut) console.log(JSON.stringify(report, null, 2));
+  // Strict mode is a machine gate: emit the JSON report so CI consumers and
+  // tests can parse stdout; the fail-closed exit code below is unchanged.
+  if (jsonOut || strict) console.log(JSON.stringify(report, null, 2));
   else {
     console.log('SECURITY DEFINER audit — ' + report.verdict);
     console.log('files=' + report.filesScanned + ' definitions=' + report.definitions + ' pinned=' + report.searchPathPinned + ' unpinned=' + report.unpinned);
