@@ -162,7 +162,7 @@ files_helper_run() {
   docker run --rm "${INPUT[@]}" \
     --network none --read-only --cap-drop ALL \
     --security-opt no-new-privileges=true --user 65532:65532 \
-    --mount "$MOUNT" "$FILES_HELPER_IMAGE" sh -ec "$SCRIPT"
+    --mount "$MOUNT" --entrypoint /bin/sh "$FILES_HELPER_IMAGE" -ec "$SCRIPT"
 }
 
 backup_files() {
