@@ -213,3 +213,34 @@ test('backup runtime enforces 0600 files and 0700 working/output directories', (
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('corrupt backup header and ciphertext payload are rejected without leaving plaintext', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-corrupt-input-'));
+  const input = path.join(dir, 'source.dump');
+  const valid = path.join(dir, 'valid.enc');
+  const badHeader = path.join(dir, 'bad-header.enc');
+  const badPayload = path.join(dir, 'bad-payload.enc');
+  const headerOutput = path.join(dir, 'header-restored.dump');
+  const payloadOutput = path.join(dir, 'payload-restored.dump');
+  const key = crypto.randomBytes(32);
+  const prefixLength = Buffer.byteLength('OPSCORE-BACKUP-AESGCM-V1\n', 'utf8') + 12;
+  try {
+    fs.writeFileSync(input, Buffer.from('non-empty authenticated PostgreSQL dump'), { mode: 0o600 });
+    await encryptFile(input, valid, key);
+    const original = fs.readFileSync(valid);
+
+    const headerBytes = Buffer.from(original);
+    headerBytes[0] ^= 0x01;
+    fs.writeFileSync(badHeader, headerBytes, { mode: 0o600 });
+    await assert.rejects(() => decryptFile(badHeader, headerOutput, key), /BACKUP_FORMAT_INVALID/);
+    assert.equal(fs.existsSync(headerOutput), false, 'invalid format must not leave plaintext');
+
+    const payloadBytes = Buffer.from(original);
+    payloadBytes[prefixLength] ^= 0x01;
+    fs.writeFileSync(badPayload, payloadBytes, { mode: 0o600 });
+    await assert.rejects(() => decryptFile(badPayload, payloadOutput, key));
+    assert.equal(fs.existsSync(payloadOutput), false, 'unauthenticated ciphertext must not leave plaintext');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
