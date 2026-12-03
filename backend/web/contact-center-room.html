@@ -75,6 +75,24 @@
         <div class="ccr-command-item ccr-command-item--accent"><span>Refresh cadence</span><strong>30 sec</strong></div>
       </section>
 
+      <section class="ccr-decision-rail" aria-label="Operational decision lenses" data-reveal>
+        <article class="ccr-decision-card ccr-decision-card--signal">
+          <div class="ccr-decision-index">01 <span>signal</span></div>
+          <div><strong>Read the queue as a live system</strong><p>Priority, age and ownership stay visible together so the next action is obvious before the transcript is opened.</p></div>
+          <span class="ccr-decision-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </article>
+        <article class="ccr-decision-card ccr-decision-card--context">
+          <div class="ccr-decision-index">02 <span>context</span></div>
+          <div><strong>Resolve with verified context</strong><p>Conversation, CRM link, customer timing and recorded events form one protected case surface.</p></div>
+          <span class="ccr-decision-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
+        </article>
+        <article class="ccr-decision-card ccr-decision-card--action">
+          <div class="ccr-decision-index">03 <span>action</span></div>
+          <div><strong>Act with an evidence trail</strong><p>Assignment, reply and resolution remain explicit, tenant-scoped and auditable at the moment of action.</p></div>
+          <span class="ccr-decision-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
+        </article>
+      </section>
+
       <section class="ccr-kpis" aria-label="Tenant-scoped handoff summary">
         <article class="tile ccr-kpi"><div class="tile__top"><span class="tile__k">Open rows loaded</span><span class="badge">API</span></div><div class="tile__v" id="ccrTotal">—</div><div class="tile__s">Maximum 50 rows per refresh</div></article>
         <article class="tile ccr-kpi"><div class="tile__top"><span class="tile__k">Waiting unclaimed</span><span class="badge">Queue</span></div><div class="tile__v" id="ccrQueued">—</div><div class="tile__s">Returned rows in queued state</div></article>
