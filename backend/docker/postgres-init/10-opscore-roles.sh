@@ -37,12 +37,12 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_migrator') THEN
     EXECUTE format(
-      'CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS INHERIT PASSWORD %L',
+      'CREATE ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.migrator_password')
     );
   ELSE
     EXECUTE format(
-      'ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS INHERIT PASSWORD %L',
+      'ALTER ROLE opscore_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT PASSWORD %L',
       current_setting('opscore.migrator_password')
     );
   END IF;
@@ -65,7 +65,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS vector;
 ALTER DATABASE :"database_name" OWNER TO neondb_owner;
-GRANT neondb_owner TO opscore_migrator;
+GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE;
 GRANT CREATE, USAGE ON SCHEMA public TO neondb_owner;
 -- Some historical migrations use RESET ROLE after a scoped SET ROLE; PostgreSQL
 -- resets to session_user (opscore_migrator), so retain only the schema DDL needed

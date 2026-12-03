@@ -58,3 +58,20 @@ test('strict mode fails when an unpinned definition is present', () => {
   const res = spawnSync(process.execPath, [scriptPath, '--strict', dir], { encoding: 'utf8' });
   assert.equal(res.status, 1, 'strict mode must fail-closed on an unpinned definition');
 });
+
+test('strict mode fails closed when the scan finds no SECURITY DEFINER definitions', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opsc-a7-empty-'));
+  const res = spawnSync(process.execPath, [scriptPath, '--strict', dir], { encoding: 'utf8' });
+  assert.equal(res.status, 1, 'an empty scan must never be accepted as a clean audit');
+  const report = JSON.parse(res.stdout);
+  assert.equal(report.definitions, 0);
+  assert.equal(report.verdict, 'NO_DEFINITIONS_FOUND');
+});
+
+test('strict mode fails closed when a scan directory is missing', () => {
+  const dir = path.join(os.tmpdir(), 'opsc-a7-missing-' + process.pid + '-' + Date.now());
+  const res = spawnSync(process.execPath, [scriptPath, '--strict', dir], { encoding: 'utf8' });
+  assert.equal(res.status, 1, 'a missing scan target must not silently pass');
+  const report = JSON.parse(res.stdout);
+  assert.equal(report.missingDirectories.length, 1);
+});

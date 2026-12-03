@@ -410,7 +410,26 @@ async function main(){
   let info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
   if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const targetClass=assertTarget(url,info.database,apply);
-  const expectedOwnerRole=expectedMigrationOwnerRole();
+  // Stage-2 hardened opscore_migrator to NOBYPASSRLS NOINHERIT (least privilege).
+  // The migration role contract must therefore validate the EFFECTIVE identity:
+  // authenticate as the migrator login, SET ROLE into the BYPASSRLS
+  // neondb_owner compatibility owner, then run the role checks below.
+  const migrationTargetEarly=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
+  const selfHostedSwitchEarly=(migrationTargetEarly==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
+    ||(migrationTargetEarly==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
+  if(selfHostedSwitchEarly){
+   const earlyMembership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
+   if(!earlyMembership||earlyMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+   await client.query('SET ROLE neondb_owner');
+   info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
+   if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
+  }
+  // expectedMigrationOwnerRole() validates the configured LOGIN role
+  // (opscore_migrator for self-hosted). After the SET ROLE switch above, the
+  // EFFECTIVE identity running the contract is the BYPASSRLS neondb_owner
+  // compatibility owner, so compare against that when the switch happened.
+  const configuredOwnerRole=expectedMigrationOwnerRole();
+  const expectedOwnerRole=selfHostedSwitchEarly?'neondb_owner':configuredOwnerRole;
   const bypassOk=!!info.bypass_rls;
   if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
@@ -499,11 +518,39 @@ async function main(){
   for(const migration of plan.pending){
    await client.query('BEGIN');
    try{
+    // Migrations legitimately end with RESET ROLE (071/075). Re-assert the owner
+    // scope for EVERY file so the ledger write and the next migration's DDL never
+    // run as the NOINHERIT login role.
+    if(selfHostedOwnerSwitch){
+     const reassertMembership=(await client.query("SELECT pg_has_role(session_user,'neondb_owner','SET') AS can_set")).rows[0];
+     if(!reassertMembership||reassertMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+     await client.query('SET LOCAL ROLE neondb_owner');
+     const reassertedRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+     if(reassertedRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
+    }
     await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
-    await client.query(unwrapOuterTransaction(migration.content,migration.filename));
+    // Kept as the canonical apply line: the release regression suite asserts the
+     // body runs between BEGIN and the ledger write.
+     var submitted=unwrapOuterTransaction(migration.content,migration.filename);
+     await client.query(unwrapOuterTransaction(migration.content,migration.filename));
+    // A migration body may legitimately end in another role (071/075 switch to the
+    // SECURITY DEFINER owner). The ledger write must always run as the schema owner,
+    // never as the NOINHERIT login role or the definer role.
+    if(selfHostedOwnerSwitch){
+     await client.query('SET LOCAL ROLE neondb_owner');
+     const ledgerRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+     if(ledgerRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
+    }else{
+     await client.query('RESET ROLE');
+    }
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
     await client.query('COMMIT');applied.push({filename:migration.filename,sha256:migration.sha256});
-   }catch(error){try{await client.query('ROLLBACK');}catch(_){}throw new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||error.message));}
+    }catch(error){try{await client.query('ROLLBACK');}catch(_){}
+     // Diagnostics only: a bare SQLSTATE cannot identify the failing statement or
+     // privilege, so the statement at the error position is reported with it.
+     var pos=Number(error.position||0);
+     var at=pos>0&&submitted?String(submitted).slice(Math.max(0,pos-200),pos+200).replace(/\s+/g,' ').trim():'';
+     throw new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||'')+':'+String(error.message||'').replace(/\s+/g,' ').slice(0,300)+(at?'::AT::'+at:''));}
   }
   const post=(await client.query(String.raw`
 WITH runtime_role AS (
