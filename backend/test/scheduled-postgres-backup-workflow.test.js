@@ -20,7 +20,8 @@ test('scheduled backup requires encrypted PostgreSQL and B2 credentials without 
   for (const name of ['OPSC_BACKUP_DATABASE_URL','OPSC_BACKUP_ENCRYPTION_KEY','OPSC_BACKUP_B2_APPLICATION_KEY_ID','OPSC_BACKUP_B2_APPLICATION_KEY','OPSC_BACKUP_B2_REGION','OPSC_BACKUP_B2_BUCKET_NAME','OPSC_BACKUP_B2_S3_ENDPOINT_URL']) {
     assert.ok(workflow.includes(name), 'missing required secret reference: ' + name);
   }
-  assert.match(workflow, /NODE_ENV: production/);\n  assert.match(workflow, /PGSSLROOTCERT: system/);
+  assert.match(workflow, /NODE_ENV: production/);
+  assert.match(workflow, /PGSSLROOTCERT: system/);
   assert.match(workflow, /PostgreSQL 18 client/);
   assert.match(workflow, /pg_dump --version/);
   assert.match(workflow, /BACKUP_DATABASE_URL/);
