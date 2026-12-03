@@ -401,3 +401,22 @@ Latest OpsCore CI 46898304794 verify SUCCESS; backup 10/10, SSRF 9/9, Mobile Aud
 8. **GIS/provider qualification:** production tile/geocoding/routing provider choice, credentials/licensing and self-hosted service acceptance remain distinct from local PostGIS/Chromium CI.
 
 **Decision:** candidate test evidence improved materially, but the project is still **NOT READY for commercial production handoff**. Do not mark any new 242-item row CLOSED solely from these candidate PR results. Recompute the complete 242-row ledger against the exact post-merge main SHA after the user authorizes the merge sequence and after all external acceptance gates are exercised.
+
+
+## Merge-train map — 2026-12-03 (do not auto-merge)
+
+| Track | Dependency order / decision | Gate before promotion |
+|---|---|---|
+| Current-main security | #618 first; then #617. #619, #620 and #621 are independent current-main candidates. | Exact-head CI already passed on recorded heads; re-run after any rebase. #617's Demo workflow safety dependency must remain satisfied. |
+| Paired self-hosted recovery | #581 → #586 → #593 → #607. | #607's Docker/systemd acceptance passed; real B2 paired-object upload/download/restore remains unrun and is gated by typed manual dispatch after the workflow is on default branch. |
+| Standalone S3 backup | #585 is a separate DB-only path; #586 contains a different paired-bundle adapter. | Decide whether standalone DB-only backup is a supported independent product path or superseded. Do not merge both adapters without a file-level reconciliation. |
+| B2 credential probe | #614 is independent and now manual-only. | Its earlier 4 KiB probe passed, but it is not the paired backup qualification. Its workflow needs to land on default branch before another manual dispatch. |
+| Android commercial | #606 is a current-main candidate; #615 is stacked on `opscore/stage7-stage8`, not directly on #606. | Reconcile the branch lineage; signed keystore custody, signed artifact, update/rollback and physical Android+iOS acceptance are still external gates. |
+| GIS / Digital Twin | #496 → #498 → #499 → #503 → #505 → #508 → #509; #510 is a separate validation-only branch. | Reconcile the entire stack to current main; issue #501/#504/#506 still require actual application GIS schema, signed tenant GiST plan and live Dispatcher Map integration. |
+| i18n | #566 and #567 are competing locale/pricing candidates. | Select one only after official registry mapping, locale completeness and machine-draft disclosures are verified. |
+| Accessibility | #522 and #568 overlap but target different historical bases. | Compare exact findings and test evidence against current main before choosing/merging. |
+| Legacy security supersets | #605, #608 and #601 are stale broad branches. | Focused remediations now live in #617–#621; do not merge the old broad branches wholesale. |
+| Dependency automation | #587, #588 and #590 target exact current main; #589/#592 target stale bases. | Run exact-head checks and review lockfile/package compatibility before promotion. |
+| Documentation / inventory | #569–#571, #582–#584, #604 and #609 are historical documentation candidates. | Reconcile each document's main SHA and evidence references; do not merge stale counts as current. |
+
+**Branch hygiene rule:** the 26 stale-main PRs and 11 stacked PRs must be reviewed individually. Do not mass-retarget, rebase, merge, close, or delete branches based only on their titles. First compare each branch's changed files and dependency chain to current `main`, then select the smallest surviving patch and rerun exact-head CI.
