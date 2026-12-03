@@ -338,6 +338,13 @@ function fail(res, err) {
       422,
       'INVALID_TECHNICIAN'
     ],
+    // Tenant-scoped technician lookups deliberately use not-found semantics
+    // so cross-tenant probes cannot enumerate users and never fall through to
+    // the generic 400 BAD_REQUEST response.
+    TECHNICIAN_NOT_FOUND: [
+      404,
+      'TECHNICIAN_NOT_FOUND'
+    ],
     INVALID_SKILL: [
       422,
       'INVALID_SKILL'
