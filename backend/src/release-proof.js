@@ -1110,7 +1110,10 @@ function hasVerifiedProductionRelease(env = process.env, identityPath, productio
     proof.gates.productionEvidenceDeploymentBinding === 'PASS' &&
     proof.gates.tenantRouteSecurityCoverage === 'PASS_TEST_SCOPE' &&
     proof.gates.functionalApiRouteAcceptance === 'PASS_PRODUCTION_FUNCTIONAL_SCOPE' &&
-    proof.gates.neonPointInTimeRecovery === 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE';
+    proof.gates.neonPointInTimeRecovery === 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE' &&
+    proof.gates.releaseArchiveAttestation === 'PASS' &&
+    proof.gates.releaseArchiveSignature === 'PASS_CI_VERIFIED' &&
+    proof.releaseArchiveAttestation?.signatureVerified === true;
 }
 
 function readCurrentApiRouteAcceptance(env = process.env, filePath = embeddedEvidencePath('API_ROUTE_ACCEPTANCE_RESULT.json'), now = () => new Date()) {
