@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   backup:
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'I_AUTHORIZE_ONE_PRODUCTION_BACKUP') }}
+    if: ${{ (github.event_name == 'schedule' && vars.OPSC_BACKUP_AUTORUN_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'I_AUTHORIZE_ONE_PRODUCTION_BACKUP') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
@@ -29,6 +29,7 @@ jobs:
       NODE_ENV: production
       PGSSLROOTCERT: system
       PGSSLMODE: verify-full
+      OPSC_BACKUP_AUTORUN_ENABLED: ${{ vars.OPSC_BACKUP_AUTORUN_ENABLED }}
       OPSC_BACKUP_DATABASE_URL: ${{ secrets.OPSC_BACKUP_DATABASE_URL }}
       OPSC_BACKUP_EXPECTED_HOST: ${{ vars.OPSC_BACKUP_EXPECTED_HOST }}
       OPSC_BACKUP_EXPECTED_DATABASE: ${{ vars.OPSC_BACKUP_EXPECTED_DATABASE }}
