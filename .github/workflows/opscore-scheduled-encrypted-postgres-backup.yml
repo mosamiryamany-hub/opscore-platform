@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   backup:
-    if: ${{ (github.event_name == 'schedule' && vars.OPSC_BACKUP_AUTORUN_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'I_AUTHORIZE_ONE_PRODUCTION_BACKUP') }}
+    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.OPSC_BACKUP_AUTORUN_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'I_AUTHORIZE_ONE_PRODUCTION_BACKUP')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
