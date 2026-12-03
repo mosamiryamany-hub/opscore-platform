@@ -17,6 +17,16 @@ test('scheduled PostgreSQL backup runs only from the protected main workflow con
   assert.match(workflow, /environment:\s*\n\s+name: production-backup/);
 });
 
+test('backup runner pins Node 22 and installs PostgreSQL 18 client before any source probe', () => {
+  const nodeSetup = workflow.indexOf('Set up Node.js 22.23.4 for backup tooling');
+  const postgresClient = workflow.indexOf('Install PostgreSQL 18 client');
+  const identityProbe = workflow.indexOf('Validate required backup and B2 credentials');
+  assert.ok(nodeSetup >= 0 && postgresClient > nodeSetup && identityProbe > postgresClient);
+  assert.match(workflow, /node-version: '22\\.23\\.4'/);
+  assert.match(workflow, /pg_dump --version/);
+  assert.match(workflow, /pg_restore --version/);
+});
+
 test('scheduled backup requires encrypted PostgreSQL and B2 credentials without logging secret values', () => {
   for (const name of ['OPSC_BACKUP_DATABASE_URL','OPSC_BACKUP_ENCRYPTION_KEY','OPSC_BACKUP_B2_APPLICATION_KEY_ID','OPSC_BACKUP_B2_APPLICATION_KEY','OPSC_BACKUP_B2_REGION','OPSC_BACKUP_B2_BUCKET_NAME','OPSC_BACKUP_B2_S3_ENDPOINT_URL']) {
     assert.ok(workflow.includes(name), 'missing required secret reference: ' + name);
