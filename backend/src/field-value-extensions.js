@@ -195,7 +195,7 @@ function attach(Store) {
     const activeRisks=this.db.prepare(`SELECT w.id,w.number,w.title,w.priority,w.status FROM work_orders w WHERE w.organization_id=? AND w.status NOT IN ('completed','cancelled') ORDER BY CASE w.priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END,w.updated_at DESC LIMIT 100`).all(ctx.organizationId);
     const forecasted=activeRisks.slice(0,25).map(w=>this.predictFieldDuration(ctx,w.id));
     const dynamic=this.db.prepare(`SELECT COUNT(*) count FROM dynamic_geofence_events WHERE organization_id=? AND active_from<=? AND expires_at>? AND event_type IN ('hazard','restriction')`).get(ctx.organizationId,now(),now()).count;
-    return {schemaVersion:'opscore.live-field-operations.v1',generatedAt:now(),source:{positions:'last_appointment_checkin_only',continuousTracking:false},map,openWorkOrders:activeRisks.length,dynamicHazardEvents:Number(dynamic||0),forecasts:forecasted};
+    return {schemaVersion:'opscore.live-field-operations.v1',generatedAt:now(),source:{positions:'latest_appointment_checkin',trail:'foreground_technician_trail',continuousTracking:true},map,openWorkOrders:activeRisks.length,dynamicHazardEvents:Number(dynamic||0),forecasts:forecasted};
   };
 }
 module.exports={attach,ensureSchema};

@@ -30,7 +30,7 @@
     <section class="hero dispatcher-hero">
       <div class="eyebrow">FIELD INTELLIGENCE · AUTHENTICATED</div>
       <h1>Dispatcher map</h1>
-      <p class="lede">The map separates the latest persisted appointment check-in per technician from tenant-authorized spatial features returned by the signed GIS viewport API. It is not continuous GPS tracking, a live vehicle feed, or a road-ETA system.</p>
+      <p class="lede">The dispatcher layer shows the latest persisted appointment check-in per technician and keeps it separate from the foreground technician trail API. It is not itself a continuous vehicle feed or a road-ETA system; live trail points are stored and queried through the dedicated tenant-scoped trail contract.</p>
       <div class="dispatcher-meta">
         <span class="badge" id="authState">Checking operator access</span>
         <span class="badge" id="dataState">No data loaded</span>
@@ -50,7 +50,7 @@
       <aside class="dispatcher-side">
         <div class="dispatcher-side-head"><div><span class="eyebrow">SOURCE RECORDS</span><h2>Technician check-ins</h2></div><strong id="pointCount">—</strong></div>
         <div id="pointList" class="point-list"><p class="muted">No records loaded.</p></div>
-        <div class="data-boundary"><strong>Data boundary</strong><p>Technician markers are persisted appointment check-ins, not live GPS. GIS shapes come only from the signed tenant-scoped spatial API. Missing or unauthorized features remain absent; no sample geometry is generated.</p></div>
+        <div class="data-boundary"><strong>Data boundary</strong><p>Technician markers are persisted appointment check-ins; foreground trail points are a separate tenant-scoped data layer. GIS shapes come only from the signed tenant-scoped spatial API. Missing or unauthorized features remain absent; no sample geometry is generated.</p></div>
       </aside>
     </section>
   </main>
