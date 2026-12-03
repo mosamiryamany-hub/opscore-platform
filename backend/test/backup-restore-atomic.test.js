@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
 
 test('SQLite backup and restore preserve existing data on failed operations', { timeout: 180000 }, () => {
   const script = path.join(__dirname, '..', 'scripts', 'backup-restore-atomic-selftest.js');
