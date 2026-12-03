@@ -26,7 +26,9 @@ function integrityToHash(integrity) {
   try {
     const normalized = b64.replace(/-/g, '+').replace(/_/g, '/');
     const hex = Buffer.from(normalized, 'base64').toString('hex');
-    return { algorithm: alg.toUpperCase(), hash: hex };
+    // CycloneDX 1.6 hash-alg enum requires the dashed names (e.g. SHA-512, SHA-256).
+    const ALG_ENUM = { sha512: 'SHA-512', sha256: 'SHA-256', sha384: 'SHA-384', sha1: 'SHA-1', md5: 'MD5', blake2b_512: 'BLAKE2b-512', blake3: 'BLAKE3' };
+    return { algorithm: ALG_ENUM[alg.toLowerCase()] || alg.toUpperCase(), hash: hex };
   } catch { return null; }
 }
 function encodePurlName(name) {
@@ -127,6 +129,7 @@ const bom = {
   serialNumber: serial,
   version: 1,
   metadata: {
+    timestamp: new Date().toISOString(),
     tools: [{ vendor: 'OpsCore', name: 'opscore-sbom-generator', version: '1.0.0' }],
     component: {
       type: 'application',

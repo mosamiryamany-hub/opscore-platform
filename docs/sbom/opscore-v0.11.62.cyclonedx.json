@@ -4,6 +4,7 @@
   "serialNumber": "urn:uuid:88e52784-a3bc-47d5-b165-6dfb76ddf414",
   "version": 1,
   "metadata": {
+    "timestamp": "2026-12-03T16:02:00.357Z",
     "tools": [
       {
         "vendor": "OpsCore",
@@ -61,7 +62,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "02ea7b69439fa5b01483644e38937a230e5ff43301973bb4988926fe66a52d014dfd84203b8f300a3d0ac5adec10726f3d5160eec891faa4489f05dddaa8502b"
         }
       ],
@@ -97,7 +98,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "968713910c8abf0204801cd5ae7f3af7779b73dec5d94f191e36d7c035c9e459f64c2a4dc1394a71a28b91d1e8a7973f89c38513baaded0f490b986728d6ba1a"
         }
       ],
@@ -133,7 +134,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8f59ef390099612829ec72e68ac9c25c54e956f14e0e28a343d40790e45f18a587e980edb244c4782252ede579e39199f54073aead1edb1b0e779410e4f8c8ab"
         }
       ],
@@ -169,7 +170,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c91b5d76dadc61d2c9b7497bd1a3fbbac6f662930735701d02f256da15dd91ae5ba11e2f28c4bf179053479b142e46e1b7dc4f93f10acdb63698273332eb59a9"
         }
       ],
@@ -205,7 +206,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3a82badb7f631cfb9240ea12d247d354a9f46ffad54e4d2c78aab819dd9430bb663952e30c2d248b77be73dd13aeabf680c7ef245aa48a58ebaf9ebcfaa75d8b"
         }
       ],
@@ -241,7 +242,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f16c49e3f5667acde085a723f15389cb7356f1ec8788563fe2d854fcb481b81138ef4fa282347f8f5653367f1f57955d36b2f1ea25d4c22839dba51d3af7cfd3"
         }
       ],
@@ -277,7 +278,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5ad824a0c761d110a1643522ae6133b8c447cecc175322088aad77b470603f49af62e6835a530aef7bec6ad89b6b443576cc5609e21c7a0f6af061391b29c597"
         }
       ],
@@ -313,7 +314,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9cabf386e2cc3271471ec10da54661e0dd9ef8baa7283813d123226d2caff1a5bc16a18a58ca8b3bfcdd9d18c061caee1fd02de8b56271683b0e04dce883f336"
         }
       ],
@@ -349,7 +350,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e3b53004b3e9422d4da16ccbb873634681e5617330209a017fb305a2eeaf882fec207598ca0a6faf407a200ca1e6c05d0369ebd8b3c8470c3c95f69455020d04"
         }
       ],
@@ -385,7 +386,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "de7415500b6f90a1fdcda85f5a0c3de8973fb853a68c0084d64433f3613696a5a61c1823cdb365b02db69ee4137da86659e42d4eae6743fe0d9ddd80d708f8cc"
         }
       ],
@@ -421,7 +422,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "16e4d29fc9972803fe6875e76e409842c400765108269b44badc1cd8d68f776f21c95aac8d10e606723610f257e870a874a22a3877dac901eab7140292ac2d84"
         }
       ],
@@ -457,7 +458,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7a31f0ad0418726f719d38af4a19f62033a5233227377e005ec92fabd42272f0ad133ab5573725bbfb4a17c26ad4283c246d862fafc49a382c093ee55dea44de"
         }
       ],
@@ -493,7 +494,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8f3756f6744d2576cd01f71bb5f640ef9bdc40af1cfcf4678b034bd4a210ba48a9b6bc9be4994297e9f08b789d3928fad75b4c8226716fd3ee2a0d4523406f55"
         }
       ],
@@ -529,7 +530,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fa4986563713f51198ce80f077012a12f1a029edc162af8ed621b38c5b9b68d8191f06073fa96c17662085fe2412ebfd055eed60367dd776815bd6a6e982a89e"
         }
       ],
@@ -565,7 +566,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1bbb0762280f635ee83b94985a77c3ff4313070551efcd52fc923ae377bf26151881581613feb54a85b7347f4a5942b22aae4b561de7a627fdf5692dea3f3a27"
         }
       ],
@@ -601,7 +602,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d7a00c896dba0db5d605baf707cc0da3328cd3274c2c1f3ddaf68e6895bf7cf25d9d3f2f264e6c76441c53f8aca94c72084d1c1286bcc1939c6e00ee0b86fa3a"
         }
       ],
@@ -637,7 +638,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "74ed38a0a845d2a0d8d319ee64f17cb77e25624ba18a6a89e2c93018710f3c09adc4c287d8a4b99467486c5ae0cf9b503d6aadc8f3016c77e9c892d069ca44d5"
         }
       ],
@@ -673,7 +674,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "01b9b8aca207d2d9826b224bc1ca1e3a4773a585298536cee767c78721011e7ed2d11fa78b87a934b23ff27ab52f40cdd81974bb9aa68169b63a0ff3e1f05bf9"
         }
       ],
@@ -709,7 +710,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0b616e6a94362a1d4e9d51c0a0b8b9ac3dc6049f0239bf50eb4f53e871292ea681028e7ad0f0cfe4ec4113974223f87de753013bff9b094614e5267ef19955fb"
         }
       ],
@@ -745,7 +746,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a9e8711a4463e7987f7dff0431a27e71887268a947231a980e7ebcdb0403ed1369f54ba3390b07a20dae4b4af6bf3af8a56fac5dff7435e79aca370d697ddf16"
         }
       ],
@@ -781,7 +782,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "37d644aeb0fec96e607820ed06a9cea31991f3eb4d2a21aec4a943a6e2717ecaa96b674571ec5ace218013faa81cb8830eb79534cba9c46992a0d972bec03783"
         }
       ],
@@ -817,7 +818,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d7874a44e412a6e3583f0fb8c290037bced82d2d559cffee6b780a4d1a44017d44ac16b22cc80afcaa566c23ffb988824810151a9fdaedb63c32a45f14d46a39"
         }
       ],
@@ -853,7 +854,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "95aa11a43fe43bf880e020e58096e2c477a483ba0fbd600b2b43d0c8adce6f62369e3651bd5003efb45f5822089ada960aae8a8a3a01a192bb6e9fc795358049"
         }
       ],
@@ -889,7 +890,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "469296ca2b07a0ff35b70b520a0984d36894d119cf72ad433796c111ba5478fae303d437c1786e7e7089aeb6b23e9a1989ea85877cf2650ab0b522b480671c44"
         }
       ],
@@ -925,7 +926,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "12d5341e2dc6beb4ea0f9eb12a666f57fb825cad996f054d3cd2c0aae548b5c019a548645f05a5a371668f47362f18127f623c20350b7807a9c0d3f539e7cb5e"
         }
       ],
@@ -961,7 +962,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1bd4c927a653c61086b859585c1d96f258cc5e191a4769d9115d4355eb42d0b8306a26d0495047ab6803e25771b1f4f8fef4b3cbf576011b42986cf535495266"
         }
       ],
@@ -997,7 +998,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f4c4d32db177f57eaca8cf7624f12ca08efefb6ea18d9bf3931299cbae1a32158b1f698f909fd0dc057840b9a5b37475e05a52a643b04107d487deb6246431c6"
         }
       ],
@@ -1033,7 +1034,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e607466c5a27f8fb33633aacf374b71399a98bbff2ffc33d782f743114d97ddb903985bbea283a48e48f35ee35206e4ba0fdc51819f6374463543490892f7891"
         }
       ],
@@ -1069,7 +1070,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7e86a0d01077ed13a175e217f4ef06d235fb870d147a425cd3870732b60b3a7ac4aec9c12aa2461c9f1e0d1a68085641bc43cfca09a6b70e2ac94f7ba9ae283b"
         }
       ],
@@ -1105,7 +1106,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6a3317e903dcca89a8b6ac29ce19181b170ada2feeb34aecd50a3d42f5296be15c6b41539aaaf32ab72da0860b33170e8466657464ff0405644464d606247c81"
         }
       ],
@@ -1141,7 +1142,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4d2bbcfa61c2a0469a083119d08dfeea6bd30584783c2c50c1fdb3f7faf94dbcedbfa35a2d1dc1f6d8464d3c57d961ae18726a46201b28f7864c9e57597560e8"
         }
       ],
@@ -1177,7 +1178,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6927dfe333c8235bb6403ef2f85f280eccf5f5ec3820610983d4955be6eac29c2d7c595e8900cc77303f47e525583cdf9c7142c7195e153d0f308ad1dfa5cb35"
         }
       ],
@@ -1213,7 +1214,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2a82bd12b1f53019423f15745403645d6dbf770e2f95b183ac5833f1b994b0119890545c6d1c0c87a70826e6dd3eb931470b8676d0a4d2fff03d329b42006392"
         }
       ],
@@ -1249,7 +1250,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9e0afef364a1d31333db94cf0998be9c2da24f38df09d592d8e3574e9fcfb520870a0682341a5d32a82f27671c74b94295567bb22b08801f75e23fc915ef9164"
         }
       ],
@@ -1285,7 +1286,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "77df205d9920b30be4ca884c040064866dc67978588fca6c59fc10d82ee0b5faca193ca441afe23888be2498703233e567a566d9737e0c27f712cd44a06e192c"
         }
       ],
@@ -1321,7 +1322,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a5c51bd924be44ca3d4d6541c0a188e5286da06ed1fb306c16608a0dae9f7bc73e84faf75c99598281398fa8bc5bb8038e1cafcbef39be661ec5a9ef5e1dddd7"
         }
       ],
@@ -1357,7 +1358,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2d1b4f038af04f8864bafa0593fd25df669c4c089754e7f9f09c2cc8c71ffb7be0286bbb69386c3dbfee916c96bf925f68b7b7f92b64924c582c1f2979875971"
         }
       ],
@@ -1393,7 +1394,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1ad7298c5bda9cf7f33508b77938adb02aad4519a6ab3a72fc0fb28534751da668d4bcb7100f195f194fc87751f3f22e44c61cdc4e3074605ec01d902908c068"
         }
       ],
@@ -1429,7 +1430,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e2bafa58a4aef43ccc62971395b8c7c3a845464d06932b370f9e26a8d138b4ec98405393adfdd10619ed607eb679cfdf6ef80611501387972a1998ccd9873783"
         }
       ],
@@ -1465,7 +1466,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4e0ef418ae1ec1f6c663ab1fbbcfc5f92e6bbfa59cf222458ab1dbbd9e3de0908e7128ebe6a3d72c96df66bb8c0ac2e1f052ea7695aad52ffd8335699edf6cb3"
         }
       ],
@@ -1501,7 +1502,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5f699e5c1dfd34e3cf9a6b21491273c9de74857f6e0b36ec70d4305428cb0adab7eb73d9209145c4921e64fa6001ec02e7bd2fa5d7862074dc96dc1dd1052526"
         }
       ],
@@ -1537,7 +1538,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c14a3c7443dc0cdfe03b9fd9a0d2c370016a6c9fff89d06e329a6b7daecd019ebe6373d14a14cd2dc8272a70405babe710330788f0f00e2eb698cf74ab3ee671"
         }
       ],
@@ -1573,7 +1574,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c111de5235230999cc1e688ee5b4608c52dca0487b2724dd072396d756a187035ae15d1b99e184688bede75caad33429db2588a6a7f15d73f250fe8614964739"
         }
       ],
@@ -1609,7 +1610,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2476b441f5441b6de0a17c15d63f074f7d4410867c9d424128d4c9fd45350307d1a98fbbc5704483d33ad536f3eb4b312a8984d8c401037be8bc46e994bf7ae1"
         }
       ],
@@ -1645,7 +1646,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0341fdd6187a5bc305464a794ea26632bdfd8f3183d40d44d58b22bf63b4e927db8646a99be5f2233c5608487992ac0e675ffc419d1d63749e43b5c1a9f25de5"
         }
       ],
@@ -1681,7 +1682,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6d082cab754680d64ba04693dc4039707f6dd9c11bcd95ab99a1013c27831b84a76978ced162b27026ce7e5ffe40ac72f269e36be3bee7f6212ff10774466b9b"
         }
       ],
@@ -1717,7 +1718,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bee1682f0af8aa7bf6c5b675e9241deae3dc1f914dacb1e193f273a3efb45c915c683b2be208c9560ea3dfdf28307882fbcde4fc6881cef8b01792812643d4b5"
         }
       ],
@@ -1753,7 +1754,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "89d9a9d5d15a7a43fd19b70cbc6db82afc3605f8456631e73490a45785ae218e0fb24273c08ddfd4de4e7606247b7f13eeb7ed3ba111ba51519f6705799c1192"
         }
       ],
@@ -1789,7 +1790,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2ddf7c8e7e1cd2c994cb02f9ee6ed282c1eadcea5384e6ba2ea64989fdc6ea360ea2f3e57a816156b049d567a0440a52141db0bb8f917a5023f400bd1b4f19e0"
         }
       ],
@@ -1825,7 +1826,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b0bb329ddc4ad95c17eb235439a90c6fb4a1e79dd94defef54cd5727ef59e5a5b5cadb1cf31388c26ca4d3934d8cdeb4be4739fcaaa84c7ea1078578d4b2619e"
         }
       ],
@@ -1861,7 +1862,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0394769f8701bbd46bee32dcbbed8dd4ef53adb88538ac83d3b5d4ee3edda988f04566a7de8404c2f8848327fbde62eee0d9ff687835089498a2de9fb157284a"
         }
       ],
@@ -1897,7 +1898,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "643381a95fea2d8248d18125afc0dc10d132011b0541e112a965c7ea0665821617b8f3e3bf07ae0e13f8572122e019540652d1159563c68643323c612d6efaea"
         }
       ],
@@ -1933,7 +1934,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ffa473e032b51130c433f6d61ec3c771a11eed9693d44a925e3b523ff2f40e28ce62e69486246238a730a59f0fef3478c571077362137620a0066f53a72bfdba"
         }
       ],
@@ -1969,7 +1970,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "19c7c645f53092d60d50de16033581c4fd9d9d7cdb8163061d3947f69420a11a3a849de01a8e8a56654bad6fb388e7fdba26bc51e5c79b4fa33824a05c60b2ec"
         }
       ],
@@ -2005,7 +2006,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fb5c1d0cc18d6f850f798dd0e0be722e261ee935cf5ee6ece0d8eb811170d7784f44b25f10cc3643939791e7bafc87dda9e3c8796e098f07b768187b49d2b3e1"
         }
       ],
@@ -2041,7 +2042,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5dfcb7515305d38fb2a6715b921bdfaad9afc1f7bddaac1075b1995689e113eeafdf91b39687e63a7035b33699ab36fdc585abd279757b910c9b38b40cd38dd6"
         }
       ],
@@ -2077,7 +2078,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5ac66e94b5415075d58f671470f571e94136d53a5a941e9b1db48512b293d086fef9ac76e238d77bbdc5aa55af7729453a38ae3c7622e9509c81169dd48b4df8"
         }
       ],
@@ -2113,7 +2114,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1f913e1c1803a6be90e6df808f5d6d2fb5e422e8b58e16c8a00ad5427aa3817a39ff763190ded9101716178450941d13e2baf12506d74ba922155e81ed74ea50"
         }
       ],
@@ -2149,7 +2150,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c6602c71d13f02ca915bbbeeb5b3cda149aefe71794ab2ca3ecedaa098048e8df994b280fc17348b6accbff86bd7e634a356d00a256d8ad877bb6bdd8112f7f5"
         }
       ],
@@ -2185,7 +2186,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c07da08cd20f9a48a7a4136f3b2b376e84d8ffcbb2ccfd4447c11b9944427fb6ae27e0d259ba13d8e88eb380c115bb0633493d8406eeac42c9ab0fdde31be058"
         }
       ],
@@ -2221,7 +2222,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ec3ff1ff6dff77fdd5a99d1003e2c66d93251b0663ced0728125965ac7d33e8435a10e90d4fe8caf7774924e365da6f2515c3e7e16b72ea751b05a9e2aabc2c8"
         }
       ],
@@ -2257,7 +2258,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "581a664907942212af43a7c381786e000bcd2e03906ed2a56491c23b0ff53edabd4efef86d1a1ec778391fb7f4be830a5a6aa7021b7474a5ca22b9fc950c9a28"
         }
       ],
@@ -2293,7 +2294,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "36af0e8465a264864657a84b1e8c8028b2dc26284fff115e04c189a14af14d7da9b08f1d0a27f32e16484856fe5564b7c053110e6086c3947e74ec920aa3cb87"
         }
       ],
@@ -2329,7 +2330,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a6eabe19fdf9a08db815e375d4b92851016abfdbb035e5a9c57662fc98b7ad1228280cca9f145a67e1a48f4bca4bd6428931127e783537d2f23b25efa3e9be1a"
         }
       ],
@@ -2365,7 +2366,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6b5e9a87d7532ce2d4ab904becd12527b91e79f83fdbbeaf81f4df1310dfd4f8b375d61ba2a4674170d3a2854f6f4540ac8aab29ef0a2e58219d3c65645119b5"
         }
       ],
@@ -2401,7 +2402,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fd72a92836a42fffcb67ae9bab55ec64eb30baa788e4c66a3cb0eed7ca375dd914d5f349edb74fb7382773864d4be6c11875741491bc8e36fc4b0702de735541"
         }
       ],
@@ -2437,7 +2438,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "31ab0444013687dada69c62f4c91f098d03a9721fd6fe117761ac71e9569a9b2677224f40319cedfc63e0de891bc703a31c72115371d9bee08901256d234d030"
         }
       ],
@@ -2473,7 +2474,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ccfd2d9dfaab14544bf0836d39a43a5f01187dd229207f6fac4a3bcb46c740641ae74cf8fd0597139088e274541f1a855b831558ec17160d61a26d5a0191cd91"
         }
       ],
@@ -2509,7 +2510,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d91f7a5b2d7a6c4dedb72f8b89b45c6107ffd04b97d54be599d9507dcb04d58b86881ce30005f4a54013cf2b3e27cf95ee24a6a214484c058d3ab8d1ff8db215"
         }
       ],
@@ -2545,7 +2546,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c327ebc244d3fe1407cf0caa91792780ac6839af0bea8bec4cfe21fd4ba44b59939acb1e7b97ade8738fa0de51b5ac1d24f9e6e493b6f1ffff0bfc1796991af1"
         }
       ],
@@ -2581,7 +2582,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ffa4c573efd5c88dbbfeb55d657f412d858c53306d6d03bff45b3c24354d56cf50ad6ef0aa97edb17efdc6d3ce9cf73ecf7515872d731a552dbaab79ae4099a9"
         }
       ],
@@ -2617,7 +2618,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c33d5879d5f074d6d8aa4fcf46bdf8be2c67bb0d7e97ab92c263d7523eb8f5ca2de6260d71c6f6cc83a72bb3689dbd4f7ddfddc4063a0af53a28cdee49dc42ec"
         }
       ],
@@ -2653,7 +2654,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5818ff2bebeff093d2998ef47a79cbd3861838792912c18691fb9563d95fbf85ceed085bb79ab3e2ae96ee668c135f78239a0672299132281415f58d9017bdd3"
         }
       ],
@@ -2689,7 +2690,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6cb9111283fba8bdeb12ecf13fad311be4e374fa068db9d97f192f628e62989c4659f28c39fef1f7ad96d3a3eef96580af881c0d1935ea203e0a583c0f4ce30a"
         }
       ],
@@ -2725,7 +2726,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a5234449053420684bb3f03742534fa21fda71bd6f594ecdef6d4e8da226dc94fccb3819ca620cfe6e31db2ef7630a44b6a8305ac0a5ebe8daa6dab63ed5c83f"
         }
       ],
@@ -2761,7 +2762,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d5eccfb85deb8c2a0a3b40000dfc7e89adbad14671287b8b32df81f90f9ab2603f856fdd73050db78803316205501ea62a6591614c01b5571a7eb1596603976f"
         }
       ],
@@ -2797,7 +2798,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7ee891431bef91b8fddf605a9ad621d542aec91279b57049dd7c691a6e694f8cf3ca73e6ca077746d390af322172c21919c1ba8b59fe2afaeccd84679377afa9"
         }
       ],
@@ -2833,7 +2834,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1fe6a30a325f1191c606df0f79e67293fdfaf03790d804a804d93dbfcfec0c0626a0567ed9407ec4f0c743bb90c7e3d89bba0130e5cbac6e361eb6a61d7edded"
         }
       ],
@@ -2869,7 +2870,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "50f84aa050a3f0173080b075aca4350ae47f4442139d92e2ab11c41ce787d6d3ec7577071ad5038743f96cb6ebee85349ca55db49e6bcf22b1f239e231074449"
         }
       ],
@@ -2905,7 +2906,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6ea981bc275ce7521f5ede2dde3a78a7b50dfdf7f43ee9611d23c0c466f28eab3a49f5dde207ad5f6bd76a8f6084051631aff199271fcd4304bfdb3991380451"
         }
       ],
@@ -2941,7 +2942,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "332f0bc1ef4553fc83c30ceac22e4b376af3cc3709a880192ab0fd7f45c76442b3fc542758961db75aec57bf91c2a306786ab65ecc530954f58204c23afba6c7"
         }
       ],
@@ -2977,7 +2978,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "201a5a25c4dd2654aa9a212dc88f570e234f4915193697967516f313889ce88e24d7b9a9cb42f1589e0ccf6841ec1e3c6fd06b95e50a15e67ee95b1e8259af19"
         }
       ],
@@ -3013,7 +3014,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7fef58fd6bb8ab1e1dc5fce803331958a009acf4c826c036e211859dfa77d7ef868a66d7ad4dda34737c6d910f7aa7a8552de04160321e7aa54546a9d0353ce7"
         }
       ],
@@ -3049,7 +3050,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1ee19e3da8dc4174e2277ca716fa5fc3f3b78106ac87108ee286ff08132639b6c137899b62aff63a1b67165202a8b372dae711520590d57de9ba6c9f7d192010"
         }
       ],
@@ -3085,7 +3086,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "26586bdcd901d600c89e08f2d24ab8c93e53c9042f38b4e397c159c3ac0e550e1133f5dda9ccbc0368756e59add23d93741a3a15070bb1198387c966c73726a4"
         }
       ],
@@ -3121,7 +3122,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e45e0bfc825384e06ade8468f4d079048e3e39df0ad980d36d4fb620782c9d7b2b4dce62710b4e94bc073847c4c60863a343c709719aa78ce9adf38abed00dc7"
         }
       ],
@@ -3157,7 +3158,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1b79317e63291fb043b6878155e240e2f8793b7910df09a39927c3ade99105610d1cac072574ceb327ab2d0aa4242dfda0f282b97817873be9fbfe6acbe0f2bc"
         }
       ],
@@ -3193,7 +3194,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b0060484aab2c28fb7f14716b7528b3732644a4a5b6b81d8c9b49265fa45b28036f3f30206ea456608246d4fc4f73f357d97ae896540d8eb5ed5fa7ca20a9100"
         }
       ],
@@ -3229,7 +3230,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3bbb66113f1e855a66a1cc69554957915f727ca08da37b8abe937bc0dc9670994420ceb1a3e599b8de110ed9dd13123a084e709fc228eb4f144be058b6b13dfb"
         }
       ],
@@ -3265,7 +3266,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4828beeaaeae3a41a18809fa0083ff38f160688abf88a0f6a18a6700e836ad28474ad27c7b2ef0c93d76ed16ce6995e695c63feb6ac7397d568a23270fcbbf04"
         }
       ],
@@ -3301,7 +3302,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b1fb65d1e4555426ab23a82b31d8c00778d7da95f532dddc7529da8e55d2e10c9e0e468a44cfe7b41cba75c6a08f554bd3e7047c4a9cb65caf8a79a565d36e6e"
         }
       ],
@@ -3337,7 +3338,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2ad2ebb40be94a1ab5ea5f654f17767d94a350bc5c1b15eb2531c0df589456aadcf807fb6930095b8641df2401822ff0fa449be8107f086f515c8d2885b326ea"
         }
       ],
@@ -3373,7 +3374,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "91a0837462ed7b392de6cd70ee209a212349f9190d69cff5c8161813c5f25cb489bb773318764acc9190f1f14eae91069ba19d9481c5a7355e885d35655c87ca"
         }
       ],
@@ -3409,7 +3410,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1453394762db708c30d3e7815694ff05add687f9ce10338c8065d125da1065551f9195f23c0da95af84ecd60f665eea60d91b568310489a7b2259f76777a5131"
         }
       ],
@@ -3445,7 +3446,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "93d09eee29dd8d8dfe9d104d4fac0ac3b36084dee93fa5a116760d8ee0e2032a708ed5606991e90fd7e8d3f837fde98352933a79b97c124cffb5ec9419f0fda2"
         }
       ],
@@ -3481,7 +3482,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0bb7bbf50a55b28174d662e1f2b62662790658a39bde76d50557cc981459b4a46def9524ab61d89ba5ab911e85f7f0144587409148a63ad894dfe648cb0e3d38"
         }
       ],
@@ -3517,7 +3518,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0f0a0c1294f71feaf5954f985043f5d147145bbb032a67ef804ee803ecd07ae1b28b45f10d20e04595146799ce1a9fa5ca699389ca0850a92837bac1cae234e2"
         }
       ],
@@ -3553,7 +3554,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "92f8ac79f921c6ef059bfe0cf06e8312a51a8a0ad77eb48e9b6945c3b86c93f9ead33721729e81e304a4f2b96178763c1518b9887c4ab6854c198ff733a874e0"
         }
       ],
@@ -3589,7 +3590,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "79bf71c5dfcb6ee10649db9ae0dba60aefcc71507d10cf85fc9c41f695a09c4470e0743d5f24cd1f529aa46ea8a8b591f13b912b62d07f326598d8bde025686f"
         }
       ],
@@ -3625,7 +3626,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1c7422828deb41628c0f36032e4b9b3795903985c9244d9e36a2100b66b10b688ede61ddc27211ec581956f1d6b41c0077306000fd040a9f0aa92f1388c2af83"
         }
       ],
@@ -3661,7 +3662,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "361f404b42ef28da0eede5db5cbe524804af0c7c33b68b04744c02020e347d46019fbbc3fe33b5bf904235c4c2233baf8f4f2532f9be5412dcbd83e39afd99f7"
         }
       ],
@@ -3697,7 +3698,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "11bc5896567bfe8cce35565de36e5c9b85e7a257d6f80992153e5a3fb25d9e8ea87375ab610707cf608edb4cffdabc16c18833b665763d7bd81fe050f18163aa"
         }
       ],
@@ -3733,7 +3734,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "18f9bf0dbbe4e512e68519f15c86bb9d3a4ad31b65e04d308f432c96cb8d889d45211394fb6fbd960502fdd805ec4cb84025a17c4b20c6294c44c09d1cf7c37f"
         }
       ],
@@ -3769,7 +3770,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "450810e2e43ea4b6ea5df3a689e07dd5e8e62f0bd282ff672f1eac4fab03f37b3bba6072a6083e38804e05b1148895eb7e99e9f63d26461618773a7dbaaab794"
         }
       ],
@@ -3805,7 +3806,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9a8e63e57fa321998942f78129e4bf72502e7a2a55eca8225f5bcc802c5a9b544d622a84d70eb69f4fed2499c7b635bc647710728e6063ce630379a2d0bfa748"
         }
       ],
@@ -3841,7 +3842,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bb750fb088a558a38cdc5f425edac6f0b10998dc70a02402fd7563e082985efbe9c7b4088bf2a0d4b239b83983a4a95a73ad8d52d5fb78b8d187e8d565c2cecf"
         }
       ],
@@ -3877,7 +3878,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "da492dffb9e227a32010fc45d1b61d43a7ad65a03e7d0bc370b29c921cb5c8840ecdaa0a8c10634a3eb7fda2d58d8137aa146de5dbccfae5327c283a50a0816c"
         }
       ],
@@ -3913,7 +3914,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2c8f6effe95a606e03b354c3292256d983eb22571560ec22d9f502eb1078de5b9e0a383157895f7ce0990ad605887e9334e5feb50297c7ded3e082876e1c8711"
         }
       ],
@@ -3949,7 +3950,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6d12128022233f6d3fb5b5923d63048b9e1054f45913192e0fd9492fe508c542adc15240f305b54eb6f58ccb354455e8d42053359ff98690bd42f98a59da292b"
         }
       ],
@@ -3985,7 +3986,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "64ca7557c64570f1b97485a740baf7352235322094ed4113752fc0d06f15fd7587bc9bf766c16abad267d58e513e600f5fa177062137f7b3aabde53ff4d0ae20"
         }
       ],
@@ -4021,7 +4022,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217"
         }
       ],
@@ -4057,7 +4058,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cf3351f9275048327373c8e869e3fc410a0242bf0db98c76748232b65d507811191c9f6e5ba85e6ecad881bcfc849c1441aa374d608cb667d5f0dbb5b7038b03"
         }
       ],
@@ -4093,7 +4094,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1914788e724e602aff1fa1a22c29a600997f7f1983a0c72e40b6346295a05f01e9f6cc487a483590417b8a52958eb92e35471d4f5492919d0831aa0320568a2a"
         }
       ],
@@ -4129,7 +4130,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c143587f8697bcae0d56901841df5b67d304707f599371a2d00c87aaa855ec1c161136f9bdb3bbaf569b7238854016aebf85f59de373e2543c59e192323ee320"
         }
       ],
@@ -4165,7 +4166,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b9627ea4f7e92b9618755244532485a26b96706507925dd5fe5e316e497863dbbd31704d6de973352e54410bfdf46f55c7024533b92e0211675458bfab4d82aa"
         }
       ],
@@ -4201,7 +4202,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0220e3a200da7b3cec142f3a5c74df11af3f9bde4cf75962961205ef08e807828e1e2ae5aa7971b94f49932398c9a1d5a8a755225623c122c08a521c8bb3793b"
         }
       ],
@@ -4237,7 +4238,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e5290c467074054cc3a74b7cee724ad390026f032694d7f71f260638e5808b7dc67173a05ddf93347a3df82fac3282fe41bf80247192fa87f0a953210da64217"
         }
       ],
@@ -4273,7 +4274,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ffef6ead7ebd08830a03e46a08a55f0a1724627ab21f1f48505491a2cc96d81ecb1ff4023b8d02b77a19a2b165f4c31c134fc7254645994b11a23781794b81c7"
         }
       ],
@@ -4309,7 +4310,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "70183a2f48fbbe92ea2a4babcabf1100a7378dbc3a9b2f03cccf453e36b7bda388d9ec99daf9ab5e6f5f3a890669c0f0a7035f4c380df26f2d3c5a375a758978"
         }
       ],
@@ -4345,7 +4346,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cea4626fd1036dcb2ce63eb1fa741827452ed5cc488eddeae106b9a1b77020f3e1d1ff6c46fc140fb591f1e4f9094c0173f6c8901a114078329a41dab9cd5476"
         }
       ],
@@ -4381,7 +4382,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2983941901652d647eb3840c57643d928dfc4d99bb11d3bced09bbaef64baa4ff079bb1efdc0e3b72c4a860ff8ee5d1bc826ecfe4e3a2d3f2a7383ca8c08a4cc"
         }
       ],
@@ -4417,7 +4418,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "04b6f9145ecd8208066220ac03b28a90adaa1619f42beea2197388fb851c77e1bb4686f3c3d1ade16b16c312edf8e77e1befe1caa7f3f004a893258567a55c2f"
         }
       ],
@@ -4453,7 +4454,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "dabeda784ddd5eede16b01cd60781acd6425f4c24d8dc9c0fe0c4b02914ada03ccc4108b89038755449a7a60d0cf898a3ece6cbee95b86d0de871a3a2f34f3a5"
         }
       ],
@@ -4489,7 +4490,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5113e03e19ecc6a79048bc93455ce1659f22357b59751d49a29ea5a9a41a7329af9776f28215e2b0d2114756321ba3db5d47f33da9f9266cff90f85452c67663"
         }
       ],
@@ -4525,7 +4526,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2f6090bf3b0e333e28a1fe8054b4b37ac14bd50f769ebb57a4ad2e407d95c1d3a6cf3824887aa5f161504a8f552ef3051890e0f3e1ba7a7ac71f9ef7aeeaaa58"
         }
       ],
@@ -4561,7 +4562,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e198c7db4f7785959682c62ce44c6a8f3257e6e092e11e7265ad7b7911ec40295473a463955eb590b74893bdb6b1045e2cbf8d62d067d9126d75c42d2c2c22ba"
         }
       ],
@@ -4597,7 +4598,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "beb38b971929ff8d7ba9c494892df1de099da101d803fdbaa0428858f07811e9091b4b89c4a5ec311d2d1c80e22563b4247ff604edccfb9d3b0e347553be2342"
         }
       ],
@@ -4633,7 +4634,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d2c98e584dcd09d1185303e211d8b05578d376f5dcc127a3be208cd18641d038fa1da43ebaee21a52aef8044437afaf976fb526aaafc3784dd61908b5e256017"
         }
       ],
@@ -4669,7 +4670,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cda971a0927f9b99312e7072f48d7362bc788da3f13d7772b3c0de44ebeb48e6b7a524244f05555d16781645c2746a1d540f4a4765a2b69943a3f511363caf14"
         }
       ],
@@ -4705,7 +4706,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "07ad8eeb354c616ee42bc77122e0b0a5d279458708bc44fa22d49c9b4b1fb1389b26cfa5952d24ad455200e1e71149f795b14c7f0fa8fac35d59110e01ce857d"
         }
       ],
@@ -4741,7 +4742,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "aa830c5dd755295859f0f03501b50293cdedae977a37ed6717603a9358ba2ec40e6f24bdd9f10bba4f2453f950b3a33b06c307c2ac8b0a9409d6e16036f2105e"
         }
       ],
@@ -4777,7 +4778,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d9200a88bc9945ffa97812e4861256198e6f0b6eb0d548fd40181466f8c09cec6381e10a506044e6b88f4b447bf98a2a4ab44bd30f2e730641e0cfafbf2f4732"
         }
       ],
@@ -4813,7 +4814,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "66df8e1af244e95826ce07a664bf13480d15a26356a4730d706d0ebcb924050106af363c39d0c745f8c987b4be7fe505245efb9227110baa3a9addc0ec447d95"
         }
       ],
@@ -4849,7 +4850,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "861c8d27e9db47a651ee94e81ef965105ba7f532f4b1b2feb64fce37be65a3e5dab34e78b9ecfdf2a45bb2e36decc042c9928ae3ef18962fce00666199f059fe"
         }
       ],
@@ -4885,7 +4886,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "aa8429ad9bf3e70405270303a9eb1e4575afdeba8cbe18296d715f5725a16f1f57e3b3ce200ea2ffe75779f12664aa0080e69375a22035232a30853ad72472cc"
         }
       ],
@@ -4921,7 +4922,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b9f15dd978bdd8e0153d8b32f8fe27eff53b7baf1f7b1d3e11ef20486f4a5fb7a8d3ce025a2438b1dc64b6f765d1b38fba95ed5493d8d7dce4e84c16a9443c96"
         }
       ],
@@ -4957,7 +4958,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "87f354692c86e44cb1048a7c611c68e1131edbfa9082fca8c11c1533385884108e35b5bc3d4b20e2590532b86066151ee73dcbdcc88b0eebf227f09a3dad80f0"
         }
       ],
@@ -4993,7 +4994,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f0fbdc5dfef48130d9060b7da6dc49f1e9417818dc2ce01c3ada0efe63c98ed8e2d7e09d19b1e09bbee89b51abb0fc6c884fae5c8a4d48aeb8518688c105dde1"
         }
       ],
@@ -5029,7 +5030,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2bab9139fd4b0fcf2e0d0a890a4b40e32ccbd586002ba3607ec234bff9938323ca5ac5f50a72745cf48385589e8ebbb519c4642d66fc465cc560946a1946daba"
         }
       ],
@@ -5065,7 +5066,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d9017fb7f6ae5a6d25b32f17b4a54f1b5f6fdec48e42525efd81d981f8dbfca0411ce19257e276abf4baef5adcabdb9306b2c05e6669a8989a41b313fb3354d7"
         }
       ],
@@ -5101,7 +5102,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3509fb00742793f4522cec6b05b1b224cfda550fa98e3e470a06ac1717342bf2a1a004df43fe3b032525d79236c815298a18e66acf9af952413aa79cac51feb8"
         }
       ],
@@ -5137,7 +5138,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a64d81d4d59a945f6da0246eea08c1cd1ebdb321633f839df164405fed2699ff6502309189c2ce59cf99af1647c7fd17463a2d82417db7a89a309f9a5dc39d65"
         }
       ],
@@ -5173,7 +5174,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "333423fbc2b1dd7238d0e994004e90a21e7c64c36cb4d34cc27da77dddea5ac7deee70cd4aa24dcdeb389e3873e801f0ad21ce7df48bc1753ac9be3be10e1aa2"
         }
       ],
@@ -5209,7 +5210,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fbec385a631b937752dd47871b3006fb124e4b3e57aad8f2b3f4c192a1b7aa9dd279613b5b07b3a9ee5e07b079d5cc54ca1e0f5bb6f0568b69b0b7412b40fc73"
         }
       ],
@@ -5245,7 +5246,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2506db9b165365e85d7368accc62ace680b73459e379acbb9ad016addb7ba8db4054ad20d7d9ae029cc0cb86e6f5bcb3efdc5ad999cefc13810b647c442e4bc3"
         }
       ],
@@ -5281,7 +5282,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "238abd414f4c42fe2810ecf8b401c9b4dcf5730b8bc67d85df171cda257959da8b3e95278f7d1a52ec6dd660316131bea1ef0264c57ffbaad4e12e20443ceab5"
         }
       ],
@@ -5317,7 +5318,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a941e4782c9017131783bf7041f4ed7e77440be37d65983be8725fb43269faa1f6b55ec68f83898bb97e3e25b027ea56b56f06c129aab038ffa329a1ad35978e"
         }
       ],
@@ -5353,7 +5354,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d66119b4c28f334f6f0e642de72ed8be6376f831533fb4e0d0459776273cfc2e95467a5bdf77b88218ac0881375998ec13637c99ff9057566a87b64560b5889d"
         }
       ],
@@ -5389,7 +5390,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ff9355fef0c02d51435e02e67eccbd4d108194ac0ed8b341173a73bdbf62223fa347e79273a0cb618bd539d8af4ff8e6eccb54e9379b62e466cc4388ef0e3450"
         }
       ],
@@ -5425,7 +5426,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e405e3adc302953af23def4b819af2829075963eecd12f44d3e5be0076952805721da9da7caf3a88f4af1b9c47552a7f8c2f951f5517bb44c0126636efdc47ec"
         }
       ],
@@ -5461,7 +5462,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fae56269d28e4bfc30478a45bb983c4cf9f7407a4aaa85f5f491c29e9f24ff770ba4899d717a33c2f640e90ff93de5b701c53c9de2fc7da68c89d05cbfba3c08"
         }
       ],
@@ -5497,7 +5498,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3d802d8536b69b654ac6ebd20f70cf0bf1b2f94fac380d4b02e4fc9a4991bafc3e34009269e5c443e34771517bace365eaa71ac55dd4b9e9b06b093eefe4892f"
         }
       ],
@@ -5533,7 +5534,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e5cbe0e82b4ac1f81d995a98d562225ca7374356e446a18b8bed96ffa6a8fba63b82efd10b046e021184ce1e41e0a96ccd2b932e0658baa16aa396c89a334a9e"
         }
       ],
@@ -5569,7 +5570,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a09940dd78919bb0b293aa850f6267f1a93d07b8d2cb4ab2d340033b7fbc7694f42d28c58a1418bf80b4d8b142498255dd0dfbc58c30472e66f88a48894cea5b"
         }
       ],
@@ -5605,7 +5606,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "32703e613f1fc1f24f801c779bad0c36a6a49b7d173a4c88a07d72ea1b9342f0b43f0646ee48bc35a70b05cacf6cda28f2f119cbb269ba4efe8cc3be094a2f4d"
         }
       ],
@@ -5641,7 +5642,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a3d88cd9e4de3e0ef3ad940da02f340e0963bf3e77bba313d043de06c8512a2a449762b7f36e66b61c50086b18907a1bee9159fd50b0297309279a9af19e3810"
         }
       ],
@@ -5677,7 +5678,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "842bfd02a4d0f32723a52777ba938977bbc5c16d496a8610eeda616a6d37189d5c6bcffae6baa7d11a5a5a922d38077aca55bdc00c3a96e5d83c92323c554ec3"
         }
       ],
@@ -5713,7 +5714,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "80a5e3e402eb29640bb181bd8e54d1991ff12a5bb11d5f99f501303488027ccd7fbb03cc0aecd55678799b04ddf8eb8165cc1220c6eab2c356466d65139d5069"
         }
       ],
@@ -5749,7 +5750,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "20b96fe24ff77fabdf4383a83f6006be2ace92d950f7c6442f593d15a423c5adcbd5a6c181bb930c074f3a9bdb1a7702d014d542b97e38cf316462bab565edee"
         }
       ],
@@ -5785,7 +5786,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "aae2505e54d25062f62c7f52517a3c570b18e2ca1a9e1828e8b3529bce04d4b05c13cb373b4c29762473c91f73fd9649325316bf7eea38e6fda5d26531410a15"
         }
       ],
@@ -5821,7 +5822,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "553d1923a91945d4e1f18c89c3748c6d89bfbbe36a7ec03112958ed0f7fdb2af3f7bde16c713a93cac7d151d459720ad3950cd390fbc9ed96a17189173eaf9a8"
         }
       ],
@@ -5857,7 +5858,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cdb07dac22404f5adb8e25436f686a2851cd60bc60b64f0d511c59dc86700f717a36dc5b5d94029e74a2d4b931f880e885d3e5169db6db05402c885e64941212"
         }
       ],
@@ -5893,7 +5894,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0b1c29b7649f4f34ed5dc7ce97318479ef0ef9cf8c994806acd8817179ee5b1b852477ba6b91f3eeac21c1ee4e81a498234209be42ea597d40486f9c24e90488"
         }
       ],
@@ -5929,7 +5930,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3d88f214e2ca43dcb9ec9bd0e902e8f1d02036ab3087c33544c25875076e4fac5b59280adfa3ff67fbfea7cf3ca4cebd8cc31f4bc5ddf05e88d6443f23d1d41a"
         }
       ],
@@ -5965,7 +5966,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f3ef56a9e6db173a57f4e47e59ae8edbd6ac22881e44ccdc1ad00835da4c1c7c80835d1fd3969215505b704a867ff3d7c35123019faadbf6c4060dc3beeacadd"
         }
       ],
@@ -6001,7 +6002,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0521d680348088ab39d28d917bca69be9dec7951d7491338e1c752b13f457cd1145192ce196542b2259a44f58cd599e7fa6a99d4e7d5677cf70d61334a9ee144"
         }
       ],
@@ -6037,7 +6038,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "683733003be5bd319a8d30e3723a4932a464385e90773dd86cf666fcfc96ead28f931da1958073c4c844cb033fb54ef61eb5598e0979542751b8c940ee967c1b"
         }
       ],
@@ -6073,7 +6074,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "693c9fdf42bfaea02c37037beb362b76dc7ca1bbb41382a850c136f41d718fe0775b182f5a4a7de37bd843ecfc32fde5c3dc475cc1e9bd23ce071cc09086bde3"
         }
       ],
@@ -6109,7 +6110,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "53e18dc0c752160cd599f84d9bc189517f3c01a741deea3d2a926a4b715aa8d20f2a0c92baf31bf9b1cfb0e9a6b96c8872ea998ffa73b75454214667b38cb6f8"
         }
       ],
@@ -6145,7 +6146,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "33beb6acd1df485d4457748bb670895c5a106db208cf43b24709c2995d0a3c2eeaa2c49f08ed102d34ae257ddac8079bb9b844ea86010183eb040e658e8c1a66"
         }
       ],
@@ -6181,7 +6182,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2319bcb457e828a20f61d0822984ecaaff85778209d0342a3321229a8fa9c5438c511f5c54f9704eb16df40beefb771be99a77980ce5fadd4cac6d9fc712acc7"
         }
       ],
@@ -6217,7 +6218,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "152725b034c68b911cbe96d6dd333bb3c18b5b042aa39c08f7342a26bda6d08a0945e9d2929d7e6d5bdd7995d33739c8e4cb3d06bcbb0cb051f82e5285bf60b7"
         }
       ],
@@ -6253,7 +6254,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c9c76ec096ef76f20c995be5019a868204bea66e44bb8064f69715f529b66783c935156c2a4bf483bbc78fe2deb82d601d3785ebbb095c53aaeb5225a826b684"
         }
       ],
@@ -6289,7 +6290,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "83869a0ab0c33ac5a36e6d0f5147959e471577a00a26c55cfcc6e73e1128b44a6478940fe9bf27cdec288508bbf904bc5323de84e8465a7d273b08ef5a998cbd"
         }
       ],
@@ -6325,7 +6326,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3646d2bd846a253488f73dd98320fde1f48f9059e0c934c7461e6eeb2d44fd51a6b19b44dbdf816515f927728f298a420f607cc3953bd6f409f0044a1ef10610"
         }
       ],
@@ -6361,7 +6362,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "04bae011c453c17da8ea01b118e08dc8cbc64a9df96287ee633c3d87520c4d198aaadb40659554ebb6dd6fd3ebdaf50703cfa3de2dad25f8cee82ebee26c864c"
         }
       ],
@@ -6397,7 +6398,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "00aa5a6251e7f2de1255b3870b2f9be7e28a82f478bebb03f2f6efadb890269b3b7ca0d3923903af2ea38b4ad42630b49336cd78f2f0cf1abc8b2a68e35a9e58"
         }
       ],
@@ -6433,7 +6434,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "18d93c297e76087a9e34a1a4f3eeed66741a6ffda4d6dfc182b5073ca35d8a3ce9121175b1a3d064754a6fa9b9968480c41dfd832ad3630df841ff42437bb5a9"
         }
       ],
@@ -6469,7 +6470,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4310fc71fd9e56a24e3b3eb7cfa24837d073bd5b3f765c926b91c64811f9c6d47c74fb5e211427071c4aaa4353893ea36c34c5ea301fadde2831c343f5119b42"
         }
       ],
@@ -6505,7 +6506,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b17687662732104998f3a5b2b9e2d341eb1b7a81ff9aabaf6ab25a40d6e3b8e40efbb81b15c0c45aa2a671603870e4cbcc595f82f922571a259359396c12299a"
         }
       ],
@@ -6541,7 +6542,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3f227188db40e53d8f94b21e068b7895ba7bae3e0e69dce39cc643fc6e73b8136df1e8bfc8253bfb05b48766da83dbebf1cfbf5ae456992c5ba8097d84bd6b04"
         }
       ],
@@ -6577,7 +6578,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6a90b6f9fb291c623798c2a3f9d19ebe41a8fed0aa541f2331bea2f8e5fe136f69d08a68b33d3b7c00644487d550f35de40e556ee3b3d5b65b9e690a2d817ec1"
         }
       ],
@@ -6613,7 +6614,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "10b858dc911eac805b8605beae1d3ff2096464068caa7d71dc102fa77c9350b4841a8ccc2bfe4f4fa59374182c76f26ac309afecc01034ec9d7d86ef2b55607f"
         }
       ],
@@ -6649,7 +6650,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c906d780efce499543d88b222e5ae8fbb1dfe90d7c109aca484b1da0ccca78f29772dde0bc3f282dc390748cc6ba9af9163f840def203bf9717350737cca71bc"
         }
       ],
@@ -6685,7 +6686,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9214e62aee4d1984e8b6a718a3c05ec3693844013d3ee5d14854571b695006b084407c9e43fbd7ea028cc5fa24c32c01b0b89764c9c7b2658c1b5a673bc27bb9"
         }
       ],
@@ -6721,7 +6722,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "576a3c612d8486b28c3bd02e9a790ad329f29df165b1a8e962ea70abb4b8e87e6685c6a7c310e4353c372baef03c870a4c7d5f7e4038be130eb4073b81198f67"
         }
       ],
@@ -6757,7 +6758,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "13e5d0091c126da6a20a1b6fea4e83c2073e6f1f81b3abee2891c7979928c7f05a29b8625f3a903b02b870edb6c84946a763829a3c15853dc79b18323c69c97d"
         }
       ],
@@ -6793,7 +6794,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fcd7fb4f2cd3c7a4b7c9124e6ce015efde7aafc72bdbe3a3f000b976df3048fdc1400a1e5f9f0da07c8253c3fccc690d5d2b634d28ba7f33ba174a4175c61b12"
         }
       ],
@@ -6829,7 +6830,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1a6cba161625098eee3849595126f1a365020c7f28c0493df7a8246eba6c806b6b24b33727b8c6c65f4873b430c23e22bce13901665644c79c0dd17b86a1a314"
         }
       ],
@@ -6865,7 +6866,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4d0e6cfdd8c38cd9356b1ade516fb8ad42c7f8199d08c2e226485a5e73b9c2a8af1bbb484e44948f822d21dcea7591ca697707015f1d847dc9c4e33bffb6f0ab"
         }
       ],
@@ -6901,7 +6902,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "32d8be7fd96924d730178b5657cfcead34ed1758198be7fc16a97201da2eada95c156150585dbe3600874a18e409bf881412eaf5bb99c04d71724414e29792b9"
         }
       ],
@@ -6937,7 +6938,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a0a9db845c91217a54b9ecfc881326c846b89db8f820e432ba173fc32f6463bfd654f73020ef5503aebc3eef1190eefed06efa48b44e7b2c3d0a9434eb58b898"
         }
       ],
@@ -6973,7 +6974,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "348c45e7986fe274aa42cc2401e88e8b5afcdf1cbc26574e1434d68ae839e4a06ef499db96771dd94e958879988077f4d533d94bbecd24184130a7568fd1d031"
         }
       ],
@@ -7009,7 +7010,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f2580acfc2e60916196500e94724f69b9aca274f139d4e2d47d145156dabc69c51d45cd68b83d0fcd7f238372101ab4769482748f55cc7f479c3a36e4c1cc58b"
         }
       ],
@@ -7045,7 +7046,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cb0a95fb9326c8be04ef26d780acace03ba065b5f4142e8b9f0ae18eeca42239caf64f0e41a710edac462a78c35d63619ecd31a2dddb648e61e791fcca8f5c26"
         }
       ],
@@ -7081,7 +7082,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "05278d9f2bacef90b8fff350f6042dd7f72c4d7ca8ffc49bf9a7cb024cc0a6d16e32ca1df4716890636e759a62fe8415ef786754afac47ee4f55131df83afb61"
         }
       ],
@@ -7117,7 +7118,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2501d9d90316ea5dda1ff8fac42a904e163ff4e1f80fff65b37e1c8245018847a87114d4d38b477ca3c1b142b53ea64251033b1a20342085c94ae5c723ae0a6e"
         }
       ],
@@ -7153,7 +7154,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "41f014b5dfaf15d02d150702f020b262dd5f616c52a8088ad9c483eb30c1f0dddca6c10102f471a7dcce1a0e86fd21c7258013f3cfdacff22e0c600bb0d55b1a"
         }
       ],
@@ -7189,7 +7190,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4511023ec8fb8aeff16f9a0a61cb051d2a6914d9ec8ffe763954d129be333f9a275f0545df3566993a0d70e7c60be0910e97cafd4e7ce1f320dfc64709a12529"
         }
       ],
@@ -7225,7 +7226,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ef67d27a784cc361d931354778203d2829a91086f35a242c8cdf811dc05b4bdbebd66b6dfaf2633dd92c20135498a016f131540cf24ae52514dd0844f4d1170f"
         }
       ],
@@ -7261,7 +7262,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "74ecbedc0b96ddadb035b64722e319a537208c6b8b53fb812ffb9b71917d3976c3a3c7dfe0ef32569e417f479f4bcb84a18a39ab8171edd63d3a04065e002c40"
         }
       ],
@@ -7297,7 +7298,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "570f2a1caddb64cf72fcfd74bb75626fca3f0dd92f0363ad3ed66f0fcef540a8f2ef85a3d5648a1482cc3d13d27544b1e5114ad5aae527312d0383e41609dbb8"
         }
       ],
@@ -7333,7 +7334,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1a956498cf2f176bd05248f62ef6660f7e49c5e24e2c2c09f5c524ba0ca4da7ba16efdfe989be92d862dfb4f9448cc44fa88fe7b2fe52449e1670ef9c7f38c71"
         }
       ],
@@ -7369,7 +7370,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "42b59707e6504953e6216221b443bd1fe8301da3066221790a1be827e2bd6461c6fec56c6baca27ac003d460bfc78eac113d345e5c28d6ee3d455555cef71293"
         }
       ],
@@ -7405,7 +7406,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "005debecfe5d5b12fc331c884d132539140d68e036224005693af893b054ba68cfb51a460d36699743dbd5708ee89783081769d76e8282cf6c331a928e063246"
         }
       ],
@@ -7441,7 +7442,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a3cbc8e5113903a11554e77da38d632a9e35689a26f904c43bf071f0c60d8dec4ca3f06fd963a351f66bf9a2f45a7612832994cbacde82ea8b4ec22157480cbd"
         }
       ],
@@ -7477,7 +7478,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "66a45773eb59ba44e848d9a1e42da258c4a85775f561470f6ea10ce039041b9b4d417ad051908d5461afdc8ba272790cb4f7c67f75eda7c5825ecdbde62435a5"
         }
       ],
@@ -7513,7 +7514,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9a3ed43d71348daa9a3acba435945411f122d8070bec2fefc26c1c1d5d0ef7b78ed44d69c4166eca3959af1e6c79368d060d54ebea37e70a5adf941f71cfbb6a"
         }
       ],
@@ -7549,7 +7550,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2afa78e7d1eb576144275080b22d4abbe318de46ac1f5f53172913cf6c5698c7aae9b936354dd75ef7c9f90eb59b4c64b56c2dfb51d261fdc966c4e6b3769126"
         }
       ],
@@ -7585,7 +7586,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e76afa7e45e0c6fe062cc8e615c316471ed7f5bc34ef5c534ddac371dc8f191a94da813ef69086d1b00e3227d205d2f0d0944164a105d2adc1e79a8f94bb84f2"
         }
       ],
@@ -7621,7 +7622,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "43ec5524ba0639e20c5d999b50ae07624fbaf5c407e8bb9d47456efe9466d98954fe10d5f42892d2029431a598e5fd8d7941fd0b59d5ddbb13942a3416c4d5d5"
         }
       ],
@@ -7657,7 +7658,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e"
         }
       ],
@@ -7693,7 +7694,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7c901cb9de81deb46ef8a1d893e0707fe5852f63030892755c6f71d77eed250d31631a2bed7ce242db8615b58d76aaef1784e4dba3b71fbde77d5a97b7f7d6d4"
         }
       ],
@@ -7729,7 +7730,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6c2ec496b7496899cf6c03fed44a2d62fa99b1bdde725e708ba05f8ba0494d470da30a7a72fb298348d7ce74532838e6fc4ec076014155e00f54c35c286b0730"
         }
       ],
@@ -7765,7 +7766,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0858f3618022e1385f890be2ceb1507af4d35c7b670aa59f7bbc75021804b1c4f3e996cb6dfa0b44b3ee81343206d87a7fc644455512c961c50ffed6bb8b755d"
         }
       ],
@@ -7801,7 +7802,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "446c305a7c10be455f6af295b76d8518bc3ec5849dcc04709b4aeee83853540dee994e6165cdbc57790ee2cb6062bcab4e52e9baf808f468a28e5b408cd6dca8"
         }
       ],
@@ -7837,7 +7838,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "785b9a2e8cbf4716a5bf692bfa5a8c9549eb0d657ede3e299633882602c8848d39f0841f589eef5e1c84207bbe1ed0bbdfc9251802d8c4e2833b46d03f7b60f0"
         }
       ],
@@ -7873,7 +7874,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0ecd3da8d87ccb0de48528e22638942276865fdc65a990d8ec956bc86c5dc55ecd3debaa41fa653a943aeb224566eb778cb6b9ccec245f0d60f44236b8a8783a"
         }
       ],
@@ -7909,7 +7910,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "83b9c7e8fe9dc838a8268800006a6b1a90ad5489898693e4feba02cdd6f77c887ad7fb3f9cfb1f47aa27c8cc2408047f3a50b7c810b49444af52840402cb08af"
         }
       ],
@@ -7945,7 +7946,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "dac246253697208691d70e22252368374867318ec6a5cfe7f03e2a482270f10a855977fb72e0209c41f1069c1e69570f7af0b69772a98d80b1dcdca941081a26"
         }
       ],
@@ -7981,7 +7982,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "06d8f604e38ef37a375b21f9f5ef0c817b3111055c6ab9143a9118aee6c1d2eaf09cdd74c90dfae2bb22072535d67665a966199b4e62fe87fb8a8e26ce2841b5"
         }
       ],
@@ -8017,7 +8018,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "35daeb7fa04c3da96440f77fcee6cbfb8620847d89f4db296a9434f6e0d7c186ef38f90fd286aa7f90a47302746f9d244b63b7ba5eb256efa3cfe458eb609e8e"
         }
       ],
@@ -8053,7 +8054,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "58cc26f4b851528f9651a44dfaf46e113a86f3d22066985548d91d16079beac4bf1383ab0c837bb78f0201ec121d773a0bc95e7c3f0a29faf9bd8eb56eb425a3"
         }
       ],
@@ -8089,7 +8090,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ed62c3a163ca73e6221f7ec6b212b6b0b6a0c9249b7109372b6b3ab30037c7e06d5941fc06da61c0bf98a9aac9422d3d49b7fe2ce0885bbe51428a0dd8fa97b0"
         }
       ],
@@ -8125,7 +8126,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3128d8cdc58d380d1ec001e9cf4331a5816fc20eb28f2d4d1b7c6d7a8ab3eb8e150a8fd13e09ebd7f186b7e89cde2253cd0f04bb74dd335e126b09d5526184e8"
         }
       ],
@@ -8161,7 +8162,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4cf257abc26a15a5589b609698fbe73f6232a3865233bfd029c4a6b8c2c339b7e91f97e2ed150699dfeb4c37feaeeb7fb1a88389011e5533600262447403b1d3"
         }
       ],
@@ -8197,7 +8198,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "12ffe123278f2d9b692fdf31e7ada5bcfb5e9eb51f1abd257da7f8e07159fa10c4c2ca3b71c57d40066b1152e0d21c4d033ca0680171cb675868028a3341b4e8"
         }
       ],
@@ -8233,7 +8234,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4a4e55eb055accf86ae4c8693be014c499f9c7b5d25c697547ddd59fb8becd2d792835714228de8cd0abcfcdf8d3fd9b80b06347d1ad106f1954a38d0e372a19"
         }
       ],
@@ -8269,7 +8270,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "65fe47d8ac6ddb18d3bdb26f3f66562c4202c40ea3fa1026333225ca9cb8c5c060d6f2959f1f3d5b2d066d2fa47f9730095145cdd0858765d20853542d2e9cb3"
         }
       ],
@@ -8305,7 +8306,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5948f6aa5c5a42d3b883a3eae5cdbd193716183c9df22b4bf334e58a98040b3dc97ac02288e2a8b5df0953aa2d0773c00a01bac64254c9585ba0c4be6e37bf8c"
         }
       ],
@@ -8341,7 +8342,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3624aea59e0e7ae1b0afaf251887b29bf92c219309a1d506392099fc54a74f172b7a46efaab81d53194938ca628da299563009ad6ac6b3fe89cbc38cbb28fda3"
         }
       ],
@@ -8377,7 +8378,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bdb468ac1e455105af95ad7a53c47faa06852326b6a86cf00eb366099b982ab6dd494306e88d5908641179f911561b8e9081959deec1437e4349fa35aaf26a16"
         }
       ],
@@ -8413,7 +8414,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6882f9171ee66b055adf4d1a976067104e2236fa35a844f12eb3c8fe8d392fbcfa828edf0b0d49e844266cae05989d804bb920545fca1195ae7c17dd0a531c3e"
         }
       ],
@@ -8449,7 +8450,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a9a266b93b6cc2081774141f894769c6b54633b97eb47f221031f054332ec72085fe401abbcb14195b96ac3298356e32031ed9f27720b13f2cdbba578d11f918"
         }
       ],
@@ -8485,7 +8486,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b151139c4d64b4131c95cd957b7a8dac784e0828a8ef96bd25d8219c96066ea6e598a7ebadf13e94ef4ae20f6436d9ac94804b4caf43cadcba3dbb9b917b3763"
         }
       ],
@@ -8521,7 +8522,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ec42aca17c354044eeede98c874f4b5f635ae072c566fe758c154dd668558b3001397e1338e04772061096e7c2222ddf1876642491fb47dec7bdcc0e5dd6cb5c"
         }
       ],
@@ -8557,7 +8558,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e66f1326b436ec34f5f35e4fd3ae8706d70720d803f32b88a87e1c6b66726300ac3dae1067c5333810edac79c031630094082897e3c6563f5a29ea18a2fef424"
         }
       ],
@@ -8593,7 +8594,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ce51ee7710bc38e6f2a821e6bddc49a94448efcf3a289d1c509ca7ed1fdaf05383f5f3fcdfbc4a0cdfaee1222ded7b124953cd5f331de18ee6374a66ba9f0d18"
         }
       ],
@@ -8629,7 +8630,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "caa402f5460c59253193a5348da4b5bc4d70f9bf51bb4149990dca8d47fd43da15839c41c6683cf93b3ebac6b3300b8fa2c90d21727ef9567eb8ae9bafdc9419"
         }
       ],
@@ -8665,7 +8666,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cd7249441c0ca56976436023f6b92c31ed67733e9aa6138fa989c6deb4e408500b662336db1402aa942a065a03710ea0e117464f2fbe9519ec0d7ecc5a92b5ab"
         }
       ],
@@ -8701,7 +8702,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b86289920b9fdefda652c98ad86b6fbaf4b1ebef808f5c991c8ad185bc8edb2cfe6f034c28dde52602bcf4143833d6acce419e83c855a560a53f22bc46094046"
         }
       ],
@@ -8737,7 +8738,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2407a0912fa70b82d512028c1c09e95a1531b350581c76932679dc556d8440838dd5b573d32f3fc0482501e195fa8ab804d4b557bb3ccc2313654d21322dbc6c"
         }
       ],
@@ -8773,7 +8774,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b8134a929e4d20ca366e626240bdfa1012cd31e5fed86108c69cf5d018a84f4106413b0f720ad5d32a5f1b2df51ad3e814e39bc9cf626c786496c3ada7385b97"
         }
       ],
@@ -8809,7 +8810,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3b18da274feff8f6e7018d140cd6b9318d96392b7ecbf99ad5cb50658c492069c0122e4025a859df9de694ba1b94235b24310d6dcc44c054645dca9a979a8693"
         }
       ],
@@ -8845,7 +8846,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c6824b4ed45a092bb10212576345c99f7d69b862b4ba0ce47b502df7616c8ec435e0deb6c79e4965e63fe2a120ce298b3fbe1593a38ac82c201daad0b3f5829b"
         }
       ],
@@ -8881,7 +8882,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "75dad3da36d83d89a21e6cdc60e8b145e9855142bda9011be693815a0a05a16d208f7b0695dd42657d06c1b9545de64cc845fae52f6f7356c4848006543440f7"
         }
       ],
@@ -8917,7 +8918,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e0a875a20bf17ad0e247d209c07502614a18ee2438baf0d095c3561f7dd4a8581ce045423af8a34e1d4fda7b5d5b36b769ab245e71b3939d74cb2bbb49119599"
         }
       ],
@@ -8953,7 +8954,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "469b9b65fa8944411cc0a6f1dc716859bb43777d6dfb2112323ec48b9fe6190a79bd58b0501ccbe275026512c5cadf8eebdd264fc59eedd0ed21465e224e8b6d"
         }
       ],
@@ -8989,7 +8990,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f2275ef187233a8af15418130e8910c2dab4bb77ad93f6b4d698b19e8b0ddd274d54d7ab0ecc77130a10338ed66144849fb28440587cafce5abb2bd84646f241"
         }
       ],
@@ -9025,7 +9026,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "11b446fed6f843e336f2c65463ee7c4d246b8ff6cadd104ea061bcc577a86ce26732e042321b2da0a6654c9a6eefdc9dcea5113b94d775b561aa4f6cba1dfdad"
         }
       ],
@@ -9061,7 +9062,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "825f80a4dcc6149cf91850401b2f16da17842b1f9a02ae91123f0fc28456b67e034624f924b1cb8bf330270ea5565c3e38f2819b029786523b4834ae12a41d44"
         }
       ],
@@ -9097,7 +9098,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "66011e6578f7d2af88d0437e09b492a48c8f689e475500f5f19d66faed455db01e4fde26af5cf0e74ab8aba8e2882e38ecd97f61370861201fb621aa7adc1708"
         }
       ],
@@ -9133,7 +9134,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5c760b2a4f49e01ba90f18bd6d212191fb2cd26f95afd0a14eb8e17fd9768b0de30790bb0676381953e831ca9bad3badb0a26ca3aca3da7001e8123f176a1968"
         }
       ],
@@ -9169,7 +9170,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b4642d6a8622b0f0eb88904dd264f9c994b23444e72460358136316954401392943b72c8f643d473d588bbc257731688722f9f6882a5cd7a97c8f82b9ae6ed05"
         }
       ],
@@ -9205,7 +9206,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6f65c614015d5995a0d2986d0162c70a4f37e80d576a79fe23e0e07771a4eb83072993b8e057e80f52b1caf6d2874a99b08a174061a5573b4863ea22b493e945"
         }
       ],
@@ -9241,7 +9242,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cedb12c7bec906d92e32b132a5f860737708d3ed21facbea7a27bbc476e1d64fc829d732767bda769fe651a1a08c0397426412c6caa0691852deaf5fcbed64c6"
         }
       ],
@@ -9277,7 +9278,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b486d8b596ee70eb340511aa3c992c84951874bf920c7edd54cf208f2f84469dd60148cb105244fb4da46a7c87b708d63a7c2b298062c0098cd29e242c90275e"
         }
       ],
@@ -9313,7 +9314,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "99d2a4299b4d7cbdcf00af78d054a74e00395e1b063f62194c4e26bfa5282718b13e7b254b6a06d363b3d3a0731fcf10c03389b5745a16a001209d9985aea1d8"
         }
       ],
@@ -9349,7 +9350,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "62c1a97b75872caf19622e2d583836272dde6d1cf6ad7a300f19e57786e4401d3471cff5670f405a70b48bdced0c98ad8afb50bda23d29a2f22ab73e8415b4ca"
         }
       ],
@@ -9385,7 +9386,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "68059c5b9eeec5536b419a855e3213a56dec2144261c61b7a926fd9946a1f4c80c0b835e5a134e94d8d7118ab71e3440bcbe9aad4be2646189b0183acf4cec58"
         }
       ],
@@ -9421,7 +9422,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "dcf627336f51157c2f00de8f73fb1c51f908ed1c2143fc6ac8b5323cd957529f52e34cc8f27ba9f6d512ad32d256758604ddfc14d88659bc19381eae47838677"
         }
       ],
@@ -9457,7 +9458,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7fdbcaef9d585330f4a9a1d2a4a739fea40cea0a8e960192fb8651a9335c64ea55aa7de60b9e72110e9d506d8ad5e6959b915b2a4cfd08559ee9736fae440542"
         }
       ],
@@ -9493,7 +9494,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1552d89122ff2136ff41704442f3563e33e8a111acc2e52d18ec2b1fea6e4a53039de364c72eb8d3e159b24fd37ca2fe6fb59bc3f160f454d4bf66cc403a63db"
         }
       ],
@@ -9529,7 +9530,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2e961dccf587b1f0c07399cd995ad43cba3c51e745909aa8808c4dc953b5f6d1bba8186f3708ecf8ea384df581fb641ae1aac57afbb7bdd6f1479b5f5a9b39de"
         }
       ],
@@ -9565,7 +9566,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fcc619e615d67f9a33a5b75f50399accc8105ef88bc5612244b1f7329a44183756d22b5156a981e54694ed05fe481083362abe8047ac4959fc9e5c663c3c8393"
         }
       ],
@@ -9601,7 +9602,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bc465c1c896729e37c25256d6057338fcb1625f1c824e933f981b4d0efe8ba5fc17ad7beb756614e2f8ee894512c562f196fb22646746202f5ea24ad9db914a9"
         }
       ],
@@ -9637,7 +9638,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cc1d4381970155eb3f8478ffba958a2e1ba41c02248feea0da8d32567c42c52d56ca2fd82d7e75df0f17a452c9eff2d4adb484ec2207240119f78b261ee8edf5"
         }
       ],
@@ -9673,7 +9674,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cc9da6418335f2b1053ae75e57819285318843b45bcc0ee8cdb53d23f5c1a66ee4aa0332c209b294cc171f16499a45686249daf5dda95575573dd6133fd7a3f1"
         }
       ],
@@ -9709,7 +9710,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ed71cdc47eea5fdc46e66230c6486e993a31fcc21135c3a00ebc56b0cb76a40af6dd61e9e8cad194dec50521690a9afea153b417be38894811f369c931f1b648"
         }
       ],
@@ -9745,7 +9746,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "de137b35ab2462f3032d0639e609d6dcd43e99eb0401ea53aa583e5446e3ef3cea10c055361cdc19861ea85a3f4e5633e9e42215ca751dcb0264efa71a04bcce"
         }
       ],
@@ -9781,7 +9782,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0f214fdc133fdd81d340e0942ffc343991d1d25a4a786af1a2d70759ca8d11d9e5b6a1705d57e110143de1e228df801f429a34ac6922e1cc8889fb58d3a87616"
         }
       ],
@@ -9817,7 +9818,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "45b279fe398570d342703579a3d7939c12c9fc7b33595d0fef76dcf857f89d2feb263f98692e881b288e2f45680585fe9755ab97793ade1fcaac7fa7849d17bd"
         }
       ],
@@ -9853,7 +9854,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b0a25fd7e71e401af848c92f427043343b5fe135e95615466ad7aed2df75f1b977d059db1369b8bcd2d7f9559efdda6395bf87ba0198cd6eee4171fdf073c463"
         }
       ],
@@ -9889,7 +9890,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1329094ff4352a34d672da698080207d23b4b4a56e6548e180caf5ee4a93ba6325e807efdc421295e53ba99533a170c54c01d30c2e0d3a81bf67153712f94c3d"
         }
       ],
@@ -9925,7 +9926,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4f651b7db044177db089ea5722c3254d6f7e743602eb0321fedfef600e2db8e30aa96cff9f7bebd4d152c508b23fece4da65eca0c03f8bfeea57a2cabadd6dd4"
         }
       ],
@@ -9961,7 +9962,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e06cdefa91931935014669efe8bb5d38ca3a67330c87784492f0e25b3bee34be4b33410ee581a1afcc61ddf46315a12a45e5301068c919c1a010f15ef7e13a1b"
         }
       ],
@@ -9997,7 +9998,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "82ebf59d0e8827b4bcdcd4453d6737480ec8059add342f646a9c0eabab97bc5e303feb030a08f341b28f0a8c989a8c99473ced17f9ff737ea5feb71c0994a20b"
         }
       ],
@@ -10033,7 +10034,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "180a4d938ccb1e2d945a8599664c7b2cd08e4b32d2739941e79a59fcf84aef27057a0eeee4b705f3ca7f59ba488b55d40ed1343291c4dee451deedca07b4e349"
         }
       ],
@@ -10069,7 +10070,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a6e519014293e66f19cefb3bd975b2dc7b6f55b4d6963444eba70feb46f127302a7f60e0202a3b9584d8d881d498b9cda6362fc396ef9a81ef3dcd103b66badb"
         }
       ],
@@ -10105,7 +10106,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e056d17405fe6d2766a3801416e4b458d88fcfc36016dfabf138603569a5ae3423b7543b651f7ecd395c7b6f39f71e0a497af022c69e4ea0e82909ad3fca4b99"
         }
       ],
@@ -10141,7 +10142,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bcaf4fe7f8947dd97de4023e255c94b88715b5de287efb6b3abdc736d336cb10bd6e731b11da77c74d4e8503678dbf082588b7f159531379815f071fbf2c2e4b"
         }
       ],
@@ -10177,7 +10178,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5830bfba2d95551af3de33958be5ed8ea9038e25634ed15a006896dfb93a6fea21c90e7060338692f0996bcf87d27c77832befd3e0524fdc6e3a0232190d3483"
         }
       ],
@@ -10213,7 +10214,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "86c053354a904c3c245ad71d608da2d3a63f9d4044b0d10324a8d676280bbde832f240ee2404bcb91969924710a721172f467fa630f2e4706632344227682afa"
         }
       ],
@@ -10249,7 +10250,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "93fbc6697e3f6256b75b3c8c0af4d039761e207bea38ab67a8176ecd31e9ce9419cc0b2428c859d8af849c189233dcc64a820578ca572b16b8758799210a9ec1"
         }
       ],
@@ -10285,7 +10286,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "961628e6a353429dc4bd24a9dec46f5cc6d54132ebbc657a0f2711309e5d9b604b322277d30a5729d0dd817f86989679b9032e73044a1da9974acb774a3fc68b"
         }
       ],
@@ -10321,7 +10322,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a6125f41506e689339ada3a926349f9220fa0696c213836cfff2da5e5eb0198b54058f379d64ba45ff6d5e6d9ef1568aeb42448d895d6cf89ffc0d81d42da034"
         }
       ],
@@ -10357,7 +10358,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ab26b1f5f81a28e102e2a2bc5999fb43821ca190bd442d4ed5f17145c453abfa0c324593fee5e9aa95dad76933591e34f7302dd5dad837d37d04edba5260429b"
         }
       ],
@@ -10393,7 +10394,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "17e8b604ab05ac7eba89a505734c280fcb0bcbc81eb64c13c2d3818efb39e82c780a024378a41ea9fcfcc0062249bf093a9ad68471f9a7becf6e6602bef52e5d"
         }
       ],
@@ -10429,7 +10430,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cf29a6e7ebbeb02b125b20fda8d69e8d5dc316f84229c94a762cd868952e1c0f3744b8dbee74ae1a775d0871afd2193e298ec130096c59e2b851e83a115e9742"
         }
       ],
@@ -10465,7 +10466,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e350a27e483a7bc4f2952a5db53a5e2d532abd20445734edb47bc4443ef8d7ea6767c00dbf4d34e0c44be3740a3c394af5c1af369e8d6566540656c65d8c719e"
         }
       ],
@@ -10501,7 +10502,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7cacc0adad2b18951407018180d90766e4e865c9fe4ed5c7a5e0a09a430930c631d6c40361a092ca32414826b69c7d431a6eecde7d68067a21a154c168decbc3"
         }
       ],
@@ -10537,7 +10538,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "447c4c2e9f659ca1c61d19e0f5016144231b600715a67ebdb2648672addfdfac638155564e18f8aaa2db4cb96aed2b23f01f9f210d44b8210623694ab3241e23"
         }
       ],
@@ -10573,7 +10574,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cebb5e5e7a98c5f421ee5e451f22f7f232f7f5d8bc1fcac7a1e70b1f724dc47dc1c0eac1b0d79a6dd6a9e5ed08db7943e071c8f16e5514166a1b811aab92cd73"
         }
       ],
@@ -10609,7 +10610,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cfa11b29a8c8a6a18a539eb2e4a054832d5db758a18502605b352564702b03ff97d9a77b09be6217e00ad445952ff068ed1cfdbaeae9ab0e9288109e7d46c218"
         }
       ],
@@ -10645,7 +10646,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "641ef01ea691195c3ff61493fceb85511786eccf2f29eab4fc9d9e80818b76f8c70a662a180461cd79ad822fa055e679b97145db5f5a39cdcbb36c8b836eed93"
         }
       ],
@@ -10681,7 +10682,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "788cf69ac2ff1332fd5054c5171ee305391e65f92ed32500c99659989f771f64d8122ae8231d8f42311773062d625f335c2c5bf8f02603684b22dffa64490f1f"
         }
       ],
@@ -10717,7 +10718,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "759e916bbbb51bc7382deb6afc1e44cc0c63e2d2c51cbf9c1ad76947e3d59b8cb33c38fe94293e01b8af5add5e38cfa2933928c2dc95eea4aa5faaabdedef55b"
         }
       ],
@@ -10753,7 +10754,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "45d2547e5704ddc5332a232a420b02bb4e853eef5474824ed1b7986cf84737893a6a9809b627dca02b53f5b7313a9601b690f690233a49bce0e026aeb16fcf29"
         }
       ],
@@ -10789,7 +10790,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "48534ebd227e0e07fff409fdd38631f828129483c2908a5aa38aa8e7596979edb94c845e8dd1f7ae1478119306a0dc77fd33f73bec335ae893165e2ca9b96dcc"
         }
       ],
@@ -10825,7 +10826,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d303376015ad61e3ce8dfc97407e4c590f07eec764e445d2c19be648b2a4d916e8550d81bb6dfd8f27070f3e49ffc0657f72b4427a32d9beb10fecf5d0c141f9"
         }
       ],
@@ -10861,7 +10862,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fec33774ed853b35e3290849ba8d10d7bdf07f628ea3cb7823cbc7cba945f69a14a7b6ca4f4fcd1c4f1f3d7db73f07e19f291faa70b6c51c4e9d5c395ee18868"
         }
       ],
@@ -10897,7 +10898,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5e63967bb7b21d81f5e1c2dd54fa3283e18e1f7ad85fef8aa73af2949c125bdf2ddcd93e53c5ce97c15628e830b7375bf255c67facd8c035337873167f16acca"
         }
       ],
@@ -10933,7 +10934,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "793233955392511f89c5d0c57a911870132d67d42a75e7feae7cd675166e31b3b2c2ee6d3b6c3637baea8e800d67993dbf2c212fa06bd55463508813431e04f3"
         }
       ],
@@ -10969,7 +10970,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "38d3e76b30bde952839ed69bf63f492b0216859e1951c781e00f44a6ee12b20d216059ad1d949e43e9f5e672304c599c0542ad13139eafc593278185f4c3bae0"
         }
       ],
@@ -11005,7 +11006,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "aac75af87f234da51a37fc79bf35b6af373ef11c384c043fe0a8c1e3a2302b9547f8895579e7a37bf128651a625ef22a8c580af3841f7ea3f3b462375412c6d4"
         }
       ],
@@ -11041,7 +11042,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "804a514da94a768b29e016fca96b5cda23a013949e2079694b5ba9f5b16adb003262197551d4ce6d88877bdf3310cf5242f4a8a906752100f424da60dcc979a6"
         }
       ],
@@ -11077,7 +11078,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "49c89acfc79e9cd4ca9fd6f7b7bfb1af48a94e9f58c4a418e27a704379ab46e2f404054704bc99c687e168a04056dce6b5167fcd3ca8d3fb68e01d6e586fc38e"
         }
       ],
@@ -11113,7 +11114,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "67950f031ceb8e558d3721b2ea2eb9709cf3be02790f74fac0cbecfa05a963d77ba9184036bc6a029e8b871220661584c35f117c94c6711c63b8b201afe9bc5d"
         }
       ],
@@ -11149,7 +11150,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "41033f4e2fe141a8c9c0263e4625ae099f6c76d23f5d093b9c32b9bc2f2491dc22c5ecce94382f0f1efe453f908cae857054f8329b2ea019c7228fcedd2b5146"
         }
       ],
@@ -11185,7 +11186,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "37b15505eea24b6e0c94ce91ff84414f11a14217991aceed890f54df652d17be4dccfe50ef158f46a2c108ac65450464deb6358c220f2f3c7b5b33a1b942112d"
         }
       ],
@@ -11221,7 +11222,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8f6bff8ad9b2e0794dc6573abe829762006a362d0d8362d2860e33ec6b9fa4482cd393fedacb815728bd23a607ab9ba8545c7d1138a7dde08484b5725c64272a"
         }
       ],
@@ -11257,7 +11258,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ca23b944e32e6108176c2eb4ca3654e4261215918a5cbd071404d7b7d987267d7ecd6e79a02b4c23d35f7158582cc1432fb815ee804fa27fc498c3068363afb5"
         }
       ],
@@ -11293,7 +11294,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6abf89bbb2e670dd09a381692f88691726f0346f7fdc0fc1af9296da7da3c8e0e0dcc1195da0d800375e9a8352f810cd7cc80abf29492e3e12e6dc9101cb6e02"
         }
       ],
@@ -11329,7 +11330,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4588986e4a24c34b6b7caaaacdf179e658229f010fac3dce2437d3b89cc5b3530aea21670de9dacf57ea2cbb57e084c6dce92d2505ce7936b0d5ac2b0409593f"
         }
       ],
@@ -11365,7 +11366,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d4af8c3df2d2155a69873a5d6df92195693ac01ad339b0734b64fa75bd743cd399811f46a15b005b3c0dcae8546186d3a76de3fb846b9dc7ee8d9e2e0335efc0"
         }
       ],
@@ -11401,7 +11402,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3a5108083c7f5e5d05a92a786ebcbccc59c2bc6a628371a5e200aabaf6301eea892840b5fa7f4d8039e216fa871a632fd5992a0c9ac3a8a292ca44c35fe7a1b8"
         }
       ],
@@ -11437,7 +11438,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5a4503ae88ee26cd3192019fdae756c5adf21814713edc54901efd8ba68264b46073b3ccf1f65ef53a2c7cf0dcbc4a5065bb850129c762644b04b51b98b38820"
         }
       ],
@@ -11473,7 +11474,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "153d720f30d81286168674869e913fe0a8f57cb6640c5caa45bedf36de85758392c6551602da78d8487a59bd2b188bff9bd060a3bc781a141b9b962ce121b9a3"
         }
       ],
@@ -11509,7 +11510,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c0891409f54aa55b16a3725266573ef0c0798adfb600de56f09ed854c493df452bbdc40d6753a46e3fab6d59e28a34d613a146632e1726afeb1e46acf2a24c2d"
         }
       ],
@@ -11545,7 +11546,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "55e20016c97221eac424b5c7ce279da366dab0a6cc2ad4f0def7e7e48cc6d174e38405442723479cbda9eef73ec010d2750b94a4dc37336bbac5bf50b0063912"
         }
       ],
@@ -11581,7 +11582,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "972bb13c6aff59f86b95e9b608bfd472751cd7372a280226043cee918ed8e45ff242235d928ebe7d12debe5c351e03324b0edfeb5d54218e34f04b71452a0add"
         }
       ],
@@ -11617,7 +11618,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "24d03365c5eb0ade365462ee633d337c0cc37c0bc9596e807d8943050c835790c2948da6e6c0262be3883bbb39f577ec46c587a74da3009ad169d3d1193b7a49"
         }
       ],
@@ -11653,7 +11654,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2a9340450037230bfe8d3034bad51555bae1f8996baf516fd1ee7a186cc014e5cdedd93f16f89a0d6f0b1e62b9d8395c1f858fda7ea023cbcdd5a7ac045828f7"
         }
       ],
@@ -11689,7 +11690,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cd88b0b5951c6325caa3f9e9f7a00664072493e1565ac51d2777071869a577bf8086f716990c86098521d6173843fa643a16fae5d411fe9a82c8ad1c39a1f3e1"
         }
       ],
@@ -11725,7 +11726,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ae4a5eef55b43747345f3e900f4789113b960091a727d69fb25d6cae6c0fac8fb20429207b91327175db611caf2f6f7365551640263b2273d10afdc60d7b9937"
         }
       ],
@@ -11761,7 +11762,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "69bbffa8e72e3df9375113df0f39995352ca9aec3c913fb49c81ef2ab2a016bc227e897f76859c740e19aac590f0436b14a91debb31fa68fcba2f6c852c6eddf"
         }
       ],
@@ -11797,7 +11798,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a2bbd1206a5bd322b5c8c6e4e583f776154a8e6a31524441f5f765b46271369a44aaeb3fd6d16936e7fd2a71854774238348b3a14ac9e33e9682806f7645cfac"
         }
       ],
@@ -11833,7 +11834,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "51852a0d2eb32f650cd3d1e4b71ad5e27632350c630281235b4078cc8156332f95e14ddc9968665c2f8f2c831de93c76e19370ea695742746e4c0680b6ef0809"
         }
       ],
@@ -11869,7 +11870,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b1ca9554f300d9cf9154ed76237c32303a79c429113cbb32adc1b841cdf17d4e49474116ff4b33dad8edcbee548cc52d1b4f6e88cd4a610f078d683b3905c7b7"
         }
       ],
@@ -11905,7 +11906,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bd2658a5385a4cc7a796935855617649036a9273704b930a2346036af3389bf5ff8183e6e5177039e1dd8a8450f6212f74801b84d4aa2c637e5cfe53a3a083a4"
         }
       ],
@@ -11941,7 +11942,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8ee34f6a3d178b9b642e9f22997aaf6d29c42228f0286dfa9bb3a214554932a12489447002390c1557a4dffc698b1d7e2d542a3bb923569dcfbeebc833ad6629"
         }
       ],
@@ -11977,7 +11978,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "02309f185a669efd0f85d91b8e8f402d067e23dbbd77c13ddaf4ad31225c14ec788ac2b3647bde8f8e833a5885e17c7c1c40bcbf1d9ec9658e94aff1cb15a4c4"
         }
       ],
@@ -12013,7 +12014,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "36690395cfea640768e604e4553b8ed80284fe485e9912911f9200f9229fa940498a02391aa6794ce5e1984a24865900ab38edf1dcb32a1cc8e851ef5e85da4d"
         }
       ],
@@ -12049,7 +12050,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3cc3cf352397fa748136c01fd57e64f9591094c1ae4ce21869be5ee8a987f6f88cc11a432e4646fa906c24533ea6d58278665ca4238442c28bf50e2d0b6cc6db"
         }
       ],
@@ -12085,7 +12086,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c62cf3932ff8f9cfcc9339de81ef0e5b4e63edb49d337f553e8129b3ad527b8fa17f7d9442e8e66ef2ef204f7e5273fa90d10f5689a4d05c3c36c04af624509b"
         }
       ],
@@ -12121,7 +12122,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f91888f05a5648de5c82eee632607aa1b3e1b39c08ec72f6f83e0a1bbeb95da6d5c3caa1725819ba95b2182dae7f990684aeaa29fce4483caa6f805fc3112415"
         }
       ],
@@ -12157,7 +12158,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f6c3ee342a230b7a52e2f8fe64f63b1579871a974979c917b8a5d0ac301f26f65ceb4005f28c11153908f17770970ae63c8076c3ef8aada2bd14c117bc2e3027"
         }
       ],
@@ -12193,7 +12194,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fdb89c723b4294d148f072d5e47d770e8c1f87bff1ed2560ed1d4a56c773c8bdc29213d310772dc4c95af92a1a613a067763fb319b604ba4345fdfffd471c5e1"
         }
       ],
@@ -12229,7 +12230,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "60ae24d683b5c15e3c85f13e35bc36ac90a702079a6f3ae04ffc47e616b99fd81b2b8a771d8142f3df1c111522c9397dbd1879f0235389745cf3c7fbcba3df2a"
         }
       ],
@@ -12265,7 +12266,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8177e7bfe286d67c9faa81dc622e5f92927b5c58d89f7bbbe3780f6f5e1115a4c476fd4a726ca2df763aa6ca3c8096a1ae2807d883933abfd6a76d8b819a2482"
         }
       ],
@@ -12301,7 +12302,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1571ff6eb63af704fab0fc5a496f0184c983183ffa8ab981aff70be2b522f955b0a91de96ef75c7d439fca3707b9c810ee97b9216df1258db578728b54a36e99"
         }
       ],
@@ -12337,7 +12338,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ca85fd67de8815f234cb4a45bfc346ac741e764401751bc69fca10b7c63df41c7483611ed3a1544b97aa2d384372f71ab908ef42472c43d942b16327c8a329eb"
         }
       ],
@@ -12373,7 +12374,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9237ae4af227b0ce8ecc18e4090b16c6792b29914c2ad9e40a5dfca1759123d9431acd8bf611acf536a4f6c41827d87782d0ee8e7781ef0662a3e8ab82a24a0f"
         }
       ],
@@ -12409,7 +12410,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "86e9d1f3186c524ceffc51110c33838a39d234008b100020d4babeadd78e30c0281574914fe0e162269275f7eea50b3bf90bd9b5078a6581e207fe5c832b3919"
         }
       ],
@@ -12445,7 +12446,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "06aa66d0f046772e77a6280825be07445ed0c43da950e7604a6561ff80166cfeb7e64482bfe63a96d5715198129f34bf41b4a6cf20868a39913e55cc8f6fea1f"
         }
       ],
@@ -12481,7 +12482,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ba80abe6377f20ab4229dc2c09c574b48149ee413323d3a6207adbbebc96a3c5a736ddbaa5c43fd58695be4f384920f4d19544ebab456b4e86c6b20a1110a971"
         }
       ],
@@ -12517,7 +12518,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "adc1afc1a6eb83495b5c644644a975e0f637332dfe7649e8da365885d244b87d839a34ed4e45796d8c20b68e09b55fcb6defac5c4e863b550683ae78e37d2ea3"
         }
       ],
@@ -12553,7 +12554,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2e66407e670516e7b332debfe8100aa32c03eff60829b811d000ad469015bd7fd12523f54a128c10f19061a6bda7a7e5e6fd847e42a08d2461f042aabbf47be0"
         }
       ],
@@ -12589,7 +12590,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a8c889ff1f957eaba614925279f292ea78fcba88f30b6f5bdbf68af2f94cb8500122a1a30ee70808439777662dea4fd730502001c689bd2854393d072f261a3f"
         }
       ],
@@ -12625,7 +12626,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2f975b55acb3306ef7d776b799f4fc1537062acce892a5b53df7456ed9f7ef9da8579a345e6ab202eac6b16ee93c39c3a5483ded8c956850ec2505005dd7b849"
         }
       ],
@@ -12661,7 +12662,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "54ececdce578d3916e38b61d021a80db0b27d45f65bee7835713032ef08a690e3853eca49c8aa9849f5e3238ec1b02c366226af6c5b70cc2e18c3dbb271420a9"
         }
       ],
@@ -12697,7 +12698,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "cfbdafe111b8181e596ef228c7ed21f5f967fcf205f2e66135cbb4cc74eb6abba9eb61ac36d8ed6cd65396fb0c14953171f6c166f2141f1de05bc7860540fe09"
         }
       ],
@@ -12733,7 +12734,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d68c8b53d7a533b84f02c288a8aa2811e930c62b96af6efe31906151138f87371b5e1303c4aeb818f17f8425f0059569d45f3d3836af0ab06626d2f1f56b41a1"
         }
       ],
@@ -12769,7 +12770,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d3d0ab15c8b2ea9e860f4659445b38452d832315583aee3d75d6a0a7b50655dfcd93567b1897e1a2e89992b9ebb1658d07d122c5b6d954f57fe46e83975c0fca"
         }
       ],
@@ -12805,7 +12806,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3d7c1f06162ed210423f0f039f413e58361beda7f77522d558a8b71c6bfce08745e13c85a02d32b3115dd06a31c3b9d2bf84ff3f3109431b18b0488508aa3604"
         }
       ],
@@ -12841,7 +12842,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b0f538b95edd625bed589c70c311c3d0fba285536213b4f201b439496c43081f66518bce82ba103b061040e28f27c0886c4fb51135653a82b5502da7537818be"
         }
       ],
@@ -12877,7 +12878,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "694e4426e20dd960de982700a76bc505fa7f9b810085626750d492c348b1b3bfe45db77a3e0eb8126c0990d745841f1a5add6c1f60935eb2f1a3f880195de83d"
         }
       ],
@@ -12913,7 +12914,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "64363e6cf9b9cd34c5f98a42ac053d9cad148080983d3d10b53d4d65616fe2cfbe4cd91c815693d20ebee11dae238323423cf2b07075cf1b962f9d21cda7978b"
         }
       ],
@@ -12949,7 +12950,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2db833764d21e23ba843d7c22975b86f2d1426a8fe9ce3ab23d309d6c4a3e2723c688d9ea35aa6bd01227b8543d6096c4b6e749f5e4bb16b18b42ba0892b52e4"
         }
       ],
@@ -12985,7 +12986,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c74567f2ca48fb0b89d4ee92ee09db69083c3f187834d1dbeca4883661162a23c4e1128ea65be28e7f8d92662699180febc99cef48f611b793151b2bb306907a"
         }
       ],
@@ -13021,7 +13022,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8dff38bb1cf08ae88854a88e2e97d893b378e934b2f2e6d3a279a7798f6fae91cd027a74401b76071595f5d3b7fe3f81a1501bf9ae46e980cf5b73391ce74c59"
         }
       ],
@@ -13057,7 +13058,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2f7fdc8e143913a95fb74542a7fda63b721cef8467bad2b2debcfb886c29ffac3584a70edbada0dab6df69c172c3a7818a0e4e748d27bb93e9b80d3f590b3d4f"
         }
       ],
@@ -13093,7 +13094,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "4e9a7ad0fe885090d3b8eabfe59f1c76c93326e8dfc2a7ce4e4af02308fb211212a679099d3e92c89e0f08f9c63281630bd75d85a979295218b40b7dee2c74e4"
         }
       ],
@@ -13129,7 +13130,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
         }
       ],
@@ -13165,7 +13166,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e5ed9acb2f518e2c458ac0927cf2faa4e8022610d760b2f1ef7a6e6049c84f4e40eb4ab7930dead22a67a9c0a09a0e8401270bc1ab463012441d898fec148463"
         }
       ],
@@ -13201,7 +13202,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b8a760d86dc63422909fd6f260ea716c6aab4f67c63b9291b7927ff1bde9a24f2b4faab119617a871332262118b407fe155c98b83f6145a0ea5f9b8f15827865"
         }
       ],
@@ -13237,7 +13238,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f8452ca863cbb0cfa3ff37428598ec9d7e758385eb1c53885f07e70953c695093f9398226a470ab2ec4239b051bba0d29bda29c3f3bab2559b25d82140ce1b06"
         }
       ],
@@ -13273,7 +13274,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9b2453dc38963c7aa1a393eb25a211c9a32fda48187f499456004d39832e087e4a8b5c8489069ffd926e43ada7be9738e302f95836d35fbc86262d4d79ebf0f3"
         }
       ],
@@ -13309,7 +13310,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "34c3c144c2608901e36ddf29846dd579b771e246751f5db5adb97922432a78eb1a869b41f412a8fddee8277cd35ea4e06a09f66d694d497921d10506337d5162"
         }
       ],
@@ -13345,7 +13346,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7381517d49bf75b71667b53ed56ab40300b214bfb79edd9b130d39c1fc52cfe0d6a56b22b609928189b2d9d41d5b2282d7af7810b3ea32cfd8cd448da332edf0"
         }
       ],
@@ -13381,7 +13382,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3fac337e1eadef46af995f05ad510077fdfab0e3c943e864689557d4b69aa7d27fefb9bb3347b2a330ef73c4b09c37f83fb30ff788306c0028d2b8376155d3fa"
         }
       ],
@@ -13417,7 +13418,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3b9973f75c5239ea173fa0ee9721df965a6af84834d0c5a2b5921bb4f7e8484bea207765e607dc63a858cc35a78f4a83e6dcf9d8f234f2ef6a52f49579405e1f"
         }
       ],
@@ -13453,7 +13454,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ea58b641a9cbb005e9207d91ea3efb333472bcecabbdd4ea94ab4ee0280174718dbcdf7d6597f2c6ccc7739a39f88641583e6ee87cf083cdc9a065e6a99346f5"
         }
       ],
@@ -13489,7 +13490,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c6e05aab95ebf1fae7c3326771871948566f71f31d0d561d9cc6b758493205ada80a69f331a3f5fe49ba3f9980802d8bacbb147d445b1c48e2b9d27aee24949e"
         }
       ],
@@ -13525,7 +13526,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b07189cbcb0e0b562b681cb0a7342520a044e2905b19b885f7953a02eb29cf27a6f79e84d3e16d0edb31d59c65389910099d40157018ff2bafb4562b3b117e07"
         }
       ],
@@ -13561,7 +13562,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "daf3cf122f99ed6a8c2f68d961d74321fcb90ea6f4af67f37b6cd3c4d3649d9685a551d4de6141dd1f8359e256195c7479cbedb521a525323e586fbc6787035b"
         }
       ],
@@ -13597,7 +13598,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8bc880f2e8a3d20d584334bcb8e24f4910a0c038cef706ab207500bb516a8fcefb59cdf095fc436018a861680a4c1176f9445526db720d6484a6677df6796fb5"
         }
       ],
@@ -13633,7 +13634,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "82fcb55dbb5b1923fe576f89a9c0a5785f084dab7ee6ddc8f5c8a60d0701c443d28cf7a11e0babecb8c77e07a6a48596568d51cb0c729304811c80bc8e88c12e"
         }
       ],
@@ -13669,7 +13670,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ac98134279149c7d6c170f324fa552537cc3dec5a6bbab19848b1e63c557f8646edcfe85ec5bbe24d0e85df9251256cb2529dcdc55101d57b8714e618fe05c52"
         }
       ],
@@ -13705,7 +13706,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8a4a9d906000c9ffd7fe03e15c6bdf800cad0d9b436ebf9b90d509d0df61e4c23f7667600acde5ea1a07adc52fe35b1129ec378c8c2ba78a900d788af7d52dc3"
         }
       ],
@@ -13741,7 +13742,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "013594bf7f3b8be9cb0f8f44883a0e7ede6c71fdf656c773de4b6b4091bd6e2ee344599a5d3b2cbf2be3d4499e295560bdeb1ba94b6f410bda4b64e94ee90065"
         }
       ],
@@ -13777,7 +13778,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ef7ed9637c8d9d7cb7ec51e44313f3b78519d9458f5a209958bbc56787eee5cb9e7227a05f4cc63e7ae563a6f0460e0575039ef5853c324989c068683326e5f0"
         }
       ],
@@ -13813,7 +13814,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a32c8fa6231a28046fbdc822a7e255fbbcdc8b92fc0f55bd459233da5d68d3c00cde97eca62b555a73edde6cc77013e9d76a18313cb4a6aac5b3f0be9b7130b1"
         }
       ],
@@ -13849,7 +13850,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ef1f353422fbd7da0d6ecabfde687e855ac05a616e11852aaeafc8c37914cc7f117b2a53f5043404ba094bbfc6f64e8df355e35b8a875ad8d6c1effd78bcb511"
         }
       ],
@@ -13911,7 +13912,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "78dc07b9d35b3b57e89413f726c675f6ff5acd75ad4198c809daf74344c33c869e050de65cbae1e78c0cf9eaf4fa14a9f9d58a7fe67c28ce7c098cc4c8863162"
         }
       ],
@@ -13947,7 +13948,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "36dfdae527c22e24e74008f1ddf1e5aa9f214604cbdf3ee44d0673bc8312f6e0807a99c2ca3a5d11ce8cfeccfaf56a8c05d683070f6c17517551a1d1398cc691"
         }
       ],
@@ -13983,7 +13984,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0a2c9e3b1153fc96723799b4cfd3df5f0e1208127a4b2833d43a65d30aa39610c418604fd469ec51510bd29eb78681b57dc8f77c7ca75e2f4d60ee2758e2fea9"
         }
       ],
@@ -14019,7 +14020,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a2399e374a9dfb2d23b3312da18e3caf43deab97703049089423aee90e5fe3595f92cc17b8ab58ae18284e92e7c887079b6e1486ac7ee53aa6d889d2c0b844e9"
         }
       ],
@@ -14055,7 +14056,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2c32733d510410f47ecb8f33f7703411dd325dbf29001c865a8fe4e5861d620a58dbfd84b0eb24b09aeaee5387c6bcab54e9f57a31baa00a7c6a1bce2100fcb3"
         }
       ],
@@ -14091,7 +14092,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e8f41bb05599729f44989130cb97064362daf80316a4fe3a9606dbf17f94fd7b07214c1e603342a5eb8a724e51c4bd8c755162ee4adb6c48b99d7e1987b261ad"
         }
       ],
@@ -14127,7 +14128,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a91de418d3c12e908db73d1ebdb280d18fcc4455f0492753fa94c9bd8a7f6d74dc45e65bbd7d64cc5d08c93735427c6a17b0196ce78184d2fc47999841957f30"
         }
       ],
@@ -14163,7 +14164,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "582b5a6d2eadddcf129290c15256f59233acee5ebac6c19d2a920f66c838c11f81dfebbd500ba6da8752b05f6d9efc60f348786712d6332e294633ac148a90a7"
         }
       ],
@@ -14199,7 +14200,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "80ab4f9057503d4dc392ca2854b8bd2ec8d9c6bb015192296beeda571f8b579a4d8742b33f86657ae776a68f82a27af16ee5c6049e877deafa85d829201a416b"
         }
       ],
@@ -14235,7 +14236,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a7d54e14c88707f65b2404deb5b83ef7d3f1b2c4d5490467cae3d243aee6375fb52813a365a67cdd943396d9f13e12704ac0b79f0563275d0354995eadb1732e"
         }
       ],
@@ -14271,7 +14272,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a9300096b12c97cb383a211063af700ef70c21d40deb0773e688d088ecba61132eca7c5e9ce3743b9a02a4923a96c85ceac720018f2abc9d8e9ffa7e09763418"
         }
       ],
@@ -14307,7 +14308,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "68bf7a00700db568cf2c338baa7871fa7829f7e50aec44c453c549ac3086bec4928bf9862dc598b12e877ab83b96668125ee2ec2b7eab1aee04c415a4a2cc3a1"
         }
       ],
@@ -14343,7 +14344,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "15d5bdaff8d066149ea21b35677b08d72c4540d16f31c9e67ee8f85813144f13ab0322cc693704d5a00c0624e56cc35a5ef04242e562d11ee177cb9d0d23fbba"
         }
       ],
@@ -14379,7 +14380,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c5c787dac9e1b5be4cf658aa0ec984c39ea57b7efa993664117fe311bfd1c4d1727a036e97b78db250973fd1438ff2dcbb45fc284c8c71e3f69eda5a1eb0c454"
         }
       ],
@@ -14415,7 +14416,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "57bfaf404274e99f9ce6d4b27bc4be9c751f239d71a172178c743df5c42d294910aaa3b590efca08951f657b81e3b87f60194385a8761f785d5065e7f227b4a0"
         }
       ],
@@ -14451,7 +14452,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a9c26ef3c436216a89b030f9dbd24a31dc069bf76f2275b81ef427470887f49b62849bf318eb1c0ed1c4df1d6904a794393cac43c91598b9c9da426eef285c18"
         }
       ],
@@ -14487,7 +14488,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6487dc2c90beec4ec50459c3c66f4c3e6b7b0fe0e2772436ea57b089e3bbe407610366b232db094844b4896cea2506dc5514ab4ee7d0a32d0347de311ee7b4a0"
         }
       ],
@@ -14523,7 +14524,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "342ac21e15a69d09257c7e0cb493118d9d9af1cf34a9778c95032fdae569f48489313b79eb649b19dea7da8ab43da3e02a6ed9ea92fd1365252c8842f921cbdf"
         }
       ],
@@ -14559,7 +14560,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d4d342b3abaeadf9156de5c6e12f09153f6dd7d9b8e480a789ff3358b779a0f499e74427c0c7caf87de3bf8d3c7788f0ffb06db6fe5ac52e48887a0b69534779"
         }
       ],
@@ -14595,7 +14596,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3f54338f45d766331d6bbe02eea8959c11bdd1428d6f235400e7904415bc5fadd1b08315e7b81ebd1aa39e410b770b59fd2dbfb90164b09866c2e37cc5284b3f"
         }
       ],
@@ -14631,7 +14632,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "56966b52a53903af5e4325b6739080d63b4b79c0ac37653f6c3e958a5ac50d6ab9fb95081153bb9dacd2dd311c1dfd73b8f60efeca86bd4bd6eb683ce915d9b8"
         }
       ],
@@ -14667,7 +14668,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e7ee47a979ec64f13ae4825948c919b544404597a57a5da85d410ef2b1fcdd54bf8711f9befd6e1eab8f839c19b3cc8c01f76ff7bd4853e91c3d47338bb35505"
         }
       ],
@@ -14703,7 +14704,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b2e0e68cb55083bf2730ad94678e788401be3805be1d03d9ea7fbe4cd0d45fe2f4fae5252f2c27a3124a0e8bb9d599becd30a3ac297436ae89f42e613fdbcafd"
         }
       ],
@@ -14739,7 +14740,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f5985728cfebc37e74375a2fb961db1b19c687f48d278727c4788cd2bc44e15378d70b20f0ff335a7f61bff6ee2b4d113f85af94ecabfd10438a9b72c556e465"
         }
       ],
@@ -14775,7 +14776,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3dd970fe83f137e69776633d474d09542f56545a022d3289bc354b82627ea807df04cc6c57ce65fcbbbbb0dc78cd2ccfca82f67ae226b84c0784e5dd12034565"
         }
       ],
@@ -14811,7 +14812,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "83cf8e9d4fcbdaffb0ca254af83e5f037e09ec41fc8d9f030e5bf085108cc66323ed4081bf188ed6619e37edfa25720a178cdebd4e2444177c955806f6f2de94"
         }
       ],
@@ -14847,7 +14848,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ecf887b4b965e4b767288330d74d08fbcc495d1e605b6430598913ea226f6b46d78ad64a6bf5ccad26dd9a0debd979da89dcfd42e99dd153da32b66517d57db0"
         }
       ],
@@ -14883,7 +14884,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9e89505d9ff82fe6cffd41a591f688ba35fd04ac46c2643d393e263ade72bf2f222b5877c2a4c42428a3cc600d4c20a5f675a3638d63bb2027d8add0d612cb4e"
         }
       ],
@@ -14919,7 +14920,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ad93cd3ca4ce61534410a15aab51ea4e03b0643fb8fd81d2e6e90bcd00b2a648fe3a4631ee2bf4980f759499693cf67cbcc6aedc82068f9425c2bc7ef228929a"
         }
       ],
@@ -14955,7 +14956,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "37136ffe42e0b8203ba778c4f282f668406cac95a001a901a609a02ba9693d657e5ae3a663aaf6ff36c05673fe4fc6d0940d27cc75d2252256d07abbca5683d9"
         }
       ],
@@ -14991,7 +14992,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1eb82cc7ea2baa8ca09e68456ca68713a736f7a27e1d30105e8c4417a80dba944e9a6189468cb37c6ddc700bdea8206bc2bff6cb143905577f1939796a03b04a"
         }
       ],
@@ -15027,7 +15028,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "78faf03dfc409c1fbb8609c4afcbe92b12fd7269e9ec5df6dadf28a9c3ec85b2104210ca8050d6e2d8e1176c2355b75717d3bf9f2bb2dec41677d246a622cfbc"
         }
       ],
@@ -15063,7 +15064,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6346c0473e77961102d4d302012b34fe3f9f681ff3aaddd1f21a6f8357bcfbad59549e142f451d0b87016d77d931c22e86b7e07882d32def9978109abd03ed29"
         }
       ],
@@ -15099,7 +15100,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "fcb2cc5726acd258e302da1888fa9888bf15597cd451d4e1ae6539fa7db40d9bfe6be0a54687af533c3927153e21e879fdcf3bcada13055f46d4588a7cd25d9a"
         }
       ],
@@ -15135,7 +15136,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "efb07a2a56a5078a2c348724f754cd162c4f9183ec4dbb8d12fc3c3fb215fb8bf8ff9c1948144a667c34661c7a623b9ab834f3ef581cf085be7d585c04c8ebe4"
         }
       ],
@@ -15171,7 +15172,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c1a8d670b67ddc608dee4e14c21e024b82f6021f2885cbe43979ef2189a1e18beeaa1a398f700f67daa8ccafa742b1d64a06aeab887c0f71cde4328af384ab1c"
         }
       ],
@@ -15207,7 +15208,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8c2be6b2bfb521448c532cce91172f9d56d7dd9602ea0f530eb0db16e166443abb3c3e326866cb28d40bea4da39c0ad5f218d8c61ee156101907ab3d1c31a964"
         }
       ],
@@ -15243,7 +15244,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
         }
       ],
@@ -15279,7 +15280,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f67b3ca1d47c7bdab7a2d29e1e3dc313cd236582a0eb355e64a13ecd099129716855472e89319e3ba8aeb0384f46821040f54f46f1fe49f061ad3b9de1e733bb"
         }
       ],
@@ -15315,7 +15316,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d6cf82c578c9ef58bb2cd572f27630838ed7578cba9409ce121b0cb522aadd6a663df865f4bb8a953a8a227ff7c94a44f25073f96f934fcf01c72867af4538cb"
         }
       ],
@@ -15351,7 +15352,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "918d40655af645afadfa9895689e20c5a15a45e6551f8d0028da3b5025fa5be744c01a3fda8649cea7ee375a8bab5a0be39a39e9c3da4d710bc2b4e1f05a6082"
         }
       ],
@@ -15387,7 +15388,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "35f9d3c598a8ba3ac302170dd15fac05e85270b1e0b78dc975127382859ba3e709e12c53bdb15de23b8101435f6d526a8be7b51c22610e250eb12bd7a5bab2e1"
         }
       ],
@@ -15423,7 +15424,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "46fc2d19edddecbbd6883417790c3ca796ac65499f5351bf97a59b517787b5aed8d8f108bc14f01fa13611f99850af29c5cc4474499aa26ab2a74bd967b0bedd"
         }
       ],
@@ -15459,7 +15460,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "641628f8a4ccef53fd7ddb76b4dd5640a1b1c74af4549fd4ad5cc100dff1fa02f153c87e8c0e43e0096173ae8f92b364fc88b7c0fe2b719d45dccf7cab15a70d"
         }
       ],
@@ -15495,7 +15496,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7c6c4423bfb0b06f71aef763b2b9662f6d8e3134e21d1c0032ba2211e320abc833a0b0bf3d0afb46c4434932d483f6d9019b45f9354890773aff84482abba2f9"
         }
       ],
@@ -15531,7 +15532,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a9883d28fdb8743e6a91af49e3b774695932d0df9be1f4d4f3d2cdf620e78c1e706a4b220b8f6bbcc0743eb509406a13987e745cf8aa3af0230df6a28c6c5867"
         }
       ],
@@ -15567,7 +15568,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "9d1db72c702f688e9a1ed320e915a8687a5d4780fcf35372764ce2d828b120dca0f53d342a068974923a570b72f8fb3c58bc591eec6c4b406c7968f1480e02fb"
         }
       ],
@@ -15603,7 +15604,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d598d8bd1f6c6e48b00b9fbd4077ada96e47980da91d131aa2ea43d35b761e562757fbf2742db33f02e2c61b0c89e496559b74249460e4b5489343b0d43fd3ac"
         }
       ],
@@ -15639,7 +15640,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e88cc92ee1a2e3e475e2fc1a8031d7f89ad798f56d3e99f899f7c327551d47bfc4766f3b7e5eb28bc98c04856f16d25a35352f8ee821996e21c0b8511bb802d5"
         }
       ],
@@ -15675,7 +15676,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ae9dd2a34eca71d9a629b1af81a37141226bedb1954959394bd12ad45fa9a5b468ef4f9879a0f1930e4377c34f37e183e9b8e7626d95b8fb825e6a6e62f9825d"
         }
       ],
@@ -15711,7 +15712,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e25c875f4654d0064ac23819d489f16406b73cda7211bf2b390f99b2cd517989a13735b443e875cc4e67be78973741da01665a644d738153448ab6f447b2e636"
         }
       ],
@@ -15747,7 +15748,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e36b415702d69da42f5b9cdce076d9ad3b9671c1020997c18bdd850eec2dab16ac1fe25b3c1dff14e29bd66db6d8ae364785b1bb1cf332c4ecc1fce0b52bbae1"
         }
       ],
@@ -15783,7 +15784,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8eea2b7c2988908c3cb53fa9e415d29ba3c98d017fc9c11898acb3511088b7f45a64884bf8fba56d0f58bb6cf51dd3890dda834e5c40d7ec4a0661d726c73303"
         }
       ],
@@ -15819,7 +15820,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "198ac2003c29bbac95e4e02f721910dbb679c3033158010c83934d5a3c8787fe436e8145a9b75bbd8348bd9a2e429c57c9e30fa133a1d2f74f60a95fd19b3075"
         }
       ],
@@ -15855,7 +15856,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827"
         }
       ],
@@ -15891,7 +15892,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "54c6ccc5b0de7a1031a4eb5625795c512e44f225e1e9098df819115f5180452df045a5c4120cc2701d7481341accee36b69348c9af31232371f1f965d4e14fae"
         }
       ],
@@ -15927,7 +15928,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8218262ade68e13972e72106fd4269f2a4ddd0037b5da970e1706d0c428feb9e41ebdf6a304b6b6b55a55de13a588bdd106e3cd49bd1c542cab089eafe2372b3"
         }
       ],
@@ -15963,7 +15964,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c74453a907a5ea0e5263b2e0e99ade326b0ece7707154ee786745690a816b8c4eee4d3740d1e68aee72432a46f69c00df5de70e804674415e5f718430a07cc78"
         }
       ],
@@ -15999,7 +16000,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3004c9759a7cb0ba8397febc2df4266cff3328f2d0355e81219a0882bb1c14343e46cbcafc1c5e0d03a0cb128aa21d32ffc87706a5459c2a90fe077eade8885c"
         }
       ],
@@ -16035,7 +16036,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "1392c35fb5aba7ce4a8a5e5b859bf8ea3f2339e6e82aae4932660cde05467461fcc45a4f59750cb0dae53830ab928c4c11e362fd7648c2e46f6385cdc18309a7"
         }
       ],
@@ -16071,7 +16072,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "907c6bdb366962d766acdd6a0e3aeb5ff675ad1d641bc0f1fa09292b51b87979af5ecc26704d614d6056614ce5ada630d7fc99a7a62e0d8efb62dbdb3747660c"
         }
       ],
@@ -16107,7 +16108,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "efef9d161b5cc77df9dee05aabc0c347836ec417ad0730bb6503a19934089c711de9b4ab5dd884cb30af1b4ed9e3851874b4a1594c97b7933fca1cfc7a471bd4"
         }
       ],
@@ -16143,7 +16144,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3dc072a8dc93ff7f05da40cd8b4d3a1c031125a50bb81ceafc53acc37a9d66f5ff180f56fe36a60da46c9201e3b9b1e27ed5cae6c205c4b364beb5d4c1ca1fe9"
         }
       ],
@@ -16179,7 +16180,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c270f6644fa5f923c2feea12d2f5de13d2f5fb4c2e68ca8a95fcfd00c528dfc26cc8b48159215c1d1d51ae2eb62d9735daf2ebd606f78e5ee2c10860c2901b19"
         }
       ],
@@ -16215,7 +16216,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "88c4b0e62d17b1e327ae1b48cd16fb5e94045dea5af71856c465288c704be37488a50b834248775a9cbaed96c3cd956be842b1bf0542867569765f211152c38b"
         }
       ],
@@ -16251,7 +16252,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6cb186951d50c417329e7d9de589835f83068e566fcb631104344d1cb27c548ea5ebef45522c9314d27422f78e48fd1b7178150cf45c7c6a80d298daa94a5f56"
         }
       ],
@@ -16287,7 +16288,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bd9eeb7de7a166e8bbc10b38dfc25705c9182e420875f1ce5ec6951143324b97c7a35e3cde5d5b31da3410349661c958d3264a14e8a90f2e0a1ee2aceacb2f76"
         }
       ],
@@ -16323,7 +16324,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a5d5157c859c2b490280af37d626ea9190dc2fb23dce58e33aed134059c0f9f890eb2d4262a601ed19133871cee39146320e4ffccbe4ffee13a10ee001800be5"
         }
       ],
@@ -16359,7 +16360,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b811d4dcbddccec232617297f3c7ddac6a2fc5d482a13183459e92617b524712d95331e0e4fffae87b7aba85251eef4466877e8a75e12a8dea420c17513ff2d7"
         }
       ],
@@ -16395,7 +16396,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2dbae624e31449d115c482af75c273402fa74217bc1546504d7432ebe23be6c90d827dcea10d03640f189c56bb829f2daad2f728f7f5926a344790e802979219"
         }
       ],
@@ -16431,7 +16432,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "52381aa6e99695b3219018334fb624739617513e3a17488abbc4865ead1b7303f9773fe1d0f963e9e9c9aa3cf565bab697959aa989eb55bc16396332177178ee"
         }
       ],
@@ -16467,7 +16468,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "51c8dc24e5a49eb36417a3cb5fcdea70733a28781528d915eb663c6b9b980d5bfdc9d19057000730aa877498ded554d6a658c6d1662908386b09d00e607e135a"
         }
       ],
@@ -16503,7 +16504,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a1e56db7b796412f8d6ba17ffd2e242762b655b4654bd0f8de6025332569556a2fcbda3e8df807f0ef5a83300dcda88b8dc940d2863351710ce0fbab85250287"
         }
       ],
@@ -16539,7 +16540,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5a395a84c807982269ab353c6c8072e2ab6c65d53d95195c644dcbbf27a3eade2db8ebafd6f939ece5b7301ae3ea15c1171fe73680bd30f31372be5803b3506e"
         }
       ],
@@ -16575,7 +16576,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3a9677ccffa34f53c8ec8f277a6257e002a6017d3bd199183d5595fc068a4c997eb570931b255d0b56b848bf11510604c24fdfdf8657f144f290debc170aea00"
         }
       ],
@@ -16611,7 +16612,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0ef132e795770c1eee927468fb888e193e5f3f5b2547cc10a2155d9278a064f32932cb5a289416870898040089137525da94e70138a18416274616501c606247"
         }
       ],
@@ -16647,7 +16648,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bb240afe6c794231ee9fcd052c94df69613b26dc1f44c2812e43277bab9d60e9af1f409ac28b556bb4df8181f3027a69867e3e4f0788c7540a3274486e2a6652"
         }
       ],
@@ -16683,7 +16684,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c0ac90450a63274b08a7ad84ad265d1ac8cc256b1aa79a1136284786ee86ec954effd8c807a5327af2feb57b8eaab9e0f23fdcc4a4d6c96530bd24eb8a2673fe"
         }
       ],
@@ -16719,7 +16720,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "0ee46cd6029b06ab0c288665adf7f096e83c30791c9e98ece553e62f53c087e980df45340d3a2d7c3674776514b17a4f98f98c309e96efbdcc680dc9fa56e258"
         }
       ],
@@ -16755,7 +16756,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "637f153d21dcaa416b0a916743dbee4979aabaebf9a1738aa46793e9a1abaf7a3719cf409556ba2417d448e0a76f1186645fbfd28a08ecaacfb944b3b54754e4"
         }
       ],
@@ -16791,7 +16792,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d0c3ff0b1c794b379e675d29fdb648d12e8ca600fecb10218b504e437e23827317b02ab78f5b7ab509d9bbe29d94beddbc94cb4f783dc4df2d975d13aa014c72"
         }
       ],
@@ -16827,7 +16828,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "dd95227e60830906a78de7a3d5fea4ca5fc178ffd569ee4462443d8897d49bf43066f9609d9cf27e5a80b0059851176d79af1592fb30bb61ab0b9ee1dea7df70"
         }
       ],
@@ -16863,7 +16864,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "423563c1d5c8b78d3c308880a825f8a142ac814d84a801b3b363e9926e1a4186e39be644584716e127c5353af8b8c35999ad1ecb87f99602eb901d1a5f440ca3"
         }
       ],
@@ -16899,7 +16900,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "aa9080bd197db2db8e1ef78ab27ec79dc251befe74d6a21a70acd094effe2f0c5cf7ed2adb02f2bf80dfbedf34fc33e7da9a8e06c25d0e2a205c647df8ebf047"
         }
       ],
@@ -16935,7 +16936,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3295043763a876d533c6f29097bd9c505ed14391221ec1af4ac546d226bd73945b5862f6088e02ec4a4f4bc513048a659e5cd988db95e7ac3e16e371cb7b72d9"
         }
       ],
@@ -16971,7 +16972,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "469b00665a56703c0e3d0036d9a087e09d2decbf09980bec0b17ce484c26edc42cdcbb21377e9069393077bd039c13970d61acb30d9e52873c09a4564f45ee9c"
         }
       ],
@@ -17007,7 +17008,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a2dd169d74bd7e076480871e3dee911cd935580f3e9ae3dae9c4a3791dd5f0adbbabd041d6b4c4dd1d69ec7bf4cf567201cf2ce95beff0323259febcd4c02dd3"
         }
       ],
@@ -17043,7 +17044,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "ba7d059a245440daf93c9ab2f643fb738d05e4139fa469584ebc689c30a111907ba7367144da7f6edfb29a2cbdfe7a705f26bd287f7d9c9fc65c522252460615"
         }
       ],
@@ -17079,7 +17080,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "54f8b50a40ef0962c6515213a1cb4d046f8d7476d25f038f8c7267437a5d0745e49da95d9c8efac1290014e1b157665d93338fe5dea0a50e5ce7c5ef0e0851bf"
         }
       ],
@@ -17115,7 +17116,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7dcc17e269ddce92d02814b50d5621180718698b7bbec1cd22f415f965ccbe7a30e5c8233e986ae4269ac8b686b2345d48229914d1adeff19802e5da34e89808"
         }
       ],
@@ -17151,7 +17152,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c1747f758a5ca8a99f5a911d66388a24ec023459dd0f40cc9eb5bf7188d51adb449017d581c2c51e836b963e3b9a339589cf72c8dbbae5a96c805e0d4324dada"
         }
       ],
@@ -17187,7 +17188,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "eb93fb8b3e97e7212bd5cc1c82f4316db230ed493780ecb974876d678ac3bde2ea86b7493fe2e2fc7c7ab722b43446fed860b29de08c2621aaac00c248d93cb1"
         }
       ],
@@ -17223,7 +17224,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a39b123ca12483f0c840d987e37574fee7ab2eba7355e764521f2d18dbda797a5fa6ec2329e9e54a8c7fd8efc14e5654b447be246eece58844cfad3c3e500744"
         }
       ],
@@ -17259,7 +17260,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "15600fcc22076479eb13fe7fc3d30f93490adb98524121f620a85887d3f28d2dd21bff8810cbe5c081db873fa817bc65e7823eb9e665567323cb3752c0b980c0"
         }
       ],
@@ -17295,7 +17296,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "37758cb2ea95eba953df40ab5cd6c48f1e06130968c37bfaaebe2609cbfaa6b9dfc214b4d6b920c857633cd05877d6ebecba57575f849a1d357c79ead86760af"
         }
       ],
@@ -17331,7 +17332,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b74af306af3b9b77d571db870d41612a6cb25fef5ea3a5908d9bdfe7511afccd10efe4f7ef8269d5a522c9497418ac69f0cfce113547483be69323e0bd7f97db"
         }
       ],
@@ -17367,7 +17368,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "35ed988a218df1b9ab989244b935932c9477da787f25d2f5f8f4a2728c2d35bd161699f9f462bcfe57c3eb56d5b7382ecfb6f73c1b7be27c69bff3f0e69a3946"
         }
       ],
@@ -17403,7 +17404,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2db043a9d202e6cf2244e0948cc6d6d5fe5d2504c4141d7e28ef6881bbe56f79e6f67e181dae69e0a4ef14f5af8761ecf2064c06e881d7ff3ea5d7defed0cfba"
         }
       ],
@@ -17439,7 +17440,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2930f2453617f2c5a629702290f1c74b273adc244f11331cb728ca16ea5c0ba3812d74f7c6c3747bd685ee6fa6217bad156a545ee79db68c06ee22cece9d2442"
         }
       ],
@@ -17475,7 +17476,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "740f166cd79bd9aea8433010e796254f9bd0016195f565ceb22dd2b241376dc09d3343f848377edb8cd2fce09a71d46ae4191db118fdab73e0e98c90a31206aa"
         }
       ],
@@ -17511,7 +17512,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "e646990ab6e9e6699bcf9ba50640e46d8d12b0f3a32aa552df95692fdba530f7d29742745ec9bef44be986ff42a08645c2b7bb689a1af78018eac78c28654de5"
         }
       ],
@@ -17547,7 +17548,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "250f38a93b8c8389d5931f206b8035e9ad5ea48f47eae4d70249eac64185fda15f44bc35c42fc1a76e0734b6998474a459ddfef38b7c8979e9d49d2461c64786"
         }
       ],
@@ -17583,7 +17584,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "8696c3cf1518f411705fe51e067c6fdd2875abb1c5c63e3c0d399772136045ae3a94ef2e8f7ff58849f732235461383583d72d22a5c2084467f206198470b995"
         }
       ],
@@ -17619,7 +17620,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a63cb66d8852b2e7f05a52b03dcfa5ddc37bfb0b8994aeaecf461d2443a54036e5ea3a3f6253e2e266fc6a0524542f0117b57c36ecdec8f36a464b00de1ced29"
         }
       ],
@@ -17655,7 +17656,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b7cc289c839d4323a3b4f776564b6506ee908d355392ceaff1b4a2ee4774af656597c4cad4960366d45175b9821ce00ca6191982bccaf8bfaf5cae29c99f2de0"
         }
       ],
@@ -17691,7 +17692,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "a4c653bc8913d5df93146bc33aaa1d39c971d105a49208ba4dda1af200bc7df18002acfda733d36560326dbb071e8103ff3b4cb64bff5686136324a1527f3584"
         }
       ],
@@ -17727,7 +17728,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "3a58cbad0f5241d394a93690c6a2f97447d95ab5c4c72c96b28cd89405856b03d536e0fcde2825eee243d914e434c6e7888620b7c97cd5e08918875017b6af2d"
         }
       ],
@@ -17763,7 +17764,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "04d19b58b7ddd1e50f69b8645d4566d23f2ebaf444c93879a2f45afddca8c3f06a01b649c82fb97d4f88cd03b39802b362a6110084a8461750af778867f3d7aa"
         }
       ],
@@ -17799,7 +17800,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "810a674e092e6c2ea142074871175818348373e49aba339dc9eb1940cbfa2657d079effd329d10867cace96c435af4272f9599753ee8d94975f3b692b7446afb"
         }
       ],
@@ -17835,7 +17836,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "5c73c4c12d2ae936b172f1bce7ef046246e20aec765ed586da691ce3b360d80efb050bbdf83a8838995d493e0780f92e79aeddbca4a3e55817dcfd5de2b5bc4e"
         }
       ],
@@ -17871,7 +17872,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d89027df3f0047aae32bc4a6f28ad10b487f6dc97f0ea2fbb513dd199e08d428dd17e11a30b998c411f25ee28bf38f5eb9c3c586f068c4cb1f95f39bf24c5a79"
         }
       ],
@@ -17907,7 +17908,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "12a862154e9d68e03c9298ce5932f4a25855385de2eceac5cd26221ac10c07c19c5d2f91af36ae004457eb9c4c78d595ab103a1d71f69baf59f4b68a29d8ac7e"
         }
       ],
@@ -17943,7 +17944,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "06d8d753571a35c0857c44cfd8386a49e54f7d10e5d8c4d48ad235d3b444df8ac95e347f8b37d4b51e48a1314e2b55aa8cd2d76db7aa6821ff99000e2e3a5cf2"
         }
       ],
@@ -17979,7 +17980,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b1a139ee7ba9c64eafdc7637e7e8f307061ad2b292cb45d1f094b164fc202ebef2b34201ce11af880d7f4d41892e6495aacf296fd027bc809712e3872e9ad84f"
         }
       ],
@@ -18015,7 +18016,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "04b2374e5d535b73ef97bd25df2ab763ae22f9ac29c17aac181616924a8cb676d782b303fb28fbae15b492e103c7325a6171a3116e6881aa4a34c10a34c8e26c"
         }
       ],
@@ -18051,7 +18052,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6151888f691a98b493c70e8db198e80717d2c2c9f4c9c75eb26738a7e436d5ce733ee675a65f8d7f155dc4fb5d1ef98d54e43a5d2606e0052dcadfc58bb0f5e9"
         }
       ],
@@ -18087,7 +18088,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "bbd3a2da743c4999d35007fab292cb285e53caaa06dcd6dbadde1a8ba4a3a383f6e1bc9c0dec2142ab4d3088386c5a67a47fd30f8aa4e08b805614f41c822aba"
         }
       ],
@@ -18123,7 +18124,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d6bcd60d237434e8b7b69c201ec404c63591a0a506b630a427681945a691b738582dba0ccad388f698fd3d4ef20a0637edabaa75de0ec8ba1f6436e47ae6663c"
         }
       ],
@@ -18159,7 +18160,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7436a85b373d10fd9fa7d152f4f559524caf171638cb54ce57da5c29a28b93ef848bfa9bf7b5c314454fec69d6eceb228bf4f3540049d23ab617ef7f96ad1354"
         }
       ],
@@ -18195,7 +18196,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "78b4e1d2403cb8771ea9eb0fa9213e56f3b50830c958cc2541f07a2ee37a4fcc3a31a0c9f13c66f0feece5c1c3d26885d15f8619366b0d07f13d9415b2eaf7df"
         }
       ],
@@ -18231,7 +18232,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "7c396c23f905131ee02ef6de71cd3fa212c6e747ee810a7caf21f3313b96f6f49ad462745d858a9e1b14c7ba227b71bdf3eaf9e9a4d0214078921b78d91dc9bc"
         }
       ],
@@ -18267,7 +18268,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "c8ca8606ab57c9e3757b74c662f80d803559de3f385b873090e5d0b30821a25e803e065669f7fd9676ef37b3076093a25ecbc63d7b634d8244882f49db0bfd12"
         }
       ],
@@ -18303,7 +18304,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "2ca614d620172575200179fd5118e2bbe3168725171ecbdfa7b99cb989bd75250a2b4fc28edad4c050310fcdbf98259bb4bb068c521a774c08b28778ceb4c011"
         }
       ],
@@ -18339,7 +18340,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "d297c5cde81e0d62472480264cb44fd83c078dd179b3b8e8f6dbb3b5d43102120d09dbd2fb79c620da8f774d00a61a8947fd0b8403544baffeed209bf7c60e7c"
         }
       ],
@@ -18375,7 +18376,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "6b850641a58f1f9f663975189c01b67b09dc412e22e05e374efdc9a0033eb365430264bd36c2bc1a90cc2eb0873e4b054fb8772ba4cea14367da96fb4685f1e2"
         }
       ],
@@ -18411,7 +18412,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "b55a6c256ec376379c0221696c80757b7ab1210b04e8da0f739fde4ddadb6c80b88742d5b16867a1ade0fa6d87725048ba31f3b31678549540f8652e736fcb07"
         }
       ],
@@ -18447,7 +18448,7 @@
       ],
       "hashes": [
         {
-          "alg": "SHA512",
+          "alg": "SHA-512",
           "content": "199b63c66fc9ff84d2c6e2f714d6230a62e4b414e7230feb56629223229e6006699890768a0f556ae082e71b1af3618d29528302aa4e9f7295ccdb74ce6ad4d2"
         }
       ],
