@@ -4,7 +4,7 @@ The workflow `.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml`
 
 ## Required GitHub Actions secrets
 
-Create the GitHub Actions environment `production-backup` and restrict its deployment branches to `main`. Configure required reviewers and prevent self-review when supported by the repository plan. Store the following secrets and non-secret environment variables in that environment before enabling the schedule:
+Create the GitHub Actions environment `production-backup` and restrict its deployment branches to `main`. Configure required reviewers and prevent self-review when supported by the repository plan. Store the following secrets and non-secret environment variables in that environment before enabling the schedule. The scheduled job remains skipped until the explicit opt-in variable is set to `true`:
 
 - `OPSC_BACKUP_DATABASE_URL`: PostgreSQL connection URL for the intended production database. The backup runner enforces PostgreSQL TLS verification (`verify-full`) and uses the system CA trust store.
 - `OPSC_BACKUP_ENCRYPTION_KEY`: base64-encoded 32-byte AES-256-GCM key. Store and escrow it independently of the backup bucket; loss of this key makes the encrypted backups unrecoverable.
@@ -15,6 +15,8 @@ Create the GitHub Actions environment `production-backup` and restrict its deplo
 - `OPSC_BACKUP_B2_S3_ENDPOINT_URL`
 
 Also define these non-secret environment variables in `production-backup`:
+
+- `OPSC_BACKUP_AUTORUN_ENABLED`: set to `true` only after all required secrets, expected source identity values, B2 bucket controls and the environment's deployment protections have been checked. Leaving it unset or any value other than the literal `true` keeps cron runs skipped.
 
 - `OPSC_BACKUP_EXPECTED_HOST`: exact hostname of the intended production PostgreSQL endpoint (not a preview/acceptance endpoint).
 - `OPSC_BACKUP_EXPECTED_DATABASE`: exact production database name.
