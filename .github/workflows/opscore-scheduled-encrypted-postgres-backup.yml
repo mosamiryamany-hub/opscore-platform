@@ -155,9 +155,12 @@ jobs:
             .catch(error => { process.stderr.write((error && error.message || 'BACKUP_REMOTE_DECRYPT_FAILED') + '\n'); process.exitCode = 1; });
           NODE
           pg_restore --list "$RESTORED_FILE" >/dev/null
+          node backend/scripts/verify-encrypted-postgres-backup-restore.js "$RESTORED_FILE" > "$RUNNER_TEMP/restore-drill-result.json"
+          jq -e '.status == "PASS" and .restoreDrill == "PASS" and .productionRpoRto == "NOT_CERTIFIED"' "$RUNNER_TEMP/restore-drill-result.json" >/dev/null
+          RESTORE_DRILL="$(cat "$RUNNER_TEMP/restore-drill-result.json")"
 
           mkdir -p docs/ops/evidence
-          jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg commit "$GITHUB_SHA" --arg bucket "$OPSC_B2_BUCKET" --arg key "$KEY" --arg sha "$LOCAL_SHA" --arg remoteSha "$REMOTE_SHA" --arg until "$ACTUAL_UNTIL" --arg version "$VERSION_ID" --argjson bytes "$LOCAL_BYTES" --argjson head "$HEAD" '{schemaVersion:"opscore.scheduled-encrypted-postgres-backup.v1",status:"PASS",run:$run,attempt:$attempt,sourceCommit:$commit,storage:"Backblaze B2 S3 API",bucket:$bucket,objectKey:$key,bytes:$bytes,sha256:$sha,remoteReadbackSha256:$remoteSha,remoteReadback:"PASS",encryption:"AES-256-GCM",remoteDecrypt:"PASS",pgRestoreList:"PASS",objectVersionId:$version,objectLock:$head,retentionUntil:$until,retentionDays:35,fullRestoreDrill:"NOT_PERFORMED_BY_THIS_WORKFLOW",productionRpoRto:"NOT_CERTIFIED"}' > docs/ops/evidence/scheduled-postgres-backup.json
+          jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg commit "$GITHUB_SHA" --arg bucket "$OPSC_B2_BUCKET" --arg key "$KEY" --arg sha "$LOCAL_SHA" --arg remoteSha "$REMOTE_SHA" --arg until "$ACTUAL_UNTIL" --arg version "$VERSION_ID" --argjson bytes "$LOCAL_BYTES" --argjson head "$HEAD" --argjson restore "$RESTORE_DRILL" '{schemaVersion:"opscore.scheduled-encrypted-postgres-backup.v1",status:"PASS",run:$run,attempt:$attempt,sourceCommit:$commit,storage:"Backblaze B2 S3 API",bucket:$bucket,objectKey:$key,bytes:$bytes,sha256:$sha,remoteReadbackSha256:$remoteSha,remoteReadback:"PASS",encryption:"AES-256-GCM",remoteDecrypt:"PASS",pgRestoreList:"PASS",objectVersionId:$version,objectLock:$head,retentionUntil:$until,retentionDays:35,fullRestoreDrill:$restore.restoreDrill,restoreTarget:$restore.target,restoredTables:$restore.tables,restoredRows:$restore.rows,migrationLedgerRows:$restore.migrationLedgerRows,restoredExtensions:$restore.extensions,restoreSourceObjectVersionId:$version,productionRpoRto:$restore.productionRpoRto}' > docs/ops/evidence/scheduled-postgres-backup.json
           cat docs/ops/evidence/scheduled-postgres-backup.json
 
       - name: Upload non-secret run evidence
