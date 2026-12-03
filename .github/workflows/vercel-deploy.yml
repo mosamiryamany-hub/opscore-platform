@@ -1648,3 +1648,93 @@ jobs:
           if [ -f "$snapshot" ]; then rm -f "$snapshot"; fi
           echo "PRODUCTION_ENV_BASELINE_SNAPSHOT_DISCARDED"
 
+
+  release-sigstore-pr-acceptance:
+    name: keyless-Cosign-PR-signature-acceptance
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Cosign for non-production OIDC acceptance
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+      - name: Sign and verify exact PR commit archive with GitHub OIDC
+        shell: bash
+        env:
+          EXPECTED_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/vercel-deploy.yml@${{ github.ref }}
+          EXPECTED_OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.zip"
+          bundle="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.sigstore.json"
+          git archive --format=zip --output="$archive" "$GITHUB_SHA"
+          test -s "$archive"
+
+          cosign sign-blob --yes "$archive" --bundle "$bundle"
+          test -s "$bundle"
+          cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
+
+          tampered="$RUNNER_TEMP/opscore-pr-source-tampered.zip"
+          cp "$archive" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_TAMPERED_ARCHIVE_ACCEPTED'
+            exit 1
+          fi
+
+          if cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_UNTRUSTED_SIGNER_ACCEPTED'
+            exit 1
+          fi
+
+          bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"
+          [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/opscore-pr-sigstore-evidence"
+          cp "$bundle" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.sigstore.json"
+          node - "$RUNNER_TEMP/opscore-pr-sigstore-evidence/result.json" "$bundle_sha" "$EXPECTED_IDENTITY" "$EXPECTED_OIDC_ISSUER" <<'NODE'
+          const fs = require('node:fs');
+          const [output, bundleSha256, certificateIdentity, oidcIssuer] = process.argv.slice(2);
+          const report = {
+            schemaVersion: 'opscore.release-pr-cosign-acceptance.v1',
+            status: 'PASS',
+            mode: 'NON_PRODUCTION_PR_ONLY',
+            signatureVerificationMethod: 'COSIGN_VERIFY_BLOB',
+            signatureVerificationStatus: 'PASS_CI_VERIFIED',
+            sourceCommit: process.env.GITHUB_SHA,
+            pipelineId: Number(process.env.GITHUB_RUN_ID),
+            certificateIdentity,
+            oidcIssuer,
+            bundleSha256,
+            tamperedArchiveRejected: true,
+            untrustedSignerRejected: true,
+            productionReleasePerformed: false
+          };
+          fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+          NODE
+          echo 'PR_COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS'
+          echo 'PR_COSIGN_TAMPER_REJECTION=PASS'
+          echo 'PR_COSIGN_UNTRUSTED_SIGNER_REJECTION=PASS'
+      - name: Preserve non-production PR Sigstore evidence
+        if: ${{ success() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-pr-cosign-acceptance-${{ github.run_id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/opscore-pr-sigstore-evidence/
+          if-no-files-found: error
+          retention-days: 14
