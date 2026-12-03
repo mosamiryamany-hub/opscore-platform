@@ -65,7 +65,7 @@ test('offline sync scope is bound to normalized server origin and authenticated 
 
 test('sync replay compares the canonical server-origin and tenant scope used at login', () => {
   const syncSource = fs.readFileSync(path.join(__dirname, '../src/sync.js'), 'utf8');
-  assert.match(syncSource, /import \\{ api, apiBase \\} from ['\"]\\.\\/api['\"]/);
-  assert.match(syncSource, /import \\{ createServerScopedSyncScope \\} from ['\"]\\.\\/sync-scope['\"]/);
-  assert.match(syncSource, /function authScope\\(auth\\) \\{\\s*return createServerScopedSyncScope\\(apiBase\\(\\), auth\\?\\.userId, auth\\?\\.organizationId\\);\\s*\\}/);
+  assert.ok(syncSource.includes("import { api, apiBase } from './api';"));
+  assert.ok(syncSource.includes("import { createServerScopedSyncScope } from './sync-scope';"));
+  assert.ok(syncSource.includes('return createServerScopedSyncScope(apiBase(), auth?.userId, auth?.organizationId);'));
 });
