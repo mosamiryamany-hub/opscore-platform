@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const dns = require('node:dns').promises;
 const https = require('node:https');
+const fs = require('node:fs');
+const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const {
   validateWebhookUrl,
@@ -183,4 +185,15 @@ test('pinned HTTPS request rejects a lookup hostname different from the URL host
   } finally {
     https.request = originalRequest;
   }
+});
+
+test('outbound worker validates, resolves, then sends through the pinned HTTPS function', () => {
+  const workerPath = path.resolve(__dirname, '../scripts/postgres-webhook-worker.js');
+  const worker = fs.readFileSync(workerPath, 'utf8');
+  const validateIndex = worker.indexOf('validateWebhookUrl(delivery.endpoint.url)');
+  const resolveIndex = worker.indexOf('resolvePublicWebhookHost(new URL(endpointUrl).hostname)', validateIndex);
+  const sendIndex = worker.indexOf('httpsPostPinned(endpointUrl', resolveIndex);
+  assert.ok(validateIndex >= 0, 'worker must validate the stored webhook URL');
+  assert.ok(resolveIndex > validateIndex, 'worker must resolve only the validated hostname');
+  assert.ok(sendIndex > resolveIndex, 'worker must send only after public DNS resolution and pinning');
 });
