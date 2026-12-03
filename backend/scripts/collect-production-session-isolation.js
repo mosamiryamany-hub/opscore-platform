@@ -279,7 +279,16 @@ async function main() {
       assetBId = requireAssetId(assetB.data && assetB.data.id);
     }
     checks.ownAssetCreate = assetA.status === 201 && assetB.status === 201 && Boolean(assetAId) && Boolean(assetBId) ? 'PASS' : 'FAIL';
-    if (checks.ownAssetCreate !== 'PASS') throw new Error('OWN_TENANT_ASSET_CREATE_PROBE_FAILED');
+    if (checks.ownAssetCreate !== 'PASS') {
+      throw new Error('OWN_TENANT_ASSET_CREATE_PROBE_FAILED:' + JSON.stringify({
+        aStatus: assetA.status,
+        aErrorCode: safeHttpErrorCode(assetA),
+        aCorrelationId: assetA.headers['x-correlation-id'] || null,
+        bStatus: assetB.status,
+        bErrorCode: safeHttpErrorCode(assetB),
+        bCorrelationId: assetB.headers['x-correlation-id'] || null
+      }));
+    }
 
     const listA = await httpJson(httpBase, 'GET', '/api/v1/assets', { token: tokenA });
     const listB = await httpJson(httpBase, 'GET', '/api/v1/assets', { token: tokenB });
@@ -337,8 +346,9 @@ async function main() {
     if (reportStatus !== 'PASS') reportReason = 'ONE_OR_MORE_REQUIRED_HTTP_ISOLATION_PROBES_FAILED';
   } catch (error) {
     reportStatus = 'FAIL';
-    reportReason = String(error && (error.code || error.message) || error).slice(0, 250);
+    reportReason = String(error && (error.code || error.message) || error).slice(0, 1200);
     console.error('production_session_probe_failed', reportReason);
+    console.error('production_session_probe_http_detail', JSON.stringify(probes.filter(p => p && p.status !== 200 && p.status !== 201).slice(-8)));
   } finally {
     try {
       const cleanupSql = [
