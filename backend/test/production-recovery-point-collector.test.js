@@ -89,7 +89,7 @@ test('recovery and PITR evidence are both v2/v4, source-bound, content-bound and
   assert.match(collector, /restoredManifestSha256/);
   assert.match(collector, /sourceManifestSha256: referenceManifest/);
   assert.match(collector, /recoveryManifestSha256: recoveryManifest/);
-  assert.doesNotMatch(collector, /\\brefManifest\\b|\\brecManifest\\b/);
+  assert.doesNotMatch(collector, /\brefManifest\b|\brecManifest\b/);
   assert.match(collector, /evidenceSha256/);
   assert.match(collector, /restoreDurationMs/);
   assert.match(collector, /targetPointAgeAtCompletionMs/);
