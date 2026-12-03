@@ -64,7 +64,8 @@ jobs:
             backend/test/self-hosted-backup-bundle.test.js \
             backend/test/self-hosted-offhost-backup.test.js \
             backend/test/offhost_backup_integrity_negative.test.js \
-            backend/test/offhost_backup_object_key_safety.test.js | tee "$RUNNER_TEMP/opscore-dr-evidence/node-recovery-tests.log"
+            backend/test/offhost_backup_object_key_safety.test.js \
+            backend/test/disaster-recovery-b2-manual-acceptance.test.js | tee "$RUNNER_TEMP/opscore-dr-evidence/node-recovery-tests.log"
       - name: Run Docker volume, paired restore, rollback and real systemd acceptance
         if: github.event_name != 'workflow_dispatch' || inputs.confirm_b2_write != 'I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE'
         run: |
