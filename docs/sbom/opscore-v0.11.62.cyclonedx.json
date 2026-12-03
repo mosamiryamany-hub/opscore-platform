@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:b63f5a06-636b-4ae8-8d1d-f12eec655309",
+  "serialNumber": "urn:uuid:88e52784-a3bc-47d5-b165-6dfb76ddf414",
   "version": 1,
   "metadata": {
     "tools": [
@@ -8678,10 +8678,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/expo-location@58.0.22",
+      "bom-ref": "pkg:npm/expo-location@58.0.23",
       "name": "expo-location",
-      "version": "58.0.22",
-      "purl": "pkg:npm/expo-location@58.0.22",
+      "version": "58.0.23",
+      "purl": "pkg:npm/expo-location@58.0.23",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -8702,13 +8702,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "ae264212363dfff7a713177078a48c36f8c64b600608d1bb67c3496bedc63f9227f99b6b3dd91b9e13e8dc91f0856644d0d13bdb2bf6b7e00a3d66ae7a7ddf90"
+          "content": "b86289920b9fdefda652c98ad86b6fbaf4b1ebef808f5c991c8ad185bc8edb2cfe6f034c28dde52602bcf4143833d6acce419e83c855a560a53f22bc46094046"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo-location/-/expo-location-58.0.22.tgz"
+          "url": "https://registry.npmjs.org/expo-location/-/expo-location-58.0.23.tgz"
         }
       ]
     },
@@ -8894,10 +8894,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/expo-network@58.0.5",
+      "bom-ref": "pkg:npm/expo-network@58.0.6",
       "name": "expo-network",
-      "version": "58.0.5",
-      "purl": "pkg:npm/expo-network@58.0.5",
+      "version": "58.0.6",
+      "purl": "pkg:npm/expo-network@58.0.6",
       "properties": [
         {
           "name": "opscore:source-lockfile",
@@ -8918,13 +8918,13 @@
       "hashes": [
         {
           "alg": "SHA512",
-          "content": "ff41785ac16024af7fc01cd577c6a2fed507a4e44e1b775b238033bbcf4f4199c2eeea219a6effaeec0ae5569306e98f8778413003579f0c3758501a300d6038"
+          "content": "e0a875a20bf17ad0e247d209c07502614a18ee2438baf0d095c3561f7dd4a8581ce045423af8a34e1d4fda7b5d5b36b769ab245e71b3939d74cb2bbb49119599"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo-network/-/expo-network-58.0.5.tgz"
+          "url": "https://registry.npmjs.org/expo-network/-/expo-network-58.0.6.tgz"
         }
       ]
     },
@@ -19708,7 +19708,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/expo-location@58.0.22",
+      "ref": "pkg:npm/expo-location@58.0.23",
       "dependsOn": [
         "pkg:npm/%40expo/image-utils@0.12.7"
       ]
@@ -20400,8 +20400,8 @@
       "ref": "pkg:npm/opscore-mobile@0.1.16",
       "dependsOn": [
         "pkg:npm/expo-image-picker@58.0.10",
-        "pkg:npm/expo-location@58.0.22",
-        "pkg:npm/expo-network@58.0.5",
+        "pkg:npm/expo-location@58.0.23",
+        "pkg:npm/expo-network@58.0.6",
         "pkg:npm/expo-secure-store@58.0.3",
         "pkg:npm/expo-sqlite@58.0.18",
         "pkg:npm/expo@58.1.1",

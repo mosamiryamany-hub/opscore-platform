@@ -94,8 +94,9 @@ test('private repository release workflow uses pinned Cosign keyless signing and
   const workflow = fs.readFileSync(workflowPath, 'utf8');
   assert.ok(workflow.includes('id-token: write'));
   assert.ok(!workflow.includes('attestations: write'));
-  assert.ok(workflow.includes('sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532'));
+  assert.ok(workflow.includes('sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab'));
   assert.ok(workflow.includes("cosign-release: 'v3.1.4'"));
+  assert.ok(workflow.includes('# v4.1.4'));
   assert.ok(workflow.includes('cosign sign-blob --yes'));
   assert.ok(workflow.includes('cosign verify-blob "$RELEASE_ARCHIVE"'));
   assert.ok(workflow.includes('--certificate-identity "$EXPECTED_IDENTITY"'));
