@@ -1,0 +1,18 @@
+{
+  "run": "46947927235",
+  "sha": "a5eedfdc1f181db572d07ccae98e7d6ae2a74541",
+  "object": "_opsc_acceptance/20261202T190849Z-46947927235.bin",
+  "put": "OK",
+  "head": {
+    "len": 4096,
+    "lock": "GOVERNANCE",
+    "until": "2026-12-03T19:08:49+00:00"
+  },
+  "roundtrip": "OK",
+  "listed": [
+    "_opsc_acceptance/20261202T190445Z-46947034467.bin",
+    "_opsc_acceptance/20261202T190849Z-46947927235.bin"
+  ],
+  "cleanup": "GOVERNANCE_BLOCKED_24H",
+  "result": "PASS"
+}
