@@ -111,3 +111,13 @@ test('candidate session principal binding is derived only from the approved sign
   assert.doesNotMatch(collector, /\/api\/v1\/me/);
   assert.doesNotMatch(collector, /\/api\/v1\/assets\/\+ encodeURIComponent\(assetAId\) \+ '\/intelligence'/);
 });
+
+test('production session collector reports the failing write status, error code and correlation ID', () => {
+  const fsInline = require('node:fs');
+  const collector = fsInline.readFileSync(path.join(root, 'scripts', 'collect-production-session-isolation.js'), 'utf8');
+  assert.match(collector, /OWN_TENANT_ASSET_CREATE_PROBE_FAILED:' \+ JSON\.stringify/);
+  assert.match(collector, /aErrorCode: safeHttpErrorCode\(assetA\)/);
+  assert.match(collector, /bErrorCode: safeHttpErrorCode\(assetB\)/);
+  assert.match(collector, /bCorrelationId: assetB\.headers\['x-correlation-id'\]/);
+  assert.match(collector, /slice\(0, 1200\)/);
+});
