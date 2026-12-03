@@ -30,6 +30,11 @@ test('production session write evidence uses work-order HTTP probes (assets/even
   assert.ok(collector.includes("'GET', '/api/v1/work-orders'"));
   assert.match(collector, /crossWrite\.status/);
   assert.match(collector, /checks\.ownWorkOrderCreate = woA\.status === 201 && woB\.status === 201/);
+  assert.match(collector, /function requireWorkOrderId\(value\)/);
+  assert.match(collector, /\^wo_\[A-Za-z0-9_-\]\{1,128\}\$/);
+  assert.match(collector, /PRODUCTION_PROBE_WORK_ORDER_ID_INVALID/);
+  assert.match(collector, /'workOrdersRemaining', \(SELECT count\(\) FROM work_orders WHERE organization_id IN/);
+  assert.match(collector, /Number\(cleanupDetails\.workOrdersRemaining\) === 0/);
   assert.match(collector, /checks\.ownWorkOrderUpdate = ownPatch\.status === 200/);
   assert.match(collector, /checks\.crossTenantWorkOrderReadDenied = isIsolationDenial\(crossRead\.status\)/);
   assert.match(collector, /checks\.crossTenantWriteDenied = isIsolationDenial\(crossWrite\.status\)/);
