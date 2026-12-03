@@ -22,7 +22,7 @@ test('backup runner pins Node 22 and installs PostgreSQL 18 client before any so
   const postgresClient = workflow.indexOf('Install PostgreSQL 18 client');
   const identityProbe = workflow.indexOf('Validate required backup and B2 credentials');
   assert.ok(nodeSetup >= 0 && postgresClient > nodeSetup && identityProbe > postgresClient);
-  assert.match(workflow, /node-version: '22\\.23\\.4'/);
+  assert.ok(workflow.includes("node-version: '22.23.4'"));
   assert.match(workflow, /pg_dump --version/);
   assert.match(workflow, /pg_restore --version/);
 });
