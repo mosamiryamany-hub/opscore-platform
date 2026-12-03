@@ -75,9 +75,18 @@ function waitForPostgres() {
   }
   let logs = '';
   try {
-    logs = spawnSync('docker', ['logs', '--tail', '80', container], {
+    const logResult = spawnSync('docker', ['logs', '--tail', '80', container], {
       encoding: 'utf8', timeout: 15000, windowsHide: true
-    }).stdout || '';
+    });
+    logs = [logResult.stdout, logResult.stderr].filter(Boolean).join(' ');
+  } catch (error) {
+    logs = String(error && error.message || 'DOCKER_LOG_CAPTURE_FAILED');
+  }
+  try {
+    const inspect = spawnSync('docker', [
+      'inspect', '--format', '{{.State.Status}} exit={{.State.ExitCode}} error={{.State.Error}}', container
+    ], { encoding: 'utf8', timeout: 10000, windowsHide: true });
+    logs += ' container_state=' + [inspect.stdout, inspect.stderr].filter(Boolean).join(' ').trim();
   } catch (_) {}
   throw new Error('B2_BACKUP_RESTORE_TARGET_NOT_READY:' + String(logs).replace(/\s+/g, ' ').trim().slice(-800));
 }
@@ -201,8 +210,23 @@ try {
   result = main();
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 } catch (error) {
-  const code = String(error && error.message || 'B2_BACKUP_RESTORE_FAILED').split(':')[0];
-  process.stderr.write(JSON.stringify({ schemaVersion: 'opscore.backup-restore-drill.v1', status: 'FAIL', code }) + '\n');
+  const message = String(error && error.message || 'B2_BACKUP_RESTORE_FAILED');
+  const code = message.split(':')[0];
+  const diagnostics = code === 'B2_BACKUP_RESTORE_TARGET_NOT_READY'
+    ? message.slice(code.length + 1)
+        .replace(/password\s*=\s*\S+/ig, 'password=[REDACTED]')
+        .replace(/(?:POSTGRES_PASSWORD|PGPASSWORD|AWS_SECRET_ACCESS_KEY|OPSC_BACKUP_ENCRYPTION_KEY)\s*[:=]\s*\S+/ig, '$1=[REDACTED]')
+        .replace(/postgres(?:ql)?:\/\/[^:\s/]+:[^@\s/]+@/ig, 'postgres://[REDACTED]@')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(-800)
+    : '';
+  process.stderr.write(JSON.stringify({
+    schemaVersion: 'opscore.backup-restore-drill.v1',
+    status: 'FAIL',
+    code,
+    ...(diagnostics ? { diagnostics } : {})
+  }) + '\n');
   process.exitCode = 1;
 } finally {
   if (containerStarted) {
