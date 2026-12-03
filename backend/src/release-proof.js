@@ -942,6 +942,13 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     && signedTenantRouteCoverage.status === 'PASS'
     && acceptanceVerified
     && productionEvidenceDeploymentBinding.status === 'PASS';
+  const archiveAttestation = readReleaseArchiveAttestation(undefined, proofEnv);
+  const archiveAttestationVerified = archiveAttestation.status === 'PASS'
+    && archiveAttestation.attestationVerified === true
+    && archiveAttestation.hmacVerified === true;
+  const archiveSignatureVerified = archiveAttestationVerified
+    && archiveAttestation.signatureVerified === true;
+
   const releaseVerified = Boolean(
     identity && identity.deploymentSource === 'github-actions-cli' && identity.packageSha256 &&
     identity.packageCommit === sourceCommit &&
@@ -955,18 +962,24 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     isolationCertified &&
     productionEvidenceDeploymentBinding.status === 'PASS' &&
     nativePitr.status === 'PASS' &&
-    apiRouteAcceptance.status === 'PASS_PRODUCTION_FUNCTIONAL_SCOPE'
+    apiRouteAcceptance.status === 'PASS_PRODUCTION_FUNCTIONAL_SCOPE' &&
+    archiveAttestationVerified &&
+    archiveSignatureVerified
   );
 
   const sessionGate = sessionIsolation.status === 'PASS' ? 'PASS_PRODUCTION_PROBE_SCOPE' : (acceptanceVerified ? 'PASS_TEST_SCOPE' : 'NOT_VERIFIED');
   const recoveryGate = recoveryPoint.status === 'PASS' ? 'PASS_PRODUCTION_FULL_DATA_RECOVERY_SCOPE' : (acceptanceVerified ? 'PASS_TEST_SCOPE' : 'NOT_VERIFIED');
-  const archiveAttestation = readReleaseArchiveAttestation(undefined, proofEnv);
   const pitrGate = nativePitr.status === 'PASS'
     ? 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE'
     : 'NOT_VERIFIED';
   const noteParts = [
     'Release evidence is bound to the source commit reported by the running Vercel deployment.'
   ];
+  if (archiveAttestationVerified && archiveSignatureVerified) {
+    noteParts.push('The exact source archive HMAC attestation and same-run Cosign detached-signature verification receipt passed; the HMAC binds the Cosign result, bundle digest, expected workflow identity, and GitHub Actions OIDC issuer.');
+  } else {
+    noteParts.push('Release archive signing is NOT_VERIFIED: production release proof remains blocked until the exact source archive has a valid HMAC attestation and a same-run Cosign verify-blob receipt bound to the approved workflow identity and OIDC issuer.');
+  }
   if (sessionIsolation.status === 'PASS') {
     noteParts.push('Production session probe scope passed for explicit dual-tenant asset creation, reads, event writes, cross-tenant denial, and cleanup. This does not replace the 67-route signed-session coverage gate.');
   } else {
@@ -1039,7 +1052,9 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
       neonPointInTimeRecovery: pitrGate,
       productionIsolationCertification: isolationCertified ? 'CERTIFIED' : 'NOT_CERTIFIED',
       productionEvidenceDeploymentBinding: productionEvidenceDeploymentBinding.status,
-      postgresHttpAcceptance: postgresHttpAcceptance.status
+      postgresHttpAcceptance: postgresHttpAcceptance.status,
+      releaseArchiveAttestation: archiveAttestationVerified ? 'PASS' : 'NOT_VERIFIED',
+      releaseArchiveSignature: archiveSignatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED'
     },
     productionEvidenceDeploymentBinding,
     productionIsolationCertificationScope: 'BEHAVIORAL_PRODUCTION_DEPLOYMENT_EVIDENCE_BOUND_TO_EXACT_PROBE_DEPLOYMENT_ID',
