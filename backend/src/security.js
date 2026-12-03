@@ -243,7 +243,7 @@ function ipv4Private(ip) {
   if (a.length !== 4 || a.some(x => !Number.isInteger(x) || x < 0 || x > 255))
     return true;
   const n = ((a[0] * 256 + a[1]) * 256 + a[2]) * 256 + a[3] >>> 0;
-  return a[0] === 0 || a[0] === 10 || a[0] === 127 || a[0] === 100 && a[1] >= 64 && a[1] <= 127 || a[0] === 169 && a[1] === 254 || a[0] === 172 && a[1] >= 16 && a[1] <= 31 || a[0] === 192 && a[1] === 168 || a[0] === 192 && a[1] === 0 && a[2] === 0 || a[0] === 192 && a[1] === 0 && a[2] === 2 || a[0] === 198 && (a[1] === 18 || a[1] === 19) || a[0] === 198 && a[1] === 51 && a[2] === 100 || a[0] === 203 && a[1] === 0 && a[2] === 113 || n >= 3758096384;
+  return a[0] === 0 || a[0] === 10 || a[0] === 127 || a[0] === 100 && a[1] >= 64 && a[1] <= 127 || a[0] === 169 && a[1] === 254 || a[0] === 172 && a[1] >= 16 && a[1] <= 31 || a[0] === 192 && a[1] === 168 || a[0] === 192 && a[1] === 0 && a[2] === 0 || a[0] === 192 && a[1] === 0 && a[2] === 2 || a[0] === 192 && a[1] === 31 && a[2] === 196 || a[0] === 192 && a[1] === 52 && a[2] === 193 || a[0] === 192 && a[1] === 88 && a[2] === 99 || a[0] === 192 && a[1] === 175 && a[2] === 48 || a[0] === 198 && (a[1] === 18 || a[1] === 19) || a[0] === 198 && a[1] === 51 && a[2] === 100 || a[0] === 203 && a[1] === 0 && a[2] === 113 || n >= 3758096384;
 }
 function ipv6Private(ip) {
   const v = ip.toLowerCase().split('%')[0];
@@ -263,11 +263,25 @@ function ipv6Private(ip) {
   if (left.some(x => !/^[0-9a-f]{1,4}$/i.test(x)) || right.some(x => !/^[0-9a-f]{1,4}$/i.test(x)))
     return true;
   const groups = parts.length === 2 ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : [...left];
-  if (groups.length === 8 && groups.slice(0, 5).every(x => x === '0') && groups[5].toLowerCase() === 'ffff') {
+  if (groups.length !== 8) return true;
+  if (groups.slice(0, 5).every(x => x === '0') && groups[5].toLowerCase() === 'ffff') {
     const a = parseInt(groups[6], 16), b = parseInt(groups[7], 16);
     const mappedIpv4 = `${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`;
     return ipv4Private(mappedIpv4);
   }
+  // IPv4-compatible IPv6 is deprecated and can bypass textual IPv4 filters.
+  if (groups.slice(0, 6).every(x => x === '0')) return true;
+
+  const first = parseInt(groups[0], 16);
+  const second = parseInt(groups[1], 16);
+  // Webhook destinations must be IPv6 global-unicast addresses. Reject
+  // non-global ranges, IETF special-purpose space, documentation space,
+  // 6to4 and other transition prefixes that can encode non-public IPv4 routes.
+  if (first < 0x2000 || first > 0x3fff) return true;
+  if (first === 0x2001 && second <= 0x01ff) return true;
+  if (first === 0x2001 && second === 0x0db8) return true;
+  if (first === 0x2002) return true;
+  if (first === 0x3fff && second <= 0x000f) return true;
   return false;
 }
 function isPrivateAddress(address) {
