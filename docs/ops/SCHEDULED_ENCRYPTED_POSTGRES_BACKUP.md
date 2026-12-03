@@ -4,7 +4,7 @@ The workflow `.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml`
 
 ## Required GitHub Actions secrets
 
-Configure these repository or environment secrets before enabling the schedule:
+Create the GitHub Actions environment `production-backup` and restrict its deployment branches to `main`. Configure required reviewers and prevent self-review when supported by the repository plan. Store the following secrets in that environment before enabling the schedule:
 
 - `OPSC_BACKUP_DATABASE_URL`: PostgreSQL connection URL for the intended production database. The backup runner enforces PostgreSQL TLS verification (`verify-full`) and uses the system CA trust store.
 - `OPSC_BACKUP_ENCRYPTION_KEY`: base64-encoded 32-byte AES-256-GCM key. Store and escrow it independently of the backup bucket; loss of this key makes the encrypted backups unrecoverable.
@@ -21,11 +21,11 @@ The B2 application key must allow bucket inspection, object writes with Governan
 1. PostgreSQL 18 `pg_dump` creates a custom-format database archive.
 2. The existing backup utility encrypts it using AES-256-GCM and verifies a local decrypt plus `pg_restore --list`.
 3. The encrypted object is written to B2 with Governance Object Lock for 35 days.
-4. The workflow verifies object size, lock mode, and retention horizon; downloads the object again; compares SHA-256; decrypts the remote bytes; and runs `pg_restore --list` on the decrypted archive.
+4. The workflow captures the exact returned B2 VersionId, verifies metadata against that version, downloads that same immutable version; compares SHA-256; decrypts the remote bytes; and runs `pg_restore --list` on the decrypted archive.
 5. A non-secret evidence artifact records the object key, digest, retention and verification results. No database URL, encryption key, or B2 credential is written to the artifact.
 
 The workflow does not delete remote objects or versions.
 
 ## Explicit limits
 
-A successful run proves encrypted archive creation, B2 write, retention metadata, remote byte-for-byte readback, decryption, and archive-list readability. It does **not** by itself prove a full database restore, scheduled Neon PITR, application-level recovery, RPO/RTO, or disaster-recovery certification. A separate isolated full-restore drill and owner-approved production qualification remain required. The workflow's evidence deliberately records these limits rather than marking them certified.
+A successful run proves encrypted archive creation, B2 write, exact VersionId retention metadata, remote byte-for-byte readback of that version, decryption, and archive-list readability. It does **not** by itself prove a full database restore, scheduled Neon PITR, application-level recovery, RPO/RTO, or disaster-recovery certification. A separate isolated full-restore drill and owner-approved production qualification remain required. The workflow's evidence deliberately records these limits rather than marking them certified.
