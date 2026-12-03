@@ -563,7 +563,7 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
       hmacVerificationStatus: 'NOT_VERIFIED',
       signatureVerified: false,
       signatureVerificationStatus: 'NOT_VERIFIED',
-      signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+      signatureVerificationReason: 'EVIDENCE_MISSING_OR_INVALID',
       reason: 'EVIDENCE_MISSING_OR_INVALID'
     };
   }
@@ -573,9 +573,22 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
   const packageSha = String(env.OPSC_RELEASE_PACKAGE_SHA256 || '').trim().toLowerCase();
   const keyMaterial = String(env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '').trim();
   const signature = String(evidence.signature || '').trim().toLowerCase();
+  const schemaV1 = evidence.schemaVersion === 'opscore.release-archive-attestation.v1';
+  const schemaV2 = evidence.schemaVersion === 'opscore.release-archive-attestation.v2';
+
+  const sigstore = {
+    verified: evidence.signatureVerified === true,
+    status: String(evidence.signatureVerificationStatus || ''),
+    method: String(evidence.signatureVerificationMethod || ''),
+    bundleSha256: String(evidence.signatureBundleSha256 || '').trim().toLowerCase(),
+    certificateIdentity: String(evidence.signatureCertificateIdentity || '').trim(),
+    oidcIssuer: String(evidence.signatureOidcIssuer || '').trim()
+  };
+  const expectedCertificateIdentity = 'https://github.com/mosamiryamany-hub/opscore-platform/.github/workflows/vercel-deploy.yml@refs/heads/main';
+  const expectedOidcIssuer = 'https://token.actions.githubusercontent.com';
 
   const metadataBound = Boolean(
-    evidence.schemaVersion === 'opscore.release-archive-attestation.v1' &&
+    (schemaV1 || schemaV2) &&
     evidence.status === 'PASS' &&
     evidence.signatureAlgorithm === 'HMAC-SHA256' &&
     expectedCommit &&
@@ -595,16 +608,38 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
     hmacVerificationStatus: 'NOT_VERIFIED',
     signatureVerified: false,
     signatureVerificationStatus: 'NOT_VERIFIED',
-    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    signatureVerificationReason: 'ATTESTATION_METADATA_OR_KEY_INVALID',
     reason: 'ATTESTATION_METADATA_OR_KEY_INVALID'
   };
 
-  const payload = [
-    'opscore.release-archive-attestation.v1',
-    expectedCommit,
-    expectedPipelineId,
-    packageSha
-  ].join('|');
+  let payload;
+  if (schemaV1) {
+    // Backward compatibility: v1 binds only HMAC archive metadata. It cannot
+    // claim detached Sigstore verification.
+    payload = [
+      'opscore.release-archive-attestation.v1',
+      expectedCommit,
+      expectedPipelineId,
+      packageSha
+    ].join('|');
+  } else {
+    // The HMAC covers the CI-produced Cosign verification receipt as well as
+    // the archive identity. A client-supplied boolean cannot upgrade this
+    // receipt because every field is included in the MAC input.
+    payload = [
+      'opscore.release-archive-attestation.v2',
+      expectedCommit,
+      expectedPipelineId,
+      packageSha,
+      sigstore.verified ? 'true' : 'false',
+      sigstore.status,
+      sigstore.method,
+      sigstore.bundleSha256,
+      sigstore.certificateIdentity,
+      sigstore.oidcIssuer
+    ].join('|');
+  }
+
   const expectedSignature = crypto.createHmac('sha256', keyMaterial).update(payload).digest();
   const actualSignature = Buffer.from(signature, 'hex');
   const hmacVerified = actualSignature.length === expectedSignature.length &&
@@ -616,21 +651,38 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
     hmacVerificationStatus: 'NOT_VERIFIED',
     signatureVerified: false,
     signatureVerificationStatus: 'NOT_VERIFIED',
-    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    signatureVerificationReason: 'HMAC_SIGNATURE_INVALID',
     reason: 'HMAC_SIGNATURE_INVALID'
   };
+
+  const signatureVerified = Boolean(
+    schemaV2 &&
+    sigstore.verified &&
+    sigstore.status === 'PASS_CI_VERIFIED' &&
+    sigstore.method === 'COSIGN_VERIFY_BLOB' &&
+    HASH_RE.test(sigstore.bundleSha256) &&
+    sigstore.certificateIdentity === expectedCertificateIdentity &&
+    sigstore.oidcIssuer === expectedOidcIssuer
+  );
 
   return {
     status: 'PASS',
     attestationVerified: true,
     hmacVerified: true,
     hmacVerificationStatus: 'PASS',
-    // This HMAC proves the archive-attestation metadata and its archive digest.
-    // Detached Sigstore verification is a separate operation and is not
-    // implemented by this runtime, so it must never be reported as verified.
-    signatureVerified: false,
-    signatureVerificationStatus: 'NOT_VERIFIED',
-    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    signatureVerified,
+    signatureVerificationStatus: signatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED',
+    signatureVerificationReason: signatureVerified
+      ? null
+      : schemaV1
+        ? 'LEGACY_HMAC_ONLY_NO_COSIGN_RECEIPT'
+        : sigstore.verified
+          ? 'COSIGN_VERIFICATION_RECEIPT_INVALID'
+          : 'COSIGN_VERIFICATION_NOT_ASSERTED',
+    signatureVerificationMethod: signatureVerified ? sigstore.method : null,
+    signatureBundleSha256: signatureVerified ? sigstore.bundleSha256 : null,
+    signatureCertificateIdentity: signatureVerified ? sigstore.certificateIdentity : null,
+    signatureOidcIssuer: signatureVerified ? sigstore.oidcIssuer : null,
     sourceCommit: expectedCommit,
     pipelineId: Number(expectedPipelineId),
     sha256: packageSha,
