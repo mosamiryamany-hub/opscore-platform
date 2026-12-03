@@ -1,7 +1,7 @@
 import { loadAuth, notifyAuthExpired } from './auth';
 import { clientEventId } from './id';
 import * as SecureStore from 'expo-secure-store';
-import { validateServerBaseUrl, parseServerInviteLink } from './server-config';
+import { validateServerBaseUrl, assertServerOriginChangeAllowed, parseServerInviteLink } from './server-config';
 export const MOBILE_VERSION = '0.1.16';
 const SERVER_URL_KEY = 'opscore.mobile.serverurl.v1';
 let runtimeServerUrl = '';
@@ -10,6 +10,13 @@ let runtimeServerUrl = '';
 // link (the payload a QR code encodes). Same fail-closed contract as build time.
 export async function setServerBaseUrl(input) {
   const origin = validateServerBaseUrl(String(input || '').trim().startsWith('opscore://') ? parseServerInviteLink(String(input)) : String(input || ''));
+  let currentOrigin = runtimeServerUrl;
+  if (!currentOrigin) {
+    try { currentOrigin = await SecureStore.getItemAsync(SERVER_URL_KEY); } catch { currentOrigin = ''; }
+  }
+  if (!currentOrigin) currentOrigin = String(process.env.EXPO_PUBLIC_API_BASE_URL || '').trim();
+  const authenticated = await loadAuth();
+  assertServerOriginChangeAllowed(currentOrigin, origin, Boolean(authenticated?.token));
   await SecureStore.setItemAsync(SERVER_URL_KEY, origin, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
   runtimeServerUrl = origin;
   return origin;
