@@ -3,9 +3,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml'), 'utf8');
+const workflowPath = path.join(root, '.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml');
+const restoreScriptPath = path.join(root, 'scripts', 'verify-encrypted-postgres-backup-restore.js');
+const workflow = fs.readFileSync(workflowPath, 'utf8');
+const restoreScript = fs.readFileSync(restoreScriptPath, 'utf8');
 
 test('scheduled PostgreSQL backup runs only from the protected main workflow context', () => {
   assert.match(workflow, /schedule:\s*\n\s+- cron: '40 2 \* \* \*'/);
@@ -45,20 +49,42 @@ test('scheduled backup requires encrypted PostgreSQL and B2 credentials without 
   assert.match(workflow, /BACKUP_DATABASE_ROLE_MUST_BYPASS_RLS/);
 });
 
-test('remote backup is immutable, verified against one B2 object version, decrypted and archive-validated', () => {
+test('remote backup is immutable and verifies the exact B2 version before restoring', () => {
   assert.match(workflow, /get-bucket-versioning/);
   assert.match(workflow, /get-object-lock-configuration/);
   assert.match(workflow, /--object-lock-mode GOVERNANCE/);
   assert.match(workflow, /--object-lock-retain-until-date/);
-  assert.match(workflow, /head-object/);
   assert.match(workflow, /B2_BACKUP_VERSION_ID_MISSING/);
   assert.ok(workflow.includes('--version-id "$VERSION_ID"'));
   assert.match(workflow, /B2_BACKUP_VERSION_ID_MISMATCH/);
-  assert.match(workflow, /get-object/);
   assert.match(workflow, /B2_BACKUP_READBACK_SHA256_MISMATCH/);
   assert.match(workflow, /decryptFile/);
-  assert.match(workflow, /pg_restore --list/);
+  assert.match(workflow, /verify-encrypted-postgres-backup-restore\.js/);
+  assert.match(workflow, /restoreSourceObjectVersionId:\$version/);
   assert.doesNotMatch(workflow, /s3api delete-object/);
-  assert.match(workflow, /fullRestoreDrill:"NOT_PERFORMED_BY_THIS_WORKFLOW"/);
-  assert.match(workflow, /productionRpoRto:"NOT_CERTIFIED"/);
+});
+
+test('exact downloaded B2 archive is fully restored into a disposable PostgreSQL 18 plus PostGIS and pgvector target', () => {
+  execFileSync(process.execPath, ['--check', restoreScriptPath], { stdio: 'pipe' });
+  assert.match(restoreScript, /backend\/docker\/postgres\/Dockerfile/);
+  assert.match(restoreScript, /POSTGRESQL 18/);
+  assert.match(restoreScript, /pg_restore/);
+  assert.match(restoreScript, /--no-owner/);
+  assert.match(restoreScript, /--no-acl/);
+  assert.match(restoreScript, /--exit-on-error/);
+  assert.match(restoreScript, /B2_BACKUP_FULL_RESTORE_FAILED/);
+  assert.match(restoreScript, /schema_migrations/);
+  assert.match(restoreScript, /pgcrypto/);
+  assert.match(restoreScript, /postgis/);
+  assert.match(restoreScript, /vector/);
+  assert.match(restoreScript, /finally/);
+  assert.match(restoreScript, /docker.*rm/);
+  assert.match(restoreScript, /restoreDrill: 'PASS'/);
+  assert.match(restoreScript, /productionRpoRto: 'NOT_CERTIFIED'/);
+});
+
+test('evidence distinguishes an actual disposable restore from production RPO/RTO certification', () => {
+  assert.match(workflow, /fullRestoreDrill:\$restore\.restoreDrill/);
+  assert.match(workflow, /restoreTarget:\$restore\.target/);
+  assert.match(workflow, /productionRpoRto:\$restore\.productionRpoRto/);
 });
