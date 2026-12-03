@@ -19,8 +19,8 @@ test('PostgreSQL 18 live security regression files execute with runtime and owne
   const next = WORKFLOW.indexOf('\n      - name:', start + marker.length);
   const block = WORKFLOW.slice(start, next === -1 ? WORKFLOW.length : next);
 
-  assert.match(block, /OPSCORE_POOL_TEST_DATABASE_URL:\s*\$\{\{\s*env\.OPSC_PG_ACCEPTANCE_URL\s*\}\}/);
-  assert.match(block, /OPSCORE_POOL_TEST_ADMIN_DATABASE_URL:\s*\$\{\{\s*env\.OPSC_PG_ACCEPTANCE_CLEANUP_URL\s*\}\}/);
+  assert.match(block, /export OPSCORE_POOL_TEST_DATABASE_URL="\$\{OPSC_PG_ACCEPTANCE_URL:\?OPSC_PG_ACCEPTANCE_URL_REQUIRED\}"/);
+  assert.match(block, /export OPSCORE_POOL_TEST_ADMIN_DATABASE_URL="\$\{OPSC_PG_ACCEPTANCE_CLEANUP_URL:\?OPSC_PG_ACCEPTANCE_CLEANUP_URL_REQUIRED\}"/);
   assert.match(block, /test -n "\$\{OPSCORE_POOL_TEST_DATABASE_URL:-\}"/);
   assert.match(block, /test -n "\$\{OPSCORE_POOL_TEST_ADMIN_DATABASE_URL:-\}"/);
 
