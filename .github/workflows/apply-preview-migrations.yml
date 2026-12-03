@@ -163,6 +163,7 @@ jobs:
           echo 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'
 
       - name: Bootstrap Neon Preview migration privileges from the dedicated admin connection
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           PGURI="$(cat "$RUNNER_TEMP/bootstrap.uri")"
@@ -251,6 +252,7 @@ jobs:
           echo "PREVIEW_MIGRATION_BOOTSTRAP_PRIVILEGES=PASS"
 
       - name: Clear unintended opscore_app memberships on isolated Preview
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           # Membership was granted to opscore_owner with ADMIN OPTION; neondb_owner

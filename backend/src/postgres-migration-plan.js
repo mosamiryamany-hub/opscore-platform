@@ -3,7 +3,7 @@ const MIGRATION_FILE_PATTERN = /^(\d{3})([a-z]?)_(.+)\.sql$/i;
 const LEGACY_MIGRATION_RENAMES = Object.freeze({
   '044_system_tables_rls.sql': '040_system_tables_rls.sql'
 });
-const FORWARD_REPAIR_079_SHA256 = '01e188d2c354d263de3d98667dd7260714f7f465f58dd1dd16d11b644b1aa0e9';
+const FORWARD_REPAIR_079_SHA256 = '09e707c41ef5b97fc2986b7c366fb926a768c10982ee94e6794462d9e176ed40';
 const LEGACY_CHECKSUM_RECONCILIATIONS = Object.freeze({
   '042_control_plane_tables.sql': Object.freeze({
     ledgerFilename: '042_control_plane_tables.sql',
