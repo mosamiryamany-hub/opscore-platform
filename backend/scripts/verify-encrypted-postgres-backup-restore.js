@@ -215,7 +215,7 @@ try {
   const diagnostics = code === 'B2_BACKUP_RESTORE_TARGET_NOT_READY'
     ? message.slice(code.length + 1)
         .replace(/password\s*=\s*\S+/ig, 'password=[REDACTED]')
-        .replace(/(?:POSTGRES_PASSWORD|PGPASSWORD|AWS_SECRET_ACCESS_KEY|OPSC_BACKUP_ENCRYPTION_KEY)\s*[:=]\s*\S+/ig, '$1=[REDACTED]')
+        .replace(/(POSTGRES_PASSWORD|PGPASSWORD|AWS_SECRET_ACCESS_KEY|OPSC_BACKUP_ENCRYPTION_KEY)\s*[:=]\s*\S+/ig, '$1=[REDACTED]')
         .replace(/postgres(?:ql)?:\/\/[^:\s/]+:[^@\s/]+@/ig, 'postgres://[REDACTED]@')
         .replace(/\s+/g, ' ')
         .trim()
