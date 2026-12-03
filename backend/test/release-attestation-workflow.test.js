@@ -67,6 +67,7 @@ test('Vercel release proof requires same-run Cosign verification and preserves i
   assert.ok(section.includes('TAMPERED_ARCHIVE_ACCEPTED'));
   assert.ok(section.includes('UNTRUSTED_SIGNER_ACCEPTED'));
   assert.ok(section.includes('echo "verified=true" >> "$GITHUB_OUTPUT"'));
+  assert.ok(section.includes("ARCHIVE_COSIGN_VERIFICATION_NOT_PASS"));
   assert.ok(workflow.includes('Preserve exact-run Sigstore bundle evidence'));
   assert.ok(workflow.includes('opscore-vercel-source-signature-${{ github.run_id }}-${{ github.sha }}'));
 });
