@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Network from 'expo-network';
 import {api,apiBase,loadServerBaseUrl,setServerBaseUrl} from './src/api';
 import {saveAuth,loadAuth,clearAuth,setAuthExpiredHandler} from './src/auth';
-import {setLocalScope,getLocalScope,enqueue,failedEvents,getMissionCache,initDb,pendingAll,retryFailed,saveMissionCache,evidenceEnqueue,evidenceSetStatus,evidenceList,getSyncScopeState,getLegacySyncCounts,clearSyncAuthRequired,clearSyncForbidden,markSyncAuthRequired,markSyncForbidden} from './src/db';
+import {setLocalScope,getLocalScope,enqueue,failedEvents,getMissionCache,initDb,pendingAll,retryFailed,saveMissionCache,evidenceEnqueue,evidenceSetStatus,evidenceList,getSyncScopeState,getOtherSyncScopeCounts,clearSyncAuthRequired,clearSyncForbidden,markSyncAuthRequired,markSyncForbidden} from './src/db';
 import {createServerScopedSyncScope} from './src/sync-scope';
 import {clientEventId} from './src/id';
 import {flushQueue} from './src/sync';
@@ -21,7 +21,7 @@ function SyncCenter({online}){
   const[rows,setRows]=useState([]),[failed,setFailed]=useState([]),[conflicts,setConflicts]=useState([]),[conflictError,setConflictError]=useState(''),[busy,setBusy]=useState(false),[scopeState,setScopeState]=useState({state:'ready'}),[legacyCounts,setLegacyCounts]=useState({queued:0,failed:0,evidence:0});
   const legacyTotal=legacyCounts.queued+legacyCounts.failed+legacyCounts.evidence;
   const load=async()=>{
-    const [queued,deadLetters,gate,legacy]=await Promise.all([pendingAll(),failedEvents(),getSyncScopeState(),getLegacySyncCounts()]);
+    const [queued,deadLetters,gate,legacy]=await Promise.all([pendingAll(),failedEvents(),getSyncScopeState(),getOtherSyncScopeCounts(getLocalScope())]);
     setRows(queued);setFailed(deadLetters);setScopeState(gate);setLegacyCounts(legacy);
     try{
       const open=await api.syncConflicts('open');
@@ -59,7 +59,7 @@ function SyncCenter({online}){
   return <ScrollView contentContainerStyle={S.pad}>
     <Text style={S.h1}>Sync Center</Text>
     <Text style={S.sub}>{online?'Online':'Offline'} · {rows.length} pending · {failed.length} failed · {conflicts.length} server conflicts</Text>
-    {legacyTotal>0?<View style={S.card}><Text style={S.cardTitle}>Older offline work needs recovery</Text><Text style={S.error}>{legacyCounts.queued} queued actions · {legacyCounts.failed} failed actions · {legacyCounts.evidence} pending evidence were saved by an older app version without recording their server origin. They are intentionally excluded from automatic sync so they cannot be replayed to the wrong server. Keep this app data intact and recover these records only against the original server after its identity is confirmed.</Text></View>:null}
+    {legacyTotal>0?<View style={S.card}><Text style={S.cardTitle}>Offline work saved under another server or account</Text><Text style={S.error}>{legacyCounts.queued} queued actions · {legacyCounts.failed} failed actions · {legacyCounts.evidence} pending evidence belong to a previous server/account scope or an older app version without a recorded server origin. They remain preserved and are intentionally excluded from the current automatic sync scope. Keep this app data intact and recover these records only after the original server and account are confirmed.</Text></View>:null}
     {scopeState.state==='auth_required'?<View style={S.card}><Text style={S.cardTitle}>Authentication required</Text><Text style={S.body}>Sign in again using the same user and organization. Encrypted queued actions and evidence are preserved and will not replay under a different identity.</Text></View>:null}
     {scopeState.state==='forbidden'?<View style={S.card}><Text style={S.cardTitle}>Access denied — sync paused</Text><Text style={S.body}>The signed-in account lacks permission for at least one queued operation. Ask an organization administrator to restore the required permission, then retry explicitly. Nothing was discarded.</Text><Btn title={busy?'Checking…':'Retry after access is restored'} kind="secondary" disabled={busy||!online} onPress={resumeForbidden}/></View>:null}
     {conflictError?<View style={S.card}><Text style={S.cardTitle}>Server conflict list unavailable</Text><Text style={S.error}>{conflictError}</Text></View>:null}
