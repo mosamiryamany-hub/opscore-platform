@@ -4,7 +4,7 @@ The workflow `.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml`
 
 ## Required GitHub Actions secrets
 
-Create the GitHub Actions environment `production-backup` and restrict its deployment branches to `main`. Configure required reviewers and prevent self-review when supported by the repository plan. Store the following secrets in that environment before enabling the schedule:
+Create the GitHub Actions environment `production-backup` and restrict its deployment branches to `main`. Configure required reviewers and prevent self-review when supported by the repository plan. Store the following secrets and non-secret environment variables in that environment before enabling the schedule:
 
 - `OPSC_BACKUP_DATABASE_URL`: PostgreSQL connection URL for the intended production database. The backup runner enforces PostgreSQL TLS verification (`verify-full`) and uses the system CA trust store.
 - `OPSC_BACKUP_ENCRYPTION_KEY`: base64-encoded 32-byte AES-256-GCM key. Store and escrow it independently of the backup bucket; loss of this key makes the encrypted backups unrecoverable.
@@ -13,6 +13,14 @@ Create the GitHub Actions environment `production-backup` and restrict its deplo
 - `OPSC_BACKUP_B2_REGION`
 - `OPSC_BACKUP_B2_BUCKET_NAME`
 - `OPSC_BACKUP_B2_S3_ENDPOINT_URL`
+
+Also define these non-secret environment variables in `production-backup`:
+
+- `OPSC_BACKUP_EXPECTED_HOST`: exact hostname of the intended production PostgreSQL endpoint (not a preview/acceptance endpoint).
+- `OPSC_BACKUP_EXPECTED_DATABASE`: exact production database name.
+- `OPSC_BACKUP_EXPECTED_ROLE`: exact backup role name. It must be a non-superuser role with `BYPASSRLS` so `pg_dump` cannot silently omit rows hidden by row-level security.
+
+Before any dump, the workflow connects with verified TLS and requires an exact match for the endpoint hostname, database name, role, PostgreSQL 18 major version, non-superuser status and `BYPASSRLS`. Missing or mismatched identity data fails closed.
 
 The B2 application key must allow bucket inspection, object writes with Governance retention, object metadata reads, and object readback. The target bucket must have versioning and Object Lock enabled. The workflow fails closed when any required secret or bucket control is missing.
 
