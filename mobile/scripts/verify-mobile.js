@@ -69,7 +69,7 @@ check('sync center displays backoff queue entries and reports full count',dbSour
 
 check('local database keys SQLCipher before first statement and fails closed without it',dbSource.includes('PRAGMA key')&&dbSource.includes('PRAGMA cipher_version')&&dbSource.includes('LOCAL_DATABASE_SQLCIPHER_UNAVAILABLE')&&!dbSource.includes("dbPromise = SQLite.openDatabaseAsync('opscore-mobile.db')"));
 check('iOS privacy manifest present with declared API access',fs.existsSync(path.join(root,'PrivacyInfo.xcprivacy'))&&fs.readFileSync(path.join(root,'PrivacyInfo.xcprivacy'),'utf8').includes('NSPrivacyAccessedAPIType'));
-const apiImportMatch = app.match(/import\\s*\\{\\s*([^}]+)\\s*\\}\\s*from\\s*['"]\\.\\/src\\/api['"]/);
+const apiImportMatch = app.match(/import\s*\{\s*([^}]+)\s*\}\s*from\s*['"]\.\/src\/api['"]/);
 const apiNamedImports = new Set(apiImportMatch ? apiImportMatch[1].split(',').map(value => value.trim()) : []);
 const serverOriginLoadIndex = app.indexOf('await loadServerBaseUrl()');
 const authRestoreIndex = serverOriginLoadIndex < 0 ? -1 : app.indexOf('const a=await loadAuth()', serverOriginLoadIndex);
