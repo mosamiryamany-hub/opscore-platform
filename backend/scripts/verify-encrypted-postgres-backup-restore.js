@@ -22,7 +22,15 @@ const image = 'opscore-postgres-backup-restore:' + runId;
 const container = 'opscore-postgres-backup-restore-' + runId;
 const password = crypto.randomBytes(32).toString('hex');
 const port = String(20000 + crypto.randomInt(0, 20000));
-const pgEnv = { ...process.env, PGPASSWORD: password };
+const tlsDir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'opscore-restore-tls-'));
+const serverCertificate = path.join(tlsDir, 'postgres-server.crt');
+const serverPrivateKey = path.join(tlsDir, 'postgres-server.key');
+const pgEnv = {
+  ...process.env,
+  PGPASSWORD: password,
+  PGSSLMODE: 'verify-full',
+  PGSSLROOTCERT: serverCertificate
+};
 let imageBuilt = false;
 let containerStarted = false;
 
@@ -92,6 +100,20 @@ function waitForPostgres() {
 }
 
 function main() {
+  fs.mkdirSync(tlsDir, { recursive: true, mode: 0o700 });
+  run('openssl', [
+    'req', '-x509', '-newkey', 'rsa:2048', '-sha256', '-nodes', '-days', '1',
+    '-keyout', serverPrivateKey,
+    '-out', serverCertificate,
+    '-subj', '/CN=localhost',
+    '-addext', 'basicConstraints=critical,CA:TRUE',
+    '-addext', 'keyUsage=critical,digitalSignature,keyEncipherment,keyCertSign',
+    '-addext', 'extendedKeyUsage=serverAuth',
+    '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1'
+  ], { timeout: 60000, code: 'B2_BACKUP_RESTORE_TLS_CERT_GENERATION_FAILED' });
+  fs.chmodSync(serverCertificate, 0o644);
+  fs.chmodSync(serverPrivateKey, 0o600);
+
   run('docker', ['build', '--file', 'backend/docker/postgres/Dockerfile', '--tag', image, 'backend/docker/postgres'], {
     timeout: 15 * 60 * 1000,
     code: 'B2_BACKUP_RESTORE_IMAGE_BUILD_FAILED'
@@ -104,6 +126,8 @@ function main() {
     '--env', 'POSTGRES_USER=postgres',
     '--env', 'POSTGRES_PASSWORD=' + password,
     '--env', 'POSTGRES_DB=postgres',
+    '--mount', 'type=bind,src=' + serverCertificate + ',dst=/run/secrets/postgres-server.crt,readonly',
+    '--mount', 'type=bind,src=' + serverPrivateKey + ',dst=/run/secrets/postgres-server.key,readonly',
     image
   ], { timeout: 60000, code: 'B2_BACKUP_RESTORE_CONTAINER_START_FAILED' });
   containerStarted = true;
@@ -235,4 +259,5 @@ try {
   if (imageBuilt) {
     spawnSync('docker', ['image', 'rm', image], { encoding: 'utf8', timeout: 60000, windowsHide: true });
   }
+  fs.rmSync(tlsDir, { recursive: true, force: true });
 }
