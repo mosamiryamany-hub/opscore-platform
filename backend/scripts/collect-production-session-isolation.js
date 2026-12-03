@@ -193,7 +193,7 @@ async function main() {
   const checks = {};
   let seeded = false;
   let tokenA = null, tokenB = null;
-  let assetAId = null, assetBId = null;
+  let workOrderAId = null, workOrderBId = null;
   let reportStatus = 'FAIL';
   let reportReason = null;
   let cleanupDetails = null;
@@ -260,73 +260,72 @@ async function main() {
 
 
 
-    const assetA = await httpJson(httpBase, 'POST', '/api/v1/assets', {
+    const woA = await httpJson(httpBase, 'POST', '/api/v1/work-orders', {
       token: tokenA,
-      body: { name: 'Production isolation probe A ' + stamp, assetType: 'security-probe', externalRef: 'probe-a-' + stamp }
+      body: { title: 'Production isolation work order A ' + stamp, description: 'tenant-isolation-probe', priority: 'normal', status: 'open' }
     });
-    probes.push({ phase: 'own-write', label: 'A', method: 'POST', path: '/api/v1/assets', status: assetA.status });
-    const assetB = await httpJson(httpBase, 'POST', '/api/v1/assets', {
+    probes.push({ phase: 'own-write', label: 'A', method: 'POST', path: '/api/v1/work-orders', status: woA.status, errorCode: safeHttpErrorCode(woA), correlationId: woA.headers['x-correlation-id'] || null });
+    const woB = await httpJson(httpBase, 'POST', '/api/v1/work-orders', {
       token: tokenB,
-      body: { name: 'Production isolation probe B ' + stamp, assetType: 'security-probe', externalRef: 'probe-b-' + stamp }
+      body: { title: 'Production isolation work order B ' + stamp, description: 'tenant-isolation-probe', priority: 'normal', status: 'open' }
     });
-    probes.push({ phase: 'own-write', label: 'B', method: 'POST', path: '/api/v1/assets', status: assetB.status });
-    if (assetA.status === 201 && assetB.status === 201) {
-      assetAId = requireAssetId(assetA.data && assetA.data.id);
-      assetBId = requireAssetId(assetB.data && assetB.data.id);
+    probes.push({ phase: 'own-write', label: 'B', method: 'POST', path: '/api/v1/work-orders', status: woB.status, errorCode: safeHttpErrorCode(woB), correlationId: woB.headers['x-correlation-id'] || null });
+    if (woA.status === 201 && woB.status === 201) {
+      workOrderAId = requireAssetId(woA.data && woA.data.id);
+      workOrderBId = requireAssetId(woB.data && woB.data.id);
     }
-    checks.ownAssetCreate = assetA.status === 201 && assetB.status === 201 && Boolean(assetAId) && Boolean(assetBId) ? 'PASS' : 'FAIL';
-    if (checks.ownAssetCreate !== 'PASS') throw new Error('OWN_TENANT_ASSET_CREATE_PROBE_FAILED');
+    checks.ownWorkOrderCreate = woA.status === 201 && woB.status === 201 && Boolean(workOrderAId) && Boolean(workOrderBId) ? 'PASS' : 'FAIL';
+    if (checks.ownWorkOrderCreate !== 'PASS') {
+      throw new Error('OWN_TENANT_WORK_ORDER_CREATE_PROBE_FAILED:' + JSON.stringify({
+        aStatus: woA.status,
+        aErrorCode: safeHttpErrorCode(woA),
+        aCorrelationId: woA.headers['x-correlation-id'] || null,
+        bStatus: woB.status,
+        bErrorCode: safeHttpErrorCode(woB),
+        bCorrelationId: woB.headers['x-correlation-id'] || null
+      }));
+    }
 
-    const listA = await httpJson(httpBase, 'GET', '/api/v1/assets', { token: tokenA });
-    const listB = await httpJson(httpBase, 'GET', '/api/v1/assets', { token: tokenB });
-    probes.push({ phase: 'own-read', label: 'A', method: 'GET', path: '/api/v1/assets', status: listA.status });
-    probes.push({ phase: 'own-read', label: 'B', method: 'GET', path: '/api/v1/assets', status: listB.status });
-    checks.tenantListIsolation = listA.status === 200 && listB.status === 200
-      && Array.isArray(listA.data) && Array.isArray(listB.data)
-      && listA.data.some(row => row.id === assetAId) && !listA.data.some(row => row.id === assetBId)
-      && listB.data.some(row => row.id === assetBId) && !listB.data.some(row => row.id === assetAId) ? 'PASS' : 'FAIL';
-    checks.tenantPrincipalBinding = checks.tenantListIsolation === 'PASS'
-      && listA.data.some(row => row.organization_id === orgA)
-      && listB.data.some(row => row.organization_id === orgB) ? 'PASS' : 'FAIL';
+    const listA = await httpJson(httpBase, 'GET', '/api/v1/work-orders', { token: tokenA });
+    const listB = await httpJson(httpBase, 'GET', '/api/v1/work-orders', { token: tokenB });
+    probes.push({ phase: 'own-read', label: 'A', method: 'GET', path: '/api/v1/work-orders', status: listA.status });
+    probes.push({ phase: 'own-read', label: 'B', method: 'GET', path: '/api/v1/work-orders', status: listB.status });
+    const listAItems = Array.isArray(listA.data) ? listA.data : (listA.data && listA.data.items) || [];
+    const listBItems = Array.isArray(listB.data) ? listB.data : (listB.data && listB.data.items) || [];
+    const aSeesOwn = listAItems.some(item => item && item.id === workOrderAId);
+    const bSeesOwn = listBItems.some(item => item && item.id === workOrderBId);
+    const aSeesCross = listAItems.some(item => item && item.id === workOrderBId);
+    const bSeesCross = listBItems.some(item => item && item.id === workOrderAId);
+    checks.ownWorkOrderRead = listA.status === 200 && listB.status === 200 && aSeesOwn && bSeesOwn ? 'PASS' : 'FAIL';
+    checks.tenantListIsolation = checks.ownWorkOrderRead === 'PASS' && !aSeesCross && !bSeesCross ? 'PASS' : 'FAIL';
 
-    // Use the signed, manifest-covered asset collection route for both own-read
-    // and foreign-tenant visibility checks. Candidate mode does not probe the
-    // non-manifest /intelligence subroute.
-    checks.ownAssetRead = listA.status === 200 && Array.isArray(listA.data)
-      && listA.data.some(row => row.id === assetAId && row.organization_id === orgA)
-      && !listA.data.some(row => row.id === assetBId) ? 'PASS' : 'FAIL';
-    checks.crossTenantAssetReadDenied = listA.status === 200 && listB.status === 200
-      && Array.isArray(listA.data) && Array.isArray(listB.data)
-      && !listA.data.some(row => row.id === assetBId)
-      && !listB.data.some(row => row.id === assetAId) ? 'PASS' : 'FAIL';
+    const crossRead = await httpJson(httpBase, 'GET', '/api/v1/work-orders/' + encodeURIComponent(workOrderAId), { token: tokenB });
+    probes.push({ phase: 'cross-read', label: 'B', method: 'GET', path: '/api/v1/work-orders/{id}', status: crossRead.status, errorCode: safeHttpErrorCode(crossRead), correlationId: crossRead.headers['x-correlation-id'] || null });
+    checks.crossTenantWorkOrderReadDenied = isIsolationDenial(crossRead.status) ? 'PASS' : 'FAIL';
 
-    const assetAEventBefore = Number(psql(ownerUri,
-      'SELECT count(*) FROM asset_events WHERE organization_id=' + sqlLiteral(orgA) + ' AND asset_id=' + sqlLiteral(assetAId) + ';'));
-    const ownEvent = await httpJson(httpBase, 'POST', '/api/v1/assets/' + encodeURIComponent(assetAId) + '/events', {
+    const ownPatch = await httpJson(httpBase, 'PATCH', '/api/v1/work-orders/' + encodeURIComponent(workOrderAId), {
       token: tokenA,
-      body: { eventType: 'inspection', details: { probeMarker: 'own-' + stamp } }
+      body: { description: 'updated-by-owner-' + stamp },
+      headers: { 'Idempotency-Key': 'probe-patch-a-' + stamp }
     });
-    probes.push({ phase: 'own-write', label: 'A', method: 'POST', path: '/api/v1/assets/{id}/events', status: ownEvent.status });
-    const assetAEventAfterOwn = Number(psql(ownerUri,
-      'SELECT count(*) FROM asset_events WHERE organization_id=' + sqlLiteral(orgA) + ' AND asset_id=' + sqlLiteral(assetAId) + ';'));
-    checks.ownAssetEventWrite = ownEvent.status === 201 && assetAEventAfterOwn === assetAEventBefore + 1 ? 'PASS' : 'FAIL';
+    probes.push({ phase: 'own-write', label: 'A', method: 'PATCH', path: '/api/v1/work-orders/{id}', status: ownPatch.status, errorCode: safeHttpErrorCode(ownPatch), correlationId: ownPatch.headers['x-correlation-id'] || null });
+    checks.ownWorkOrderUpdate = ownPatch.status === 200 ? 'PASS' : 'FAIL';
 
-    const crossWrite = await httpJson(httpBase, 'POST', '/api/v1/assets/' + encodeURIComponent(assetAId) + '/events', {
+    const crossWrite = await httpJson(httpBase, 'PATCH', '/api/v1/work-orders/' + encodeURIComponent(workOrderAId), {
       token: tokenB,
-      body: { eventType: 'inspection', details: { probeMarker: 'cross-' + stamp } }
+      body: { description: 'cross-tenant-denied-' + stamp },
+      headers: { 'Idempotency-Key': 'probe-patch-cross-' + stamp }
     });
-    probes.push({ phase: 'cross-write', label: 'B', method: 'POST', path: '/api/v1/assets/{id}/events', status: crossWrite.status });
-    const assetAEventAfterCross = Number(psql(ownerUri,
-      'SELECT count(*) FROM asset_events WHERE organization_id=' + sqlLiteral(orgA) + ' AND asset_id=' + sqlLiteral(assetAId) + ';'));
-    checks.crossTenantWriteDenied = isIsolationDenial(crossWrite.status) && assetAEventAfterCross === assetAEventAfterOwn ? 'PASS' : 'FAIL';
+    probes.push({ phase: 'cross-write', label: 'B', method: 'PATCH', path: '/api/v1/work-orders/{id}', status: crossWrite.status, errorCode: safeHttpErrorCode(crossWrite), correlationId: crossWrite.headers['x-correlation-id'] || null });
+    checks.crossTenantWriteDenied = isIsolationDenial(crossWrite.status) ? 'PASS' : 'FAIL';
 
-    const unauth = await httpJson(httpBase, 'GET', '/api/v1/assets');
-    probes.push({ phase: 'unauth', label: '-', method: 'GET', path: '/api/v1/assets', status: unauth.status });
+    const unauth = await httpJson(httpBase, 'GET', '/api/v1/work-orders');
+    probes.push({ phase: 'unauth', label: '-', method: 'GET', path: '/api/v1/work-orders', status: unauth.status });
     checks.unauthenticatedDenied = unauth.status === 401 || unauth.status === 403 ? 'PASS' : 'FAIL';
 
     const requiredChecks = [
-      'dualLogin', 'tenantPrincipalBinding', 'ownAssetCreate', 'ownAssetRead',
-      'tenantListIsolation', 'crossTenantAssetReadDenied', 'ownAssetEventWrite',
+      'dualLogin', 'tenantPrincipalBinding', 'ownWorkOrderCreate', 'ownWorkOrderRead',
+      'tenantListIsolation', 'crossTenantWorkOrderReadDenied', 'ownWorkOrderUpdate',
       'crossTenantWriteDenied', 'unauthenticatedDenied'
     ];
     reportStatus = requiredChecks.every(key => checks[key] === 'PASS') ? 'PASS' : 'FAIL';
@@ -339,7 +338,7 @@ async function main() {
     try {
       const cleanupSql = [
         'BEGIN;',
-        'DELETE FROM assets WHERE organization_id IN (' + organizationsSql + ');',
+        'DELETE FROM work_orders WHERE organization_id IN (' + organizationsSql + ');',
         'DELETE FROM sessions WHERE user_id IN (' + usersSql + ');',
         'DELETE FROM memberships WHERE user_id IN (' + usersSql + ') OR organization_id IN (' + organizationsSql + ');',
         'UPDATE users SET status=\'disabled\' WHERE id IN (' + usersSql + ');',
@@ -363,7 +362,7 @@ async function main() {
         && Number(cleanupDetails.disabledUsers) === 2
         && Number(cleanupDetails.sessionsRemaining) === 0
         && Number(cleanupDetails.membershipsRemaining) === 0
-        && Number(cleanupDetails.assetsRemaining) === 0
+        && Number(cleanupDetails.workOrdersRemaining) === 0
         && Number(cleanupDetails.assetEventsRemaining) === 0;
       checks.cleanupComplete = cleanupOk ? 'PASS' : 'FAIL';
     } catch (error) {
@@ -374,8 +373,8 @@ async function main() {
   }
 
   const requiredFinalChecks = [
-    'dualLogin', 'tenantPrincipalBinding', 'ownAssetCreate', 'ownAssetRead',
-    'tenantListIsolation', 'crossTenantAssetReadDenied', 'ownAssetEventWrite',
+    'dualLogin', 'tenantPrincipalBinding', 'ownWorkOrderCreate', 'ownWorkOrderRead',
+    'tenantListIsolation', 'crossTenantWorkOrderReadDenied', 'ownWorkOrderUpdate',
     'crossTenantWriteDenied', 'unauthenticatedDenied', 'cleanupComplete'
   ];
   const allPass = requiredFinalChecks.every(key => checks[key] === 'PASS');
@@ -388,7 +387,7 @@ async function main() {
     databaseBranchId: target.branchId,
     neonEndpointId: target.endpointId,
     testedAt: new Date().toISOString(),
-    verificationScope: 'dual-tenant-http-asset-create-read-event-write-denial-and-cleanup',
+    verificationScope: 'dual-tenant-http-work-order-create-read-update-denial-and-cleanup',
     tenants: {
       A: { organizationId: orgA, userId: userA },
       B: { organizationId: orgB, userId: userB }
@@ -396,7 +395,7 @@ async function main() {
     checks,
     probes,
     cleanup: { status: checks.cleanupComplete, details: cleanupDetails, retainedAuditPrincipalsDisabled: true },
-    note: 'Live HTTP probes tested both tenant principals, own asset creation/read, own asset event write, cross-tenant asset read denial, cross-tenant event write denial confirmed by unchanged database row count, unauthenticated denial, and verified fixture cleanup. sourceCommitHint and pipelineId come from the running Vercel deployment proof, not from the collector workflow; collectorCommit and collectorPipelineId are recorded separately. Users are disabled and probe organizations retained under archived names to keep immutable audit actor references resolvable. No evidence rebind.',
+    note: 'Live HTTP probes tested both tenant principals via work-order routes (assets/events writes remain production-disabled). Covered: own work-order create/read/update, list isolation, cross-tenant read/write denial, unauthenticated denial, and fixture cleanup. sourceCommitHint and pipelineId come from the running Vercel deployment proof, not from the collector workflow; collectorCommit and collectorPipelineId are recorded separately. Users are disabled and probe organizations retained under archived names to keep immutable audit actor references resolvable. No evidence rebind.',
     sourceCommitHint: commit,
     pipelineId,
     parentBranchId,

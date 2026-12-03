@@ -1169,6 +1169,12 @@ function runSignedWorkOrderWrite(req, res, c, writer, responder) {
     return json(res, 401, { error: { code: 'SIGNED_TENANT_SESSION_REQUIRED' } }, { 'cache-control': 'no-store' });
   }
   if (store._txDepth !== 0) {
+    warn('signed_tenant_transaction_state_invalid', {
+      transactionDepth: Number.isSafeInteger(store._txDepth) ? store._txDepth : null,
+      method: String(req && req.method || '').trim().toUpperCase(),
+      path: String(req && req.url || '/').split('?')[0].slice(0, 160),
+      correlationId: res.getHeader('x-correlation-id') || null
+    });
     return json(res, 503, { error: { code: 'SIGNED_TENANT_TRANSACTION_STATE_INVALID' } }, { 'cache-control': 'no-store' });
   }
   let transactionOpen = false;

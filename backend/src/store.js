@@ -212,21 +212,21 @@ class Store {
     if (outerTx)
       this.db.exec('BEGIN IMMEDIATE');
     this._txDepth++;
-    const envelopeId = id('op');
-    const startedAt = now();
-    const resourceId = payload && typeof payload === 'object'
-      ? (payload.workOrderId || payload.invoiceId || payload.customerId || payload.assetId || payload.id || null)
-      : null;
-    const resourceType = payload && typeof payload === 'object'
-      ? (payload.workOrderId ? 'work_order' : payload.invoiceId ? 'invoice' : payload.customerId ? 'customer' : payload.assetId ? 'asset' : null)
-      : null;
-    const envelope = makeEnvelope({
-      id: envelopeId, organizationId: ctx.organizationId, actorUserId: ctx.userId, role: ctx.role,
-      source: ctx.source || 'api', correlationId: ctx.correlationId, causationId: ctx.causationId,
-      idempotencyKey: key, operation, resourceType, resourceId, requestHashSha256: payloadHash,
-      startedAt
-    });
     try {
+      const envelopeId = id('op');
+      const startedAt = now();
+      const resourceId = payload && typeof payload === 'object'
+        ? (payload.workOrderId || payload.invoiceId || payload.customerId || payload.assetId || payload.id || null)
+        : null;
+      const resourceType = payload && typeof payload === 'object'
+        ? (payload.workOrderId ? 'work_order' : payload.invoiceId ? 'invoice' : payload.customerId ? 'customer' : payload.assetId ? 'asset' : null)
+        : null;
+      const envelope = makeEnvelope({
+        id: envelopeId, organizationId: ctx.organizationId, actorUserId: ctx.userId, role: ctx.role,
+        source: ctx.source || 'api', correlationId: ctx.correlationId, causationId: ctx.causationId,
+        idempotencyKey: key, operation, resourceType, resourceId, requestHashSha256: payloadHash,
+        startedAt
+      });
       const prior = this.db.prepare('SELECT * FROM idempotency_records WHERE organization_id=? AND actor_user_id=? AND operation=? AND idempotency_key=?').get(ctx.organizationId, ctx.userId, operation, key);
       if (prior) {
         if (prior.request_hash !== payloadHash)
