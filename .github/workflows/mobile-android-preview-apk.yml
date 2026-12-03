@@ -69,6 +69,34 @@ jobs:
           }
           console.log('FOOJAY_PLUGIN_REPOSITORY_ORDER=PASS');
           NODE
+      - name: Preinstall pinned Android NDK with corrupt-archive recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager_bin="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)"
+          test -n "$sdkmanager_bin" && test -x "$sdkmanager_bin"
+          ndk_package='ndk;27.1.12297006'
+          installed=1
+          for attempt in 1 2 3 4; do
+            echo "ANDROID_NDK_INSTALL_ATTEMPT=$attempt"
+            if "$sdkmanager_bin" --install "$ndk_package" --channel=0 --verbose; then
+              installed=0
+              break
+            fi
+            # sdkmanager can leave a truncated SDK archive in its temporary
+            # download/cache directories. Remove only ephemeral installer
+            # material on this disposable runner; never remove installed SDKs.
+            rm -rf "$ANDROID_SDK_ROOT/temp/"* "$HOME/.android/cache/"* 2>/dev/null || true
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((10 * (2 ** (attempt - 1))))
+              echo "ANDROID_NDK_INSTALL_RETRY_AFTER_SECONDS=$delay"
+              sleep "$delay"
+            fi
+          done
+          test "$installed" -eq 0 || { echo 'ANDROID_NDK_INSTALL_FAILED_AFTER_RETRIES'; exit 1; }
+          test -d "$ANDROID_SDK_ROOT/ndk/27.1.12297006"
+          test -x "$ANDROID_SDK_ROOT/ndk/27.1.12297006/ndk-build"
+          echo 'ANDROID_NDK_INSTALL=PASS'
       - name: Build standalone preview APK with packaged JavaScript bundle
         working-directory: mobile/android
         shell: bash
@@ -82,7 +110,7 @@ jobs:
               gradle_status=0
               break
             fi
-            if ! grep -Eiq 'HTTP 429|status code 429|Received status code 429|HTTP 5[0-9][0-9]|timed out|Connection reset|Could not GET' "$log"; then
+            if ! grep -Eiq 'HTTP 429|status code 429|Received status code 429|HTTP 5[0-9][0-9]|timed out|Connection reset|Could not GET|Archive is not a ZIP archive|Error reading Zip content' "$log"; then
               echo 'GRADLE_PREVIEW_NON_TRANSIENT_FAILURE'
               exit 1
             fi
