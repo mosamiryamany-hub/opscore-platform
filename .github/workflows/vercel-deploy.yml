@@ -1088,7 +1088,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opscore-vercel-source-signature-${{ github.run_id }}-${{ github.sha }}
-          path: ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
+          path: |
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
           if-no-files-found: error
           retention-days: 30
 
@@ -1704,12 +1706,15 @@ jobs:
           fi
 
           bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"
+          archive_sha="$(sha256sum "$archive" | awk '{print $1}')"
           [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$archive_sha" =~ ^[a-f0-9]{64}$ ]]
           mkdir -p "$RUNNER_TEMP/opscore-pr-sigstore-evidence"
+          cp "$archive" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.zip"
           cp "$bundle" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.sigstore.json"
-          node - "$RUNNER_TEMP/opscore-pr-sigstore-evidence/result.json" "$bundle_sha" "$EXPECTED_IDENTITY" "$EXPECTED_OIDC_ISSUER" <<'NODE'
+          node - "$RUNNER_TEMP/opscore-pr-sigstore-evidence/result.json" "$bundle_sha" "$EXPECTED_IDENTITY" "$EXPECTED_OIDC_ISSUER" "$archive_sha" <<'NODE'
           const fs = require('node:fs');
-          const [output, bundleSha256, certificateIdentity, oidcIssuer] = process.argv.slice(2);
+          const [output, bundleSha256, certificateIdentity, oidcIssuer, archiveSha256] = process.argv.slice(2);
           const report = {
             schemaVersion: 'opscore.release-pr-cosign-acceptance.v1',
             status: 'PASS',
@@ -1718,9 +1723,12 @@ jobs:
             signatureVerificationStatus: 'PASS_CI_VERIFIED',
             sourceCommit: process.env.GITHUB_SHA,
             pipelineId: Number(process.env.GITHUB_RUN_ID),
+            archiveFile: 'source.zip',
+            archiveSha256,
+            bundleFile: 'source.sigstore.json',
+            bundleSha256,
             certificateIdentity,
             oidcIssuer,
-            bundleSha256,
             tamperedArchiveRejected: true,
             untrustedSignerRejected: true,
             productionReleasePerformed: false
