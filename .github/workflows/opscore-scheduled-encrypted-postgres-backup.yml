@@ -67,8 +67,16 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client-18
+          # The pgdg install does not move the alternatives pointers, so plain
+          # pg_dump/pg_restore can still resolve to the Ubuntu default (16) while
+          # the PG18 server emits archive header 1.16 that only pg_restore 18 reads.
+          sudo update-alternatives --install /usr/bin/pg_dump pg_dump /usr/lib/postgresql/18/bin/pg_dump 100 >/dev/null
+          sudo update-alternatives --install /usr/bin/pg_restore pg_restore /usr/lib/postgresql/18/bin/pg_restore 100 >/dev/null
+          hash -r
           pg_dump --version
           pg_restore --version
+          pg_dump --version | grep -q "(PostgreSQL) 18\." || { echo "PG_DUMP_18_NOT_ON_PATH" >&2; exit 1; }
+          pg_restore --version | grep -q "(PostgreSQL) 18\." || { echo "PG_RESTORE_18_NOT_ON_PATH" >&2; exit 1; }
 
 
       - name: Validate required backup and B2 credentials without printing values
