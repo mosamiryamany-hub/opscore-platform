@@ -10,6 +10,7 @@ const apiRouteAcceptancePolicy = require('../src/production-api-route-acceptance
 const {
   createPublicReleaseProof,
   hasVerifiedProductionRelease,
+  isVerifiedProductionReleaseProof,
   readProductionAcceptanceEvidence,
   readProductionSessionIsolationEvidence,
   readProductionRecoveryPointEvidence,
@@ -1368,4 +1369,49 @@ test('release archive proof reports Cosign verification only from a valid HMAC-b
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+
+test('production release predicate requires verified archive HMAC and detached Cosign signature', () => {
+  const complete = {
+    status: 'PASS',
+    ci: { status: 'PASS' },
+    packageFingerprint: { status: 'PUBLISHED' },
+    deployment: { status: 'identified', environment: 'production', ref: 'main' },
+    sourceCommitIdentitySource: 'github-actions-cli-assertion',
+    postgresHttpAcceptance: { status: 'PASS' },
+    productionAcceptance: { status: 'PASS' },
+    gates: {
+      productionSessionTenantBoundary: 'PASS_PRODUCTION_PROBE_SCOPE',
+      productionRecoveryBundle: 'PASS_PRODUCTION_FULL_DATA_RECOVERY_SCOPE',
+      signedTenantSessionRouteCoverage: 'PASS_PRODUCTION_ROUTE_SCOPE',
+      productionIsolationCertification: 'CERTIFIED',
+      productionEvidenceDeploymentBinding: 'PASS',
+      tenantRouteSecurityCoverage: 'PASS_TEST_SCOPE',
+      functionalApiRouteAcceptance: 'PASS_PRODUCTION_FUNCTIONAL_SCOPE',
+      neonPointInTimeRecovery: 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE',
+      releaseArchiveAttestation: 'PASS',
+      releaseArchiveSignature: 'PASS_CI_VERIFIED'
+    },
+    releaseArchiveAttestation: {
+      attestationVerified: true,
+      hmacVerified: true,
+      signatureVerified: true
+    }
+  };
+  assert.equal(isVerifiedProductionReleaseProof(complete), true);
+
+  for (const mutate of [
+    proof => { proof.gates.releaseArchiveAttestation = 'NOT_VERIFIED'; },
+    proof => { proof.gates.releaseArchiveSignature = 'NOT_VERIFIED'; },
+    proof => { proof.releaseArchiveAttestation.attestationVerified = false; },
+    proof => { proof.releaseArchiveAttestation.hmacVerified = false; },
+    proof => { proof.releaseArchiveAttestation.signatureVerified = false; },
+    proof => { delete proof.releaseArchiveAttestation; }
+  ]) {
+    const candidate = structuredClone(complete);
+    mutate(candidate);
+    assert.equal(isVerifiedProductionReleaseProof(candidate), false);
+  }
+  assert.equal(isVerifiedProductionReleaseProof(null), false);
 });
