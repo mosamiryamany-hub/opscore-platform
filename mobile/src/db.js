@@ -295,6 +295,23 @@ export async function initDb() {
   });
 }
 
+export async function getLegacySyncCounts(scopeValue) {
+  const scope = String(scopeValue || '');
+  if (!scope) return { queued: 0, failed: 0, evidence: 0 };
+  return withDb(async db => {
+    const [queued, failed, evidence] = await Promise.all([
+      db.getFirstAsync("SELECT COUNT(*) AS count FROM sync_queue WHERE scope=?", scope),
+      db.getFirstAsync("SELECT COUNT(*) AS count FROM sync_failed WHERE scope=?", scope),
+      db.getFirstAsync("SELECT COUNT(*) AS count FROM evidence_local_v3 WHERE scope=? AND status IN ('local','queued','failed')", scope)
+    ]);
+    return {
+      queued: Number(queued?.count || 0),
+      failed: Number(failed?.count || 0),
+      evidence: Number(evidence?.count || 0)
+    };
+  });
+}
+
 export async function clearLocalData() {
   return withDb(async db => db.execAsync('DELETE FROM sync_queue; DELETE FROM sync_failed; DELETE FROM mission_cache_v2; DELETE FROM evidence_local_v3; DELETE FROM sync_scope_state;'));
 }
