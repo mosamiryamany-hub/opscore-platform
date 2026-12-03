@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { assertTarget, expectedMigrationOwnerRole, extractNeonEndpointId, readMigrations, unwrapOuterTransaction, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, verifyLegacyAppRoleOptionalCatalog } = require('../scripts/apply-postgres-migrations');
+const { assertTarget, expectedMigrationOwnerRole, extractNeonEndpointId, readMigrations, unwrapOuterTransaction, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, verifyLegacyAppRoleOptionalCatalog, verifyCanonical000TechnicianTrailReconciliation } = require('../scripts/apply-postgres-migrations');
 
 const database = 'opscore_acceptance';
 const projectId = 'summer-leaf-18448271';
@@ -599,4 +599,56 @@ test('legacy app-role migration reconciliation requires complete catalog-equival
     query: async () => ({ rows: [{ ...validRow, forced_rls_table_count: '11' }] })
   });
   assert.equal(rejected.verified, false);
+});
+
+
+test('canonical 000 checksum drift reconciles only against exact forward 080 and live legacy catalog state', async () => {
+  const migrations = readMigrations();
+  assert.ok(migrations.find(item => item.filename === '000_canonical_schema.sql'));
+  assert.ok(migrations.find(item => item.filename === '080_sync_events_technician_trail.sql'));
+  const ledger = [{ filename: '000_canonical_schema.sql', sha256: 'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c' }];
+  const legacyDefinition = "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'signoff'::text, 'attachment'::text])))";
+  const currentDefinition = "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'technician_trail'::text, 'signoff'::text, 'attachment'::text])))";
+  const clientFor = definition => ({ query: async sql => {
+    assert.match(sql, /pg_get_constraintdef/);
+    assert.match(sql, /sync_events_operation_check/);
+    return { rows: [{ definition }] };
+  }});
+  const pending = await verifyCanonical000TechnicianTrailReconciliation(clientFor(legacyDefinition), migrations, ledger);
+  assert.equal(pending.verified, true);
+  assert.equal(pending.forwardMigrationState, 'pending');
+  const applied = await verifyCanonical000TechnicianTrailReconciliation(clientFor(currentDefinition), migrations, [
+    ...ledger, { filename: '080_sync_events_technician_trail.sql', sha256: '2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442' }
+  ]);
+  assert.equal(applied.verified, true);
+  assert.equal(applied.forwardMigrationState, 'already-applied');
+  const wrongCatalog = await verifyCanonical000TechnicianTrailReconciliation(clientFor(currentDefinition), migrations, ledger);
+  assert.equal(wrongCatalog.verified, false);
+  assert.equal(wrongCatalog.reason, 'SYNC_EVENTS_OPERATION_CONSTRAINT_CATALOG_MISMATCH');
+  const wrongForward = await verifyCanonical000TechnicianTrailReconciliation(clientFor(legacyDefinition), migrations, [
+    ...ledger, { filename: '080_sync_events_technician_trail.sql', sha256: 'f'.repeat(64) }
+  ]);
+  assert.equal(wrongForward.verified, false);
+  assert.equal(wrongForward.reason, 'FORWARD_080_LEDGER_DIGEST_MISMATCH');
+  const wrongCanonical = await verifyCanonical000TechnicianTrailReconciliation(clientFor(legacyDefinition), migrations, [
+    { filename: '000_canonical_schema.sql', sha256: 'f'.repeat(64) }
+  ]);
+  assert.equal(wrongCanonical.verified, false);
+  assert.equal(wrongCanonical.reason, 'CANONICAL_000_LEDGER_DIGEST_NOT_THE_PINNED_HISTORICAL_VALUE');
+});
+
+test('canonical 000 reconciliation leaves forward 080 pending and preserves the historical ledger row', () => {
+  const migrations = readMigrations();
+  const canonical = migrations.find(item => item.filename === '000_canonical_schema.sql');
+  const forward = migrations.find(item => item.filename === '080_sync_events_technician_trail.sql');
+  const { buildMigrationPlan } = require('../src/postgres-migration-plan');
+  const ledger = [{ filename: '000_canonical_schema.sql', sha256: 'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c' }];
+  const blocked = buildMigrationPlan([canonical, forward], ledger);
+  assert.equal(blocked.blockers[0].code, 'MIGRATION_CHECKSUM_MISMATCH');
+  const reconciled = buildMigrationPlan([canonical, forward], ledger, ['000_canonical_schema.sql']);
+  assert.equal(reconciled.blockers.length, 0);
+  assert.deepEqual(reconciled.pending.map(item => item.filename), ['080_sync_events_technician_trail.sql']);
+  assert.equal(reconciled.skipped[0].verifier, 'canonical_000_technician_trail_forward_080_v1');
+  assert.equal(ledger.length, 1);
+  assert.equal(ledger[0].filename, '000_canonical_schema.sql');
 });
