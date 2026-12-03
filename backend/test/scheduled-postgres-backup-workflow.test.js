@@ -54,6 +54,10 @@ test('remote backup is immutable and verifies the exact B2 version before restor
   assert.match(workflow, /get-object-lock-configuration/);
   assert.match(workflow, /--object-lock-mode GOVERNANCE/);
   assert.match(workflow, /--object-lock-retain-until-date/);
+  assert.match(workflow, /LOCAL_MD5_B64=\"\$\(openssl dgst -md5 -binary \"\$LOCAL_FILE\" \| base64 -w0\)\"/);
+  assert.match(workflow, /--content-md5 \"\$LOCAL_MD5_B64\"/);
+  assert.match(workflow, /AWS_REQUEST_CHECKSUM_CALCULATION: when_required/);
+  assert.doesNotMatch(workflow, /AWS_RESPONSE_CHECKSUM_VALIDATION/);
   assert.match(workflow, /B2_BACKUP_VERSION_ID_MISSING/);
   assert.ok(workflow.includes('--version-id "$VERSION_ID"'));
   assert.match(workflow, /B2_BACKUP_VERSION_ID_MISMATCH/);

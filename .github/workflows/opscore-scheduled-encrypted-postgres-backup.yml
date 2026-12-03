@@ -137,8 +137,9 @@ jobs:
           KEY="opscore/postgres/daily/$(date -u +%Y/%m/%d)/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$FILE_NAME"
           RETAIN_UNTIL="$(date -u -d "+$OPSC_B2_RETENTION_DAYS days" +%Y-%m-%dT%H:%M:%SZ)"
           LOCAL_SHA="$(sha256sum "$LOCAL_FILE" | cut -d' ' -f1)"
+          LOCAL_MD5_B64="$(openssl dgst -md5 -binary "$LOCAL_FILE" | base64 -w0)"
           LOCAL_BYTES="$(stat -c '%s' "$LOCAL_FILE")"
-          PUT="$(aws s3api put-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --body "$LOCAL_FILE" --object-lock-mode GOVERNANCE --object-lock-retain-until-date "$RETAIN_UNTIL" --output json)"
+          PUT="$(aws s3api put-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --body "$LOCAL_FILE" --content-md5 "$LOCAL_MD5_B64" --object-lock-mode GOVERNANCE --object-lock-retain-until-date "$RETAIN_UNTIL" --output json)"
           VERSION_ID="$(jq -r '.VersionId // empty' <<< "$PUT")"
           test -n "$VERSION_ID" && test "$VERSION_ID" != "null" || { echo "B2_BACKUP_VERSION_ID_MISSING" >&2; exit 1; }
           HEAD="$(aws s3api head-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --version-id "$VERSION_ID" --query '{versionId:VersionId,bytes:ContentLength,mode:ObjectLockMode,until:ObjectLockRetainUntilDate}' --output json)"
