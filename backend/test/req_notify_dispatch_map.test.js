@@ -80,7 +80,7 @@ test('REQ-04: dispatcherMap returns only technicians with stored check-in coordi
     const empty = s.dispatcherMap(o);
     assert.equal(empty.schemaVersion, 'opscore.dispatcher-map.v1');
     assert.equal(empty.continuousTracking, false);
-    assert.equal(empty.source, 'last_appointment_checkin_only');
+    assert.equal(empty.source, 'latest_appointment_checkin; foreground_trail_available_via_trail_api');
     assert.equal(empty.pointCount, 0);
 
     // cross-tenant isolation: second org cannot see first org points (none yet)

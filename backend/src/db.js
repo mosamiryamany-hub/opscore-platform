@@ -604,7 +604,7 @@ function migrate30(db, storedVersion) {
         DROP TABLE sync_events_legacy_v29;
       `);
       db.exec('COMMIT');
-    } catch (e) { try { db.exec('ROLLBACK'); } catch {} throw e; }
+    } catch (e) { try { db.exec('ROLLBACK'); } catch (rollbackError) { throw new AggregateError([e, rollbackError], 'Database operation failed and rollback also failed', { cause: e }); } throw e; }
   }
 }
 
