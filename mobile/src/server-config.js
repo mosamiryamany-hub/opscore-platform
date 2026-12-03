@@ -18,6 +18,19 @@ function validateServerBaseUrl(raw) {
 
 // Parse an invite deep link: opscore://server/<encoded origin>
 // (native QR codes can encode this; the QR payload is a URL, not credentials)
+function assertServerOriginChangeAllowed(currentOrigin, nextOrigin, hasAuthenticatedSession = false) {
+  const next = validateServerBaseUrl(nextOrigin);
+  if (!hasAuthenticatedSession) return next;
+  let current = '';
+  try {
+    if (currentOrigin) current = validateServerBaseUrl(currentOrigin);
+  } catch {
+    current = '';
+  }
+  if (!current || current !== next) throw new Error('SERVER_CHANGE_REQUIRES_SIGN_OUT');
+  return next;
+}
+
 function parseServerInviteLink(raw) {
   const value = String(raw == null ? '' : raw).trim();
   if (!value) throw new Error('SERVER_INVITE_REQUIRED');
@@ -35,4 +48,4 @@ function toServerInviteLink(origin) {
   return 'opscore://server/' + encodeURIComponent(validateServerBaseUrl(origin));
 }
 
-module.exports = { validateServerBaseUrl, parseServerInviteLink, toServerInviteLink };
+module.exports = { validateServerBaseUrl, assertServerOriginChangeAllowed, parseServerInviteLink, toServerInviteLink };
