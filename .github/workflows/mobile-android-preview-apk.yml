@@ -71,7 +71,28 @@ jobs:
           NODE
       - name: Build standalone preview APK with packaged JavaScript bundle
         working-directory: mobile/android
-        run: ./gradlew --no-daemon --refresh-dependencies --info assembleRelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle_status=1
+          for attempt in 1 2 3 4; do
+            log="$RUNNER_TEMP/opscore-gradle-preview-$attempt.log"
+            echo "GRADLE_PREVIEW_ATTEMPT=$attempt"
+            if ./gradlew --no-daemon --no-configuration-cache --console plain --info assembleRelease 2>&1 | tee "$log"; then
+              gradle_status=0
+              break
+            fi
+            if ! grep -Eiq 'HTTP 429|status code 429|Received status code 429|HTTP 5[0-9][0-9]|timed out|Connection reset|Could not GET' "$log"; then
+              echo 'GRADLE_PREVIEW_NON_TRANSIENT_FAILURE'
+              exit 1
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((15 * (2 ** (attempt - 1))))
+              echo "GRADLE_PREVIEW_TRANSIENT_RETRY_AFTER_SECONDS=$delay"
+              sleep "$delay"
+            fi
+          done
+          test "$gradle_status" -eq 0 || { echo 'GRADLE_PREVIEW_FAILED_AFTER_TRANSIENT_RETRIES'; exit 1; }
       - name: Verify standalone APK contains the React Native bundle
         run: |
           set -euo pipefail
