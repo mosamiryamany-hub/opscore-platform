@@ -1049,25 +1049,25 @@ jobs:
           cosign sign-blob --yes "$RELEASE_ARCHIVE" --bundle "$SIGNATURE_BUNDLE"
           test -s "$SIGNATURE_BUNDLE"
 
-          cosign verify-blob "$RELEASE_ARCHIVE" \\
-            --bundle "$SIGNATURE_BUNDLE" \\
-            --certificate-identity "$EXPECTED_IDENTITY" \\
+          cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
             --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
 
           tampered="$RUNNER_TEMP/opscore-source.tampered.zip"
           cp "$RELEASE_ARCHIVE" "$tampered"
           printf 'tamper-probe' >> "$tampered"
-          if cosign verify-blob "$tampered" \\
-            --bundle "$SIGNATURE_BUNDLE" \\
-            --certificate-identity "$EXPECTED_IDENTITY" \\
+          if cosign verify-blob "$tampered" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
             --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
             echo "TAMPERED_ARCHIVE_ACCEPTED"
             exit 1
           fi
 
-          if cosign verify-blob "$RELEASE_ARCHIVE" \\
-            --bundle "$SIGNATURE_BUNDLE" \\
-            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \\
+          if cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
             --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
             echo "UNTRUSTED_SIGNER_ACCEPTED"
             exit 1
