@@ -124,6 +124,13 @@ class PgDatabase {
           }
         }
       });
+    } catch (error) {
+      // A handler may fail while it owns an open transaction. Roll it back
+      // before releaseTenantClient attempts RESET ALL and proves the session
+      // clean; otherwise PostgreSQL's aborted-transaction state can force the
+      // pool to destroy a connection that could safely be reused.
+      try { await client.query('ROLLBACK'); } catch (_) { /* no open transaction or connection already failed */ }
+      throw error;
     } finally {
       await releaseTenantClient(client);
     }
