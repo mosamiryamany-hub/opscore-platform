@@ -26,8 +26,22 @@ const blockedPermissions = [
 ];
 let derivedVersionCode = null;
 try { derivedVersionCode = androidVersionCodeFor(pkg.version); } catch {}
+
+// Verify the actual user-facing and startup paths, not merely imported helper names.
+// Device acceptance remains a separate gate; these checks establish source wiring only.
+const hasServerOriginField =
+  /placeholder=["']Server URL/.test(appSource) &&
+  /onChangeText=\{updateServer\}/.test(appSource) &&
+  /const updateServer=async value=>[\s\S]*?setServerBaseUrl\(value\)/.test(appSource);
+const hasInviteDeepLinkBootstrap =
+  /Linking\.getInitialURL\(\)\.then\(handleServerLink\)/.test(appSource) &&
+  /Linking\.addEventListener\(['"]url['"],event=>handleServerLink\(event\?\.url\)\)/.test(appSource);
+const hasPersistedOriginBootstrap =
+  /loadServerBaseUrl\(\)\.then\(setServerUrl\)/.test(appSource) &&
+  /await loadServerBaseUrl\(\)/.test(appSource);
+const hasServerConfigUi = hasServerOriginField && hasInviteDeepLinkBootstrap && hasPersistedOriginBootstrap;
+
 const apiVersion = [...api.matchAll(/export const MOBILE_VERSION\s*=\s*['"]([^'"]+)['"]/g)];
-const hasConfigUi = /setServerBaseUrl|loadServerBaseUrl|Linking\.getInitialURL|Linking\.addEventListener/.test(appSource);
 const checks = [
   ['package version matches app.json', pkg.version === app.version],
   ['API MOBILE_VERSION matches package version', apiVersion.length === 1 && apiVersion[0][1] === pkg.version],
@@ -42,6 +56,7 @@ const checks = [
   ['unneeded Android permissions are blocked', blockedPermissions.every((permission) => app.android?.blockedPermissions?.includes(permission))],
   ['HTTPS origin validation present', /https:/.test(serverConfig) && /SERVER_URL_MUST_BE_ORIGIN_ONLY/.test(serverConfig)],
   ['OpsCore deep-link scheme configured', app.scheme === 'opscore'],
+  ['server-origin entry, invite deep-link and persisted bootstrap are wired in app source', hasServerConfigUi],
   ['development EAS profile exists', Boolean(eas.build?.development)],
   ['preview EAS profile exists', Boolean(eas.build?.preview)],
   ['production EAS profile exists', Boolean(eas.build?.production)],
@@ -52,8 +67,10 @@ for (const [label, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'} ${label}`
 const blockers = [
   'commercial Android signing has not been verified on this source run',
   'physical-device install, upgrade, rollback and runtime acceptance have not been performed',
-  'server-origin SecureStore helpers and invite-link parser are not wired into the application UI/bootstrap',
 ];
+if (!hasServerConfigUi) {
+  blockers.push('server-origin entry, invite deep-link and persisted bootstrap are not fully wired in the application');
+}
 const summary = {
   version: pkg.version,
   androidVersionCode: app.android?.versionCode ?? null,
@@ -63,7 +80,12 @@ const summary = {
   permissions: app.android?.permissions || [],
   scheme: app.scheme,
   lockfile: fs.existsSync(path.join(root, 'package-lock.json')) ? 'PRESENT' : 'NOT_INCLUDED',
-  serverConfigUi: hasConfigUi ? 'SOURCE_REFERENCE_FOUND_NOT_RUNTIME_VERIFIED' : 'UNWIRED',
+  serverConfigUi: hasServerConfigUi ? 'WIRED_IN_SOURCE_DEVICE_ACCEPTANCE_PENDING' : 'UNWIRED',
+  serverConfigWiring: {
+    manualOriginEntry: hasServerOriginField,
+    inviteDeepLinkHandling: hasInviteDeepLinkBootstrap,
+    persistedOriginBootstrap: hasPersistedOriginBootstrap,
+  },
   signedAndroid: 'UNVERIFIED',
   signedIOS: 'UNVERIFIED',
   physicalDevice: 'UNVERIFIED',
