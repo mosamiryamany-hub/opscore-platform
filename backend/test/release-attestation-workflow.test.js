@@ -62,6 +62,7 @@ test('release evidence does not self-assert signature verification; runtime inde
 test('Vercel release proof requires same-run Cosign verification and preserves its bundle', () => {
   const section = sectionAfter(workflow, 'Sign and verify the exact source package with Sigstore');
   assert.ok(section.includes('cosign sign-blob --yes "$RELEASE_ARCHIVE" --bundle "$SIGNATURE_BUNDLE"'));
+  assert.ok(workflow.includes("cosign-release: 'v3.1.6'"));
   assert.ok(section.includes('cosign verify-blob "$RELEASE_ARCHIVE"'));
   assert.ok(section.includes('--certificate-identity "$EXPECTED_IDENTITY"'));
   assert.ok(section.includes('--certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"'));
