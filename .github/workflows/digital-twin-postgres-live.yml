@@ -240,6 +240,22 @@ jobs:
           export OPSC_TENANT_CONTEXT_OWNER_URL="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/opscore_http_acceptance"
           node scripts/postgres-signed-rls-purpose-acceptance.js
 
+      - name: Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests
+        working-directory: backend
+        env:
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          export OPSCORE_POOL_TEST_DATABASE_URL="${OPSC_PG_ACCEPTANCE_URL:?OPSC_PG_ACCEPTANCE_URL_REQUIRED}"
+          export OPSCORE_POOL_TEST_ADMIN_DATABASE_URL="${OPSC_PG_ACCEPTANCE_CLEANUP_URL:?OPSC_PG_ACCEPTANCE_CLEANUP_URL_REQUIRED}"
+          test -n "${OPSCORE_POOL_TEST_DATABASE_URL:-}" || { echo "OPSCORE_POOL_TEST_DATABASE_URL_REQUIRED" >&2; exit 1; }
+          test -n "${OPSCORE_POOL_TEST_ADMIN_DATABASE_URL:-}" || { echo "OPSCORE_POOL_TEST_ADMIN_DATABASE_URL_REQUIRED" >&2; exit 1; }
+          node --test \
+            test/postgres-tenant-pool-poison-isolation.test.js \
+            test/postgres-tenant-rls-live-isolation.test.js \
+            test/postgres-definer-proconfig-live.test.js \
+            test/postgres-pg-database-tenant-exception-live.test.js
+
       - name: Validate exact disposable PostgreSQL 18 signed-tenant 67-route evidence
         env:
           COVERAGE_PATH: ${{ runner.temp }}/SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE.json
