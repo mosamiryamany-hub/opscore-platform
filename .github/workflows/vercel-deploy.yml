@@ -1125,6 +1125,7 @@ jobs:
             /^[a-f0-9]{64}$/.test(sigstoreBundleSha256) &&
             sigstoreCertificateIdentity === expectedCertificateIdentity &&
             sigstoreOidcIssuer === expectedOidcIssuer;
+          if (!signatureVerified) throw new Error('ARCHIVE_COSIGN_VERIFICATION_NOT_PASS');
           const signatureVerificationStatus = signatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED';
           const signatureVerificationMethod = signatureVerified ? 'COSIGN_VERIFY_BLOB' : '';
           const signatureVerificationBundleSha256 = signatureVerified ? sigstoreBundleSha256 : '';
