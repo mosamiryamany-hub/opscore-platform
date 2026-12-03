@@ -39,7 +39,8 @@ test('release migration runbook requires a fresh coordinated key rotation and fa
   assert.match(runbook, /GitHub[\s\S]*Environment secrets/);
   assert.match(runbook, /Vercel Production environment variables/);
   assert.match(runbook, /type to \*\*sensitive\*\*/);
-  assert.match(runbook, /releaseArchiveAttestation\.status=PASS/);
+  assert.match(runbook, /releaseArchiveAttestation=PASS/);
+  assert.match(runbook, /releaseArchiveSignature=PASS_CI_VERIFIED/);
   assert.match(runbook, /cosign verify-blob/);
   assert.match(runbook, /HMAC-authenticated receipt/);
   assert.match(runbook, /independent in-runtime cryptographic re-verification/);
@@ -67,7 +68,7 @@ test('Vercel release proof requires same-run Cosign verification and preserves i
   assert.ok(section.includes('TAMPERED_ARCHIVE_ACCEPTED'));
   assert.ok(section.includes('UNTRUSTED_SIGNER_ACCEPTED'));
   assert.ok(section.includes('echo "verified=true" >> "$GITHUB_OUTPUT"'));
-  assert.ok(section.includes("ARCHIVE_COSIGN_VERIFICATION_NOT_PASS"));
+
   assert.ok(workflow.includes('Preserve exact-run Sigstore bundle evidence'));
   assert.ok(workflow.includes('opscore-vercel-source-signature-${{ github.run_id }}-${{ github.sha }}'));
 });
@@ -75,6 +76,7 @@ test('Vercel release proof requires same-run Cosign verification and preserves i
 test('runtime HMAC binds the CI-verified Cosign receipt and refuses an unauthenticated flag', () => {
   const section = sectionAfter(workflow, 'Materialize signed package attestation for embed');
   assert.ok(section.includes('OPSC_RELEASE_SIGSTORE_VERIFIED: ${{ steps.sigstore_attestation.outputs.verified }}'));
+  assert.ok(section.includes('ARCHIVE_COSIGN_VERIFICATION_NOT_PASS'));
   assert.ok(section.includes('OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256: ${{ steps.sigstore_attestation.outputs.bundle_sha256 }}'));
   assert.ok(section.includes("'opscore.release-archive-attestation.v2'"));
   assert.ok(section.includes("signatureVerified ? 'true' : 'false'"));
