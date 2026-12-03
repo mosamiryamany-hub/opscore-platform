@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createPostgresPool}=require('../src/adapters/postgres');
-const {parseMigrationFilename,compareMigrationFilenames,LEGACY_CHECKSUM_RECONCILIATIONS,buildMigrationPlan}=require('../src/postgres-migration-plan');
+const {parseMigrationFilename,compareMigrationFilenames,LEGACY_CHECKSUM_RECONCILIATIONS,isForwardRepair079Available,buildMigrationPlan}=require('../src/postgres-migration-plan');
 const ROOT=path.resolve(__dirname,'..'),DIR=path.join(ROOT,'sql','postgres');
 const EXPECTED_042_COLUMNS=[
 ['feature_flags','id','text','NO'],['feature_flags','organization_id','text','NO'],['feature_flags','flag_key','text','NO'],['feature_flags','enabled','integer','NO'],['feature_flags','reason','text','NO'],['feature_flags','updated_by','text','NO'],['feature_flags','created_at','text','NO'],['feature_flags','updated_at','text','NO'],
@@ -476,6 +476,23 @@ async function main(){
   let legacy042Evidence=null,controlPlane053Evidence=null,verifiedLegacy=[];
   if(row42&&file42&&String(row42.sha256).toLowerCase()===legacy.ledgerSha256&&file42.sha256===legacy.sourceSha256){legacy042Evidence=await verifyLegacy042Catalog(client);if(legacy042Evidence.verified)verifiedLegacy.push('042_control_plane_tables.sql');}
   if(row53&&file53&&String(row53.sha256).toLowerCase()===reconciliation053.ledgerSha256&&file53.sha256===reconciliation053.sourceSha256){controlPlane053Evidence=await verifyControlPlane053Catalog(client);if(controlPlane053Evidence.verified)verifiedLegacy.push('053_control_plane_restrictive_tenant_guards.sql');}
+  const forwardRepair079Available=isForwardRepair079Available(migrations,ledger);
+  const forwardRepair079Evidence={
+   available:forwardRepair079Available,
+   sourceSha256:migrations.find(x=>x.filename==='079_forward_repair_security_definer_closure.sql')?.sha256||null,
+   ledgerSha256:ledger.find(x=>x.filename==='079_forward_repair_security_definer_closure.sql')?.sha256||null,
+   requiredForKnown071075078Drift:true
+  };
+  if(forwardRepair079Available){
+   for(const [filename,reconciliation] of Object.entries(LEGACY_CHECKSUM_RECONCILIATIONS)){
+    if(reconciliation.verifier!=='forward_repair_079_v1')continue;
+    const row=ledger.find(x=>x.filename===reconciliation.ledgerFilename);
+    const file=migrations.find(x=>x.filename===filename);
+    if(row&&file&&String(row.sha256).toLowerCase()===reconciliation.ledgerSha256&&file.sha256===reconciliation.sourceSha256){
+     verifiedLegacy.push(filename);
+    }
+   }
+  }
   let legacyAppRoleOptionalEvidence=null;
   for(const [filename,reconciliation] of Object.entries(LEGACY_CHECKSUM_RECONCILIATIONS)){
    if(reconciliation.verifier!=='legacy_app_role_optional_catalog_equivalence_v1')continue;
@@ -487,7 +504,7 @@ async function main(){
    }
   }
   const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
-  if(plan.blockers.length){emit({status:'BLOCKED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,pending:plan.pending.map(x=>x.filename),skipped:plan.skipped,blockers:plan.blockers,note:'No SQL changes were made because migration history or catalog reconciliation was not fully verified.'},2);return;}
+  if(plan.blockers.length){emit({status:'BLOCKED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,pending:plan.pending.map(x=>x.filename),skipped:plan.skipped,blockers:plan.blockers,note:'No SQL changes were made because migration history or catalog reconciliation was not fully verified.'},2);return;}
   const appPreflight=(await client.query(`WITH app AS (
     SELECT oid,rolsuper,rolbypassrls,rolcreaterole,rolcreatedb,rolcanlogin,rolinherit FROM pg_roles WHERE rolname='opscore_app'
    )
@@ -513,7 +530,7 @@ async function main(){
         AND membership.member=(SELECT oid FROM pg_roles WHERE rolname=current_user)),false) AS current_user_admin_option`)).rows[0];
   const appRoleRepairPending=plan.pending.some(x=>x.filename===APP_ROLE_REPAIR_MIGRATION);
   const appRolePreflight=validateAppRolePreflight(appPreflight,appRoleRepairPending);
-  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
+  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
   const applied=[];
   for(const migration of plan.pending){
    await client.query('BEGIN');
