@@ -40,6 +40,10 @@ test('release migration runbook requires a fresh coordinated key rotation and fa
   assert.match(runbook, /Vercel Production environment variables/);
   assert.match(runbook, /type to \*\*sensitive\*\*/);
   assert.match(runbook, /releaseArchiveAttestation\.status=PASS/);
+  assert.match(runbook, /cosign verify-blob/);
+  assert.match(runbook, /HMAC-authenticated receipt/);
+  assert.match(runbook, /independent in-runtime cryptographic re-verification/);
+  assert.match(runbook, /Legacy v1 HMAC-only evidence/);
   assert.match(runbook, /must not be reused/);
   assert.doesNotMatch(runbook, /OPSC_RELEASE_PACKAGE_ATTESTATION_KEY\s*=\s*[A-Za-z0-9_+/=-]{32,}/);
 });
