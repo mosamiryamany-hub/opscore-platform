@@ -9,7 +9,7 @@ const workflow = fs.readFileSync(path.join(root, '.github/workflows/opscore-sche
 
 test('scheduled PostgreSQL backup runs only from the protected main workflow context', () => {
   assert.match(workflow, /schedule:\s*\n\s+- cron: '40 2 \* \* \*'/);
-  assert.match(workflow, /github\.event_name == 'schedule'/);
+  assert.match(workflow, /github\.event_name == 'schedule'/);\n  assert.match(workflow, /github\.ref == 'refs\\/heads\\/main'/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /I_AUTHORIZE_ONE_PRODUCTION_BACKUP/);
   assert.match(workflow, /vars\.OPSC_BACKUP_AUTORUN_ENABLED == 'true'/);
