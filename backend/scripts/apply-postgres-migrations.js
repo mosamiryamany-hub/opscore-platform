@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createPostgresPool}=require('../src/adapters/postgres');
-const {parseMigrationFilename,compareMigrationFilenames,LEGACY_CHECKSUM_RECONCILIATIONS,isForwardRepair079Available,buildMigrationPlan}=require('../src/postgres-migration-plan');
+const {parseMigrationFilename,compareMigrationFilenames,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_080_SHA256,isForwardRepair079Available,buildMigrationPlan}=require('../src/postgres-migration-plan');
 const ROOT=path.resolve(__dirname,'..'),DIR=path.join(ROOT,'sql','postgres');
 const EXPECTED_042_COLUMNS=[
 ['feature_flags','id','text','NO'],['feature_flags','organization_id','text','NO'],['feature_flags','flag_key','text','NO'],['feature_flags','enabled','integer','NO'],['feature_flags','reason','text','NO'],['feature_flags','updated_by','text','NO'],['feature_flags','created_at','text','NO'],['feature_flags','updated_at','text','NO'],
@@ -241,6 +241,37 @@ async function verifyNeonEndpointIdentity(url,env=process.env,fetchImpl=globalTh
  if(endpointType!=='read_write')throw new Error('MIGRATION_NEON_READ_WRITE_ENDPOINT_REQUIRED');
  return {verified:true,endpointId,projectId,branchId,host:apiHost,endpointType};
 }
+function technicianTrailOperationConstraintDefinition(includeTechnicianTrail) {
+ const operations=['status_update','comment','appointment_on_my_way','appointment_checkin'];
+ if(includeTechnicianTrail)operations.push('technician_trail');
+ operations.push('signoff','attachment');
+ return 'CHECK ((operation = ANY (ARRAY['+operations.map(value=>"'"+value+"'::text").join(', ')+'])))';
+}
+async function verifyCanonical000TechnicianTrailReconciliation(client,migrations,ledgerRows){
+ const filename='000_canonical_schema.sql',forwardFilename='080_sync_events_technician_trail.sql';
+ const record=LEGACY_CHECKSUM_RECONCILIATIONS[filename];
+ const canonicalFile=(migrations||[]).find(x=>x.filename===filename);
+ const canonicalRow=(ledgerRows||[]).find(x=>x.filename===filename);
+ const forwardFile=(migrations||[]).find(x=>x.filename===forwardFilename);
+ const forwardRow=(ledgerRows||[]).find(x=>x.filename===forwardFilename);
+ const base={verified:false,verifier:record.verifier,
+  canonicalLedgerSha256:canonicalRow?String(canonicalRow.sha256||'').toLowerCase():null,
+  canonicalSourceSha256:canonicalFile?String(canonicalFile.sha256||'').toLowerCase():null,
+  forwardMigration:forwardFilename,
+  forwardSourceSha256:forwardFile?String(forwardFile.sha256||'').toLowerCase():null,
+  forwardLedgerSha256:forwardRow?String(forwardRow.sha256||'').toLowerCase():null};
+ if(!canonicalRow||String(canonicalRow.sha256||'').toLowerCase()!==record.ledgerSha256)return {...base,reason:'CANONICAL_000_LEDGER_DIGEST_NOT_THE_PINNED_HISTORICAL_VALUE'};
+ if(!canonicalFile||String(canonicalFile.sha256||'').toLowerCase()!==record.sourceSha256)return {...base,reason:'CANONICAL_000_SOURCE_DIGEST_NOT_THE_PINNED_CURRENT_VALUE'};
+ if(!forwardFile||String(forwardFile.sha256||'').toLowerCase()!==FORWARD_REPAIR_080_SHA256)return {...base,reason:'FORWARD_080_SOURCE_DIGEST_NOT_PINNED'};
+ if(forwardRow&&String(forwardRow.sha256||'').toLowerCase()!==FORWARD_REPAIR_080_SHA256)return {...base,reason:'FORWARD_080_LEDGER_DIGEST_MISMATCH'};
+ const result=await client.query("SELECT pg_get_constraintdef(oid) AS definition FROM pg_catalog.pg_constraint WHERE conrelid=pg_catalog.to_regclass('public.sync_events') AND contype='c' AND conname='sync_events_operation_check'");
+ const rows=result&&Array.isArray(result.rows)?result.rows:[];
+ if(rows.length!==1)return {...base,reason:'SYNC_EVENTS_OPERATION_CONSTRAINT_NOT_UNIQUE',constraintCount:rows.length};
+ const definition=String(rows[0].definition||'');
+ const expected=technicianTrailOperationConstraintDefinition(Boolean(forwardRow));
+ if(definition!==expected)return {...base,reason:'SYNC_EVENTS_OPERATION_CONSTRAINT_CATALOG_MISMATCH',catalogDefinition:definition,expectedDefinition:expected,forwardMigrationState:forwardRow?'recorded':'pending'};
+ return {...base,verified:true,reason:forwardRow?'forward-080-already-applied-and-catalog-matches':'forward-080-pending-and-legacy-catalog-matches',forwardMigrationState:forwardRow?'already-applied':'pending',constraintDefinition:definition,note:'Only the pinned canonical 000 drift is reconciled after exact catalog proof. Migration 080 remains pending when absent; the historical 000 ledger row is never rewritten.'};
+}
 async function verifyLegacy042Catalog(client){
  const columns=(await client.query("SELECT table_name,column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('feature_flags','safe_mode_states','control_plane_runs')")).rows;
  const actual=new Set(columns.map(x=>[x.table_name,x.column_name,x.data_type,x.is_nullable].join('|')));
@@ -473,7 +504,14 @@ async function main(){
   const row42=ledger.find(x=>x.filename===legacy.ledgerFilename),file42=migrations.find(x=>x.filename==='042_control_plane_tables.sql');
   const reconciliation053=LEGACY_CHECKSUM_RECONCILIATIONS['053_control_plane_restrictive_tenant_guards.sql'];
   const row53=ledger.find(x=>x.filename===reconciliation053.ledgerFilename),file53=migrations.find(x=>x.filename==='053_control_plane_restrictive_tenant_guards.sql');
-  let legacy042Evidence=null,controlPlane053Evidence=null,verifiedLegacy=[];
+  let legacy000TechnicianTrailEvidence=null,legacy042Evidence=null,controlPlane053Evidence=null,verifiedLegacy=[];
+  const canonical000Record=LEGACY_CHECKSUM_RECONCILIATIONS['000_canonical_schema.sql'];
+  const canonical000Row=ledger.find(x=>x.filename===canonical000Record.ledgerFilename);
+  const canonical000File=migrations.find(x=>x.filename==='000_canonical_schema.sql');
+  if(canonical000Row&&canonical000File&&String(canonical000Row.sha256).toLowerCase()===canonical000Record.ledgerSha256&&canonical000File.sha256===canonical000Record.sourceSha256){
+   legacy000TechnicianTrailEvidence=await verifyCanonical000TechnicianTrailReconciliation(client,migrations,ledger);
+   if(legacy000TechnicianTrailEvidence.verified)verifiedLegacy.push('000_canonical_schema.sql');
+  }
   if(row42&&file42&&String(row42.sha256).toLowerCase()===legacy.ledgerSha256&&file42.sha256===legacy.sourceSha256){legacy042Evidence=await verifyLegacy042Catalog(client);if(legacy042Evidence.verified)verifiedLegacy.push('042_control_plane_tables.sql');}
   if(row53&&file53&&String(row53.sha256).toLowerCase()===reconciliation053.ledgerSha256&&file53.sha256===reconciliation053.sourceSha256){controlPlane053Evidence=await verifyControlPlane053Catalog(client);if(controlPlane053Evidence.verified)verifiedLegacy.push('053_control_plane_restrictive_tenant_guards.sql');}
   const forwardRepair079Available=isForwardRepair079Available(migrations,ledger);
@@ -504,7 +542,7 @@ async function main(){
    }
   }
   const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
-  if(plan.blockers.length){emit({status:'BLOCKED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,pending:plan.pending.map(x=>x.filename),skipped:plan.skipped,blockers:plan.blockers,note:'No SQL changes were made because migration history or catalog reconciliation was not fully verified.'},2);return;}
+  if(plan.blockers.length){emit({status:'BLOCKED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy000TechnicianTrailEvidence,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,pending:plan.pending.map(x=>x.filename),skipped:plan.skipped,blockers:plan.blockers,note:'No SQL changes were made because migration history or catalog reconciliation was not fully verified.'},2);return;}
   const appPreflight=(await client.query(`WITH app AS (
     SELECT oid,rolsuper,rolbypassrls,rolcreaterole,rolcreatedb,rolcanlogin,rolinherit FROM pg_roles WHERE rolname='opscore_app'
    )
@@ -530,7 +568,7 @@ async function main(){
         AND membership.member=(SELECT oid FROM pg_roles WHERE rolname=current_user)),false) AS current_user_admin_option`)).rows[0];
   const appRoleRepairPending=plan.pending.some(x=>x.filename===APP_ROLE_REPAIR_MIGRATION);
   const appRolePreflight=validateAppRolePreflight(appPreflight,appRoleRepairPending);
-  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
+  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy000TechnicianTrailEvidence,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
   const applied=[];
   for(const migration of plan.pending){
    await client.query('BEGIN');
@@ -731,7 +769,7 @@ SELECT
   post.control_plane_policy_results=controlPlanePolicyResults;
   post.control_plane_restrictive_policy_gap_count=controlPlanePolicyResults.filter(x=>x.status!=='PASS').length;
   if((!post.runtime_role_exists&&(post.app_can_create_database_schema||post.app_can_create_public_objects||post.app_can_select||post.app_can_insert||post.app_can_update||post.app_can_delete||Number(post.control_plane_privilege_gap_count)!==0))||!validateAppRolePostconditions(post)||!post.ledger_forced_rls||!post.privileged_is_definer||!post.reset_token_row_security_off||Number(post.control_plane_table_count)!==3||Number(post.control_plane_restrictive_policy_gap_count)!==0||(post.runtime_role_exists&&(!post.runtime_login||post.runtime_superuser||post.runtime_bypassrls||post.runtime_create_role||post.runtime_create_db||Number(post.runtime_privileged_membership_count)!==0||post.runtime_database_create||post.runtime_schema_create||post.runtime_neon_superuser_member||post.runtime_neon_superuser_set||post.runtime_app_role_member||post.runtime_schema_migrations_access||!post.runtime_privileged_execute||Number(post.runtime_policy_function_gap_count)!==0||Number(post.runtime_control_plane_privilege_gap_count)!==0||Number(post.runtime_autopilot_table_privilege_gap_count)!==0)))throw new Error('MIGRATION_POSTCONDITION_FAILED');
-  emit({status:'APPLIED_AND_VERIFIED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,applied,skipped:plan.skipped,postconditions:post,note:'Only the explicitly confirmed target database was changed. The sole allowed app-role residual is a dormant Neon-managed neon_superuser membership on a NOLOGIN/NOINHERIT/NOBYPASSRLS role with zero incoming memberships; removing that membership requires Neon role-admin authority. Production certification remains separate.'});
+  emit({status:'APPLIED_AND_VERIFIED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy000TechnicianTrailEvidence,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,applied,skipped:plan.skipped,postconditions:post,note:'Only the explicitly confirmed target database was changed. The sole allowed app-role residual is a dormant Neon-managed neon_superuser membership on a NOLOGIN/NOINHERIT/NOBYPASSRLS role with zero incoming memberships; removing that membership requires Neon role-admin authority. Production certification remains separate.'});
  }finally{
   if(locked&&client)try{await client.query("SELECT pg_advisory_unlock(hashtext(current_database()),hashtext('opscore-schema-migrations'))");}catch(_){}
   if(client)client.release();await pool.end();
@@ -740,4 +778,4 @@ SELECT
 if (require.main === module) {
  main().catch(error=>emit({status:'FAIL',reason:error.message||String(error),note:'Connection values are never emitted; no production fallback is used.'},1));
 }
-module.exports = { readMigrations, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
+module.exports = { readMigrations, verifyCanonical000TechnicianTrailReconciliation, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };

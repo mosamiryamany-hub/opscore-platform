@@ -14,6 +14,18 @@ on:
       - 'backend/src/postgres-migration-plan.js'
       - 'backend/package.json'
       - 'backend/package-lock.json'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/opscore-customer-demo-neon-migrations.yml'
+      - 'backend/sql/postgres/**'
+      - 'backend/scripts/apply-postgres-migrations.js'
+      - 'backend/scripts/seed-demo-postgres.js'
+      - 'backend/scripts/customer-demo-http-acceptance.js'
+      - 'backend/src/postgres-migration-plan.js'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
   workflow_dispatch:
     inputs:
       confirmation:
@@ -30,7 +42,9 @@ concurrency:
 
 jobs:
   migrate-isolated-demo:
-    if: github.ref == 'refs/heads/main'
+    # PRs run only the read-only identity check and migration dry-run below.
+    # Every database write, seed, HMAC load and customer journey remains workflow_dispatch-only.
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

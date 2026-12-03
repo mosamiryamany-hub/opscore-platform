@@ -4,7 +4,17 @@ const LEGACY_MIGRATION_RENAMES = Object.freeze({
   '044_system_tables_rls.sql': '040_system_tables_rls.sql'
 });
 const FORWARD_REPAIR_079_SHA256 = '09e707c41ef5b97fc2986b7c366fb926a768c10982ee94e6794462d9e176ed40';
+const FORWARD_REPAIR_080_SHA256 = '2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442';
 const LEGACY_CHECKSUM_RECONCILIATIONS = Object.freeze({
+  // PR #642 changed one canonical bootstrap CHECK value and added migration 080
+  // for existing databases. Accept only this exact old/new digest pair after an
+  // exact live-catalog check against the pending/applied forward migration.
+  '000_canonical_schema.sql': Object.freeze({
+    ledgerFilename: '000_canonical_schema.sql',
+    ledgerSha256: 'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c',
+    sourceSha256: '57e41365660689d94e80dc19b9f236a1e6b1956aee8d92f77c64c2d1c28c1351',
+    verifier: 'canonical_000_technician_trail_forward_080_v1'
+  }),
   '042_control_plane_tables.sql': Object.freeze({
     ledgerFilename: '042_control_plane_tables.sql',
     ledgerSha256: 'cb62032f4764956822ea25cd412c29f8b9528a15f92ea03fa1b5e97417508d84',
@@ -154,4 +164,4 @@ function isForwardRepair079Available(migrations,ledgerRows) {
  const row=(ledgerRows||[]).find(x=>x.filename==='079_forward_repair_security_definer_closure.sql');
  return !row||String(row.sha256||'').toLowerCase()===FORWARD_REPAIR_079_SHA256;
 }
-module.exports={MIGRATION_FILE_PATTERN,LEGACY_MIGRATION_RENAMES,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,isForwardRepair079Available,parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan};
+module.exports={MIGRATION_FILE_PATTERN,LEGACY_MIGRATION_RENAMES,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,FORWARD_REPAIR_080_SHA256,isForwardRepair079Available,parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan};
