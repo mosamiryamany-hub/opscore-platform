@@ -79,7 +79,7 @@ const LEGACY_CHECKSUM_RECONCILIATIONS = Object.freeze({
     ledgerSha256: 'c44f383e0095ac3815743b754876f7403cc8eb69e33b3faddbf1bbef5bd286dd',
     sourceSha256: '62e3df7a93535e8e38f910e8c2804765352e687c76f3d22f51c4ce2d9aa4a545',
     verifier: 'legacy_app_role_optional_catalog_equivalence_v1'
-  })
+  }),
   // These exact historical digests were recorded by deployed Neon Preview/Demo ledgers.
   // They are accepted only while the pinned 079 forward-repair migration is present
   // and either pending or already recorded with its exact source digest.

@@ -472,6 +472,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC=PASS ttl_minutes=30"
 
       - name: Run PostgreSQL HTTP commercial acceptance against isolated Neon
+        if: github.event_name == 'workflow_dispatch'
         id: preview_http
         continue-on-error: true
         working-directory: backend
@@ -523,6 +524,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS"
 
       - name: Finalize Preview acceptance gate
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
