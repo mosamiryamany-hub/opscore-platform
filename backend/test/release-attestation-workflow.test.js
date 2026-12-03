@@ -89,3 +89,17 @@ test('runtime HMAC binds the CI-verified Cosign receipt and refuses an unauthent
   assert.ok(verifier.includes("sigstore.certificateIdentity === expectedCertificateIdentity"));
   assert.ok(verifier.includes("sigstore.oidcIssuer === expectedOidcIssuer"));
 });
+
+
+test('same-repository pull requests run a non-production keyless Cosign sign and verify acceptance', () => {
+  assert.match(workflow, /release-sigstore-pr-acceptance:[\\s\\S]*?id-token: write/);
+  assert.match(workflow, /if: github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
+  assert.ok(workflow.includes('Install pinned Cosign for non-production OIDC acceptance'));
+  assert.ok(workflow.includes('git archive --format=zip --output="$archive" "$GITHUB_SHA"'));
+  assert.ok(workflow.includes('cosign sign-blob --yes "$archive" --bundle "$bundle"'));
+  assert.ok(workflow.includes('cosign verify-blob "$archive"'));
+  assert.ok(workflow.includes('PR_TAMPERED_ARCHIVE_ACCEPTED'));
+  assert.ok(workflow.includes('PR_UNTRUSTED_SIGNER_ACCEPTED'));
+  assert.ok(workflow.includes('productionReleasePerformed: false'));
+  assert.ok(workflow.includes('opscore-pr-cosign-acceptance-${{ github.run_id }}-${{ github.sha }}'));
+});
