@@ -18,7 +18,7 @@ jobs:
 
   self-hosted-compose-acceptance:
     name: self-hosted-compose-fresh-db-acceptance
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feat/self-hosted-runtime-compose-caddy' || github.head_ref == 'feat/self-hosted-production-target-20261128' || github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' || github.head_ref == 'feat/encrypted-postgres-backup-restore-20261128' || github.head_ref == 'feat/postgres-webhook-retry-dlq-20261128' || github.head_ref == 'fix/ws03-a1-compose-secret-boundary-20261130'))
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && (github.head_ref == 'feat/self-hosted-runtime-compose-caddy' || github.head_ref == 'feat/self-hosted-production-target-20261128' || github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' || github.head_ref == 'feat/encrypted-postgres-backup-restore-20261128' || github.head_ref == 'feat/postgres-webhook-retry-dlq-20261128' || github.head_ref == 'fix/ws03-a1-compose-secret-boundary-20261130' || github.head_ref == 'fix/security-stage2-closure-20261202' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'fix/demo-neon-workflow-explicit-mutation-20261203' || github.head_ref == 'fix/execute-live-postgres-tenant-security-tests-20261203'))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -97,9 +97,9 @@ jobs:
           if (bad.length) { for (const b of bad) console.log("::error::"+b); process.exit(1); }
           console.log("resolved secret boundary PASS");
           '
-      - name: SECURITY DEFINER search_path audit (WS-03 A7, report-only)
+      - name: SECURITY DEFINER search_path audit (WS-03 A7, strict fail-closed)
         working-directory: backend
-        run: node scripts/audit-security-definer.js --json > /tmp/a7.json || true
+        run: node scripts/audit-security-definer.js --strict --json > /tmp/a7.json
       - name: Upload A7 audit report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -149,7 +149,7 @@ jobs:
             webhook_worker_rls_ok boolean;
             ledger_count bigint;
           BEGIN
-            SELECT rolcanlogin AND NOT rolsuper AND rolbypassrls AND rolinherit
+            SELECT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolinherit
               AND NOT rolcreatedb AND NOT rolcreaterole
               INTO migrator_ok FROM pg_roles WHERE rolname='opscore_migrator';
             SELECT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
@@ -188,6 +188,16 @@ jobs:
             IF webhook_worker_privileges_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_WEBHOOK_WORKER_PRIVILEGES_INVALID'; END IF;
             IF webhook_worker_rls_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'SELF_HOSTED_WEBHOOK_WORKER_RLS_INVALID'; END IF;
             IF NOT pg_has_role('opscore_migrator','neondb_owner','SET') THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATOR_OWNER_MEMBERSHIP_MISSING'; END IF;
+            IF NOT EXISTS (
+              SELECT 1
+                FROM pg_catalog.pg_auth_members membership
+                JOIN pg_catalog.pg_roles granted ON granted.oid = membership.roleid
+                JOIN pg_catalog.pg_roles member ON member.oid = membership.member
+               WHERE granted.rolname = 'neondb_owner'
+                 AND member.rolname = 'opscore_migrator'
+                 AND membership.inherit_option IS FALSE
+                 AND membership.set_option IS TRUE
+            ) THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATOR_OWNER_MEMBERSHIP_OPTIONS_INVALID'; END IF;
             IF pg_has_role('opscore_runtime','neondb_owner','MEMBER') THEN RAISE EXCEPTION 'SELF_HOSTED_RUNTIME_HAS_MIGRATION_OWNER_MEMBERSHIP'; END IF;
             IF ledger_count < 1 THEN RAISE EXCEPTION 'SELF_HOSTED_MIGRATION_LEDGER_EMPTY'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname='postgis') THEN RAISE EXCEPTION 'SELF_HOSTED_POSTGIS_MISSING'; END IF;

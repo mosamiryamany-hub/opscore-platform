@@ -555,7 +555,18 @@ function readProductionNativePitrEvidence(filePath = embeddedEvidencePath('PRODU
 function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_ARCHIVE_ATTESTATION.json'), env = process.env) {
   let evidence;
   try { evidence = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
-  catch { return { status: 'NOT_VERIFIED', reason: 'EVIDENCE_MISSING_OR_INVALID' }; }
+  catch {
+    return {
+      status: 'NOT_VERIFIED',
+      attestationVerified: false,
+      hmacVerified: false,
+      hmacVerificationStatus: 'NOT_VERIFIED',
+      signatureVerified: false,
+      signatureVerificationStatus: 'NOT_VERIFIED',
+      signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+      reason: 'EVIDENCE_MISSING_OR_INVALID'
+    };
+  }
 
   const expectedCommit = normalizedSha(env.OPSC_RELEASE_CI_COMMIT || env.CI_COMMIT_SHA || env.OPSC_SOURCE_COMMIT_SHA);
   const expectedPipelineId = String(env.OPSC_RELEASE_CI_PIPELINE_ID || env.GITHUB_RUN_ID || '').trim();
@@ -577,7 +588,16 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
     /^[a-f0-9]{64}$/.test(signature) &&
     keyMaterial.length >= 32
   );
-  if (!metadataBound) return { status: 'NOT_VERIFIED', reason: 'ATTESTATION_METADATA_OR_KEY_INVALID' };
+  if (!metadataBound) return {
+    status: 'NOT_VERIFIED',
+    attestationVerified: false,
+    hmacVerified: false,
+    hmacVerificationStatus: 'NOT_VERIFIED',
+    signatureVerified: false,
+    signatureVerificationStatus: 'NOT_VERIFIED',
+    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    reason: 'ATTESTATION_METADATA_OR_KEY_INVALID'
+  };
 
   const payload = [
     'opscore.release-archive-attestation.v1',
@@ -587,14 +607,30 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
   ].join('|');
   const expectedSignature = crypto.createHmac('sha256', keyMaterial).update(payload).digest();
   const actualSignature = Buffer.from(signature, 'hex');
-  const signatureVerified = actualSignature.length === expectedSignature.length &&
+  const hmacVerified = actualSignature.length === expectedSignature.length &&
     crypto.timingSafeEqual(actualSignature, expectedSignature);
-  if (!signatureVerified) return { status: 'NOT_VERIFIED', reason: 'HMAC_SIGNATURE_INVALID' };
+  if (!hmacVerified) return {
+    status: 'NOT_VERIFIED',
+    attestationVerified: false,
+    hmacVerified: false,
+    hmacVerificationStatus: 'NOT_VERIFIED',
+    signatureVerified: false,
+    signatureVerificationStatus: 'NOT_VERIFIED',
+    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    reason: 'HMAC_SIGNATURE_INVALID'
+  };
 
   return {
     status: 'PASS',
     attestationVerified: true,
-    signatureVerified: true,
+    hmacVerified: true,
+    hmacVerificationStatus: 'PASS',
+    // This HMAC proves the archive-attestation metadata and its archive digest.
+    // Detached Sigstore verification is a separate operation and is not
+    // implemented by this runtime, so it must never be reported as verified.
+    signatureVerified: false,
+    signatureVerificationStatus: 'NOT_VERIFIED',
+    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
     sourceCommit: expectedCommit,
     pipelineId: Number(expectedPipelineId),
     sha256: packageSha,
@@ -981,7 +1017,7 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
       sourceCommit: packageVerified ? packageCommit : null
     },
     productionPitrEvidence: nativePitr.status === 'PASS' ? nativePitr : undefined,
-    releaseArchiveAttestation: archiveAttestation.status === 'PASS' ? archiveAttestation : undefined,
+    releaseArchiveAttestation: archiveAttestation,
     checkedAt: now().toISOString(),
     note: releaseNote
   };

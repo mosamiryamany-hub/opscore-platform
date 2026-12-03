@@ -183,9 +183,40 @@ GRANT EXECUTE ON FUNCTION opscore_security.spatial_features_in_viewport(
 
 RESET ROLE;
 
+-- Re-enter the resolved table owner so the table-level REVOKE is authorised on
+-- every deployment without hardcoding an environment-specific role name.
+DO $opsc_table_owner$
+DECLARE owner_role name;
+BEGIN
+  SELECT pg_catalog.pg_get_userbyid(c.relowner) INTO owner_role
+    FROM pg_catalog.pg_class c
+   WHERE c.oid = pg_catalog.to_regclass('public.spatial_features');
+  IF owner_role IS NULL THEN
+    RAISE EXCEPTION 'OPSC_SPATIAL_TABLE_OWNER_UNRESOLVED';
+  END IF;
+  EXECUTE pg_catalog.format('SET LOCAL ROLE %I', owner_role);
+END
+$opsc_table_owner$;
+
 -- Force application reads through the signed tenant contract. RLS continues
 -- to govern all direct INSERT/UPDATE/DELETE operations on the base table.
 REVOKE SELECT ON TABLE public.spatial_features FROM opscore_runtime;
+
+-- Re-enter the resolved function owner so COMMENT ON FUNCTION is authorised.
+DO $opsc_function_owner$
+DECLARE owner_role name;
+BEGIN
+  SELECT pg_catalog.pg_get_userbyid(p.proowner) INTO owner_role
+    FROM pg_catalog.pg_proc p
+   WHERE p.oid = pg_catalog.to_regprocedure(
+     'opscore_security.spatial_features_in_viewport(double precision,double precision,double precision,double precision,integer)'
+   );
+  IF owner_role IS NULL THEN
+    RAISE EXCEPTION 'OPSC_SPATIAL_FUNCTION_OWNER_UNRESOLVED';
+  END IF;
+  EXECUTE pg_catalog.format('SET LOCAL ROLE %I', owner_role);
+END
+$opsc_function_owner$;
 
 COMMENT ON FUNCTION opscore_security.spatial_features_in_viewport(
   double precision, double precision, double precision, double precision, integer

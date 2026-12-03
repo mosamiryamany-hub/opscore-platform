@@ -243,7 +243,7 @@ function ipv4Private(ip) {
   if (a.length !== 4 || a.some(x => !Number.isInteger(x) || x < 0 || x > 255))
     return true;
   const n = ((a[0] * 256 + a[1]) * 256 + a[2]) * 256 + a[3] >>> 0;
-  return a[0] === 0 || a[0] === 10 || a[0] === 127 || a[0] === 100 && a[1] >= 64 && a[1] <= 127 || a[0] === 169 && a[1] === 254 || a[0] === 172 && a[1] >= 16 && a[1] <= 31 || a[0] === 192 && a[1] === 168 || a[0] === 192 && a[1] === 0 && a[2] === 0 || a[0] === 192 && a[1] === 0 && a[2] === 2 || a[0] === 198 && (a[1] === 18 || a[1] === 19) || a[0] === 198 && a[1] === 51 && a[2] === 100 || a[0] === 203 && a[1] === 0 && a[2] === 113 || n >= 3758096384;
+  return a[0] === 0 || a[0] === 10 || a[0] === 127 || a[0] === 100 && a[1] >= 64 && a[1] <= 127 || a[0] === 169 && a[1] === 254 || a[0] === 172 && a[1] >= 16 && a[1] <= 31 || a[0] === 192 && a[1] === 168 || a[0] === 192 && a[1] === 0 && a[2] === 0 || a[0] === 192 && a[1] === 0 && a[2] === 2 || a[0] === 192 && a[1] === 31 && a[2] === 196 || a[0] === 192 && a[1] === 52 && a[2] === 193 || a[0] === 192 && a[1] === 88 && a[2] === 99 || a[0] === 192 && a[1] === 175 && a[2] === 48 || a[0] === 198 && (a[1] === 18 || a[1] === 19) || a[0] === 198 && a[1] === 51 && a[2] === 100 || a[0] === 203 && a[1] === 0 && a[2] === 113 || n >= 3758096384;
 }
 function ipv6Private(ip) {
   const v = ip.toLowerCase().split('%')[0];
@@ -263,17 +263,60 @@ function ipv6Private(ip) {
   if (left.some(x => !/^[0-9a-f]{1,4}$/i.test(x)) || right.some(x => !/^[0-9a-f]{1,4}$/i.test(x)))
     return true;
   const groups = parts.length === 2 ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : [...left];
-  if (groups.length === 8 && groups.slice(0, 5).every(x => x === '0') && groups[5].toLowerCase() === 'ffff') {
+  if (groups.length !== 8) return true;
+  if (groups.slice(0, 5).every(x => x === '0') && groups[5].toLowerCase() === 'ffff') {
     const a = parseInt(groups[6], 16), b = parseInt(groups[7], 16);
     const mappedIpv4 = `${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`;
     return ipv4Private(mappedIpv4);
   }
+  // IPv4-compatible IPv6 is deprecated and can bypass textual IPv4 filters.
+  if (groups.slice(0, 6).every(x => x === '0')) return true;
+
+  const first = parseInt(groups[0], 16);
+  const second = parseInt(groups[1], 16);
+  // Webhook destinations must be IPv6 global-unicast addresses. Reject
+  // non-global ranges, IETF special-purpose space, documentation space,
+  // 6to4 and other transition prefixes that can encode non-public IPv4 routes.
+  if (first < 0x2000 || first > 0x3fff) return true;
+  if (first === 0x2001 && second <= 0x01ff) return true;
+  if (first === 0x2001 && second === 0x0db8) return true;
+  if (first === 0x2002) return true;
+  if (first === 0x3fff && second <= 0x000f) return true;
   return false;
 }
 function isPrivateAddress(address) {
   const t = net.isIP(address);
   return t === 4 ? ipv4Private(address) : t === 6 ? ipv6Private(address) : false;
 }
+
+function normalizeWebhookHostname(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.+$/, '');
+}
+
+function webhookHostnameForbidden(raw) {
+  const host = normalizeWebhookHostname(raw);
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.intranet') ||
+    host.endsWith('.corp') ||
+    host.endsWith('.home') ||
+    host.endsWith('.lan') ||
+    host === '0' ||
+    /^\d+$/.test(host) ||
+    /^0x[0-9a-f]+$/i.test(host) ||
+    isPrivateAddress(host)
+  ) return true;
+  return false;
+}
+
 function validateWebhookUrl(raw) {
   let u;
   try {
@@ -283,36 +326,91 @@ function validateWebhookUrl(raw) {
   }
   if (u.protocol !== 'https:' || u.username || u.password || !u.hostname)
     throw new Error('WEBHOOK_URL_INVALID');
-  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal') || isPrivateAddress(h))
+
+  const originalHost = u.hostname;
+  const host = normalizeWebhookHostname(originalHost);
+  if (webhookHostnameForbidden(host))
     throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+
+  // Canonicalize an otherwise public trailing-dot DNS name before the same
+  // hostname is used for resolution, TLS SNI, and the HTTP request.
+  if (originalHost.endsWith('.')) {
+    if (net.isIP(host) === 0) u.hostname = host;
+  }
   return u.toString();
 }
+
 async function resolvePublicWebhookHost(hostname) {
-  const results = await dns.lookup(hostname, {
+  const host = normalizeWebhookHostname(hostname);
+  if (webhookHostnameForbidden(host))
+    throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+
+  const results = await dns.lookup(host, {
     all: true,
     verbatim: true
   });
-  if (!results.length || results.some(x => isPrivateAddress(x.address)))
+  // Reject an empty, malformed, or mixed public/private answer set. Checking
+  // every A/AAAA record prevents a public-first answer from masking rebinding.
+  if (!results.length || results.some(x =>
+    !x || !x.address || net.isIP(x.address) === 0 || isPrivateAddress(x.address)
+  )) {
     throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+  }
   return results[0].address;
 }
+
 function httpsPostPinned(urlString, body, headers, address, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
-    const u = new URL(urlString);
+    if (!address || net.isIP(address) === 0 || isPrivateAddress(address)) {
+      reject(Object.assign(new Error('WEBHOOK_TARGET_FORBIDDEN'), { code: 'WEBHOOK_TARGET_FORBIDDEN' }));
+      return;
+    }
+
+    let u;
+    try {
+      u = new URL(validateWebhookUrl(urlString));
+    } catch (error) {
+      const code = error && error.message === 'WEBHOOK_TARGET_FORBIDDEN'
+        ? 'WEBHOOK_TARGET_FORBIDDEN'
+        : 'WEBHOOK_URL_INVALID';
+      reject(Object.assign(new Error(code), { code }));
+      return;
+    }
+
+    const expectedHost = normalizeWebhookHostname(u.hostname);
     const req = https.request({
       protocol: 'https:',
       hostname: u.hostname,
       port: u.port || 443,
-      path: `${ u.pathname }${ u.search }`,
+      path: `${u.pathname}${u.search}`,
       method: 'POST',
-      servername: u.hostname,
-      lookup: (host, opts, cb) => cb(null, address, net.isIP(address)),
+      servername: net.isIP(expectedHost) ? undefined : expectedHost,
+      lookup: (lookupHost, opts, cb) => {
+        if (normalizeWebhookHostname(lookupHost) !== expectedHost) {
+          const error = Object.assign(new Error('WEBHOOK_TARGET_HOST_MISMATCH'), {
+            code: 'WEBHOOK_TARGET_HOST_MISMATCH'
+          });
+          cb(error);
+          return;
+        }
+        cb(null, address, net.isIP(address));
+      },
       headers,
       timeout: timeoutMs
     }, res => {
+      const code = res.statusCode || 0;
+      // A redirect can move delivery to an unvalidated hostname/IP. Never
+      // follow it; classify it as a permanent target-policy violation.
+      if (code >= 300 && code < 400) {
+        res.resume();
+        res.on('end', () => reject(Object.assign(new Error('WEBHOOK_REDIRECT_FORBIDDEN'), {
+          code: 'WEBHOOK_REDIRECT_FORBIDDEN',
+          statusCode: code
+        })));
+        return;
+      }
       res.resume();
-      res.on('end', () => resolve({ statusCode: res.statusCode || 0 }));
+      res.on('end', () => resolve({ statusCode: code }));
     });
     req.on('timeout', () => req.destroy(Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' })));
     req.on('error', reject);

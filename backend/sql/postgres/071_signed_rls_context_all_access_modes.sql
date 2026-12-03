@@ -222,6 +222,30 @@ REVOKE ALL PRIVILEGES ON FUNCTION opscore_security.verified_rls_context() FROM o
 GRANT EXECUTE ON FUNCTION opscore_security.verified_rls_context() TO opscore_runtime;
 RESET ROLE;
 
+-- After RESET ROLE, PostgreSQL restores session_user (opscore_migrator on
+-- self-hosted). That role is intentionally NOINHERIT and is not the owner of
+-- public.opscore_current_tenant() created by earlier migrations under
+-- neondb_owner. CREATE OR REPLACE then fails with SQLSTATE 42501
+-- ("must be owner of function"). Re-enter the schema owner for public helper
+-- replacement only; SECURITY DEFINER bodies above already ran as
+-- opscore_auth_definer.
+-- After RESET ROLE, PostgreSQL restores session_user (the migrator login), which is
+-- intentionally NOINHERIT and is not the owner of the public helpers created by
+-- earlier migrations. Re-enter the *resolved* owner of the target function so the
+-- replacement below is authorised on every deployment (hosted and self-hosted)
+-- without hardcoding any environment-specific role name.
+DO $opsc_owner_reentry$
+DECLARE owner_role name;
+BEGIN
+  SELECT pg_catalog.pg_get_userbyid(p.proowner) INTO owner_role
+    FROM pg_catalog.pg_proc p
+   WHERE p.oid = pg_catalog.to_regprocedure('public.opscore_current_tenant()');
+  IF owner_role IS NULL THEN
+    RAISE EXCEPTION 'OPSC_PUBLIC_HELPER_OWNER_UNRESOLVED';
+  END IF;
+  EXECUTE pg_catalog.format('SET LOCAL ROLE %I', owner_role);
+END
+$opsc_owner_reentry$;
 
 CREATE OR REPLACE FUNCTION public.opscore_current_tenant()
 RETURNS text

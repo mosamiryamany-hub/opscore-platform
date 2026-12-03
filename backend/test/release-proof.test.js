@@ -162,6 +162,10 @@ test('release proof binds source and CI evidence to the running deployment commi
   assert.equal(proof.ci.status, 'UNVERIFIED');
   assert.equal(proof.packageFingerprint.value, null);
   assert.equal(proof.gates.productionIsolationCertification, 'NOT_CERTIFIED');
+  assert.equal(proof.releaseArchiveAttestation.status, 'NOT_VERIFIED');
+  assert.equal(proof.releaseArchiveAttestation.attestationVerified, false);
+  assert.equal(proof.releaseArchiveAttestation.hmacVerified, false);
+  assert.equal(proof.releaseArchiveAttestation.signatureVerified, false);
 });
 
 test('release proof rejects environment-only CI/package claims without embedded build identity', () => {
@@ -1105,6 +1109,60 @@ test('low-level Production session and recovery readers validate their explicit 
 });
 
 
+test('release archive HMAC binds the digest computed from actual archive bytes', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-release-archive-bytes-'));
+  const archivePath = path.join(dir, 'OpsCore-release.zip');
+  const evidencePath = path.join(dir, 'RELEASE_ARCHIVE_ATTESTATION.json');
+  const key = 'unit-test-only-release-attestation-key-2026';
+  const pipelineId = '44783575126';
+  const archiveBytes = Buffer.from('PK\\x03\\x04OpsCore release archive fixture\\x00v1', 'binary');
+  try {
+    fs.writeFileSync(archivePath, archiveBytes, { mode: 0o600 });
+    const archiveSha = crypto.createHash('sha256').update(fs.readFileSync(archivePath)).digest('hex');
+    const payload = [
+      'opscore.release-archive-attestation.v1',
+      SHA,
+      pipelineId,
+      archiveSha
+    ].join('|');
+    const signature = crypto.createHmac('sha256', key).update(payload).digest('hex');
+    fs.writeFileSync(evidencePath, JSON.stringify({
+      schemaVersion: 'opscore.release-archive-attestation.v1',
+      status: 'PASS',
+      sourceCommit: SHA,
+      pipelineId: Number(pipelineId),
+      sha256: archiveSha,
+      signatureAlgorithm: 'HMAC-SHA256',
+      signature,
+      attestedAt: '2026-12-03T00:00:00.000Z'
+    }));
+    const env = {
+      OPSC_RELEASE_CI_COMMIT: SHA,
+      OPSC_RELEASE_CI_PIPELINE_ID: pipelineId,
+      OPSC_RELEASE_PACKAGE_SHA256: archiveSha,
+      OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: key
+    };
+    const verified = readReleaseArchiveAttestation(evidencePath, env);
+    assert.equal(verified.status, 'PASS');
+    assert.equal(verified.attestationVerified, true);
+    assert.equal(verified.hmacVerified, true);
+    assert.equal(verified.signatureVerified, false);
+
+    fs.appendFileSync(archivePath, Buffer.from('tampered'));
+    const changedArchiveSha = crypto.createHash('sha256').update(fs.readFileSync(archivePath)).digest('hex');
+    const changed = readReleaseArchiveAttestation(evidencePath, {
+      ...env,
+      OPSC_RELEASE_PACKAGE_SHA256: changedArchiveSha
+    });
+    assert.equal(changed.status, 'NOT_VERIFIED');
+    assert.equal(changed.attestationVerified, false);
+    assert.equal(changed.hmacVerified, false);
+    assert.equal(changed.signatureVerified, false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('release archive attestation verifies HMAC against the exact commit, pipeline and archive digest', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-release-archive-hmac-'));
   const filePath = path.join(dir, 'RELEASE_ARCHIVE_ATTESTATION.json');
@@ -1140,14 +1198,23 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     write(baseEvidence);
     const valid = readReleaseArchiveAttestation(filePath, env);
     assert.equal(valid.status, 'PASS');
-    assert.equal(valid.signatureVerified, true);
+    assert.equal(valid.attestationVerified, true, 'HMAC proves the archive attestation metadata');
+    assert.equal(valid.hmacVerified, true);
+    assert.equal(valid.hmacVerificationStatus, 'PASS');
+    assert.equal(valid.signatureVerified, false, 'HMAC is not detached Sigstore verification');
+    assert.equal(valid.signatureVerificationStatus, 'NOT_VERIFIED');
+    assert.equal(valid.signatureVerificationReason, 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED');
     assert.equal(valid.sha256, PACKAGE_SHA);
 
-    assert.equal(
-      readReleaseArchiveAttestation(filePath, { ...env, OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: 'different-secret-key-material' }).status,
-      'NOT_VERIFIED',
-      'a wrong HMAC key must not pass'
-    );
+    const wrongKey = readReleaseArchiveAttestation(filePath, {
+      ...env,
+      OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: 'different-secret-key-material'
+    });
+    assert.equal(wrongKey.status, 'NOT_VERIFIED', 'a wrong HMAC key must not pass');
+    assert.equal(wrongKey.attestationVerified, false);
+    assert.equal(wrongKey.hmacVerified, false);
+    assert.equal(wrongKey.hmacVerificationStatus, 'NOT_VERIFIED');
+    assert.equal(wrongKey.signatureVerified, false);
     assert.equal(
       readReleaseArchiveAttestation(filePath, { ...env, OPSC_RELEASE_CI_COMMIT: '0'.repeat(40) }).status,
       'NOT_VERIFIED',
@@ -1170,13 +1237,18 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     );
 
     write({ ...baseEvidence, signature: '0'.repeat(64) });
-    assert.equal(readReleaseArchiveAttestation(filePath, env).status, 'NOT_VERIFIED');
+    const tampered = readReleaseArchiveAttestation(filePath, env);
+    assert.equal(tampered.status, 'NOT_VERIFIED');
+    assert.equal(tampered.attestationVerified, false);
+    assert.equal(tampered.hmacVerified, false);
+    assert.equal(tampered.hmacVerificationStatus, 'NOT_VERIFIED');
+    assert.equal(tampered.signatureVerified, false);
     write({ ...baseEvidence, signatureVerified: false });
-    assert.equal(
-      readReleaseArchiveAttestation(filePath, env).status,
-      'PASS',
-      'the verifier recomputes the HMAC and does not trust the embedded boolean flag'
-    );
+    const embeddedFalse = readReleaseArchiveAttestation(filePath, env);
+    assert.equal(embeddedFalse.status, 'PASS', 'the verifier recomputes the HMAC and does not trust the embedded boolean flag');
+    assert.equal(embeddedFalse.attestationVerified, true);
+    assert.equal(embeddedFalse.hmacVerified, true);
+    assert.equal(embeddedFalse.signatureVerified, false);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

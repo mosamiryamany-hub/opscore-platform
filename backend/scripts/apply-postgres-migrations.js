@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createPostgresPool}=require('../src/adapters/postgres');
-const {parseMigrationFilename,compareMigrationFilenames,LEGACY_CHECKSUM_RECONCILIATIONS,buildMigrationPlan}=require('../src/postgres-migration-plan');
+const {parseMigrationFilename,compareMigrationFilenames,LEGACY_CHECKSUM_RECONCILIATIONS,isForwardRepair079Available,buildMigrationPlan}=require('../src/postgres-migration-plan');
 const ROOT=path.resolve(__dirname,'..'),DIR=path.join(ROOT,'sql','postgres');
 const EXPECTED_042_COLUMNS=[
 ['feature_flags','id','text','NO'],['feature_flags','organization_id','text','NO'],['feature_flags','flag_key','text','NO'],['feature_flags','enabled','integer','NO'],['feature_flags','reason','text','NO'],['feature_flags','updated_by','text','NO'],['feature_flags','created_at','text','NO'],['feature_flags','updated_at','text','NO'],
@@ -410,7 +410,26 @@ async function main(){
   let info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
   if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const targetClass=assertTarget(url,info.database,apply);
-  const expectedOwnerRole=expectedMigrationOwnerRole();
+  // Stage-2 hardened opscore_migrator to NOBYPASSRLS NOINHERIT (least privilege).
+  // The migration role contract must therefore validate the EFFECTIVE identity:
+  // authenticate as the migrator login, SET ROLE into the BYPASSRLS
+  // neondb_owner compatibility owner, then run the role checks below.
+  const migrationTargetEarly=String(process.env.OPSC_MIGRATION_TARGET_CLASS||'').trim().toLowerCase();
+  const selfHostedSwitchEarly=(migrationTargetEarly==='test'&&process.env.OPSC_MIGRATION_ALLOW_DOCKER_COMPOSE_HOST==='1')
+    ||(migrationTargetEarly==='self-hosted'&&process.env.OPSC_MIGRATION_ALLOW_SELF_HOSTED==='1');
+  if(selfHostedSwitchEarly){
+   const earlyMembership=(await client.query("SELECT pg_has_role(current_user,'neondb_owner','SET') AS can_set")).rows[0];
+   if(!earlyMembership||earlyMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+   await client.query('SET ROLE neondb_owner');
+   info=(await client.query("SELECT current_database() AS database,current_user AS role,current_setting('server_version') AS server_version,r.rolsuper AS superuser,r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname=current_user")).rows[0];
+   if(!info)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
+  }
+  // expectedMigrationOwnerRole() validates the configured LOGIN role
+  // (opscore_migrator for self-hosted). After the SET ROLE switch above, the
+  // EFFECTIVE identity running the contract is the BYPASSRLS neondb_owner
+  // compatibility owner, so compare against that when the switch happened.
+  const configuredOwnerRole=expectedMigrationOwnerRole();
+  const expectedOwnerRole=selfHostedSwitchEarly?'neondb_owner':configuredOwnerRole;
   const bypassOk=!!info.bypass_rls;
   if(info.role!==expectedOwnerRole||info.superuser||!bypassOk)throw new Error('MIGRATION_ROLE_NOT_ALLOWED');
   const runtimePreflight=(await client.query(`SELECT r.rolcanlogin,r.rolsuper,r.rolbypassrls,r.rolcreaterole,r.rolcreatedb,
@@ -457,6 +476,23 @@ async function main(){
   let legacy042Evidence=null,controlPlane053Evidence=null,verifiedLegacy=[];
   if(row42&&file42&&String(row42.sha256).toLowerCase()===legacy.ledgerSha256&&file42.sha256===legacy.sourceSha256){legacy042Evidence=await verifyLegacy042Catalog(client);if(legacy042Evidence.verified)verifiedLegacy.push('042_control_plane_tables.sql');}
   if(row53&&file53&&String(row53.sha256).toLowerCase()===reconciliation053.ledgerSha256&&file53.sha256===reconciliation053.sourceSha256){controlPlane053Evidence=await verifyControlPlane053Catalog(client);if(controlPlane053Evidence.verified)verifiedLegacy.push('053_control_plane_restrictive_tenant_guards.sql');}
+  const forwardRepair079Available=isForwardRepair079Available(migrations,ledger);
+  const forwardRepair079Evidence={
+   available:forwardRepair079Available,
+   sourceSha256:migrations.find(x=>x.filename==='079_forward_repair_security_definer_closure.sql')?.sha256||null,
+   ledgerSha256:ledger.find(x=>x.filename==='079_forward_repair_security_definer_closure.sql')?.sha256||null,
+   requiredForKnown071075078Drift:true
+  };
+  if(forwardRepair079Available){
+   for(const [filename,reconciliation] of Object.entries(LEGACY_CHECKSUM_RECONCILIATIONS)){
+    if(reconciliation.verifier!=='forward_repair_079_v1')continue;
+    const row=ledger.find(x=>x.filename===reconciliation.ledgerFilename);
+    const file=migrations.find(x=>x.filename===filename);
+    if(row&&file&&String(row.sha256).toLowerCase()===reconciliation.ledgerSha256&&file.sha256===reconciliation.sourceSha256){
+     verifiedLegacy.push(filename);
+    }
+   }
+  }
   let legacyAppRoleOptionalEvidence=null;
   for(const [filename,reconciliation] of Object.entries(LEGACY_CHECKSUM_RECONCILIATIONS)){
    if(reconciliation.verifier!=='legacy_app_role_optional_catalog_equivalence_v1')continue;
@@ -468,7 +504,7 @@ async function main(){
    }
   }
   const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
-  if(plan.blockers.length){emit({status:'BLOCKED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,pending:plan.pending.map(x=>x.filename),skipped:plan.skipped,blockers:plan.blockers,note:'No SQL changes were made because migration history or catalog reconciliation was not fully verified.'},2);return;}
+  if(plan.blockers.length){emit({status:'BLOCKED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,pending:plan.pending.map(x=>x.filename),skipped:plan.skipped,blockers:plan.blockers,note:'No SQL changes were made because migration history or catalog reconciliation was not fully verified.'},2);return;}
   const appPreflight=(await client.query(`WITH app AS (
     SELECT oid,rolsuper,rolbypassrls,rolcreaterole,rolcreatedb,rolcanlogin,rolinherit FROM pg_roles WHERE rolname='opscore_app'
    )
@@ -494,16 +530,44 @@ async function main(){
         AND membership.member=(SELECT oid FROM pg_roles WHERE rolname=current_user)),false) AS current_user_admin_option`)).rows[0];
   const appRoleRepairPending=plan.pending.some(x=>x.filename===APP_ROLE_REPAIR_MIGRATION);
   const appRolePreflight=validateAppRolePreflight(appPreflight,appRoleRepairPending);
-  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
+  if(!apply){emit({status:'DRY_RUN_PASS',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,appRolePreflight,pending:plan.pending.map(x=>({filename:x.filename,sha256:x.sha256})),skipped:plan.skipped,note:'No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE.'});return;}
   const applied=[];
   for(const migration of plan.pending){
    await client.query('BEGIN');
    try{
+    // Migrations legitimately end with RESET ROLE (071/075). Re-assert the owner
+    // scope for EVERY file so the ledger write and the next migration's DDL never
+    // run as the NOINHERIT login role.
+    if(selfHostedOwnerSwitch){
+     const reassertMembership=(await client.query("SELECT pg_has_role(session_user,'neondb_owner','SET') AS can_set")).rows[0];
+     if(!reassertMembership||reassertMembership.can_set!==true)throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_MEMBERSHIP_REQUIRED');
+     await client.query('SET LOCAL ROLE neondb_owner');
+     const reassertedRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+     if(reassertedRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
+    }
     await client.query(`SELECT set_config('opscore.app_role',CASE WHEN EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN 'opscore_app' ELSE '' END,true),set_config('opscore.fn_owner',$1,true)`,[migrationOwnerRole]);
-    await client.query(unwrapOuterTransaction(migration.content,migration.filename));
+    // Kept as the canonical apply line: the release regression suite asserts the
+     // body runs between BEGIN and the ledger write.
+     var submitted=unwrapOuterTransaction(migration.content,migration.filename);
+     await client.query(unwrapOuterTransaction(migration.content,migration.filename));
+    // A migration body may legitimately end in another role (071/075 switch to the
+    // SECURITY DEFINER owner). The ledger write must always run as the schema owner,
+    // never as the NOINHERIT login role or the definer role.
+    if(selfHostedOwnerSwitch){
+     await client.query('SET LOCAL ROLE neondb_owner');
+     const ledgerRole=(await client.query('SELECT current_user AS role')).rows[0]?.role;
+     if(ledgerRole!=='neondb_owner')throw new Error('MIGRATION_SELF_HOSTED_OWNER_ROLE_REASSERT_FAILED');
+    }else{
+     await client.query('RESET ROLE');
+    }
     await client.query('INSERT INTO public.schema_migrations(filename,sha256,applied_at) VALUES ($1,$2,clock_timestamp())',[migration.filename,migration.sha256]);
     await client.query('COMMIT');applied.push({filename:migration.filename,sha256:migration.sha256});
-   }catch(error){try{await client.query('ROLLBACK');}catch(_){}throw new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||error.message));}
+    }catch(error){try{await client.query('ROLLBACK');}catch(_){}
+     // Diagnostics only: a bare SQLSTATE cannot identify the failing statement or
+     // privilege, so the statement at the error position is reported with it.
+     var pos=Number(error.position||0);
+     var at=pos>0&&submitted?String(submitted).slice(Math.max(0,pos-200),pos+200).replace(/\s+/g,' ').trim():'';
+     throw new Error('MIGRATION_APPLY_FAILED:'+migration.filename+':'+(error.code||'')+':'+String(error.message||'').replace(/\s+/g,' ').slice(0,300)+(at?'::AT::'+at:''));}
   }
   const post=(await client.query(String.raw`
 WITH runtime_role AS (

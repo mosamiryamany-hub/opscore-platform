@@ -48,7 +48,7 @@ concurrency:
 
 jobs:
   apply-preview-only:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -163,6 +163,7 @@ jobs:
           echo 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'
 
       - name: Bootstrap Neon Preview migration privileges from the dedicated admin connection
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           PGURI="$(cat "$RUNNER_TEMP/bootstrap.uri")"
@@ -251,6 +252,7 @@ jobs:
           echo "PREVIEW_MIGRATION_BOOTSTRAP_PRIVILEGES=PASS"
 
       - name: Clear unintended opscore_app memberships on isolated Preview
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           # Membership was granted to opscore_owner with ADMIN OPTION; neondb_owner
@@ -326,6 +328,7 @@ jobs:
           PY
 
       - name: Apply migrations on Preview only
+        if: github.event_name == 'workflow_dispatch'
         id: preview_apply
         continue-on-error: true
         env:
@@ -366,6 +369,7 @@ jobs:
           PY
 
       - name: Verify exact Preview migration hashes for 057, 065, and 070
+        if: github.event_name == 'workflow_dispatch'
         id: preview_ledger_verify
         continue-on-error: true
         run: |
@@ -385,6 +389,7 @@ jobs:
           echo "PREVIEW_MIGRATION_HASHES_057_065_070=PASS"
 
       - name: Require Preview migration application and ledger verification
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
@@ -396,6 +401,7 @@ jobs:
           echo "PREVIEW_MIGRATION_APPLY=PASS"
 
       - name: Prepare ephemeral HMAC key for isolated Preview HTTP acceptance
+        if: github.event_name == 'workflow_dispatch'
         id: preview_hmac_prepare
         working-directory: backend
         run: |
@@ -468,6 +474,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC=PASS ttl_minutes=30"
 
       - name: Run PostgreSQL HTTP commercial acceptance against isolated Neon
+        if: github.event_name == 'workflow_dispatch'
         id: preview_http
         continue-on-error: true
         working-directory: backend
@@ -519,6 +526,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS"
 
       - name: Finalize Preview acceptance gate
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"

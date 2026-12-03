@@ -161,11 +161,23 @@ async function acquireTenantClient(pool, organizationId, { userId = '', sessionI
 async function releaseTenantClient(client) {
   if (!client) return;
   try {
+    // Explicit GUC wipe before RESET ALL so a prior tenant assertion cannot
+    // survive a partial session reset on a recycled backend.
+    await client.query(
+      "SELECT set_config('app.signed_context_payload','',false), set_config('app.signed_context_signature','',false), set_config('app.signed_context_request_id','',false), set_config('app.tenant_id','',false), set_config('app.current_tenant_id','',false), set_config('app.organization_id','',false), set_config('app.user_id','',false), set_config('app.access_mode','',false)"
+    );
     await client.query('RESET ALL');
+    // Prove the backend no longer carries a tenant id before returning to the pool.
+    const check = await client.query(
+      "SELECT NULLIF(current_setting('app.tenant_id', true), '') AS tenant_id, NULLIF(current_setting('app.organization_id', true), '') AS organization_id"
+    );
+    const row = check.rows[0] || {};
+    if (row.tenant_id || row.organization_id) {
+      throw new Error('TENANT_CONTEXT_RESIDUAL_AFTER_RESET');
+    }
     client.release();
   } catch (_) {
-    // A failed RESET ALL means the backend's session state is unknown. Destroy
-    // it rather than returning a partially-cleared connection to the pool.
+    // Any failure means session state is untrusted — destroy, never recycle.
     try { client.release(true); } catch (__) { /* already released */ }
   }
 }
@@ -177,6 +189,10 @@ async function withTenantClient(pool, organizationId, fn, principal = {}) {
   const client = await acquireTenantClient(pool, organizationId, principal);
   try {
     return await fn(client);
+  } catch (error) {
+    // Abandon any open transaction so a subsequent RESET ALL is not blocked.
+    try { await client.query('ROLLBACK'); } catch (_) { /* no open txn */ }
+    throw error;
   } finally {
     await releaseTenantClient(client);
   }

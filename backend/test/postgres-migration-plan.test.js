@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
-const {parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan,LEGACY_CHECKSUM_RECONCILIATIONS}=require('../src/postgres-migration-plan');
+const {parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,isForwardRepair079Available}=require('../src/postgres-migration-plan');
 const H42='8b1dd407326d51aa1a01c9ebe09bd083b31e324203a7a48b00b141115c0f62d9',OLD42='cb62032f4764956822ea25cd412c29f8b9528a15f92ea03fa1b5e97417508d84',H44='01e18ca761e6ca97c3ac259f1a67df95a7523ba5ca57b090d0d25ffa836ef338';
 const H53='238863ead435124fc0975a353aeb2c135382f8e5bfc464e14dd7e22f427041ed',OLD53='238863ebd435124fc0975a353aeb2c135382f8e5bfc464e14dd7e22f427041ed';
 test('031b migration suffix is parsed and ordered correctly',()=>{assert.deepEqual(parseMigrationFilename('031b_sessions_organization_id.sql'),{filename:'031b_sessions_organization_id.sql',number:31,suffix:'b'});assert.deepEqual(['032_identity_plane_rls.sql','031b_sessions_organization_id.sql','031_digital_twin_chain_hardening.sql'].sort(compareMigrationFilenames),['031_digital_twin_chain_hardening.sql','031b_sessions_organization_id.sql','032_identity_plane_rls.sql']);});
@@ -42,5 +42,44 @@ test('optional legacy app-role migration checksum reconciliations are exact and 
   assert.equal(verified.blockers.length,0,filename+' should reconcile only after catalog proof');
   assert.equal(verified.pending.length,0);
   assert.equal(verified.skipped[0].verifier,'legacy_app_role_optional_catalog_equivalence_v1');
+ }
+});
+
+const FORWARD_REPAIR_LEGACY=[
+ ['071_signed_rls_context_all_access_modes.sql','46645f6b199e17f55ac46f63518b611c77171980ece6efed8b3ef9be7d4886f6','7bca595ec6df163425a09d79f0d29ff755235e9c99c8483c54af9f58937b476f'],
+ ['075_signed_rls_spatial_viewport_query.sql','22d8290b3d028018b3ccccb7a8be2ea082ad01266c272eddfbf31871cde7e549','072050e50d9357f5626cf193aebad7468479098a2590f514cce9a58be80afe44'],
+ ['078_security_definer_execute_and_search_path_closure.sql','a04e57b884d00a6814c9f472d2f3691b7c08644bfd18ab21421aaf9a3cd95b9b','3a6759b8ae06b178627e2a205a5e98fac03cd262fc113c772896b2c7627b7506']
+];
+test('079 forward repair is pinned and must be pending or exactly recorded before legacy 071/075/078 drift can reconcile',()=>{
+ const dir=path.join(__dirname,'..','sql','postgres');
+ const bytes=fs.readFileSync(path.join(dir,'079_forward_repair_security_definer_closure.sql'));
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),FORWARD_REPAIR_079_SHA256);
+ const file={filename:'079_forward_repair_security_definer_closure.sql',sha256:FORWARD_REPAIR_079_SHA256};
+ assert.equal(isForwardRepair079Available([file],[]),true);
+ assert.equal(isForwardRepair079Available([file],[{filename:file.filename,sha256:FORWARD_REPAIR_079_SHA256}]),true);
+ assert.equal(isForwardRepair079Available([file],[{filename:file.filename,sha256:'f'.repeat(64)}]),false);
+ assert.equal(isForwardRepair079Available([{...file,sha256:'e'.repeat(64)}],[]),false);
+ assert.equal(isForwardRepair079Available([],[]),false);
+});
+test('known 071/075/078 checksum drift is accepted only through the pinned forward repair contract',()=>{
+ const dir=path.join(__dirname,'..','sql','postgres');
+ for(const [filename,ledgerSha,sourceSha] of FORWARD_REPAIR_LEGACY){
+  const record=LEGACY_CHECKSUM_RECONCILIATIONS[filename];
+  assert.ok(record,filename+' reconciliation missing');
+  assert.equal(record.ledgerSha256,ledgerSha);
+  assert.equal(record.sourceSha256,sourceSha);
+  assert.equal(record.verifier,'forward_repair_079_v1');
+  const actual=crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,filename))).digest('hex');
+  assert.equal(actual,sourceSha,filename+' source digest changed');
+  const migration={filename,sha256:actual};
+  const ledger=[{filename,sha256:ledgerSha}];
+  assert.equal(buildMigrationPlan([migration],ledger).blockers[0].code,'MIGRATION_CHECKSUM_MISMATCH');
+  const verified=buildMigrationPlan([migration],ledger,[filename]);
+  assert.equal(verified.blockers.length,0);
+  assert.equal(verified.pending.length,0);
+  assert.equal(verified.skipped[0].reason,'legacy-checksum-drift-forward-repair-verified');
+  assert.equal(verified.skipped[0].verifier,'forward_repair_079_v1');
+  const unknown=buildMigrationPlan([migration],[{filename,sha256:'f'.repeat(64)}],[filename]);
+  assert.equal(unknown.blockers[0].code,'MIGRATION_CHECKSUM_MISMATCH');
  }
 });

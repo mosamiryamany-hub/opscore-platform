@@ -42,7 +42,7 @@ function classifyResponse(statusCode) {
 }
 function classifyError(error) {
   const code = String(error && (error.code || error.message) || '').toUpperCase();
-  if (/WEBHOOK_TARGET_FORBIDDEN|WEBHOOK_URL_INVALID|WEBHOOK_SECRET|WEBHOOK_ENCRYPTION|SECRET_CIPHERTEXT_INVALID|INVALID_IV_LENGTH|AUTHENTICATION_FAILED/.test(code)) return 'dead_letter';
+  if (/WEBHOOK_TARGET_FORBIDDEN|WEBHOOK_URL_INVALID|WEBHOOK_REDIRECT_FORBIDDEN|WEBHOOK_TARGET_HOST_MISMATCH|WEBHOOK_SECRET|WEBHOOK_ENCRYPTION|SECRET_CIPHERTEXT_INVALID|INVALID_IV_LENGTH|AUTHENTICATION_FAILED/.test(code)) return 'dead_letter';
   return 'retry';
 }
 async function withTenantTransaction(fn) {
