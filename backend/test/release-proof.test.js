@@ -1299,7 +1299,7 @@ test('release archive proof reports Cosign verification only from a valid HMAC-b
     ...evidence,
     signature: crypto.createHmac('sha256', key).update(payloadFor(evidence)).digest('hex')
   });
-  const write = evidence => fs.writeFileSync(filePath, JSON.stringify(evidence, null, 2) + '\\n');
+  const write = evidence => fs.writeFileSync(filePath, JSON.stringify(evidence, null, 2) + '\n');
   try {
     write(sign(base));
     const verified = readReleaseArchiveAttestation(filePath, env);
