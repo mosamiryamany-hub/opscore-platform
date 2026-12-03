@@ -99,20 +99,18 @@ pass "real PostgreSQL dump and attachment volume packed into authenticated bundl
 # Optional explicit manual qualification: upload the actual paired bundle to B2,
 # download it again through the production adapter, and restore only that readback.
 RESTORE_BUNDLE="$TMP/bundle.aesgcm"
-if [[ "\${OPSC_DR_B2_ACCEPTANCE:-0}" == "1" ]]; then
-  for name in OPSC_OFFHOST_S3_BUCKET OPSC_OFFHOST_S3_ENDPOINT OPSC_OFFHOST_S3_REGION \\
-    OPSC_OFFHOST_S3_ACCESS_KEY_ID OPSC_OFFHOST_S3_SECRET_ACCESS_KEY; do
-    test -n "\${!name:-}" || fail "B2_ACCEPTANCE_REQUIRED_SETTING_MISSING:$name"
+if [[ "${OPSC_DR_B2_ACCEPTANCE:-0}" == "1" ]]; then
+  for name in OPSC_OFFHOST_S3_BUCKET OPSC_OFFHOST_S3_ENDPOINT OPSC_OFFHOST_S3_REGION OPSC_OFFHOST_S3_ACCESS_KEY_ID OPSC_OFFHOST_S3_SECRET_ACCESS_KEY; do
+    test -n "${!name:-}" || fail "B2_ACCEPTANCE_REQUIRED_SETTING_MISSING:$name"
   done
-  test -x "\${OPSC_RCLONE_BIN:-/usr/local/bin/rclone}" || fail "B2_ACCEPTANCE_RCLONE_MISSING"
+  test -x "${OPSC_RCLONE_BIN:-/usr/local/bin/rclone}" || fail "B2_ACCEPTANCE_RCLONE_MISSING"
   export OPSC_OFFHOST_BACKUP_REQUIRED=true
-  export OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS="\${OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS:-600000}"
-  export OPSC_OFFHOST_ARTIFACT_NAME="\${OPSC_OFFHOST_ARTIFACT_NAME:-opscore-paired-acceptance-\${GITHUB_RUN_ID:-local}.bundle.aesgcm}"
-  node "$ROOT/backend/scripts/self-hosted-offhost-backup.js" pack \\
-    < "$TMP/source.dump" > "$TMP/b2-uploaded.bundle.aesgcm" 2> "$TMP/b2-upload.log" || {
-      cat "$TMP/b2-upload.log" >&2
-      fail "B2_PAIRED_BUNDLE_UPLOAD_FAILED"
-    }
+  export OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS="${OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS:-600000}"
+  export OPSC_OFFHOST_ARTIFACT_NAME="${OPSC_OFFHOST_ARTIFACT_NAME:-opscore-paired-acceptance-${GITHUB_RUN_ID:-local}.bundle.aesgcm}"
+  node "$ROOT/backend/scripts/self-hosted-offhost-backup.js" pack < "$TMP/source.dump" > "$TMP/b2-uploaded.bundle.aesgcm" 2> "$TMP/b2-upload.log" || {
+    cat "$TMP/b2-upload.log" >&2
+    fail "B2_PAIRED_BUNDLE_UPLOAD_FAILED"
+  }
   test -s "$TMP/b2-uploaded.bundle.aesgcm" || fail "B2_PAIRED_BUNDLE_UPLOAD_EMPTY"
   B2_UPLOAD_SUMMARY="$(tail -n1 "$TMP/b2-upload.log")"
   jq -e '
@@ -133,12 +131,10 @@ if [[ "\${OPSC_DR_B2_ACCEPTANCE:-0}" == "1" ]]; then
   B2_BUNDLE_BYTES="$(jq -r '.bundleBytes' <<< "$B2_UPLOAD_SUMMARY")"
   test -n "$B2_OBJECT_KEY" || fail "B2_PAIRED_BUNDLE_OBJECT_KEY_MISSING"
   export OPSC_OFFHOST_EXPECTED_DOWNLOAD_SHA256="$B2_BUNDLE_SHA256"
-  node "$ROOT/backend/scripts/self-hosted-offhost-backup.js" download \\
-    "s3://\${OPSC_OFFHOST_S3_BUCKET}/\${B2_OBJECT_KEY}" \\
-    > "$TMP/b2-downloaded.bundle.aesgcm" 2> "$TMP/b2-download.log" || {
-      cat "$TMP/b2-download.log" >&2
-      fail "B2_PAIRED_BUNDLE_DOWNLOAD_FAILED"
-    }
+  node "$ROOT/backend/scripts/self-hosted-offhost-backup.js" download "s3://${OPSC_OFFHOST_S3_BUCKET}/${B2_OBJECT_KEY}" > "$TMP/b2-downloaded.bundle.aesgcm" 2> "$TMP/b2-download.log" || {
+    cat "$TMP/b2-download.log" >&2
+    fail "B2_PAIRED_BUNDLE_DOWNLOAD_FAILED"
+  }
   test -s "$TMP/b2-downloaded.bundle.aesgcm" || fail "B2_PAIRED_BUNDLE_DOWNLOAD_EMPTY"
   B2_DOWNLOAD_SUMMARY="$(tail -n1 "$TMP/b2-download.log")"
   jq -e --arg sha "$B2_BUNDLE_SHA256" '
@@ -157,15 +153,11 @@ if [[ "\${OPSC_DR_B2_ACCEPTANCE:-0}" == "1" ]]; then
   [ "$B2_DOWNLOADED_BYTES" = "$B2_BUNDLE_BYTES" ] || fail "B2_PAIRED_BUNDLE_SIZE_MISMATCH"
   RESTORE_BUNDLE="$TMP/b2-downloaded.bundle.aesgcm"
 
-  if [[ -n "\${RUNNER_TEMP:-}" ]]; then
+  if [[ -n "${RUNNER_TEMP:-}" ]]; then
     mkdir -p "$RUNNER_TEMP/opscore-dr-evidence"
-    jq -n --arg run "\${GITHUB_RUN_ID:-local}" --arg head "\${GITHUB_SHA:-unknown}" \\
-      --argjson upload "$B2_UPLOAD_SUMMARY" --argjson download "$B2_DOWNLOAD_SUMMARY" \\
-      '{run_id:$run,head_sha:$head,upload:$upload,download:$download,restored_from_downloaded_bundle:true}' \\
-      > "$RUNNER_TEMP/opscore-dr-evidence/b2-paired-bundle-roundtrip.json"
+    jq -n --arg run "${GITHUB_RUN_ID:-local}" --arg head "${GITHUB_SHA:-unknown}" --argjson upload "$B2_UPLOAD_SUMMARY" --argjson download "$B2_DOWNLOAD_SUMMARY" '{run_id:$run,head_sha:$head,upload:$upload,download:$download,restored_from_downloaded_bundle:true}' > "$RUNNER_TEMP/opscore-dr-evidence/b2-paired-bundle-roundtrip.json"
   fi
-  printf 'B2_PAIRED_BUNDLE_PASS object_key=%s bytes=%s sha256=%s\\n' \\
-    "$B2_OBJECT_KEY" "$B2_DOWNLOADED_BYTES" "$B2_DOWNLOADED_SHA256"
+  printf 'B2_PAIRED_BUNDLE_PASS object_key=%s bytes=%s sha256=%s\n' "$B2_OBJECT_KEY" "$B2_DOWNLOADED_BYTES" "$B2_DOWNLOADED_SHA256"
   pass "real Backblaze B2 paired bundle upload, Object Lock, full download SHA-256 and restore source"
 fi
 
