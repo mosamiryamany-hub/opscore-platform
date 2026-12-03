@@ -312,3 +312,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:
 @media(max-width:1080px){.ccr-decision-rail{grid-template-columns:1fr}.ccr-decision-card:first-child{border-radius:16px 16px 0 0}.ccr-decision-card:last-child{border-radius:0 0 16px 16px}}
 @media(max-width:560px){.ccr-decision-card{grid-template-columns:auto 1fr;min-height:0;padding:14px}.ccr-decision-glyph{grid-column:2;justify-self:start}.ccr-decision-card p{max-width:none}}
 @media(prefers-reduced-motion:reduce){.ccr-decision-card *{animation:none!important;transition:none!important}}
+
+/* Final responsive overrides: keep later command-surface grids fluid below desktop. */
+@media(max-width:1080px){
+  .ccr-hero .hero__grid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .ccr-workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .ccr-topbar{flex-wrap:wrap}
+  .ccr-topbar>*{min-width:0;max-width:100%}
+  .ccr-topbar .btn{white-space:normal}
+  .ccr-hero .hero__grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:460px){
+  .ccr-command-strip{grid-template-columns:minmax(0,1fr)}
+  .ccr-command-intro{grid-column:auto}
+  .ccr-workspace{grid-template-columns:minmax(0,1fr)}
+  .ccr-hero .hero__cta{display:flex;flex-wrap:wrap}
+  .ccr-hero .hero__cta>*{min-width:0;max-width:100%;white-space:normal}
+}
+.ccr-shell,.ccr-shell main,.ccr-shell .card{min-width:0}
