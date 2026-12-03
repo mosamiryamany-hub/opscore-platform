@@ -356,3 +356,48 @@ Latest OpsCore CI 46898304794 verify SUCCESS; backup 10/10, SSRF 9/9, Mobile Aud
 7. Freeze one candidate SHA, generate final SBOM/manifest/signature, bind tested package to that SHA, and obtain buyer acceptance on that exact package.
 
 **Commercial closure: HOLD.** This reconciliation did not merge PRs, edit main, deploy Vercel Production, change Neon Production, or alter secrets.
+
+
+---
+
+# Evidence addendum — 2026-12-03
+
+**This addendum supersedes the PR/evidence inventory above where later evidence is available.** The 2026-12-02 item-level distribution and all 242 historical row classifications remain a historical snapshot. They have **not** been recomputed row-by-row against the newer main SHA below; do not reuse the old totals as a current-main reconciliation.
+
+- **Current main SHA (read-only recheck):** `8045015f335a9f97c13da5a0120fa80a71aa5877`
+- **Main mutation in this work period:** none
+- **PR merges/deployments in this work period:** none
+- **Open PR inventory:** 45 total; 8 target the exact current main SHA, 26 target stale main SHAs, 11 are stacked on other branches. Open PR count is not equivalent to unresolved requirement count.
+
+## New candidate evidence — not promoted to main closure
+
+| PR | Exact candidate head | Evidence observed | Remaining boundary |
+|---|---|---|---|
+| #617 | `ad6287a64aca143393b661d1b89f8fbda22bdf8f` | OpsCore CI and Neon Preview dry-run passed. On isolated Neon project `sweet-union-58466913`, branch `br-muddy-pine-bbrexgxx`, DB `opscore_acceptance`, migration 079 ledger SHA is `09e707c41ef5b97fc2986b7c366fb926a768c10982ee94e6794462d9e176ed40`. Read-only catalog inspection found 14 non-system SECURITY DEFINER functions, each with pinned search_path and allowlisted effective EXECUTE roles. | 079 is applied only on the isolated acceptance branch. No Demo/Production migration or main merge. |
+| #618 | `51d6350ea0a2043c8d32ca63a4255be011610f66` | OpsCore CI passed with typed manual approval required before Neon Demo mutations. | No Demo write or merge. |
+| #619 | `fa289e5ca8037fca5a782bab31b9a7555d3dfd21` | OpsCore CI passed. Live PostgreSQL 18 tenant pool/RLS/DEFINER acceptance step passed, including the new PgDatabase exception rollback and same-backend reuse assertion. | Disposable CI DB only; Neon Preview and Production PITR probes skipped. |
+| #620 | `6ce2d972508b6be7d9e2cc261cca54f4f05655a9` | Vercel source/contract and PostgreSQL 18 acceptance passed; webhook SSRF negative suite 12/12 passed, including IPv4/IPv6 special-use and transition ranges, DNS pinning, redirect rejection and permanent error classification. | No external webhook was contacted; no production deploy. |
+| #621 | `8e5d10c84c5e45682441700b6890057956baf19e` | Release-proof tests 18/18; backend release regression 59/59; CodeQL and isolated PostgreSQL 18 acceptance passed. | HMAC and attestation status are explicit; detached Sigstore verification remains NOT_VERIFIED / not implemented. No production release. |
+| #607 | `5c2b5c52ba924c2692b9fdb7b8618203d9a4d197` | Docker/systemd operational DR acceptance passed; recovery Node suite 46/46; `DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS`; OpsCore CI passed. Includes pg_dump empty-output fail-closed and 0600/0700 permission regressions. | Paired B2 bundle upload/download/restore is prepared behind typed manual dispatch, but has not been run. Workflow file is not yet on default branch. |
+| #614 | `bc46eb35dac925f784c6a1498930f7fd75f3e377` | Earlier real B2 probe run 46947927235 uploaded 4,096 bytes, verified GOVERNANCE retention, full SHA-256 readback and listing; governance-bypass delete was blocked. Workflow was subsequently changed to manual-only, typed confirmation, read-only GitHub permissions, artifact evidence and no delete attempt. Exact-head CI/CodeQL passed. | This proves a single small B2 object only, not a paired PostgreSQL+attachments backup. No new B2 write after the safety correction. |
+
+## Merge-order and branch hygiene
+
+- #618 is the safety prerequisite before any migration PR that touches the Neon Demo workflow; its explicit mutation gate must land first.
+- The backup stack is #581 → #586 → #593 → #607. #607 is based on #593, not main. Its manual B2 paired-bundle workflow becomes dispatchable only after the workflow is present on the default branch.
+- #610's two pg_dump/permissions regression tests were ported into #607 and passed in the 46/46 recovery suite. #610 itself remains an open stale-base PR; do not merge duplicate tests separately.
+- #614's prior B2 write is historical evidence. The corrected workflow is manual-only and no longer pushes evidence commits or attempts governance-bypass deletion.
+- The #617/#618/#619/#620/#621 candidates are still Draft/open and are not main closure.
+
+## Remaining commercial blockers evidenced at this cut
+
+1. **Main integration:** no candidate above is merged. The 45-PR inventory requires explicit deduplication/rebase and an approved merge order; 26 PRs still target stale main SHAs and 11 are stacked.
+2. **Paired off-site recovery:** the real B2 probe is only 4 KiB. The full paired database+attachments artifact must be uploaded, downloaded with exact SHA pin, and restored from the downloaded object under the explicit manual gate. The test object will remain under 1-day Governance retention.
+3. **Production recovery certification:** Production PITR/read-only probes were skipped in the latest candidate runs. No Production restore drill, RPO/RTO attestation, or production certification is claimed.
+4. **Detached release signature:** HMAC attestation verification is covered; detached Sigstore signature verification is not implemented and must remain false until actually verified.
+5. **Mobile commercial release:** a debug/preview artifact is not a signed production APK/AAB. Keystore custody, signed release artifact, update/rollback and physical-device acceptance remain external gates.
+6. **Legal/SBOM:** inventory generation is not legal clearance. Third-party license review, NOTICE completeness and final buyer-facing SBOM/license decision remain unresolved.
+7. **Customer Demo qualification:** tenant A/B dataset, work-order/technician population, isolation proof and demo-only wipe/restore acceptance remain outstanding.
+8. **GIS/provider qualification:** production tile/geocoding/routing provider choice, credentials/licensing and self-hosted service acceptance remain distinct from local PostGIS/Chromium CI.
+
+**Decision:** candidate test evidence improved materially, but the project is still **NOT READY for commercial production handoff**. Do not mark any new 242-item row CLOSED solely from these candidate PR results. Recompute the complete 242-row ledger against the exact post-merge main SHA after the user authorizes the merge sequence and after all external acceptance gates are exercised.
