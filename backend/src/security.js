@@ -279,8 +279,8 @@ function normalizeWebhookHostname(raw) {
   return String(raw || '')
     .trim()
     .toLowerCase()
-    .replace(/^\\[|\\]$/g, '')
-    .replace(/\\.+$/, '');
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.+$/, '');
 }
 
 function webhookHostnameForbidden(raw) {
@@ -296,7 +296,7 @@ function webhookHostnameForbidden(raw) {
     host.endsWith('.home') ||
     host.endsWith('.lan') ||
     host === '0' ||
-    /^\\d+$/.test(host) ||
+    /^\d+$/.test(host) ||
     /^0x[0-9a-f]+$/i.test(host) ||
     isPrivateAddress(host)
   ) return true;
@@ -320,7 +320,7 @@ function validateWebhookUrl(raw) {
 
   // Canonicalize an otherwise public trailing-dot DNS name before the same
   // hostname is used for resolution, TLS SNI, and the HTTP request.
-  if (host !== normalizeWebhookHostname(originalHost) || originalHost.endsWith('.')) {
+  if (originalHost.endsWith('.')) {
     if (net.isIP(host) === 0) u.hostname = host;
   }
   return u.toString();
