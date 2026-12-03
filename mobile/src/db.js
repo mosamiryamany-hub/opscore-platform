@@ -299,7 +299,7 @@ export async function getLegacySyncCounts() {
   // Older app versions did not persist the server origin in the scope. Aggregate
   // counts only (never expose another identity's queue contents) and never replay
   // those rows automatically under a server-scoped identity.
-  const isLegacyScope = "scope NOT LIKE '{\"schemaVersion\":\"opscore.mobile-sync-scope.v2\"%'";
+  const isLegacyScope = "(scope IS NULL OR scope NOT LIKE '{\"schemaVersion\":\"opscore.mobile-sync-scope.v2\"%')";
   return withDb(async db => {
     const queued = await db.getFirstAsync(`SELECT COUNT(*) AS count FROM sync_queue WHERE ${isLegacyScope}`);
     const failed = await db.getFirstAsync(`SELECT COUNT(*) AS count FROM sync_failed WHERE ${isLegacyScope}`);
