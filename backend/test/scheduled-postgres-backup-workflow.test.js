@@ -13,7 +13,7 @@ test('scheduled PostgreSQL backup runs only from the protected main workflow con
   assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /I_AUTHORIZE_ONE_PRODUCTION_BACKUP/);
   assert.match(workflow, /permissions:\s*\n\s+contents: read/);
-  assert.match(workflow, /cancel-in-progress: false/);
+  assert.match(workflow, /cancel-in-progress: false/);\n  assert.match(workflow, /environment:\\s*\\n\\s+name: production-backup/);
 });
 
 test('scheduled backup requires encrypted PostgreSQL and B2 credentials without logging secret values', () => {
@@ -33,7 +33,7 @@ test('remote backup is immutable, verified by full readback, decrypted and archi
   assert.match(workflow, /get-object-lock-configuration/);
   assert.match(workflow, /--object-lock-mode GOVERNANCE/);
   assert.match(workflow, /--object-lock-retain-until-date/);
-  assert.match(workflow, /head-object/);
+  assert.match(workflow, /head-object/);\n  assert.match(workflow, /B2_BACKUP_VERSION_ID_MISSING/);\n  assert.match(workflow, /--version-id \\"\\$VERSION_ID/);
   assert.match(workflow, /get-object/);
   assert.match(workflow, /B2_BACKUP_READBACK_SHA256_MISMATCH/);
   assert.match(workflow, /decryptFile/);
