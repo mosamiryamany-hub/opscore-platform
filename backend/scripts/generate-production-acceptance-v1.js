@@ -272,7 +272,8 @@ async function checkTableCoverage(client) {
 async function checkMigrationLedger(ownerClient) {
   const {
     LEGACY_CHECKSUM_RECONCILIATIONS,
-    buildMigrationPlan
+    buildMigrationPlan,
+    isForwardRepair079Available
   } = require('../src/postgres-migration-plan');
   const {
     readMigrations,
@@ -333,6 +334,26 @@ async function checkMigrationLedger(ownerClient) {
     }
   }
 
+  // Mirror the migration runner's forward-repair acceptance: the 071/075 checksum
+  // drift recorded by deployed ledgers is accepted only while the pinned 079
+  // forward-repair migration is present with its exact source digest (and either
+  // pending or already recorded), exactly as backend/src/postgres-migration-plan.js
+  // and apply-postgres-migrations.js gate it. No catalog shortcut is added here.
+  const forwardRepairAvailable = isForwardRepair079Available(source, ledger);
+  const forwardRepairAccepted = [];
+  if (forwardRepairAvailable) {
+    for (const [filename, reconciliation] of Object.entries(LEGACY_CHECKSUM_RECONCILIATIONS)) {
+      if (reconciliation.verifier !== 'forward_repair_079_v1') continue;
+      const row = ledger.find(item => item.filename === reconciliation.ledgerFilename);
+      const file = sourceByName.get(filename);
+      if (row && file &&
+          String(row.sha256 || '').toLowerCase() === reconciliation.ledgerSha256 &&
+          file.sha256 === reconciliation.sourceSha256) {
+        verifiedLegacy.push(filename);
+        forwardRepairAccepted.push(filename);
+      }
+    }
+  }
   const plan = buildMigrationPlan(source, ledger, verifiedLegacy);
   const stagedPreviewPending = plan.pending.filter(item => isStagedPreviewOnlyMigration(item.filename));
   const productionBlockingPending = plan.pending.filter(item => !isStagedPreviewOnlyMigration(item.filename));
@@ -361,6 +382,12 @@ async function checkMigrationLedger(ownerClient) {
       stagedPreviewPendingFilenames: stagedPreviewPending.map(item => item.filename),
       blockers: plan.blockers,
       verifiedLegacyMigrations: verifiedLegacy,
+      forwardRepair079Evidence: {
+        available: forwardRepairAvailable,
+        sourceSha256: sourceByName.get('079_forward_repair_security_definer_closure.sql')?.sha256 || null,
+        ledgerSha256: rowByName.get('079_forward_repair_security_definer_closure.sql') || null,
+        acceptedFilenames: forwardRepairAccepted
+      },
       legacy042Evidence,
       legacy053Evidence,
       legacyAppRoleOptionalEvidence
