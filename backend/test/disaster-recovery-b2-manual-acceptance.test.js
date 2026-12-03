@@ -30,7 +30,7 @@ test('B2 credentials are scoped only to the manually confirmed paired acceptance
     'OPSC_BACKUP_B2_APPLICATION_KEY'
   ]) assert.ok(block.includes(name), 'missing expected secret binding: ' + name);
   assert.match(block, /if: github\.event_name == 'workflow_dispatch' && inputs\.confirm_b2_write == 'I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE'/);
-  assert.match(workflow, /permissions:\\s*\\n\\s+contents: read/);
+  assert.match(workflow, /permissions:\s*\n\s+contents: read/);
   assert.doesNotMatch(workflow, /contents: write|git push|delete-object|bypass-governance-retention|rclone delete/);
   assert.doesNotMatch(script, /delete-object|bypass-governance-retention|rclone delete/);
 });
