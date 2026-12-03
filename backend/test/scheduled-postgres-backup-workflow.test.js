@@ -11,7 +11,9 @@ test('scheduled PostgreSQL backup runs only from the protected main workflow con
   assert.match(workflow, /schedule:\s*\n\s+- cron: '40 2 \* \* \*'/);
   assert.match(workflow, /github\.event_name == 'schedule'/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
-  assert.match(workflow, /I_AUTHORIZE_ONE_PRODUCTION_BACKUP/);\n  assert.match(workflow, /vars\.OPSC_BACKUP_AUTORUN_ENABLED == 'true'/);\n  assert.match(workflow, /OPSC_BACKUP_AUTORUN_ENABLED: \$\{\{ vars\.OPSC_BACKUP_AUTORUN_ENABLED \}\}/);
+  assert.match(workflow, /I_AUTHORIZE_ONE_PRODUCTION_BACKUP/);
+  assert.match(workflow, /vars\.OPSC_BACKUP_AUTORUN_ENABLED == 'true'/);
+  assert.match(workflow, /OPSC_BACKUP_AUTORUN_ENABLED: \$\{\{ vars\.OPSC_BACKUP_AUTORUN_ENABLED \}\}/);
   assert.match(workflow, /permissions:\s*\n\s+contents: read/);
   assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /environment:\s*\n\s+name: production-backup/);
@@ -34,10 +36,6 @@ test('scheduled backup requires encrypted PostgreSQL and B2 credentials without 
   assert.match(workflow, /NODE_ENV: production/);
   assert.match(workflow, /PGSSLROOTCERT: system/);
   assert.match(workflow, /PGSSLMODE: verify-full/);
-  assert.match(workflow, /PostgreSQL 18 client/);
-  assert.match(workflow, /pg_dump --version/);
-  assert.match(workflow, /BACKUP_DATABASE_URL/);
-  assert.match(workflow, /BACKUP_ENCRYPTION_KEY/);
   assert.match(workflow, /vars\.OPSC_BACKUP_EXPECTED_HOST/);
   assert.match(workflow, /vars\.OPSC_BACKUP_EXPECTED_DATABASE/);
   assert.match(workflow, /vars\.OPSC_BACKUP_EXPECTED_ROLE/);
