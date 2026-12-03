@@ -126,8 +126,7 @@ function main() {
     '--env', 'POSTGRES_USER=postgres',
     '--env', 'POSTGRES_PASSWORD=' + password,
     '--env', 'POSTGRES_DB=postgres',
-    '--mount', 'type=bind,src=' + serverCertificate + ',dst=/run/secrets/postgres-server.crt,readonly',
-    '--mount', 'type=bind,src=' + serverPrivateKey + ',dst=/run/secrets/postgres-server.key,readonly',
+    '--mount', 'type=bind,src=' + tlsDir + ',dst=/run/secrets,readonly',
     image
   ], { timeout: 60000, code: 'B2_BACKUP_RESTORE_CONTAINER_START_FAILED' });
   containerStarted = true;
