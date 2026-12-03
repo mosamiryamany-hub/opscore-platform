@@ -62,13 +62,14 @@ p.recordTechnicianTrailPoint=function(ctx,d={}){
   const recordedAt=clean(d.recordedAt||d.recorded_at||now());
   const appointmentId=clean(d.appointmentId||'')||null;
   const workOrderId=clean(d.workOrderId||'')||null;
+  let appointment=null;
   if(appointmentId){
-    const a=this.db.prepare('SELECT id FROM appointments WHERE id=? AND organization_id=?').get(appointmentId,ctx.organizationId);
-    if(!a) throw new Error('NOT_FOUND');
+    appointment=this.db.prepare('SELECT id,technician_id,work_order_id FROM appointments WHERE id=? AND organization_id=?').get(appointmentId,ctx.organizationId);
+    if(!appointment || appointment.technician_id!==technicianId) throw new Error('NOT_FOUND');
   }
   if(workOrderId){
-    const w=this.db.prepare('SELECT id FROM work_orders WHERE id=? AND organization_id=?').get(workOrderId,ctx.organizationId);
-    if(!w) throw new Error('NOT_FOUND');
+    const w=this.db.prepare('SELECT id,assigned_to FROM work_orders WHERE id=? AND organization_id=?').get(workOrderId,ctx.organizationId);
+    if(!w || (appointment ? appointment.work_order_id!==workOrderId : w.assigned_to!==technicianId)) throw new Error('NOT_FOUND');
   }
   const source=['device','checkin','sync'].includes(clean(d.source)) ? clean(d.source) : 'device';
   const clientEventId=clean(d.clientEventId||d.client_event_id||'')||null;
