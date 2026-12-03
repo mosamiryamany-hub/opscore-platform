@@ -69,6 +69,14 @@ test('production session collector obtains the owner connection for the exact co
   assert.doesNotMatch(collector, /process\.env\.DATABASE_URL/);
 });
 
+test('production session evidence retains safe HTTP error codes and correlation IDs for failed write probes', () => {
+  assert.match(collector, /function safeHttpErrorCode\(result\)/);
+  assert.match(collector, /errorCode: safeHttpErrorCode\(assetA\)/);
+  assert.match(collector, /errorCode: safeHttpErrorCode\(assetB\)/);
+  assert.match(collector, /correlationId: assetA\.headers\['x-correlation-id'\]/);
+  assert.match(collector, /String\(key\)\.toLowerCase\(\) === 'x-correlation-id'/);
+});
+
 test('production session collector parses as a Node.js program', () => {
   const file = path.join(root, 'scripts', 'collect-production-session-isolation.js');
   const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8', timeout: 10000 });
