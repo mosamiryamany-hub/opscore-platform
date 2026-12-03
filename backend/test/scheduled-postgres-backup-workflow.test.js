@@ -23,10 +23,18 @@ test('scheduled backup requires encrypted PostgreSQL and B2 credentials without 
   }
   assert.match(workflow, /NODE_ENV: production/);
   assert.match(workflow, /PGSSLROOTCERT: system/);
+  assert.match(workflow, /PGSSLMODE: verify-full/);
   assert.match(workflow, /PostgreSQL 18 client/);
   assert.match(workflow, /pg_dump --version/);
   assert.match(workflow, /BACKUP_DATABASE_URL/);
   assert.match(workflow, /BACKUP_ENCRYPTION_KEY/);
+  assert.match(workflow, /vars\.OPSC_BACKUP_EXPECTED_HOST/);
+  assert.match(workflow, /vars\.OPSC_BACKUP_EXPECTED_DATABASE/);
+  assert.match(workflow, /vars\.OPSC_BACKUP_EXPECTED_ROLE/);
+  assert.match(workflow, /BACKUP_DATABASE_HOST_IDENTITY_MISMATCH/);
+  assert.match(workflow, /BACKUP_DATABASE_NAME_IDENTITY_MISMATCH/);
+  assert.match(workflow, /BACKUP_DATABASE_ROLE_IDENTITY_MISMATCH/);
+  assert.match(workflow, /BACKUP_DATABASE_ROLE_MUST_BYPASS_RLS/);
 });
 
 test('remote backup is immutable, verified against one B2 object version, decrypted and archive-validated', () => {
