@@ -1203,7 +1203,7 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     assert.equal(valid.hmacVerificationStatus, 'PASS');
     assert.equal(valid.signatureVerified, false, 'HMAC is not detached Sigstore verification');
     assert.equal(valid.signatureVerificationStatus, 'NOT_VERIFIED');
-    assert.equal(valid.signatureVerificationReason, 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED');
+    assert.equal(valid.signatureVerificationReason, 'LEGACY_HMAC_ONLY_NO_COSIGN_RECEIPT');
     assert.equal(valid.sha256, PACKAGE_SHA);
 
     const wrongKey = readReleaseArchiveAttestation(filePath, {
@@ -1249,6 +1249,122 @@ test('release archive attestation verifies HMAC against the exact commit, pipeli
     assert.equal(embeddedFalse.attestationVerified, true);
     assert.equal(embeddedFalse.hmacVerified, true);
     assert.equal(embeddedFalse.signatureVerified, false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('release archive proof reports Cosign verification only from a valid HMAC-bound same-run receipt', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-release-cosign-receipt-'));
+  const filePath = path.join(dir, 'RELEASE_ARCHIVE_ATTESTATION.json');
+  const key = 'unit-test-only-release-attestation-key-2026';
+  const pipelineId = '47224888111';
+  const certificateIdentity = 'https://github.com/mosamiryamany-hub/opscore-platform/.github/workflows/vercel-deploy.yml@refs/heads/main';
+  const oidcIssuer = 'https://token.actions.githubusercontent.com';
+  const env = {
+    OPSC_RELEASE_CI_COMMIT: SHA,
+    OPSC_RELEASE_CI_PIPELINE_ID: pipelineId,
+    OPSC_RELEASE_PACKAGE_SHA256: PACKAGE_SHA,
+    OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: key
+  };
+  const base = {
+    schemaVersion: 'opscore.release-archive-attestation.v2',
+    status: 'PASS',
+    sourceCommit: SHA,
+    pipelineId: Number(pipelineId),
+    sha256: PACKAGE_SHA,
+    signatureAlgorithm: 'HMAC-SHA256',
+    signatureVerified: true,
+    signatureVerificationStatus: 'PASS_CI_VERIFIED',
+    signatureVerificationMethod: 'COSIGN_VERIFY_BLOB',
+    signatureBundleSha256: 'e'.repeat(64),
+    signatureCertificateIdentity: certificateIdentity,
+    signatureOidcIssuer: oidcIssuer,
+    attestedAt: '2026-12-04T00:00:00.000Z'
+  };
+  const payloadFor = evidence => [
+    'opscore.release-archive-attestation.v2',
+    SHA,
+    pipelineId,
+    PACKAGE_SHA,
+    evidence.signatureVerified ? 'true' : 'false',
+    evidence.signatureVerificationStatus || '',
+    evidence.signatureVerificationMethod || '',
+    evidence.signatureBundleSha256 || '',
+    evidence.signatureCertificateIdentity || '',
+    evidence.signatureOidcIssuer || ''
+  ].join('|');
+  const sign = evidence => ({
+    ...evidence,
+    signature: crypto.createHmac('sha256', key).update(payloadFor(evidence)).digest('hex')
+  });
+  const write = evidence => fs.writeFileSync(filePath, JSON.stringify(evidence, null, 2) + '\\n');
+  try {
+    write(sign(base));
+    const verified = readReleaseArchiveAttestation(filePath, env);
+    assert.equal(verified.status, 'PASS');
+    assert.equal(verified.attestationVerified, true);
+    assert.equal(verified.hmacVerified, true);
+    assert.equal(verified.signatureVerified, true);
+    assert.equal(verified.signatureVerificationStatus, 'PASS_CI_VERIFIED');
+    assert.equal(verified.signatureVerificationMethod, 'COSIGN_VERIFY_BLOB');
+    assert.equal(verified.signatureBundleSha256, base.signatureBundleSha256);
+    assert.equal(verified.signatureCertificateIdentity, certificateIdentity);
+    assert.equal(verified.signatureOidcIssuer, oidcIssuer);
+
+    const wrongKey = readReleaseArchiveAttestation(filePath, {
+      ...env,
+      OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: 'different-secret-key-material'
+    });
+    assert.equal(wrongKey.status, 'NOT_VERIFIED');
+    assert.equal(wrongKey.attestationVerified, false);
+    assert.equal(wrongKey.signatureVerified, false);
+
+    for (const [field, value] of [
+      ['signatureBundleSha256', 'f'.repeat(64)],
+      ['signatureCertificateIdentity', 'https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main'],
+      ['signatureOidcIssuer', 'https://untrusted.example/issuer'],
+      ['signatureVerificationMethod', 'SELF_ASSERTED'],
+      ['signatureVerificationStatus', 'PASS']
+    ]) {
+      write({ ...sign(base), [field]: value });
+      const rejected = readReleaseArchiveAttestation(filePath, env);
+      assert.equal(rejected.attestationVerified, false, field + ' must be covered by the HMAC');
+      assert.equal(rejected.signatureVerified, false, field + ' tampering must fail closed');
+    }
+
+    const wrongIdentity = sign({
+      ...base,
+      signatureCertificateIdentity: 'https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main'
+    });
+    write(wrongIdentity);
+    const identityRejected = readReleaseArchiveAttestation(filePath, env);
+    assert.equal(identityRejected.attestationVerified, true, 'the HMAC may be valid while the signer identity is not trusted');
+    assert.equal(identityRejected.signatureVerified, false);
+    assert.equal(identityRejected.signatureVerificationReason, 'COSIGN_VERIFICATION_RECEIPT_INVALID');
+
+    const noCosign = sign({
+      ...base,
+      signatureVerified: false,
+      signatureVerificationStatus: 'NOT_VERIFIED',
+      signatureVerificationMethod: '',
+      signatureBundleSha256: '',
+      signatureCertificateIdentity: '',
+      signatureOidcIssuer: ''
+    });
+    write(noCosign);
+    const notVerified = readReleaseArchiveAttestation(filePath, env);
+    assert.equal(notVerified.status, 'PASS');
+    assert.equal(notVerified.attestationVerified, true);
+    assert.equal(notVerified.signatureVerified, false);
+    assert.equal(notVerified.signatureVerificationReason, 'COSIGN_VERIFICATION_NOT_ASSERTED');
+
+    const forgedFlag = sign({ ...base, signatureVerified: false });
+    write(forgedFlag);
+    const forged = readReleaseArchiveAttestation(filePath, env);
+    assert.equal(forged.attestationVerified, true);
+    assert.equal(forged.signatureVerified, false);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
