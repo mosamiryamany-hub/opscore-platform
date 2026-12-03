@@ -196,4 +196,8 @@ test('outbound worker validates, resolves, then sends through the pinned HTTPS f
   assert.ok(validateIndex >= 0, 'worker must validate the stored webhook URL');
   assert.ok(resolveIndex > validateIndex, 'worker must resolve only the validated hostname');
   assert.ok(sendIndex > resolveIndex, 'worker must send only after public DNS resolution and pinning');
+  const classify = worker.match(/function classifyError\\(error\\) \\{([\\s\\S]*?)\\n\\}/);
+  assert.ok(classify, 'worker must retain a fail-closed error classifier');
+  assert.match(classify[1], /WEBHOOK_REDIRECT_FORBIDDEN/);
+  assert.match(classify[1], /WEBHOOK_TARGET_HOST_MISMATCH/);
 });
