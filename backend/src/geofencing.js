@@ -91,7 +91,10 @@ p.recordTechnicianTrailPoint=function(ctx,d={}){
 p.listTechnicianTrail=function(ctx,d={}){
   requireRole(ctx.role,'read');
   ensureTrailTable(this.db);
-  const technicianId=clean(d.technicianId||'');
+  const requestedTechnicianId=clean(d.technicianId||'');
+  const canViewAllTechnicians=['owner','admin','manager'].includes(ctx.role);
+  if(!canViewAllTechnicians && requestedTechnicianId && requestedTechnicianId!==ctx.userId) throw new Error('FORBIDDEN');
+  const technicianId=canViewAllTechnicians?requestedTechnicianId:ctx.userId;
   const from=clean(d.from||d.since||'');
   const to=clean(d.to||d.until||'');
   const limit=Math.min(Math.max(Number(d.limit||500)||500,1),5000);
