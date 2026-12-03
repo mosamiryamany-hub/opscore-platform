@@ -610,8 +610,8 @@ async function main() {
       rlsPolicyMismatchCount,
       forceRlsMismatchCount,
       rlsExceptionTables: observedRlsExceptions,
-      sourceManifestSha256: refManifest,
-      recoveryManifestSha256: recManifest,
+      sourceManifestSha256: referenceManifest,
+      recoveryManifestSha256: recoveryManifest,
       tableResults
     };
 
@@ -702,8 +702,8 @@ async function main() {
       rlsPolicyMismatchCount,
       forceRlsMismatchCount,
       rlsExceptionTables: observedRlsExceptions,
-      sourceManifestSha256: refManifest,
-      restoredManifestSha256: recManifest,
+      sourceManifestSha256: referenceManifest,
+      restoredManifestSha256: recoveryManifest,
       tableResults: tableResults.map(row => ({
         schema: row.schema,
         table: row.table,
