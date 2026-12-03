@@ -82,7 +82,7 @@ const serverConfigSource = fs.readFileSync(path.join(root,'src/server-config.js'
 const syncScopeSource = fs.readFileSync(path.join(root,'src/sync-scope.js'),'utf8');
 check('authenticated server switching requires sign-out',serverConfigSource.includes('assertServerOriginChangeAllowed')&&serverConfigSource.includes('SERVER_CHANGE_REQUIRES_SIGN_OUT')&&api.includes('assertServerOriginChangeAllowed(currentOrigin, origin, Boolean(authenticated?.token))'));
 check('offline sync scope binds server origin and tenant identity',syncScopeSource.includes('serverOrigin: origin')&&syncScopeSource.includes('userId: user')&&syncScopeSource.includes('organizationId: organization')&&app.includes('createServerScopedSyncScope(apiBase(),a.userId,a.organizationId)'));
-check('legacy offline work is preserved and blocks false all-synced claim',dbSource.includes('export async function getLegacySyncCounts()')&&app.includes('Older offline work needs recovery')&&app.includes('&&!legacyTotal&&'));
+check('legacy offline work is preserved and blocks false all-synced claim',dbSource.includes('export async function getLegacySyncCounts()')&&dbSource.includes('scope IS NULL OR scope NOT LIKE')&&app.includes('Older offline work needs recovery')&&app.includes('&&!legacyTotal&&'));
 check('QR/deep-link server invite is validated and persisted',app.includes('Linking.getInitialURL()')&&app.includes("Linking.addEventListener('url'")&&app.includes('setServerBaseUrl(raw)'));
 check('login exposes validated server URL configuration',app.includes('Server URL أو رابط QR opscore://server/...')&&app.includes('Boolean(serverError)'));
 
