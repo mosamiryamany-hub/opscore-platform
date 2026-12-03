@@ -207,13 +207,14 @@ function main() {
     '--host', '127.0.0.1', '--port', port, '--username', 'postgres', '--dbname', 'opscore_restore',
     '-X', '-A', '-t', '-F', '|', '-v', 'ON_ERROR_STOP=1', '-c', verifySql
   ], { env: pgEnv, timeout: 10 * 60 * 1000, code: 'B2_BACKUP_RESTORE_CONTENT_VERIFY_FAILED' });
-  const [tableText, rowText, migrationText, extensions] = summary.split('|');
+  const summaryLine = summary.split(/\r?\n/).map(line => line.trim()).filter(Boolean).at(-1) || '';
+  const [tableText, rowText, migrationText, extensions] = summaryLine.split('|').map(value => value.trim());
   const tables = Number(tableText);
   const rows = Number(rowText);
   const migrations = Number(migrationText);
   if (!Number.isSafeInteger(tables) || tables < 1 || !Number.isSafeInteger(rows) || rows < 1 ||
       !Number.isSafeInteger(migrations) || migrations < 1 || !extensions) {
-    throw new Error('B2_BACKUP_RESTORE_SUMMARY_INVALID');
+    throw new Error('B2_BACKUP_RESTORE_SUMMARY_INVALID:' + summaryLine.slice(0, 240));
   }
   return {
     schemaVersion: 'opscore.backup-restore-drill.v1',
@@ -236,7 +237,7 @@ try {
 } catch (error) {
   const message = String(error && error.message || 'B2_BACKUP_RESTORE_FAILED');
   const code = message.split(':')[0];
-  const diagnostics = code === 'B2_BACKUP_RESTORE_TARGET_NOT_READY'
+  const diagnostics = (code === 'B2_BACKUP_RESTORE_TARGET_NOT_READY' || code === 'B2_BACKUP_RESTORE_SUMMARY_INVALID')
     ? message.slice(code.length + 1)
         .replace(/password\s*=\s*\S+/ig, 'password=[REDACTED]')
         .replace(/(POSTGRES_PASSWORD|PGPASSWORD|AWS_SECRET_ACCESS_KEY|OPSC_BACKUP_ENCRYPTION_KEY)\s*[:=]\s*\S+/ig, '$1=[REDACTED]')
