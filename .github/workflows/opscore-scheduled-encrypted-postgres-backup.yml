@@ -28,6 +28,7 @@ jobs:
     env:
       NODE_ENV: production
       PGSSLROOTCERT: system
+      PGSSLMODE: verify-full
       OPSC_BACKUP_DATABASE_URL: ${{ secrets.OPSC_BACKUP_DATABASE_URL }}
       OPSC_BACKUP_EXPECTED_HOST: ${{ vars.OPSC_BACKUP_EXPECTED_HOST }}
       OPSC_BACKUP_EXPECTED_DATABASE: ${{ vars.OPSC_BACKUP_EXPECTED_DATABASE }}
