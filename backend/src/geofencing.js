@@ -51,6 +51,7 @@ p.recordTechnicianTrailPoint=function(ctx,d={}){
   requireRole(ctx.role,'write');
   ensureTrailTable(this.db);
   const technicianId=clean(d.technicianId||ctx.userId);
+  if(technicianId!==ctx.userId) throw new Error('TECHNICIAN_IDENTITY_MISMATCH');
   const lat=Number(d.latitude), lng=Number(d.longitude);
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180) throw new Error('TRAIL_COORDINATE_INVALID');
   const accuracy=d.accuracyMeters==null&&d.accuracy_m==null?null:Number(d.accuracyMeters??d.accuracy_m);
