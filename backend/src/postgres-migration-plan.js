@@ -3,6 +3,7 @@ const MIGRATION_FILE_PATTERN = /^(\d{3})([a-z]?)_(.+)\.sql$/i;
 const LEGACY_MIGRATION_RENAMES = Object.freeze({
   '044_system_tables_rls.sql': '040_system_tables_rls.sql'
 });
+const FORWARD_REPAIR_079_SHA256 = '01e188d2c354d263de3d98667dd7260714f7f465f58dd1dd16d11b644b1aa0e9';
 const LEGACY_CHECKSUM_RECONCILIATIONS = Object.freeze({
   '042_control_plane_tables.sql': Object.freeze({
     ledgerFilename: '042_control_plane_tables.sql',
@@ -79,6 +80,27 @@ const LEGACY_CHECKSUM_RECONCILIATIONS = Object.freeze({
     sourceSha256: '62e3df7a93535e8e38f910e8c2804765352e687c76f3d22f51c4ce2d9aa4a545',
     verifier: 'legacy_app_role_optional_catalog_equivalence_v1'
   })
+  // These exact historical digests were recorded by deployed Neon Preview/Demo ledgers.
+  // They are accepted only while the pinned 079 forward-repair migration is present
+  // and either pending or already recorded with its exact source digest.
+  '071_signed_rls_context_all_access_modes.sql': Object.freeze({
+    ledgerFilename: '071_signed_rls_context_all_access_modes.sql',
+    ledgerSha256: '46645f6b199e17f55ac46f63518b611c77171980ece6efed8b3ef9be7d4886f6',
+    sourceSha256: '7bca595ec6df163425a09d79f0d29ff755235e9c99c8483c54af9f58937b476f',
+    verifier: 'forward_repair_079_v1'
+  }),
+  '075_signed_rls_spatial_viewport_query.sql': Object.freeze({
+    ledgerFilename: '075_signed_rls_spatial_viewport_query.sql',
+    ledgerSha256: '22d8290b3d028018b3ccccb7a8be2ea082ad01266c272eddfbf31871cde7e549',
+    sourceSha256: '072050e50d9357f5626cf193aebad7468479098a2590f514cce9a58be80afe44',
+    verifier: 'forward_repair_079_v1'
+  }),
+  '078_security_definer_execute_and_search_path_closure.sql': Object.freeze({
+    ledgerFilename: '078_security_definer_execute_and_search_path_closure.sql',
+    ledgerSha256: 'a04e57b884d00a6814c9f472d2f3691b7c08644bfd18ab21421aaf9a3cd95b9b',
+    sourceSha256: '3a6759b8ae06b178627e2a205a5e98fac03cd262fc113c772896b2c7627b7506',
+    verifier: 'forward_repair_079_v1'
+  }),
 });
 function parseMigrationFilename(filename) {
   const match=MIGRATION_FILE_PATTERN.exec(String(filename||''));
@@ -110,7 +132,8 @@ function buildMigrationPlan(migrations,ledgerRows,verifiedLegacyMigrations=[]) {
       if(exact===sourceSha) {skipped.push({filename,reason:'exact-ledger-checksum-match'});continue;}
       const reconciliation=LEGACY_CHECKSUM_RECONCILIATIONS[filename];
       if(reconciliation&&reconciliation.ledgerSha256===exact&&reconciliation.sourceSha256===sourceSha&&verified.has(filename)) {
-        skipped.push({filename,reason:'legacy-checksum-drift-catalog-equivalence-verified',verifier:reconciliation.verifier,ledgerSha256:exact,sourceSha256:sourceSha});continue;
+        const reason=reconciliation.verifier==='forward_repair_079_v1'?'legacy-checksum-drift-forward-repair-verified':'legacy-checksum-drift-catalog-equivalence-verified';
+        skipped.push({filename,reason,verifier:reconciliation.verifier,ledgerSha256:exact,sourceSha256:sourceSha});continue;
       }
       blockers.push({code:'MIGRATION_CHECKSUM_MISMATCH',filename,ledgerSha256:exact,sourceSha256:sourceSha});continue;
     }
@@ -125,4 +148,10 @@ function buildMigrationPlan(migrations,ledgerRows,verifiedLegacyMigrations=[]) {
   }
   return {pending,skipped,blockers};
 }
-module.exports={MIGRATION_FILE_PATTERN,LEGACY_MIGRATION_RENAMES,LEGACY_CHECKSUM_RECONCILIATIONS,parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan};
+function isForwardRepair079Available(migrations,ledgerRows) {
+ const file=(migrations||[]).find(x=>x.filename==='079_forward_repair_security_definer_closure.sql');
+ if(!file||String(file.sha256||'').toLowerCase()!==FORWARD_REPAIR_079_SHA256)return false;
+ const row=(ledgerRows||[]).find(x=>x.filename==='079_forward_repair_security_definer_closure.sql');
+ return !row||String(row.sha256||'').toLowerCase()===FORWARD_REPAIR_079_SHA256;
+}
+module.exports={MIGRATION_FILE_PATTERN,LEGACY_MIGRATION_RENAMES,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,isForwardRepair079Available,parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan};
