@@ -243,11 +243,11 @@ jobs:
       - name: Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests
         working-directory: backend
         env:
-          OPSCORE_POOL_TEST_DATABASE_URL: ${{ env.OPSC_PG_ACCEPTANCE_URL }}
-          OPSCORE_POOL_TEST_ADMIN_DATABASE_URL: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_URL }}
           OPSC_PG_SSL_MODE: disable
         run: |
           set -euo pipefail
+          export OPSCORE_POOL_TEST_DATABASE_URL="${OPSC_PG_ACCEPTANCE_URL:?OPSC_PG_ACCEPTANCE_URL_REQUIRED}"
+          export OPSCORE_POOL_TEST_ADMIN_DATABASE_URL="${OPSC_PG_ACCEPTANCE_CLEANUP_URL:?OPSC_PG_ACCEPTANCE_CLEANUP_URL_REQUIRED}"
           test -n "${OPSCORE_POOL_TEST_DATABASE_URL:-}" || { echo "OPSCORE_POOL_TEST_DATABASE_URL_REQUIRED" >&2; exit 1; }
           test -n "${OPSCORE_POOL_TEST_ADMIN_DATABASE_URL:-}" || { echo "OPSCORE_POOL_TEST_ADMIN_DATABASE_URL_REQUIRED" >&2; exit 1; }
           node --test \
