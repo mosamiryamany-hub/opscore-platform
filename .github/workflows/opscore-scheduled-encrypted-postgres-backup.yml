@@ -23,6 +23,8 @@ jobs:
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'I_AUTHORIZE_ONE_PRODUCTION_BACKUP') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    environment:
+      name: production-backup
     env:
       NODE_ENV: production
       PGSSLROOTCERT: system
@@ -101,8 +103,11 @@ jobs:
           RETAIN_UNTIL="$(date -u -d "+$OPSC_B2_RETENTION_DAYS days" +%Y-%m-%dT%H:%M:%SZ)"
           LOCAL_SHA="$(sha256sum "$LOCAL_FILE" | cut -d' ' -f1)"
           LOCAL_BYTES="$(stat -c '%s' "$LOCAL_FILE")"
-          aws s3api put-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --body "$LOCAL_FILE" --object-lock-mode GOVERNANCE --object-lock-retain-until-date "$RETAIN_UNTIL" >/dev/null
-          HEAD="$(aws s3api head-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --query '{bytes:ContentLength,mode:ObjectLockMode,until:ObjectLockRetainUntilDate}' --output json)"
+          PUT="$(aws s3api put-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --body "$LOCAL_FILE" --object-lock-mode GOVERNANCE --object-lock-retain-until-date "$RETAIN_UNTIL" --output json)"
+          VERSION_ID="$(jq -r '.VersionId // empty' <<< "$PUT")"
+          test -n "$VERSION_ID" && test "$VERSION_ID" != "null" || { echo "B2_BACKUP_VERSION_ID_MISSING" >&2; exit 1; }
+          HEAD="$(aws s3api head-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --version-id "$VERSION_ID" --query '{versionId:VersionId,bytes:ContentLength,mode:ObjectLockMode,until:ObjectLockRetainUntilDate}' --output json)"
+          test "$(jq -r '.versionId' <<< "$HEAD")" = "$VERSION_ID" || { echo "B2_BACKUP_VERSION_ID_MISMATCH" >&2; exit 1; }
           test "$(jq -r '.bytes' <<< "$HEAD")" = "$LOCAL_BYTES" || { echo "B2_BACKUP_SIZE_MISMATCH" >&2; exit 1; }
           test "$(jq -r '.mode' <<< "$HEAD")" = "GOVERNANCE" || { echo "B2_BACKUP_RETENTION_MODE_MISMATCH" >&2; exit 1; }
           ACTUAL_UNTIL="$(jq -r '.until' <<< "$HEAD")"
@@ -113,7 +118,7 @@ jobs:
 
           REMOTE_FILE="$RUNNER_TEMP/remote-backup.aesgcm"
           RESTORED_FILE="$RUNNER_TEMP/remote-backup-restored.dump"
-          aws s3api get-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" "$REMOTE_FILE" >/dev/null
+          aws s3api get-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --version-id "$VERSION_ID" "$REMOTE_FILE" >/dev/null
           REMOTE_SHA="$(sha256sum "$REMOTE_FILE" | cut -d' ' -f1)"
           test "$LOCAL_SHA" = "$REMOTE_SHA" || { echo "B2_BACKUP_READBACK_SHA256_MISMATCH" >&2; exit 1; }
           node - "$REMOTE_FILE" "$RESTORED_FILE" <<'NODE'
@@ -125,7 +130,7 @@ jobs:
           pg_restore --list "$RESTORED_FILE" >/dev/null
 
           mkdir -p docs/ops/evidence
-          jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg commit "$GITHUB_SHA" --arg bucket "$OPSC_B2_BUCKET" --arg key "$KEY" --arg sha "$LOCAL_SHA" --arg remoteSha "$REMOTE_SHA" --arg until "$ACTUAL_UNTIL" --argjson bytes "$LOCAL_BYTES" --argjson head "$HEAD" '{schemaVersion:"opscore.scheduled-encrypted-postgres-backup.v1",status:"PASS",run:$run,attempt:$attempt,sourceCommit:$commit,storage:"Backblaze B2 S3 API",bucket:$bucket,objectKey:$key,bytes:$bytes,sha256:$sha,remoteReadbackSha256:$remoteSha,remoteReadback:"PASS",encryption:"AES-256-GCM",remoteDecrypt:"PASS",pgRestoreList:"PASS",objectLock:$head,retentionUntil:$until,retentionDays:35,fullRestoreDrill:"NOT_PERFORMED_BY_THIS_WORKFLOW",productionRpoRto:"NOT_CERTIFIED"}' > docs/ops/evidence/scheduled-postgres-backup.json
+          jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg commit "$GITHUB_SHA" --arg bucket "$OPSC_B2_BUCKET" --arg key "$KEY" --arg sha "$LOCAL_SHA" --arg remoteSha "$REMOTE_SHA" --arg until "$ACTUAL_UNTIL" --arg version "$VERSION_ID" --argjson bytes "$LOCAL_BYTES" --argjson head "$HEAD" '{schemaVersion:"opscore.scheduled-encrypted-postgres-backup.v1",status:"PASS",run:$run,attempt:$attempt,sourceCommit:$commit,storage:"Backblaze B2 S3 API",bucket:$bucket,objectKey:$key,bytes:$bytes,sha256:$sha,remoteReadbackSha256:$remoteSha,remoteReadback:"PASS",encryption:"AES-256-GCM",remoteDecrypt:"PASS",pgRestoreList:"PASS",objectVersionId:$version,objectLock:$head,retentionUntil:$until,retentionDays:35,fullRestoreDrill:"NOT_PERFORMED_BY_THIS_WORKFLOW",productionRpoRto:"NOT_CERTIFIED"}' > docs/ops/evidence/scheduled-postgres-backup.json
           cat docs/ops/evidence/scheduled-postgres-backup.json
 
       - name: Upload non-secret run evidence
