@@ -1,0 +1,31 @@
+# Scheduled encrypted PostgreSQL backup
+
+The workflow `.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml` is designed to run daily at 02:40 UTC from the default `main` branch. A manual run is accepted only from `main` with the exact confirmation input `I_AUTHORIZE_ONE_PRODUCTION_BACKUP`.
+
+## Required GitHub Actions secrets
+
+Configure these repository or environment secrets before enabling the schedule:
+
+- `OPSC_BACKUP_DATABASE_URL`: PostgreSQL connection URL for the intended production database. The backup runner enforces PostgreSQL TLS verification (`verify-full`) and uses the system CA trust store.
+- `OPSC_BACKUP_ENCRYPTION_KEY`: base64-encoded 32-byte AES-256-GCM key. Store and escrow it independently of the backup bucket; loss of this key makes the encrypted backups unrecoverable.
+- `OPSC_BACKUP_B2_APPLICATION_KEY_ID`
+- `OPSC_BACKUP_B2_APPLICATION_KEY`
+- `OPSC_BACKUP_B2_REGION`
+- `OPSC_BACKUP_B2_BUCKET_NAME`
+- `OPSC_BACKUP_B2_S3_ENDPOINT_URL`
+
+The B2 application key must allow bucket inspection, object writes with Governance retention, object metadata reads, and object readback. The target bucket must have versioning and Object Lock enabled. The workflow fails closed when any required secret or bucket control is missing.
+
+## What each run proves
+
+1. PostgreSQL 18 `pg_dump` creates a custom-format database archive.
+2. The existing backup utility encrypts it using AES-256-GCM and verifies a local decrypt plus `pg_restore --list`.
+3. The encrypted object is written to B2 with Governance Object Lock for 35 days.
+4. The workflow verifies object size, lock mode, and retention horizon; downloads the object again; compares SHA-256; decrypts the remote bytes; and runs `pg_restore --list` on the decrypted archive.
+5. A non-secret evidence artifact records the object key, digest, retention and verification results. No database URL, encryption key, or B2 credential is written to the artifact.
+
+The workflow does not delete remote objects or versions.
+
+## Explicit limits
+
+A successful run proves encrypted archive creation, B2 write, retention metadata, remote byte-for-byte readback, decryption, and archive-list readability. It does **not** by itself prove a full database restore, scheduled Neon PITR, application-level recovery, RPO/RTO, or disaster-recovery certification. A separate isolated full-restore drill and owner-approved production qualification remain required. The workflow's evidence deliberately records these limits rather than marking them certified.
