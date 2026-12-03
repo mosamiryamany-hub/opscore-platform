@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
 const workflowPath = path.join(root, '.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml');
-const restoreScriptPath = path.join(root, 'scripts', 'verify-encrypted-postgres-backup-restore.js');
+const restoreScriptPath = path.join(root, 'backend', 'scripts', 'verify-encrypted-postgres-backup-restore.js');
 const workflow = fs.readFileSync(workflowPath, 'utf8');
 const restoreScript = fs.readFileSync(restoreScriptPath, 'utf8');
 
@@ -67,7 +67,7 @@ test('remote backup is immutable and verifies the exact B2 version before restor
 test('exact downloaded B2 archive is fully restored into a disposable PostgreSQL 18 plus PostGIS and pgvector target', () => {
   execFileSync(process.execPath, ['--check', restoreScriptPath], { stdio: 'pipe' });
   assert.match(restoreScript, /backend\/docker\/postgres\/Dockerfile/);
-  assert.match(restoreScript, /POSTGRESQL 18/);
+  assert.match(restoreScript, /PostgreSQL 18/);
   assert.match(restoreScript, /pg_restore/);
   assert.match(restoreScript, /--no-owner/);
   assert.match(restoreScript, /--no-acl/);
