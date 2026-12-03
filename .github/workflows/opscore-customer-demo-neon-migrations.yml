@@ -15,6 +15,11 @@ on:
       - 'backend/package.json'
       - 'backend/package-lock.json'
   workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type APPLY_DEMO_WRITES br-divine-pine-bci896ws opscore_demo to authorize writes to the isolated Demo branch.
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -149,7 +154,20 @@ jobs:
           print('DEMO_MIGRATION_DRY_RUN=PASS pending='+str(len(result.get('pending') or [])))
           PY
 
+      - name: Require explicit Demo write confirmation
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          OPSC_DEMO_WRITE_CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          if [ "${OPSC_DEMO_WRITE_CONFIRMATION:-}" != "APPLY_DEMO_WRITES br-divine-pine-bci896ws opscore_demo" ]; then
+            echo "::error::DEMO_WRITE_CONFIRMATION_MISMATCH"
+            exit 1
+          fi
+          echo "DEMO_WRITE_AUTHORIZATION=PASS target=opscore_demo branch=br-divine-pine-bci896ws"
+
       - name: Apply and verify migrations on the isolated Demo branch only
+        if: github.event_name == 'workflow_dispatch'
         working-directory: backend
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
@@ -180,6 +198,7 @@ jobs:
           PY
 
       - name: Load active Demo HMAC key without logging secret material
+        if: github.event_name == 'workflow_dispatch'
         working-directory: backend
         run: |
           set -euo pipefail
@@ -214,6 +233,7 @@ jobs:
           NODE
 
       - name: Verify signed RLS purposes on the real Neon Demo branch
+        if: github.event_name == 'workflow_dispatch'
         working-directory: backend
         env:
           OPSC_PG_SSL_MODE: verify-full
@@ -239,6 +259,7 @@ jobs:
           PY
 
       - name: Generate one-time synthetic Demo credentials
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           for account in ADMIN DISPATCHER TECHNICIAN VIEWER; do
@@ -250,6 +271,7 @@ jobs:
           printf 'OPSC_DEMO_SEED_RESULT_FILE=%s/demo-seed.json\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - name: Seed synthetic customer Demo data on the isolated Neon branch
+        if: github.event_name == 'workflow_dispatch'
         id: seed
         working-directory: backend
         env:
@@ -282,7 +304,7 @@ jobs:
           PY
 
       - name: Verify authenticated customer journeys against Neon-backed HTTP server
-        if: steps.seed.outputs.new_seed == 'true'
+        if: github.event_name == 'workflow_dispatch' && steps.seed.outputs.new_seed == 'true'
         working-directory: backend
         env:
           NODE_ENV: development
@@ -349,7 +371,7 @@ jobs:
           retention-days: 14
           compression-level: 6
       - name: Upload private one-day Demo credentials artifact
-        if: steps.seed.outputs.new_seed == 'true'
+        if: github.event_name == 'workflow_dispatch' && steps.seed.outputs.new_seed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: opscore-customer-demo-credentials-${{ github.run_id }}
