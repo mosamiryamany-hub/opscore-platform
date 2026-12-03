@@ -1,6 +1,6 @@
 {
-  "main": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "generatedAt": "2026-11-30T12:46:32.324373+00:00",
+  "main": "1591ea8824b44ee379c41d8758d2c8f18c8a512b",
+  "generatedAt": "2026-12-03T13:27:42Z",
   "counts": {
     "CLOSED": 2,
     "PARTIAL": 23,
@@ -98,14 +98,16 @@
       "section": 2,
       "title": "Tenant A/B isolation all paths",
       "status": "PARTIAL",
-      "evidence": "Tests exist; live adversarial suite not re-run here"
+      "evidence": "Tests exist; live adversarial suite not re-run here",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 14,
       "section": 2,
       "title": "Pool poisoning test",
       "status": "OPEN",
-      "evidence": "No Docker/PG in auditor env"
+      "evidence": "No Docker/PG in auditor env",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 15,
@@ -119,14 +121,16 @@
       "section": 2,
       "title": "releaseTenantClient RESET ALL proven",
       "status": "PARTIAL",
-      "evidence": "Code path present adapters/postgres.js"
+      "evidence": "Code path present adapters/postgres.js",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 17,
       "section": 2,
       "title": "Remove dangerous set_config session paths",
       "status": "PARTIAL",
-      "evidence": "withSignedTenantClient uses local; session path remains for withTenant"
+      "evidence": "withSignedTenantClient uses local; session path remains for withTenant",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 18,
@@ -168,28 +172,32 @@
       "section": 2,
       "title": "SECURITY DEFINER unpinned audit",
       "status": "CLOSED",
-      "evidence": "Comment false-positives fixed; audit --strict 0 unpinned static CREATE"
+      "evidence": "Comment false-positives fixed; audit --strict 0 unpinned static CREATE",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 24,
       "section": 2,
       "title": "Pin search_path all DEFINER",
       "status": "PARTIAL",
-      "evidence": "Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET search_path"
+      "evidence": "Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET search_path",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 25,
       "section": 2,
       "title": "A7 fail CI if unpinned",
       "status": "PARTIAL",
-      "evidence": "--strict works; workflow gate not enabled this commit"
+      "evidence": "--strict works; workflow gate not enabled this commit",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 26,
       "section": 2,
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
       "id": 27,
@@ -1706,5 +1714,7 @@
   ],
   "reboundFrom": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
   "reboundAt": "2026-12-02",
-  "rebindNote": "Ledger rebased on the current main tree. Item statuses below are the authored verdicts and are NOT upgraded by this rebinding; see the WS-01 per-item evidence table for what was measured and when."
+  "rebindNote": "Re-bound after merge of #613,#616,#617,#618,#619,#620,#621. No status promotions without item-level evidence.",
+  "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
+  "rebind": "REBOUND_TO_HEAD"
 }
