@@ -1,0 +1,1289 @@
+{
+  "schemaVersion": "opscore.production-native-pitr.v2",
+  "status": "PASS",
+  "environment": "production",
+  "mechanism": "NEON_INSTANT_RESTORE_FROM_HISTORY",
+  "dataIntegrity": "PASS",
+  "verificationScope": "production-root-historical-branch-full-data-content-hash-and-rls-match",
+  "targetTimestampUtc": "2026-12-03T17:45:23.070Z",
+  "restoreStartedAt": "2026-12-03T17:50:23.070Z",
+  "restoreCompletedAt": "2026-12-03T17:51:39.142Z",
+  "restoreDurationMs": 7177,
+  "referenceMaterializationDurationMs": 3659,
+  "recoveryMaterializationDurationMs": 3518,
+  "targetPointAgeAtCompletionMs": 376072,
+  "restoredBranchId": "br-proud-pine-bcc3qcex",
+  "comparisonBranchId": "br-purple-lab-bcj9l7ka",
+  "sourceBranchId": "br-proud-salad-bcshhdap",
+  "databaseName": "opscore_acceptance",
+  "sourceCommit": "c2b1f5138ffbaba3c39dcbf5e95c078064b401e2",
+  "pipelineId": "47159577490",
+  "deploymentId": "dpl_51czvQmbqHeNhEA2nf4dDo7MdP7P",
+  "contentIntegrity": {
+    "status": "PASS",
+    "algorithm": "SHA-256",
+    "tableCountCompared": 138,
+    "catalogTableCount": 138,
+    "rowsCompared": 9723,
+    "mismatchCount": 0,
+    "rlsPolicyTableCount": 137,
+    "rlsPolicyMismatchCount": 0,
+    "forceRlsMismatchCount": 0,
+    "rlsExceptionTables": [
+      "spatial_ref_sys"
+    ],
+    "sourceManifestSha256": "34859363aafa9d9b40f2dbbd24bee59a6deb798d14155eddf7f3723440b3ab6d",
+    "restoredManifestSha256": "34859363aafa9d9b40f2dbbd24bee59a6deb798d14155eddf7f3723440b3ab6d",
+    "tableResults": [
+      {
+        "schema": "public",
+        "table": "activity_log",
+        "status": "PASS",
+        "sourceSha256": "2908a48a6c9d639dda4d15da90ffdb477a6a5eec734eea474b23ebf8bb84fe04",
+        "restoredSha256": "2908a48a6c9d639dda4d15da90ffdb477a6a5eec734eea474b23ebf8bb84fe04",
+        "sourceRowCount": 239,
+        "restoredRowCount": 239
+      },
+      {
+        "schema": "public",
+        "table": "agent_memories",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "ai_agent_runs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "ai_contact_conversations",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "ai_contact_handoffs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "ai_contact_messages",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "api_keys",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "appointments",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "approval_requests",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "asset_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "asset_health_snapshots",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "asset_warranties",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "assets",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "async_idempotency_reservations",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "attachments",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "audit_log",
+        "status": "PASS",
+        "sourceSha256": "b3cb06a4288a4767d363d9146178087f67584dbd2f2fdbffc79767ee7908fb34",
+        "restoredSha256": "b3cb06a4288a4767d363d9146178087f67584dbd2f2fdbffc79767ee7908fb34",
+        "sourceRowCount": 283,
+        "restoredRowCount": 283
+      },
+      {
+        "schema": "public",
+        "table": "authorization_decisions",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "autopilot_proposals",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "billing_provider_registry",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "business_calendar_exceptions",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "business_calendars",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "capacity_plans",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "closure_sheets",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "comments",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "completion_policies",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "completion_policy_versions",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "configuration_change_log",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "contracts",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "control_plane_runs",
+        "status": "PASS",
+        "sourceSha256": "0632f8f8c284bfa8cfb081d3b3d72ceca89beb5f73dfcb554a3cacf803986eba",
+        "restoredSha256": "0632f8f8c284bfa8cfb081d3b3d72ceca89beb5f73dfcb554a3cacf803986eba",
+        "sourceRowCount": 18,
+        "restoredRowCount": 18
+      },
+      {
+        "schema": "public",
+        "table": "custom_field_values",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "custom_fields",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "customer_service_lines",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "customer_signoffs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "customers",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "decision_memory",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "decision_replays",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "deleted_records",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "deployment_release_evidence",
+        "status": "PASS",
+        "sourceSha256": "0f07b1f2306c319477170d0056a4bba62512c486d40c5dcec8730663395ed838",
+        "restoredSha256": "0f07b1f2306c319477170d0056a4bba62512c486d40c5dcec8730663395ed838",
+        "sourceRowCount": 9,
+        "restoredRowCount": 9
+      },
+      {
+        "schema": "public",
+        "table": "dynamic_geofence_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "entitlements",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "escalation_rules",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "escalations",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "estimate_lines",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "estimates",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "evidence_upload_chunks",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "evidence_uploads",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "feature_flags",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "field_signoff_assurance",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "field_signoff_challenges",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "firewall_rate_buckets",
+        "status": "PASS",
+        "sourceSha256": "35894b118439f44a9231e0cc174ec0c22db42f963906a903a5e172cb30dc80b4",
+        "restoredSha256": "35894b118439f44a9231e0cc174ec0c22db42f963906a903a5e172cb30dc80b4",
+        "sourceRowCount": 1,
+        "restoredRowCount": 1
+      },
+      {
+        "schema": "public",
+        "table": "first_time_right_checks",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "gateway_circuit_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "gateway_circuit_states",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "geofences",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "idempotency_records",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "incident_replays",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "integration_outbox",
+        "status": "PASS",
+        "sourceSha256": "8bcb3c74a04eb49b1b72de42fd1086418c50037531fa1ae446d8f0e3df8eadc4",
+        "restoredSha256": "8bcb3c74a04eb49b1b72de42fd1086418c50037531fa1ae446d8f0e3df8eadc4",
+        "sourceRowCount": 239,
+        "restoredRowCount": 239
+      },
+      {
+        "schema": "public",
+        "table": "inventory_ledger",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "inventory_locations",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "inventory_stock",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "invitations",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "invoice_lines",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "invoice_payments",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "invoices",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "line_migration_jobs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "locations",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "login_throttle",
+        "status": "PASS",
+        "sourceSha256": "5ac1f6a469fc7c10a430229e92ee35511de2763d01b3fe1b5d3bd6e126d79f11",
+        "restoredSha256": "5ac1f6a469fc7c10a430229e92ee35511de2763d01b3fe1b5d3bd6e126d79f11",
+        "sourceRowCount": 4,
+        "restoredRowCount": 4
+      },
+      {
+        "schema": "public",
+        "table": "maintenance_plans",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "maintenance_runs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "memberships",
+        "status": "PASS",
+        "sourceSha256": "f40a4ed7403e7b7a21ca19b64db386ecf819e5a37406197283889a36e62ffce4",
+        "restoredSha256": "f40a4ed7403e7b7a21ca19b64db386ecf819e5a37406197283889a36e62ffce4",
+        "sourceRowCount": 2,
+        "restoredRowCount": 2
+      },
+      {
+        "schema": "public",
+        "table": "notifications",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "oidc_identities",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operation_envelopes",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operational_configs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operational_dependencies",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operational_event_receipts",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operational_financial_settings",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operational_jobs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operational_twin_chain_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "operational_twin_snapshots",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "opscore_knowledge_chunks",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "org_units",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "organization_governance",
+        "status": "PASS",
+        "sourceSha256": "66908b069ede20b8bd3ff975285685c876ed3d09a6ed5a63a86c419ee59a108f",
+        "restoredSha256": "66908b069ede20b8bd3ff975285685c876ed3d09a6ed5a63a86c419ee59a108f",
+        "sourceRowCount": 2,
+        "restoredRowCount": 2
+      },
+      {
+        "schema": "public",
+        "table": "organizations",
+        "status": "PASS",
+        "sourceSha256": "1882936c7a983ed61ae71689e64fbe810b51eae1fb272ff49d90dd52608c76f6",
+        "restoredSha256": "1882936c7a983ed61ae71689e64fbe810b51eae1fb272ff49d90dd52608c76f6",
+        "sourceRowCount": 174,
+        "restoredRowCount": 174
+      },
+      {
+        "schema": "public",
+        "table": "parity_heartbeat_runs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "parts",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "password_reset_tokens",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "payment_reconciliation_runs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "pdf_signatures",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "portal_access_tokens",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "privacy_purge_runs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "procedure_definitions",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "procedure_runs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "rate_limit_buckets",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "safe_mode_states",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "safety_acknowledgements",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "safety_checklists",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "saved_views",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "scenario_runs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "schema_migrations",
+        "status": "PASS",
+        "sourceSha256": "4e9fff13d7e4dc7103e6c516ece8a0406e71c33288829764881e69e92bf3307a",
+        "restoredSha256": "4e9fff13d7e4dc7103e6c516ece8a0406e71c33288829764881e69e92bf3307a",
+        "sourceRowCount": 78,
+        "restoredRowCount": 78
+      },
+      {
+        "schema": "public",
+        "table": "self_schedule_bookings",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "self_schedule_links",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "service_lines",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "sessions",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "signature_chain_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "signature_chain_seals",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "sites",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "skill_certifications",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "sla_policies",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "spatial_features",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "spatial_ref_sys",
+        "status": "PASS",
+        "sourceSha256": "934f69e8d961a49cf70603426fd322765df76fb0237f0b324a23f9aa52f956c8",
+        "restoredSha256": "934f69e8d961a49cf70603426fd322765df76fb0237f0b324a23f9aa52f956c8",
+        "sourceRowCount": 8500,
+        "restoredRowCount": 8500
+      },
+      {
+        "schema": "public",
+        "table": "stripe_billing",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "stripe_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "sync_blocks",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "sync_conflicts",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "sync_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "technician_geofences",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "technician_location_trail",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "technician_profiles",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "technician_skills",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "tenant_crypto_profiles",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "tenant_domains",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "time_entries",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "unit_memberships",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "usage_counters",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "users",
+        "status": "PASS",
+        "sourceSha256": "ebfaef1e7770f29cf62b52cd02098728aa2bfec9e3e5c6a427578928b52e8505",
+        "restoredSha256": "ebfaef1e7770f29cf62b52cd02098728aa2bfec9e3e5c6a427578928b52e8505",
+        "sourceRowCount": 174,
+        "restoredRowCount": 174
+      },
+      {
+        "schema": "public",
+        "table": "webhook_deliveries",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "webhook_endpoints",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "work_order_bulk_jobs",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "work_order_financials",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "work_order_parts",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "work_order_sla",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "work_orders",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "worker_guard_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "worker_guard_system_events",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "workflow_definitions",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "workflow_transition_log",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      },
+      {
+        "schema": "public",
+        "table": "workflow_versions",
+        "status": "PASS",
+        "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sourceRowCount": 0,
+        "restoredRowCount": 0
+      }
+    ]
+  },
+  "cleanup": {
+    "status": "PASS",
+    "restoredBranchDeleted": true,
+    "comparisonBranchDeleted": true
+  },
+  "testedAt": "2026-12-03T17:52:47.579Z",
+  "evidenceSha256": "53f9c585cbe4bcca852781c1b683367a14d7070924793a6719d574277902a30f"
+}
