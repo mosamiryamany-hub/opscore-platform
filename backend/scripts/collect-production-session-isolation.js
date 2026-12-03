@@ -125,9 +125,9 @@ async function httpJson(base, method, pathname, { token, body } = {}) {
 function isIsolationDenial(status) {
   return status === 403 || status === 404;
 }
-function requireAssetId(value) {
+function requireWorkOrderId(value) {
   const id = String(value || '');
-  if (!/^ast_[A-Za-z0-9_-]{1,128}$/.test(id)) throw new Error('PRODUCTION_PROBE_ASSET_ID_INVALID');
+  if (!/^wo_[A-Za-z0-9_-]{1,128}$/.test(id)) throw new Error('PRODUCTION_PROBE_WORK_ORDER_ID_INVALID');
   return id;
 }
 function writeReport(report) {
@@ -271,8 +271,8 @@ async function main() {
     });
     probes.push({ phase: 'own-write', label: 'B', method: 'POST', path: '/api/v1/work-orders', status: woB.status, errorCode: safeHttpErrorCode(woB), correlationId: woB.headers['x-correlation-id'] || null });
     if (woA.status === 201 && woB.status === 201) {
-      workOrderAId = requireAssetId(woA.data && woA.data.id);
-      workOrderBId = requireAssetId(woB.data && woB.data.id);
+      workOrderAId = requireWorkOrderId(woA.data && woA.data.id);
+      workOrderBId = requireWorkOrderId(woB.data && woB.data.id);
     }
     checks.ownWorkOrderCreate = woA.status === 201 && woB.status === 201 && Boolean(workOrderAId) && Boolean(workOrderBId) ? 'PASS' : 'FAIL';
     if (checks.ownWorkOrderCreate !== 'PASS') {
@@ -349,6 +349,7 @@ async function main() {
           '\'disabledUsers\', (SELECT count(*) FROM users WHERE id IN (' + usersSql + ') AND status=\'disabled\'),' +
           '\'sessionsRemaining\', (SELECT count(*) FROM sessions WHERE user_id IN (' + usersSql + ')),' +
           '\'membershipsRemaining\', (SELECT count(*) FROM memberships WHERE user_id IN (' + usersSql + ') OR organization_id IN (' + organizationsSql + ')),' +
+          '\'workOrdersRemaining\', (SELECT count(*) FROM work_orders WHERE organization_id IN (' + organizationsSql + ')),' +
           '\'assetsRemaining\', (SELECT count(*) FROM assets WHERE organization_id IN (' + organizationsSql + ')),' +
           '\'assetEventsRemaining\', (SELECT count(*) FROM asset_events WHERE organization_id IN (' + organizationsSql + '))' +
         ')::text;'
