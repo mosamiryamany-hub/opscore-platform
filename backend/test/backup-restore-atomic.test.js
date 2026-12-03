@@ -17,3 +17,15 @@ test('SQLite backup and restore preserve existing data on failed operations', { 
   assert.equal(report.status, 'PASS');
   assert.ok(report.checks.length >= 8);
 });
+
+test('encrypted PostgreSQL restore failure preserves bounded, redacted container diagnostics', () => {
+  const restore = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-encrypted-postgres-backup-restore.js'), 'utf8');
+  assert.match(restore, /docker', \['logs', '--tail', '80', container\]/);
+  assert.match(restore, /docker', \[/);
+  assert.match(restore, /container_state=/);
+  assert.match(restore, /code === 'B2_BACKUP_RESTORE_TARGET_NOT_READY'/);
+  assert.match(restore, /diagnostics/);
+  assert.match(restore, /password=\[REDACTED\]/);
+  assert.match(restore, /POSTGRES_PASSWORD\|PGPASSWORD\|AWS_SECRET_ACCESS_KEY\|OPSC_BACKUP_ENCRYPTION_KEY/);
+  assert.match(restore, /slice\(-800\)/);
+});
