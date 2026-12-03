@@ -274,6 +274,35 @@ function isPrivateAddress(address) {
   const t = net.isIP(address);
   return t === 4 ? ipv4Private(address) : t === 6 ? ipv6Private(address) : false;
 }
+
+function normalizeWebhookHostname(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^\\[|\\]$/g, '')
+    .replace(/\\.+$/, '');
+}
+
+function webhookHostnameForbidden(raw) {
+  const host = normalizeWebhookHostname(raw);
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.intranet') ||
+    host.endsWith('.corp') ||
+    host.endsWith('.home') ||
+    host.endsWith('.lan') ||
+    host === '0' ||
+    /^\\d+$/.test(host) ||
+    /^0x[0-9a-f]+$/i.test(host) ||
+    isPrivateAddress(host)
+  ) return true;
+  return false;
+}
+
 function validateWebhookUrl(raw) {
   let u;
   try {
@@ -283,36 +312,91 @@ function validateWebhookUrl(raw) {
   }
   if (u.protocol !== 'https:' || u.username || u.password || !u.hostname)
     throw new Error('WEBHOOK_URL_INVALID');
-  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal') || isPrivateAddress(h))
+
+  const originalHost = u.hostname;
+  const host = normalizeWebhookHostname(originalHost);
+  if (webhookHostnameForbidden(host))
     throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+
+  // Canonicalize an otherwise public trailing-dot DNS name before the same
+  // hostname is used for resolution, TLS SNI, and the HTTP request.
+  if (host !== normalizeWebhookHostname(originalHost) || originalHost.endsWith('.')) {
+    if (net.isIP(host) === 0) u.hostname = host;
+  }
   return u.toString();
 }
+
 async function resolvePublicWebhookHost(hostname) {
-  const results = await dns.lookup(hostname, {
+  const host = normalizeWebhookHostname(hostname);
+  if (webhookHostnameForbidden(host))
+    throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+
+  const results = await dns.lookup(host, {
     all: true,
     verbatim: true
   });
-  if (!results.length || results.some(x => isPrivateAddress(x.address)))
+  // Reject an empty, malformed, or mixed public/private answer set. Checking
+  // every A/AAAA record prevents a public-first answer from masking rebinding.
+  if (!results.length || results.some(x =>
+    !x || !x.address || net.isIP(x.address) === 0 || isPrivateAddress(x.address)
+  )) {
     throw new Error('WEBHOOK_TARGET_FORBIDDEN');
+  }
   return results[0].address;
 }
+
 function httpsPostPinned(urlString, body, headers, address, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
-    const u = new URL(urlString);
+    if (!address || net.isIP(address) === 0 || isPrivateAddress(address)) {
+      reject(Object.assign(new Error('WEBHOOK_TARGET_FORBIDDEN'), { code: 'WEBHOOK_TARGET_FORBIDDEN' }));
+      return;
+    }
+
+    let u;
+    try {
+      u = new URL(validateWebhookUrl(urlString));
+    } catch (error) {
+      const code = error && error.message === 'WEBHOOK_TARGET_FORBIDDEN'
+        ? 'WEBHOOK_TARGET_FORBIDDEN'
+        : 'WEBHOOK_URL_INVALID';
+      reject(Object.assign(new Error(code), { code }));
+      return;
+    }
+
+    const expectedHost = normalizeWebhookHostname(u.hostname);
     const req = https.request({
       protocol: 'https:',
       hostname: u.hostname,
       port: u.port || 443,
-      path: `${ u.pathname }${ u.search }`,
+      path: `${u.pathname}${u.search}`,
       method: 'POST',
-      servername: u.hostname,
-      lookup: (host, opts, cb) => cb(null, address, net.isIP(address)),
+      servername: net.isIP(expectedHost) ? undefined : expectedHost,
+      lookup: (lookupHost, opts, cb) => {
+        if (normalizeWebhookHostname(lookupHost) !== expectedHost) {
+          const error = Object.assign(new Error('WEBHOOK_TARGET_HOST_MISMATCH'), {
+            code: 'WEBHOOK_TARGET_HOST_MISMATCH'
+          });
+          cb(error);
+          return;
+        }
+        cb(null, address, net.isIP(address));
+      },
       headers,
       timeout: timeoutMs
     }, res => {
+      const code = res.statusCode || 0;
+      // A redirect can move delivery to an unvalidated hostname/IP. Never
+      // follow it; classify it as a permanent target-policy violation.
+      if (code >= 300 && code < 400) {
+        res.resume();
+        res.on('end', () => reject(Object.assign(new Error('WEBHOOK_REDIRECT_FORBIDDEN'), {
+          code: 'WEBHOOK_REDIRECT_FORBIDDEN',
+          statusCode: code
+        })));
+        return;
+      }
       res.resume();
-      res.on('end', () => resolve({ statusCode: res.statusCode || 0 }));
+      res.on('end', () => resolve({ statusCode: code }));
     });
     req.on('timeout', () => req.destroy(Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' })));
     req.on('error', reject);
