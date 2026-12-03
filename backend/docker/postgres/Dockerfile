@@ -10,3 +10,4 @@ RUN chmod 0755 /usr/local/bin/opscore-postgres-entrypoint.sh
 
 USER root
 ENTRYPOINT ["/usr/local/bin/opscore-postgres-entrypoint.sh"]
+CMD ["postgres"]
