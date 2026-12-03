@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 45
     env:
       NODE_ENV: production
+      PGSSLROOTCERT: system
       OPSC_BACKUP_DATABASE_URL: ${{ secrets.OPSC_BACKUP_DATABASE_URL }}
       OPSC_BACKUP_ENCRYPTION_KEY: ${{ secrets.OPSC_BACKUP_ENCRYPTION_KEY }}
       OPSC_BACKUP_DIR: ${{ runner.temp }}/opscore-encrypted-backups
