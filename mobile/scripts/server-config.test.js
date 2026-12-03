@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert');
 const { validateServerBaseUrl, assertServerOriginChangeAllowed, parseServerInviteLink, toServerInviteLink } = require('../src/server-config');
@@ -59,4 +61,11 @@ test('offline sync scope is bound to normalized server origin and authenticated 
   assert.throws(() => createServerScopedSyncScope('http://ops.example.com', 'user-1', 'org-1'), /SERVER_URL_MUST_USE_HTTPS/);
   assert.throws(() => createServerScopedSyncScope('https://ops.example.com', '', 'org-1'), /MOBILE_SYNC_IDENTITY_REQUIRED/);
   assert.equal(createLegacySyncScope('user-1', 'org-1'), 'user-1:org-1');
+});
+
+test('sync replay compares the canonical server-origin and tenant scope used at login', () => {
+  const syncSource = fs.readFileSync(path.join(__dirname, '../src/sync.js'), 'utf8');
+  assert.match(syncSource, /import \\{ api, apiBase \\} from ['\"]\\.\\/api['\"]/);
+  assert.match(syncSource, /import \\{ createServerScopedSyncScope \\} from ['\"]\\.\\/sync-scope['\"]/);
+  assert.match(syncSource, /function authScope\\(auth\\) \\{\\s*return createServerScopedSyncScope\\(apiBase\\(\\), auth\\?\\.userId, auth\\?\\.organizationId\\);\\s*\\}/);
 });
