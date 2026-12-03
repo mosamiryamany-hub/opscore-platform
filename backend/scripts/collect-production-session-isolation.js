@@ -117,10 +117,14 @@ async function httpJson(base, method, pathname, { token, body } = {}) {
   const headers = {};
   try {
     for (const [key, value] of response.headers.entries()) {
-      if (String(key).toLowerCase().startsWith('x-opscore-')) headers[String(key).toLowerCase()] = String(value);
+      if (String(key).toLowerCase().startsWith('x-opscore-') || String(key).toLowerCase() === 'x-correlation-id') headers[String(key).toLowerCase()] = String(value);
     }
   } catch (_) {}
   return { status: response.status, data, headers };
+}
+function safeHttpErrorCode(result) {
+  const code = String(result && result.data && result.data.error && result.data.error.code || '').trim();
+  return /^[A-Z0-9_]{1,64}$/.test(code) ? code : null;
 }
 function isIsolationDenial(status) {
   return status === 403 || status === 404;
@@ -264,12 +268,12 @@ async function main() {
       token: tokenA,
       body: { name: 'Production isolation probe A ' + stamp, assetType: 'security-probe', externalRef: 'probe-a-' + stamp }
     });
-    probes.push({ phase: 'own-write', label: 'A', method: 'POST', path: '/api/v1/assets', status: assetA.status });
+    probes.push({ phase: 'own-write', label: 'A', method: 'POST', path: '/api/v1/assets', status: assetA.status, errorCode: safeHttpErrorCode(assetA), correlationId: assetA.headers['x-correlation-id'] || null });
     const assetB = await httpJson(httpBase, 'POST', '/api/v1/assets', {
       token: tokenB,
       body: { name: 'Production isolation probe B ' + stamp, assetType: 'security-probe', externalRef: 'probe-b-' + stamp }
     });
-    probes.push({ phase: 'own-write', label: 'B', method: 'POST', path: '/api/v1/assets', status: assetB.status });
+    probes.push({ phase: 'own-write', label: 'B', method: 'POST', path: '/api/v1/assets', status: assetB.status, errorCode: safeHttpErrorCode(assetB), correlationId: assetB.headers['x-correlation-id'] || null });
     if (assetA.status === 201 && assetB.status === 201) {
       assetAId = requireAssetId(assetA.data && assetA.data.id);
       assetBId = requireAssetId(assetB.data && assetB.data.id);
@@ -306,7 +310,7 @@ async function main() {
       token: tokenA,
       body: { eventType: 'inspection', details: { probeMarker: 'own-' + stamp } }
     });
-    probes.push({ phase: 'own-write', label: 'A', method: 'POST', path: '/api/v1/assets/{id}/events', status: ownEvent.status });
+    probes.push({ phase: 'own-write', label: 'A', method: 'POST', path: '/api/v1/assets/{id}/events', status: ownEvent.status, errorCode: safeHttpErrorCode(ownEvent), correlationId: ownEvent.headers['x-correlation-id'] || null });
     const assetAEventAfterOwn = Number(psql(ownerUri,
       'SELECT count(*) FROM asset_events WHERE organization_id=' + sqlLiteral(orgA) + ' AND asset_id=' + sqlLiteral(assetAId) + ';'));
     checks.ownAssetEventWrite = ownEvent.status === 201 && assetAEventAfterOwn === assetAEventBefore + 1 ? 'PASS' : 'FAIL';
@@ -315,7 +319,7 @@ async function main() {
       token: tokenB,
       body: { eventType: 'inspection', details: { probeMarker: 'cross-' + stamp } }
     });
-    probes.push({ phase: 'cross-write', label: 'B', method: 'POST', path: '/api/v1/assets/{id}/events', status: crossWrite.status });
+    probes.push({ phase: 'cross-write', label: 'B', method: 'POST', path: '/api/v1/assets/{id}/events', status: crossWrite.status, errorCode: safeHttpErrorCode(crossWrite), correlationId: crossWrite.headers['x-correlation-id'] || null });
     const assetAEventAfterCross = Number(psql(ownerUri,
       'SELECT count(*) FROM asset_events WHERE organization_id=' + sqlLiteral(orgA) + ' AND asset_id=' + sqlLiteral(assetAId) + ';'));
     checks.crossTenantWriteDenied = isIsolationDenial(crossWrite.status) && assetAEventAfterCross === assetAEventAfterOwn ? 'PASS' : 'FAIL';
