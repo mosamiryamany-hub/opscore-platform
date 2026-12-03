@@ -295,15 +295,24 @@ export async function initDb() {
   });
 }
 
-export async function getLegacySyncCounts() {
-  // Older app versions did not persist the server origin in the scope. Aggregate
-  // counts only (never expose another identity's queue contents) and never replay
-  // those rows automatically under a server-scoped identity.
-  const isLegacyScope = "(scope IS NULL OR scope NOT LIKE '{\"schemaVersion\":\"opscore.mobile-sync-scope.v2\"%')";
+export async function getOtherSyncScopeCounts(scopeValue = activeScope) {
+  // Count only: never expose another identity's queue contents. Rows from any
+  // other server/account scope (including unbound legacy rows) remain preserved
+  // and are never selected by the active scope's sync queries.
+  const currentScope = String(scopeValue || 'anonymous');
   return withDb(async db => {
-    const queued = await db.getFirstAsync(`SELECT COUNT(*) AS count FROM sync_queue WHERE ${isLegacyScope}`);
-    const failed = await db.getFirstAsync(`SELECT COUNT(*) AS count FROM sync_failed WHERE ${isLegacyScope}`);
-    const evidence = await db.getFirstAsync(`SELECT COUNT(*) AS count FROM evidence_local_v3 WHERE ${isLegacyScope} AND status IN ('local','queued','failed')`);
+    const queued = await db.getFirstAsync(
+      'SELECT COUNT(*) AS count FROM sync_queue WHERE scope IS NULL OR scope <> ?',
+      currentScope
+    );
+    const failed = await db.getFirstAsync(
+      'SELECT COUNT(*) AS count FROM sync_failed WHERE scope IS NULL OR scope <> ?',
+      currentScope
+    );
+    const evidence = await db.getFirstAsync(
+      "SELECT COUNT(*) AS count FROM evidence_local_v3 WHERE (scope IS NULL OR scope <> ?) AND status IN ('local','queued','failed')",
+      currentScope
+    );
     return {
       queued: Number(queued?.count || 0),
       failed: Number(failed?.count || 0),
