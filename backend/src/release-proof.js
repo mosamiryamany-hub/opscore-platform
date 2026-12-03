@@ -1090,20 +1090,18 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
   };
 };
 
-function hasVerifiedProductionRelease(env = process.env, identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath = embeddedEvidencePath('API_ROUTE_ACCEPTANCE_RESULT.json'), signedTenantRouteCoveragePath) {
-  const identity = readEmbeddedBuildIdentity(identityPath);
-  if (!identity) return false;
-  const proof = createPublicReleaseProof(env, () => new Date(), identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath, signedTenantRouteCoveragePath);
+function isVerifiedProductionReleaseProof(proof) {
+  if (!proof || typeof proof !== 'object') return false;
   return proof.status === 'PASS' &&
-    proof.ci.status === 'PASS' &&
-    proof.packageFingerprint.status === 'PUBLISHED' &&
-    proof.deployment.status === 'identified' &&
+    proof.ci?.status === 'PASS' &&
+    proof.packageFingerprint?.status === 'PUBLISHED' &&
+    proof.deployment?.status === 'identified' &&
     proof.deployment.environment === 'production' &&
     proof.deployment.ref === 'main' &&
     proof.sourceCommitIdentitySource === 'github-actions-cli-assertion' &&
-    proof.postgresHttpAcceptance.status === 'PASS' &&
-    proof.productionAcceptance.status === 'PASS' &&
-    ['PASS_TEST_SCOPE', 'PASS_PRODUCTION_PROBE_SCOPE'].includes(proof.gates.productionSessionTenantBoundary) &&
+    proof.postgresHttpAcceptance?.status === 'PASS' &&
+    proof.productionAcceptance?.status === 'PASS' &&
+    ['PASS_TEST_SCOPE', 'PASS_PRODUCTION_PROBE_SCOPE'].includes(proof.gates?.productionSessionTenantBoundary) &&
     proof.gates.productionRecoveryBundle === 'PASS_PRODUCTION_FULL_DATA_RECOVERY_SCOPE' &&
     proof.gates.signedTenantSessionRouteCoverage === 'PASS_PRODUCTION_ROUTE_SCOPE' &&
     proof.gates.productionIsolationCertification === 'CERTIFIED' &&
@@ -1113,7 +1111,16 @@ function hasVerifiedProductionRelease(env = process.env, identityPath, productio
     proof.gates.neonPointInTimeRecovery === 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE' &&
     proof.gates.releaseArchiveAttestation === 'PASS' &&
     proof.gates.releaseArchiveSignature === 'PASS_CI_VERIFIED' &&
+    proof.releaseArchiveAttestation?.attestationVerified === true &&
+    proof.releaseArchiveAttestation?.hmacVerified === true &&
     proof.releaseArchiveAttestation?.signatureVerified === true;
+}
+
+function hasVerifiedProductionRelease(env = process.env, identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath = embeddedEvidencePath('API_ROUTE_ACCEPTANCE_RESULT.json'), signedTenantRouteCoveragePath) {
+  const identity = readEmbeddedBuildIdentity(identityPath);
+  if (!identity) return false;
+  const proof = createPublicReleaseProof(env, () => new Date(), identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath, signedTenantRouteCoveragePath);
+  return isVerifiedProductionReleaseProof(proof);
 }
 
 function readCurrentApiRouteAcceptance(env = process.env, filePath = embeddedEvidencePath('API_ROUTE_ACCEPTANCE_RESULT.json'), now = () => new Date()) {
@@ -1269,4 +1276,4 @@ function readCurrentApiRouteAcceptance(env = process.env, filePath = embeddedEvi
     reason: productionMatch ? null : routeValidation.reason || 'PRODUCTION_FULL_FUNCTIONAL_SCOPE_NOT_PROVEN'
   };
 }
-module.exports = { createPublicReleaseProof, hasVerifiedProductionRelease, readEmbeddedBuildIdentity, readProductionAcceptanceEvidence, readProductionSessionIsolationEvidence, readProductionRecoveryPointEvidence, readProductionNativePitrEvidence, readReleaseArchiveAttestation, readProductionSignedTenantRouteCoverageEvidence, readCurrentApiRouteAcceptance };
+module.exports = { createPublicReleaseProof, hasVerifiedProductionRelease, isVerifiedProductionReleaseProof, readEmbeddedBuildIdentity, readProductionAcceptanceEvidence, readProductionSessionIsolationEvidence, readProductionRecoveryPointEvidence, readProductionNativePitrEvidence, readReleaseArchiveAttestation, readProductionSignedTenantRouteCoverageEvidence, readCurrentApiRouteAcceptance };
