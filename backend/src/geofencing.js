@@ -94,7 +94,14 @@ p.listTechnicianTrail=function(ctx,d={}){
   ensureTrailTable(this.db);
   const requestedTechnicianId=clean(d.technicianId||'');
   const canViewAllTechnicians=['owner','admin','manager'].includes(ctx.role);
-  if(!canViewAllTechnicians && requestedTechnicianId && requestedTechnicianId!==ctx.userId) throw new Error('FORBIDDEN');
+  if(!canViewAllTechnicians && requestedTechnicianId && requestedTechnicianId!==ctx.userId){
+    // Signed tenant HTTP reads must not turn a cross-technician probe into a
+    // transport-level error; return an empty, tenant-safe result when the
+    // route explicitly requests silent isolation. Direct store callers retain
+    // the FORBIDDEN contract for internal authorization tests.
+    if(d.silentForbidden===true) return {schemaVersion:'opscore.tech-trail.v1',organizationId:ctx.organizationId,technicianId:requestedTechnicianId,count:0,points:[]};
+    throw new Error('FORBIDDEN');
+  }
   const technicianId=canViewAllTechnicians?requestedTechnicianId:ctx.userId;
   const from=clean(d.from||d.since||'');
   const to=clean(d.to||d.until||'');
