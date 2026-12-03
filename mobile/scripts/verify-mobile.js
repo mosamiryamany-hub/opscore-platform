@@ -27,13 +27,33 @@ check('server-bound signoff API helpers wired',api.includes('/signoff-assurance/
 const dbSource=fs.readFileSync(path.join(root,'src/db.js'),'utf8');
 const authSource=fs.readFileSync(path.join(root,'src/auth.js'),'utf8');
 const syncSource=fs.readFileSync(path.join(root,'src/sync.js'),'utf8');
+const syncPolicy=fs.readFileSync(path.join(root,'src/sync-access-policy.mjs'),'utf8');
+const authExpiredApi=fs.readFileSync(path.join(root,'src/api.js'),'utf8');
+check('sync auth and forbidden states are durable and user-scoped',dbSource.includes('CREATE TABLE IF NOT EXISTS sync_scope_state')&&dbSource.includes('PRIMARY KEY NOT NULL')&&dbSource.includes('markSyncAuthRequired')&&dbSource.includes('markSyncForbidden'));
+check('401 and 403 are distinct non-retryable scope gates',syncPolicy.includes("code === 401")&&syncPolicy.includes("code === 403")&&syncSource.includes('syncAccessStateForHttpStatus')&&!syncSource.includes('status === 401 || status >= 500'));
+check('sync replay is held while auth or forbidden gate is set',syncSource.includes('canReplaySyncScope(scopeState.state)')&&syncPolicy.includes("state === 'auth_required'")&&syncPolicy.includes("state === 'forbidden'"));
+check('auth gate clears only after same user and organization are verified',dbSource.includes('LOCAL_SYNC_AUTH_GATE_REQUIRES_VERIFIED_IDENTITY')&&app.includes('m?.user?.id')&&app.includes('m?.organization?.id')&&app.includes('clearSyncAuthRequired'));
+check('forbidden gate needs explicit operator retry and does not revoke login',dbSource.includes('LOCAL_SYNC_FORBIDDEN_GATE_REQUIRES_EXPLICIT_RETRY')&&app.includes('clearSyncForbidden(undefined,true)')&&app.includes('markSyncForbidden'));
+check('all API 401s trigger centralized app session expiry handling',authExpiredApi.includes('notifyAuthExpired()')&&fs.readFileSync(path.join(root,'src/auth.js'),'utf8').includes('setAuthExpiredHandler'));
+check('login replay handles 403 as signed-in paused Sync Center and preserves queue',app.includes("setAuth(a);setMe({user:a.user,organization:a.organization,role:a.role})")&&app.includes("markSyncForbidden('ACCESS_FORBIDDEN',scope);setScreen('sync')")&&app.includes('The queue was preserved and replay is paused.'));
+check('Sync Center reads server conflicts and displays only safe conflict metadata',app.includes("api.syncConflicts('open')")&&app.includes('conflict.error_code')&&app.includes('conflict.client_event_id')&&!app.includes('conflict.payload'));
+check('Sync Center conflict actions require explicit operator choices and respect server retry prohibition',app.includes("api.resolveSyncConflict(conflict.id")&&app.includes("resolveConflict(conflict,'acknowledge')")&&app.includes("confirmConflictRetry(conflict)")&&app.includes("SYNC_IDEMPOTENCY_CONFLICT"));
+check('Sync Center does not claim to merge local and server conflict payloads',app.includes('No payload merge is performed by this action.')&&app.includes('local and server versions'));
+
+check('401/403 do not dead-letter or discard queued evidence',syncSource.includes('if (await recordAccessGate(error, scope)) throw error')&&syncSource.includes('if (!(await recordAccessGate(error, scope)))')&&dbSource.includes('DELETE FROM sync_scope_state'));
+
 const cryptoSource=fs.readFileSync(path.join(root,'src/local-crypto.js'),'utf8');
 check('mobile identity scope uses explicit user and organization ids',authSource.includes('value?.userId || value?.user?.id')&&authSource.includes('value?.organizationId || value?.organization?.id'));
 check('server mobile login includes explicit identity ids',fs.readFileSync(path.join(root,'../backend/src/server.js'),'utf8').includes('organizationId: out.organizationId || out.organization?.id'));
 check('generic sync payloads and mission cache are encrypted',dbSource.includes('encryptPayloadText(payload, queueAad(scope, eventId))')&&dbSource.includes('encryptPayloadText(JSON.stringify(mission), missionAad(scope))')&&cryptoSource.includes("name: 'AES-GCM'"));
 check('legacy plaintext attachment queue is migrated to encrypted evidence',dbSource.includes("WHERE operation='attachment'")&&dbSource.includes('migrateLegacyAttachmentEvents(db)')&&dbSource.includes('encryptLocalEvidence(payload.contentBase64, aad)'));
 check('new photo capture does not enqueue base64 as generic attachment',app.includes('evidenceEnqueue({id:localId')&&!app.includes("queue('attachment'"));
-check('evidence retry uses stable idempotency key and auth snapshot',syncSource.includes('api.attachment(row.work_order_id')&&syncSource.includes('}, row.id, auth)'));
+const evidenceChunks=fs.readFileSync(path.join(root,'src/evidence-chunks.mjs'),'utf8');
+check('evidence uploads use byte-accurate SHA-256 and server-provided chunk size',syncSource.includes('describeEvidenceBase64')&&syncSource.includes('splitEvidenceBase64')&&syncSource.includes('initiated?.chunkSize')&&evidenceChunks.includes("crypto.subtle.digest('SHA-256', bytes)"));
+check('evidence upload uses stable initiation idempotency and chunk endpoints',syncSource.includes('api.initiateEvidenceUpload(row.work_order_id')&&syncSource.includes('}, row.id, auth)')&&syncSource.includes('api.putEvidenceUploadChunk(uploadId, index')&&syncSource.includes('api.completeEvidenceUpload(uploadId, auth)'));
+check('evidence upload stops on scope switch and validates committed file digest',syncSource.includes('MOBILE_SYNC_SCOPE_CHANGED')&&syncSource.includes('committed?.sha256 !== descriptor.sha256'));
+check('mobile evidence upload contract is documented with device acceptance',fs.existsSync(path.join(root,'docs/OFFLINE_SYNC_AND_EVIDENCE_UPLOAD.md')));
+check('evidence queue no longer sends whole file as a single base64 attachment request',!syncSource.includes('api.attachment(row.work_order_id'));
 check('failed queue retry SQL uses correct placeholder count',dbSource.includes("VALUES(?,?,?,?,?,?,?,'pending',?)"));
 check('signout requests server token revocation',api.includes("request('/api/v1/auth/logout'")&&app.includes('remoteRevoked'));
 check('request timeout aborts fetch even with caller signal',api.includes('signal: controller.signal')&&api.includes('externalSignal?.addEventListener'));
@@ -49,6 +69,9 @@ check('sync center displays backoff queue entries and reports full count',dbSour
 
 check('local database keys SQLCipher before first statement and fails closed without it',dbSource.includes('PRAGMA key')&&dbSource.includes('PRAGMA cipher_version')&&dbSource.includes('LOCAL_DATABASE_SQLCIPHER_UNAVAILABLE')&&!dbSource.includes("dbPromise = SQLite.openDatabaseAsync('opscore-mobile.db')"));
 check('iOS privacy manifest present with declared API access',fs.existsSync(path.join(root,'PrivacyInfo.xcprivacy'))&&fs.readFileSync(path.join(root,'PrivacyInfo.xcprivacy'),'utf8').includes('NSPrivacyAccessedAPIType'));
+check('server origin is loaded from SecureStore before authenticated startup',app.includes('await loadServerBaseUrl()')&&app.includes("import {api,loadServerBaseUrl,setServerBaseUrl} from './src/api'"));
+check('QR/deep-link server invite is validated and persisted',app.includes('Linking.getInitialURL()')&&app.includes("Linking.addEventListener('url'")&&app.includes('setServerBaseUrl(raw)'));
+check('login exposes validated server URL configuration',app.includes('Server URL أو رابط QR opscore://server/...')&&app.includes('Boolean(serverError)'));
 
 
 

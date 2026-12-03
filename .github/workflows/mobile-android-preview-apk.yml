@@ -69,13 +69,19 @@ jobs:
           }
           console.log('FOOJAY_PLUGIN_REPOSITORY_ORDER=PASS');
           NODE
-      - name: Build installable preview APK
+      - name: Build standalone preview APK with packaged JavaScript bundle
         working-directory: mobile/android
-        run: ./gradlew --no-daemon --refresh-dependencies --info assembleDebug
-      - name: Upload Android preview APK
+        run: ./gradlew --no-daemon --refresh-dependencies --info assembleRelease
+      - name: Verify standalone APK contains the React Native bundle
+        run: |
+          set -euo pipefail
+          apk='mobile/android/app/build/outputs/apk/release/app-release.apk'
+          test -s "$apk"
+          unzip -l "$apk" | grep -F 'assets/index.android.bundle'
+      - name: Upload standalone Android preview APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: opscore-mobile-android-preview
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14

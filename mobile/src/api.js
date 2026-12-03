@@ -1,4 +1,4 @@
-import { loadAuth } from './auth';
+import { loadAuth, notifyAuthExpired } from './auth';
 import { clientEventId } from './id';
 import * as SecureStore from 'expo-secure-store';
 import { validateServerBaseUrl, parseServerInviteLink } from './server-config';
@@ -86,6 +86,12 @@ async function request(path, options = {}) {
     const e = new Error(data?.error?.code || `HTTP_${ r.status }`);
     e.status = r.status;
     e.data = data;
+    if (r.status === 401) {
+      // Notify the application once for every API surface, not only network
+      // reconnect handlers, so in-screen writes cannot leave an expired session
+      // looking authenticated while local mutations continue to queue.
+      try { await notifyAuthExpired(); } catch { /* Preserve the original HTTP error. */ }
+    }
     throw e;
   }
   if (invalidJson) {
@@ -154,6 +160,26 @@ export const api = {
   resolveSyncConflict: (id, payload) => request(`/api/v1/sync/conflicts/${encodeURIComponent(id)}/resolve`, { method:'POST', body:JSON.stringify(payload) }),
   aiStatus: () => request('/api/v1/ai/status'),
   aiWorkOrderSummary: id => request(`/api/v1/ai/work-orders/${encodeURIComponent(id)}/summary`, { method:'POST', body:'{}' }),
+  initiateEvidenceUpload: (id, payload, idempotencyKey, authSnapshot) => request(`/api/v1/work-orders/${ encodeURIComponent(id) }/evidence-uploads`, {
+    method: 'POST',
+    authSnapshot,
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {},
+    body: JSON.stringify(payload)
+  }),
+  putEvidenceUploadChunk: (uploadId, index, contentBase64, authSnapshot) => request(`/api/v1/evidence-uploads/${ encodeURIComponent(uploadId) }/chunks/${ encodeURIComponent(index) }`, {
+    method: 'PUT',
+    authSnapshot,
+    timeoutMs: 60000,
+    headers: { 'Idempotency-Key': `${uploadId}:${index}` },
+    body: JSON.stringify({ contentBase64 })
+  }),
+  completeEvidenceUpload: (uploadId, authSnapshot) => request(`/api/v1/evidence-uploads/${ encodeURIComponent(uploadId) }/complete`, {
+    method: 'POST',
+    authSnapshot,
+    timeoutMs: 60000,
+    headers: { 'Idempotency-Key': `${uploadId}:complete` },
+    body: '{}'
+  }),
   attachment: (id, payload, idempotencyKey, authSnapshot) => request(`/api/v1/work-orders/${ encodeURIComponent(id) }/attachments`, {
     method: 'POST',
     authSnapshot,
