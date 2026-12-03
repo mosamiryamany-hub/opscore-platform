@@ -332,3 +332,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:
   .ccr-hero .hero__cta>*{min-width:0;max-width:100%;white-space:normal}
 }
 .ccr-shell,.ccr-shell main,.ccr-shell .card{min-width:0}
+
+/* Small-screen content containment: keep action labels and status chips wrapping. */
+@media(max-width:700px){
+  .ccr-topbar .btn{white-space:normal;overflow-wrap:anywhere;min-width:0;flex:0 1 auto}
+  .ccr-topbar .brand{min-width:0;max-width:100%}
+  .ccr-panel-head>*{min-width:0}
+  .ccr-refresh-stamp{white-space:normal;overflow-wrap:anywhere}
+  .ccr-posture-row{flex-wrap:wrap}
+  .ccr-state{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+  .ccr-boundary a{white-space:normal;overflow-wrap:anywhere;min-width:0}
+  .ccr-command-intro>div{min-width:0}
+  .ccr-decision-card>*{min-width:0}
+}
+@media(max-width:360px){
+  .ccr-topbar .brand small{letter-spacing:.08em;overflow-wrap:anywhere}
+  .ccr-kpis{grid-template-columns:minmax(0,1fr)}
+  .ccr-decision-card{grid-template-columns:28px minmax(0,1fr)}
+  .ccr-decision-glyph{grid-column:2}
+}
