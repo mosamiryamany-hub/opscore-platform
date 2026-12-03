@@ -1109,6 +1109,60 @@ test('low-level Production session and recovery readers validate their explicit 
 });
 
 
+test('release archive HMAC binds the digest computed from actual archive bytes', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-release-archive-bytes-'));
+  const archivePath = path.join(dir, 'OpsCore-release.zip');
+  const evidencePath = path.join(dir, 'RELEASE_ARCHIVE_ATTESTATION.json');
+  const key = 'unit-test-only-release-attestation-key-2026';
+  const pipelineId = '44783575126';
+  const archiveBytes = Buffer.from('PK\\x03\\x04OpsCore release archive fixture\\x00v1', 'binary');
+  try {
+    fs.writeFileSync(archivePath, archiveBytes, { mode: 0o600 });
+    const archiveSha = crypto.createHash('sha256').update(fs.readFileSync(archivePath)).digest('hex');
+    const payload = [
+      'opscore.release-archive-attestation.v1',
+      SHA,
+      pipelineId,
+      archiveSha
+    ].join('|');
+    const signature = crypto.createHmac('sha256', key).update(payload).digest('hex');
+    fs.writeFileSync(evidencePath, JSON.stringify({
+      schemaVersion: 'opscore.release-archive-attestation.v1',
+      status: 'PASS',
+      sourceCommit: SHA,
+      pipelineId: Number(pipelineId),
+      sha256: archiveSha,
+      signatureAlgorithm: 'HMAC-SHA256',
+      signature,
+      attestedAt: '2026-12-03T00:00:00.000Z'
+    }));
+    const env = {
+      OPSC_RELEASE_CI_COMMIT: SHA,
+      OPSC_RELEASE_CI_PIPELINE_ID: pipelineId,
+      OPSC_RELEASE_PACKAGE_SHA256: archiveSha,
+      OPSC_RELEASE_PACKAGE_ATTESTATION_KEY: key
+    };
+    const verified = readReleaseArchiveAttestation(evidencePath, env);
+    assert.equal(verified.status, 'PASS');
+    assert.equal(verified.attestationVerified, true);
+    assert.equal(verified.hmacVerified, true);
+    assert.equal(verified.signatureVerified, false);
+
+    fs.appendFileSync(archivePath, Buffer.from('tampered'));
+    const changedArchiveSha = crypto.createHash('sha256').update(fs.readFileSync(archivePath)).digest('hex');
+    const changed = readReleaseArchiveAttestation(evidencePath, {
+      ...env,
+      OPSC_RELEASE_PACKAGE_SHA256: changedArchiveSha
+    });
+    assert.equal(changed.status, 'NOT_VERIFIED');
+    assert.equal(changed.attestationVerified, false);
+    assert.equal(changed.hmacVerified, false);
+    assert.equal(changed.signatureVerified, false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('release archive attestation verifies HMAC against the exact commit, pipeline and archive digest', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-release-archive-hmac-'));
   const filePath = path.join(dir, 'RELEASE_ARCHIVE_ATTESTATION.json');
