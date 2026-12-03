@@ -1,0 +1,43 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..', '..');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/opscore-scheduled-encrypted-postgres-backup.yml'), 'utf8');
+
+test('scheduled PostgreSQL backup runs only from the protected main workflow context', () => {
+  assert.match(workflow, /schedule:\s*\n\s+- cron: '40 2 \* \* \*'/);
+  assert.match(workflow, /github\.event_name == 'schedule'/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /I_AUTHORIZE_ONE_PRODUCTION_BACKUP/);
+  assert.match(workflow, /permissions:\s*\n\s+contents: read/);
+  assert.match(workflow, /cancel-in-progress: false/);
+});
+
+test('scheduled backup requires encrypted PostgreSQL and B2 credentials without logging secret values', () => {
+  for (const name of ['OPSC_BACKUP_DATABASE_URL','OPSC_BACKUP_ENCRYPTION_KEY','OPSC_BACKUP_B2_APPLICATION_KEY_ID','OPSC_BACKUP_B2_APPLICATION_KEY','OPSC_BACKUP_B2_REGION','OPSC_BACKUP_B2_BUCKET_NAME','OPSC_BACKUP_B2_S3_ENDPOINT_URL']) {
+    assert.ok(workflow.includes(name), 'missing required secret reference: ' + name);
+  }
+  assert.match(workflow, /NODE_ENV: production/);
+  assert.match(workflow, /PostgreSQL 18 client/);
+  assert.match(workflow, /pg_dump --version/);
+  assert.match(workflow, /BACKUP_DATABASE_URL/);
+  assert.match(workflow, /BACKUP_ENCRYPTION_KEY/);
+});
+
+test('remote backup is immutable, verified by full readback, decrypted and archive-validated', () => {
+  assert.match(workflow, /get-bucket-versioning/);
+  assert.match(workflow, /get-object-lock-configuration/);
+  assert.match(workflow, /--object-lock-mode GOVERNANCE/);
+  assert.match(workflow, /--object-lock-retain-until-date/);
+  assert.match(workflow, /head-object/);
+  assert.match(workflow, /get-object/);
+  assert.match(workflow, /B2_BACKUP_READBACK_SHA256_MISMATCH/);
+  assert.match(workflow, /decryptFile/);
+  assert.match(workflow, /pg_restore --list/);
+  assert.doesNotMatch(workflow, /s3api delete-object/);
+  assert.match(workflow, /fullRestoreDrill:"NOT_PERFORMED_BY_THIS_WORKFLOW"/);
+  assert.match(workflow, /productionRpoRto:"NOT_CERTIFIED"/);
+});
