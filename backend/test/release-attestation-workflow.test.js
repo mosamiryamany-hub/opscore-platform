@@ -52,3 +52,32 @@ test('release evidence does not self-assert signature verification; runtime inde
   assert.ok(verifier.includes("crypto.createHmac('sha256', keyMaterial)"));
   assert.ok(verifier.includes('crypto.timingSafeEqual(actualSignature, expectedSignature)'));
 });
+
+
+test('Vercel release proof requires same-run Cosign verification and preserves its bundle', () => {
+  const section = sectionAfter(workflow, 'Sign and verify the exact source package with Sigstore');
+  assert.ok(section.includes('cosign sign-blob --yes "$RELEASE_ARCHIVE" --bundle "$SIGNATURE_BUNDLE"'));
+  assert.ok(section.includes('cosign verify-blob "$RELEASE_ARCHIVE"'));
+  assert.ok(section.includes('--certificate-identity "$EXPECTED_IDENTITY"'));
+  assert.ok(section.includes('--certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"'));
+  assert.ok(section.includes('TAMPERED_ARCHIVE_ACCEPTED'));
+  assert.ok(section.includes('UNTRUSTED_SIGNER_ACCEPTED'));
+  assert.ok(section.includes('echo "verified=true" >> "$GITHUB_OUTPUT"'));
+  assert.ok(workflow.includes('Preserve exact-run Sigstore bundle evidence'));
+  assert.ok(workflow.includes('opscore-vercel-source-signature-${{ github.run_id }}-${{ github.sha }}'));
+});
+
+test('runtime HMAC binds the CI-verified Cosign receipt and refuses an unauthenticated flag', () => {
+  const section = sectionAfter(workflow, 'Materialize signed package attestation for embed');
+  assert.ok(section.includes('OPSC_RELEASE_SIGSTORE_VERIFIED: ${{ steps.sigstore_attestation.outputs.verified }}'));
+  assert.ok(section.includes('OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256: ${{ steps.sigstore_attestation.outputs.bundle_sha256 }}'));
+  assert.ok(section.includes("'opscore.release-archive-attestation.v2'"));
+  assert.ok(section.includes("signatureVerified ? 'true' : 'false'"));
+  assert.ok(section.includes('signatureVerificationBundleSha256'));
+  assert.ok(section.includes('signatureCertificateIdentity'));
+  assert.ok(section.includes('signatureOidcIssuer'));
+  assert.ok(verifier.includes("'opscore.release-archive-attestation.v2'"));
+  assert.ok(verifier.includes('crypto.timingSafeEqual(actualSignature, expectedSignature)'));
+  assert.ok(verifier.includes("sigstore.certificateIdentity === expectedCertificateIdentity"));
+  assert.ok(verifier.includes("sigstore.oidcIssuer === expectedOidcIssuer"));
+});
