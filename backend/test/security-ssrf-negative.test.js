@@ -92,6 +92,26 @@ test('httpsPostPinned refuses private or non-IP pinned addresses without opening
   );
 });
 
+test('DNS resolution rejects reserved internal hostnames before querying DNS', async () => {
+  const originalLookup = dns.lookup;
+  let called = false;
+  dns.lookup = async () => {
+    called = true;
+    return [{ address: '93.184.216.34', family: 4 }];
+  };
+  try {
+    for (const host of ['service.intranet', 'endpoint.corp', 'router.home', 'service.lan']) {
+      await assert.rejects(
+        () => resolvePublicWebhookHost(host),
+        error => error && error.message === 'WEBHOOK_TARGET_FORBIDDEN'
+      );
+    }
+    assert.equal(called, false, 'reserved internal names must be rejected before network DNS resolution');
+  } finally {
+    dns.lookup = originalLookup;
+  }
+});
+
 test('DNS resolution rejects mixed public/private answers and normalizes trailing dots', async () => {
   const originalLookup = dns.lookup;
   const calls = [];
