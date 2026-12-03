@@ -71,7 +71,9 @@ test('Vercel release proof requires same-run Cosign verification and preserves i
   assert.ok(section.includes('echo "verified=true" >> "$GITHUB_OUTPUT"'));
 
   assert.ok(workflow.includes('Preserve exact-run Sigstore bundle evidence'));
-  assert.ok(workflow.includes('path: |\\n            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip\\n            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json'));
+  const retained = sectionAfter(workflow, 'Preserve exact-run Sigstore bundle evidence');
+  assert.ok(retained.includes('${{ runner.temp }}/opscore-source-${{ github.sha }}.zip'));
+  assert.ok(retained.includes('${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json'));
   assert.ok(workflow.includes('cp "$archive" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.zip"'));
   assert.ok(workflow.includes('archiveSha256'));
   assert.ok(workflow.includes('bundleFile: \'source.sigstore.json\''));
