@@ -5,7 +5,7 @@
   "source": {
     "commit": "cd08148aa07f368ae34e35e8d889056bc4ae28e3",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "ec5385291d4ef499a42a20e88e7b0fbd60065b23",
+    "gitBlobSha": "e2887b134427c08824ef9358f376db3ef07a1437",
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 513
@@ -3173,8 +3173,8 @@
     },
     {
       "name": "expo-location",
-      "version": "58.0.22",
-      "purl": "pkg:npm/expo-location@58.0.22",
+      "version": "58.0.23",
+      "purl": "pkg:npm/expo-location@58.0.23",
       "licenses": [
         {
           "id": null,
@@ -3251,8 +3251,8 @@
     },
     {
       "name": "expo-network",
-      "version": "58.0.5",
-      "purl": "pkg:npm/expo-network@58.0.5",
+      "version": "58.0.6",
+      "purl": "pkg:npm/expo-network@58.0.6",
       "licenses": [
         {
           "id": null,
