@@ -338,6 +338,19 @@ function fail(res, err) {
       422,
       'INVALID_TECHNICIAN'
     ],
+    // Do not reveal whether a supplied technician belongs to another tenant;
+    // the authenticated-technician binding uses the same safe not-found result.
+    TECHNICIAN_IDENTITY_MISMATCH: [
+      404,
+      'TECHNICIAN_NOT_FOUND'
+    ],
+    // Tenant-scoped technician lookups deliberately use not-found semantics
+    // so cross-tenant probes cannot enumerate users and never fall through to
+    // the generic 400 BAD_REQUEST response.
+    TECHNICIAN_NOT_FOUND: [
+      404,
+      'TECHNICIAN_NOT_FOUND'
+    ],
     INVALID_SKILL: [
       422,
       'INVALID_SKILL'
@@ -3194,7 +3207,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       technicianId: url.searchParams.get('technicianId') || undefined,
       from: url.searchParams.get('from') || undefined,
       to: url.searchParams.get('to') || undefined,
-      limit: url.searchParams.get('limit') || undefined
+      limit: url.searchParams.get('limit') || undefined,
+      silentForbidden: true
     }));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/technicians/trail.geojson') {
@@ -3203,7 +3217,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       technicianId: url.searchParams.get('technicianId') || undefined,
       from: url.searchParams.get('from') || undefined,
       to: url.searchParams.get('to') || undefined,
-      limit: url.searchParams.get('limit') || undefined
+      limit: url.searchParams.get('limit') || undefined,
+      silentForbidden: true
     }));
   }
 

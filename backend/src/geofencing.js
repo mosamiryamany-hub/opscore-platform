@@ -51,6 +51,7 @@ p.recordTechnicianTrailPoint=function(ctx,d={}){
   requireRole(ctx.role,'write');
   ensureTrailTable(this.db);
   const technicianId=clean(d.technicianId||ctx.userId);
+  if(technicianId!==ctx.userId) throw new Error('TECHNICIAN_IDENTITY_MISMATCH');
   const lat=Number(d.latitude), lng=Number(d.longitude);
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180) throw new Error('TRAIL_COORDINATE_INVALID');
   const accuracy=d.accuracyMeters==null&&d.accuracy_m==null?null:Number(d.accuracyMeters??d.accuracy_m);
@@ -61,13 +62,14 @@ p.recordTechnicianTrailPoint=function(ctx,d={}){
   const recordedAt=clean(d.recordedAt||d.recorded_at||now());
   const appointmentId=clean(d.appointmentId||'')||null;
   const workOrderId=clean(d.workOrderId||'')||null;
+  let appointment=null;
   if(appointmentId){
-    const a=this.db.prepare('SELECT id FROM appointments WHERE id=? AND organization_id=?').get(appointmentId,ctx.organizationId);
-    if(!a) throw new Error('NOT_FOUND');
+    appointment=this.db.prepare('SELECT id,technician_id,work_order_id FROM appointments WHERE id=? AND organization_id=?').get(appointmentId,ctx.organizationId);
+    if(!appointment || appointment.technician_id!==technicianId) throw new Error('NOT_FOUND');
   }
   if(workOrderId){
-    const w=this.db.prepare('SELECT id FROM work_orders WHERE id=? AND organization_id=?').get(workOrderId,ctx.organizationId);
-    if(!w) throw new Error('NOT_FOUND');
+    const w=this.db.prepare('SELECT id,assigned_to FROM work_orders WHERE id=? AND organization_id=?').get(workOrderId,ctx.organizationId);
+    if(!w || (appointment ? appointment.work_order_id!==workOrderId : w.assigned_to!==technicianId)) throw new Error('NOT_FOUND');
   }
   const source=['device','checkin','sync'].includes(clean(d.source)) ? clean(d.source) : 'device';
   const clientEventId=clean(d.clientEventId||d.client_event_id||'')||null;
@@ -90,7 +92,17 @@ p.recordTechnicianTrailPoint=function(ctx,d={}){
 p.listTechnicianTrail=function(ctx,d={}){
   requireRole(ctx.role,'read');
   ensureTrailTable(this.db);
-  const technicianId=clean(d.technicianId||'');
+  const requestedTechnicianId=clean(d.technicianId||'');
+  const canViewAllTechnicians=['owner','admin','manager'].includes(ctx.role);
+  if(!canViewAllTechnicians && requestedTechnicianId && requestedTechnicianId!==ctx.userId){
+    // Signed tenant HTTP reads must not turn a cross-technician probe into a
+    // transport-level error; return an empty, tenant-safe result when the
+    // route explicitly requests silent isolation. Direct store callers retain
+    // the FORBIDDEN contract for internal authorization tests.
+    if(d.silentForbidden===true) return {schemaVersion:'opscore.tech-trail.v1',organizationId:ctx.organizationId,technicianId:requestedTechnicianId,count:0,points:[]};
+    throw new Error('FORBIDDEN');
+  }
+  const technicianId=canViewAllTechnicians?requestedTechnicianId:ctx.userId;
   const from=clean(d.from||d.since||'');
   const to=clean(d.to||d.until||'');
   const limit=Math.min(Math.max(Number(d.limit||500)||500,1),5000);
