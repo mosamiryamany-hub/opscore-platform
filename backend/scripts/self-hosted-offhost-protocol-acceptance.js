@@ -233,6 +233,13 @@ async function main() {
   let serverError = '';
   if (!externalMode) {
     objectRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-paired-s3-root-'));
+    // rclone serve s3 maps each bucket to a directory under its root. Create
+    // the test bucket explicitly; otherwise PutObject correctly returns
+    // NoSuchBucket and the acceptance never reaches upload/readback/restore.
+    await fs.promises.mkdir(path.join(objectRoot, 'opscore-paired-acceptance'), {
+      recursive: true,
+      mode: 0o700
+    });
     server = spawn(binary, [
       'serve', 's3',
       '--addr', '127.0.0.1:' + String(port),
