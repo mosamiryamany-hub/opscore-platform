@@ -703,7 +703,7 @@ async function main() {
       forceRlsMismatchCount,
       rlsExceptionTables: observedRlsExceptions,
       sourceManifestSha256: referenceManifest,
-      restoredManifestSha256: recManifest,
+      restoredManifestSha256: recoveryManifest,
       tableResults: tableResults.map(row => ({
         schema: row.schema,
         table: row.table,
