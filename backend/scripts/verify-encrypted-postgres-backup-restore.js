@@ -41,8 +41,23 @@ function run(command, args, options = {}) {
   return String(result.stdout || '').trim();
 }
 
+function sleepMs(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    // Busy-wait is avoided: use spawnSync with node -e for portable delay without relying on /bin/sleep PATH.
+    spawnSync(process.execPath, ['-e', 'Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,' + Math.min(ms, 2000) + ')'], {
+      encoding: 'utf8',
+      timeout: Math.min(ms, 2000) + 1000,
+      windowsHide: true
+    });
+    if (ms <= 2000) break;
+    ms -= 2000;
+  }
+}
+
 function waitForPostgres() {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  const maxAttempts = 90;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const ready = spawnSync('pg_isready', ['--host', '127.0.0.1', '--port', port, '--username', 'postgres', '--dbname', 'postgres'], {
       encoding: 'utf8',
       env: pgEnv,
@@ -50,9 +65,21 @@ function waitForPostgres() {
       windowsHide: true
     });
     if (ready.status === 0) return;
-    run('sleep', ['2'], { timeout: 5000, code: 'RESTORE_TARGET_WAIT_FAILED' });
+    // Prefer SELECT 1 once the socket accepts connections but auth is still warming up.
+    const probe = spawnSync('psql', [
+      '--host', '127.0.0.1', '--port', port, '--username', 'postgres', '--dbname', 'postgres',
+      '-X', '-A', '-t', '-c', 'SELECT 1'
+    ], { encoding: 'utf8', env: pgEnv, timeout: 5000, windowsHide: true });
+    if (probe.status === 0 && String(probe.stdout || '').trim() === '1') return;
+    sleepMs(2000);
   }
-  throw new Error('B2_BACKUP_RESTORE_TARGET_NOT_READY');
+  let logs = '';
+  try {
+    logs = spawnSync('docker', ['logs', '--tail', '80', container], {
+      encoding: 'utf8', timeout: 15000, windowsHide: true
+    }).stdout || '';
+  } catch (_) {}
+  throw new Error('B2_BACKUP_RESTORE_TARGET_NOT_READY:' + String(logs).replace(/\s+/g, ' ').trim().slice(-800));
 }
 
 function main() {
@@ -68,7 +95,6 @@ function main() {
     '--env', 'POSTGRES_USER=postgres',
     '--env', 'POSTGRES_PASSWORD=' + password,
     '--env', 'POSTGRES_DB=postgres',
-    '--entrypoint', '/usr/local/bin/docker-entrypoint.sh',
     image
   ], { timeout: 60000, code: 'B2_BACKUP_RESTORE_CONTAINER_START_FAILED' });
   containerStarted = true;
