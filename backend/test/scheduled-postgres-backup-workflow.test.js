@@ -11,7 +11,7 @@ test('scheduled PostgreSQL backup runs only from the protected main workflow con
   assert.match(workflow, /schedule:\s*\n\s+- cron: '40 2 \* \* \*'/);
   assert.match(workflow, /github\.event_name == 'schedule'/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
-  assert.match(workflow, /I_AUTHORIZE_ONE_PRODUCTION_BACKUP/);
+  assert.match(workflow, /I_AUTHORIZE_ONE_PRODUCTION_BACKUP/);\n  assert.match(workflow, /vars\.OPSC_BACKUP_AUTORUN_ENABLED == 'true'/);\n  assert.match(workflow, /OPSC_BACKUP_AUTORUN_ENABLED: \$\{\{ vars\.OPSC_BACKUP_AUTORUN_ENABLED \}\}/);
   assert.match(workflow, /permissions:\s*\n\s+contents: read/);
   assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /environment:\s*\n\s+name: production-backup/);
