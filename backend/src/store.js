@@ -4188,6 +4188,7 @@ class Store {
           'comment',
           'appointment_on_my_way',
           'appointment_checkin',
+          'technician_trail',
           'signoff',
           'attachment'
         ],
@@ -4409,7 +4410,7 @@ class Store {
     }
     return {
       schemaVersion: 'opscore.dispatcher-map.v1',
-      source: 'last_appointment_checkin_only',
+      source: 'latest_appointment_checkin; foreground_trail_available_via_trail_api',
       continuousTracking: false,
       pointCount: points.length,
       points,
@@ -5095,6 +5096,7 @@ class Store {
               'comment',
               'appointment_on_my_way',
               'appointment_checkin',
+              'technician_trail',
               'signoff',
               'attachment'
             ].includes(ev.operation))
@@ -5169,6 +5171,18 @@ class Store {
                 accuracyMeters: accuracy
               });
               out = this.getAppointment(ctx, a.id);
+            } else if (ev.operation === 'technician_trail') {
+              out = this.recordTechnicianTrailPoint(ctx, {
+                technicianId: ctx.userId,
+                appointmentId: payload.appointmentId || null,
+                workOrderId: payload.workOrderId || ev.entityId || null,
+                latitude: payload.latitude,
+                longitude: payload.longitude,
+                accuracyMeters: payload.accuracyMeters,
+                recordedAt: payload.recordedAt,
+                source: 'device',
+                clientEventId: ev.clientEventId
+              });
             } else if (ev.operation === 'signoff')
               out = this.customerSignoff(ctx, {
                 workOrderId: ev.entityId,

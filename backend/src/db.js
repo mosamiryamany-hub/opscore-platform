@@ -126,7 +126,7 @@ CREATE INDEX IF NOT EXISTS idx_async_idempotency_status ON async_idempotency_res
 CREATE TABLE IF NOT EXISTS login_throttle (throttle_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_idempotency_created ON idempotency_records(organization_id,created_at);
 CREATE INDEX IF NOT EXISTS idx_login_throttle_updated ON login_throttle(updated_at);
-CREATE TABLE IF NOT EXISTS sync_events (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, client_event_id TEXT NOT NULL, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, operation TEXT NOT NULL CHECK(operation IN ('status_update','comment','appointment_on_my_way','appointment_checkin','signoff','attachment')), payload_json TEXT NOT NULL, applied_at TEXT NOT NULL, UNIQUE(organization_id,actor_user_id,client_event_id));
+CREATE TABLE IF NOT EXISTS sync_events (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, client_event_id TEXT NOT NULL, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, operation TEXT NOT NULL CHECK(operation IN ('status_update','comment','appointment_on_my_way','appointment_checkin','technician_trail','signoff','attachment')), payload_json TEXT NOT NULL, applied_at TEXT NOT NULL, UNIQUE(organization_id,actor_user_id,client_event_id));
 CREATE TABLE IF NOT EXISTS sync_blocks (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, block_id TEXT NOT NULL, block_hash TEXT NOT NULL, event_count INTEGER NOT NULL CHECK(event_count >= 0), first_client_event_id TEXT, last_client_event_id TEXT, received_at TEXT NOT NULL, UNIQUE(organization_id,actor_user_id,block_id));
 CREATE INDEX IF NOT EXISTS idx_sync_blocks_org_actor_received ON sync_blocks(organization_id,actor_user_id,received_at);
 
@@ -445,7 +445,7 @@ function migrateSyncEvents(db, storedVersion) {
   try {
     db.exec(`
       ALTER TABLE sync_events RENAME TO sync_events_legacy_v3;
-      CREATE TABLE sync_events (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, client_event_id TEXT NOT NULL, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, operation TEXT NOT NULL CHECK(operation IN ('status_update','comment','appointment_on_my_way','appointment_checkin','signoff','attachment')), payload_json TEXT NOT NULL, applied_at TEXT NOT NULL, UNIQUE(organization_id,actor_user_id,client_event_id));
+      CREATE TABLE sync_events (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, client_event_id TEXT NOT NULL, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, operation TEXT NOT NULL CHECK(operation IN ('status_update','comment','appointment_on_my_way','appointment_checkin','technician_trail','signoff','attachment')), payload_json TEXT NOT NULL, applied_at TEXT NOT NULL, UNIQUE(organization_id,actor_user_id,client_event_id));
       INSERT INTO sync_events (id,organization_id,actor_user_id,client_event_id,entity_type,entity_id,operation,payload_json,applied_at)
         SELECT id,organization_id,actor_user_id,client_event_id,entity_type,entity_id,operation,payload_json,applied_at FROM sync_events_legacy_v3;
       DROP TABLE sync_events_legacy_v3;
@@ -590,6 +590,24 @@ function migrate29(db, storedVersion) {
   `);
 }
 
+
+function migrate30(db, storedVersion) {
+  if (storedVersion >= 30) return;
+  const sql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='sync_events'").get()?.sql || '';
+  if (sql && !sql.includes('technician_trail')) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.exec(`
+        ALTER TABLE sync_events RENAME TO sync_events_legacy_v29;
+        CREATE TABLE sync_events (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, client_event_id TEXT NOT NULL, entity_type TEXT NOT NULL, entity_id TEXT NOT NULL, operation TEXT NOT NULL CHECK(operation IN ('status_update','comment','appointment_on_my_way','appointment_checkin','technician_trail','signoff','attachment')), payload_json TEXT NOT NULL, applied_at TEXT NOT NULL, UNIQUE(organization_id,actor_user_id,client_event_id));
+        INSERT INTO sync_events SELECT * FROM sync_events_legacy_v29;
+        DROP TABLE sync_events_legacy_v29;
+      `);
+      db.exec('COMMIT');
+    } catch (e) { try { db.exec('ROLLBACK'); } catch {} throw e; }
+  }
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -636,6 +654,7 @@ function openDb(dbPath = config.sqlitePath) {
   migrate27(db, storedVersion);
   migrate28(db, storedVersion);
   migrate29(db, storedVersion);
+  migrate30(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
