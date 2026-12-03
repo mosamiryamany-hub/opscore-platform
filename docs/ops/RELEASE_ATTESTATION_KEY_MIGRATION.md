@@ -22,7 +22,11 @@ The previous workflow retrieved the Vercel Production secret through the Vercel 
 
 ## Signature verification model
 
-The materialized evidence contains the HMAC signature and its commit, pipeline, and package-digest bindings. It no longer embeds `attestationVerified` or `signatureVerified` booleans. The deployed runtime recomputes HMAC-SHA256 from those exact bindings and uses a constant-time comparison with the supplied signature; it does not trust an embedded boolean.
+The Vercel production-release workflow creates the exact source ZIP from the checked-out commit, signs that archive with pinned Cosign keyless OIDC, and runs `cosign verify-blob` against the same archive. Verification pins the workflow certificate identity to `vercel-deploy.yml@refs/heads/main` and the issuer to GitHub Actions OIDC. The workflow also proves that a modified archive and an untrusted signer are rejected, then preserves the exact Sigstore bundle as a same-run Actions artifact.
+
+The embedded release-attestation schema v2 binds the archive digest, source commit, pipeline ID, Cosign verification result, bundle SHA-256, certificate identity, and OIDC issuer into HMAC-SHA256. The runtime independently verifies the HMAC in constant time and reports `signatureVerified=true` only for the exact expected Cosign method, identity, issuer, and bundle digest. This is a HMAC-authenticated receipt that the trusted CI workflow successfully ran Cosign; it is **not** an independent in-runtime cryptographic re-verification of the Sigstore transparency bundle. The retained Actions artifact is available for independent bundle inspection.
+
+Legacy v1 HMAC-only evidence remains verifiable for backward compatibility, but it always reports `signatureVerified=false`. A missing, skipped, mismatched, or malformed Cosign receipt also remains false; the HMAC attestation and detached signature status are separate outputs.
 
 ## Explicit residuals
 
