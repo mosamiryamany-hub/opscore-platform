@@ -26,16 +26,16 @@ test('production session evidence requires independently verified Neon project, 
 });
 
 test('production session write evidence is based on real HTTP probes and database row-count postconditions', () => {
-  assert.ok(collector.includes("'POST', '/api/v1/assets'"));
-  assert.ok(collector.includes("'POST', '/api/v1/assets/' + encodeURIComponent(assetAId) + '/events'"));
+  assert.ok(collector.includes("'POST', '/api/v1/work-orders'"));
+  assert.ok(collector.includes("'POST', '/api/v1/work-orders/' + encodeURIComponent(assetAId) + '/events'"));
   assert.match(collector, /crossWrite\.status/);
   assert.match(collector, /assetAEventAfterCross === assetAEventAfterOwn/);
-  assert.match(collector, /checks\.ownAssetCreate = assetA\.status === 201/);
-  assert.match(collector, /checks\.ownAssetEventWrite = ownEvent\.status === 201/);
-  assert.match(collector, /checks\.crossTenantAssetReadDenied = listA\.status === 200/);
+  assert.match(collector, /checks\.ownWorkOrderCreate = assetA\.status === 201/);
+  assert.match(collector, /checks\.ownWorkOrderUpdate = ownEvent\.status === 201/);
+  assert.match(collector, /checks\.crossTenantWorkOrderReadDenied = listA\.status === 200/);
   assert.match(collector, /!listA\.data\.some\(row => row\.id === assetBId\)/);
   assert.match(collector, /!listB\.data\.some\(row => row\.id === assetAId\)/);
-  assert.doesNotMatch(collector, /checks\.ownAssetCreate\s*=\s*['"]PASS['"]/);
+  assert.doesNotMatch(collector, /checks\.ownWorkOrderCreate\s*=\s*['"]PASS['"]/);
   assert.doesNotMatch(collector, /checks\.crossTenantWriteDenied\s*=\s*['"]PASS['"]/);
   assert.match(collector, /opscore.production-session-isolation.v3/);
 });
@@ -54,7 +54,7 @@ test('release certification refuses stale v1 or incomplete session-isolation evi
   assert.match(releaseProof, /evidence.schemaVersion === 'opscore.production-session-isolation.v3'/);
   assert.match(releaseProof, /evidence.databaseName === expectedDatabaseName/);
   assert.match(releaseProof, /deploymentIdBound/);
-  for (const key of ['tenantPrincipalBinding','ownAssetEventWrite','crossTenantAssetReadDenied','crossTenantWriteDenied','cleanupComplete']) {
+  for (const key of ['tenantPrincipalBinding','ownWorkOrderUpdate','crossTenantWorkOrderReadDenied','crossTenantWriteDenied','cleanupComplete']) {
     assert.match(collector, new RegExp(key));
   }
 });
@@ -90,8 +90,8 @@ test('candidate session probes require the exact Production candidate origin, OI
 test('candidate session read and cross-tenant denial use the approved signed assets collection route', () => {
   assert.match(collector, /httpJson\(httpBase, 'GET', '\/api\/v1\/assets', \{ token: tokenA \}\)/);
   assert.match(collector, /httpJson\(httpBase, 'GET', '\/api\/v1\/assets', \{ token: tokenB \}\)/);
-  assert.match(collector, /checks\.ownAssetRead = listA\.status === 200/);
-  assert.match(collector, /checks\.crossTenantAssetReadDenied = listA\.status === 200/);
+  assert.match(collector, /checks\.ownWorkOrderRead = listA\.status === 200/);
+  assert.match(collector, /checks\.crossTenantWorkOrderReadDenied = listA\.status === 200/);
   assert.doesNotMatch(collector, /\/api\/v1\/assets\/\{id\}\/intelligence/);
 });
 
