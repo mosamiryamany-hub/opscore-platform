@@ -29,6 +29,9 @@ jobs:
       NODE_ENV: production
       PGSSLROOTCERT: system
       OPSC_BACKUP_DATABASE_URL: ${{ secrets.OPSC_BACKUP_DATABASE_URL }}
+      OPSC_BACKUP_EXPECTED_HOST: ${{ vars.OPSC_BACKUP_EXPECTED_HOST }}
+      OPSC_BACKUP_EXPECTED_DATABASE: ${{ vars.OPSC_BACKUP_EXPECTED_DATABASE }}
+      OPSC_BACKUP_EXPECTED_ROLE: ${{ vars.OPSC_BACKUP_EXPECTED_ROLE }}
       OPSC_BACKUP_ENCRYPTION_KEY: ${{ secrets.OPSC_BACKUP_ENCRYPTION_KEY }}
       OPSC_BACKUP_DIR: ${{ runner.temp }}/opscore-encrypted-backups
       OPSC_BACKUP_RETENTION_DAYS: '2'
@@ -55,6 +58,21 @@ jobs:
             test -n "${!name:-}" || { echo "MISSING_REQUIRED_SECRET:$name" >&2; exit 1; }
             echo "PRESENT:$name"
           done
+          for name in OPSC_BACKUP_EXPECTED_HOST OPSC_BACKUP_EXPECTED_DATABASE OPSC_BACKUP_EXPECTED_ROLE; do
+            test -n "${!name:-}" || { echo "MISSING_REQUIRED_ENVIRONMENT_VARIABLE:$name" >&2; exit 1; }
+            echo "PRESENT:$name"
+          done
+          ACTUAL_HOST="$(node -e 'const u=new URL(process.env.OPSC_BACKUP_DATABASE_URL);process.stdout.write(u.hostname.toLowerCase())')"
+          EXPECTED_HOST="$(printf '%s' "$OPSC_BACKUP_EXPECTED_HOST" | tr '[:upper:]' '[:lower:]')"
+          test "$ACTUAL_HOST" = "$EXPECTED_HOST" || { echo "BACKUP_DATABASE_HOST_IDENTITY_MISMATCH" >&2; exit 1; }
+          IDENTITY="$(psql "$OPSC_BACKUP_DATABASE_URL" -X -A -t -F '|' -v ON_ERROR_STOP=1 -c "SELECT current_database(), current_user, current_setting('server_version_num'), r.rolsuper, r.rolbypassrls FROM pg_roles r WHERE r.rolname=current_user")"
+          IFS='|' read -r ACTUAL_DATABASE ACTUAL_ROLE SERVER_VERSION IS_SUPERUSER BYPASS_RLS <<< "$IDENTITY"
+          test "$ACTUAL_DATABASE" = "$OPSC_BACKUP_EXPECTED_DATABASE" || { echo "BACKUP_DATABASE_NAME_IDENTITY_MISMATCH" >&2; exit 1; }
+          test "$ACTUAL_ROLE" = "$OPSC_BACKUP_EXPECTED_ROLE" || { echo "BACKUP_DATABASE_ROLE_IDENTITY_MISMATCH" >&2; exit 1; }
+          test "${SERVER_VERSION:0:2}" = "18" || { echo "BACKUP_DATABASE_POSTGRESQL_18_REQUIRED" >&2; exit 1; }
+          test "$IS_SUPERUSER" = "f" || { echo "BACKUP_DATABASE_ROLE_MUST_NOT_BE_SUPERUSER" >&2; exit 1; }
+          test "$BYPASS_RLS" = "t" || { echo "BACKUP_DATABASE_ROLE_MUST_BYPASS_RLS_FOR_COMPLETE_DUMP" >&2; exit 1; }
+          echo "BACKUP_DATABASE_IDENTITY_PASS"
           node --version
           aws --version
 
