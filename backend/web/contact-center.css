@@ -132,3 +132,42 @@
 }
 
 .language-qualification{margin:8px 0 14px;padding:10px 12px;border:1px solid #8a6b2e;border-radius:10px;background:#2b2416;color:#ffe0a1;font-size:11px;line-height:1.55}.language-qualification[data-qualification="qualified"]{border-color:#286c56;background:#13271f;color:#a6f2ce}.language-qualification[data-qualification="unverified"]:before{content:'UNVERIFIED · ';font-weight:800;letter-spacing:.06em}
+
+
+/* Nova Service Experience — premium customer-facing contact center layer */
+.cc-shell{max-width:1500px}
+.cc-shell:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(760px 420px at 8% 7%,rgba(108,215,239,.1),transparent 66%),radial-gradient(680px 500px at 94% 20%,rgba(102,136,255,.1),transparent 68%)}
+.cc-topbar{min-height:82px;padding-block:16px;border-bottom-color:rgba(108,215,239,.22);background:linear-gradient(100deg,rgba(5,12,25,.94),rgba(12,23,44,.88) 58%,rgba(10,14,31,.92));box-shadow:0 18px 58px rgba(0,0,0,.26)}
+.cc-topbar h1{font-size:clamp(32px,4.2vw,55px);letter-spacing:-.07em;background:linear-gradient(112deg,#f2f8ff,#8deaff 55%,#b5a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cc-main{max-width:1560px;gap:18px;padding-block:clamp(18px,2.5vw,34px)}
+.cc-hero-band{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.75fr) 150px;align-items:center;gap:24px;min-height:190px;padding:clamp(24px,3vw,40px);overflow:hidden;border:1px solid rgba(108,215,239,.2);border-radius:22px;background:linear-gradient(120deg,rgba(17,42,68,.94),rgba(12,23,48,.96) 55%,rgba(28,21,61,.92));box-shadow:0 22px 62px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06)}
+.cc-hero-band:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(108,215,239,.04),transparent 65%);pointer-events:none}
+.cc-hero-copy,.cc-hero-signals{position:relative;z-index:1}
+.cc-hero-copy h2{margin:8px 0 8px;font-size:clamp(30px,4.2vw,58px);line-height:.98;letter-spacing:-.07em;background:linear-gradient(110deg,#f3fbff,#a1f0ff 50%,#c0b0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cc-hero-copy p{max-width:56ch;margin:0;color:#afc4db;font-size:clamp(12px,1.25vw,16px);line-height:1.65}
+.cc-hero-signals{display:grid;gap:9px;padding:14px 16px;border-inline-start:1px solid rgba(108,215,239,.2)}
+.cc-hero-signals span{display:flex;align-items:center;gap:9px;color:#c2d3e8;font:10px var(--f-mono);letter-spacing:.03em}
+.cc-hero-signals i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#72e0ae;box-shadow:0 0 12px rgba(114,224,174,.8)}
+.cc-hero-orbit{position:relative;width:135px;height:135px;border:1px solid rgba(108,215,239,.35);border-radius:50%;box-shadow:0 0 60px rgba(108,215,239,.1),inset 0 0 35px rgba(102,136,255,.1)}
+.cc-hero-orbit:before,.cc-hero-orbit:after{content:"";position:absolute;inset:16px;border:1px dashed rgba(171,155,255,.36);border-radius:50%;transform:rotate(34deg)}
+.cc-hero-orbit:after{inset:36px;border-style:solid;border-color:rgba(108,215,239,.46);transform:rotate(-22deg)}
+.cc-hero-orbit b,.cc-hero-orbit i,.cc-hero-orbit span{position:absolute;width:8px;height:8px;border-radius:50%;background:#6cd7ef;box-shadow:0 0 14px currentColor}
+.cc-hero-orbit b{top:14px;left:60px;color:#6cd7ef}.cc-hero-orbit i{right:12px;top:62px;color:#a99aff;background:#a99aff}.cc-hero-orbit span{left:27px;bottom:22px;color:#72e0ae;background:#72e0ae}
+.cc-main .status-grid{gap:13px;margin-block:0}
+.cc-main .stat{min-height:142px;border-color:rgba(108,215,239,.18);background:linear-gradient(145deg,rgba(18,39,64,.92),rgba(8,17,32,.98));box-shadow:0 18px 44px rgba(0,0,0,.24)}
+.cc-main .stat strong{font-size:clamp(30px,3vw,44px);color:#f4fbff}
+.cc-main .workspace{gap:16px}
+.cc-main .panel{border-color:rgba(108,215,239,.18);background:linear-gradient(155deg,rgba(15,31,55,.96),rgba(6,13,27,.98));box-shadow:0 22px 58px rgba(0,0,0,.25)}
+.cc-main .customer-panel,.cc-main .queue-panel{min-height:720px}
+.cc-main .panel-title{padding-bottom:16px;border-bottom-color:rgba(108,215,239,.16)}
+.cc-main .panel-title h2{font-size:clamp(22px,2vw,29px)}
+.cc-main .customer-panel>select,.cc-main .chat-form textarea{border-color:rgba(108,215,239,.24);box-shadow:inset 0 1px rgba(255,255,255,.03)}
+.cc-main .consent-row{border-color:rgba(108,215,239,.16);background:rgba(108,215,239,.035)}
+.cc-main .chat-log{min-height:300px;border-color:rgba(108,215,239,.18);background:rgba(1,7,18,.75)}
+.cc-main .queue-item{border-color:rgba(108,215,239,.17);background:linear-gradient(145deg,rgba(16,35,59,.88),rgba(6,13,27,.98));transition:transform .18s,border-color .18s,box-shadow .18s}
+.cc-main .queue-item:hover{border-color:rgba(108,215,239,.48);box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.cc-main .boundary-panel{border-color:rgba(108,215,239,.16);background:linear-gradient(155deg,rgba(13,27,49,.9),rgba(6,13,27,.96))}
+.cc-main .boundary-grid>div{min-height:154px;border-color:rgba(108,215,239,.14);background:rgba(3,10,23,.48)}
+@media(max-width:1100px){.cc-hero-band{grid-template-columns:minmax(0,1fr) minmax(250px,.7fr)}.cc-hero-orbit{display:none}}
+@media(max-width:700px){.cc-hero-band{grid-template-columns:1fr;gap:16px;padding:22px}.cc-hero-signals{border-inline-start:0;border-top:1px solid rgba(108,215,239,.2);padding:14px 0 0}.cc-main .customer-panel,.cc-main .queue-panel{min-height:0}}
+@media(prefers-reduced-motion:reduce){.cc-shell *{animation:none!important;transition:none!important}}
