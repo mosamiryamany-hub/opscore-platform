@@ -1,0 +1,173 @@
+name: opscore-scheduled-encrypted-postgres-backup
+
+on:
+  schedule:
+    - cron: '40 2 * * *'
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type I_AUTHORIZE_ONE_PRODUCTION_BACKUP to run one immediate production backup
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opscore-production-postgres-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.OPSC_BACKUP_AUTORUN_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'I_AUTHORIZE_ONE_PRODUCTION_BACKUP')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: production-backup
+    env:
+      NODE_ENV: production
+      PGSSLROOTCERT: system
+      PGSSLMODE: verify-full
+      OPSC_BACKUP_AUTORUN_ENABLED: ${{ vars.OPSC_BACKUP_AUTORUN_ENABLED }}
+      OPSC_BACKUP_DATABASE_URL: ${{ secrets.OPSC_BACKUP_DATABASE_URL }}
+      OPSC_BACKUP_EXPECTED_HOST: ${{ vars.OPSC_BACKUP_EXPECTED_HOST }}
+      OPSC_BACKUP_EXPECTED_DATABASE: ${{ vars.OPSC_BACKUP_EXPECTED_DATABASE }}
+      OPSC_BACKUP_EXPECTED_ROLE: ${{ vars.OPSC_BACKUP_EXPECTED_ROLE }}
+      OPSC_BACKUP_ENCRYPTION_KEY: ${{ secrets.OPSC_BACKUP_ENCRYPTION_KEY }}
+      OPSC_BACKUP_DIR: ${{ runner.temp }}/opscore-encrypted-backups
+      OPSC_BACKUP_RETENTION_DAYS: '2'
+      AWS_ACCESS_KEY_ID: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.OPSC_BACKUP_B2_APPLICATION_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.OPSC_BACKUP_B2_REGION }}
+      AWS_EC2_METADATA_DISABLED: 'true'
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      OPSC_B2_BUCKET: ${{ secrets.OPSC_BACKUP_B2_BUCKET_NAME }}
+      OPSC_B2_ENDPOINT: ${{ secrets.OPSC_BACKUP_B2_S3_ENDPOINT_URL }}
+      OPSC_B2_RETENTION_DAYS: '35'
+    steps:
+      - name: Checkout the protected main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js 22.23.4 for backup tooling
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          check-latest: false
+
+      - name: Install PostgreSQL 18 client
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+          pg_dump --version
+          pg_restore --version
+
+
+      - name: Validate required backup and B2 credentials without printing values
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in OPSC_BACKUP_DATABASE_URL OPSC_BACKUP_ENCRYPTION_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION OPSC_B2_BUCKET OPSC_B2_ENDPOINT; do
+            test -n "${!name:-}" || { echo "MISSING_REQUIRED_SECRET:$name" >&2; exit 1; }
+            echo "PRESENT:$name"
+          done
+          for name in OPSC_BACKUP_EXPECTED_HOST OPSC_BACKUP_EXPECTED_DATABASE OPSC_BACKUP_EXPECTED_ROLE; do
+            test -n "${!name:-}" || { echo "MISSING_REQUIRED_ENVIRONMENT_VARIABLE:$name" >&2; exit 1; }
+            echo "PRESENT:$name"
+          done
+          ACTUAL_HOST="$(node -e 'const u=new URL(process.env.OPSC_BACKUP_DATABASE_URL);process.stdout.write(u.hostname.toLowerCase())')"
+          EXPECTED_HOST="$(printf '%s' "$OPSC_BACKUP_EXPECTED_HOST" | tr '[:upper:]' '[:lower:]')"
+          test "$ACTUAL_HOST" = "$EXPECTED_HOST" || { echo "BACKUP_DATABASE_HOST_IDENTITY_MISMATCH" >&2; exit 1; }
+          IDENTITY="$(psql "$OPSC_BACKUP_DATABASE_URL" -X -A -t -F '|' -v ON_ERROR_STOP=1 -c "SELECT current_database(), current_user, current_setting('server_version_num'), r.rolsuper, r.rolbypassrls FROM pg_roles r WHERE r.rolname=current_user")"
+          IFS='|' read -r ACTUAL_DATABASE ACTUAL_ROLE SERVER_VERSION IS_SUPERUSER BYPASS_RLS <<< "$IDENTITY"
+          test "$ACTUAL_DATABASE" = "$OPSC_BACKUP_EXPECTED_DATABASE" || { echo "BACKUP_DATABASE_NAME_IDENTITY_MISMATCH" >&2; exit 1; }
+          test "$ACTUAL_ROLE" = "$OPSC_BACKUP_EXPECTED_ROLE" || { echo "BACKUP_DATABASE_ROLE_IDENTITY_MISMATCH" >&2; exit 1; }
+          test "${SERVER_VERSION:0:2}" = "18" || { echo "BACKUP_DATABASE_POSTGRESQL_18_REQUIRED" >&2; exit 1; }
+          test "$IS_SUPERUSER" = "f" || { echo "BACKUP_DATABASE_ROLE_MUST_NOT_BE_SUPERUSER" >&2; exit 1; }
+          test "$BYPASS_RLS" = "t" || { echo "BACKUP_DATABASE_ROLE_MUST_BYPASS_RLS_FOR_COMPLETE_DUMP" >&2; exit 1; }
+          echo "BACKUP_DATABASE_IDENTITY_PASS"
+          node --version
+          aws --version
+
+      - name: Verify B2 bucket versioning and Object Lock before writing
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSIONING="$(aws s3api get-bucket-versioning --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --output json)"
+          jq -e '.Status == "Enabled"' <<< "$VERSIONING" >/dev/null || { echo "B2_BUCKET_VERSIONING_NOT_ENABLED" >&2; exit 1; }
+          LOCK_CONFIG="$(aws s3api get-object-lock-configuration --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --output json)"
+          jq -e '.ObjectLockConfiguration.ObjectLockEnabled == "Enabled"' <<< "$LOCK_CONFIG" >/dev/null || { echo "B2_OBJECT_LOCK_NOT_ENABLED" >&2; exit 1; }
+          echo "B2_VERSIONING_AND_OBJECT_LOCK_PASS"
+
+      - name: Create encrypted PostgreSQL 18 backup and validate local decrypt/restore-list
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$OPSC_BACKUP_DIR"
+          chmod 700 "$OPSC_BACKUP_DIR"
+          node backend/scripts/backup-postgres-encrypted.js > "$RUNNER_TEMP/backup-result.json"
+          jq -e '.status == "PASS" and .encryption == "AES-256-GCM" and .restoreListValidation == "PASS"' "$RUNNER_TEMP/backup-result.json" >/dev/null
+          FILE_NAME="$(jq -r '.file' "$RUNNER_TEMP/backup-result.json")"
+          test -n "$FILE_NAME" && test "$FILE_NAME" != "null"
+          test -s "$OPSC_BACKUP_DIR/$FILE_NAME"
+          printf '%s\n' "$FILE_NAME" > "$RUNNER_TEMP/backup-file-name"
+
+      - name: Upload with immutable Governance retention, read back, decrypt and validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE_NAME="$(cat "$RUNNER_TEMP/backup-file-name")"
+          LOCAL_FILE="$OPSC_BACKUP_DIR/$FILE_NAME"
+          KEY="opscore/postgres/daily/$(date -u +%Y/%m/%d)/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$FILE_NAME"
+          RETAIN_UNTIL="$(date -u -d "+$OPSC_B2_RETENTION_DAYS days" +%Y-%m-%dT%H:%M:%SZ)"
+          LOCAL_SHA="$(sha256sum "$LOCAL_FILE" | cut -d' ' -f1)"
+          LOCAL_BYTES="$(stat -c '%s' "$LOCAL_FILE")"
+          PUT="$(aws s3api put-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --body "$LOCAL_FILE" --object-lock-mode GOVERNANCE --object-lock-retain-until-date "$RETAIN_UNTIL" --output json)"
+          VERSION_ID="$(jq -r '.VersionId // empty' <<< "$PUT")"
+          test -n "$VERSION_ID" && test "$VERSION_ID" != "null" || { echo "B2_BACKUP_VERSION_ID_MISSING" >&2; exit 1; }
+          HEAD="$(aws s3api head-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --version-id "$VERSION_ID" --query '{versionId:VersionId,bytes:ContentLength,mode:ObjectLockMode,until:ObjectLockRetainUntilDate}' --output json)"
+          test "$(jq -r '.versionId' <<< "$HEAD")" = "$VERSION_ID" || { echo "B2_BACKUP_VERSION_ID_MISMATCH" >&2; exit 1; }
+          test "$(jq -r '.bytes' <<< "$HEAD")" = "$LOCAL_BYTES" || { echo "B2_BACKUP_SIZE_MISMATCH" >&2; exit 1; }
+          test "$(jq -r '.mode' <<< "$HEAD")" = "GOVERNANCE" || { echo "B2_BACKUP_RETENTION_MODE_MISMATCH" >&2; exit 1; }
+          ACTUAL_UNTIL="$(jq -r '.until' <<< "$HEAD")"
+          test -n "$ACTUAL_UNTIL" && test "$ACTUAL_UNTIL" != "null"
+          ACTUAL_UNTIL_EPOCH="$(date -u -d "$ACTUAL_UNTIL" +%s)"
+          MIN_UNTIL_EPOCH="$(date -u -d '+34 days' +%s)"
+          test "$ACTUAL_UNTIL_EPOCH" -ge "$MIN_UNTIL_EPOCH" || { echo "B2_BACKUP_RETENTION_TOO_SHORT" >&2; exit 1; }
+
+          REMOTE_FILE="$RUNNER_TEMP/remote-backup.aesgcm"
+          RESTORED_FILE="$RUNNER_TEMP/remote-backup-restored.dump"
+          aws s3api get-object --endpoint-url "$OPSC_B2_ENDPOINT" --bucket "$OPSC_B2_BUCKET" --key "$KEY" --version-id "$VERSION_ID" "$REMOTE_FILE" >/dev/null
+          REMOTE_SHA="$(sha256sum "$REMOTE_FILE" | cut -d' ' -f1)"
+          test "$LOCAL_SHA" = "$REMOTE_SHA" || { echo "B2_BACKUP_READBACK_SHA256_MISMATCH" >&2; exit 1; }
+          node - "$REMOTE_FILE" "$RESTORED_FILE" <<'NODE'
+          const { readKey, decryptFile } = require('./backend/scripts/backup-postgres-encrypted');
+          const [input, output] = process.argv.slice(2);
+          decryptFile(input, output, readKey(process.env.OPSC_BACKUP_ENCRYPTION_KEY))
+            .catch(error => { process.stderr.write((error && error.message || 'BACKUP_REMOTE_DECRYPT_FAILED') + '\n'); process.exitCode = 1; });
+          NODE
+          pg_restore --list "$RESTORED_FILE" >/dev/null
+          node backend/scripts/verify-encrypted-postgres-backup-restore.js "$RESTORED_FILE" > "$RUNNER_TEMP/restore-drill-result.json"
+          jq -e '.status == "PASS" and .restoreDrill == "PASS" and .productionRpoRto == "NOT_CERTIFIED"' "$RUNNER_TEMP/restore-drill-result.json" >/dev/null
+          RESTORE_DRILL="$(cat "$RUNNER_TEMP/restore-drill-result.json")"
+
+          mkdir -p docs/ops/evidence
+          jq -n --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg commit "$GITHUB_SHA" --arg bucket "$OPSC_B2_BUCKET" --arg key "$KEY" --arg sha "$LOCAL_SHA" --arg remoteSha "$REMOTE_SHA" --arg until "$ACTUAL_UNTIL" --arg version "$VERSION_ID" --argjson bytes "$LOCAL_BYTES" --argjson head "$HEAD" --argjson restore "$RESTORE_DRILL" '{schemaVersion:"opscore.scheduled-encrypted-postgres-backup.v1",status:"PASS",run:$run,attempt:$attempt,sourceCommit:$commit,storage:"Backblaze B2 S3 API",bucket:$bucket,objectKey:$key,bytes:$bytes,sha256:$sha,remoteReadbackSha256:$remoteSha,remoteReadback:"PASS",encryption:"AES-256-GCM",remoteDecrypt:"PASS",pgRestoreList:"PASS",objectVersionId:$version,objectLock:$head,retentionUntil:$until,retentionDays:35,fullRestoreDrill:$restore.restoreDrill,restoreTarget:$restore.target,restoredTables:$restore.tables,restoredRows:$restore.rows,migrationLedgerRows:$restore.migrationLedgerRows,restoredExtensions:$restore.extensions,restoreSourceObjectVersionId:$version,productionRpoRto:$restore.productionRpoRto}' > docs/ops/evidence/scheduled-postgres-backup.json
+          cat docs/ops/evidence/scheduled-postgres-backup.json
+
+      - name: Upload non-secret run evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-scheduled-postgres-backup-${{ github.run_id }}-${{ github.sha }}
+          path: docs/ops/evidence/scheduled-postgres-backup.json
+          if-no-files-found: warn
+          retention-days: 30

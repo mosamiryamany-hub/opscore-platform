@@ -1,0 +1,188 @@
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
+
+const input = process.argv[2];
+if (!input) {
+  process.stderr.write('BACKUP_RESTORE_ARCHIVE_REQUIRED\n');
+  process.exit(2);
+}
+
+const archive = fs.realpathSync(input);
+const stat = fs.lstatSync(archive);
+if (!stat.isFile() || stat.size < 1) {
+  process.stderr.write('BACKUP_RESTORE_ARCHIVE_INVALID\n');
+  process.exit(2);
+}
+
+const runId = String(process.env.GITHUB_RUN_ID || process.pid).replace(/[^A-Za-z0-9_-]/g, '');
+const image = 'opscore-postgres-backup-restore:' + runId;
+const container = 'opscore-postgres-backup-restore-' + runId;
+const password = crypto.randomBytes(32).toString('hex');
+const port = String(20000 + crypto.randomInt(0, 20000));
+const pgEnv = { ...process.env, PGPASSWORD: password };
+let imageBuilt = false;
+let containerStarted = false;
+
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, {
+    encoding: 'utf8',
+    env: options.env || process.env,
+    timeout: options.timeout || 120000,
+    maxBuffer: 4 * 1024 * 1024,
+    windowsHide: true
+  });
+  if (result.error || result.status !== 0) {
+    const stderr = String(result.stderr || '').replace(/password\s*=\s*\S+/ig, 'password=[REDACTED]');
+    throw new Error(options.code || command.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_FAILED' + (result.status === null ? '' : ':' + result.status) + (stderr.trim() ? ':' + stderr.trim().slice(-1200) : ''));
+  }
+  return String(result.stdout || '').trim();
+}
+
+function waitForPostgres() {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const ready = spawnSync('pg_isready', ['--host', '127.0.0.1', '--port', port, '--username', 'postgres', '--dbname', 'postgres'], {
+      encoding: 'utf8',
+      env: pgEnv,
+      timeout: 5000,
+      windowsHide: true
+    });
+    if (ready.status === 0) return;
+    run('sleep', ['2'], { timeout: 5000, code: 'RESTORE_TARGET_WAIT_FAILED' });
+  }
+  throw new Error('B2_BACKUP_RESTORE_TARGET_NOT_READY');
+}
+
+function main() {
+  run('docker', ['build', '--file', 'backend/docker/postgres/Dockerfile', '--tag', image, 'backend/docker/postgres'], {
+    timeout: 15 * 60 * 1000,
+    code: 'B2_BACKUP_RESTORE_IMAGE_BUILD_FAILED'
+  });
+  imageBuilt = true;
+
+  run('docker', [
+    'run', '--detach', '--name', container,
+    '--publish', '127.0.0.1:' + port + ':5432',
+    '--env', 'POSTGRES_USER=postgres',
+    '--env', 'POSTGRES_PASSWORD=' + password,
+    '--env', 'POSTGRES_DB=postgres',
+    '--entrypoint', '/usr/local/bin/docker-entrypoint.sh',
+    image
+  ], { timeout: 60000, code: 'B2_BACKUP_RESTORE_CONTAINER_START_FAILED' });
+  containerStarted = true;
+  waitForPostgres();
+
+  const adminArgs = ['--host', '127.0.0.1', '--port', port, '--username', 'postgres', '--dbname', 'postgres', '-X', '-v', 'ON_ERROR_STOP=1'];
+  const rolesSql = [
+    'DO $roles$',
+    'DECLARE role_name text;',
+    'BEGIN',
+    "  FOREACH role_name IN ARRAY ARRAY['opscore_owner','opscore_app','neondb_owner','opscore_runtime','opscore_migrator','opscore_worker'] LOOP",
+    '    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN',
+    "      EXECUTE format('CREATE ROLE %I NOLOGIN', role_name);",
+    '    END IF;',
+    '  END LOOP;',
+    '  ALTER ROLE neondb_owner BYPASSRLS;',
+    'END',
+    '$roles$;'
+  ].join('\n');
+  run('psql', adminArgs.concat(['-c', rolesSql]), { env: pgEnv, code: 'B2_BACKUP_RESTORE_ROLE_SETUP_FAILED' });
+  run('createdb', ['--host', '127.0.0.1', '--port', port, '--username', 'postgres', 'opscore_restore'], {
+    env: pgEnv,
+    code: 'B2_BACKUP_RESTORE_DATABASE_CREATE_FAILED'
+  });
+
+  run('pg_restore', [
+    '--no-owner', '--no-acl', '--exit-on-error',
+    '--host', '127.0.0.1', '--port', port,
+    '--username', 'postgres', '--dbname', 'opscore_restore',
+    archive
+  ], {
+    env: pgEnv,
+    timeout: 25 * 60 * 1000,
+    code: 'B2_BACKUP_FULL_RESTORE_FAILED'
+  });
+
+  const verifySql = [
+    'DO $verify$',
+    'DECLARE',
+    '  item record;',
+    '  item_rows bigint;',
+    '  total_tables integer := 0;',
+    '  total_rows bigint := 0;',
+    '  migration_rows bigint := 0;',
+    '  extension_list text;',
+    'BEGIN',
+    '  FOR item IN',
+    '    SELECT schemaname, tablename',
+    '      FROM pg_tables',
+    "     WHERE schemaname NOT IN ('pg_catalog','information_schema')",
+    "       AND schemaname NOT LIKE 'pg_toast%'",
+    '  LOOP',
+    '    EXECUTE format(\'SELECT count(*) FROM %I.%I\', item.schemaname, item.tablename) INTO item_rows;',
+    '    total_tables := total_tables + 1;',
+    '    total_rows := total_rows + item_rows;',
+    '  END LOOP;',
+    "  IF to_regclass('public.schema_migrations') IS NOT NULL THEN",
+    "    EXECUTE 'SELECT count(*) FROM public.schema_migrations' INTO migration_rows;",
+    '  END IF;',
+    "  SELECT string_agg(extname, ',' ORDER BY extname) INTO extension_list",
+    "    FROM pg_extension WHERE extname IN ('pgcrypto','postgis','vector');",
+    "  IF total_tables < 1 OR total_rows < 1 OR migration_rows < 1 THEN",
+    "    RAISE EXCEPTION 'B2_BACKUP_RESTORE_CONTENT_INCOMPLETE';",
+    '  END IF;',
+    "  IF NOT (extension_list LIKE '%pgcrypto%' AND extension_list LIKE '%postgis%' AND extension_list LIKE '%vector%') THEN",
+    "    RAISE EXCEPTION 'B2_BACKUP_RESTORE_REQUIRED_EXTENSIONS_MISSING';",
+    '  END IF;',
+    "  PERFORM set_config('opscore.restore.tables', total_tables::text, false);",
+    "  PERFORM set_config('opscore.restore.rows', total_rows::text, false);",
+    "  PERFORM set_config('opscore.restore.migrations', migration_rows::text, false);",
+    "  PERFORM set_config('opscore.restore.extensions', extension_list, false);",
+    'END',
+    '$verify$;',
+    "SELECT current_setting('opscore.restore.tables') || '|' || current_setting('opscore.restore.rows') || '|' || current_setting('opscore.restore.migrations') || '|' || current_setting('opscore.restore.extensions');"
+  ].join('\n');
+  const summary = run('psql', [
+    '--host', '127.0.0.1', '--port', port, '--username', 'postgres', '--dbname', 'opscore_restore',
+    '-X', '-A', '-t', '-F', '|', '-v', 'ON_ERROR_STOP=1', '-c', verifySql
+  ], { env: pgEnv, timeout: 10 * 60 * 1000, code: 'B2_BACKUP_RESTORE_CONTENT_VERIFY_FAILED' });
+  const [tableText, rowText, migrationText, extensions] = summary.split('|');
+  const tables = Number(tableText);
+  const rows = Number(rowText);
+  const migrations = Number(migrationText);
+  if (!Number.isSafeInteger(tables) || tables < 1 || !Number.isSafeInteger(rows) || rows < 1 ||
+      !Number.isSafeInteger(migrations) || migrations < 1 || !extensions) {
+    throw new Error('B2_BACKUP_RESTORE_SUMMARY_INVALID');
+  }
+  return {
+    schemaVersion: 'opscore.backup-restore-drill.v1',
+    status: 'PASS',
+    restoreDrill: 'PASS',
+    target: 'disposable PostgreSQL 18 with PostGIS and pgvector',
+    archiveBytes: stat.size,
+    tables,
+    rows,
+    migrationLedgerRows: migrations,
+    extensions: extensions.split(','),
+    productionRpoRto: 'NOT_CERTIFIED'
+  };
+}
+
+let result;
+try {
+  result = main();
+  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+} catch (error) {
+  const code = String(error && error.message || 'B2_BACKUP_RESTORE_FAILED').split(':')[0];
+  process.stderr.write(JSON.stringify({ schemaVersion: 'opscore.backup-restore-drill.v1', status: 'FAIL', code }) + '\n');
+  process.exitCode = 1;
+} finally {
+  if (containerStarted) {
+    spawnSync('docker', ['rm', '--force', container], { encoding: 'utf8', timeout: 60000, windowsHide: true });
+  }
+  if (imageBuilt) {
+    spawnSync('docker', ['image', 'rm', image], { encoding: 'utf8', timeout: 60000, windowsHide: true });
+  }
+}
