@@ -74,7 +74,16 @@ test('isPrivateAddress covers IPv4-mapped and unique-local IPv6', () => {
   assert.equal(isPrivateAddress('fe80::1'), true);
   assert.equal(isPrivateAddress('::ffff:127.0.0.1'), true);
   assert.equal(isPrivateAddress('::ffff:7f00:1'), true);
+  assert.equal(isPrivateAddress('::192.168.1.1'), true);
+  assert.equal(isPrivateAddress('64:ff9b::7f00:1'), true);
+  assert.equal(isPrivateAddress('2002:7f00:1::'), true);
+  assert.equal(isPrivateAddress('fec0::1'), true);
+  assert.equal(isPrivateAddress('2001:db8::1'), true);
+  assert.equal(isPrivateAddress('3fff::1'), true);
+  assert.equal(isPrivateAddress('192.88.99.1'), true);
+  assert.equal(isPrivateAddress('192.31.196.1'), true);
   assert.equal(isPrivateAddress('8.8.8.8'), false);
+  assert.equal(isPrivateAddress('2001:4860:4860::8888'), false);
 });
 
 test('httpsPostPinned refuses private or non-IP pinned addresses without opening a socket', async () => {
