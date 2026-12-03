@@ -97,7 +97,6 @@ test('private repository release workflow uses pinned Cosign keyless signing and
   assert.ok(workflow.includes('sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab'));
   assert.ok(workflow.includes("cosign-release: 'v3.1.4'"));
   assert.ok(workflow.includes('# v4.1.4'));
-  assert.ok(workflow.includes("cosign-release: 'v3.1.4'"));
   assert.ok(workflow.includes('cosign sign-blob --yes'));
   assert.ok(workflow.includes('cosign verify-blob "$RELEASE_ARCHIVE"'));
   assert.ok(workflow.includes('--certificate-identity "$EXPECTED_IDENTITY"'));
