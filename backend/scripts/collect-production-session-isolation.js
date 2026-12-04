@@ -249,8 +249,8 @@ async function main() {
       // bearer token is bound to exactly one principal/tenant by construction. Verified
       // against the seeded fixture rows before any HTTP probe runs.
       const bindingCheckSql = 'SELECT json_build_object(' +
-        '\'sessionAUserMatches\', (SELECT count(*) FROM sessions WHERE token_hash=' + sqlLiteral(hashToken(tokenA)) + ' AND user_id=' + sqlLiteral(userA) + ' AND organization_id=' + sqlLiteral(orgA) + ' AND expires_at > now()),' +
-        '\'sessionBOrgMatches\', (SELECT count(*) FROM sessions WHERE token_hash=' + sqlLiteral(hashToken(tokenB)) + ' AND user_id=' + sqlLiteral(userB) + ' AND organization_id=' + sqlLiteral(orgB) + ' AND expires_at > now())' +
+        '\'sessionAUserMatches\', (SELECT count(*) FROM sessions WHERE token_hash=' + sqlLiteral(hashToken(tokenA)) + ' AND user_id=' + sqlLiteral(userA) + ' AND organization_id=' + sqlLiteral(orgA) + ' AND expires_at::timestamptz > now()),' +
+        '\'sessionBOrgMatches\', (SELECT count(*) FROM sessions WHERE token_hash=' + sqlLiteral(hashToken(tokenB)) + ' AND user_id=' + sqlLiteral(userB) + ' AND organization_id=' + sqlLiteral(orgB) + ' AND expires_at::timestamptz > now())' +
       ')::text;';
       const bindingText = psql(ownerUri, bindingCheckSql);
       const bindingJsonLine = bindingText.split('\n').map(s => s.trim()).filter(s => s.startsWith('{')).pop();
