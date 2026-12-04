@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T21:46:10.235Z  
+**Generated (UTC):** 2026-12-04T21:50:39.061Z  
 **Main tip reviewed:** `ad25889158151d43f9921782e2949705bde3bc42`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -8,13 +8,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 6 |
-| PARTIAL | 24 |
+| CLOSED | 7 |
+| PARTIAL | 23 |
 | OPEN | 145 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 6/242
+**Closure progress (CLOSED only):** 7/242
 
 ## Why the project is NOT commercially closed
 
@@ -34,12 +34,12 @@
 
 | ID | Sec | Status | Title | Evidence |
 |----|----:|--------|-------|----------|
-| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=ad2588915815; 194 branches/190 unique heads; 14 tags; duplicate groups documented |
-| 2 | 1 | CLOSED | Review all open PRs for overlap | Four current open PRs reviewed; #679 merged; stale overlapping PRs closed |
+| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=ad2588915815; 195 branches/191 unique heads; 14 tags; duplicate groups documented |
+| 2 | 1 | CLOSED | Review all open PRs for overlap | Four current open PRs reviewed; #679 merged; stale overlaps closed |
 | 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
 | 4 | 1 | PARTIAL | Review PR #497 vs encrypted backup | PR #497 closed unmerged; PR #657 comparison found buyer branding was the remaining missing requirement at its f924 baseline; current-main implementation is PR #678 and remains unmerged; off-host backup/recovery qualification is tracked separately |
 | 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests |
-| 6 | 1 | PARTIAL | Review PRs 559/562/563/567/568/522/528 | #656 guard merged as #679; #567 remains unmerged |
+| 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | All named PRs reviewed; alternatives and remaining #567 product gap documented |
 | 7 | 1 | PARTIAL | Dependency audit full tree | root-dependency-audit.json reports 14 root dependencies and zero vulnerabilities; CycloneDX SBOM contains 513 components, 15 license expressions and 2 unclassified; full all-workspace usage/exception audit is not complete |
 | 8 | 1 | PARTIAL | Pin supported Node/PG/PostGIS/Docker versions | Node pinned at 22.23.4 (.nvmrc; backend engine >=22.23.4 <23; Docker Node 22.23.4); PostgreSQL 18 and postgis/postgis:18-3.7 digest pinned with pgvector; full buyer OS/host qualification matrix remains incomplete |
 | 9 | 1 | OPEN | Remove unused packages/workflows after proof | No package or workflow removals made; no complete reference graph proves any candidate unused |
