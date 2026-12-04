@@ -75,6 +75,7 @@ const {schedulingConflictAnalysis, candidateSlots, osrmRoute, createStripePaymen
 const {status: intelligenceStatus, predictWorkOrder} = require('./2026-intelligence-core');
 const {COMMANDS: SLASH_COMMANDS} = require('./general-control');
 const contactCenter = require('./ai-contact-center');
+const { loadBranding } = require('./branding-config');
 // Anchored to the package, not the launch directory, so `node backend/src/server.js` works from any cwd.
 const webRoot = path.resolve(__dirname, '..', 'web');
 let lastOtelExport = 0;
@@ -1467,6 +1468,17 @@ function route(req, res) {
   }
   // Do not let retired static assets fall through to the generic index.html fallback.
   if (url.pathname === '/command-bridge.js' || url.pathname === '/command-bridge.css') {
+  if (req.method === 'GET' && url.pathname === '/api/public/branding') {
+    // Public buyer branding: an explicit allowlist from branding.config.json only.
+    // Never echoes config files, environment, tenant data, or secrets.
+    try {
+      return json(res, 200, loadBranding(), { 'cache-control': 'public, max-age=60' });
+    } catch (e) {
+      warn('public.branding_unavailable', { errorCode: e.message });
+      return json(res, 503, { error: { code: 'BRANDING_UNAVAILABLE' } }, { 'cache-control': 'no-store' });
+    }
+  }
+
     return json(res, 404, { error: { code: 'NOT_FOUND' } }, { 'cache-control': 'no-store' });
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
