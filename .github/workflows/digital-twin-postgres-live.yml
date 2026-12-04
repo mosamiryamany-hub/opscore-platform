@@ -4,12 +4,6 @@ on:
   # PRs are invoked by vercel-deploy.yml so the existing protected contract
   # check is gated by this reusable PostgreSQL 18 acceptance workflow once.
   workflow_call:
-    inputs:
-      preview_branch:
-        description: "Exact Neon acceptance branch used by the migration/HTTP acceptance child workflow"
-        required: false
-        type: string
-        default: "br-muddy-pine-bbrexgxx"
     outputs:
       acceptance_evidence_b64:
         description: "Validated PostgreSQL HTTP acceptance evidence bound to the caller commit and run"
@@ -20,6 +14,12 @@ on:
       restore_drill_evidence_b64:
         description: "Validated disposable PostgreSQL logical restore evidence, bound to the caller commit and run"
         value: ${{ jobs.live-rls.outputs.restore_drill_evidence_b64 }}
+    inputs:
+      preview_branch:
+        description: "Exact Neon acceptance branch used by the migration/HTTP acceptance child workflow"
+        required: false
+        type: string
+        default: "br-muddy-pine-bbrexgxx"
   workflow_dispatch:
   schedule:
     # Nightly CI-only logical restore drill on disposable PostgreSQL; not a production backup or RPO guarantee.
