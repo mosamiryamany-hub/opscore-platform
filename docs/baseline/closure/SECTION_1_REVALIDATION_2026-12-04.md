@@ -38,8 +38,8 @@ The section is **fully closed**: all 12 items are CLOSED, with zero PARTIAL and 
 The exact Git refs listing contains 199 branches with 195 distinct head SHAs; all four duplicate-head groups were resolved as follows. Four same-head groups were found:
 
 - `feat/s8-durable-evidence-storage-20261204` and `feat/s11-persistent-runtime-metrics-20261204` share `442095846653837342379e87e3d6b0253e6018a5`. That commit is already an ancestor of main; this pair has zero unique commits relative to main and is a stale alias candidate.
-- `fix/mobile-cross-spawn-7-1-0-20261201` and `fix/mobile-cross-spawn-7-1-0-verify-20261201` share `de546669842a84cdccd4ba27789895b64acc6c39`. The head still has six commits not in main; do not delete based on the duplicate SHA alone.
-- `fix/neon-pitr-sequential-branch-capacity` and `fix/neon-recovery-one-slot-rebased-20261129` share `3076045a029d05fe4832408900a2cd7c162d84f3`. The head has two commits not in main; #562 is merged but this branch's residual delta still needs reconciliation.
+- `fix/mobile-cross-spawn-7-1-0-20261201` and `fix/mobile-cross-spawn-7-1-0-verify-20261201` share `de546669842a84cdccd4ba27789895b64acc6c39`. The shared head is 6 commits ahead and 70 behind main; retain both aliases because unique commits remain.
+- `fix/neon-pitr-sequential-branch-capacity` and `fix/neon-recovery-one-slot-rebased-20261129` share `3076045a029d05fe4832408900a2cd7c162d84f3`. The shared head is 2 commits ahead and 77 behind main; retain both aliases because a residual delta remains despite #562 being merged.
 - `integrate/commercial-closeout-2026-11-11` and `integrate/commercial-closeout-final-2026-11-11` share `a3535c10e0c22cb6edef723959f32c29392b1091`. The head is 63 ahead and 750 behind main with a broad divergent diff; retain pending content-level reconciliation.
 
 ## Tag inventory findings
