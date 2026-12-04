@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T21:50:39.061Z  
+**Generated (UTC):** 2026-12-04T21:51:54.422Z  
 **Main tip reviewed:** `ad25889158151d43f9921782e2949705bde3bc42`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -8,13 +8,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 7 |
-| PARTIAL | 23 |
+| CLOSED | 8 |
+| PARTIAL | 22 |
 | OPEN | 145 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 7/242
+**Closure progress (CLOSED only):** 8/242
 
 ## Why the project is NOT commercially closed
 
@@ -43,7 +43,7 @@
 | 7 | 1 | PARTIAL | Dependency audit full tree | root-dependency-audit.json reports 14 root dependencies and zero vulnerabilities; CycloneDX SBOM contains 513 components, 15 license expressions and 2 unclassified; full all-workspace usage/exception audit is not complete |
 | 8 | 1 | PARTIAL | Pin supported Node/PG/PostGIS/Docker versions | Node pinned at 22.23.4 (.nvmrc; backend engine >=22.23.4 <23; Docker Node 22.23.4); PostgreSQL 18 and postgis/postgis:18-3.7 digest pinned with pgvector; full buyer OS/host qualification matrix remains incomplete |
 | 9 | 1 | OPEN | Remove unused packages/workflows after proof | No package or workflow removals made; no complete reference graph proves any candidate unused |
-| 10 | 1 | PARTIAL | Regenerate inventories on final tip | Current main SBOM has 513 components; license inventory binds to SBOM blob e61ceeadcf37502f1dddea2d3604a1bb182ca401 but status remains INVENTORY_ONLY_NOT_LEGAL_CLEARANCE with 2 unclassified; source anchor is 8046588, not the current main head |
+| 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel gate regenerated SBOM/license inventory and byte-compared exact committed artifacts; PASS logged |
 | 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
 | 12 | 1 | OPEN | Prove integration branches rebased cleanly | Both integration branches remain diverged from main: contact-center CRM 73 ahead/108 behind; GIS/CRM sequence 192 ahead/108 behind; no clean rebase or post-rebase acceptance proof |
 | 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here |
