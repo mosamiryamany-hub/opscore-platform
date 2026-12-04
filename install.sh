@@ -150,17 +150,19 @@ verify_files_archive() {
   local FILE="$1"
   [ -f "$FILE" ] && [ -s "$FILE" ] || return 1
   tar -tzf "$FILE" >/dev/null 2>&1 || return 1
-  tar -tzf "$FILE" | awk '
+  # Only regular files/directories are allowed; reject links and special files.
+  LC_ALL=C tar --quoting-style=escape -tvzf "$FILE" 2>/dev/null | awk '
+    { kind = substr($0, 1, 1); if (kind != "-" && kind != "d") unsafe = 1 }
+    END { if (NR == 0 || unsafe) exit 1 }
+  ' || return 1
+  LC_ALL=C tar --quoting-style=escape -tzf "$FILE" | awk '
     {
-      seen = 1
-      entry = $0
-      sub(/^\.\//, "", entry)
-      if (entry !~ /^files(\/|$)/ || entry ~ /^\// || entry ~ /(^|\/)\.\.(\/|$)/) unsafe = 1
+      seen = 1; entry = $0; sub(/^\\.\\//, "", entry)
+      if (entry !~ /^files(\\/|$)/ || entry ~ /^\\// || entry ~ /(^|\\/)\\.\\.(\\/|$)/ || entry ~ /\\\\/ || entry ~ /\\\\x[0-9A-Fa-f][0-9A-Fa-f]/) unsafe = 1
     }
     END { exit (seen && !unsafe) ? 0 : 1 }
   '
 }
-
 backup() {
   require_docker
   validate_env
