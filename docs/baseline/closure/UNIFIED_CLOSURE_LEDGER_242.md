@@ -19,11 +19,11 @@
 
 ## Current disposition
 
-- Sections s3/s4/s5 were re-executed against a real disposable PostgreSQL 18 + PostGIS + pgvector service and a clean Docker Compose host. Item statuses are promoted only where the exact acceptance condition was demonstrated.
+- Sections s3/s4/s5 were re-executed on ephemeral GitHub-hosted Ubuntu runners: a real disposable PostgreSQL 18 + PostGIS + pgvector service and an isolated Docker Compose project. This is CI-host evidence, not buyer-host qualification. Item statuses are promoted only where the exact acceptance condition was demonstrated.
 - The successful evidence is attached to Draft PR #658 and to the explicit Backblaze B2 run 47300439314 on main. The PR is not merged.
 - Production certification remains separate. The logical restore drill deliberately uses `--no-owner --no-acl`; combined encrypted database+attachment off-site snapshot is not yet implemented/proven; RPO/RTO and Neon PITR are not certified.
 - External blockers remain: Neon PITR plan/owner access, independent key escrow, buyer-host reboot acceptance, and multi-host portability.
-- Vercel source verification remains separately blocked by the SBOM manifest/lockfile gate; deployment is not authorized by this ledger.
+- Vercel deployment and release authorization remain outside this acceptance PR; their checks must be evaluated independently, and this PR does not authorize deployment.
 
 ## CLOSED in this workstream
 
