@@ -279,7 +279,8 @@ async function checkMigrationLedger(ownerClient) {
     readMigrations,
     verifyLegacy042Catalog,
     verifyControlPlane053Catalog,
-    verifyLegacyAppRoleOptionalCatalog
+    verifyLegacyAppRoleOptionalCatalog,
+    verifyCanonical000TechnicianTrailReconciliation
   } = require('./apply-postgres-migrations');
   const identityResult = await ownerClient.query(
     'SELECT current_database() AS database_name, current_user AS role_name'
@@ -354,6 +355,19 @@ async function checkMigrationLedger(ownerClient) {
       }
     }
   }
+  // Mirror the migration runner's canonical-000 reconciliation: the bootstrap schema
+  // gained the technician_trail event kind after it had already been applied, and
+  // forward 080 carries that change forward. The drift is accepted only when the
+  // ledger row holds the pinned historical digest, the source file holds the pinned
+  // current digest, forward 080 is pinned, and the live catalog constraint definition
+  // matches exactly. No checksum is edited and no ledger row is rewritten.
+  const canonical000Record = LEGACY_CHECKSUM_RECONCILIATIONS['000_canonical_schema.sql'];
+  let canonical000Evidence = null;
+  if (canonical000Record) {
+    canonical000Evidence = await verifyCanonical000TechnicianTrailReconciliation(ownerClient, source, ledger);
+    if (canonical000Evidence.verified) verifiedLegacy.push('000_canonical_schema.sql');
+  }
+
   const plan = buildMigrationPlan(source, ledger, verifiedLegacy);
   const stagedPreviewPending = plan.pending.filter(item => isStagedPreviewOnlyMigration(item.filename));
   const productionBlockingPending = plan.pending.filter(item => !isStagedPreviewOnlyMigration(item.filename));
@@ -388,6 +402,7 @@ async function checkMigrationLedger(ownerClient) {
         ledgerSha256: rowByName.get('079_forward_repair_security_definer_closure.sql') || null,
         acceptedFilenames: forwardRepairAccepted
       },
+      canonical000Evidence,
       legacy042Evidence,
       legacy053Evidence,
       legacyAppRoleOptionalEvidence
