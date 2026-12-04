@@ -190,6 +190,32 @@ ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc 
   "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_before_%';")"
 [ "$ROLLBACK_COUNT" -ge 1 ] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
 
+echo "[acceptance] force post-swap health gate failure and prove coordinated rollback"
+mkdir -p "$TMP/fail-health-bin"
+cat > "$TMP/fail-health-bin/curl" <<'SH'
+#!/bin/sh
+exit 22
+SH
+cat > "$TMP/fail-health-bin/sleep" <<'SH'
+#!/bin/sh
+exit 0
+SH
+chmod 700 "$TMP/fail-health-bin/curl" "$TMP/fail-health-bin/sleep"
+"${COMPOSE[@]}" exec -T app sh -c 'printf "health-before-backup" > /var/lib/opscore/files/health-rollback-probe.txt'
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "INSERT INTO public.local_acceptance_probe VALUES (3, 'health-before-backup');" >/dev/null
+./../install.sh --backup
+HEALTH_BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+[ -n "$HEALTH_BACKUP" ] && [ -s "$HEALTH_BACKUP" ] || { echo "health rollback backup missing" >&2; exit 1; }
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "INSERT INTO public.local_acceptance_probe VALUES (4, 'health-after-backup');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "health-after-backup" > /var/lib/opscore/files/health-rollback-probe.txt'
+if PATH="$TMP/fail-health-bin:$PATH" ./../install.sh --restore "$HEALTH_BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore unexpectedly passed the forced health gate failure" >&2; exit 1
+fi
+HEALTH_ROLLBACK_DB="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='health-after-backup';")"
+[ "$HEALTH_ROLLBACK_DB" = "1" ] || { echo "health-gate rollback did not restore previous database (id4=$HEALTH_ROLLBACK_DB)" >&2; exit 1; }
+HEALTH_ROLLBACK_FILE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/health-rollback-probe.txt' | tr -d '\r')"
+[ "$HEALTH_ROLLBACK_FILE" = "health-after-backup" ] || { echo "health-gate rollback did not restore previous attachments (got: $HEALTH_ROLLBACK_FILE)" >&2; exit 1; }
+
 # --- Attachment durability: the file root must survive container recreation ---
 # The app container is disposable; a filesystem write inside the container layer is
 # lost on replace, so this proves the named volume plus the file component of the
