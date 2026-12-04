@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { repoRoot, committedBlobSha, workingTreeBlobSha } = require('./lib/sbom-determinism');
+const { repoRoot, committedBlobSha, workingTreeBlobSha, SOURCE_PATHS } = require('./lib/sbom-determinism');
 
 const root = repoRoot();
 const inventoryRelative = 'docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json';
@@ -21,10 +21,12 @@ function readJson(file) {
 }
 
 function sourceCommit() {
-  // Deterministic on purpose: the commit that last modified the SBOM path.
-  // Never HEAD — HEAD moves when this very inventory is committed, which made the
-  // inventory change bytes on every run. A shallow clone cannot resolve that
-  // commit, so it fails closed instead of silently binding to HEAD.
+  // Deterministic on purpose. The anchor is the last commit that changed the SBOM's
+  // *inputs* (lockfiles/manifests), i.e. the same anchor as metadata.timestamp.
+  // It must NOT be the commit that touched the SBOM path or inventory path itself:
+  // a squash merge rewrites those paths, which changed the bytes on every merge and
+  // made the inventory self-referential. The commit that carries the SBOM is proven
+  // separately, by content: gitBlobSha must equal HEAD:<sbom path> (verify-sbom.js).
   let shallow = 'false';
   try {
     shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim();
@@ -33,7 +35,7 @@ function sourceCommit() {
   }
   if (shallow === 'true') throw new Error('SBOM_SOURCE_HISTORY_REQUIRES_FULL_CLONE');
   try {
-    const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', sbomRelative], {
+    const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', ...SOURCE_PATHS], {
       cwd: root,
       encoding: 'utf8'
     }).trim();
