@@ -7,6 +7,8 @@ on:
     paths:
       - 'mobile/package.json'
       - 'mobile/package-lock.json'
+      - 'mobile/app.json'
+      - 'mobile/scripts/android-release-config.test.js'
       - 'mobile/src/components/MissionRoom.js'
       - 'mobile/scripts/verify-mobile.js'
       - 'backend/src/store.js'
