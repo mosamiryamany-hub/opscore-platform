@@ -117,6 +117,10 @@ export const api = {
       ...(organizationId ? { organizationId } : {})
     })
   }),
+  acceptInvitation: (inviteToken, password, name) => request('/api/v1/auth/invitations/accept', {
+    method: 'POST',
+    body: JSON.stringify({ inviteToken, password, name })
+  }),
   logout: () => request('/api/v1/auth/logout', { method: 'POST', timeoutMs: 5000 }),
   me: () => request('/api/v1/me'),
   contract: () => request(`/api/v1/client-contract?mobileVersion=${ encodeURIComponent(MOBILE_VERSION) }`),
