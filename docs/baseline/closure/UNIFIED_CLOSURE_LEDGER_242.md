@@ -69,7 +69,7 @@ Previously closed: #18 and #23.
 | 33 | 2 | OPEN | GHA OIDC/permissions/env protection |  |
 | 34 | 2 | OPEN | Least-privilege cannot read secrets |  |
 | 35 | 2 | OPEN | Admin entrypoints RBAC audit trail |  |
-| 36 | 3 | CLOSED | Clean install empty DB | Fresh empty buyer DB installed in isolated Docker Compose project; install.sh HEALTH_GATE_PASS. PR #658 run 47308864779, Docker job 144958751515. |
+| 36 | 3 | CLOSED | Clean install empty DB | Fresh empty PostgreSQL database installed in an isolated disposable Docker Compose project; install.sh HEALTH_GATE_PASS. PR #658 run 47308864779, Docker job 144958751515. |
 | 37 | 3 | CLOSED | Apply all migrations ledger | Full migration set applied successfully to two disposable PostgreSQL 18 databases (opscore_http_acceptance, opscore_matrix_test). PR #658 run 47308864779, PG job 144958751364. |
 | 38 | 3 | CLOSED | No migration numbering gaps | backend/scripts/migration-preflight.js passed: contiguous migration inventory, no duplicate numbers, no unreserved gaps. Run 47308864779 job 144958750973. |
 | 39 | 3 | PARTIAL | Mid-migration failure consistency | Runner contract tests passed for runner-owned transaction and migration-ledger commit ordering; no injected mid-migration PostgreSQL failure/rollback drill was executed. Run 47308864779 job 144958750973. |
@@ -116,12 +116,12 @@ Previously closed: #18 and #23.
 | 80 | 4 | PARTIAL | Restore app+business ops together | Self-hosted Docker restore brought application health back and restored file-volume sentinel; post-restore business transaction/closeout workflow was not replayed. |
 | 81 | 4 | CLOSED | Document restore evidence | Item-level evidence is recorded in docs/baseline/closure/evidence/S3_S4_S5_ACCEPTANCE_20261204.json and linked GitHub Actions artifacts/runs 47308864779 and 47300439314. |
 | 82 | 5 | CLOSED | Clean machine install | Clean Ubuntu GitHub-hosted runner built a unique Docker Compose project and completed clean install. Run 47308864779 job 144958751515; separate run 47308864548 also passed. |
-| 83 | 5 | CLOSED | install.sh to health on real host | install.sh executed against real Docker/PostgreSQL containers and passed health gate; restore/backup checks completed. Run 47308864779 job 144958751515. |
+| 83 | 5 | CLOSED | install.sh to health on real host | install.sh executed against real PostgreSQL 18 Docker containers on a clean ephemeral GitHub-hosted Ubuntu runner and passed health gate; restore/backup checks completed. Run 47308864779 job 144958751515. |
 | 84 | 5 | BLOCKED | Host reboot persistence | Host reboot persistence requires a buyer-controlled VM/physical host lifecycle test; ephemeral GitHub runner cannot reboot the host and then continue the same acceptance session. |
 | 85 | 5 | CLOSED | Recreate app container keep files | Named attachment volume sentinel survived docker compose up --force-recreate --no-deps app; subsequent attachment archive/restore recovered it. Run 47308864779 job 144958751515. |
 | 86 | 5 | OPEN | Recreate DB container supported procedure | DB container recreation/volume recovery procedure was not exercised; only app container recreation was performed. |
 | 87 | 5 | PARTIAL | Network isolation no public PG | Compose publishes PostgreSQL only on 127.0.0.1 and keeps application services on an internal bridge; external-host reachability scan/firewall proof is not attached. Run 47308864779. |
-| 88 | 5 | CLOSED | Internal TLS cert chain | Self-hosted migration and app DB connections ran with sslmode=verify-full and CA verification; clean Docker install/migrations/health passed. Compose binds PostgreSQL server cert/key and mounts CA to migrate/app. Run 47308864779 job 144958751515. |
+| 88 | 5 | CLOSED | Internal TLS cert chain | Self-hosted migration and app DB connections ran with sslmode=verify-full and CA verification in an isolated ephemeral Docker Compose runner; clean install/migrations/health passed. Compose binds PostgreSQL server cert/key and mounts CA to migrate/app. Run 47308864779 job 144958751515. |
 | 89 | 5 | OPEN | Disk full/DNS/network/DB down | Disk-full, DNS loss, network partition and database outage fault-injection not executed. |
 | 90 | 5 | PARTIAL | Health checks restart policies | DB/app healthchecks and restart policies are configured and health gate passed; restart-after-crash policy behavior was not fault-injected. |
 | 91 | 5 | OPEN | CPU/mem/disk/conn limits | CPU/memory/PID/connection cap enforcement and exhaustion measurements not evidenced. |
