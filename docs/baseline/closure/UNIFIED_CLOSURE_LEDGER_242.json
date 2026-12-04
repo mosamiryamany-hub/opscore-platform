@@ -1,10 +1,10 @@
 {
-  "main": "1591ea8824b44ee379c41d8758d2c8f18c8a512b",
-  "generatedAt": "2026-12-03T13:27:42Z",
+  "main": "9bdaf1e2f95bd9d65cd767372fe5df505d249b9b",
+  "generatedAt": "2026-12-04T21:42:57.017Z",
   "counts": {
-    "CLOSED": 2,
-    "PARTIAL": 23,
-    "OPEN": 150,
+    "CLOSED": 6,
+    "PARTIAL": 24,
+    "OPEN": 145,
     "BLOCKED": 67,
     "total": 242
   },
@@ -14,84 +14,96 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "main=10108717133b verified 2026-11-30"
+      "evidence": "main=9bdaf1e2f95bd9d65cd767372fe5df505d249b9b; 192 branches/188 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
-      "status": "PARTIAL",
-      "evidence": "575/558/545-548/559 open not merged"
+      "status": "CLOSED",
+      "evidence": "All four current open PRs (#658/#667/#678/#679) reviewed for overlap; superseded drafts #656/#657/#666 and stale audit #677 closed without merge; #666 folded into #667, #656 re-applied as #679, #657 re-applied as #678",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 3,
       "section": 1,
       "title": "Deduplicate PR #575 vs #558 HMAC",
-      "status": "OPEN",
-      "evidence": "Neither merged; need single final path"
+      "status": "CLOSED",
+      "evidence": "PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 4,
       "section": 1,
       "title": "Review PR #497 vs encrypted backup",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PR #497 closed unmerged; PR #657 comparison found buyer branding was the remaining missing requirement at its f924 baseline; current-main implementation is PR #678 and remains unmerged; off-host backup/recovery qualification is tracked separately",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 5,
       "section": 1,
       "title": "Unify webhook PR family #545-#548",
-      "status": "OPEN",
-      "evidence": "Not on main"
+      "status": "CLOSED",
+      "evidence": "PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 6,
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "#559 superseded by merged #650/#621; #562 merged; #563 duplicate/unmerged; #568/#522 re-applied by #626; #528 obsolete; #567 remains closed-unmerged and main locale manifest still marks 105 locales machine_draft/english_fallback with 0/105 production-qualified",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "root-dependency-audit.json reports 14 root dependencies and zero vulnerabilities; CycloneDX SBOM contains 513 components, 15 license expressions and 2 unclassified; full all-workspace usage/exception audit is not complete",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 8,
       "section": 1,
       "title": "Pin supported Node/PG/PostGIS/Docker versions",
       "status": "PARTIAL",
-      "evidence": "WS-02 decisions on docs branch; not all buyer-tested"
+      "evidence": "Node pinned at 22.23.4 (.nvmrc; backend engine >=22.23.4 <23; Docker Node 22.23.4); PostgreSQL 18 and postgis/postgis:18-3.7 digest pinned with pgvector; full buyer OS/host qualification matrix remains incomplete",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 9,
       "section": 1,
       "title": "Remove unused packages/workflows after proof",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No package or workflow removals made; no complete reference graph proves any candidate unused",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 10,
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "PARTIAL",
-      "evidence": "Phase-0 inventories on tip; need refresh after security PR"
+      "evidence": "Current main SBOM has 513 components; license inventory binds to SBOM blob e61ceeadcf37502f1dddea2d3604a1bb182ca401 but status remains INVENTORY_ONLY_NOT_LEGAL_CLEARANCE with 2 unclassified; source anchor is 8046588, not the current main head",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
-      "status": "PARTIAL",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "This refresh rebinds the 242-item JSON and Markdown ledger to main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b, updates items 1-12 from item-specific evidence and recomputes all 242 status totals",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "Both integration branches remain diverged from main: contact-center CRM 73 ahead/108 behind; GIS/CRM sequence 192 ahead/108 behind; no clean rebase or post-rebase acceptance proof",
+      "evidenceNote": "Revalidated against main 9bdaf1e2f95bd9d65cd767372fe5df505d249b9b on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 13,
