@@ -32,3 +32,11 @@ Repository-level `NEON_API_KEY` is a **bypass** for any job that does not bind a
 2. Confirm each consumer job has `environment:`.
 3. Remove **repository** `NEON_API_KEY` only after all consumers are environment-bound and env secrets are set.
 4. Keep Vercel tokens out of `admin-cleanup` unless required.
+
+
+## Vercel token closure (2026-12-04)
+
+- All workflows referencing `VERCEL_TOKEN` / `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` declare a protected environment.
+- Environment secrets populated on: `production`, `preview-acceptance`, `admin-cleanup`, `production-neon`.
+- **Repository secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` deleted** (same pattern as `NEON_API_KEY`).
+- Expected team id in ops workflows: `team_GNfb9fwzFwm86So7YnL28l3u`; project: `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`.
