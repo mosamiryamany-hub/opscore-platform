@@ -63,7 +63,8 @@
       const support = document.querySelector('[data-branding-support]');
       if (support) {
         if (branding.supportUrl || branding.supportEmail) {
-          support.href = branding.supportUrl || ('mailto:' + encodeURIComponent(branding.supportEmail));
+          const [localPart, domainPart] = branding.supportEmail.split('@');
+          support.href = branding.supportUrl || ('mailto:' + encodeURIComponent(localPart) + '@' + encodeURIComponent(domainPart));
           support.hidden = false;
           support.rel = branding.supportUrl ? 'noopener noreferrer' : '';
         } else {
