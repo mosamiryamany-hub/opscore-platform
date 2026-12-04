@@ -50,3 +50,13 @@ test('HTTPS-only origin validation and the OpsCore custom scheme are defined', (
   assert.match(serverConfig, /parseServerInviteLink/);
   assert.match(api, /API_BASE_URL_MUST_USE_HTTPS/);
 });
+
+test('self-hosted server origin entry, persisted bootstrap and invite deep links are wired into the app', () => {
+  assert.match(application, /placeholder=["']Server URL/);
+  assert.match(application, /onChangeText=\{updateServer\}/);
+  assert.match(application, /setServerBaseUrl\(value\)/);
+  assert.match(application, /Linking\.getInitialURL\(\)\.then\(handleServerLink\)/);
+  assert.match(application, /Linking\.addEventListener\(['"]url['"],event=>handleServerLink\(event\?\.url\)\)/);
+  assert.match(application, /loadServerBaseUrl\(\)\.then\(setServerUrl\)/);
+  assert.match(application, /await loadServerBaseUrl\(\)/);
+});

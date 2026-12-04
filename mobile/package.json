@@ -8,7 +8,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "verify": "node --test scripts/sync-access-policy.test.mjs scripts/evidence-chunks.test.mjs && node scripts/verify-mobile.js",
+    "verify": "node --test scripts/sync-access-policy.test.mjs scripts/evidence-chunks.test.mjs scripts/server-config.test.js && node scripts/verify-mobile.js",
     "dependency:gate": "node scripts/dependency-upgrade-gate.js"
   },
   "dependencies": {

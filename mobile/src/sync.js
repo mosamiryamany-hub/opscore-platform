@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, apiBase } from './api';
 import { loadAuth } from './auth';
 import {
   evidencePending,
@@ -13,6 +13,7 @@ import {
   pendingCount,
   remove
 } from './db';
+import { createServerScopedSyncScope } from './sync-scope';
 import { clientEventId } from './id';
 import { describeEvidenceBase64, splitEvidenceBase64 } from './evidence-chunks.mjs';
 import { canReplaySyncScope, syncAccessErrorCode, syncAccessStateForHttpStatus } from './sync-access-policy.mjs';
@@ -20,7 +21,7 @@ import { canReplaySyncScope, syncAccessErrorCode, syncAccessStateForHttpStatus }
 let flushInFlight = null;
 
 function authScope(auth) {
-  return `${auth?.userId || 'unknown'}:${auth?.organizationId || 'unknown'}`;
+  return createServerScopedSyncScope(apiBase(), auth?.userId, auth?.organizationId);
 }
 
 function retryableUploadError(error) {
