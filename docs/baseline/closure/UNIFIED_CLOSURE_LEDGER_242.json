@@ -1,6 +1,6 @@
 {
   "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:24:06.661Z",
+  "generatedAt": "2026-12-04T22:25:09.788Z",
   "counts": {
     "CLOSED": 14,
     "PARTIAL": 18,
@@ -14,7 +14,7 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "CLOSED",
-      "evidence": "Complete Git refs inventory against main 594dd2a9db86372a9eb19324eedfe575e0224746: 199 branches, 195 unique heads, four exact duplicate-head groups, 14 tags; all tag targets resolve to main ancestors. Duplicate groups and retain/no-delete dispositions documented in Section 1 revalidation.",
+      "evidence": "Complete Git refs inventory against main 594dd2a9db86372a9eb19324eedfe575e0224746: 199 branches, 195 unique heads, four exact duplicate-head groups; 14 tags, all 11 unique resolved targets are ancestors of main. Branch duplicate groups and exact ahead/behind dispositions are recorded in Section 1 revalidation.",
       "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
@@ -102,7 +102,7 @@
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "CLOSED",
-      "evidence": "Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); all paths exist on main. Current-main implementations supersede branch variants in reviewed security/runtime surfaces; retain both branches unchanged, no rebase/merge/import required.",
+      "evidence": "Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import.",
       "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
