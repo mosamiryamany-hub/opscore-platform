@@ -1,0 +1,281 @@
+{
+  "schemaVersion": "opscore.s3-s5-acceptance-evidence.v1",
+  "generatedAt": "2026-12-04T09:45:21Z",
+  "repository": "mosamiryamany-hub/opscore-platform",
+  "baseline": {
+    "mainSha": "f92421820236709e2be9e1701a68fcf9e36fa246",
+    "mainModified": false
+  },
+  "pullRequest": {
+    "number": 658,
+    "url": "https://github.com/mosamiryamany-hub/opscore-platform/pull/658",
+    "draft": true,
+    "headSha": "a86e9eec872df3ee621f8aa97863caf0c1c31748",
+    "workflowMergeSha": "6295584d594387daea5b9bc1d1c91285f293578d"
+  },
+  "runs": {
+    "closureAcceptance": {
+      "id": 47308864779,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864779",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAt": "2026-12-04T09:45:21Z",
+      "jobs": [
+        {
+          "id": 144958750973,
+          "name": "Migration inventory and local regression contracts",
+          "conclusion": "success",
+          "steps": [
+            "migration numbering preflight",
+            "PostgreSQL schema/migration parity",
+            "67 migration/security contract tests"
+          ]
+        },
+        {
+          "id": 144958751364,
+          "name": "Real PostgreSQL 18 + PostGIS + pgvector migration, RLS and restore drill",
+          "conclusion": "success",
+          "completedSteps": 34,
+          "totalSteps": 34
+        },
+        {
+          "id": 144958751515,
+          "name": "Clean Docker install, backup/restore and attachment persistence",
+          "conclusion": "success",
+          "completedSteps": 6,
+          "totalSteps": 6
+        }
+      ]
+    },
+    "standaloneDocker": {
+      "id": 47308864548,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864548",
+      "conclusion": "success",
+      "job": {
+        "id": 144958749781,
+        "name": "local-runtime-acceptance",
+        "conclusion": "success"
+      }
+    },
+    "opscoreCi": {
+      "id": 47308864743,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864743",
+      "conclusion": "success",
+      "verifyJob": {
+        "id": 144958750779,
+        "conclusion": "success",
+        "successfulSteps": [
+          "Encrypted PostgreSQL backup format and safety tests",
+          "OIDC and logical restore safety contract tests",
+          "Backend release regression suite",
+          "Deterministic performance regression gate",
+          "Verify recorded release evidence and provenance"
+        ]
+      }
+    },
+    "offsiteBackup": {
+      "id": 47300439314,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47300439314",
+      "sourceCommit": "f92421820236709e2be9e1701a68fcf9e36fa246",
+      "conclusion": "success",
+      "environment": "production-backup"
+    }
+  },
+  "postgres18": {
+    "engine": "PostgreSQL 18 with PostGIS 3.7 and pgvector; pgcrypto present",
+    "databases": [
+      "opscore_http_acceptance",
+      "opscore_matrix_test"
+    ],
+    "migrationApplication": "full migration sets applied successfully to both disposable databases",
+    "migrationPreflight": "PASS; no duplicate numbering or unreserved gaps",
+    "schemaParity": "PASS",
+    "migrationAndSecurityContractTests": {
+      "passed": 67,
+      "failed": 0
+    },
+    "signedTenantRouteCoverage": {
+      "status": "PASS",
+      "expected": 67,
+      "covered": 67,
+      "failed": 0,
+      "runtimeRole": "opscore_runtime",
+      "crossTenantReadWriteDenied": true,
+      "rawGucTamperingDenied": true,
+      "artifactId": 15826918843,
+      "archiveSha256": "7369a18c2244738a5cefbcaf2dea6a45bf8da470b8254c7e82bcb8ed93db785c",
+      "evidenceFileSha256": "405511d1999a539f3685ab719eb74668448122077068469afee3bb95a9d31751"
+    },
+    "otherLiveGates": [
+      "signed RLS purpose checks",
+      "tenant pool poisoning and RLS reuse",
+      "SECURITY DEFINER catalog checks",
+      "tenant composite foreign-key integrity",
+      "Digital Twin concurrency/RLS/application adapter/PostGIS",
+      "real PostgreSQL HTTP and authenticated Dispatcher Map browser acceptance",
+      "atomic shared login throttling",
+      "source-derived tenant route isolation matrix"
+    ],
+    "restoreDrill": {
+      "status": "PASS",
+      "target": "disposable PostgreSQL 18",
+      "scope": "schema/catalog/RLS/policies/constraints/indexes/table content fingerprints",
+      "ownershipAndAclRestored": false,
+      "productionCertification": false
+    }
+  },
+  "gisScale": {
+    "status": "PASS",
+    "artifactId": 15828462453,
+    "archiveSha256": "e626341101d4a037d5120ecd580b74f77813066ba9527a7d6d0f27e599904911",
+    "reportSha256": "fc899c5e57f8f98bebdac2db85beadd1f36c69f39c213490871f3e84f654c2e5",
+    "benchmarkSha256": "3c43d096ccd6d94c180a50cea8be91c73d977b7b2ccbab77470da43b69f2fad6",
+    "rowsVerified": [
+      40000,
+      250000,
+      1000000
+    ],
+    "finalStage": {
+      "rows": 1000000,
+      "samples": 100,
+      "p50Ms": 95.275,
+      "p95Ms": 99.775,
+      "p99Ms": 102.996,
+      "maxMs": 105.621,
+      "gistIndexUsed": true
+    },
+    "tenantIsolation": "Tenant A/B features were separately visible; forged organization ID denied with HTTP 403",
+    "productionCertification": false
+  },
+  "selfHostedDocker": {
+    "status": "PASS",
+    "install": "clean ephemeral Docker/Compose project; install.sh completed and health gate passed",
+    "backupRestore": "PostgreSQL dump verified, post-backup mutation removed after restore, pre-restore database retained",
+    "attachmentPersistence": "named volume sentinel survived forced app-container recreation; attachment archive contained the sentinel and restore recovered it",
+    "cleanup": "disposable containers, volumes and networks removed",
+    "limitations": [
+      "no host reboot test",
+      "no PostgreSQL container recreation test",
+      "no buyer hardware portability matrix",
+      "no disk-full/power-loss fault injection"
+    ]
+  },
+  "offsiteBackup": {
+    "status": "PASS",
+    "sourceCommit": "f92421820236709e2be9e1701a68fcf9e36fa246",
+    "storage": "Backblaze B2 S3 API",
+    "archiveBytes": 850166,
+    "encryption": "AES-256-GCM",
+    "localAndRemoteSha256": "42728ff174250bc1432b9eb3d5df3630f5c4e2b62b7cd74e0acad83065ee461d",
+    "remoteReadback": "PASS",
+    "remoteDecrypt": "PASS",
+    "restoreList": "PASS",
+    "objectLock": {
+      "mode": "GOVERNANCE",
+      "retentionDays": 35,
+      "retentionUntil": "2027-01-08T08:48:29Z"
+    },
+    "restoredDatabase": {
+      "engine": "PostgreSQL 18 with PostGIS and pgvector",
+      "tables": 139,
+      "rows": 9750,
+      "migrationLedgerRows": 79,
+      "extensions": [
+        "pgcrypto",
+        "postgis",
+        "vector"
+      ]
+    },
+    "artifactId": 15824063936,
+    "evidenceSha256": "6b0a0651efe0406eb3428d369de5a329b6f809bc07a4ffb3ce1cd5e7633f7655",
+    "limitations": [
+      "database archive only; attachments are not part of this B2 encrypted object",
+      "the restore verifier intentionally uses --no-owner and --no-acl",
+      "production RPO/RTO explicitly NOT_CERTIFIED"
+    ]
+  },
+  "itemDisposition": {
+    "closed": [
+      36,
+      37,
+      38,
+      43,
+      44,
+      52,
+      68,
+      77,
+      81,
+      82,
+      83,
+      85,
+      88,
+      94,
+      96
+    ],
+    "partial": [
+      39,
+      40,
+      41,
+      42,
+      46,
+      48,
+      53,
+      56,
+      57,
+      58,
+      61,
+      63,
+      66,
+      67,
+      69,
+      70,
+      71,
+      74,
+      80,
+      87,
+      90,
+      92,
+      95,
+      98
+    ],
+    "open": [
+      45,
+      47,
+      49,
+      50,
+      51,
+      54,
+      55,
+      59,
+      60,
+      62,
+      64,
+      65,
+      76,
+      78,
+      79,
+      86,
+      89,
+      91,
+      93,
+      97,
+      99
+    ],
+    "blocked": [
+      72,
+      73,
+      75,
+      84,
+      100
+    ]
+  },
+  "limitationsAndSafety": [
+    "No main, Production database, production deployment, or secret values were changed or exposed.",
+    "The PR remains Draft and unmerged.",
+    "Vercel source verification remains separately blocked by the known SBOM manifest/lockfile gate; deploy was skipped.",
+    "The PostgreSQL logical restore drill explicitly does not restore object ownership or ACLs.",
+    "The Backblaze B2 full restore validates the database archive, not the filesystem attachments.",
+    "Neon PITR, owner-controlled key escrow, buyer-host reboot, and multi-host portability remain external acceptance items."
+  ]
+}

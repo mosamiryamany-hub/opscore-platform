@@ -1,11 +1,11 @@
 {
-  "main": "1591ea8824b44ee379c41d8758d2c8f18c8a512b",
-  "generatedAt": "2026-12-03T13:27:42Z",
+  "main": "f92421820236709e2be9e1701a68fcf9e36fa246",
+  "generatedAt": "2026-12-04T09:45:21Z",
   "counts": {
-    "CLOSED": 2,
-    "PARTIAL": 23,
-    "OPEN": 150,
-    "BLOCKED": 67,
+    "CLOSED": 17,
+    "PARTIAL": 48,
+    "OPEN": 161,
+    "BLOCKED": 16,
     "total": 242
   },
   "items": [
@@ -266,456 +266,456 @@
       "id": 36,
       "section": 3,
       "title": "Clean install empty DB",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Fresh empty buyer DB installed in isolated Docker Compose project; install.sh HEALTH_GATE_PASS. PR #658 run 47308864779, Docker job 144958751515."
     },
     {
       "id": 37,
       "section": 3,
       "title": "Apply all migrations ledger",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Full migration set applied successfully to two disposable PostgreSQL 18 databases (opscore_http_acceptance, opscore_matrix_test). PR #658 run 47308864779, PG job 144958751364."
     },
     {
       "id": 38,
       "section": 3,
       "title": "No migration numbering gaps",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "backend/scripts/migration-preflight.js passed: contiguous migration inventory, no duplicate numbers, no unreserved gaps. Run 47308864779 job 144958750973."
     },
     {
       "id": 39,
       "section": 3,
       "title": "Mid-migration failure consistency",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Runner contract tests passed for runner-owned transaction and migration-ledger commit ordering; no injected mid-migration PostgreSQL failure/rollback drill was executed. Run 47308864779 job 144958750973."
     },
     {
       "id": 40,
       "section": 3,
       "title": "FK/composite/unique/check review",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Live tenant composite-FK integrity gate passed on PostgreSQL 18; exhaustive review of every FK/unique/check constraint remains incomplete. Run 47308864779 job 144958751364."
     },
     {
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Live PostGIS scale benchmark verified 40k/250k/1M rows and GiST plan use; this does not qualify every schema type/index/query plan. Artifact 15828462453; run 47308864779."
     },
     {
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Clean install and database restore succeeded; migration/restore path intentionally does not certify object ownership/GRANT ACL restoration. Run 47308864779; restore evidence explicitly ownershipAndAclRestored=false."
     },
     {
       "id": 43,
       "section": 3,
       "title": "PG18 PostGIS real env",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Real PostgreSQL 18 service with PostGIS 3.7, pgvector and pgcrypto; full live acceptance succeeded. Run 47308864779 job 144958751364."
     },
     {
       "id": 44,
       "section": 3,
       "title": "Migration 063 schema ownership",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Migration 063 was included in successful clean-database migration application; its SQL contains explicit opscore_auth_definer schema/table/function ownership postconditions. Run 47308864779 job 144958751364."
     },
     {
       "id": 45,
       "section": 3,
       "title": "Upgrade from prior versions",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "Fresh-database migration path proven; upgrade from previous released schema/version remains untested."
     },
     {
       "id": 46,
       "section": 3,
       "title": "Rollback on migration failure",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Transaction wrapper/ledger ordering contracts passed; no live injected migration error and restart/retry drill yet. Run 47308864779 job 144958750973."
     },
     {
       "id": 47,
       "section": 3,
       "title": "Large data deadlocks",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "OPEN",
+      "evidence": "PostgreSQL 18 and 1M-row PostGIS scale execution proven; deadlock-specific concurrent migration/data stress and retry evidence not executed."
     },
     {
       "id": 48,
       "section": 3,
       "title": "Backup restore preserves RLS/ACL",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "PARTIAL",
+      "evidence": "Logical restore drill matched RLS policies/catalog and row-content fingerprints; main restore path uses --no-owner/--no-acl and explicitly does not certify restored ownership/GRANT ACLs. Run 47308864779."
     },
     {
       "id": 49,
       "section": 3,
       "title": "System ops respect tenant bounds",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "67 source-derived API routes passed tenant A/B read/write and cross-tenant denial; complete inventory of all system/maintenance operations remains open. Artifact 15826918843."
     },
     {
       "id": 50,
       "section": 4,
       "title": "Genspark d71b1235 backup patch review",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "Historical backup patch review is not resolved by this run; current PostgreSQL/Docker acceptance validates main-line behavior only."
     },
     {
       "id": 51,
       "section": 4,
       "title": "Resolve #497 overlap",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "PR #497 remains closed without merge; overlap and missing capability reconciliation still required."
     },
     {
       "id": 52,
       "section": 4,
       "title": "Reject empty plaintext/ciphertext",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "CI encrypted-backup safety tests passed: empty/unreadable plaintext and zero-payload ciphertext are rejected; no ciphertext/plaintext residue is left. OpsCore CI run 47308864743, verify job 144958750779."
     },
     {
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Backup code rejects empty/non-regular dump and runs pg_restore --list; B2 restore succeeded, but no fault-injected pg_dump-success/invalid-file regression run was recorded."
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "Restore target emptiness is tested; an empty source database producing a valid archive has not been qualified."
     },
     {
       "id": 55,
       "section": 4,
       "title": "Decrypt pre-change archive",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "No backward-compatibility restore test for a pre-change encrypted archive was run."
     },
     {
       "id": 56,
       "section": 4,
       "title": "Wrong key/tamper/truncate/corrupt",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "CI AES-256-GCM tests cover wrong key, tampering, zero ciphertext and truncation; independent malformed-header/corrupt-format matrix is not exhaustive. Run 47308864743 verify job 144958750779."
     },
     {
       "id": 57,
       "section": 4,
       "title": "No orphan temp files",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Backup implementation removes work/temp files in finally and successful run completed; crash/kill fault-injection proving no orphan files is not tested."
     },
     {
       "id": 58,
       "section": 4,
       "title": "0600/0700 permissions",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Implementation sets 0700 work/output directories and 0600 key/backup files; no full filesystem permission audit artifact was produced."
     },
     {
       "id": 59,
       "section": 4,
       "title": "Encrypt DB+attachments unified snapshot",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "B2 object contains encrypted PostgreSQL dump only; attachment archive remains a separate local tar.gz and is not included in the same encrypted off-site snapshot."
     },
     {
       "id": 60,
       "section": 4,
       "title": "Bind DB and attachment snapshot IDs",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "No single snapshot manifest/ID cryptographically binds the PostgreSQL dump and attachment archive."
     },
     {
       "id": 61,
       "section": 4,
       "title": "Atomic restore protocol",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Database restore stages into a separate database and retains prior database; the combined DB+attachment restore is not yet one atomic transaction."
     },
     {
       "id": 62,
       "section": 4,
       "title": "Attachment swap failure rollback",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "No injected attachment swap failure/rollback test."
     },
     {
       "id": 63,
       "section": 4,
       "title": "DB swap failure before attachments",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Database staging and retained prior database are proven; explicit fault injection at DB swap boundary before attachment swap is not proven."
     },
     {
       "id": 64,
       "section": 4,
       "title": "Host/power interrupt during restore",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "No host/power interruption recovery test."
     },
     {
       "id": 65,
       "section": 4,
       "title": "Concurrent writes during backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "No concurrent-writer consistency test across database and attachment snapshot capture."
     },
     {
       "id": 66,
       "section": 4,
       "title": "Retain prior snapshot until verified",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Docker acceptance proves previous database retained until restored database passed health/data checks; equivalent retention/rollback guarantee for paired attachment snapshot is not fully proven. Run 47308864779."
     },
     {
       "id": 67,
       "section": 4,
       "title": "Post-restore integrity hashes",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "B2 remote object readback SHA-256 matched encrypted local file; PostgreSQL restore content totals and logical-drill row fingerprints passed, but per-object attachment/post-restore integrity hashes for the combined snapshot are absent."
     },
     {
       "id": 68,
       "section": 4,
       "title": "Off-site backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Current-main backup run 47300439314 uploaded AES-256-GCM PostgreSQL archive to Backblaze B2; remote readback/decrypt and isolated PG18 restore passed (139 tables, 9,750 rows, 79 migration records). Artifact 15824063936; source f924218."
     },
     {
       "id": 69,
       "section": 4,
       "title": "Immutable/WORM retention",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "B2 Object Lock Governance retention verified for 35 days (until 2027-01-08); Governance mode can be bypassed by appropriately privileged credentials and is not Compliance mode. Run 47300439314."
     },
     {
       "id": 70,
       "section": 4,
       "title": "Retention schedule",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Workflow config applies 35-day object retention and daily 02:40 UTC schedule; this evidence run was manual dispatch, not a scheduled-cycle observation."
     },
     {
       "id": 71,
       "section": 4,
       "title": "Automated backup schedule+alerts",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Daily cron and autorun flag plus fail-fast jobs exist; this evidence is a manually authorized run and does not prove alert delivery or a completed scheduled-cycle notification."
     },
     {
       "id": 72,
       "section": 4,
       "title": "WAL/PITR or equivalent",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "evidence": "Production Neon PITR/continuous recovery remains constrained by current Neon plan and protected-branch capability; disposable logical restore is not PITR."
     },
     {
       "id": 73,
       "section": 4,
       "title": "PITR to point in time",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "evidence": "Production point-in-time restore was not run; the PITR job was skipped on PR #658 and remains dependent on Neon plan/owner authorization."
     },
     {
       "id": 74,
       "section": 4,
       "title": "Separate encryption keys from data",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "AES-256-GCM key is injected as a protected production-backup environment secret, separate from B2 objects; key lifecycle/rotation/escrow custody is not proven."
     },
     {
       "id": 75,
       "section": 4,
       "title": "Key custody/escrow",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "evidence": "Independent key escrow/custodian process requires an owner-controlled external destination and access policy not present in this run."
     },
     {
       "id": 76,
       "section": 4,
       "title": "Key rotation keeps old archives",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "Key rotation with continued decryptability of old archives has not been executed."
     },
     {
       "id": 77,
       "section": 4,
       "title": "Full recovery drill isolated env",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Real full PostgreSQL custom-format backup was encrypted, read back from B2, decrypted, and restored into disposable PostgreSQL 18; 139 tables/9,750 rows/79 migration records and required extensions verified. Run 47300439314; artifact 15824063936. Scope excludes ACL/owner and attachments."
     },
     {
       "id": 78,
       "section": 4,
       "title": "Measure RPO/RTO",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "RPO and RTO were explicitly NOT_CERTIFIED; no timed recovery objective measurement was produced."
     },
     {
       "id": 79,
       "section": 4,
       "title": "Disk full/network/cert during backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "OPEN",
+      "evidence": "Disk-full, network interruption, certificate expiry, and backup-tool failure injection matrix not executed."
     },
     {
       "id": 80,
       "section": 4,
       "title": "Restore app+business ops together",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Self-hosted Docker restore brought application health back and restored file-volume sentinel; post-restore business transaction/closeout workflow was not replayed."
     },
     {
       "id": 81,
       "section": 4,
       "title": "Document restore evidence",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Item-level evidence is recorded in docs/baseline/closure/evidence/S3_S4_S5_ACCEPTANCE_20261204.json and linked GitHub Actions artifacts/runs 47308864779 and 47300439314."
     },
     {
       "id": 82,
       "section": 5,
       "title": "Clean machine install",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "Clean Ubuntu GitHub-hosted runner built a unique Docker Compose project and completed clean install. Run 47308864779 job 144958751515; separate run 47308864548 also passed."
     },
     {
       "id": 83,
       "section": 5,
       "title": "install.sh to health on real host",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "install.sh executed against real Docker/PostgreSQL containers and passed health gate; restore/backup checks completed. Run 47308864779 job 144958751515."
     },
     {
       "id": 84,
       "section": 5,
       "title": "Host reboot persistence",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "Host reboot persistence requires a buyer-controlled VM/physical host lifecycle test; ephemeral GitHub runner cannot reboot the host and then continue the same acceptance session."
     },
     {
       "id": 85,
       "section": 5,
       "title": "Recreate app container keep files",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "Named attachment volume sentinel survived docker compose up --force-recreate --no-deps app; subsequent attachment archive/restore recovered it. Run 47308864779 job 144958751515."
     },
     {
       "id": 86,
       "section": 5,
       "title": "Recreate DB container supported procedure",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "OPEN",
+      "evidence": "DB container recreation/volume recovery procedure was not exercised; only app container recreation was performed."
     },
     {
       "id": 87,
       "section": 5,
       "title": "Network isolation no public PG",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "Compose publishes PostgreSQL only on 127.0.0.1 and keeps application services on an internal bridge; external-host reachability scan/firewall proof is not attached. Run 47308864779."
     },
     {
       "id": 88,
       "section": 5,
       "title": "Internal TLS cert chain",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "Self-hosted migration and app DB connections ran with sslmode=verify-full and CA verification; clean Docker install/migrations/health passed. Compose binds PostgreSQL server cert/key and mounts CA to migrate/app. Run 47308864779 job 144958751515."
     },
     {
       "id": 89,
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "OPEN",
+      "evidence": "Disk-full, DNS loss, network partition and database outage fault-injection not executed."
     },
     {
       "id": 90,
       "section": 5,
       "title": "Health checks restart policies",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "DB/app healthchecks and restart policies are configured and health gate passed; restart-after-crash policy behavior was not fault-injected."
     },
     {
       "id": 91,
       "section": 5,
       "title": "CPU/mem/disk/conn limits",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "OPEN",
+      "evidence": "CPU/memory/PID/connection cap enforcement and exhaustion measurements not evidenced."
     },
     {
       "id": 92,
       "section": 5,
       "title": "Pooling + RLS + txn context",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "Live PostgreSQL 18 runtime role tests passed pool reuse, signed transaction context, RLS and cross-tenant rejection over 67 routes; no same test was executed inside buyer self-hosted Compose. Runs 47308864779."
     },
     {
       "id": 93,
       "section": 5,
       "title": "Resource limits log rotation",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "OPEN",
+      "evidence": "Container log rotation/resource-limit behavior has not been exercised or recorded."
     },
     {
       "id": 94,
       "section": 5,
       "title": "No mandatory Neon/Vercel for self-hosted",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "Self-hosted Docker workflow has contents:read only, no Neon/Vercel secrets or service dependencies; clean install/health/backup/restore passed without those services. Workflow .github/workflows/self-hosted-local-acceptance.yml."
     },
     {
       "id": 95,
       "section": 5,
       "title": "Separate hosted vs buyer self-hosted",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "Hosted and buyer self-hosted paths are separate (Neon/Vercel workflow vs Docker Compose); complete side-by-side buyer acceptance matrix is not yet evidenced."
     },
     {
       "id": 96,
       "section": 5,
       "title": "Config validation before start",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "install.sh validates required secrets, rejects placeholders/weak defaults, validates migration target/host/database confirmation and compose secret boundary before startup; clean install passed. Run 47308864779 job 144958751515."
     },
     {
       "id": 97,
       "section": 5,
       "title": "Image upgrade/rollback",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "OPEN",
+      "evidence": "Image upgrade/rollback across two released image versions has not been executed."
     },
     {
       "id": 98,
       "section": 5,
       "title": "Image digests pin to commit",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "Caddy image digest is pinned and application/database images are built from the tested checkout; complete immutable digest pinning and upgrade provenance for every service is not proven."
     },
     {
       "id": 99,
       "section": 5,
       "title": "Run after non-critical external outage",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "OPEN",
+      "evidence": "No controlled run while a non-critical external provider was unavailable."
     },
     {
       "id": 100,
       "section": 5,
       "title": "Portability matrix between hosts",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "Cross-host portability needs more than the single Ubuntu Docker host available in CI (e.g. buyer-supported OS/architecture/host matrix)."
     },
     {
       "id": 101,
@@ -1712,9 +1712,9 @@
       "evidence": ""
     }
   ],
-  "reboundFrom": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
-  "reboundAt": "2026-12-02",
-  "rebindNote": "Re-bound after merge of #613,#616,#617,#618,#619,#620,#621. No status promotions without item-level evidence.",
-  "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "rebind": "REBOUND_TO_HEAD"
+  "reboundFrom": "1591ea8824b44ee379c41d8758d2c8f18c8a512b",
+  "reboundAt": "2026-12-04",
+  "rebindNote": "Re-bound to verified main f92421820236709e2be9e1701a68fcf9e36fa246. Sections s3/s4/s5 were reclassified only against PR #658 CI execution and B2 run 47300439314; evidence is on the Draft PR branch, not merged. Production certification and buyer-host acceptance remain separate.",
+  "previousMain": "1591ea8824b44ee379c41d8758d2c8f18c8a512b",
+  "rebind": "REBOUND_TO_HEAD_WITH_ITEM_LEVEL_S3_S5_EVIDENCE"
 }

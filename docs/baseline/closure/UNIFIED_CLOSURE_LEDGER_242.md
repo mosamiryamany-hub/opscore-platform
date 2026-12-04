@@ -1,37 +1,39 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-11-30T12:46:32.322155+00:00  
-**Main tip reviewed:** `10108717133b834d10f8a3457dc5b0c701e6ad7c`  
-**Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
+**Generated (UTC):** 2026-12-04T09:45:21Z  
+**Main tip reviewed:** `f92421820236709e2be9e1701a68fcf9e36fa246`  
+**Evidence branch:** `close/s3-s5-postgres-docker-acceptance-20261204` (Draft PR #658; not merged)  
+**Rule:** Zero Illusion — CLOSED only with item-level evidence. CI green is not blanket commercial closure.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 2 |
-| PARTIAL | 23 |
-| OPEN | 150 |
-| BLOCKED | 67 |
+| CLOSED | 17 |
+| PARTIAL | 48 |
+| OPEN | 161 |
+| BLOCKED | 16 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 2/242
+**Closure progress (CLOSED only):** 17/242
 
-## Why the project is NOT commercially closed
+## Current disposition
 
-- No Docker/PostgreSQL host in the execution environment for install/migrate/restore/GIS load tests.
-- No buyer VPS, mobile devices, off-site backup target, or legal clearance workflow.
-- Open security PRs (#575/#558/#545–#548/#559) are **not** on `main`.
-- `COMMERCIAL_RELEASE_STATEMENT` remains NOT_ATTESTED / distributionAuthorized false (last known).
+- Sections s3/s4/s5 were re-executed against a real disposable PostgreSQL 18 + PostGIS + pgvector service and a clean Docker Compose host. Item statuses are promoted only where the exact acceptance condition was demonstrated.
+- The successful evidence is attached to Draft PR #658 and to the explicit Backblaze B2 run 47300439314 on main. The PR is not merged.
+- Production certification remains separate. The logical restore drill deliberately uses `--no-owner --no-acl`; combined encrypted database+attachment off-site snapshot is not yet implemented/proven; RPO/RTO and Neon PITR are not certified.
+- External blockers remain: Neon PITR plan/owner access, independent key escrow, buyer-host reboot acceptance, and multi-host portability.
+- Vercel source verification remains separately blocked by the SBOM manifest/lockfile gate; deployment is not authorized by this ledger.
 
-## CLOSED in this workstream (evidence)
+## CLOSED in this workstream
 
-- **#18** Block withTransaction without signed context — pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added
-- **#23** SECURITY DEFINER unpinned audit — Comment false-positives fixed; audit --strict 0 unpinned static CREATE
+Newly closed from s3/s4/s5: #36, #37, #38, #43, #44, #52, #68, #77, #81, #82, #83, #85, #88, #94, #96.
+Previously closed: #18 and #23.
 
 ## Full register
 
 | ID | Sec | Status | Title | Evidence |
-|----|----:|--------|-------|----------|
+|---:|---:|---|---|---|
 | 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=10108717133b verified 2026-11-30 |
 | 2 | 1 | PARTIAL | Review all open PRs for overlap | 575/558/545-548/559 open not merged |
 | 3 | 1 | OPEN | Deduplicate PR #575 vs #558 HMAC | Neither merged; need single final path |
@@ -55,7 +57,7 @@
 | 21 | 2 | PARTIAL | FORCE RLS all sensitive tables | Migrations+static tests; live table inventory needs PG |
 | 22 | 2 | PARTIAL | Role privilege review runtime/worker/migrator | Compose A1 boundary on main lineage |
 | 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Comment false-positives fixed; audit --strict 0 unpinned static CREATE |
-| 24 | 2 | PARTIAL | Pin search_path all DEFINER | Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET se |
+| 24 | 2 | PARTIAL | Pin search_path all DEFINER | Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET search_path |
 | 25 | 2 | PARTIAL | A7 fail CI if unpinned | --strict works; workflow gate not enabled this commit |
 | 26 | 2 | OPEN | EXECUTE/PUBLIC/CREATE privileges review |  |
 | 27 | 2 | PARTIAL | SQLi/IDOR/mass-assignment/priv-esc review | Red-team static review 2026-11-30; not exhaustive |
@@ -67,71 +69,71 @@
 | 33 | 2 | OPEN | GHA OIDC/permissions/env protection |  |
 | 34 | 2 | OPEN | Least-privilege cannot read secrets |  |
 | 35 | 2 | OPEN | Admin entrypoints RBAC audit trail |  |
-| 36 | 3 | BLOCKED | Clean install empty DB | Requires PostgreSQL 18 environment |
-| 37 | 3 | BLOCKED | Apply all migrations ledger | Requires PostgreSQL 18 environment |
-| 38 | 3 | OPEN | No migration numbering gaps |  |
-| 39 | 3 | OPEN | Mid-migration failure consistency |  |
-| 40 | 3 | OPEN | FK/composite/unique/check review |  |
-| 41 | 3 | OPEN | Types/indexes/query plans |  |
-| 42 | 3 | OPEN | Ownership after install/upgrade/restore |  |
-| 43 | 3 | BLOCKED | PG18 PostGIS real env | Requires PostgreSQL 18 environment |
-| 44 | 3 | OPEN | Migration 063 schema ownership |  |
-| 45 | 3 | OPEN | Upgrade from prior versions |  |
-| 46 | 3 | OPEN | Rollback on migration failure |  |
-| 47 | 3 | BLOCKED | Large data deadlocks | Requires PostgreSQL 18 environment |
-| 48 | 3 | BLOCKED | Backup restore preserves RLS/ACL | Requires PostgreSQL 18 environment |
-| 49 | 3 | OPEN | System ops respect tenant bounds |  |
-| 50 | 4 | BLOCKED | Genspark d71b1235 backup patch review | Requires host with Docker + real backup media; not available in auditor environm |
-| 51 | 4 | BLOCKED | Resolve #497 overlap | Requires host with Docker + real backup media; not available in auditor environm |
-| 52 | 4 | BLOCKED | Reject empty plaintext/ciphertext | Requires host with Docker + real backup media; not available in auditor environm |
-| 53 | 4 | BLOCKED | pg_dump success without valid file | Requires host with Docker + real backup media; not available in auditor environm |
-| 54 | 4 | BLOCKED | Empty DB valid archive | Requires host with Docker + real backup media; not available in auditor environm |
-| 55 | 4 | BLOCKED | Decrypt pre-change archive | Requires host with Docker + real backup media; not available in auditor environm |
-| 56 | 4 | BLOCKED | Wrong key/tamper/truncate/corrupt | Requires host with Docker + real backup media; not available in auditor environm |
-| 57 | 4 | BLOCKED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environm |
-| 58 | 4 | BLOCKED | 0600/0700 permissions | Requires host with Docker + real backup media; not available in auditor environm |
-| 59 | 4 | BLOCKED | Encrypt DB+attachments unified snapshot | Requires host with Docker + real backup media; not available in auditor environm |
-| 60 | 4 | BLOCKED | Bind DB and attachment snapshot IDs | Requires host with Docker + real backup media; not available in auditor environm |
-| 61 | 4 | BLOCKED | Atomic restore protocol | Requires host with Docker + real backup media; not available in auditor environm |
-| 62 | 4 | BLOCKED | Attachment swap failure rollback | Requires host with Docker + real backup media; not available in auditor environm |
-| 63 | 4 | BLOCKED | DB swap failure before attachments | Requires host with Docker + real backup media; not available in auditor environm |
-| 64 | 4 | BLOCKED | Host/power interrupt during restore | Requires host with Docker + real backup media; not available in auditor environm |
-| 65 | 4 | BLOCKED | Concurrent writes during backup | Requires host with Docker + real backup media; not available in auditor environm |
-| 66 | 4 | BLOCKED | Retain prior snapshot until verified | Requires host with Docker + real backup media; not available in auditor environm |
-| 67 | 4 | BLOCKED | Post-restore integrity hashes | Requires host with Docker + real backup media; not available in auditor environm |
-| 68 | 4 | BLOCKED | Off-site backup | Requires host with Docker + real backup media; not available in auditor environm |
-| 69 | 4 | BLOCKED | Immutable/WORM retention | Requires host with Docker + real backup media; not available in auditor environm |
-| 70 | 4 | BLOCKED | Retention schedule | Requires host with Docker + real backup media; not available in auditor environm |
-| 71 | 4 | BLOCKED | Automated backup schedule+alerts | Requires host with Docker + real backup media; not available in auditor environm |
-| 72 | 4 | BLOCKED | WAL/PITR or equivalent | Requires host with Docker + real backup media; not available in auditor environm |
-| 73 | 4 | BLOCKED | PITR to point in time | Requires host with Docker + real backup media; not available in auditor environm |
-| 74 | 4 | BLOCKED | Separate encryption keys from data | Requires host with Docker + real backup media; not available in auditor environm |
-| 75 | 4 | BLOCKED | Key custody/escrow | Requires host with Docker + real backup media; not available in auditor environm |
-| 76 | 4 | BLOCKED | Key rotation keeps old archives | Requires host with Docker + real backup media; not available in auditor environm |
-| 77 | 4 | BLOCKED | Full recovery drill isolated env | Requires host with Docker + real backup media; not available in auditor environm |
-| 78 | 4 | BLOCKED | Measure RPO/RTO | Requires host with Docker + real backup media; not available in auditor environm |
-| 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environm |
-| 80 | 4 | BLOCKED | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environm |
-| 81 | 4 | BLOCKED | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environm |
-| 82 | 5 | BLOCKED | Clean machine install | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 83 | 5 | BLOCKED | install.sh to health on real host | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 85 | 5 | BLOCKED | Recreate app container keep files | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 86 | 5 | BLOCKED | Recreate DB container supported procedure | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 87 | 5 | BLOCKED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 88 | 5 | BLOCKED | Internal TLS cert chain | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 89 | 5 | BLOCKED | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 90 | 5 | BLOCKED | Health checks restart policies | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 91 | 5 | BLOCKED | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 92 | 5 | BLOCKED | Pooling + RLS + txn context | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 93 | 5 | BLOCKED | Resource limits log rotation | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 94 | 5 | BLOCKED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 95 | 5 | BLOCKED | Separate hosted vs buyer self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 96 | 5 | BLOCKED | Config validation before start | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 97 | 5 | BLOCKED | Image upgrade/rollback | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 98 | 5 | BLOCKED | Image digests pin to commit | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 99 | 5 | BLOCKED | Run after non-critical external outage | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
-| 100 | 5 | BLOCKED | Portability matrix between hosts | No Docker in auditor env; prior CI self-hosted success is historical evidence on |
+| 36 | 3 | CLOSED | Clean install empty DB | Fresh empty buyer DB installed in isolated Docker Compose project; install.sh HEALTH_GATE_PASS. PR #658 run 47308864779, Docker job 144958751515. |
+| 37 | 3 | CLOSED | Apply all migrations ledger | Full migration set applied successfully to two disposable PostgreSQL 18 databases (opscore_http_acceptance, opscore_matrix_test). PR #658 run 47308864779, PG job 144958751364. |
+| 38 | 3 | CLOSED | No migration numbering gaps | backend/scripts/migration-preflight.js passed: contiguous migration inventory, no duplicate numbers, no unreserved gaps. Run 47308864779 job 144958750973. |
+| 39 | 3 | PARTIAL | Mid-migration failure consistency | Runner contract tests passed for runner-owned transaction and migration-ledger commit ordering; no injected mid-migration PostgreSQL failure/rollback drill was executed. Run 47308864779 job 144958750973. |
+| 40 | 3 | PARTIAL | FK/composite/unique/check review | Live tenant composite-FK integrity gate passed on PostgreSQL 18; exhaustive review of every FK/unique/check constraint remains incomplete. Run 47308864779 job 144958751364. |
+| 41 | 3 | PARTIAL | Types/indexes/query plans | Live PostGIS scale benchmark verified 40k/250k/1M rows and GiST plan use; this does not qualify every schema type/index/query plan. Artifact 15828462453; run 47308864779. |
+| 42 | 3 | PARTIAL | Ownership after install/upgrade/restore | Clean install and database restore succeeded; migration/restore path intentionally does not certify object ownership/GRANT ACL restoration. Run 47308864779; restore evidence explicitly ownershipAndAclRestored=false. |
+| 43 | 3 | CLOSED | PG18 PostGIS real env | Real PostgreSQL 18 service with PostGIS 3.7, pgvector and pgcrypto; full live acceptance succeeded. Run 47308864779 job 144958751364. |
+| 44 | 3 | CLOSED | Migration 063 schema ownership | Migration 063 was included in successful clean-database migration application; its SQL contains explicit opscore_auth_definer schema/table/function ownership postconditions. Run 47308864779 job 144958751364. |
+| 45 | 3 | OPEN | Upgrade from prior versions | Fresh-database migration path proven; upgrade from previous released schema/version remains untested. |
+| 46 | 3 | PARTIAL | Rollback on migration failure | Transaction wrapper/ledger ordering contracts passed; no live injected migration error and restart/retry drill yet. Run 47308864779 job 144958750973. |
+| 47 | 3 | OPEN | Large data deadlocks | PostgreSQL 18 and 1M-row PostGIS scale execution proven; deadlock-specific concurrent migration/data stress and retry evidence not executed. |
+| 48 | 3 | PARTIAL | Backup restore preserves RLS/ACL | Logical restore drill matched RLS policies/catalog and row-content fingerprints; main restore path uses --no-owner/--no-acl and explicitly does not certify restored ownership/GRANT ACLs. Run 47308864779. |
+| 49 | 3 | PARTIAL | System ops respect tenant bounds | 67 source-derived API routes passed tenant A/B read/write and cross-tenant denial; complete inventory of all system/maintenance operations remains open. Artifact 15826918843. |
+| 50 | 4 | OPEN | Genspark d71b1235 backup patch review | Historical backup patch review is not resolved by this run; current PostgreSQL/Docker acceptance validates main-line behavior only. |
+| 51 | 4 | OPEN | Resolve #497 overlap | PR #497 remains closed without merge; overlap and missing capability reconciliation still required. |
+| 52 | 4 | CLOSED | Reject empty plaintext/ciphertext | CI encrypted-backup safety tests passed: empty/unreadable plaintext and zero-payload ciphertext are rejected; no ciphertext/plaintext residue is left. OpsCore CI run 47308864743, verify job 144958750779. |
+| 53 | 4 | PARTIAL | pg_dump success without valid file | Backup code rejects empty/non-regular dump and runs pg_restore --list; B2 restore succeeded, but no fault-injected pg_dump-success/invalid-file regression run was recorded. |
+| 54 | 4 | OPEN | Empty DB valid archive | Restore target emptiness is tested; an empty source database producing a valid archive has not been qualified. |
+| 55 | 4 | OPEN | Decrypt pre-change archive | No backward-compatibility restore test for a pre-change encrypted archive was run. |
+| 56 | 4 | PARTIAL | Wrong key/tamper/truncate/corrupt | CI AES-256-GCM tests cover wrong key, tampering, zero ciphertext and truncation; independent malformed-header/corrupt-format matrix is not exhaustive. Run 47308864743 verify job 144958750779. |
+| 57 | 4 | PARTIAL | No orphan temp files | Backup implementation removes work/temp files in finally and successful run completed; crash/kill fault-injection proving no orphan files is not tested. |
+| 58 | 4 | PARTIAL | 0600/0700 permissions | Implementation sets 0700 work/output directories and 0600 key/backup files; no full filesystem permission audit artifact was produced. |
+| 59 | 4 | OPEN | Encrypt DB+attachments unified snapshot | B2 object contains encrypted PostgreSQL dump only; attachment archive remains a separate local tar.gz and is not included in the same encrypted off-site snapshot. |
+| 60 | 4 | OPEN | Bind DB and attachment snapshot IDs | No single snapshot manifest/ID cryptographically binds the PostgreSQL dump and attachment archive. |
+| 61 | 4 | PARTIAL | Atomic restore protocol | Database restore stages into a separate database and retains prior database; the combined DB+attachment restore is not yet one atomic transaction. |
+| 62 | 4 | OPEN | Attachment swap failure rollback | No injected attachment swap failure/rollback test. |
+| 63 | 4 | PARTIAL | DB swap failure before attachments | Database staging and retained prior database are proven; explicit fault injection at DB swap boundary before attachment swap is not proven. |
+| 64 | 4 | OPEN | Host/power interrupt during restore | No host/power interruption recovery test. |
+| 65 | 4 | OPEN | Concurrent writes during backup | No concurrent-writer consistency test across database and attachment snapshot capture. |
+| 66 | 4 | PARTIAL | Retain prior snapshot until verified | Docker acceptance proves previous database retained until restored database passed health/data checks; equivalent retention/rollback guarantee for paired attachment snapshot is not fully proven. Run 47308864779. |
+| 67 | 4 | PARTIAL | Post-restore integrity hashes | B2 remote object readback SHA-256 matched encrypted local file; PostgreSQL restore content totals and logical-drill row fingerprints passed, but per-object attachment/post-restore integrity hashes for the combined snapshot are absent. |
+| 68 | 4 | CLOSED | Off-site backup | Current-main backup run 47300439314 uploaded AES-256-GCM PostgreSQL archive to Backblaze B2; remote readback/decrypt and isolated PG18 restore passed (139 tables, 9,750 rows, 79 migration records). Artifact 15824063936; source f924218. |
+| 69 | 4 | PARTIAL | Immutable/WORM retention | B2 Object Lock Governance retention verified for 35 days (until 2027-01-08); Governance mode can be bypassed by appropriately privileged credentials and is not Compliance mode. Run 47300439314. |
+| 70 | 4 | PARTIAL | Retention schedule | Workflow config applies 35-day object retention and daily 02:40 UTC schedule; this evidence run was manual dispatch, not a scheduled-cycle observation. |
+| 71 | 4 | PARTIAL | Automated backup schedule+alerts | Daily cron and autorun flag plus fail-fast jobs exist; this evidence is a manually authorized run and does not prove alert delivery or a completed scheduled-cycle notification. |
+| 72 | 4 | BLOCKED | WAL/PITR or equivalent | Production Neon PITR/continuous recovery remains constrained by current Neon plan and protected-branch capability; disposable logical restore is not PITR. |
+| 73 | 4 | BLOCKED | PITR to point in time | Production point-in-time restore was not run; the PITR job was skipped on PR #658 and remains dependent on Neon plan/owner authorization. |
+| 74 | 4 | PARTIAL | Separate encryption keys from data | AES-256-GCM key is injected as a protected production-backup environment secret, separate from B2 objects; key lifecycle/rotation/escrow custody is not proven. |
+| 75 | 4 | BLOCKED | Key custody/escrow | Independent key escrow/custodian process requires an owner-controlled external destination and access policy not present in this run. |
+| 76 | 4 | OPEN | Key rotation keeps old archives | Key rotation with continued decryptability of old archives has not been executed. |
+| 77 | 4 | CLOSED | Full recovery drill isolated env | Real full PostgreSQL custom-format backup was encrypted, read back from B2, decrypted, and restored into disposable PostgreSQL 18; 139 tables/9,750 rows/79 migration records and required extensions verified. Run 47300439314; artifact 15824063936. Scope excludes ACL/owner and attachments. |
+| 78 | 4 | OPEN | Measure RPO/RTO | RPO and RTO were explicitly NOT_CERTIFIED; no timed recovery objective measurement was produced. |
+| 79 | 4 | OPEN | Disk full/network/cert during backup | Disk-full, network interruption, certificate expiry, and backup-tool failure injection matrix not executed. |
+| 80 | 4 | PARTIAL | Restore app+business ops together | Self-hosted Docker restore brought application health back and restored file-volume sentinel; post-restore business transaction/closeout workflow was not replayed. |
+| 81 | 4 | CLOSED | Document restore evidence | Item-level evidence is recorded in docs/baseline/closure/evidence/S3_S4_S5_ACCEPTANCE_20261204.json and linked GitHub Actions artifacts/runs 47308864779 and 47300439314. |
+| 82 | 5 | CLOSED | Clean machine install | Clean Ubuntu GitHub-hosted runner built a unique Docker Compose project and completed clean install. Run 47308864779 job 144958751515; separate run 47308864548 also passed. |
+| 83 | 5 | CLOSED | install.sh to health on real host | install.sh executed against real Docker/PostgreSQL containers and passed health gate; restore/backup checks completed. Run 47308864779 job 144958751515. |
+| 84 | 5 | BLOCKED | Host reboot persistence | Host reboot persistence requires a buyer-controlled VM/physical host lifecycle test; ephemeral GitHub runner cannot reboot the host and then continue the same acceptance session. |
+| 85 | 5 | CLOSED | Recreate app container keep files | Named attachment volume sentinel survived docker compose up --force-recreate --no-deps app; subsequent attachment archive/restore recovered it. Run 47308864779 job 144958751515. |
+| 86 | 5 | OPEN | Recreate DB container supported procedure | DB container recreation/volume recovery procedure was not exercised; only app container recreation was performed. |
+| 87 | 5 | PARTIAL | Network isolation no public PG | Compose publishes PostgreSQL only on 127.0.0.1 and keeps application services on an internal bridge; external-host reachability scan/firewall proof is not attached. Run 47308864779. |
+| 88 | 5 | CLOSED | Internal TLS cert chain | Self-hosted migration and app DB connections ran with sslmode=verify-full and CA verification; clean Docker install/migrations/health passed. Compose binds PostgreSQL server cert/key and mounts CA to migrate/app. Run 47308864779 job 144958751515. |
+| 89 | 5 | OPEN | Disk full/DNS/network/DB down | Disk-full, DNS loss, network partition and database outage fault-injection not executed. |
+| 90 | 5 | PARTIAL | Health checks restart policies | DB/app healthchecks and restart policies are configured and health gate passed; restart-after-crash policy behavior was not fault-injected. |
+| 91 | 5 | OPEN | CPU/mem/disk/conn limits | CPU/memory/PID/connection cap enforcement and exhaustion measurements not evidenced. |
+| 92 | 5 | PARTIAL | Pooling + RLS + txn context | Live PostgreSQL 18 runtime role tests passed pool reuse, signed transaction context, RLS and cross-tenant rejection over 67 routes; no same test was executed inside buyer self-hosted Compose. Runs 47308864779. |
+| 93 | 5 | OPEN | Resource limits log rotation | Container log rotation/resource-limit behavior has not been exercised or recorded. |
+| 94 | 5 | CLOSED | No mandatory Neon/Vercel for self-hosted | Self-hosted Docker workflow has contents:read only, no Neon/Vercel secrets or service dependencies; clean install/health/backup/restore passed without those services. Workflow .github/workflows/self-hosted-local-acceptance.yml. |
+| 95 | 5 | PARTIAL | Separate hosted vs buyer self-hosted | Hosted and buyer self-hosted paths are separate (Neon/Vercel workflow vs Docker Compose); complete side-by-side buyer acceptance matrix is not yet evidenced. |
+| 96 | 5 | CLOSED | Config validation before start | install.sh validates required secrets, rejects placeholders/weak defaults, validates migration target/host/database confirmation and compose secret boundary before startup; clean install passed. Run 47308864779 job 144958751515. |
+| 97 | 5 | OPEN | Image upgrade/rollback | Image upgrade/rollback across two released image versions has not been executed. |
+| 98 | 5 | PARTIAL | Image digests pin to commit | Caddy image digest is pinned and application/database images are built from the tested checkout; complete immutable digest pinning and upgrade provenance for every service is not proven. |
+| 99 | 5 | OPEN | Run after non-critical external outage | No controlled run while a non-critical external provider was unavailable. |
+| 100 | 5 | BLOCKED | Portability matrix between hosts | Cross-host portability needs more than the single Ubuntu Docker host available in CI (e.g. buyer-supported OS/architecture/host matrix). |
 | 101 | 6 | OPEN | GIS permissions signed viewport |  |
 | 102 | 6 | OPEN | Cross-tenant map data denied |  |
 | 103 | 6 | OPEN | PostGIS indexes plans |  |
@@ -275,13 +277,11 @@
 | 241 | 14 | OPEN | Package received == tested package |  |
 | 242 | 14 | OPEN | Final independent review not CI-only |  |
 
+## Evidence sources
 
-## Next executable batches (order)
-
-1. Land single HMAC sensitive path (#575 or successor) after review.
-2. On Docker host: clean migrate 000–077, pool-poison suite, backup/restore fault injection.
-3. Rebase webhook family onto tip; admin DLQ RBAC tests.
-4. Buyer VPS self-hosted acceptance + off-site backup drill with measured RPO/RTO.
-5. Only then discuss AUTHORIZE / commercial attestation.
-
-**Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
+- Draft PR #658: https://github.com/mosamiryamany-hub/opscore-platform/pull/658
+- PostgreSQL 18 / Docker / item-level acceptance: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864779
+- Independent self-hosted Docker acceptance: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864548
+- OpsCore CI on the PR: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864743
+- Main encrypted B2 backup and isolated full PostgreSQL 18 restore: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47300439314
+- Detailed proof record: `docs/baseline/closure/evidence/S3_S4_S5_ACCEPTANCE_20261204.json`
