@@ -24,6 +24,7 @@ function apiVersion(source) {
 test('mobile app.json, package.json and src/api.js declare one identical version', () => {
   const versions = {
     'app.json': appJson.expo.version,
+    'ios.buildNumber': appJson.expo.ios?.buildNumber,
     'package.json': pkg.version,
     'src/api.js': apiVersion(apiSource)
   };
@@ -43,6 +44,8 @@ test('the source-level mobile verifier derives and cross-checks the current vers
   const verify = fs.readFileSync(path.join(mobile, 'scripts', 'verify-mobile.js'), 'utf8');
   assert.ok(verify.includes('cfg.expo.version===pkg.version'),
     'verify-mobile.js must compare app.json with package.json without pinning a release number');
+  assert.ok(verify.includes('cfg.expo.ios?.buildNumber===pkg.version'),
+    'verify-mobile.js must compare iOS CFBundleVersion with package.json');
   assert.ok(verify.includes('apiVersionMatch[1]===pkg.version'),
     'verify-mobile.js must compare the API contract version with package.json');
 });

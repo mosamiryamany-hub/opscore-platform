@@ -20,6 +20,7 @@ check('mobile safety API wired',api.includes('/api/v1/safety-checklists')&&api.i
 const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));check(`version ${pkg.version}`,typeof pkg.version==='string'&&/^\d+\.\d+\.\d+$/.test(pkg.version));
 check('mobile package is private and cannot be published accidentally',pkg.private===true);
 const cfg=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));check('app version matches package',cfg.expo.version===pkg.version);
+check('iOS build number matches package version',cfg.expo.ios?.buildNumber===pkg.version);
 const apiVersionMatch=api.match(/export const MOBILE_VERSION = '([^']+)';/);check('api.js MOBILE_VERSION matches package version (no drift)',!!apiVersionMatch&&apiVersionMatch[1]===pkg.version);check('field check-in contract documented',fs.existsSync(path.join(root,'docs/FIELD_CHECKIN_CONTRACT.md')));
 
 check('server-bound signoff API helpers wired',api.includes('/signoff-assurance/challenge')&&api.includes('/signoff-assurance/complete')&&app.includes('api.signoffChallenge')&&app.includes('api.signoffAssuranceComplete'));

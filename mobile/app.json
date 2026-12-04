@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.opscore.mobile",
+      "buildNumber": "0.1.17",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "OpsCore uses your location to support technician check-in and field operations.",
         "NSCameraUsageDescription": "OpsCore uses the camera to capture work-order evidence.",
