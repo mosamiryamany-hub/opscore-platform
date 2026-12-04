@@ -162,6 +162,9 @@ jobs:
           if ((v.high || 0) > 0 || (v.critical || 0) > 0) process.exit(1);
           NODE
 
+      - name: SBOM inventory squash-reproducibility regression tests
+        run: node --test scripts/test/sbom-release-gate.test.js
+
       - name: Generate deterministic SBOM
         run: node scripts/sbom-release-gate.js
 
