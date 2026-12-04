@@ -10,8 +10,8 @@
 | Status | Count |
 |--------|------:|
 | CLOSED | 17 |
-| PARTIAL | 48 |
-| OPEN | 161 |
+| PARTIAL | 49 |
+| OPEN | 160 |
 | BLOCKED | 16 |
 | **Total** | **242** |
 
@@ -95,7 +95,7 @@ Previously closed: #18 and #23.
 | 59 | 4 | OPEN | Encrypt DB+attachments unified snapshot | B2 object contains encrypted PostgreSQL dump only; attachment archive remains a separate local tar.gz and is not included in the same encrypted off-site snapshot. |
 | 60 | 4 | OPEN | Bind DB and attachment snapshot IDs | No single snapshot manifest/ID cryptographically binds the PostgreSQL dump and attachment archive. |
 | 61 | 4 | PARTIAL | Atomic restore protocol | Database restore stages into a separate database and retains prior database; the combined DB+attachment restore is not yet one atomic transaction. |
-| 62 | 4 | OPEN | Attachment swap failure rollback | No injected attachment swap failure/rollback test. |
+| 62 | 4 | PARTIAL | Attachment swap failure rollback | Corrupt paired tar.gz is rejected before backup/DB swap; Docker acceptance confirms live DB rows unchanged (run 47311960857/job 144969280280). Mid-extraction rollback remains unproven. |
 | 63 | 4 | PARTIAL | DB swap failure before attachments | Database staging and retained prior database are proven; explicit fault injection at DB swap boundary before attachment swap is not proven. |
 | 64 | 4 | OPEN | Host/power interrupt during restore | No host/power interruption recovery test. |
 | 65 | 4 | OPEN | Concurrent writes during backup | No concurrent-writer consistency test across database and attachment snapshot capture. |
