@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T22:08:22.182Z  
+**Generated (UTC):** 2026-12-04T22:10:30.119Z  
 **Main tip reviewed:** `594dd2a9db86372a9eb19324eedfe575e0224746`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -37,7 +37,7 @@
 
 | ID | Sec | Status | Title | Evidence |
 |----|----:|--------|-------|----------|
-| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=594dd2a9db86; 200 branches/195 unique heads; 14 tags; duplicate groups documented |
+| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=594dd2a9db86; 199 branches/195 unique heads; 14 tags; duplicate groups documented |
 | 2 | 1 | CLOSED | Review all open PRs for overlap | Current open PRs #667/#686 reviewed; #679/#682/#685 merged; superseded drafts closed |
 | 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
 | 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | 102/105 paths present; missing items are historical docs/test replaced by equivalent; branding merged as #682; main backup path is more hardened |
