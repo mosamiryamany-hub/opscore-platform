@@ -35,6 +35,7 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
+      # Lockfile resolution is committed only after clean install, tests, exports and native config validation.
       - name: Resolve exact Expo SDK 58 dependency graph
         working-directory: mobile
         run: |
