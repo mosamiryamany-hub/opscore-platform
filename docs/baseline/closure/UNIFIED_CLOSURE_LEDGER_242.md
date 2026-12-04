@@ -27,6 +27,7 @@
 
 - **#2** Review all open PRs for overlap — all four current open PRs reviewed; stale overlapping PRs #656/#657/#666/#677 closed without merge.
 - **#3** Deduplicate PR #575 vs #558 HMAC — #577 merged; exact merge commit is in current main history.
+- **#4** Review PR #497 vs encrypted backup — current main contains the functional files; buyer branding merged as #682; older backup code is superseded by more hardened main implementations.
 - **#5** Unify webhook PR family #545–#548 — #556 merged with signed-session DLQ replay, transactional audit and stable idempotency.
 - **#6** Review PRs #559/#562/#563/#567/#568/#522/#528 — all reviewed; merged replacements, duplicates, obsolete work and the unmerged locale-adoption gap are recorded.
 - **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
@@ -36,7 +37,7 @@
 
 | ID | Sec | Status | Title | Evidence |
 |----|----:|--------|-------|----------|
-| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=594dd2a9db86; 199 branches/195 unique heads; 14 tags; duplicate groups documented |
+| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=594dd2a9db86; 200 branches/195 unique heads; 14 tags; duplicate groups documented |
 | 2 | 1 | CLOSED | Review all open PRs for overlap | Current open PRs #667/#686 reviewed; #679/#682/#685 merged; superseded drafts closed |
 | 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
 | 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | 102/105 paths present; missing items are historical docs/test replaced by equivalent; branding merged as #682; main backup path is more hardened |
