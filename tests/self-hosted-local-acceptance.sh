@@ -132,6 +132,34 @@ done
 SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$SURVIVOR" = "sentinel-before-recreate" ] || { echo "attachment did not survive app container recreation (got: $SURVIVOR)" >&2; exit 1; }
 
+echo "[acceptance] database volume: recreate PostgreSQL container without deleting its volume"
+"${COMPOSE[@]}" up -d --force-recreate --no-deps db >/dev/null
+db_recreated_ready=0
+for _attempt in $(seq 1 60); do
+  if "${COMPOSE[@]}" exec -T db pg_isready -U postgres -d "$DB" >/dev/null 2>&1; then
+    db_recreated_ready=1; break
+  fi
+  sleep 2
+done
+[ "$db_recreated_ready" = "1" ] || { echo "recreated PostgreSQL container never became ready" >&2; exit 1; }
+
+echo "[acceptance] database volume: restart app against recreated PostgreSQL"
+"${COMPOSE[@]}" up -d --force-recreate --no-deps app >/dev/null
+app_after_db_recreate_healthy=0
+for _attempt in $(seq 1 60); do
+  if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then
+    app_after_db_recreate_healthy=1; break
+  fi
+  sleep 2
+done
+[ "$app_after_db_recreate_healthy" = "1" ] || { echo "app did not recover health after PostgreSQL container recreation" >&2; exit 1; }
+DB_SURVIVOR="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=1 AND marker='before-backup';")"
+[ "$DB_SURVIVOR" = "1" ] || { echo "database data did not survive PostgreSQL container recreation (count=$DB_SURVIVOR)" >&2; exit 1; }
+FILE_AFTER_DB_RECREATE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
+[ "$FILE_AFTER_DB_RECREATE" = "sentinel-before-recreate" ] || { echo "attachment volume did not survive PostgreSQL and app container recreation" >&2; exit 1; }
+
+echo "[acceptance] PASS: PostgreSQL named-volume data and app attachment volume survived container recreation"
+
 echo "[acceptance] attachment volume: file component is included in backup and restored"
 ./../install.sh --backup
 FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
