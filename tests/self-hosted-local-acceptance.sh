@@ -125,6 +125,50 @@ UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT co
 cp "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
 rm -f "${FILES_ARCHIVE}.valid"
 
+GOOD_FILES_ARCHIVE="$FILES_ARCHIVE.good"
+cp "$FILES_ARCHIVE" "$GOOD_FILES_ARCHIVE"
+
+echo "[acceptance] reject symlink attachment archive"
+mkdir -p "$TMP/link-files"
+ln -s /etc/passwd "$TMP/link-files/escape-link"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/link-files" --transform='s#escape-link#files/escape-link#' escape-link
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a symlink attachment entry" >&2; exit 1
+fi
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject hardlink attachment archive"
+mkdir -p "$TMP/hardlink-files"
+printf 'hardlink-target' > "$TMP/hardlink-files/target"
+ln "$TMP/hardlink-files/target" "$TMP/hardlink-files/hardlink"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/hardlink-files" --transform='s#^target$#files/target#' --transform='s#^hardlink$#files/hardlink#' target hardlink
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a hardlink attachment entry" >&2; exit 1
+fi
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject special-file attachment archive"
+mkdir -p "$TMP/special-files"
+mkfifo "$TMP/special-files/pipe"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/special-files" --transform='s#pipe#files/pipe#' pipe
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a FIFO attachment entry" >&2; exit 1
+fi
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject extraction-conflict archive before live mutation"
+mkdir -p "$TMP/conflict-files"
+printf 'parent-file' > "$TMP/conflict-files/payload"
+printf 'child-file' > "$TMP/conflict-files/payload2"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/conflict-files" --transform='s#^payload$#files/conflict#' --transform='s#^payload2$#files/conflict/child#' payload payload2
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted an attachment archive that cannot be safely extracted" >&2; exit 1
+fi
+UNCHANGED="$(\${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "staging extraction failure mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+rm -f "$GOOD_FILES_ARCHIVE"
+
 echo "[acceptance] restore verified archive and run post-restore health gate"
 if ! ./../install.sh --restore "$BACKUP" --yes; then
   echo "[acceptance] restore failed; migration and service diagnostics:" >&2
