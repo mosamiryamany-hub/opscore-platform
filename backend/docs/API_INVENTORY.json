@@ -1,5 +1,5 @@
 {
-  "routeCount": 358,
+  "routeCount": 359,
   "routePatternInventory": "source-derived.v3",
   "routes": [
     {
@@ -15,6 +15,13 @@
       "auth": "public",
       "scope": null,
       "sourceLine": 1070
+    },
+    {
+      "method": "GET",
+      "route": "/api/public/branding",
+      "auth": "public",
+      "scope": null,
+      "sourceLine": 1473
     },
     {
       "method": "DELETE",
@@ -2620,4 +2627,3 @@
     }
   ]
 }
-
