@@ -301,7 +301,7 @@ restore() {
       fail "app startup failed and coordinated rollback was incomplete; app remains stopped"
     fail "app startup failed; original database and attachments restored"
   fi
-  if ! health_gate; then
+  if ! health_gate --return-status; then
     rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
       fail "health gate failed and coordinated rollback was incomplete; app remains stopped"
     fail "HEALTH_GATE_FAILED: coordinated rollback restored previous database and attachments"
@@ -332,7 +332,8 @@ health_gate() {
     fi
     sleep 2
   done
-  return 1
+  if [ "${1:-}" = "--return-status" ]; then return 1; fi
+  fail "health gate did not pass within 120s — inspect: docker compose -f docker-compose.self-hosted.yml logs app"
 }
 
 case "${1:-install}" in
