@@ -24,3 +24,10 @@ test('self-hosted Docker acceptance does not require Neon, Vercel, or injected r
   assert.doesNotMatch(workflow, /\$\{\{\s*secrets\./);
   assert.doesNotMatch(workflow, /NEON_API_KEY|VERCEL_TOKEN|BACKBLAZE|B2_APPLICATION_KEY/);
 });
+
+test('PostgreSQL 18 acceptance executes a live injected migration failure rollback drill', () => {
+  const workflow = readWorkflow('.github/workflows/digital-twin-postgres-live.yml');
+  assert.match(workflow, /Inject a live migration failure and verify DDL plus ledger rollback/);
+  assert.match(workflow, /node scripts\/test-postgres-migration-rollback-live\.js/);
+  assert.ok(fs.existsSync(path.join(repoRoot, 'backend/scripts/test-postgres-migration-rollback-live.js')));
+});
