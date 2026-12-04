@@ -1,9 +1,9 @@
 {
   "main": "ad25889158151d43f9921782e2949705bde3bc42",
-  "generatedAt": "2026-12-04T21:46:10.235Z",
+  "generatedAt": "2026-12-04T21:50:39.061Z",
   "counts": {
-    "CLOSED": 6,
-    "PARTIAL": 24,
+    "CLOSED": 7,
+    "PARTIAL": 23,
     "OPEN": 145,
     "BLOCKED": 67,
     "total": 242
@@ -14,7 +14,7 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "main=ad25889158151d43f9921782e2949705bde3bc42; 194 branches/190 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
+      "evidence": "main=ad25889158151d43f9921782e2949705bde3bc42; 195 branches/191 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
       "evidenceNote": "Revalidated against main ad25889158151d43f9921782e2949705bde3bc42 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
@@ -22,7 +22,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "CLOSED",
-      "evidence": "All four current open PRs (#658/#667/#678/#681) reviewed; #679 merged on current main; superseded drafts #656/#657/#666 and stale audit #677/#680 closed without merge; #666 folded into #667, #656 guard merged as #679, #657 branding rebuilt as #678",
+      "evidence": "All four current open PRs (#658/#667/#681/#682) reviewed; #679 merged; #678 closed as stale-base duplicate of #682; #656/#657/#666/#677/#680 closed without merge; #666 folded into #667 and #656 guard merged as #679",
       "evidenceNote": "Revalidated against main ad25889158151d43f9921782e2949705bde3bc42 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
@@ -53,8 +53,8 @@
       "id": 6,
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
-      "status": "PARTIAL",
-      "evidence": "#656 lockfile guard rebuilt and merged as #679; #559 superseded by merged #650/#621; #562 merged; #563 duplicate/unmerged; #568/#522 re-applied by #626; #528 obsolete; #567 remains closed-unmerged and main locale manifest still marks 105 locales machine_draft/english_fallback with 0/105 production-qualified",
+      "status": "CLOSED",
+      "evidence": "Review complete: #656 lockfile guard merged as #679; #559 superseded by merged #650/#621; #562 merged; #563 duplicate/unmerged; #568/#522 superseded by #626; #528 obsolete; #567 closed-unmerged and its 101-locale official-adoption proposal remains a separate unmerged product gap",
       "evidenceNote": "Revalidated against main ad25889158151d43f9921782e2949705bde3bc42 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
