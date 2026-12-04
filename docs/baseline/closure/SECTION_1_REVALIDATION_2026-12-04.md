@@ -9,8 +9,8 @@
 
 | Status | Count |
 |---|---:|
-| CLOSED | 4 |
-| PARTIAL | 6 |
+| CLOSED | 5 |
+| PARTIAL | 5 |
 | OPEN | 2 |
 | **Total** | **12** |
 
@@ -21,11 +21,11 @@ The section is **not fully closed**. Items 9 and 12 remain open; items 1, 4, 6, 
 | ID | Status | Verified evidence and remaining limit |
 |---:|---|---|
 | 1 | PARTIAL | Current main is `ad25889158151d43f9921782e2949705bde3bc42`. GitHub returned 192 branches and 14 tags. The branch set has 188 unique head SHAs and four duplicate-head groups. All 14 tags point to ancestors of main; some tag names resolve to identical target commits. A complete per-branch purpose/PR/commit map and safe deletion review are not complete. |
-| 2 | CLOSED | All four current open PRs were reviewed: #658 (PostgreSQL 18/Docker acceptance harness), #667 (deep mobile experience/invitation signup), #678 (current-main buyer branding), and #681 (this ledger refresh). PR #679 (lockfile version guard) has merged to main as ad25889158151d43f9921782e2949705bde3bc42. Superseded stale PRs #656, #657, #666 and #677 were closed without merging. #666's invitation flow is represented in #667; #656's unique lockfile guard was transplanted and merged as #679; #657's branding work was rebuilt on current main as #678. |
+| 2 | CLOSED | All four current open PRs were reviewed: #658 (PostgreSQL 18/Docker acceptance harness), #667 (deep mobile experience/invitation signup), #681 (this ledger refresh), and #682 (current-main buyer branding). PR #679 (lockfile version guard) has merged to main as ad25889158151d43f9921782e2949705bde3bc42. PR #678 was closed as a stale-base attempt and superseded by #682. Superseded stale PRs #656, #657, #666, #677 and #680 were closed without merging. #666's invitation flow is represented in #667; #656's unique lockfile guard was transplanted and merged as #679; #657's branding work was rebuilt on current main as #682. |
 | 3 | CLOSED | PR #577 merged as `ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98`, confirmed as an ancestor of main. It supersedes the competing #575/#558 intent by publishing `OPSC_TENANT_CONTEXT_HMAC_KEY` as Vercel sensitive. This does not prove live key rotation. |
 | 4 | PARTIAL | PR #497 is closed without merge. PR #657's path comparison against its older `f924218` baseline identified buyer branding as the missing requirement. A current-main replacement is open as #678. Its first CI run exposed a route-inventory/evidence-binding regression; the route was redesigned as an additive field on existing `GET /api/health`, and the corrected run is pending. Backup code presence is not equivalent to external backup/recovery qualification. |
 | 5 | CLOSED | PR #556 merged as `51f049a31f739572fe7a6a44fefc79e4b7f2ec7c`, confirmed as an ancestor of main. Its patch includes the DLQ replay/health modules, signed-session authorization, transactional audit, stable idempotency and focused regression tests. |
-| 6 | PARTIAL | #656's lockfile drift guard is rebuilt and merged as #679. #559's release-key intent is superseded by merged #650 and #621; #562 merged; #563 is a duplicate unmerged branch; #568 and #522 were re-applied on current main through #626; #528 was explicitly obsolete. #567 remains closed-unmerged. Main's locale manifest has 105 selectable entries, machine-draft/fallback provenance and states 0/105 production-qualified, so official adoption is not established. |
+| 6 | PARTIAL | #656's lockfile drift guard is rebuilt and merged as #679. #559's release-key intent is superseded by merged #650 and #621; #562 merged; #563 is a duplicate unmerged branch; #568 and #522 were re-applied on current main through #626; #528 was explicitly obsolete. The review of #567 is closed; its official locale-adoption proposal remains unmerged and is recorded as a separate product gap. Main's locale manifest has 105 selectable entries, machine-draft/fallback provenance and states 0/105 production-qualified, so official adoption is not established. |
 | 7 | PARTIAL | `root-dependency-audit.json` records 14 root dependencies and zero reported vulnerabilities. The committed CycloneDX SBOM records 513 components, 15 distinct license expressions and two unclassified components. This is not a complete workspace-by-workspace usage graph or proof that every package/workflow is needed. |
 | 8 | PARTIAL | Node is pinned at 22.23.4 in `.nvmrc`, backend engine range and Docker base image. Compose uses PostgreSQL 18; the self-hosted image pins `postgis/postgis:18-3.7` by digest and installs pgvector. A complete buyer host/OS/runtime qualification matrix is still missing. |
 | 9 | OPEN | No package or workflow removals were performed. No candidate has a complete reference graph proving it unused. |
