@@ -12,7 +12,8 @@ test('public branding endpoint is GET-only and serves a fail-closed allowlisted 
   const at = serverSource.indexOf("url.pathname === '/api/public/branding'");
   assert.ok(at >= 0, 'GET /api/public/branding must be wired in server.js');
   const block = serverSource.slice(at, at + 1100);
-  assert.match(block, /req\.method !== 'GET'/);
+  assert.match(block, /req\.method === 'GET'/);
+  assert.match(block, /METHOD_NOT_ALLOWED/);
   assert.match(block, /loadBranding\(\)/);
   assert.match(block, /BRANDING_UNAVAILABLE/);
   assert.match(block, /cache-control.*public, max-age=60/);
