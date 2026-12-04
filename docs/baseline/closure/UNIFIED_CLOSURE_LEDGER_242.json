@@ -1,6 +1,6 @@
 {
   "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:08:22.182Z",
+  "generatedAt": "2026-12-04T22:10:30.119Z",
   "counts": {
     "CLOSED": 11,
     "PARTIAL": 21,
@@ -14,7 +14,7 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "main=594dd2a9db86372a9eb19324eedfe575e0224746; 199 branches/194 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
+      "evidence": "main=594dd2a9db86372a9eb19324eedfe575e0224746; 199 branches/195 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
       "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
