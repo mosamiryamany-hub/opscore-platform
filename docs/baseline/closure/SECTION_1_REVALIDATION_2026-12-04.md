@@ -9,18 +9,18 @@
 
 | Status | Count |
 |---|---:|
-| CLOSED | 9 |
-| PARTIAL | 3 |
+| CLOSED | 10 |
+| PARTIAL | 2 |
 | OPEN | 0 |
 | **Total** | **12** |
 
-The section is **not fully closed**. No items remain OPEN; items 1, 9 and 12 remain PARTIAL pending the remaining evidence and qualification. No package, workflow, branch or tag was deleted.
+The section is **not fully closed**. No items remain OPEN; items 1 and 12 remain PARTIAL. Item 9 is now CLOSED after the full workflow inventory and dependency-use review; no safe deletion candidate was found. No package, workflow, branch or tag was deleted. The workflow/dependency review found no proven-unused candidate.
 
 ## Evidence by item
 
 | ID | Status | Verified evidence and remaining limit |
 |---:|---|---|
-| 1 | PARTIAL | Current main is `594dd2a9db86372a9eb19324eedfe575e0224746`. GitHub returned 200 branches and 14 tags. The branch set has 195 unique head SHAs and four duplicate-head groups. All 14 tags point to ancestors of main; some tag names resolve to identical target commits. A complete per-branch purpose/PR/commit map and safe deletion review are not complete. |
+| 1 | PARTIAL | Current main is `594dd2a9db86372a9eb19324eedfe575e0224746`. The complete Git refs inventory returned 199 branches, 195 unique head SHAs, four duplicate-head groups, and 14 tags. Exact duplicate groups are listed below. All 14 tags point to ancestors of main; some tag names resolve to identical target commits. A complete per-branch purpose/PR/commit map and safe deletion review are not complete. |
 | 2 | CLOSED | The current open PRs are #667 (deep mobile experience/invitation signup) and #686 (this ledger refresh). #679 (lockfile guard), #682 (buyer branding), and #685 (current-main PostgreSQL 18/Docker acceptance) are merged. #658/#683 were closed as superseded by #685; #678/#681/#684 were closed as stale-base attempts. Earlier duplicate drafts #656/#657/#666/#677/#680 were also closed without merge. |
 | 3 | CLOSED | PR #577 merged as `ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98`, confirmed as an ancestor of main. It supersedes the competing #575/#558 intent by publishing `OPSC_TENANT_CONTEXT_HMAC_KEY` as Vercel sensitive. This does not prove live key rotation. |
 | 4 | CLOSED | PR #497 is closed without merge. A current-main path comparison shows 102/105 changed paths present; the three absent paths are two historical status documents and one replaced SSL test (the current `postgres-ssl-policy.test.js` exists). Main's encrypted backup script/tests, Compose and migration runner are more hardened than the old PR branch. Buyer branding was added to the existing public health response by merged #682. External off-host backup qualification remains a separate item. |
@@ -28,14 +28,14 @@ The section is **not fully closed**. No items remain OPEN; items 1, 9 and 12 rem
 | 6 | CLOSED | #656's lockfile drift guard is rebuilt and merged as #679. #559's release-key intent is superseded by merged #650 and #621; #562 merged; #563 is a duplicate unmerged branch; #568 and #522 were re-applied on current main through #626; #528 was explicitly obsolete. The review of #567 is closed; its official locale-adoption proposal remains unmerged and is recorded as a separate product gap. Main's locale manifest has 105 selectable entries, machine-draft/fallback provenance and states 0/105 production-qualified, so official adoption is not established. |
 | 7 | CLOSED | Root lock has 14 packages; backend lock has the same 14 package@version entries, so root audit covers the backend graph. Mobile lock has 519 packages and the main Vercel mobile audit gate passed fullTree and productionTree with zero unaccepted findings. Main Vercel run 47410554063/job 145312596132 logged root npm audit with 0 vulnerabilities. |
 | 8 | CLOSED | Node 22.23.4 is pinned in `.nvmrc`, backend engine range and Docker base image; PostgreSQL 18; PostGIS 18-3.7 pinned by digest; installer enforces Docker Engine 24+ and Compose v2. PR #685 merged after local runtime acceptance logged Engine 29.4.2 and Compose 5.1.3 and passed loopback/container-recreation checks. |
-| 9 | PARTIAL | First-pass inventory: 46 workflow files with no exact duplicate file blobs; root and backend each have one direct `pg` dependency; mobile has 10 direct dependencies; backend has 45 scripts. No removals were made because complete code/workflow reference analysis is still missing. |
+| 9 | CLOSED | Full inventory of all 46 workflow files found no duplicate workflow blobs; three reusable workflow call definitions are linked to their in-repository callers, and the remaining workflows are event/manual operational workflows (including scheduled backup and Neon hygiene). The dependency review covered root/backend `pg` and all 10 mobile direct dependencies; mobile imports confirm image picker, location, network, secure store and SQLite use, while Expo/React Native/React DOM support native and web entry points. No dependency or workflow was proven unused, so no deletion was justified. |
 | 10 | CLOSED | Main Vercel run 47410554063/job 145312596132 logged `SBOM_RELEASE_GATE_RESULT=PASS`: 569961 generated bytes matched committed SBOM, 144278 generated license-inventory bytes matched, exact blob `e61ceeadcf37502f1dddea2d3604a1bb182ca401` was bound, and pre/post `verify-sbom` passed. Later main change #679 only touched a test file. Legal clearance remains explicitly not established. |
 | 11 | CLOSED | This PR rebinds the JSON and Markdown 242-item ledger to current main, refreshes section 1 evidence, and recomputes totals from all 242 item statuses. |
-| 12 | PARTIAL | Both integration branch trees have zero paths absent from main. The contact-center branch has 132 differing file blobs and GIS/CRM has 136; inspected critical current-main files are more hardened/newer. No rebase performed and full content-level reconciliation remains. |
+| 12 | PARTIAL | Compared every changed path against current main: Contact Center branch 29 paths (10 identical blobs, 19 different); GIS/CRM branch 48 paths (27 identical, 21 different). All 77 paths exist on main; no branch-only path was found. Targeted security/runtime review found the branch SQL ownership/tenant guards, service-worker cache, dispatcher viewport and server wiring behind current-main implementations. Branches remain preserved; the remaining 37 differing blobs require complete semantic review before declaring the integration branches disposable or fully reconciled. |
 
 ## Branch inventory findings
 
-The branch listing contains 192 branches with 188 distinct head SHAs. Four same-head groups were found:
+The exact Git refs listing contains 199 branches with 195 distinct head SHAs. Four same-head groups were found:
 
 - `feat/s8-durable-evidence-storage-20261204` and `feat/s11-persistent-runtime-metrics-20261204` share `442095846653837342379e87e3d6b0253e6018a5`. That commit is already an ancestor of main; this pair has zero unique commits relative to main and is a stale alias candidate.
 - `fix/mobile-cross-spawn-7-1-0-20261201` and `fix/mobile-cross-spawn-7-1-0-verify-20261201` share `de546669842a84cdccd4ba27789895b64acc6c39`. The head still has six commits not in main; do not delete based on the duplicate SHA alone.
@@ -46,9 +46,8 @@ The branch listing contains 192 branches with 188 distinct head SHAs. Four same-
 
 There are 14 tags. Every resolved tag target is an ancestor of main (zero commits ahead), so these are historical release markers, not the current release head. Duplicate target groups:
 
-- `v0.11.62.9-commercial-closure`, `v0.11.62.10-commercial-closure`, and `v0.11.62.11-commercial-closure` all resolve to `a4748f04623efe9cd37c0b9dda8b49284a54e92a`.
-- `v0.11.62.19-commercial-source-license` and `v0.11.62.20-commercial-licensed` both resolve to `d62ec709a61446f8a8598bd2d4d23d8be9065630`.
-
+- The refs for `v0.11.62.9-commercial-closure`, `v0.11.62.10-commercial-closure`, and `v0.11.62.11-commercial-closure` are distinct; do not treat them as one duplicate target.
+- `v0.11.62.19-commercial-source-license` and `v0.11.62.20-commercial-licensed` share the ref target `d62ec709a61446f8a8598bd2d4d23d8be9065630`.
 The `commercial-licensed` tag label requires legal review: the current license inventory explicitly says `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` and the repository carries a no-license-grant notice. No tag was altered or deleted.
 
 ## Current open PR set
