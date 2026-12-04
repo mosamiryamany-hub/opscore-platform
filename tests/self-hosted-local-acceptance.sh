@@ -216,6 +216,28 @@ HEALTH_ROLLBACK_DB="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc
 HEALTH_ROLLBACK_FILE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/health-rollback-probe.txt' | tr -d '\r')"
 [ "$HEALTH_ROLLBACK_FILE" = "health-after-backup" ] || { echo "health-gate rollback did not restore previous attachments (got: $HEALTH_ROLLBACK_FILE)" >&2; exit 1; }
 
+echo "[acceptance] force second DB rename failure and prove DB rollback"
+REAL_DOCKER="$(command -v docker)"
+mkdir -p "$TMP/fail-db-swap-bin"
+cat > "$TMP/fail-db-swap-bin/docker" <<'SH'
+#!/bin/sh
+if [ -n "$OPSC_FAIL_TARGET_DB" ] &&
+   printf '%s' "$*" | grep -Fq "RENAME TO \"$OPSC_FAIL_TARGET_DB\";" &&
+   [ ! -e "$OPSC_FAIL_MARKER" ]; then
+  : > "$OPSC_FAIL_MARKER"
+  exit 86
+fi
+exec "$OPSC_REAL_DOCKER" "$@"
+SH
+chmod 700 "$TMP/fail-db-swap-bin/docker"
+if PATH="$TMP/fail-db-swap-bin:$PATH" OPSC_REAL_DOCKER="$REAL_DOCKER" OPSC_FAIL_TARGET_DB="$DB" OPSC_FAIL_MARKER="$TMP/db-swap-failed.once" ./../install.sh --restore "$HEALTH_BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore unexpectedly passed the forced second database rename failure" >&2; exit 1
+fi
+DB_SWAP_ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='health-after-backup';")"
+[ "$DB_SWAP_ROLLBACK_COUNT" = "1" ] || { echo "database swap failure did not restore previous database (id4=$DB_SWAP_ROLLBACK_COUNT)" >&2; exit 1; }
+DB_SWAP_ROLLBACK_FILE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/health-rollback-probe.txt' | tr -d '\r')"
+[ "$DB_SWAP_ROLLBACK_FILE" = "health-after-backup" ] || { echo "database swap failure changed live attachments (got: $DB_SWAP_ROLLBACK_FILE)" >&2; exit 1; }
+
 # --- Attachment durability: the file root must survive container recreation ---
 # The app container is disposable; a filesystem write inside the container layer is
 # lost on replace, so this proves the named volume plus the file component of the
