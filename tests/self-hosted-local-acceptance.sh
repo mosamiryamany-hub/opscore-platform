@@ -91,6 +91,40 @@ echo "[acceptance] mutate DB after backup"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "INSERT INTO public.local_acceptance_probe VALUES (2, 'after-backup');" >/dev/null
 
+
+echo "[acceptance] reject missing attachment archive before database mutation"
+FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
+MISSING_ARCHIVE="${FILES_ARCHIVE}.held"
+mv "$FILES_ARCHIVE" "$MISSING_ARCHIVE"
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a missing attachment archive" >&2; exit 1
+fi
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "missing-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+mv "$MISSING_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject corrupt attachment archive before database mutation"
+cp "$FILES_ARCHIVE" "${FILES_ARCHIVE}.valid"
+printf 'not-a-gzip-tar' > "$FILES_ARCHIVE"
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a corrupt attachment archive" >&2; exit 1
+fi
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "corrupt-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+mv "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject path-traversal attachment archive before database mutation"
+mkdir -p "$TMP/unsafe-files"
+printf 'unsafe' > "$TMP/unsafe-files/payload"
+tar -czf "$FILES_ARCHIVE" --transform='s#payload#files/../../escape#' -C "$TMP/unsafe-files" payload
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted an unsafe attachment archive" >&2; exit 1
+fi
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "unsafe-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+rm -f "$FILES_ARCHIVE"
+mv "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
+
 echo "[acceptance] restore verified archive and run post-restore health gate"
 if ! ./../install.sh --restore "$BACKUP" --yes; then
   echo "[acceptance] restore failed; migration and service diagnostics:" >&2
