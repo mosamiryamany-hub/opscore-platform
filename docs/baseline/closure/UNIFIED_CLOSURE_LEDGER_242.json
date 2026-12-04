@@ -1,6 +1,6 @@
 {
   "main": "ad25889158151d43f9921782e2949705bde3bc42",
-  "generatedAt": "2026-12-04T21:51:54.422Z",
+  "generatedAt": "2026-12-04T21:52:26.589Z",
   "counts": {
     "CLOSED": 8,
     "PARTIAL": 22,
@@ -38,7 +38,7 @@
       "section": 1,
       "title": "Review PR #497 vs encrypted backup",
       "status": "PARTIAL",
-      "evidence": "PR #497 closed unmerged; PR #657 comparison found buyer branding was the remaining missing requirement at its f924 baseline; current-main implementation is PR #678 and remains unmerged; off-host backup/recovery qualification is tracked separately",
+      "evidence": "PR #497 closed unmerged; current-main path comparison shows 99/105 paths present, with main's backup script/tests and migration/compose code more hardened than the older PR branch; buyer branding is rebuilt as PR #682 and awaits required checks; external backup/recovery qualification remains separate",
       "evidenceNote": "Revalidated against main ad25889158151d43f9921782e2949705bde3bc42 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
