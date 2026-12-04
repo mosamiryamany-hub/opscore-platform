@@ -68,7 +68,7 @@ jobs:
           const fs=require('node:fs');
           const c=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
           if(!String(c.icon||'').endsWith('assets/icon.png')) throw new Error('APP_ICON_NOT_CONFIGURED');
-          if(!String(c.android?.adaptiveIcon?.foregroundImage||'').endsWith('assets/adaptive-icon.png')) throw new Error('ANDROID_ADAPTIVE_ICON_NOT_CONFIGURED');
+          if(!String(c.android?.adaptiveIcon?.foregroundImage||'').endsWith('assets/icon.png')) throw new Error('ANDROID_ADAPTIVE_ICON_NOT_CONFIGURED');
           if(!c.ios?.infoPlist?.NSFaceIDUsageDescription) throw new Error('IOS_FACE_ID_USAGE_DESCRIPTION_MISSING');
           const p=c.plugins||[];
           if(!p.some(x=>Array.isArray(x)&&x[0]==='expo-camera')) throw new Error('CAMERA_PLUGIN_MISSING');
