@@ -67,7 +67,7 @@ test('branding client applies validated server branding without HTML injection',
   assert.equal(result.favicon.attributes.href, '/brand/logo.svg');
   assert.equal(result.selectors.get('[data-branding-logo]')[0].style.backgroundImage, 'url("/brand/logo.svg")');
   assert.equal(result.support.hidden, false);
-  assert.equal(result.support.href, 'mailto:help%40example.com');
+  assert.equal(result.support.href, 'mailto:help@example.com');
 });
 
 test('invalid branding payload and failed endpoint preserve static safe defaults', async () => {
