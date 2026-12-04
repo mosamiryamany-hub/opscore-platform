@@ -3,8 +3,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { repoRoot, deriveTimestampIso, canonicalJson } = require('./lib/sbom-determinism');
 
-const root = path.resolve(__dirname, '..');
+const root = repoRoot();
+const outDir = process.env.OPSC_SBOM_OUT_DIR ? path.resolve(process.env.OPSC_SBOM_OUT_DIR) : path.join(root, 'docs', 'sbom');
 const manifests = [
   { name: 'backend', dir: path.join(root, 'backend') },
   { name: 'mobile', dir: path.join(root, 'mobile') }
@@ -129,7 +131,7 @@ const bom = {
   serialNumber: serial,
   version: 1,
   metadata: {
-    timestamp: new Date().toISOString(),
+    timestamp: deriveTimestampIso(root),
     tools: [{ vendor: 'OpsCore', name: 'opscore-sbom-generator', version: '1.0.0' }],
     component: {
       type: 'application',
@@ -145,9 +147,9 @@ const bom = {
   dependencies: Array.from(dependencies.entries()).map(([ref, deps]) => ({ ref, dependsOn: deps })).sort((a,b) => a.ref.localeCompare(b.ref))
 };
 
-const out = path.join(root, 'docs', 'sbom', `opscore-v${bom.metadata.component.version}.cyclonedx.json`);
+const out = path.join(outDir, `opscore-v${bom.metadata.component.version}.cyclonedx.json`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify(bom, null, 2) + '\n');
+fs.writeFileSync(out, canonicalJson(bom));
 const summary = {
   schemaVersion: 'opscore.sbom.gate.v1',
   status: bom.components.length > 0 ? 'PASS' : 'FAIL',
@@ -156,8 +158,9 @@ const summary = {
   dependenciesWithEdges: bom.dependencies.length,
   sourceLockfiles: rootMetadata.map(x => x.lockfile),
   output: path.relative(root, out),
+  timestamp: bom.metadata.timestamp,
   note: 'Generated from committed npm package-lock.json files. This is an inventory/provenance input, not a vulnerability verdict.'
 };
-fs.writeFileSync(path.join(root, 'docs', 'sbom', 'SBOM_GENERATION_RESULT.json'), JSON.stringify(summary, null, 2) + '\n');
+fs.writeFileSync(path.join(outDir, 'SBOM_GENERATION_RESULT.json'), canonicalJson(summary));
 console.log(JSON.stringify(summary, null, 2));
 process.exitCode = summary.status === 'PASS' ? 0 : 1;
