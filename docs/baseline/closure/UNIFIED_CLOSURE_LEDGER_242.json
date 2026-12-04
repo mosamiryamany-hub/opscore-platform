@@ -1,9 +1,9 @@
 {
   "main": "ad25889158151d43f9921782e2949705bde3bc42",
-  "generatedAt": "2026-12-04T21:50:39.061Z",
+  "generatedAt": "2026-12-04T21:51:54.422Z",
   "counts": {
-    "CLOSED": 7,
-    "PARTIAL": 23,
+    "CLOSED": 8,
+    "PARTIAL": 22,
     "OPEN": 145,
     "BLOCKED": 67,
     "total": 242
@@ -85,8 +85,8 @@
       "id": 10,
       "section": 1,
       "title": "Regenerate inventories on final tip",
-      "status": "PARTIAL",
-      "evidence": "Current main SBOM has 513 components; license inventory binds to SBOM blob e61ceeadcf37502f1dddea2d3604a1bb182ca401 but status remains INVENTORY_ONLY_NOT_LEGAL_CLEARANCE with 2 unclassified; source anchor is 8046588, not the current main head",
+      "status": "CLOSED",
+      "evidence": "Main Vercel run 47410554063 job 145312596132 emitted SBOM_RELEASE_GATE_RESULT=PASS: regenerated SBOM bytes 569961 matched committed bytes; regenerated license inventory 144278 bytes matched; exact SBOM blob e61ceaadcf37502f1dddea2d3604a1bb182ca401 bound; verify-sbom pre/post passed. Dependency manifests/lockfiles have no later changes; #679 only changed a test. Legal clearance remains separate and is not claimed.",
       "evidenceNote": "Revalidated against main ad25889158151d43f9921782e2949705bde3bc42 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
