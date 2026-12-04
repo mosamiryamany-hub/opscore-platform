@@ -144,4 +144,25 @@ FILES_DUMP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | s
 RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$RESTORED" = "sentinel-before-recreate" ] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
 
+echo "[acceptance] corrupt attachment archive is rejected before the database swap"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (3, 'before-corrupt-restore');" >/dev/null
+./../install.sh --backup
+BROKEN_DUMP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+BROKEN_STAMP="$(basename "$BROKEN_DUMP" | sed -n 's/^opscore-\(.*\)\.dump$/\1/p')"
+BROKEN_FILES="backups/opscore-files-${BROKEN_STAMP}.tar.gz"
+[ -n "$BROKEN_STAMP" ] && [ -s "$BROKEN_FILES" ] || { echo "test backup pair missing" >&2; exit 1; }
+printf 'not-a-gzip-tar-archive' > "$BROKEN_FILES"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (4, 'after-corrupt-backup');" >/dev/null
+if ./../install.sh --restore "$BROKEN_DUMP" --yes > "$TMP/restore-corrupt-attachments.log" 2>&1; then
+  echo "restore unexpectedly accepted a corrupt attachment archive" >&2
+  exit 1
+fi
+grep -q 'ATTACHMENT_ARCHIVE_INVALID' "$TMP/restore-corrupt-attachments.log" \
+  || { cat "$TMP/restore-corrupt-attachments.log" >&2; echo "restore failed for an unexpected reason" >&2; exit 1; }
+UNCHANGED="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id IN (3,4);")"
+[ "$UNCHANGED" = "2" ] || { echo "corrupt attachment archive changed the live database (count=$UNCHANGED)" >&2; exit 1; }
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
