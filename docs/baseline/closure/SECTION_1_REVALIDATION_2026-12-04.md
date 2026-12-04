@@ -14,13 +14,13 @@
 | OPEN | 0 |
 | **Total** | **12** |
 
-The section is **not fully closed**. No items remain OPEN; items 1, 7, 8, 9 and 12 remain PARTIAL pending the remaining evidence and qualification. No package, workflow, branch or tag was deleted.
+The section is **not fully closed**. No items remain OPEN; items 1, 9 and 12 remain PARTIAL pending the remaining evidence and qualification. No package, workflow, branch or tag was deleted.
 
 ## Evidence by item
 
 | ID | Status | Verified evidence and remaining limit |
 |---:|---|---|
-| 1 | PARTIAL | Current main is `594dd2a9db86372a9eb19324eedfe575e0224746`. GitHub returned 197 branches and 14 tags. The branch set has 193 unique head SHAs and four duplicate-head groups. All 14 tags point to ancestors of main; some tag names resolve to identical target commits. A complete per-branch purpose/PR/commit map and safe deletion review are not complete. |
+| 1 | PARTIAL | Current main is `594dd2a9db86372a9eb19324eedfe575e0224746`. GitHub returned 200 branches and 14 tags. The branch set has 195 unique head SHAs and four duplicate-head groups. All 14 tags point to ancestors of main; some tag names resolve to identical target commits. A complete per-branch purpose/PR/commit map and safe deletion review are not complete. |
 | 2 | CLOSED | The current open PRs are #667 (deep mobile experience/invitation signup) and #686 (this ledger refresh). #679 (lockfile guard), #682 (buyer branding), and #685 (current-main PostgreSQL 18/Docker acceptance) are merged. #658/#683 were closed as superseded by #685; #678/#681/#684 were closed as stale-base attempts. Earlier duplicate drafts #656/#657/#666/#677/#680 were also closed without merge. |
 | 3 | CLOSED | PR #577 merged as `ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98`, confirmed as an ancestor of main. It supersedes the competing #575/#558 intent by publishing `OPSC_TENANT_CONTEXT_HMAC_KEY` as Vercel sensitive. This does not prove live key rotation. |
 | 4 | CLOSED | PR #497 is closed without merge. A current-main path comparison shows 102/105 changed paths present; the three absent paths are two historical status documents and one replaced SSL test (the current `postgres-ssl-policy.test.js` exists). Main's encrypted backup script/tests, Compose and migration runner are more hardened than the old PR branch. Buyer branding was added to the existing public health response by merged #682. External off-host backup qualification remains a separate item. |
@@ -53,14 +53,12 @@ The `commercial-licensed` tag label requires legal review: the current license i
 
 ## Current open PR set
 
-- #658 — isolated PostgreSQL 18 and self-hosted Docker acceptance harness; unique and not mergeable yet.
-- #667 — deep mobile experience and invitation signup; unique and not merged.
-- #678 — buyer branding rebuilt on current main; corrected implementation is awaiting required CI checks.
-- #679 — lockfile version-drift test rebuilt on current main; OpsCore CI `verify` passed, Vercel/PostgreSQL checks are still running.
+- #667 — deep mobile experience and invitation signup; unique draft, not merged.
+- #686 — this current-main evidence-ledger refresh; required checks pending.
 
 ## Explicitly not done
 
 - No direct commit to main.
-- No merge of #658, #667, #678 or #679.
+- No merge of #667 or #686 (both remain open).
 - No deletion of branches or tags.
 - No claim of legal clearance, buyer-host qualification, external backup recovery, or complete dependency minimization.
