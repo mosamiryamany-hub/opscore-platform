@@ -28,7 +28,7 @@ export default function BiometricUnlock({onUnlock,onUsePassword}) {
     <TouchableOpacity disabled={busy} onPress={unlock} style={S.button} accessibilityRole="button">
       {busy?<ActivityIndicator color="#04101C"/>:<><Text style={S.buttonText}>{methodLabel}</Text><Text style={S.arrow}>↗</Text></>}
     </TouchableOpacity>
-    <TouchableOpacity disabled={busy} onPress={onUsePassword} style={S.secondary} accessibilityRole="button}><Text style={S.secondaryText}>Use email and password instead</Text></TouchableOpacity>
+    <TouchableOpacity disabled={busy} onPress={onUsePassword} style={S.secondary} accessibilityRole="button"><Text style={S.secondaryText}>Use email and password instead</Text></TouchableOpacity>
     <Text style={S.foot}>Biometric keys are protected by the operating system secure store. Changing enrolled biometrics requires signing in again.</Text>
   </View></View>;
 }

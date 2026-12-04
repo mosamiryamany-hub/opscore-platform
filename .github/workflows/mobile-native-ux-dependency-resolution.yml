@@ -45,6 +45,14 @@ jobs:
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm ci --ignore-scripts
           node -e "const p=require('./package.json');const l=require('./package-lock.json');for(const n of ['expo','expo-camera','expo-local-authentication','expo-secure-store','react-native']){const v=l.packages['node_modules/'+n]?.version;console.log('MOBILE_DEPENDENCY',n,p.dependencies[n],v);if(!v)process.exitCode=1;}"
+          git diff --check
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build(mobile): lock resolved SDK 58 camera and biometric dependencies"
+            git push origin HEAD:feat/mobile-biometric-qr-command-ux-20261204
+          fi
 
       - name: Run mobile source, auth, QR and release verification
         working-directory: mobile
