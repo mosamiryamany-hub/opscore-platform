@@ -1029,10 +1029,79 @@ jobs:
           console.log('FULL_DATA_PITR_EVIDENCE=PASS schema=v2 tables=' + evidence.contentIntegrity.tableCountCompared);
           NODE
 
+      - name: Install pinned Cosign for release package verification
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Sign and verify the exact source package with Sigstore
+        id: sigstore_attestation
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
+        env:
+          RELEASE_ARCHIVE: ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip
+          SIGNATURE_BUNDLE: ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
+          EXPECTED_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/vercel-deploy.yml@${{ github.ref }}
+          EXPECTED_OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          test -s "$RELEASE_ARCHIVE"
+          cosign sign-blob --yes "$RELEASE_ARCHIVE" --bundle "$SIGNATURE_BUNDLE"
+          test -s "$SIGNATURE_BUNDLE"
+
+          cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
+
+          tampered="$RUNNER_TEMP/opscore-source.tampered.zip"
+          cp "$RELEASE_ARCHIVE" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo "TAMPERED_ARCHIVE_ACCEPTED"
+            exit 1
+          fi
+
+          if cosign verify-blob "$RELEASE_ARCHIVE" \
+            --bundle "$SIGNATURE_BUNDLE" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo "UNTRUSTED_SIGNER_ACCEPTED"
+            exit 1
+          fi
+
+          bundle_sha="$(sha256sum "$SIGNATURE_BUNDLE" | awk '{print $1}')"
+          [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          echo "verified=true" >> "$GITHUB_OUTPUT"
+          echo "bundle_sha256=$bundle_sha" >> "$GITHUB_OUTPUT"
+          echo "certificate_identity=$EXPECTED_IDENTITY" >> "$GITHUB_OUTPUT"
+          echo "oidc_issuer=$EXPECTED_OIDC_ISSUER" >> "$GITHUB_OUTPUT"
+          echo "COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS"
+          echo "TAMPERED_ARCHIVE_REJECTION=PASS"
+          echo "WRONG_SIGNER_REJECTION=PASS"
+
+      - name: Preserve exact-run Sigstore bundle evidence
+        if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' && steps.sigstore_attestation.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-vercel-source-signature-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip
+            ${{ runner.temp }}/opscore-source-${{ github.sha }}.zip.sigstore.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Materialize signed package attestation for embed
         if: ${{ github.event.inputs.run_mode == 'AUTHORIZE_PRODUCTION_RELEASE' }}
         env:
           OPSC_RELEASE_PACKAGE_SHA256: ${{ steps.package_fp.outputs.sha }}
+          OPSC_RELEASE_SIGSTORE_VERIFIED: ${{ steps.sigstore_attestation.outputs.verified }}
+          OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256: ${{ steps.sigstore_attestation.outputs.bundle_sha256 }}
+          OPSC_RELEASE_SIGSTORE_CERTIFICATE_IDENTITY: ${{ steps.sigstore_attestation.outputs.certificate_identity }}
+          OPSC_RELEASE_SIGSTORE_OIDC_ISSUER: ${{ steps.sigstore_attestation.outputs.oidc_issuer }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
@@ -1049,18 +1118,50 @@ jobs:
           if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error('ARCHIVE_ATTESTATION_PACKAGE_SHA_INVALID');
           const keyMaterial = String(process.env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '').trim();
           if (!keyMaterial) throw new Error('ARCHIVE_ATTESTATION_KEY_MISSING');
-          const payload = ['opscore.release-archive-attestation.v1', commit, pipelineId, sha256].join('|');
+          const expectedCertificateIdentity = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/.github/workflows/vercel-deploy.yml@refs/heads/main';
+          const expectedOidcIssuer = 'https://token.actions.githubusercontent.com';
+          const sigstoreBundleSha256 = String(process.env.OPSC_RELEASE_SIGSTORE_BUNDLE_SHA256 || '').trim().toLowerCase();
+          const sigstoreCertificateIdentity = String(process.env.OPSC_RELEASE_SIGSTORE_CERTIFICATE_IDENTITY || '').trim();
+          const sigstoreOidcIssuer = String(process.env.OPSC_RELEASE_SIGSTORE_OIDC_ISSUER || '').trim();
+          const signatureVerified = process.env.OPSC_RELEASE_SIGSTORE_VERIFIED === 'true' &&
+            /^[a-f0-9]{64}$/.test(sigstoreBundleSha256) &&
+            sigstoreCertificateIdentity === expectedCertificateIdentity &&
+            sigstoreOidcIssuer === expectedOidcIssuer;
+          if (!signatureVerified) throw new Error('ARCHIVE_COSIGN_VERIFICATION_NOT_PASS');
+          const signatureVerificationStatus = signatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED';
+          const signatureVerificationMethod = signatureVerified ? 'COSIGN_VERIFY_BLOB' : '';
+          const signatureVerificationBundleSha256 = signatureVerified ? sigstoreBundleSha256 : '';
+          const signatureCertificateIdentity = signatureVerified ? sigstoreCertificateIdentity : '';
+          const signatureOidcIssuer = signatureVerified ? sigstoreOidcIssuer : '';
+          const payload = [
+            'opscore.release-archive-attestation.v2',
+            commit,
+            pipelineId,
+            sha256,
+            signatureVerified ? 'true' : 'false',
+            signatureVerificationStatus,
+            signatureVerificationMethod,
+            signatureVerificationBundleSha256,
+            signatureCertificateIdentity,
+            signatureOidcIssuer
+          ].join('|');
           const signature = crypto.createHmac('sha256', keyMaterial).update(payload).digest('hex');
           const evidence = {
-            schemaVersion: 'opscore.release-archive-attestation.v1',
+            schemaVersion: 'opscore.release-archive-attestation.v2',
             status: 'PASS',
             sourceCommit: commit,
             pipelineId: Number(pipelineId),
             sha256,
             signatureAlgorithm: 'HMAC-SHA256',
             signature,
+            signatureVerified,
+            signatureVerificationStatus,
+            signatureVerificationMethod,
+            signatureBundleSha256: signatureVerificationBundleSha256 || null,
+            signatureCertificateIdentity: signatureCertificateIdentity || null,
+            signatureOidcIssuer: signatureOidcIssuer || null,
             attestedAt: new Date().toISOString(),
-            note: 'Package SHA-256 bound to source commit and pipeline with HMAC-SHA256 generated by the authorized GitHub production-environment runner. The deployed runtime independently recomputes and verifies the signature against the bound commit, pipeline, archive digest, and the same key. This is release-identity attestation, not a marketplace code-signing certificate.'
+            note: 'The source archive SHA-256 is bound to commit and pipeline by HMAC. signatureVerified is true only when this same authorized GitHub Actions run successfully signed and ran cosign verify-blob against the exact archive using the pinned vercel-deploy workflow identity and GitHub Actions OIDC issuer. The runtime independently verifies the HMAC over that result and its bundle digest; the detached bundle is retained as a same-run workflow artifact for independent inspection. This does not claim runtime re-verification of the Sigstore transparency proof or marketplace code-signing.'
           };
           const out = JSON.stringify(evidence, null, 2) + '\n';
           for (const rel of [
@@ -1549,3 +1650,99 @@ jobs:
           if [ -f "$snapshot" ]; then rm -f "$snapshot"; fi
           echo "PRODUCTION_ENV_BASELINE_SNAPSHOT_DISCARDED"
 
+
+  release-sigstore-pr-acceptance:
+    name: keyless-Cosign-PR-signature-acceptance
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Cosign for non-production OIDC acceptance
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+      - name: Sign and verify exact PR commit archive with GitHub OIDC
+        shell: bash
+        env:
+          EXPECTED_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/vercel-deploy.yml@${{ github.ref }}
+          EXPECTED_OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.zip"
+          bundle="$RUNNER_TEMP/opscore-pr-source-$GITHUB_SHA.sigstore.json"
+          git archive --format=zip --output="$archive" "$GITHUB_SHA"
+          test -s "$archive"
+
+          cosign sign-blob --yes "$archive" --bundle "$bundle"
+          test -s "$bundle"
+          cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"
+
+          tampered="$RUNNER_TEMP/opscore-pr-source-tampered.zip"
+          cp "$archive" "$tampered"
+          printf 'tamper-probe' >> "$tampered"
+          if cosign verify-blob "$tampered" \
+            --bundle "$bundle" \
+            --certificate-identity "$EXPECTED_IDENTITY" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_TAMPERED_ARCHIVE_ACCEPTED'
+            exit 1
+          fi
+
+          if cosign verify-blob "$archive" \
+            --bundle "$bundle" \
+            --certificate-identity "https://github.com/untrusted/repository/.github/workflows/vercel-deploy.yml@refs/heads/main" \
+            --certificate-oidc-issuer "$EXPECTED_OIDC_ISSUER"; then
+            echo 'PR_UNTRUSTED_SIGNER_ACCEPTED'
+            exit 1
+          fi
+
+          bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"
+          archive_sha="$(sha256sum "$archive" | awk '{print $1}')"
+          [[ "$bundle_sha" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$archive_sha" =~ ^[a-f0-9]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/opscore-pr-sigstore-evidence"
+          cp "$archive" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.zip"
+          cp "$bundle" "$RUNNER_TEMP/opscore-pr-sigstore-evidence/source.sigstore.json"
+          node - "$RUNNER_TEMP/opscore-pr-sigstore-evidence/result.json" "$bundle_sha" "$EXPECTED_IDENTITY" "$EXPECTED_OIDC_ISSUER" "$archive_sha" <<'NODE'
+          const fs = require('node:fs');
+          const [output, bundleSha256, certificateIdentity, oidcIssuer, archiveSha256] = process.argv.slice(2);
+          const report = {
+            schemaVersion: 'opscore.release-pr-cosign-acceptance.v1',
+            status: 'PASS',
+            mode: 'NON_PRODUCTION_PR_ONLY',
+            signatureVerificationMethod: 'COSIGN_VERIFY_BLOB',
+            signatureVerificationStatus: 'PASS_CI_VERIFIED',
+            sourceCommit: process.env.GITHUB_SHA,
+            pipelineId: Number(process.env.GITHUB_RUN_ID),
+            archiveFile: 'source.zip',
+            archiveSha256,
+            bundleFile: 'source.sigstore.json',
+            bundleSha256,
+            certificateIdentity,
+            oidcIssuer,
+            tamperedArchiveRejected: true,
+            untrustedSignerRejected: true,
+            productionReleasePerformed: false
+          };
+          fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+          NODE
+          echo 'PR_COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS'
+          echo 'PR_COSIGN_TAMPER_REJECTION=PASS'
+          echo 'PR_COSIGN_UNTRUSTED_SIGNER_REJECTION=PASS'
+      - name: Preserve non-production PR Sigstore evidence
+        if: ${{ success() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-pr-cosign-acceptance-${{ github.run_id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/opscore-pr-sigstore-evidence/
+          if-no-files-found: error
+          retention-days: 14

@@ -563,7 +563,7 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
       hmacVerificationStatus: 'NOT_VERIFIED',
       signatureVerified: false,
       signatureVerificationStatus: 'NOT_VERIFIED',
-      signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+      signatureVerificationReason: 'EVIDENCE_MISSING_OR_INVALID',
       reason: 'EVIDENCE_MISSING_OR_INVALID'
     };
   }
@@ -573,9 +573,22 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
   const packageSha = String(env.OPSC_RELEASE_PACKAGE_SHA256 || '').trim().toLowerCase();
   const keyMaterial = String(env.OPSC_RELEASE_PACKAGE_ATTESTATION_KEY || '').trim();
   const signature = String(evidence.signature || '').trim().toLowerCase();
+  const schemaV1 = evidence.schemaVersion === 'opscore.release-archive-attestation.v1';
+  const schemaV2 = evidence.schemaVersion === 'opscore.release-archive-attestation.v2';
+
+  const sigstore = {
+    verified: evidence.signatureVerified === true,
+    status: String(evidence.signatureVerificationStatus || ''),
+    method: String(evidence.signatureVerificationMethod || ''),
+    bundleSha256: String(evidence.signatureBundleSha256 || '').trim().toLowerCase(),
+    certificateIdentity: String(evidence.signatureCertificateIdentity || '').trim(),
+    oidcIssuer: String(evidence.signatureOidcIssuer || '').trim()
+  };
+  const expectedCertificateIdentity = 'https://github.com/mosamiryamany-hub/opscore-platform/.github/workflows/vercel-deploy.yml@refs/heads/main';
+  const expectedOidcIssuer = 'https://token.actions.githubusercontent.com';
 
   const metadataBound = Boolean(
-    evidence.schemaVersion === 'opscore.release-archive-attestation.v1' &&
+    (schemaV1 || schemaV2) &&
     evidence.status === 'PASS' &&
     evidence.signatureAlgorithm === 'HMAC-SHA256' &&
     expectedCommit &&
@@ -595,16 +608,38 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
     hmacVerificationStatus: 'NOT_VERIFIED',
     signatureVerified: false,
     signatureVerificationStatus: 'NOT_VERIFIED',
-    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    signatureVerificationReason: 'ATTESTATION_METADATA_OR_KEY_INVALID',
     reason: 'ATTESTATION_METADATA_OR_KEY_INVALID'
   };
 
-  const payload = [
-    'opscore.release-archive-attestation.v1',
-    expectedCommit,
-    expectedPipelineId,
-    packageSha
-  ].join('|');
+  let payload;
+  if (schemaV1) {
+    // Backward compatibility: v1 binds only HMAC archive metadata. It cannot
+    // claim detached Sigstore verification.
+    payload = [
+      'opscore.release-archive-attestation.v1',
+      expectedCommit,
+      expectedPipelineId,
+      packageSha
+    ].join('|');
+  } else {
+    // The HMAC covers the CI-produced Cosign verification receipt as well as
+    // the archive identity. A client-supplied boolean cannot upgrade this
+    // receipt because every field is included in the MAC input.
+    payload = [
+      'opscore.release-archive-attestation.v2',
+      expectedCommit,
+      expectedPipelineId,
+      packageSha,
+      sigstore.verified ? 'true' : 'false',
+      sigstore.status,
+      sigstore.method,
+      sigstore.bundleSha256,
+      sigstore.certificateIdentity,
+      sigstore.oidcIssuer
+    ].join('|');
+  }
+
   const expectedSignature = crypto.createHmac('sha256', keyMaterial).update(payload).digest();
   const actualSignature = Buffer.from(signature, 'hex');
   const hmacVerified = actualSignature.length === expectedSignature.length &&
@@ -616,21 +651,38 @@ function readReleaseArchiveAttestation(filePath = embeddedEvidencePath('RELEASE_
     hmacVerificationStatus: 'NOT_VERIFIED',
     signatureVerified: false,
     signatureVerificationStatus: 'NOT_VERIFIED',
-    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    signatureVerificationReason: 'HMAC_SIGNATURE_INVALID',
     reason: 'HMAC_SIGNATURE_INVALID'
   };
+
+  const signatureVerified = Boolean(
+    schemaV2 &&
+    sigstore.verified &&
+    sigstore.status === 'PASS_CI_VERIFIED' &&
+    sigstore.method === 'COSIGN_VERIFY_BLOB' &&
+    HASH_RE.test(sigstore.bundleSha256) &&
+    sigstore.certificateIdentity === expectedCertificateIdentity &&
+    sigstore.oidcIssuer === expectedOidcIssuer
+  );
 
   return {
     status: 'PASS',
     attestationVerified: true,
     hmacVerified: true,
     hmacVerificationStatus: 'PASS',
-    // This HMAC proves the archive-attestation metadata and its archive digest.
-    // Detached Sigstore verification is a separate operation and is not
-    // implemented by this runtime, so it must never be reported as verified.
-    signatureVerified: false,
-    signatureVerificationStatus: 'NOT_VERIFIED',
-    signatureVerificationReason: 'DETACHED_SIGSTORE_VERIFICATION_NOT_IMPLEMENTED',
+    signatureVerified,
+    signatureVerificationStatus: signatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED',
+    signatureVerificationReason: signatureVerified
+      ? null
+      : schemaV1
+        ? 'LEGACY_HMAC_ONLY_NO_COSIGN_RECEIPT'
+        : sigstore.verified
+          ? 'COSIGN_VERIFICATION_RECEIPT_INVALID'
+          : 'COSIGN_VERIFICATION_NOT_ASSERTED',
+    signatureVerificationMethod: signatureVerified ? sigstore.method : null,
+    signatureBundleSha256: signatureVerified ? sigstore.bundleSha256 : null,
+    signatureCertificateIdentity: signatureVerified ? sigstore.certificateIdentity : null,
+    signatureOidcIssuer: signatureVerified ? sigstore.oidcIssuer : null,
     sourceCommit: expectedCommit,
     pipelineId: Number(expectedPipelineId),
     sha256: packageSha,
@@ -890,6 +942,13 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     && signedTenantRouteCoverage.status === 'PASS'
     && acceptanceVerified
     && productionEvidenceDeploymentBinding.status === 'PASS';
+  const archiveAttestation = readReleaseArchiveAttestation(undefined, proofEnv);
+  const archiveAttestationVerified = archiveAttestation.status === 'PASS'
+    && archiveAttestation.attestationVerified === true
+    && archiveAttestation.hmacVerified === true;
+  const archiveSignatureVerified = archiveAttestationVerified
+    && archiveAttestation.signatureVerified === true;
+
   const releaseVerified = Boolean(
     identity && identity.deploymentSource === 'github-actions-cli' && identity.packageSha256 &&
     identity.packageCommit === sourceCommit &&
@@ -903,18 +962,24 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     isolationCertified &&
     productionEvidenceDeploymentBinding.status === 'PASS' &&
     nativePitr.status === 'PASS' &&
-    apiRouteAcceptance.status === 'PASS_PRODUCTION_FUNCTIONAL_SCOPE'
+    apiRouteAcceptance.status === 'PASS_PRODUCTION_FUNCTIONAL_SCOPE' &&
+    archiveAttestationVerified &&
+    archiveSignatureVerified
   );
 
   const sessionGate = sessionIsolation.status === 'PASS' ? 'PASS_PRODUCTION_PROBE_SCOPE' : (acceptanceVerified ? 'PASS_TEST_SCOPE' : 'NOT_VERIFIED');
   const recoveryGate = recoveryPoint.status === 'PASS' ? 'PASS_PRODUCTION_FULL_DATA_RECOVERY_SCOPE' : (acceptanceVerified ? 'PASS_TEST_SCOPE' : 'NOT_VERIFIED');
-  const archiveAttestation = readReleaseArchiveAttestation(undefined, proofEnv);
   const pitrGate = nativePitr.status === 'PASS'
     ? 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE'
     : 'NOT_VERIFIED';
   const noteParts = [
     'Release evidence is bound to the source commit reported by the running Vercel deployment.'
   ];
+  if (archiveAttestationVerified && archiveSignatureVerified) {
+    noteParts.push('The exact source archive HMAC attestation and same-run Cosign detached-signature verification receipt passed; the HMAC binds the Cosign result, bundle digest, expected workflow identity, and GitHub Actions OIDC issuer.');
+  } else {
+    noteParts.push('Release archive signing is NOT_VERIFIED: production release proof remains blocked until the exact source archive has a valid HMAC attestation and a same-run Cosign verify-blob receipt bound to the approved workflow identity and OIDC issuer.');
+  }
   if (sessionIsolation.status === 'PASS') {
     noteParts.push('Production session probe scope passed for explicit dual-tenant asset creation, reads, event writes, cross-tenant denial, and cleanup. This does not replace the 67-route signed-session coverage gate.');
   } else {
@@ -987,7 +1052,9 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
       neonPointInTimeRecovery: pitrGate,
       productionIsolationCertification: isolationCertified ? 'CERTIFIED' : 'NOT_CERTIFIED',
       productionEvidenceDeploymentBinding: productionEvidenceDeploymentBinding.status,
-      postgresHttpAcceptance: postgresHttpAcceptance.status
+      postgresHttpAcceptance: postgresHttpAcceptance.status,
+      releaseArchiveAttestation: archiveAttestationVerified ? 'PASS' : 'NOT_VERIFIED',
+      releaseArchiveSignature: archiveSignatureVerified ? 'PASS_CI_VERIFIED' : 'NOT_VERIFIED'
     },
     productionEvidenceDeploymentBinding,
     productionIsolationCertificationScope: 'BEHAVIORAL_PRODUCTION_DEPLOYMENT_EVIDENCE_BOUND_TO_EXACT_PROBE_DEPLOYMENT_ID',
@@ -1023,27 +1090,37 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
   };
 };
 
-function hasVerifiedProductionRelease(env = process.env, identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath = embeddedEvidencePath('API_ROUTE_ACCEPTANCE_RESULT.json'), signedTenantRouteCoveragePath) {
-  const identity = readEmbeddedBuildIdentity(identityPath);
-  if (!identity) return false;
-  const proof = createPublicReleaseProof(env, () => new Date(), identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath, signedTenantRouteCoveragePath);
+function isVerifiedProductionReleaseProof(proof) {
+  if (!proof || typeof proof !== 'object') return false;
   return proof.status === 'PASS' &&
-    proof.ci.status === 'PASS' &&
-    proof.packageFingerprint.status === 'PUBLISHED' &&
-    proof.deployment.status === 'identified' &&
+    proof.ci?.status === 'PASS' &&
+    proof.packageFingerprint?.status === 'PUBLISHED' &&
+    proof.deployment?.status === 'identified' &&
     proof.deployment.environment === 'production' &&
     proof.deployment.ref === 'main' &&
     proof.sourceCommitIdentitySource === 'github-actions-cli-assertion' &&
-    proof.postgresHttpAcceptance.status === 'PASS' &&
-    proof.productionAcceptance.status === 'PASS' &&
-    ['PASS_TEST_SCOPE', 'PASS_PRODUCTION_PROBE_SCOPE'].includes(proof.gates.productionSessionTenantBoundary) &&
+    proof.postgresHttpAcceptance?.status === 'PASS' &&
+    proof.productionAcceptance?.status === 'PASS' &&
+    ['PASS_TEST_SCOPE', 'PASS_PRODUCTION_PROBE_SCOPE'].includes(proof.gates?.productionSessionTenantBoundary) &&
     proof.gates.productionRecoveryBundle === 'PASS_PRODUCTION_FULL_DATA_RECOVERY_SCOPE' &&
     proof.gates.signedTenantSessionRouteCoverage === 'PASS_PRODUCTION_ROUTE_SCOPE' &&
     proof.gates.productionIsolationCertification === 'CERTIFIED' &&
     proof.gates.productionEvidenceDeploymentBinding === 'PASS' &&
     proof.gates.tenantRouteSecurityCoverage === 'PASS_TEST_SCOPE' &&
     proof.gates.functionalApiRouteAcceptance === 'PASS_PRODUCTION_FUNCTIONAL_SCOPE' &&
-    proof.gates.neonPointInTimeRecovery === 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE';
+    proof.gates.neonPointInTimeRecovery === 'PASS_PRODUCTION_FULL_DATA_PITR_SCOPE' &&
+    proof.gates.releaseArchiveAttestation === 'PASS' &&
+    proof.gates.releaseArchiveSignature === 'PASS_CI_VERIFIED' &&
+    proof.releaseArchiveAttestation?.attestationVerified === true &&
+    proof.releaseArchiveAttestation?.hmacVerified === true &&
+    proof.releaseArchiveAttestation?.signatureVerified === true;
+}
+
+function hasVerifiedProductionRelease(env = process.env, identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath = embeddedEvidencePath('API_ROUTE_ACCEPTANCE_RESULT.json'), signedTenantRouteCoveragePath) {
+  const identity = readEmbeddedBuildIdentity(identityPath);
+  if (!identity) return false;
+  const proof = createPublicReleaseProof(env, () => new Date(), identityPath, productionAcceptanceEvidencePath, postgresHttpAcceptancePath, apiRouteAcceptancePath, signedTenantRouteCoveragePath);
+  return isVerifiedProductionReleaseProof(proof);
 }
 
 function readCurrentApiRouteAcceptance(env = process.env, filePath = embeddedEvidencePath('API_ROUTE_ACCEPTANCE_RESULT.json'), now = () => new Date()) {
@@ -1199,4 +1276,4 @@ function readCurrentApiRouteAcceptance(env = process.env, filePath = embeddedEvi
     reason: productionMatch ? null : routeValidation.reason || 'PRODUCTION_FULL_FUNCTIONAL_SCOPE_NOT_PROVEN'
   };
 }
-module.exports = { createPublicReleaseProof, hasVerifiedProductionRelease, readEmbeddedBuildIdentity, readProductionAcceptanceEvidence, readProductionSessionIsolationEvidence, readProductionRecoveryPointEvidence, readProductionNativePitrEvidence, readReleaseArchiveAttestation, readProductionSignedTenantRouteCoverageEvidence, readCurrentApiRouteAcceptance };
+module.exports = { createPublicReleaseProof, hasVerifiedProductionRelease, isVerifiedProductionReleaseProof, readEmbeddedBuildIdentity, readProductionAcceptanceEvidence, readProductionSessionIsolationEvidence, readProductionRecoveryPointEvidence, readProductionNativePitrEvidence, readReleaseArchiveAttestation, readProductionSignedTenantRouteCoverageEvidence, readCurrentApiRouteAcceptance };
