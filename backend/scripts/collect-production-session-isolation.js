@@ -109,7 +109,7 @@ async function httpJson(base, method, pathname, { token, body } = {}) {
     },
     redirect: 'manual',
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(15000)
+    signal: AbortSignal.timeout(30000)
   });
   const raw = await response.text();
   let data = null;
@@ -124,6 +124,15 @@ async function httpJson(base, method, pathname, { token, body } = {}) {
 }
 function isIsolationDenial(status) {
   return status === 403 || status === 404;
+}
+function safeHttpErrorCode(response) {
+  try {
+    const code = response && response.data && response.data.error && response.data.error.code;
+    if (code == null || code === '') return null;
+    return String(code).slice(0, 120);
+  } catch (_) {
+    return null;
+  }
 }
 function requireWorkOrderId(value) {
   const id = String(value || '');
