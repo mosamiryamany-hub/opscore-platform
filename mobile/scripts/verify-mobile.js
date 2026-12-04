@@ -35,7 +35,7 @@ check('sync replay is held while auth or forbidden gate is set',syncSource.inclu
 check('auth gate clears only after same user and organization are verified',dbSource.includes('LOCAL_SYNC_AUTH_GATE_REQUIRES_VERIFIED_IDENTITY')&&app.includes('m?.user?.id')&&app.includes('m?.organization?.id')&&app.includes('clearSyncAuthRequired'));
 check('forbidden gate needs explicit operator retry and does not revoke login',dbSource.includes('LOCAL_SYNC_FORBIDDEN_GATE_REQUIRES_EXPLICIT_RETRY')&&app.includes('clearSyncForbidden(undefined,true)')&&app.includes('markSyncForbidden'));
 check('all API 401s trigger centralized app session expiry handling',authExpiredApi.includes('notifyAuthExpired()')&&fs.readFileSync(path.join(root,'src/auth.js'),'utf8').includes('setAuthExpiredHandler'));
-check('login replay handles 403 as signed-in paused Sync Center and preserves queue',app.includes("setAuth(a);setMe({user:a.user,organization:a.organization,role:a.role})")&&app.includes("markSyncForbidden('ACCESS_FORBIDDEN',scope);setScreen('sync')")&&app.includes('The queue was preserved and replay is paused.'));
+check('login replay handles 403 as signed-in paused Sync Center and preserves queue',app.includes('setAuth(a);')&&app.includes('setMe({user:a.user,organization:a.organization,role:a.role})')&&app.includes("markSyncForbidden('ACCESS_FORBIDDEN',scope);setScreen('sync')")&&app.includes('The queue was preserved and replay is paused.'));
 check('Sync Center reads server conflicts and displays only safe conflict metadata',app.includes("api.syncConflicts('open')")&&app.includes('conflict.error_code')&&app.includes('conflict.client_event_id')&&!app.includes('conflict.payload'));
 check('Sync Center conflict actions require explicit operator choices and respect server retry prohibition',app.includes("api.resolveSyncConflict(conflict.id")&&app.includes("resolveConflict(conflict,'acknowledge')")&&app.includes("confirmConflictRetry(conflict)")&&app.includes("SYNC_IDEMPOTENCY_CONFLICT"));
 check('Sync Center does not claim to merge local and server conflict payloads',app.includes('No payload merge is performed by this action.')&&app.includes('local and server versions'));
@@ -80,11 +80,11 @@ check('server origin is loaded from SecureStore before authenticated startup',
   authRestoreIndex > serverOriginLoadIndex);
 const serverConfigSource = fs.readFileSync(path.join(root,'src/server-config.js'),'utf8');
 const syncScopeSource = fs.readFileSync(path.join(root,'src/sync-scope.js'),'utf8');
-check('authenticated server switching requires sign-out',serverConfigSource.includes('assertServerOriginChangeAllowed')&&serverConfigSource.includes('SERVER_CHANGE_REQUIRES_SIGN_OUT')&&api.includes('assertServerOriginChangeAllowed(currentOrigin, origin, Boolean(authenticated?.token))'));
+check('authenticated server switching requires sign-out',serverConfigSource.includes('assertServerOriginChangeAllowed')&&serverConfigSource.includes('SERVER_CHANGE_REQUIRES_SIGN_OUT')&&api.includes('assertServerOriginChangeAllowed(currentOrigin, origin, authenticated)')&&api.includes('const authenticated = await hasStoredAuth()'));
 check('offline sync scope binds server origin and tenant identity',syncScopeSource.includes('serverOrigin: origin')&&syncScopeSource.includes('userId: user')&&syncScopeSource.includes('organizationId: organization')&&app.includes('createServerScopedSyncScope(apiBase(),a.userId,a.organizationId)'));
 check('other-server offline work remains preserved and blocks false all-synced claim',dbSource.includes('export async function getOtherSyncScopeCounts(')&&dbSource.includes('scope <> ?')&&app.includes('Offline work saved under another server or account')&&app.includes('&&!legacyTotal&&'));
 check('QR/deep-link server invite is validated and persisted',app.includes('Linking.getInitialURL()')&&app.includes("Linking.addEventListener('url'")&&app.includes('setServerBaseUrl(raw)'));
-check('login exposes validated server URL configuration',app.includes('Server URL أو رابط QR opscore://server/...')&&app.includes('Boolean(serverError)'));
+check('login exposes validated server URL configuration',fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('SERVER HTTPS ORIGIN')&&fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('Scan organization QR')&&fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('WORK EMAIL')&&fs.readFileSync(path.join(root,'src/components/LoginGate.js'),'utf8').includes('PASSWORD'));
 
 
 
