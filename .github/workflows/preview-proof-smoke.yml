@@ -11,6 +11,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    environment: preview-acceptance
     timeout-minutes: 15
     steps:
       - name: Setup Vercel CLI

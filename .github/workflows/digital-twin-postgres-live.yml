@@ -579,6 +579,7 @@ jobs:
     name: Production Neon PITR historical branch probe (read-only)
     if: (github.event_name == 'pull_request' && (github.head_ref == 'fix/vercel-evidence-postgres-storage-2026-11-19' || github.head_ref == 'test/twin-browser-rtl-responsive-20261127' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: live-rls
+    environment: production-neon
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     # PITR is a required candidate evidence gate on manual main dispatch.

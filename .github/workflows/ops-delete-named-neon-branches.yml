@@ -25,6 +25,7 @@ jobs:
   delete:
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'DELETE_TWO_VALUELESS_NEON_BRANCHES' }}
     runs-on: ubuntu-24.04
+    environment: admin-cleanup
     timeout-minutes: 10
     steps:
       - name: Preflight and delete exactly two explicitly named ephemeral branches

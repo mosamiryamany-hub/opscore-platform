@@ -6,6 +6,7 @@ permissions:
 jobs:
   enable:
     runs-on: ubuntu-latest
+    environment: preview-acceptance
     steps:
       - name: Set OPSC_TENANT_CONTEXT_PROOF_ENABLED on Preview only
         env:

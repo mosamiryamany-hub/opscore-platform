@@ -23,6 +23,7 @@ jobs:
   set-hold:
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'I_AUTHORIZE_PRODUCTION_HOLD_CHANGE' }}
     runs-on: ubuntu-24.04
+    environment: admin-cleanup
     timeout-minutes: 10
     steps:
       - name: Validate the exact Vercel Production target

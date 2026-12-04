@@ -31,6 +31,7 @@ concurrency:
 jobs:
   rehearse:
     runs-on: ubuntu-24.04
+    environment: production-neon
     outputs:
       pending: ${{ steps.dry.outputs.pending }}
       snapshot_id: ${{ steps.snap.outputs.snapshot_id }}
@@ -171,6 +172,7 @@ jobs:
   apply-and-enable:
     needs: [rehearse]
     runs-on: ubuntu-24.04
+    environment: production-neon
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -44,6 +44,7 @@ jobs:
   recovery-point:
     if: github.event.inputs.confirm_production_probe == 'I_AUTHORIZE_PRODUCTION_EVIDENCE_PROBES'
     runs-on: ubuntu-24.04
+    environment: production-neon
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,6 +86,7 @@ jobs:
     needs: recovery-point
     if: needs.recovery-point.result == 'success' && github.event.inputs.confirm_production_probe == 'I_AUTHORIZE_PRODUCTION_EVIDENCE_PROBES'
     runs-on: ubuntu-24.04
+    environment: production-neon
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
