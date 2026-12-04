@@ -51,7 +51,7 @@ jobs:
             test/postgres-rls-static-hardening.test.js \
             test/postgres-runtime-policy-grants.test.js \
             test/postgres-tenant-composite-fk.test.js \
-            test/stage2-force-rls-migration-contract.test.js
+            test/stage2-force-rls-migration-contract.test.js \
             test/signed-tenant-context-search-path.test.js \
             test/s3-s5-acceptance-workflow-contract.test.js
 
