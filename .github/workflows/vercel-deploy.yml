@@ -115,6 +115,11 @@ jobs:
       (github.event_name == 'pull_request' && github.base_ref == 'main') ||
       ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main')
     uses: ./.github/workflows/digital-twin-postgres-live.yml
+    with:
+      # Production-proof runs read br-proud-salad-bcshhdap. Keep PR-only
+      # validation on the disposable default branch; bind main runs to the
+      # exact acceptance branch so migrations and release evidence agree.
+      preview_branch: ${{ github.event_name == 'pull_request' && 'br-muddy-pine-bbrexgxx' || 'br-proud-salad-bcshhdap' }}
     secrets: inherit
 
   # Keep the existing branch-protected check name, but require both real source
