@@ -8,27 +8,47 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'web', 'branding.js'), 'utf8');
 
-function harness(response) {
-  const nodes = new Map();
-  const textNodes = ['[data-branding-platform]', '[data-branding-tagline]', '[data-branding-welcome]', '[data-branding-footer]'];
-  for (const selector of textNodes) {
-    nodes.set(selector, [{ textContent: '', style: { backgroundImage: '' }, classList: { add() {} }, setAttribute() {}, removeAttribute() {} }]);
-  }
-  const theme = { setAttribute(name, value) { this[name] = value; } };
-  const support = { hidden: true, setAttribute(name, value) { this[name] = value; }, removeAttribute(name) { delete this[name]; } };
+function element() {
+  return {
+    textContent: '',
+    style: { backgroundImage: '' },
+    classList: { add(name) { this[name] = true; } },
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; if (name === 'href') this.href = value; },
+    removeAttribute(name) { delete this.attributes[name]; delete this[name]; },
+    hidden: true
+  };
+}
+
+function harness(response, page = 'portal') {
+  const selectors = new Map();
+  for (const selector of [
+    '[data-branding-platform]', '[data-branding-tagline]',
+    '[data-branding-welcome]', '[data-branding-footer]', '[data-branding-logo]'
+  ]) selectors.set(selector, [element()]);
+  const theme = element();
+  const favicon = element();
+  const support = element();
   const document = {
     title: 'OpsCore — Command Fabric',
-    body: { dataset: { brandingPage: 'portal' } },
-    documentElement: { style: { setProperty(name, value) { this[name] = value; } } },
-    querySelectorAll(selector) { return nodes.get(selector) || (selector === '[data-branding-logo]' ? nodes.get('[data-branding-platform]') : []); },
-    querySelector(selector) { return selector === 'meta[name="theme-color"]' ? theme : selector === '[data-branding-support]' ? support : null; }
+    body: { dataset: { brandingPage: page } },
+    documentElement: { style: { values: {}, setProperty(name, value) { this.values[name] = value; } } },
+    querySelectorAll(selector) { return selectors.get(selector) || []; },
+    querySelector(selector) {
+      if (selector === 'meta[name="theme-color"]') return theme;
+      if (selector === '[data-branding-favicon]') return favicon;
+      if (selector === '[data-branding-support]') return support;
+      return null;
+    }
   };
   const window = { fetch: async () => response };
   vm.runInNewContext(source, { window, document, URL, encodeURIComponent });
-  return window.OpsCoreBrandingReady.then(applied => ({ applied, nodes, document, theme, support }));
+  return window.OpsCoreBrandingReady.then(applied => ({
+    applied, selectors, document, theme, favicon, support
+  }));
 }
 
-test('branding client applies validated server branding using textContent and same-origin assets', async () => {
+test('branding client applies validated server branding without HTML injection', async () => {
   const result = await harness({
     ok: true,
     json: async () => ({
@@ -39,17 +59,19 @@ test('branding client applies validated server branding using textContent and sa
     })
   });
   assert.equal(result.applied, true);
-  assert.equal(result.nodes.get('[data-branding-platform]')[0].textContent, 'Buyer Ops');
-  assert.equal(result.nodes.get('[data-branding-tagline]')[0].textContent, 'Connected operations');
+  assert.equal(result.selectors.get('[data-branding-platform]')[0].textContent, 'Buyer Ops');
+  assert.equal(result.selectors.get('[data-branding-tagline]')[0].textContent, 'Connected operations');
   assert.equal(result.document.title, 'Buyer Ops Customer Portal');
-  assert.equal(result.document.documentElement.style['--cy'], '#12AB34');
-  assert.equal(result.theme.content, '#12AB34');
+  assert.equal(result.document.documentElement.style.values['--cy'], '#12AB34');
+  assert.equal(result.theme.attributes.content, '#12AB34');
+  assert.equal(result.favicon.attributes.href, '/brand/logo.svg');
+  assert.equal(result.selectors.get('[data-branding-logo]')[0].style.backgroundImage, 'url("/brand/logo.svg")');
   assert.equal(result.support.hidden, false);
   assert.equal(result.support.href, 'mailto:help%40example.com');
 });
 
-test('invalid branding payload fails closed without applying values', async () => {
-  const result = await harness({
+test('invalid branding payload and failed endpoint preserve static safe defaults', async () => {
+  const invalid = await harness({
     ok: true,
     json: async () => ({
       schemaVersion: 'opscore.branding.v1', platformName: '<img src=x onerror=alert(1)>',
@@ -57,6 +79,10 @@ test('invalid branding payload fails closed without applying values', async () =
       supportEmail: '', supportUrl: '', welcomeText: ''
     })
   });
-  assert.equal(result.applied, false);
-  assert.equal(result.nodes.get('[data-branding-platform]')[0].textContent, '');
+  assert.equal(invalid.applied, false);
+  assert.equal(invalid.selectors.get('[data-branding-platform]')[0].textContent, '');
+
+  const unavailable = await harness({ ok: false, status: 503, json: async () => ({}) }, 'index');
+  assert.equal(unavailable.applied, false);
+  assert.equal(unavailable.document.title, 'OpsCore — Command Fabric');
 });
