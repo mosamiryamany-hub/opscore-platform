@@ -36,6 +36,7 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
 
       # Lockfile resolution is committed only after clean install, tests, exports and native config validation.
+      # Preflight now validates the dedicated LoginGate instead of the command shell.
       - name: Resolve exact Expo SDK 58 dependency graph
         working-directory: mobile
         run: |

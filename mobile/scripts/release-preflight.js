@@ -12,6 +12,7 @@ const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).exp
 const eas = JSON.parse(fs.readFileSync(path.join(root, 'eas.json'), 'utf8'));
 const api = fs.readFileSync(path.join(root, 'src', 'api.js'), 'utf8');
 const appSource = fs.readFileSync(path.join(root, 'App.js'), 'utf8');
+const loginSource = fs.readFileSync(path.join(root, 'src', 'components', 'LoginGate.js'), 'utf8');
 const serverConfig = fs.readFileSync(path.join(root, 'src', 'server-config.js'), 'utf8');
 const expectedPermissions = ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA'];
 const blockedPermissions = [
@@ -30,15 +31,15 @@ try { derivedVersionCode = androidVersionCodeFor(pkg.version); } catch {}
 // Verify the actual user-facing and startup paths, not merely imported helper names.
 // Device acceptance remains a separate gate; these checks establish source wiring only.
 const hasServerOriginField =
-  /placeholder=["']Server URL/.test(appSource) &&
-  /onChangeText=\{updateServer\}/.test(appSource) &&
-  /const updateServer=async value=>[\s\S]*?setServerBaseUrl\(value\)/.test(appSource);
+  /SERVER HTTPS ORIGIN/.test(loginSource) &&
+  /onChangeText=\{setServerUrl\}/.test(loginSource) &&
+  /setServerBaseUrl\(serverUrl\.trim\(\)\)/.test(loginSource);
 const hasInviteDeepLinkBootstrap =
   /Linking\.getInitialURL\(\)\.then\(handleServerLink\)/.test(appSource) &&
   /Linking\.addEventListener\(['"]url['"],event=>handleServerLink\(event\?\.url\)\)/.test(appSource);
 const hasPersistedOriginBootstrap =
-  /loadServerBaseUrl\(\)\.then\(setServerUrl\)/.test(appSource) &&
-  /await loadServerBaseUrl\(\)/.test(appSource);
+  /await loadServerBaseUrl\(\)/.test(appSource) &&
+  /loadServerBaseUrl\(\)\.then\(setServerUrl\)/.test(loginSource);
 const hasServerConfigUi = hasServerOriginField && hasInviteDeepLinkBootstrap && hasPersistedOriginBootstrap;
 
 const apiVersion = [...api.matchAll(/export const MOBILE_VERSION\s*=\s*['"]([^'"]+)['"]/g)];
