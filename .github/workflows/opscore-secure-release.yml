@@ -163,10 +163,8 @@ jobs:
           NODE
 
       - name: Generate deterministic SBOM
-        run: node scripts/generate-sbom.js
+        run: node scripts/sbom-release-gate.js
 
-      - name: Verify SBOM against manifests and lockfiles
-        run: node scripts/verify-sbom.js
 
       - name: Audit backend dependencies
         working-directory: backend

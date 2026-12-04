@@ -4,8 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
+const { repoRoot, deriveTimestampIso, committedBlobSha, workingTreeBlobSha } = require('./lib/sbom-determinism');
 
-const root = path.resolve(__dirname, '..');
+const root = repoRoot();
 function readJson(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }
 function purl(name, version) { return `pkg:npm/${name.split('/').map(encodeURIComponent).join('/')}@${encodeURIComponent(version)}`; }
 const pkgFiles = [path.join(root,'backend','package.json'), path.join(root,'mobile','package.json')];
@@ -36,6 +37,19 @@ const lockDigest = crypto.createHash('sha256').update(lockFiles.map(f=>fs.readFi
 const serial = `urn:uuid:${lockDigest.slice(0,8)}-${lockDigest.slice(8,12)}-4${lockDigest.slice(13,16)}-${((parseInt(lockDigest.slice(16,18),16)&0x3f)|0x80).toString(16).padStart(2,'0')}${lockDigest.slice(18,20)}-${lockDigest.slice(20,32)}`;
 check('SBOM deterministic serial matches lockfiles', bom.serialNumber === serial);
 
+// --- determinism / commit-binding checks (added: SBOM reproducibility closure) ---
+const sbomRelativePath = 'docs/sbom/' + path.basename(bomPath);
+const iso = String(bom.metadata?.timestamp || '');
+const isoOk = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(iso) && !Number.isNaN(new Date(iso).getTime());
+check('SBOM timestamp is present and RFC3339 UTC', isoOk, iso || 'missing');
+let derived = '';
+let derivedErr = '';
+try { derived = deriveTimestampIso(root); } catch (error) { derivedErr = String(error.message || error); }
+check('SBOM timestamp is derived from source, not the wall clock', Boolean(derived) && derived === iso, derivedErr || `derived=${derived} file=${iso}`);
+const committedSbom = committedBlobSha(root, sbomRelativePath);
+const workingSbom = workingTreeBlobSha(root, sbomRelativePath);
+check('SBOM working tree bytes equal the committed blob', Boolean(committedSbom) && committedSbom === workingSbom, `committed=${committedSbom || 'missing'} working=${workingSbom || 'missing'}`);
+
 const inventoryPath = path.join(root, 'docs', 'commercial', 'THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json');
 check('third-party license inventory exists', fs.existsSync(inventoryPath));
 if (fs.existsSync(inventoryPath)) {
@@ -64,6 +78,10 @@ if (fs.existsSync(inventoryPath)) {
   const sourceOk = Boolean(sourceBlob) && sourceBlob === inventory.source?.gitBlobSha;
   const headBlobMatches = Boolean(headBlob) && headBlob === inventory.source?.gitBlobSha;
   check('license inventory source commit contains same SBOM blob', sourceOk || headBlobMatches, inventory.source?.commit || 'missing');
+  const declaredUncommitted = inventory.source?.uncommittedSbom === true;
+  check('license inventory declares committed SBOM blob', inventory.source?.committedSbomBlobSha === committedSbom, String(inventory.source?.committedSbomBlobSha || 'missing'));
+  check('license inventory working-tree blob matches SBOM working tree', inventory.source?.workingTreeBlobSha === workingSbom, String(inventory.source?.workingTreeBlobSha || 'missing'));
+  check('license inventory does not hide an uncommitted SBOM', declaredUncommitted === false && committedSbom === workingSbom, `uncommittedSbom=${declaredUncommitted}`);
   check('license inventory is explicitly not legal clearance', inventory.status === 'INVENTORY_ONLY_NOT_LEGAL_CLEARANCE');
   check('license inventory component totals match SBOM', inventory.components?.length === (bom.components || []).length && inventory.totals?.components === (bom.components || []).length);
 

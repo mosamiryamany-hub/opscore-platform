@@ -1,13 +1,14 @@
 {
-  "schemaVersion": "opscore.sbom.gate.v1",
-  "status": "PASS",
-  "format": "CycloneDX 1.6",
   "components": 513,
   "dependenciesWithEdges": 267,
+  "format": "CycloneDX 1.6",
+  "note": "Generated from committed npm package-lock.json files. This is an inventory/provenance input, not a vulnerability verdict.",
+  "output": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+  "schemaVersion": "opscore.sbom.gate.v1",
   "sourceLockfiles": [
     "backend/package-lock.json",
     "mobile/package-lock.json"
   ],
-  "output": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-  "note": "Generated from committed npm package-lock.json files. This is an inventory/provenance input, not a vulnerability verdict."
+  "status": "PASS",
+  "timestamp": "2026-12-04T00:41:43.000Z"
 }

@@ -4,37 +4,43 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { repoRoot, committedBlobSha, workingTreeBlobSha } = require('./lib/sbom-determinism');
 
-const root = path.resolve(__dirname, '..');
-const sbomRelative = 'docs/sbom/opscore-v0.11.62.cyclonedx.json';
+const root = repoRoot();
 const inventoryRelative = 'docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json';
+// The SBOM path is derived from the backend release version, never pinned by hand.
+const backendVersion = JSON.parse(fs.readFileSync(path.join(root, 'backend', 'package.json'), 'utf8')).version;
+const sbomRelative = `docs/sbom/opscore-v${backendVersion}.cyclonedx.json`;
 const sbomPath = path.join(root, sbomRelative);
-const inventoryPath = path.join(root, inventoryRelative);
+const inventoryPath = process.env.OPSC_INVENTORY_OUT
+  ? path.resolve(process.env.OPSC_INVENTORY_OUT)
+  : path.join(root, inventoryRelative);
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
 function sourceCommit() {
+  // Deterministic on purpose: the commit that last modified the SBOM path.
+  // Never HEAD — HEAD moves when this very inventory is committed, which made the
+  // inventory change bytes on every run. A shallow clone cannot resolve that
+  // commit, so it fails closed instead of silently binding to HEAD.
+  let shallow = 'false';
   try {
-    // Prefer HEAD when the working tree SBOM blob matches HEAD. This keeps the
-    // inventory bound to the release candidate tip rather than an older commit
-    // that last touched the SBOM path while leaving identical content.
-    const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-    const headBlob = execFileSync('git', ['rev-parse', head + ':' + sbomRelative], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
-    const workBlob = execFileSync('git', ['hash-object', sbomPath], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
-    if (headBlob === workBlob) return head;
-    return execFileSync('git', ['log', '-1', '--format=%H', '--', sbomRelative], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
+    shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim();
   } catch {
+    shallow = 'unknown';
+  }
+  if (shallow === 'true') throw new Error('SBOM_SOURCE_HISTORY_REQUIRES_FULL_CLONE');
+  try {
+    const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', sbomRelative], {
+      cwd: root,
+      encoding: 'utf8'
+    }).trim();
+    if (!commit) throw new Error('empty');
+    return commit;
+  } catch (error) {
+    if (String(error.message) === 'SBOM_SOURCE_HISTORY_REQUIRES_FULL_CLONE') throw error;
     throw new Error('SBOM_SOURCE_COMMIT_UNAVAILABLE');
   }
 }
@@ -70,11 +76,17 @@ function componentLicenses(component) {
 }
 
 function main() {
-  if (!fs.existsSync(sbomPath) || !fs.existsSync(inventoryPath)) {
-    throw new Error('SBOM_OR_LICENSE_INVENTORY_MISSING');
+  if (!fs.existsSync(sbomPath)) {
+    throw new Error('SBOM_MISSING');
   }
   const bom = readJson(sbomPath);
-  const previous = readJson(inventoryPath);
+  const committedSbomBlobSha = committedBlobSha(root, sbomRelative);
+  const workingTreeSbomBlobSha = workingTreeBlobSha(root, sbomRelative);
+  if (!committedSbomBlobSha) throw new Error('SBOM_COMMITTED_BLOB_UNAVAILABLE');
+  const uncommittedSbom = committedSbomBlobSha !== workingTreeSbomBlobSha;
+  if (uncommittedSbom) throw new Error('SBOM_WORKING_TREE_DIFFERS_FROM_COMMIT');
+  const committedInventoryPath = path.join(root, inventoryRelative);
+  const previous = fs.existsSync(committedInventoryPath) ? readJson(committedInventoryPath) : {};
   if (bom.bomFormat !== 'CycloneDX' || bom.specVersion !== '1.6' || !Array.isArray(bom.components)) {
     throw new Error('SBOM_FORMAT_INVALID');
   }
@@ -101,12 +113,15 @@ function main() {
   const blobSha = sourceBlobSha(source);
   const generated = {
     schemaVersion: 'opscore.third-party-license-inventory.v1',
-    generatedAt: new Date().toISOString().slice(0, 10),
+    generatedAt: String(bom.metadata?.timestamp || '').slice(0, 10),
     status: 'INVENTORY_ONLY_NOT_LEGAL_CLEARANCE',
     source: {
       commit: source,
       path: sbomRelative,
       gitBlobSha: blobSha,
+      committedSbomBlobSha,
+      workingTreeBlobSha: workingTreeSbomBlobSha,
+      uncommittedSbom,
       format: bom.bomFormat,
       specVersion: bom.specVersion,
       components: components.length
@@ -122,6 +137,7 @@ function main() {
     components
   };
 
+  fs.mkdirSync(path.dirname(inventoryPath), { recursive: true });
   fs.writeFileSync(inventoryPath, JSON.stringify(generated, null, 2) + '\n', 'utf8');
   process.stdout.write(JSON.stringify({
     status: 'GENERATED',
