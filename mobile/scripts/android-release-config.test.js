@@ -22,8 +22,8 @@ test('Android package, version and code follow the central version scheme', () =
   assert.match(api, new RegExp(`MOBILE_VERSION\\s*=\\s*['"]${pkg.version.replaceAll('.', '\\.')}['"]`));
 });
 
-test('Android release config denies cleartext and OS cloud backup', () => {
-  assert.equal(app.android.usesCleartextTraffic, false);
+test('Android release config denies cleartext through the native manifest plugin and disables OS cloud backup', () => {
+  assert.equal(app.android.usesCleartextTraffic, undefined, 'Expo app.json schema must not receive unsupported native manifest keys');
   assert.equal(app.android.allowBackup, false);
   assert.equal(app.plugins.find(x => Array.isArray(x) && x[0] === 'expo-secure-store')?.[1]?.configureAndroidBackup, true);
   assert.ok(app.plugins.includes('./plugins/with-android-network-policy'));
