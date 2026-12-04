@@ -1,10 +1,10 @@
 {
   "main": "560d1b0426db946e21244f6ed8a7505dab8fff5d",
-  "generatedAt": "2026-12-04T21:59:03.484Z",
+  "generatedAt": "2026-12-04T22:00:22.252Z",
   "counts": {
     "CLOSED": 9,
-    "PARTIAL": 22,
-    "OPEN": 144,
+    "PARTIAL": 23,
+    "OPEN": 143,
     "BLOCKED": 67,
     "total": 242
   },
@@ -77,8 +77,8 @@
       "id": 9,
       "section": 1,
       "title": "Remove unused packages/workflows after proof",
-      "status": "OPEN",
-      "evidence": "No package or workflow removals made; no complete reference graph proves any candidate unused",
+      "status": "PARTIAL",
+      "evidence": "First-pass inventory completed: 45 workflow files; root and backend each declare one direct pg dependency; mobile declares 10 direct dependencies; backend exposes 45 scripts. No package/workflow deletion performed because a complete source/workflow reference graph and proof of unused status are still absent.",
       "evidenceNote": "Revalidated against main 560d1b0426db946e21244f6ed8a7505dab8fff5d on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
