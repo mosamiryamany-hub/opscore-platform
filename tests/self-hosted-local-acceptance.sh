@@ -111,7 +111,7 @@ if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
 fi
 UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
 [ "$UNCHANGED" = "1" ] || { echo "corrupt-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
-mv "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
+cp "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
 
 echo "[acceptance] reject path-traversal attachment archive before database mutation"
 mkdir -p "$TMP/unsafe-files"
@@ -122,8 +122,8 @@ if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
 fi
 UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
 [ "$UNCHANGED" = "1" ] || { echo "unsafe-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
-rm -f "$FILES_ARCHIVE"
-mv "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
+cp "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
+rm -f "${FILES_ARCHIVE}.valid"
 
 echo "[acceptance] restore verified archive and run post-restore health gate"
 if ! ./../install.sh --restore "$BACKUP" --yes; then
