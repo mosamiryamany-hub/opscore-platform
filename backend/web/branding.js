@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  const EMAIL = /^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+$/;
+  const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
   const HEX = /^#[0-9a-fA-F]{6}$/;
-  const LOGO_PATH = /^\\/(?!\\/)[A-Za-z0-9_./-]{1,180}$/;
+  const LOGO_PATH = /^\/(?!\/)[A-Za-z0-9_./-]{1,180}$/;
 
   function normalize(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) ||
@@ -11,7 +11,7 @@
     if (typeof value.platformName !== 'string' || !value.platformName.trim() ||
         value.platformName.length > 64 || !HEX.test(value.primaryColor || '') ||
         !LOGO_PATH.test(value.logoPath || '') || value.logoPath.includes('..') ||
-        value.logoPath.includes('\\\\')) return null;
+        value.logoPath.includes('\\')) return null;
     if (typeof value.tagline !== 'string' || value.tagline.length > 120 ||
         typeof value.welcomeText !== 'string' || value.welcomeText.length > 240 ||
         typeof value.supportEmail !== 'string' || typeof value.supportUrl !== 'string') return null;
@@ -53,6 +53,8 @@
       const theme = document.querySelector('meta[name="theme-color"]');
       if (theme) theme.setAttribute('content', branding.primaryColor);
 
+      const favicon = document.querySelector('[data-branding-favicon]');
+      if (favicon) favicon.setAttribute('href', branding.logoPath);
       document.querySelectorAll('[data-branding-logo]').forEach(node => {
         node.classList.add('mark--custom');
         node.style.backgroundImage = 'url("' + branding.logoPath + '")';
