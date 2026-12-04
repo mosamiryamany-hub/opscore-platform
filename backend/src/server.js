@@ -1470,19 +1470,19 @@ function route(req, res) {
   if (url.pathname === '/command-bridge.js' || url.pathname === '/command-bridge.css') {
     return json(res, 404, { error: { code: 'NOT_FOUND' } }, { 'cache-control': 'no-store' });
   }
-  if (url.pathname === '/api/public/branding') {
-    if (req.method !== 'GET') {
-      return json(res, 405, { error: { code: 'METHOD_NOT_ALLOWED' } }, {
-        allow: 'GET',
-        'cache-control': 'no-store'
-      });
-    }
+  if (req.method === 'GET' && url.pathname === '/api/public/branding') {
     try {
       return json(res, 200, loadBranding(), { 'cache-control': 'public, max-age=60' });
     } catch (e) {
       warn('public.branding_unavailable', { errorCode: e?.message || 'BRANDING_CONFIG_INVALID' });
       return json(res, 503, { error: { code: 'BRANDING_UNAVAILABLE' } }, { 'cache-control': 'no-store' });
     }
+  }
+  if (url.pathname === '/api/public/branding') {
+    return json(res, 405, { error: { code: 'METHOD_NOT_ALLOWED' } }, {
+      allow: 'GET',
+      'cache-control': 'no-store'
+    });
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     // Public health: status only — no database name, host, role, or server version.
