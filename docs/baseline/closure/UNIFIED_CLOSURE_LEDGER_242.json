@@ -267,7 +267,7 @@
       "section": 3,
       "title": "Clean install empty DB",
       "status": "CLOSED",
-      "evidence": "Fresh empty buyer DB installed in isolated Docker Compose project; install.sh HEALTH_GATE_PASS. PR #658 run 47308864779, Docker job 144958751515."
+      "evidence": "Fresh empty PostgreSQL database installed in an isolated disposable Docker Compose project; install.sh HEALTH_GATE_PASS. PR #658 run 47308864779, Docker job 144958751515."
     },
     {
       "id": 37,
@@ -596,7 +596,7 @@
       "section": 5,
       "title": "install.sh to health on real host",
       "status": "CLOSED",
-      "evidence": "install.sh executed against real Docker/PostgreSQL containers and passed health gate; restore/backup checks completed. Run 47308864779 job 144958751515."
+      "evidence": "install.sh executed against real PostgreSQL 18 Docker containers on a clean ephemeral GitHub-hosted Ubuntu runner and passed health gate; restore/backup checks completed. Run 47308864779 job 144958751515."
     },
     {
       "id": 84,
@@ -631,7 +631,7 @@
       "section": 5,
       "title": "Internal TLS cert chain",
       "status": "CLOSED",
-      "evidence": "Self-hosted migration and app DB connections ran with sslmode=verify-full and CA verification; clean Docker install/migrations/health passed. Compose binds PostgreSQL server cert/key and mounts CA to migrate/app. Run 47308864779 job 144958751515."
+      "evidence": "Self-hosted migration and app DB connections ran with sslmode=verify-full and CA verification in an isolated ephemeral Docker Compose runner; clean install/migrations/health passed. Compose binds PostgreSQL server cert/key and mounts CA to migrate/app. Run 47308864779 job 144958751515."
     },
     {
       "id": 89,
