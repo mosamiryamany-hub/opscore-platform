@@ -1,10 +1,10 @@
 {
   "main": "560d1b0426db946e21244f6ed8a7505dab8fff5d",
-  "generatedAt": "2026-12-04T21:57:23.358Z",
+  "generatedAt": "2026-12-04T21:59:03.484Z",
   "counts": {
     "CLOSED": 9,
-    "PARTIAL": 21,
-    "OPEN": 145,
+    "PARTIAL": 22,
+    "OPEN": 144,
     "BLOCKED": 67,
     "total": 242
   },
@@ -101,8 +101,8 @@
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
-      "status": "OPEN",
-      "evidence": "Both integration branches remain diverged from main: contact-center CRM 73 ahead/108 behind; GIS/CRM sequence 192 ahead/108 behind; no clean rebase or post-rebase acceptance proof",
+      "status": "PARTIAL",
+      "evidence": "Both integration branch trees contain zero paths absent from main; contact-center branch has 132 differing file blobs, GIS/CRM branch 136. Key inspected current-main versions are more advanced (CRM customer-link functions, schema v30 vs v29, signed tenant geofencing checks, hardened migration 075 ownership, antimeridian/stale-response map handling). No rebase performed; content-level reconciliation of all differing blobs remains.",
       "evidenceNote": "Revalidated against main 560d1b0426db946e21244f6ed8a7505dab8fff5d on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
