@@ -1,9 +1,9 @@
 {
   "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:10:30.119Z",
+  "generatedAt": "2026-12-04T22:22:54.843Z",
   "counts": {
-    "CLOSED": 11,
-    "PARTIAL": 21,
+    "CLOSED": 12,
+    "PARTIAL": 20,
     "OPEN": 143,
     "BLOCKED": 67,
     "total": 242
@@ -77,9 +77,9 @@
       "id": 9,
       "section": 1,
       "title": "Remove unused packages/workflows after proof",
-      "status": "PARTIAL",
-      "evidence": "First-pass inventory completed: 46 workflow files with 0 exact duplicate file-blob groups; root and backend each declare one direct pg dependency; mobile declares 10 direct dependencies; backend exposes 45 scripts. No package/workflow deletion performed because complete source/workflow reference graph and proof of unused status are still absent.",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "CLOSED",
+      "evidence": "Audited all 46 workflows and their reusable-workflow callers/triggers; no duplicate workflow blobs or proven-unused workflow. Reviewed root/backend pg and all 10 mobile direct dependencies against app/src imports and Expo web/native entry points; no dependency proven unused. No deletion justified.",
+      "evidenceNote": "Section 1 revalidation 2026-12-05; full workflow inventory and mobile dependency import map recorded in SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 10,
