@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T21:59:03.484Z  
+**Generated (UTC):** 2026-12-04T22:00:22.252Z  
 **Main tip reviewed:** `560d1b0426db946e21244f6ed8a7505dab8fff5d`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -9,8 +9,8 @@
 | Status | Count |
 |--------|------:|
 | CLOSED | 9 |
-| PARTIAL | 22 |
-| OPEN | 144 |
+| PARTIAL | 23 |
+| OPEN | 143 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
@@ -44,7 +44,7 @@
 | 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | All named PRs reviewed; alternatives and remaining #567 product gap documented |
 | 7 | 1 | PARTIAL | Dependency audit full tree | root-dependency-audit.json reports 14 root dependencies and zero vulnerabilities; CycloneDX SBOM contains 513 components, 15 license expressions and 2 unclassified; full all-workspace usage/exception audit is not complete |
 | 8 | 1 | PARTIAL | Pin supported Node/PG/PostGIS/Docker versions | Node pinned at 22.23.4 (.nvmrc; backend engine >=22.23.4 <23; Docker Node 22.23.4); PostgreSQL 18 and postgis/postgis:18-3.7 digest pinned with pgvector; full buyer OS/host qualification matrix remains incomplete |
-| 9 | 1 | OPEN | Remove unused packages/workflows after proof | No package or workflow removals made; no complete reference graph proves any candidate unused |
+| 9 | 1 | PARTIAL | Remove unused packages/workflows after proof | 45 workflows and workspace direct dependencies inventoried; no deletion without full reference graph |
 | 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel gate regenerated SBOM/license inventory and byte-compared exact committed artifacts; PASS logged |
 | 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
 | 12 | 1 | PARTIAL | Prove integration branches rebased cleanly | Both trees have zero branch-only paths; 132/136 content differences remain, selected current-main files are more hardened |
