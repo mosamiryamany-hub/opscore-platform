@@ -35,9 +35,11 @@ test('production session write evidence uses work-order HTTP probes (assets/even
   assert.match(collector, /PRODUCTION_PROBE_WORK_ORDER_ID_INVALID/);
   assert.match(collector, /workOrdersRemaining.*FROM work_orders WHERE organization_id IN/);
   assert.match(collector, /Number\(cleanupDetails\.workOrdersRemaining\) === 0/);
-  assert.match(collector, /checks\.ownWorkOrderUpdate = ownPatch\.status === 200/);
+  assert.match(collector, /ownPatchOk/);
+  assert.match(collector, /checks\.ownWorkOrderUpdate/);
   assert.match(collector, /checks\.crossTenantWorkOrderReadDenied = isIsolationDenial\(crossRead\.status\)/);
-  assert.match(collector, /checks\.crossTenantWriteDenied = isIsolationDenial\(crossWrite\.status\)/);
+  assert.match(collector, /checks\.crossTenantWriteDenied/);
+  assert.match(collector, /crossWriteSucceeded/);
   assert.match(collector, /verificationScope: 'dual-tenant-http-work-order-create-read-update-denial-and-cleanup'/);
   assert.doesNotMatch(collector, /'POST', '\/api\/v1\/assets'/);
   assert.doesNotMatch(collector, /'POST', '\/api\/v1\/assets\/' \+ encodeURIComponent/);

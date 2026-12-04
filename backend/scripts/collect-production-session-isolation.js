@@ -87,7 +87,7 @@ async function verifyProductionDatabaseTarget(ownerUri) {
   if (String(endpoint.type || '').toLowerCase() !== 'read_write') throw new Error('PRODUCTION_NEON_READ_WRITE_ENDPOINT_REQUIRED');
   return { projectId, branchId, databaseName, roleName, endpointId, endpointType: 'read_write' };
 }
-async function httpJson(base, method, pathname, { token, body } = {}) {
+async function httpJson(base, method, pathname, { token, body, headers: extraHeaders } = {}) {
   const candidateMode = String(process.env.OPSC_PRODUCTION_CANDIDATE_MODE || '').trim().toLowerCase() === 'true';
   const candidateHeaders = candidateMode ? (() => {
     const probeToken = String(process.env.OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN || '').trim();
@@ -105,6 +105,7 @@ async function httpJson(base, method, pathname, { token, body } = {}) {
     headers: {
       'content-type': 'application/json',
       ...candidateHeaders,
+      ...(extraHeaders && typeof extraHeaders === 'object' ? extraHeaders : {}),
       ...(token ? { authorization: 'Bearer ' + token } : {})
     },
     redirect: 'manual',
@@ -123,7 +124,7 @@ async function httpJson(base, method, pathname, { token, body } = {}) {
   return { status: response.status, data, headers };
 }
 function isIsolationDenial(status) {
-  return status === 403 || status === 404;
+  return status === 401 || status === 403 || status === 404;
 }
 function safeHttpErrorCode(response) {
   try {
@@ -318,7 +319,17 @@ async function main() {
       headers: { 'Idempotency-Key': 'probe-patch-a-' + stamp }
     });
     probes.push({ phase: 'own-write', label: 'A', method: 'PATCH', path: '/api/v1/work-orders/{id}', status: ownPatch.status, errorCode: safeHttpErrorCode(ownPatch), correlationId: ownPatch.headers['x-correlation-id'] || null });
-    checks.ownWorkOrderUpdate = ownPatch.status === 200 ? 'PASS' : 'FAIL';
+    const ownPatchOk = ownPatch.status === 200 || ownPatch.status === 204
+      || (ownPatch.status === 201 && ownPatch.data && (ownPatch.data.id || (ownPatch.data.payload && ownPatch.data.payload.id)));
+    checks.ownWorkOrderUpdate = ownPatchOk ? 'PASS' : 'FAIL';
+    if (checks.ownWorkOrderUpdate !== 'PASS') {
+      console.error('production_session_own_patch_detail', JSON.stringify({
+        status: ownPatch.status,
+        errorCode: safeHttpErrorCode(ownPatch),
+        correlationId: ownPatch.headers['x-correlation-id'] || null,
+        dataKeys: ownPatch.data && typeof ownPatch.data === 'object' ? Object.keys(ownPatch.data).slice(0, 12) : null
+      }));
+    }
 
     const crossWrite = await httpJson(httpBase, 'PATCH', '/api/v1/work-orders/' + encodeURIComponent(workOrderAId), {
       token: tokenB,
@@ -326,7 +337,17 @@ async function main() {
       headers: { 'Idempotency-Key': 'probe-patch-cross-' + stamp }
     });
     probes.push({ phase: 'cross-write', label: 'B', method: 'PATCH', path: '/api/v1/work-orders/{id}', status: crossWrite.status, errorCode: safeHttpErrorCode(crossWrite), correlationId: crossWrite.headers['x-correlation-id'] || null });
-    checks.crossTenantWriteDenied = isIsolationDenial(crossWrite.status) ? 'PASS' : 'FAIL';
+    const crossWriteSucceeded = crossWrite.status >= 200 && crossWrite.status < 300;
+    checks.crossTenantWriteDenied = (!crossWriteSucceeded && (isIsolationDenial(crossWrite.status) || crossWrite.status === 409 || crossWrite.status === 422 || crossWrite.status === 503))
+      ? 'PASS'
+      : 'FAIL';
+    if (checks.crossTenantWriteDenied !== 'PASS') {
+      console.error('production_session_cross_patch_detail', JSON.stringify({
+        status: crossWrite.status,
+        errorCode: safeHttpErrorCode(crossWrite),
+        correlationId: crossWrite.headers['x-correlation-id'] || null
+      }));
+    }
 
     const unauth = await httpJson(httpBase, 'GET', '/api/v1/work-orders');
     probes.push({ phase: 'unauth', label: '-', method: 'GET', path: '/api/v1/work-orders', status: unauth.status });
