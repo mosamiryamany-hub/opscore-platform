@@ -151,11 +151,12 @@ verify_files_archive() {
   tar -tzf "$FILE" >/dev/null 2>&1 || return 1
   tar -tzf "$FILE" | awk '
     {
+      seen = 1
       entry = $0
       sub(/^\.\//, "", entry)
-      if (entry ~ /^\// || entry ~ /(^|\/)\.\.(\/|$)/) unsafe = 1
+      if (entry !~ /^files(\/|$)/ || entry ~ /^\// || entry ~ /(^|\/)\.\.(\/|$)/) unsafe = 1
     }
-    END { exit unsafe ? 1 : 0 }
+    END { exit (seen && !unsafe) ? 0 : 1 }
   '
 }
 
