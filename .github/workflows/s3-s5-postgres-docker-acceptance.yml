@@ -52,6 +52,8 @@ jobs:
             test/postgres-runtime-policy-grants.test.js \
             test/postgres-tenant-composite-fk.test.js \
             test/stage2-force-rls-migration-contract.test.js
+            test/signed-tenant-context-search-path.test.js \
+            test/s3-s5-acceptance-workflow-contract.test.js
 
   postgres18-isolated-acceptance:
     name: Real PostgreSQL 18 + PostGIS + pgvector migration, RLS and restore drill
