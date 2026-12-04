@@ -69,6 +69,8 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: SBOM inventory squash-reproducibility regression tests
+        run: node --test scripts/test/sbom-release-gate.test.js
       - name: Verify CycloneDX SBOM against current package manifests and lockfiles
         run: node scripts/sbom-release-gate.js
       - name: Backend release regression suite

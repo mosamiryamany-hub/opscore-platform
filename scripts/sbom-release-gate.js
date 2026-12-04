@@ -11,6 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { repoRoot } = require('./lib/sbom-determinism');
+const { inventoryBytesEqualIgnoringSourceCommit } = require('./lib/sbom-inventory-reproducibility');
 
 const root = repoRoot();
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'backend', 'package.json'), 'utf8'));
@@ -55,14 +56,19 @@ try {
   run('generate-third-party-license-inventory.js', { OPSC_INVENTORY_OUT: path.join(tmpA, 'inv.json') });
   const invA = read(path.join(tmpA, 'inv.json'));
   const invCommitted = read(path.join(root, inventoryRelative));
-  check('committed license inventory equals regenerated inventory',
-    Boolean(invA) && Boolean(invCommitted) && invA.equals(invCommitted),
-    `committed=${invCommitted ? invCommitted.length : 0}B regenerated=${invA ? invA.length : 0}B`);
+  const inventoryMatches = Boolean(invA) && Boolean(invCommitted) &&
+    inventoryBytesEqualIgnoringSourceCommit(invCommitted, invA);
+  check('committed license inventory equals regenerated inventory (source.commit normalized)',
+    inventoryMatches,
+    `committed=${invCommitted ? invCommitted.length : 0}B regenerated=${invA ? invA.length : 0}B; only source.commit is excluded from byte comparison`);
   if (fail) throw new Error('INVENTORY_NOT_REPRODUCIBLE');
 
   const inv = JSON.parse(invCommitted.toString('utf8'));
   check('license inventory binds to the exact committed SBOM blob',
-    inv.source?.gitBlobSha === inv.source?.committedSbomBlobSha && Boolean(inv.source?.gitBlobSha),
+    inv.source?.gitBlobSha === inv.source?.committedSbomBlobSha &&
+      inv.source?.gitBlobSha === inv.source?.workingTreeBlobSha &&
+      inv.source?.uncommittedSbom === false &&
+      Boolean(inv.source?.gitBlobSha),
     String(inv.source?.gitBlobSha || 'missing'));
   check('inventory status is inventory-only', inv.status === 'INVENTORY_ONLY_NOT_LEGAL_CLEARANCE', inv.status);
 

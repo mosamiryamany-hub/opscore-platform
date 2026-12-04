@@ -158,3 +158,68 @@ test('both workflows call one canonical gate and never the raw generators', () =
     assert.ok(!/node scripts\/generate-third-party-license-inventory\.js/.test(body), `${name} still calls the inventory generator`);
   }
 });
+
+test('inventory reproducibility ignores only the squash-variant source.commit', () => {
+  const { inventoryBytesEqualIgnoringSourceCommit } = require('../lib/sbom-inventory-reproducibility');
+  const base = {
+    schemaVersion: 'opscore.third-party-license-inventory.v1',
+    status: 'INVENTORY_ONLY_NOT_LEGAL_CLEARANCE',
+    source: {
+      commit: 'a'.repeat(40),
+      gitBlobSha: 'b'.repeat(40),
+      committedSbomBlobSha: 'b'.repeat(40),
+      workingTreeBlobSha: 'b'.repeat(40),
+      uncommittedSbom: false
+    },
+    totals: { components: 1 },
+    components: [{ purl: 'pkg:npm/example@1.0.0', version: '1.0.0' }]
+  };
+  const afterSquash = structuredClone(base);
+  afterSquash.source.commit = 'c'.repeat(40);
+  assert.equal(
+    inventoryBytesEqualIgnoringSourceCommit(Buffer.from(JSON.stringify(base)), Buffer.from(JSON.stringify(afterSquash))),
+    true
+  );
+});
+
+test('inventory reproducibility still rejects every non-commit provenance or content change', () => {
+  const { inventoryBytesEqualIgnoringSourceCommit } = require('../lib/sbom-inventory-reproducibility');
+  const base = {
+    schemaVersion: 'opscore.third-party-license-inventory.v1',
+    status: 'INVENTORY_ONLY_NOT_LEGAL_CLEARANCE',
+    source: {
+      commit: 'a'.repeat(40),
+      gitBlobSha: 'b'.repeat(40),
+      committedSbomBlobSha: 'b'.repeat(40),
+      workingTreeBlobSha: 'b'.repeat(40),
+      uncommittedSbom: false
+    },
+    totals: { components: 1 },
+    components: [{ purl: 'pkg:npm/example@1.0.0', version: '1.0.0' }]
+  };
+  const tampered = structuredClone(base);
+  tampered.source.gitBlobSha = 'd'.repeat(40);
+  assert.equal(
+    inventoryBytesEqualIgnoringSourceCommit(Buffer.from(JSON.stringify(base)), Buffer.from(JSON.stringify(tampered))),
+    false
+  );
+  const changedComponent = structuredClone(base);
+  changedComponent.components[0].version = '9.9.9';
+  assert.equal(
+    inventoryBytesEqualIgnoringSourceCommit(Buffer.from(JSON.stringify(base)), Buffer.from(JSON.stringify(changedComponent))),
+    false
+  );
+});
+
+test('inventory normalization fails closed for missing or malformed source.commit', () => {
+  const { inventoryBytesEqualIgnoringSourceCommit } = require('../lib/sbom-inventory-reproducibility');
+  const base = {
+    schemaVersion: 'opscore.third-party-license-inventory.v1',
+    source: { commit: 'not-a-commit' },
+    components: []
+  };
+  assert.equal(
+    inventoryBytesEqualIgnoringSourceCommit(Buffer.from(JSON.stringify(base)), Buffer.from(JSON.stringify(base))),
+    false
+  );
+});
