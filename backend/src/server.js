@@ -1468,22 +1468,16 @@ function route(req, res) {
   }
   // Do not let retired static assets fall through to the generic index.html fallback.
   if (url.pathname === '/command-bridge.js' || url.pathname === '/command-bridge.css') {
-  if (req.method === 'GET' && url.pathname === '/api/public/branding') {
-    // Public buyer branding: an explicit allowlist from branding.config.json only.
-    // Never echoes config files, environment, tenant data, or secrets.
-    try {
-      return json(res, 200, loadBranding(), { 'cache-control': 'public, max-age=60' });
-    } catch (e) {
-      warn('public.branding_unavailable', { errorCode: e.message });
-      return json(res, 503, { error: { code: 'BRANDING_UNAVAILABLE' } }, { 'cache-control': 'no-store' });
-    }
-  }
 
     return json(res, 404, { error: { code: 'NOT_FOUND' } }, { 'cache-control': 'no-store' });
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    // Public health: status only — no database name, host, role, or server version.
+    // Public health remains the existing public endpoint; branding is a strict, optional allowlist.
+    let branding = null;
+    try { branding = loadBranding(); }
+    catch (e) { warn('public.branding_unavailable', { errorCode: e.message }); }
     const payload = {
+      branding,
       ok: true,
       service: 'opscore',
       status: 'healthy',
