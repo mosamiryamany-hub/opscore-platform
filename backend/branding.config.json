@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "opscore.branding.v1",
+  "platformName": "OpsCore",
+  "tagline": "Command Fabric",
+  "logoPath": "/icons/opscore-mark.svg",
+  "primaryColor": "#4DE2FF",
+  "supportEmail": "",
+  "supportUrl": "",
+  "welcomeText": "Operational command fabric"
+}
