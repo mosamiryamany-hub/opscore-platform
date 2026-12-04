@@ -127,6 +127,7 @@ rm -f "${FILES_ARCHIVE}.valid"
 
 GOOD_FILES_ARCHIVE="$FILES_ARCHIVE.good"
 cp "$FILES_ARCHIVE" "$GOOD_FILES_ARCHIVE"
+"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "live-before-failed-restore" > /var/lib/opscore/files/restore-rollback-probe.txt'
 
 echo "[acceptance] reject symlink attachment archive"
 mkdir -p "$TMP/link-files"
@@ -166,6 +167,8 @@ if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
 fi
 UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
 [ "$UNCHANGED" = "1" ] || { echo "staging extraction failure mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+LIVE_AFTER="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/restore-rollback-probe.txt' | tr -d '\r')"
+[ "$LIVE_AFTER" = "live-before-failed-restore" ] || { echo "staging extraction failure changed live attachments (got: $LIVE_AFTER)" >&2; exit 1; }
 cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
 rm -f "$GOOD_FILES_ARCHIVE"
 
