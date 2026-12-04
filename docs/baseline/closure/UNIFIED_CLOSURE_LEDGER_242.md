@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T22:05:05.146Z  
+**Generated (UTC):** 2026-12-04T22:05:33.090Z  
 **Main tip reviewed:** `560d1b0426db946e21244f6ed8a7505dab8fff5d`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -8,13 +8,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 10 |
-| PARTIAL | 22 |
+| CLOSED | 11 |
+| PARTIAL | 21 |
 | OPEN | 143 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 10/242
+**Closure progress (CLOSED only):** 11/242
 
 ## Why the project is NOT commercially closed
 
@@ -43,7 +43,7 @@
 | 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests |
 | 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | All named PRs reviewed; alternatives and remaining #567 product gap documented |
 | 7 | 1 | CLOSED | Dependency audit full tree | Root/backend lock graphs fully covered; 519-package mobile full-tree and production audit gates passed; root npm audit 0 vulnerabilities |
-| 8 | 1 | PARTIAL | Pin supported Node/PG/PostGIS/Docker versions | Node pinned at 22.23.4 (.nvmrc; backend engine >=22.23.4 <23; Docker Node 22.23.4); PostgreSQL 18 and postgis/postgis:18-3.7 digest pinned with pgvector; full buyer OS/host qualification matrix remains incomplete |
+| 8 | 1 | CLOSED | Pin supported Node/PG/PostGIS/Docker versions | Node 22.23.4; PostgreSQL 18; PostGIS 18-3.7 digest; Docker Engine 24+ and Compose v2 gate; runtime accepted on Engine 29.4.2/Compose 5.1.3 |
 | 9 | 1 | PARTIAL | Remove unused packages/workflows after proof | 45 workflows and workspace direct dependencies inventoried; no deletion without full reference graph |
 | 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel gate regenerated SBOM/license inventory and byte-compared exact committed artifacts; PASS logged |
 | 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
