@@ -7,6 +7,12 @@ on:
     paths:
       - 'mobile/package.json'
       - 'mobile/package-lock.json'
+      - 'mobile/src/components/MissionRoom.js'
+      - 'mobile/scripts/verify-mobile.js'
+      - 'backend/src/store.js'
+      - 'backend/test/mobile_version_consistency.test.js'
+      - 'scripts/generate-sbom.js'
+      - 'scripts/lib/sbom-determinism.js'
       - '.github/workflows/mobile-native-ux-dependency-resolution.yml'
 
 permissions:
@@ -87,16 +93,17 @@ jobs:
           console.log('MOBILE_NATIVE_CONFIGURATION_OK');
           NODE
 
-      - name: Regenerate and commit only the validated lockfile
+      - name: Regenerate deterministic SBOM and commit validated dependency evidence
         run: |
           set -euo pipefail
+          node scripts/generate-sbom.js
           git diff --check
-          git add mobile/package-lock.json
+          git add mobile/package-lock.json docs/sbom/opscore-v0.11.62.cyclonedx.json
           if git diff --cached --quiet; then
-            echo "LOCKFILE_ALREADY_REPRODUCIBLE"
+            echo "LOCKFILE_AND_SBOM_ALREADY_REPRODUCIBLE"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "build(mobile): resolve camera and biometric SDK dependencies"
+          git commit -m "build(release): regenerate deterministic SBOM and mobile lock"
           git push origin HEAD:feat/mobile-biometric-qr-command-ux-20261204
