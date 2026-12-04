@@ -1,49 +1,51 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-11-30T12:46:32.322155+00:00  
-**Main tip reviewed:** `10108717133b834d10f8a3457dc5b0c701e6ad7c`  
+**Generated (UTC):** 2026-12-04T21:44:13.899Z  
+**Main tip reviewed:** `ad25889158151d43f9921782e2949705bde3bc42`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 2 |
-| PARTIAL | 23 |
-| OPEN | 150 |
+| CLOSED | 6 |
+| PARTIAL | 24 |
+| OPEN | 145 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 2/242
+**Closure progress (CLOSED only):** 6/242
 
 ## Why the project is NOT commercially closed
 
-- No Docker/PostgreSQL host in the execution environment for install/migrate/restore/GIS load tests.
-- No buyer VPS, mobile devices, off-site backup target, or legal clearance workflow.
-- Open security PRs (#575/#558/#545–#548/#559) are **not** on `main`.
-- `COMMERCIAL_RELEASE_STATEMENT` remains NOT_ATTESTED / distributionAuthorized false (last known).
+- The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
+- Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
+- Four unique open PRs remain: #658, #667, #678 and #679. Their open state is not itself a defect; each still needs its own acceptance and merge evidence.
+- Integration branches remain divergent from current main.
 
 ## CLOSED in this workstream (evidence)
 
-- **#18** Block withTransaction without signed context — pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added
-- **#23** SECURITY DEFINER unpinned audit — Comment false-positives fixed; audit --strict 0 unpinned static CREATE
+- **#2** Review all open PRs for overlap — all four current open PRs reviewed; stale overlapping PRs #656/#657/#666/#677 closed without merge.
+- **#3** Deduplicate PR #575 vs #558 HMAC — #577 merged; exact merge commit is in current main history.
+- **#5** Unify webhook PR family #545–#548 — #556 merged with signed-session DLQ replay, transactional audit and stable idempotency.
+- **#11** Update evidence matrix for current main — this revalidation refreshes the canonical 242-item JSON and Markdown against `ad25889158151d43f9921782e2949705bde3bc42`.
 
 ## Full register
 
 | ID | Sec | Status | Title | Evidence |
 |----|----:|--------|-------|----------|
-| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=10108717133b verified 2026-11-30 |
-| 2 | 1 | PARTIAL | Review all open PRs for overlap | 575/558/545-548/559 open not merged |
-| 3 | 1 | OPEN | Deduplicate PR #575 vs #558 HMAC | Neither merged; need single final path |
-| 4 | 1 | OPEN | Review PR #497 vs encrypted backup |  |
-| 5 | 1 | OPEN | Unify webhook PR family #545-#548 | Not on main |
-| 6 | 1 | OPEN | Review PRs 559/562/563/567/568/522/528 |  |
-| 7 | 1 | OPEN | Dependency audit full tree |  |
-| 8 | 1 | PARTIAL | Pin supported Node/PG/PostGIS/Docker versions | WS-02 decisions on docs branch; not all buyer-tested |
-| 9 | 1 | OPEN | Remove unused packages/workflows after proof |  |
-| 10 | 1 | PARTIAL | Regenerate inventories on final tip | Phase-0 inventories on tip; need refresh after security PR |
-| 11 | 1 | PARTIAL | Update evidence matrix for current main |  |
-| 12 | 1 | OPEN | Prove integration branches rebased cleanly |  |
+| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=ad25889158151d43f9921782e2949705bde3bc42; 192 branches/188 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md |
+| 2 | 1 | CLOSED | Review all open PRs for overlap | All current open PRs reviewed; #679 merged; superseded duplicates closed |
+| 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
+| 4 | 1 | PARTIAL | Review PR #497 vs encrypted backup | PR #497 closed unmerged; PR #657 comparison found buyer branding was the remaining missing requirement at its f924 baseline; current-main implementation is PR #678 and remains unmerged; off-host backup/recovery qualification is tracked separately |
+| 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests |
+| 6 | 1 | PARTIAL | Review PRs 559/562/563/567/568/522/528 | #656 guard merged as #679; #567 remains unmerged |
+| 7 | 1 | PARTIAL | Dependency audit full tree | root-dependency-audit.json reports 14 root dependencies and zero vulnerabilities; CycloneDX SBOM contains 513 components, 15 license expressions and 2 unclassified; full all-workspace usage/exception audit is not complete |
+| 8 | 1 | PARTIAL | Pin supported Node/PG/PostGIS/Docker versions | Node pinned at 22.23.4 (.nvmrc; backend engine >=22.23.4 <23; Docker Node 22.23.4); PostgreSQL 18 and postgis/postgis:18-3.7 digest pinned with pgvector; full buyer OS/host qualification matrix remains incomplete |
+| 9 | 1 | OPEN | Remove unused packages/workflows after proof | No package or workflow removals made; no complete reference graph proves any candidate unused |
+| 10 | 1 | PARTIAL | Regenerate inventories on final tip | Current main SBOM has 513 components; license inventory binds to SBOM blob e61ceeadcf37502f1dddea2d3604a1bb182ca401 but status remains INVENTORY_ONLY_NOT_LEGAL_CLEARANCE with 2 unclassified; source anchor is 8046588, not the current main head |
+| 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
+| 12 | 1 | OPEN | Prove integration branches rebased cleanly | Both integration branches remain diverged from main: contact-center CRM 73 ahead/108 behind; GIS/CRM sequence 192 ahead/108 behind; no clean rebase or post-rebase acceptance proof |
 | 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here |
 | 14 | 2 | OPEN | Pool poisoning test | No Docker/PG in auditor env |
 | 15 | 2 | OPEN | Crash mid bind test |  |
