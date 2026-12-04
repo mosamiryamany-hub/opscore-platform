@@ -27,6 +27,7 @@ jobs:
   prune:
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'DELETE_ONE_EPHEMERAL_NEON_BRANCH' }}
     runs-on: ubuntu-24.04
+    environment: admin-cleanup
     timeout-minutes: 10
     steps:
       - name: Verify and delete exactly one explicitly selected ephemeral branch

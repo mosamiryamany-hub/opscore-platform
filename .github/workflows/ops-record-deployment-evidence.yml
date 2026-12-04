@@ -24,6 +24,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.event.inputs.confirm == 'RECORD_PROMOTED_DEPLOYMENT_RELEASE_EVIDENCE'
     runs-on: ubuntu-24.04
+    environment: production-neon
     timeout-minutes: 15
     steps:
       - name: Checkout pinned

@@ -19,6 +19,7 @@ jobs:
   migrate-branch:
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm == 'CREATE_SIGNED_CONTEXT_MIGRATION_BRANCH' }}
     runs-on: ubuntu-24.04
+    environment: production-neon
     timeout-minutes: 25
     steps:
       - name: Checkout source

@@ -22,6 +22,7 @@ permissions:
 jobs:
   seed-and-proof:
     runs-on: ubuntu-24.04
+    environment: production-neon
     timeout-minutes: 25
     steps:
       - name: Install tools

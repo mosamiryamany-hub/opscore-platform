@@ -21,6 +21,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.event.inputs.confirm == 'SWITCH_PRODUCTION_DB_TO_DIRECT_TLS'
     runs-on: ubuntu-24.04
+    environment: admin-cleanup
     timeout-minutes: 15
     steps:
       - name: Checkout pinned

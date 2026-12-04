@@ -27,6 +27,7 @@ jobs:
   hygiene:
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (github.event.inputs.mode == 'list' || (github.event.inputs.mode == 'prune_ephemeral' && github.event.inputs.confirm_prune == 'DELETE_EPHEMERAL_NEON_BRANCHES')) }}
     runs-on: ubuntu-24.04
+    environment: admin-cleanup
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
