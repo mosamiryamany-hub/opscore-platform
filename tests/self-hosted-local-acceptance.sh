@@ -164,7 +164,7 @@ tar -czf "$FILES_ARCHIVE" -C "$TMP/conflict-files" --transform='s#^payload$#file
 if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
   echo "restore accepted an attachment archive that cannot be safely extracted" >&2; exit 1
 fi
-UNCHANGED="$(\${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
 [ "$UNCHANGED" = "1" ] || { echo "staging extraction failure mutated database (id2=$UNCHANGED)" >&2; exit 1; }
 cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
 rm -f "$GOOD_FILES_ARCHIVE"
