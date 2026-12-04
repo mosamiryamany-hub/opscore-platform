@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T21:51:54.422Z  
+**Generated (UTC):** 2026-12-04T21:52:26.589Z  
 **Main tip reviewed:** `ad25889158151d43f9921782e2949705bde3bc42`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -20,7 +20,7 @@
 
 - The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
 - Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- Four unique open PRs remain: #658, #667, #678 and #679. Their open state is not itself a defect; each still needs its own acceptance and merge evidence.
+- Four unique open PRs remain: #658, #667, #681 and #682. Their open state is not itself a defect; each still needs its own acceptance and merge evidence.
 - Integration branches remain divergent from current main.
 
 ## CLOSED in this workstream (evidence)
@@ -28,6 +28,8 @@
 - **#2** Review all open PRs for overlap — all four current open PRs reviewed; stale overlapping PRs #656/#657/#666/#677 closed without merge.
 - **#3** Deduplicate PR #575 vs #558 HMAC — #577 merged; exact merge commit is in current main history.
 - **#5** Unify webhook PR family #545–#548 — #556 merged with signed-session DLQ replay, transactional audit and stable idempotency.
+- **#6** Review PRs #559/#562/#563/#567/#568/#522/#528 — all reviewed; merged replacements, duplicates, obsolete work and the unmerged locale-adoption gap are recorded.
+- **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
 - **#11** Update evidence matrix for current main — this revalidation refreshes the canonical 242-item JSON and Markdown against `ad25889158151d43f9921782e2949705bde3bc42`.
 
 ## Full register
@@ -37,7 +39,7 @@
 | 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=ad2588915815; 195 branches/191 unique heads; 14 tags; duplicate groups documented |
 | 2 | 1 | CLOSED | Review all open PRs for overlap | Four current open PRs reviewed; #679 merged; stale overlaps closed |
 | 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
-| 4 | 1 | PARTIAL | Review PR #497 vs encrypted backup | PR #497 closed unmerged; PR #657 comparison found buyer branding was the remaining missing requirement at its f924 baseline; current-main implementation is PR #678 and remains unmerged; off-host backup/recovery qualification is tracked separately |
+| 4 | 1 | PARTIAL | Review PR #497 vs encrypted backup | 99/105 paths exist on current main; backup script/tests and migration/compose files are more hardened than old PR branch; buyer branding replacement #682 is pending required checks |
 | 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests |
 | 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | All named PRs reviewed; alternatives and remaining #567 product gap documented |
 | 7 | 1 | PARTIAL | Dependency audit full tree | root-dependency-audit.json reports 14 root dependencies and zero vulnerabilities; CycloneDX SBOM contains 513 components, 15 license expressions and 2 unclassified; full all-workspace usage/exception audit is not complete |
