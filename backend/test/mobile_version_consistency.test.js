@@ -38,10 +38,10 @@ test('the mobile version the backend contract accepts equals the shipped app ver
     `backend contract version ${m[1]} does not match shipped mobile version ${appJson.expo.version}`);
 });
 
-test('the source-level mobile verifier asserts the same version it finds', () => {
+test('the source-level mobile verifier derives and cross-checks the current version', () => {
   const verify = fs.readFileSync(path.join(mobile, 'scripts', 'verify-mobile.js'), 'utf8');
-  assert.ok(/pkg\.version===?/.test(verify) || verify.includes('apiVersion'),
-    'mobile/scripts/verify-mobile.js must assert the package version');
-  assert.equal(verify.includes("pkg.version==='0.1.16'"), true,
-    'verify-mobile.js pins a literal version that must be bumped together with app.json/package.json/api.js');
+  assert.ok(verify.includes('cfg.expo.version===pkg.version'),
+    'verify-mobile.js must compare app.json with package.json without pinning a release number');
+  assert.ok(verify.includes('apiVersionMatch[1]===pkg.version'),
+    'verify-mobile.js must compare the API contract version with package.json');
 });
