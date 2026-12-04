@@ -78,6 +78,13 @@ COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hoste
 DB="$(sed -n 's/^POSTGRES_DB=//p' .env.self-hosted | tail -n 1)"
 DB="${DB:-opscore}"
 
+echo "[acceptance] PostgreSQL host port is loopback-only"
+DB_BINDING="$("${COMPOSE[@]}" port db 5432)"
+case "$DB_BINDING" in
+  127.0.0.1:*) echo "[acceptance] PASS: PostgreSQL is published only on loopback ($DB_BINDING)" ;;
+  *) echo "PostgreSQL port is not loopback-only: $DB_BINDING" >&2; exit 1 ;;
+esac
+
 echo "[acceptance] create pre-backup sentinel"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "CREATE TABLE public.local_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.local_acceptance_probe VALUES (1, 'before-backup');" >/dev/null
