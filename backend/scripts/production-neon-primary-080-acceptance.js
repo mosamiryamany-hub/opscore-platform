@@ -100,15 +100,18 @@ async function main() {
     const r = await client.query(`
       SELECT r.rolcanlogin AS login, r.rolsuper AS superuser,
              r.rolbypassrls AS bypass_rls, r.rolcreaterole AS create_role,
-             r.rolcreatedb AS create_database
+             r.rolcreatedb AS create_database,
+             (SELECT count(*)::int
+                FROM pg_auth_members am
+                JOIN pg_roles elevated ON elevated.oid = am.roleid
+               WHERE am.member = r.oid
+                 AND (elevated.rolsuper OR elevated.rolbypassrls OR
+                      elevated.rolcreaterole OR elevated.rolcreatedb)
+             ) AS elevated_membership_count
         FROM pg_roles r WHERE r.rolname = current_user
     `);
-    const role = r.rows[0] || {};
-    if (role.login !== true || role.superuser !== false || role.bypass_rls !== false ||
-        role.create_role !== false || role.create_database !== false) {
-      throw new Error('RUNTIME_ROLE_PRIVILEGE_POSTURE_FAILED');
-    }
-    return { database: EXPECTED.database, role: EXPECTED.runtimeRole, leastPrivilege: 'PASS' };
+    validateRuntimeRole(r.rows[0] || {});
+    return { database: EXPECTED.database, role: EXPECTED.runtimeRole, leastPrivilege: 'PASS', elevatedMembershipCount: 0 };
   });
 
   const owner = await readOnly(ownerUrl, EXPECTED.ownerRole, ownerParsed.hostname, async client => {
