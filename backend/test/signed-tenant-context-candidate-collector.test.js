@@ -14,7 +14,6 @@ const {
   registerCandidateSessionToken,
   getCandidateRouteObservations,
   recordCandidateRouteObservation,
-  buildVercelCurlArgs,
   queryHttp
 } = require('../scripts/signed-tenant-context-postgres-gate');
 
@@ -38,33 +37,6 @@ const BASE = {
   OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED: 'false',
   OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
 };
-
-test('Vercel protected curl arguments are separated from Vercel CLI options', () => {
-  const args = buildVercelCurlArgs(
-    new URL('https://opscore-platform-candidate123-fiber-nexus.vercel.app/api/v1/customers'),
-    'post',
-    { Authorization: 'Bearer test-token', 'Content-Type': 'application/json' },
-    '{"id":1}',
-    15
-  );
-  assert.deepEqual(args, [
-    'curl',
-    'https://opscore-platform-candidate123-fiber-nexus.vercel.app/api/v1/customers',
-    '--',
-    '-sS',
-    '-i',
-    '--max-time',
-    '15',
-    '-X',
-    'POST',
-    '-H',
-    'Authorization: Bearer test-token',
-    '-H',
-    'Content-Type: application/json',
-    '--data-binary',
-    '{"id":1}'
-  ]);
-});
 
 test('candidate origin accepts only an HTTPS unaliased Vercel deployment for this project/team', () => {
   assert.equal(
@@ -99,6 +71,45 @@ test('candidate probe configuration requires Production plus an active hold and 
   ];
   for (const change of blocked) {
     assert.throws(() => validateCandidateProbeEnvironment({ ...BASE, ...change }));
+  }
+});
+
+test('remote candidate HTTP requests use native fetch by default with bounded manual-redirect handling', async () => {
+  const previousToken = process.env.OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN;
+  const previousOidc = process.env.VERCEL_TRUSTED_OIDC_TOKEN;
+  const previousFetch = global.fetch;
+  process.env.OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN = BASE.OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN;
+  process.env.VERCEL_TRUSTED_OIDC_TOKEN = BASE.VERCEL_TRUSTED_OIDC_TOKEN;
+  let observed = null;
+  global.fetch = async (url, options) => {
+    observed = { url: String(url), options };
+    return {
+      status: 200,
+      headers: { entries: () => [['content-type', 'application/json'], ['x-opscore-candidate-guc-tamper', 'applied']] },
+      text: async () => JSON.stringify({ ok: true })
+    };
+  };
+  try {
+    const result = await queryHttp(
+      'https://opscore-platform-candidate123-fiber-nexus.vercel.app',
+      '/api/v1/customers',
+      'synthetic-session-token'
+    );
+    assert.equal(result.status, 200);
+    assert.equal(result.body.ok, true);
+    assert.equal(observed.url,
+      'https://opscore-platform-candidate123-fiber-nexus.vercel.app/api/v1/customers');
+    assert.equal(observed.options.headers.authorization, 'Bearer synthetic-session-token');
+    assert.equal(observed.options.headers['x-opscore-signed-context-probe'], BASE.OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN);
+    assert.equal(observed.options.headers['x-vercel-trusted-oidc-idp-token'], BASE.VERCEL_TRUSTED_OIDC_TOKEN);
+    assert.equal(observed.options.redirect, 'manual');
+    assert.ok(observed.options.signal instanceof AbortSignal);
+  } finally {
+    global.fetch = previousFetch;
+    if (previousToken === undefined) delete process.env.OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN;
+    else process.env.OPSC_SIGNED_CONTEXT_CANDIDATE_PROBE_TOKEN = previousToken;
+    if (previousOidc === undefined) delete process.env.VERCEL_TRUSTED_OIDC_TOKEN;
+    else process.env.VERCEL_TRUSTED_OIDC_TOKEN = previousOidc;
   }
 });
 
