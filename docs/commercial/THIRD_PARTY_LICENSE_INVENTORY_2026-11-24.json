@@ -770,9 +770,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "@babel/plugin-transform-react-jsx",
+      "name": "@babel/plugin-transform-react-jsx-development",
       "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/plugin-transform-react-jsx@7.29.17",
+      "purl": "pkg:npm/%40babel/plugin-transform-react-jsx-development@7.29.17",
       "licenses": [
         {
           "id": null,
@@ -783,9 +783,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "@babel/plugin-transform-react-jsx-development",
+      "name": "@babel/plugin-transform-react-jsx",
       "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/plugin-transform-react-jsx-development@7.29.17",
+      "purl": "pkg:npm/%40babel/plugin-transform-react-jsx@7.29.17",
       "licenses": [
         {
           "id": null,
@@ -939,19 +939,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "@expo/config",
-      "version": "58.0.13",
-      "purl": "pkg:npm/%40expo/config@58.0.13",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "@expo/config-plugins",
       "version": "58.0.14",
       "purl": "pkg:npm/%40expo/config-plugins@58.0.14",
@@ -968,6 +955,19 @@
       "name": "@expo/config-types",
       "version": "58.0.3",
       "purl": "pkg:npm/%40expo/config-types@58.0.3",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@expo/config",
+      "version": "58.0.13",
+      "purl": "pkg:npm/%40expo/config@58.0.13",
       "licenses": [
         {
           "id": null,
@@ -1095,19 +1095,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "@expo/log-box",
-      "version": "58.0.15",
-      "purl": "pkg:npm/%40expo/log-box@58.0.15",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "@expo/log-box-utils",
       "version": "58.0.2",
       "purl": "pkg:npm/%40expo/log-box-utils@58.0.2",
@@ -1121,9 +1108,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "@expo/metro",
-      "version": "58.1.0",
-      "purl": "pkg:npm/%40expo/metro@58.1.0",
+      "name": "@expo/log-box",
+      "version": "58.0.15",
+      "purl": "pkg:npm/%40expo/log-box@58.0.15",
       "licenses": [
         {
           "id": null,
@@ -1150,6 +1137,19 @@
       "name": "@expo/metro-file-map",
       "version": "58.0.8",
       "purl": "pkg:npm/%40expo/metro-file-map@58.0.8",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@expo/metro",
+      "version": "58.1.0",
+      "purl": "pkg:npm/%40expo/metro@58.1.0",
       "licenses": [
         {
           "id": null,
@@ -1953,9 +1953,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "@types/yargs",
-      "version": "17.0.35",
-      "purl": "pkg:npm/%40types/yargs@17.0.35",
+      "name": "@types/yargs-parser",
+      "version": "21.0.3",
+      "purl": "pkg:npm/%40types/yargs-parser@21.0.3",
       "licenses": [
         {
           "id": null,
@@ -1966,9 +1966,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "@types/yargs-parser",
-      "version": "21.0.3",
-      "purl": "pkg:npm/%40types/yargs-parser@21.0.3",
+      "name": "@types/yargs",
+      "version": "17.0.35",
+      "purl": "pkg:npm/%40types/yargs@17.0.35",
       "licenses": [
         {
           "id": null,
@@ -3110,19 +3110,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "expo",
-      "version": "58.1.1",
-      "purl": "pkg:npm/expo@58.1.1",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "expo-asset",
       "version": "58.0.21",
       "purl": "pkg:npm/expo-asset@58.0.21",
@@ -3370,6 +3357,19 @@
       "licenseExpression": "MIT"
     },
     {
+      "name": "expo",
+      "version": "58.1.1",
+      "purl": "pkg:npm/expo@58.1.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
       "name": "exponential-backoff",
       "version": "3.1.3",
       "purl": "pkg:npm/exponential-backoff@3.1.3",
@@ -3409,9 +3409,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "fbjs",
-      "version": "3.0.5",
-      "purl": "pkg:npm/fbjs@3.0.5",
+      "name": "fbjs-css-vars",
+      "version": "1.0.2",
+      "purl": "pkg:npm/fbjs-css-vars@1.0.2",
       "licenses": [
         {
           "id": null,
@@ -3422,9 +3422,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "fbjs-css-vars",
-      "version": "1.0.2",
-      "purl": "pkg:npm/fbjs-css-vars@1.0.2",
+      "name": "fbjs",
+      "version": "3.0.5",
+      "purl": "pkg:npm/fbjs@3.0.5",
       "licenses": [
         {
           "id": null,
@@ -4072,19 +4072,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "lightningcss",
-      "version": "1.33.0",
-      "purl": "pkg:npm/lightningcss@1.33.0",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MPL-2.0",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MPL-2.0"
-    },
-    {
       "name": "lightningcss-android-arm64",
       "version": "1.33.0",
       "purl": "pkg:npm/lightningcss-android-arm64@1.33.0",
@@ -4228,6 +4215,19 @@
       "licenseExpression": "MPL-2.0"
     },
     {
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss@1.33.0",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MPL-2.0",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MPL-2.0"
+    },
+    {
       "name": "lodash.debounce",
       "version": "4.0.8",
       "purl": "pkg:npm/lodash.debounce@4.0.8",
@@ -4345,32 +4345,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "metro",
-      "version": "0.87.1",
-      "purl": "pkg:npm/metro@0.87.1",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
-      "name": "metro",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro@0.88.1",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "metro-babel-transformer",
       "version": "0.87.1",
       "purl": "pkg:npm/metro-babel-transformer@0.87.1",
@@ -4397,32 +4371,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "metro-cache",
-      "version": "0.87.1",
-      "purl": "pkg:npm/metro-cache@0.87.1",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
-      "name": "metro-cache",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-cache@0.88.1",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "metro-cache-key",
       "version": "0.87.1",
       "purl": "pkg:npm/metro-cache-key@0.87.1",
@@ -4439,6 +4387,32 @@
       "name": "metro-cache-key",
       "version": "0.88.1",
       "purl": "pkg:npm/metro-cache-key@0.88.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "metro-cache",
+      "version": "0.87.1",
+      "purl": "pkg:npm/metro-cache@0.87.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "metro-cache",
+      "version": "0.88.1",
+      "purl": "pkg:npm/metro-cache@0.88.1",
       "licenses": [
         {
           "id": null,
@@ -4709,9 +4683,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "micromatch",
-      "version": "4.0.8",
-      "purl": "pkg:npm/micromatch@4.0.8",
+      "name": "metro",
+      "version": "0.87.1",
+      "purl": "pkg:npm/metro@0.87.1",
       "licenses": [
         {
           "id": null,
@@ -4722,9 +4696,22 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "mime",
-      "version": "1.6.0",
-      "purl": "pkg:npm/mime@1.6.0",
+      "name": "metro",
+      "version": "0.88.1",
+      "purl": "pkg:npm/metro@0.88.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "micromatch",
+      "version": "4.0.8",
+      "purl": "pkg:npm/micromatch@4.0.8",
       "licenses": [
         {
           "id": null,
@@ -4777,6 +4764,19 @@
       "name": "mime-types",
       "version": "3.0.2",
       "purl": "pkg:npm/mime-types@3.0.2",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "mime",
+      "version": "1.6.0",
+      "purl": "pkg:npm/mime@1.6.0",
       "licenses": [
         {
           "id": null,
@@ -5178,19 +5178,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "pg",
-      "version": "8.23.1",
-      "purl": "pkg:npm/pg@8.23.1",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "pg-cloudflare",
       "version": "1.4.1",
       "purl": "pkg:npm/pg-cloudflare@1.4.1",
@@ -5259,6 +5246,19 @@
       "name": "pg-types",
       "version": "2.2.0",
       "purl": "pkg:npm/pg-types@2.2.0",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "pg",
+      "version": "8.23.1",
+      "purl": "pkg:npm/pg@8.23.1",
       "licenses": [
         {
           "id": null,
@@ -5347,9 +5347,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "postcss",
-      "version": "8.5.34",
-      "purl": "pkg:npm/postcss@8.5.34",
+      "name": "postcss-value-parser",
+      "version": "4.2.0",
+      "purl": "pkg:npm/postcss-value-parser@4.2.0",
       "licenses": [
         {
           "id": null,
@@ -5360,9 +5360,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "postcss-value-parser",
-      "version": "4.2.0",
-      "purl": "pkg:npm/postcss-value-parser@4.2.0",
+      "name": "postcss",
+      "version": "8.5.34",
+      "purl": "pkg:npm/postcss@8.5.34",
       "licenses": [
         {
           "id": null,
@@ -5516,19 +5516,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "react",
-      "version": "19.3.0",
-      "purl": "pkg:npm/react@19.3.0",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "react-devtools-core",
       "version": "6.1.5",
       "purl": "pkg:npm/react-devtools-core@6.1.5",
@@ -5568,9 +5555,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "react-native",
-      "version": "0.88.1",
-      "purl": "pkg:npm/react-native@0.88.1",
+      "name": "react-native-web",
+      "version": "0.21.4",
+      "purl": "pkg:npm/react-native-web@0.21.4",
       "licenses": [
         {
           "id": null,
@@ -5581,9 +5568,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "react-native-web",
-      "version": "0.21.4",
-      "purl": "pkg:npm/react-native-web@0.21.4",
+      "name": "react-native",
+      "version": "0.88.1",
+      "purl": "pkg:npm/react-native@0.88.1",
       "licenses": [
         {
           "id": null,
@@ -5607,9 +5594,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "regenerate",
-      "version": "1.5.0",
-      "purl": "pkg:npm/regenerate@1.5.0",
+      "name": "react",
+      "version": "19.3.0",
+      "purl": "pkg:npm/react@19.3.0",
       "licenses": [
         {
           "id": null,
@@ -5623,6 +5610,19 @@
       "name": "regenerate-unicode-properties",
       "version": "10.3.0",
       "purl": "pkg:npm/regenerate-unicode-properties@10.3.0",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "regenerate",
+      "version": "1.5.0",
+      "purl": "pkg:npm/regenerate@1.5.0",
       "licenses": [
         {
           "id": null,
@@ -5698,19 +5698,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "resolve",
-      "version": "1.22.14",
-      "purl": "pkg:npm/resolve@1.22.14",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "resolve-from",
       "version": "5.0.0",
       "purl": "pkg:npm/resolve-from@5.0.0",
@@ -5727,6 +5714,19 @@
       "name": "resolve-workspace-root",
       "version": "2.0.1",
       "purl": "pkg:npm/resolve-workspace-root@2.0.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "resolve",
+      "version": "1.22.14",
+      "purl": "pkg:npm/resolve@1.22.14",
       "licenses": [
         {
           "id": null,
@@ -5984,32 +5984,6 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "source-map",
-      "version": "0.5.7",
-      "purl": "pkg:npm/source-map@0.5.7",
-      "licenses": [
-        {
-          "id": null,
-          "name": "BSD-3-Clause",
-          "url": null
-        }
-      ],
-      "licenseExpression": "BSD-3-Clause"
-    },
-    {
-      "name": "source-map",
-      "version": "0.6.1",
-      "purl": "pkg:npm/source-map@0.6.1",
-      "licenses": [
-        {
-          "id": null,
-          "name": "BSD-3-Clause",
-          "url": null
-        }
-      ],
-      "licenseExpression": "BSD-3-Clause"
-    },
-    {
       "name": "source-map-js",
       "version": "1.3.0",
       "purl": "pkg:npm/source-map-js@1.3.0",
@@ -6034,6 +6008,32 @@
         }
       ],
       "licenseExpression": "MIT"
+    },
+    {
+      "name": "source-map",
+      "version": "0.5.7",
+      "purl": "pkg:npm/source-map@0.5.7",
+      "licenses": [
+        {
+          "id": null,
+          "name": "BSD-3-Clause",
+          "url": null
+        }
+      ],
+      "licenseExpression": "BSD-3-Clause"
+    },
+    {
+      "name": "source-map",
+      "version": "0.6.1",
+      "purl": "pkg:npm/source-map@0.6.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "BSD-3-Clause",
+          "url": null
+        }
+      ],
+      "licenseExpression": "BSD-3-Clause"
     },
     {
       "name": "split2",
@@ -6569,9 +6569,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "whatwg-url",
-      "version": "5.0.0",
-      "purl": "pkg:npm/whatwg-url@5.0.0",
+      "name": "whatwg-url-minimum",
+      "version": "0.2.0",
+      "purl": "pkg:npm/whatwg-url-minimum@0.2.0",
       "licenses": [
         {
           "id": null,
@@ -6582,9 +6582,9 @@
       "licenseExpression": "MIT"
     },
     {
-      "name": "whatwg-url-minimum",
-      "version": "0.2.0",
-      "purl": "pkg:npm/whatwg-url-minimum@0.2.0",
+      "name": "whatwg-url",
+      "version": "5.0.0",
+      "purl": "pkg:npm/whatwg-url@5.0.0",
       "licenses": [
         {
           "id": null,
@@ -6738,19 +6738,6 @@
       "licenseExpression": "ISC"
     },
     {
-      "name": "yargs",
-      "version": "17.7.3",
-      "purl": "pkg:npm/yargs@17.7.3",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
       "name": "yargs-parser",
       "version": "21.1.1",
       "purl": "pkg:npm/yargs-parser@21.1.1",
@@ -6762,6 +6749,19 @@
         }
       ],
       "licenseExpression": "ISC"
+    },
+    {
+      "name": "yargs",
+      "version": "17.7.3",
+      "purl": "pkg:npm/yargs@17.7.3",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
     },
     {
       "name": "zxing-wasm",
