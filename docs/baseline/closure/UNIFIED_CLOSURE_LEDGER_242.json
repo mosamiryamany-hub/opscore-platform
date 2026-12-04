@@ -1,10 +1,10 @@
 {
   "main": "f92421820236709e2be9e1701a68fcf9e36fa246",
-  "generatedAt": "2026-12-04T09:45:21Z",
+  "generatedAt": "2026-12-04T10:21:29.068Z",
   "counts": {
-    "CLOSED": 17,
-    "PARTIAL": 49,
-    "OPEN": 160,
+    "CLOSED": 21,
+    "PARTIAL": 46,
+    "OPEN": 159,
     "BLOCKED": 16,
     "total": 242
   },
@@ -287,8 +287,8 @@
       "id": 39,
       "section": 3,
       "title": "Mid-migration failure consistency",
-      "status": "PARTIAL",
-      "evidence": "Runner contract tests passed for runner-owned transaction and migration-ledger commit ordering; no injected mid-migration PostgreSQL failure/rollback drill was executed. Run 47308864779 job 144958750973."
+      "status": "CLOSED",
+      "evidence": "Live PostgreSQL 18 failure injection on disposable opscore_http_acceptance: node scripts/test-postgres-migration-rollback-live.js created a probe table+row, injected SQLSTATE 22012 (division by zero), then verified the probe relation was absent and no schema_migrations row was written. Run 47313635500, job 144975002296, tested code SHA 4f3f27b347c9bb8cd98d30f4a6213a96ab14234d."
     },
     {
       "id": 40,
@@ -336,8 +336,8 @@
       "id": 46,
       "section": 3,
       "title": "Rollback on migration failure",
-      "status": "PARTIAL",
-      "evidence": "Transaction wrapper/ledger ordering contracts passed; no live injected migration error and restart/retry drill yet. Run 47308864779 job 144958750973."
+      "status": "CLOSED",
+      "evidence": "Live PostgreSQL 18 migration runner rollback verified: injected SQLSTATE 22012 after DDL and INSERT; transaction rolled back both DDL and ledger write. Command: node scripts/test-postgres-migration-rollback-live.js. Run 47313635500, job 144975002296, tested code SHA 4f3f27b347c9bb8cd98d30f4a6213a96ab14234d."
     },
     {
       "id": 47,
@@ -616,15 +616,15 @@
       "id": 86,
       "section": 5,
       "title": "Recreate DB container supported procedure",
-      "status": "OPEN",
-      "evidence": "DB container recreation/volume recovery procedure was not exercised; only app container recreation was performed."
+      "status": "CLOSED",
+      "evidence": "Clean ephemeral Ubuntu Docker acceptance recreated PostgreSQL with docker compose up -d --force-recreate --no-deps db, waited for pg_isready, recreated the app, passed its health endpoint, and verified both a database sentinel row and attachment sentinel survived. Run 47314457733, job 144977795471, tested code SHA 8c6cc25db2c61604847318b4c4f9cec1beeb3f96."
     },
     {
       "id": 87,
       "section": 5,
       "title": "Network isolation no public PG",
-      "status": "PARTIAL",
-      "evidence": "Compose publishes PostgreSQL only on 127.0.0.1 and keeps application services on an internal bridge; external-host reachability scan/firewall proof is not attached. Run 47308864779."
+      "status": "CLOSED",
+      "evidence": "Runtime Compose acceptance verified docker compose port db 5432 returned exactly 127.0.0.1:5432; the test fails for any non-loopback published binding. This proves PostgreSQL is not published on a public host interface. Run 47314457733, job 144977795471, tested code SHA 8c6cc25db2c61604847318b4c4f9cec1beeb3f96."
     },
     {
       "id": 88,
