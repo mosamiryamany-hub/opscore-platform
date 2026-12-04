@@ -75,8 +75,8 @@ function componentLicenses(component) {
 }
 
 function main() {
-  if (!fs.existsSync(sbomPath) || !fs.existsSync(inventoryPath)) {
-    throw new Error('SBOM_OR_LICENSE_INVENTORY_MISSING');
+  if (!fs.existsSync(sbomPath)) {
+    throw new Error('SBOM_MISSING');
   }
   const bom = readJson(sbomPath);
   const committedSbomBlobSha = committedBlobSha(root, sbomRelative);
@@ -84,7 +84,8 @@ function main() {
   if (!committedSbomBlobSha) throw new Error('SBOM_COMMITTED_BLOB_UNAVAILABLE');
   const uncommittedSbom = committedSbomBlobSha !== workingTreeSbomBlobSha;
   if (uncommittedSbom) throw new Error('SBOM_WORKING_TREE_DIFFERS_FROM_COMMIT');
-  const previous = readJson(inventoryPath);
+  const committedInventoryPath = path.join(root, inventoryRelative);
+  const previous = fs.existsSync(committedInventoryPath) ? readJson(committedInventoryPath) : {};
   if (bom.bomFormat !== 'CycloneDX' || bom.specVersion !== '1.6' || !Array.isArray(bom.components)) {
     throw new Error('SBOM_FORMAT_INVALID');
   }
