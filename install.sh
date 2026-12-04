@@ -194,9 +194,10 @@ rollback_restore() {
   local DB="$1" STAGE_DB="$2" BACKUP_DB="$3" STAGE_ROOT="$4" PREVIOUS_ROOT="$5" DB_SWAPPED="$6" FILES_SWAPPED="$7"
   local rollback_failed=0
   compose stop app >/dev/null 2>&1 || true
-  # Restore whenever the old directory was moved, including a partial swap
-  # where the second rename failed before FILES_SWAPPED could be set.
-  if app_volume_shell "set -eu; if [ -d '$PREVIOUS_ROOT/files' ]; then rm -rf /var/lib/opscore/files; mv '$PREVIOUS_ROOT/files' /var/lib/opscore/files; fi"; then
+  # The named volume is mounted at /var/lib/opscore/files and cannot itself
+  # be renamed. Restore its contents in place. The marker distinguishes a
+  # partially installed new tree from a partial move of the old tree.
+  if app_volume_shell "set -eu; PREVIOUS_ROOT='$PREVIOUS_ROOT'; STAGE_ROOT='$STAGE_ROOT'; if [ -d \"\$PREVIOUS_ROOT\" ]; then if [ -f \"\$PREVIOUS_ROOT/.opscore-stage-install-started\" ]; then for path in /var/lib/opscore/files/* /var/lib/opscore/files/.[!.]* /var/lib/opscore/files/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; case \"\$path\" in \"\$STAGE_ROOT\"|\"\$PREVIOUS_ROOT\") continue ;; esac; rm -rf \"\$path\"; done; fi; rm -f \"\$PREVIOUS_ROOT/.opscore-stage-install-started\"; for path in \"\$PREVIOUS_ROOT\"/* \"\$PREVIOUS_ROOT\"/.[!.]* \"\$PREVIOUS_ROOT\"/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; mv \"\$path\" /var/lib/opscore/files/; done; fi; rm -rf \"\$STAGE_ROOT\""; then
     :
   else
     rollback_failed=1
@@ -229,8 +230,8 @@ restore() {
   PREFIX="$(printf '%s' "$DB" | cut -c1-20)"
   STAGE_DB="$PREFIX"_restore_"$STAMP"_$$
   BACKUP_DB="$PREFIX"_before_"$STAMP"_$$
-  STAGE_ROOT="/var/lib/opscore/.opscore-restore-stage-$STAMP-$$"
-  PREVIOUS_ROOT="/var/lib/opscore/.opscore-restore-previous-$STAMP-$$"
+  STAGE_ROOT="/var/lib/opscore/files/.opscore-restore-stage-$STAMP-$"
+  PREVIOUS_ROOT="/var/lib/opscore/files/.opscore-restore-previous-$STAMP-$"
   EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname IN ('$STAGE_DB','$BACKUP_DB')")"
   [ -z "$EXISTS" ] || fail "temporary restore/rollback database name already exists; retry"
 
@@ -280,7 +281,7 @@ restore() {
   fi
   DB_SWAPPED=1
 
-  if ! app_volume_shell "set -eu; mkdir -p '$PREVIOUS_ROOT'; mv /var/lib/opscore/files '$PREVIOUS_ROOT/files'; mv '$STAGE_ROOT/files' /var/lib/opscore/files; test -d /var/lib/opscore/files"; then
+  if ! app_volume_shell "set -eu; PREVIOUS_ROOT='$PREVIOUS_ROOT'; STAGE_ROOT='$STAGE_ROOT'; mkdir -p \"\$PREVIOUS_ROOT\"; for path in /var/lib/opscore/files/* /var/lib/opscore/files/.[!.]* /var/lib/opscore/files/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; case \"\$path\" in \"\$STAGE_ROOT\"|\"\$PREVIOUS_ROOT\") continue ;; esac; mv \"\$path\" \"\$PREVIOUS_ROOT/\"; done; : > \"\$PREVIOUS_ROOT/.opscore-stage-install-started\"; for path in \"\$STAGE_ROOT/files\"/* \"\$STAGE_ROOT/files\"/.[!.]* \"\$STAGE_ROOT/files\"/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; mv \"\$path\" /var/lib/opscore/files/; done; test -d /var/lib/opscore/files";
     rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
       fail "attachment swap failed and coordinated rollback was incomplete; app remains stopped"
     fail "attachment swap failed; original database and attachments restored"
@@ -302,7 +303,8 @@ restore() {
       fail "health gate failed and coordinated rollback was incomplete; app remains stopped"
     fail "HEALTH_GATE_FAILED: coordinated rollback restored previous database and attachments"
   fi
-  log "RESTORE_OK $FILE; database and attachments passed health gate; previous database retained as $BACKUP_DB and $PREVIOUS_ROOT/files"
+  app_volume_shell "rm -f \"$PREVIOUS_ROOT/.opscore-stage-install-started\"; rmdir \"$STAGE_ROOT/files\" \"$STAGE_ROOT\" 2>/dev/null || true" >/dev/null 2>&1 || true
+  log "RESTORE_OK $FILE; database and attachments passed health gate; previous attachment contents retained under $PREVIOUS_ROOT"
 }
 health_gate() {
   local HOST="${OPSCORE_PUBLIC_HOST:-$(env_value OPSCORE_PUBLIC_HOST)}" PORT="${CADDY_HTTPS_PORT:-$(env_value CADDY_HTTPS_PORT)}"
