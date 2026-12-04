@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T21:57:23.358Z  
+**Generated (UTC):** 2026-12-04T21:59:03.484Z  
 **Main tip reviewed:** `560d1b0426db946e21244f6ed8a7505dab8fff5d`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -9,8 +9,8 @@
 | Status | Count |
 |--------|------:|
 | CLOSED | 9 |
-| PARTIAL | 21 |
-| OPEN | 145 |
+| PARTIAL | 22 |
+| OPEN | 144 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
@@ -47,7 +47,7 @@
 | 9 | 1 | OPEN | Remove unused packages/workflows after proof | No package or workflow removals made; no complete reference graph proves any candidate unused |
 | 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel gate regenerated SBOM/license inventory and byte-compared exact committed artifacts; PASS logged |
 | 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
-| 12 | 1 | OPEN | Prove integration branches rebased cleanly | Both integration branches remain diverged from main: contact-center CRM 73 ahead/108 behind; GIS/CRM sequence 192 ahead/108 behind; no clean rebase or post-rebase acceptance proof |
+| 12 | 1 | PARTIAL | Prove integration branches rebased cleanly | Both trees have zero branch-only paths; 132/136 content differences remain, selected current-main files are more hardened |
 | 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here |
 | 14 | 2 | OPEN | Pool poisoning test | No Docker/PG in auditor env |
 | 15 | 2 | OPEN | Crash mid bind test |  |
