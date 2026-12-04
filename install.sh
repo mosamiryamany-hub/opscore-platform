@@ -138,7 +138,7 @@ backup_files() {
     rm -f "$OUT"
     fail "app files volume is not mounted at /var/lib/opscore/files; refusing to record an incomplete backup"
   fi
-  if ! compose exec -T app sh -c 'tar -czf - -C /var/lib/opscore files 2>/dev/null' > "$OUT"; then
+  if ! compose exec -T app sh -c "tar --exclude='files/.opscore-restore-stage-*' --exclude='files/.opscore-restore-previous-*' -czf - -C /var/lib/opscore files 2>/dev/null" > "$OUT"; then
     rm -f "$OUT"
     fail "attachment archive failed; no backup was retained"
   fi
