@@ -51,12 +51,15 @@ test('HTTPS-only origin validation and the OpsCore custom scheme are defined', (
   assert.match(api, /API_BASE_URL_MUST_USE_HTTPS/);
 });
 
-test('self-hosted server origin entry, persisted bootstrap and invite deep links are wired into the app', () => {
-  assert.match(application, /placeholder=["']Server URL/);
-  assert.match(application, /onChangeText=\{updateServer\}/);
-  assert.match(application, /setServerBaseUrl\(value\)/);
+test('server QR scanner, manual HTTPS origin and invite deep links are wired into the app', () => {
+  const login = fs.readFileSync(path.join(root, 'src', 'components', 'LoginGate.js'), 'utf8');
+  assert.match(login, /CameraView/);
+  assert.match(login, /barcodeTypes:\s*\[['"]qr['"]\]/);
+  assert.match(login, /setServerBaseUrl\(data\)/);
+  assert.match(login, /api\.login\(email\.trim\(\), password, organizationId\)/);
+  assert.match(login, /placeholder=["']https:/);
+  assert.match(login, /setServerBaseUrl\(serverUrl\.trim\(\)\)/);
+  assert.match(login, /loadServerBaseUrl\(\)/);
   assert.match(application, /Linking\.getInitialURL\(\)\.then\(handleServerLink\)/);
   assert.match(application, /Linking\.addEventListener\(['"]url['"],event=>handleServerLink\(event\?\.url\)\)/);
-  assert.match(application, /loadServerBaseUrl\(\)\.then\(setServerUrl\)/);
-  assert.match(application, /await loadServerBaseUrl\(\)/);
 });

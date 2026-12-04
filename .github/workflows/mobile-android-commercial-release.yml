@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           node scripts/verify-mobile.js
           node scripts/release-preflight.js
-          node --test scripts/server-config.test.js scripts/android-versioning.test.js scripts/android-release-config.test.js scripts/bump-version.test.js
+          node --test scripts/server-config.test.js scripts/android-versioning.test.js scripts/android-release-config.test.js scripts/bump-version.test.js scripts/biometric-qr-ui.test.js scripts/mission-room.test.js
       - name: Fail closed on undocumented High or Critical mobile dependency findings
         working-directory: mobile
         run: node scripts/audit-gate.js
@@ -233,7 +233,7 @@ jobs:
           test "$release_pin" != "$test_pin" || { echo 'ANDROID_TEST_AND_RELEASE_CERTIFICATES_MUST_DIFFER'; exit 1; }
           node scripts/verify-mobile.js
           node scripts/release-preflight.js
-          node --test scripts/server-config.test.js scripts/android-versioning.test.js scripts/android-release-config.test.js scripts/bump-version.test.js
+          node --test scripts/server-config.test.js scripts/android-versioning.test.js scripts/android-release-config.test.js scripts/bump-version.test.js scripts/biometric-qr-ui.test.js scripts/mission-room.test.js
       - name: Install dependencies and require a clean audited dependency tree
         working-directory: mobile
         run: |

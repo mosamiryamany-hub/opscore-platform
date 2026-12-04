@@ -2,7 +2,7 @@
   "expo": {
     "name": "OpsCore Mobile",
     "slug": "opscore-mobile",
-    "version": "0.1.16",
+    "version": "0.1.17",
     "orientation": "portrait",
     "scheme": "opscore",
     "userInterfaceStyle": "automatic",
@@ -12,12 +12,13 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "OpsCore uses your location to support technician check-in and field operations.",
         "NSCameraUsageDescription": "OpsCore uses the camera to capture work-order evidence.",
-        "NSPhotoLibraryUsageDescription": "OpsCore uses photo access to attach field evidence to work orders."
+        "NSPhotoLibraryUsageDescription": "OpsCore uses photo access to attach field evidence to work orders.",
+        "NSFaceIDUsageDescription": "OpsCore uses Face ID to securely unlock your signed-in account."
       }
     },
     "android": {
       "package": "com.opscore.mobile",
-      "versionCode": 10016,
+      "versionCode": 10017,
       "allowBackup": false,
       "usesCleartextTraffic": false,
       "blockedPermissions": [
@@ -34,13 +35,18 @@
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
         "CAMERA"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#04060F"
+      }
     },
     "plugins": [
       [
         "expo-secure-store",
         {
-          "configureAndroidBackup": true
+          "configureAndroidBackup": true,
+          "faceIDPermission": "Allow OpsCore to securely unlock your account using Face ID."
         }
       ],
       [
@@ -61,7 +67,22 @@
           "useSQLCipher": true
         }
       ],
-      "./plugins/with-android-network-policy"
-    ]
+      "./plugins/with-android-network-policy",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow OpsCore to scan your organization's server QR code.",
+          "barcodeScannerEnabled": true,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow OpsCore to unlock your account using Face ID."
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

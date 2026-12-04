@@ -1,0 +1,91 @@
+name: Mobile native UX dependency and bundle gate
+
+on:
+  push:
+    branches:
+      - feat/mobile-biometric-qr-command-ux-20261204
+    paths:
+      - 'mobile/package.json'
+      - 'mobile/package-lock.json'
+      - '.github/workflows/mobile-native-ux-dependency-resolution.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-native-ux-dependencies
+  cancel-in-progress: false
+
+jobs:
+  resolve-and-verify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Resolve exact Expo SDK 58 dependency graph
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts
+          node -e "const p=require('./package.json');const l=require('./package-lock.json');for(const n of ['expo','expo-camera','expo-local-authentication','expo-secure-store','react-native']){const v=l.packages['node_modules/'+n]?.version;console.log('MOBILE_DEPENDENCY',n,p.dependencies[n],v);if(!v)process.exitCode=1;}"
+
+      - name: Run mobile source, auth, QR and release verification
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          node scripts/dependency-upgrade-gate.js
+          npm run verify
+          node scripts/release-preflight.js
+          npx expo-doctor@latest
+
+      - name: Export Android and iOS application bundles
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npx expo export --platform android --output-dir "$RUNNER_TEMP/opscore-mobile-android"
+          npx expo export --platform ios --output-dir "$RUNNER_TEMP/opscore-mobile-ios"
+
+      - name: Confirm native configuration generation
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npx expo config --type prebuild --json > "$RUNNER_TEMP/opscore-mobile-prebuild-config.json"
+          node - "$RUNNER_TEMP/opscore-mobile-prebuild-config.json" <<'NODE'
+          const fs=require('node:fs');
+          const c=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          if(!String(c.icon||'').endsWith('assets/icon.png')) throw new Error('APP_ICON_NOT_CONFIGURED');
+          if(!String(c.android?.adaptiveIcon?.foregroundImage||'').endsWith('assets/adaptive-icon.png')) throw new Error('ANDROID_ADAPTIVE_ICON_NOT_CONFIGURED');
+          if(!c.ios?.infoPlist?.NSFaceIDUsageDescription) throw new Error('IOS_FACE_ID_USAGE_DESCRIPTION_MISSING');
+          const p=c.plugins||[];
+          if(!p.some(x=>Array.isArray(x)&&x[0]==='expo-camera')) throw new Error('CAMERA_PLUGIN_MISSING');
+          if(!p.some(x=>Array.isArray(x)&&x[0]==='expo-local-authentication')) throw new Error('LOCAL_AUTH_PLUGIN_MISSING');
+          console.log('MOBILE_NATIVE_CONFIGURATION_OK');
+          NODE
+
+      - name: Regenerate and commit only the validated lockfile
+        run: |
+          set -euo pipefail
+          git diff --check
+          git add mobile/package-lock.json
+          if git diff --cached --quiet; then
+            echo "LOCKFILE_ALREADY_REPRODUCIBLE"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build(mobile): resolve camera and biometric SDK dependencies"
+          git push origin HEAD:feat/mobile-biometric-qr-command-ux-20261204

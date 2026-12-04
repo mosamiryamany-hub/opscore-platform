@@ -1,6 +1,6 @@
 {
   "name": "opscore-mobile",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "private": true,
   "main": "expo/AppEntry.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "verify": "node --test scripts/sync-access-policy.test.mjs scripts/evidence-chunks.test.mjs scripts/server-config.test.js && node scripts/verify-mobile.js",
+    "verify": "node --test scripts/sync-access-policy.test.mjs scripts/evidence-chunks.test.mjs scripts/server-config.test.js scripts/biometric-qr-ui.test.js scripts/mission-room.test.js && node scripts/verify-mobile.js",
     "dependency:gate": "node scripts/dependency-upgrade-gate.js"
   },
   "dependencies": {
@@ -21,7 +21,9 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-native": "0.88.1",
-    "react-native-web": "~0.21.4"
+    "react-native-web": "~0.21.4",
+    "expo-camera": "~58.0.14",
+    "expo-local-authentication": "~58.0.3"
   },
   "overrides": {
     "node-forge": "1.4.3",

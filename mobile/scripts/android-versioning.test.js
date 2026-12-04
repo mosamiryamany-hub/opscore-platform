@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { androidVersionCodeFor, compareReleaseVersions } = require('./android-versioning');
 
 test('current mobile SemVer maps deterministically to Android versionCode', () => {
-  assert.equal(androidVersionCodeFor('0.1.16'), 10_016);
+  assert.equal(androidVersionCodeFor('0.1.17'), 10_017);
 });
 
 test('versionCode increases across patch, minor and major version bumps', () => {

@@ -17,7 +17,7 @@ check('mission cache wired for offline viewing',app.includes('saveMissionCache')
 check('safety acknowledgement is manual',app.includes('safetyAnswers')&&app.includes('Submit safety checklist')&&!app.includes('const answers=c.items.map(x=>({itemId:x.id,value:true}))'));
 check('device navigation wired to external maps',app.includes('Linking.openURL')&&app.includes('site_latitude'));
 check('mobile safety API wired',api.includes('/api/v1/safety-checklists')&&api.includes('/api/v1/safety-acknowledgements'));
-const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));check(`version ${pkg.version}`,pkg.version==='0.1.16');
+const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));check(`version ${pkg.version}`,pkg.version==='0.1.17');
 check('mobile package is private and cannot be published accidentally',pkg.private===true);
 const cfg=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));check('app version matches package',cfg.expo.version===pkg.version);
 const apiVersionMatch=api.match(/export const MOBILE_VERSION = '([^']+)';/);check('api.js MOBILE_VERSION matches package version (no drift)',!!apiVersionMatch&&apiVersionMatch[1]===pkg.version);check('field check-in contract documented',fs.existsSync(path.join(root,'docs/FIELD_CHECKIN_CONTRACT.md')));
