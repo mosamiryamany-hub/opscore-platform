@@ -1,6 +1,6 @@
 {
   "main": "ad25889158151d43f9921782e2949705bde3bc42",
-  "generatedAt": "2026-12-04T21:44:13.899Z",
+  "generatedAt": "2026-12-04T21:46:10.235Z",
   "counts": {
     "CLOSED": 6,
     "PARTIAL": 24,
@@ -14,7 +14,7 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "main=9bdaf1e2f95bd9d65cd767372fe5df505d249b9b; 192 branches/188 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
+      "evidence": "main=ad25889158151d43f9921782e2949705bde3bc42; 194 branches/190 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
       "evidenceNote": "Revalidated against main ad25889158151d43f9921782e2949705bde3bc42 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
@@ -22,7 +22,7 @@
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "CLOSED",
-      "evidence": "All current open PRs (#658/#667/#678) reviewed; #679 merged on current main; superseded drafts #656/#657/#666 and stale audit #677 closed without merge; #666 folded into #667, #656 guard transplanted and merged as #679, #657 branding rebuilt as #678",
+      "evidence": "All four current open PRs (#658/#667/#678/#681) reviewed; #679 merged on current main; superseded drafts #656/#657/#666 and stale audit #677/#680 closed without merge; #666 folded into #667, #656 guard merged as #679, #657 branding rebuilt as #678",
       "evidenceNote": "Revalidated against main ad25889158151d43f9921782e2949705bde3bc42 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
