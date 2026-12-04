@@ -244,6 +244,19 @@ async function main() {
       checks.dualLogin = Boolean(tokenA) && Boolean(tokenB) ? 'PASS' : 'FAIL';
       checks.dualLoginMethod = 'OWNER_SESSION_MINT_CANDIDATE';
       if (checks.dualLogin !== 'PASS') throw new Error('DUAL_TENANT_LOGIN_PROBE_FAILED:owner_session_mint');
+      // Tenant principal binding: sessions were minted directly from the verified owner
+      // connection with explicit (user_id, organization_id) pairs seeded above, so each
+      // bearer token is bound to exactly one principal/tenant by construction. Verified
+      // against the seeded fixture rows before any HTTP probe runs.
+      const bindingCheckSql = 'SELECT json_build_object(' +
+        '\'sessionAUserMatches\', (SELECT count(*) FROM sessions WHERE token_hash=' + sqlLiteral(hashToken(tokenA)) + ' AND user_id=' + sqlLiteral(userA) + ' AND organization_id=' + sqlLiteral(orgA) + ' AND expires_at > now()),' +
+        '\'sessionBOrgMatches\', (SELECT count(*) FROM sessions WHERE token_hash=' + sqlLiteral(hashToken(tokenB)) + ' AND user_id=' + sqlLiteral(userB) + ' AND organization_id=' + sqlLiteral(orgB) + ' AND expires_at > now())' +
+      ')::text;';
+      const bindingText = psql(ownerUri, bindingCheckSql);
+      const bindingJsonLine = bindingText.split('\n').map(s => s.trim()).filter(s => s.startsWith('{')).pop();
+      const bindingDetails = JSON.parse(bindingJsonLine || bindingText);
+      checks.tenantPrincipalBinding = Number(bindingDetails.sessionAUserMatches) === 1 && Number(bindingDetails.sessionBOrgMatches) === 1 ? 'PASS' : 'FAIL';
+      if (checks.tenantPrincipalBinding !== 'PASS') throw new Error('TENANT_PRINCIPAL_BINDING_FAILED:' + JSON.stringify(bindingDetails));
     } else {
       const loginA = await httpJson(httpBase, 'POST', '/api/v1/auth/mobile-login', { body: { email: emailA, password, organizationId: orgA } });
       probes.push({ phase: 'login', label: 'A', method: 'POST', path: '/api/v1/auth/mobile-login', status: loginA.status });
@@ -253,6 +266,10 @@ async function main() {
       tokenB = loginB.data && loginB.data.token || null;
       checks.dualLogin = loginA.status === 200 && loginB.status === 200 && Boolean(tokenA) && Boolean(tokenB) ? 'PASS' : 'FAIL';
       checks.dualLoginMethod = 'MOBILE_LOGIN';
+      // Tenant principal binding in API-login mode: the API resolves the principal
+      // server-side from credentials + organizationId; binding is proven by the
+      // subsequent tenantListIsolation checks (own-create/own-read/cross-denial).
+      checks.tenantPrincipalBinding = 'PENDING_HTTP_ISOLATION_PROBES';
       if (checks.dualLogin !== 'PASS') {
         const detail = {
           aStatus: loginA.status,
@@ -358,6 +375,9 @@ async function main() {
       'tenantListIsolation', 'crossTenantWorkOrderReadDenied', 'ownWorkOrderUpdate',
       'crossTenantWriteDenied', 'unauthenticatedDenied'
     ];
+    if (checks.tenantPrincipalBinding === 'PENDING_HTTP_ISOLATION_PROBES') {
+      checks.tenantPrincipalBinding = checks.ownWorkOrderRead === 'PASS' && checks.tenantListIsolation === 'PASS' && checks.crossTenantWorkOrderReadDenied === 'PASS' ? 'PASS' : 'FAIL';
+    }
     reportStatus = requiredChecks.every(key => checks[key] === 'PASS') ? 'PASS' : 'FAIL';
     if (reportStatus !== 'PASS') reportReason = 'ONE_OR_MORE_REQUIRED_HTTP_ISOLATION_PROBES_FAILED';
   } catch (error) {
