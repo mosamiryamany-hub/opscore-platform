@@ -1,9 +1,9 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-03",
+  "generatedAt": "2026-12-04",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "59a7265007fba2fe64fcf973c79e51b319c0df33",
+    "commit": "f4e0bf56288a96476214d8a04ec55c85f10a6e25",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
     "gitBlobSha": "f9fc857c5e6d516dbcf748d9cb67ea4ea51ac412",
     "format": "CycloneDX",
