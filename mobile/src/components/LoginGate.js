@@ -20,6 +20,11 @@ export default function LoginGate({ onLoggedIn }) {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const [organizations, setOrganizations] = useState([]);
+  const [showSignup, setShowSignup] = useState(false);
+  const [inviteToken, setInviteToken] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
+  const [signupConfirm, setSignupConfirm] = useState('');
   const [permission, requestPermission] = useCameraPermissions();
   const scanLocked = useRef(false);
 
@@ -67,6 +72,41 @@ export default function LoginGate({ onLoggedIn }) {
       setError(e.message || 'Sign-in failed. Verify the server, email and password.');
     } finally { setBusy(false); }
   };
+
+  const submitSignup = async () => {
+    if (signupPassword.length < 12) return setError('Password must be at least 12 characters.');
+    if (signupPassword !== signupConfirm) return setError('Passwords do not match.');
+    setBusy(true); setError('');
+    try {
+      await api.acceptInvitation(inviteToken.trim(), signupPassword, displayName.trim());
+      setShowSignup(false); setInviteToken(''); setDisplayName(''); setSignupPassword(''); setSignupConfirm('');
+      setError('Account created. Sign in with the email linked to your invitation.');
+    } catch (e) {
+      setError(e.message === 'INVITATION_INVALID' ? 'The invitation is invalid or expired.' : (e.message || 'Account creation failed.'));
+    } finally { setBusy(false); }
+  };
+
+  if (showSignup) return (
+    <KeyboardAvoidingView style={S.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={S.scroll} keyboardShouldPersistTaps="handled">
+        <View style={S.topline}><View><Text style={S.kicker}>IDENTITY ENROLLMENT</Text><Text style={S.formTitle}>Create account</Text></View><TouchableOpacity onPress={() => { setShowSignup(false); setError(''); }} style={S.closeButton}><Text style={S.closeText}>×</Text></TouchableOpacity></View>
+        <View style={S.formCard}>
+          <Text style={S.copy}>Use an organization invitation to create your account. Owner accounts are provisioned administratively.</Text>
+          <Text style={S.fieldLabel}>INVITATION TOKEN</Text>
+          <TextInput autoCapitalize="none" autoCorrect={false} placeholder="Paste invitation token" placeholderTextColor="#65748B" value={inviteToken} onChangeText={setInviteToken} style={S.input}/>
+          <Text style={[S.fieldLabel,{marginTop:15}]}>DISPLAY NAME</Text>
+          <TextInput placeholder="Your name" placeholderTextColor="#65748B" value={displayName} onChangeText={setDisplayName} style={S.input}/>
+          <Text style={[S.fieldLabel,{marginTop:15}]}>PASSWORD</Text>
+          <TextInput secureTextEntry placeholder="At least 12 characters" placeholderTextColor="#65748B" value={signupPassword} onChangeText={setSignupPassword} style={S.input}/>
+          <Text style={[S.fieldLabel,{marginTop:15}]}>CONFIRM PASSWORD</Text>
+          <TextInput secureTextEntry placeholder="Repeat password" placeholderTextColor="#65748B" value={signupConfirm} onChangeText={setSignupConfirm} style={S.input}/>
+          {error ? <Text accessibilityRole="alert" style={S.error}>{error}</Text> : null}
+          <TouchableOpacity disabled={busy || !inviteToken.trim() || !displayName.trim() || !signupPassword || !signupConfirm} style={[S.submit,busy&&{opacity:.65}]} onPress={submitSignup} accessibilityRole="button"><Text style={S.submitText}>{busy ? 'Creating account…' : 'Create account'}</Text><Text style={S.submitArrow}>↗</Text></TouchableOpacity>
+          <TouchableOpacity disabled={busy} style={S.backLink} onPress={() => { setShowSignup(false); setError(''); }}><Text style={S.backLinkText}>Back to sign in</Text></TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
 
   return (
     <KeyboardAvoidingView style={S.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -121,6 +161,7 @@ export default function LoginGate({ onLoggedIn }) {
               <TouchableOpacity disabled={busy || !email.trim() || !password} style={[S.submit,busy&&{opacity:.65}]} onPress={() => submit(null)} accessibilityRole="button">
                 {busy ? <ActivityIndicator color="#04101C"/> : <><Text style={S.submitText}>Authenticate & enter</Text><Text style={S.submitArrow}>↗</Text></>}
               </TouchableOpacity>
+              <TouchableOpacity disabled={busy} style={S.signupLink} onPress={() => { setShowSignup(true); setError(''); }} accessibilityRole="button"><Text style={S.signupLinkText}>Create account with invitation</Text></TouchableOpacity>
               {organizations.length ? <View style={S.orgPicker}><Text style={S.fieldLabel}>SELECT AUTHORIZED ORGANIZATION</Text>{organizations.map(org => <TouchableOpacity key={org.id} onPress={() => submit(org.id)} disabled={busy} style={S.orgRow}><Text style={S.orgName}>{org.name}</Text><Text style={S.orgRole}>{org.role}</Text></TouchableOpacity>)}</View> : null}
               <Text style={S.securityFoot}>Credentials are verified by your OpsCore server. Biometric unlock is enabled when this device supports an enrolled fingerprint or Face ID.</Text>
             </View>
@@ -156,6 +197,7 @@ const S = StyleSheet.create({
   securityFoot:{color:'#718097',fontSize:9,lineHeight:15,marginTop:15,textAlign:'center'},orgPicker:{marginTop:17,gap:8},
   orgRow:{padding:12,borderWidth:1,borderColor:T.line,borderRadius:10,flexDirection:'row',justifyContent:'space-between'},orgName:{color:T.text,fontSize:12,fontWeight:'800'},orgRole:{color:T.cyan,fontSize:10,fontWeight:'800'},
   footer:{marginTop:26,alignItems:'center',gap:4},footerBrand:{color:'#70809A',fontSize:9,fontWeight:'900',letterSpacing:2.5},footerCopy:{color:'#59677C',fontSize:9},
+  signupLink:{alignItems:'center',paddingVertical:14},signupLinkText:{color:T.cyan,fontSize:11,fontWeight:'800'},backLink:{alignItems:'center',paddingVertical:15},backLinkText:{color:T.muted,fontSize:11,fontWeight:'800'},
   scannerCard:{backgroundColor:T.panel,borderColor:T.line,borderWidth:1,borderRadius:22,padding:17},scannerHead:{flexDirection:'row',gap:12,alignItems:'flex-start'},
   scannerTitle:{color:T.text,fontSize:20,fontWeight:'900',marginTop:7},closeButton:{width:38,height:38,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:T.panel2},
   closeText:{color:T.text,fontSize:25},cameraFrame:{height:330,overflow:'hidden',borderRadius:17,marginTop:18,backgroundColor:'#02050B'},
