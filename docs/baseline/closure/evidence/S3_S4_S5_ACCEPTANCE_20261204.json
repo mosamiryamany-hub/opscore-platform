@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.s3-s5-acceptance-evidence.v1",
-  "generatedAt": "2026-12-04T09:45:21Z",
+  "generatedAt": "2026-12-04T10:21:29.068Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "baseline": {
     "mainSha": "f92421820236709e2be9e1701a68fcf9e36fa246",
@@ -10,37 +10,45 @@
     "number": 658,
     "url": "https://github.com/mosamiryamany-hub/opscore-platform/pull/658",
     "draft": true,
-    "headSha": "a86e9eec872df3ee621f8aa97863caf0c1c31748",
-    "workflowMergeSha": "6295584d594387daea5b9bc1d1c91285f293578d"
+    "headSha": "8c6cc25db2c61604847318b4c4f9cec1beeb3f96",
+    "workflowMergeSha": "6295584d594387daea5b9bc1d1c91285f293578d",
+    "mergeBaseSha": "f92421820236709e2be9e1701a68fcf9e36fa246"
   },
   "runs": {
     "closureAcceptance": {
-      "id": 47308864779,
-      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864779",
+      "id": 47313635500,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47313635500",
       "event": "pull_request",
       "status": "completed",
       "conclusion": "success",
-      "completedAt": "2026-12-04T09:45:21Z",
+      "completedAt": "2026-12-04T10:18:47Z",
+      "headSha": "4f3f27b347c9bb8cd98d30f4a6213a96ab14234d",
       "jobs": [
         {
-          "id": 144958750973,
+          "id": 144975001394,
           "name": "Migration inventory and local regression contracts",
           "conclusion": "success",
-          "steps": [
-            "migration numbering preflight",
-            "PostgreSQL schema/migration parity",
-            "67 migration/security contract tests"
-          ]
+          "completedSteps": 10,
+          "totalSteps": 10,
+          "contractTests": {
+            "passed": 74,
+            "failed": 0,
+            "skipped": 0
+          }
         },
         {
-          "id": 144958751364,
+          "id": 144975002296,
           "name": "Real PostgreSQL 18 + PostGIS + pgvector migration, RLS and restore drill",
           "conclusion": "success",
-          "completedSteps": 34,
-          "totalSteps": 34
+          "completedSteps": 35,
+          "totalSteps": 35,
+          "migrationFailureAtomicity": "PASS",
+          "tenantRouteCoverage": 67,
+          "sourceDerivedTenantMatrix": 346,
+          "logicalRestoreTables": 139
         },
         {
-          "id": 144958751515,
+          "id": 144975002165,
           "name": "Clean Docker install, backup/restore and attachment persistence",
           "conclusion": "success",
           "completedSteps": 6,
@@ -49,13 +57,16 @@
       ]
     },
     "standaloneDocker": {
-      "id": 47308864548,
-      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864548",
+      "id": 47314457733,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47314457733",
       "conclusion": "success",
+      "headSha": "8c6cc25db2c61604847318b4c4f9cec1beeb3f96",
       "job": {
-        "id": 144958749781,
+        "id": 144977795471,
         "name": "local-runtime-acceptance",
-        "conclusion": "success"
+        "conclusion": "success",
+        "completedSteps": 6,
+        "totalSteps": 6
       }
     },
     "opscoreCi": {
@@ -123,6 +134,25 @@
       "scope": "schema/catalog/RLS/policies/constraints/indexes/table content fingerprints",
       "ownershipAndAclRestored": false,
       "productionCertification": false
+    },
+    "migrationFailureAtomicity": {
+      "status": "PASS",
+      "target": "disposable PostgreSQL 18 database opscore_http_acceptance",
+      "command": "node scripts/test-postgres-migration-rollback-live.js",
+      "injectedFailure": "SQLSTATE 22012: division by zero after CREATE TABLE and INSERT",
+      "ddlRolledBack": true,
+      "ledgerRowWritten": false,
+      "runId": 47313635500,
+      "jobId": 144975002296,
+      "testedCodeSha": "4f3f27b347c9bb8cd98d30f4a6213a96ab14234d"
+    },
+    "sourceDerivedTenantRouteMatrix": {
+      "status": "PASS",
+      "routes": 346,
+      "runId": 47313635500,
+      "jobId": 144975002296,
+      "testedCodeSha": "4f3f27b347c9bb8cd98d30f4a6213a96ab14234d",
+      "productionCertification": false
     }
   },
   "gisScale": {
@@ -155,10 +185,10 @@
     "attachmentPersistence": "named volume sentinel survived forced app-container recreation; attachment archive contained the sentinel and restore recovered it",
     "cleanup": "disposable containers, volumes and networks removed",
     "limitations": [
-      "no host reboot test",
-      "no PostgreSQL container recreation test",
-      "no buyer hardware portability matrix",
-      "no disk-full/power-loss fault injection"
+      "no buyer-host reboot test",
+      "no buyer hardware or multi-OS portability matrix",
+      "no disk-full or host power-loss fault injection",
+      "loopback host binding is proven; a separate external firewall/host matrix is not"
     ],
     "corruptAttachmentArchivePreflight": {
       "status": "PASS",
@@ -166,6 +196,24 @@
       "job": 144969280280,
       "behavior": "Corrupt paired attachment tar.gz is rejected before pre-restore backup or database swap; live DB rows remain unchanged.",
       "limitation": "Does not prove rollback after an extraction/swap failure or recovery from host power loss."
+    },
+    "databaseContainerRecreation": {
+      "status": "PASS",
+      "runId": 47314457733,
+      "jobId": 144977795471,
+      "testedCodeSha": "8c6cc25db2c61604847318b4c4f9cec1beeb3f96",
+      "operation": "docker compose up -d --force-recreate --no-deps db; pg_isready; recreate app",
+      "databaseSentinelSurvived": true,
+      "attachmentSentinelSurvived": true,
+      "appHealthAfterRecreation": true
+    },
+    "postgresHostBinding": {
+      "status": "PASS",
+      "hostBinding": "127.0.0.1:5432",
+      "runId": 47314457733,
+      "jobId": 144977795471,
+      "testedCodeSha": "8c6cc25db2c61604847318b4c4f9cec1beeb3f96",
+      "assertion": "docker compose port db 5432 must begin with 127.0.0.1:"
     }
   },
   "offsiteBackup": {
@@ -207,8 +255,10 @@
       36,
       37,
       38,
+      39,
       43,
       44,
+      46,
       52,
       68,
       77,
@@ -216,16 +266,16 @@
       82,
       83,
       85,
+      86,
+      87,
       88,
       94,
       96
     ],
     "partial": [
-      39,
       40,
       41,
       42,
-      46,
       48,
       53,
       56,
@@ -241,7 +291,6 @@
       71,
       74,
       80,
-      87,
       90,
       92,
       95,
@@ -262,7 +311,6 @@
       76,
       78,
       79,
-      86,
       89,
       91,
       93,
@@ -284,6 +332,7 @@
     "The PostgreSQL logical restore drill explicitly does not restore object ownership or ACLs.",
     "The Backblaze B2 full restore validates the database archive, not the filesystem attachments.",
     "Neon PITR, owner-controlled key escrow, buyer-host reboot, and multi-host portability remain external acceptance items.",
-    "Attachment archive preflight now rejects missing/corrupt/unsafe paired archives before DB swap; mid-extraction/swap rollback remains unproven."
+    "Attachment archive preflight now rejects missing/corrupt/unsafe paired archives before DB swap; mid-extraction/swap rollback remains unproven.",
+    "Live migration failure rollback, PostgreSQL container recreation, and loopback-only PostgreSQL host binding are proven on disposable CI runners; buyer-host reboot, power-loss recovery, PITR, key escrow, combined encrypted database+attachment off-site snapshot, and RPO/RTO remain unqualified."
   ]
 }
