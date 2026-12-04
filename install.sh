@@ -186,74 +186,120 @@ backup() {
   log "BACKUP_FILES_OK ${FILES} ($(wc -c < "$FILES") bytes)"
 }
 
+app_volume_shell() {
+  compose run --rm -T --no-deps --entrypoint sh app -c "$1"
+}
+
+rollback_restore() {
+  local DB="$1" STAGE_DB="$2" BACKUP_DB="$3" STAGE_ROOT="$4" PREVIOUS_ROOT="$5" DB_SWAPPED="$6" FILES_SWAPPED="$7"
+  local rollback_failed=0
+  compose stop app >/dev/null 2>&1 || true
+  if [ "$FILES_SWAPPED" = "1" ]; then
+    app_volume_shell "set -eu; rm -rf /var/lib/opscore/files; if [ -d '$PREVIOUS_ROOT/files' ]; then mv '$PREVIOUS_ROOT/files' /var/lib/opscore/files; fi" || rollback_failed=1
+  fi
+  if [ "$DB_SWAPPED" = "1" ]; then
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null || rollback_failed=1
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$DB\\" RENAME TO \\"$STAGE_DB\\";" >/dev/null || rollback_failed=1
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$BACKUP_DB\\" RENAME TO \\"$DB\\";" >/dev/null || rollback_failed=1
+  fi
+  app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
+  if [ "$rollback_failed" -eq 0 ]; then compose start app >/dev/null 2>&1 || rollback_failed=1; fi
+  [ "$rollback_failed" -eq 0 ]
+}
+
 restore() {
   require_docker
   validate_env
-  local FILE="${1:-}" CONFIRM="${2:-}" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS FILES
+  local FILE="$1" CONFIRM="$2" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS FILES
+  local STAGE_ROOT PREVIOUS_ROOT DB_SWAPPED=0 FILES_SWAPPED=0
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database contents. Re-run: ./install.sh --restore FILE --yes"
   [ -f "$FILE" ] || fail "restore file not found: $FILE"
   DB="$(configured_db)"
   verify_archive "$FILE" || fail "not a valid custom-format pg_dump archive"
   FILES="$(files_archive_for "$FILE" 2>/dev/null || true)"
-  verify_files_archive "${FILES:-}" || fail "ATTACHMENT_ARCHIVE_INVALID: missing, empty, corrupt, or unsafe attachment archive; original database was not changed"
+  verify_files_archive "$FILES" || fail "ATTACHMENT_ARCHIVE_INVALID: missing, empty, corrupt, unsafe, linked, or special attachment archive; original database was not changed"
   log "creating verified pre-restore backup"
   backup
 
-  STAMP="$(date -u +%Y%m%dT%H%M%S)"
-  PREFIX="${DB:0:20}"
-  STAGE_DB="${PREFIX}_restore_${STAMP}_$$"
-  BACKUP_DB="${PREFIX}_before_${STAMP}_$$"
+  STAMP="$(date -u +%Y%m%dT%H%M%S%N)"
+  PREFIX="$(printf '%s' "$DB" | cut -c1-20)"
+  STAGE_DB="$PREFIX"_restore_"$STAMP"_$$
+  BACKUP_DB="$PREFIX"_before_"$STAMP"_$$
+  STAGE_ROOT="/var/lib/opscore/.opscore-restore-stage-$STAMP-$$"
+  PREVIOUS_ROOT="/var/lib/opscore/.opscore-restore-previous-$STAMP-$$"
   EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname IN ('$STAGE_DB','$BACKUP_DB')")"
   [ -z "$EXISTS" ] || fail "temporary restore/rollback database name already exists; retry"
 
-  log "restoring archive into isolated staging database $STAGE_DB"
-  compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"
-  RESTORE_CONTAINER_FILE="/tmp/opscore-restore-$(date +%s%N)-$(basename "$FILE")"
-  if ! compose cp "$FILE" "db:$RESTORE_CONTAINER_FILE" >/dev/null; then
-    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    fail "could not copy restore archive into DB container; original database was not changed"
+  log "extracting attachments into isolated staging directory on persistent volume"
+  if ! app_volume_shell "set -eu; test -d /var/lib/opscore/files; test ! -e '$STAGE_ROOT'; mkdir -p '$STAGE_ROOT'" ||
+     ! app_volume_shell "set -eu; tar -xzf - --no-same-owner --no-same-permissions -C '$STAGE_ROOT'; test -d '$STAGE_ROOT/files'; test ! -L '$STAGE_ROOT/files'" < "$FILES"; then
+    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
+    fail "ATTACHMENT_STAGE_FAILED: extraction failed; live attachments and database were not changed"
   fi
-  if ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" "$RESTORE_CONTAINER_FILE"; then
+
+  log "restoring database archive into isolated staging database $STAGE_DB"
+  if ! compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"; then
+    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
+    fail "could not create staging database; live data was not changed"
+  fi
+  local RESTORE_CONTAINER_FILE="/tmp/opscore-restore-$(date +%s%N)-$(basename "$FILE")"
+  if ! compose cp "$FILE" "db:$RESTORE_CONTAINER_FILE" >/dev/null ||
+     ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" "$RESTORE_CONTAINER_FILE" ||
+     ! compose exec -T db psql -U postgres -d "$STAGE_DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
     compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null 2>&1 || true
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    fail "staging restore failed; original database was not changed"
+    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
+    fail "staging database restore or validation failed; live data was not changed"
   fi
   compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null
-  if ! compose exec -T db psql -U postgres -d "$STAGE_DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
+
+  log "entering maintenance window and swapping database and attachments"
+  compose stop app || {
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    fail "staging database validation failed; original database was not changed"
+    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
+    fail "could not stop app; live data was not changed"
+  }
+  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null ||
+     ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$DB\\" RENAME TO \\"$BACKUP_DB\\";" >/dev/null; then
+    compose start app >/dev/null 2>&1 || true
+    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
+    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
+    fail "database backup rename failed; original data remains in place"
   fi
-
-  compose stop app
-  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null
-  compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null
-  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null; then
-    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
+  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$STAGE_DB\\" RENAME TO \\"$DB\\";" >/dev/null; then
+    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$BACKUP_DB\\" RENAME TO \\"$DB\\";" >/dev/null; then
       compose start app >/dev/null 2>&1 || true
-      fail "database swap failed; original database restored; staging database $STAGE_DB retained"
+      app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
+      fail "database swap failed; original database restored; attachments unchanged"
     fi
-    fail "database swap and automatic rollback failed; previous database remains $BACKUP_DB and app is stopped"
+    fail "database swap and rollback failed; previous database remains $BACKUP_DB and app is stopped"
   fi
+  DB_SWAPPED=1
+
+  if ! app_volume_shell "set -eu; mkdir -p '$PREVIOUS_ROOT'; mv /var/lib/opscore/files '$PREVIOUS_ROOT/files'; mv '$STAGE_ROOT/files' /var/lib/opscore/files; test -d /var/lib/opscore/files"; then
+    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
+      fail "attachment swap failed and coordinated rollback was incomplete; app remains stopped"
+    fail "attachment swap failed; original database and attachments restored"
+  fi
+  FILES_SWAPPED=1
+
   if ! compose exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
-    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null &&
-       compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
-      compose start app >/dev/null 2>&1 || true
-      fail "post-swap validation failed; original database restored; failed restore retained as $STAGE_DB"
-    fi
-    fail "post-swap validation and automatic rollback failed; previous database remains $BACKUP_DB and app is stopped"
+    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
+      fail "post-swap validation failed and coordinated rollback was incomplete; app remains stopped"
+    fail "post-swap validation failed; original database and attachments restored"
   fi
-  compose start app
-  health_gate
-  log "restoring attachment files from $FILES"
-  if ! compose exec -T app sh -c 'tar -xzf - -C /var/lib/opscore' < "$FILES"; then
-    fail "ATTACHMENT_RESTORE_FAILED: archive ${FILES} could not be extracted; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
+  if ! compose start app >/dev/null; then
+    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
+      fail "app startup failed and coordinated rollback was incomplete; app remains stopped"
+    fail "app startup failed; original database and attachments restored"
   fi
-  if ! compose exec -T app sh -c 'test -d /var/lib/opscore' >/dev/null 2>&1; then
-    fail "ATTACHMENT_VOLUME_UNVERIFIED: /var/lib/opscore is not readable after extraction; RESTORE_OK is withheld"
+  if ! health_gate; then
+    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
+      fail "health gate failed and coordinated rollback was incomplete; app remains stopped"
+    fail "HEALTH_GATE_FAILED: coordinated rollback restored previous database and attachments"
   fi
-  log "RESTORE_OK ${FILE}; database and attachments both verified; previous database retained as ${BACKUP_DB}"
+  log "RESTORE_OK $FILE; database and attachments passed health gate; previous database retained as $BACKUP_DB and $PREVIOUS_ROOT/files"
 }
-
 health_gate() {
   local HOST="${OPSCORE_PUBLIC_HOST:-$(env_value OPSCORE_PUBLIC_HOST)}" PORT="${CADDY_HTTPS_PORT:-$(env_value CADDY_HTTPS_PORT)}"
   HOST="${HOST:-localhost}"
@@ -277,7 +323,7 @@ health_gate() {
     fi
     sleep 2
   done
-  fail "health gate did not pass within 120s — inspect: docker compose -f docker-compose.self-hosted.yml logs app"
+  return 1
 }
 
 case "${1:-install}" in
