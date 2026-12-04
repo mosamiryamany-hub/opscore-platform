@@ -193,6 +193,15 @@ jobs:
             migration_url="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/${db}"
             OPSC_MIGRATION_DATABASE_URL="${migration_url}" OPSC_MIGRATION_TARGET_CLASS=test OPSC_MIGRATION_EXPECTED_DATABASE="${db}" OPSC_MIGRATION_CONFIRM_DATABASE="${db}" OPSC_PG_SSL_MODE=disable npm run db:migrate:postgres -- --apply
           done
+      - name: Inject a live migration failure and verify DDL plus ledger rollback
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_TARGET_CLASS: test
+          OPSC_MIGRATION_EXPECTED_DATABASE: opscore_http_acceptance
+          OPSC_MIGRATION_CONFIRM_DATABASE: opscore_http_acceptance
+          OPSC_PG_SSL_MODE: disable
+        run: node scripts/test-postgres-migration-rollback-live.js
+
       - name: Provision disposable HMAC signing key for signed RLS session purposes
         working-directory: backend
         run: |
