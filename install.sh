@@ -194,8 +194,12 @@ rollback_restore() {
   local DB="$1" STAGE_DB="$2" BACKUP_DB="$3" STAGE_ROOT="$4" PREVIOUS_ROOT="$5" DB_SWAPPED="$6" FILES_SWAPPED="$7"
   local rollback_failed=0
   compose stop app >/dev/null 2>&1 || true
-  if [ "$FILES_SWAPPED" = "1" ]; then
-    app_volume_shell "set -eu; rm -rf /var/lib/opscore/files; if [ -d '$PREVIOUS_ROOT/files' ]; then mv '$PREVIOUS_ROOT/files' /var/lib/opscore/files; fi" || rollback_failed=1
+  # Restore whenever the old directory was moved, including a partial swap
+  # where the second rename failed before FILES_SWAPPED could be set.
+  if app_volume_shell "set -eu; if [ -d '$PREVIOUS_ROOT/files' ]; then rm -rf /var/lib/opscore/files; mv '$PREVIOUS_ROOT/files' /var/lib/opscore/files; fi"; then
+    :
+  else
+    rollback_failed=1
   fi
   if [ "$DB_SWAPPED" = "1" ]; then
     compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null || rollback_failed=1
