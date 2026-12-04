@@ -16,7 +16,7 @@ never an environment variable.
 
 ## Read model
 
-`GET /api/public/branding` — unauthenticated, GET only, `cache-control: public, max-age=60`.
+`GET /api/health (field `branding`)` — unauthenticated existing health endpoint; default `no-store` cache policy remains in force.
 
 Returns exactly these keys and nothing else:
 
@@ -42,7 +42,7 @@ Returns exactly these keys and nothing else:
 ## Tests
 
 - `backend/test/branding_config.test.js` — normalization, rejection cases, shipped config.
-- `backend/test/public_branding_route.test.js` — route wiring, allowlist serialization, no
+- `backend/test/public_branding_route.test.js` — existing health response wiring, allowlist serialization, no
   credential material.
 
 ## Deliberately not carried over from PR #497
@@ -50,3 +50,8 @@ Returns exactly these keys and nothing else:
 PR #497 also touched mobile origin enrollment, encrypted backup CLI, self-hosted migration
 targeting, PWA/service-worker and contact-centre work. Every one of those files already exists on
 `main` at `f924218` and is out of scope here; only the branding requirement was missing.
+
+
+## Route-inventory compatibility
+
+Branding is an additive field on the existing public `/api/health` response, not a new `/api/*` route. This preserves the signed tenant-route inventory identity and avoids silently invalidating the production route-coverage evidence.
