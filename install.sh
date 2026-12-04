@@ -157,8 +157,8 @@ verify_files_archive() {
   ' || return 1
   LC_ALL=C tar --quoting-style=escape -tzf "$FILE" | awk '
     {
-      seen = 1; entry = $0; sub(/^\\.\\//, "", entry)
-      if (entry !~ /^files(\\/|$)/ || entry ~ /^\\// || entry ~ /(^|\\/)\\.\\.(\\/|$)/ || entry ~ /\\\\/ || entry ~ /\\\\x[0-9A-Fa-f][0-9A-Fa-f]/) unsafe = 1
+      seen = 1; entry = $0; sub(/^\.\//, "", entry)
+      if (entry !~ /^files(\/|$)/ || entry ~ /^\// || entry ~ /(^|\/)\.\.(\/|$)/ || entry ~ /\\/ || entry ~ /\\x[0-9A-Fa-f][0-9A-Fa-f]/) unsafe = 1
     }
     END { exit (seen && !unsafe) ? 0 : 1 }
   '
@@ -203,8 +203,8 @@ rollback_restore() {
   fi
   if [ "$DB_SWAPPED" = "1" ]; then
     compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null || rollback_failed=1
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$DB\\" RENAME TO \\"$STAGE_DB\\";" >/dev/null || rollback_failed=1
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$BACKUP_DB\\" RENAME TO \\"$DB\\";" >/dev/null || rollback_failed=1
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null || rollback_failed=1
+    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null || rollback_failed=1
   fi
   app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
   if [ "$rollback_failed" -eq 0 ]; then compose start app >/dev/null 2>&1 || rollback_failed=1; fi
@@ -264,14 +264,14 @@ restore() {
     fail "could not stop app; live data was not changed"
   }
   if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null ||
-     ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$DB\\" RENAME TO \\"$BACKUP_DB\\";" >/dev/null; then
+     ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null; then
     compose start app >/dev/null 2>&1 || true
     compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
     app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
     fail "database backup rename failed; original data remains in place"
   fi
-  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$STAGE_DB\\" RENAME TO \\"$DB\\";" >/dev/null; then
-    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \\"$BACKUP_DB\\" RENAME TO \\"$DB\\";" >/dev/null; then
+  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null; then
+    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
       compose start app >/dev/null 2>&1 || true
       app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
       fail "database swap failed; original database restored; attachments unchanged"
