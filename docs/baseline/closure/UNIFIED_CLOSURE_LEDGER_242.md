@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T09:45:21Z  
+**Generated (UTC):** 2026-12-04T10:21:29.068Z  
 **Main tip reviewed:** `f92421820236709e2be9e1701a68fcf9e36fa246`  
 **Evidence branch:** `close/s3-s5-postgres-docker-acceptance-20261204` (Draft PR #658; not merged)  
 **Rule:** Zero Illusion — CLOSED only with item-level evidence. CI green is not blanket commercial closure.
@@ -9,25 +9,25 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 17 |
-| PARTIAL | 49 |
-| OPEN | 160 |
+| CLOSED | 21 |
+| PARTIAL | 46 |
+| OPEN | 159 |
 | BLOCKED | 16 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 17/242
+**Closure progress (CLOSED only):** 21/242
 
 ## Current disposition
 
 - Sections s3/s4/s5 were re-executed on ephemeral GitHub-hosted Ubuntu runners: a real disposable PostgreSQL 18 + PostGIS + pgvector service and an isolated Docker Compose project. This is CI-host evidence, not buyer-host qualification. Item statuses are promoted only where the exact acceptance condition was demonstrated.
-- The successful evidence is attached to Draft PR #658 and to the explicit Backblaze B2 run 47300439314 on main. The PR is not merged.
+- The successful evidence is attached to Draft PR #658. Live migration failure injection proves DDL+ledger rollback; Docker acceptance proves PostgreSQL container recreation persistence and loopback-only PostgreSQL host binding. The PR is not merged.
 - Production certification remains separate. The logical restore drill deliberately uses `--no-owner --no-acl`; combined encrypted database+attachment off-site snapshot is not yet implemented/proven; RPO/RTO and Neon PITR are not certified.
 - External blockers remain: Neon PITR plan/owner access, independent key escrow, buyer-host reboot acceptance, and multi-host portability.
 - Vercel deployment and release authorization remain outside this acceptance PR; their checks must be evaluated independently, and this PR does not authorize deployment.
 
 ## CLOSED in this workstream
 
-Newly closed from s3/s4/s5: #36, #37, #38, #43, #44, #52, #68, #77, #81, #82, #83, #85, #88, #94, #96.
+Newly closed from s3/s4/s5: #36, #37, #38, #39, #43, #44, #46, #52, #68, #77, #81, #82, #83, #85, #86, #87, #88, #94, #96.
 Previously closed: #18 and #23.
 
 ## Full register
@@ -72,14 +72,14 @@ Previously closed: #18 and #23.
 | 36 | 3 | CLOSED | Clean install empty DB | Fresh empty PostgreSQL database installed in an isolated disposable Docker Compose project; install.sh HEALTH_GATE_PASS. PR #658 run 47308864779, Docker job 144958751515. |
 | 37 | 3 | CLOSED | Apply all migrations ledger | Full migration set applied successfully to two disposable PostgreSQL 18 databases (opscore_http_acceptance, opscore_matrix_test). PR #658 run 47308864779, PG job 144958751364. |
 | 38 | 3 | CLOSED | No migration numbering gaps | backend/scripts/migration-preflight.js passed: contiguous migration inventory, no duplicate numbers, no unreserved gaps. Run 47308864779 job 144958750973. |
-| 39 | 3 | PARTIAL | Mid-migration failure consistency | Runner contract tests passed for runner-owned transaction and migration-ledger commit ordering; no injected mid-migration PostgreSQL failure/rollback drill was executed. Run 47308864779 job 144958750973. |
+| 39 | 3 | CLOSED | Mid-migration failure consistency | Live PostgreSQL 18 injected SQLSTATE 22012 after DDL+INSERT; probe table and migration-ledger row both absent after rollback. Run 47313635500, job 144975002296, SHA `4f3f27b347c9bb8cd98d30f4a6213a96ab14234d`. |
 | 40 | 3 | PARTIAL | FK/composite/unique/check review | Live tenant composite-FK integrity gate passed on PostgreSQL 18; exhaustive review of every FK/unique/check constraint remains incomplete. Run 47308864779 job 144958751364. |
 | 41 | 3 | PARTIAL | Types/indexes/query plans | Live PostGIS scale benchmark verified 40k/250k/1M rows and GiST plan use; this does not qualify every schema type/index/query plan. Artifact 15828462453; run 47308864779. |
 | 42 | 3 | PARTIAL | Ownership after install/upgrade/restore | Clean install and database restore succeeded; migration/restore path intentionally does not certify object ownership/GRANT ACL restoration. Run 47308864779; restore evidence explicitly ownershipAndAclRestored=false. |
 | 43 | 3 | CLOSED | PG18 PostGIS real env | Real PostgreSQL 18 service with PostGIS 3.7, pgvector and pgcrypto; full live acceptance succeeded. Run 47308864779 job 144958751364. |
 | 44 | 3 | CLOSED | Migration 063 schema ownership | Migration 063 was included in successful clean-database migration application; its SQL contains explicit opscore_auth_definer schema/table/function ownership postconditions. Run 47308864779 job 144958751364. |
 | 45 | 3 | OPEN | Upgrade from prior versions | Fresh-database migration path proven; upgrade from previous released schema/version remains untested. |
-| 46 | 3 | PARTIAL | Rollback on migration failure | Transaction wrapper/ledger ordering contracts passed; no live injected migration error and restart/retry drill yet. Run 47308864779 job 144958750973. |
+| 46 | 3 | CLOSED | Rollback on migration failure | Live PostgreSQL 18 failure injection proved transaction rollback for DDL and ledger write. Run 47313635500, job 144975002296, SHA `4f3f27b347c9bb8cd98d30f4a6213a96ab14234d`. |
 | 47 | 3 | OPEN | Large data deadlocks | PostgreSQL 18 and 1M-row PostGIS scale execution proven; deadlock-specific concurrent migration/data stress and retry evidence not executed. |
 | 48 | 3 | PARTIAL | Backup restore preserves RLS/ACL | Logical restore drill matched RLS policies/catalog and row-content fingerprints; main restore path uses --no-owner/--no-acl and explicitly does not certify restored ownership/GRANT ACLs. Run 47308864779. |
 | 49 | 3 | PARTIAL | System ops respect tenant bounds | 67 source-derived API routes passed tenant A/B read/write and cross-tenant denial; complete inventory of all system/maintenance operations remains open. Artifact 15826918843. |
@@ -119,8 +119,8 @@ Previously closed: #18 and #23.
 | 83 | 5 | CLOSED | install.sh to health on real host | install.sh executed against real PostgreSQL 18 Docker containers on a clean ephemeral GitHub-hosted Ubuntu runner and passed health gate; restore/backup checks completed. Run 47308864779 job 144958751515. |
 | 84 | 5 | BLOCKED | Host reboot persistence | Host reboot persistence requires a buyer-controlled VM/physical host lifecycle test; ephemeral GitHub runner cannot reboot the host and then continue the same acceptance session. |
 | 85 | 5 | CLOSED | Recreate app container keep files | Named attachment volume sentinel survived docker compose up --force-recreate --no-deps app; subsequent attachment archive/restore recovered it. Run 47308864779 job 144958751515. |
-| 86 | 5 | OPEN | Recreate DB container supported procedure | DB container recreation/volume recovery procedure was not exercised; only app container recreation was performed. |
-| 87 | 5 | PARTIAL | Network isolation no public PG | Compose publishes PostgreSQL only on 127.0.0.1 and keeps application services on an internal bridge; external-host reachability scan/firewall proof is not attached. Run 47308864779. |
+| 86 | 5 | CLOSED | Recreate DB container supported procedure | Forced PostgreSQL container recreation, `pg_isready`, app restart/health, database sentinel and attachment sentinel all passed. Run 47314457733, job 144977795471, SHA `8c6cc25db2c61604847318b4c4f9cec1beeb3f96`. |
+| 87 | 5 | CLOSED | Network isolation no public PG | `docker compose port db 5432` asserted `127.0.0.1:5432`; any non-loopback binding fails acceptance. Run 47314457733, job 144977795471, SHA `8c6cc25db2c61604847318b4c4f9cec1beeb3f96`. |
 | 88 | 5 | CLOSED | Internal TLS cert chain | Self-hosted migration and app DB connections ran with sslmode=verify-full and CA verification in an isolated ephemeral Docker Compose runner; clean install/migrations/health passed. Compose binds PostgreSQL server cert/key and mounts CA to migrate/app. Run 47308864779 job 144958751515. |
 | 89 | 5 | OPEN | Disk full/DNS/network/DB down | Disk-full, DNS loss, network partition and database outage fault-injection not executed. |
 | 90 | 5 | PARTIAL | Health checks restart policies | DB/app healthchecks and restart policies are configured and health gate passed; restart-after-crash policy behavior was not fault-injected. |
@@ -280,8 +280,9 @@ Previously closed: #18 and #23.
 ## Evidence sources
 
 - Draft PR #658: https://github.com/mosamiryamany-hub/opscore-platform/pull/658
-- PostgreSQL 18 / Docker / item-level acceptance: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864779
-- Independent self-hosted Docker acceptance: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864548
+- PostgreSQL 18 / live migration rollback / item-level acceptance: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47313635500
+- Docker DB recreation and loopback-only binding acceptance: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47314457733
+- Earlier independent self-hosted Docker acceptance: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864548
 - OpsCore CI on the PR: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47308864743
 - Main encrypted B2 backup and isolated full PostgreSQL 18 restore: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47300439314
 - Detailed proof record: `docs/baseline/closure/evidence/S3_S4_S5_ACCEPTANCE_20261204.json`
