@@ -37,6 +37,7 @@ jobs:
 
       # Lockfile resolution is committed only after clean install, tests, exports and native config validation.
       # Preflight now validates the dedicated LoginGate instead of the command shell.
+      # Expo Doctor's SDK 58 schema disallows android.usesCleartextTraffic in app.json; native config plugin enforces it in AndroidManifest.
       - name: Resolve exact Expo SDK 58 dependency graph
         working-directory: mobile
         run: |

@@ -51,7 +51,7 @@ const checks = [
   ['Android versionCode follows the SemVer mapping', Number.isInteger(derivedVersionCode) && app.android?.versionCode === derivedVersionCode],
   ['Android package ID is fixed to com.opscore.mobile', app.android?.package === 'com.opscore.mobile'],
   ['iOS bundle identifier configured', Boolean(app.ios?.bundleIdentifier)],
-  ['Android cleartext traffic explicitly disabled', app.android?.usesCleartextTraffic === false],
+  ['Android cleartext traffic explicitly disabled by native manifest plugin', /android:usesCleartextTraffic/.test(fs.readFileSync(path.join(root, 'plugins', 'with-android-network-policy.js'), 'utf8')) && /android:usesCleartextTraffic.*false/.test(fs.readFileSync(path.join(root, 'plugins', 'with-android-network-policy.js'), 'utf8'))],
   ['Android OS backup explicitly disabled', app.android?.allowBackup === false],
   ['Android permissions are least privilege', JSON.stringify([...app.android?.permissions || []].sort()) === JSON.stringify([...expectedPermissions].sort())],
   ['unneeded Android permissions are blocked', blockedPermissions.every((permission) => app.android?.blockedPermissions?.includes(permission))],
