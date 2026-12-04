@@ -56,7 +56,6 @@ jobs:
   postgres18-isolated-acceptance:
     name: Real PostgreSQL 18 + PostGIS + pgvector migration, RLS and restore drill
     uses: ./.github/workflows/digital-twin-postgres-live.yml
-    secrets: inherit
 
   self-hosted-docker-acceptance:
     name: Clean Docker install, backup/restore and attachment persistence
