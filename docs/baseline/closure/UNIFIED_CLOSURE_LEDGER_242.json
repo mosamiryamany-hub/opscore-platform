@@ -3,8 +3,8 @@
   "generatedAt": "2026-12-04T09:45:21Z",
   "counts": {
     "CLOSED": 17,
-    "PARTIAL": 48,
-    "OPEN": 161,
+    "PARTIAL": 49,
+    "OPEN": 160,
     "BLOCKED": 16,
     "total": 242
   },
@@ -448,8 +448,8 @@
       "id": 62,
       "section": 4,
       "title": "Attachment swap failure rollback",
-      "status": "OPEN",
-      "evidence": "No injected attachment swap failure/rollback test."
+      "status": "PARTIAL",
+      "evidence": "Restore now validates that the paired attachment archive exists, is non-empty, is a readable tar.gz, and contains only files/ paths before the pre-restore backup or DB swap. Docker acceptance injects a corrupt attachment archive and verifies the live DB rows remain unchanged. Mid-extraction/swap failure rollback and power-loss recovery remain unproven. Run 47311960857, job 144969280280."
     },
     {
       "id": 63,
