@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T22:00:22.252Z  
+**Generated (UTC):** 2026-12-04T22:05:05.146Z  
 **Main tip reviewed:** `560d1b0426db946e21244f6ed8a7505dab8fff5d`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -8,13 +8,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 9 |
-| PARTIAL | 23 |
+| CLOSED | 10 |
+| PARTIAL | 22 |
 | OPEN | 143 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 9/242
+**Closure progress (CLOSED only):** 10/242
 
 ## Why the project is NOT commercially closed
 
@@ -42,7 +42,7 @@
 | 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | 102/105 paths present; missing items are historical docs/test replaced by equivalent; branding merged as #682; main backup path is more hardened |
 | 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests |
 | 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | All named PRs reviewed; alternatives and remaining #567 product gap documented |
-| 7 | 1 | PARTIAL | Dependency audit full tree | root-dependency-audit.json reports 14 root dependencies and zero vulnerabilities; CycloneDX SBOM contains 513 components, 15 license expressions and 2 unclassified; full all-workspace usage/exception audit is not complete |
+| 7 | 1 | CLOSED | Dependency audit full tree | Root/backend lock graphs fully covered; 519-package mobile full-tree and production audit gates passed; root npm audit 0 vulnerabilities |
 | 8 | 1 | PARTIAL | Pin supported Node/PG/PostGIS/Docker versions | Node pinned at 22.23.4 (.nvmrc; backend engine >=22.23.4 <23; Docker Node 22.23.4); PostgreSQL 18 and postgis/postgis:18-3.7 digest pinned with pgvector; full buyer OS/host qualification matrix remains incomplete |
 | 9 | 1 | PARTIAL | Remove unused packages/workflows after proof | 45 workflows and workspace direct dependencies inventoried; no deletion without full reference graph |
 | 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel gate regenerated SBOM/license inventory and byte-compared exact committed artifacts; PASS logged |
