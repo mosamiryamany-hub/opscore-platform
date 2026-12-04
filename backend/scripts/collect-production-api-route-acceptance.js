@@ -136,9 +136,12 @@ function validateCandidateEvidence(candidate, signedCoverage, session, expected)
   }
 
   const sessionChecks = session && session.checks || {};
+  // Contract alignment: the session-isolation collector (opscore.production-session-isolation.v3)
+  // proves principal binding and tenant boundaries over work-order routes because asset/event
+  // writes remain production-disabled. Require exactly the checks it actually emits.
   const requiredSessionChecks = [
-    'dualLogin', 'tenantPrincipalBinding', 'ownAssetCreate', 'ownAssetRead',
-    'tenantListIsolation', 'crossTenantAssetReadDenied', 'ownAssetEventWrite',
+    'dualLogin', 'tenantPrincipalBinding', 'ownWorkOrderCreate', 'ownWorkOrderRead',
+    'tenantListIsolation', 'crossTenantWorkOrderReadDenied', 'ownWorkOrderUpdate',
     'crossTenantWriteDenied', 'unauthenticatedDenied', 'cleanupComplete'
   ];
   const cleanup = session && session.cleanup || {};
@@ -160,6 +163,7 @@ function validateCandidateEvidence(candidate, signedCoverage, session, expected)
       || Number(cleanupDetails.disabledUsers) !== 2
       || Number(cleanupDetails.sessionsRemaining) !== 0
       || Number(cleanupDetails.membershipsRemaining) !== 0
+      || Number(cleanupDetails.workOrdersRemaining) !== 0
       || Number(cleanupDetails.assetsRemaining) !== 0
       || Number(cleanupDetails.assetEventsRemaining) !== 0) {
     fail('API_ROUTE_ACCEPTANCE_SESSION_ISOLATION_OR_CLEANUP_INVALID');
