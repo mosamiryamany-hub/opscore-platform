@@ -284,7 +284,7 @@ restore() {
   fi
   DB_SWAPPED=1
 
-  if ! app_volume_shell "set -eu; PREVIOUS_ROOT='$PREVIOUS_ROOT'; STAGE_ROOT='$STAGE_ROOT'; mkdir -p \"\$PREVIOUS_ROOT\"; for path in /var/lib/opscore/files/* /var/lib/opscore/files/.[!.]* /var/lib/opscore/files/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; case \"\$path\" in \"\$STAGE_ROOT\"|\"\$PREVIOUS_ROOT\") continue ;; esac; mv \"\$path\" \"\$PREVIOUS_ROOT/\"; done; : > \"\$PREVIOUS_ROOT/.opscore-stage-install-started\"; for path in \"\$STAGE_ROOT/files\"/* \"\$STAGE_ROOT/files\"/.[!.]* \"\$STAGE_ROOT/files\"/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; mv \"\$path\" /var/lib/opscore/files/; done; test -d /var/lib/opscore/files";
+  if ! app_volume_shell "set -eu; PREVIOUS_ROOT='$PREVIOUS_ROOT'; STAGE_ROOT='$STAGE_ROOT'; mkdir -p \"\$PREVIOUS_ROOT\"; for path in /var/lib/opscore/files/* /var/lib/opscore/files/.[!.]* /var/lib/opscore/files/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; case \"\$path\" in \"\$STAGE_ROOT\"|\"\$PREVIOUS_ROOT\") continue ;; esac; mv \"\$path\" \"\$PREVIOUS_ROOT/\"; done; : > \"\$PREVIOUS_ROOT/.opscore-stage-install-started\"; for path in \"\$STAGE_ROOT/files\"/* \"\$STAGE_ROOT/files\"/.[!.]* \"\$STAGE_ROOT/files\"/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; mv \"\$path\" /var/lib/opscore/files/; done; test -d /var/lib/opscore/files"; then
     rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
       fail "attachment swap failed and coordinated rollback was incomplete; app remains stopped"
     fail "attachment swap failed; original database and attachments restored"
