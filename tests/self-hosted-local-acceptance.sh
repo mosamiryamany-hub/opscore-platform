@@ -243,6 +243,9 @@ echo "[acceptance] attachment volume: file component is included in backup and r
 ./../install.sh --backup
 FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
 [ -n "$FILES_ARCHIVE" ] && [ -s "$FILES_ARCHIVE" ] || { echo "attachment archive missing/empty" >&2; exit 1; }
+if tar -tzf "$FILES_ARCHIVE" | grep -Eq '^files/\\.opscore-restore-(stage|previous)-'; then
+  echo "backup archive recursively included internal restore staging/rollback directories" >&2; exit 1
+fi
 tar -xzOf "$FILES_ARCHIVE" files/local-acceptance-attachment.txt | grep -q 'sentinel-before-recreate' \
   || { echo "attachment archive does not contain the stored attachment" >&2; exit 1; }
 "${COMPOSE[@]}" exec -T app sh -c 'printf "mutated-after-backup" > /var/lib/opscore/files/local-acceptance-attachment.txt'
