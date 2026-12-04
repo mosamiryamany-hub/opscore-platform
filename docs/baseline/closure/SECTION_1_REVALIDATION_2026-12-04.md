@@ -47,8 +47,7 @@ The exact Git refs listing contains 199 branches with 195 distinct head SHAs; al
 There are 14 tags. Every resolved tag target is an ancestor of main (zero commits ahead), so these are historical release markers, not the current release head. Duplicate target groups:
 
 - `v0.11.62.9-commercial-closure`, `v0.11.62.10-commercial-closure`, and `v0.11.62.11-commercial-closure` resolve to the same target commit `a4748f04623efe9cd37c0b9dda8b49284a54e92a`.
-- `v0.11.62.19-commercial-source-license` and `v0.11.62.20-commercial-licensed` share the ref target `d62ec709a61446f8a8598bd2d4d23d8be9065630`.
-`v0.11.62.19-commercial-source-license` and `v0.11.62.20-commercial-licensed` also resolve to the same target commit `d62ec709a61446f8a8598bd2d4d23d8be9065630`.
+- `v0.11.62.19-commercial-source-license` and `v0.11.62.20-commercial-licensed` resolve to the same target commit `d62ec709a61446f8a8598bd2d4d23d8be9065630`.
 
 The `commercial-licensed` tag label requires legal review: the current license inventory explicitly says `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` and the repository carries a no-license-grant notice. No tag was altered or deleted.
 
