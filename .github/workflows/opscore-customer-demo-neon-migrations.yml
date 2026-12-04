@@ -42,6 +42,7 @@ concurrency:
 
 jobs:
   migrate-isolated-demo:
+    environment: preview-acceptance
     # PRs run only the read-only identity check and migration dry-run below.
     # Every database write, seed, HMAC load and customer journey remains workflow_dispatch-only.
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'

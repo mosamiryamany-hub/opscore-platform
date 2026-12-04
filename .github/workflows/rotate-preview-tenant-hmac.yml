@@ -35,7 +35,7 @@ concurrency:
 jobs:
   rotate:
     runs-on: ubuntu-24.04
-    environment: production-neon
+    environment: preview-acceptance
     timeout-minutes: 15
     steps:
       - name: Preconditions
