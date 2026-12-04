@@ -41,11 +41,15 @@ function fixture() {
   git(dir, ['init', '-q']);
   git(dir, ['config', 'user.email', 'gate@opsc.local']);
   git(dir, ['config', 'user.name', 'gate']);
-  // Regenerate inside the fixture so the timestamp derives from the fixture's own history.
+  // The timestamp derives from git history, so the copied inputs must be committed first.
+  git(dir, ['add', '-A']);
+  git(dir, ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'fixture inputs']);
   assert.equal(node(dir, 'generate-sbom.js').code, 0, 'fixture SBOM generation');
+  git(dir, ['add', '-A']);
+  git(dir, ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'fixture sbom']);
   assert.equal(node(dir, 'generate-third-party-license-inventory.js').code, 0, 'fixture inventory generation');
   git(dir, ['add', '-A']);
-  git(dir, ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'fixture']);
+  git(dir, ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'fixture inventory']);
   return dir;
 }
 const clean = (dir) => fs.rmSync(dir, { recursive: true, force: true });

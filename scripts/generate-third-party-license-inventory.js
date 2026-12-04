@@ -21,25 +21,26 @@ function readJson(file) {
 }
 
 function sourceCommit() {
+  // Deterministic on purpose: the commit that last modified the SBOM path.
+  // Never HEAD — HEAD moves when this very inventory is committed, which made the
+  // inventory change bytes on every run. A shallow clone cannot resolve that
+  // commit, so it fails closed instead of silently binding to HEAD.
+  let shallow = 'false';
   try {
-    // Prefer HEAD when the working tree SBOM blob matches HEAD. This keeps the
-    // inventory bound to the release candidate tip rather than an older commit
-    // that last touched the SBOM path while leaving identical content.
-    const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-    const headBlob = execFileSync('git', ['rev-parse', head + ':' + sbomRelative], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
-    const workBlob = execFileSync('git', ['hash-object', sbomPath], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
-    if (headBlob === workBlob) return head;
-    return execFileSync('git', ['log', '-1', '--format=%H', '--', sbomRelative], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
+    shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim();
   } catch {
+    shallow = 'unknown';
+  }
+  if (shallow === 'true') throw new Error('SBOM_SOURCE_HISTORY_REQUIRES_FULL_CLONE');
+  try {
+    const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', sbomRelative], {
+      cwd: root,
+      encoding: 'utf8'
+    }).trim();
+    if (!commit) throw new Error('empty');
+    return commit;
+  } catch (error) {
+    if (String(error.message) === 'SBOM_SOURCE_HISTORY_REQUIRES_FULL_CLONE') throw error;
     throw new Error('SBOM_SOURCE_COMMIT_UNAVAILABLE');
   }
 }
