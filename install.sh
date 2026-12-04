@@ -203,9 +203,12 @@ rollback_restore() {
     rollback_failed=1
   fi
   if [ "$DB_SWAPPED" = "1" ]; then
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null || rollback_failed=1
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null || rollback_failed=1
-    compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null || rollback_failed=1
+    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null &&
+       compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null; then
+      compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null || rollback_failed=1
+    else
+      rollback_failed=1
+    fi
   fi
   app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
   if [ "$rollback_failed" -eq 0 ]; then compose start app >/dev/null 2>&1 || rollback_failed=1; fi
@@ -230,8 +233,8 @@ restore() {
   PREFIX="$(printf '%s' "$DB" | cut -c1-20)"
   STAGE_DB="$PREFIX"_restore_"$STAMP"_$$
   BACKUP_DB="$PREFIX"_before_"$STAMP"_$$
-  STAGE_ROOT="/var/lib/opscore/files/.opscore-restore-stage-$STAMP-$"
-  PREVIOUS_ROOT="/var/lib/opscore/files/.opscore-restore-previous-$STAMP-$"
+  STAGE_ROOT="/var/lib/opscore/files/.opscore-restore-stage-$STAMP-$$"
+  PREVIOUS_ROOT="/var/lib/opscore/files/.opscore-restore-previous-$STAMP-$$"
   EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname IN ('$STAGE_DB','$BACKUP_DB')")"
   [ -z "$EXISTS" ] || fail "temporary restore/rollback database name already exists; retry"
 
