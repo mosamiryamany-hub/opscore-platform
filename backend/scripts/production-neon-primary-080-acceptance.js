@@ -13,7 +13,12 @@ const EXPECTED = Object.freeze({
   ownerRole: 'neondb_owner',
   migration: '080_sync_events_technician_trail.sql',
   migrationSha256: '2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442',
-  canonicalSha256: 'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c'
+  // Pinned Production ledger value, not the current source-file digest.
+  canonicalLedgerSha256: 'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c',
+  operations: Object.freeze([
+    'status_update', 'comment', 'appointment_on_my_way', 'appointment_checkin',
+    'technician_trail', 'signoff', 'attachment'
+  ])
 });
 
 function parseTargetUrl(raw, expectedRole, expectedHost) {
@@ -37,18 +42,38 @@ function validateRuntimeRole(row) {
   return 'PASS';
 }
 
+function validateOperationConstraint(constraintDefinition) {
+  const definition = String(constraintDefinition || '').trim();
+  const match = definition.match(/^CHECK\s*\(\s*\(\s*operation\s*=\s*ANY\s*\(\s*ARRAY\s*\[([\s\S]*?)\]\s*\)\s*\)\s*\)$/i);
+  if (!match) throw new Error('MIGRATION_080_CONSTRAINT_EXPRESSION_MISMATCH');
+  const actual = match[1].split(',').map(token => {
+    const item = token.trim().match(/^'([a-z0-9_]+)'::text$/i);
+    if (!item) throw new Error('MIGRATION_080_CONSTRAINT_EXPRESSION_MISMATCH');
+    return item[1];
+  });
+  const expected = [...EXPECTED.operations];
+  if (actual.length !== expected.length || new Set(actual).size !== actual.length ||
+      actual.some((value, index) => value !== expected[index])) {
+    throw new Error('MIGRATION_080_CONSTRAINT_OPERATION_SET_MISMATCH');
+  }
+  return 'PASS';
+}
+
 function validateMigrationEvidence({ migrationRows, canonicalRows, constraintDefinition }) {
   const migration = Array.isArray(migrationRows) ? migrationRows[0] : null;
   const canonical = Array.isArray(canonicalRows) ? canonicalRows[0] : null;
-  const definition = String(constraintDefinition || '');
   if (!migration || String(migration.sha256 || '').toLowerCase() !== EXPECTED.migrationSha256) {
     throw new Error('MIGRATION_080_LEDGER_MISMATCH');
   }
-  if (!canonical || String(canonical.sha256 || '').toLowerCase() !== EXPECTED.canonicalSha256) {
-    throw new Error('CANONICAL_000_LEDGER_CHANGED_OR_MISMATCHED');
+  if (!canonical || String(canonical.sha256 || '').toLowerCase() !== EXPECTED.canonicalLedgerSha256) {
+    throw new Error('CANONICAL_000_LEDGER_FINGERPRINT_MISMATCH');
   }
-  if (!/technician_trail/.test(definition)) throw new Error('MIGRATION_080_CONSTRAINT_NOT_ACTIVE');
-  return { migration080: 'PASS', canonical000Unchanged: 'PASS', technicianTrailConstraint: 'PASS' };
+  validateOperationConstraint(constraintDefinition);
+  return {
+    migration080LedgerSha256: 'PASS',
+    canonical000LedgerFingerprintMatchesPinned: 'PASS',
+    technicianTrailOperationSetMatches: 'PASS'
+  };
 }
 
 async function readOnly(url, expectedRole, expectedHost, callback) {
@@ -102,11 +127,10 @@ async function main() {
              r.rolbypassrls AS bypass_rls, r.rolcreaterole AS create_role,
              r.rolcreatedb AS create_database,
              (SELECT count(*)::int
-                FROM pg_auth_members am
-                JOIN pg_roles elevated ON elevated.oid = am.roleid
-               WHERE am.member = r.oid
-                 AND (elevated.rolsuper OR elevated.rolbypassrls OR
+                FROM pg_roles elevated
+               WHERE (elevated.rolsuper OR elevated.rolbypassrls OR
                       elevated.rolcreaterole OR elevated.rolcreatedb)
+                 AND pg_has_role(r.oid, elevated.oid, 'MEMBER')
              ) AS elevated_membership_count
         FROM pg_roles r WHERE r.rolname = current_user
     `);
@@ -137,12 +161,19 @@ async function main() {
       constraintDefinition: constraint.rows[0] && constraint.rows[0].definition
     });
     const count = await client.query('SELECT count(*)::int AS ledger_rows FROM public.schema_migrations');
-    return { database: EXPECTED.database, role: EXPECTED.ownerRole, ledgerRows: count.rows[0].ledger_rows, checks };
+    return {
+      database: EXPECTED.database,
+      role: EXPECTED.ownerRole,
+      ledgerRows: count.rows[0].ledger_rows,
+      checks,
+      fullMigrationLedgerParity: 'NOT_EVALUATED'
+    };
   });
 
   process.stdout.write(JSON.stringify({
     schemaVersion: 'opscore.neon-primary-migration-080-readonly.v1',
     status: 'PASS',
+    scope: 'READ_ONLY_MIGRATION_080_AND_PINNED_HISTORICAL_000_LEDGER_FINGERPRINT',
     projectId: EXPECTED.projectId,
     branchId: EXPECTED.branchId,
     database: EXPECTED.database,

@@ -17,19 +17,28 @@ test('rejects wrong database and wrong role', () => {
   assert.throws(() => parseTargetUrl('postgresql://neondb_owner:secret@ep-primary.us-east-2.aws.neon.tech/opscore_acceptance', 'opscore_runtime', 'ep-primary.us-east-2.aws.neon.tech'), /NEON_CONNECTION_ROLE_MISMATCH/);
 });
 
-test('accepts exact 080 and unchanged canonical ledger plus active operation constraint', () => {
+test('accepts exact 080, pinned historical canonical ledger fingerprint, and exact live operation set', () => {
   const result = validateMigrationEvidence({
     migrationRows: [{ sha256: EXPECTED.migrationSha256 }],
-    canonicalRows: [{ sha256: EXPECTED.canonicalSha256 }],
-    constraintDefinition: "CHECK ((operation = ANY (ARRAY['status_update'::text, 'technician_trail'::text])))"
+    canonicalRows: [{ sha256: EXPECTED.canonicalLedgerSha256 }],
+    constraintDefinition: "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'technician_trail'::text, 'signoff'::text, 'attachment'::text])))"
   });
-  assert.deepEqual(result, { migration080: 'PASS', canonical000Unchanged: 'PASS', technicianTrailConstraint: 'PASS' });
+  assert.deepEqual(result, {
+    migration080LedgerSha256: 'PASS',
+    canonical000LedgerFingerprintMatchesPinned: 'PASS',
+    technicianTrailOperationSetMatches: 'PASS'
+  });
 });
 
-test('fails closed on missing migration, changed canonical checksum, or missing constraint', () => {
-  assert.throws(() => validateMigrationEvidence({ migrationRows: [], canonicalRows: [{ sha256: EXPECTED.canonicalSha256 }], constraintDefinition: 'CHECK (true)' }), /MIGRATION_080_LEDGER_MISMATCH/);
-  assert.throws(() => validateMigrationEvidence({ migrationRows: [{ sha256: EXPECTED.migrationSha256 }], canonicalRows: [{ sha256: '0'.repeat(64) }], constraintDefinition: 'technician_trail' }), /CANONICAL_000_LEDGER_CHANGED_OR_MISMATCHED/);
-  assert.throws(() => validateMigrationEvidence({ migrationRows: [{ sha256: EXPECTED.migrationSha256 }], canonicalRows: [{ sha256: EXPECTED.canonicalSha256 }], constraintDefinition: 'CHECK (operation = ANY (...))' }), /MIGRATION_080_CONSTRAINT_NOT_ACTIVE/);
+test('fails closed on missing or changed ledger fingerprints and any incomplete or wrong constraint', () => {
+  const constraint = "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'technician_trail'::text, 'signoff'::text, 'attachment'::text])))";
+  const migrationRows = [{ sha256: EXPECTED.migrationSha256 }];
+  const canonicalRows = [{ sha256: EXPECTED.canonicalLedgerSha256 }];
+  assert.throws(() => validateMigrationEvidence({ migrationRows: [], canonicalRows, constraintDefinition: constraint }), /MIGRATION_080_LEDGER_MISMATCH/);
+  assert.throws(() => validateMigrationEvidence({ migrationRows, canonicalRows: [{ sha256: '0'.repeat(64) }], constraintDefinition: constraint }), /CANONICAL_000_LEDGER_FINGERPRINT_MISMATCH/);
+  assert.throws(() => validateMigrationEvidence({ migrationRows, canonicalRows, constraintDefinition: "CHECK ((operation <> 'technician_trail'))" }), /MIGRATION_080_CONSTRAINT_EXPRESSION_MISMATCH/);
+  assert.throws(() => validateMigrationEvidence({ migrationRows, canonicalRows, constraintDefinition: "CHECK ((operation = ANY (ARRAY['status_update'::text, 'technician_trail'::text])))" }), /MIGRATION_080_CONSTRAINT_OPERATION_SET_MISMATCH/);
+  assert.throws(() => validateMigrationEvidence({ migrationRows, canonicalRows, constraintDefinition: constraint.replace("'technician_trail'::text, ", '') }), /MIGRATION_080_CONSTRAINT_OPERATION_SET_MISMATCH/);
 });
 
 test('requires runtime role to have no elevated role memberships', () => {
