@@ -495,114 +495,43 @@ async function candidateDatabaseUrl(roleName, config) {
   return connectionString;
 }
 
-function buildVercelCurlArgs(target, method, headers, body, timeoutSeconds) {
-  const args = [
-    'curl',
-    target.toString(),
-    '--',
-    '-sS',
-    '-i',
-    '--max-time',
-    String(timeoutSeconds),
-    '-X',
-    String(method || 'GET').toUpperCase()
-  ];
-  for (const [key, value] of Object.entries(headers || {})) {
-    args.push('-H', String(key) + ': ' + String(value));
-  }
-  if (body !== undefined) args.push('--data-binary', String(body));
-  return args;
-}
+const DEFAULT_CANDIDATE_HTTP_TIMEOUT_MS = 30000;
 
-async function queryProtectedDeployment(target, method, headers, body, timeoutMs = 15000, options = {}) {
-  if (typeof options.fetchImpl === 'function') {
-    const response = await options.fetchImpl(target, {
+async function queryProtectedDeployment(target, method, headers, body, timeoutMs = DEFAULT_CANDIDATE_HTTP_TIMEOUT_MS, options = {}) {
+  const fetchImpl = typeof options.fetchImpl === 'function' ? options.fetchImpl : globalThis.fetch;
+  if (typeof fetchImpl !== 'function') {
+    throw new Error('CANDIDATE_NATIVE_FETCH_UNAVAILABLE');
+  }
+  const requestedTimeout = Number(timeoutMs) > 0 ? Number(timeoutMs) : DEFAULT_CANDIDATE_HTTP_TIMEOUT_MS;
+  const boundedTimeoutMs = Math.min(requestedTimeout, 60000);
+  let response;
+  let responseBody;
+  try {
+    response = await fetchImpl(target, {
       method,
       headers,
       body,
       redirect: 'manual',
-      signal: AbortSignal.timeout(Number(timeoutMs) > 0 ? Number(timeoutMs) : 15000)
+      signal: AbortSignal.timeout(boundedTimeoutMs)
     });
-    const responseBody = Buffer.from(await response.text(), 'utf8');
-    if (responseBody.length > 1024 * 1024) throw new Error('CANDIDATE_HTTP_RESPONSE_TOO_LARGE');
-    return {
-      status: response.status,
-      headers: Object.fromEntries(response.headers.entries()),
-      body: responseBody
-    };
+    responseBody = Buffer.from(await response.text(), 'utf8');
+  } catch (error) {
+    const name = String(error && error.name || '');
+    const code = String(error && error.cause && error.cause.code || error && error.code || name || 'UNKNOWN')
+      .toUpperCase()
+      .replace(/[^A-Z0-9_]/g, '_')
+      .slice(0, 64);
+    const failure = name === 'TimeoutError' || name === 'AbortError'
+      ? 'CANDIDATE_HTTP_FETCH_TIMEOUT'
+      : 'CANDIDATE_HTTP_FETCH_FAILED';
+    throw new Error(failure + ':' + code);
   }
-  return new Promise((resolve, reject) => {
-    const timeoutSeconds = Math.max(1, Math.ceil(Number(timeoutMs) / 1000));
-    const args = buildVercelCurlArgs(target, method, headers, body, timeoutSeconds);
-
-    const child = spawn('vercel', args, {
-      cwd: process.cwd(),
-      env: process.env,
-      stdio: ['ignore', 'pipe', 'pipe']
-    });
-    const chunks = [];
-    let totalBytes = 0;
-    let stderr = '';
-    let settled = false;
-    const fail = error => {
-      if (settled) return;
-      settled = true;
-      reject(error);
-    };
-    child.stdout.on('data', chunk => {
-      totalBytes += chunk.length;
-      if (totalBytes > 2 * 1024 * 1024) {
-        child.kill('SIGKILL');
-        fail(new Error('CANDIDATE_HTTP_RESPONSE_TOO_LARGE'));
-        return;
-      }
-      chunks.push(Buffer.from(chunk));
-    });
-    child.stderr.on('data', chunk => {
-      stderr = (stderr + chunk.toString('utf8')).slice(-4000);
-    });
-    child.on('error', error => fail(new Error('VERCEL_PROTECTED_CURL_UNAVAILABLE:' + String(error.code || error.message || error).slice(0, 200))));
-    child.on('close', code => {
-      if (settled) return;
-      if (code !== 0) {
-        fail(new Error('VERCEL_PROTECTED_CURL_FAILED:' + String(code) + ':' + stderr.trim().slice(-500)));
-        return;
-      }
-      const output = Buffer.concat(chunks);
-      const statusStart = output.indexOf(Buffer.from('HTTP/'));
-      if (statusStart < 0) {
-        fail(new Error('VERCEL_PROTECTED_CURL_HTTP_HEADERS_MISSING:' + stderr.trim().slice(-300)));
-        return;
-      }
-      const headerEnd = output.indexOf(Buffer.from('\r\n\r\n'), statusStart);
-      if (headerEnd < 0) {
-        fail(new Error('VERCEL_PROTECTED_CURL_HEADER_TERMINATOR_MISSING'));
-        return;
-      }
-      const headerText = output.subarray(statusStart, headerEnd).toString('utf8');
-      const lines = headerText.split('\r\n');
-      const statusMatch = lines.shift().match(/^HTTP\/\S+\s+(\d{3})/);
-      if (!statusMatch) {
-        fail(new Error('VERCEL_PROTECTED_CURL_STATUS_INVALID'));
-        return;
-      }
-      const responseHeaders = {};
-      for (const line of lines) {
-        const separator = line.indexOf(':');
-        if (separator <= 0) continue;
-        const key = line.slice(0, separator).trim().toLowerCase();
-        const value = line.slice(separator + 1).trim();
-        responseHeaders[key] = responseHeaders[key] ? responseHeaders[key] + ', ' + value : value;
-      }
-      const responseBody = output.subarray(headerEnd + 4);
-      if (responseBody.length > 1024 * 1024) {
-        fail(new Error('CANDIDATE_HTTP_RESPONSE_TOO_LARGE'));
-        return;
-      }
-      settled = true;
-      resolve({ status: Number(statusMatch[1]), headers: responseHeaders, body: responseBody });
-    });
-  });
+  if (responseBody.length > 1024 * 1024) throw new Error('CANDIDATE_HTTP_RESPONSE_TOO_LARGE');
+  return {
+    status: response.status,
+    headers: Object.fromEntries(response.headers.entries()),
+    body: responseBody
+  };
 }
 
 async function queryHttp(port, route, token, options = {}) {
@@ -640,7 +569,7 @@ async function queryHttp(port, route, token, options = {}) {
       method,
       headers,
       hasBody ? requestBody : undefined,
-      Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 15000,
+      Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : DEFAULT_CANDIDATE_HTTP_TIMEOUT_MS,
       options
     );
     const responseHeaders = response.headers;
@@ -704,7 +633,7 @@ async function queryHttpBytes(port, route, token) {
     if (target.origin !== port || !target.pathname.startsWith('/api/')) {
       throw new Error('CANDIDATE_BINARY_HTTP_ROUTE_ORIGIN_INVALID');
     }
-    const response = await queryProtectedDeployment(target, 'GET', headers, undefined, 15000);
+    const response = await queryProtectedDeployment(target, 'GET', headers, undefined, DEFAULT_CANDIDATE_HTTP_TIMEOUT_MS);
     return { status: response.status, headers: response.headers, body: response.body };
   }
 
@@ -5740,7 +5669,6 @@ module.exports = {
   recordCandidateRouteObservation,
   validateCandidateProbeEnvironment,
   requireLocalAcceptanceUrl,
-  buildVercelCurlArgs,
   queryHttp,
   candidateDatabaseUrl,
   validateCandidateRuntimeProofs,
