@@ -29,6 +29,14 @@ function parseTargetUrl(raw, expectedRole, expectedHost) {
   return { host: url.hostname, database, role };
 }
 
+function validateRuntimeRole(row) {
+  const safe = row && row.login === true && row.superuser === false &&
+    row.bypass_rls === false && row.create_role === false &&
+    row.create_database === false && Number(row.elevated_membership_count) === 0;
+  if (!safe) throw new Error('RUNTIME_ROLE_PRIVILEGE_POSTURE_FAILED');
+  return 'PASS';
+}
+
 function validateMigrationEvidence({ migrationRows, canonicalRows, constraintDefinition }) {
   const migration = Array.isArray(migrationRows) ? migrationRows[0] : null;
   const canonical = Array.isArray(canonicalRows) ? canonicalRows[0] : null;
@@ -153,4 +161,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseTargetUrl, validateMigrationEvidence, EXPECTED };
+module.exports = { parseTargetUrl, validateRuntimeRole, validateMigrationEvidence, EXPECTED };
