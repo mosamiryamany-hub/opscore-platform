@@ -145,6 +145,20 @@ backup_files() {
   chmod 600 "$OUT"
 }
 
+verify_files_archive() {
+  local FILE="$1"
+  [ -f "$FILE" ] && [ -s "$FILE" ] || return 1
+  tar -tzf "$FILE" >/dev/null 2>&1 || return 1
+  tar -tzf "$FILE" | awk '
+    {
+      entry = $0
+      sub(/^\.\//, "", entry)
+      if (entry ~ /^\// || entry ~ /(^|\/)\.\.(\/|$)/) unsafe = 1
+    }
+    END { exit unsafe ? 1 : 0 }
+  '
+}
+
 backup() {
   require_docker
   validate_env
@@ -171,11 +185,13 @@ backup() {
 restore() {
   require_docker
   validate_env
-  local FILE="${1:-}" CONFIRM="${2:-}" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS
+  local FILE="${1:-}" CONFIRM="${2:-}" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS FILES
   [ "$CONFIRM" = "--yes" ] || fail "restore replaces database contents. Re-run: ./install.sh --restore FILE --yes"
   [ -f "$FILE" ] || fail "restore file not found: $FILE"
   DB="$(configured_db)"
   verify_archive "$FILE" || fail "not a valid custom-format pg_dump archive"
+  FILES="$(files_archive_for "$FILE" 2>/dev/null || true)"
+  verify_files_archive "${FILES:-}" || fail "ATTACHMENT_ARCHIVE_INVALID: missing, empty, corrupt, or unsafe attachment archive; original database was not changed"
   log "creating verified pre-restore backup"
   backup
 
@@ -224,11 +240,6 @@ restore() {
   fi
   compose start app
   health_gate
-  local FILES
-  FILES="$(files_archive_for "$FILE" 2>/dev/null || true)"
-  if [ -z "${FILES:-}" ] || [ ! -f "$FILES" ] || [ ! -s "$FILES" ]; then
-    fail "ATTACHMENT_ARCHIVE_MISSING: no non-empty attachment archive for ${FILE}; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
-  fi
   log "restoring attachment files from $FILES"
   if ! compose exec -T app sh -c 'tar -xzf - -C /var/lib/opscore' < "$FILES"; then
     fail "ATTACHMENT_RESTORE_FAILED: archive ${FILES} could not be extracted; database was restored but RESTORE_OK is withheld (previous database retained as ${BACKUP_DB})"
