@@ -69,6 +69,8 @@ jobs:
       - name: Hardened metadata gate
         working-directory: backend
         run: npm run verify:hardened
+      - name: SBOM inventory squash-reproducibility regression tests
+        run: node --test scripts/test/sbom-release-gate.test.js
       - name: Verify CycloneDX SBOM against current package manifests and lockfiles
         run: node scripts/sbom-release-gate.js
       - name: Backend release regression suite
@@ -790,8 +792,8 @@ jobs:
                 && routeAssertionsPass;
 
               const requiredSessionChecks = [
-                'dualLogin','tenantPrincipalBinding','ownAssetCreate','ownAssetRead',
-                'tenantListIsolation','crossTenantAssetReadDenied','ownAssetEventWrite',
+                'dualLogin','tenantPrincipalBinding','ownWorkOrderCreate','ownWorkOrderRead',
+                'tenantListIsolation','crossTenantWorkOrderReadDenied','ownWorkOrderUpdate',
                 'crossTenantWriteDenied','unauthenticatedDenied','cleanupComplete'
               ];
               const sessionChecksPass = requiredSessionChecks.every(key => session.checks && session.checks[key] === 'PASS');
@@ -802,12 +804,13 @@ jobs:
                 && Number(cleanupDetails.disabledUsers) === 2
                 && Number(cleanupDetails.sessionsRemaining) === 0
                 && Number(cleanupDetails.membershipsRemaining) === 0
+                && Number(cleanupDetails.workOrdersRemaining) === 0
                 && Number(cleanupDetails.assetsRemaining) === 0
                 && Number(cleanupDetails.assetEventsRemaining) === 0;
               const sOk = session.schemaVersion === 'opscore.production-session-isolation.v3'
                 && session.status === 'PASS'
                 && session.environment === 'production'
-                && session.verificationScope === 'dual-tenant-http-asset-create-read-event-write-denial-and-cleanup'
+                && session.verificationScope === 'dual-tenant-http-work-order-create-read-update-denial-and-cleanup'
                 && sessionChecksPass && sessionCleanupPass
                 && session.databaseName === 'opscore_acceptance'
                 && exactPipeline(session) && sourceCommitMatches(session)

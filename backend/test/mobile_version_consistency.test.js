@@ -13,6 +13,7 @@ const mobile = path.resolve(__dirname, '..', '..', 'mobile');
 const appJson = JSON.parse(fs.readFileSync(path.join(mobile, 'app.json'), 'utf8'));
 const pkg = JSON.parse(fs.readFileSync(path.join(mobile, 'package.json'), 'utf8'));
 const apiSource = fs.readFileSync(path.join(mobile, 'src', 'api.js'), 'utf8');
+const lock = JSON.parse(fs.readFileSync(path.join(mobile, 'package-lock.json'), 'utf8'));
 
 function apiVersion(source) {
   const m = source.match(/export const MOBILE_VERSION = '([^']+)';/);
@@ -44,4 +45,26 @@ test('the source-level mobile verifier derives and cross-checks the current vers
     'verify-mobile.js must compare app.json with package.json without pinning a release number');
   assert.ok(verify.includes('apiVersionMatch[1]===pkg.version'),
     'verify-mobile.js must compare the API contract version with package.json');
+});
+
+test('the lockfile carries the same mobile version, so npm ci stays reproducible', () => {
+  const shipped = appJson.expo.version;
+  assert.equal(lock.version, shipped,
+    `package-lock.json version ${lock.version} drifted from app.json ${shipped}`);
+  assert.equal(lock.packages && lock.packages[''] && lock.packages[''].version, shipped,
+    `package-lock.json packages[""].version drifted from app.json ${shipped}`);
+});
+
+test('a single-file bump is rejected by every surface that carries the version', () => {
+  const shipped = appJson.expo.version;
+  const surfaces = {
+    'app.json': appJson.expo.version,
+    'package.json': pkg.version,
+    'src/api.js': apiVersion(apiSource),
+    'package-lock.json': lock.version,
+    'package-lock.json#packages[""]': lock.packages[''].version
+  };
+  for (const [name, value] of Object.entries(surfaces)) {
+    assert.equal(value, shipped, `${name} carries ${value} while the shipped version is ${shipped}`);
+  }
 });

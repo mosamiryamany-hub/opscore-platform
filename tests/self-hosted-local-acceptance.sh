@@ -91,6 +91,87 @@ echo "[acceptance] mutate DB after backup"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "INSERT INTO public.local_acceptance_probe VALUES (2, 'after-backup');" >/dev/null
 
+
+echo "[acceptance] reject missing attachment archive before database mutation"
+FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
+MISSING_ARCHIVE="${FILES_ARCHIVE}.held"
+mv "$FILES_ARCHIVE" "$MISSING_ARCHIVE"
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a missing attachment archive" >&2; exit 1
+fi
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "missing-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+mv "$MISSING_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject corrupt attachment archive before database mutation"
+cp "$FILES_ARCHIVE" "${FILES_ARCHIVE}.valid"
+printf 'not-a-gzip-tar' > "$FILES_ARCHIVE"
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a corrupt attachment archive" >&2; exit 1
+fi
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "corrupt-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+cp "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject path-traversal attachment archive before database mutation"
+mkdir -p "$TMP/unsafe-files"
+printf 'unsafe' > "$TMP/unsafe-files/payload"
+tar -czf "$FILES_ARCHIVE" --transform='s#payload#files/../../escape#' -C "$TMP/unsafe-files" payload
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted an unsafe attachment archive" >&2; exit 1
+fi
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "unsafe-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+cp "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
+rm -f "${FILES_ARCHIVE}.valid"
+
+GOOD_FILES_ARCHIVE="$FILES_ARCHIVE.good"
+cp "$FILES_ARCHIVE" "$GOOD_FILES_ARCHIVE"
+"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "live-before-failed-restore" > /var/lib/opscore/files/restore-rollback-probe.txt'
+
+echo "[acceptance] reject symlink attachment archive"
+mkdir -p "$TMP/link-files"
+ln -s /etc/passwd "$TMP/link-files/escape-link"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/link-files" --transform='s#escape-link#files/escape-link#' escape-link
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a symlink attachment entry" >&2; exit 1
+fi
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject hardlink attachment archive"
+mkdir -p "$TMP/hardlink-files"
+printf 'hardlink-target' > "$TMP/hardlink-files/target"
+ln "$TMP/hardlink-files/target" "$TMP/hardlink-files/hardlink"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/hardlink-files" --transform='s#^target$#files/target#' --transform='s#^hardlink$#files/hardlink#' target hardlink
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a hardlink attachment entry" >&2; exit 1
+fi
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject special-file attachment archive"
+mkdir -p "$TMP/special-files"
+mkfifo "$TMP/special-files/pipe"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/special-files" --transform='s#pipe#files/pipe#' pipe
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted a FIFO attachment entry" >&2; exit 1
+fi
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+
+echo "[acceptance] reject extraction-conflict archive before live mutation"
+mkdir -p "$TMP/conflict-files"
+printf 'parent-file' > "$TMP/conflict-files/payload"
+printf 'child-file' > "$TMP/conflict-files/payload2"
+tar -czf "$FILES_ARCHIVE" -C "$TMP/conflict-files" --transform='s#^payload$#files/conflict#' --transform='s#^payload2$#files/conflict/child#' payload payload2
+if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore accepted an attachment archive that cannot be safely extracted" >&2; exit 1
+fi
+UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
+[ "$UNCHANGED" = "1" ] || { echo "staging extraction failure mutated database (id2=$UNCHANGED)" >&2; exit 1; }
+LIVE_AFTER="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/restore-rollback-probe.txt' | tr -d '\r')"
+[ "$LIVE_AFTER" = "live-before-failed-restore" ] || { echo "staging extraction failure changed live attachments (got: $LIVE_AFTER)" >&2; exit 1; }
+cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
+rm -f "$GOOD_FILES_ARCHIVE"
+
 echo "[acceptance] restore verified archive and run post-restore health gate"
 if ! ./../install.sh --restore "$BACKUP" --yes; then
   echo "[acceptance] restore failed; migration and service diagnostics:" >&2
@@ -108,6 +189,54 @@ EXTRA="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
 ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
   "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_before_%';")"
 [ "$ROLLBACK_COUNT" -ge 1 ] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
+
+echo "[acceptance] force post-swap health gate failure and prove coordinated rollback"
+mkdir -p "$TMP/fail-health-bin"
+cat > "$TMP/fail-health-bin/curl" <<'SH'
+#!/bin/sh
+exit 22
+SH
+cat > "$TMP/fail-health-bin/sleep" <<'SH'
+#!/bin/sh
+exit 0
+SH
+chmod 700 "$TMP/fail-health-bin/curl" "$TMP/fail-health-bin/sleep"
+"${COMPOSE[@]}" exec -T app sh -c 'printf "health-before-backup" > /var/lib/opscore/files/health-rollback-probe.txt'
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "INSERT INTO public.local_acceptance_probe VALUES (3, 'health-before-backup');" >/dev/null
+./../install.sh --backup
+HEALTH_BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+[ -n "$HEALTH_BACKUP" ] && [ -s "$HEALTH_BACKUP" ] || { echo "health rollback backup missing" >&2; exit 1; }
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "INSERT INTO public.local_acceptance_probe VALUES (4, 'health-after-backup');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "health-after-backup" > /var/lib/opscore/files/health-rollback-probe.txt'
+if PATH="$TMP/fail-health-bin:$PATH" ./../install.sh --restore "$HEALTH_BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore unexpectedly passed the forced health gate failure" >&2; exit 1
+fi
+HEALTH_ROLLBACK_DB="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='health-after-backup';")"
+[ "$HEALTH_ROLLBACK_DB" = "1" ] || { echo "health-gate rollback did not restore previous database (id4=$HEALTH_ROLLBACK_DB)" >&2; exit 1; }
+HEALTH_ROLLBACK_FILE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/health-rollback-probe.txt' | tr -d '\r')"
+[ "$HEALTH_ROLLBACK_FILE" = "health-after-backup" ] || { echo "health-gate rollback did not restore previous attachments (got: $HEALTH_ROLLBACK_FILE)" >&2; exit 1; }
+
+echo "[acceptance] force second DB rename failure and prove DB rollback"
+REAL_DOCKER="$(command -v docker)"
+mkdir -p "$TMP/fail-db-swap-bin"
+cat > "$TMP/fail-db-swap-bin/docker" <<'SH'
+#!/bin/sh
+if [ -n "$OPSC_FAIL_TARGET_DB" ] &&
+   printf '%s' "$*" | grep -Fq "RENAME TO \"$OPSC_FAIL_TARGET_DB\";" &&
+   [ ! -e "$OPSC_FAIL_MARKER" ]; then
+  : > "$OPSC_FAIL_MARKER"
+  exit 86
+fi
+exec "$OPSC_REAL_DOCKER" "$@"
+SH
+chmod 700 "$TMP/fail-db-swap-bin/docker"
+if PATH="$TMP/fail-db-swap-bin:$PATH" OPSC_REAL_DOCKER="$REAL_DOCKER" OPSC_FAIL_TARGET_DB="$DB" OPSC_FAIL_MARKER="$TMP/db-swap-failed.once" ./../install.sh --restore "$HEALTH_BACKUP" --yes >/dev/null 2>&1; then
+  echo "restore unexpectedly passed the forced second database rename failure" >&2; exit 1
+fi
+DB_SWAP_ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='health-after-backup';")"
+[ "$DB_SWAP_ROLLBACK_COUNT" = "1" ] || { echo "database swap failure did not restore previous database (id4=$DB_SWAP_ROLLBACK_COUNT)" >&2; exit 1; }
+DB_SWAP_ROLLBACK_FILE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/health-rollback-probe.txt' | tr -d '\r')"
+[ "$DB_SWAP_ROLLBACK_FILE" = "health-after-backup" ] || { echo "database swap failure changed live attachments (got: $DB_SWAP_ROLLBACK_FILE)" >&2; exit 1; }
 
 # --- Attachment durability: the file root must survive container recreation ---
 # The app container is disposable; a filesystem write inside the container layer is
@@ -136,6 +265,9 @@ echo "[acceptance] attachment volume: file component is included in backup and r
 ./../install.sh --backup
 FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
 [ -n "$FILES_ARCHIVE" ] && [ -s "$FILES_ARCHIVE" ] || { echo "attachment archive missing/empty" >&2; exit 1; }
+if tar -tzf "$FILES_ARCHIVE" | grep -Eq '^files/\\.opscore-restore-(stage|previous)-'; then
+  echo "backup archive recursively included internal restore staging/rollback directories" >&2; exit 1
+fi
 tar -xzOf "$FILES_ARCHIVE" files/local-acceptance-attachment.txt | grep -q 'sentinel-before-recreate' \
   || { echo "attachment archive does not contain the stored attachment" >&2; exit 1; }
 "${COMPOSE[@]}" exec -T app sh -c 'printf "mutated-after-backup" > /var/lib/opscore/files/local-acceptance-attachment.txt'
