@@ -264,13 +264,14 @@ async function verifyCanonical000TechnicianTrailReconciliation(client,migrations
  if(!canonicalFile||String(canonicalFile.sha256||'').toLowerCase()!==record.sourceSha256)return {...base,reason:'CANONICAL_000_SOURCE_DIGEST_NOT_THE_PINNED_CURRENT_VALUE'};
  if(!forwardFile||String(forwardFile.sha256||'').toLowerCase()!==FORWARD_REPAIR_080_SHA256)return {...base,reason:'FORWARD_080_SOURCE_DIGEST_NOT_PINNED'};
  if(forwardRow&&String(forwardRow.sha256||'').toLowerCase()!==FORWARD_REPAIR_080_SHA256)return {...base,reason:'FORWARD_080_LEDGER_DIGEST_MISMATCH'};
- const result=await client.query("SELECT pg_get_constraintdef(oid) AS definition FROM pg_catalog.pg_constraint WHERE conrelid=pg_catalog.to_regclass('public.sync_events') AND contype='c' AND conname='sync_events_operation_check'");
+ const result=await client.query("SELECT pg_get_constraintdef(oid) AS definition, convalidated AS validated FROM pg_catalog.pg_constraint WHERE conrelid=pg_catalog.to_regclass('public.sync_events') AND contype='c' AND conname='sync_events_operation_check'");
  const rows=result&&Array.isArray(result.rows)?result.rows:[];
  if(rows.length!==1)return {...base,reason:'SYNC_EVENTS_OPERATION_CONSTRAINT_NOT_UNIQUE',constraintCount:rows.length};
+ if(rows[0].validated!==true)return {...base,reason:'SYNC_EVENTS_OPERATION_CONSTRAINT_NOT_VALIDATED',constraintValidated:rows[0].validated===true};
  const definition=String(rows[0].definition||'');
  const expected=technicianTrailOperationConstraintDefinition(Boolean(forwardRow));
  if(definition!==expected)return {...base,reason:'SYNC_EVENTS_OPERATION_CONSTRAINT_CATALOG_MISMATCH',catalogDefinition:definition,expectedDefinition:expected,forwardMigrationState:forwardRow?'recorded':'pending'};
- return {...base,verified:true,reason:forwardRow?'forward-080-already-applied-and-catalog-matches':'forward-080-pending-and-legacy-catalog-matches',forwardMigrationState:forwardRow?'already-applied':'pending',constraintDefinition:definition,note:'Only the pinned canonical 000 drift is reconciled after exact catalog proof. Migration 080 remains pending when absent; the historical 000 ledger row is never rewritten.'};
+ return {...base,verified:true,reason:forwardRow?'forward-080-already-applied-and-catalog-matches':'forward-080-pending-and-legacy-catalog-matches',forwardMigrationState:forwardRow?'already-applied':'pending',constraintDefinition:definition,constraintValidated:true,note:'Only the pinned canonical 000 drift is reconciled after exact validated catalog proof. Migration 080 remains pending when absent; the historical 000 ledger row is never rewritten.'};
 }
 async function verifyLegacy042Catalog(client){
  const columns=(await client.query("SELECT table_name,column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('feature_flags','safe_mode_states','control_plane_runs')")).rows;

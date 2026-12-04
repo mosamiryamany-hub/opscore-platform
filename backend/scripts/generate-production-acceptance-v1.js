@@ -269,7 +269,7 @@ async function checkTableCoverage(client) {
   };
 }
 
-async function checkMigrationLedger(ownerClient) {
+async function checkMigrationLedger(ownerClient, migrationSource = null) {
   const {
     LEGACY_CHECKSUM_RECONCILIATIONS,
     buildMigrationPlan,
@@ -277,6 +277,7 @@ async function checkMigrationLedger(ownerClient) {
   } = require('../src/postgres-migration-plan');
   const {
     readMigrations,
+    verifyCanonical000TechnicianTrailReconciliation,
     verifyLegacy042Catalog,
     verifyControlPlane053Catalog,
     verifyLegacyAppRoleOptionalCatalog
@@ -288,7 +289,7 @@ async function checkMigrationLedger(ownerClient) {
   if (!ownerIdentity.database_name || !ownerIdentity.role_name) {
     throw new Error('MIGRATION_LEDGER_DATABASE_IDENTITY_UNAVAILABLE');
   }
-  const source = readMigrations();
+  const source = Array.isArray(migrationSource) ? migrationSource : readMigrations();
   const ledgerResult = await ownerClient.query(
     'SELECT filename, sha256 FROM public.schema_migrations ORDER BY filename'
   );
@@ -296,8 +297,24 @@ async function checkMigrationLedger(ownerClient) {
   const verifiedLegacy = [];
   const rowByName = new Map(ledger.map(row => [row.filename, String(row.sha256 || '').toLowerCase()]));
   const sourceByName = new Map(source.map(item => [item.filename, item]));
+  const canonical000 = LEGACY_CHECKSUM_RECONCILIATIONS['000_canonical_schema.sql'];
   const legacy042 = LEGACY_CHECKSUM_RECONCILIATIONS['042_control_plane_tables.sql'];
   const legacy053 = LEGACY_CHECKSUM_RECONCILIATIONS['053_control_plane_restrictive_tenant_guards.sql'];
+
+  // Reconcile only the pinned historical ledger/source digest pair after the same
+  // live constraint-catalog proof used by the migration runner. Never rewrite the
+  // historical ledger value or accept a changed 080 digest/catalog definition.
+  const row000 = rowByName.get(canonical000.ledgerFilename);
+  const file000 = sourceByName.get('000_canonical_schema.sql');
+  let canonical000TechnicianTrailEvidence = null;
+  if (row000 === canonical000.ledgerSha256 && file000 &&
+      file000.sha256 === canonical000.sourceSha256) {
+    canonical000TechnicianTrailEvidence =
+      await verifyCanonical000TechnicianTrailReconciliation(ownerClient, source, ledger);
+    if (canonical000TechnicianTrailEvidence.verified) {
+      verifiedLegacy.push('000_canonical_schema.sql');
+    }
+  }
 
   const row42 = rowByName.get(legacy042.ledgerFilename);
   const file42 = sourceByName.get('042_control_plane_tables.sql');
@@ -382,6 +399,7 @@ async function checkMigrationLedger(ownerClient) {
       stagedPreviewPendingFilenames: stagedPreviewPending.map(item => item.filename),
       blockers: plan.blockers,
       verifiedLegacyMigrations: verifiedLegacy,
+      canonical000TechnicianTrailEvidence,
       forwardRepair079Evidence: {
         available: forwardRepairAvailable,
         sourceSha256: sourceByName.get('079_forward_repair_security_definer_closure.sql')?.sha256 || null,
@@ -602,5 +620,6 @@ if (require.main === module) {
 module.exports = {
   validateTenantMatrixEnvelope,
   validateRestoreDrillEnvelope,
-  verifyRouteInventory
+  verifyRouteInventory,
+  checkMigrationLedger
 };

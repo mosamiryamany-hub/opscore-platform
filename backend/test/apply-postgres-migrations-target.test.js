@@ -609,10 +609,11 @@ test('canonical 000 checksum drift reconciles only against exact forward 080 and
   const ledger = [{ filename: '000_canonical_schema.sql', sha256: 'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c' }];
   const legacyDefinition = "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'signoff'::text, 'attachment'::text])))";
   const currentDefinition = "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'technician_trail'::text, 'signoff'::text, 'attachment'::text])))";
-  const clientFor = definition => ({ query: async sql => {
+  const clientFor = (definition, validated = true) => ({ query: async sql => {
     assert.match(sql, /pg_get_constraintdef/);
+    assert.match(sql, /convalidated/);
     assert.match(sql, /sync_events_operation_check/);
-    return { rows: [{ definition }] };
+    return { rows: [{ definition, validated }] };
   }});
   const pending = await verifyCanonical000TechnicianTrailReconciliation(clientFor(legacyDefinition), migrations, ledger);
   assert.equal(pending.verified, true);
@@ -625,6 +626,11 @@ test('canonical 000 checksum drift reconciles only against exact forward 080 and
   const wrongCatalog = await verifyCanonical000TechnicianTrailReconciliation(clientFor(currentDefinition), migrations, ledger);
   assert.equal(wrongCatalog.verified, false);
   assert.equal(wrongCatalog.reason, 'SYNC_EVENTS_OPERATION_CONSTRAINT_CATALOG_MISMATCH');
+  const notValidated = await verifyCanonical000TechnicianTrailReconciliation(clientFor(currentDefinition, false), migrations, [
+    ...ledger, { filename: '080_sync_events_technician_trail.sql', sha256: '2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442' }
+  ]);
+  assert.equal(notValidated.verified, false);
+  assert.equal(notValidated.reason, 'SYNC_EVENTS_OPERATION_CONSTRAINT_NOT_VALIDATED');
   const wrongForward = await verifyCanonical000TechnicianTrailReconciliation(clientFor(legacyDefinition), migrations, [
     ...ledger, { filename: '080_sync_events_technician_trail.sql', sha256: 'f'.repeat(64) }
   ]);
