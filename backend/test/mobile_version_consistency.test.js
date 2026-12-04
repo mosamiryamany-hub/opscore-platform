@@ -13,6 +13,7 @@ const mobile = path.resolve(__dirname, '..', '..', 'mobile');
 const appJson = JSON.parse(fs.readFileSync(path.join(mobile, 'app.json'), 'utf8'));
 const pkg = JSON.parse(fs.readFileSync(path.join(mobile, 'package.json'), 'utf8'));
 const apiSource = fs.readFileSync(path.join(mobile, 'src', 'api.js'), 'utf8');
+const lock = JSON.parse(fs.readFileSync(path.join(mobile, 'package-lock.json'), 'utf8'));
 
 function apiVersion(source) {
   const m = source.match(/export const MOBILE_VERSION = '([^']+)';/);
@@ -44,4 +45,26 @@ test('the source-level mobile verifier asserts the same version it finds', () =>
     'mobile/scripts/verify-mobile.js must assert the package version');
   assert.equal(verify.includes("pkg.version==='0.1.16'"), true,
     'verify-mobile.js pins a literal version that must be bumped together with app.json/package.json/api.js');
+});
+
+test('the lockfile carries the same mobile version, so npm ci stays reproducible', () => {
+  const shipped = appJson.expo.version;
+  assert.equal(lock.version, shipped,
+    `package-lock.json version ${lock.version} drifted from app.json ${shipped}`);
+  assert.equal(lock.packages && lock.packages[''] && lock.packages[''].version, shipped,
+    `package-lock.json packages[""].version drifted from app.json ${shipped}`);
+});
+
+test('a single-file bump is rejected by every surface that carries the version', () => {
+  const shipped = appJson.expo.version;
+  const surfaces = {
+    'app.json': appJson.expo.version,
+    'package.json': pkg.version,
+    'src/api.js': apiVersion(apiSource),
+    'package-lock.json': lock.version,
+    'package-lock.json#packages[""]': lock.packages[''].version
+  };
+  for (const [name, value] of Object.entries(surfaces)) {
+    assert.equal(value, shipped, `${name} carries ${value} while the shipped version is ${shipped}`);
+  }
 });
