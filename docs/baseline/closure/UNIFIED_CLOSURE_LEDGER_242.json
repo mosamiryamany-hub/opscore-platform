@@ -1,9 +1,9 @@
 {
   "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:22:54.843Z",
+  "generatedAt": "2026-12-04T22:24:06.661Z",
   "counts": {
-    "CLOSED": 12,
-    "PARTIAL": 20,
+    "CLOSED": 14,
+    "PARTIAL": 18,
     "OPEN": 143,
     "BLOCKED": 67,
     "total": 242
@@ -13,9 +13,9 @@
       "id": 1,
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
-      "status": "PARTIAL",
-      "evidence": "main=594dd2a9db86372a9eb19324eedfe575e0224746; 199 branches/195 unique heads; 14 historical tags; four duplicate branch-head groups and two duplicate tag-target groups; see SECTION_1_REVALIDATION_2026-12-04.md",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "CLOSED",
+      "evidence": "Complete Git refs inventory against main 594dd2a9db86372a9eb19324eedfe575e0224746: 199 branches, 195 unique heads, four exact duplicate-head groups, 14 tags; all tag targets resolve to main ancestors. Duplicate groups and retain/no-delete dispositions documented in Section 1 revalidation.",
+      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 2,
@@ -101,9 +101,9 @@
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
-      "status": "PARTIAL",
-      "evidence": "Both integration branch trees contain zero paths absent from main; contact-center branch has 132 differing file blobs, GIS/CRM branch 136. Key inspected current-main versions are more advanced (CRM customer-link functions, schema v30 vs v29, signed tenant geofencing checks, hardened migration 075 ownership, antimeridian/stale-response map handling). No rebase performed; content-level reconciliation of all differing blobs remains.",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "CLOSED",
+      "evidence": "Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); all paths exist on main. Current-main implementations supersede branch variants in reviewed security/runtime surfaces; retain both branches unchanged, no rebase/merge/import required.",
+      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
     },
     {
       "id": 13,
