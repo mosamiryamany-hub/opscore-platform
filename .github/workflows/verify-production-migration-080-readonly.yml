@@ -1,0 +1,82 @@
+name: verify-production-migration-080-readonly
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-production-migration-080-readonly
+  cancel-in-progress: false
+
+jobs:
+  verify-primary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+      - name: Verify pinned branch is still Neon Primary and resolve exact endpoint URIs
+        id: neon
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${NEON_API_KEY:-}"
+          PROJECT_ID='summer-leaf-18448271'
+          BRANCH_ID='br-proud-salad-bcshhdap'
+          DATABASE='opscore_acceptance'
+          API="https://console.neon.tech/api/v2/projects/$PROJECT_ID"
+          curl --fail --silent --show-error --retry 2 -H "Authorization: Bearer $NEON_API_KEY" -H "Accept: application/json" "$API/branches" -o "$RUNNER_TEMP/branches.json"
+          PROJECT_ID="$PROJECT_ID" BRANCH_ID="$BRANCH_ID" node - <<'NODE'
+          const fs = require('fs');
+          const d = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/branches.json', 'utf8'));
+          const b = (d.branches || []).find(x => x.id === process.env.BRANCH_ID);
+          if (!b || b.primary !== true || b.default !== true || b.current_state !== 'ready') {
+            throw new Error('PINNED_BRANCH_NOT_READY_PRIMARY_DEFAULT');
+          }
+          console.log('NEON_BRANCH_IDENTITY=PASS primary=true default=true state=ready');
+          NODE
+          resolve_uri() {
+            local role="$1" out="$2"
+            local code
+            code=$(curl --silent --show-error --retry 2 -o "$RUNNER_TEMP/$out.json" -w '%{http_code}' -G \
+              -H "Authorization: Bearer $NEON_API_KEY" -H "Accept: application/json" \
+              --data-urlencode "branch_id=$BRANCH_ID" \
+              --data-urlencode "database_name=$DATABASE" \
+              --data-urlencode "role_name=$role" \
+              --data-urlencode "pooled=false" "$API/connection_uri")
+            test "$code" = '200'
+            local uri
+            uri=$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));const u=d.uri||d.connection_uri;if(!/^postgres(ql)?:\\/\\//.test(u||''))process.exit(2);process.stdout.write(u)" "$RUNNER_TEMP/$out.json")
+            echo "::add-mask::$uri"
+            printf '%s' "$uri" > "$RUNNER_TEMP/$out.uri"
+          }
+          resolve_uri 'opscore_runtime' runtime
+          resolve_uri 'neondb_owner' owner
+          RUNTIME_URI="$(cat "$RUNNER_TEMP/runtime.uri")"
+          OWNER_URI="$(cat "$RUNNER_TEMP/owner.uri")"
+          {
+            echo "runtime_uri<<OPSC_RUNTIME_EOF"
+            echo "$RUNTIME_URI"
+            echo "OPSC_RUNTIME_EOF"
+            echo "owner_uri<<OPSC_OWNER_EOF"
+            echo "$OWNER_URI"
+            echo "OPSC_OWNER_EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo 'CONNECTION_URIS_RESOLVED_FOR_PINNED_BRANCH=PASS'
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --ignore-scripts
+      - name: Run narrow read-only Migration 080 acceptance
+        working-directory: backend
+        env:
+          OPSC_EXPECTED_NEON_PROJECT_ID: summer-leaf-18448271
+          OPSC_EXPECTED_NEON_BRANCH_ID: br-proud-salad-bcshhdap
+          OPSC_PRIMARY_RUNTIME_URL: ${{ steps.neon.outputs.runtime_uri }}
+          OPSC_PRIMARY_OWNER_URL: ${{ steps.neon.outputs.owner_uri }}
+        run: node scripts/production-neon-primary-080-acceptance.js
