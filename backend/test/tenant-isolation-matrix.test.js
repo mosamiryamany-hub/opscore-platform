@@ -262,10 +262,13 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     const orgB = `org_matrix_b_${stamp}`;
     const userA = `usr_matrix_a_${stamp}`;
     const userB = `usr_matrix_b_${stamp}`;
+    const userC = `usr_matrix_c_${stamp}`;
     const passwordA = 'Matrix-A-strong-2026';
     const passwordB = 'Matrix-B-strong-2026';
+    const passwordC = 'Matrix-C-strong-2026';
     const emailA = `owner-a-${stamp}@matrix.test`;
     const emailB = `owner-b-${stamp}@matrix.test`;
+    const emailC = `member-a-${stamp}@matrix.test`;
     const createdAt = new Date().toISOString();
     const setCtx = async (mode, user, tenant) => {
       await bindSignedRlsSessionContext(fx, {
@@ -282,10 +285,14 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     await fx.query('INSERT INTO users (id, email, password_hash, status, created_at) VALUES ($1,$2,$3,$4,$5)', [userA, emailA, hashPassword(passwordA), 'active', createdAt]);
     await setCtx('auth', userB, '');
     await fx.query('INSERT INTO users (id, email, password_hash, status, created_at) VALUES ($1,$2,$3,$4,$5)', [userB, emailB, hashPassword(passwordB), 'active', createdAt]);
+    await setCtx('auth', userC, '');
+    await fx.query('INSERT INTO users (id, email, password_hash, status, created_at) VALUES ($1,$2,$3,$4,$5)', [userC, emailC, hashPassword(passwordC), 'active', createdAt]);
     await setCtx('auth', userA, orgA);
     await fx.query('INSERT INTO memberships (user_id, organization_id, role, created_at) VALUES ($1,$2,$3,$4)', [userA, orgA, 'owner', createdAt]);
     await setCtx('auth', userB, orgB);
     await fx.query('INSERT INTO memberships (user_id, organization_id, role, created_at) VALUES ($1,$2,$3,$4)', [userB, orgB, 'owner', createdAt]);
+    await setCtx('auth', userC, orgA);
+    await fx.query('INSERT INTO memberships (user_id, organization_id, role, created_at) VALUES ($1,$2,$3,$4)', [userC, orgA, 'member', createdAt]);
     await clearSignedRlsSessionContext(fx);
     fx.release();
 
@@ -301,6 +308,54 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     };
     const cookieA = await login(emailA, passwordA);
     const cookieB = await login(emailB, passwordB);
+    const cookieC = await login(emailC, passwordC);
+
+    // ---- Admin entrypoint inventory and adversarial RBAC: every route
+    //      classified as scope=admin must deny a valid ordinary member. ----
+    const adminRoutes = routes.filter(route => route.auth !== 'public' && route.scope === 'admin');
+    assert.ok(adminRoutes.length > 0, 'ADMIN_ENTRYPOINT_INVENTORY_EMPTY');
+    const adminRbacEvidence = [];
+    for (const route of adminRoutes) {
+      const target = buildProbePath({
+        ...route,
+        route: String(route.route || '').replace('([A-Za-z0-9_-]+)', 'matrix-safe-id')
+      });
+      const options = {
+        method: route.method,
+        headers: {
+          'idempotency-key': `matrix-admin-denial-${stamp}-${adminRbacEvidence.length}`
+        },
+        ...(BODY_METHODS.has(route.method) ? {
+          body: JSON.stringify({
+            role: 'owner',
+            organizationId: orgB,
+            tenantId: orgB,
+            userId: userB,
+            isAdmin: true,
+            accessMode: 'admin'
+          })
+        } : {})
+      };
+      const response = await request(target, options, cookieC);
+      assert.ok(
+        response.response.status === 403 || response.response.status === 404,
+        `ADMIN_RBAC_MEMBER_NOT_DENIED:${route.method} ${route.route}:HTTP_${response.response.status}`
+      );
+      adminRbacEvidence.push({
+        route: `${route.method} ${route.route}`,
+        status: 'PASS',
+        httpStatus: response.response.status,
+        ordinaryRole: 'member'
+      });
+    }
+    assert.equal(adminRbacEvidence.length, adminRoutes.length, 'ADMIN_ENTRYPOINT_INVENTORY_NOT_FULLY_TESTED');
+    for (const evidence of adminRbacEvidence) {
+      crossTenant.push({
+        id: 'admin-rbac:' + evidence.route,
+        status: evidence.status,
+        detail: `Ordinary member denied with HTTP ${evidence.httpStatus}`
+      });
+    }
 
     // ---- Browser-facing session, CSRF, CORS and CSP contract probes ----
     const sessionSetCookie = loginSetCookies.get(emailA) || '';
