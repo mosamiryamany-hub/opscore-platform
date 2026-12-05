@@ -16,6 +16,7 @@ const common = {
   userId: 'user-a',
   sessionId: 'session-a',
   backendPid: 12345,
+  transactionId: '987654321',
   requestId: '123e4567-e89b-42d3-a456-426614174000',
   env,
   nowMs: 1_800_000_000_000
@@ -39,8 +40,8 @@ test('each application purpose has a distinct HMAC over the exact backend and re
     assert.equal(claims.session_id, isField ? 'session-a' : null);
     assert.equal(claims.backend_pid, 12345);
     assert.equal(claims.request_id, common.requestId);
-    assert.equal(claims.binding_scope, 'backend_session');
-    assert.equal(claims.transaction_id, null);
+    assert.equal(claims.binding_scope, 'transaction');
+    assert.equal(claims.transaction_id, '987654321');
     assert.equal(claims.exp - claims.iat, MAX_ASSERTION_TTL_SECONDS);
     const expected = crypto.createHmac('sha256', Buffer.from(keyHex, 'hex')).update(signed.payload, 'utf8').digest('hex');
     assert.equal(signed.signature, expected);
