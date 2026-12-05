@@ -42,8 +42,7 @@ function appFunctionSql() {
            r.rolname AS owner,
            EXISTS (
              SELECT 1 FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
-             JOIN pg_roles grantee ON grantee.oid = a.grantee
-             WHERE grantee.rolname = 'PUBLIC' AND (a.privilege_type = 'EXECUTE' OR a.privilege_type IS NULL)
+             WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'
            ) AS public_execute
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -121,7 +120,14 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
       assert.equal(byRole[name].rolcreatedb, false, `${name}_CREATEDB`);
       assert.equal(byRole[name].rolcreaterole, false, `${name}_CREATEROLE`);
     }
-    assert.equal(byRole.opscore_migrator.rolcanlogin, true, 'MIGRATOR_LOGIN_REQUIRED_FOR_MIGRATIONS');
+    // In this isolated acceptance cluster, neondb_owner is the migration
+    // login and opscore_migrator is a NOLOGIN group role used only for
+    // explicit SET ROLE. Do not require a second credential or weaken NOINHERIT.
+    assert.equal(byRole.opscore_migrator.rolcanlogin, false, 'MIGRATOR_MUST_NOT_LOGIN_IN_ISOLATED_ACCEPTANCE');
+    assert.equal(byRole.opscore_migrator.rolsuper, false, 'MIGRATOR_SUPERUSER');
+    assert.equal(byRole.opscore_migrator.rolbypassrls, false, 'MIGRATOR_BYPASSRLS');
+    assert.equal(byRole.opscore_migrator.rolcreatedb, false, 'MIGRATOR_CREATEDB');
+    assert.equal(byRole.opscore_migrator.rolcreaterole, false, 'MIGRATOR_CREATEROLE');
     evidence.checks.push({ id: 'role-attributes', status: 'PASS', roles });
 
     const memberships = (await client.query(q.memberships, [REQUIRED_ROLES])).rows;
@@ -134,7 +140,8 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
 
     const dbPrivs = (await client.query(q.databasePrivileges, TENANT_ROLE_NAMES)).rows;
     const schemaPrivs = (await client.query(q.schemaPrivileges, TENANT_ROLE_NAMES)).rows;
-    for (const row of [...dbPrivs, ...schemaPrivs]) assert.equal(row.create, false, `CREATE_PRIVILEGE:${row.rolname}`);
+    for (const row of dbPrivs) assert.equal(row.can_create, false, `DATABASE_CREATE_PRIVILEGE:${row.rolname}`);
+    for (const row of schemaPrivs) assert.equal(row.create, false, `SCHEMA_CREATE_PRIVILEGE:${row.rolname}`);
     evidence.checks.push({ id: 'effective-create-privileges', status: 'PASS', database: dbPrivs, schema: schemaPrivs });
 
     const tenantTables = (await client.query(q.tenantTables)).rows;
