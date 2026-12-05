@@ -1,0 +1,87 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const {
+  createSignedRlsSessionContext,
+  bindSignedRlsSessionContext,
+  clearSignedRlsSessionContext
+} = require('../src/signed-tenant-context');
+
+const env = {
+  OPSC_TENANT_CONTEXT_HMAC_KEY: 'ab'.repeat(32),
+  OPSC_TENANT_CONTEXT_KEY_ID: 'transaction-only-test'
+};
+
+test('signed RLS assertions cannot be created without a PostgreSQL transaction identity', () => {
+  assert.throws(() => createSignedRlsSessionContext({
+    tenantId: 'tenant-a',
+    userId: 'user-a',
+    sessionId: 'session-a',
+    backendPid: 4242,
+    transactionId: null,
+    requestId: 'request-a',
+    env
+  }), { code: 'TENANT_CONTEXT_TRANSACTION_REQUIRED' });
+});
+
+test('signed RLS helper binds only transaction-local context and confirms the same transaction', async () => {
+  const calls = [];
+  let payload = '';
+  const client = {
+    async query(sql, params = []) {
+      calls.push({ sql, params });
+      if (sql.includes('pg_current_xact_id()::text AS transaction_id')) {
+        return { rows: [{ backend_pid: 4242, transaction_id: '7001', signed_payload: payload }] };
+      }
+      if (sql.includes('set_config')) payload = params[0] || '';
+      return { rows: [] };
+    }
+  };
+
+  const assertion = await bindSignedRlsSessionContext(client, {
+    tenantId: 'tenant-a',
+    userId: 'user-a',
+    sessionId: 'session-a',
+    requestId: 'request-a',
+    env
+  });
+
+  assert.equal(assertion.transactionId, '7001');
+  assert.match(assertion.payload, /"binding_scope":"transaction"/);
+  assert.match(calls[1].sql, /set_config\('app\.signed_context_payload',\$1,true\)/);
+  assert.match(calls[1].sql, /set_config\('app\.signed_context_signature',\$2,true\)/);
+  assert.equal(calls.some(call => /set_config\([^\n]*,false\)/.test(call.sql)), false);
+});
+
+test('signed RLS helper rejects an implicit per-statement transaction', async () => {
+  let identityCalls = 0;
+  const client = {
+    async query(sql, params = []) {
+      if (sql.includes('pg_current_xact_id()::text AS transaction_id')) {
+        identityCalls += 1;
+        return { rows: [{
+          backend_pid: 4242,
+          transaction_id: identityCalls === 1 ? '7001' : '7002',
+          signed_payload: identityCalls === 1 ? '' : ''
+        }] };
+      }
+      return { rows: [] };
+    }
+  };
+  await assert.rejects(bindSignedRlsSessionContext(client, {
+    tenantId: 'tenant-a',
+    userId: 'user-a',
+    sessionId: 'session-a',
+    requestId: 'request-a',
+    env
+  }), { code: 'TENANT_CONTEXT_TRANSACTION_REQUIRED' });
+});
+
+test('legacy cleanup is transaction-local and never installs session-scoped tenant context', async () => {
+  let sql = '';
+  await clearSignedRlsSessionContext({ query: async value => { sql = value; return { rows: [] }; } });
+  assert.match(sql, /set_config\('app\.tenant_id','',true\)/);
+  assert.doesNotMatch(sql, /set_config\([^\n]*,false\)/);
+});
