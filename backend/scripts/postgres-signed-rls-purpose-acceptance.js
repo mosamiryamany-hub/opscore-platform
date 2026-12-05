@@ -367,6 +367,7 @@ async function main() {
     result.keyLifecycleStatus = result.keyLifecycle.some(x => x.startsWith('cleanup-failed:')) ? 'FAIL' : 'PASS';
 
     await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
       db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-own-write', tenantA);
       let crossTenantDenied = false;
       try {
