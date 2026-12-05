@@ -247,14 +247,21 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
       functions
     });
     const defaultFunctionAcls = (await client.query(q.defaultFunctionAcls, [APP_SCHEMAS])).rows;
+    const functionOwners = [...new Set(functions.map(r => r.owner))].sort();
     const defaultPublicExecute = defaultFunctionAcls.filter(r => r.public_execute);
+    const missingDefaultAclOwners = functionOwners.filter(owner =>
+      !defaultFunctionAcls.some(r => r.owner === owner && r.object_type === 'f' && r.schema_name === '<all-schemas>')
+    );
     evidence.checks.push({
       id: 'default-function-privileges',
-      status: defaultPublicExecute.length === 0 ? 'PASS' : 'FAIL',
+      status: defaultPublicExecute.length === 0 && missingDefaultAclOwners.length === 0 ? 'PASS' : 'FAIL',
+      owners: functionOwners,
       entries: defaultFunctionAcls,
-      publicExecuteEntries: defaultPublicExecute
+      publicExecuteEntries: defaultPublicExecute,
+      missingDefaultAclOwners
     });
     assert.deepEqual(defaultPublicExecute, [], 'DEFAULT_FUNCTION_PUBLIC_EXECUTE_REMAINS');
+    assert.deepEqual(missingDefaultAclOwners, [], 'DEFAULT_FUNCTION_ACL_MISSING_FOR_APPLICATION_OWNER');
 
     await client.query('BEGIN');
     await client.query("SELECT set_config('app.tenant_id','section2-tenant-a', true)");
