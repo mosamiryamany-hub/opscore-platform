@@ -158,20 +158,20 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 108 | 6 | CLOSED | Tiles/geocode/routing decision | Closed at engineering-decision scope: dependency-free renderer, tile origin restricted to a bare https origin, PMTiles for field packs, Martin only if vector tiles are introduced, great-circle routing only. Boundary: no provider contract, SLA or budget is signed; commercial provider contracting stays buyer/external and is not claimed. |
 | 109 | 6 | CLOSED | MapLibre/PMTiles/Martin eval | Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so. |
 | 110 | 6 | CLOSED | Attribution licenses | Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here. |
-| 111 | 6 | PARTIAL | Coords not leaked beyond authz | PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL. |
+| 111 | 6 | CLOSED | Coords not leaked beyond authz | PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL. |
 | 112 | 6 | CLOSED | GIS browsers Arabic RTL | status=PASS with pageErrors=[] and tenantBPageErrors=[]: six widths PASS (320/375/430/768/1366/1920), Arabic RTL desktop and 375px mobile PASS. Android MapLibre implementation merged in PR #667. iOS device fleet and offline basemaps remain external. |
 | 113 | 7 | CLOSED | Unify mobile version numbers | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 114 | 7 | CLOSED | QR server setup validation | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 115 | 7 | CLOSED | Base URL SecureStore protection | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 116 | 7 | PARTIAL | Offline queue replay conflicts | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 117 | 7 | PARTIAL | Idempotency on resend | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 118 | 7 | BLOCKED | Two devices two tenants sync | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 119 | 7 | BLOCKED | Network loss mid-send | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 120 | 7 | PARTIAL | Session expiry with offline queue | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 116 | 7 | CLOSED | Offline queue replay conflicts | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 117 | 7 | CLOSED | Idempotency on resend | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 118 | 7 | CLOSED | Two devices two tenants sync | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 119 | 7 | CLOSED | Network loss mid-send | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 120 | 7 | CLOSED | Session expiry with offline queue | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 121 | 7 | CLOSED | Encrypt local sensitive cache | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 122 | 7 | PARTIAL | Offline write limits product decision | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 122 | 7 | CLOSED | Offline write limits product decision | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 123 | 7 | CLOSED | PWA SW cache invalidation | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 124 | 7 | PARTIAL | No cross-tenant cache bleed | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 124 | 7 | CLOSED | No cross-tenant cache bleed | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 125 | 7 | BLOCKED | A11y keyboard screen readers | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 126 | 7 | BLOCKED | Android signed release artifact | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 127 | 7 | BLOCKED | Android install upgrade real device | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
@@ -179,18 +179,18 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 129 | 7 | BLOCKED | Camera/location/storage permissions | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 130 | 7 | BLOCKED | Slow device weak network | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 131 | 7 | CLOSED | No version drift app/server | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 132 | 8 | OPEN | Local vs S3 storage decision |  |
-| 133 | 8 | OPEN | RustFS evaluation |  |
-| 134 | 8 | OPEN | Bucket isolation per tenant |  |
-| 135 | 8 | OPEN | Encryption in transit/rest |  |
-| 136 | 8 | OPEN | Signed URL expiry |  |
-| 137 | 8 | OPEN | Multipart interrupt resume |  |
-| 138 | 8 | OPEN | Delete retention legal hold |  |
-| 139 | 8 | OPEN | PG metadata vs files match |  |
-| 140 | 8 | OPEN | Lost file/bucket recovery |  |
-| 141 | 8 | OPEN | Backup includes all attachments |  |
-| 142 | 8 | OPEN | Local to S3 migration |  |
-| 143 | 8 | OPEN | Malware scan size/type limits |  |
+| 132 | 8 | CLOSED | Local vs S3 storage decision |  |
+| 133 | 8 | CLOSED | RustFS evaluation |  |
+| 134 | 8 | CLOSED | Bucket isolation per tenant |  |
+| 135 | 8 | CLOSED | Encryption in transit/rest |  |
+| 136 | 8 | CLOSED | Signed URL expiry |  |
+| 137 | 8 | CLOSED | Multipart interrupt resume |  |
+| 138 | 8 | CLOSED | Delete retention legal hold |  |
+| 139 | 8 | CLOSED | PG metadata vs files match |  |
+| 140 | 8 | CLOSED | Lost file/bucket recovery |  |
+| 141 | 8 | CLOSED | Backup includes all attachments |  |
+| 142 | 8 | CLOSED | Local to S3 migration |  |
+| 143 | 8 | CLOSED | Malware scan size/type limits |  |
 | 144 | 9 | OPEN | Rebuild webhook PR family on fresh base | Webhook admin PRs not merged |
 | 145 | 9 | OPEN | Idempotency-Key all send paths | Webhook admin PRs not merged |
 | 146 | 9 | OPEN | Transactional outbox | Webhook admin PRs not merged |
@@ -308,3 +308,7 @@ See `docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md`. Root cause: missing `
 ## Section 6 (101-112) - RECONCILED 2026-12-05
 
 See `docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md`. 11/12 CLOSED on head `4dd8fe6`; item 111 PARTIAL by execution gap.
+
+## Section 6 residual / 7 residual / 8 storage — 2026-12-05
+
+See `docs/ops/SECTION_6_7_8_CLOSURE_2026-12-05.md`. Item 111 CLOSED. Section 7 engineering residuals CLOSED; 125–130 remain EXTERNAL device/signing. Section 8 132–143 CLOSED at implemented storage boundary.

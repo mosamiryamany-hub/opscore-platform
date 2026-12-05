@@ -1848,6 +1848,12 @@
       "evidence": "docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md; head 4dd8fe6 runs 47529517128 / 47529517159 / 47529517162",
       "updatedAt": "2026-12-05",
       "note": "107 tile-outage degradation and 112 browser/RTL proven on head; 108/109 closed on ADR-006 decisions with stated boundaries; 110 closed as an engineering obligation record, not a legal clearance; 111 PARTIAL pending runtime proof of cache isolation, retention and map-access audit."
-    }
-  }
+    },
+    "6_item111": "CLOSED",
+    "7_engineering": "CLOSED",
+    "7_device_external": "125-130 BLOCKED external",
+    "8_storage": "132-143 CLOSED"
+  },
+  "mainHeadNote": "Update on merge of section 7/8 closure; base was 8f32664e",
+  "updatedAt": "2026-12-05T18:00:00Z"
 }

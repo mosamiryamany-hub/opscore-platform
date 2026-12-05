@@ -3269,14 +3269,31 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   if (req.method === 'GET' && url.pathname === '/api/v1/map/viewport') {
     try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
     try {
-      return sendWorkOrderRead(req, res, c, () => store.listMapViewport(c, {
+      const bounds = {
         west: url.searchParams.get('west'),
         south: url.searchParams.get('south'),
         east: url.searchParams.get('east'),
         north: url.searchParams.get('north'),
-        limit: url.searchParams.get('limit'),
+        limit: url.searchParams.get('limit')
+      };
+      try {
+        if (typeof store.recordAudit === 'function') {
+          store.recordAudit(c, {
+            action: 'map_viewport_access',
+            resourceType: 'map_viewport',
+            meta: {
+              organizationId: c.organizationId,
+              userId: c.userId || c.actorUserId || null,
+              bounds: { west: bounds.west, south: bounds.south, east: bounds.east, north: bounds.north },
+              limit: bounds.limit
+            }
+          });
+        }
+      } catch (_) { /* audit must not break map read */ }
+      return sendWorkOrderRead(req, res, c, () => store.listMapViewport(c, {
+        ...bounds,
         includeSpatialFeatures: signedWorkOrdersReadEnabled(req, process.env, signedContextProductionReadiness)
-      }));
+      }), { 'cache-control': 'no-store, private, max-age=0', 'pragma': 'no-cache' });
     } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/work-orders') {
