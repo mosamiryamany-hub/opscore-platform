@@ -53,17 +53,15 @@ class PgDatabase {
 
   async exec(sql) {
     const client = this._activeClient();
-    if (client) {
-      await client.query(prepareSql(sql));
-      return;
-    }
-    await this.pool.query(prepareSql(sql));
+    if (!client) throw Object.assign(new Error('TENANT_SIGNED_CONTEXT_REQUIRED'), { code: 'TENANT_SIGNED_CONTEXT_REQUIRED' });
+    await client.query(prepareSql(sql));
   }
 
   async run(sql, params = []) {
     const q = prepareSql(sql);
     const client = this._activeClient();
-    const res = client ? await client.query(q, params) : await this.pool.query(q, params);
+    if (!client) throw Object.assign(new Error('TENANT_SIGNED_CONTEXT_REQUIRED'), { code: 'TENANT_SIGNED_CONTEXT_REQUIRED' });
+    const res = await client.query(q, params);
     return {
       changes: res.rowCount || 0,
       lastInsertRowid: null
@@ -73,14 +71,16 @@ class PgDatabase {
   async get(sql, params = []) {
     const q = prepareSql(sql);
     const client = this._activeClient();
-    const res = client ? await client.query(q, params) : await this.pool.query(q, params);
+    if (!client) throw Object.assign(new Error('TENANT_SIGNED_CONTEXT_REQUIRED'), { code: 'TENANT_SIGNED_CONTEXT_REQUIRED' });
+    const res = await client.query(q, params);
     return res.rows[0] || undefined;
   }
 
   async all(sql, params = []) {
     const q = prepareSql(sql);
     const client = this._activeClient();
-    const res = client ? await client.query(q, params) : await this.pool.query(q, params);
+    if (!client) throw Object.assign(new Error('TENANT_SIGNED_CONTEXT_REQUIRED'), { code: 'TENANT_SIGNED_CONTEXT_REQUIRED' });
+    const res = await client.query(q, params);
     return rowsToObjects(res.rows);
   }
 
