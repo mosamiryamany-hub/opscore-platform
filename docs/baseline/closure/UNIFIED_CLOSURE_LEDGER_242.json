@@ -1728,5 +1728,14 @@
   "reboundAt": "2026-12-02",
   "rebindNote": "Re-bound after merge of #613,#616,#617,#618,#619,#620,#621. No status promotions without item-level evidence.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "rebind": "REBOUND_TO_HEAD"
+  "rebind": "REBOUND_TO_HEAD",
+  "sections": {
+    "5_self_hosted": {
+      "items": "82-100",
+      "status": "CLOSED",
+      "evidence": "docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md",
+      "rootCauseFix": "OPSC_BACKUP_ENCRYPTION_KEY in CI env + compose optional default",
+      "updatedAt": "2026-12-05"
+    }
+  }
 }

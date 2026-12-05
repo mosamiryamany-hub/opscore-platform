@@ -295,3 +295,7 @@
 5. Complete white-label/demo isolation, observability, legal/SBOM review, deployment governance and buyer acceptance (Sections 10–14).
 
 **Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
+
+## Section 5 (82–100) — CLOSED 2026-12-05
+
+See `docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md`. Root-cause: missing `OPSC_BACKUP_ENCRYPTION_KEY` in compose CI env (run 47523879623).
