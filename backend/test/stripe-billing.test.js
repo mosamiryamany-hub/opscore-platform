@@ -52,7 +52,7 @@ test('Stripe routes explicitly disable payment operations when provider credenti
     assert.equal(response.status,201);
     response=await fetch(base+'/api/v1/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'disabled@example.com',password:'Disabled-strong-pass-2026'})});
     const cookie=response.headers.get('set-cookie').split(';')[0];
-    const link=await fetch(base+'/api/v1/billing/stripe/link',{method:'POST',headers:{'content-type':'application/json',cookie},body:JSON.stringify({stripeCustomerId:'cus_MUST_NOT_LINK'})});
+    const link=await fetch(base+'/api/v1/billing/stripe/link',{method:'POST',headers:{'content-type':'application/json',cookie,origin:base,'sec-fetch-site':'same-origin'},body:JSON.stringify({stripeCustomerId:'cus_MUST_NOT_LINK'})});
     assert.equal(link.status,409);
     assert.deepEqual(await link.json(),{error:{code:'PAYMENT_PROVIDER_DISABLED'}});
   } finally {
@@ -73,7 +73,7 @@ test('Stripe webhook route performs real HTTP signature verification and updates
   const child=spawn(process.execPath,['src/server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',HOST:'127.0.0.1',PORT:String(port),SQLITE_PATH:db,STRIPE_SECRET_KEY:'sk_test_http_test_key',STRIPE_WEBHOOK_SECRET:secret,STRIPE_WEBHOOK_TOLERANCE_SECONDS:'300'},stdio:['ignore','pipe','pipe']});
   try{
     await new Promise((resolve,reject)=>{let b='';const d=x=>{b+=x.toString();if(b.includes(`OpsCore Starter: http://127.0.0.1:${port}`)){child.stdout.off('data',d);resolve()}};child.stdout.on('data',d);child.once('exit',c=>reject(new Error(`server exited ${c}: ${b}`)));});
-    const base=`http://127.0.0.1:${port}`; const req=async(pathname,opts={})=>{const r=await fetch(base+pathname,opts);const data=await r.json().catch(()=>null);return {r,data}};
+    const base=`http://127.0.0.1:${port}`; const req=async(pathname,opts={})=>{const r=await fetch(base+pathname,{...opts,headers:{origin:base,'sec-fetch-site':'same-origin',...(opts.headers||{})}});const data=await r.json().catch(()=>null);return {r,data}};
     let x=await req('/api/v1/auth/bootstrap',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({orgName:'Stripe HTTP Tenant',email:'owner@example.com',password:'Owner-strong-pass-2026'})}); assert.equal(x.r.status,201);
     x=await req('/api/v1/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'owner@example.com',password:'Owner-strong-pass-2026'})}); const cookie=x.r.headers.get('set-cookie').split(';')[0];
     x=await req('/api/v1/billing/stripe/link',{method:'POST',headers:{'content-type':'application/json',cookie},body:JSON.stringify({stripeCustomerId:'cus_HTTP123'})}); assert.equal(x.r.status,200);

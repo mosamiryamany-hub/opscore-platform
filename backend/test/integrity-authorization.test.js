@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {openDb} = require('../src/db');
 const {Store} = require('../src/store');
+const {verifyAuditChain} = require('../src/audit');
 
 test('cross-module integrity graph passes a coherent tenant graph', () => {
   const db=openDb(':memory:'); const store=new Store(db);
@@ -38,5 +39,14 @@ test('authorization decision evidence is tenant scoped and explicit', () => {
   assert.equal(row.schemaVersion,'opscore.authorization-decision.v1'); assert.equal(row.decision,'deny');
   assert.equal(store.authorizationDecisions({organizationId:'org_a',role:'owner'},10).length,1);
   assert.equal(store.authorizationDecisions({organizationId:'org_b',role:'owner'},10).length,0);
+  const chain = verifyAuditChain(db, 'org_a');
+  assert.equal(chain.valid, true);
+  assert.equal(chain.checked, 1);
+  const auditRow = db.prepare('SELECT action, resource_id, metadata_json FROM audit_log WHERE organization_id=?').get('org_a');
+  assert.equal(auditRow.action, 'authorization_decision');
+  assert.equal(auditRow.resource_id, row.id);
+  const auditMetadata = JSON.parse(auditRow.metadata_json);
+  assert.equal(auditMetadata.decision, 'deny');
+  assert.equal(auditMetadata.reasonCode, 'API_KEY_SCOPE_FORBIDDEN');
   db.close();
 });

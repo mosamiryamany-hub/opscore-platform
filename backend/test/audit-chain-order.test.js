@@ -99,3 +99,26 @@ test('store audit log supports tenant-scoped action-prefix and actor filtering',
     assert.equal(byActor.chain.valid,true);
   } finally { db.close(); }
 });
+
+test('audit chain verifier detects post-write event tampering', () => {
+  const db = createAuditDb();
+  try {
+    audit(db, {
+      organizationId: 'org_tamper',
+      actorUserId: 'usr_admin',
+      action: 'admin_authorization_denied',
+      resourceType: 'api',
+      resourceId: 'admin',
+      metadata: { decision: 'deny', reasonCode: 'SESSION_ROLE_FORBIDDEN' }
+    });
+    const row = db.prepare('SELECT id FROM audit_log WHERE organization_id=?').get('org_tamper');
+    assert.ok(row && row.id);
+    db.prepare('UPDATE audit_log SET action=? WHERE id=?').run('tampered_admin_authorization', row.id);
+    const result = verifyAuditChain(db, 'org_tamper');
+    assert.equal(result.valid, false);
+    assert.equal(result.reason, 'AUDIT_CHAIN_HASH_MISMATCH');
+    assert.equal(result.brokenAt, row.id);
+  } finally {
+    db.close();
+  }
+});

@@ -1,5 +1,7 @@
 'use strict';
 
+const { redactKnownSecretValues } = require('./known-secret-redactor');
+
 const SENSITIVE_KEY = /(authorization|cookie|set-cookie|token|secret|password|api[_-]?key|private[_-]?key|client[_-]?secret|credential|signature|webhook[_-]?secret)/i;
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 // Dots are excluded so IPv4 addresses are not mistaken for phone numbers; 10+ digits required.
@@ -9,11 +11,12 @@ const BEARER = /\bBearer\s+[A-Za-z0-9._~+\-/]+=*/gi;
 const LONG_SECRET = /\b(?:sk|rk|pk)_[A-Za-z0-9_-]{16,}\b/g;
 
 function redactString(value) {
-  return String(value)
+  const normalized = String(value)
     .replace(BEARER, 'Bearer [redacted-token]')
     .replace(LONG_SECRET, '[redacted-secret]')
     .replace(EMAIL, '[redacted-email]')
     .replace(PHONE, redactPhone);
+  return redactKnownSecretValues(normalized);
 }
 
 function sanitize(value, seen = new WeakSet(), depth = 0) {

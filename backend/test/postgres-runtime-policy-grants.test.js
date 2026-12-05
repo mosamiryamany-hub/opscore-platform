@@ -101,3 +101,12 @@ test('migration 058 pins every public SECURITY DEFINER routine to a catalog-firs
   assert.doesNotMatch(migration, /GRANT\s+EXECUTE\s+ON\s+FUNCTION[^;]*TO\s+PUBLIC/i);
   assert.doesNotMatch(migration, /GRANT\s+SELECT\s+ON\s+(?:TABLE\s+)?public\.schema_migrations/i);
 });
+
+test('secondary PostgreSQL tenant query helper cannot hand out a naked pool', () => {
+  const runtime = read('src/postgres-runtime.js');
+  assert.match(runtime, /async function withTenantQuery\(organizationId, config, principal, fn\)/);
+  assert.match(runtime, /TENANT_SIGNED_CONTEXT_REQUIRED/);
+  assert.match(runtime, /TENANT_CONTEXT_PRINCIPAL_MISMATCH/);
+  assert.match(runtime, /return await withSignedTenantClient\(getPool\(config\), principal, fn\)/);
+  assert.doesNotMatch(runtime, /return await fn\(getPool\(config\)\)/);
+});

@@ -237,7 +237,7 @@ test('HTTP: tenant mismatch, viewer write block, read_only org, availability and
   db.close();
   const h = await boot(dbp);
   try {
-    const call = async (p, opts = {}) => { const r = await fetch(h.base + p, opts); return { r, b: await r.json().catch(() => null) }; };
+    const call = async (p, opts = {}) => { const r = await fetch(h.base + p, { ...opts, headers: { origin: h.base, 'sec-fetch-site': 'same-origin', ...(opts.headers || {}) } }); return { r, b: await r.json().catch(() => null) }; };
     const login = async (email, password) => {
       const x = await call('/api/v1/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
       assert.equal(x.r.status, 200);

@@ -5,6 +5,7 @@ const path = require('node:path');
 const { URL } = require('node:url');
 const config = require('../src/config');
 const { openDatabase } = require('../src/db-open');
+const { runWithRequest } = require('../src/pg-database-sync');
 const { Store } = require('../src/store');
 const { id, now, hashPassword } = require('../src/security');
 const { resolveBootstrapConfig, assertBootstrapDatabaseRole } = require('../src/bootstrap-policy');
@@ -280,91 +281,95 @@ async function main() {
     store.databaseEngineResolved = opened.engine;
     store.postgresRuntimeWired = opened.postgresRuntimeWired;
     const ctx = { organizationId: orgId, userId: adminId, role: 'owner', email: admin.email };
-    db.setSession({ tenantId: orgId, userId: adminId, sessionId: null, accessMode: 'backoffice' });
-
-    const userIds = { ADMIN: adminId };
-    db.exec('BEGIN');
-    store._txDepth = 1;
-    try {
-      for (const spec of ACCOUNT_SPECS.slice(1)) {
-        const userId = id('usr');
-        db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(
-          userId, spec.email, hashPassword(passwords[spec.key]), 'active', now()
-        );
-        db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(
-          userId, orgId, spec.role, now()
-        );
-        userIds[spec.key] = userId;
+    let userIds;
+    let counts;
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: orgId, userId: adminId, sessionId: null, accessMode: 'backoffice' });
+  
+      const userIds = { ADMIN: adminId };
+      db.exec('BEGIN');
+      store._txDepth = 1;
+      try {
+        for (const spec of ACCOUNT_SPECS.slice(1)) {
+          const userId = id('usr');
+          db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(
+            userId, spec.email, hashPassword(passwords[spec.key]), 'active', now()
+          );
+          db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(
+            userId, orgId, spec.role, now()
+          );
+          userIds[spec.key] = userId;
+        }
+  
+        const customer = store.createCustomer(ctx, {
+          name: 'Demo Customer — Alpha',
+          email: 'contact@demo.opscore.invalid',
+          phone: '+200000000000',
+          externalRef: 'DEMO-CUST-001'
+        });
+        const site = store.createSite(ctx, {
+          customerId: customer.id,
+          name: 'Demo Site — Alpha',
+          address: 'Synthetic demo location; not a real customer premises',
+          latitude: 0.0001,
+          longitude: 0.0001,
+          externalRef: 'DEMO-SITE-001'
+        });
+        const asset = store.createAsset(ctx, {
+          name: 'Demo Site Asset 001',
+          assetType: 'site',
+          externalRef: 'DEMO-ASSET-001',
+          status: 'active',
+          customerId: customer.id,
+          siteId: site.id,
+          installedAt: now(),
+          initialEventType: 'installed',
+          initialDetails: { source: 'synthetic-customer-demo', verified: true }
+        });
+        const workOrder = store.createWorkOrder(ctx, {
+          title: 'Inspect the synthetic demo network node',
+          description: 'Synthetic customer-demo work order. No real customer, address, asset, or service data.',
+          status: 'open',
+          priority: 'high',
+          customerId: customer.id,
+          siteId: site.id,
+          assetId: asset.id,
+          assignedTo: userIds.TECHNICIAN,
+          teamName: 'Field Operations',
+          dueAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+        });
+        store._txDepth = 0;
+        db.exec('COMMIT');
+  
+        seededIds = {
+          organizationId: orgId,
+          userIds,
+          customerId: customer.id,
+          siteId: site.id,
+          assetId: asset.id,
+          workOrderId: workOrder.id
+        };
+      } catch (error) {
+        store._txDepth = 0;
+        try { db.exec('ROLLBACK'); } catch (_) {}
+        throw error;
       }
-
-      const customer = store.createCustomer(ctx, {
-        name: 'Demo Customer — Alpha',
-        email: 'contact@demo.opscore.invalid',
-        phone: '+200000000000',
-        externalRef: 'DEMO-CUST-001'
-      });
-      const site = store.createSite(ctx, {
-        customerId: customer.id,
-        name: 'Demo Site — Alpha',
-        address: 'Synthetic demo location; not a real customer premises',
-        latitude: 0.0001,
-        longitude: 0.0001,
-        externalRef: 'DEMO-SITE-001'
-      });
-      const asset = store.createAsset(ctx, {
-        name: 'Demo Site Asset 001',
-        assetType: 'site',
-        externalRef: 'DEMO-ASSET-001',
-        status: 'active',
-        customerId: customer.id,
-        siteId: site.id,
-        installedAt: now(),
-        initialEventType: 'installed',
-        initialDetails: { source: 'synthetic-customer-demo', verified: true }
-      });
-      const workOrder = store.createWorkOrder(ctx, {
-        title: 'Inspect the synthetic demo network node',
-        description: 'Synthetic customer-demo work order. No real customer, address, asset, or service data.',
-        status: 'open',
-        priority: 'high',
-        customerId: customer.id,
-        siteId: site.id,
-        assetId: asset.id,
-        assignedTo: userIds.TECHNICIAN,
-        teamName: 'Field Operations',
-        dueAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-      });
-      store._txDepth = 0;
-      db.exec('COMMIT');
-
-      seededIds = {
-        organizationId: orgId,
-        userIds,
-        customerId: customer.id,
-        siteId: site.id,
-        assetId: asset.id,
-        workOrderId: workOrder.id
+  
+      const counts = {
+        organizations: count(db, 'organizations'),
+        users: count(db, 'users'),
+        memberships: count(db, 'memberships'),
+        customers: count(db, 'customers'),
+        sites: count(db, 'sites'),
+        assets: count(db, 'assets'),
+        workOrders: count(db, 'work_orders')
       };
-    } catch (error) {
-      store._txDepth = 0;
-      try { db.exec('ROLLBACK'); } catch (_) {}
-      throw error;
-    }
-
-    const counts = {
-      organizations: count(db, 'organizations'),
-      users: count(db, 'users'),
-      memberships: count(db, 'memberships'),
-      customers: count(db, 'customers'),
-      sites: count(db, 'sites'),
-      assets: count(db, 'assets'),
-      workOrders: count(db, 'work_orders')
-    };
-    if (counts.organizations !== 1 || counts.users !== 4 || counts.memberships !== 4 ||
-        counts.customers !== 1 || counts.sites !== 1 || counts.assets !== 1 || counts.workOrders !== 1) {
-      throw new Error('DEMO_SEED_POSTCONDITION_FAILED:' + JSON.stringify(counts));
-    }
-
+      if (counts.organizations !== 1 || counts.users !== 4 || counts.memberships !== 4 ||
+          counts.customers !== 1 || counts.sites !== 1 || counts.assets !== 1 || counts.workOrders !== 1) {
+        throw new Error('DEMO_SEED_POSTCONDITION_FAILED:' + JSON.stringify(counts));
+      }
+  
+    });
     const credentials = {
       classification: 'SYNTHETIC_DEMO_ONLY',
       warning: 'These accounts access an isolated non-production customer demo. Never use real customer data or reuse these passwords.',
