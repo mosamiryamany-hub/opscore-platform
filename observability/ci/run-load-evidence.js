@@ -5,10 +5,10 @@
 // evidence Section 11 items 186 and 187 require: the k6 verdict plus the host CPU, memory
 // and disk observed while the load was running.
 //
-// A run that cannot reach its target, or that misses the SLO thresholds, exits non-zero:
-// an unexecuted load test is not evidence.
+// The verdict is computed from the recorded metrics, not from k6's exit code: k6 exits 99
+// when a threshold is missed, and the summary file is still authoritative.
 
-const { execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -39,18 +39,21 @@ async function waitForTarget() {
 }
 
 async function promQuery(expression) {
-  const url = PROM + '/api/v1/query?query=' + encodeURIComponent(expression);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('PROMETHEUS_QUERY_' + response.status);
-  const body = await response.json();
-  if (body.status !== 'success') throw new Error('PROMETHEUS_QUERY_FAILED');
-  const result = body.data.result || [];
-  return result.length ? Number(result[0].value[1]) : null;
+  try {
+    const response = await fetch(PROM + '/api/v1/query?query=' + encodeURIComponent(expression));
+    if (!response.ok) return null;
+    const body = await response.json();
+    if (body.status !== 'success') return null;
+    const result = body.data.result || [];
+    return result.length ? Number(result[0].value[1]) : null;
+  } catch (error) {
+    return null;
+  }
 }
 
 function runK6(summaryFile) {
   const args = [
-    'run', '--rm', '--network', 'host',
+    'run', '--rm', '--network', 'host', '--workdir', '/evidence',
     '-v', SCRIPT_DIR + ':/scripts:ro',
     '-v', OUT_DIR + ':/evidence',
     '-e', 'OPSC_LOADTEST_BASE_URL=' + TARGET,
@@ -58,8 +61,13 @@ function runK6(summaryFile) {
     '-e', 'OPSC_LOADTEST_RATE=' + RATE,
     K6_IMAGE, 'run', '--summary-export=/evidence/' + path.basename(summaryFile), '/scripts/k6/baseline.js',
   ];
-  const output = execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  return output.trim().split('\n').slice(-5);
+  const result = spawnSync('docker', args, { encoding: 'utf8' });
+  const stdout = String(result.stdout || '').trim();
+  const stderr = String(result.stderr || '').trim();
+  if (stdout) process.stdout.write(stdout + '\n');
+  if (stderr) process.stderr.write(stderr + '\n');
+  const tail = (stdout ? stdout.split('\n').slice(-6) : []).concat(stderr ? stderr.split('\n').slice(-8) : []);
+  return { status: result.status, tail: tail };
 }
 
 async function main() {
@@ -67,8 +75,10 @@ async function main() {
   await waitForTarget();
   log('target reachable at ' + TARGET + '; running ' + DURATION + ' at ' + RATE + ' rps');
   const summaryFile = path.join(OUT_DIR, 'k6-baseline-summary.json');
-  const k6Tail = runK6(summaryFile);
-  if (!fs.existsSync(summaryFile)) throw new Error('K6_SUMMARY_MISSING');
+  const k6 = runK6(summaryFile);
+  if (!fs.existsSync(summaryFile)) {
+    throw new Error('K6_SUMMARY_MISSING exit=' + k6.status + ' output=' + k6.tail.join(' ').slice(0, 500));
+  }
   const summary = JSON.parse(fs.readFileSync(summaryFile, 'utf8'));
   const metrics = summary.metrics || {};
   const failed = metrics.http_req_failed && metrics.http_req_failed.values ? Number(metrics.http_req_failed.values.rate) : null;
@@ -83,8 +93,13 @@ async function main() {
     root_filesystem_available_bytes: await promQuery('node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay|ramfs"}'),
   };
   const opscoreSeries = await promQuery('count({__name__=~"opscore_.+"})');
-  const metricNamesResponse = await fetch(PROM + '/api/v1/label/__name__/values');
-  const metricNames = metricNamesResponse.ok ? ((await metricNamesResponse.json()).data || []).filter(function (name) { return name.indexOf('opscore_') === 0; }) : [];
+  let metricNames = [];
+  try {
+    const response = await fetch(PROM + '/api/v1/label/__name__/values');
+    if (response.ok) metricNames = ((await response.json()).data || []).filter(function (name) { return name.indexOf('opscore_') === 0; });
+  } catch (error) {
+    metricNames = [];
+  }
 
   const thresholds = {
     error_rate_below_1_percent: failed !== null && failed < 0.01,
@@ -101,13 +116,14 @@ async function main() {
     requests: requests,
     error_rate: failed,
     latency_ms: { p95: p95, p99: p99 },
-    resources,
+    resources: resources,
     telemetry: { opscore_series: opscoreSeries, metric_names: metricNames },
-    thresholds,
-    k6_output_tail: k6Tail,
+    thresholds: thresholds,
+    k6_exit_code: k6.status,
+    k6_output_tail: k6.tail,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'load-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
-  log('requests=' + requests + ' error_rate=' + failed + ' p95=' + p95 + ' opscore_series=' + opscoreSeries);
+  log('requests=' + requests + ' error_rate=' + failed + ' p95=' + p95 + ' busy_cores=' + resources.busy_cores + ' opscore_series=' + opscoreSeries);
 
   const failures = Object.keys(thresholds).filter(function (key) { return thresholds[key] !== true; });
   if (failures.length) {
@@ -117,6 +133,6 @@ async function main() {
 }
 
 main().catch(function (error) {
-  process.stderr.write('load-evidence: ' + String(error.message).slice(0, 300) + '\n');
+  process.stderr.write('load-evidence: ' + String(error.message).slice(0, 600) + '\n');
   process.exitCode = 1;
 });
