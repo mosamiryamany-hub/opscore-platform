@@ -679,10 +679,10 @@ class Store {
     const orgId = id('org'), userId = id('usr'), t = now();
     try {
       const passwordHash = hashPassword(password);
-      const useBatch = this._isPostgresEngine() && this.db && typeof this.db.batch === 'function';
-      if (useBatch && this.db && typeof this.db.setSession === 'function') {
-        this.db.setSession({ tenantId: String(orgId), userId: String(userId), accessMode: 'auth' });
-      }
+      // Bootstrap writes identity rows under a signed transaction-bound auth
+      // context. The legacy batch transport cannot carry that per-request signed
+      // assertion, so bootstrap must use the single-statement transaction path.
+      const useBatch = false;
       if (useBatch) {
         // One IPC round-trip: BEGIN → GUC → identity rows → COMMIT (Vercel pool-safe).
         this.db.batch([
