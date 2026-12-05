@@ -225,6 +225,8 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
   const base = `http://127.0.0.1:${port}`;
   const requestBase = async (pathname, options = {}, cookie = null) => {
     const headers = {
+      origin: base,
+      'sec-fetch-site': 'same-origin',
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(cookie ? { cookie } : {}),
       ...(options.headers || {})
