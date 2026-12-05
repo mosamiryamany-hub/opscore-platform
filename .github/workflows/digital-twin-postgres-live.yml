@@ -256,10 +256,22 @@ jobs:
         working-directory: backend
         env:
           OPSC_PG_SSL_MODE: disable
+          OPSC_SIGNED_RLS_PURPOSE_REPORT_PATH: ${{ runner.temp }}/SIGNED_RLS_PURPOSE_ACCEPTANCE.json
         run: |
           set -euo pipefail
           export OPSC_TENANT_CONTEXT_OWNER_URL="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/opscore_http_acceptance"
           node scripts/postgres-signed-rls-purpose-acceptance.js
+
+      - name: Upload signed RLS purpose and HMAC lifecycle evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-rls-purpose-lifecycle-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/SIGNED_RLS_PURPOSE_ACCEPTANCE.json
+            ${{ runner.temp }}/SIGNED_RLS_PURPOSE_ACCEPTANCE.json.sha256
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests
         working-directory: backend
