@@ -138,8 +138,8 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
     }
     evidence.checks.push({ id: 'role-memberships', status: 'PASS', memberships });
 
-    const dbPrivs = (await client.query(q.databasePrivileges, TENANT_ROLE_NAMES)).rows;
-    const schemaPrivs = (await client.query(q.schemaPrivileges, TENANT_ROLE_NAMES)).rows;
+    const dbPrivs = (await client.query(q.databasePrivileges, [TENANT_ROLE_NAMES])).rows;
+    const schemaPrivs = (await client.query(q.schemaPrivileges, [TENANT_ROLE_NAMES])).rows;
     for (const row of dbPrivs) assert.equal(row.can_create, false, `DATABASE_CREATE_PRIVILEGE:${row.rolname}`);
     for (const row of schemaPrivs) assert.equal(row.create, false, `SCHEMA_CREATE_PRIVILEGE:${row.rolname}`);
     evidence.checks.push({ id: 'effective-create-privileges', status: 'PASS', database: dbPrivs, schema: schemaPrivs });
