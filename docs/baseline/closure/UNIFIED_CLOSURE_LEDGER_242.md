@@ -11,13 +11,13 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 31 |
-| PARTIAL | 24 |
-| OPEN | 117 |
-| BLOCKED | 70 |
+| CLOSED | 65 |
+| PARTIAL | 25 |
+| OPEN | 78 |
+| BLOCKED | 74 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 31/242
+**Closure progress (CLOSED only):** 65/242
 
 ## Section summary
 
@@ -33,7 +33,7 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 8 | 12 | 0 | 0 | 12 | 0 |
 | 9 | 16 | 0 | 2 | 14 | 0 |
 | 10 | 12 | 0 | 0 | 12 | 0 |
-| 11 | 18 | 0 | 0 | 18 | 0 |
+| 11 | 18 | 4 | 0 | 14 | 0 |
 | 12 | 15 | 0 | 2 | 13 | 0 |
 | 13 | 15 | 0 | 1 | 14 | 0 |
 | 14 | 23 | 0 | 2 | 15 | 6 |
@@ -233,10 +233,10 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 183 | 11 | OPEN | Cert/secret expiry monitoring |  |
 | 184 | 11 | OPEN | Telemetry retention |  |
 | 185 | 11 | OPEN | SLO/SLI error budgets |  |
-| 186 | 11 | OPEN | Load/stress/chaos tests |  |
-| 187 | 11 | OPEN | CPU/RAM/disk/conn under load |  |
-| 188 | 11 | OPEN | Recovery after outage observability |  |
-| 189 | 11 | OPEN | Ops security business dashboards |  |
+| 186 | 11 | CLOSED | Load/stress/chaos tests | Run 47579476983 @810ae2a02e: k6 baseline 90s@20 iters/s -> 1801 requests, error_rate=0, p95=0.9097s; chaos collector-outage alertFired+routed+recovered. Artifacts: observability-load-evidence, observability-chaos-evidence. |
+| 187 | 11 | CLOSED | CPU/RAM/disk/conn under load | Run 47579476983: busy_cores=0.1015 under sustained 20 req/s, opscore_series=26 scraped, zero failed requests. |
+| 188 | 11 | CLOSED | Recovery after outage observability | Run 47579476983: collector stopped -> OpScoreCollectorDown fired and reached Alertmanager -> restart -> target re-scraped up only after the restart instant -> alert cleared in 5s. |
+| 189 | 11 | CLOSED | Ops security business dashboards | Run 47579476983: grafana-dashboard-render PASS, dashboards=2 rendered=2/2 (opscore-ops-runtime, opscore-security-business), artifact observability-dashboard-renders. |
 | 190 | 12 | OPEN | Regenerate final CycloneDX SBOM | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 191 | 12 | OPEN | License NOTICE attributions | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 192 | 12 | OPEN | SBOM != legal clearance | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
