@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Client } = require('pg');
-const { openPgDatabaseSync } = require('../src/pg-database-sync');
+const { openPgDatabaseSync, runWithRequest } = require('../src/pg-database-sync');
 const { hashToken } = require('../src/security');
 const { createSignedRlsSessionContext } = require('../src/signed-tenant-context');
 
@@ -135,35 +135,38 @@ async function main() {
     );
 
     db = openPgDatabaseSync(runtimeUrl);
-    db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
-    const identity = db.prepare(
-      'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
-    ).get();
-    assert.equal(identity.tenant, tenantA);
-    assert.equal(identity.user_id, userA);
-    assert.equal(identity.mode, 'field');
-    assert.equal(identity.visible_rows, 1);
-    result.liveFieldSession = 'PASS';
-
-    // Raw GUC tampering cannot replace the signed field tenant/user/purpose on
-    // the same PostgreSQL backend.
-    db.exec('BEGIN');
-    try {
-      db.prepare(
-        "SELECT set_config('app.tenant_id',$1,true), set_config('app.user_id',$2,true), set_config('app.access_mode','backoffice',true)"
-      ).get(tenantB, 'attacker-controlled-user');
-      const stable = db.prepare(
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
+      const identity = db.prepare(
         'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
       ).get();
-      assert.equal(stable.tenant, tenantA);
-      assert.equal(stable.user_id, userA);
-      assert.equal(stable.mode, 'field');
-      assert.equal(stable.visible_rows, 1);
-      db.exec('COMMIT');
-    } catch (error) {
-      try { db.exec('ROLLBACK'); } catch (_) {}
-      throw error;
-    }
+      assert.equal(identity.tenant, tenantA);
+      assert.equal(identity.user_id, userA);
+      assert.equal(identity.mode, 'field');
+      assert.equal(identity.visible_rows, 1);
+      result.liveFieldSession = 'PASS';
+  
+      // Raw GUC tampering cannot replace the signed field tenant/user/purpose on
+      // the same PostgreSQL backend.
+      db.exec('BEGIN');
+      try {
+        db.prepare(
+          "SELECT set_config('app.tenant_id',$1,true), set_config('app.user_id',$2,true), set_config('app.access_mode','backoffice',true)"
+        ).get(tenantB, 'attacker-controlled-user');
+        const stable = db.prepare(
+          'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
+        ).get();
+        assert.equal(stable.tenant, tenantA);
+        assert.equal(stable.user_id, userA);
+        assert.equal(stable.mode, 'field');
+        assert.equal(stable.visible_rows, 1);
+        db.exec('COMMIT');
+      } catch (error) {
+        try { db.exec('ROLLBACK'); } catch (_) {}
+        throw error;
+      }
+  
+    });
     result.immutableSignedIdentity = 'PASS';
 
     // Exercise verifier negatives with correctly signed assertions whose claims
