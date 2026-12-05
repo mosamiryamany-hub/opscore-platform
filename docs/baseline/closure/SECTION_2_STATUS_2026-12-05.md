@@ -8,18 +8,18 @@ Generated: 2026-12-05. Every row below is re-checkable with the handle in the la
 | 13 | Files/GIS/notifications/DLQ/background tenant isolation | PARTIAL | Live Tenant A/B coverage missing for notification fanout and background workers. |
 | 17 | Session-scoped GUC boundary | PARTIAL | Test claimed locally only; the five session-scoped call sites are not classified one-by-one on this branch. |
 | 19 | `pool.query` / `connect` inventory gate | PARTIAL | Current-head fail-closed inventory gate passed; direct pool.query fallbacks in PgDatabase remain and require tenant-boundary review. |
-| 20 | Negative context matrix (PID/TXID/assertion reuse) | PARTIAL | PID, TXID and assertion-replay cases not implemented. |
+| 20 | Negative context matrix (PID/TXID/assertion reuse) | CLOSED | Live PostgreSQL 18.7 artifact 15925748355: missing/raw-GUC, expired, forged signature, altered tenant/purpose, wrong PID/TXID/request ID and transaction replay all rejected; cleanup PASS. |
 | 21 | Live pg catalog FORCE RLS count | PARTIAL | Current-head PG18.7 artifact: 127/127 discovered tenant-key tables in public/opscore_security have ENABLE RLS + FORCE RLS. Full per-table owner/runtime/worker ACL/policy matrix remains. |
 | 22 | Three-role superuser/bypass/create limits | PARTIAL | Runtime/worker/migrator flags, database/schema CREATE denial, and migrator INHERIT FALSE / SET TRUE membership pass on PG18.7. Full object-level inherited ACL/ownership review remains. |
 | 26 | Revoke PUBLIC EXECUTE (migration 081) | PARTIAL | Migration 081 is applied on disposable PG18.7; 21 neondb_owner-owned app functions have no PUBLIC EXECUTE. Other owners and effective/inherited ACLs remain to audit. |
-| 27 | HTTP attack round (SQLi/IDOR/mass-assignment/priv-esc) | OPEN | No adversarial HTTP run recorded for this commit. |
-| 28 | Browser/session attack round (CSRF/XSS/CORS/cookies/expiry/revocation) | OPEN | No browser-level adversarial run recorded for this commit. |
-| 29 | Live HMAC key lifecycle (dual-key overlap / expiry / revocation) | OPEN | Requires a governed key rotation on the live project; not performed. |
+| 27 | HTTP attack round (SQLi/IDOR/mass-assignment/priv-esc) | PARTIAL | Live HTTP probes pass for session-revocation IDOR, membership BOLA/role mass-assignment and work-order tenant/creator/admin-field mass-assignment; SQLi and privilege-escalation remain. |
+| 28 | Browser/session attack round (CSRF/XSS/CORS/cookies/expiry/revocation) | PARTIAL | HTTP probes pass for Secure/HttpOnly/SameSite=Strict cookie, CSP/security headers, hostile CORS rejection and cross-site logout without cookie; browser-executed XSS/CSRF and full expiry/revocation remain. |
+| 29 | Live HMAC key lifecycle (dual-key overlap / expiry / revocation) | PARTIAL | Disposable PG18.7 synthetic-key drill passes overlap, old-key expiry/revocation and future not_before; no production key was read or rotated, and cross-deployment rollout/rollback remains unproven. |
 | 31 | Secret canary across every path | OPEN | No synthetic canary planted and traced through API/logs/errors. |
 | 32 | CI logs and artifacts secret scan | OPEN | No artifact download + scan recorded for this commit. |
 | 33 | Workflow permissions + environment protection | **CLOSED** | `docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md` + `backend/test/vercel-deploy-oidc-scope.test.js` (5 assertions incl. negative control) + live environment API state: `production` and `production-backup` both `required_reviewers` (mosamiryamany-hub) + `branch_policy` = `main` only. |
 | 34 | Technical substitute for second principal | PARTIAL | User decided not to add a second human. Active protect-main ruleset has no bypass actors and requires verify, vercel-contract-verify and isolated-postgres acceptance; OIDC is allowlisted. Secret-read denial, fail-closed deploy rejection and audit binding still need proof. |
-| 35 | Admin entrypoint adversarial review | OPEN | Admin entrypoint inventory + RBAC + audit-log tamper tests not written. |
+| 35 | Admin entrypoint adversarial review | OPEN | Added a source-inventory-driven 43-route member-denial/audit-chain matrix; it is committed but awaits a fresh CI execution. Positive behavior for all admin routes and audit-tamper adversarial coverage remain. |
 
 ## Item 33 — what the evidence proves, and what it does not
 
