@@ -174,7 +174,9 @@ test('PostgreSQL runtime binds tenant, user and access mode atomically and fails
   assert.match(sync, /setSession\(\{ tenantId = '', userId = '', sessionId = '', apiKeyId = '', accessMode = 'field' \} = \{\}/);
   assert.match(sync, /createSignedRlsSessionContext/);
   assert.match(sync, /bindSignedSessionContext/);
-  assert.match(worker, /const isLocal = session\.inTransaction === true/);
+  assert.match(worker, /const isLocal = true/);
+  assert.match(worker, /TENANT_CONTEXT_TRANSACTION_REQUIRED/);
+  assert.doesNotMatch(worker, /backend_session/);
   assert.match(worker, /type === 'sessionIdentity'/);
   assert.match(worker, /type === 'bindSignedSessionContext'/);
   assert.match(worker, /UNSIGNED_SESSION_CONTEXT_REJECTED/);
