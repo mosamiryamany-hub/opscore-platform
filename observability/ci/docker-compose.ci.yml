@@ -43,6 +43,12 @@ services:
       DATABASE_ENGINE: sqlite
       PUBLIC_ORIGIN: http://127.0.0.1:8080
       METRICS_AUTH_TOKEN: ${OPSC_COLLECTOR_METRICS_TOKEN}
+      # The load profile drives 20 rps from a single address, which the production firewall
+      # limit (240 requests per 60s window) rejects by design. This disposable stack raises the
+      # limit only so the capacity evidence measures the runtime and not the protective control.
+      # Production limits are unchanged.
+      FIREWALL_RATE_LIMIT: "10000"
+      FIREWALL_RATE_WINDOW_MS: "60000"
     volumes:
       - ../backend:/app:ro
     ports:
