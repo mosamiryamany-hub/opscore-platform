@@ -33,7 +33,6 @@ jobs:
     # parent, primary/default flags, and readiness before any DB work.
     with:
       database: "opscore_acceptance"
-    secrets: inherit
 
   live-rls:
     name: isolated-postgres-rls-and-http-acceptance
