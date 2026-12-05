@@ -289,15 +289,58 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     await clearSignedRlsSessionContext(fx);
     fx.release();
 
+    const loginSetCookies = new Map();
     const login = async (email, password) => {
       const x = await request('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       assert.equal(x.response.status, 200, `matrix login failed (${email}): HTTP ${x.response.status}`);
-      const cookie = String(x.response.headers.get('set-cookie') || '').split(';')[0];
+      const setCookie = String(x.response.headers.get('set-cookie') || '');
+      loginSetCookies.set(email, setCookie);
+      const cookie = setCookie.split(';')[0];
       assert.ok(cookie, 'matrix login must issue a session cookie');
       return cookie;
     };
     const cookieA = await login(emailA, passwordA);
     const cookieB = await login(emailB, passwordB);
+
+    // ---- Browser-facing session, CSRF, CORS and CSP contract probes ----
+    const sessionSetCookie = loginSetCookies.get(emailA) || '';
+    assert.match(sessionSetCookie, /^__Host-opscore_session=/, 'SESSION_COOKIE_HOST_PREFIX_REQUIRED');
+    assert.match(sessionSetCookie, /; HttpOnly(?:;|$)/i, 'SESSION_COOKIE_HTTPONLY_REQUIRED');
+    assert.match(sessionSetCookie, /; Secure(?:;|$)/i, 'SESSION_COOKIE_SECURE_REQUIRED');
+    assert.match(sessionSetCookie, /; Path=\/(?:;|$)/i, 'SESSION_COOKIE_HOST_PATH_REQUIRED');
+    assert.match(sessionSetCookie, /; SameSite=Strict(?:;|$)/i, 'SESSION_COOKIE_SAMESITE_STRICT_REQUIRED');
+
+    const controlPlane = await requestBase('/control-plane.html');
+    assert.equal(controlPlane.response.status, 200, 'CSP_CONTROL_PLANE_FIXTURE_MISSING');
+    const csp = String(controlPlane.response.headers.get('content-security-policy') || '');
+    for (const directive of ["default-src 'self'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "script-src 'self'"]) {
+      assert.ok(csp.includes(directive), 'CSP_DIRECTIVE_MISSING: ' + directive);
+    }
+    assert.equal(controlPlane.response.headers.get('x-content-type-options'), 'nosniff', 'NOSNIFF_HEADER_REQUIRED');
+    assert.equal(controlPlane.response.headers.get('referrer-policy'), 'no-referrer', 'REFERRER_POLICY_REQUIRED');
+
+    const hostilePreflight = await requestBase('/api/v1/work-orders', {
+      method: 'OPTIONS',
+      headers: {
+        origin: 'https://attacker.invalid',
+        'access-control-request-method': 'POST',
+        'access-control-request-headers': 'content-type'
+      }
+    });
+    const allowOrigin = hostilePreflight.response.headers.get('access-control-allow-origin');
+    assert.ok(!allowOrigin || allowOrigin !== 'https://attacker.invalid', 'HOSTILE_CORS_ORIGIN_REFLECTED');
+
+    const sessionsBeforeCsrfProbe = await request('/api/v1/sessions', {}, cookieA);
+    const ownSessionBefore = sessionsBeforeCsrfProbe.data[0]?.id;
+    assert.ok(ownSessionBefore, 'CSRF_SESSION_FIXTURE_MISSING');
+    const crossSiteLogoutWithoutCookie = await requestBase('/api/v1/auth/logout', {
+      method: 'POST',
+      headers: { origin: 'https://attacker.invalid' }
+    });
+    assert.equal(crossSiteLogoutWithoutCookie.response.status, 200, 'CSRF_NO_COOKIE_LOGOUT_ROUTE_UNAVAILABLE');
+    const sessionsAfterCsrfProbe = await request('/api/v1/sessions', {}, cookieA);
+    assert.ok(sessionsAfterCsrfProbe.data.some(row => row.id === ownSessionBefore), 'CSRF_NO_COOKIE_REQUEST_REVOKED_SESSION');
+    crossTenant.push({ id: 'browser-cookie-csrf-cors-csp', status: 'PASS', detail: 'Host-only Secure HttpOnly SameSite=Strict session cookie; CSP/nosniff/referrer headers; hostile CORS origin not reflected; cross-site logout without cookie leaves session active.' });
 
     // ---- Explicit HTTP adversarial probes: session IDOR, membership BOLA,
     //      and mass-assignment attempts against tenant-owned work orders. ----
