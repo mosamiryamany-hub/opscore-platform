@@ -616,9 +616,14 @@ function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG
       const same = prior.tenantId === next.tenantId && prior.userId === next.userId
         && prior.sessionId === next.sessionId && prior.apiKeyId === next.apiKeyId
         && prior.accessMode === next.accessMode;
+      const permittedAuthPrincipalResolution = prior.accessMode === 'auth'
+        && next.accessMode === 'auth'
+        && !prior.tenantId && !prior.userId && !prior.sessionId && !prior.apiKeyId
+        && Boolean(next.tenantId && next.userId)
+        && !next.sessionId && !next.apiKeyId;
       const permittedAuthToField = prior.accessMode === 'auth' && next.accessMode === 'field'
         && hasFieldPrincipal;
-      if (!same && !permittedAuthToField) {
+      if (!same && !permittedAuthPrincipalResolution && !permittedAuthToField) {
         throw makeError('TENANT_CONTEXT_PRINCIPAL_IMMUTABLE',
           'A request cannot change its signed RLS principal after binding');
       }
