@@ -204,3 +204,22 @@ Items 27 and 28 therefore move from OPEN to PARTIAL, not CLOSED: SQL injection, 
 - Global ledger: CLOSED 22 / PARTIAL 17 / OPEN 136 / BLOCKED 67 (242 total).
 - Item 35 remains OPEN. A new source-inventory-driven test, `backend/test/admin-route-rbac-matrix.test.js`, now enumerates the 43 unique API inventory entries marked `scope=admin`, requires each to deny a real member session with 403/FORBIDDEN, and checks one structured denial plus one valid audit-chain event per route. It intentionally avoids owner-side mutations across all routes. This test has been committed, but no fresh CI execution for the new test has yet been observed; item 35 is not upgraded.
 - The ledger and status documents were synchronized to these dispositions. The subsequent documentation/test commits are newer than the referenced acceptance run and must receive fresh CI before the branch can be declared fully revalidated.
+
+
+## Item 35 closed from current-head CI — 2026-12-05
+
+Current-head OpsCore CI run `47511751525`, job `145648390300`, completed the backend release regression suite successfully. The exact test records in its log are:
+- `admin-route-rbac-matrix.test.js`: 1 test, 1 pass, 0 fail, 0 skipped.
+- `audit-chain-order.test.js`: 4 tests, 4 pass, 0 fail, 0 skipped (includes post-write tamper detection).
+- `security_scopes.test.js`: 3 tests, 3 pass, 0 fail, 0 skipped (member denial and owner-positive control).
+
+The new admin matrix reads the source-derived API inventory and exercises all 43 unique routes marked `scope=admin` using a real non-admin member session. It requires HTTP 403 / `FORBIDDEN` on every route, exactly 43 `SESSION_ROLE_FORBIDDEN` authorization decisions, exactly 43 `authorization_decision` audit events, and a valid audit chain. Independent source reconciliation on this branch found 43 admin `requireScope(c,'admin')` guard occurrences and 43 admin inventory entries. The existing positive owner control reaches the Stripe provider-disabled 409 response; no owner-side mutations were run across the 43-route matrix.
+
+Item 35 is therefore upgraded to CLOSED. This closes the API admin-entrypoint inventory/RBAC/audit requirement represented by the 43 source-inventoried routes and the existing audit tamper test; it does not claim that every admin business operation was positively executed.
+
+### Updated tally after item 35
+
+- Section 2: CLOSED 11 / PARTIAL 10 / OPEN 2 / BLOCKED 0 (23 total).
+- Global ledger: CLOSED 23 / PARTIAL 17 / OPEN 135 / BLOCKED 67 (242 total).
+- Remaining Section 2 OPEN items are #31 and #32 only. Their runtime canary and complete artifact-sweep evidence is still pending on the latest branch head.
+- The Section 2 ledger JSON, Markdown ledger, and status document were synchronized to this evidence. These documentation commits are newer than the test run and require fresh current-head CI; the backend test evidence above is bound to the code/test head `aa6d427fa8e9ee9797258d04bcf0ee6737eae47a`.
