@@ -157,10 +157,17 @@ function acquireTenantQuerySlot(organizationId, config = {}) {
   };
 }
 
-async function withTenantQuery(organizationId, config, fn) {
-  const release = acquireTenantQuerySlot(organizationId, config);
+async function withTenantQuery(organizationId, config, principal, fn) {
+  const tenant = String(organizationId || '').trim();
+  if (!tenant || !principal || typeof principal !== 'object' || typeof fn !== 'function') {
+    throw Object.assign(new Error('TENANT_SIGNED_CONTEXT_REQUIRED'), { code: 'TENANT_SIGNED_CONTEXT_REQUIRED' });
+  }
+  if (String(principal.tenantId || '').trim() !== tenant) {
+    throw Object.assign(new Error('TENANT_CONTEXT_PRINCIPAL_MISMATCH'), { code: 'TENANT_CONTEXT_PRINCIPAL_MISMATCH' });
+  }
+  const release = acquireTenantQuerySlot(tenant, config);
   try {
-    return await fn(getPool(config));
+    return await withSignedTenantClient(getPool(config), principal, fn);
   } finally {
     release();
   }
