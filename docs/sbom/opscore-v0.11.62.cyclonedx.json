@@ -4034,6 +4034,150 @@
       "version": "0.3.31"
     },
     {
+      "bom-ref": "pkg:npm/%40mapbox/jsonlint-lines-primitives@2.0.3",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@mapbox/jsonlint-lines-primitives/-/jsonlint-lines-primitives-2.0.3.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d12125695d2e331127c73061857f564ee3f251e32c00dfd24b48b5ead8ee6dae3f9a2a3adcc1bd9218c2d5ad090223c65c0c2fc26e147c725444237b9f2b9d42"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@mapbox/jsonlint-lines-primitives",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@mapbox/jsonlint-lines-primitives"
+        }
+      ],
+      "purl": "pkg:npm/%40mapbox/jsonlint-lines-primitives@2.0.3",
+      "type": "library",
+      "version": "2.0.3"
+    },
+    {
+      "bom-ref": "pkg:npm/%40mapbox/unitbezier@1.0.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@mapbox/unitbezier/-/unitbezier-1.0.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7ea779d797e306600d2861ac436f3a1365af8ff5ef0c5a46cf0271ab8088ea3310b9ee8ecb4e2e08aa7e256285d34c514e693a704bb58cf27da77c6a1fc616a9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-2-Clause"
+          }
+        }
+      ],
+      "name": "@mapbox/unitbezier",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@mapbox/unitbezier"
+        }
+      ],
+      "purl": "pkg:npm/%40mapbox/unitbezier@1.0.0",
+      "type": "library",
+      "version": "1.0.0"
+    },
+    {
+      "bom-ref": "pkg:npm/%40maplibre/maplibre-gl-style-spec@26.4.4",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@maplibre/maplibre-gl-style-spec/-/maplibre-gl-style-spec-26.4.4.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "846e11651e0f05dffee80dce0dd677027411175d3a650935cb76e1c0383c6c7fc0e0ecf6b67454255556b3d0596ba81767577750a7bcf42f8c9bea2518110bbc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "ISC"
+          }
+        }
+      ],
+      "name": "@maplibre/maplibre-gl-style-spec",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@maplibre/maplibre-gl-style-spec"
+        }
+      ],
+      "purl": "pkg:npm/%40maplibre/maplibre-gl-style-spec@26.4.4",
+      "type": "library",
+      "version": "26.4.4"
+    },
+    {
+      "bom-ref": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@maplibre/maplibre-react-native/-/maplibre-react-native-11.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "46d1dd6cfcd54a00ef1fc24131f5fc343e509a4c749a19a4ea1a4b12ebfe23f35b3f70d3a775bc28e1ab353a66c770a467f48c689c8d3f5d45ba504244890a49"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@maplibre/maplibre-react-native",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@maplibre/maplibre-react-native"
+        }
+      ],
+      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+      "type": "library",
+      "version": "11.5.1"
+    },
+    {
       "bom-ref": "pkg:npm/%40noxcturnal/noxcturnal-darwin-arm64@0.2.2",
       "externalReferences": [
         {
@@ -4826,6 +4970,222 @@
       "version": "0.27.12"
     },
     {
+      "bom-ref": "pkg:npm/%40turf/distance@7.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@turf/distance/-/distance-7.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f626f2d67365c9ca03850bb8f069f99c450fd8a49d828edebc42a67093c9f5933b6a25400cccf84f01437eb51b2494bbb268f5e9503399ad1e024fa5b2f1b747"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@turf/distance",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@turf/distance"
+        }
+      ],
+      "purl": "pkg:npm/%40turf/distance@7.5.1",
+      "type": "library",
+      "version": "7.5.1"
+    },
+    {
+      "bom-ref": "pkg:npm/%40turf/helpers@7.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@turf/helpers/-/helpers-7.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b4f11b6139e93aa8aefa38e36b0497e61dfa138183b5787e229d9efce7807fd3c39c1b74e7c9c1d9fda397986312a35240f53f1a62f86ac1575993b1d850fd00"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@turf/helpers",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@turf/helpers"
+        }
+      ],
+      "purl": "pkg:npm/%40turf/helpers@7.5.1",
+      "type": "library",
+      "version": "7.5.1"
+    },
+    {
+      "bom-ref": "pkg:npm/%40turf/invariant@7.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@turf/invariant/-/invariant-7.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "84de1b89210aa8128b58163c4af85f5d194fe922b953c9aaa4fe8be4ec7239a3ca71540f54176e82e6533825bedf0e171ed1375d90cd249eab34412ccfba31f9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@turf/invariant",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@turf/invariant"
+        }
+      ],
+      "purl": "pkg:npm/%40turf/invariant@7.5.1",
+      "type": "library",
+      "version": "7.5.1"
+    },
+    {
+      "bom-ref": "pkg:npm/%40turf/length@7.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@turf/length/-/length-7.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7475d1254193b2a7d0f02beba6ebf66b7aab4ece39963bffc804bffa6e73b0390d65435fc608a24c7247ac6adf7f5e2ba71855144e1370996841690daef19f18"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@turf/length",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@turf/length"
+        }
+      ],
+      "purl": "pkg:npm/%40turf/length@7.5.1",
+      "type": "library",
+      "version": "7.5.1"
+    },
+    {
+      "bom-ref": "pkg:npm/%40turf/meta@7.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@turf/meta/-/meta-7.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cb1f7db681667dc9c4f1047a84f1d8e4f0fc87674f8d99e58db592c6a3ea787fe507797218f543b4c2c2c409159368f49e192d3c992ccd08a7b62e53e80d9f32"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@turf/meta",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@turf/meta"
+        }
+      ],
+      "purl": "pkg:npm/%40turf/meta@7.5.1",
+      "type": "library",
+      "version": "7.5.1"
+    },
+    {
+      "bom-ref": "pkg:npm/%40turf/nearest-point-on-line@7.5.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@turf/nearest-point-on-line/-/nearest-point-on-line-7.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "da94f7c99697dbc123897d8803974b1c9c28b4f60e9ad4c9faa50e35081af74701200114da2124dc019dec613c7a3dac18753fe5089a5ea71d87583b22f168bc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@turf/nearest-point-on-line",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@turf/nearest-point-on-line"
+        }
+      ],
+      "purl": "pkg:npm/%40turf/nearest-point-on-line@7.5.1",
+      "type": "library",
+      "version": "7.5.1"
+    },
+    {
       "bom-ref": "pkg:npm/%40types/babel__core@7.20.5",
       "externalReferences": [
         {
@@ -5040,6 +5400,42 @@
       "purl": "pkg:npm/%40types/emscripten@1.41.6",
       "type": "library",
       "version": "1.41.6"
+    },
+    {
+      "bom-ref": "pkg:npm/%40types/geojson@7946.0.16",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/geojson/-/geojson-7946.0.16.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e82f27a96babde3f7c53afa55c37d351621f82f654f84ba6be91ca7188ee8ca1fbc286322e3dac5267dfd2d461aea33b068854c3b3f3dd90758e3da05bd16f9a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@types/geojson",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@types/geojson"
+        }
+      ],
+      "purl": "pkg:npm/%40types/geojson@7946.0.16",
+      "type": "library",
+      "version": "7946.0.16"
     },
     {
       "bom-ref": "pkg:npm/%40types/istanbul-lib-coverage@2.0.6",
@@ -10982,6 +11378,42 @@
       "version": "3.1.0"
     },
     {
+      "bom-ref": "pkg:npm/json-stringify-pretty-compact@4.0.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/json-stringify-pretty-compact/-/json-stringify-pretty-compact-4.0.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "dc2359d839eba41c86f4daa3e97a3cbea6e34f817a37eb5be066f6f04480663619e72aaf99ce7a27efe4b88c2468030ec9b953421516ecfc4c9146fc437e8ddd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "json-stringify-pretty-compact",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/json-stringify-pretty-compact"
+        }
+      ],
+      "purl": "pkg:npm/json-stringify-pretty-compact@4.0.0",
+      "type": "library",
+      "version": "4.0.0"
+    },
+    {
       "bom-ref": "pkg:npm/json5@2.2.3",
       "externalReferences": [
         {
@@ -13178,6 +13610,42 @@
       "version": "11.0.10"
     },
     {
+      "bom-ref": "pkg:npm/minimist@1.2.8",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "db2c8047ca8190ddd8ba17896a7529582e54ddb6f9a2c0f2c0d07c4730d5943c031dba1c009bdeaaa8f5bbcf92543ee39164f8cafb070a95aaa96a80c5bd3308"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "minimist",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/minimist"
+        }
+      ],
+      "purl": "pkg:npm/minimist@1.2.8",
+      "type": "library",
+      "version": "1.2.8"
+    },
+    {
       "bom-ref": "pkg:npm/ms@2.0.0",
       "externalReferences": [
         {
@@ -15074,6 +15542,42 @@
       "purl": "pkg:npm/prompts@2.4.2",
       "type": "library",
       "version": "2.4.2"
+    },
+    {
+      "bom-ref": "pkg:npm/quickselect@3.0.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/quickselect/-/quickselect-3.0.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5dd8d402b6cae019b97cb2ef966e4aa5314e88e4e181f5962386b10190d683813fd2629d67223db4d11f76cdbba828b5cdefefc13475ea4be6986851adaddcda"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "ISC"
+          }
+        }
+      ],
+      "name": "quickselect",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/quickselect"
+        }
+      ],
+      "purl": "pkg:npm/quickselect@3.0.0",
+      "type": "library",
+      "version": "3.0.0"
     },
     {
       "bom-ref": "pkg:npm/range-parser@1.2.1",
@@ -17272,6 +17776,42 @@
       "version": "0.2.17"
     },
     {
+      "bom-ref": "pkg:npm/tinyqueue@3.0.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/tinyqueue/-/tinyqueue-3.0.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8116bd830614dc40a6418bf796c96db39871b886bdd2f79a11cc4362ebb740638800433698e664547a78f00349baed42511b51747294058e4b9b5b4757eb03e2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "ISC"
+          }
+        }
+      ],
+      "name": "tinyqueue",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/tinyqueue"
+        }
+      ],
+      "purl": "pkg:npm/tinyqueue@3.0.0",
+      "type": "library",
+      "version": "3.0.0"
+    },
+    {
       "bom-ref": "pkg:npm/to-regex-range@5.0.1",
       "externalReferences": [
         {
@@ -17414,6 +17954,42 @@
       "purl": "pkg:npm/tr46@0.0.3",
       "type": "library",
       "version": "0.0.3"
+    },
+    {
+      "bom-ref": "pkg:npm/tslib@2.9.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "0BSD"
+          }
+        }
+      ],
+      "name": "tslib",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/tslib"
+        }
+      ],
+      "purl": "pkg:npm/tslib@2.9.1",
+      "type": "library",
+      "version": "2.9.1"
     },
     {
       "bom-ref": "pkg:npm/type-fest@0.21.3",
@@ -19418,6 +19994,27 @@
     },
     {
       "dependsOn": [
+        "pkg:npm/%40mapbox/jsonlint-lines-primitives@2.0.3",
+        "pkg:npm/%40mapbox/unitbezier@1.0.0",
+        "pkg:npm/json-stringify-pretty-compact@4.0.0",
+        "pkg:npm/minimist@1.2.8",
+        "pkg:npm/quickselect@3.0.0",
+        "pkg:npm/tinyqueue@3.0.0"
+      ],
+      "ref": "pkg:npm/%40maplibre/maplibre-gl-style-spec@26.4.4"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40maplibre/maplibre-gl-style-spec@26.4.4",
+        "pkg:npm/%40turf/distance@7.5.1",
+        "pkg:npm/%40turf/helpers@7.5.1",
+        "pkg:npm/%40turf/length@7.5.1",
+        "pkg:npm/%40turf/nearest-point-on-line@7.5.1"
+      ],
+      "ref": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1"
+    },
+    {
+      "dependsOn": [
         "pkg:npm/%40babel/traverse@7.29.17",
         "pkg:npm/%40react-native/codegen@0.88.1"
       ],
@@ -19476,6 +20073,59 @@
         "pkg:npm/nullthrows@1.1.1"
       ],
       "ref": "pkg:npm/%40react-native/virtualized-lists@0.88.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40turf/helpers@7.5.1",
+        "pkg:npm/%40turf/invariant@7.5.1",
+        "pkg:npm/%40types/geojson@7946.0.16",
+        "pkg:npm/tslib@2.9.1"
+      ],
+      "ref": "pkg:npm/%40turf/distance@7.5.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40types/geojson@7946.0.16",
+        "pkg:npm/tslib@2.9.1"
+      ],
+      "ref": "pkg:npm/%40turf/helpers@7.5.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40turf/helpers@7.5.1",
+        "pkg:npm/%40types/geojson@7946.0.16",
+        "pkg:npm/tslib@2.9.1"
+      ],
+      "ref": "pkg:npm/%40turf/invariant@7.5.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40turf/distance@7.5.1",
+        "pkg:npm/%40turf/helpers@7.5.1",
+        "pkg:npm/%40turf/meta@7.5.1",
+        "pkg:npm/%40types/geojson@7946.0.16",
+        "pkg:npm/tslib@2.9.1"
+      ],
+      "ref": "pkg:npm/%40turf/length@7.5.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40turf/helpers@7.5.1",
+        "pkg:npm/%40types/geojson@7946.0.16",
+        "pkg:npm/tslib@2.9.1"
+      ],
+      "ref": "pkg:npm/%40turf/meta@7.5.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40turf/distance@7.5.1",
+        "pkg:npm/%40turf/helpers@7.5.1",
+        "pkg:npm/%40turf/invariant@7.5.1",
+        "pkg:npm/%40turf/meta@7.5.1",
+        "pkg:npm/%40types/geojson@7946.0.16",
+        "pkg:npm/tslib@2.9.1"
+      ],
+      "ref": "pkg:npm/%40turf/nearest-point-on-line@7.5.1"
     },
     {
       "dependsOn": [
@@ -20559,6 +21209,7 @@
     },
     {
       "dependsOn": [
+        "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
         "pkg:npm/expo-camera@58.0.14",
         "pkg:npm/expo-image-picker@58.0.10",
         "pkg:npm/expo-local-authentication@58.0.3",
@@ -20996,7 +21647,7 @@
         "value": "0.1.17"
       }
     ],
-    "timestamp": "2026-12-04T21:54:37.000Z",
+    "timestamp": "2026-12-05T07:41:53.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",
@@ -21005,7 +21656,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:a7a71414-d927-4dc8-a22e-7bebdf7fb7f0",
+  "serialNumber": "urn:uuid:922c1230-86ef-449b-9dd1-234e02b5d0e0",
   "specVersion": "1.6",
   "version": 1
 }
