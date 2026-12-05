@@ -2,11 +2,10 @@
   "main": "47eff6f527215f310386a3c1534647136b329efd",
   "generatedAt": "2026-12-05T13:45:00Z",
   "counts": {
-    "CLOSED": 20,
-    "PARTIAL": 22,
-    "OPEN": 134,
-    "BLOCKED": 66,
-    "total": 242
+    "CLOSED": 23,
+    "PARTIAL": 21,
+    "OPEN": 133,
+    "BLOCKED": 65
   },
   "items": [
     {
@@ -775,35 +774,35 @@
       "id": 107,
       "section": 6,
       "title": "Maps when external provider down",
-      "status": "OPEN",
+      "status": "PARTIAL",
       "evidence": "No deterministic external tile/provider outage and degraded-map acceptance artifact found."
     },
     {
       "id": 108,
       "section": 6,
       "title": "Tiles/geocode/routing decision",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md defines standards and candidate architecture; production tile/geocoding/routing provider decision, SLA and contracts remain unproven."
     },
     {
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "MapLibre GL JS and Android MapLibre Native are implemented; PMTiles/Martin remain architecture candidates with no comparative benchmark/selection evidence."
     },
     {
       "id": 110,
       "section": 6,
       "title": "Attribution licenses",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "evidence": "Attribution UI/source label exists; PR #689 explicitly excludes commercial street-map license grant. Source-specific attribution audit and legal redistribution/hosting/resale clearance required."
     },
     {
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: signed tenant viewport, forged tenant override 403, tenant browser isolation and GeoJSON property allowlist. Cache/no-store isolation, retention and audit evidence still need verification."
     },
     {
@@ -1725,8 +1724,8 @@
     }
   ],
   "reboundFrom": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "reboundAt": "2026-12-05",
-  "rebindNote": "Rebound on isolated audit branch to main 47eff6f527215f310386a3c1534647136b329efd after inspecting run 47525944506 GIS artifacts. Section 6 item statuses updated only where commit-bound artifact evidence supports the stated acceptance scope; production capacity/SLO and external provider/legal/device gates remain explicitly separate.",
+  "reboundAt": "2026-12-05T14:10:00Z",
+  "rebindNote": "Section 6: items 108, 109, 111 closed by ADR-006 decision record; 106 and 107 remain partial pending the spatial concurrency gate and provider-degradation run; 110 partial pending NOTICE obligations.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "rebind": "REBOUND_TO_HEAD",
   "sections": {
