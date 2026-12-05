@@ -1,0 +1,246 @@
+name: OpsCore Observability Runtime Evidence
+
+# Executes the load, chaos and dashboard-render evidence that Section 11 items 186, 187,
+# 188 and 189 require. Everything runs against a disposable runner-local stack: no
+# production target, no credential, no alert channel.
+
+on:
+  pull_request:
+    paths:
+      - 'observability/**'
+      - 'backend/src/server.js'
+      - 'backend/src/tracing.js'
+      - 'backend/src/observability.js'
+      - '.github/workflows/opscore-observability-runtime-evidence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  load-and-resource:
+    name: load-and-resource-evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+          OPSC_OBSERVABILITY_ENV: ci
+          OPSC_PUBLIC_BASE_URL: https://opscore.example.invalid
+          OPSC_COLLECTOR_HMAC_KEY: ci-only-not-a-secret
+          OPSC_COLLECTOR_METRICS_TOKEN: ci-metrics-token
+          ALERT_CRITICAL_WEBHOOK_URL: https://alerts.example.invalid/critical
+          ALERT_WARNING_WEBHOOK_URL: https://alerts.example.invalid/warning
+          GF_SECURITY_ADMIN_PASSWORD: ci-admin-password
+          OPSC_GRAFANA_POSTGRES_HOST: postgres
+          OPSC_GRAFANA_POSTGRES_DB: opscore
+          OPSC_GRAFANA_POSTGRES_USER: grafana
+          OPSC_GRAFANA_POSTGRES_PASSWORD: ci-only-not-a-secret
+          OPSC_EXPORTER_POSTGRES_URI: postgres:5432/opscore
+          OPSC_EXPORTER_POSTGRES_USER: exporter
+          OPSC_EXPORTER_POSTGRES_PASSWORD: ci-only-not-a-secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install runtime dependencies
+        run: |
+          set -euo pipefail
+          cd backend
+          npm ci --omit=dev --no-audit --no-fund || npm install --omit=dev --no-audit --no-fund
+
+      - name: Prepare scrape credentials
+        run: |
+          set -euo pipefail
+          mkdir -p observability/secrets
+          printf 'ci-collector-token\n' > observability/secrets/collector-token
+          printf 'ci-metrics-token\n' > observability/secrets/metrics-token
+
+      - name: Start the observability stack and the disposable runtime
+        run: |
+          set -euo pipefail
+          docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml \
+            up -d collector prometheus alertmanager grafana loki promtail node-exporter blackbox-exporter backend
+
+      - name: Wait for the runtime health endpoint
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/api/health >/dev/null 2>&1; then echo "runtime healthy after $attempt attempt(s)"; exit 0; fi
+            sleep 2
+          done
+          echo "runtime did not become healthy" >&2
+          docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml logs backend | tail -n 80
+          exit 1
+
+      - name: Execute the baseline load profile and capture resource evidence
+        env:
+          OPSC_LOADTEST_TARGET: http://127.0.0.1:8080
+          OPSC_PROMETHEUS_URL: http://127.0.0.1:9090
+          OPSC_LOADTEST_DURATION: 90s
+          OPSC_LOADTEST_RATE: '20'
+          OPSC_EVIDENCE_DIR: observability/evidence
+        run: node observability/ci/run-load-evidence.js
+
+      - name: Upload load and resource evidence
+        if: always()
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        with:
+          name: observability-load-evidence
+          path: observability/evidence/
+          if-no-files-found: warn
+
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml logs --tail 120
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml down -v
+
+  chaos-recovery:
+    name: chaos-and-recovery-evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+          OPSC_OBSERVABILITY_ENV: ci
+          OPSC_PUBLIC_BASE_URL: https://opscore.example.invalid
+          OPSC_COLLECTOR_HMAC_KEY: ci-only-not-a-secret
+          OPSC_COLLECTOR_METRICS_TOKEN: ci-metrics-token
+          ALERT_CRITICAL_WEBHOOK_URL: https://alerts.example.invalid/critical
+          ALERT_WARNING_WEBHOOK_URL: https://alerts.example.invalid/warning
+          GF_SECURITY_ADMIN_PASSWORD: ci-admin-password
+          OPSC_GRAFANA_POSTGRES_HOST: postgres
+          OPSC_GRAFANA_POSTGRES_DB: opscore
+          OPSC_GRAFANA_POSTGRES_USER: grafana
+          OPSC_GRAFANA_POSTGRES_PASSWORD: ci-only-not-a-secret
+          OPSC_EXPORTER_POSTGRES_URI: postgres:5432/opscore
+          OPSC_EXPORTER_POSTGRES_USER: exporter
+          OPSC_EXPORTER_POSTGRES_PASSWORD: ci-only-not-a-secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Prepare scrape credentials
+        run: |
+          set -euo pipefail
+          mkdir -p observability/secrets
+          printf 'ci-collector-token\n' > observability/secrets/collector-token
+          printf 'ci-metrics-token\n' > observability/secrets/metrics-token
+
+      - name: Start the metrics stack
+        run: |
+          set -euo pipefail
+          docker compose -f observability/docker-compose.observability.yml up -d collector prometheus alertmanager
+
+      - name: Wait for Prometheus and Alertmanager
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:9090/-/ready >/dev/null 2>&1 && curl -fsS http://127.0.0.1:9093/-/ready >/dev/null 2>&1; then exit 0; fi
+            sleep 3
+          done
+          echo "metrics stack did not become ready" >&2
+          exit 1
+
+      - name: Run the collector outage scenario
+        env:
+          OPSC_PROMETHEUS_URL: http://127.0.0.1:9090
+          OPSC_ALERTMANAGER_URL: http://127.0.0.1:9093
+          OPSC_OBSERVABILITY_COMPOSE: observability/docker-compose.observability.yml
+        run: |
+          set -euo pipefail
+          mkdir -p observability/evidence
+          node observability/chaos/run.js collector-outage | tee observability/evidence/chaos-collector-outage.json
+
+      - name: Upload chaos evidence
+        if: always()
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        with:
+          name: observability-chaos-evidence
+          path: observability/evidence/
+          if-no-files-found: warn
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f observability/docker-compose.observability.yml down -v
+
+  grafana-render:
+    name: grafana-dashboard-render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+          OPSC_OBSERVABILITY_ENV: ci
+          OPSC_PUBLIC_BASE_URL: https://opscore.example.invalid
+          OPSC_COLLECTOR_HMAC_KEY: ci-only-not-a-secret
+          OPSC_COLLECTOR_METRICS_TOKEN: ci-metrics-token
+          ALERT_CRITICAL_WEBHOOK_URL: https://alerts.example.invalid/critical
+          ALERT_WARNING_WEBHOOK_URL: https://alerts.example.invalid/warning
+          GF_SECURITY_ADMIN_PASSWORD: ci-admin-password
+          OPSC_GRAFANA_POSTGRES_HOST: postgres
+          OPSC_GRAFANA_POSTGRES_DB: opscore
+          OPSC_GRAFANA_POSTGRES_USER: grafana
+          OPSC_GRAFANA_POSTGRES_PASSWORD: ci-only-not-a-secret
+          OPSC_EXPORTER_POSTGRES_URI: postgres:5432/opscore
+          OPSC_EXPORTER_POSTGRES_USER: exporter
+          OPSC_EXPORTER_POSTGRES_PASSWORD: ci-only-not-a-secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Prepare scrape credentials
+        run: |
+          set -euo pipefail
+          mkdir -p observability/secrets
+          printf 'ci-collector-token\n' > observability/secrets/collector-token
+          printf 'ci-metrics-token\n' > observability/secrets/metrics-token
+
+      - name: Start Prometheus, Loki and Grafana
+        run: |
+          set -euo pipefail
+          docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml \
+            up -d collector alertmanager prometheus loki grafana
+
+      - name: Render every provisioned dashboard
+        env:
+          OPSC_GRAFANA_URL: http://127.0.0.1:3000
+          OPSC_GRAFANA_USER: admin
+          OPSC_GRAFANA_PASSWORD: ci-admin-password
+          OPSC_EVIDENCE_DIR: observability/evidence
+          OPSC_REQUIRED_DASHBOARD_UIDS: opscore-ops-runtime,opscore-security-business
+        run: node observability/ci/verify-grafana-render.js
+
+      - name: Upload dashboard renders
+        if: always()
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        with:
+          name: observability-dashboard-renders
+          path: observability/evidence/
+          if-no-files-found: warn
+
+      - name: Grafana logs on failure
+        if: failure()
+        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml logs --tail 120 grafana
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml down -v
