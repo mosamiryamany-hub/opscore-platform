@@ -21,7 +21,7 @@ The section is **fully closed**: all 12 items are CLOSED, with zero PARTIAL and 
 | ID | Status | Verified evidence and remaining limit |
 |---:|---|---|
 | 1 | CLOSED | Current code baseline is `594dd2a9db86372a9eb19324eedfe575e0224746`. Complete Git refs enumeration verified 199 branches, 195 unique head SHAs, four exact duplicate-head groups, and all 14 tags. All tag targets resolve to ancestors of main. Duplicate branch/tag groups and their exact dispositions are recorded below; no deletion was needed or performed. |
-| 2 | CLOSED | The current open PRs are #667 (deep mobile experience/invitation signup) and #686 (this ledger refresh). #679 (lockfile guard), #682 (buyer branding), and #685 (current-main PostgreSQL 18/Docker acceptance) are merged. #658/#683 were closed as superseded by #685; #678/#681/#684 were closed as stale-base attempts. Earlier duplicate drafts #656/#657/#666/#677/#680 were also closed without merge. |
+| 2 | CLOSED | At the audit snapshot, open PRs were #667 (deep mobile experience/invitation signup) and #686 (this ledger refresh); #686 was subsequently merged on 2026-12-05. #679 (lockfile guard), #682 (buyer branding), and #685 (current-main PostgreSQL 18/Docker acceptance) are merged. #658/#683 were closed as superseded by #685; #678/#681/#684 were closed as stale-base attempts. Earlier duplicate drafts #656/#657/#666/#677/#680 were also closed without merge. |
 | 3 | CLOSED | PR #577 merged as `ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98`, confirmed as an ancestor of main. It supersedes the competing #575/#558 intent by publishing `OPSC_TENANT_CONTEXT_HMAC_KEY` as Vercel sensitive. This does not prove live key rotation. |
 | 4 | CLOSED | PR #497 is closed without merge. A current-main path comparison shows 102/105 changed paths present; the three absent paths are two historical status documents and one replaced SSL test (the current `postgres-ssl-policy.test.js` exists). Main's encrypted backup script/tests, Compose and migration runner are more hardened than the old PR branch. Buyer branding was added to the existing public health response by merged #682. External off-host backup qualification remains a separate item. |
 | 5 | CLOSED | PR #556 merged as `51f049a31f739572fe7a6a44fefc79e4b7f2ec7c`, confirmed as an ancestor of main. Its patch includes the DLQ replay/health modules, signed-session authorization, transactional audit, stable idempotency and focused regression tests. |
@@ -53,8 +53,8 @@ The `commercial-licensed` tag label requires legal review: the current license i
 
 ## Current open PR set
 
-- #667 — deep mobile experience and invitation signup; unique draft, not merged.
-- #686 — this current-main evidence-ledger refresh; required checks were re-run after the final ledger changes.
+- #667 — deep mobile experience and invitation signup; the sole currently open PR, still Draft and outside Section 1.
+- #686 — this ledger refresh; merged on 2026-12-05 as `25f3a40529fcd22d2b7178a71c9256d4c50c4776` after required checks passed.
 
 ## Explicitly not done
 
