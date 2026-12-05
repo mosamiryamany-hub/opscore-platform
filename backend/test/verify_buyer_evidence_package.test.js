@@ -25,7 +25,7 @@ test('item241: independent verifier PASSes a freshly built package and fails on 
   assert.equal(ok.status, 0, ok.stderr + ok.stdout);
   const result = JSON.parse(ok.stdout);
   assert.equal(result.status, 'PASS');
-  assert.equal(result.hmacVerified, true);
+  assert.equal(result.signatureVerified, true);
 
   // Tamper one file
   const files = fs.readdirSync(out).filter((f) => f !== 'MANIFEST.json');

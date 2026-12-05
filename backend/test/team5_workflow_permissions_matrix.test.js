@@ -3,46 +3,70 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-
+const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const WF = path.join(ROOT, '.github', 'workflows');
-
-function allWorkflows() {
-  return fs.readdirSync(WF).filter((n) => n.endsWith('.yml') || n.endsWith('.yaml')).sort();
+const ALLOWED_WRITES = new Map([
+  ['codeql.yml:security-events', 'CodeQL SARIF upload requires security-events: write'],
+  ['mobile-native-ux-dependency-resolution.yml:contents', 'workflow commits its generated dependency-resolution result'],
+  ['mobile-sdk58-resolution.yml:contents', 'workflow commits its generated SDK resolution result'],
+  ['vercel-deploy.yml:id-token', 'Vercel OIDC identity exchange requires id-token: write'],
+  ['opscore-secure-release.yml:id-token', 'secure release OIDC identity exchange requires id-token: write'],
+  ['opscore-final-deployment-binding.yml:id-token', 'deployment identity binding requires id-token: write'],
+  ['team5-live-platform-evidence.yml:actions', 'workflow uploads and downloads its retained buyer evidence artifact']
+]);
+function parseYaml(file) {
+  const ruby = "require 'yaml'; require 'json'; d=YAML.safe_load(File.read(ARGV[0]), aliases: true); abort('workflow root must be a mapping') unless d.is_a?(Hash); puts JSON.generate({'workflow'=>d['permissions'], 'jobs'=>d.fetch('jobs', {})})";
+  const r = spawnSync('ruby', ['-e', ruby, file], { encoding: 'utf8' });
+  assert.equal(r.status, 0, 'YAML parse failed for ' + file + ': ' + r.stderr);
+  return JSON.parse(r.stdout);
 }
-
-function load(name) {
-  return fs.readFileSync(path.join(WF, name), 'utf8');
+function permissionMap(value, label) {
+  if (value === 'read-all') return { __all: 'read' };
+  assert.ok(value && typeof value === 'object' && !Array.isArray(value), label + ': explicit permission mapping required');
+  for (const [scope, level] of Object.entries(value)) {
+    assert.match(scope, /^[a-z-]+$/, label + ': invalid permission scope');
+    assert.ok(['read', 'write', 'none'].includes(level), label + ': invalid permission level for ' + scope);
+  }
+  return value;
 }
-
-test('item216 full matrix: every workflow avoids permissions: write-all', () => {
+function allWorkflows() { return fs.readdirSync(WF).filter(n => n.endsWith('.yml') || n.endsWith('.yaml')).sort(); }
+test('item216 semantic matrix parses every workflow and resolves job-level permission inheritance', () => {
   const names = allWorkflows();
-  assert.ok(names.length >= 10, `expected many workflows, got ${names.length}`);
+  assert.ok(names.length >= 40, 'expected full workflow inventory, got ' + names.length);
   for (const name of names) {
-    const body = load(name);
-    assert.doesNotMatch(body, /permissions:\s*write-all/, name);
+    const parsed = parseYaml(path.join(WF, name));
+    const workflow = permissionMap(parsed.workflow, name + ': workflow');
+    assert.notEqual(parsed.workflow, 'write-all', name + ': workflow write-all forbidden');
+    for (const [jobName, job] of Object.entries(parsed.jobs || {})) {
+      const effective = job && Object.prototype.hasOwnProperty.call(job, 'permissions') ? job.permissions : workflow;
+      assert.notEqual(effective, 'write-all', name + '/' + jobName + ': effective write-all forbidden');
+      const map = permissionMap(effective, name + '/' + jobName + ': effective');
+      for (const [scope, level] of Object.entries(map)) {
+        if (level === 'write') {
+          const reason = ALLOWED_WRITES.get(name + ':' + scope);
+          assert.ok(reason, name + '/' + jobName + ': unjustified write grant ' + scope + ':write');
+        }
+      }
+    }
   }
 });
-
-test('item216 full matrix: no workflow grants contents+actions+packages write together at top level', () => {
-  for (const name of allWorkflows()) {
-    const body = load(name);
-    assert.doesNotMatch(
-      body,
-      /(?<!#.*)permissions:\s*\n\s*contents:\s*write\s*\n\s*actions:\s*write\s*\n\s*packages:\s*write/,
-      name
-    );
-  }
+test('item216 inheritance semantics: job without permissions inherits workflow map; job map replaces it', () => {
+  const fixture = ['name: fixture','permissions:','  contents: read','  actions: read','jobs:','  inherited:','    runs-on: ubuntu-latest','  override:','    runs-on: ubuntu-latest','    permissions:','      contents: none','      checks: write'].join('\n');
+  const ruby = "require 'yaml'; require 'json'; d=YAML.safe_load(STDIN.read, aliases: true); w=d['permissions']; puts JSON.generate(d['jobs'].transform_values { |j| j.key?('permissions') ? j['permissions'] : w })";
+  const r = spawnSync('ruby', ['-e', ruby], { input: fixture, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const effective = JSON.parse(r.stdout);
+  assert.deepEqual(effective.inherited, { contents: 'read', actions: 'read' });
+  assert.deepEqual(effective.override, { contents: 'none', checks: 'write' });
 });
-
-test('item217: production-neon / admin-cleanup pinned on mutation workflows when present', () => {
-  const protect = load('protect-production-neon-branch.yml');
+test('item217: production mutation workflows pin their protected GitHub environments', () => {
+  const protect = fs.readFileSync(path.join(WF, 'protect-production-neon-branch.yml'), 'utf8');
+  const del = fs.readFileSync(path.join(WF, 'ops-delete-named-neon-branches.yml'), 'utf8');
   assert.match(protect, /environment:\s*production-neon/);
-  const del = load('ops-delete-named-neon-branches.yml');
   assert.match(del, /environment:\s*admin-cleanup/);
 });
-
-test('item214: apply-preview-migrations must not use production-neon environment', () => {
-  const apply = load('apply-preview-migrations.yml');
+test('item214: preview migration workflow cannot use production-neon environment', () => {
+  const apply = fs.readFileSync(path.join(WF, 'apply-preview-migrations.yml'), 'utf8');
   assert.doesNotMatch(apply, /environment:\s*production-neon/);
 });

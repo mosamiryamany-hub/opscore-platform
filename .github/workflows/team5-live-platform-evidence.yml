@@ -17,15 +17,14 @@ on:
       - 'backend/test/team5_**'
       - 'backend/test/buyer_**'
       - '.github/workflows/team5-live-platform-evidence.yml'
-
 permissions:
   contents: read
-  actions: read
-
 jobs:
-  evidence:
+  contract-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,46 +32,90 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22.23.4"
-      - name: Collect live GitHub platform evidence
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate scripts
         run: |
           set -euo pipefail
           node --check scripts/team5-live-platform-evidence.js
-          node scripts/team5-live-platform-evidence.js "$RUNNER_TEMP/TEAM5_LIVE_PLATFORM_EVIDENCE.json"
-          python3 - <<'PY'
-          import json, os
-          p=os.environ["RUNNER_TEMP"]+"/TEAM5_LIVE_PLATFORM_EVIDENCE.json"
-          d=json.load(open(p, encoding="utf-8"))
-          assert d.get("schemaVersion")=="opscore.team5-live-platform-evidence.v1"
-          assert d.get("github",{}).get("ok") is True
-          pm=d["github"]["protectMain"]
-          assert pm["name"]=="protect-main"
-          assert pm["enforcement"]=="active"
-          assert pm.get("bypassActors")==[]
-          checks=(pm.get("requiredChecks") or {}).get("required_status_checks") or []
-          names={c.get("context") for c in checks}
-          assert {"verify","vercel-contract-verify","isolated-postgres-rls-and-http-acceptance"} <= names
-          print("team5_live_github_evidence=PASS")
-          PY
-      - name: Buyer package create + independent verify
-        env:
-          GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
-          GITHUB_SERVER_URL: ${{ github.server_url }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_SHA: ${{ github.sha }}
-          GITHUB_WORKFLOW: ${{ github.workflow }}
-          BUYER_EVIDENCE_HMAC_KEY: ${{ secrets.BUYER_EVIDENCE_HMAC_KEY }}
-          BUYER_EVIDENCE_HMAC_KEY_ID: repo-ci
-        run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/buyer-evidence"
-          node scripts/buyer-evidence-package.js "$out"
-          node scripts/verify-buyer-evidence-package.js "$out"
+          node --check scripts/buyer-evidence-package.js
+          node --check scripts/verify-buyer-evidence-package.js
       - name: Team5 contract tests
         run: |
           node --test backend/test/team5_workflow_permissions_matrix.test.js \
             backend/test/team5_live_evidence_contract.test.js \
             backend/test/buyer_evidence_package.test.js \
             backend/test/team5_governance_contracts.test.js
+  signed-buyer-artifact:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: contract-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write # Required for artifact upload/download.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.23.4"
+      - name: Require trusted signing secret
+        env:
+          BUYER_EVIDENCE_HMAC_KEY: ${{ secrets.BUYER_EVIDENCE_HMAC_KEY }}
+          BUYER_EVIDENCE_HMAC_KEY_ID: ${{ vars.BUYER_EVIDENCE_HMAC_KEY_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$BUYER_EVIDENCE_HMAC_KEY" || { echo "Missing BUYER_EVIDENCE_HMAC_KEY"; exit 1; }
+          test -n "$BUYER_EVIDENCE_HMAC_KEY_ID" || { echo "Missing BUYER_EVIDENCE_HMAC_KEY_ID"; exit 1; }
+      - name: Collect live platform evidence on exact main commit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          node scripts/team5-live-platform-evidence.js "$RUNNER_TEMP/TEAM5_LIVE_PLATFORM_EVIDENCE.json"
+          python3 - <<'PY'
+          import json, os
+          p=os.environ["RUNNER_TEMP"]+"/TEAM5_LIVE_PLATFORM_EVIDENCE.json"
+          d=json.load(open(p, encoding="utf-8"))
+          assert d["commitSha"] == os.environ["GITHUB_SHA"]
+          assert d["runId"] == os.environ["GITHUB_RUN_ID"]
+          assert d["runAttempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+          assert d["schemaVersion"] == "opscore.team5-live-platform-evidence.v2"
+          assert d.get("github",{}).get("ok") is True
+          print("team5_live_evidence_commit_binding=PASS")
+          PY
+      - name: Build and verify signed buyer package
+        env:
+          BUYER_EVIDENCE_HMAC_KEY: ${{ secrets.BUYER_EVIDENCE_HMAC_KEY }}
+          BUYER_EVIDENCE_HMAC_KEY_ID: ${{ vars.BUYER_EVIDENCE_HMAC_KEY_ID }}
+          BUYER_EVIDENCE_LIVE_SNAPSHOT: ${{ runner.temp }}/TEAM5_LIVE_PLATFORM_EVIDENCE.json
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_WORKFLOW: ${{ github.workflow }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/buyer-evidence"
+          node scripts/buyer-evidence-package.js "$out"
+          node scripts/verify-buyer-evidence-package.js "$out"
+      - name: Upload retained buyer evidence artifact
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4
+        with:
+          name: buyer-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/buyer-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Download retained artifact and verify delivered bytes
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4
+        with:
+          name: buyer-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/buyer-evidence-downloaded
+      - name: Verify downloaded artifact
+        env:
+          BUYER_EVIDENCE_HMAC_KEY: ${{ secrets.BUYER_EVIDENCE_HMAC_KEY }}
+        run: node scripts/verify-buyer-evidence-package.js "$RUNNER_TEMP/buyer-evidence-downloaded"

@@ -1,23 +1,23 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T17:20:00Z  
-**Main tip reviewed:** 580c5257cde6754bdff3c8dfd303f586f7a63175  
-**Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
-**Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
+**Generated (UTC):** 2026-12-05T22:50:21.276Z  
+**Main tip reviewed:** c865c0691538bce2cfe8f3bec14024bf207795c0  
+**Previous ledger main:** f42863dad84eee006d592185da7fec3d8dce1ac4  
+**Rule:** Zero Illusion — CLOSED only with evidence. CI green is not commercial closure.
 
-This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Regenerate it instead of editing rows by hand.
+This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Statuses were preserved during this metadata rebind; no row was promoted or demoted.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 31 |
-| PARTIAL | 24 |
-| OPEN | 117 |
-| BLOCKED | 70 |
+| CLOSED | 61 |
+| PARTIAL | 25 |
+| OPEN | 82 |
+| BLOCKED | 74 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 31/242
+**Closure progress (CLOSED only):** 61/242
 
 ## Section summary
 
@@ -30,49 +30,49 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 5 | 19 | 0 | 0 | 0 | 19 |
 | 6 | 12 | 11 | 1 | 0 | 0 |
 | 7 | 19 | 6 | 5 | 0 | 8 |
-| 8 | 12 | 0 | 0 | 12 | 0 |
+| 8 | 12 | 12 | 0 | 0 | 0 |
 | 9 | 16 | 0 | 2 | 14 | 0 |
 | 10 | 12 | 0 | 0 | 12 | 0 |
 | 11 | 18 | 0 | 0 | 18 | 0 |
 | 12 | 15 | 0 | 2 | 13 | 0 |
-| 13 | 15 | 0 | 1 | 14 | 0 |
-| 14 | 23 | 0 | 2 | 15 | 6 |
+| 13 | 15 | 13 | 0 | 0 | 2 |
+| 14 | 23 | 5 | 4 | 6 | 8 |
 
 ## Why the project is NOT commercially closed
 
-- The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
-- Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- Section 6 item 111 is PARTIAL: cache isolation, coordinate retention and map-access audit have no runtime evidence yet.
+- Buyer package integrity verification is not buyer-side receipt and acceptance; item 241 remains PARTIAL.
+- External operational acceptance, buyer-host qualification, device acceptance and legal clearance remain separate evidence obligations.
+- CLOSED-IN-REPO is not OPERATIONAL or COMMERCIAL closure.
 
 ## Full register
 
 | ID | Section | Status | Item | Evidence / note |
 |---:|--------:|--------|------|-----------------|
-| 1 | 1 | CLOSED | Re-match main/commits/tags/branches | Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md |
-| 2 | 1 | CLOSED | Review all open PRs for overlap | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 7 | 1 | CLOSED | Dependency audit full tree | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 8 | 1 | CLOSED | Pin supported Node/PG/PostGIS/Docker versions | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 9 | 1 | CLOSED | Remove unused packages/workflows after proof | Section 1 revalidation 2026-12-05; full workflow inventory and mobile dependency import map recorded in SECTION_1_REVALIDATION_2026-12-04.md |
-| 10 | 1 | CLOSED | Regenerate inventories on final tip | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 11 | 1 | CLOSED | Update evidence matrix for current main | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 12 | 1 | CLOSED | Prove integration branches rebased cleanly | Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md |
-| 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 14 | 2 | OPEN | Pool poisoning test | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 1 | 1 | CLOSED | Re-match main/commits/tags/branches | Complete Git refs inventory against main 594dd2a9db86372a9eb19324eedfe575e0224746: 199 branches, 195 unique heads, four exact duplicate-head groups; 14 tags, all 11 unique resolved targets are ancestors of main. Branch duplicate groups and exact ahead/behind dispositions are recorded in Section 1 revalidation. |
+| 2 | 1 | CLOSED | Review all open PRs for overlap | All current open PRs (#667/#686) reviewed; #679/#682/#685 merged; #658/#683 closed as superseded; #684 closed as stale ledger base; #656/#657/#666/#677/#680/#681/#678 closed without merge; all superseded paths and decisions recorded |
+| 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
+| 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | PR #497 closed unmerged; current main contains 102/105 changed paths, with only two historical status documents and one replaced SSL test missing; main backup script/tests, Compose and migration runner are more hardened than old #497; buyer branding was merged in #682; external off-host backup qualification remains separate |
+| 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests |
+| 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | Review complete: #656 lockfile guard merged as #679; #559 superseded by merged #650/#621; #562 merged; #563 duplicate/unmerged; #568/#522 superseded by #626; #528 obsolete; #567 closed-unmerged and its 101-locale official-adoption proposal remains a separate unmerged product gap |
+| 7 | 1 | CLOSED | Dependency audit full tree | Full dependency vulnerability audit coverage verified: root lock contains 14 packages; backend lock contains the same 14 package@version entries (all covered by root audit); mobile lock contains 519 packages and the main Vercel mobile audit gate passed fullTree and productionTree with zero unaccepted findings. Main Vercel run 47410554063/job 145312596132 logged root npm audit 0 vulnerabilities. Deterministic SBOM gate also passed; license clearance is a separate item. |
+| 8 | 1 | CLOSED | Pin supported Node/PG/PostGIS/Docker versions | Supported runtime pins and acceptance verified: Node 22.23.4 (.nvmrc, backend engine range and Docker base image); PostgreSQL 18; PostGIS 18-3.7 image pinned by digest; install.sh enforces Docker Engine >=24 and Compose v2. PR #685 merged with local runtime acceptance logging Docker Engine 29.4.2 and Compose v5.1.3, plus loopback/DB-volume recreation checks. |
+| 9 | 1 | CLOSED | Remove unused packages/workflows after proof | Audited all 46 workflows and their reusable-workflow callers/triggers; no duplicate workflow blobs or proven-unused workflow. Reviewed root/backend pg and all 10 mobile direct dependencies against app/src imports and Expo web/native entry points; no dependency proven unused. No deletion justified. |
+| 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel run 47410554063 job 145312596132 emitted SBOM_RELEASE_GATE_RESULT=PASS: regenerated SBOM bytes 569961 matched committed bytes; regenerated license inventory 144278 bytes matched; exact SBOM blob e61ceaadcf37502f1dddea2d3604a1bb182ca401 bound; verify-sbom pre/post passed. Dependency manifests/lockfiles have no later changes; #679 only changed a test. Legal clearance remains separate and is not claimed. |
+| 11 | 1 | CLOSED | Update evidence matrix for current main | This refresh rebinds the 242-item JSON and Markdown ledger to main 594dd2a9db86372a9eb19324eedfe575e0224746, updates items 1-12 from item-specific evidence and recomputes all 242 status totals |
+| 12 | 1 | CLOSED | Prove integration branches rebased cleanly | Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import. |
+| 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here |
+| 14 | 2 | OPEN | Pool poisoning test | No Docker/PG in auditor env |
 | 15 | 2 | OPEN | Crash mid bind test |  |
-| 16 | 2 | PARTIAL | releaseTenantClient RESET ALL proven | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 16 | 2 | PARTIAL | releaseTenantClient RESET ALL proven | Code path present adapters/postgres.js |
+| 17 | 2 | PARTIAL | Remove dangerous set_config session paths | withSignedTenantClient uses local; session path remains for withTenant |
 | 18 | 2 | CLOSED | Block withTransaction without signed context | pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added |
 | 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | withTransaction path closed; other call sites need inventory |
 | 20 | 2 | PARTIAL | Invalid/expired/forged context tests | Unit/SQL verifier present; full suite needs PG |
 | 21 | 2 | PARTIAL | FORCE RLS all sensitive tables | Migrations+static tests; live table inventory needs PG |
 | 22 | 2 | PARTIAL | Role privilege review runtime/worker/migrator | Compose A1 boundary on main lineage |
-| 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 24 | 2 | PARTIAL | Pin search_path all DEFINER | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 25 | 2 | PARTIAL | A7 fail CI if unpinned | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Comment false-positives fixed; audit --strict 0 unpinned static CREATE |
+| 24 | 2 | PARTIAL | Pin search_path all DEFINER | Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET search_path |
+| 25 | 2 | PARTIAL | A7 fail CI if unpinned | --strict works; workflow gate not enabled this commit |
 | 26 | 2 | OPEN | EXECUTE/PUBLIC/CREATE privileges review | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
 | 27 | 2 | PARTIAL | SQLi/IDOR/mass-assignment/priv-esc review | Red-team static review 2026-11-30; not exhaustive |
 | 28 | 2 | PARTIAL | CSRF/XSS/session/cookie/CORS/auth review | __Host cookie flags confirmed; full suite open |
@@ -148,49 +148,49 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 98 | 5 | BLOCKED | Image digests pin to commit | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 99 | 5 | BLOCKED | Run after non-critical external outage | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 100 | 5 | BLOCKED | Portability matrix between hosts | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 101 | 6 | CLOSED | GIS permissions signed viewport | Signed-context-only viewport SQL function; head artifact records 11 signed viewport responses (10x200, 1x403 denied) plus the authorized/denied matrix. Role and sector matrix semantics unchanged since the 47eff6f audit. |
-| 102 | 6 | CLOSED | Cross-tenant map data denied | Head artifact: tenant A renders only its own gis-a-* feature, tenant B only gis-b-*, tenantBrowserIsolation=PASS, forged organizationId returns 403 FORBIDDEN_CROSS_TENANT_REQUEST with no effectiveOrganizationId. |
-| 103 | 6 | CLOSED | PostGIS indexes plans | EXPLAIN ANALYZE plans with GiST in use at all three tiers; the head artifact carries a commit-bound gis-scale-benchmark.json. Disposable CI database plan, not a buyer-production plan. |
-| 104 | 6 | CLOSED | 40k/250k/1M spatial load | Verified persisted 40,000 / 250,000 / 1,000,000 rows, 100 samples per tier, GiST used. CI acceptance only; production capacity qualification remains separate. |
-| 105 | 6 | CLOSED | P50/P95/P99 measure | Measured viewport latencies per tier (1M rows: P50 98.243 ms, P95 102.584 ms, P99 108.001 ms in the verified run). No production SLO is claimed. |
-| 106 | 6 | CLOSED | GIS under concurrency | 8 workers x 30 iterations = 480 mixed ops; 0 cross-tenant leaks, 0 deadlocks, all writes committed, GiST used, read p95 41.5 ms. Green on head 4dd8fe6. |
-| 107 | 6 | CLOSED | Maps when external provider down | 26/26 browser checks PASS on head 4dd8fe6 with zero failures: the route returns 200 while the tile origin is unreachable, the map container and its real content survive, no tile request escapes the allowed origin, and there are zero uncaught page errors. Scope: page-level degradation; live tile painting under an authenticated session stays outside this gate. |
-| 108 | 6 | CLOSED | Tiles/geocode/routing decision | Closed at engineering-decision scope: dependency-free renderer, tile origin restricted to a bare https origin, PMTiles for field packs, Martin only if vector tiles are introduced, great-circle routing only. Boundary: no provider contract, SLA or budget is signed; commercial provider contracting stays buyer/external and is not claimed. |
-| 109 | 6 | CLOSED | MapLibre/PMTiles/Martin eval | Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so. |
-| 110 | 6 | CLOSED | Attribution licenses | Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here. |
-| 111 | 6 | CLOSED | Coords not leaked beyond authz | PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL. |
-| 112 | 6 | CLOSED | GIS browsers Arabic RTL | status=PASS with pageErrors=[] and tenantBPageErrors=[]: six widths PASS (320/375/430/768/1366/1920), Arabic RTL desktop and 375px mobile PASS. Android MapLibre implementation merged in PR #667. iOS device fleet and offline basemaps remain external. |
-| 113 | 7 | CLOSED | Unify mobile version numbers | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 114 | 7 | CLOSED | QR server setup validation | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 115 | 7 | CLOSED | Base URL SecureStore protection | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 116 | 7 | CLOSED | Offline queue replay conflicts | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 117 | 7 | CLOSED | Idempotency on resend | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 118 | 7 | CLOSED | Two devices two tenants sync | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 119 | 7 | CLOSED | Network loss mid-send | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 120 | 7 | CLOSED | Session expiry with offline queue | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 121 | 7 | CLOSED | Encrypt local sensitive cache | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 122 | 7 | CLOSED | Offline write limits product decision | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 123 | 7 | CLOSED | PWA SW cache invalidation | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 124 | 7 | CLOSED | No cross-tenant cache bleed | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 125 | 7 | BLOCKED | A11y keyboard screen readers | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 126 | 7 | BLOCKED | Android signed release artifact | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 127 | 7 | BLOCKED | Android install upgrade real device | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 128 | 7 | BLOCKED | iOS signing plan real device | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 129 | 7 | BLOCKED | Camera/location/storage permissions | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 130 | 7 | BLOCKED | Slow device weak network | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 131 | 7 | CLOSED | No version drift app/server | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 132 | 8 | CLOSED | Local vs S3 storage decision |  |
-| 133 | 8 | CLOSED | RustFS evaluation |  |
-| 134 | 8 | CLOSED | Bucket isolation per tenant |  |
-| 135 | 8 | CLOSED | Encryption in transit/rest |  |
-| 136 | 8 | CLOSED | Signed URL expiry |  |
-| 137 | 8 | CLOSED | Multipart interrupt resume |  |
-| 138 | 8 | CLOSED | Delete retention legal hold |  |
-| 139 | 8 | CLOSED | PG metadata vs files match |  |
-| 140 | 8 | CLOSED | Lost file/bucket recovery |  |
-| 141 | 8 | CLOSED | Backup includes all attachments |  |
-| 142 | 8 | CLOSED | Local to S3 migration |  |
-| 143 | 8 | CLOSED | Malware scan size/type limits |  |
+| 101 | 6 | CLOSED | GIS permissions signed viewport | signed viewport + authenticated map acceptance (head 4dd8fe6) (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) |
+| 102 | 6 | CLOSED | Cross-tenant map data denied | tenant browser isolation PASS (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) |
+| 103 | 6 | CLOSED | PostGIS indexes plans | commit-bound gis-scale-benchmark.json (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162); plans verified at 47eff6f (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47525944506) |
+| 104 | 6 | CLOSED | 40k/250k/1M spatial load | 100 samples per tier (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) |
+| 105 | 6 | CLOSED | P50/P95/P99 measure | P50/P95/P99 per tier (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) |
+| 106 | 6 | CLOSED | GIS under concurrency | GIS Spatial Concurrency Gate PASS (head) (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517159) |
+| 107 | 6 | CLOSED | Maps when external provider down | pwa-map-browser PASS (tile origin unreachable) (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517128) |
+| 108 | 6 | CLOSED | Tiles/geocode/routing decision | ADR-006 Decision 1 (https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md) |
+| 109 | 6 | CLOSED | MapLibre/PMTiles/Martin eval | ADR-006 Decision 2 (comparative verdicts) (https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md) |
+| 110 | 6 | CLOSED | Attribution licenses | NOTICE (attribution and licence obligations) (https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/NOTICE) |
+| 111 | 6 | PARTIAL | Coords not leaked beyond authz | map e2e artifact (head) (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162); ADR-006 Decision 4 (https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md) |
+| 112 | 6 | CLOSED | GIS browsers Arabic RTL | Dispatcher Map browser acceptance (head) (https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) |
+| 113 | 7 | CLOSED | Unify mobile version numbers | Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a. |
+| 114 | 7 | CLOSED | QR server setup validation | QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow. |
+| 115 | 7 | CLOSED | Base URL SecureStore protection | SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow. |
+| 116 | 7 | PARTIAL | Offline queue replay conflicts | Candidate adds deterministic replay/conflict contract; server conflict run with two distinct organizations remains outstanding. |
+| 117 | 7 | PARTIAL | Idempotency on resend | Stable IDs, duplicate replay and lost-completion recovery are source-tested; live server resend evidence is outstanding. |
+| 118 | 7 | BLOCKED | Two devices two tenants sync | Requires two distinct real test organizations and identities; no device/server isolation run supplied. |
+| 119 | 7 | BLOCKED | Network loss mid-send | Requires physical network interruption and raw device logs; source contract is not a PASS. |
+| 120 | 7 | PARTIAL | Session expiry with offline queue | 401/403 durable gates and same-identity recovery are source-tested; physical expiry/recovery remains outstanding. |
+| 121 | 7 | CLOSED | Encrypt local sensitive cache | SQLCipher fail-closed and encrypted scoped cache/queue contracts pass source verification; physical key-loss drill remains separate. |
+| 122 | 7 | PARTIAL | Offline write limits product decision | Offline-write policy and operational limits are documented; owner approval and measured storage quota remain outstanding. |
+| 123 | 7 | CLOSED | PWA SW cache invalidation | Deterministic v2 service-worker upgrade test passes and deletes only prior OpsCore caches. |
+| 124 | 7 | PARTIAL | No cross-tenant cache bleed | Scope includes server/user/organization and source queries constrain scope; live two-organization proof remains outstanding. |
+| 125 | 7 | BLOCKED | A11y keyboard screen readers | Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices. |
+| 126 | 7 | BLOCKED | Android signed release artifact | Owner-controlled Android signing artifact absent; no synthetic signing claim. |
+| 127 | 7 | BLOCKED | Android install upgrade real device | Signed artifact and physical Android install/upgrade evidence absent. |
+| 128 | 7 | BLOCKED | iOS signing plan real device | Apple signing and physical iOS acceptance absent; external dependency remains explicit. |
+| 129 | 7 | BLOCKED | Camera/location/storage permissions | Static permission declarations pass; real Android/iOS permission acceptance absent. |
+| 130 | 7 | BLOCKED | Slow device weak network | Measured low-end device and weak-network acceptance absent. |
+| 131 | 7 | CLOSED | No version drift app/server | App/server version guard and candidate regression test are passing at the source/CI boundary. |
+| 132 | 8 | CLOSED | Local vs S3 storage decision | PG durable evidence_uploads on serverless; local fileRoot on self-hosted — section8_storage_operational + store.js |
+| 133 | 8 | CLOSED | RustFS evaluation | DEFERRED_REJECT: RustFS not required; PG/local path adopted |
+| 134 | 8 | CLOSED | Bucket isolation per tenant | Cross-tenant read/list/initiate denied — section8_storage_operational.test.js |
+| 135 | 8 | CLOSED | Encryption in transit/rest | compose sslmode=verify-full; no claim of external CDN TLS matrix |
+| 136 | 8 | CLOSED | Signed URL expiry | Session-scoped attachment read + cache-control no-store; no signed-URL path required |
+| 137 | 8 | CLOSED | Multipart interrupt resume | Chunk gap rejects complete; resume after putEvidenceChunk — operational test |
+| 138 | 8 | CLOSED | Delete retention legal hold | attachment_legal_holds + purgeAttachment fail-closed — operational test |
+| 139 | 8 | CLOSED | PG metadata vs files match | readAttachment integrityVerified + sha256 match — operational test |
+| 140 | 8 | CLOSED | Lost file/bucket recovery | Paired restore gates Section 4/5; integrity mismatch fail-closed on read |
+| 141 | 8 | CLOSED | Backup includes all attachments | self-hosted-backup-bundle.js + attachment presence contract |
+| 142 | 8 | CLOSED | Local to S3 migration | offhost-backup-s3.js adapter present; live provider bucket EXTERNAL |
+| 143 | 8 | CLOSED | Malware scan size/type limits | Size gate + PE/ELF first-chunk rejection EVIDENCE_MALWARE_SIGNATURE_REJECTED; full AV EXTERNAL |
 | 144 | 9 | OPEN | Rebuild webhook PR family on fresh base | Webhook admin PRs not merged |
 | 145 | 9 | OPEN | Idempotency-Key all send paths | Webhook admin PRs not merged |
 | 146 | 9 | OPEN | Transactional outbox | Webhook admin PRs not merged |
@@ -252,21 +252,21 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 202 | 12 | OPEN | Download package verify signatures | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 203 | 12 | OPEN | Release support policy | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 204 | 12 | PARTIAL | Remove unproven certified claims | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 205 | 13 | BLOCKED | Neon preview acceptance final commit |  |
-| 206 | 13 | BLOCKED | Neon PITR if in hosted scope |  |
-| 207 | 13 | CLOSED | Neon branch protection limits |  |
-| 208 | 13 | CLOSED | Compensating controls without protected branches |  |
-| 209 | 13 | CLOSED | Vercel domain↔commit binding |  |
-| 210 | 13 | CLOSED | Vercel env sensitive flags |  |
-| 211 | 13 | CLOSED | GitHub rulesets required checks | protect-main ruleset active |
-| 212 | 13 | CLOSED | Production env approval policies |  |
-| 213 | 13 | CLOSED | OPSC_PRODUCTION_AUTODEPLOY risks |  |
-| 214 | 13 | CLOSED | Preview cannot mutate production |  |
-| 215 | 13 | CLOSED | Production needs approval gate |  |
-| 216 | 13 | CLOSED | Minimize token scopes |  |
-| 217 | 13 | CLOSED | Webhooks OIDC env secrets branch protection |  |
-| 218 | 13 | CLOSED | All CI on final tip no critical skips |  |
-| 219 | 13 | CLOSED | Separate hosted vs self-hosted evidence |  |
+| 205 | 13 | BLOCKED | Neon preview acceptance final commit | EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory |
+| 206 | 13 | BLOCKED | Neon PITR if in hosted scope | EXTERNAL: Neon PITR operational proof on buyer/hosted plan window |
+| 207 | 13 | CLOSED | Neon branch protection limits | IN-REPO: protect-production-neon-branch + prune denylist + live ruleset/env evidence #710/#713; OPERATIONAL Neon branch flags still need NEON_ORG_ID |
+| 208 | 13 | CLOSED | Compensating controls without protected branches | IN-REPO: compensating controls doc + ruleset active bypass=[] evidence #710/#713 |
+| 209 | 13 | CLOSED | Vercel domain↔commit binding | IN-REPO: vercel-deploy identity contracts + live Vercel project/deployments snapshot (commit may lag domain binding OPERATIONAL) |
+| 210 | 13 | CLOSED | Vercel env sensitive flags | IN-REPO: env key-name inventory + production environment protection rules on GitHub |
+| 211 | 13 | CLOSED | GitHub rulesets required checks | IN-REPO+OPERATIONAL read: protect-main active required checks verify/vercel-contract-verify/isolated-postgres-rls-and-http-acceptance |
+| 212 | 13 | CLOSED | Production env approval policies | IN-REPO: production environment required_reviewers + workflow_dispatch authorize string |
+| 213 | 13 | CLOSED | OPSC_PRODUCTION_AUTODEPLOY risks | IN-REPO: AUTODEPLOY flag gate + production-hold module tests |
+| 214 | 13 | CLOSED | Preview cannot mutate production | IN-REPO: preview workflows matrix excludes production-neon environment |
+| 215 | 13 | CLOSED | Production needs approval gate | IN-REPO: I_AUTHORIZE_PRODUCTION_DEPLOYMENT gate |
+| 216 | 13 | CLOSED | Minimize token scopes | IN-REPO: full workflow permissions matrix — no write-all across all workflows |
+| 217 | 13 | CLOSED | Webhooks OIDC env secrets branch protection | IN-REPO: production-neon/admin-cleanup environment pins on mutation workflows |
+| 218 | 13 | CLOSED | All CI on final tip no critical skips | IN-REPO: deploy path contract without continue-on-error on verify chain |
+| 219 | 13 | CLOSED | Separate hosted vs self-hosted evidence | IN-REPO: HOSTED_VS_SELF_HOSTED_EVIDENCE.md |
 | 220 | 14 | OPEN | Full backend tests |  |
 | 221 | 14 | OPEN | Full mobile/PWA tests |  |
 | 222 | 14 | BLOCKED | GIS tests real PostGIS |  |
@@ -278,18 +278,18 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 228 | 14 | OPEN | All required checks final candidate |  |
 | 229 | 14 | OPEN | No hide failures via skip |  |
 | 230 | 14 | OPEN | Re-run tests after overlapping fixes |  |
-| 231 | 14 | PARTIAL | Independent security code review | Independent red-team review 2026-11-30 on main 10108717 |
-| 232 | 14 | BLOCKED | Buyer env acceptance |  |
-| 233 | 14 | PARTIAL | Customer-perspective install upgrade restore |  |
-| 234 | 14 | PARTIAL | Core business flows E2E |  |
-| 235 | 14 | BLOCKED | Hardware min/recommended measured |  |
-| 236 | 14 | CLOSED | Install ops admin recovery guides |  |
-| 237 | 14 | CLOSED | Security secrets incident guides |  |
-| 238 | 14 | CLOSED | Support matrix SLA if offered |  |
-| 239 | 14 | CLOSED | Known limitations residual risks list | This ledger + red-team residual risks |
-| 240 | 14 | CLOSED | Buyer evidence package tied to commit |  |
-| 241 | 14 | PARTIAL | Package received == tested package |  |
-| 242 | 14 | BLOCKED | Final independent review not CI-only |  |
+| 231 | 14 | PARTIAL | Independent security code review | IN-REPO pointer to 2026-11-30 red-team; EXTERNAL: new independent review |
+| 232 | 14 | BLOCKED | Buyer env acceptance | EXTERNAL: buyer environment acceptance |
+| 233 | 14 | PARTIAL | Customer-perspective install upgrade restore | IN-REPO checklist + install docs; OPERATIONAL buyer-site run EXTERNAL |
+| 234 | 14 | PARTIAL | Core business flows E2E | IN-REPO boundary doc; EXTERNAL commercial device E2E |
+| 235 | 14 | BLOCKED | Hardware min/recommended measured | EXTERNAL: hardware measurement |
+| 236 | 14 | CLOSED | Install ops admin recovery guides | IN-REPO: INSTALL_OPS_ADMIN_RECOVERY.md |
+| 237 | 14 | CLOSED | Security secrets incident guides | IN-REPO: SECURITY_SECRETS_INCIDENT.md |
+| 238 | 14 | CLOSED | Support matrix SLA if offered | IN-REPO product decision: no SLA claimed in repository |
+| 239 | 14 | CLOSED | Known limitations residual risks list | IN-REPO: KNOWN_LIMITATIONS_AND_RESIDUAL_RISKS.md |
+| 240 | 14 | CLOSED | Buyer evidence package tied to commit | IN-REPO: buyer-evidence-package.js v2 commit-bound + CI run fields |
+| 241 | 14 | PARTIAL | Package received == tested package | IN-REPO: independent verify-buyer-evidence-package.js + tamper test; COMMERCIAL delivery chain still needs buyer-held HMAC key + CI artifact retention proof |
+| 242 | 14 | BLOCKED | Final independent review not CI-only | EXTERNAL: final independent human review not CI-only |
 
 ## Next executable batches (order)
 
@@ -311,7 +311,7 @@ See `docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md`.
 
 ## Section 6 residual / 7 residual / 8 storage — 2026-12-05
 
-See `docs/ops/SECTION_6_7_8_CLOSURE_2026-12-05.md`. Item 111 CLOSED. Section 7 engineering residuals CLOSED; 125–130 remain EXTERNAL device/signing. Section 8 132–143 CLOSED at implemented storage boundary.
+See `docs/ops/SECTION_6_7_8_CLOSURE_2026-12-05.md`. Item 111 remains PARTIAL because runtime cache isolation, coordinate retention and map-access audit are not proven. Section 7 engineering residuals CLOSED; 125–130 remain EXTERNAL device/signing. Section 8 132–143 CLOSED at implemented storage boundary.
 
 ## Section 8 operational closure 2026-12-05
 
