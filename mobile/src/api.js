@@ -1,8 +1,8 @@
-import { loadAuth, notifyAuthExpired } from './auth';
+import { loadAuth, hasStoredAuth, notifyAuthExpired } from './auth';
 import { clientEventId } from './id';
 import * as SecureStore from 'expo-secure-store';
 import { validateServerBaseUrl, assertServerOriginChangeAllowed, parseServerInviteLink } from './server-config';
-export const MOBILE_VERSION = '0.1.16';
+export const MOBILE_VERSION = '0.1.17';
 const SERVER_URL_KEY = 'opscore.mobile.serverurl.v1';
 let runtimeServerUrl = '';
 // Dynamic Base URL (no rebuild): persist an https-origin override in the OS
@@ -15,8 +15,8 @@ export async function setServerBaseUrl(input) {
     try { currentOrigin = await SecureStore.getItemAsync(SERVER_URL_KEY); } catch { currentOrigin = ''; }
   }
   if (!currentOrigin) currentOrigin = String(process.env.EXPO_PUBLIC_API_BASE_URL || '').trim();
-  const authenticated = await loadAuth();
-  assertServerOriginChangeAllowed(currentOrigin, origin, Boolean(authenticated?.token));
+  const authenticated = await hasStoredAuth();
+  assertServerOriginChangeAllowed(currentOrigin, origin, authenticated);
   await SecureStore.setItemAsync(SERVER_URL_KEY, origin, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
   runtimeServerUrl = origin;
   return origin;
@@ -117,6 +117,10 @@ export const api = {
       ...(organizationId ? { organizationId } : {})
     })
   }),
+  acceptInvitation: (inviteToken, password, name) => request('/api/v1/auth/invitations/accept', {
+    method: 'POST',
+    body: JSON.stringify({ inviteToken, password, name })
+  }),
   logout: () => request('/api/v1/auth/logout', { method: 'POST', timeoutMs: 5000 }),
   me: () => request('/api/v1/me'),
   contract: () => request(`/api/v1/client-contract?mobileVersion=${ encodeURIComponent(MOBILE_VERSION) }`),
@@ -142,6 +146,7 @@ export const api = {
   },
   appointment: id => request(`/api/v1/appointments/${ encodeURIComponent(id) }`),
   fieldToday: date => request(`/api/v1/field/today${ date ? `?date=${ encodeURIComponent(date) }` : '' }`),
+  mapViewport: ({ west, south, east, north, limit = 1000 }) => request(`/api/v1/map/viewport?${new URLSearchParams({ west: String(west), south: String(south), east: String(east), north: String(north), limit: String(Math.min(Math.max(Number(limit) || 1000, 1), 1000)) })}`),
   onMyWay: id => request(`/api/v1/appointments/${ encodeURIComponent(id) }/on-my-way`, {
     method: 'POST',
     headers: { 'Idempotency-Key': clientEventId() }

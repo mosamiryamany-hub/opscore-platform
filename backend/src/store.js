@@ -4108,7 +4108,7 @@ class Store {
   }
   clientContract(ctx, requestedMobileVersion = null) {
     requireRole(ctx.role, 'read');
-    const backendVersion = '0.11.62', mobileVersion = '0.1.16', schemaVersion = CURRENT_SCHEMA_VERSION, contractVersion = 'opscore.client-contract.v1';
+    const backendVersion = '0.11.62', mobileVersion = '0.1.17', schemaVersion = CURRENT_SCHEMA_VERSION, contractVersion = 'opscore.client-contract.v1';
     const requested = clean(requestedMobileVersion || '');
     const compatible = !requested || requested === mobileVersion;
     return {

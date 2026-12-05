@@ -1,9 +1,7 @@
 'use strict';
-// P0-03: the mobile app version drifted across three files (app.json 0.1.16,
-// package.json 0.1.16, src/api.js 0.1.17). A build would then report a version
-// the backend contract does not accept, because clientContract() compares the
-// requested mobile version against a single expected value and fails closed.
-// This test makes any future single-file bump fail in CI instead of shipping.
+// Keep all version-bearing mobile sources, the backend contract and release
+// documentation aligned. Values are derived from manifests so a legitimate
+// release bump is not blocked by stale test fixtures.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -12,6 +10,7 @@ const path = require('node:path');
 const mobile = path.resolve(__dirname, '..', '..', 'mobile');
 const appJson = JSON.parse(fs.readFileSync(path.join(mobile, 'app.json'), 'utf8'));
 const pkg = JSON.parse(fs.readFileSync(path.join(mobile, 'package.json'), 'utf8'));
+const backendPkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8'));
 const apiSource = fs.readFileSync(path.join(mobile, 'src', 'api.js'), 'utf8');
 const lock = JSON.parse(fs.readFileSync(path.join(mobile, 'package-lock.json'), 'utf8'));
 
@@ -24,6 +23,7 @@ function apiVersion(source) {
 test('mobile app.json, package.json and src/api.js declare one identical version', () => {
   const versions = {
     'app.json': appJson.expo.version,
+    'ios.buildNumber': appJson.expo.ios?.buildNumber,
     'package.json': pkg.version,
     'src/api.js': apiVersion(apiSource)
   };
@@ -39,12 +39,14 @@ test('the mobile version the backend contract accepts equals the shipped app ver
     `backend contract version ${m[1]} does not match shipped mobile version ${appJson.expo.version}`);
 });
 
-test('the source-level mobile verifier asserts the same version it finds', () => {
+test('the source-level mobile verifier derives and cross-checks the current version', () => {
   const verify = fs.readFileSync(path.join(mobile, 'scripts', 'verify-mobile.js'), 'utf8');
-  assert.ok(/pkg\.version===?/.test(verify) || verify.includes('apiVersion'),
-    'mobile/scripts/verify-mobile.js must assert the package version');
-  assert.equal(verify.includes("pkg.version==='0.1.16'"), true,
-    'verify-mobile.js pins a literal version that must be bumped together with app.json/package.json/api.js');
+  assert.ok(verify.includes('cfg.expo.version===pkg.version'),
+    'verify-mobile.js must compare app.json with package.json without pinning a release number');
+  assert.ok(verify.includes('cfg.expo.ios?.buildNumber===pkg.version'),
+    'verify-mobile.js must compare iOS CFBundleVersion with package.json');
+  assert.ok(verify.includes('apiVersionMatch[1]===pkg.version'),
+    'verify-mobile.js must compare the API contract version with package.json');
 });
 
 test('the lockfile carries the same mobile version, so npm ci stays reproducible', () => {
@@ -52,7 +54,18 @@ test('the lockfile carries the same mobile version, so npm ci stays reproducible
   assert.equal(lock.version, shipped,
     `package-lock.json version ${lock.version} drifted from app.json ${shipped}`);
   assert.equal(lock.packages && lock.packages[''] && lock.packages[''].version, shipped,
-    `package-lock.json packages[""].version drifted from app.json ${shipped}`);
+    `package-lock.json packages[""] drifted from app.json ${shipped}`);
+});
+
+test('release documentation tracks manifest-derived mobile and backend versions', () => {
+  const versionCode = appJson.expo.android?.versionCode;
+  const androidRelease = fs.readFileSync(path.join(mobile, 'docs', 'ANDROID_COMMERCIAL_RELEASE.md'), 'utf8');
+  const buyerValue = fs.readFileSync(path.join(mobile, 'docs', 'BUYER_VALUE.md'), 'utf8');
+  const integration = fs.readFileSync(path.join(mobile, 'docs', 'INTEGRATION_NOTES.md'), 'utf8');
+  assert.ok(androidRelease.includes(`Current source candidate: version \`${pkg.version}\`, package \`com.opscore.mobile\`, derived Android \`versionCode\` \`${versionCode}\``),
+    'Android release candidate documentation must match current app.json and package.json');
+  assert.equal(buyerValue.split(/\r?\n/, 1)[0], `# OpsCore Mobile Buyer Value v${pkg.version}`);
+  assert.equal(integration.split(/\r?\n/, 1)[0], `# Integration Notes — Mobile ${pkg.version} / Backend ${backendPkg.version}`);
 });
 
 test('a single-file bump is rejected by every surface that carries the version', () => {

@@ -75,6 +75,10 @@ try {
   run('verify-sbom.js', {});
   check('verify-sbom (post-bind) passed', true);
 } catch (error) {
+  console.error('--- verify-sbom output ---');
+  console.error(String(error.stdout || ''));
+  console.error(String(error.stderr || ''));
+  console.error('--- end verify-sbom output ---');
   if (!fail) check('gate completed without exception', false, String(error.message || error));
   else console.log(`FAIL gate aborted — ${String(error.message || error)}`);
   fail = fail || 1;

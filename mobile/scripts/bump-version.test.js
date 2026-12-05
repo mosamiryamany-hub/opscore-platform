@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { androidVersionCodeFor } = require('./android-versioning');
 const { execFileSync } = require('node:child_process');
 
 const sourceRoot = path.resolve(__dirname, '..');
@@ -24,7 +25,11 @@ test('bump-version updates package, both lockfile versions, app and API in a tem
   }
   fs.copyFileSync(path.join(sourceRoot, 'src', 'api.js'), path.join(srcDir, 'api.js'));
 
-  execFileSync(process.execPath, [path.join(scriptsDir, 'bump-version.js'), '0.1.17'], {
+  const currentVersion = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'package.json'), 'utf8')).version;
+  const [major, minor, patch] = currentVersion.split('.').map(Number);
+  const nextVersion = [major, minor, patch + 1].join('.');
+
+  execFileSync(process.execPath, [path.join(scriptsDir, 'bump-version.js'), nextVersion], {
     cwd: tempRoot,
     stdio: 'pipe',
   });
@@ -33,10 +38,10 @@ test('bump-version updates package, both lockfile versions, app and API in a tem
   const lock = JSON.parse(fs.readFileSync(path.join(tempRoot, 'package-lock.json'), 'utf8'));
   const app = JSON.parse(fs.readFileSync(path.join(tempRoot, 'app.json'), 'utf8')).expo;
   const api = fs.readFileSync(path.join(srcDir, 'api.js'), 'utf8');
-  assert.equal(pkg.version, '0.1.17');
-  assert.equal(lock.version, '0.1.17');
-  assert.equal(lock.packages[''].version, '0.1.17');
-  assert.equal(app.version, '0.1.17');
-  assert.equal(app.android.versionCode, 10_017);
-  assert.match(api, /MOBILE_VERSION\s*=\s*'0\.1\.17'/);
+  assert.equal(pkg.version, nextVersion);
+  assert.equal(lock.version, nextVersion);
+  assert.equal(lock.packages[''].version, nextVersion);
+  assert.equal(app.version, nextVersion);
+  assert.equal(app.android.versionCode, androidVersionCodeFor(nextVersion));
+  assert.match(api, new RegExp("MOBILE_VERSION\\s*=\\s*'" + nextVersion.replaceAll('.', '\\.') + "'"));
 });

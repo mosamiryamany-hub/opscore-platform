@@ -1,6 +1,6 @@
 {
-  "components": 513,
-  "dependenciesWithEdges": 267,
+  "components": 534,
+  "dependenciesWithEdges": 279,
   "format": "CycloneDX 1.6",
   "note": "Generated from committed npm package-lock.json files. This is an inventory/provenance input, not a vulnerability verdict.",
   "output": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
@@ -10,5 +10,5 @@
     "mobile/package-lock.json"
   ],
   "status": "PASS",
-  "timestamp": "2026-12-04T00:41:43.000Z"
+  "timestamp": "2026-12-05T07:41:53.000Z"
 }
