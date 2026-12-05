@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T19:26:07.398Z
+**Generated (UTC):** 2026-12-05T19:40:28.904Z
 **Main tip reviewed:** 0257d6851534dfa694b8987ac4bf4d1aca4a54ff
 **Ledger source:** `UNIFIED_CLOSURE_LEDGER_242.json` (authoritative; this Markdown is generated from it).
 **Rule:** Zero Illusion — CLOSED only with merged code and item-specific evidence. Branch-only changes, skipped jobs, and docs alone do not establish implementation or runtime acceptance.
@@ -47,7 +47,7 @@
 
 | Section | ID | Status | Item | Evidence / limitation |
 |--------:|---:|---|---|---|
-| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | Current inventory: 221 branch refs / 217 unique heads / 4 duplicate groups. Tag inventory: 14 refs, 11 unique resolved targets; all targets are ancestors of current main 0257d685. The prior 219 branch refs were compared against parent main bc57; full current-tip comparison of all 221 refs remains outstanding. |
+| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | Current inventory: 222 branch refs / 218 unique heads / 4 duplicate groups. Tag inventory: 14 refs, 11 unique resolved targets; all targets are ancestors of current main 0257d685. The prior 219 branch refs were compared against parent main bc57; full current-tip comparison of all 222 refs remains outstanding. |
 | 1 | 2 | CLOSED | Review all open PRs for overlap | Reviewed the five open/Draft PRs present at audit time (#704, #694, #698, #695, #688), including changed-file overlap and whether each candidate was merged. Open/Draft work is excluded from main closure counts. — PR #694 is a reconciled Section 2/3 candidate derived from #688; #698 is superseded by merged #699/#703; #704/#695 are stale ledger candidates; #688 remains unmerged and is not credited to main. |
 | 1 | 3 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is in current main; the tenant HMAC publication work supersedes the duplicate #575/#558 paths. This closes the deduplication/review task, not live key rotation or production secret custody. — Rebound to main bc57deb62a743989ab8f1ed50d9af3019338ef53; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
 | 1 | 4 | CLOSED | Review PR #497 vs encrypted backup | PR #497 is closed unmerged. Current main's encrypted backup, paired DB/attachment backup and staged restore work is supplied by merged #693/#696; no direct import from the old #497 branch is required. Live off-host provider qualification remains separate. — Rebound to current main bc57deb62a743989ab8f1ed50d9af3019338ef53 and merged #693/#696; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
