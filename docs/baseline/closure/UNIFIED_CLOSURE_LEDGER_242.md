@@ -1,7 +1,7 @@
 # OpsCore — Unified Closure Ledger (242 items)
 
 **Audited base:** `main = fb8c8e0342042fd4522cf9e0d1b1757d4517e702`  
-**Generated (UTC):** 2026-12-05T13:20:00Z  
+**Generated (UTC):** 2026-12-05T13:22:00Z  
 **Candidate branch:** `audit/unified-242-revalidation-fb8c8e0-2026-12-05`  
 **Rule:** CLOSED only on item-specific evidence. SKIPPED, pending, and failed checks are never PASS.
 
