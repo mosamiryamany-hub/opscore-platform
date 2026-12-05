@@ -223,3 +223,27 @@ Item 35 is therefore upgraded to CLOSED. This closes the API admin-entrypoint in
 - Global ledger: CLOSED 23 / PARTIAL 17 / OPEN 135 / BLOCKED 67 (242 total).
 - Remaining Section 2 OPEN items are #31 and #32 only. Their runtime canary and complete artifact-sweep evidence is still pending on the latest branch head.
 - The Section 2 ledger JSON, Markdown ledger, and status document were synchronized to this evidence. These documentation commits are newer than the test run and require fresh current-head CI; the backend test evidence above is bound to the code/test head `aa6d427fa8e9ee9797258d04bcf0ee6737eae47a`.
+
+
+## Current-head PostgreSQL catalog and synthetic canary revalidated — 2026-12-05
+
+Fresh OpsCore CI run `47512013063` is associated with the current branch head at the time of execution. Its live PostgreSQL 18.7 job `145649234088` completed the Section 2 gates and uploaded SHA-256-verified artifacts:
+
+- Section 2 catalog/privilege artifact `15929263601`, report SHA-256 `6b0bd2a34a9b598fab4828996b60abae5adcc6bf086165d8713d5cd2bc21aa63`, source merge commit `d733850f152df321f530fc8b8f6e504e4de21683`, status PASS, ten checks PASS.
+  - 127 tenant-key tables: ENABLE RLS + FORCE RLS; all 127 have policies.
+  - 263 policies, including 130 restrictive signed boundaries; zero missing policies/boundaries, raw-GUC policies, or unexpected owners.
+  - 138 application tables × 3 restricted roles = 414 effective table privilege entries; zero elevated entries and zero runtime/worker/migrator table owners.
+  - Runtime/worker/migrator database and schema CREATE denied; migrator is NOLOGIN and has INHERIT FALSE / SET TRUE membership.
+  - 24 application functions across `neondb_owner` and `opscore_auth_definer`; zero PUBLIC EXECUTE; per-function effective runtime/worker/migrator ACLs present; default function ACLs for both owners have PUBLIC EXECUTE revoked and no missing owners.
+  - Transaction-local GUC cleanup and reconnect test PASS.
+- Signed RLS/key lifecycle artifact `15929149079`, SHA-256 `62250cf4e1f5f2fa6bdfbca5ea5c3a1e9743468ede637d66c31417c4a2ecfdd6`: eight negative signed-context probes PASS; dual-key overlap, old-key expiry, old-key revocation and future `not_before` enforcement PASS; cleanup PASS.
+- Synthetic secret-canary artifact `15929114208`, SHA-256 `b35645c064441dc534599375d26da5d166fb34e217b9565ef8b4cb91fc806d56`: all eight redaction/scanning surfaces PASS; 212 files scanned, zero scan errors; scanner negative control detected. Canary classes were random synthetic tenant HMAC and backup encryption keys only. No production keys or credentials were read or changed.
+
+These current-head artifacts close items 21, 22, 26, 31 and 32. Together with the already-accepted #20 negative matrix and #35 admin route matrix, Section 2 now has 16 CLOSED / 7 PARTIAL / 0 OPEN / 0 BLOCKED. Remaining PARTIAL items: #13, #17, #19, #27, #28, #29 and #34.
+
+### Updated global tally
+
+- Section 2: CLOSED 16 / PARTIAL 7 / OPEN 0 / BLOCKED 0 (23 total).
+- Global ledger: CLOSED 28 / PARTIAL 14 / OPEN 133 / BLOCKED 67 (242 total).
+
+The JSON ledger, Markdown ledger and Section 2 status document have been synchronized. The subsequent documentation commits require their own fresh current-head CI before final closure. No production secret, database, deployment, main branch or PR #667 was changed.
