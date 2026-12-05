@@ -33,7 +33,7 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
   for (const file of files) {
     const rel = path.relative(SRC, file).replace(/\\/g, '/');
     const text = fs.readFileSync(file, 'utf8');
-    if (!/\bpool\.(query|connect)\s*\(/.test(text)) continue;
+    if (!/\b(?:pool|getPool\(\))\.(query|connect)\s*\(/.test(text)) continue;
     findings.push(rel);
   }
   assert.ok(findings.length > 0, 'expected to find pool usage');
@@ -42,14 +42,15 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
     'pg-oneshot.js': { query: 3, connect: 0 },
     'pg-database.js': { query: 1, connect: 0 },
     'postgres-runtime.js': { query: 0, connect: 1 },
-    'postgres-knowledge.js': { query: 1, connect: 0 }
+    'postgres-knowledge.js': { query: 1, connect: 0 },
+    'pg-sync-worker.js': { query: 0, connect: 1 }
   };
   const actualCallsites = {};
   for (const rel of findings) {
     const source = fs.readFileSync(path.join(SRC, rel), 'utf8');
     actualCallsites[rel] = {
-      query: (source.match(/(?:this\.)?pool\.query\s*\(/g) || []).length,
-      connect: (source.match(/(?:this\.)?pool\.connect\s*\(/g) || []).length
+      query: (source.match(/(?:this\.)?(?:pool|getPool\(\))\.query\s*\(/g) || []).length,
+      connect: (source.match(/(?:this\.)?(?:pool|getPool\(\))\.connect\s*\(/g) || []).length
     };
   }
   assert.deepEqual(actualCallsites, expectedCallsites,
