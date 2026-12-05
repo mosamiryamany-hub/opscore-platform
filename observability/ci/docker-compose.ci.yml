@@ -1,6 +1,7 @@
 # CI-only override for the observability stack.
 # Adds the image renderer so a dashboard can be rendered to PNG (Section 11 item 189),
-# and pins the admin identity the render script authenticates with.
+# and runs the disposable OpsCore runtime the load profile targets. Nothing here is used
+# in a deployment: the values live in observability/ci/ci.env and are not credentials.
 
 services:
   grafana:
@@ -9,3 +10,20 @@ services:
       GF_INSTALL_PLUGINS: grafana-image-renderer
       GF_RENDERING_CALLBACK_URL: http://grafana:3000/
       GF_LOG_FILTERS: "rendering:debug"
+
+  backend:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    command: ["node", "src/server.js"]
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "8080"
+      SQLITE_PATH: /tmp/opscore.sqlite
+      DATABASE_ENGINE: sqlite
+      PUBLIC_ORIGIN: http://127.0.0.1:8080
+      METRICS_AUTH_TOKEN: ${OPSC_COLLECTOR_METRICS_TOKEN}
+    volumes:
+      - ../backend:/app:ro
+    ports:
+      - "8080:8080"
