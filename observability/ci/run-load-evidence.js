@@ -74,12 +74,16 @@ async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   await waitForTarget();
   log('target reachable at ' + TARGET + '; running ' + DURATION + ' at ' + RATE + ' rps');
-  const summaryFile = path.join(OUT_DIR, 'k6-baseline-summary.json');
-  const k6 = runK6(summaryFile);
-  if (!fs.existsSync(summaryFile)) {
+  const k6 = runK6(path.join(OUT_DIR, 'k6-baseline-summary.json'));
+  // k6 calls the profile's handleSummary instead of applying --summary-export, so the
+  // authoritative file is the one the profile writes. Both names are accepted.
+  const candidates = ['loadtest-baseline-summary.json', 'k6-baseline-summary.json']
+    .map(function (name) { return path.join(OUT_DIR, name); })
+    .filter(function (file) { return fs.existsSync(file); });
+  if (!candidates.length) {
     throw new Error('K6_SUMMARY_MISSING exit=' + k6.status + ' output=' + k6.tail.join(' ').slice(0, 500));
   }
-  const summary = JSON.parse(fs.readFileSync(summaryFile, 'utf8'));
+  const summary = JSON.parse(fs.readFileSync(candidates[0], 'utf8'));
   const metrics = summary.metrics || {};
   const failed = metrics.http_req_failed && metrics.http_req_failed.values ? Number(metrics.http_req_failed.values.rate) : null;
   const durations = metrics.http_req_duration && metrics.http_req_duration.values ? metrics.http_req_duration.values : {};
@@ -101,9 +105,20 @@ async function main() {
     metricNames = [];
   }
 
+  // k6 records the outcome of every threshold it evaluated; a missed threshold is
+  // evidence even when it is one this script does not re-compute.
+  const k6FailedThresholds = [];
+  for (const name of Object.keys(metrics)) {
+    const declared = metrics[name] && metrics[name].thresholds;
+    if (!declared) continue;
+    for (const expression of Object.keys(declared)) {
+      if (declared[expression] && declared[expression].ok === false) k6FailedThresholds.push(name + ':' + expression);
+    }
+  }
   const thresholds = {
     error_rate_below_1_percent: failed !== null && failed < 0.01,
     p95_below_500ms: Number.isFinite(p95) && p95 < 500,
+    all_k6_thresholds_met: k6FailedThresholds.length === 0,
   };
   const evidence = {
     schemaVersion: 'opscore.load-evidence.v1',
@@ -120,6 +135,7 @@ async function main() {
     telemetry: { opscore_series: opscoreSeries, metric_names: metricNames },
     thresholds: thresholds,
     k6_exit_code: k6.status,
+    k6_failed_thresholds: k6FailedThresholds,
     k6_output_tail: k6.tail,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'load-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
