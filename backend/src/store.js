@@ -3189,6 +3189,11 @@ class Store {
     const b64 = String(contentBase64 || '').trim();
     if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64) || b64.length % 4 === 1) throw new Error('ATTACHMENT_INVALID_BASE64');
     const buf = Buffer.from(b64, 'base64');
+    // First-chunk executable signature gate (not a full AV engine — fail-closed on known PE/ELF magic).
+    if (i === 0 && buf.length >= 4) {
+      if (buf[0] === 0x4d && buf[1] === 0x5a) throw new Error('EVIDENCE_MALWARE_SIGNATURE_REJECTED');
+      if (buf[0] === 0x7f && buf[1] === 0x45 && buf[2] === 0x4c && buf[3] === 0x46) throw new Error('EVIDENCE_MALWARE_SIGNATURE_REJECTED');
+    }
     const max = i === u.total_chunks - 1 ? u.total_bytes - u.chunk_size * (u.total_chunks - 1) : u.chunk_size;
     if (!buf.length || buf.length > u.chunk_size || buf.length > max) throw new Error('EVIDENCE_CHUNK_SIZE_INVALID');
     const digest = crypto.createHash('sha256').update(buf).digest('hex');
@@ -3444,7 +3449,31 @@ class Store {
     if (!verified) throw new Error('EVIDENCE_INTEGRITY_MISMATCH');
     return { meta: { ...a, integrityVerified: true, verifiedSha256: actual }, path: abs };
   }
+  setAttachmentLegalHold(ctx, attachmentId, { held = true, reason = null } = {}) {
+    requireRole(ctx.role, 'admin');
+    const a = this.db.prepare('SELECT id FROM attachments WHERE id=? AND organization_id=?').get(attachmentId, ctx.organizationId);
+    if (!a) throw new Error('NOT_FOUND');
+    const t = now();
+    this.db.prepare('INSERT INTO attachment_legal_holds (attachment_id,organization_id,held,reason,created_by,created_at) VALUES (?,?,?,?,?,?) ON CONFLICT(attachment_id) DO UPDATE SET held=excluded.held, reason=excluded.reason, created_by=excluded.created_by, created_at=excluded.created_at')
+      .run(attachmentId, ctx.organizationId, held ? 1 : 0, reason ? clean(reason).slice(0, 240) : null, ctx.userId, t);
+    return { attachmentId, held: !!held };
+  }
+  purgeAttachment(ctx, attachmentId) {
+    requireRole(ctx.role, 'admin');
+    const a = this.db.prepare('SELECT * FROM attachments WHERE id=? AND organization_id=?').get(attachmentId, ctx.organizationId);
+    if (!a) throw new Error('NOT_FOUND');
+    const hold = this.db.prepare('SELECT held FROM attachment_legal_holds WHERE attachment_id=? AND organization_id=?').get(attachmentId, ctx.organizationId);
+    if (hold && Number(hold.held) === 1) throw new Error('ATTACHMENT_LEGAL_HOLD_ACTIVE');
+    if (a.storage_provider !== 'postgres' && a.storage_key) {
+      const fileRoot = fileRootPath();
+      const abs = path.resolve(fileRoot, a.storage_key);
+      if (abs.startsWith(path.resolve(fileRoot) + path.sep) && fs.existsSync(abs)) fs.rmSync(abs, { force: true });
+    }
+    this.db.prepare('DELETE FROM attachments WHERE id=? AND organization_id=?').run(attachmentId, ctx.organizationId);
+    return { purged: true, attachmentId };
+  }
   validateCustomerImport(ctx, rows) {
+
     const errors = [];
     rows.forEach((r, i) => {
       const line = i + 2;
