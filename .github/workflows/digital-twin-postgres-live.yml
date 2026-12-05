@@ -159,9 +159,11 @@ jobs:
           CREATE DATABASE opscore_http_acceptance OWNER neondb_owner;
           CREATE DATABASE opscore_matrix_test OWNER neondb_owner;
           CREATE DATABASE opscore_restore_target OWNER postgres;
+          CREATE DATABASE opscore_upgrade_acceptance OWNER neondb_owner;
           GRANT CONNECT ON DATABASE opscore_http_acceptance TO opscore_app, opscore_runtime;
           GRANT CONNECT ON DATABASE opscore_matrix_test TO opscore_app, opscore_runtime;
           GRANT CONNECT ON DATABASE opscore_restore_target TO opscore_app, opscore_runtime;
+          GRANT CONNECT ON DATABASE opscore_upgrade_acceptance TO opscore_app, opscore_runtime;
           SQL
           )
           echo "$sql" | docker exec -i -e PGPASSWORD=postgres "${cid}"             psql -U postgres -d opscore_test -v ON_ERROR_STOP=1             -v owner_password="${owner_password}"             -v runtime_password="${runtime_password}"
@@ -180,7 +182,7 @@ jobs:
           set -euo pipefail
           cid="$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)"
           test -n "${cid}"
-          for db in opscore_http_acceptance opscore_matrix_test; do
+          for db in opscore_http_acceptance opscore_matrix_test opscore_upgrade_acceptance; do
             docker exec -e PGPASSWORD=postgres "${cid}"               psql -U postgres -d "${db}" -v ON_ERROR_STOP=1               -c "CREATE EXTENSION IF NOT EXISTS pgcrypto"               -c "CREATE EXTENSION IF NOT EXISTS postgis"               -c "CREATE EXTENSION IF NOT EXISTS vector"               -c "ALTER SCHEMA public OWNER TO neondb_owner"               -c "SELECT current_setting('server_version') AS postgres, (SELECT extversion FROM pg_extension WHERE extname='postgis') AS postgis, (SELECT extversion FROM pg_extension WHERE extname='vector') AS vector, (SELECT extversion FROM pg_extension WHERE extname='pgcrypto') AS pgcrypto"
           done
       - name: Install root-pinned PostgreSQL runtime dependency
@@ -188,6 +190,15 @@ jobs:
       - name: Install backend package
         working-directory: backend
         run: npm ci --ignore-scripts --omit=peer
+      - name: Prove upgrade from the prior migration tip on a dedicated disposable database
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_DATABASE_URL: postgresql://neondb_owner:${{ env.OPSC_CI_MIGRATION_OWNER_PASSWORD }}@127.0.0.1:5432/opscore_upgrade_acceptance
+          OPSC_MIGRATION_TARGET_CLASS: test
+          OPSC_MIGRATION_EXPECTED_DATABASE: opscore_upgrade_acceptance
+          OPSC_MIGRATION_CONFIRM_DATABASE: opscore_upgrade_acceptance
+          OPSC_PG_SSL_MODE: disable
+        run: node scripts/postgres-upgrade-path-acceptance.js
       - name: Install Chromium for authenticated Dispatcher Map acceptance
         working-directory: backend
         run: |
