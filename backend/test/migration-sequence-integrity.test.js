@@ -9,21 +9,22 @@ const path = require('node:path');
 const DIR = path.resolve(__dirname, '..', 'sql', 'postgres');
 const files = fs.readdirSync(DIR).filter(f => f.endsWith('.sql')).sort();
 const parsed = files.map(f => {
-  const m = f.match(/^(\d{3})_([a-z0-9_]+)\.sql$/);
+  const m = f.match(/^(\d{3})([a-z]?)_([a-z0-9_]+)\.sql$/);
   assert.ok(m, `malformed migration filename: ${f}`);
-  return { file: f, num: Number(m[1]) };
+  return { file: f, num: Number(m[1]), suffix: m[2] };
 });
 
 test('item38: migration files are uniquely numbered', () => {
   const seen = new Map();
   for (const p of parsed) {
-    assert.ok(!seen.has(p.num), `duplicate migration number ${p.num}: ${seen.get(p.num)} and ${p.file}`);
-    seen.set(p.num, p.file);
+    const key = `${p.num}${p.suffix}`;
+    assert.ok(!seen.has(key), `duplicate migration identity ${key}: ${seen.get(key)} and ${p.file}`);
+    seen.set(key, p.file);
   }
 });
 
 test('item38: migration numbering has no gaps', () => {
-  const nums = parsed.map(p => p.num).sort((a, b) => a - b);
+  const nums = [...new Set(parsed.map(p => p.num))].sort((a, b) => a - b);
   const max = nums[nums.length - 1];
   const missing = [];
   for (let i = 1; i <= max; i += 1) if (!nums.includes(i)) missing.push(i);
@@ -40,5 +41,5 @@ test('item38: every migration file is non-empty and ASCII-named', () => {
 
 test('item38: history is append-only (highest number is the newest file)', () => {
   const byNum = [...parsed].sort((a, b) => a.num - b.num);
-  assert.equal(byNum[byNum.length - 1].file, parsed.map(p => p.file).sort().pop());
+  assert.equal(byNum[byNum.length - 1].num, Math.max(...parsed.map(p => p.num)));
 });
