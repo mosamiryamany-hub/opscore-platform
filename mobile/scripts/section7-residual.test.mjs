@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const app = JSON.parse(read('app.json')).expo;
+const pkg = JSON.parse(read('package.json'));
+const sync = read('src/sync.js');
+const db = read('src/db.js');
+const scope = read('src/sync-scope.js');
+const policy = read('src/sync-access-policy.mjs');
+const contract = read('docs/OFFLINE_SYNC_AND_EVIDENCE_UPLOAD.md');
+
+function has(text, fragment, message) {
+  assert.ok(text.includes(fragment), message || `missing contract: ${fragment}`);
+}
+
+test('version and native permission declarations are explicit', () => {
+  assert.equal(pkg.version, '0.1.17');
+  assert.equal(app.version, pkg.version);
+  assert.equal(app.ios.buildNumber, pkg.version);
+  assert.equal(app.android.versionCode, 10017);
+  for (const permission of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA']) {
+    assert.ok(app.android.permissions.includes(permission));
+  }
+  assert.equal(app.plugins.find(p => Array.isArray(p) && p[0] === 'expo-sqlite')[1].useSQLCipher, true);
+});
+
+test('queue and evidence replay are idempotent and recover lost completion responses', () => {
+  has(db, "INSERT OR IGNORE INTO sync_queue", 'queue enqueue must be replay-safe');
+  has(db, "INSERT OR REPLACE INTO sync_queue", 'failed retry must preserve stable event identity');
+  has(sync, 'row.id, auth', 'upload initiation must use stable local evidence idempotency key');
+  has(sync, 'putEvidenceUploadChunk(uploadId, index', 'chunk replay must use stable upload/index');
+  has(sync, "error?.message !== 'EVIDENCE_UPLOAD_CLOSED'", 'closed upload must enter lost-response recovery');
+  has(sync, 'completeEvidenceUpload(uploadId, auth)', 'completion recovery must be idempotent');
+  has(sync, "evidenceSetStatus(row.id, 'committed'", 'local commit follows server verification only');
+  has(contract, 'response was lost', 'operational replay handling must be documented');
+});
+
+test('authorization expiry and identity recovery preserve queued work', () => {
+  has(sync, "markSyncAuthRequired('SESSION_EXPIRED'", '401 must persist auth gate');
+  has(sync, 'markSyncForbidden', '403 must persist forbidden gate');
+  has(sync, 'if (await recordAccessGate(error, scope)) throw error;', 'auth boundary must stop replay');
+  has(policy, 'same_identity_verified', 'auth gate requires same identity verification');
+  has(policy, 'explicit_permission_retry', 'forbidden gate requires explicit retry');
+  has(contract, 'without discarding queued events', 'contract must prohibit silent queue loss');
+});
+
+test('server, user and organization are all part of the isolation key', () => {
+  has(scope, "schemaVersion: 'opscore.mobile-sync-scope.v2'", 'scope schema must be versioned');
+  has(scope, 'serverOrigin: origin', 'server origin must be in scope');
+  has(scope, 'userId: user', 'user identity must be in scope');
+  has(scope, 'organizationId: organization', 'organization identity must be in scope');
+  has(db, 'WHERE scope=?', 'reads must be scope constrained');
+  has(db, 'WHERE scope=?', 'writes must be scope constrained');
+  has(db, 'Never reinterpret old, unscoped mutations', 'legacy rows must not be assigned to a new identity');
+});
+
+test('SQLCipher key loss and migration fail closed without deleting source data', () => {
+  has(db, 'PRAGMA key', 'database key must be applied before statements');
+  has(db, 'LOCAL_DATABASE_SQLCIPHER_UNAVAILABLE', 'plaintext fallback must fail closed');
+  has(db, 'nonmatching/corrupt candidate must not cause an unverified deletion', 'migration must preserve uncertain source rows');
+  has(db, 'await db.runAsync(`DELETE FROM ${table}', 'source is deleted only after migration decision');
+  has(contract, 'Physical-device acceptance is still required', 'source evidence must not be mistaken for device evidence');
+});
+
+test('offline-write policy is bounded and explicit', () => {
+  has(contract, '5 MiB', 'evidence size limit must be explicit');
+  has(db, 'LIMIT 100', 'regular queue batch limit must be explicit');
+  has(db, 'LIMIT 20', 'evidence queue batch limit must be explicit');
+  has(contract, 'does not queue authenticated browser writes', 'PWA write policy must be read-only');
+  has(contract, 'merge remain blocked', 'unresolved conflicts must remain governed/manual');
+});

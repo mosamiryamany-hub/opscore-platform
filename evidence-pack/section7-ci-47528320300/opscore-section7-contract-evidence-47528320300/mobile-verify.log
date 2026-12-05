@@ -1,0 +1,285 @@
+
+> opscore-mobile@0.1.17 verify
+> node --test scripts/sync-access-policy.test.mjs scripts/evidence-chunks.test.mjs scripts/server-config.test.js scripts/biometric-qr-ui.test.js scripts/mission-room.test.js scripts/release-version-consistency.test.js scripts/section7-residual.test.mjs && node scripts/verify-mobile.js
+
+TAP version 13
+# Subtest: saved credentials require OS biometric authentication and stay in secure storage
+ok 1 - saved credentials require OS biometric authentication and stay in secure storage
+  ---
+  duration_ms: 1.427057
+  type: 'test'
+  ...
+# Subtest: biometric cancellation and key invalidation do not delete credentials
+ok 2 - biometric cancellation and key invalidation do not delete credentials
+  ---
+  duration_ms: 0.415774
+  type: 'test'
+  ...
+# Subtest: server origin cannot change while a protected session exists, even while biometric locked
+ok 3 - server origin cannot change while a protected session exists, even while biometric locked
+  ---
+  duration_ms: 0.313824
+  type: 'test'
+  ...
+# Subtest: QR scanner only configures HTTPS server; email/password remain required for identity
+ok 4 - QR scanner only configures HTTPS server; email/password remain required for identity
+  ---
+  duration_ms: 0.524316
+  type: 'test'
+  ...
+# Subtest: app identity assets and native biometrics/camera permissions are configured
+ok 5 - app identity assets and native biometrics/camera permissions are configured
+  ---
+  duration_ms: 1.595911
+  type: 'test'
+  ...
+# Subtest: backgrounding locks biometric memory session and network reconnect cannot replay while locked
+ok 6 - backgrounding locks biometric memory session and network reconnect cannot replay while locked
+  ---
+  duration_ms: 0.49409
+  type: 'test'
+  ...
+# Subtest: command dashboard contains server sourced mission data and not synthetic KPIs
+ok 7 - command dashboard contains server sourced mission data and not synthetic KPIs
+  ---
+  duration_ms: 0.411256
+  type: 'test'
+  ...
+# Subtest: evidence descriptor hashes decoded file bytes, not the base64 text
+ok 8 - evidence descriptor hashes decoded file bytes, not the base64 text
+  ---
+  duration_ms: 76.729591
+  type: 'test'
+  ...
+# Subtest: evidence chunks obey the server-provided byte size and reassemble byte-for-byte
+ok 9 - evidence chunks obey the server-provided byte size and reassemble byte-for-byte
+  ---
+  duration_ms: 156.60918
+  type: 'test'
+  ...
+# Subtest: evidence chunks support a single partial chunk and one-byte final chunk
+ok 10 - evidence chunks support a single partial chunk and one-byte final chunk
+  ---
+  duration_ms: 4.489109
+  type: 'test'
+  ...
+# Subtest: invalid base64 and invalid server chunk sizes fail closed
+ok 11 - invalid base64 and invalid server chunk sizes fail closed
+  ---
+  duration_ms: 0.759885
+  type: 'test'
+  ...
+# Subtest: mission room filters and searches authenticated server appointments
+ok 12 - mission room filters and searches authenticated server appointments
+  ---
+  duration_ms: 1.771618
+  type: 'test'
+  ...
+# Subtest: sync center exposes actual queue, failed, conflict and account scope states
+ok 13 - sync center exposes actual queue, failed, conflict and account scope states
+  ---
+  duration_ms: 0.594868
+  type: 'test'
+  ...
+# Subtest: iOS CFBundleVersion is explicit and aligned with the shipped app version
+ok 14 - iOS CFBundleVersion is explicit and aligned with the shipped app version
+  ---
+  duration_ms: 1.174026
+  type: 'test'
+  ...
+# Subtest: version and native permission declarations are explicit
+ok 15 - version and native permission declarations are explicit
+  ---
+  duration_ms: 2.875824
+  type: 'test'
+  ...
+# Subtest: queue and evidence replay are idempotent and recover lost completion responses
+ok 16 - queue and evidence replay are idempotent and recover lost completion responses
+  ---
+  duration_ms: 0.334102
+  type: 'test'
+  ...
+# Subtest: authorization expiry and identity recovery preserve queued work
+ok 17 - authorization expiry and identity recovery preserve queued work
+  ---
+  duration_ms: 0.184032
+  type: 'test'
+  ...
+# Subtest: server, user and organization are all part of the isolation key
+ok 18 - server, user and organization are all part of the isolation key
+  ---
+  duration_ms: 0.177931
+  type: 'test'
+  ...
+# Subtest: SQLCipher key loss and migration fail closed without deleting source data
+ok 19 - SQLCipher key loss and migration fail closed without deleting source data
+  ---
+  duration_ms: 0.210572
+  type: 'test'
+  ...
+# Subtest: offline-write policy is bounded and explicit
+ok 20 - offline-write policy is bounded and explicit
+  ---
+  duration_ms: 0.205042
+  type: 'test'
+  ...
+# Subtest: accepts a clean https origin and normalizes it
+ok 21 - accepts a clean https origin and normalizes it
+  ---
+  duration_ms: 1.194323
+  type: 'test'
+  ...
+# Subtest: rejects http, credentials, paths, query and empty input
+ok 22 - rejects http, credentials, paths, query and empty input
+  ---
+  duration_ms: 0.841547
+  type: 'test'
+  ...
+# Subtest: invite link roundtrip parses to the origin only
+ok 23 - invite link roundtrip parses to the origin only
+  ---
+  duration_ms: 0.405184
+  type: 'test'
+  ...
+# Subtest: invite link rejects wrong scheme, wrong host and embedded credentials
+ok 24 - invite link rejects wrong scheme, wrong host and embedded credentials
+  ---
+  duration_ms: 0.488971
+  type: 'test'
+  ...
+# Subtest: authenticated sessions cannot switch server origins before signing out
+ok 25 - authenticated sessions cannot switch server origins before signing out
+  ---
+  duration_ms: 0.457412
+  type: 'test'
+  ...
+# Subtest: offline sync scope is bound to normalized server origin and authenticated identity
+ok 26 - offline sync scope is bound to normalized server origin and authenticated identity
+  ---
+  duration_ms: 0.495703
+  type: 'test'
+  ...
+# Subtest: sync replay compares the canonical server-origin and tenant scope used at login
+ok 27 - sync replay compares the canonical server-origin and tenant scope used at login
+  ---
+  duration_ms: 0.472269
+  type: 'test'
+  ...
+# Subtest: HTTP 401 requires reauthentication and never becomes a retryable transport error
+ok 28 - HTTP 401 requires reauthentication and never becomes a retryable transport error
+  ---
+  duration_ms: 1.870663
+  type: 'test'
+  ...
+# Subtest: HTTP 403 is an authorization block, not a sign-out condition
+ok 29 - HTTP 403 is an authorization block, not a sign-out condition
+  ---
+  duration_ms: 0.228446
+  type: 'test'
+  ...
+# Subtest: network/server retry statuses do not incorrectly set auth gates
+ok 30 - network/server retry statuses do not incorrectly set auth gates
+  ---
+  duration_ms: 0.293948
+  type: 'test'
+  ...
+# Subtest: replay is blocked for both persisted access states and enabled only when ready
+ok 31 - replay is blocked for both persisted access states and enabled only when ready
+  ---
+  duration_ms: 0.191918
+  type: 'test'
+  ...
+# Subtest: auth gate requires verified same identity, forbidden gate requires explicit retry
+ok 32 - auth gate requires verified same identity, forbidden gate requires explicit retry
+  ---
+  duration_ms: 1.583569
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 337.200471
+PASS file:App.js
+PASS file:src/api.js
+PASS file:src/auth.js
+PASS file:src/db.js
+PASS file:src/id.js
+PASS file:src/sync.js
+PASS file:src/sync-result.js
+PASS file:app.json
+PASS file:package.json
+PASS file:eas.json
+PASS file:backend-patch/server.mobile-login.diff
+PASS appointment lookup uses technician-scoped API
+PASS offline check-in requires a real appointment id
+PASS queued field actions attempt immediate sync
+PASS no fake GPS persistence claim
+PASS GPS check-in and live trail are persisted through the encrypted sync queue
+PASS appointment check-in sync entity is the appointment id
+PASS mobile login contract present
+PASS today mission API wired
+PASS evidence storage is encrypted at rest
+PASS legacy evidence migration encrypts before dropping old table
+PASS server-bound signoff challenge is required
+PASS sync retry is scheduled, not sleeping in flush loop
+PASS sync database access awaits expo sqlite handle
+PASS sync result recovery contract wired
+PASS sync center exposes queued failures
+PASS on-my-way action wired
+PASS offline on-my-way uses its own sync operation
+PASS client event IDs use cryptographic randomness without Math.random
+PASS completion package wired
+PASS mission cache wired for offline viewing
+PASS safety acknowledgement is manual
+PASS device navigation wired to external maps
+PASS mobile safety API wired
+PASS version 0.1.17
+PASS mobile package is private and cannot be published accidentally
+PASS app version matches package
+PASS iOS build number matches package version
+PASS api.js MOBILE_VERSION matches package version (no drift)
+PASS field check-in contract documented
+PASS server-bound signoff API helpers wired
+PASS sync auth and forbidden states are durable and user-scoped
+PASS 401 and 403 are distinct non-retryable scope gates
+PASS sync replay is held while auth or forbidden gate is set
+PASS auth gate clears only after same user and organization are verified
+PASS forbidden gate needs explicit operator retry and does not revoke login
+PASS all API 401s trigger centralized app session expiry handling
+PASS login replay handles 403 as signed-in paused Sync Center and preserves queue
+PASS Sync Center reads server conflicts and displays only safe conflict metadata
+PASS Sync Center conflict actions require explicit operator choices and respect server retry prohibition
+PASS Sync Center does not claim to merge local and server conflict payloads
+PASS 401/403 do not dead-letter or discard queued evidence
+PASS mobile identity scope uses explicit user and organization ids
+PASS server mobile login includes explicit identity ids
+PASS generic sync payloads and mission cache are encrypted
+PASS legacy plaintext attachment queue is migrated to encrypted evidence
+PASS new photo capture does not enqueue base64 as generic attachment
+PASS evidence uploads use byte-accurate SHA-256 and server-provided chunk size
+PASS evidence upload uses stable initiation idempotency and chunk endpoints
+PASS evidence upload stops on scope switch and validates committed file digest
+PASS mobile evidence upload contract is documented with device acceptance
+PASS evidence queue no longer sends whole file as a single base64 attachment request
+PASS failed queue retry SQL uses correct placeholder count
+PASS signout requests server token revocation
+PASS request timeout aborts fetch even with caller signal
+PASS API base rejects credentials, paths, queries and non-HTTPS origins
+PASS successful non-JSON responses fail explicitly
+PASS AES key initialization is single-flight across concurrent operations
+PASS offline boot seeds display identity from normalized secure auth
+PASS photo preview does not retain Base64 field in component state
+PASS sync center displays backoff queue entries and reports full count
+PASS local database keys SQLCipher before first statement and fails closed without it
+PASS iOS privacy manifest present with declared API access
+PASS server origin is loaded from SecureStore before authenticated startup
+PASS authenticated server switching requires sign-out
+PASS offline sync scope binds server origin and tenant identity
+PASS other-server offline work remains preserved and blocks false all-synced claim
+PASS QR/deep-link server invite is validated and persisted
+PASS login exposes validated server URL configuration

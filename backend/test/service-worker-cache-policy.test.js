@@ -14,7 +14,7 @@ function loadWorker() {
   };
   const cacheStorage = {
     open: async name => { cacheCalls.push({ type: 'open', name }); return cache; },
-    keys: async () => ['opscore-static-v1'],
+    keys: async () => ['opscore-static-v1', 'unrelated-cache'],
     delete: async name => { cacheCalls.push({ type: 'delete', name }); return true; },
     match: async request => request === '/offline.html' ? { offline: true } : undefined,
   };
@@ -47,6 +47,19 @@ test('service worker caches only explicitly allowlisted same-origin static asset
   assert.ok(added.urls.includes('/offline.html'));
   assert.ok(added.urls.includes('/styles.css'));
   assert.ok(!added.urls.some(url => url.startsWith('/api/')));
+});
+
+test('service worker upgrades deterministically and removes only prior OpsCore caches', async () => {
+  const { handlers, cacheCalls } = loadWorker();
+  let activateWait;
+  handlers.get('activate')({ waitUntil: promise => { activateWait = promise; } });
+  await activateWait;
+  assert.ok(cacheCalls.some(x => x.type === 'delete' && x.name === 'opscore-static-v1'));
+  assert.ok(!cacheCalls.some(x => x.type === 'delete' && x.name === 'unrelated-cache'));
+
+  const worker = fs.readFileSync(path.join(__dirname, '../web/sw.js'), 'utf8');
+  assert.match(worker, /const CACHE_NAME = 'opscore-static-v2'/);
+  assert.match(worker, /keys\.filter\(key => key\.startsWith\('opscore-'/);
 });
 
 test('service worker never intercepts private APIs or cross-origin map tile requests', () => {
