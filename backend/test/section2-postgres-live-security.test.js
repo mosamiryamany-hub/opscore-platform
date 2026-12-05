@@ -1,0 +1,178 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { Client } = require('pg');
+
+const DATABASE_URL = process.env.OPSCORE_SECTION2_DATABASE_URL ||
+  process.env.OPSCORE_POOL_TEST_ADMIN_DATABASE_URL ||
+  process.env.OPSCORE_POOL_TEST_DATABASE_URL ||
+  process.env.DATABASE_URL || '';
+const REPORT_PATH = process.env.OPSCORE_SECTION2_REPORT_PATH || '';
+const root = path.resolve(__dirname, '..');
+const MIGRATION_PATH = path.join(root, 'sql', 'postgres', '081_revoke_public_execute_on_app_functions.sql');
+const WORKFLOW_PATH = path.resolve(root, '..', '.github', 'workflows', 'digital-twin-postgres-live.yml');
+
+function redact(url) {
+  try { const u = new URL(url); return `${u.protocol}//${u.hostname}:${u.port || ''}/${u.pathname.slice(1)}`; }
+  catch { return 'redacted-invalid-url'; }
+}
+function writeReport(payload) {
+  if (!REPORT_PATH) return;
+  fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
+  const body = JSON.stringify(payload, null, 2) + '\n';
+  fs.writeFileSync(REPORT_PATH, body);
+  fs.writeFileSync(REPORT_PATH + '.sha256', crypto.createHash('sha256').update(body).digest('hex') + '  ' + path.basename(REPORT_PATH) + '\n');
+}
+function sslFor(url) { return /127\.0\.0\.1|localhost/.test(url) ? false : { rejectUnauthorized: true }; }
+
+// This is intentionally explicit: only application-owned functions are in scope.
+// Extension-owned functions (PostGIS/pgcrypto) are not application ACLs.
+const APP_SCHEMAS = ['public', 'opscore_security'];
+const REQUIRED_ROLES = ['opscore_runtime', 'opscore_worker', 'opscore_migrator', 'neondb_owner'];
+const TENANT_ROLE_NAMES = ['opscore_runtime', 'opscore_worker'];
+
+function appFunctionSql() {
+  return `
+    SELECT n.nspname AS schema_name, p.oid::text AS oid, p.proname AS function_name,
+           pg_get_function_identity_arguments(p.oid) AS identity_arguments,
+           r.rolname AS owner,
+           EXISTS (
+             SELECT 1 FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
+             JOIN pg_roles grantee ON grantee.oid = a.grantee
+             WHERE grantee.rolname = 'PUBLIC' AND (a.privilege_type = 'EXECUTE' OR a.privilege_type IS NULL)
+           ) AS public_execute
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    JOIN pg_roles r ON r.oid = p.proowner
+    WHERE n.nspname = ANY($1::text[])
+      AND r.rolname = 'neondb_owner'
+    ORDER BY n.nspname, p.proname, identity_arguments`;
+}
+
+function catalogQueries() {
+  return {
+    version: `SELECT current_setting('server_version_num') AS server_version_num`,
+    roles: `SELECT rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolcanlogin, rolinherit
+            FROM pg_roles WHERE rolname = ANY($1::text[]) ORDER BY rolname`,
+    memberships: `SELECT member.rolname AS member, parent.rolname AS parent, m.admin_option
+                  FROM pg_auth_members m JOIN pg_roles member ON member.oid=m.member
+                  JOIN pg_roles parent ON parent.oid=m.roleid
+                  WHERE member.rolname = ANY($1::text[]) OR parent.rolname = ANY($1::text[])
+                  ORDER BY member, parent`,
+    databasePrivileges: `SELECT r.rolname, has_database_privilege(r.rolname, current_database(), 'CONNECT') AS can_connect,
+                         has_database_privilege(r.rolname, current_database(), 'CREATE') AS can_create
+                         FROM pg_roles r WHERE r.rolname = ANY($1::text[]) ORDER BY r.rolname`,
+    schemaPrivileges: `SELECT r.rolname, has_schema_privilege(r.rolname, 'public', 'USAGE') AS usage,
+                       has_schema_privilege(r.rolname, 'public', 'CREATE') AS create
+                       FROM pg_roles r WHERE r.rolname = ANY($1::text[]) ORDER BY r.rolname`,
+    tenantTables: `SELECT n.nspname AS schema_name, c.relname AS table_name,
+                          c.relrowsecurity AS rls_enabled, c.relforcerowsecurity AS force_rls,
+                          pg_get_userbyid(c.relowner) AS owner
+                   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                   WHERE c.relkind IN ('r','p') AND n.nspname='public'
+                     AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attname='organization_id' AND NOT a.attisdropped)
+                   ORDER BY c.relname`,
+    functionAcl: appFunctionSql()
+  };
+}
+
+test('section 2 static gates are present and wired fail-closed', () => {
+  assert.equal(fs.existsSync(MIGRATION_PATH), true, 'item 26 migration 081 must exist');
+  const migration = fs.readFileSync(MIGRATION_PATH, 'utf8');
+  assert.match(migration, /REVOKE\s+EXECUTE\s+ON\s+FUNCTION\s+%s\s+FROM\s+PUBLIC/i);
+  assert.match(migration, /ALTER\s+DEFAULT\s+PRIVILEGES/i);
+  assert.match(migration, /opscore_security|public/);
+  const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+  assert.match(workflow, /section2-postgres-live-security\.test\.js/);
+  assert.match(workflow, /OPSCORE_SECTION2_REPORT_PATH/);
+});
+
+test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates', async t => {
+  if (!DATABASE_URL) {
+    t.skip('OPSCORE_SECTION2_DATABASE_URL / OPSCORE_POOL_TEST_DATABASE_URL not set — live PostgreSQL 18 required');
+    return;
+  }
+  const client = new Client({ connectionString: DATABASE_URL, ssl: sslFor(DATABASE_URL) });
+  const evidence = {
+    schemaVersion: 'opscore.section2.postgres-security.v1',
+    generatedAt: new Date().toISOString(),
+    database: redact(DATABASE_URL),
+    sourceCommit: (() => { try { return require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], { cwd: path.resolve(__dirname, '..', '..') }).toString().trim(); } catch { return null; } })(),
+    status: 'FAIL',
+    checks: []
+  };
+  try {
+    await client.connect();
+    const q = catalogQueries();
+    const version = (await client.query(q.version)).rows[0];
+    assert.ok(Number(version.server_version_num) >= 180000, 'POSTGRES_18_REQUIRED');
+    evidence.checks.push({ id: 'postgres-version', status: 'PASS', serverVersionNum: version.server_version_num });
+
+    const roles = (await client.query(q.roles, [REQUIRED_ROLES])).rows;
+    assert.deepEqual(roles.map(r => r.rolname).sort(), REQUIRED_ROLES.slice().sort(), 'REQUIRED_ROLES_MISSING');
+    const byRole = Object.fromEntries(roles.map(r => [r.rolname, r]));
+    for (const name of TENANT_ROLE_NAMES) {
+      assert.equal(byRole[name].rolsuper, false, `${name}_SUPERUSER`);
+      assert.equal(byRole[name].rolbypassrls, false, `${name}_BYPASSRLS`);
+      assert.equal(byRole[name].rolcreatedb, false, `${name}_CREATEDB`);
+      assert.equal(byRole[name].rolcreaterole, false, `${name}_CREATEROLE`);
+    }
+    assert.equal(byRole.opscore_migrator.rolcanlogin, true, 'MIGRATOR_LOGIN_REQUIRED_FOR_MIGRATIONS');
+    evidence.checks.push({ id: 'role-attributes', status: 'PASS', roles });
+
+    const memberships = (await client.query(q.memberships, [REQUIRED_ROLES])).rows;
+    for (const row of memberships) {
+      if (TENANT_ROLE_NAMES.includes(row.member)) {
+        assert.ok(!['neondb_owner', 'opscore_migrator', 'postgres'].includes(row.parent), `UNSAFE_ROLE_MEMBERSHIP:${row.member}:${row.parent}`);
+      }
+    }
+    evidence.checks.push({ id: 'role-memberships', status: 'PASS', memberships });
+
+    const dbPrivs = (await client.query(q.databasePrivileges, TENANT_ROLE_NAMES)).rows;
+    const schemaPrivs = (await client.query(q.schemaPrivileges, TENANT_ROLE_NAMES)).rows;
+    for (const row of [...dbPrivs, ...schemaPrivs]) assert.equal(row.create, false, `CREATE_PRIVILEGE:${row.rolname}`);
+    evidence.checks.push({ id: 'effective-create-privileges', status: 'PASS', database: dbPrivs, schema: schemaPrivs });
+
+    const tenantTables = (await client.query(q.tenantTables)).rows;
+    assert.ok(tenantTables.length > 0, 'TENANT_TABLE_CATALOG_EMPTY');
+    const missingRls = tenantTables.filter(r => !r.rls_enabled || !r.force_rls);
+    assert.deepEqual(missingRls, [], 'TENANT_TABLE_FORCE_RLS_GAP');
+    evidence.checks.push({ id: 'tenant-table-force-rls', status: 'PASS', count: tenantTables.length, tables: tenantTables });
+
+    const functions = (await client.query(q.functionAcl, [APP_SCHEMAS])).rows;
+    const publicExecute = functions.filter(r => r.public_execute);
+    assert.deepEqual(publicExecute, [], 'APP_FUNCTION_PUBLIC_EXECUTE_GAP');
+    evidence.checks.push({ id: 'app-function-public-execute', status: 'PASS', functionCount: functions.length });
+
+    const guc = (await client.query(`
+      BEGIN;
+      SELECT set_config('app.tenant_id','section2-tenant-a', true) AS bound;
+      SELECT current_setting('app.tenant_id', true) AS inside;
+      COMMIT;
+      SELECT current_setting('app.tenant_id', true) AS after_commit;
+    `)).rows;
+    const values = guc.filter(r => Object.prototype.hasOwnProperty.call(r, 'inside') || Object.prototype.hasOwnProperty.call(r, 'after_commit'));
+    assert.ok(values.some(r => r.inside === 'section2-tenant-a'), 'GUC_NOT_VISIBLE_IN_TRANSACTION');
+    assert.ok(values.some(r => r.after_commit === '' || r.after_commit === null), 'GUC_LEAKED_AFTER_COMMIT');
+    const reconnect = new Client({ connectionString: DATABASE_URL, ssl: sslFor(DATABASE_URL) });
+    await reconnect.connect();
+    const fresh = (await reconnect.query("SELECT current_setting('app.tenant_id', true) AS tenant_id, current_setting('app.signed_context_payload', true) AS payload")).rows[0];
+    await reconnect.end();
+    assert.equal(fresh.tenant_id || '', '');
+    assert.equal(fresh.payload || '', '');
+    evidence.checks.push({ id: 'transaction-local-guc-and-reconnect', status: 'PASS' });
+
+    evidence.status = 'PASS';
+    writeReport(evidence);
+  } catch (error) {
+    evidence.error = String(error && error.message || error);
+    writeReport(evidence);
+    throw error;
+  } finally {
+    await client.end().catch(() => {});
+  }
+});

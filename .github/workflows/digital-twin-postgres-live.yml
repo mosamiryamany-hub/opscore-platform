@@ -268,6 +268,27 @@ jobs:
             test/postgres-definer-proconfig-live.test.js \
             test/postgres-pg-database-tenant-exception-live.test.js
 
+      - name: Run Section 2 live PostgreSQL security gates
+        working-directory: backend
+        env:
+          OPSC_PG_SSL_MODE: disable
+          OPSCORE_SECTION2_DATABASE_URL: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_URL }}
+          OPSCORE_SECTION2_REPORT_PATH: ${{ runner.temp }}/SECTION_2_POSTGRES_SECURITY_RESULT.json
+        run: |
+          set -euo pipefail
+          test -n "${OPSCORE_SECTION2_DATABASE_URL:-}" || { echo "OPSCORE_SECTION2_DATABASE_URL_REQUIRED" >&2; exit 1; }
+          node --test test/section2-postgres-live-security.test.js
+
+      - name: Upload Section 2 PostgreSQL security evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: section-2-postgres-security-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/SECTION_2_POSTGRES_SECURITY_RESULT.json
+            ${{ runner.temp }}/SECTION_2_POSTGRES_SECURITY_RESULT.json.sha256
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Validate exact disposable PostgreSQL 18 signed-tenant 67-route evidence
         env:
           COVERAGE_PATH: ${{ runner.temp }}/SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE.json
