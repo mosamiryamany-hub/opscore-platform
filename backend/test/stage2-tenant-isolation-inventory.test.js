@@ -48,8 +48,8 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
   for (const rel of findings) {
     const source = fs.readFileSync(path.join(SRC, rel), 'utf8');
     actualCallsites[rel] = {
-      query: (source.match(/(?:this\\.)?pool\\.query\\s*\\(/g) || []).length,
-      connect: (source.match(/(?:this\\.)?pool\\.connect\\s*\\(/g) || []).length
+      query: (source.match(/(?:this\.)?pool\.query\s*\(/g) || []).length,
+      connect: (source.match(/(?:this\.)?pool\.connect\s*\(/g) || []).length
     };
   }
   assert.deepEqual(actualCallsites, expectedCallsites,
