@@ -133,3 +133,8 @@ The section is **not closed**. Nine of the 23 Section 2 items are CLOSED (#14, #
 - No branch deletion or merge.
 - PR #667 remains untouched and open.
 - No status outside Section 2 was changed.
+
+
+## Current branch-head follow-up — 2026-12-05
+
+The audit branch advanced to `87fa2453f8695a0a294b9a91288f3d0830e5b559` with ledger/report reconciliation. On this exact HEAD, PostgreSQL/Self-hosted run [47499104010](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47499104010) completed successfully. Its acceptance jobs passed migration/local regression, clean Docker install with backup/restore and attachment persistence, and live PostgreSQL 18 + PostGIS + pgvector migration/RLS/restore. The Neon PITR historical and Preview subjobs were skipped. Downloaded artifacts: `15923558343` reports 67/67 signed-tenant HTTP routes PASS; `15923558775` reports authenticated Tenant A/B PostGIS browser isolation and forged-tenant rejection PASS. This supplements but does not complete the broader all-path tenant isolation or red-team requirements. OpsCore CI `47499104048` and Vercel `47499103998` were still in progress at the time of this report update. Status counts remain unchanged pending additional evidence.
