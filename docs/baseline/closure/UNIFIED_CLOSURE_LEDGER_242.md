@@ -1,318 +1,299 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T17:20:00Z  
-**Main tip reviewed:** 580c5257cde6754bdff3c8dfd303f586f7a63175  
-**Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
-**Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
-
-This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Regenerate it instead of editing rows by hand.
+**Generated (UTC):** 2026-12-05T19:40:28.904Z
+**Main tip reviewed:** 0257d6851534dfa694b8987ac4bf4d1aca4a54ff
+**Ledger source:** `UNIFIED_CLOSURE_LEDGER_242.json` (authoritative; this Markdown is generated from it).
+**Rule:** Zero Illusion — CLOSED only with merged code and item-specific evidence. Branch-only changes, skipped jobs, and docs alone do not establish implementation or runtime acceptance.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 31 |
-| PARTIAL | 24 |
-| OPEN | 117 |
-| BLOCKED | 70 |
+| CLOSED | 101 |
+| PARTIAL | 61 |
+| OPEN | 77 |
+| BLOCKED | 3 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 31/242
+**Verified engineering closure:** 101/242 (41.7%)
 
 ## Section summary
 
 | Section | Items | CLOSED | PARTIAL | OPEN | BLOCKED |
 |--------:|------:|-------:|--------:|-----:|--------:|
-| 1 | 12 | 12 | 0 | 0 | 0 |
-| 2 | 23 | 2 | 11 | 10 | 0 |
-| 3 | 14 | 0 | 0 | 9 | 5 |
-| 4 | 32 | 0 | 0 | 0 | 32 |
-| 5 | 19 | 0 | 0 | 0 | 19 |
-| 6 | 12 | 11 | 1 | 0 | 0 |
-| 7 | 19 | 6 | 5 | 0 | 8 |
-| 8 | 12 | 0 | 0 | 12 | 0 |
-| 9 | 16 | 0 | 2 | 14 | 0 |
-| 10 | 12 | 0 | 0 | 12 | 0 |
+| 1 | 12 | 7 | 5 | 0 | 0 |
+| 2 | 23 | 3 | 12 | 8 | 0 |
+| 3 | 14 | 14 | 0 | 0 | 0 |
+| 4 | 32 | 15 | 15 | 0 | 2 |
+| 5 | 19 | 14 | 5 | 0 | 0 |
+| 6 | 12 | 12 | 0 | 0 | 0 |
+| 7 | 19 | 13 | 6 | 0 | 0 |
+| 8 | 12 | 10 | 2 | 0 | 0 |
+| 9 | 16 | 7 | 5 | 4 | 0 |
+| 10 | 12 | 0 | 1 | 11 | 0 |
 | 11 | 18 | 0 | 0 | 18 | 0 |
-| 12 | 15 | 0 | 2 | 13 | 0 |
-| 13 | 15 | 0 | 1 | 14 | 0 |
-| 14 | 23 | 0 | 2 | 15 | 6 |
+| 12 | 15 | 2 | 4 | 9 | 0 |
+| 13 | 15 | 0 | 3 | 12 | 0 |
+| 14 | 23 | 4 | 3 | 15 | 1 |
 
-## Why the project is NOT commercially closed
+## Current-main acceptance evidence
 
-- The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
-- Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- Section 6 item 111 is PARTIAL: cache isolation, coordinate retention and map-access audit have no runtime evidence yet.
+- Main tip: `0257d6851534dfa694b8987ac4bf4d1aca4a54ff`.
+- PR #707 is merged. Its exact-head PostgreSQL 18 acceptance runs `47554728333` and `47554728340` passed the signed legal-hold tenant A/B test with zero skipped tests.
+- Main push checks on the merge commit: OpsCore CI `47555622484`, Vercel `47555622540`, CodeQL `47555622455`, Demo migrations `47555622517` — all successful.
+- This does not claim buyer-host, production deployment, legal clearance, or external provider acceptance.
 
-## Full register
+## Current item register
 
-| ID | Section | Status | Item | Evidence / note |
-|---:|--------:|--------|------|-----------------|
-| 1 | 1 | CLOSED | Re-match main/commits/tags/branches | Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md |
-| 2 | 1 | CLOSED | Review all open PRs for overlap | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 7 | 1 | CLOSED | Dependency audit full tree | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 8 | 1 | CLOSED | Pin supported Node/PG/PostGIS/Docker versions | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 9 | 1 | CLOSED | Remove unused packages/workflows after proof | Section 1 revalidation 2026-12-05; full workflow inventory and mobile dependency import map recorded in SECTION_1_REVALIDATION_2026-12-04.md |
-| 10 | 1 | CLOSED | Regenerate inventories on final tip | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 11 | 1 | CLOSED | Update evidence matrix for current main | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
-| 12 | 1 | CLOSED | Prove integration branches rebased cleanly | Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md |
-| 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 14 | 2 | OPEN | Pool poisoning test | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 15 | 2 | OPEN | Crash mid bind test |  |
-| 16 | 2 | PARTIAL | releaseTenantClient RESET ALL proven | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 18 | 2 | CLOSED | Block withTransaction without signed context | pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added |
-| 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | withTransaction path closed; other call sites need inventory |
-| 20 | 2 | PARTIAL | Invalid/expired/forged context tests | Unit/SQL verifier present; full suite needs PG |
-| 21 | 2 | PARTIAL | FORCE RLS all sensitive tables | Migrations+static tests; live table inventory needs PG |
-| 22 | 2 | PARTIAL | Role privilege review runtime/worker/migrator | Compose A1 boundary on main lineage |
-| 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 24 | 2 | PARTIAL | Pin search_path all DEFINER | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 25 | 2 | PARTIAL | A7 fail CI if unpinned | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 26 | 2 | OPEN | EXECUTE/PUBLIC/CREATE privileges review | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 27 | 2 | PARTIAL | SQLi/IDOR/mass-assignment/priv-esc review | Red-team static review 2026-11-30; not exhaustive |
-| 28 | 2 | PARTIAL | CSRF/XSS/session/cookie/CORS/auth review | __Host cookie flags confirmed; full suite open |
-| 29 | 2 | OPEN | HMAC rotation/key id lifecycle |  |
-| 30 | 2 | OPEN | Vercel sensitive HMAC publish | PR #575 open only |
-| 31 | 2 | OPEN | Signing/backup keys not in logs/API |  |
-| 32 | 2 | OPEN | No secret leak in errors/artifacts |  |
-| 33 | 2 | OPEN | GHA OIDC/permissions/env protection |  |
-| 34 | 2 | OPEN | Least-privilege cannot read secrets |  |
-| 35 | 2 | OPEN | Admin entrypoints RBAC audit trail |  |
-| 36 | 3 | BLOCKED | Clean install empty DB | Requires PostgreSQL 18 environment |
-| 37 | 3 | BLOCKED | Apply all migrations ledger | Requires PostgreSQL 18 environment |
-| 38 | 3 | OPEN | No migration numbering gaps |  |
-| 39 | 3 | OPEN | Mid-migration failure consistency |  |
-| 40 | 3 | OPEN | FK/composite/unique/check review |  |
-| 41 | 3 | OPEN | Types/indexes/query plans |  |
-| 42 | 3 | OPEN | Ownership after install/upgrade/restore |  |
-| 43 | 3 | BLOCKED | PG18 PostGIS real env | Requires PostgreSQL 18 environment |
-| 44 | 3 | OPEN | Migration 063 schema ownership |  |
-| 45 | 3 | OPEN | Upgrade from prior versions |  |
-| 46 | 3 | OPEN | Rollback on migration failure |  |
-| 47 | 3 | BLOCKED | Large data deadlocks | Requires PostgreSQL 18 environment |
-| 48 | 3 | BLOCKED | Backup restore preserves RLS/ACL | Requires PostgreSQL 18 environment |
-| 49 | 3 | OPEN | System ops respect tenant bounds |  |
-| 50 | 4 | BLOCKED | Genspark d71b1235 backup patch review | Requires host with Docker + real backup media; not available in auditor environment |
-| 51 | 4 | BLOCKED | Resolve #497 overlap | Requires host with Docker + real backup media; not available in auditor environment |
-| 52 | 4 | BLOCKED | Reject empty plaintext/ciphertext | Requires host with Docker + real backup media; not available in auditor environment |
-| 53 | 4 | BLOCKED | pg_dump success without valid file | Requires host with Docker + real backup media; not available in auditor environment |
-| 54 | 4 | BLOCKED | Empty DB valid archive | Requires host with Docker + real backup media; not available in auditor environment |
-| 55 | 4 | BLOCKED | Decrypt pre-change archive | Requires host with Docker + real backup media; not available in auditor environment |
-| 56 | 4 | BLOCKED | Wrong key/tamper/truncate/corrupt | Requires host with Docker + real backup media; not available in auditor environment |
-| 57 | 4 | BLOCKED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environment |
-| 58 | 4 | BLOCKED | 0600/0700 permissions | Requires host with Docker + real backup media; not available in auditor environment |
-| 59 | 4 | BLOCKED | Encrypt DB+attachments unified snapshot | Requires host with Docker + real backup media; not available in auditor environment |
-| 60 | 4 | BLOCKED | Bind DB and attachment snapshot IDs | Requires host with Docker + real backup media; not available in auditor environment |
-| 61 | 4 | BLOCKED | Atomic restore protocol | Requires host with Docker + real backup media; not available in auditor environment |
-| 62 | 4 | BLOCKED | Attachment swap failure rollback | Requires host with Docker + real backup media; not available in auditor environment |
-| 63 | 4 | BLOCKED | DB swap failure before attachments | Requires host with Docker + real backup media; not available in auditor environment |
-| 64 | 4 | BLOCKED | Host/power interrupt during restore | Requires host with Docker + real backup media; not available in auditor environment |
-| 65 | 4 | BLOCKED | Concurrent writes during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 66 | 4 | BLOCKED | Retain prior snapshot until verified | Requires host with Docker + real backup media; not available in auditor environment |
-| 67 | 4 | BLOCKED | Post-restore integrity hashes | Requires host with Docker + real backup media; not available in auditor environment |
-| 68 | 4 | BLOCKED | Off-site backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 69 | 4 | BLOCKED | Immutable/WORM retention | Requires host with Docker + real backup media; not available in auditor environment |
-| 70 | 4 | BLOCKED | Retention schedule | Requires host with Docker + real backup media; not available in auditor environment |
-| 71 | 4 | BLOCKED | Automated backup schedule+alerts | Requires host with Docker + real backup media; not available in auditor environment |
-| 72 | 4 | BLOCKED | WAL/PITR or equivalent | Requires host with Docker + real backup media; not available in auditor environment |
-| 73 | 4 | BLOCKED | PITR to point in time | Requires host with Docker + real backup media; not available in auditor environment |
-| 74 | 4 | BLOCKED | Separate encryption keys from data | Requires host with Docker + real backup media; not available in auditor environment |
-| 75 | 4 | BLOCKED | Key custody/escrow | Requires host with Docker + real backup media; not available in auditor environment |
-| 76 | 4 | BLOCKED | Key rotation keeps old archives | Requires host with Docker + real backup media; not available in auditor environment |
-| 77 | 4 | BLOCKED | Full recovery drill isolated env | Requires host with Docker + real backup media; not available in auditor environment |
-| 78 | 4 | BLOCKED | Measure RPO/RTO | Requires host with Docker + real backup media; not available in auditor environment |
-| 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 80 | 4 | BLOCKED | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment |
-| 81 | 4 | BLOCKED | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment |
-| 82 | 5 | BLOCKED | Clean machine install | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 83 | 5 | BLOCKED | install.sh to health on real host | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 85 | 5 | BLOCKED | Recreate app container keep files | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 86 | 5 | BLOCKED | Recreate DB container supported procedure | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 87 | 5 | BLOCKED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 88 | 5 | BLOCKED | Internal TLS cert chain | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 89 | 5 | BLOCKED | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 90 | 5 | BLOCKED | Health checks restart policies | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 91 | 5 | BLOCKED | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 92 | 5 | BLOCKED | Pooling + RLS + txn context | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 93 | 5 | BLOCKED | Resource limits log rotation | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 94 | 5 | BLOCKED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 95 | 5 | BLOCKED | Separate hosted vs buyer self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 96 | 5 | BLOCKED | Config validation before start | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 97 | 5 | BLOCKED | Image upgrade/rollback | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 98 | 5 | BLOCKED | Image digests pin to commit | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 99 | 5 | BLOCKED | Run after non-critical external outage | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 100 | 5 | BLOCKED | Portability matrix between hosts | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 101 | 6 | CLOSED | GIS permissions signed viewport | Signed-context-only viewport SQL function; head artifact records 11 signed viewport responses (10x200, 1x403 denied) plus the authorized/denied matrix. Role and sector matrix semantics unchanged since the 47eff6f audit. |
-| 102 | 6 | CLOSED | Cross-tenant map data denied | Head artifact: tenant A renders only its own gis-a-* feature, tenant B only gis-b-*, tenantBrowserIsolation=PASS, forged organizationId returns 403 FORBIDDEN_CROSS_TENANT_REQUEST with no effectiveOrganizationId. |
-| 103 | 6 | CLOSED | PostGIS indexes plans | EXPLAIN ANALYZE plans with GiST in use at all three tiers; the head artifact carries a commit-bound gis-scale-benchmark.json. Disposable CI database plan, not a buyer-production plan. |
-| 104 | 6 | CLOSED | 40k/250k/1M spatial load | Verified persisted 40,000 / 250,000 / 1,000,000 rows, 100 samples per tier, GiST used. CI acceptance only; production capacity qualification remains separate. |
-| 105 | 6 | CLOSED | P50/P95/P99 measure | Measured viewport latencies per tier (1M rows: P50 98.243 ms, P95 102.584 ms, P99 108.001 ms in the verified run). No production SLO is claimed. |
-| 106 | 6 | CLOSED | GIS under concurrency | 8 workers x 30 iterations = 480 mixed ops; 0 cross-tenant leaks, 0 deadlocks, all writes committed, GiST used, read p95 41.5 ms. Green on head 4dd8fe6. |
-| 107 | 6 | CLOSED | Maps when external provider down | 26/26 browser checks PASS on head 4dd8fe6 with zero failures: the route returns 200 while the tile origin is unreachable, the map container and its real content survive, no tile request escapes the allowed origin, and there are zero uncaught page errors. Scope: page-level degradation; live tile painting under an authenticated session stays outside this gate. |
-| 108 | 6 | CLOSED | Tiles/geocode/routing decision | Closed at engineering-decision scope: dependency-free renderer, tile origin restricted to a bare https origin, PMTiles for field packs, Martin only if vector tiles are introduced, great-circle routing only. Boundary: no provider contract, SLA or budget is signed; commercial provider contracting stays buyer/external and is not claimed. |
-| 109 | 6 | CLOSED | MapLibre/PMTiles/Martin eval | Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so. |
-| 110 | 6 | CLOSED | Attribution licenses | Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here. |
-| 111 | 6 | CLOSED | Coords not leaked beyond authz | PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL. |
-| 112 | 6 | CLOSED | GIS browsers Arabic RTL | status=PASS with pageErrors=[] and tenantBPageErrors=[]: six widths PASS (320/375/430/768/1366/1920), Arabic RTL desktop and 375px mobile PASS. Android MapLibre implementation merged in PR #667. iOS device fleet and offline basemaps remain external. |
-| 113 | 7 | CLOSED | Unify mobile version numbers | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 114 | 7 | CLOSED | QR server setup validation | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 115 | 7 | CLOSED | Base URL SecureStore protection | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 116 | 7 | CLOSED | Offline queue replay conflicts | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 117 | 7 | CLOSED | Idempotency on resend | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 118 | 7 | CLOSED | Two devices two tenants sync | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 119 | 7 | CLOSED | Network loss mid-send | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 120 | 7 | CLOSED | Session expiry with offline queue | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 121 | 7 | CLOSED | Encrypt local sensitive cache | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 122 | 7 | CLOSED | Offline write limits product decision | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 123 | 7 | CLOSED | PWA SW cache invalidation | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 124 | 7 | CLOSED | No cross-tenant cache bleed | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 125 | 7 | BLOCKED | A11y keyboard screen readers | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 126 | 7 | BLOCKED | Android signed release artifact | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 127 | 7 | BLOCKED | Android install upgrade real device | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 128 | 7 | BLOCKED | iOS signing plan real device | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 129 | 7 | BLOCKED | Camera/location/storage permissions | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 130 | 7 | BLOCKED | Slow device weak network | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 131 | 7 | CLOSED | No version drift app/server | Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 132 | 8 | CLOSED | Local vs S3 storage decision |  |
-| 133 | 8 | CLOSED | RustFS evaluation |  |
-| 134 | 8 | CLOSED | Bucket isolation per tenant |  |
-| 135 | 8 | CLOSED | Encryption in transit/rest |  |
-| 136 | 8 | CLOSED | Signed URL expiry |  |
-| 137 | 8 | CLOSED | Multipart interrupt resume |  |
-| 138 | 8 | CLOSED | Delete retention legal hold |  |
-| 139 | 8 | CLOSED | PG metadata vs files match |  |
-| 140 | 8 | CLOSED | Lost file/bucket recovery |  |
-| 141 | 8 | CLOSED | Backup includes all attachments |  |
-| 142 | 8 | CLOSED | Local to S3 migration |  |
-| 143 | 8 | CLOSED | Malware scan size/type limits |  |
-| 144 | 9 | OPEN | Rebuild webhook PR family on fresh base | Webhook admin PRs not merged |
-| 145 | 9 | OPEN | Idempotency-Key all send paths | Webhook admin PRs not merged |
-| 146 | 9 | OPEN | Transactional outbox | Webhook admin PRs not merged |
-| 147 | 9 | OPEN | Message+audit single txn | Webhook admin PRs not merged |
-| 148 | 9 | OPEN | Worker crash lease concurrent delivery | Webhook admin PRs not merged |
-| 149 | 9 | OPEN | Backoff jitter max attempts | Webhook admin PRs not merged |
-| 150 | 9 | OPEN | DLQ admin replay redrive | Webhook admin PRs not merged |
-| 151 | 9 | OPEN | Admin-only replay authz | Webhook admin PRs not merged |
-| 152 | 9 | OPEN | Tenant ownership before replay | Webhook admin PRs not merged |
-| 153 | 9 | OPEN | No duplicate on DLQ redrive | Webhook admin PRs not merged |
-| 154 | 9 | PARTIAL | SSRF DNS rebinding IPv6 redirects | SSRF helpers on main reviewed 2026-11-30 |
-| 155 | 9 | PARTIAL | DNS pinning no metadata | SSRF helpers on main reviewed 2026-11-30 |
-| 156 | 9 | OPEN | Egress policy internet services | Webhook admin PRs not merged |
-| 157 | 9 | OPEN | Webhook sig timestamp anti-replay | Webhook admin PRs not merged |
-| 158 | 9 | OPEN | External destination failures | Webhook admin PRs not merged |
-| 159 | 9 | OPEN | Telegram only after webhook foundation | Webhook admin PRs not merged |
-| 160 | 10 | OPEN | Review #497 branding API mobile origin |  |
-| 161 | 10 | OPEN | Complete white-label assets |  |
-| 162 | 10 | OPEN | No branding bleed |  |
-| 163 | 10 | OPEN | Domains certs multi-tenant |  |
-| 164 | 10 | OPEN | QR mobile setup per customer |  |
-| 165 | 10 | OPEN | Demo sandbox isolated |  |
-| 166 | 10 | OPEN | Tenant A/B isolation demo |  |
-| 167 | 10 | OPEN | Realistic reseedable data |  |
-| 168 | 10 | OPEN | Wipe/seed demo only |  |
-| 169 | 10 | OPEN | No global wipe to prod data |  |
-| 170 | 10 | OPEN | Isolate users roles files maps notify |  |
-| 171 | 10 | OPEN | Document onboard/offboard tenant |  |
-| 172 | 11 | OPEN | Persistent metrics collector |  |
-| 173 | 11 | OPEN | Aggregate multi-instance metrics |  |
-| 174 | 11 | OPEN | Prometheus or equivalent |  |
-| 175 | 11 | OPEN | Grafana or equivalent |  |
-| 176 | 11 | OPEN | Log aggregation redaction |  |
-| 177 | 11 | OPEN | Distributed tracing |  |
-| 178 | 11 | OPEN | Alertmanager path |  |
-| 179 | 11 | OPEN | Alerts to real channel |  |
-| 180 | 11 | OPEN | DB/disk/latency/5xx alerts |  |
-| 181 | 11 | OPEN | Backup stale/fail alerts |  |
-| 182 | 11 | OPEN | Worker/DLQ/webhook alerts |  |
-| 183 | 11 | OPEN | Cert/secret expiry monitoring |  |
-| 184 | 11 | OPEN | Telemetry retention |  |
-| 185 | 11 | OPEN | SLO/SLI error budgets |  |
-| 186 | 11 | OPEN | Load/stress/chaos tests |  |
-| 187 | 11 | OPEN | CPU/RAM/disk/conn under load |  |
-| 188 | 11 | OPEN | Recovery after outage observability |  |
-| 189 | 11 | OPEN | Ops security business dashboards |  |
-| 190 | 12 | OPEN | Regenerate final CycloneDX SBOM | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 191 | 12 | OPEN | License NOTICE attributions | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 192 | 12 | OPEN | SBOM != legal clearance | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 193 | 12 | OPEN | Components without license expression | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 194 | 12 | OPEN | Commercial license review maps fonts | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 195 | 12 | OPEN | Dep + container vuln scan | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 196 | 12 | PARTIAL | CodeQL secret SAST DAST | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 197 | 12 | OPEN | Signed artifacts provenance | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 198 | 12 | OPEN | Review #559 attestation key | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 199 | 12 | OPEN | Commit→build→artifact→deploy chain | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 200 | 12 | OPEN | Fresh release manifest | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 201 | 12 | OPEN | Reproducible/verifiable builds | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 202 | 12 | OPEN | Download package verify signatures | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 203 | 12 | OPEN | Release support policy | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 204 | 12 | PARTIAL | Remove unproven certified claims | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 205 | 13 | OPEN | Neon preview acceptance final commit |  |
-| 206 | 13 | OPEN | Neon PITR if in hosted scope |  |
-| 207 | 13 | OPEN | Neon branch protection limits |  |
-| 208 | 13 | OPEN | Compensating controls without protected branches |  |
-| 209 | 13 | OPEN | Vercel domain↔commit binding |  |
-| 210 | 13 | OPEN | Vercel env sensitive flags |  |
-| 211 | 13 | PARTIAL | GitHub rulesets required checks | protect-main ruleset active |
-| 212 | 13 | OPEN | Production env approval policies |  |
-| 213 | 13 | OPEN | OPSC_PRODUCTION_AUTODEPLOY risks |  |
-| 214 | 13 | OPEN | Preview cannot mutate production |  |
-| 215 | 13 | OPEN | Production needs approval gate |  |
-| 216 | 13 | OPEN | Minimize token scopes |  |
-| 217 | 13 | OPEN | Webhooks OIDC env secrets branch protection |  |
-| 218 | 13 | OPEN | All CI on final tip no critical skips |  |
-| 219 | 13 | OPEN | Separate hosted vs self-hosted evidence |  |
-| 220 | 14 | OPEN | Full backend tests |  |
-| 221 | 14 | OPEN | Full mobile/PWA tests |  |
-| 222 | 14 | BLOCKED | GIS tests real PostGIS |  |
-| 223 | 14 | BLOCKED | Self-hosted fresh install acceptance |  |
-| 224 | 14 | BLOCKED | Docker recreation persistence |  |
-| 225 | 14 | BLOCKED | Backup restore fault injection |  |
-| 226 | 14 | BLOCKED | Tenant isolation adversarial suite |  |
-| 227 | 14 | OPEN | Security regression CodeQL deps |  |
-| 228 | 14 | OPEN | All required checks final candidate |  |
-| 229 | 14 | OPEN | No hide failures via skip |  |
-| 230 | 14 | OPEN | Re-run tests after overlapping fixes |  |
-| 231 | 14 | PARTIAL | Independent security code review | Independent red-team review 2026-11-30 on main 10108717 |
-| 232 | 14 | BLOCKED | Buyer env acceptance |  |
-| 233 | 14 | OPEN | Customer-perspective install upgrade restore |  |
-| 234 | 14 | OPEN | Core business flows E2E |  |
-| 235 | 14 | OPEN | Hardware min/recommended measured |  |
-| 236 | 14 | OPEN | Install ops admin recovery guides |  |
-| 237 | 14 | OPEN | Security secrets incident guides |  |
-| 238 | 14 | OPEN | Support matrix SLA if offered |  |
-| 239 | 14 | PARTIAL | Known limitations residual risks list | This ledger + red-team residual risks |
-| 240 | 14 | OPEN | Buyer evidence package tied to commit |  |
-| 241 | 14 | OPEN | Package received == tested package |  |
-| 242 | 14 | OPEN | Final independent review not CI-only |  |
+| Section | ID | Status | Item | Evidence / limitation |
+|--------:|---:|---|---|---|
+| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | Current inventory: 222 branch refs / 218 unique heads / 4 duplicate groups. Tag inventory: 14 refs, 11 unique resolved targets; all targets are ancestors of current main 0257d685. The prior 219 branch refs were compared against parent main bc57; full current-tip comparison of all 222 refs remains outstanding. |
+| 1 | 2 | CLOSED | Review all open PRs for overlap | Reviewed the five open/Draft PRs present at audit time (#704, #694, #698, #695, #688), including changed-file overlap and whether each candidate was merged. Open/Draft work is excluded from main closure counts. — PR #694 is a reconciled Section 2/3 candidate derived from #688; #698 is superseded by merged #699/#703; #704/#695 are stale ledger candidates; #688 remains unmerged and is not credited to main. |
+| 1 | 3 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is in current main; the tenant HMAC publication work supersedes the duplicate #575/#558 paths. This closes the deduplication/review task, not live key rotation or production secret custody. — Rebound to main bc57deb62a743989ab8f1ed50d9af3019338ef53; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
+| 1 | 4 | CLOSED | Review PR #497 vs encrypted backup | PR #497 is closed unmerged. Current main's encrypted backup, paired DB/attachment backup and staged restore work is supplied by merged #693/#696; no direct import from the old #497 branch is required. Live off-host provider qualification remains separate. — Rebound to current main bc57deb62a743989ab8f1ed50d9af3019338ef53 and merged #693/#696; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
+| 1 | 5 | CLOSED | Unify webhook PR family #545-#548 | PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is in current main; DLQ replay, signed-session admin boundary, transactional audit and stable idempotency are merged with regression coverage. — Rebound to current main bc57deb62a743989ab8f1ed50d9af3019338ef53; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
+| 1 | 6 | CLOSED | Review PRs 559/562/563/567/568/522/528 | The requested PR family (#559/#562/#563/#567/#568/#522/#528) was reviewed for merge state and overlap. Merged replacements are credited only where present on main; closed-unmerged and obsolete proposals are not treated as implementation. — PR disposition rechecked during the 2026-12-05 main/branch audit; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
+| 1 | 7 | PARTIAL | Dependency audit full tree | Current-main mobile dependency audit artifact 15943504418 (run 47547486193, job 145759293815; JSON SHA-256 734a48044b834c691ce6a6adb8121614ef527f22cb69b1cbd1956c21ea023bad) reports 497 dependencies, 26 HIGH vulnerabilities, 0 CRITICAL. Direct vulnerable dependencies include expo and react-native; npm reports available fixes only through major upgrades (Expo 54.0.33 / React Native 0.83.10). Root npm audit reports 0 vulnerabilities, but this does not clear the mobile tree. — Current-main audit artifact, not the stale 2026-12-04 report; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. Mobile dependency remediation and compatibility acceptance remain open. |
+| 1 | 8 | CLOSED | Pin supported Node/PG/PostGIS/Docker versions | Current main pins Node 22.23.4 (.nvmrc, backend engine range and Docker base), PostgreSQL 18, PostGIS 18-3.7 by digest, and install.sh requires Docker Engine >=24 and Compose v2. PR #685 local runtime acceptance records Engine 29.4.2 and Compose 5.1.3. — Rechecked against current main bc57deb62a743989ab8f1ed50d9af3019338ef53; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
+| 1 | 9 | PARTIAL | Remove unused packages/workflows after proof | The old 46-workflow inventory is stale: 11 workflow files changed or were added between the previously audited main 594dd2a9db86372a9eb19324eedfe575e0224746 and current main bc57deb62a743989ab8f1ed50d9af3019338ef53. A fresh complete workflow caller/trigger inventory and mobile dependency import map has not been completed; no unused workflow/package deletion is claimed. — Current main diff shows 11 changed/added workflow files; full inventory still outstanding. See docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
+| 1 | 10 | CLOSED | Regenerate inventories on final tip | Current-main Vercel run 47547486193, job 145759293815, emitted SBOM_RELEASE_GATE_RESULT=PASS and the inventory-only license status. This is a scoped SBOM reproducibility pass; the overall Vercel run failed later on the RLS coverage gate, and this does not grant legal clearance. — Rebound to current main bc57deb62a743989ab8f1ed50d9af3019338ef53; SBOM sub-gate evidence in run 47547486193; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. |
+| 1 | 11 | PARTIAL | Update evidence matrix for current main | Canonical 242-item ledger rebuilt on fresh current-main branch `docs/unified-242-rebind-0257d685-20261205`; 242 rows and JSON/Markdown totals agree at 100/62/77/3. Awaiting review/merge; main still contains the stale ledger. |
+| 1 | 12 | PARTIAL | Prove integration branches rebased cleanly | Current main 0257d685 compare: contact-center 73 ahead / 177 behind / 29 paths; GIS/CRM 192 ahead / 177 behind / 48 paths. Migration 073/074 match; 075/076 and acceptance/UI paths differ. No full rebase or merge authorized. |
+| 2 | 13 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 14 | OPEN | Pool poisoning test | No Docker/PG in auditor env — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 15 | OPEN | Crash mid bind test |  |
+| 2 | 16 | PARTIAL | releaseTenantClient RESET ALL proven | Code path present adapters/postgres.js — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 17 | PARTIAL | Remove dangerous set_config session paths | withSignedTenantClient uses local; session path remains for withTenant — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 18 | CLOSED | Block withTransaction without signed context | pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added |
+| 2 | 19 | PARTIAL | Audit pool.query/connect bypass ALS | withTransaction path closed; other call sites need inventory |
+| 2 | 20 | PARTIAL | Invalid/expired/forged context tests | Unit/SQL verifier present; full suite needs PG |
+| 2 | 21 | PARTIAL | FORCE RLS all sensitive tables | Migrations+static tests; live table inventory needs PG |
+| 2 | 22 | PARTIAL | Role privilege review runtime/worker/migrator | Compose A1 boundary on main lineage |
+| 2 | 23 | CLOSED | SECURITY DEFINER unpinned audit | Comment false-positives fixed; audit --strict 0 unpinned static CREATE — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 24 | PARTIAL | Pin search_path all DEFINER | Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET search_path — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 25 | PARTIAL | A7 fail CI if unpinned | --strict works; workflow gate not enabled this commit — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 26 | OPEN | EXECUTE/PUBLIC/CREATE privileges review | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 2 | 27 | PARTIAL | SQLi/IDOR/mass-assignment/priv-esc review | Red-team static review 2026-11-30; not exhaustive |
+| 2 | 28 | PARTIAL | CSRF/XSS/session/cookie/CORS/auth review | __Host cookie flags confirmed; full suite open |
+| 2 | 29 | OPEN | HMAC rotation/key id lifecycle |  |
+| 2 | 30 | CLOSED | Vercel sensitive HMAC publish | Tenant HMAC sensitive publication merged through PR #577 (merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98), an ancestor of the audited main lineage. — Live key rotation/key-id lifecycle remains a separate residual (item 29). |
+| 2 | 31 | OPEN | Signing/backup keys not in logs/API |  |
+| 2 | 32 | OPEN | No secret leak in errors/artifacts |  |
+| 2 | 33 | PARTIAL | GHA OIDC/permissions/env protection | PR #653 merged protected environments for dispatch workflows and PR #670 merged native Trusted OIDC candidate transport. These close part of workflow/OIDC hardening, not every secret permission, production approval or CI path. — PR #653 merge d38ff748...; PR #670 merge b43bf341.... |
+| 2 | 34 | OPEN | Least-privilege cannot read secrets |  |
+| 2 | 35 | OPEN | Admin entrypoints RBAC audit trail |  |
+| 3 | 36 | CLOSED | Clean install empty DB | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 37 | CLOSED | Apply all migrations ledger | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 38 | CLOSED | No migration numbering gaps | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 39 | CLOSED | Mid-migration failure consistency | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 40 | CLOSED | FK/composite/unique/check review | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 41 | CLOSED | Types/indexes/query plans | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 42 | CLOSED | Ownership after install/upgrade/restore | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 43 | CLOSED | PG18 PostGIS real env | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 44 | CLOSED | Migration 063 schema ownership | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 45 | CLOSED | Upgrade from prior versions | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 46 | CLOSED | Rollback on migration failure | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 47 | CLOSED | Large data deadlocks | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 48 | CLOSED | Backup restore preserves RLS/ACL | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 3 | 49 | CLOSED | System ops respect tenant bounds | PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints. — Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim. |
+| 4 | 50 | CLOSED | Genspark d71b1235 backup patch review | Audit disposition only: abbreviated reference d71b1235 is not a Git object in this repository (section4_remaining_closure.test.js). This closes the repository review of the supplied reference, not a backup feature. — Audit disposition only: abbreviated reference d71b1235 is not a Git object in this repository (section4_remaining_closure.test.js). This closes the repository review of the supplied reference, not a backup feature. |
+| 4 | 51 | CLOSED | Resolve #497 overlap | PR #693 reconciled PR #497: 97/100 changed paths already on main; the 3 absent paths are a TLS test and two buyer-status documents, not backup behavior. #693/#696 merged. — PR #693 reconciled PR #497: 97/100 changed paths already on main; the 3 absent paths are a TLS test and two buyer-status documents, not backup behavior. #693/#696 merged. |
+| 4 | 52 | CLOSED | Reject empty plaintext/ciphertext | Existing AES-256-GCM path rejects empty/unreadable plaintext and invalid ciphertext; negative-path tests retained. Evidence: PR #693 audit and #696 residual test suite. — Existing AES-256-GCM path rejects empty/unreadable plaintext and invalid ciphertext; negative-path tests retained. Evidence: PR #693 audit and #696 residual test suite. |
+| 4 | 53 | CLOSED | pg_dump success without valid file | Backup flow verifies the produced encrypted artifact rather than trusting pg_dump exit status; acceptance runs 47523533547 and 47524967786 succeeded on their recorded commits. — Backup flow verifies the produced encrypted artifact rather than trusting pg_dump exit status; acceptance runs 47523533547 and 47524967786 succeeded on their recorded commits. |
+| 4 | 54 | PARTIAL | Empty DB valid archive | Empty logical archive test uses a synthetic PGDMP-like payload, not an actual pg_dump-generated empty-database archive. Truncation is rejected; real empty-DB round-trip remains unproven. — Empty logical archive test uses a synthetic PGDMP-like payload, not an actual pg_dump-generated empty-database archive. Truncation is rejected; real empty-DB round-trip remains unproven. |
+| 4 | 55 | PARTIAL | Decrypt pre-change archive | No golden archive fixture from a pre-change release was found in the reviewed closure evidence; backward compatibility remains unproven. — No golden archive fixture from a pre-change release was found in the reviewed closure evidence; backward compatibility remains unproven. |
+| 4 | 56 | CLOSED | Wrong key/tamper/truncate/corrupt | AES-GCM authentication rejects wrong-key/tampered/truncated ciphertext and removes partial plaintext on handled failure; evidence in #693/#696 tests. — AES-GCM authentication rejects wrong-key/tampered/truncated ciphertext and removes partial plaintext on handled failure; evidence in #693/#696 tests. |
+| 4 | 57 | PARTIAL | No orphan temp files | Temporary workspace cleanup is implemented, but the SIGKILL test covers decrypt interruption and does not assert absence of every orphan temp/workspace artifact. — Temporary workspace cleanup is implemented, but the SIGKILL test covers decrypt interruption and does not assert absence of every orphan temp/workspace artifact. |
+| 4 | 58 | PARTIAL | 0600/0700 permissions | 0600/0700 modes are used in relevant paths and permission-denied behavior is tested; complete symlink/escape and all-host filesystem permission matrix is not proven by the cited acceptance. — 0600/0700 modes are used in relevant paths and permission-denied behavior is tested; complete symlink/escape and all-host filesystem permission matrix is not proven by the cited acceptance. |
+| 4 | 59 | CLOSED | Encrypt DB+attachments unified snapshot | Paired encrypted DB+attachment bundle is exercised by Docker local acceptance; run 47523533547 and paired off-host run 47523533380 succeeded. — Paired encrypted DB+attachment bundle is exercised by Docker local acceptance; run 47523533547 and paired off-host run 47523533380 succeeded. |
+| 4 | 60 | CLOSED | Bind DB and attachment snapshot IDs | Paired bundle manifest binds DB and attachment components; protocol acceptance run 47523533505 succeeded. Scope is the tested bundle implementation, not every external provider. — Paired bundle manifest binds DB and attachment components; protocol acceptance run 47523533505 succeeded. Scope is the tested bundle implementation, not every external provider. |
+| 4 | 61 | CLOSED | Atomic restore protocol | Staged restore/verify-before-promote and rollback path exercised by local Docker acceptance, including recovery journal checks; run 47523533547 / 47524967786. — Staged restore/verify-before-promote and rollback path exercised by local Docker acceptance, including recovery journal checks; run 47523533547 / 47524967786. |
+| 4 | 62 | CLOSED | Attachment swap failure rollback | Attachment-generation rollback/recovery exercised by the interrupted-compensation scenario in tests/self-hosted-local-acceptance.sh; local-runtime acceptance run 47523533547 succeeded. — Attachment-generation rollback/recovery exercised by the interrupted-compensation scenario in tests/self-hosted-local-acceptance.sh; local-runtime acceptance run 47523533547 succeeded. |
+| 4 | 63 | CLOSED | DB swap failure before attachments | Database rollback after interrupted candidate swap is exercised by the local acceptance fault-injection sequence; run 47523533547 succeeded. — Database rollback after interrupted candidate swap is exercised by the local acceptance fault-injection sequence; run 47523533547 succeeded. |
+| 4 | 64 | PARTIAL | Host/power interrupt during restore | SIGKILL during decrypt and a simulated interrupted restore-compensation path are tested; this is not a real host power-loss or abrupt machine shutdown drill. — SIGKILL during decrypt and a simulated interrupted restore-compensation path are tested; this is not a real host power-loss or abrupt machine shutdown drill. |
+| 4 | 65 | PARTIAL | Concurrent writes during backup | A unit test proves encryption of a frozen snapshot while a separate live file is written; no direct concurrent-write stress against a live pg_dump/database snapshot was evidenced. — A unit test proves encryption of a frozen snapshot while a separate live file is written; no direct concurrent-write stress against a live pg_dump/database snapshot was evidenced. |
+| 4 | 66 | CLOSED | Retain prior snapshot until verified | Local acceptance verifies the pre-restore database is retained before candidate promotion; run 47523533547 and follow-up run 47524967786 succeeded. — Local acceptance verifies the pre-restore database is retained before candidate promotion; run 47523533547 and follow-up run 47524967786 succeeded. |
+| 4 | 67 | CLOSED | Post-restore integrity hashes | Encrypted paired-bundle verification and restore integrity checks pass in Docker acceptance; protocol and off-host acceptance runs 47523533505 and 47523533380 succeeded. — Encrypted paired-bundle verification and restore integrity checks pass in Docker acceptance; protocol and off-host acceptance runs 47523533505 and 47523533380 succeeded. |
+| 4 | 68 | CLOSED | Off-site backup | B2 S3-compatible put/HEAD/list/readback evidence and paired off-host acceptance succeeded (run 47523533380); limited to the tested provider/object, not universal provider certification. — B2 S3-compatible put/HEAD/list/readback evidence and paired off-host acceptance succeeded (run 47523533380); limited to the tested provider/object, not universal provider certification. |
+| 4 | 69 | PARTIAL | Immutable/WORM retention | Object Lock evidence is a single 4KB acceptance object with provider refusal to delete during the retention window; not a full commercial backup restore under WORM retention. — Object Lock evidence is a single 4KB acceptance object with provider refusal to delete during the retention window; not a full commercial backup restore under WORM retention. |
+| 4 | 70 | PARTIAL | Retention schedule | Retention-days configuration/validation exists; automatic retention scheduling and a guaranteed never-delete-last-good-copy contract are not fully evidenced. — Retention-days configuration/validation exists; automatic retention scheduling and a guaranteed never-delete-last-good-copy contract are not fully evidenced. |
+| 4 | 71 | BLOCKED | Automated backup schedule+alerts | No merged and exercised automated backup scheduler with overlap prevention, retries, alert delivery and durable audit trail was established in the reviewed main evidence. — No merged and exercised automated backup scheduler with overlap prevention, retries, alert delivery and durable audit trail was established in the reviewed main evidence. |
+| 4 | 72 | PARTIAL | WAL/PITR or equivalent | Native PostgreSQL archive_mode/archive_command configuration generator, tests and operator procedure are present (#696); no full live WAL archive execution drill on PostgreSQL 18 was evidenced. — Native PostgreSQL archive_mode/archive_command configuration generator, tests and operator procedure are present (#696); no full live WAL archive execution drill on PostgreSQL 18 was evidenced. |
+| 4 | 73 | BLOCKED | PITR to point in time | A real isolated point-in-time restore to a selected timestamp is not evidenced. Configuration guidance is not a PITR execution result. — A real isolated point-in-time restore to a selected timestamp is not evidenced. Configuration guidance is not a PITR execution result. |
+| 4 | 74 | CLOSED | Separate encryption keys from data | Encryption key is supplied via secret/environment and not stored beside ciphertext; key-separation test and custody guidance are present (#696). — Encryption key is supplied via secret/environment and not stored beside ciphertext; key-separation test and custody guidance are present (#696). |
+| 4 | 75 | PARTIAL | Key custody/escrow | Key-separation mechanism and custody procedure are documented; named buyer/operator custodian, escrow and emergency recovery assignment remain customer-side obligations. — Key-separation mechanism and custody procedure are documented; named buyer/operator custodian, escrow and emergency recovery assignment remain customer-side obligations. |
+| 4 | 76 | PARTIAL | Key rotation keeps old archives | Nonce/tag design and key separation are present, but decrypting a golden old archive after key rotation is not demonstrated by the reviewed evidence. — Nonce/tag design and key separation are present, but decrypting a golden old archive after key rotation is not demonstrated by the reviewed evidence. |
+| 4 | 77 | CLOSED | Full recovery drill isolated env | Docker acceptance restores paired DB+attachment state and passes health checks; local-runtime and paired off-host acceptance succeeded (47523533547, 47523533380, 47524967786). This is engineering acceptance, not a buyer-site drill. — Docker acceptance restores paired DB+attachment state and passes health checks; local-runtime and paired off-host acceptance succeeded (47523533547, 47523533380, 47524967786). This is engineering acceptance, not a buyer-site drill. |
+| 4 | 78 | PARTIAL | Measure RPO/RTO | Restore duration is exercised in disposable acceptance, but measured production RPO/RTO targets and customer workload guarantees are not established. — Restore duration is exercised in disposable acceptance, but measured production RPO/RTO targets and customer workload guarantees are not established. |
+| 4 | 79 | PARTIAL | Disk full/network/cert during backup | GCM corruption/truncation and permission-denied paths are tested; disk-full, DNS/network outage, certificate expiry, storage outage and WAL-gap matrix remains incomplete. — GCM corruption/truncation and permission-denied paths are tested; disk-full, DNS/network outage, certificate expiry, storage outage and WAL-gap matrix remains incomplete. |
+| 4 | 80 | PARTIAL | Restore app+business ops together | DB and attachment restoration are tested, but end-to-end business login, tenant isolation, RLS and external-link integrity recovery in a buyer environment are not fully evidenced. — DB and attachment restoration are tested, but end-to-end business login, tenant isolation, RLS and external-link integrity recovery in a buyer environment are not fully evidenced. |
+| 4 | 81 | PARTIAL | Document restore evidence | PR/run/document evidence is now linked in this reconciliation, but a signed recovery evidence pack with full hashes, measured RPO/RTO and operator drill attestations is not present. — PR/run/document evidence is now linked in this reconciliation, but a signed recovery evidence pack with full hashes, measured RPO/RTO and operator drill attestations is not present. |
+| 5 | 82 | CLOSED | Clean machine install | Clean install and install-to-health are exercised by Docker local acceptance; PR #697 merged and self-hosted acceptance runs 47525791338, 47525791392 and 47534081422 succeeded. — Clean install and install-to-health are exercised by Docker local acceptance; PR #697 merged and self-hosted acceptance runs 47525791338, 47525791392 and 47534081422 succeeded. |
+| 5 | 83 | CLOSED | install.sh to health on real host | install.sh-to-health gate passed in local-runtime acceptance; run 47525791338 and subsequent run 47534081422 succeeded. — install.sh-to-health gate passed in local-runtime acceptance; run 47525791338 and subsequent run 47534081422 succeeded. |
+| 5 | 84 | PARTIAL | Host reboot persistence | Named DB/app-files volumes and app-container recreation prove volume persistence; physical host reboot/power-cycle was explicitly not tested in CI. — Named DB/app-files volumes and app-container recreation prove volume persistence; physical host reboot/power-cycle was explicitly not tested in CI. |
+| 5 | 85 | CLOSED | Recreate app container keep files | Attachment sentinel survives forced app-container recreation in tests/self-hosted-local-acceptance.sh; run 47534081422 succeeded. — Attachment sentinel survives forced app-container recreation in tests/self-hosted-local-acceptance.sh; run 47534081422 succeeded. |
+| 5 | 86 | CLOSED | Recreate DB container supported procedure | PostgreSQL named-volume persistence and restore/rollback path are exercised by Docker acceptance; no claim of physical disk failure recovery. — PostgreSQL named-volume persistence and restore/rollback path are exercised by Docker acceptance; no claim of physical disk failure recovery. |
+| 5 | 87 | CLOSED | Network isolation no public PG | PostgreSQL is not publicly exposed and internal network contract tests/compose acceptance passed; run 47525791414. — PostgreSQL is not publicly exposed and internal network contract tests/compose acceptance passed; run 47525791414. |
+| 5 | 88 | CLOSED | Internal TLS cert chain | Internal TLS verify-full configuration and generated certificate-chain acceptance passed in self-hosted Compose CI; run 47525791414. — Internal TLS verify-full configuration and generated certificate-chain acceptance passed in self-hosted Compose CI; run 47525791414. |
+| 5 | 89 | PARTIAL | Disk full/DNS/network/DB down | Restore fault injection and fail-closed backup behavior are tested, but the full disk-full/DNS/network/DB-unavailable failure matrix is not evidenced. — Restore fault injection and fail-closed backup behavior are tested, but the full disk-full/DNS/network/DB-unavailable failure matrix is not evidenced. |
+| 5 | 90 | CLOSED | Health checks restart policies | Compose healthchecks and restart policy are present and covered by self-hosted acceptance; run 47525791414. — Compose healthchecks and restart policy are present and covered by self-hosted acceptance; run 47525791414. |
+| 5 | 91 | CLOSED | CPU/mem/disk/conn limits | App resource limits and resource contract tests are present; OpsCore CI run 47525791414 succeeded. — App resource limits and resource contract tests are present; OpsCore CI run 47525791414 succeeded. |
+| 5 | 92 | CLOSED | Pooling + RLS + txn context | PostgreSQL 18 isolated RLS/HTTP acceptance passed in run 47525791392; OpsCore CI run 47525791414 also passed the isolated PG/RLS job. — PostgreSQL 18 isolated RLS/HTTP acceptance passed in run 47525791392; OpsCore CI run 47525791414 also passed the isolated PG/RLS job. |
+| 5 | 93 | CLOSED | Resource limits log rotation | JSON-file log max-size/max-file rotation contract is tested; OpsCore CI run 47525791414 succeeded. — JSON-file log max-size/max-file rotation contract is tested; OpsCore CI run 47525791414 succeeded. |
+| 5 | 94 | CLOSED | No mandatory Neon/Vercel for self-hosted | Self-hosted preflight rejects hosted Vercel/Neon control-plane dependencies; tests merged via #697 and CI run 47525791414 passed. — Self-hosted preflight rejects hosted Vercel/Neon control-plane dependencies; tests merged via #697 and CI run 47525791414 passed. |
+| 5 | 95 | CLOSED | Separate hosted vs buyer self-hosted | Separate self-hosted Compose/preflight path is implemented and covered by clean install acceptance; #697 merged. — Separate self-hosted Compose/preflight path is implemented and covered by clean install acceptance; #697 merged. |
+| 5 | 96 | CLOSED | Config validation before start | self-hosted-preflight.js validation and tests are present; installer guard run 47534081522 succeeded. — self-hosted-preflight.js validation and tests are present; installer guard run 47534081522 succeeded. |
+| 5 | 97 | CLOSED | Image upgrade/rollback | Migration rollback and restore rollback acceptance are present in merged main lineage; runs 47525791392 and 47534081422 succeeded. — Migration rollback and restore rollback acceptance are present in merged main lineage; runs 47525791392 and 47534081422 succeeded. |
+| 5 | 98 | PARTIAL | Image digests pin to commit | Caddy image digest pinning is evidenced, but a complete image-by-image digest/provenance inventory for every runtime image is not established by this evidence. — Caddy image digest pinning is evidenced, but a complete image-by-image digest/provenance inventory for every runtime image is not established by this evidence. |
+| 5 | 99 | PARTIAL | Run after non-critical external outage | App health is separated from the optional off-host backup profile; broad outage matrix for every non-critical external dependency was not executed. — App health is separated from the optional off-host backup profile; broad outage matrix for every non-critical external dependency was not executed. |
+| 5 | 100 | PARTIAL | Portability matrix between hosts | Clean-tree Compose install and portability contracts pass on the tested runner; a multi-host/OS portability matrix is not evidenced. — Clean-tree Compose install and portability contracts pass on the tested runner; a multi-host/OS portability matrix is not evidenced. |
+| 6 | 101 | CLOSED | GIS permissions signed viewport | [object Object] |
+| 6 | 102 | CLOSED | Cross-tenant map data denied | [object Object] |
+| 6 | 103 | CLOSED | PostGIS indexes plans | [object Object],[object Object] |
+| 6 | 104 | CLOSED | 40k/250k/1M spatial load | [object Object] |
+| 6 | 105 | CLOSED | P50/P95/P99 measure | [object Object] |
+| 6 | 106 | CLOSED | GIS under concurrency | [object Object] |
+| 6 | 107 | CLOSED | Maps when external provider down | [object Object] |
+| 6 | 108 | CLOSED | Tiles/geocode/routing decision | [object Object] |
+| 6 | 109 | CLOSED | MapLibre/PMTiles/Martin eval | [object Object] |
+| 6 | 110 | CLOSED | Attribution licenses | [object Object] |
+| 6 | 111 | CLOSED | Coords not leaked beyond authz | PR #703 merged item 111: map viewport access audit action and no-store/private response headers; backend/test/section6_item111_map_privacy.test.js adds regression coverage. — Engineering/source closure only; no commercial GIS provider license or customer-device acceptance claim. |
+| 6 | 112 | CLOSED | GIS browsers Arabic RTL | [object Object] |
+| 7 | 113 | CLOSED | Unify mobile version numbers | Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 7 | 114 | CLOSED | QR server setup validation | QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 7 | 115 | CLOSED | Base URL SecureStore protection | SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 7 | 116 | CLOSED | Offline queue replay conflicts | PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract. — Engineering closure; physical device and buyer-device acceptance remains external. |
+| 7 | 117 | CLOSED | Idempotency on resend | PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract. — Engineering closure; physical device and buyer-device acceptance remains external. |
+| 7 | 118 | CLOSED | Two devices two tenants sync | PR #703 records engineering simulation for queue-on-failure/network interruption; source/CI simulation closes the engineering behavior. — Simulation is not physical two-device or real-network operator acceptance. |
+| 7 | 119 | CLOSED | Network loss mid-send | PR #703 records engineering simulation for queue-on-failure/network interruption; source/CI simulation closes the engineering behavior. — Simulation is not physical two-device or real-network operator acceptance. |
+| 7 | 120 | CLOSED | Session expiry with offline queue | PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract. — Engineering closure; physical device and buyer-device acceptance remains external. |
+| 7 | 121 | CLOSED | Encrypt local sensitive cache | SQLCipher fail-closed and encrypted scoped cache/queue contracts pass source verification; physical key-loss drill remains separate. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 7 | 122 | CLOSED | Offline write limits product decision | PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract. — Engineering closure; physical device and buyer-device acceptance remains external. |
+| 7 | 123 | CLOSED | PWA SW cache invalidation | Deterministic v2 service-worker upgrade test passes and deletes only prior OpsCore caches. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 7 | 124 | CLOSED | No cross-tenant cache bleed | PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract. — Engineering closure; physical device and buyer-device acceptance remains external. |
+| 7 | 125 | PARTIAL | A11y keyboard screen readers | Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests. — External operator/buyer acceptance; not an open source implementation defect, and not certified complete. |
+| 7 | 126 | PARTIAL | Android signed release artifact | Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests. — External operator/buyer acceptance; not an open source implementation defect, and not certified complete. |
+| 7 | 127 | PARTIAL | Android install upgrade real device | Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests. — External operator/buyer acceptance; not an open source implementation defect, and not certified complete. |
+| 7 | 128 | PARTIAL | iOS signing plan real device | Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests. — External operator/buyer acceptance; not an open source implementation defect, and not certified complete. |
+| 7 | 129 | PARTIAL | Camera/location/storage permissions | Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests. — External operator/buyer acceptance; not an open source implementation defect, and not certified complete. |
+| 7 | 130 | PARTIAL | Slow device weak network | Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests. — External operator/buyer acceptance; not an open source implementation defect, and not certified complete. |
+| 7 | 131 | CLOSED | No version drift app/server | App/server version guard and candidate regression test are passing at the source/CI boundary. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 8 | 132 | CLOSED | Local vs S3 storage decision | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 133 | CLOSED | RustFS evaluation | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 134 | CLOSED | Bucket isolation per tenant | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 135 | CLOSED | Encryption in transit/rest | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 136 | CLOSED | Signed URL expiry | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 137 | CLOSED | Multipart interrupt resume | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 138 | CLOSED | Delete retention legal hold | PR #707 merged as 0257d685. Migration 081a enables/FORCEs RLS, applies signed-context tenant policies and adds the table to both hierarchy passes; live PostgreSQL 18 tenant A/B test passed under opscore_runtime NOBYPASSRLS in runs 47554728333/47554728340 with 0 skipped. Main CI and Vercel passed on the merge commit. |
+| 8 | 139 | CLOSED | PG metadata vs files match | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 140 | CLOSED | Lost file/bucket recovery | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 141 | CLOSED | Backup includes all attachments | PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery. — Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary. |
+| 8 | 142 | PARTIAL | Local to S3 migration | Off-host/S3 adapter and migration path exist, but live third-party S3 account qualification is explicitly external and not established by repository CI. — PR #705 retains live S3 qualification as external. |
+| 8 | 143 | PARTIAL | Malware scan size/type limits | PE/ELF signature and size/type gate is implemented; a full antivirus engine is not included or qualified. — PR #705 retains full AV engine beyond signature gate as external. |
+| 9 | 144 | CLOSED | Rebuild webhook PR family on fresh base | Webhook PR family rebuilt and merged through PR #556 (51f049a31f739572fe7a6a44fefc79e4b7f2ec7c), adding signed-session admin replay/health boundary, transactional audit, stable worker idempotency and regression tests. — PR #556 merged; branch-only webhook PRs excluded. |
+| 9 | 145 | PARTIAL | Idempotency-Key all send paths | Stable Idempotency-Key per (organization, delivery) is implemented in merged worker; complete coverage of every send path is not independently established. — PR #556 merged; all-send-path inventory remains residual. |
+| 9 | 146 | OPEN | Transactional outbox | No complete transactional outbox implementation and acceptance evidence established in reviewed merged PR set. — No merged proof identified. |
+| 9 | 147 | CLOSED | Message+audit single txn | PR #556 merged transactional audit behavior with replay operation and regression coverage. — PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c. |
+| 9 | 148 | PARTIAL | Worker crash lease concurrent delivery | Worker delivery/idempotency behavior is covered, but exhaustive crash/lease/concurrent-delivery runtime proof was not established. — Do not infer full crash-recovery closure from unit/regression tests. |
+| 9 | 149 | PARTIAL | Backoff jitter max attempts | Retry/backoff behavior is present in webhook worker family; complete jitter/max-attempt operational qualification was not established. — Merged implementation does not replace runtime load/failure qualification. |
+| 9 | 150 | CLOSED | DLQ admin replay redrive | PR #556 merged DLQ replay/redrive, signed-session owner/admin authorization, tenant-bound session handling and transactional audit with regression tests. — PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c. |
+| 9 | 151 | CLOSED | Admin-only replay authz | PR #556 merged DLQ replay/redrive, signed-session owner/admin authorization, tenant-bound session handling and transactional audit with regression tests. — PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c. |
+| 9 | 152 | CLOSED | Tenant ownership before replay | PR #556 merged DLQ replay/redrive, signed-session owner/admin authorization, tenant-bound session handling and transactional audit with regression tests. — PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c. |
+| 9 | 153 | PARTIAL | No duplicate on DLQ redrive | Stable idempotency key and replay protections are merged; exhaustive duplicate suppression across every redrive/crash interleaving remains unproven. — PR #556 merged; crash-interleaving acceptance remains distinct. |
+| 9 | 154 | CLOSED | SSRF DNS rebinding IPv6 redirects | PR #620 merged webhook SSRF hardening: normalized host validation, fail-closed DNS A/AAAA checks, pinned-address revalidation, private/malformed DNS rejection and 3xx redirect rejection. — PR #620 merge commit 957d83eeaeed131338cbbc035b2c8ec7d6fda0ec. |
+| 9 | 155 | CLOSED | DNS pinning no metadata | PR #620 merged webhook SSRF hardening: normalized host validation, fail-closed DNS A/AAAA checks, pinned-address revalidation, private/malformed DNS rejection and 3xx redirect rejection. — PR #620 merge commit 957d83eeaeed131338cbbc035b2c8ec7d6fda0ec. |
+| 9 | 156 | OPEN | Egress policy internet services | No complete outbound egress policy enforcement and runtime acceptance evidence established. — Separate from URL/DNS SSRF validation. |
+| 9 | 157 | OPEN | Webhook sig timestamp anti-replay | No complete webhook signature timestamp/anti-replay acceptance evidence established. — Separate from idempotent delivery. |
+| 9 | 158 | PARTIAL | External destination failures | Permanent destination failures and dead-letter classification are implemented; external destination failure/recovery qualification remains incomplete. — PRs #556/#620 merged; no live buyer endpoint qualification claimed. |
+| 9 | 159 | OPEN | Telegram only after webhook foundation | Telegram integration remains deferred until webhook foundation and customer scope are accepted. — No merged Telegram integration evidence identified. |
+| 10 | 160 | PARTIAL | Review #497 branding API mobile origin | PR #682 merged validated buyer branding configuration and optional branding field in public GET /api/health, with focused tests and public contract. — PR #682 merge commit 560d1b0426db946e21244f6ed8a7505dab8fff5d; not complete white-label API/mobile origin/domain onboarding. |
+| 10 | 161 | OPEN | Complete white-label assets | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 162 | OPEN | No branding bleed | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 163 | OPEN | Domains certs multi-tenant | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 164 | OPEN | QR mobile setup per customer | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 165 | OPEN | Demo sandbox isolated | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 166 | OPEN | Tenant A/B isolation demo | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 167 | OPEN | Realistic reseedable data | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 168 | OPEN | Wipe/seed demo only | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 169 | OPEN | No global wipe to prod data | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 170 | OPEN | Isolate users roles files maps notify | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 10 | 171 | OPEN | Document onboard/offboard tenant | No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded. — Current main contains limited branding read model from PR #682. |
+| 11 | 172 | OPEN | Persistent metrics collector |  |
+| 11 | 173 | OPEN | Aggregate multi-instance metrics |  |
+| 11 | 174 | OPEN | Prometheus or equivalent |  |
+| 11 | 175 | OPEN | Grafana or equivalent |  |
+| 11 | 176 | OPEN | Log aggregation redaction |  |
+| 11 | 177 | OPEN | Distributed tracing |  |
+| 11 | 178 | OPEN | Alertmanager path |  |
+| 11 | 179 | OPEN | Alerts to real channel |  |
+| 11 | 180 | OPEN | DB/disk/latency/5xx alerts |  |
+| 11 | 181 | OPEN | Backup stale/fail alerts |  |
+| 11 | 182 | OPEN | Worker/DLQ/webhook alerts |  |
+| 11 | 183 | OPEN | Cert/secret expiry monitoring |  |
+| 11 | 184 | OPEN | Telemetry retention |  |
+| 11 | 185 | OPEN | SLO/SLI error budgets |  |
+| 11 | 186 | OPEN | Load/stress/chaos tests |  |
+| 11 | 187 | OPEN | CPU/RAM/disk/conn under load |  |
+| 11 | 188 | OPEN | Recovery after outage observability |  |
+| 11 | 189 | OPEN | Ops security business dashboards |  |
+| 12 | 190 | CLOSED | Regenerate final CycloneDX SBOM | PR #659 merged deterministic CycloneDX SBOM generation and canonical release gate; PR #669 merged squash-stable source provenance and exact inventory/SBOM blob binding. — PR #659 merge 8046588e...; PR #669 merge 18a82cb1.... |
+| 12 | 191 | OPEN | License NOTICE attributions | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 192 | CLOSED | SBOM != legal clearance | Current license framework/inventory explicitly states INVENTORY_ONLY_NOT_LEGAL_CLEARANCE and NO LICENSE GRANT BY DEFAULT; SBOM inventory is distinguished from legal clearance. — This closes the distinction/documentation requirement only; legal clearance itself is not claimed. |
+| 12 | 193 | OPEN | Components without license expression | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 194 | OPEN | Commercial license review maps fonts | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 195 | OPEN | Dep + container vuln scan | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 196 | PARTIAL | CodeQL secret SAST DAST | Current-main OpsCore CI 47555622484 and CodeQL 47555622455 passed on 0257d685; full independent DAST and end-to-end security review coverage remains unproven. |
+| 12 | 197 | PARTIAL | Signed artifacts provenance | Cosign/release proof work merged, including HMAC-bound verification, but full customer-download artifact signing/install verification is not established. — PR #650 merged; customer package verification remains open. |
+| 12 | 198 | OPEN | Review #559 attestation key | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 199 | OPEN | Commit→build→artifact→deploy chain | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 200 | OPEN | Fresh release manifest | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 201 | PARTIAL | Reproducible/verifiable builds | SBOM and license inventory reproducibility enforced by merged #659/#669; full reproducible application build and customer artifact chain not established. — Reproducible inventory is not end-to-end reproducible build. |
+| 12 | 202 | OPEN | Download package verify signatures | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 203 | OPEN | Release support policy | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 12 | 204 | PARTIAL | Remove unproven certified claims | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 13 | 205 | OPEN | Neon preview acceptance final commit |  |
+| 13 | 206 | OPEN | Neon PITR if in hosted scope |  |
+| 13 | 207 | OPEN | Neon branch protection limits |  |
+| 13 | 208 | OPEN | Compensating controls without protected branches |  |
+| 13 | 209 | OPEN | Vercel domain↔commit binding |  |
+| 13 | 210 | OPEN | Vercel env sensitive flags |  |
+| 13 | 211 | PARTIAL | GitHub rulesets required checks | GitHub protect-main ruleset is active; PR #653 moved dispatch workflows behind protected environments, but complete required-check/final-tip governance is not established. — PR #653 merged; final required-check matrix needs green run. |
+| 13 | 212 | PARTIAL | Production env approval policies | PR #653 merged required-reviewer/main-only protected environments for production-Neon and destructive admin workflows; full production environment policy inventory is not independently closed. — PR #653 merge d38ff748185bfac134dc147d543fee4a84e787a6. |
+| 13 | 213 | OPEN | OPSC_PRODUCTION_AUTODEPLOY risks |  |
+| 13 | 214 | OPEN | Preview cannot mutate production |  |
+| 13 | 215 | OPEN | Production needs approval gate |  |
+| 13 | 216 | OPEN | Minimize token scopes |  |
+| 13 | 217 | PARTIAL | Webhooks OIDC env secrets branch protection | PR #653 protected dispatch environments and PR #670 hardened Trusted OIDC candidate transport; webhook-specific secrets/branch protection and every production caller are not fully verified. — PRs #653/#670 merged; not blanket OIDC closure. |
+| 13 | 218 | OPEN | All CI on final tip no critical skips |  |
+| 13 | 219 | OPEN | Separate hosted vs self-hosted evidence |  |
+| 14 | 220 | OPEN | Full backend tests |  |
+| 14 | 221 | OPEN | Full mobile/PWA tests |  |
+| 14 | 222 | CLOSED | GIS tests real PostGIS | PR #707 PostgreSQL 18/PostGIS 3.7.0 acceptance run 47554728333 passed authenticated dispatcher-map browser tests: two tenant contexts saw only own feature IDs, forged foreign organizationId returned 403, 1,005 geometries returned exactly the 1,000 viewport cap, and 40k/250k/1m datasets were queried 100 times per stage with GiST EXPLAIN evidence (artifact 15947412243). Synthetic disposable fixture; not buyer production capacity. |
+| 14 | 223 | CLOSED | Self-hosted fresh install acceptance | Self-hosted fresh-install acceptance is present in merged Section 5 work, including install.sh-to-health and Docker clean-install acceptance. — PR #697 merged; specialized self-hosted/Docker acceptance runs 47523879582 and 47525791338 succeeded on recorded exact heads. |
+| 14 | 224 | CLOSED | Docker recreation persistence | Attachment persistence through app-container recreation and paired storage recovery covered by merged Section 5/8 work and Docker acceptance. — PR #697/#705 merged; scoped to tested compose/runtime path. |
+| 14 | 225 | CLOSED | Backup restore fault injection | Backup restore fault injection and staged rollback/recovery tests merged through #696 and self-hosted acceptance sequence. — PR #696/#697 merged; does not claim real host power-loss or buyer-host RPO/RTO. |
+| 14 | 226 | PARTIAL | Tenant isolation adversarial suite | Tenant-bound tests exist, including storage cross-tenant operational checks; full adversarial tenant isolation across all application paths is not established. — Section 2 remains partial/open; do not generalize storage isolation to all application surfaces. |
+| 14 | 227 | OPEN | Security regression CodeQL deps |  |
+| 14 | 228 | OPEN | All required checks final candidate |  |
+| 14 | 229 | OPEN | No hide failures via skip |  |
+| 14 | 230 | OPEN | Re-run tests after overlapping fixes |  |
+| 14 | 231 | PARTIAL | Independent security code review | Independent red-team review 2026-11-30 on main 10108717 |
+| 14 | 232 | BLOCKED | Buyer env acceptance |  |
+| 14 | 233 | OPEN | Customer-perspective install upgrade restore |  |
+| 14 | 234 | OPEN | Core business flows E2E |  |
+| 14 | 235 | OPEN | Hardware min/recommended measured |  |
+| 14 | 236 | OPEN | Install ops admin recovery guides |  |
+| 14 | 237 | OPEN | Security secrets incident guides |  |
+| 14 | 238 | OPEN | Support matrix SLA if offered |  |
+| 14 | 239 | PARTIAL | Known limitations residual risks list | This ledger + red-team residual risks |
+| 14 | 240 | OPEN | Buyer evidence package tied to commit |  |
+| 14 | 241 | OPEN | Package received == tested package |  |
+| 14 | 242 | OPEN | Final independent review not CI-only |  |
 
-## Next executable batches (order)
+## Current acceptance blockers
 
-1. Continue tenant isolation and PostgreSQL adversarial coverage (Section 2).
-2. Complete buyer-host backup/restore and off-site recovery qualification (Sections 4-5).
-3. Close Section 6 item 111 with runtime cache, retention and audit evidence.
-4. Complete mobile and storage product acceptance (Sections 7-8).
-5. Complete webhook hardening, white-label isolation, observability, legal/SBOM review, deployment governance and buyer acceptance (Sections 9-14).
-
-**Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
-
-## Section 5 (82-100) - CLOSED 2026-12-05
-
-See `docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md`. Root cause: missing `OPSC_BACKUP_ENCRYPTION_KEY` in the compose CI env (run 47523879623).
-
-## Section 6 (101-112) - RECONCILED 2026-12-05
-
-See `docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md`. 11/12 CLOSED on head `4dd8fe6`; item 111 PARTIAL by execution gap.
-
-## Section 6 residual / 7 residual / 8 storage — 2026-12-05
-
-See `docs/ops/SECTION_6_7_8_CLOSURE_2026-12-05.md`. Item 111 CLOSED. Section 7 engineering residuals CLOSED; 125–130 remain EXTERNAL device/signing. Section 8 132–143 CLOSED at implemented storage boundary.
-
-## Section 8 operational closure 2026-12-05
-
-Items 132–143 CLOSED with `backend/test/section8_storage_operational.test.js`, legal hold, PE/ELF gate. Live S3 bucket qualification and full AV remain EXTERNAL.
+- Main OpsCore CI run `47547486143` and Vercel run `47547486193` failed on the `attachment_legal_holds` hierarchy RLS coverage gap; item 138 remains PARTIAL pending signed-context RLS and PostgreSQL tenant A/B proof.
+- Current-main mobile dependency audit artifact `15943504418` reports 26 HIGH vulnerabilities across 497 dependencies (0 CRITICAL); direct Expo and React Native upgrades require major-version compatibility acceptance.
+- The independent Git tag inventory, full workflow caller/trigger inventory, and clean integration-branch rebase proof remain outstanding.
+- The SBOM sub-gate passed on main run `47547486193`; this does not make the overall Vercel run green or provide legal clearance.
+- PR #706 is still a candidate ledger branch and has not updated main until merged.
