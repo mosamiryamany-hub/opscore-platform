@@ -296,3 +296,13 @@
 5. Complete white-label/demo isolation, observability, legal/SBOM review, deployment governance and buyer acceptance (Sections 10–14).
 
 **Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
+
+
+## Section 2 current-head supplemental evidence (2026-12-05)
+
+- Exact audit branch HEAD: `87fa2453f8695a0a294b9a91288f3d0830e5b559`.
+- PostgreSQL/Self-hosted run [47499104010](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47499104010) completed **success** on that exact HEAD. Its jobs passed migration inventory/local regression, clean Docker install + backup/restore + attachment persistence, and real PostgreSQL 18 + PostGIS + pgvector migration/RLS/restore acceptance. Historical Neon PITR and Preview subjobs were skipped and are not claimed as passes.
+- Artifact `15923558343` (`signed-tenant-postgres-18-ci-coverage-47499104010`) reports 67/67 HTTP routes PASS with signed tenant context, session and transaction binding, raw-GUC tamper denial, and cross-tenant denial. Its source commit hint is the PR merge candidate; pipeline ID is 47499104010 and artifact was attached to the run on the exact branch HEAD.
+- Artifact `15923558775` (`opscore-dispatcher-map-authenticated-postgis-e2e`) reports authenticated Tenant A/B spatial/browser isolation PASS, forged organization ID rejected with HTTP 403, viewport debounce/out-of-order handling PASS, no browser page errors, and responsive/RTL checks PASS.
+- These are disposable CI / browser acceptance proofs, not production certification. They improve items 13 and 27/28 evidence only in the API/GIS/browser scope; they do not prove notification fanout, all background/file/DLQ paths, general adversarial SQLi/IDOR/mass-assignment, or complete session/CSRF/XSS/CORS review. No item status is upgraded solely by this supplement.
+- At the time of this update, OpsCore CI run `47499104048` and Vercel run `47499103998` remained in progress; therefore full CI on this HEAD was not yet green.
