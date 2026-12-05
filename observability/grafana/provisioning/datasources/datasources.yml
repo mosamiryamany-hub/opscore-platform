@@ -22,7 +22,8 @@ datasources:
     jsonData:
       sslmode: require
       postgresVersion: 1800
-      timescaledb: false  - name: OpsCore Loki
+      timescaledb: false
+  - name: OpsCore Loki
     uid: opscore-loki
     type: loki
     access: proxy
