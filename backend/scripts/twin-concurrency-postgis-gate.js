@@ -72,56 +72,6 @@ async function main() {
     if (persisted.rows[0].count !== 1 || persisted.rows[0].sequence !== 1) throw new Error('TWIN_SEQUENCE_PERSISTENCE_INVARIANT_FAILED');
     evidence.checks.push({ id: 'concurrent-sequence-uniqueness', status: 'PASS', writers: 2, committed, uniqueConflicts: conflicts });
 
-    // Force a real PostgreSQL deadlock between two independent sessions.
-    // Each transaction locks one row, then both request the other's row.
-    // PostgreSQL must abort exactly one participant with SQLSTATE 40P01.
-    const deadlockTable = qSchema + '.deadlock_probe';
-    await pool.query('CREATE TABLE ' + deadlockTable + ' (id integer PRIMARY KEY, value integer NOT NULL)');
-    await pool.query('INSERT INTO ' + deadlockTable + '(id,value) VALUES (1,0),(2,0)');
-    const beforeDeadlocks = Number((await pool.query(
-      'SELECT deadlocks::bigint AS deadlocks FROM pg_stat_database WHERE datname=current_database()'
-    )).rows[0].deadlocks);
-    const deadlockA = await pool.connect();
-    const deadlockB = await pool.connect();
-    let deadlockOutcomes = [];
-    try {
-      await deadlockA.query('BEGIN');
-      await deadlockB.query('BEGIN');
-      await deadlockA.query('SET LOCAL statement_timeout = \'15000ms\'');
-      await deadlockB.query('SET LOCAL statement_timeout = \'15000ms\'');
-      await deadlockA.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=1');
-      await deadlockB.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=2');
-      deadlockOutcomes = await Promise.all([
-        deadlockA.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=2')
-          .then(() => ({ session: 'A', status: 'COMPLETED' }), error => ({ session: 'A', status: 'ERROR', code: error.code })),
-        deadlockB.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=1')
-          .then(() => ({ session: 'B', status: 'COMPLETED' }), error => ({ session: 'B', status: 'ERROR', code: error.code }))
-      ]);
-      const deadlockVictims = deadlockOutcomes.filter(x => x.code === '40P01');
-      if (deadlockVictims.length !== 1 || deadlockOutcomes.filter(x => x.status === 'COMPLETED').length !== 1) {
-        throw new Error('POSTGRES_REAL_DEADLOCK_NOT_DETECTED:' + JSON.stringify(deadlockOutcomes));
-      }
-      for (const [client, outcome] of [[deadlockA, deadlockOutcomes[0]], [deadlockB, deadlockOutcomes[1]]]) {
-        if (outcome.status === 'ERROR') await client.query('ROLLBACK').catch(() => {});
-        else await client.query('COMMIT');
-      }
-      await deadlockA.query('SELECT pg_stat_force_next_flush()');
-      await deadlockB.query('SELECT pg_stat_force_next_flush()');
-    } finally {
-      deadlockA.release();
-      deadlockB.release();
-    }
-    const afterDeadlocks = Number((await pool.query(
-      'SELECT deadlocks::bigint AS deadlocks FROM pg_stat_database WHERE datname=current_database()'
-    )).rows[0].deadlocks);
-    if (afterDeadlocks - beforeDeadlocks < 1) {
-      throw new Error('POSTGRES_DEADLOCK_COUNTER_DID_NOT_INCREMENT');
-    }
-    evidence.checks.push({ id: 'real-postgresql-deadlock-detection', status: 'PASS',
-      outcomes: deadlockOutcomes, deadlockCountBefore: beforeDeadlocks,
-      deadlockCountAfter: afterDeadlocks, deadlockCountDelta: afterDeadlocks - beforeDeadlocks,
-      sqlstate: '40P01' });
-
     // Verify the tenant boundary on the migrated application tables using
     // the least-privilege runtime identity, not the DDL owner connection.
     const rlsUrl = String(process.env.OPSC_PG_TWIN_RLS_URL || '').trim();
@@ -287,6 +237,57 @@ async function main() {
       fixtureRows: 1000000, tenants: 2, tiers: scaleEvidence,
       index: 'spatial_points_geom_gix',
       boundary: 'Disposable synthetic PostGIS fixture; not a test of a production GIS tenant table or production-scale capacity.' });
+    // Force a real PostgreSQL deadlock between two independent sessions.
+    // Each transaction locks one row, then both request the other's row.
+    // PostgreSQL must abort exactly one participant with SQLSTATE 40P01.
+    const deadlockTable = qSchema + '.deadlock_probe';
+    await pool.query('CREATE TABLE ' + deadlockTable + ' (id integer PRIMARY KEY, value integer NOT NULL)');
+    await pool.query('INSERT INTO ' + deadlockTable + '(id,value) VALUES (1,0),(2,0)');
+    const beforeDeadlocks = Number((await pool.query(
+      'SELECT deadlocks::bigint AS deadlocks FROM pg_stat_database WHERE datname=current_database()'
+    )).rows[0].deadlocks);
+    const deadlockA = await pool.connect();
+    const deadlockB = await pool.connect();
+    let deadlockOutcomes = [];
+    try {
+      await deadlockA.query('BEGIN');
+      await deadlockB.query('BEGIN');
+      await deadlockA.query('SET LOCAL statement_timeout = \'15000ms\'');
+      await deadlockB.query('SET LOCAL statement_timeout = \'15000ms\'');
+      await deadlockA.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=1');
+      await deadlockB.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=2');
+      deadlockOutcomes = await Promise.all([
+        deadlockA.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=2')
+          .then(() => ({ session: 'A', status: 'COMPLETED' }), error => ({ session: 'A', status: 'ERROR', code: error.code })),
+        deadlockB.query('UPDATE ' + deadlockTable + ' SET value=value+1 WHERE id=1')
+          .then(() => ({ session: 'B', status: 'COMPLETED' }), error => ({ session: 'B', status: 'ERROR', code: error.code }))
+      ]);
+      const deadlockVictims = deadlockOutcomes.filter(x => x.code === '40P01');
+      if (deadlockVictims.length !== 1 || deadlockOutcomes.filter(x => x.status === 'COMPLETED').length !== 1) {
+        throw new Error('POSTGRES_REAL_DEADLOCK_NOT_DETECTED:' + JSON.stringify(deadlockOutcomes));
+      }
+      for (const [client, outcome] of [[deadlockA, deadlockOutcomes[0]], [deadlockB, deadlockOutcomes[1]]]) {
+        if (outcome.status === 'ERROR') await client.query('ROLLBACK').catch(() => {});
+        else await client.query('COMMIT');
+      }
+      await deadlockA.query('SELECT pg_stat_force_next_flush()');
+      await deadlockB.query('SELECT pg_stat_force_next_flush()');
+    } finally {
+      deadlockA.release();
+      deadlockB.release();
+    }
+    const afterDeadlocks = Number((await pool.query(
+      'SELECT deadlocks::bigint AS deadlocks FROM pg_stat_database WHERE datname=current_database()'
+    )).rows[0].deadlocks);
+    if (afterDeadlocks - beforeDeadlocks < 1) {
+      throw new Error('POSTGRES_DEADLOCK_COUNTER_DID_NOT_INCREMENT');
+    }
+    evidence.checks.push({ id: 'real-postgresql-deadlock-detection', status: 'PASS',
+      outcomes: deadlockOutcomes, deadlockCountBefore: beforeDeadlocks,
+      deadlockCountAfter: afterDeadlocks, deadlockCountDelta: afterDeadlocks - beforeDeadlocks,
+      sqlstate: '40P01', largeFixtureRows: 1000000,
+      boundary: 'The deadlock is induced after the 1,000,000-row disposable PostGIS fixture and indexes have been created.' });
+
     evidence.status = 'PASS';
     process.stdout.write(JSON.stringify(evidence, null, 2) + '\n');
   } catch (error) {
