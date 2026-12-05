@@ -172,3 +172,10 @@ Important artifact reconciliation:
 - The tenant matrix logs include passing IDOR/session-revocation, membership BOLA/mass-assignment, work-order mass-assignment, and cookie/CSP/CORS/logout probes. These are meaningful probes but do not constitute a complete SQLi, XSS, CSRF, privilege-escalation and admin-entrypoint red-team review. Items 27 and 28 remain OPEN pending the full required scope.
 
 No Section 2 status is upgraded by this addendum. The next acceptance run must be bound to the actual latest branch HEAD and must publish the full catalog/privilege report and the synthetic-canary report; absent or partial artifacts are a hard evidence failure. No production secret, database, deployment, main branch, or PR #667 was changed.
+
+
+## Administrative route matrix added — pending execution
+
+Added `backend/test/admin-route-rbac-matrix.test.js` to the normal release test discovery path. It reads the source-generated API inventory, enumerates every route marked `scope=admin`, sends each route using a real non-admin member session, requires HTTP 403 / `FORBIDDEN`, and then requires one structured `SESSION_ROLE_FORBIDDEN` decision plus one valid tamper-evident audit event per route. The current inventory contains 43 unique admin route/method records.
+
+The matrix deliberately performs no owner-side mutations across all 43 routes; the existing owner-positive control remains limited to the Stripe-link guard path (which reaches the provider-disabled 409 response). This new matrix is intended to establish broad negative RBAC coverage, not to claim full positive behavior for every admin route. It has been committed on the security branch and has not yet been executed in a fresh CI run. Item 35 remains OPEN until the new matrix passes on the current branch head and the remaining admin authorization/audit tamper cases are reviewed.
