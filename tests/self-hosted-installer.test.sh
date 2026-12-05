@@ -18,6 +18,7 @@ chmod +x "$TMP/backend/scripts/generate-self-hosted-db-certs.sh"
 # The A1 boundary check reads the real compose file and the real validator.
 cp "$ROOT/backend/docker-compose.self-hosted.yml" "$TMP/backend/docker-compose.self-hosted.yml"
 cp "$ROOT/backend/scripts/assert-compose-secret-boundary.js" "$TMP/backend/scripts/assert-compose-secret-boundary.js"
+cp "$ROOT/backend/scripts/self-hosted-install-hooks.sh" "$TMP/backend/scripts/self-hosted-install-hooks.sh"
 
 cat > "$TMP/fakebin/docker" <<'SH'
 #!/bin/sh
@@ -31,6 +32,7 @@ case "$*" in
  "migrate":{"environment":{"OPSC_MIGRATION_DATABASE_URL":"postgresql://opscore_migrator@db:5432/opscore"}},
  "app":{"environment":{"OPSC_DATABASE_URL":"postgresql://opscore_runtime@db:5432/opscore"}},
  "webhook-worker":{"environment":{"DATABASE_URL":"postgresql://opscore_worker@db:5432/opscore"}},
+ "backup-tools":{"environment":{"OPSC_BACKUP_ENCRYPTION_KEY":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
  "caddy":{"environment":{"OPSCORE_PUBLIC_HOST":"localhost"}}}}
 JSON
     ;;
@@ -44,7 +46,18 @@ printf '{"status":"healthy"}\n'
 SH
 cat > "$TMP/fakebin/openssl" <<'SH'
 #!/bin/sh
-printf '0123456789abcdef0123456789abcdef0123456789abcdef\n'
+case "$*" in
+  "base64 -d -A")
+    cat >/dev/null
+    printf '%s' '0123456789abcdef0123456789abcdef'
+    ;;
+  *"-base64"*)
+    printf '%s' 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+    ;;
+  *)
+    printf '%s' '0123456789abcdef0123456789abcdef0123456789abcdef'
+    ;;
+esac
 SH
 chmod +x "$TMP/fakebin/docker" "$TMP/fakebin/curl" "$TMP/fakebin/openssl"
 export PATH="$TMP/fakebin:$PATH"
