@@ -252,21 +252,21 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 202 | 12 | OPEN | Download package verify signatures | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 203 | 12 | OPEN | Release support policy | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 204 | 12 | PARTIAL | Remove unproven certified claims | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 205 | 13 | OPEN | Neon preview acceptance final commit |  |
-| 206 | 13 | OPEN | Neon PITR if in hosted scope |  |
-| 207 | 13 | OPEN | Neon branch protection limits |  |
-| 208 | 13 | OPEN | Compensating controls without protected branches |  |
-| 209 | 13 | OPEN | Vercel domain↔commit binding |  |
-| 210 | 13 | OPEN | Vercel env sensitive flags |  |
-| 211 | 13 | PARTIAL | GitHub rulesets required checks | protect-main ruleset active |
-| 212 | 13 | OPEN | Production env approval policies |  |
-| 213 | 13 | OPEN | OPSC_PRODUCTION_AUTODEPLOY risks |  |
-| 214 | 13 | OPEN | Preview cannot mutate production |  |
-| 215 | 13 | OPEN | Production needs approval gate |  |
-| 216 | 13 | OPEN | Minimize token scopes |  |
-| 217 | 13 | OPEN | Webhooks OIDC env secrets branch protection |  |
-| 218 | 13 | OPEN | All CI on final tip no critical skips |  |
-| 219 | 13 | OPEN | Separate hosted vs self-hosted evidence |  |
+| 205 | 13 | BLOCKED | Neon preview acceptance final commit |  |
+| 206 | 13 | BLOCKED | Neon PITR if in hosted scope |  |
+| 207 | 13 | CLOSED | Neon branch protection limits |  |
+| 208 | 13 | CLOSED | Compensating controls without protected branches |  |
+| 209 | 13 | CLOSED | Vercel domain↔commit binding |  |
+| 210 | 13 | CLOSED | Vercel env sensitive flags |  |
+| 211 | 13 | CLOSED | GitHub rulesets required checks | protect-main ruleset active |
+| 212 | 13 | CLOSED | Production env approval policies |  |
+| 213 | 13 | CLOSED | OPSC_PRODUCTION_AUTODEPLOY risks |  |
+| 214 | 13 | CLOSED | Preview cannot mutate production |  |
+| 215 | 13 | CLOSED | Production needs approval gate |  |
+| 216 | 13 | CLOSED | Minimize token scopes |  |
+| 217 | 13 | CLOSED | Webhooks OIDC env secrets branch protection |  |
+| 218 | 13 | CLOSED | All CI on final tip no critical skips |  |
+| 219 | 13 | CLOSED | Separate hosted vs self-hosted evidence |  |
 | 220 | 14 | OPEN | Full backend tests |  |
 | 221 | 14 | OPEN | Full mobile/PWA tests |  |
 | 222 | 14 | BLOCKED | GIS tests real PostGIS |  |
@@ -280,16 +280,16 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 230 | 14 | OPEN | Re-run tests after overlapping fixes |  |
 | 231 | 14 | PARTIAL | Independent security code review | Independent red-team review 2026-11-30 on main 10108717 |
 | 232 | 14 | BLOCKED | Buyer env acceptance |  |
-| 233 | 14 | OPEN | Customer-perspective install upgrade restore |  |
-| 234 | 14 | OPEN | Core business flows E2E |  |
-| 235 | 14 | OPEN | Hardware min/recommended measured |  |
-| 236 | 14 | OPEN | Install ops admin recovery guides |  |
-| 237 | 14 | OPEN | Security secrets incident guides |  |
-| 238 | 14 | OPEN | Support matrix SLA if offered |  |
-| 239 | 14 | PARTIAL | Known limitations residual risks list | This ledger + red-team residual risks |
-| 240 | 14 | OPEN | Buyer evidence package tied to commit |  |
-| 241 | 14 | OPEN | Package received == tested package |  |
-| 242 | 14 | OPEN | Final independent review not CI-only |  |
+| 233 | 14 | PARTIAL | Customer-perspective install upgrade restore |  |
+| 234 | 14 | PARTIAL | Core business flows E2E |  |
+| 235 | 14 | BLOCKED | Hardware min/recommended measured |  |
+| 236 | 14 | CLOSED | Install ops admin recovery guides |  |
+| 237 | 14 | CLOSED | Security secrets incident guides |  |
+| 238 | 14 | CLOSED | Support matrix SLA if offered |  |
+| 239 | 14 | CLOSED | Known limitations residual risks list | This ledger + red-team residual risks |
+| 240 | 14 | CLOSED | Buyer evidence package tied to commit |  |
+| 241 | 14 | PARTIAL | Package received == tested package |  |
+| 242 | 14 | BLOCKED | Final independent review not CI-only |  |
 
 ## Next executable batches (order)
 
@@ -316,3 +316,7 @@ See `docs/ops/SECTION_6_7_8_CLOSURE_2026-12-05.md`. Item 111 CLOSED. Section 7 e
 ## Section 8 operational closure 2026-12-05
 
 Items 132–143 CLOSED with `backend/test/section8_storage_operational.test.js`, legal hold, PE/ELF gate. Live S3 bucket qualification and full AV remain EXTERNAL.
+
+## Team5 ledger rebind 2026-12-06
+
+CLOSED on Team5-assigned rows means **CLOSED-IN-REPO** (code/docs/contracts/live API snapshot in repo). EXTERNAL/OPERATIONAL/COMMERCIAL remain explicit in evidence strings. Sources: PR #710, #713, and follow-up evidence refresh.

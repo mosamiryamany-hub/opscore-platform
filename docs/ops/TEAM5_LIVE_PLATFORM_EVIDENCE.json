@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "opscore.team5-live-platform-evidence.v1",
+  "collectedAt": "2026-12-05T22:26:47.532Z",
+  "commitSha": "f42863dad84eee006d592185da7fec3d8dce1ac4",
+  "github": {
+    "ok": true,
+    "rulesetCount": 1,
+    "protectMain": {
+      "id": 26995740,
+      "name": "protect-main",
+      "enforcement": "active",
+      "target": "branch",
+      "bypassActors": [],
+      "requiredChecks": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "verify"
+          },
+          {
+            "context": "vercel-contract-verify"
+          },
+          {
+            "context": "isolated-postgres-rls-and-http-acceptance"
+          }
+        ]
+      }
+    },
+    "environments": [
+      {
+        "name": "admin-cleanup",
+        "hasProtectionRules": true,
+        "protectionTypes": [
+          "required_reviewers",
+          "branch_policy"
+        ]
+      },
+      {
+        "name": "offhost-b2-qualification",
+        "hasProtectionRules": false,
+        "protectionTypes": []
+      },
+      {
+        "name": "preview-acceptance",
+        "hasProtectionRules": false,
+        "protectionTypes": []
+      },
+      {
+        "name": "production",
+        "hasProtectionRules": true,
+        "protectionTypes": [
+          "required_reviewers",
+          "branch_policy"
+        ]
+      },
+      {
+        "name": "production-backup",
+        "hasProtectionRules": true,
+        "protectionTypes": [
+          "required_reviewers",
+          "branch_policy"
+        ]
+      },
+      {
+        "name": "production-neon",
+        "hasProtectionRules": true,
+        "protectionTypes": [
+          "required_reviewers",
+          "branch_policy"
+        ]
+      }
+    ]
+  },
+  "vercel": {
+    "ok": true,
+    "projectId": "prj_55IixPihXfnI6YSlkmTC0Vh0sV3J",
+    "projectName": "opscore-platform",
+    "targets": [
+      "production",
+      "preview"
+    ],
+    "productionDeployments": [
+      {
+        "uid": "dpl_Ci9LbsJAnL6mJhvrXjGoZJFiX7zo",
+        "url": "opscore-platform-4z4r7g8po-fiber-nexus.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "commitSha": "9bdaf1e2f95bd9d65cd767372fe5df505d249b9b"
+      },
+      {
+        "uid": "dpl_6PNB6UwvAZM6G25dhk9brnfKcNYK",
+        "url": "opscore-platform-p8vs5ycg0-fiber-nexus.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "commitSha": "9bdaf1e2f95bd9d65cd767372fe5df505d249b9b"
+      },
+      {
+        "uid": "dpl_3dSVCppsQPsuSro9cvnG4PtDZ22R",
+        "url": "opscore-platform-9d4ido6wy-fiber-nexus.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "commitSha": "d9bac1e843d19dc022c453ed5dec7d5ba533ba1e"
+      },
+      {
+        "uid": "dpl_2coaLLXTPiiTDdukuEihVe1Vzk7E",
+        "url": "opscore-platform-4y5wzc5pf-fiber-nexus.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "commitSha": "ccca7ab0a6a8bee1c4756c9f1f42049216488c3c"
+      },
+      {
+        "uid": "dpl_1ZtZSjH5FLPwXmLtZKPqWkzRznpW",
+        "url": "opscore-platform-drftek5kz-fiber-nexus.vercel.app",
+        "readyState": "READY",
+        "target": "production",
+        "commitSha": "ef0e943e182801af583d9265aace066820b5261b"
+      }
+    ],
+    "envKeyNamesOnly": [
+      "PGHOST",
+      "PGPASSWORD",
+      "VITE_NEON_AUTH_URL",
+      "POSTGRES_URL_NON_POOLING",
+      "PGUSER",
+      "NEON_PROJECT_ID",
+      "PGHOST_UNPOOLED",
+      "DATABASE_URL_UNPOOLED",
+      "NEON_AUTH_BASE_URL",
+      "POSTGRES_USER",
+      "DATABASE_URL",
+      "PGDATABASE",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_URL_NO_SSL",
+      "POSTGRES_PRISMA_URL",
+      "POSTGRES_DATABASE",
+      "POSTGRES_URL",
+      "POSTGRES_HOST",
+      "OPSC_DATABASE_URL",
+      "OPSC_DATABASE_URL",
+      "OPSC_PG_SSL_MODE",
+      "OPSC_PG_SSL_REJECT_UNAUTHORIZED",
+      "OPSC_MIGRATION_DATABASE_URL",
+      "OPSC_ACCEPTANCE_RUNTIME_DATABASE_URL",
+      "OPSC_PREVIEW_BOOTSTRAP_DATABASE_URL",
+      "OPSC_PRODUCTION_HOLD",
+      "OPSC_RELEASE_VERIFIED",
+      "OPSC_PRODUCTION_BEHAVIORAL_EVIDENCE",
+      "OPSC_REQUIRE_SIGNED_TENANT_CONTEXT",
+      "DATABASE_ENGINE",
+      "OPSC_SIGNED_TENANT_CONTEXT_PRODUCTION_ENABLED",
+      "OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED",
+      "OPSC_PRODUCTION_ISOLATION_CERTIFICATION",
+      "OPSC_TENANT_CONTEXT_HMAC_KEY",
+      "OPSC_TENANT_CONTEXT_KEY_ID",
+      "OPSC_TENANT_CONTEXT_KEY_JSON",
+      "OPSC_PRODUCTION_ACCEPTANCE_EVIDENCE_SHA256",
+      "OPSC_PRODUCTION_NEON_BRANCH_ID",
+      "OPSC_PRODUCTION_DATABASE_NAME",
+      "OPSC_RELEASE_CI_COMMIT"
+    ]
+  },
+  "neon": {
+    "ok": true,
+    "userLogin": "mosamiryamany",
+    "plan": "free",
+    "projectsStatus": 400,
+    "projectsError": "{\"request_id\":\"0db38f2d-87fe-42ec-a012-54485459912e\",\"code\":\"\",\"message\":\"org_id is required, you can find it on your organization settings page\"}",
+    "note": "org_id required for project list — set NEON_ORG_ID to complete branch protection inventory"
+  },
+  "externalBlocked": [
+    "neon_project_list_requires_org_id"
+  ]
+}
