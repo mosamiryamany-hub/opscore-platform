@@ -334,9 +334,9 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
         'SELECT role FROM memberships WHERE user_id=$1 AND organization_id=$2',
         [userB, orgB]
       )).rows[0]?.role;
-      await clearSignedRlsSessionContext(verifyMembershipClient);
     } finally {
-      verifyMembershipClient.release();
+      try { await clearSignedRlsSessionContext(verifyMembershipClient); }
+      finally { verifyMembershipClient.release(); }
     }
     assert.equal(tenantBRole, 'owner', 'MEMBERSHIP_BOLA_CHANGED_FOREIGN_ROLE');
     crossTenant.push({ id: 'http-membership-bola-mass-assignment', status: 'PASS', detail: 'Tenant A cannot change Tenant B membership or role through forged body fields.' });
