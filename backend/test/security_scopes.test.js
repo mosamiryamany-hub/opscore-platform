@@ -15,6 +15,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { DatabaseSync } = require('node:sqlite');
+const { verifyAuditChain } = require('../src/audit');
 
 function freePort() {
   return 20000 + Math.floor(Math.random() * 20000);
@@ -216,5 +217,43 @@ test('non-admin browser sessions are denied admin routes and the denial is chain
     assert.equal(metadata.reasonCode, 'SESSION_ROLE_FORBIDDEN');
   } finally {
     inspect.close();
+  }
+
+  const promote = new DatabaseSync(dbPath);
+  promote.prepare("UPDATE memberships SET role='owner' WHERE user_id=(SELECT id FROM users WHERE email=?)").run(email);
+  promote.close();
+
+  const ownerLogin = await fetch(`${base}/api/v1/auth/login`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  assert.equal(ownerLogin.status, 200);
+  const ownerCookie = ownerLogin.headers.get('set-cookie').split(';')[0];
+  const allowed = await fetch(`${base}/api/v1/billing/stripe/link`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie: ownerCookie },
+    body: JSON.stringify({ customerId: 'cus_test_only' })
+  });
+  assert.equal(allowed.status, 409);
+  const allowedBody = await allowed.json();
+  assert.equal(allowedBody?.error?.code, 'PAYMENT_PROVIDER_DISABLED');
+
+  const verify = new DatabaseSync(dbPath);
+  try {
+    const org = verify.prepare('SELECT organization_id FROM memberships WHERE user_id=(SELECT id FROM users WHERE email=?)').get(email);
+    const chain = verifyAuditChain(verify, org.organization_id);
+    assert.equal(chain.valid, true);
+    assert.equal(chain.checked, 2);
+    const decisions = verify.prepare(`
+      SELECT decision, reason_code FROM authorization_decisions
+      WHERE action='api_scope:admin' ORDER BY created_at ASC
+    `).all();
+    assert.equal(decisions.length, 2);
+    assert.equal(decisions[0].decision, 'deny');
+    assert.equal(decisions[0].reason_code, 'SESSION_ROLE_FORBIDDEN');
+    assert.equal(decisions[1].decision, 'allow');
+    assert.equal(decisions[1].reason_code, 'SESSION_ROLE_GRANTED');
+  } finally {
+    verify.close();
   }
 });
