@@ -1,0 +1,32 @@
+# CI-only Alertmanager configuration.
+# The deployment template is rendered with envsubst at container start; this file removes
+# that dependency on a disposable runner. The webhook URLs are intentionally unroutable:
+# this stack proves that alerts FIRE and are ROUTED, never that they were delivered.
+
+global:
+  resolve_timeout: 1m
+
+route:
+  receiver: warning-webhook
+  group_by: ['alertname', 'component']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 4h
+  routes:
+    - matchers: ['severity="critical"']
+      receiver: critical-webhook
+
+inhibit_rules:
+  - source_matchers: ['alertname="OpscoreCollectorDown"']
+    target_matchers: ['severity=~"warning|critical"']
+    equal: ['component']
+
+receivers:
+  - name: critical-webhook
+    webhook_configs:
+      - url: https://alerts.example.invalid/critical
+        send_resolved: true
+  - name: warning-webhook
+    webhook_configs:
+      - url: https://alerts.example.invalid/warning
+        send_resolved: true
