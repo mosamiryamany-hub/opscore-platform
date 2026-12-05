@@ -1,0 +1,54 @@
+name: GIS Spatial Concurrency Gate (PostgreSQL 18 + PostGIS)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'backend/scripts/gis-spatial-concurrency-postgis-gate.js'
+      - '.github/workflows/gis-spatial-concurrency-gate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  spatial-concurrency:
+    name: gis-spatial-concurrency
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: opscore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d opscore_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 10s
+    env:
+      OPSC_PG_TEST_URL: postgresql://postgres:postgres@127.0.0.1:5432/opscore_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - name: Install backend dependencies
+        run: npm --prefix backend install --no-audit --no-fund
+      - name: Run GIS spatial concurrency gate
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node backend/scripts/gis-spatial-concurrency-postgis-gate.js | tee evidence/gis-spatial-concurrency.json
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gis-spatial-concurrency-evidence
+          path: evidence/gis-spatial-concurrency.json
+          if-no-files-found: warn
+          retention-days: 30
