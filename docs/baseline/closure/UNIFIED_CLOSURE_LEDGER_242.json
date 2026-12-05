@@ -1,6 +1,6 @@
 {
   "main": "0257d6851534dfa694b8987ac4bf4d1aca4a54ff",
-  "generatedAt": "2026-12-05T19:22:09.938Z",
+  "generatedAt": "2026-12-05T19:23:01.547Z",
   "counts": {
     "CLOSED": 101,
     "PARTIAL": 61,
@@ -13,8 +13,8 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current inventory contains 221 branch refs, 217 unique head SHAs and four duplicate-head groups. The prior 219 refs were compared against parent main bc57deb62a743989ab8f1ed50d9af3019338ef53; the two additional closure branches were separately compared to current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff (#706: 11 ahead/1 behind; #707: 12 ahead/1 behind). A complete re-comparison of all 221 refs against the new main tip and an independent tag inventory remain outstanding; branch-only work is not credited to main.",
-      "evidenceNote": "Current branch inventory 221 refs / 217 unique heads / 4 duplicate groups. Previous 219-ref comparison used parent main bc57; new #706/#707 branches individually compared to main 0257. Full current-tip re-comparison and tags still outstanding."
+      "evidence": "Current inventory contains 221 branch refs, 217 unique head SHAs and four duplicate-head groups. Git tag inventory is now complete: 14 tag refs, five annotated tag objects resolved, 11 unique target commits, and all 11 targets are ancestors of current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. The prior 219 branch refs were compared against parent main bc57deb; selected closure branches #706/#707/#708 were separately compared against current main. A complete re-comparison of all 221 refs against the new main tip remains outstanding; branch-only work is not credited to main.",
+      "evidenceNote": "221 branch refs / 217 unique heads / 4 duplicate groups. 14 tags / 11 unique resolved targets, all ancestors of current main. Prior 219-ref comparison used parent main bc57; full current-tip 221-ref comparison remains outstanding."
     },
     {
       "id": 2,
@@ -101,8 +101,8 @@
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
       "status": "PARTIAL",
-      "evidence": "Current compare against main shows contact-center integration branch 73 ahead / 176 behind with 29 changed paths, and GIS/CRM integration branch 192 ahead / 176 behind with 48 changed paths. Key migrations 073/074 match main, while 075 and contact-center 076 plus acceptance/UI files differ. No clean rebase or safe full-branch merge has been proven; no branch-only work is credited to main.",
-      "evidenceNote": "Current-main compare performed 2026-12-05; dedicated file-level reconciliation and selective import decision remain outstanding. See docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
+      "evidence": "Current compare against main 0257d685 shows contact-center integration branch 73 ahead / 177 behind with 29 changed paths, and GIS/CRM integration branch 192 ahead / 177 behind with 48 changed paths. Key migrations 073/074 are byte-identical to main; migration 075 and contact-center 076 plus acceptance/UI files differ. No clean rebase or safe full-branch merge has been proven; no branch-only work is credited to main.",
+      "evidenceNote": "Exact current-main compares performed 2026-12-05 against 0257d685; dedicated file-level reconciliation and selective import decision remain outstanding. See SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 13,
