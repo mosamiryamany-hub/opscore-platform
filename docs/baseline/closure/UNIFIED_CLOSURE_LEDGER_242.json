@@ -1,10 +1,10 @@
 {
   "main": "4fa436f89406c04816bd1d615b4a73262f057e25",
-  "generatedAt": "2026-12-05T09:03:42.516Z",
+  "generatedAt": "2026-12-05T10:49:32.633Z",
   "counts": {
-    "CLOSED": 21,
-    "PARTIAL": 15,
-    "OPEN": 139,
+    "CLOSED": 22,
+    "PARTIAL": 17,
+    "OPEN": 136,
     "BLOCKED": 67,
     "total": 242
   },
@@ -165,9 +165,9 @@
       "id": 20,
       "section": 2,
       "title": "Invalid/expired/forged context tests",
-      "status": "PARTIAL",
-      "evidence": "Live run proves raw-GUC forgery rejection and signed-purpose behavior; complete missing/expired/forged/altered tenant/purpose/signature matrix not established.",
-      "evidenceNote": "Negative-case matrix remains incomplete."
+      "status": "CLOSED",
+      "evidence": "Current security-branch PostgreSQL 18.7 live acceptance artifact from run 47503836446: missing signed context/raw-GUC forgery denied; expired assertion, forged signature, altered tenant, altered purpose, wrong backend PID, wrong transaction ID, wrong request ID, and transaction replay all rejected; valid transaction-bound assertion accepted; cleanup PASS. Artifact 15925748355 reports negativeAssertionMatrixStatus PASS with all eight negative probes PASS. This closes the disposable live signed-context negative matrix; it does not certify production deployment.",
+      "evidenceNote": "Signed RLS purpose lifecycle artifact 15925748355, run 47503836446, PostgreSQL 18.7; eight negative assertions and cleanup PASS."
     },
     {
       "id": 21,
@@ -221,25 +221,25 @@
       "id": 27,
       "section": 2,
       "title": "SQLi/IDOR/mass-assignment/priv-esc review",
-      "status": "OPEN",
-      "evidence": "No adversarial HTTP attack round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 was evidenced in this round. SQLi/IDOR/mass-assignment/privilege-escalation tests and per-finding regressions remain required.",
-      "evidenceNote": "Current-main exhaustive adversarial application review remains outstanding."
+      "status": "PARTIAL",
+      "evidence": "Current-head PostgreSQL HTTP matrix adds passing cross-tenant session-revocation IDOR, membership BOLA/role mass-assignment, and work-order tenant/creator/admin-field mass-assignment probes. Complete SQLi, privilege-escalation, and full adversarial route review remain outstanding.",
+      "evidenceNote": "HTTP probes passed in run 47503836446; no complete SQLi/privilege-escalation red-team evidence."
     },
     {
       "id": 28,
       "section": 2,
       "title": "CSRF/XSS/session/cookie/CORS/auth review",
-      "status": "OPEN",
-      "evidence": "No browser/session adversarial round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 was evidenced in this round. CSRF/XSS/CORS/cookie/session expiry/revocation/authz coverage remains required.",
-      "evidenceNote": "Complete browser/HTTP security acceptance remains outstanding."
+      "status": "PARTIAL",
+      "evidence": "Current-head HTTP probes verify host-only Secure/HttpOnly/SameSite=Strict cookie, CSP and security headers, hostile CORS origin not reflected, and cross-site logout without ambient cookie does not revoke the session. Browser-executed XSS/CSRF, expiry/revocation and broader session/authz adversarial coverage remain outstanding.",
+      "evidenceNote": "HTTP/browser security probes recorded in PostgreSQL tenant matrix run 47503836446; full browser red-team remains incomplete."
     },
     {
       "id": 29,
       "section": 2,
       "title": "HMAC rotation/key id lifecycle",
-      "status": "OPEN",
-      "evidence": "Rotation workflows and key identifiers exist; complete dual-key overlap, old-key expiry/revocation and cross-deployment compatibility proof was not established. No production rotation performed.",
-      "evidenceNote": "Key lifecycle acceptance is incomplete; no production key changed."
+      "status": "PARTIAL",
+      "evidence": "Disposable PostgreSQL 18.7 key lifecycle drill passes dual-key overlap, old-key expiry, explicit revocation, and future not_before rejection using random synthetic keys; cleanup PASS. No production key was read or rotated, and cross-deployment rollout/rollback compatibility remains unproven.",
+      "evidenceNote": "Signed RLS purpose artifact 15925748355, run 47503836446: all four synthetic key lifecycle cases PASS; production rotation and cross-deployment rollout not claimed."
     },
     {
       "id": 30,
