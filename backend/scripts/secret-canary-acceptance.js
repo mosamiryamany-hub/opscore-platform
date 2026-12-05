@@ -33,6 +33,7 @@ function containsCanary(text, canaries) {
 }
 function scanFiles(roots, canaries) {
   const findings = [];
+  const scanErrors = [];
   let filesScanned = 0;
   const visited = new Set();
   const allowed = /\.(?:json|log|txt|out|err|xml|sha256|zip)$/i;
@@ -44,35 +45,43 @@ function scanFiles(roots, canaries) {
     if (!target || visited.has(target) || !fs.existsSync(target)) return;
     visited.add(target);
     let stat;
-    try { stat = fs.statSync(target); } catch { return; }
+    try { stat = fs.statSync(target); } catch (error) { scanErrors.push({ path: target, reason: 'STAT_FAILED' }); return; }
     if (stat.isDirectory()) {
       let entries = [];
-      try { entries = fs.readdirSync(target, { withFileTypes: true }); } catch { return; }
+      try { entries = fs.readdirSync(target, { withFileTypes: true }); } catch (error) { scanErrors.push({ path: target, reason: 'DIRECTORY_READ_FAILED' }); return; }
       for (const entry of entries) {
         if (entry.isDirectory() && ['.git', 'node_modules', '.expo', 'vendor'].includes(entry.name)) continue;
         walk(path.join(target, entry.name));
       }
       return;
     }
-    if (!stat.isFile() || stat.size > 32 * 1024 * 1024 || !allowed.test(target)) return;
+    if (!stat.isFile() || !allowed.test(target)) return;
+    if (stat.size > 32 * 1024 * 1024) {
+      scanErrors.push({ path: target, reason: 'FILE_TOO_LARGE_TO_SCAN' });
+      return;
+    }
     let buffer;
-    try { buffer = fs.readFileSync(target); } catch { return; }
+    try { buffer = fs.readFileSync(target); } catch (error) { scanErrors.push({ path: target, reason: 'FILE_READ_FAILED' }); return; }
     if (target.toLowerCase().endsWith('.zip')) {
       const list = spawnSync('unzip', ['-Z1', target], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
-      if (list.status !== 0) {
-        scanBuffer(buffer, target);
+      if (list.error || list.status !== 0) {
+        scanErrors.push({ path: target, reason: 'ZIP_DIRECTORY_SCAN_FAILED' });
         return;
       }
       for (const name of list.stdout.split(/\r?\n/).filter(Boolean)) {
         const item = spawnSync('unzip', ['-p', target, name], { encoding: 'buffer', maxBuffer: 32 * 1024 * 1024 });
-        if (item.status === 0) scanBuffer(item.stdout, target + '!' + name);
+        if (item.error || item.status !== 0) {
+          scanErrors.push({ path: target + '!' + name, reason: 'ZIP_ENTRY_SCAN_FAILED' });
+          continue;
+        }
+        scanBuffer(item.stdout, target + '!' + name);
       }
       return;
     }
     scanBuffer(buffer, target);
   }
   for (const root of roots.filter(Boolean)) walk(path.resolve(root));
-  return { filesScanned, findings };
+  return { filesScanned, findings, scanErrors };
 }
 function restoreEnv(previous) {
   for (const [key, value] of Object.entries(previous)) {
@@ -237,6 +246,7 @@ async function main() {
       path.join(workspace, 'docs', 'baseline', 'closure')
     ];
     const scanned = scanFiles(roots, canaries);
+    if (scanned.scanErrors.length) throw new Error('ARTIFACT_SCAN_INCOMPLETE:' + scanned.scanErrors.length);
     if (scanned.findings.length) throw new Error('SYNTHETIC_CANARY_FOUND_IN_ARTIFACTS:' + scanned.findings.length);
     checks.artifactScan = 'PASS';
 
@@ -249,7 +259,9 @@ async function main() {
       apiRequests: responses.map(row => ({ path: row.path, status: row.status, bodyBytes: Buffer.byteLength(row.body) })),
       structuredLogBytes: Buffer.byteLength(runtimeLogs),
       artifactFilesScanned: scanned.filesScanned,
+      artifactScanErrors: scanned.scanErrors.length,
       artifactNegativeControl: negative.findings.length > 0 ? 'DETECTED' : 'MISSED',
+      artifactNegativeControlScanErrors: negative.scanErrors.length,
       sourceCommit: process.env.GITHUB_SHA || null,
       note: 'Random synthetic canaries only. No production keys or credentials were read or changed.'
     };
