@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { PgDatabase } = require('../src/pg-database');
 
 test('PgDatabase refuses tenant query methods without an active signed tenant client', async () => {
@@ -25,4 +27,12 @@ test('PgDatabase refuses tenant query methods without an active signed tenant cl
   const health = await db.ping();
   assert.equal(health.database, 'ops_test');
   assert.equal(calls.length, 1, 'ONLY_EXPLICIT_HEALTH_PROBE_MAY_USE_NAKED_POOL_QUERY');
+});
+
+test('legacy one-shot bridge refuses unscoped SQL and exposes only a metadata ping', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/pg-oneshot.js'), 'utf8');
+  assert.match(source, /if \(type === 'ping'\)/);
+  assert.match(source, /UNSCOPED_QUERY_REJECTED/);
+  assert.doesNotMatch(source, /pool\.query\(prepareSql/);
+  assert.doesNotMatch(source, /const \{ type, sql, params \}/);
 });
