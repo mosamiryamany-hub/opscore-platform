@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 **Generated (UTC):** 2026-12-05T09:05:00Z  
-**Main tip reviewed:** `ef7ff4a66dde5945657a62aabc40e99979cece65`  
+**Main tip reviewed:** `580c5257cde6754bdff3c8dfd303f586f7a63175`
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
 ## Scoreboard
