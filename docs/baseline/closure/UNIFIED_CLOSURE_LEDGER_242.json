@@ -2,8 +2,8 @@
   "main": "47eff6f527215f310386a3c1534647136b329efd",
   "generatedAt": "2026-12-05T13:45:00Z",
   "counts": {
-    "CLOSED": 23,
-    "PARTIAL": 21,
+    "CLOSED": 24,
+    "PARTIAL": 20,
     "OPEN": 133,
     "BLOCKED": 65
   },
@@ -767,15 +767,26 @@
       "id": 106,
       "section": 6,
       "title": "GIS under concurrency",
-      "status": "PARTIAL",
-      "evidence": "Run 47525944506 PostGIS/concurrency gate PASS, but inspected script's two-session race covers twin event sequence uniqueness, not concurrent GIS viewport read/write load. Needs GIS-specific concurrency proof."
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "gis-spatial-concurrency gate PASS (PG 18.7 / PostGIS 3.7.0)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47527349312"
+        },
+        {
+          "label": "gate script",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/audit/section-6-gis-evidence-reconciliation-2026-12-05/backend/scripts/gis-spatial-concurrency-postgis-gate.js"
+        }
+      ],
+      "note": "8 workers x 30 iterations = 480 mixed ops; 0 cross-tenant leaks, 0 deadlocks, all writes committed, GiST used, read p95 41.5ms."
     },
     {
       "id": 107,
       "section": 6,
       "title": "Maps when external provider down",
       "status": "PARTIAL",
-      "evidence": "No deterministic external tile/provider outage and degraded-map acceptance artifact found."
+      "evidence": "No deterministic external tile/provider outage and degraded-map acceptance artifact found.",
+      "note": "No external tile provider is contracted (ADR-006), so the external-outage axis collapses to tile-origin unavailability; the runtime degradation test is not yet run."
     },
     {
       "id": 108,
@@ -796,7 +807,8 @@
       "section": 6,
       "title": "Attribution licenses",
       "status": "PARTIAL",
-      "evidence": "Attribution UI/source label exists; PR #689 explicitly excludes commercial street-map license grant. Source-specific attribution audit and legal redistribution/hosting/resale clearance required."
+      "evidence": "Attribution UI/source label exists; PR #689 explicitly excludes commercial street-map license grant. Source-specific attribution audit and legal redistribution/hosting/resale clearance required.",
+      "note": "Licences and attribution obligations recorded in ADR-006; NOTICE still has to carry them before any commercial release."
     },
     {
       "id": 111,
@@ -1724,8 +1736,8 @@
     }
   ],
   "reboundFrom": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "reboundAt": "2026-12-05T14:10:00Z",
-  "rebindNote": "Section 6: items 108, 109, 111 closed by ADR-006 decision record; 106 and 107 remain partial pending the spatial concurrency gate and provider-degradation run; 110 partial pending NOTICE obligations.",
+  "reboundAt": "2026-12-05T14:20:00Z",
+  "rebindNote": "Section 6: 106 closed by a passing spatial concurrency gate on PostgreSQL 18.7 + PostGIS 3.7.0; 108, 109, 111 closed by ADR-006; 107 and 110 remain partial. No production certification is claimed.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "rebind": "REBOUND_TO_HEAD",
   "sections": {
