@@ -276,17 +276,17 @@ jobs:
       - name: Run synthetic signing / backup secret canary and artifact sweep
         working-directory: backend
         env:
-          OPSC_SECRET_CANARY_REPORT_PATH: \${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json
+          OPSC_SECRET_CANARY_REPORT_PATH: ${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json
         run: node scripts/secret-canary-acceptance.js
 
       - name: Upload synthetic secret canary evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: secret-canary-evidence-\${{ github.run_id }}
+          name: secret-canary-evidence-${{ github.run_id }}
           path: |
-            \${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json
-            \${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json.sha256
+            ${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json
+            ${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json.sha256
           if-no-files-found: warn
           retention-days: 14
 
