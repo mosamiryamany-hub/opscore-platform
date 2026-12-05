@@ -147,6 +147,9 @@ jobs:
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           CREATE ROLE opscore_migrator NOLOGIN
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          -- Migration 078 requires the migration role to be able to SET ROLE
+          -- into neondb_owner without inheriting its SECURITY DEFINER grants.
+          GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE;
           ALTER ROLE opscore_runtime WITH LOGIN PASSWORD :'runtime_password' INHERIT;
           GRANT CONNECT ON DATABASE opscore_test TO opscore_app, opscore_runtime;
           GRANT USAGE ON SCHEMA public TO opscore_app, opscore_runtime;
