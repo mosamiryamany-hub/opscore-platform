@@ -1,10 +1,10 @@
 {
   "main": "a3609842422deeb4bf690cd49449e6cecb1c9af4",
-  "generatedAt": "2026-12-05T07:42:00.000Z",
+  "generatedAt": "2026-12-05T07:54:29.000Z",
   "counts": {
-    "CLOSED": 18,
-    "PARTIAL": 16,
-    "OPEN": 141,
+    "CLOSED": 20,
+    "PARTIAL": 15,
+    "OPEN": 140,
     "BLOCKED": 67,
     "total": 242
   },
@@ -125,17 +125,17 @@
       "id": 15,
       "section": 2,
       "title": "Crash mid bind test",
-      "status": "OPEN",
-      "evidence": "No dedicated process-crash injection during mid-bind was found in executed evidence.",
-      "evidenceNote": "Caught exception and rollback tests do not substitute for terminating the process during bind and proving safe backend disposal."
+      "status": "CLOSED",
+      "evidence": "Disposable PostgreSQL 18 live test passed on PR candidate merge commit b945fd6fc37ab0928e71a470ace5670a54939fe6: child process was SIGKILLed after signed tenant context bind; the recorded backend PID disappeared from pg_stat_activity before a fresh pool query; the new backend PID differed and tenant, organization, user, access-mode, signed payload, signature and request-ID GUCs were all absent. TAP: 7 passed, 0 failed, 0 skipped.",
+      "evidenceNote": "PR #688 candidate PostgreSQL 18 acceptance run 47496031465; OpsCore CI run 47496031457; live test process crash after signed tenant bind."
     },
     {
       "id": 16,
       "section": 2,
       "title": "releaseTenantClient RESET ALL proven",
-      "status": "PARTIAL",
-      "evidence": "releaseTenantClient source wipes tenant GUCs, executes RESET ALL and checks tenant/organization postconditions; live pool reuse tests passed. No assertion yet verifies a representative arbitrary session setting resets to its baseline.",
-      "evidenceNote": "Runtime cleanup evidence exists; strengthen the live test to prove RESET ALL behavior beyond tenant GUCs."
+      "status": "CLOSED",
+      "evidence": "Disposable PostgreSQL 18 live pool-reuse test passed on PR candidate merge commit b945fd6fc37ab0928e71a470ace5670a54939fe6: application_name was deliberately poisoned on Tenant A's connection; after release and forced same-backend reuse for Tenant B, RESET ALL restored the connection's original baseline application_name. Tenant A GUCs did not leak. TAP: 7 passed, 0 failed, 0 skipped.",
+      "evidenceNote": "PR #688 candidate PostgreSQL 18 acceptance run 47496031465; OpsCore CI run 47496031457; live pool poison/reset test."
     },
     {
       "id": 17,
