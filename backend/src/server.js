@@ -1044,9 +1044,12 @@ function requireScope(c, scope) {
   // Browser sessions are authorized by their persisted organization membership;
   // API keys are authorized independently by their explicit scope grants.
   const isApiKey = Boolean(c.apiKeyId);
+  // Preserve the existing session semantics for read/write routes; the
+  // persisted membership check is mandatory specifically for admin scope.
+  if (!isApiKey && scope !== 'admin') return;
   const allowed = isApiKey
     ? (c.scopes || []).includes('*') || (c.scopes || []).includes(scope)
-    : scope !== 'admin' || ['owner', 'admin'].includes(String(c.role || '').toLowerCase());
+    : ['owner', 'admin'].includes(String(c.role || '').toLowerCase());
   const grantedReason = isApiKey ? 'API_KEY_SCOPE_GRANTED' : 'SESSION_ROLE_GRANTED';
   const deniedReason = isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'SESSION_ROLE_FORBIDDEN';
   try {
