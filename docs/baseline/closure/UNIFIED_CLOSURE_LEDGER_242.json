@@ -1,10 +1,10 @@
 {
   "main": "4fa436f89406c04816bd1d615b4a73262f057e25",
-  "generatedAt": "2026-12-05T10:49:32.633Z",
+  "generatedAt": "2026-12-05T10:58:00Z",
   "counts": {
-    "CLOSED": 22,
+    "CLOSED": 23,
     "PARTIAL": 17,
-    "OPEN": 136,
+    "OPEN": 135,
     "BLOCKED": 67,
     "total": 242
   },
@@ -285,9 +285,9 @@
       "id": 35,
       "section": 2,
       "title": "Admin entrypoints RBAC audit trail",
-      "status": "OPEN",
-      "evidence": "No complete admin entrypoint inventory and adversarial RBAC/audit-trail verification was completed.",
-      "evidenceNote": "Administrative authorization and tamper-resistant audit proof remains outstanding."
+      "status": "CLOSED",
+      "evidence": "Exact current-head OpsCore CI run 47511751525, verify job 145648390300: admin-route-rbac-matrix.test.js 1/1 PASS; it enumerates all 43 API inventory routes marked scope=admin and verifies every route denies a real member session with HTTP 403/FORBIDDEN, records exactly 43 SESSION_ROLE_FORBIDDEN authorization decisions and 43 authorization_decision audit events, and verifies the organization audit chain. Same run: audit-chain-order.test.js 4/4 PASS including post-write tamper detection; security_scopes.test.js 3/3 PASS including owner-positive guard control (Stripe path reaches provider-disabled 409) and deny/allow audit chain. Manual source reconciliation on this branch found 43 admin guard occurrences and 43 inventory entries.",
+      "evidenceNote": "Run 47511751525 / job 145648390300: admin-route-rbac-matrix 1/1, audit-chain-order 4/4, security_scopes 3/3; 43/43 member denials, 43 decision rows, 43 audit events, valid chain."
     },
     {
       "id": 36,
