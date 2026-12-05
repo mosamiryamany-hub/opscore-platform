@@ -1,14 +1,14 @@
 # Section 1 — Current-main revalidation (2026-12-05)
 
 **Audited main:** `0257d6851534dfa694b8987ac4bf4d1aca4a54ff`  
-**Generated (UTC):** 2026-12-05T19:26:07.398Z
+**Generated (UTC):** 2026-12-05T19:40:28.904Z
 **Scope:** Section 1 items 1–12. This report supersedes the 2026-12-04 and earlier Section 1 snapshots. It does not claim every branch has been compared to the latest tip.
 
 ## Current disposition
 
 | Item | Status | Current finding |
 |---:|---|---|
-| 1 | PARTIAL | 221 branch refs / 217 unique heads / four duplicate-head groups enumerated. The prior 219 refs were compared against parent main bc57deb; closure branches #706/#707/#708 were separately compared against current main. A full 221-ref comparison against current main remains outstanding; the independent tag inventory is complete (14 refs, 11 unique resolved targets, all ancestors of main). |
+| 1 | PARTIAL | 222 branch refs / 218 unique heads / four duplicate-head groups enumerated. The prior 219 refs were compared against parent main bc57deb; closure branches #706/#707/#708 were separately compared against current main. A full 222-ref comparison against current main remains outstanding; the independent tag inventory is complete (14 refs, 11 unique resolved targets, all ancestors of main). |
 | 2 | CLOSED | Open PR overlap reviewed. Current open PRs are #708 (current-main ledger refresh), #694 (Sections 2/3 reconciliation), and #688 (Section 2 security); unmerged feature branches are not credited as main implementation. |
 | 3 | CLOSED | PR #577 is in main; duplicate HMAC publication paths #575/#558 are superseded. Live key rotation/custody is not claimed. |
 | 4 | CLOSED | PR #497 is closed unmerged. Current backup/restore implementation is carried by merged #693/#696; off-host provider qualification remains separate. |
@@ -18,10 +18,27 @@
 | 8 | CLOSED | Current Node, PostgreSQL, PostGIS, Docker Engine and Compose pins were rechecked. |
 | 9 | PARTIAL | 11 workflow files changed or were added since the prior main snapshot; complete current caller/trigger and dependency-use inventory remains outstanding. |
 | 10 | CLOSED | SBOM reproducibility sub-gate passed; this is not legal clearance. Main's current Vercel deployment also passed after PR #707. |
-| 11 | PARTIAL | The canonical 242-item ledger is rebuilt on a fresh current-main branch but has not yet merged; main still contains stale JSON/Markdown. |
+| 11 | PARTIAL | Candidate ledger is 242 unique rows with 101 CLOSED / 61 PARTIAL / 77 OPEN / 3 BLOCKED; PR #708 checks succeeded but it remains unmerged, so main still contains stale JSON/Markdown/board. |
 | 12 | PARTIAL | Integration branches remain divergent on current main: contact-center 73 ahead / 177 behind (29 changed paths); GIS/CRM 192 ahead / 177 behind (48 changed paths). Selective file-level reconciliation is still required. |
 
 **Section 1 total: 7 CLOSED / 5 PARTIAL / 0 OPEN / 0 BLOCKED.**
+
+## Additional current-main branch comparisons
+
+The following high-relevance branch heads were compared directly to main 0257d685 (these are branch diffs, not proof that every changed item is absent from main):
+
+| Branch | Ahead | Behind | Changed paths |
+|---|---:|---:|---:|
+| feat/section4-backup-dr-closure | 264 | 43 | 47 |
+| fix/section4-remaining-closure | 1 | 42 | 5 |
+| feat/section5-self-hosted-closure | 1 | 41 | 8 |
+| feat/section7-8-closure | 1 | 3 | 7 |
+| feat/section8-operational-closure | 5 | 2 | 11 |
+| security/section-2-closure | 118 | 62 | 33 |
+| closure/sections-2-3-reconcile | 75 | 3 | 58 |
+| docs/gis-mobile-engineering-closure | 1 | 63 | 1 |
+
+The Section 2 candidates overlap in PostgreSQL runtime, server, SQL, workflows and security-test paths. The Section 4 branch has extensive backup/off-host changes and is highly divergent. Neither family is suitable for blind merge.
 
 ## Current main and RLS repair
 
@@ -56,7 +73,7 @@ The repository exposes 14 tag refs. All five annotated tag objects were resolved
 
 ## Remaining Section 1 work
 
-1. Complete a fresh exact 221-ref compare against current main. Tag inventory is complete (14 refs / 11 unique targets, all ancestors of main).
+1. Complete a fresh exact 222-ref compare against current main. Tag inventory is complete (14 refs / 11 unique targets, all ancestors of main).
 2. Re-run full mobile dependency audit/remediation and compatibility acceptance for item 7.
 3. Rebuild the full workflow caller/trigger and dependency import-use inventory for item 9.
 4. Reconcile both integration branches file-by-file against current main; do not merge either whole branch blindly.
