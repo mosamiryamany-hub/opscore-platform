@@ -1,7 +1,7 @@
 # Section 7 Mobile Residual Evidence
 
 **Audited base/main SHA:** `47eff6f527215f310386a3c1534647136b329efd`  
-**Candidate branch commit:** `76a5b97878904929835531af786cc7ed675d968a`  
+**Candidate branch commit:** `4fb7645b800717729c88fe7322bc7dc92e4e852a`  
 **Merged mobile foundation:** PR #667, `104b97ca749558adcccccda7fe46d8deb3de6c06`  
 **Merged version-drift guard:** PR #679, `ad25889158151d43f9921782e2949705bde3bc42`  
 **Workflow definition:** `.github/workflows/mobile-section7-residual.yml`  

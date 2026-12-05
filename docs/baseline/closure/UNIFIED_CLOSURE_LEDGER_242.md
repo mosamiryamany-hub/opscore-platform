@@ -154,7 +154,7 @@
 | 110 | 6 | OPEN | Attribution licenses |  |
 | 111 | 6 | OPEN | Coords not leaked beyond authz |  |
 | 112 | 6 | OPEN | GIS browsers Arabic RTL |  |
-| 113 | 7 | CLOSED | Unify mobile version numbers | Version alignment verified by mobile version guard and Section 7 contract test on candidate 76a5b97878904929835531af786cc7ed675d968a. |
+| 113 | 7 | CLOSED | Unify mobile version numbers | Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a. |
 | 114 | 7 | CLOSED | QR server setup validation | QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow. |
 | 115 | 7 | CLOSED | Base URL SecureStore protection | SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow. |
 | 116 | 7 | PARTIAL | Offline queue replay conflicts | Candidate adds deterministic replay/conflict contract; server conflict run with two distinct organizations remains outstanding. |
