@@ -17,6 +17,7 @@ const PROM = String(process.env.OPSC_PROMETHEUS_URL || 'http://127.0.0.1:9090').
 const DURATION = String(process.env.OPSC_LOADTEST_DURATION || '90s');
 const RATE = String(process.env.OPSC_LOADTEST_RATE || '20');
 const K6_IMAGE = String(process.env.OPSC_K6_IMAGE || 'grafana/k6:0.54.0');
+const K6_PROBE_UID = String(process.env.OPSC_K6_PROBE_UID || '12345');
 const OUT_DIR = path.resolve(process.env.OPSC_EVIDENCE_DIR || 'observability/evidence');
 const SCRIPT_DIR = path.resolve(process.env.OPSC_LOADTEST_DIR || 'observability/loadtest');
 
@@ -70,8 +71,25 @@ function runK6(summaryFile) {
   return { status: result.status, tail: tail };
 }
 
-async function main() {
+// k6 runs as an unprivileged user inside its container. The bind-mounted evidence directory is
+// created by the runner user, so without world-write both summary writes fail with EACCES and the
+// entire evidence file is lost. The probe below proves writability instead of assuming it.
+function prepareEvidenceDir() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  try { fs.chmodSync(OUT_DIR, 0o777); } catch (error) { /* proven by the probe */ }
+  const probe = spawnSync('docker', [
+    'run', '--rm', '-u', K6_PROBE_UID + ':' + K6_PROBE_UID,
+    '-v', OUT_DIR + ':/evidence', '--entrypoint', '/bin/sh', K6_IMAGE,
+    '-c', 'touch /evidence/.write-probe && rm -f /evidence/.write-probe',
+  ], { encoding: 'utf8' });
+  if (probe.status !== 0) {
+    throw new Error('EVIDENCE_DIR_NOT_WRITABLE_BY_K6_USER dir=' + OUT_DIR + ' exit=' + probe.status + ' ' +
+      String(probe.stderr || probe.stdout || '').trim().slice(0, 300));
+  }
+}
+
+async function main() {
+  prepareEvidenceDir();
   await waitForTarget();
   log('target reachable at ' + TARGET + '; running ' + DURATION + ' at ' + RATE + ' rps');
   const k6 = runK6(path.join(OUT_DIR, 'k6-baseline-summary.json'));
@@ -136,6 +154,7 @@ async function main() {
     thresholds: thresholds,
     k6_exit_code: k6.status,
     k6_failed_thresholds: k6FailedThresholds,
+    summary_file: path.basename(candidates[0]),
     k6_output_tail: k6.tail,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'load-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');

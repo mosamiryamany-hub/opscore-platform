@@ -1,5 +1,19 @@
 # Section 11 and 12 closure packet — re-issued (R2)
 
+## Closure state definitions (canonical)
+
+A Section 11/12 item carries exactly one of these states, and only one of them may be used:
+
+| State | Meaning | May be reported as closed |
+|---|---|---|
+| `OPEN` | No implementation and no evidence. | No |
+| `CLOSED-ON-BRANCH-NOT-ON-MAIN` | Code, tests and a green gate exist on the delivery branch only. Does not reach main, no production evidence. | No |
+| `CLOSED-ON-MAIN` | The change is merged to `main` and the gate is green on the `main` head. | Pending production evidence where the item requires it |
+| `CLOSED-WITH-PRODUCTION-EVIDENCE` | Merged to `main`, gate green on that head, and the run-level evidence is bound to the deployed commit. | Yes |
+
+`CLOSED-ON-BRANCH-NOT-ON-MAIN` is never a closure. Any earlier wording that treated branch-level code as closure is superseded by this table.
+
+
 **Prepared (UTC):** 2026-12-05
 **Base commit reviewed:** `fa724571` (`main`, the merge of PR #711)
 **Delivery branch:** `feat/section11-12-residual-closure-20261205`
@@ -31,7 +45,7 @@ Corrected baseline for the 31 items (172–189, 191, 193–204):
 
 | Verdict | Before this packet | After this packet |
 | --- | ---: | ---: |
-| CLOSED-IN-REPO | 12 | 16 |
+| CLOSED-ON-BRANCH-NOT-ON-MAIN | 12 | 16 |
 | PARTIAL | 16 | 12 |
 | BLOCKED | 3 | 3 |
 | **Total** | **31** | **31** |
@@ -88,7 +102,7 @@ Corrected baseline for the 31 items (172–189, 191, 193–204):
 
 ## 3. Per-item verdict
 
-Status vocabulary: **CLOSED-IN-REPO** (code + passing test on the delivery branch,
+Status vocabulary: **CLOSED-ON-BRANCH-NOT-ON-MAIN** (code + passing test on the delivery branch,
 deployment still required), **PARTIAL** (mechanism exists, one named step remains),
 **BLOCKED** (needs a resource or a decision only the operator can provide).
 
@@ -96,20 +110,20 @@ deployment still required), **PARTIAL** (mechanism exists, one named step remain
 
 | ID | Item | Verdict | Evidence / remaining step |
 |---:|------|---------|---------------------------|
-| 172 | Persistent metrics collector | CLOSED-IN-REPO | Unchanged from #711: collector state persistence + retention tests |
-| 173 | Aggregate multi-instance metrics | CLOSED-IN-REPO | Unchanged from #711 |
-| 174 | Prometheus or equivalent | CLOSED-IN-REPO | Unchanged from #711 |
-| 175 | Grafana or equivalent | CLOSED-IN-REPO | Unchanged from #711 |
-| 176 | Log aggregation with redaction | CLOSED-IN-REPO | Loki + Promtail with four pre-ingest redaction stages, datasource and log panel, validator in the gate |
-| 177 | Distributed tracing | CLOSED-IN-REPO | Unchanged from #711 |
-| 178 | Alertmanager path | CLOSED-IN-REPO | Unchanged from #711 |
+| 172 | Persistent metrics collector | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711: collector state persistence + retention tests |
+| 173 | Aggregate multi-instance metrics | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
+| 174 | Prometheus or equivalent | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
+| 175 | Grafana or equivalent | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
+| 176 | Log aggregation with redaction | CLOSED-ON-BRANCH-NOT-ON-MAIN | Loki + Promtail with four pre-ingest redaction stages, datasource and log panel, validator in the gate |
+| 177 | Distributed tracing | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
+| 178 | Alertmanager path | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
 | 179 | Alerts to a real channel | BLOCKED | Needs the operator's webhook URL; `verify-alert-delivery.js` is ready |
-| 180 | DB/disk/latency/5xx alerts | CLOSED-IN-REPO | Unchanged from #711 |
-| 181 | Backup stale/fail alerts | CLOSED-IN-REPO | Backup job and scheduled wrapper write the state file the exporter reads; 9 state tests in the gate |
-| 182 | Worker/DLQ/webhook alerts | CLOSED-IN-REPO | Worker writes the heartbeat on every iteration; heartbeat tests in the gate |
-| 183 | Cert/secret expiry monitoring | CLOSED-IN-REPO | Inventory generator derives expiry from certificates and rotation policy; unresolved entries are reported, never invented |
-| 184 | Telemetry retention | CLOSED-IN-REPO | Unchanged from #711; Loki now matches the same 30-day window |
-| 185 | SLO/SLI error budgets | CLOSED-IN-REPO | Unchanged from #711 |
+| 180 | DB/disk/latency/5xx alerts | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
+| 181 | Backup stale/fail alerts | CLOSED-ON-BRANCH-NOT-ON-MAIN | Backup job and scheduled wrapper write the state file the exporter reads; 9 state tests in the gate |
+| 182 | Worker/DLQ/webhook alerts | CLOSED-ON-BRANCH-NOT-ON-MAIN | Worker writes the heartbeat on every iteration; heartbeat tests in the gate |
+| 183 | Cert/secret expiry monitoring | CLOSED-ON-BRANCH-NOT-ON-MAIN | Inventory generator derives expiry from certificates and rotation policy; unresolved entries are reported, never invented |
+| 184 | Telemetry retention | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711; Loki now matches the same 30-day window |
+| 185 | SLO/SLI error budgets | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
 | 186 | Load/stress/chaos tests | PARTIAL | Harness committed and now executed by CI; the run is queued, so the result is not yet evidence |
 | 187 | CPU/RAM/disk/conn under load | PARTIAL | Same run records host CPU, memory and disk; queued |
 | 188 | Recovery after outage observability | PARTIAL | Chaos scenario asserts firing, routing and recovery; queued |
@@ -127,12 +141,12 @@ following facts from `main`:
 | 194 | Commercial license review maps fonts | BLOCKED | Requires legal review; not a code change |
 | 195 | Dep + container vuln scan | PARTIAL | No dedicated vulnerability-scan workflow |
 | 196 | CodeQL secret SAST DAST | PARTIAL | `.github/workflows/codeql.yml` exists; DAST absent |
-| 197 | Signed artifacts provenance | CLOSED-IN-REPO | Pre-existing |
+| 197 | Signed artifacts provenance | CLOSED-ON-BRANCH-NOT-ON-MAIN | Pre-existing |
 | 198 | Review #559 attestation key | PARTIAL | Migration document exists; the review sign-off is not recorded |
-| 199 | Commit→build→artifact→deploy chain | CLOSED-IN-REPO | Pre-existing |
+| 199 | Commit→build→artifact→deploy chain | CLOSED-ON-BRANCH-NOT-ON-MAIN | Pre-existing |
 | 200 | Fresh release manifest | PARTIAL | `package-release.js` produces it; not regenerated against this commit |
 | 201 | Reproducible/verifiable builds | PARTIAL | Determinism helper exists; no gate over the full artifact set |
-| 202 | Download package verify signatures | CLOSED-IN-REPO | Pre-existing |
+| 202 | Download package verify signatures | CLOSED-ON-BRANCH-NOT-ON-MAIN | Pre-existing |
 | 203 | Release support policy | BLOCKED | Requires a business decision |
 | 204 | Remove unproven certified claims | PARTIAL | `release-audit-status.js` exists; commercial documents not yet swept |
 

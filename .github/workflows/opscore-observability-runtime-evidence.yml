@@ -85,7 +85,10 @@ jobs:
           OPSC_LOADTEST_DURATION: 90s
           OPSC_LOADTEST_RATE: '20'
           OPSC_EVIDENCE_DIR: observability/evidence
-        run: node observability/ci/run-load-evidence.js
+        run: |
+          mkdir -p observability/evidence
+          chmod 0777 observability/evidence
+          node observability/ci/run-load-evidence.js
 
       - name: Upload load and resource evidence
         if: always()
@@ -158,13 +161,16 @@ jobs:
 
       - name: Run the collector outage scenario
         env:
+          OPSC_OBSERVABILITY_COMPOSE: observability/docker-compose.observability.yml,observability/ci/docker-compose.ci.yml
+          OPSC_EVIDENCE_DIR: observability/evidence
+        env:
           OPSC_PROMETHEUS_URL: http://127.0.0.1:9090
           OPSC_ALERTMANAGER_URL: http://127.0.0.1:9093
           OPSC_OBSERVABILITY_COMPOSE: observability/docker-compose.observability.yml,observability/ci/docker-compose.ci.yml
         run: |
           set -euo pipefail
           mkdir -p observability/evidence
-          node observability/chaos/run.js collector-outage | tee observability/evidence/chaos-collector-outage.json
+          node observability/chaos/run.js collector-outage
 
       - name: Upload chaos evidence
         if: always()

@@ -7,6 +7,8 @@
 
 const { execFileSync } = require('node:child_process');
 const proc = require('node:process');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const PROM = String(proc.env.OPSC_PROMETHEUS_URL || 'http://localhost:9090').replace(/\/$/, '');
 const AM = String(proc.env.OPSC_ALERTMANAGER_URL || 'http://localhost:9093').replace(/\/$/, '');
@@ -44,6 +46,30 @@ async function waitFor(predicate, timeoutMs, label) {
   throw new Error('TIMEOUT_' + label);
 }
 
+function composePs() {
+  try {
+    return compose(['ps', '--format', 'json', 'collector']).replace(/\s+/g, ' ').trim().slice(0, 400);
+  } catch (error) { return 'PS_FAILED:' + String(error.message).slice(0, 120); }
+}
+
+function collectorLogs() {
+  try {
+    return compose(['logs', '--tail', '40', 'collector']).replace(/\s+/g, ' ').trim().slice(-900);
+  } catch (error) { return 'LOGS_FAILED:' + String(error.message).slice(0, 120); }
+}
+
+async function collectorTarget() {
+  try {
+    const response = await fetch(PROM + '/api/v1/targets?state=any');
+    if (!response.ok) return null;
+    const body = await response.json();
+    const active = (body.data && body.data.activeTargets) || [];
+    const match = active.find(function (t) { return t.labels && t.labels.job === 'opscore-collector'; });
+    if (!match) return null;
+    return { health: match.health, lastError: String(match.lastError || '').slice(0, 200) };
+  } catch (error) { return null; }
+}
+
 async function collectorOutage() {
   compose(['stop', 'collector']);
   await waitFor(async function () {
@@ -53,6 +79,17 @@ async function collectorOutage() {
   const delivered = await amAlerts();
   const routed = delivered.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown'; });
   compose(['start', 'collector']);
+  // Prove the container is scrapeable again before waiting on alert resolution. Waiting only on
+  // the alert hid whether the container failed to start or Prometheus simply could not scrape it.
+  try {
+    await waitFor(async function () {
+      const target = await collectorTarget();
+      return Boolean(target && target.health === 'up');
+    }, 120 * 1000, 'COLLECTOR_SCRAPE_AFTER_RESTART');
+  } catch (error) {
+    const target = await collectorTarget();
+    throw new Error(error.message + ' target=' + JSON.stringify(target) + ' ps=' + composePs() + ' logs=' + collectorLogs());
+  }
   await waitFor(async function () {
     const alerts = await promAlerts();
     return !alerts.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown' && alert.state === 'firing'; });
@@ -70,8 +107,20 @@ async function main() {
     process.stderr.write('usage: node run.js <' + Object.keys(SCENARIOS).join('|') + '>\n');
     process.exit(2);
   }
-  const result = await SCENARIOS[name]();
-  process.stdout.write(JSON.stringify({ scenario: name, result: result }, null, 2) + '\n');
+  const evidenceFile = path.resolve(process.env.OPSC_EVIDENCE_DIR || 'observability/evidence', 'chaos-' + name + '.json');
+  const base = { scenario: name, commit: String(process.env.GITHUB_SHA || '').trim() || null, generatedAt: new Date().toISOString() };
+  try {
+    const result = await SCENARIOS[name]();
+    const payload = Object.assign({}, base, { status: 'PASS', result: result });
+    fs.mkdirSync(path.dirname(evidenceFile), { recursive: true });
+    fs.writeFileSync(evidenceFile, JSON.stringify(payload, null, 2) + '\n');
+    process.stdout.write(JSON.stringify(payload, null, 2) + '\n');
+  } catch (error) {
+    const payload = Object.assign({}, base, { status: 'FAIL', error: String(error.message).slice(0, 2000) });
+    fs.mkdirSync(path.dirname(evidenceFile), { recursive: true });
+    fs.writeFileSync(evidenceFile, JSON.stringify(payload, null, 2) + '\n');
+    throw error;
+  }
 }
 
 main().catch(function (error) {
