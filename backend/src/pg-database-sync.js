@@ -543,7 +543,7 @@ function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG
 
   function batch(statements) {
     const context = requestStorage.getStore();
-    if (context && context.verifiedPrincipal) {
+    if (context && (context.verifiedPrincipal || context.rlsContext)) {
       throw makeError(
         'SIGNED_CONTEXT_BATCH_UNSUPPORTED',
         'Signed session requests must use prepared single-statement calls or an explicit bound transaction'
