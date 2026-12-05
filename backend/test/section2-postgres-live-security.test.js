@@ -155,16 +155,13 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
     assert.deepEqual(publicExecute, [], 'APP_FUNCTION_PUBLIC_EXECUTE_GAP');
     evidence.checks.push({ id: 'app-function-public-execute', status: 'PASS', functionCount: functions.length });
 
-    const guc = (await client.query(`
-      BEGIN;
-      SELECT set_config('app.tenant_id','section2-tenant-a', true) AS bound;
-      SELECT current_setting('app.tenant_id', true) AS inside;
-      COMMIT;
-      SELECT current_setting('app.tenant_id', true) AS after_commit;
-    `)).rows;
-    const values = guc.filter(r => Object.prototype.hasOwnProperty.call(r, 'inside') || Object.prototype.hasOwnProperty.call(r, 'after_commit'));
-    assert.ok(values.some(r => r.inside === 'section2-tenant-a'), 'GUC_NOT_VISIBLE_IN_TRANSACTION');
-    assert.ok(values.some(r => r.after_commit === '' || r.after_commit === null), 'GUC_LEAKED_AFTER_COMMIT');
+    await client.query('BEGIN');
+    await client.query("SELECT set_config('app.tenant_id','section2-tenant-a', true)");
+    const inside = (await client.query("SELECT current_setting('app.tenant_id', true) AS tenant_id")).rows[0];
+    await client.query('COMMIT');
+    const afterCommit = (await client.query("SELECT current_setting('app.tenant_id', true) AS tenant_id")).rows[0];
+    assert.equal(inside.tenant_id, 'section2-tenant-a', 'GUC_NOT_VISIBLE_IN_TRANSACTION');
+    assert.ok(afterCommit.tenant_id === '' || afterCommit.tenant_id === null, 'GUC_LEAKED_AFTER_COMMIT');
     const reconnect = new Client({ connectionString: DATABASE_URL, ssl: sslFor(DATABASE_URL) });
     await reconnect.connect();
     const fresh = (await reconnect.query("SELECT current_setting('app.tenant_id', true) AS tenant_id, current_setting('app.signed_context_payload', true) AS payload")).rows[0];
