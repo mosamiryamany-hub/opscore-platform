@@ -1,6 +1,6 @@
 {
   "main": "fb8c8e0342042fd4522cf9e0d1b1757d4517e702",
-  "generatedAt": "2026-12-05T13:20:00Z",
+  "generatedAt": "2026-12-05T13:22:00Z",
   "counts": {
     "CLOSED": 51,
     "PARTIAL": 38,
@@ -392,7 +392,7 @@
       "title": "Genspark d71b1235 backup patch review",
       "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 51,
@@ -400,7 +400,7 @@
       "title": "Resolve #497 overlap",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 52,
@@ -408,7 +408,7 @@
       "title": "Reject empty plaintext/ciphertext",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 53,
@@ -416,7 +416,7 @@
       "title": "pg_dump success without valid file",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 54,
@@ -424,7 +424,7 @@
       "title": "Empty DB valid archive",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 55,
@@ -432,7 +432,7 @@
       "title": "Decrypt pre-change archive",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 56,
@@ -440,7 +440,7 @@
       "title": "Wrong key/tamper/truncate/corrupt",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 57,
@@ -448,7 +448,7 @@
       "title": "No orphan temp files",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 58,
@@ -456,7 +456,7 @@
       "title": "0600/0700 permissions",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 59,
@@ -464,7 +464,7 @@
       "title": "Encrypt DB+attachments unified snapshot",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 60,
@@ -472,7 +472,7 @@
       "title": "Bind DB and attachment snapshot IDs",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 61,
@@ -480,7 +480,7 @@
       "title": "Atomic restore protocol",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 62,
@@ -488,7 +488,7 @@
       "title": "Attachment swap failure rollback",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 63,
@@ -496,7 +496,7 @@
       "title": "DB swap failure before attachments",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 64,
@@ -504,7 +504,7 @@
       "title": "Host/power interrupt during restore",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 65,
@@ -512,7 +512,7 @@
       "title": "Concurrent writes during backup",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 66,
@@ -520,7 +520,7 @@
       "title": "Retain prior snapshot until verified",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 67,
@@ -528,7 +528,7 @@
       "title": "Post-restore integrity hashes",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 68,
@@ -536,7 +536,7 @@
       "title": "Off-site backup",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 69,
@@ -544,7 +544,7 @@
       "title": "Immutable/WORM retention",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 70,
@@ -552,7 +552,7 @@
       "title": "Retention schedule",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 71,
@@ -560,7 +560,7 @@
       "title": "Automated backup schedule+alerts",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 72,
@@ -568,7 +568,7 @@
       "title": "WAL/PITR or equivalent",
       "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 73,
@@ -576,7 +576,7 @@
       "title": "PITR to point in time",
       "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 74,
@@ -584,7 +584,7 @@
       "title": "Separate encryption keys from data",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 75,
@@ -592,7 +592,7 @@
       "title": "Key custody/escrow",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 76,
@@ -600,7 +600,7 @@
       "title": "Key rotation keeps old archives",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 77,
@@ -608,7 +608,7 @@
       "title": "Full recovery drill isolated env",
       "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 78,
@@ -616,7 +616,7 @@
       "title": "Measure RPO/RTO",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 79,
@@ -624,7 +624,7 @@
       "title": "Disk full/network/cert during backup",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 80,
@@ -632,7 +632,7 @@
       "title": "Restore app+business ops together",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 81,
@@ -640,7 +640,7 @@
       "title": "Document restore evidence",
       "status": "PARTIAL",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and current-main local runtime run 47523879582 completed SUCCESS. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 82,
@@ -648,7 +648,7 @@
       "title": "Clean machine install",
       "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 83,
@@ -656,7 +656,7 @@
       "title": "install.sh to health on real host",
       "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 84,
@@ -664,7 +664,7 @@
       "title": "Host reboot persistence",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 85,
@@ -672,7 +672,7 @@
       "title": "Recreate app container keep files",
       "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 86,
@@ -680,7 +680,7 @@
       "title": "Recreate DB container supported procedure",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 87,
@@ -688,7 +688,7 @@
       "title": "Network isolation no public PG",
       "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 88,
@@ -696,7 +696,7 @@
       "title": "Internal TLS cert chain",
       "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 89,
@@ -704,7 +704,7 @@
       "title": "Disk full/DNS/network/DB down",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 90,
@@ -712,7 +712,7 @@
       "title": "Health checks restart policies",
       "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 91,
@@ -720,7 +720,7 @@
       "title": "CPU/mem/disk/conn limits",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 92,
@@ -728,7 +728,7 @@
       "title": "Pooling + RLS + txn context",
       "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 93,
@@ -736,7 +736,7 @@
       "title": "Resource limits log rotation",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 94,
@@ -744,7 +744,7 @@
       "title": "No mandatory Neon/Vercel for self-hosted",
       "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 95,
@@ -752,7 +752,7 @@
       "title": "Separate hosted vs buyer self-hosted",
       "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 96,
@@ -760,7 +760,7 @@
       "title": "Config validation before start",
       "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 97,
@@ -768,7 +768,7 @@
       "title": "Image upgrade/rollback",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 98,
@@ -776,7 +776,7 @@
       "title": "Image digests pin to commit",
       "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 99,
@@ -784,7 +784,7 @@
       "title": "Run after non-critical external outage",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 100,
@@ -792,7 +792,7 @@
       "title": "Portability matrix between hosts",
       "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 101,
@@ -1685,7 +1685,7 @@
       "title": "Self-hosted fresh install acceptance",
       "status": "CLOSED",
       "evidence": "",
-      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report."
+      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 224,
@@ -1693,7 +1693,7 @@
       "title": "Docker recreation persistence",
       "status": "CLOSED",
       "evidence": "",
-      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report."
+      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 225,
@@ -1701,7 +1701,7 @@
       "title": "Backup restore fault injection",
       "status": "CLOSED",
       "evidence": "",
-      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report."
+      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report. Current-main Self-hosted Docker acceptance run 47523879582 completed SUCCESS on fb8c8e0; its real local runtime job passed."
     },
     {
       "id": 226,
