@@ -19,7 +19,7 @@ function walk(dir, acc = []) {
 // Modules allowed to call pool.query / pool.connect for non-tenant operational probes.
 const ALLOWED_NAKED_POOL = new Set([
   'adapters/postgres.js', // pool factory + acquire/release only
-  'pg-oneshot.js', // disposable health/migration oneshot
+  'pg-oneshot.js', // ping-only legacy bridge; unscoped SQL is rejected
   'pg-database.js', // ping + guarded withTenant
   'postgres-runtime.js', // withSignedTenantClient internals
   'postgres-knowledge.js', // ensure() schema probe only; tenant DML requires principal
@@ -40,7 +40,7 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
   assert.ok(findings.length > 0, 'expected to find pool usage');
   const expectedCallsites = {
     'adapters/postgres.js': { query: 1, connect: 1 },
-    'pg-oneshot.js': { query: 3, connect: 0 },
+    'pg-oneshot.js': { query: 1, connect: 0 },
     'pg-database.js': { query: 1, connect: 0 },
     'postgres-runtime.js': { query: 0, connect: 1 },
     'postgres-knowledge.js': { query: 1, connect: 0 },
