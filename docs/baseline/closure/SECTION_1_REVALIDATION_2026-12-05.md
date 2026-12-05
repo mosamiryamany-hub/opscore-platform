@@ -8,7 +8,7 @@
 
 | Item | Status | Current finding |
 |---:|---|---|
-| 1 | PARTIAL | 221 branch refs / 217 unique heads / four duplicate-head groups enumerated. The prior 219 refs were compared against parent main bc57deb; the two additional closure branches #706/#707 were separately compared against current main. A full 221-ref comparison against current main and independent tag inventory remain outstanding. |
+| 1 | PARTIAL | 221 branch refs / 217 unique heads / four duplicate-head groups enumerated. The prior 219 refs were compared against parent main bc57deb; the two additional closure branches #706/#707 were separately compared against current main. A full 221-ref comparison against current main remains outstanding; the independent tag inventory is complete (14 refs, 11 unique resolved targets, all ancestors of main). |
 | 2 | CLOSED | Open PR overlap reviewed. Current open PRs are #706 (stale-base ledger candidate), #694 (Sections 2/3 reconciliation), and #688 (Section 2 security); none is merged and none is credited as main implementation. |
 | 3 | CLOSED | PR #577 is in main; duplicate HMAC publication paths #575/#558 are superseded. Live key rotation/custody is not claimed. |
 | 4 | CLOSED | PR #497 is closed unmerged. Current backup/restore implementation is carried by merged #693/#696; off-host provider qualification remains separate. |
@@ -30,6 +30,10 @@
 - PostgreSQL 18 acceptance runs `47554728333` and `47554728340` passed the live test `RLS live: attachment legal holds enforce the signed tenant boundary on the real table` under `opscore_runtime` with NOBYPASSRLS. Test output reports zero skipped tests.
 - Main push checks on the merge commit: OpsCore CI `47555622484`, Vercel `47555622540`, CodeQL `47555622455`, Demo migrations `47555622517` — all successful.
 - This does not establish buyer-host acceptance, production deployment, external provider qualification, or legal clearance.
+
+## Git tag inventory
+
+The repository exposes 14 tag refs. All five annotated tag objects were resolved to their commit targets, yielding 11 unique target commits. All 11 targets compare as ancestors of current main 0257d685 (ahead 0, behind only). No tag points to branch-only or unmerged work. Duplicate target groups: tags `.9`, `.10`, `.11` share target `a4748f04`; tags `.19` and `.20` share target `d62ec709`.
 
 ## Branch inventory
 
