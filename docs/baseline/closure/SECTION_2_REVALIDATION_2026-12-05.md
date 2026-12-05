@@ -179,3 +179,28 @@ No Section 2 status is upgraded by this addendum. The next acceptance run must b
 Added `backend/test/admin-route-rbac-matrix.test.js` to the normal release test discovery path. It reads the source-generated API inventory, enumerates every route marked `scope=admin`, sends each route using a real non-admin member session, requires HTTP 403 / `FORBIDDEN`, and then requires one structured `SESSION_ROLE_FORBIDDEN` decision plus one valid tamper-evident audit event per route. The current inventory contains 43 unique admin route/method records.
 
 The matrix deliberately performs no owner-side mutations across all 43 routes; the existing owner-positive control remains limited to the Stripe-link guard path (which reaches the provider-disabled 409 response). This new matrix is intended to establish broad negative RBAC coverage, not to claim full positive behavior for every admin route. It has been committed on the security branch and has not yet been executed in a fresh CI run. Item 35 remains OPEN until the new matrix passes on the current branch head and the remaining admin authorization/audit tamper cases are reviewed.
+
+
+## Item 20 / 27 / 28 / 29 evidence disposition — 2026-12-05
+
+Artifact-level review of `signed-rls-purpose-lifecycle-47503836446` (artifact 15925748355) confirms:
+- `negativeAssertionMatrixStatus=PASS`, with eight passing cases: expired assertion, forged signature, altered tenant, altered purpose, wrong backend PID, wrong transaction ID, wrong request ID, and replay into a later transaction.
+- The script also tests absence of a valid signed assertion/raw-GUC forgery, valid original transaction-bound assertion, valid auth/system/backoffice/api-key/field purposes, cross-tenant write denial, revoked field session, and fixture/key cleanup.
+- `keyLifecycleStatus=PASS`: disposable random test keys prove dual-key overlap, old-key expiry, explicit old-key revocation, and future `not_before` rejection. No production key was read, changed, or rotated.
+
+Accordingly, item 20 is upgraded to CLOSED for the signed-context negative matrix on the disposable PostgreSQL 18.7 acceptance environment. Item 29 moves from OPEN to PARTIAL: lifecycle mechanics pass with synthetic keys, while production rollout/rollback compatibility across independently deployed instances remains unproven and no production rotation is claimed.
+
+The same run's HTTP tenant-matrix logs show passing probes for:
+- Cross-tenant session revocation (IDOR), with the foreign session remaining active.
+- Cross-tenant membership role update with forged body fields (BOLA/mass assignment).
+- Work-order mass assignment of tenant, creator, role and admin fields, with authenticated context retained.
+- Host-only Secure/HttpOnly/SameSite=Strict cookie, CSP/security headers, hostile CORS origin not reflected, and cross-site logout without the ambient cookie leaving the session active.
+
+Items 27 and 28 therefore move from OPEN to PARTIAL, not CLOSED: SQL injection, privilege escalation, browser-executed XSS/CSRF, and full session expiry/revocation matrices remain outstanding.
+
+### Updated Section 2 / global tally
+
+- Section 2: CLOSED 10 / PARTIAL 10 / OPEN 3 / BLOCKED 0 (23 total).
+- Global ledger: CLOSED 22 / PARTIAL 17 / OPEN 136 / BLOCKED 67 (242 total).
+- Item 35 remains OPEN. A new source-inventory-driven test, `backend/test/admin-route-rbac-matrix.test.js`, now enumerates the 43 unique API inventory entries marked `scope=admin`, requires each to deny a real member session with 403/FORBIDDEN, and checks one structured denial plus one valid audit-chain event per route. It intentionally avoids owner-side mutations across all routes. This test has been committed, but no fresh CI execution for the new test has yet been observed; item 35 is not upgraded.
+- The ledger and status documents were synchronized to these dispositions. The subsequent documentation/test commits are newer than the referenced acceptance run and must receive fresh CI before the branch can be declared fully revalidated.
