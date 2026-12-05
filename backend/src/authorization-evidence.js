@@ -1,5 +1,6 @@
 'use strict';
 const {id, now} = require('./security');
+const {audit} = require('./audit');
 
 function clean(v, fallback = null) {
   if (v === undefined || v === null || String(v).trim() === '') return fallback;
@@ -28,6 +29,26 @@ function recordAuthorizationDecision(db, ctx, decision) {
     reasonCode,
     createdAt
   };
+  // Keep the structured decision index and the tamper-evident audit chain in sync.
+  // Authorization must fail closed at the caller if either evidence write fails.
+  audit(db, {
+    organizationId: row.organizationId,
+    actorUserId: row.actorUserId,
+    action: 'authorization_decision',
+    resourceType: row.resourceType || 'authorization',
+    resourceId: row.id,
+    metadata: {
+      role: row.role,
+      source: row.source,
+      correlationId: row.correlationId,
+      operationEnvelopeId: row.operationEnvelopeId,
+      action: row.action,
+      resourceType: row.resourceType,
+      resourceId: row.resourceId,
+      decision: row.decision,
+      reasonCode: row.reasonCode
+    }
+  });
   db.prepare(`INSERT INTO authorization_decisions
     (id,organization_id,actor_user_id,role,source,correlation_id,operation_envelope_id,action,resource_type,resource_id,decision,reason_code,created_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
