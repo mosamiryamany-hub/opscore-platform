@@ -65,7 +65,8 @@ test('PostgreSQL connection is destroyed when RESET ALL cannot prove a clean poo
     query: async (sql, params) => {
       calls.push({ sql, params });
       if (sql === 'RESET ALL') throw new Error('injected reset failure');
-      return { rows: [{ backend_pid: 4343 }] };
+      if (sql.includes('pg_backend_pid() AS backend_pid') && sql.includes('pg_current_xact_id()::text AS transaction_id')) return { rows: [{ backend_pid: 4343, transaction_id: '7003' }] };
+      return { rows: [] };
     },
     release: argument => released.push(argument === undefined ? 'pooled' : 'destroyed')
   };
