@@ -1,7 +1,7 @@
 # Section 1 — Current-main revalidation (2026-12-05)
 
 **Audited main:** `0257d6851534dfa694b8987ac4bf4d1aca4a54ff`  
-**Generated (UTC):** 2026-12-05T19:20:52.430Z  
+**Generated (UTC):** 2026-12-05T19:24:42.534Z
 **Scope:** Section 1 items 1–12. This report supersedes the 2026-12-04 and earlier Section 1 snapshots. It does not claim every branch has been compared to the latest tip.
 
 ## Current disposition
@@ -40,12 +40,12 @@ The repository exposes 14 tag refs. All five annotated tag objects were resolved
 - Current GitHub branch enumeration: 221 refs, 217 unique head SHAs, four duplicate-head groups.
 - Duplicate groups: `feat/s8-durable-evidence-storage-20261204` / `feat/s11-persistent-runtime-metrics-20261204`; the two mobile cross-spawn branches; the two Neon recovery branches; and the two commercial-closeout branches.
 - The prior audit compared 219 refs against parent main `bc57deb62a743989ab8f1ed50d9af3019338ef53`. This report does not misstate that as a full comparison against the new main tip.
-- The closure branches were individually compared to current main: #706 ledger branch = 11 ahead / 1 behind (closed as superseded); #707 RLS branch = 12 ahead / 1 behind (merged); #708 current ledger branch = 9 ahead / 0 behind (open).
+- The closure branches were individually compared to current main: #706 ledger branch = 11 ahead / 1 behind (closed as superseded); #707 RLS branch = 12 ahead / 1 behind (merged); #708 current ledger branch = 13 ahead / 0 behind (open).
 - Branch-only implementation remains excluded from main closure credit.
 
 ## Current open PRs and dispositions
 
-- #708: open, non-Draft current-main ledger refresh based directly on 0257d685; ahead 9 / behind 0.
+- #708: open, non-Draft current-main ledger refresh based directly on 0257d685; ahead 13 / behind 0.
 - #694: open Section 2/3 reconciliation; no merge or implementation credit.
 - #688: open Draft Section 2 security candidate; no merge or implementation credit.
 - #707: merged; item 138's signed legal-hold RLS gap is closed at the tested PostgreSQL 18 boundary.
