@@ -9,7 +9,7 @@ function csrfCookieOriginDenial(req, publicOrigin) {
   const headers = req && req.headers || {};
   const cookieHeader = String(headers.cookie || '');
   const hasBrowserSession = BROWSER_SESSION_COOKIES.some(name =>
-    new RegExp('(?:^|;\\s*)' + name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&') + '=').test(cookieHeader)
+    new RegExp('(?:^|;\\s*)' + name + '=').test(cookieHeader)
   );
   if (!hasBrowserSession) return null;
 
