@@ -6,7 +6,7 @@ This document describes the signed Android candidate pipeline. It does not claim
 
 `mobile/package.json` is the release version source of truth. Run `node mobile/scripts/bump-version.js MAJOR.MINOR.PATCH` from the repository root for each candidate. The command requires a strictly increasing stable SemVer and updates `mobile/package.json`, the root version in `mobile/package-lock.json`, `mobile/app.json`, `mobile/app.json`'s Android `versionCode`, and `mobile/src/api.js`'s `MOBILE_VERSION` together. The Android code formula is `major * 1,000,000 + minor * 10,000 + patch`; minor must be at most 99, patch at most 9,999, and the resulting code must be within Android's 2,100,000,000 limit. `release-preflight.js` fails on drift. Before first Play upload, the owner must verify the resulting code is greater than every code already accepted by Google Play; the release workflow additionally requires the `ANDROID_MIN_VERSION_CODE` environment variable and rejects a non-increasing code.
 
-Current source candidate: version `0.1.16`, package `com.opscore.mobile`, derived Android `versionCode` `10016`. The code is a proposed initial mapping, not evidence of a Play Console history check.
+Current source candidate: version `0.1.17`, package `com.opscore.mobile`, derived Android `versionCode` `10017`. This is the source candidate only, not evidence of a Play Console history check, commercial signing, device acceptance, or release qualification.
 
 ## Workflow and artifact
 

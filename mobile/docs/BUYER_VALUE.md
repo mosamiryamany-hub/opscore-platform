@@ -1,4 +1,4 @@
-# OpsCore Mobile Buyer Value v0.1.16
+# OpsCore Mobile Buyer Value v0.1.17
 
 The mobile app is the field execution surface for the same OpsCore tenant and operational records used by the office. The primary workflow is Today Mission → On My Way → GPS Check-in → Work → Evidence/Notes → Offline Queue → Sync → Audit.
 

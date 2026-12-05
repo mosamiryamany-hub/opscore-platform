@@ -1,4 +1,4 @@
-# Integration Notes — Mobile 0.1.16 / Backend 0.11.61
+# Integration Notes — Mobile 0.1.17 / Backend 0.11.62
 
 The mobile client is a sector-neutral field-operations client that consumes the backend’s versioned client contract. The backend remains authoritative for authorization, entity state, and conflict handling.
 
