@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.team5-live-platform-evidence.v1",
-  "collectedAt": "2026-12-05T21:03:51.681Z",
-  "commitSha": "fa724571e1c1ed2221b7bcf5655e281014512684",
+  "collectedAt": "2026-12-05T22:26:47.532Z",
+  "commitSha": "f42863dad84eee006d592185da7fec3d8dce1ac4",
   "github": {
     "ok": true,
     "rulesetCount": 1,
@@ -165,7 +165,7 @@
     "userLogin": "mosamiryamany",
     "plan": "free",
     "projectsStatus": 400,
-    "projectsError": "{\"request_id\":\"ab70d131-c7fc-4dc9-83ee-f474f1cfb4b8\",\"code\":\"\",\"message\":\"org_id is required, you can find it on your organization settings page\"}",
+    "projectsError": "{\"request_id\":\"0db38f2d-87fe-42ec-a012-54485459912e\",\"code\":\"\",\"message\":\"org_id is required, you can find it on your organization settings page\"}",
     "note": "org_id required for project list — set NEON_ORG_ID to complete branch protection inventory"
   },
   "externalBlocked": [
