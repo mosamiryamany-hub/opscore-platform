@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const {
   createSignedRlsSessionContext,
@@ -84,4 +86,11 @@ test('legacy cleanup is transaction-local and never installs session-scoped tena
   await clearSignedRlsSessionContext({ query: async value => { sql = value; return { rows: [] }; } });
   assert.match(sql, /set_config\('app\.tenant_id','',true\)/);
   assert.doesNotMatch(sql, /set_config\([^\n]*,false\)/);
+});
+
+test('anonymous auth identity can resolve once to a concrete auth principal, then only transition to that field session', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/pg-database-sync.js'), 'utf8');
+  assert.match(source, /permittedAuthPrincipalResolution = prior\.accessMode === 'auth'[\s\S]*?!prior\.tenantId && !prior\.userId && !prior\.sessionId && !prior\.apiKeyId[\s\S]*?Boolean\(next\.tenantId && next\.userId\)/);
+  assert.match(source, /permittedAuthToField = prior\.accessMode === 'auth' && next\.accessMode === 'field'[\s\S]*?hasFieldPrincipal/);
+  assert.match(source, /if \(!same && !permittedAuthPrincipalResolution && !permittedAuthToField\)/);
 });
