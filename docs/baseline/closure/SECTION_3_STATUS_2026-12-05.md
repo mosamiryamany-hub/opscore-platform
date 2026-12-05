@@ -49,7 +49,9 @@ The earlier boundary said the production database itself was not migrated. It is
 | pgvector columns | 1 |
 | `digest()` probe | OK |
 
-Reproducible form: `.github/workflows/verify-production-migration-parity.yml` runs the same measurement on `main` through the `production-neon` environment, fails if any migration is pending or the ledger disagrees with the inventory, and commits `docs/baseline/closure/PRODUCTION_MIGRATION_PARITY_<date>.json` as the artifact of record.
+Reproducible form: `.github/workflows/verify-production-migration-parity.yml` runs the same measurement on `main` through the `production-neon` environment, fails if any migration is pending or the ledger disagrees with the inventory, and writes `docs/baseline/closure/PRODUCTION_MIGRATION_PARITY_<date>.json` into the run summary as the artifact of record.
+
+Measured on `main` at `b3419cd4`, run `47514788410`: verdict `PRODUCTION_AT_MIGRATION_TIP`, 79 of 79 migrations applied, zero pending, PostgreSQL 18.7, PostGIS 3.6.4, pgvector 0.8.6, 140 public tables, 137 with row-level security.
 
 Scope note, stated so it is not misread: `neondb` on the same project is not the application database — it holds only the Neon-managed `neon_auth` schema. The application database is `opscore_acceptance`, and it carries the full 140-table OpsCore schema with live write activity.
 
