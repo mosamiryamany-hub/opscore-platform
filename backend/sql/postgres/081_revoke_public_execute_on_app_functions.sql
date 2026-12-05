@@ -14,8 +14,13 @@ BEGIN
   END IF;
 
   -- Prevent future application-owned functions from inheriting PUBLIC EXECUTE.
-  ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-  ALTER DEFAULT PRIVILEGES IN SCHEMA opscore_security REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+  -- PostgreSQL per-schema default-privilege REVOKEs cannot undo the
+  -- global PUBLIC EXECUTE default. Revoke globally for every role that owns
+  -- application functions, so future functions stay private in every schema.
+  ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner
+    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+  ALTER DEFAULT PRIVILEGES FOR ROLE opscore_auth_definer
+    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
   -- Remove PUBLIC EXECUTE only from functions owned by the application
   -- migration owner. Extension-owned functions remain untouched.
