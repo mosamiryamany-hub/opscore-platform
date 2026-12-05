@@ -105,6 +105,8 @@ async function main() {
         if (outcome.status === 'ERROR') await client.query('ROLLBACK').catch(() => {});
         else await client.query('COMMIT');
       }
+      await deadlockA.query('SELECT pg_stat_force_next_flush()');
+      await deadlockB.query('SELECT pg_stat_force_next_flush()');
     } finally {
       deadlockA.release();
       deadlockB.release();
