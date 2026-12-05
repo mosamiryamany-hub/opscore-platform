@@ -50,11 +50,9 @@ receivers:
       - url: ${ALERT_CRITICAL_WEBHOOK_URL}
         send_resolved: true
         max_alerts: 0
-        timeout: 10s
 
   - name: warning-channel
     webhook_configs:
       - url: ${ALERT_WARNING_WEBHOOK_URL}
         send_resolved: true
         max_alerts: 0
-        timeout: 10s
