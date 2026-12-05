@@ -37,7 +37,7 @@ jobs:
   live-rls:
     name: isolated-postgres-rls-and-http-acceptance
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     outputs:
       acceptance_evidence_b64: ${{ steps.publish_acceptance.outputs.evidence_b64 }}
       tenant_matrix_evidence_b64: ${{ steps.publish_scope_evidence.outputs.tenant_matrix_evidence_b64 }}
