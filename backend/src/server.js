@@ -3934,6 +3934,14 @@ const server = http.createServer({ maxHeaderSize: config.httpMaxHeaders * 1024 }
       ...(denial ? { candidateProbeDenial: denial } : {})
     }, holdHeaders);
   }
+  const csrfDenial = csrfCookieOriginDenial(req, config.publicOrigin);
+  if (csrfDenial) {
+    return json(res, 403, { error: { code: csrfDenial } }, {
+      'cache-control': 'no-store',
+      'pragma': 'no-cache',
+      'vary': 'Origin'
+    });
+  }
   try {
     const r = route(req, res);
     if (r?.catch)
