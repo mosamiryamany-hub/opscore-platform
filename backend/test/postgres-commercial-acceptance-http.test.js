@@ -27,6 +27,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const http = require('node:http');
+const net = require('node:net');
 const https = require('node:https');
 const { bindSignedRlsSessionContext, clearSignedRlsSessionContext } = require('../src/signed-tenant-context');
 const { validatePostgresAcceptanceTarget } = require('../scripts/validate-postgres-acceptance-target');
@@ -60,6 +61,18 @@ function findLavenderFeaturePixels(png) {
     }
   }
   return { count, bounds: count ? { minX, minY, maxX, maxY } : null, width: image.width, height: image.height };
+}
+
+
+async function allocateLoopbackPort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const port = server.address().port;
+  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  return port;
 }
 
 function waitForServer(child) {
@@ -218,7 +231,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
   const record = (id, detail) => checks.push({ id, status: 'PASS', detail });
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-pg-acceptance-'));
-  const port = 30000 + Math.floor(Math.random() * 15000);
+  const port = await allocateLoopbackPort();
   const child = spawn(process.execPath, ['src/server.js'], {
     cwd: path.resolve(__dirname, '..'),
     env: {
@@ -1229,7 +1242,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // Start a second application process on the same isolated PostgreSQL database.
       // The session cookie is database-backed, so both processes must resolve the
       // same authenticated tenant without sharing in-process memory or DB workers.
-      const port2 = port + 15000;
+      const port2 = await allocateLoopbackPort();
       child2 = spawn(process.execPath, ['src/server.js'], {
         cwd: path.resolve(__dirname, '..'),
         env: {
