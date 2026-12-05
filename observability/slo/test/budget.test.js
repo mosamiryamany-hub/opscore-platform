@@ -4,17 +4,21 @@ const test = require('node:test');
 const assert = require('node:assert');
 const budget = require('../budget');
 
+function close(actual, expected, message) {
+  assert.ok(Math.abs(Number(actual) - Number(expected)) < 1e-6, (message || 'value') + ': expected ' + expected + ', got ' + actual);
+}
+
 test('99.5% over 30 days allows 216 minutes of failure', function () {
-  assert.strictEqual(budget.budgetMinutes(0.995, 30), 216);
-  assert.strictEqual(Number(budget.budgetMinutes(0.999, 30).toFixed(1)), 43.2);
+  close(budget.budgetMinutes(0.995, 30), 216);
+  close(budget.budgetMinutes(0.999, 30), 43.2);
   assert.throws(function () { budget.budgetMinutes(1, 30); }, /SLO_OBJECTIVE_INVALID/);
   assert.throws(function () { budget.budgetMinutes(0.99, 0); }, /SLO_WINDOW_INVALID/);
 });
 
 test('burn rate is the error ratio divided by the allowed error ratio', function () {
-  assert.strictEqual(budget.burnRate(0.005, 0.995), 1);
-  assert.strictEqual(budget.burnRate(0.05, 0.995), 10);
-  assert.strictEqual(budget.burnRate(0, 0.995), 0);
+  close(budget.burnRate(0.005, 0.995), 1);
+  close(budget.burnRate(0.05, 0.995), 10);
+  close(budget.burnRate(0, 0.995), 0);
   assert.throws(function () { budget.burnRate(-1, 0.995); }, /SLO_RATIO_INVALID/);
 });
 
@@ -23,15 +27,15 @@ test('evaluation reports achieved ratio, remaining budget and status', function 
   const within = budget.evaluate(slo, { total: 100000, good: 99960 }, 30);
   assert.strictEqual(within.status, 'WITHIN_BUDGET');
   assert.strictEqual(within.bad, 40);
-  assert.strictEqual(within.budgetMinutes, 216);
-  assert.strictEqual(within.consumedRatio, 0.08);
-  assert.strictEqual(within.remainingRatio, 0.92);
+  close(within.budgetMinutes, 216);
+  close(within.consumedRatio, 0.08);
+  close(within.remainingRatio, 0.92);
 
   const exhausted = budget.evaluate(slo, { total: 100000, good: 99300 }, 30);
   assert.strictEqual(exhausted.status, 'BUDGET_EXHAUSTED');
-  assert.strictEqual(exhausted.consumedRatio, 1.4);
+  close(exhausted.consumedRatio, 1.4);
   assert.strictEqual(exhausted.remainingRatio, 0);
-  assert.strictEqual(exhausted.burnRate, 14);
+  close(exhausted.burnRate, 1.4);
 });
 
 test('evaluation rejects impossible observations and reports NO_DATA', function () {

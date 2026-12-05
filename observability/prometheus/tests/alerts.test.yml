@@ -93,12 +93,12 @@ tests:
               runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#database"
 
   - name: backup staleness pages after 26 hours
-    interval: 5m
+    interval: 1h
     input_series:
       - series: 'opscore_backup_last_success_timestamp_seconds'
-        values: '0+0x80'
+        values: '0+0x30'
     alert_rule_test:
-      - eval_time: 120m
+      - eval_time: 30h
         alertname: OpscoreBackupStale
         exp_alerts:
           - exp_labels:
@@ -106,7 +106,7 @@ tests:
               component: backup
             exp_annotations:
               summary: "OpsCore has no successful backup in the last 26 hours"
-              description: "Last successful backup was 2 days ago."
+              description: "Last successful backup was 108000 seconds ago."
               runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#backup"
 
   - name: healthy stack produces no alerts

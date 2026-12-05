@@ -12,7 +12,7 @@ groups:
           component: backup
         annotations:
           summary: "OpsCore has no successful backup in the last 26 hours"
-          description: "Last successful backup was {{ $value | humanizeDuration }} ago."
+          description: "Last successful backup was {{ $value }} seconds ago."
           runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#backup"
 
       - alert: OpscoreBackupFailures
