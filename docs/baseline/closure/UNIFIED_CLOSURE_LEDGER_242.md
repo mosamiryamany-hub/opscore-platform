@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T19:23:01.547Z
+**Generated (UTC):** 2026-12-05T19:24:42.534Z
 **Main tip reviewed:** 0257d6851534dfa694b8987ac4bf4d1aca4a54ff
 **Ledger source:** `UNIFIED_CLOSURE_LEDGER_242.json` (authoritative; this Markdown is generated from it).
 **Rule:** Zero Illusion — CLOSED only with merged code and item-specific evidence. Branch-only changes, skipped jobs, and docs alone do not establish implementation or runtime acceptance.
