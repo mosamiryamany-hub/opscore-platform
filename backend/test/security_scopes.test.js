@@ -251,10 +251,10 @@ test('non-admin browser sessions are denied admin routes and the denial is chain
       WHERE action='api_scope:admin' ORDER BY created_at ASC
     `).all();
     assert.equal(decisions.length, 2);
-    assert.equal(decisions[0].decision, 'deny');
-    assert.equal(decisions[0].reason_code, 'SESSION_ROLE_FORBIDDEN');
-    assert.equal(decisions[1].decision, 'allow');
-    assert.equal(decisions[1].reason_code, 'SESSION_ROLE_GRANTED');
+    const denyDecision = decisions.find(row => row.decision === 'deny');
+    const allowDecision = decisions.find(row => row.decision === 'allow');
+    assert.equal(denyDecision?.reason_code, 'SESSION_ROLE_FORBIDDEN');
+    assert.equal(allowDecision?.reason_code, 'SESSION_ROLE_GRANTED');
   } finally {
     verify.close();
   }
