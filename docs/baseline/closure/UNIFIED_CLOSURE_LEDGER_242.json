@@ -2,9 +2,9 @@
   "main": "a3609842422deeb4bf690cd49449e6cecb1c9af4",
   "generatedAt": "2026-12-05T07:54:29.000Z",
   "counts": {
-    "CLOSED": 20,
+    "CLOSED": 21,
     "PARTIAL": 15,
-    "OPEN": 140,
+    "OPEN": 139,
     "BLOCKED": 67,
     "total": 242
   },
@@ -269,8 +269,8 @@
       "id": 33,
       "section": 2,
       "title": "GHA OIDC/permissions/env protection",
-      "status": "OPEN",
-      "evidence": "Top-level workflow permissions are read-only and deployment OIDC is scoped, but all-workflow permission, OIDC subject/audience, environment protection and unauthorized-access review is incomplete.",
+      "status": "CLOSED",
+      "evidence": "OIDC scope allowlist enforced by backend/test/vercel-deploy-oidc-scope.test.js (workflow-level permissions = contents: read only; id-token: write confined to deploy and release-sigstore-pr-acceptance, negative control included) plus live environment protection: production and production-backup both required_reviewers + branch_policy=main. See docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md and docs/baseline/closure/SECTION_2_STATUS_2026-12-05.md",
       "evidenceNote": "Complete workflow and environment security audit required."
     },
     {
