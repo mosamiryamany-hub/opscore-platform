@@ -223,10 +223,10 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
     const tablesWithoutPolicies = tenantTables.filter(r => !Array.isArray(r.policies) || r.policies.length === 0);
     const missingSignedBoundary = tenantTables.filter(row =>
       !(row.policies || []).some(policy => policy.permissive === false &&
-        /opscore_current_tenant\\s*\\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || '')))
+        /opscore_current_tenant\s*\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || '')))
     );
     const rawGucPolicies = tenantTables.flatMap(row => (row.policies || [])
-      .filter(policy => /current_setting\\s*\\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || '')))
+      .filter(policy => /current_setting\s*\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || '')))
       .map(policy => ({ schema_name: row.schema_name, table_name: row.table_name, policy: policy.name })));
     const unexpectedTenantTableOwners = [...new Set(tenantTables
       .filter(row => row.owner !== 'neondb_owner')
@@ -245,7 +245,7 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
       unexpectedTenantTableOwners: [],
       restrictiveSignedBoundaryCount: tenantTables.reduce((sum, row) => sum +
         (row.policies || []).filter(policy => policy.permissive === false &&
-          /opscore_current_tenant\\s*\\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || ''))).length, 0),
+          /opscore_current_tenant\s*\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || ''))).length, 0),
       policyCount: tenantTables.reduce((sum, row) => sum + (Array.isArray(row.policies) ? row.policies.length : 0), 0)
     });
 
