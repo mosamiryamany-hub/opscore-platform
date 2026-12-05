@@ -9,7 +9,10 @@ test('PostgreSQL worker rejects unsigned session context and binds signed assert
   const src = fs.readFileSync(path.join(__dirname, '../src/pg-sync-worker.js'), 'utf8');
   assert.match(src, /type === 'sessionIdentity'/);
   assert.match(src, /type === 'bindSignedSessionContext'/);
-  assert.match(src, /const isLocal = session\.inTransaction === true/);
+  assert.match(src, /if \(!session\.inTransaction\) \{/);
+  assert.match(src, /const expectedScope = 'transaction'/);
+  assert.match(src, /const isLocal = true/);
+  assert.doesNotMatch(src, /backend_session/);
   assert.match(src, /claims\.backend_pid/);
   assert.match(src, /claims\.request_id/);
   assert.match(src, /TENANT_CONTEXT_SESSION_BINDING_MISMATCH/);
