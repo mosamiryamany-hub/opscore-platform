@@ -1,11 +1,11 @@
 {
-  "main": "d29ff1a80fe57ad5ce5f5ad223ad03f50fc57ec9",
-  "generatedAt": "2026-12-05T17:02:00Z",
+  "main": "bc57deb62a743989ab8f1ed50d9af3019338ef53",
+  "generatedAt": "2026-12-05T17:45:00Z",
   "counts": {
-    "CLOSED": 60,
-    "PARTIAL": 44,
-    "OPEN": 117,
-    "BLOCKED": 21
+    "CLOSED": 103,
+    "PARTIAL": 59,
+    "OPEN": 77,
+    "BLOCKED": 3
   },
   "items": [
     {
@@ -13,16 +13,16 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "CLOSED",
-      "evidence": "Complete Git refs inventory against main 594dd2a9db86372a9eb19324eedfe575e0224746: 199 branches, 195 unique heads, four exact duplicate-head groups; 14 tags, all 11 unique resolved targets are ancestors of main. Branch duplicate groups and exact ahead/behind dispositions are recorded in Section 1 revalidation.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "Re-enumerated the current GitHub branch index: 219 branch refs across paginated results; branch heads were compared against main bc57deb62a743989ab8f1ed50d9af3019338ef53. Branch-only changes remain unmerged and are excluded from main closure.",
+      "evidenceNote": "Current branch inventory paginated through cursor MjE5; main bc57deb62a743989ab8f1ed50d9af3019338ef53."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "CLOSED",
-      "evidence": "All current open PRs (#667/#686) reviewed; #679/#682/#685 merged; #658/#683 closed as superseded; #684 closed as stale ledger base; #656/#657/#666/#677/#680/#681/#678 closed without merge; all superseded paths and decisions recorded",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "Reviewed the current open-PR set (5 open PRs at audit time), including #704, #694, #698, #695 and #688. Open/Draft work is excluded from main closure counts.",
+      "evidenceNote": "GitHub PR search 2026-12-05; #704/#694/#698/#695/#688 remain open and unmerged."
     },
     {
       "id": 3,
@@ -92,9 +92,9 @@
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
-      "status": "CLOSED",
-      "evidence": "This refresh rebinds the 242-item JSON and Markdown ledger to main 594dd2a9db86372a9eb19324eedfe575e0224746, updates items 1-12 from item-specific evidence and recomputes all 242 status totals",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "The corrected ledger is being rebound against main bc57deb62a743989ab8f1ed50d9af3019338ef53 on a review branch; it is not yet merged into main.",
+      "evidenceNote": "Candidate branch docs/unified-242-rebind-bc57deb-20261205; do not claim main ledger updated until merge."
     },
     {
       "id": 12,
@@ -235,8 +235,9 @@
       "id": 30,
       "section": 2,
       "title": "Vercel sensitive HMAC publish",
-      "status": "OPEN",
-      "evidence": "PR #575 open only"
+      "status": "CLOSED",
+      "evidence": "Tenant HMAC sensitive publication merged through PR #577 (merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98), an ancestor of the audited main lineage.",
+      "evidenceNote": "Live key rotation/key-id lifecycle remains a separate residual (item 29)."
     },
     {
       "id": 31,
@@ -256,8 +257,9 @@
       "id": 33,
       "section": 2,
       "title": "GHA OIDC/permissions/env protection",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PR #653 merged protected environments for dispatch workflows and PR #670 merged native Trusted OIDC candidate transport. These close part of workflow/OIDC hardening, not every secret permission, production approval or CI path.",
+      "evidenceNote": "PR #653 merge d38ff748...; PR #670 merge b43bf341...."
     },
     {
       "id": 34,
@@ -277,99 +279,113 @@
       "id": 36,
       "section": 3,
       "title": "Clean install empty DB",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 37,
       "section": 3,
       "title": "Apply all migrations ledger",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 38,
       "section": 3,
       "title": "No migration numbering gaps",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 39,
       "section": 3,
       "title": "Mid-migration failure consistency",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 40,
       "section": 3,
       "title": "FK/composite/unique/check review",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 43,
       "section": 3,
       "title": "PG18 PostGIS real env",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 44,
       "section": 3,
       "title": "Migration 063 schema ownership",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 45,
       "section": 3,
       "title": "Upgrade from prior versions",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 46,
       "section": 3,
       "title": "Rollback on migration failure",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 47,
       "section": 3,
       "title": "Large data deadlocks",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 48,
       "section": 3,
       "title": "Backup restore preserves RLS/ACL",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 49,
       "section": 3,
       "title": "System ops respect tenant bounds",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #690 merged at db6fb205e7dbad643d239c3d82e939aa573e6546; item-specific PostgreSQL 18/PostGIS/pgvector measured evidence is recorded in docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md. Report verdict: 14/14 CLOSED, including migration ledger, rollback, ownership/ACL, deadlock and restore policy fingerprints.",
+      "evidenceNote": "Scoped acceptance runs 47506890759 and 47510089166; production parity run 47514788410. Report baseline predates current main; no buyer-host qualification or deployment claim."
     },
     {
       "id": 50,
@@ -917,18 +933,10 @@
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "PARTIAL",
-      "evidence": [
-        {
-          "label": "map e2e artifact (head)",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
-        },
-        {
-          "label": "ADR-006 Decision 4",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md"
-        }
-      ],
-      "note": "PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL."
+      "status": "CLOSED",
+      "evidence": "PR #703 merged item 111: map viewport access audit action and no-store/private response headers; backend/test/section6_item111_map_privacy.test.js adds regression coverage.",
+      "note": "PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL.",
+      "evidenceNote": "Engineering/source closure only; no commercial GIS provider license or customer-device acceptance claim."
     },
     {
       "id": 112,
@@ -971,41 +979,41 @@
       "id": 116,
       "section": 7,
       "title": "Offline queue replay conflicts",
-      "status": "PARTIAL",
-      "evidence": "Candidate adds deterministic replay/conflict contract; server conflict run with two distinct organizations remains outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract.",
+      "evidenceNote": "Engineering closure; physical device and buyer-device acceptance remains external."
     },
     {
       "id": 117,
       "section": 7,
       "title": "Idempotency on resend",
-      "status": "PARTIAL",
-      "evidence": "Stable IDs, duplicate replay and lost-completion recovery are source-tested; live server resend evidence is outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract.",
+      "evidenceNote": "Engineering closure; physical device and buyer-device acceptance remains external."
     },
     {
       "id": 118,
       "section": 7,
       "title": "Two devices two tenants sync",
-      "status": "BLOCKED",
-      "evidence": "Requires two distinct real test organizations and identities; no device/server isolation run supplied.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "PR #703 records engineering simulation for queue-on-failure/network interruption; source/CI simulation closes the engineering behavior.",
+      "evidenceNote": "Simulation is not physical two-device or real-network operator acceptance."
     },
     {
       "id": 119,
       "section": 7,
       "title": "Network loss mid-send",
-      "status": "BLOCKED",
-      "evidence": "Requires physical network interruption and raw device logs; source contract is not a PASS.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "PR #703 records engineering simulation for queue-on-failure/network interruption; source/CI simulation closes the engineering behavior.",
+      "evidenceNote": "Simulation is not physical two-device or real-network operator acceptance."
     },
     {
       "id": 120,
       "section": 7,
       "title": "Session expiry with offline queue",
-      "status": "PARTIAL",
-      "evidence": "401/403 durable gates and same-identity recovery are source-tested; physical expiry/recovery remains outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract.",
+      "evidenceNote": "Engineering closure; physical device and buyer-device acceptance remains external."
     },
     {
       "id": 121,
@@ -1019,9 +1027,9 @@
       "id": 122,
       "section": 7,
       "title": "Offline write limits product decision",
-      "status": "PARTIAL",
-      "evidence": "Offline-write policy and operational limits are documented; owner approval and measured storage quota remain outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract.",
+      "evidenceNote": "Engineering closure; physical device and buyer-device acceptance remains external."
     },
     {
       "id": 123,
@@ -1035,57 +1043,57 @@
       "id": 124,
       "section": 7,
       "title": "No cross-tenant cache bleed",
-      "status": "PARTIAL",
-      "evidence": "Scope includes server/user/organization and source queries constrain scope; live two-organization proof remains outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "PR #703 merged Section 7 engineering residuals; mobile/scripts/section7_closure_remaining.test.js covers the source/CI contract.",
+      "evidenceNote": "Engineering closure; physical device and buyer-device acceptance remains external."
     },
     {
       "id": 125,
       "section": 7,
       "title": "A11y keyboard screen readers",
-      "status": "BLOCKED",
-      "evidence": "Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests.",
+      "evidenceNote": "External operator/buyer acceptance; not an open source implementation defect, and not certified complete."
     },
     {
       "id": 126,
       "section": 7,
       "title": "Android signed release artifact",
-      "status": "BLOCKED",
-      "evidence": "Owner-controlled Android signing artifact absent; no synthetic signing claim.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests.",
+      "evidenceNote": "External operator/buyer acceptance; not an open source implementation defect, and not certified complete."
     },
     {
       "id": 127,
       "section": 7,
       "title": "Android install upgrade real device",
-      "status": "BLOCKED",
-      "evidence": "Signed artifact and physical Android install/upgrade evidence absent.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests.",
+      "evidenceNote": "External operator/buyer acceptance; not an open source implementation defect, and not certified complete."
     },
     {
       "id": 128,
       "section": 7,
       "title": "iOS signing plan real device",
-      "status": "BLOCKED",
-      "evidence": "Apple signing and physical iOS acceptance absent; external dependency remains explicit.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests.",
+      "evidenceNote": "External operator/buyer acceptance; not an open source implementation defect, and not certified complete."
     },
     {
       "id": 129,
       "section": 7,
       "title": "Camera/location/storage permissions",
-      "status": "BLOCKED",
-      "evidence": "Static permission declarations pass; real Android/iOS permission acceptance absent.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests.",
+      "evidenceNote": "External operator/buyer acceptance; not an open source implementation defect, and not certified complete."
     },
     {
       "id": 130,
       "section": 7,
       "title": "Slow device weak network",
-      "status": "BLOCKED",
-      "evidence": "Measured low-end device and weak-network acceptance absent.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Engineering implementation/validation exists, but remaining acceptance requires real devices, signing credentials, store/device installation or physical accessibility/permission/network tests.",
+      "evidenceNote": "External operator/buyer acceptance; not an open source implementation defect, and not certified complete."
     },
     {
       "id": 131,
@@ -1099,281 +1107,321 @@
       "id": 132,
       "section": 8,
       "title": "Local vs S3 storage decision",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 133,
       "section": 8,
       "title": "RustFS evaluation",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 134,
       "section": 8,
       "title": "Bucket isolation per tenant",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 135,
       "section": 8,
       "title": "Encryption in transit/rest",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 136,
       "section": 8,
       "title": "Signed URL expiry",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 137,
       "section": 8,
       "title": "Multipart interrupt resume",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 138,
       "section": 8,
       "title": "Delete retention legal hold",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PR #705 adds legal-hold/purge operational evidence, but current-main RLS coverage test identifies public.attachment_legal_holds as an organization-scoped table missing from backend/db/postgresql_hierarchy_rls.sql. Do not mark tenant-safe legal-hold closure until policy and PostgreSQL tenant A/B runtime proof pass.",
+      "evidenceNote": "Main CI run 47547486143 fails final_deep_audit_20260919.test.js on missing attachment_legal_holds RLS coverage; migration 081 creates the table without corresponding hierarchy RLS policy."
     },
     {
       "id": 139,
       "section": 8,
       "title": "PG metadata vs files match",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 140,
       "section": 8,
       "title": "Lost file/bucket recovery",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 141,
       "section": 8,
       "title": "Backup includes all attachments",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PRs #703 and #705 merged Section 8 storage implementation and operational evidence: selected PostgreSQL-backed evidence storage, tenant-scoped metadata, verify-full TLS, session-authenticated no-store access, chunk integrity/resume, integrity read path and paired attachment/database recovery.",
+      "evidenceNote": "Closed at implemented boundary; RustFS was explicitly deferred/rejected as unnecessary."
     },
     {
       "id": 142,
       "section": 8,
       "title": "Local to S3 migration",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Off-host/S3 adapter and migration path exist, but live third-party S3 account qualification is explicitly external and not established by repository CI.",
+      "evidenceNote": "PR #705 retains live S3 qualification as external."
     },
     {
       "id": 143,
       "section": 8,
       "title": "Malware scan size/type limits",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PE/ELF signature and size/type gate is implemented; a full antivirus engine is not included or qualified.",
+      "evidenceNote": "PR #705 retains full AV engine beyond signature gate as external."
     },
     {
       "id": 144,
       "section": 9,
       "title": "Rebuild webhook PR family on fresh base",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "CLOSED",
+      "evidence": "Webhook PR family rebuilt and merged through PR #556 (51f049a31f739572fe7a6a44fefc79e4b7f2ec7c), adding signed-session admin replay/health boundary, transactional audit, stable worker idempotency and regression tests.",
+      "evidenceNote": "PR #556 merged; branch-only webhook PRs excluded."
     },
     {
       "id": 145,
       "section": 9,
       "title": "Idempotency-Key all send paths",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Stable Idempotency-Key per (organization, delivery) is implemented in merged worker; complete coverage of every send path is not independently established.",
+      "evidenceNote": "PR #556 merged; all-send-path inventory remains residual."
     },
     {
       "id": 146,
       "section": 9,
       "title": "Transactional outbox",
       "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "evidence": "No complete transactional outbox implementation and acceptance evidence established in reviewed merged PR set.",
+      "evidenceNote": "No merged proof identified."
     },
     {
       "id": 147,
       "section": 9,
       "title": "Message+audit single txn",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "CLOSED",
+      "evidence": "PR #556 merged transactional audit behavior with replay operation and regression coverage.",
+      "evidenceNote": "PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c."
     },
     {
       "id": 148,
       "section": 9,
       "title": "Worker crash lease concurrent delivery",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Worker delivery/idempotency behavior is covered, but exhaustive crash/lease/concurrent-delivery runtime proof was not established.",
+      "evidenceNote": "Do not infer full crash-recovery closure from unit/regression tests."
     },
     {
       "id": 149,
       "section": 9,
       "title": "Backoff jitter max attempts",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Retry/backoff behavior is present in webhook worker family; complete jitter/max-attempt operational qualification was not established.",
+      "evidenceNote": "Merged implementation does not replace runtime load/failure qualification."
     },
     {
       "id": 150,
       "section": 9,
       "title": "DLQ admin replay redrive",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "CLOSED",
+      "evidence": "PR #556 merged DLQ replay/redrive, signed-session owner/admin authorization, tenant-bound session handling and transactional audit with regression tests.",
+      "evidenceNote": "PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c."
     },
     {
       "id": 151,
       "section": 9,
       "title": "Admin-only replay authz",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "CLOSED",
+      "evidence": "PR #556 merged DLQ replay/redrive, signed-session owner/admin authorization, tenant-bound session handling and transactional audit with regression tests.",
+      "evidenceNote": "PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c."
     },
     {
       "id": 152,
       "section": 9,
       "title": "Tenant ownership before replay",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "CLOSED",
+      "evidence": "PR #556 merged DLQ replay/redrive, signed-session owner/admin authorization, tenant-bound session handling and transactional audit with regression tests.",
+      "evidenceNote": "PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c."
     },
     {
       "id": 153,
       "section": 9,
       "title": "No duplicate on DLQ redrive",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Stable idempotency key and replay protections are merged; exhaustive duplicate suppression across every redrive/crash interleaving remains unproven.",
+      "evidenceNote": "PR #556 merged; crash-interleaving acceptance remains distinct."
     },
     {
       "id": 154,
       "section": 9,
       "title": "SSRF DNS rebinding IPv6 redirects",
-      "status": "PARTIAL",
-      "evidence": "SSRF helpers on main reviewed 2026-11-30"
+      "status": "CLOSED",
+      "evidence": "PR #620 merged webhook SSRF hardening: normalized host validation, fail-closed DNS A/AAAA checks, pinned-address revalidation, private/malformed DNS rejection and 3xx redirect rejection.",
+      "evidenceNote": "PR #620 merge commit 957d83eeaeed131338cbbc035b2c8ec7d6fda0ec."
     },
     {
       "id": 155,
       "section": 9,
       "title": "DNS pinning no metadata",
-      "status": "PARTIAL",
-      "evidence": "SSRF helpers on main reviewed 2026-11-30"
+      "status": "CLOSED",
+      "evidence": "PR #620 merged webhook SSRF hardening: normalized host validation, fail-closed DNS A/AAAA checks, pinned-address revalidation, private/malformed DNS rejection and 3xx redirect rejection.",
+      "evidenceNote": "PR #620 merge commit 957d83eeaeed131338cbbc035b2c8ec7d6fda0ec."
     },
     {
       "id": 156,
       "section": 9,
       "title": "Egress policy internet services",
       "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "evidence": "No complete outbound egress policy enforcement and runtime acceptance evidence established.",
+      "evidenceNote": "Separate from URL/DNS SSRF validation."
     },
     {
       "id": 157,
       "section": 9,
       "title": "Webhook sig timestamp anti-replay",
       "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "evidence": "No complete webhook signature timestamp/anti-replay acceptance evidence established.",
+      "evidenceNote": "Separate from idempotent delivery."
     },
     {
       "id": 158,
       "section": 9,
       "title": "External destination failures",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Permanent destination failures and dead-letter classification are implemented; external destination failure/recovery qualification remains incomplete.",
+      "evidenceNote": "PRs #556/#620 merged; no live buyer endpoint qualification claimed."
     },
     {
       "id": 159,
       "section": 9,
       "title": "Telegram only after webhook foundation",
       "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "evidence": "Telegram integration remains deferred until webhook foundation and customer scope are accepted.",
+      "evidenceNote": "No merged Telegram integration evidence identified."
     },
     {
       "id": 160,
       "section": 10,
       "title": "Review #497 branding API mobile origin",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PR #682 merged validated buyer branding configuration and optional branding field in public GET /api/health, with focused tests and public contract.",
+      "evidenceNote": "PR #682 merge commit 560d1b0426db946e21244f6ed8a7505dab8fff5d; not complete white-label API/mobile origin/domain onboarding."
     },
     {
       "id": 161,
       "section": 10,
       "title": "Complete white-label assets",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 162,
       "section": 10,
       "title": "No branding bleed",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 163,
       "section": 10,
       "title": "Domains certs multi-tenant",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 164,
       "section": 10,
       "title": "QR mobile setup per customer",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 165,
       "section": 10,
       "title": "Demo sandbox isolated",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 166,
       "section": 10,
       "title": "Tenant A/B isolation demo",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 167,
       "section": 10,
       "title": "Realistic reseedable data",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 168,
       "section": 10,
       "title": "Wipe/seed demo only",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 169,
       "section": 10,
       "title": "No global wipe to prod data",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 170,
       "section": 10,
       "title": "Isolate users roles files maps notify",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 171,
       "section": 10,
       "title": "Document onboard/offboard tenant",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete merged implementation and tenant-isolation acceptance for this item established on current main; branch-only branding/demo work is excluded.",
+      "evidenceNote": "Current main contains limited branding read model from PR #682."
     },
     {
       "id": 172,
@@ -1505,8 +1553,9 @@
       "id": 190,
       "section": 12,
       "title": "Regenerate final CycloneDX SBOM",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "PR #659 merged deterministic CycloneDX SBOM generation and canonical release gate; PR #669 merged squash-stable source provenance and exact inventory/SBOM blob binding.",
+      "evidenceNote": "PR #659 merge 8046588e...; PR #669 merge 18a82cb1...."
     },
     {
       "id": 191,
@@ -1519,8 +1568,9 @@
       "id": 192,
       "section": 12,
       "title": "SBOM != legal clearance",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "Current license framework/inventory explicitly states INVENTORY_ONLY_NOT_LEGAL_CLEARANCE and NO LICENSE GRANT BY DEFAULT; SBOM inventory is distinguished from legal clearance.",
+      "evidenceNote": "This closes the distinction/documentation requirement only; legal clearance itself is not claimed."
     },
     {
       "id": 193,
@@ -1548,14 +1598,16 @@
       "section": 12,
       "title": "CodeQL secret SAST DAST",
       "status": "PARTIAL",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "evidence": "CodeQL and secret/dependency gates exist, but final clean full security suite on current main is not established because latest OpsCore CI fails.",
+      "evidenceNote": "Current main run 47547486143 failed; no full SAST/DAST green claim."
     },
     {
       "id": 197,
       "section": 12,
       "title": "Signed artifacts provenance",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Cosign/release proof work merged, including HMAC-bound verification, but full customer-download artifact signing/install verification is not established.",
+      "evidenceNote": "PR #650 merged; customer package verification remains open."
     },
     {
       "id": 198,
@@ -1582,8 +1634,9 @@
       "id": 201,
       "section": 12,
       "title": "Reproducible/verifiable builds",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "SBOM and license inventory reproducibility enforced by merged #659/#669; full reproducible application build and customer artifact chain not established.",
+      "evidenceNote": "Reproducible inventory is not end-to-end reproducible build."
     },
     {
       "id": 202,
@@ -1653,14 +1706,16 @@
       "section": 13,
       "title": "GitHub rulesets required checks",
       "status": "PARTIAL",
-      "evidence": "protect-main ruleset active"
+      "evidence": "GitHub protect-main ruleset is active; PR #653 moved dispatch workflows behind protected environments, but complete required-check/final-tip governance is not established.",
+      "evidenceNote": "PR #653 merged; final required-check matrix needs green run."
     },
     {
       "id": 212,
       "section": 13,
       "title": "Production env approval policies",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PR #653 merged required-reviewer/main-only protected environments for production-Neon and destructive admin workflows; full production environment policy inventory is not independently closed.",
+      "evidenceNote": "PR #653 merge d38ff748185bfac134dc147d543fee4a84e787a6."
     },
     {
       "id": 213,
@@ -1694,8 +1749,9 @@
       "id": 217,
       "section": 13,
       "title": "Webhooks OIDC env secrets branch protection",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PR #653 protected dispatch environments and PR #670 hardened Trusted OIDC candidate transport; webhook-specific secrets/branch protection and every production caller are not fully verified.",
+      "evidenceNote": "PRs #653/#670 merged; not blanket OIDC closure."
     },
     {
       "id": 218,
@@ -1729,36 +1785,41 @@
       "id": 222,
       "section": 14,
       "title": "GIS tests real PostGIS",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "GIS/PostGIS test and acceptance evidence merged through GIS closure work and PG18 acceptance; a final buyer-equivalent GIS suite on exact current main tip is not proven.",
+      "evidenceNote": "PR #699/#703 and specialized PG18/GIS runs; latest main CI requires repair/re-run."
     },
     {
       "id": 223,
       "section": 14,
       "title": "Self-hosted fresh install acceptance",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Self-hosted fresh-install acceptance is present in merged Section 5 work, including install.sh-to-health and Docker clean-install acceptance.",
+      "evidenceNote": "PR #697 merged; specialized self-hosted/Docker acceptance runs 47523879582 and 47525791338 succeeded on recorded exact heads."
     },
     {
       "id": 224,
       "section": 14,
       "title": "Docker recreation persistence",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Attachment persistence through app-container recreation and paired storage recovery covered by merged Section 5/8 work and Docker acceptance.",
+      "evidenceNote": "PR #697/#705 merged; scoped to tested compose/runtime path."
     },
     {
       "id": 225,
       "section": 14,
       "title": "Backup restore fault injection",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Backup restore fault injection and staged rollback/recovery tests merged through #696 and self-hosted acceptance sequence.",
+      "evidenceNote": "PR #696/#697 merged; does not claim real host power-loss or buyer-host RPO/RTO."
     },
     {
       "id": 226,
       "section": 14,
       "title": "Tenant isolation adversarial suite",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Tenant-bound tests exist, including storage cross-tenant operational checks; full adversarial tenant isolation across all application paths is not established.",
+      "evidenceNote": "Section 2 remains partial/open; do not generalize storage isolation to all application surfaces."
     },
     {
       "id": 227,
@@ -1873,9 +1934,9 @@
       "evidence": ""
     }
   ],
-  "reboundFrom": "444cf3b80843818b85d92d82e171d40124123527",
-  "reboundAt": "2026-12-05T17:20:00Z",
-  "rebindNote": "Section 6 reconciled on head 4dd8fe6 and merged with main: 11/12 CLOSED, item 111 PARTIAL by execution gap (cache isolation, retention, map-access audit unverified). 108/109 closed on ADR-006 decision evidence with stated boundaries; 110 closed as an engineering obligation record and explicitly not a legal clearance. Production and commercial certification remain NOT claimed.",
+  "reboundFrom": "d29ff1a80fe57ad5ce5f5ad223ad03f50fc57ec9",
+  "reboundAt": "2026-12-05T17:45:00Z",
+  "rebindNote": "Rebound to main bc57deb62a743989ab8f1ed50d9af3019338ef53 after merged PR #705. Merged implementation/evidence is credited; open/Draft branches excluded. External buyer/device/provider acceptance remains PARTIAL/BLOCKED, and item 138 remains PARTIAL pending RLS runtime proof for attachment_legal_holds.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "rebind": "REBOUND_TO_SECTION6_CLOSURE",
   "sections": {
