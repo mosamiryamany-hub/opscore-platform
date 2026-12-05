@@ -61,7 +61,7 @@ test('a read-only API key cannot perform writes on previously-unguarded endpoint
   await fetch(`${base}/api/v1/auth/bootstrap`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orgName: 'Tenant', email, password }) });
   const loginRes = await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
   const cookie = loginRes.headers.get('set-cookie').split(';')[0];
-  const authHeaders = { 'content-type': 'application/json', cookie };
+  const authHeaders = { 'content-type': 'application/json', cookie, origin: base, 'sec-fetch-site': 'same-origin' };
 
   // Seed a customer, site and work order as the owner (session-authenticated, full write access).
   const customer = await (await fetch(`${base}/api/v1/customers`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ name: 'Acme' }) })).json();
