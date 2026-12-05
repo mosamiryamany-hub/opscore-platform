@@ -39,4 +39,7 @@ test('Section 8 item 138 has real tenant A/B PostgreSQL acceptance coverage', ()
   assert.match(live, /Tenant B must not read Tenant A legal holds/);
   assert.match(live, /Tenant A must not read Tenant B legal holds/);
   assert.match(live, /Tenant B must not create a legal hold owned by Tenant A/);
+  assert.match(live, /bindSignedRlsSessionContext/);
+  assert.match(live, /accessMode: 'system'/);
+  assert.match(live, /Disposable signed-RLS HMAC key must be provisioned/);
 });
