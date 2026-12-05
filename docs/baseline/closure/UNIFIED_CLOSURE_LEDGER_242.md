@@ -20,7 +20,7 @@
 
 - The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
 - Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- Two unique open PRs remain: #667 (separate mobile experience/invitation signup draft) and #686 (this ledger refresh). #667 is outside Section 1.
+- One unique open PR remains: #667 (separate mobile experience/invitation signup Draft); it is outside Section 1. PR #686, which carried this ledger refresh, merged on 2026-12-05 as `25f3a40529fcd22d2b7178a71c9256d4c50c4776`.
 - Integration branches remain divergent from current main.
 
 ## CLOSED in this workstream (evidence)
