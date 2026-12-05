@@ -123,6 +123,10 @@ async function main() {
     OPSC_BACKUP_ENCRYPTION_KEY: backupCanary,
     OPSC_TEST_SCRYPT_N: '32768'
   };
+  // Exercise the parent-process redactors with the same synthetic values passed to child processes.
+  // Restore the caller environment in finally; never read or modify production credentials.
+  process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = hmacCanary;
+  process.env.OPSC_BACKUP_ENCRYPTION_KEY = backupCanary;
   const captured = [];
   let child = null;
   const responses = [];
