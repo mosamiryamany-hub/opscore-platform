@@ -1,23 +1,14 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-<<<<<<< HEAD
   "generatedAt": "2026-12-05",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "3a0e7d60e63436abe46a87bf63c5792b1838e37e",
+    "commit": "8742db5e97dba13a0f2aff5898c93cfdd4f51dce",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "2e43aed4226ef651474be2f567279fe0ceb55384",
-    "committedSbomBlobSha": "2e43aed4226ef651474be2f567279fe0ceb55384",
-    "workingTreeBlobSha": "2e43aed4226ef651474be2f567279fe0ceb55384",
+    "gitBlobSha": "03451ee398fdde00e5c5315ef983cbf070ddde4d",
+    "committedSbomBlobSha": "03451ee398fdde00e5c5315ef983cbf070ddde4d",
+    "workingTreeBlobSha": "03451ee398fdde00e5c5315ef983cbf070ddde4d",
     "uncommittedSbom": false,
-=======
-  "generatedAt": "2026-12-02",
-  "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
-  "source": {
-    "commit": "aa9abe3c077692e10dcda35e41eab045c57f95fa",
-    "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "3f1682f1749766c939bb481b86349180ca239794",
->>>>>>> pr593h
     "format": "CycloneDX",
     "specVersion": "1.6",
     "components": 534
@@ -5096,8 +5087,8 @@
     },
     {
       "name": "node-forge",
-      "version": "1.4.4",
-      "purl": "pkg:npm/node-forge@1.4.4",
+      "version": "1.4.3",
+      "purl": "pkg:npm/node-forge@1.4.3",
       "licenses": [
         {
           "id": null,
@@ -6449,13 +6440,8 @@
     },
     {
       "name": "terser",
-<<<<<<< HEAD
       "version": "5.51.4",
       "purl": "pkg:npm/terser@5.51.4",
-=======
-      "version": "5.51.3",
-      "purl": "pkg:npm/terser@5.51.3",
->>>>>>> pr593h
       "licenses": [
         {
           "id": null,
