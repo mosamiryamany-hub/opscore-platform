@@ -98,9 +98,8 @@ function createSignedRlsSessionContext({
     throw fail('TENANT_CONTEXT_BACKEND_ID_INVALID');
   }
   const xid = String(transactionId == null ? '' : transactionId).trim();
-  if (!/^[0-9]{1,20}$/.test(xid)) {
-    throw fail('TENANT_CONTEXT_TRANSACTION_REQUIRED');
-  }
+  if (!xid) throw fail('TENANT_CONTEXT_TRANSACTION_REQUIRED');
+  if (!/^[0-9]{1,20}$/.test(xid)) throw fail('TENANT_CONTEXT_TRANSACTION_ID_INVALID');
   const { key, keyId } = loadSigningKey(env);
   const issuedAt = Math.floor(Number(nowMs) / 1000);
   if (!Number.isSafeInteger(issuedAt) || issuedAt < 1) throw fail('TENANT_CONTEXT_CLOCK_INVALID');
