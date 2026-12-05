@@ -1630,7 +1630,9 @@ function route(req, res) {
       return json(res, 404, { error: { code: 'BOOTSTRAP_CLI_REQUIRED' } }, { 'cache-control': 'no-store' });
     }
     return body(req).then(b => runWithRequest(() => {
-      if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
+      // Store.bootstrap binds its concrete bootstrap principal (tenant + owner)
+      // before the first FORCE-RLS identity write. Pre-binding an anonymous
+      // auth principal here would make the later principal transition fail closed.
       try {
         return json(res, 201, store.bootstrap(b));
       } catch (e) {
