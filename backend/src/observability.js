@@ -17,7 +17,7 @@ function redactString(s) {
     .replace(BEARER_RE, 'Bearer [REDACTED]')
     .replace(EMAIL_RE, '[REDACTED_EMAIL]')
     .replace(PHONE_RE, redactPhone)
-    .replace(/[\\r\\n\\t]+/g, ' ')
+    .replace(/[\r\n\t]+/g, ' ')
     .slice(0, 256);
   return redactKnownSecretValues(normalized);
 }
