@@ -40,16 +40,26 @@ function appFunctionSql() {
   return `
     SELECT n.nspname AS schema_name, p.oid::text AS oid, p.proname AS function_name,
            pg_get_function_identity_arguments(p.oid) AS identity_arguments,
-           r.rolname AS owner,
+           r.rolname AS owner, p.prosecdef AS security_definer,
+           COALESCE(p.proacl, acldefault('f', p.proowner))::text AS effective_acl,
            EXISTS (
              SELECT 1 FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
              WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'
-           ) AS public_execute
+           ) AS public_execute,
+           has_function_privilege('opscore_runtime', p.oid, 'EXECUTE') AS runtime_execute,
+           has_function_privilege('opscore_worker', p.oid, 'EXECUTE') AS worker_execute,
+           has_function_privilege('opscore_migrator', p.oid, 'EXECUTE') AS migrator_execute
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     JOIN pg_roles r ON r.oid = p.proowner
     WHERE n.nspname = ANY($1::text[])
-      AND r.rolname = 'neondb_owner'
+      AND NOT EXISTS (
+        SELECT 1 FROM pg_depend d
+        WHERE d.classid = 'pg_proc'::regclass
+          AND d.objid = p.oid
+          AND d.refclassid = 'pg_extension'::regclass
+          AND d.deptype = 'e'
+      )
     ORDER BY n.nspname, p.proname, identity_arguments`;
 }
 
@@ -73,7 +83,14 @@ function catalogQueries() {
     tenantTables: `SELECT n.nspname AS schema_name, c.relname AS table_name,
                           tc.tenant_columns,
                           c.relrowsecurity AS rls_enabled, c.relforcerowsecurity AS force_rls,
-                          pg_get_userbyid(c.relowner) AS owner
+                          pg_get_userbyid(c.relowner) AS owner,
+                          COALESCE((SELECT jsonb_agg(jsonb_build_object(
+                            'name', pol.polname, 'command', pol.polcmd,
+                            'permissive', pol.polpermissive,
+                            'roles', ARRAY(SELECT rolname FROM pg_roles WHERE oid = ANY(pol.polroles)),
+                            'using', pg_get_expr(pol.polqual, pol.polrelid),
+                            'withCheck', pg_get_expr(pol.polwithcheck, pol.polrelid)
+                          ) ORDER BY pol.polname) FROM pg_policy pol WHERE pol.polrelid = c.oid), '[]'::jsonb) AS policies
                    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
                    CROSS JOIN LATERAL (
                      SELECT array_agg(a.attname ORDER BY a.attname) AS tenant_columns
@@ -85,6 +102,37 @@ function catalogQueries() {
                      AND n.nspname = ANY(ARRAY['public','opscore_security']::text[])
                      AND cardinality(tc.tenant_columns) > 0
                    ORDER BY n.nspname, c.relname`,
+    tablePrivileges: `SELECT n.nspname AS schema_name, c.relname AS table_name,
+                             pg_get_userbyid(c.relowner) AS owner, roles.role_name,
+                             has_table_privilege(roles.role_name, c.oid, 'SELECT') AS can_select,
+                             has_table_privilege(roles.role_name, c.oid, 'INSERT') AS can_insert,
+                             has_table_privilege(roles.role_name, c.oid, 'UPDATE') AS can_update,
+                             has_table_privilege(roles.role_name, c.oid, 'DELETE') AS can_delete,
+                             has_table_privilege(roles.role_name, c.oid, 'TRUNCATE') AS can_truncate,
+                             has_table_privilege(roles.role_name, c.oid, 'REFERENCES') AS can_references,
+                             has_table_privilege(roles.role_name, c.oid, 'TRIGGER') AS can_trigger
+                      FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                      CROSS JOIN unnest($1::text[]) AS roles(role_name)
+                      WHERE c.relkind IN ('r','p')
+                        AND n.nspname = ANY($2::text[])
+                        AND EXISTS (SELECT 1 FROM pg_attribute a
+                                    WHERE a.attrelid=c.oid AND a.attnum > 0
+                                      AND NOT a.attisdropped
+                                      AND a.attname = ANY(ARRAY['organization_id','tenant_id','tenant_uuid','org_id']::text[]))
+                      ORDER BY n.nspname, c.relname, roles.role_name`,
+    defaultFunctionAcls: `SELECT pg_get_userbyid(d.defaclrole) AS owner,
+                                COALESCE(n.nspname, '<all-schemas>') AS schema_name,
+                                d.defaclobjtype AS object_type,
+                                d.defaclacl::text AS default_acl,
+                                EXISTS (
+                                  SELECT 1 FROM aclexplode(d.defaclacl) a
+                                  WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'
+                                ) AS public_execute
+                         FROM pg_default_acl d
+                         LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace
+                         WHERE d.defaclobjtype='f'
+                           AND (n.nspname = ANY($1::text[]) OR d.defaclnamespace=0)
+                         ORDER BY owner, schema_name`,
     functionAcl: appFunctionSql()
   };
 }
@@ -165,11 +213,48 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
     const missingRls = tenantTables.filter(r => !r.rls_enabled || !r.force_rls);
     assert.deepEqual(missingRls, [], 'TENANT_TABLE_FORCE_RLS_GAP');
     evidence.checks.push({ id: 'tenant-table-force-rls', status: 'PASS', count: tenantTables.length, tables: tenantTables });
+    const tablesWithoutPolicies = tenantTables.filter(r => !Array.isArray(r.policies) || r.policies.length === 0);
+    evidence.checks.push({
+      id: 'tenant-table-policy-inventory',
+      status: 'PASS',
+      tableCount: tenantTables.length,
+      tablesWithoutPolicies: tablesWithoutPolicies.map(r => ({ schema_name: r.schema_name, table_name: r.table_name })),
+      policyCount: tenantTables.reduce((sum, row) => sum + (Array.isArray(row.policies) ? row.policies.length : 0), 0)
+    });
+
+    const tablePrivileges = (await client.query(q.tablePrivileges, [CREATE_RESTRICTED_ROLES, APP_SCHEMAS])).rows;
+    const elevatedTablePrivileges = tablePrivileges.filter(r =>
+      ['opscore_runtime', 'opscore_worker'].includes(r.role_name) &&
+      (r.can_truncate || r.can_references || r.can_trigger)
+    );
+    assert.deepEqual(elevatedTablePrivileges, [], 'TENANT_RUNTIME_OR_WORKER_HAS_ELEVATED_TABLE_PRIVILEGES');
+    evidence.checks.push({
+      id: 'effective-tenant-table-privileges',
+      status: 'PASS',
+      entries: tablePrivileges.length,
+      elevatedEntries: elevatedTablePrivileges.length,
+      tablePrivilegeMatrix: tablePrivileges
+    });
 
     const functions = (await client.query(q.functionAcl, [APP_SCHEMAS])).rows;
     const publicExecute = functions.filter(r => r.public_execute);
     assert.deepEqual(publicExecute, [], 'APP_FUNCTION_PUBLIC_EXECUTE_GAP');
-    evidence.checks.push({ id: 'app-function-public-execute', status: 'PASS', functionCount: functions.length });
+    evidence.checks.push({
+      id: 'app-function-public-execute',
+      status: 'PASS',
+      functionCount: functions.length,
+      owners: [...new Set(functions.map(r => r.owner))].sort(),
+      functions
+    });
+    const defaultFunctionAcls = (await client.query(q.defaultFunctionAcls, [APP_SCHEMAS])).rows;
+    const defaultPublicExecute = defaultFunctionAcls.filter(r => r.public_execute);
+    evidence.checks.push({
+      id: 'default-function-privileges',
+      status: defaultPublicExecute.length === 0 ? 'PASS' : 'FAIL',
+      entries: defaultFunctionAcls,
+      publicExecuteEntries: defaultPublicExecute
+    });
+    assert.deepEqual(defaultPublicExecute, [], 'DEFAULT_FUNCTION_PUBLIC_EXECUTE_REMAINS');
 
     await client.query('BEGIN');
     await client.query("SELECT set_config('app.tenant_id','section2-tenant-a', true)");
