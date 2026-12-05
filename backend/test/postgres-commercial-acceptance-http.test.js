@@ -516,6 +516,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       const spatialFeatureAId = 'gis-a-' + randomUUID();
       const spatialFeatureBId = 'gis-b-' + randomUUID();
       created.spatialFeatureIds.push(spatialFeatureAId, spatialFeatureBId);
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
       const ownerAMembership = await fixture.query(
         'SELECT 1 FROM memberships WHERE user_id=$1 AND organization_id=$2 LIMIT 1',
@@ -526,17 +527,22 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       await fixture.query(
         `INSERT INTO spatial_features
           (id,organization_id,entity_type,entity_id,feature_key,geom,properties,source,created_by,created_at,updated_at)
-         VALUES ($1,$2,'site',$3,'acceptance-point-a',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.2 30.0)'),4326),'{"source":"isolated-postgres-http-e2e"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
+         VALUES ($1,$2,'site',$3,'acceptance-point-a',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.2 30.0)'),4326),'{\"source\":\"isolated-postgres-http-e2e\"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
         [spatialFeatureAId, orgAId, 'site-' + stamp, ownerAId]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
+
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgBId, userId: userBId, accessMode: 'system' });
       await fixture.query(
         `INSERT INTO spatial_features
           (id,organization_id,entity_type,entity_id,feature_key,geom,properties,source,created_by,created_at,updated_at)
-         VALUES ($1,$2,'site',$3,'acceptance-point-b',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.25 30.05)'),4326),'{"source":"isolated-postgres-http-e2e"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
+         VALUES ($1,$2,'site',$3,'acceptance-point-b',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.25 30.05)'),4326),'{\"source\":\"isolated-postgres-http-e2e\"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
         [spatialFeatureBId, orgBId, 'site-' + stamp, userBId]
       );
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       const viewportPath = '/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=10';
       const mapA = await request(viewportPath, {}, ownerACookie);
