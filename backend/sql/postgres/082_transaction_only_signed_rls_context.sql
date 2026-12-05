@@ -147,64 +147,7 @@ BEGIN
   expected_scope := 'transaction';
   IF transaction_id_claim IS NULL
      OR claims->>'binding_scope' IS DISTINCT FROM expected_scope
-     OR transaction_id_claim !~ '^[0-9]{1,20}
-  SELECT k.secret INTO key_material
-  FROM opscore_security.context_hmac_keys AS k
-  WHERE k.key_id = claims->>'kid'
-    AND k.enabled = true
-    AND k.not_before <= pg_catalog.clock_timestamp()
-    AND (k.not_after IS NULL OR k.not_after > pg_catalog.clock_timestamp());
-  IF key_material IS NULL THEN RETURN NULL; END IF;
-
-  expected_mac := public.hmac(pg_catalog.convert_to(raw_payload,'UTF8'), key_material, 'sha256');
-  supplied_mac := pg_catalog.decode(signature_hex,'hex');
-  IF pg_catalog.octet_length(expected_mac) <> 32 OR pg_catalog.octet_length(supplied_mac) <> 32 THEN
-    RETURN NULL;
-  END IF;
-  FOR byte_index IN 0..31 LOOP
-    difference := difference | (
-      pg_catalog.get_byte(expected_mac,byte_index)
-      # pg_catalog.get_byte(supplied_mac,byte_index)
-    );
-  END LOOP;
-  IF difference <> 0 THEN RETURN NULL; END IF;
-
-  -- Field purpose is never a self-asserted tenant/user: require a current,
-  -- unexpired server session and a matching active membership.
-  IF expected_mode = 'field' AND claims->>'identity_kind' = 'session' THEN
-    SELECT true INTO session_found
-    FROM public.sessions AS s
-    JOIN public.users AS u ON u.id = s.user_id
-    JOIN public.memberships AS m
-      ON m.user_id = s.user_id AND m.organization_id = s.organization_id
-    JOIN public.organizations AS o ON o.id = s.organization_id
-    LEFT JOIN public.organization_governance AS g
-      ON g.organization_id = s.organization_id
-    WHERE s.id = claims->>'session_id'
-      AND s.user_id = claims->>'sub'
-      AND s.organization_id = claims->>'tenant_id'
-      AND u.status = 'active'
-      AND s.expires_at::timestamptz > pg_catalog.clock_timestamp()
-      AND pg_catalog.to_timestamp(claim_expires_at::double precision) <= s.expires_at::timestamptz
-      AND COALESCE(g.status,'active') = 'active'
-    LIMIT 1;
-    IF session_found IS DISTINCT FROM true THEN RETURN NULL; END IF;
-  ELSIF expected_mode = 'field' AND claims->>'identity_kind' = 'api_key' THEN
-    -- The API key is resolved and scope-checked by the application before the
-    -- parent process signs this request/backend-bound assertion. The database
-    -- trusts only that HMAC; no direct runtime-role API-key table privilege is
-    -- granted by this migration.
-    session_found := claims->>'api_key_id' IS NOT NULL;
-    IF session_found IS DISTINCT FROM true THEN RETURN NULL; END IF;
-  END IF;
-
-  RETURN claims;
-EXCEPTION
-  WHEN OTHERS THEN
-    RETURN NULL;
-END
-$function$;
-
+     OR transaction_id_claim !~ '^[0-9]{1,20}$'
      OR transaction_id_claim IS DISTINCT FROM pg_catalog.pg_current_xact_id()::text THEN
     RETURN NULL;
   END IF;
