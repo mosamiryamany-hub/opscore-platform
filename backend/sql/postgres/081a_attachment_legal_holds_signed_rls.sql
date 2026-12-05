@@ -12,6 +12,10 @@ BEGIN
      OR pg_catalog.to_regprocedure('opscore_security.verified_rls_context()') IS NULL THEN
     RAISE EXCEPTION 'OPSC_LEGAL_HOLD_SIGNED_TENANT_ACCESSOR_MISSING';
   END IF;
+  IF pg_catalog.pg_get_functiondef('public.opscore_current_tenant()'::pg_catalog.regprocedure)
+       NOT ILIKE '%opscore_security.verified_rls_context%' THEN
+    RAISE EXCEPTION 'OPSC_LEGAL_HOLD_TENANT_ACCESSOR_NOT_SIGNED_CONTEXT_BACKED';
+  END IF;
 END
 $preflight$;
 
