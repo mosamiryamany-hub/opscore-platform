@@ -1254,6 +1254,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
 
       // The database policy itself must hide tenant A's persisted snapshot from
       // tenant B and reject a cross-tenant insert, independent of route predicates.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgBId, accessMode: 'system' });
       const hiddenTwinRows = await fixture.query(
         'SELECT id FROM operational_twin_snapshots WHERE id=$1', [twinSnapshotAId]
@@ -1266,7 +1267,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         ),
         error => error && error.code === '42501'
       );
-      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('ROLLBACK');
       record('digital-twin-snapshot-database-rls-cross-tenant-denial',
         'opscore_runtime under tenant B signed context could not read tenant A snapshot or insert a tenant A snapshot');
 
@@ -1476,6 +1477,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         assert.equal(table.restrictive_count, 1);
       }
 
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
       });
@@ -1483,6 +1485,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         'INSERT INTO decision_replays (id,organization_id,decision_type,input_json,rules_json,outcome_json,decision_sha256,created_by,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
         [autopilotDecisionId, orgAId, 'acceptance_decision', '{}', '[]', JSON.stringify({ approved: true, result: 'success' }), 'a'.repeat(64), ownerAId, new Date().toISOString()]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       x = await request('/api/v1/autopilot/incidents/replay', {
         method: 'POST',
@@ -1523,10 +1527,10 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(x.data.items.length, 0);
 
       // A tenant-B child cannot point at tenant-A's decision, even though the ID is known.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgBId, userId: userBId, sessionId: ownerBSessionId, accessMode: 'field'
       });
-      await fixture.query('BEGIN');
       let crossTenantMemoryError = null;
       try {
         await fixture.query(
@@ -1540,6 +1544,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(crossTenantMemoryError?.code, '23503', 'composite FK must reject cross-tenant decision references');
 
       // Seed a pending proposal and exercise the actual approval handler under both tenants.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
       });
@@ -1547,6 +1552,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         'INSERT INTO autopilot_proposals (id,organization_id,incident_ref,action_type,target_json,reasons_json,risk,approval_required,status,proposal_json,proposal_sha256,created_by,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
         [autopilotProposalId, orgAId, `acceptance-${stamp}`, 'keep_safe_mode', JSON.stringify({ signal: 'safe_mode' }), JSON.stringify(autopilotProposalPayload.reasons), 'low', 1, 'pending', JSON.stringify(autopilotProposalPayload), autopilotProposalSha, ownerAId, new Date().toISOString()]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
       x = await request('/api/v1/autopilot/proposals', {}, ownerACookie);
       assert.equal(x.response.status, 200, JSON.stringify(x.data));
       assert.ok(x.data.items.some(row => row.id === autopilotProposalId && row.status === 'pending'));
@@ -1600,6 +1607,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // calling Pool.query twice can select different connections and produce false results under RLS.
       const countClient = await control.connect();
       try {
+        await countClient.query('BEGIN');
         await bindSignedRlsSessionContext(countClient, {
           tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
         });
@@ -1632,6 +1640,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         record('recovery-bundle-verify-is-dry-run', `valid=true, importMode=dry_run_only, customers_before=${beforeRows.rows[0].n}, customers_after=${afterRows.rows[0].n}`);
       } finally {
         await clearSignedRlsSessionContext(countClient).catch(() => {});
+        await countClient.query('COMMIT').catch(() => countClient.query('ROLLBACK').catch(() => {}));
         countClient.release();
       }
 
