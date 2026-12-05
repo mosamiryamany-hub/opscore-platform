@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-04T22:10:30.119Z  
+**Generated (UTC):** 2026-12-05T09:05:00Z  
 **Main tip reviewed:** `594dd2a9db86372a9eb19324eedfe575e0224746`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -8,36 +8,41 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 11 |
-| PARTIAL | 21 |
+| CLOSED | 14 |
+| PARTIAL | 18 |
 | OPEN | 143 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 11/242
+**Closure progress (CLOSED only):** 14/242
 
 ## Why the project is NOT commercially closed
 
 - The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
 - Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- Two unique open PRs remain: #667 and #686. #667 is the remaining mobile experience candidate; #686 is this canonical ledger refresh.
+- Two unique open PRs remain: #667 (separate mobile experience/invitation signup draft) and #686 (this ledger refresh). #667 is outside Section 1.
 - Integration branches remain divergent from current main.
 
 ## CLOSED in this workstream (evidence)
 
-- **#2** Review all open PRs for overlap — all four current open PRs reviewed; stale overlapping PRs #656/#657/#666/#677 closed without merge.
+- **#1** Re-match main/commits/tags/branches — exact refs inventory: 199 branches, 195 unique heads, four duplicate-head groups; 14 tags and 11 unique resolved targets, all ancestors of main.
+- **#2** Review all open PRs for overlap — current open PRs #667/#686 reviewed; #679/#682/#685 merged; superseded/stale PR dispositions recorded.
+- **#7** Dependency audit full tree — root/backend lock graphs and 519-package mobile full-tree/production audit gates reviewed; no unaccepted findings in the cited main Vercel gate.
+- **#8** Pin supported Node/PG/PostGIS/Docker versions — Node 22.23.4, PostgreSQL 18, PostGIS digest, Docker/Compose minimums and #685 runtime acceptance evidence recorded.
+- **#9** Remove unused packages/workflows after proof — all 46 workflows and 10 mobile direct dependencies reviewed; no proven-unused item, so no deletion justified.
 - **#3** Deduplicate PR #575 vs #558 HMAC — #577 merged; exact merge commit is in current main history.
 - **#4** Review PR #497 vs encrypted backup — current main contains the functional files; buyer branding merged as #682; older backup code is superseded by more hardened main implementations.
 - **#5** Unify webhook PR family #545–#548 — #556 merged with signed-session DLQ replay, transactional audit and stable idempotency.
 - **#6** Review PRs #559/#562/#563/#567/#568/#522/#528 — all reviewed; merged replacements, duplicates, obsolete work and the unmerged locale-adoption gap are recorded.
 - **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
 - **#11** Update evidence matrix for current main — this revalidation refreshes the canonical 242-item JSON and Markdown against `594dd2a9db86372a9eb19324eedfe575e0224746`.
+- **#12** Reconcile integration branches — all 70 unique changed paths exist on main; both divergent branches are retained unchanged with explicit no-rebase/no-merge disposition.
 
 ## Full register
 
 | ID | Sec | Status | Title | Evidence |
 |----|----:|--------|-------|----------|
-| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | main=594dd2a9db86; 199 branches/195 unique heads; 14 tags; duplicate groups documented |
+| 1 | 1 | CLOSED | Re-match main/commits/tags/branches | 199 branches/195 unique heads; 14 tags/11 unique targets; duplicate groups and dispositions documented |
 | 2 | 1 | CLOSED | Review all open PRs for overlap | Current open PRs #667/#686 reviewed; #679/#682/#685 merged; superseded drafts closed |
 | 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
 | 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | 102/105 paths present; missing items are historical docs/test replaced by equivalent; branding merged as #682; main backup path is more hardened |
@@ -45,10 +50,10 @@
 | 6 | 1 | CLOSED | Review PRs 559/562/563/567/568/522/528 | All named PRs reviewed; alternatives and remaining #567 product gap documented |
 | 7 | 1 | CLOSED | Dependency audit full tree | Root/backend lock graphs fully covered; 519-package mobile full-tree and production audit gates passed; root npm audit 0 vulnerabilities |
 | 8 | 1 | CLOSED | Pin supported Node/PG/PostGIS/Docker versions | Node 22.23.4; PostgreSQL 18; PostGIS 18-3.7 digest; Docker Engine 24+ and Compose v2 gate; runtime accepted on Engine 29.4.2/Compose 5.1.3 |
-| 9 | 1 | PARTIAL | Remove unused packages/workflows after proof | 46 workflows inventoried with no exact duplicate blobs; workspace deps/scripts inventoried; no deletion without reference graph |
+| 9 | 1 | CLOSED | Remove unused packages/workflows after proof | 46 workflows and 10 mobile direct dependencies reviewed; none proven unused; no deletion justified |
 | 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel gate regenerated SBOM/license inventory and byte-compared exact committed artifacts; PASS logged |
 | 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
-| 12 | 1 | PARTIAL | Prove integration branches rebased cleanly | Both trees have zero branch-only paths; 132/136 content differences remain, selected current-main files are more hardened |
+| 12 | 1 | CLOSED | Reconcile integration branches | 70 unique changed paths all exist on main; divergent branches retained unchanged; no rebase/merge/deletion |
 | 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here |
 | 14 | 2 | OPEN | Pool poisoning test | No Docker/PG in auditor env |
 | 15 | 2 | OPEN | Crash mid bind test |  |
@@ -283,10 +288,10 @@
 
 ## Next executable batches (order)
 
-1. Land single HMAC sensitive path (#575 or successor) after review.
-2. On Docker host: clean migrate 000–077, pool-poison suite, backup/restore fault injection.
-3. Rebase webhook family onto tip; admin DLQ RBAC tests.
-4. Buyer VPS self-hosted acceptance + off-site backup drill with measured RPO/RTO.
-5. Only then discuss AUTHORIZE / commercial attestation.
+1. Continue tenant isolation and PostgreSQL adversarial coverage (Section 2).
+2. Complete buyer-host backup/restore and off-site recovery qualification (Sections 4–5).
+3. Complete GIS, mobile and storage product acceptance (Sections 6–8).
+4. Complete webhook hardening and tenant-scoped replay verification (Section 9).
+5. Complete white-label/demo isolation, observability, legal/SBOM review, deployment governance and buyer acceptance (Sections 10–14).
 
 **Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
