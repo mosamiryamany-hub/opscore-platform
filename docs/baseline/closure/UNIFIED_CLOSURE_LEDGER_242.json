@@ -1,9 +1,9 @@
 {
   "main": "bc57deb62a743989ab8f1ed50d9af3019338ef53",
-  "generatedAt": "2026-12-05T17:45:00Z",
+  "generatedAt": "2026-12-05T18:11:00Z",
   "counts": {
-    "CLOSED": 103,
-    "PARTIAL": 59,
+    "CLOSED": 102,
+    "PARTIAL": 60,
     "OPEN": 77,
     "BLOCKED": 3
   },
@@ -12,17 +12,17 @@
       "id": 1,
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
-      "status": "CLOSED",
-      "evidence": "Re-enumerated the current GitHub branch index: 219 branch refs across paginated results; branch heads were compared against main bc57deb62a743989ab8f1ed50d9af3019338ef53. Branch-only changes remain unmerged and are excluded from main closure.",
-      "evidenceNote": "Current branch inventory paginated through cursor MjE5; main bc57deb62a743989ab8f1ed50d9af3019338ef53."
+      "status": "PARTIAL",
+      "evidence": "Compared all 219 enumerated branch refs against main bc57deb62a743989ab8f1ed50d9af3019338ef53. Branch-only commits remain excluded. The tags portion of this criterion is not yet independently inventoried, so the item is not fully CLOSED.",
+      "evidenceNote": "219 branch refs enumerated and compared; tag inventory still outstanding."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "CLOSED",
-      "evidence": "Reviewed the current open-PR set (5 open PRs at audit time), including #704, #694, #698, #695 and #688. Open/Draft work is excluded from main closure counts.",
-      "evidenceNote": "GitHub PR search 2026-12-05; #704/#694/#698/#695/#688 remain open and unmerged."
+      "evidence": "Reviewed the five open/Draft PRs present at audit time (#704, #694, #698, #695, #688), including changed-file overlap and whether each candidate was merged. Open/Draft work is excluded from main closure counts.",
+      "evidenceNote": "PR #694 is a reconciled Section 2/3 candidate derived from #688; #698 is superseded by merged #699/#703; #704/#695 are stale ledger candidates; #688 remains unmerged and is not credited to main."
     },
     {
       "id": 3,
@@ -1940,36 +1940,42 @@
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "rebind": "REBOUND_TO_SECTION6_CLOSURE",
   "sections": {
-    "5_self_hosted": {
-      "items": "82-100",
+    "1_source_baseline": {
+      "items": "1-12",
       "status": "PARTIAL",
       "counts": {
-        "CLOSED": 14,
-        "PARTIAL": 5,
-        "OPEN": 0,
-        "BLOCKED": 0
-      },
-      "evidence": "PR #697 merged; docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md; runs 47525791338, 47525791392, 47525791414, 47534081422, 47534081522",
-      "note": "Self-hosted install/runtime engineering acceptance passed. Physical host reboot, full outage matrix, all-image provenance and multi-host portability remain unproven."
-    },
-    "6_gis_maps": {
-      "items": "101-112",
-      "status": "PARTIAL",
-      "counts": {
-        "CLOSED": 11,
-        "PARTIAL": 1,
+        "CLOSED": 10,
+        "PARTIAL": 2,
         "OPEN": 0,
         "BLOCKED": 0,
         "total": 12
       },
-      "evidence": "docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md; head 4dd8fe6 runs 47529517128 / 47529517159 / 47529517162",
-      "updatedAt": "2026-12-05",
-      "note": "107 tile-outage degradation and 112 browser/RTL proven on head; 108/109 closed on ADR-006 decisions with stated boundaries; 110 closed as an engineering obligation record, not a legal clearance; 111 PARTIAL pending runtime proof of cache isolation, retention and map-access audit."
+      "evidence": "219 branch refs were enumerated and compared against the audited main SHA. The Git tag inventory remains outstanding, so item 1 is PARTIAL."
     },
-    "6_item111": "CLOSED",
-    "7_engineering": "CLOSED",
-    "7_device_external": "125-130 BLOCKED external",
-    "8_storage": "132-143 CLOSED",
+    "2_security": {
+      "items": "13-35",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 3,
+        "PARTIAL": 12,
+        "OPEN": 8,
+        "BLOCKED": 0,
+        "total": 23
+      },
+      "evidence": "Five open/Draft PRs were reviewed for overlap. Unmerged PR branches are not credited as main implementation."
+    },
+    "3_database_migrations": {
+      "items": "36-49",
+      "status": "CLOSED",
+      "counts": {
+        "CLOSED": 14,
+        "PARTIAL": 0,
+        "OPEN": 0,
+        "BLOCKED": 0,
+        "total": 14
+      },
+      "evidence": "PR #690 merged; item-specific PostgreSQL 18/PostGIS/pgvector evidence is recorded in SECTION_3_STATUS_2026-12-05.md and runs 47506890759/47510089166. No buyer-host or production deployment claim."
+    },
     "4_backup_dr": {
       "items": "50-81",
       "status": "PARTIAL",
@@ -1977,14 +1983,126 @@
         "CLOSED": 15,
         "PARTIAL": 15,
         "OPEN": 0,
-        "BLOCKED": 2
+        "BLOCKED": 2,
+        "total": 32
       },
-      "evidence": "PRs #693 and #696 merged; docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; tests/section4_remaining_closure.test.js; runs 47523533547, 47523533380, 47523533505, 47524967786",
-      "note": "Engineering recovery bundle/restore paths accepted. Remaining: old-archive compatibility, full temp/permission matrix, actual WAL/PITR drill, scheduler, operator custody, full RPO/RTO and buyer-site business recovery."
-    }
+      "evidence": "PRs #693/#696 merged; paired DB+attachment backup/restore acceptance is credited only at the tested engineering boundary. Legacy archive, full WORM, scheduling, live WAL/PITR and buyer-host residuals remain."
+    },
+    "5_self_hosted": {
+      "items": "82-100",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 14,
+        "PARTIAL": 5,
+        "OPEN": 0,
+        "BLOCKED": 0,
+        "total": 19
+      },
+      "evidence": "PR #697 merged; clean-install, Docker, persistence and restore acceptance are credited at the tested Compose/runtime boundary. Physical host reboot and multi-host portability remain partial."
+    },
+    "6_gis_maps": {
+      "items": "101-112",
+      "status": "CLOSED",
+      "counts": {
+        "CLOSED": 12,
+        "PARTIAL": 0,
+        "OPEN": 0,
+        "BLOCKED": 0,
+        "total": 12
+      },
+      "evidence": "PR #699 and #703 merged; all 12 GIS items are closed at the measured engineering/browser boundary. No commercial provider contract or buyer production capacity claim."
+    },
+    "7_mobile": {
+      "items": "113-131",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 13,
+        "PARTIAL": 6,
+        "OPEN": 0,
+        "BLOCKED": 0,
+        "total": 19
+      },
+      "evidence": "Merged mobile foundation and PR #703 engineering work support 13 CLOSED. Items 125-130 remain PARTIAL pending physical device, accessibility, signing and store acceptance."
+    },
+    "8_storage": "PARTIAL — 9 CLOSED, 3 PARTIAL; item 138 RLS gap remains.",
+    "9_webhooks": {
+      "items": "144-159",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 7,
+        "PARTIAL": 5,
+        "OPEN": 4,
+        "BLOCKED": 0,
+        "total": 16
+      },
+      "evidence": "PR #556 webhook DLQ/replay/idempotency and PR #620 SSRF hardening merged. Five partial and four open items remain."
+    },
+    "10_buyer_branding": {
+      "items": "160-171",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 0,
+        "PARTIAL": 1,
+        "OPEN": 11,
+        "BLOCKED": 0,
+        "total": 12
+      },
+      "evidence": "PR #682 supports only a limited branding read model; full white-label/domain/mobile-origin onboarding remains open."
+    },
+    "11_runtime_observability": {
+      "items": "172-189",
+      "status": "OPEN",
+      "counts": {
+        "CLOSED": 0,
+        "PARTIAL": 0,
+        "OPEN": 18,
+        "BLOCKED": 0,
+        "total": 18
+      },
+      "evidence": "Runtime observability requirements remain open; no item is closed."
+    },
+    "12_legal_sbom": {
+      "items": "190-204",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 2,
+        "PARTIAL": 4,
+        "OPEN": 9,
+        "BLOCKED": 0,
+        "total": 15
+      },
+      "evidence": "PRs #659/#669 provide reproducible SBOM/provenance evidence. Legal clearance is not claimed; nine items remain open."
+    },
+    "13_deployment_governance": {
+      "items": "205-219",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 0,
+        "PARTIAL": 3,
+        "OPEN": 12,
+        "BLOCKED": 0,
+        "total": 15
+      },
+      "evidence": "PRs #653/#670 close only selected protected-environment/OIDC controls; workflow governance remains partial/open."
+    },
+    "14_buyer_acceptance": {
+      "items": "220-242",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 3,
+        "PARTIAL": 4,
+        "OPEN": 15,
+        "BLOCKED": 1,
+        "total": 23
+      },
+      "evidence": "PRs #696/#697/#705 support three engineering acceptance items. Buyer-host, package receipt and independent review residuals remain."
+    },
+    "6_item111": "CLOSED — PR #703; source/CI audit + no-store/private response and map access audit action. Commercial GIS provider and buyer-device acceptance are not claimed.",
+    "7_engineering": "CLOSED — items 113-124 and 131 at engineering/source-CI boundary.",
+    "7_device_external": "PARTIAL — items 125-130 require physical device, accessibility, signing and store acceptance."
   },
-  "mainHeadNote": "Update on merge of section 7/8 closure; base was 8f32664e",
-  "updatedAt": "2026-12-05T18:00:00Z",
-  "reconciledAt": "2026-12-05T17:02:00Z",
-  "reconciliationNote": "Items 50-100 individually reconciled against latest main d29ff1a80fe57ad5ce5f5ad223ad03f50fc57ec9, merged PRs #693/#696/#697, section reports, source tests and Actions jobs. No buyer-host, physical power-cycle, actual PITR, full legacy-archive, or complete outage-matrix claims inferred from documentation or skipped jobs."
+  "mainHeadNote": "Audited main is bc57deb62a743989ab8f1ed50d9af3019338ef53. Section 6 item 111 and Section 8 operational evidence are credited only from merged PRs #703/#705.",
+  "updatedAt": "2026-12-05T18:11:00Z",
+  "reconciledAt": "2026-12-05T18:11:00Z",
+  "reconciliationNote": "All 242 item records were recalculated against main bc57deb62a743989ab8f1ed50d9af3019338ef53. All 219 enumerated branch refs were compared with main; branch-only work remains excluded. Five open/Draft PRs were reviewed for overlap. Current acceptance is NOT green: OpsCore CI run 47547486143 and Vercel run 47547486193 fail because attachment_legal_holds is missing from hierarchy RLS coverage. Item 138 remains PARTIAL; no production, buyer-host or legal-clearance claim is made."
 }
