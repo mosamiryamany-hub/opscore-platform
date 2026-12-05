@@ -21,12 +21,12 @@
    - live tenant-pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests;
    - tenant isolation matrix and logical restore drill;
    - authenticated HTTP and browser acceptance.
-4. The exact-head live test command included:
+4. The exact-base evidence command included:
    - `test/postgres-tenant-pool-poison-isolation.test.js`
    - `test/postgres-tenant-rls-live-isolation.test.js`
    - `test/postgres-definer-proconfig-live.test.js`
    - `test/postgres-pg-database-tenant-exception-live.test.js`
-   The TAP output reported 6 tests, 6 passed, 0 failed, 0 skipped. The tests included Tenant A/B pool reuse, exception cleanup, rollback cleanup, live RLS visibility, and exact SECURITY DEFINER `pg_proc.proconfig` checks.
+   The exact-base TAP output reported 6 tests, 6 passed, 0 failed, 0 skipped. Subsequent PR #688 candidate PostgreSQL 18 acceptance (synthetic merge commit `b945fd6fc37ab0928e71a470ace5670a54939fe6`, merging head `5c689924a094a2af0ed065436e7c1054767f0562`) ran the expanded pool test file: 7 tests, 7 passed, 0 failed, 0 skipped. This included a real child-process SIGKILL after signed-context bind, verification that the child backend disappeared from `pg_stat_activity`, and confirmation that a fresh backend had no tenant or signed-context GUCs. It also poisoned `application_name` on Tenant A's pooled connection and proved `RESET ALL` restored the original baseline before Tenant B reused the connection.
 5. The route isolation evidence in the same run reported `CALLER_BOUND_TENANT_MATRIX=PASS routes=346`, with no skipped checks or cleanup errors. The matrix itself states that formal production isolation certification remains `NOT_CERTIFIED`.
 6. The logical restore evidence reported `CALLER_BOUND_LOGICAL_RESTORE=PASS tables=139`.
 7. Workflow artifacts published for run 47494263162 include:
@@ -35,7 +35,7 @@
    - `mobile-dependency-audit-47494263162-a3609842422deeb4bf690cd49449e6cecb1c9af4`
    Artifact inventory: [run 47494263162 artifacts](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47494263162).
 8. Vercel project environment metadata was read with decryption disabled. The production-target entries `OPSC_TENANT_CONTEXT_KEY_JSON` and `OPSC_TENANT_CONTEXT_HMAC_KEY` were both present as `type=sensitive`, `visibility=secret`, `decrypted=false`, with no reported security issues. `OPSC_TENANT_CONTEXT_KEY_ID` was present as encrypted metadata. No secret value was requested or exposed. This proves configured metadata, not a cryptographic production rotation or a live runtime proof that every deployment consumed the current key.
-9. Current source inspection confirms `releaseTenantClient` explicitly wipes tenant GUCs, executes `RESET ALL`, and checks tenant/organization context before release. However, the live test does not assert restoration of a representative non-tenant session setting; item 16 therefore remains PARTIAL.
+9. Current source inspection confirms `releaseTenantClient` explicitly wipes tenant GUCs, executes `RESET ALL`, and checks tenant/organization context before release. The expanded PostgreSQL 18 live test additionally poisons `application_name`, forces same-backend Tenant A→B reuse, and proves the baseline value is restored; item 16 is CLOSED on the PR candidate evidence.
 10. Current source inspection confirms a legacy session-scoped path remains: `acquireTenantClient` binds signed context and tenant GUCs using `set_config(..., false)`. Item 17 remains PARTIAL by design until all consumers are migrated and the legacy path can safely be removed.
 11. Current source inspection confirms the strict A7 audit is wired into the self-hosted acceptance workflow as `node scripts/audit-security-definer.js --strict --json`. The live catalog test passed against the disposable PostgreSQL 18 database and verifies exact pinned `search_path` for the classified SECURITY DEFINER inventory.
 
@@ -45,8 +45,8 @@
 |---:|---|---|---|
 | 13 | PARTIAL | 346-route source-derived matrix, live RLS tests, worker and signed-context acceptance passed. The matrix's true cross-tenant fixtures cover work orders, customers and evidence uploads; it does not prove every non-HTTP/background/file/map/notification path exhaustively. | PARTIAL |
 | 14 | OPEN | Exact-head PostgreSQL live pool suite passed 6/6 with `max:1` pool reuse, Tenant A→B isolation, exception and rollback cleanup; no skips. | CLOSED |
-| 15 | OPEN | No dedicated process-crash/power-loss injection at the mid-bind boundary was found in the executed live suite. Exception/rollback tests are not equivalent to process crash. | OPEN |
-| 16 | PARTIAL | `releaseTenantClient` contains explicit GUC wipe + `RESET ALL` + postcondition; live reuse/cleanup tests pass. Test does not verify a non-tenant session setting is reset to its baseline value. | PARTIAL |
+| 15 | OPEN | Expanded PostgreSQL 18 candidate test SIGKILLs a child immediately after signed tenant bind; it confirms backend termination in `pg_stat_activity`, a different fresh backend PID, and absence of all tenant/signed GUCs. | CLOSED |
+| 16 | PARTIAL | PostgreSQL 18 same-backend reuse test poisons `application_name` on Tenant A and proves `RESET ALL` restores its baseline before Tenant B receives the connection. | CLOSED |
 | 17 | PARTIAL | Legacy session-level `set_config(..., false)` remains in `acquireTenantClient` and other compatibility helpers. Removing it without migrating every consumer would be unsafe. | PARTIAL |
 | 18 | CLOSED | Current `PgDatabase.withTransaction` rejects a naked pool transaction with `TENANT_SIGNED_CONTEXT_REQUIRED`; the exact-main CI/release regression path passed. | CLOSED |
 | 19 | PARTIAL | `PgDatabase.run/get/all/exec` retain direct `pool.query` fallback outside ALS for non-tenant paths. A complete all-callsite classification and enforced boundary proof is still required. | PARTIAL |
@@ -74,20 +74,20 @@
 - **High / verification gap:** complete signed-context negative matrix and application adversarial review remain incomplete (#20, #27–28).
 - **High / secret lifecycle:** Vercel publication is verified as sensitive metadata, but rotation/overlap/revocation compatibility is not proven (#29); no production rotation was performed.
 - **High / access control:** GitHub/Vercel secret-read boundaries, complete workflow OIDC hardening and administrative RBAC/audit trail remain unverified (#33–35).
-- **Medium / failure testing:** a process crash during context binding is not equivalent to a caught exception or transaction rollback; item #15 remains open.
-- **Medium / pool reset proof:** the live tests establish tenant-context cleanup but do not assert a representative arbitrary session setting is restored by RESET ALL (#16).
+- **Closed by candidate evidence:** process crash during signed-context bind is now tested with child-process SIGKILL and backend termination verification (#15).
+- **Closed by candidate evidence:** live same-backend reuse proves a poisoned non-tenant session setting is restored by RESET ALL (#16).
 
 ## Recalculated ledger
 
 Only Section 2 items 13–35 were re-evaluated. No status outside Section 2 was changed.
 
-- CLOSED: 18
-- PARTIAL: 16
-- OPEN: 141
+- CLOSED: 20
+- PARTIAL: 15
+- OPEN: 140
 - BLOCKED: 67
 - Total: 242
 
-The section is **not closed**. Five items are confirmed/revalidated CLOSED (#14, #23, #24, #25, #30); item #18 was already CLOSED. Six of the 23 Section 2 items are therefore CLOSED; the rest remain PARTIAL or OPEN where evidence is incomplete.
+The section is **not closed**. Eight of the 23 Section 2 items are CLOSED (#14, #15, #16, #18, #23, #24, #25, #30); eight remain PARTIAL and seven remain OPEN. Candidate CI is evidence for the two new test closures, not production certification.
 
 ## Explicit exclusions
 
