@@ -41,6 +41,7 @@ jobs:
         run: npm --prefix backend install --no-audit --no-fund
       - name: Run GIS spatial concurrency gate
         run: |
+          set -euo pipefail
           mkdir -p evidence
           node backend/scripts/gis-spatial-concurrency-postgis-gate.js | tee evidence/gis-spatial-concurrency.json
       - name: Upload evidence
