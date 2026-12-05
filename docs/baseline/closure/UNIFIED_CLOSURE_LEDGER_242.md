@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T17:45:00Z
+**Generated (UTC):** 2026-12-05T18:11:00Z
 **Main tip reviewed:** bc57deb62a743989ab8f1ed50d9af3019338ef53
 **Ledger source:** `UNIFIED_CLOSURE_LEDGER_242.json` (authoritative; this Markdown is generated from it).
 **Rule:** Zero Illusion — CLOSED only with merged code and item-specific evidence. Branch-only changes, skipped jobs, and docs alone do not establish implementation or runtime acceptance.
@@ -9,19 +9,19 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 103 |
-| PARTIAL | 59 |
+| CLOSED | 102 |
+| PARTIAL | 60 |
 | OPEN | 77 |
 | BLOCKED | 3 |
 | **Total** | **242** |
 
-**Verified engineering closure:** 103/242 (42.6%)
+**Verified engineering closure:** 102/242 (42.1%)
 
 ## Section summary
 
 | Section | Items | CLOSED | PARTIAL | OPEN | BLOCKED |
 |--------:|------:|-------:|--------:|-----:|--------:|
-| 1 | 12 | 11 | 1 | 0 | 0 |
+| 1 | 12 | 10 | 2 | 0 | 0 |
 | 2 | 23 | 3 | 12 | 8 | 0 |
 | 3 | 14 | 14 | 0 | 0 | 0 |
 | 4 | 32 | 15 | 15 | 0 | 2 |
@@ -50,8 +50,8 @@
 
 | ID | Section | Status | Item | Evidence / note |
 |---:|--------:|--------|------|-----------------|
-| 1 | 1 | CLOSED | Re-match main/commits/tags/branches | Current branch inventory paginated through cursor MjE5; main bc57deb62a743989ab8f1ed50d9af3019338ef53. |
-| 2 | 1 | CLOSED | Review all open PRs for overlap | GitHub PR search 2026-12-05; #704/#694/#698/#695/#688 remain open and unmerged. |
+| 1 | 1 | PARTIAL | Re-match main/commits/tags/branches | Compared all 219 branch refs against main bc57deb62a743989ab8f1ed50d9af3019338ef53; independent Git tag inventory remains outstanding. |
+| 2 | 1 | CLOSED | Review all open PRs for overlap | Reviewed #704/#694/#698/#695/#688 for overlap and merge state; unmerged work excluded from main closure. |
 | 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
 | 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
 | 5 | 1 | CLOSED | Unify webhook PR family #545-#548 | Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
