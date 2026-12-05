@@ -1,0 +1,121 @@
+# OpsCore observability stack (Prometheus + Alertmanager + Grafana + durable collector).
+# Retention: 30 days of metrics (SLO window). Secrets come from the deployment environment.
+
+services:
+  collector:
+    image: node:20-alpine
+    working_dir: /app
+    command: ["node", "bin/collector.js"]
+    restart: unless-stopped
+    environment:
+      OPSC_COLLECTOR_PORT: "9464"
+      OPSC_COLLECTOR_STATE_DIR: /var/lib/opscore-collector
+      OPSC_COLLECTOR_HMAC_KEY: ${OPSC_COLLECTOR_HMAC_KEY}
+      OPSC_COLLECTOR_METRICS_TOKEN: ${OPSC_COLLECTOR_METRICS_TOKEN}
+      OPSC_COLLECTOR_RETENTION_MS: ${OPSC_COLLECTOR_RETENTION_MS:-604800000}
+      OPSC_COLLECTOR_STALE_AFTER_MS: ${OPSC_COLLECTOR_STALE_AFTER_MS:-90000}
+    volumes:
+      - ./collector:/app:ro
+      - collector-state:/var/lib/opscore-collector
+    ports:
+      - "9464:9464"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    depends_on:
+      - collector
+      - alertmanager
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=20GB
+      - --web.enable-lifecycle
+    environment:
+      OPSC_OBSERVABILITY_ENV: ${OPSC_OBSERVABILITY_ENV:-production}
+      OPSC_PUBLIC_BASE_URL: ${OPSC_PUBLIC_BASE_URL}
+      OPSC_COLLECTOR_TOKEN_FILE: /etc/prometheus/secrets/collector-token
+      OPSC_METRICS_TOKEN_FILE: /etc/prometheus/secrets/metrics-token
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - ./secrets:/etc/prometheus/secrets:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        envsubst < /etc/alertmanager/alertmanager.yml.tmpl > /tmp/alertmanager.yml
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+    environment:
+      ALERT_CRITICAL_WEBHOOK_URL: ${ALERT_CRITICAL_WEBHOOK_URL}
+      ALERT_WARNING_WEBHOOK_URL: ${ALERT_WARNING_WEBHOOK_URL}
+    volumes:
+      - ./alertmanager/alertmanager.yml.tmpl:/etc/alertmanager/alertmanager.yml.tmpl:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "9093:9093"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      OPSC_GRAFANA_POSTGRES_HOST: ${OPSC_GRAFANA_POSTGRES_HOST}
+      OPSC_GRAFANA_POSTGRES_DB: ${OPSC_GRAFANA_POSTGRES_DB}
+      OPSC_GRAFANA_POSTGRES_USER: ${OPSC_GRAFANA_POSTGRES_USER}
+      OPSC_GRAFANA_POSTGRES_PASSWORD: ${OPSC_GRAFANA_POSTGRES_PASSWORD}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/var/lib/node-exporter/textfile
+    volumes:
+      - /:/host:ro,rslave
+      - textfile-metrics:/var/lib/node-exporter/textfile:ro
+    ports:
+      - "9100:9100"
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_URI: ${OPSC_EXPORTER_POSTGRES_URI}
+      DATA_SOURCE_USER: ${OPSC_EXPORTER_POSTGRES_USER}
+      DATA_SOURCE_PASS: ${OPSC_EXPORTER_POSTGRES_PASSWORD}
+    ports:
+      - "9187:9187"
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    restart: unless-stopped
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    ports:
+      - "9115:9115"
+
+volumes:
+  collector-state:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:
+  textfile-metrics:

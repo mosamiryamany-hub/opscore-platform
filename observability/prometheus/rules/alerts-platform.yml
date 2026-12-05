@@ -1,0 +1,104 @@
+# Database, disk, certificate and credential-expiry alerting.
+# Sources: postgres_exporter, node_exporter, blackbox_exporter and the OpsCore textfile exporter.
+
+groups:
+  - name: opscore-platform
+    rules:
+      - alert: OpscoreDatabaseDown
+        expr: pg_up == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: database
+        annotations:
+          summary: "OpsCore PostgreSQL is unreachable"
+          description: "postgres_exporter reports pg_up=0 for {{ $labels.instance }}."
+          runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#database"
+
+      - alert: OpscoreDatabaseConnectionSaturation
+        expr: |
+          sum(pg_stat_activity_count{state="active"})
+          /
+          clamp_min(sum(pg_settings_max_connections), 1) > 0.8
+        for: 10m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "OpsCore PostgreSQL active connections above 80% of max_connections"
+          description: "Active connection ratio is {{ $value | humanizePercentage }}."
+
+      - alert: OpscoreDiskPressure
+        expr: |
+          node_filesystem_avail_bytes{fstype!~"tmpfs|overlay", mountpoint="/"}
+          /
+          node_filesystem_size_bytes{fstype!~"tmpfs|overlay", mountpoint="/"} < 0.15
+        for: 15m
+        labels:
+          severity: critical
+          component: host
+        annotations:
+          summary: "OpsCore host filesystem below 15% free"
+          description: "{{ $labels.instance }} has {{ $value | humanizePercentage }} free on {{ $labels.mountpoint }}."
+
+      - alert: OpscoreHostMemoryPressure
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.9
+        for: 15m
+        labels:
+          severity: warning
+          component: host
+        annotations:
+          summary: "OpsCore host memory above 90% used"
+          description: "Memory usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}."
+
+      - alert: OpscoreHostCpuSaturation
+        expr: |
+          100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 15m
+        labels:
+          severity: warning
+          component: host
+        annotations:
+          summary: "OpsCore host CPU above 85% for 15 minutes"
+          description: "CPU utilisation is {{ $value }}% on {{ $labels.instance }}."
+
+      - alert: OpscoreTlsCertificateExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox-tls"} - time() < 14 * 24 * 3600
+        for: 1h
+        labels:
+          severity: warning
+          component: tls
+        annotations:
+          summary: "OpsCore TLS certificate expires within 14 days"
+          description: "{{ $labels.instance }} certificate expires in {{ $value | humanizeDuration }}."
+
+      - alert: OpscoreTlsCertificateExpired
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox-tls"} - time() < 0
+        for: 5m
+        labels:
+          severity: critical
+          component: tls
+        annotations:
+          summary: "OpsCore TLS certificate has expired"
+          description: "{{ $labels.instance }} certificate is expired."
+
+      - alert: OpscoreCredentialExpiringSoon
+        expr: opscore_credential_expiry_timestamp_seconds - time() < 14 * 24 * 3600
+        for: 1h
+        labels:
+          severity: warning
+          component: credentials
+        annotations:
+          summary: "OpsCore credential {{ $labels.credential }} expires within 14 days"
+          description: "Credential {{ $labels.credential }} ({{ $labels.owner }}) expires in {{ $value | humanizeDuration }}."
+
+      - alert: OpscoreCredentialExpired
+        expr: opscore_credential_expiry_timestamp_seconds - time() < 0
+        for: 5m
+        labels:
+          severity: critical
+          component: credentials
+        annotations:
+          summary: "OpsCore credential {{ $labels.credential }} has expired"
+          description: "Rotate {{ $labels.credential }} immediately."

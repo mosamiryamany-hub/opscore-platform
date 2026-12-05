@@ -1,0 +1,75 @@
+# SLI and SLO recording rules derived from the aggregated OpsCore runtime metrics.
+# Objective: 99.5% availability over 30 days, p95 latency below 500 ms.
+
+groups:
+  - name: opscore-sli
+    interval: 30s
+    rules:
+      - record: opscore:sli_request_rate_5m
+        expr: sum(rate(opscore_http_requests_total{service="opscore"}[5m]))
+
+      - record: opscore:sli_error_ratio_5m
+        expr: |
+          sum(rate(opscore_http_errors_total{service="opscore"}[5m]))
+          /
+          clamp_min(sum(rate(opscore_http_requests_total{service="opscore"}[5m])), 1e-9)
+
+      - record: opscore:sli_error_ratio_1h
+        expr: |
+          sum(rate(opscore_http_errors_total{service="opscore"}[1h]))
+          /
+          clamp_min(sum(rate(opscore_http_requests_total{service="opscore"}[1h])), 1e-9)
+
+      - record: opscore:sli_error_ratio_6h
+        expr: |
+          sum(rate(opscore_http_errors_total{service="opscore"}[6h]))
+          /
+          clamp_min(sum(rate(opscore_http_requests_total{service="opscore"}[6h])), 1e-9)
+
+      - record: opscore:sli_latency_p50_5m
+        expr: |
+          histogram_quantile(
+            0.50,
+            sum by (le) (rate(opscore_http_request_duration_ms_bucket{service="opscore"}[5m]))
+          )
+
+      - record: opscore:sli_latency_p95_5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(opscore_http_request_duration_ms_bucket{service="opscore"}[5m]))
+          )
+
+      - record: opscore:sli_latency_p99_5m
+        expr: |
+          histogram_quantile(
+            0.99,
+            sum by (le) (rate(opscore_http_request_duration_ms_bucket{service="opscore"}[5m]))
+          )
+
+      # Error-budget burn rate: 1 means the budget is consumed exactly over the window.
+      - record: opscore:slo_burn_rate_1h
+        expr: opscore:sli_error_ratio_1h / (1 - 0.995)
+
+      - record: opscore:slo_burn_rate_6h
+        expr: opscore:sli_error_ratio_6h / (1 - 0.995)
+
+      - record: opscore:slo_burn_rate_5m
+        expr: opscore:sli_error_ratio_5m / (1 - 0.995)
+
+      - record: opscore:slo_error_budget_remaining_30d
+        expr: |
+          clamp_min(
+            1 - (
+              sum(increase(opscore_http_errors_total{service="opscore"}[30d]))
+              /
+              clamp_min(sum(increase(opscore_http_requests_total{service="opscore"}[30d])), 1)
+            ) / (1 - 0.995),
+            0
+          )
+
+      - record: opscore:sli_requests_5m
+        expr: sum(increase(opscore_http_requests_total{service="opscore"}[5m]))
+
+      - record: opscore:sli_errors_5m
+        expr: sum(increase(opscore_http_errors_total{service="opscore"}[5m]))

@@ -1,0 +1,132 @@
+# promtool unit tests: prove that the alerting rules actually fire and stay quiet.
+# Run with: promtool test rules observability/prometheus/tests/alerts.test.yml
+
+rule_files:
+  - ../rules/alerts-runtime.yml
+  - ../rules/alerts-platform.yml
+  - ../rules/alerts-operations.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: error rate alert fires above the 2 percent threshold
+    interval: 1m
+    input_series:
+      - series: 'opscore_http_requests_total{service="opscore"}'
+        values: '0+6000x30'
+      - series: 'opscore_http_errors_total{service="opscore"}'
+        values: '0+300x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: OpscoreHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: availability
+            exp_annotations:
+              summary: "OpsCore 5xx ratio above 2% for 5 minutes"
+              description: "Server-error ratio is 5% over the last 5 minutes."
+              runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#high-error-rate"
+
+  - name: error rate alert stays quiet below the threshold
+    interval: 1m
+    input_series:
+      - series: 'opscore_http_requests_total{service="opscore"}'
+        values: '0+6000x30'
+      - series: 'opscore_http_errors_total{service="opscore"}'
+        values: '0+60x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: OpscoreHighErrorRate
+        exp_alerts: []
+
+  - name: collector scrape failure pages
+    interval: 1m
+    input_series:
+      - series: 'up{job="opscore-collector"}'
+        values: '1x3 0x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: OpscoreCollectorDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: metrics-collector
+              job: opscore-collector
+            exp_annotations:
+              summary: "OpsCore metrics collector is not scrapeable"
+              description: "Prometheus cannot scrape the durable collector; runtime telemetry is being lost."
+              runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#collector-down"
+
+  - name: stale telemetry pages after five minutes without ingest
+    interval: 1m
+    input_series:
+      - series: 'opscore_collector_last_ingest_timestamp_seconds'
+        values: '0+0x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: OpscoreTelemetryStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: metrics-collector
+            exp_annotations:
+              summary: "No OpsCore instance has reported metrics for 5 minutes"
+              description: "The last accepted ingest was 1200 seconds ago."
+
+  - name: database outage pages
+    interval: 1m
+    input_series:
+      - series: 'pg_up{instance="postgres:9187"}'
+        values: '1x2 0x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: OpscoreDatabaseDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: database
+              instance: 'postgres:9187'
+            exp_annotations:
+              summary: "OpsCore PostgreSQL is unreachable"
+              description: "postgres_exporter reports pg_up=0 for postgres:9187."
+              runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#database"
+
+  - name: backup staleness pages after 26 hours
+    interval: 5m
+    input_series:
+      - series: 'opscore_backup_last_success_timestamp_seconds'
+        values: '0+0x80'
+    alert_rule_test:
+      - eval_time: 120m
+        alertname: OpscoreBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: backup
+            exp_annotations:
+              summary: "OpsCore has no successful backup in the last 26 hours"
+              description: "Last successful backup was 2 days ago."
+              runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#backup"
+
+  - name: healthy stack produces no alerts
+    interval: 1m
+    input_series:
+      - series: 'opscore_http_requests_total{service="opscore"}'
+        values: '0+6000x30'
+      - series: 'opscore_http_errors_total{service="opscore"}'
+        values: '0+0x30'
+      - series: 'up{job="opscore-collector"}'
+        values: '1x30'
+      - series: 'pg_up{instance="postgres:9187"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: OpscoreHighErrorRate
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: OpscoreCollectorDown
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: OpscoreDatabaseDown
+        exp_alerts: []

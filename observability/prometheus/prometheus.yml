@@ -1,0 +1,88 @@
+# OpsCore observability stack: Prometheus scrape, retention and evaluation configuration.
+# Environment expansion (${VAR}) is supported by Prometheus in this file.
+
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  scrape_timeout: 10s
+  external_labels:
+    environment: ${OPSC_OBSERVABILITY_ENV}
+    platform: opscore
+
+rule_files:
+  - rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  # Durable collector: aggregates every OpsCore runtime instance, corrects counter resets.
+  - job_name: opscore-collector
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: ${OPSC_COLLECTOR_TOKEN_FILE}
+    static_configs:
+      - targets:
+          - collector:9464
+
+  # Direct scrape of a long-lived self-hosted runtime (optional; the collector is the default).
+  - job_name: opscore-runtime-direct
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: ${OPSC_METRICS_TOKEN_FILE}
+    static_configs:
+      - targets:
+          - backend:8080
+
+  - job_name: node
+    static_configs:
+      - targets:
+          - node-exporter:9100
+
+  - job_name: postgres
+    static_configs:
+      - targets:
+          - postgres-exporter:9187
+
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module:
+        - http_2xx
+    static_configs:
+      - targets:
+          - ${OPSC_PUBLIC_BASE_URL}/api/health
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: blackbox-tls
+    metrics_path: /probe
+    params:
+      module:
+        - https_cert
+    static_configs:
+      - targets:
+          - ${OPSC_PUBLIC_BASE_URL}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # Operator-supplied credential and backup state, written as textfile metrics.
+  - job_name: opscore-textfile
+    static_configs:
+      - targets:
+          - node-exporter:9100

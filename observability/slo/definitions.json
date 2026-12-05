@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "opscore.slo.v1",
+  "windowDays": 30,
+  "reviewCadence": "monthly",
+  "slos": [
+    {
+      "id": "availability",
+      "description": "Share of eligible HTTP requests that are not 5xx",
+      "objective": 0.995,
+      "unit": "ratio",
+      "promql": "sum(rate(opscore_http_errors_total{service=\"opscore\"}[5m])) / clamp_min(sum(rate(opscore_http_requests_total{service=\"opscore\"}[5m])), 1e-9)",
+      "alerting": { "fastBurn": 14.4, "fastWindow": "1h", "slowBurn": 6, "slowWindow": "6h" }
+    },
+    {
+      "id": "latency-p95",
+      "description": "Share of eligible HTTP requests completed under 500 ms",
+      "objective": 0.95,
+      "unit": "ratio",
+      "thresholdMs": 500,
+      "promql": "histogram_quantile(0.95, sum by (le) (rate(opscore_http_request_duration_ms_bucket{service=\"opscore\"}[5m])))",
+      "alerting": { "fastBurn": 14.4, "fastWindow": "1h", "slowBurn": 6, "slowWindow": "6h" }
+    }
+  ]
+}

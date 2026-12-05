@@ -1,0 +1,94 @@
+name: OpsCore Observability Gate
+
+on:
+  pull_request:
+    paths:
+      - 'observability/**'
+      - 'backend/src/tracing.js'
+      - 'backend/src/observability.js'
+      - 'backend/test/opscore_tracing.test.js'
+      - '.github/workflows/opscore-observability-gate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  observability-gate:
+    name: observability-config-and-rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Collector, SLO and tracing unit tests
+        run: |
+          set -euo pipefail
+          node --test observability/collector/test/*.test.js
+          node --test observability/slo/test/*.test.js
+          node --test backend/test/opscore_tracing.test.js
+
+      - name: Validate Grafana dashboards
+        run: node observability/scripts/validate-dashboards.js
+
+      - name: Install promtool and amtool
+        run: |
+          set -euo pipefail
+          PROM_VERSION=2.55.1
+          AM_VERSION=0.27.0
+          curl -fsSL -o /tmp/prometheus.tar.gz "https://github.com/prometheus/prometheus/releases/download/v${PROM_VERSION}/prometheus-${PROM_VERSION}.linux-amd64.tar.gz"
+          curl -fsSL -o /tmp/alertmanager.tar.gz "https://github.com/prometheus/alertmanager/releases/download/v${AM_VERSION}/alertmanager-${AM_VERSION}.linux-amd64.tar.gz"
+          tar -xzf /tmp/prometheus.tar.gz -C /tmp
+          tar -xzf /tmp/alertmanager.tar.gz -C /tmp
+          sudo install -m 0755 "/tmp/prometheus-${PROM_VERSION}.linux-amd64/promtool" /usr/local/bin/promtool
+          sudo install -m 0755 "/tmp/alertmanager-${AM_VERSION}.linux-amd64/amtool" /usr/local/bin/amtool
+
+      - name: Validate Prometheus configuration and rule syntax
+        env:
+          OPSC_OBSERVABILITY_ENV: ci
+          OPSC_PUBLIC_BASE_URL: https://opscore.example.invalid
+          OPSC_COLLECTOR_TOKEN_FILE: /tmp/collector-token
+          OPSC_METRICS_TOKEN_FILE: /tmp/metrics-token
+        run: |
+          set -euo pipefail
+          printf 'ci-collector-token\n' > /tmp/collector-token
+          printf 'ci-metrics-token\n' > /tmp/metrics-token
+          promtool check config observability/prometheus/prometheus.yml
+          promtool check rules observability/prometheus/rules/*.yml
+
+      - name: Prometheus alert rule unit tests
+        run: promtool test rules observability/prometheus/tests/alerts.test.yml
+
+      - name: Render and validate Alertmanager routing
+        env:
+          ALERT_CRITICAL_WEBHOOK_URL: https://alerts.example.invalid/critical
+          ALERT_WARNING_WEBHOOK_URL: https://alerts.example.invalid/warning
+        run: |
+          set -euo pipefail
+          envsubst < observability/alertmanager/alertmanager.yml.tmpl > /tmp/alertmanager.yml
+          amtool check-config /tmp/alertmanager.yml
+
+      - name: Validate the compose stack definition
+        env:
+          OPSC_COLLECTOR_HMAC_KEY: ci-only-not-a-secret
+          OPSC_COLLECTOR_METRICS_TOKEN: ci-only-not-a-secret
+          ALERT_CRITICAL_WEBHOOK_URL: https://alerts.example.invalid/critical
+          ALERT_WARNING_WEBHOOK_URL: https://alerts.example.invalid/warning
+          GF_SECURITY_ADMIN_PASSWORD: ci-only-not-a-secret
+          OPSC_PUBLIC_BASE_URL: https://opscore.example.invalid
+          OPSC_EXPORTER_POSTGRES_URI: postgres:5432/opscore
+          OPSC_EXPORTER_POSTGRES_USER: exporter
+          OPSC_EXPORTER_POSTGRES_PASSWORD: ci-only-not-a-secret
+          OPSC_GRAFANA_POSTGRES_HOST: postgres
+          OPSC_GRAFANA_POSTGRES_DB: opscore
+          OPSC_GRAFANA_POSTGRES_USER: grafana
+          OPSC_GRAFANA_POSTGRES_PASSWORD: ci-only-not-a-secret
+        run: docker compose -f observability/docker-compose.observability.yml config >/dev/null
