@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Items 240–241: buyer evidence package bound to a concrete git commit.
- * Emits a manifest; does not invent CI results.
+ * Items 240–241: buyer evidence package bound to commit + optional CI run + digests.
+ * Does not invent CI conclusions. Signature is HMAC-SHA256 over MANIFEST canonical bytes when BUYER_EVIDENCE_HMAC_KEY is set.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,8 +15,12 @@ function git(args) {
   return String(r.stdout || '').trim();
 }
 
+function sha256Buf(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
 function sha256File(filePath) {
-  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  return sha256Buf(fs.readFileSync(filePath));
 }
 
 function main() {
@@ -32,6 +36,8 @@ function main() {
     'docs/ops/KNOWN_LIMITATIONS_AND_RESIDUAL_RISKS.md',
     'docs/ops/COMPENSATING_CONTROLS_WITHOUT_PROTECTED_BRANCHES.md',
     'docs/ops/BUYER_ACCEPTANCE_CHECKLIST.md',
+    'docs/ops/TEAM5_LIVE_PLATFORM_EVIDENCE.json',
+    'docs/ops/TEAM5_E2E_VS_CHECKLIST_BOUNDARY.md',
     'docs/BUYER_RESIDUALS.md'
   ].filter((rel) => fs.existsSync(path.join(root, rel)));
 
@@ -40,19 +46,62 @@ function main() {
     const abs = path.join(root, rel);
     const dest = path.join(outDir, rel.replace(/\//g, '__'));
     fs.copyFileSync(abs, dest);
-    entries.push({ path: rel, sha256: sha256File(dest), bytes: fs.statSync(dest).size });
+    const buf = fs.readFileSync(dest);
+    entries.push({ path: rel, sha256: sha256Buf(buf), bytes: buf.length });
   }
 
-  const manifest = {
-    schemaVersion: 'opscore.buyer-evidence-package.v1',
+  const runId = process.env.GITHUB_RUN_ID || null;
+  const runAttempt = process.env.GITHUB_RUN_ATTEMPT || null;
+  const serverUrl = process.env.GITHUB_SERVER_URL || 'https://github.com';
+  const repository = process.env.GITHUB_REPOSITORY || 'mosamiryamany-hub/opscore-platform';
+  const runUrl = runId ? `${serverUrl}/${repository}/actions/runs/${runId}` : null;
+
+  const manifestBody = {
+    schemaVersion: 'opscore.buyer-evidence-package.v2',
     commitSha: commit,
     generatedAt: new Date().toISOString(),
+    ci: {
+      runId,
+      runAttempt,
+      runUrl,
+      workflow: process.env.GITHUB_WORKFLOW || null,
+      shaFromCi: process.env.GITHUB_SHA || null
+    },
     entries,
-    note: 'Package contents are hashed. CI run IDs and production probes must be attached by the operator; this script never fabricates them.'
+    note: 'CI conclusions and production probe transcripts must be attached by the operator. This script never fabricates pass/fail outcomes.'
   };
+
+  const canonical = Buffer.from(JSON.stringify(manifestBody, Object.keys(manifestBody).sort(), 2) + '\n', 'utf8');
+  // Stable stringify for signature: use deterministic JSON of body without signature field
+  const stable = Buffer.from(JSON.stringify(manifestBody) + '\n', 'utf8');
+  const manifestDigest = sha256Buf(stable);
+
+  let signature = null;
+  const key = process.env.BUYER_EVIDENCE_HMAC_KEY || '';
+  if (key) {
+    signature = {
+      alg: 'HMAC-SHA256',
+      keyId: process.env.BUYER_EVIDENCE_HMAC_KEY_ID || 'local',
+      digest: crypto.createHmac('sha256', key).update(stable).digest('hex')
+    };
+  }
+
+  const manifest = { ...manifestBody, packageDigestSha256: manifestDigest, signature };
   const manifestPath = path.join(outDir, 'MANIFEST.json');
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o644 });
-  process.stdout.write(JSON.stringify({ status: 'OK', outDir, commitSha: commit, files: entries.length, manifestSha256: sha256File(manifestPath) }, null, 2) + '\n');
+
+  // Optional verify path: re-hash on disk
+  const onDisk = sha256File(manifestPath);
+  process.stdout.write(JSON.stringify({
+    status: 'OK',
+    outDir,
+    commitSha: commit,
+    files: entries.length,
+    packageDigestSha256: manifestDigest,
+    manifestFileSha256: onDisk,
+    runUrl,
+    signed: Boolean(signature)
+  }, null, 2) + '\n');
 }
 
 if (require.main === module) {
@@ -61,5 +110,4 @@ if (require.main === module) {
     process.exit(2);
   }
 }
-
 module.exports = { main };
