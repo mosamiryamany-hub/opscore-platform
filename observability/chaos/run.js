@@ -10,10 +10,16 @@ const proc = require('node:process');
 
 const PROM = String(proc.env.OPSC_PROMETHEUS_URL || 'http://localhost:9090').replace(/\/$/, '');
 const AM = String(proc.env.OPSC_ALERTMANAGER_URL || 'http://localhost:9093').replace(/\/$/, '');
-const COMPOSE_FILE = String(proc.env.OPSC_OBSERVABILITY_COMPOSE || 'observability/docker-compose.observability.yml');
+// Comma-separated list so a CI run can layer an override file on the base stack.
+const COMPOSE_FILES = String(proc.env.OPSC_OBSERVABILITY_COMPOSE || 'observability/docker-compose.observability.yml')
+  .split(',')
+  .map(function (entry) { return entry.trim(); })
+  .filter(Boolean);
 
 function compose(args) {
-  return execFileSync('docker', ['compose', '-f', COMPOSE_FILE].concat(args), { encoding: 'utf8' });
+  const fileArgs = [];
+  for (const file of COMPOSE_FILES) fileArgs.push('-f', file);
+  return execFileSync('docker', ['compose'].concat(fileArgs, args), { encoding: 'utf8' });
 }
 
 async function promAlerts() {
