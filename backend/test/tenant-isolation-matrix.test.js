@@ -175,7 +175,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
   const inventory = JSON.parse(fs.readFileSync(INVENTORY_PATH, 'utf8'));
   const seen = new Set();
   const routes = (inventory.routes || [])
-    .map(r => ({ method: r.method, route: r.route, auth: r.auth, patternVariable: r.patternVariable }))
+    .map(r => ({ method: r.method, route: r.route, auth: r.auth, scope: r.scope, patternVariable: r.patternVariable }))
     .filter(r => { const key = `${r.method} ${r.route}`; if (seen.has(key)) return false; seen.add(key); return true; });
   const tenantRoutes = routes.filter(r => r.auth !== 'public' && !r.route.startsWith('/api/v1/auth/') && !EXCLUDED_ROUTES.has(r.route) && !DIAGNOSTIC_ROUTES.has(r.route));
 
