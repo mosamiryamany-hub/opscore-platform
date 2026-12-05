@@ -120,3 +120,11 @@ test('#17 sync worker cleanup uses RESET ALL and never writes session-scoped ten
   assert.match(release[0], /client\.release\(destroy\)/,
     'SYNC_WORKER_MUST_DESTROY_CLIENT_WHEN_CLEANUP_FAILS');
 });
+
+test('#17 signed request context cannot escape through the raw batch bridge', () => {
+  const sync = fs.readFileSync(path.join(SRC, 'pg-database-sync.js'), 'utf8');
+  assert.match(sync, /if \(context && \(context\.verifiedPrincipal \|\| context\.rlsContext\)\)/);
+  assert.match(sync, /SIGNED_CONTEXT_BATCH_UNSUPPORTED/);
+  assert.match(sync, /function bindSignedRlsContext/);
+  assert.match(sync, /set_config|bindSignedSessionContext/);
+});
