@@ -49,8 +49,8 @@ async function main() {
       await admin.query('ALTER TABLE ' + q + '.map_features ENABLE ROW LEVEL SECURITY');
       await admin.query('ALTER TABLE ' + q + '.map_features FORCE ROW LEVEL SECURITY');
       await admin.query('CREATE POLICY tenant_isolation ON ' + q + '.map_features USING (organization_id = current_setting(' + "'opscore.org'" + ', true)) WITH CHECK (organization_id = current_setting(' + "'opscore.org'" + ', true))');
-      await admin.query('INSERT INTO ' + q + '.map_features (organization_id, label, geom) SELECT ' + "'tenant-a'" + ", 'a-'||g, ST_SetSRID(ST_MakePoint(31.20 + (g %% 1000) * 0.0001, 30.02 + (g / 1000) * 0.0001),4326) FROM generate_series(1,20000) g");
-      await admin.query('INSERT INTO ' + q + '.map_features (organization_id, label, geom) SELECT ' + "'tenant-b'" + ", 'b-'||g, ST_SetSRID(ST_MakePoint(30.00 + (g %% 1000) * 0.0001, 29.90 + (g / 1000) * 0.0001),4326) FROM generate_series(1,20000) g");
+      await admin.query('INSERT INTO ' + q + '.map_features (organization_id, label, geom) SELECT ' + "'tenant-a'" + ", 'a-'||g, ST_SetSRID(ST_MakePoint(31.20 + (g % 1000) * 0.0001, 30.02 + (g / 1000) * 0.0001),4326) FROM generate_series(1,20000) g");
+      await admin.query('INSERT INTO ' + q + '.map_features (organization_id, label, geom) SELECT ' + "'tenant-b'" + ", 'b-'||g, ST_SetSRID(ST_MakePoint(30.00 + (g % 1000) * 0.0001, 29.90 + (g / 1000) * 0.0001),4326) FROM generate_series(1,20000) g");
       await admin.query('ANALYZE ' + q + '.map_features');
       evidence.checks.push({ id: 'postgis-and-rls-provisioned', status: 'PASS', postgis: evidence.postgisVersion, tenants: 2, rowsPerTenant: 20000 });
     } finally { admin.release(); }
