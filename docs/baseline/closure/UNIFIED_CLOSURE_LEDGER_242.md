@@ -8,13 +8,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 18 |
-| PARTIAL | 16 |
-| OPEN | 141 |
+| CLOSED | 20 |
+| PARTIAL | 15 |
+| OPEN | 140 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 18/242
+**Closure progress (CLOSED only):** 20/242
 
 ## Why the project is NOT commercially closed
 
@@ -55,9 +55,9 @@
 | 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
 | 12 | 1 | CLOSED | Reconcile integration branches | 70 unique changed paths all exist on main; divergent branches retained unchanged; no rebase/merge/deletion |
 | 13 | 2 | PARTIAL | Tenant A/B isolation all paths | 346-route live matrix + PostgreSQL 18 RLS/worker evidence; all-path and production certification limits remain. |
-| 14 | 2 | CLOSED | Pool poisoning test | PostgreSQL 18 live pool reuse/exception/rollback suite: 6/6 passed, 0 skipped. |
-| 15 | 2 | OPEN | Crash mid bind test | No process-crash-mid-bind injection evidence; OPEN. |
-| 16 | 2 | PARTIAL | releaseTenantClient RESET ALL proven | RESET ALL source + tenant pool cleanup evidence; arbitrary session-setting postcondition missing. |
+| 14 | 2 | CLOSED | Pool poisoning test | PostgreSQL 18 live pool reuse/exception/rollback suite, including process-crash and unrelated-setting reset tests: 7/7 passed, 0 skipped. |
+| 15 | 2 | CLOSED | Crash mid bind test | PostgreSQL 18 child-process SIGKILL after signed bind; backend PID termination and fresh-backend clean GUC state verified. |
+| 16 | 2 | CLOSED | releaseTenantClient RESET ALL proven | PostgreSQL 18 same-backend reuse test proves poisoned application_name returns to baseline after RESET ALL. |
 | 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Legacy session-scoped set_config(..., false) remains in acquireTenantClient. |
 | 18 | 2 | CLOSED | Block withTransaction without signed context | Naked withTransaction rejected with TENANT_SIGNED_CONTEXT_REQUIRED; regression retained. |
 | 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | Direct pool.query fallbacks remain; full callsite classification incomplete. |
