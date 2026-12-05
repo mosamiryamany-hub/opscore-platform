@@ -1,11 +1,11 @@
 {
-  "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:25:09.788Z",
+  "main": "47eff6f527215f310386a3c1534647136b329efd",
+  "generatedAt": "2026-12-05T13:45:00Z",
   "counts": {
-    "CLOSED": 14,
-    "PARTIAL": 18,
-    "OPEN": 143,
-    "BLOCKED": 67,
+    "CLOSED": 20,
+    "PARTIAL": 22,
+    "OPEN": 134,
+    "BLOCKED": 66,
     "total": 242
   },
   "items": [
@@ -733,85 +733,85 @@
       "id": 101,
       "section": 6,
       "title": "GIS permissions signed viewport",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: signed-context-only viewport SQL migration 075; real PostgreSQL signed-context and authenticated Dispatcher Map acceptance; signed response matrix."
     },
     {
       "id": 102,
       "section": 6,
       "title": "Cross-tenant map data denied",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: tenant A/B browser feature-ID isolation PASS; forged organizationId rejected HTTP 403; tenant isolation and route matrix jobs PASS."
     },
     {
       "id": 103,
       "section": 6,
       "title": "PostGIS indexes plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: EXPLAIN ANALYZE plans captured; GiST index used at 40K/250K/1M; migration 074/075 index and viewport contract."
     },
     {
       "id": 104,
       "section": 6,
       "title": "40k/250k/1M spatial load",
-      "status": "BLOCKED",
-      "evidence": "Needs measured GIS environment"
+      "status": "CLOSED",
+      "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: 40,000 / 250,000 / 1,000,000 verified persisted rows; 100 samples/tier; GiST used. Disposable CI synthetic fixture only; not buyer production capacity certification."
     },
     {
       "id": 105,
       "section": 6,
       "title": "P50/P95/P99 measure",
-      "status": "BLOCKED",
-      "evidence": "Needs measured GIS environment"
+      "status": "CLOSED",
+      "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: GIS viewport latency 100 samples/tier. 40K P50/P95/P99 65.296/71.041/73.199ms; 250K 98.932/104.634/108.322ms; 1M 98.243/102.584/108.001ms. CI measurements, not production SLO."
     },
     {
       "id": 106,
       "section": 6,
       "title": "GIS under concurrency",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Run 47525944506 PostGIS/concurrency gate PASS, but inspected script's two-session race covers twin event sequence uniqueness, not concurrent GIS viewport read/write load. Needs GIS-specific concurrency proof."
     },
     {
       "id": 107,
       "section": 6,
       "title": "Maps when external provider down",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No deterministic external tile/provider outage and degraded-map acceptance artifact found."
     },
     {
       "id": 108,
       "section": 6,
       "title": "Tiles/geocode/routing decision",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md defines standards and candidate architecture; production tile/geocoding/routing provider decision, SLA and contracts remain unproven."
     },
     {
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "MapLibre GL JS and Android MapLibre Native are implemented; PMTiles/Martin remain architecture candidates with no comparative benchmark/selection evidence."
     },
     {
       "id": 110,
       "section": 6,
       "title": "Attribution licenses",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "Attribution UI/source label exists; PR #689 explicitly excludes commercial street-map license grant. Source-specific attribution audit and legal redistribution/hosting/resale clearance required."
     },
     {
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: signed tenant viewport, forged tenant override 403, tenant browser isolation and GeoJSON property allowlist. Cache/no-store isolation, retention and audit evidence still need verification."
     },
     {
       "id": 112,
       "section": 6,
       "title": "GIS browsers Arabic RTL",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Run 47525944506 / artifact 15934224350 (`opscore-dispatcher-map-authenticated-postgis-e2e`), commit 47eff6f527215f310386a3c1534647136b329efd: GIS browser acceptance PASS at 320/375/430/768/1366/1920; Arabic RTL desktop and 375px mobile PASS; no page errors. Android map implementation merged in PR #667. iOS/device fleet and offline basemaps remain external."
     },
     {
       "id": 113,
@@ -1724,9 +1724,9 @@
       "evidence": ""
     }
   ],
-  "reboundFrom": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
-  "reboundAt": "2026-12-02",
-  "rebindNote": "Re-bound after merge of #613,#616,#617,#618,#619,#620,#621. No status promotions without item-level evidence.",
+  "reboundFrom": "594dd2a9db86372a9eb19324eedfe575e0224746",
+  "reboundAt": "2026-12-05",
+  "rebindNote": "Rebound on isolated audit branch to main 47eff6f527215f310386a3c1534647136b329efd after inspecting run 47525944506 GIS artifacts. Section 6 item statuses updated only where commit-bound artifact evidence supports the stated acceptance scope; production capacity/SLO and external provider/legal/device gates remain explicitly separate.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "rebind": "REBOUND_TO_HEAD",
   "sections": {
@@ -1736,6 +1736,20 @@
       "evidence": "docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md",
       "rootCauseFix": "OPSC_BACKUP_ENCRYPTION_KEY in CI env + compose optional default",
       "updatedAt": "2026-12-05"
+    },
+    "6_gis_maps": {
+      "items": "101-112",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 6,
+        "PARTIAL": 4,
+        "OPEN": 1,
+        "BLOCKED": 1,
+        "total": 12
+      },
+      "evidence": "docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md; run 47525944506 artifact 15934224350",
+      "updatedAt": "2026-12-05",
+      "note": "Engineering CI acceptance closed for 101-105 and 112 only; section remains open due 106-111 gaps/external gates."
     }
   }
 }
