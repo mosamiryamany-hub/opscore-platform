@@ -1,6 +1,6 @@
 {
   "main": "0257d6851534dfa694b8987ac4bf4d1aca4a54ff",
-  "generatedAt": "2026-12-05T19:26:07.398Z",
+  "generatedAt": "2026-12-05T19:40:28.904Z",
   "counts": {
     "CLOSED": 101,
     "PARTIAL": 61,
@@ -13,8 +13,8 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current inventory contains 221 branch refs, 217 unique head SHAs and four duplicate-head groups. Git tag inventory: 14 refs, five annotated tag objects resolved, 11 unique target commits, all ancestors of current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. The prior 219 refs were compared against parent main bc57deb; closure branches #706/#707/#708 were separately compared to current main (#706: 11 ahead/1 behind; #707: 12 ahead/1 behind; #708: 0 behind current main). A complete re-comparison of all 221 refs against the new main tip remains outstanding; branch-only work is not credited to main.",
-      "evidenceNote": "221 branch refs / 217 unique heads / 4 duplicate groups. 14 tags / 11 unique targets, all ancestors of current main. Prior 219-ref comparison used parent main bc57; closure branches #706/#707/#708 individually compared to current main; #708 remains 0 behind. Full 221-ref current-tip comparison remains outstanding."
+      "evidence": "Current GitHub enumeration contains 222 branch refs, 218 unique head SHAs and four duplicate-head groups. Git tag inventory: 14 refs, five annotated tag objects resolved, 11 unique target commits, all ancestors of current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. The prior 219 refs were compared against parent main bc57deb; closure branches #706/#707/#708 were separately compared to current main. Eight high-relevance section branches have now been compared directly to current main, but a complete per-head comparison of all 218 unique heads remains outstanding; branch-only work is not credited to main.",
+      "evidenceNote": "222 branch refs / 218 unique heads / 4 duplicate groups. 14 tags / 11 unique targets, all ancestors of current main. Eight high-relevance branches compared directly to current main; full 218-unique-head compare remains outstanding."
     },
     {
       "id": 2,
@@ -93,8 +93,8 @@
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "The canonical 242-item ledger has been rebuilt on a fresh branch from current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. JSON and Markdown contain 242 rows with matching totals (100 CLOSED / 62 PARTIAL / 77 OPEN / 3 BLOCKED); PR review and merge are still pending, so main's old ledger has not yet been replaced.",
-      "evidenceNote": "Candidate branch docs/unified-242-rebind-0257d685-20261205; do not claim main ledger updated until the new PR is accepted and merged."
+      "evidence": "The canonical 242-item ledger has been rebuilt on a fresh branch from current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. JSON and Markdown contain 242 unique item rows with matching totals (101 CLOSED / 61 PARTIAL / 77 OPEN / 3 BLOCKED); PR #708 checks have succeeded but the PR remains open and unmerged, so main's old JSON/Markdown/board remain stale.",
+      "evidenceNote": "Candidate branch docs/unified-242-rebind-0257d685-20261205, PR #708; candidate totals 101/61/77/3. Do not claim main ledger updated until PR #708 is accepted and merged."
     },
     {
       "id": 12,
