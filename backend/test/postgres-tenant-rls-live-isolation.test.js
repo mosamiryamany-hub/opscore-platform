@@ -162,6 +162,8 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     assert.equal(flags.rows[0].relforcerowsecurity, true, 'RLS must be forced on attachment_legal_holds');
 
     await withTenant(orgA, 'user_legal_a', 'session_legal_a', async client => {
+      const signedTenant = await client.query('SELECT public.opscore_current_tenant() AS tenant_id');
+      assert.equal(signedTenant.rows[0].tenant_id, orgA, 'tenant accessor must resolve the signed Tenant A context');
       await client.query(
         'INSERT INTO public.organizations (id, name, created_at) VALUES ($1, $2, $3)',
         [orgA, 'Legal Hold Tenant A', now]
@@ -178,6 +180,8 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     });
 
     await withTenant(orgB, 'user_legal_b', 'session_legal_b', async client => {
+      const signedTenant = await client.query('SELECT public.opscore_current_tenant() AS tenant_id');
+      assert.equal(signedTenant.rows[0].tenant_id, orgB, 'tenant accessor must resolve the signed Tenant B context');
       await client.query(
         'INSERT INTO public.organizations (id, name, created_at) VALUES ($1, $2, $3)',
         [orgB, 'Legal Hold Tenant B', now]
