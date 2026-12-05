@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p observability/secrets
-          printf 'ci-collector-token\n' > observability/secrets/collector-token
+          printf '%s\n' "$OPSC_COLLECTOR_METRICS_TOKEN" > observability/secrets/collector-token
           printf 'ci-metrics-token\n' > observability/secrets/metrics-token
 
       - name: Start the observability stack and the disposable runtime
@@ -140,7 +140,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p observability/secrets
-          printf 'ci-collector-token\n' > observability/secrets/collector-token
+          printf '%s\n' "$OPSC_COLLECTOR_METRICS_TOKEN" > observability/secrets/collector-token
           printf 'ci-metrics-token\n' > observability/secrets/metrics-token
 
       - name: Start the metrics stack
@@ -216,7 +216,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p observability/secrets
-          printf 'ci-collector-token\n' > observability/secrets/collector-token
+          printf '%s\n' "$OPSC_COLLECTOR_METRICS_TOKEN" > observability/secrets/collector-token
           printf 'ci-metrics-token\n' > observability/secrets/metrics-token
 
       - name: Start Prometheus, Loki and Grafana
