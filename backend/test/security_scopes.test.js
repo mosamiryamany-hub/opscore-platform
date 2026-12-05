@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { DatabaseSync } = require('node:sqlite');
 
 function freePort() {
   return 20000 + Math.floor(Math.random() * 20000);
@@ -145,3 +146,74 @@ test('login is throttled after repeated failed attempts', async () => {
   }
 });
 
+
+
+test('non-admin browser sessions are denied admin routes and the denial is chained', async (t) => {
+  const dbPath = path.join(os.tmpdir(), `opscore-admin-rbac-${crypto.randomUUID()}.db`);
+  const port = freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const child = spawn(process.execPath, [path.join(__dirname, '..', 'src', 'server.js')], {
+    env: {
+      ...process.env,
+      HOST: '127.0.0.1',
+      PORT: String(port),
+      SQLITE_PATH: dbPath,
+      NODE_ENV: 'development',
+      OPSC_WEBHOOK_ENCRYPTION_KEY: 'b'.repeat(32),
+    },
+    stdio: 'ignore',
+  });
+  t.after(() => {
+    child.kill();
+    for (const p of [dbPath, `${dbPath}-shm`, `${dbPath}-wal`]) { try { fs.unlinkSync(p); } catch {} }
+  });
+
+  await waitForHealth(base);
+  const email = 'admin-boundary@example.com', password = 'Owner-strong-pass-2026';
+  const bootstrap = await fetch(`${base}/api/v1/auth/bootstrap`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ orgName: 'Admin Boundary Tenant', email, password })
+  });
+  assert.equal(bootstrap.status, 201);
+
+  const mutate = new DatabaseSync(dbPath);
+  mutate.prepare("UPDATE memberships SET role='member' WHERE user_id=(SELECT id FROM users WHERE email=?)").run(email);
+  mutate.close();
+
+  const login = await fetch(`${base}/api/v1/auth/login`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const denied = await fetch(`${base}/api/v1/billing/stripe/link`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie },
+    body: JSON.stringify({ customerId: 'cus_untrusted' })
+  });
+  assert.equal(denied.status, 403);
+  const deniedBody = await denied.json();
+  assert.equal(deniedBody?.error?.code, 'FORBIDDEN');
+
+  const inspect = new DatabaseSync(dbPath);
+  try {
+    const decision = inspect.prepare(`
+      SELECT decision, reason_code FROM authorization_decisions
+      WHERE action='api_scope:admin' AND resource_type='api' AND resource_id='admin'
+      ORDER BY created_at DESC LIMIT 1
+    `).get();
+    assert.deepEqual(decision, { decision: 'deny', reason_code: 'SESSION_ROLE_FORBIDDEN' });
+    const audit = inspect.prepare(`
+      SELECT event_hash, metadata_json FROM audit_log
+      WHERE action='authorization_decision'
+      ORDER BY created_at DESC LIMIT 1
+    `).get();
+    assert.ok(audit && /^[a-f0-9]{64}$/.test(audit.event_hash));
+    const metadata = JSON.parse(audit.metadata_json);
+    assert.equal(metadata.action, 'api_scope:admin');
+    assert.equal(metadata.decision, 'deny');
+    assert.equal(metadata.reasonCode, 'SESSION_ROLE_FORBIDDEN');
+  } finally {
+    inspect.close();
+  }
+});
