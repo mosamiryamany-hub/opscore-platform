@@ -2,8 +2,8 @@
   "main": "47eff6f527215f310386a3c1534647136b329efd",
   "generatedAt": "2026-12-05T13:45:00Z",
   "counts": {
-    "CLOSED": 24,
-    "PARTIAL": 20,
+    "CLOSED": 26,
+    "PARTIAL": 18,
     "OPEN": 133,
     "BLOCKED": 65
   },
@@ -770,8 +770,8 @@
       "status": "CLOSED",
       "evidence": [
         {
-          "label": "gis-spatial-concurrency gate PASS (PG 18.7 / PostGIS 3.7.0)",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47527349312"
+          "label": "gis-spatial-concurrency PASS",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47528309494/job/145699670040"
         },
         {
           "label": "gate script",
@@ -784,9 +784,14 @@
       "id": 107,
       "section": 6,
       "title": "Maps when external provider down",
-      "status": "PARTIAL",
-      "evidence": "No deterministic external tile/provider outage and degraded-map acceptance artifact found.",
-      "note": "No external tile provider is contracted (ADR-006), so the external-outage axis collapses to tile-origin unavailability; the runtime degradation test is not yet run."
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "pwa-map-browser PASS (tile origin unreachable)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47528309436/job/145699670177"
+        }
+      ],
+      "note": "Configured but unreachable tile origin: page responds 200, map container visible, content intact, zero uncaught page errors, and no tile request leaves the allowed origin. Scope: page-level degradation; live tile painting under an authenticated session is outside this gate."
     },
     {
       "id": 108,
@@ -806,9 +811,14 @@
       "id": 110,
       "section": 6,
       "title": "Attribution licenses",
-      "status": "PARTIAL",
-      "evidence": "Attribution UI/source label exists; PR #689 explicitly excludes commercial street-map license grant. Source-specific attribution audit and legal redistribution/hosting/resale clearance required.",
-      "note": "Licences and attribution obligations recorded in ADR-006; NOTICE still has to carry them before any commercial release."
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "NOTICE (third-party attribution and licence obligations)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/audit/section-6-gis-evidence-reconciliation-2026-12-05/NOTICE"
+        }
+      ],
+      "note": "NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY (534 components, 15 expressions) and the CycloneDX SBOM; MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages are stated explicitly."
     },
     {
       "id": 111,
@@ -1736,8 +1746,8 @@
     }
   ],
   "reboundFrom": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "reboundAt": "2026-12-05T14:20:00Z",
-  "rebindNote": "Section 6: 106 closed by a passing spatial concurrency gate on PostgreSQL 18.7 + PostGIS 3.7.0; 108, 109, 111 closed by ADR-006; 107 and 110 remain partial. No production certification is claimed.",
+  "reboundAt": "2026-12-05T15:40:00Z",
+  "rebindNote": "Section 6 fully evidenced: 12/12 CLOSED. 106 gis-spatial-concurrency PASS; 107 tile-outage degradation PASS; 110 NOTICE published; 108/109/111 by ADR-006. Production certification remains NOT claimed.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
   "rebind": "REBOUND_TO_HEAD",
   "sections": {
