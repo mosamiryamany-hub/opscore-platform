@@ -1,0 +1,98 @@
+# Section 2 security revalidation — 2026-12-05
+
+## Scope and authority
+
+- Repository: `mosamiryamany-hub/opscore-platform`
+- Base branch: `main`
+- Exact base SHA: `a3609842422deeb4bf690cd49449e6cecb1c9af4`
+- Audit branch: `security/section-2-closure-2026-12-05`
+- Scope: unified closure ledger items 13–35 only.
+- No production deployment, production database mutation, HMAC rotation, secret read/decryption, or PR #667 mutation was performed.
+- All conclusions below are bounded to the exact-main evidence cited. A green CI result is not treated as commercial certification.
+
+## Evidence collected on the exact base
+
+1. GitHub confirmed `main` points to the requested SHA `a3609842422deeb4bf690cd49449e6cecb1c9af4`.
+2. [OpsCore CI run 47494263198](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47494263198) completed successfully. Its self-hosted acceptance job ran the strict SECURITY DEFINER audit and a fresh self-hosted stack acceptance. The reusable PostgreSQL 18 job in this workflow was skipped.
+3. [Vercel source/contract + PostgreSQL 18 acceptance run 47494263162](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47494263162) completed successfully. The real disposable PostgreSQL 18/PostGIS acceptance job ran:
+   - migrations against isolated databases and least-privilege runtime/migrator roles;
+   - signed tenant context verification through the Node PostgreSQL worker;
+   - raw-GUC forgery rejection as `opscore_runtime`;
+   - live tenant-pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests;
+   - tenant isolation matrix and logical restore drill;
+   - authenticated HTTP and browser acceptance.
+4. The exact-head live test command included:
+   - `test/postgres-tenant-pool-poison-isolation.test.js`
+   - `test/postgres-tenant-rls-live-isolation.test.js`
+   - `test/postgres-definer-proconfig-live.test.js`
+   - `test/postgres-pg-database-tenant-exception-live.test.js`
+   The TAP output reported 6 tests, 6 passed, 0 failed, 0 skipped. The tests included Tenant A/B pool reuse, exception cleanup, rollback cleanup, live RLS visibility, and exact SECURITY DEFINER `pg_proc.proconfig` checks.
+5. The route isolation evidence in the same run reported `CALLER_BOUND_TENANT_MATRIX=PASS routes=346`, with no skipped checks or cleanup errors. The matrix itself states that formal production isolation certification remains `NOT_CERTIFIED`.
+6. The logical restore evidence reported `CALLER_BOUND_LOGICAL_RESTORE=PASS tables=139`.
+7. Workflow artifacts published for run 47494263162 include:
+   - `signed-tenant-postgres-18-ci-coverage-47494263162`
+   - `opscore-dispatcher-map-authenticated-postgis-e2e`
+   - `mobile-dependency-audit-47494263162-a3609842422deeb4bf690cd49449e6cecb1c9af4`
+   Artifact inventory: [run 47494263162 artifacts](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47494263162).
+8. Vercel project environment metadata was read with decryption disabled. The production-target entries `OPSC_TENANT_CONTEXT_KEY_JSON` and `OPSC_TENANT_CONTEXT_HMAC_KEY` were both present as `type=sensitive`, `visibility=secret`, `decrypted=false`, with no reported security issues. `OPSC_TENANT_CONTEXT_KEY_ID` was present as encrypted metadata. No secret value was requested or exposed. This proves configured metadata, not a cryptographic production rotation or a live runtime proof that every deployment consumed the current key.
+9. Current source inspection confirms `releaseTenantClient` explicitly wipes tenant GUCs, executes `RESET ALL`, and checks tenant/organization context before release. However, the live test does not assert restoration of a representative non-tenant session setting; item 16 therefore remains PARTIAL.
+10. Current source inspection confirms a legacy session-scoped path remains: `acquireTenantClient` binds signed context and tenant GUCs using `set_config(..., false)`. Item 17 remains PARTIAL by design until all consumers are migrated and the legacy path can safely be removed.
+11. Current source inspection confirms the strict A7 audit is wired into the self-hosted acceptance workflow as `node scripts/audit-security-definer.js --strict --json`. The live catalog test passed against the disposable PostgreSQL 18 database and verifies exact pinned `search_path` for the classified SECURITY DEFINER inventory.
+
+## Item-by-item disposition
+
+| ID | Prior status | Revalidation and evidence | Final status |
+|---:|---|---|---|
+| 13 | PARTIAL | 346-route source-derived matrix, live RLS tests, worker and signed-context acceptance passed. The matrix's true cross-tenant fixtures cover work orders, customers and evidence uploads; it does not prove every non-HTTP/background/file/map/notification path exhaustively. | PARTIAL |
+| 14 | OPEN | Exact-head PostgreSQL live pool suite passed 6/6 with `max:1` pool reuse, Tenant A→B isolation, exception and rollback cleanup; no skips. | CLOSED |
+| 15 | OPEN | No dedicated process-crash/power-loss injection at the mid-bind boundary was found in the executed live suite. Exception/rollback tests are not equivalent to process crash. | OPEN |
+| 16 | PARTIAL | `releaseTenantClient` contains explicit GUC wipe + `RESET ALL` + postcondition; live reuse/cleanup tests pass. Test does not verify a non-tenant session setting is reset to its baseline value. | PARTIAL |
+| 17 | PARTIAL | Legacy session-level `set_config(..., false)` remains in `acquireTenantClient` and other compatibility helpers. Removing it without migrating every consumer would be unsafe. | PARTIAL |
+| 18 | CLOSED | Current `PgDatabase.withTransaction` rejects a naked pool transaction with `TENANT_SIGNED_CONTEXT_REQUIRED`; the exact-main CI/release regression path passed. | CLOSED |
+| 19 | PARTIAL | `PgDatabase.run/get/all/exec` retain direct `pool.query` fallback outside ALS for non-tenant paths. A complete all-callsite classification and enforced boundary proof is still required. | PARTIAL |
+| 20 | PARTIAL | Signed verifier, raw-GUC forgery rejection and live signed-purpose tests are present. A complete exact-head matrix for missing, expired, forged, altered tenant/purpose/signature cases was not established by the evidence collected here. | PARTIAL |
+| 21 | PARTIAL | Migrations and live RLS checks prove selected sensitive tables and test fixtures use FORCE RLS. A complete catalog-derived inventory of every sensitive table against owner/runtime/worker roles was not produced. | PARTIAL |
+| 22 | PARTIAL | Fresh self-hosted acceptance verifies runtime/migrator/worker role boundaries; disposable PostgreSQL acceptance uses least-privilege roles. A full inherited/effective grant and ownership review for every deployment topology remains outstanding. | PARTIAL |
+| 23 | CLOSED | Strict A7 audit passed on exact main in CI; live PostgreSQL 18 SECURITY DEFINER catalog test passed. | CLOSED |
+| 24 | CLOSED | Migrations 078/079 enforce the SECURITY DEFINER closure; live catalog test verifies the complete classified inventory and exact ordered pinned search_path. | CLOSED |
+| 25 | CLOSED | A7 strict fail-closed audit is invoked as an actual CI acceptance step, not merely available as a command. Strict audit regression tests cover unpinned and empty-scan failure behavior. | CLOSED |
+| 26 | OPEN | Migration 078/079 provide per-function EXECUTE allowlisting, but a complete effective EXECUTE/PUBLIC/CREATE/default-privilege/inherited-privilege review across all database roles was not completed. | OPEN |
+| 27 | PARTIAL | Existing red-team and route-level evidence is useful but does not constitute a complete current-main SQLi/IDOR/mass-assignment/privilege-escalation review with regression evidence for every finding. | PARTIAL |
+| 28 | PARTIAL | Existing cookie/session/auth contract checks and CI pass; a complete live CSRF/XSS/CORS/session-expiry/revocation/authz adversarial suite was not demonstrated here. | PARTIAL |
+| 29 | OPEN | Rotation workflows and key identifiers exist, but a complete dual-key overlap, old-key expiry/revocation and cross-deployment compatibility lifecycle test was not demonstrated. No production rotation was attempted. | OPEN |
+| 30 | CLOSED | Vercel production environment metadata confirms both HMAC material variables are sensitive/secret and not decrypted, with key ID present as encrypted metadata. This closes publication/configuration only; it does not claim a production key rotation. | CLOSED |
+| 31 | OPEN | No complete runtime/API/log/error redaction test covering signing and backup key material was established. | OPEN |
+| 32 | OPEN | No synthetic canary-secret sweep over actual CI logs, error responses and produced artifacts was completed. | OPEN |
+| 33 | OPEN | Workflow source has top-level read-only permissions and scoped deploy OIDC/production environment, but the complete all-workflow permission, OIDC subject/audience, environment approval and unauthorized-access review is outstanding. | OPEN |
+| 34 | OPEN | Vercel env metadata is visible without decrypting values, but this does not prove GitHub/Vercel least-privilege principals cannot read secrets. External principal/access tests remain required. | OPEN |
+| 35 | OPEN | No complete inventory and adversarial authorization/audit-trail verification of every administrative entrypoint was completed. | OPEN |
+
+## Confirmed residual findings
+
+- **High / architectural:** session-scoped tenant GUC compatibility path remains (#17). Do not remove until all consumers are identified and migrated to transaction-local signed context.
+- **High / evidence gap:** all-sensitive-table FORCE RLS catalog inventory and complete effective-role privilege audit remain incomplete (#21–22, #26).
+- **High / verification gap:** complete signed-context negative matrix and application adversarial review remain incomplete (#20, #27–28).
+- **High / secret lifecycle:** Vercel publication is verified as sensitive metadata, but rotation/overlap/revocation compatibility is not proven (#29); no production rotation was performed.
+- **High / access control:** GitHub/Vercel secret-read boundaries, complete workflow OIDC hardening and administrative RBAC/audit trail remain unverified (#33–35).
+- **Medium / failure testing:** a process crash during context binding is not equivalent to a caught exception or transaction rollback; item #15 remains open.
+- **Medium / pool reset proof:** the live tests establish tenant-context cleanup but do not assert a representative arbitrary session setting is restored by RESET ALL (#16).
+
+## Recalculated ledger
+
+Only Section 2 items 13–35 were re-evaluated. No status outside Section 2 was changed.
+
+- CLOSED: 18
+- PARTIAL: 18
+- OPEN: 139
+- BLOCKED: 67
+- Total: 242
+
+The section is **not closed**. Four Section 2 items are confirmed CLOSED in this revalidation (#14, #23, #24, #25, #30 counting #23 as reaffirmed; five IDs are closed overall, including existing #18). Remaining items stay PARTIAL or OPEN exactly where evidence is incomplete.
+
+## Explicit exclusions
+
+- No production deployment, Production database mutation, Neon branch mutation, or Production secret rotation.
+- No decryption or disclosure of Vercel environment values.
+- No branch deletion or merge.
+- PR #667 remains untouched and open.
+- No status outside Section 2 was changed.
