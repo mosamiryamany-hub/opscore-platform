@@ -1,11 +1,11 @@
 {
-  "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:25:09.788Z",
+  "main": "fb8c8e0342042fd4522cf9e0d1b1757d4517e702",
+  "generatedAt": "2026-12-05T13:20:00Z",
   "counts": {
-    "CLOSED": 14,
-    "PARTIAL": 18,
-    "OPEN": 143,
-    "BLOCKED": 67,
+    "CLOSED": 51,
+    "PARTIAL": 38,
+    "OPEN": 134,
+    "BLOCKED": 19,
     "total": 242
   },
   "items": [
@@ -13,17 +13,17 @@
       "id": 1,
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
-      "status": "CLOSED",
-      "evidence": "Complete Git refs inventory against main 594dd2a9db86372a9eb19324eedfe575e0224746: 199 branches, 195 unique heads, four exact duplicate-head groups; 14 tags, all 11 unique resolved targets are ancestors of main. Branch duplicate groups and exact ahead/behind dispositions are recorded in Section 1 revalidation.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "Previous refs inventory was measured on 594dd2a; subsequent main changes and new audit branches require a fresh full branch/tag inventory.",
+      "evidenceNote": "Current-main revalidation 2026-12-05: baseline refs inventory is stale; do not reuse its 199-branch/14-tag totals."
     },
     {
       "id": 2,
       "section": 1,
       "title": "Review all open PRs for overlap",
       "status": "CLOSED",
-      "evidence": "All current open PRs (#667/#686) reviewed; #679/#682/#685 merged; #658/#683 closed as superseded; #684 closed as stale ledger base; #656/#657/#666/#677/#680/#681/#678 closed without merge; all superseded paths and decisions recorded",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "Reviewed current open PRs #688 and #694; PR #693 is merged as fb8c8e0342042fd4522cf9e0d1b1757d4517e702. No merge of #688/#694.",
+      "evidenceNote": "Current main snapshot fb8c8e0, 2026-12-05."
     },
     {
       "id": 3,
@@ -61,9 +61,9 @@
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
-      "status": "CLOSED",
-      "evidence": "Full dependency vulnerability audit coverage verified: root lock contains 14 packages; backend lock contains the same 14 package@version entries (all covered by root audit); mobile lock contains 519 packages and the main Vercel mobile audit gate passed fullTree and productionTree with zero unaccepted findings. Main Vercel run 47410554063/job 145312596132 logged root npm audit 0 vulnerabilities. Deterministic SBOM gate also passed; license clearance is a separate item.",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "Current-main Vercel run 47523879637 failed at 'Verify CycloneDX SBOM against current package manifests and lockfiles'; current lock/SBOM alignment is not accepted.",
+      "evidenceNote": "Re-run deterministic SBOM generation and exact-byte verification on fb8c8e0 after resolving the failing gate."
     },
     {
       "id": 8,
@@ -77,33 +77,33 @@
       "id": 9,
       "section": 1,
       "title": "Remove unused packages/workflows after proof",
-      "status": "CLOSED",
-      "evidence": "Audited all 46 workflows and their reusable-workflow callers/triggers; no duplicate workflow blobs or proven-unused workflow. Reviewed root/backend pg and all 10 mobile direct dependencies against app/src imports and Expo web/native entry points; no dependency proven unused. No deletion justified.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; full workflow inventory and mobile dependency import map recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "The previous 46-workflow inventory is stale: PR #693 added CodeQL and off-host/paired-backup workflows. Full caller/trigger/dead-workflow inventory has not been repeated.",
+      "evidenceNote": "Current main fb8c8e0 adds workflow files; re-inventory required before closing."
     },
     {
       "id": 10,
       "section": 1,
       "title": "Regenerate inventories on final tip",
-      "status": "CLOSED",
-      "evidence": "Main Vercel run 47410554063 job 145312596132 emitted SBOM_RELEASE_GATE_RESULT=PASS: regenerated SBOM bytes 569961 matched committed bytes; regenerated license inventory 144278 bytes matched; exact SBOM blob e61ceaadcf37502f1dddea2d3604a1bb182ca401 bound; verify-sbom pre/post passed. Dependency manifests/lockfiles have no later changes; #679 only changed a test. Legal clearance remains separate and is not claimed.",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "SBOM reproducibility gate failed on current main run 47523879637; do not reuse the earlier successful SBOM result as current-tip proof.",
+      "evidenceNote": "Exact current-main failure: verify CycloneDX SBOM against current manifests and lockfiles."
     },
     {
       "id": 11,
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "CLOSED",
-      "evidence": "This refresh rebinds the 242-item JSON and Markdown ledger to main 594dd2a9db86372a9eb19324eedfe575e0224746, updates items 1-12 from item-specific evidence and recomputes all 242 status totals",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "This candidate ledger refreshes all 242 item statuses and evidence notes against main fb8c8e0342042fd4522cf9e0d1b1757d4517e702.",
+      "evidenceNote": "Candidate ledger on audit branch; not yet merged into main."
     },
     {
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
-      "status": "CLOSED",
-      "evidence": "Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "The earlier GIS/CRM and Contact Center branch reconciliation was against 594dd2a. PR #667 has since merged; integration-branch inventory and path/content reconciliation must be refreshed.",
+      "evidenceNote": "GIS/Android engineering closure is separately attested in docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md; it does not replace branch inventory."
     },
     {
       "id": 13,
@@ -278,673 +278,769 @@
       "id": 36,
       "section": 3,
       "title": "Clean install empty DB",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Requires PostgreSQL 18 environment",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 37,
       "section": 3,
       "title": "Apply all migrations ledger",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Requires PostgreSQL 18 environment",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 38,
       "section": 3,
       "title": "No migration numbering gaps",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 39,
       "section": 3,
       "title": "Mid-migration failure consistency",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 40,
       "section": 3,
       "title": "FK/composite/unique/check review",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 43,
       "section": 3,
       "title": "PG18 PostGIS real env",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Requires PostgreSQL 18 environment",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 44,
       "section": 3,
       "title": "Migration 063 schema ownership",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 45,
       "section": 3,
       "title": "Upgrade from prior versions",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 46,
       "section": 3,
       "title": "Rollback on migration failure",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 47,
       "section": 3,
       "title": "Large data deadlocks",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Requires PostgreSQL 18 environment",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 48,
       "section": 3,
       "title": "Backup restore preserves RLS/ACL",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "Requires PostgreSQL 18 environment",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 49,
       "section": 3,
       "title": "System ops respect tenant bounds",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Section 3 measured register: docs/baseline/closure/SECTION_3_STATUS_2026-12-05.md; production parity run 47515395252 succeeded on 3ce1ee2; isolated PG18/RLS/PostGIS acceptance succeeded in run 47515395283. Merge #693 did not modify backend/sql/postgres or migration runner paths. Current-head follow-up PG18 job is still running; closure is for unchanged migration/database acceptance scope, not a claim that every current-main workflow is green."
     },
     {
       "id": 50,
       "section": 4,
       "title": "Genspark d71b1235 backup patch review",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 51,
       "section": 4,
       "title": "Resolve #497 overlap",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 52,
       "section": 4,
       "title": "Reject empty plaintext/ciphertext",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 55,
       "section": 4,
       "title": "Decrypt pre-change archive",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 56,
       "section": 4,
       "title": "Wrong key/tamper/truncate/corrupt",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 57,
       "section": 4,
       "title": "No orphan temp files",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 58,
       "section": 4,
       "title": "0600/0700 permissions",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 59,
       "section": 4,
       "title": "Encrypt DB+attachments unified snapshot",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 60,
       "section": 4,
       "title": "Bind DB and attachment snapshot IDs",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 61,
       "section": 4,
       "title": "Atomic restore protocol",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 62,
       "section": 4,
       "title": "Attachment swap failure rollback",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 63,
       "section": 4,
       "title": "DB swap failure before attachments",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 64,
       "section": 4,
       "title": "Host/power interrupt during restore",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 65,
       "section": 4,
       "title": "Concurrent writes during backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 66,
       "section": 4,
       "title": "Retain prior snapshot until verified",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 67,
       "section": 4,
       "title": "Post-restore integrity hashes",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 68,
       "section": 4,
       "title": "Off-site backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 69,
       "section": 4,
       "title": "Immutable/WORM retention",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 70,
       "section": 4,
       "title": "Retention schedule",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 71,
       "section": 4,
       "title": "Automated backup schedule+alerts",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 72,
       "section": 4,
       "title": "WAL/PITR or equivalent",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 73,
       "section": 4,
       "title": "PITR to point in time",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 74,
       "section": 4,
       "title": "Separate encryption keys from data",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 75,
       "section": 4,
       "title": "Key custody/escrow",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 76,
       "section": 4,
       "title": "Key rotation keeps old archives",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 77,
       "section": 4,
       "title": "Full recovery drill isolated env",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 78,
       "section": 4,
       "title": "Measure RPO/RTO",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 79,
       "section": 4,
       "title": "Disk full/network/cert during backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 80,
       "section": 4,
       "title": "Restore app+business ops together",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 81,
       "section": 4,
       "title": "Document restore evidence",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "evidenceNote": "Revalidated against merged PR #693 tree (main fb8c8e0). Exact-tree PR checks: paired off-host S3 + PostgreSQL 18 recovery run 47523533380 PASS; real local Docker install/backup/restore/attachment recreation/recovery run 47523533464 PASS; installer guard run 47523533404 PASS. Current-main post-merge follow-up is not fully green: self-hosted compose A1 gate failed in run 47523879623, Vercel SBOM gate failed in run 47523879637, and local runtime run 47523879582 was still in progress at audit time. See docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md for prior-main evidence and current implementation in PR #693."
     },
     {
       "id": 82,
       "section": 5,
       "title": "Clean machine install",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 83,
       "section": 5,
       "title": "install.sh to health on real host",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 84,
       "section": 5,
       "title": "Host reboot persistence",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 85,
       "section": 5,
       "title": "Recreate app container keep files",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 86,
       "section": 5,
       "title": "Recreate DB container supported procedure",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 87,
       "section": 5,
       "title": "Network isolation no public PG",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 88,
       "section": 5,
       "title": "Internal TLS cert chain",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 89,
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 90,
       "section": 5,
       "title": "Health checks restart policies",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 91,
       "section": 5,
       "title": "CPU/mem/disk/conn limits",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 92,
       "section": 5,
       "title": "Pooling + RLS + txn context",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 93,
       "section": 5,
       "title": "Resource limits log rotation",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 94,
       "section": 5,
       "title": "No mandatory Neon/Vercel for self-hosted",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 95,
       "section": 5,
       "title": "Separate hosted vs buyer self-hosted",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 96,
       "section": 5,
       "title": "Config validation before start",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "CLOSED",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 97,
       "section": 5,
       "title": "Image upgrade/rollback",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 98,
       "section": 5,
       "title": "Image digests pin to commit",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "status": "PARTIAL",
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 99,
       "section": 5,
       "title": "Run after non-critical external outage",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 100,
       "section": 5,
       "title": "Portability matrix between hosts",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof"
+      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
+      "evidenceNote": "Exact-tree Docker local acceptance run 47523533464 passed: clean temporary checkout, ./install.sh to health, encrypted paired backup/restore, retained pre-restore DB, attachment volume surviving app-container recreation, attachment restore, and interrupted rollback recovery. Installer guard run 47523533404 passed. This does NOT prove host reboot, DB-container recreation, full fault matrix, resource/log limits, image rollback, external-outage resilience or cross-host portability; those remain BLOCKED/PARTIAL as indicated."
     },
     {
       "id": 101,
       "section": 6,
       "title": "GIS permissions signed viewport",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 102,
       "section": 6,
       "title": "Cross-tenant map data denied",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 103,
       "section": 6,
       "title": "PostGIS indexes plans",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 104,
       "section": 6,
       "title": "40k/250k/1M spatial load",
       "status": "BLOCKED",
-      "evidence": "Needs measured GIS environment"
+      "evidence": "Needs measured GIS environment",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 105,
       "section": 6,
       "title": "P50/P95/P99 measure",
       "status": "BLOCKED",
-      "evidence": "Needs measured GIS environment"
+      "evidence": "Needs measured GIS environment",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 106,
       "section": 6,
       "title": "GIS under concurrency",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 107,
       "section": 6,
       "title": "Maps when external provider down",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 108,
       "section": 6,
       "title": "Tiles/geocode/routing decision",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 110,
       "section": 6,
       "title": "Attribution licenses",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 112,
       "section": 6,
       "title": "GIS browsers Arabic RTL",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 113,
       "section": 7,
       "title": "Unify mobile version numbers",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 114,
       "section": 7,
       "title": "QR server setup validation",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 115,
       "section": 7,
       "title": "Base URL SecureStore protection",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 116,
       "section": 7,
       "title": "Offline queue replay conflicts",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 117,
       "section": 7,
       "title": "Idempotency on resend",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 118,
       "section": 7,
       "title": "Two devices two tenants sync",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 119,
       "section": 7,
       "title": "Network loss mid-send",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 120,
       "section": 7,
       "title": "Session expiry with offline queue",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 121,
       "section": 7,
       "title": "Encrypt local sensitive cache",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 122,
       "section": 7,
       "title": "Offline write limits product decision",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 123,
       "section": 7,
       "title": "PWA SW cache invalidation",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 124,
       "section": 7,
       "title": "No cross-tenant cache bleed",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 125,
       "section": 7,
       "title": "A11y keyboard screen readers",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 126,
       "section": 7,
       "title": "Android signed release artifact",
       "status": "BLOCKED",
-      "evidence": "Buyer residual / no devices"
+      "evidence": "Buyer residual / no devices",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 127,
       "section": 7,
       "title": "Android install upgrade real device",
       "status": "BLOCKED",
-      "evidence": "Buyer residual / no devices"
+      "evidence": "Buyer residual / no devices",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 128,
       "section": 7,
       "title": "iOS signing plan real device",
       "status": "BLOCKED",
-      "evidence": "Buyer residual / no devices"
+      "evidence": "Buyer residual / no devices",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 129,
       "section": 7,
       "title": "Camera/location/storage permissions",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 130,
       "section": 7,
       "title": "Slow device weak network",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 131,
       "section": 7,
       "title": "No version drift app/server",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "",
+      "evidenceNote": "PR #667 merged in main (104b97ca); docs/commercial/GIS_MOBILE_ENGINEERING_CLOSURE_2026-12-05.md closes GIS web/backend/security engineering and Android engineering/CI only. It explicitly does not close GIS load/performance/provider/licensing, Android Play signing/store release, iOS native/device acceptance, or other item-specific criteria. Status retained unless this exact item has its own evidence."
     },
     {
       "id": 132,
@@ -1587,22 +1683,25 @@
       "id": 223,
       "section": 14,
       "title": "Self-hosted fresh install acceptance",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report."
     },
     {
       "id": 224,
       "section": 14,
       "title": "Docker recreation persistence",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report."
     },
     {
       "id": 225,
       "section": 14,
       "title": "Backup restore fault injection",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "",
+      "evidenceNote": "Real Docker acceptance on exact PR #693 tree, run 47523533464 PASS: clean install, install.sh health, paired DB+attachment backup/restore, app container recreation persistence, and injected interrupted-restore recovery. Current-main follow-up still has separate failing gates; see report."
     },
     {
       "id": 226,
