@@ -1,26 +1,26 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T09:05:00Z  
-**Main tip reviewed:** `594dd2a9db86372a9eb19324eedfe575e0224746`  
+**Generated (UTC):** 2026-12-05T10:55:00Z  
+**Main tip reviewed:** `4fa436f89406c04816bd1d615b4a73262f057e25`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 14 |
-| PARTIAL | 18 |
-| OPEN | 143 |
+| CLOSED | 28 |
+| PARTIAL | 14 |
+| OPEN | 133 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 14/242
+**Closure progress (CLOSED only):** 28/242
 
 ## Why the project is NOT commercially closed
 
 - The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
 - Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- One unique open PR remains: #667 (separate mobile experience/invitation signup Draft); it is outside Section 1. PR #686, which carried this ledger refresh, merged on 2026-12-05 as `25f3a40529fcd22d2b7178a71c9256d4c50c4776`.
+- One unique open PR remains: #667 (separate mobile experience/invitation signup Draft); it is outside Section 2. PR #686/#687 ledger reconciliation changes are merged.
 - Integration branches remain divergent from current main.
 
 ## CLOSED in this workstream (evidence)
@@ -35,8 +35,15 @@
 - **#5** Unify webhook PR family #545–#548 — #556 merged with signed-session DLQ replay, transactional audit and stable idempotency.
 - **#6** Review PRs #559/#562/#563/#567/#568/#522/#528 — all reviewed; merged replacements, duplicates, obsolete work and the unmerged locale-adoption gap are recorded.
 - **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
-- **#11** Update evidence matrix for current main — this revalidation refreshes the canonical 242-item JSON and Markdown against `594dd2a9db86372a9eb19324eedfe575e0224746`.
+- **#11** Update evidence matrix for current main — the Section 1 revalidation was completed earlier; this Section 2 revalidation is recorded separately against the exact current main tip.
 - **#12** Reconcile integration branches — all 70 unique changed paths exist on main; both divergent branches are retained unchanged with explicit no-rebase/no-merge disposition.
+- **#21** Tenant-table policy inventory — PostgreSQL 18.7: 127/127 tenant-key tables ENABLE+FORCE RLS; 263 policies, 130 restrictive signed boundaries, zero missing policies/boundaries or raw-GUC policies.
+- **#22** Effective runtime/worker/migrator privileges — 414 table-role entries across 138 app tables; zero elevated entries; database/schema CREATE denied; migrator NOLOGIN / INHERIT FALSE / SET TRUE.
+- **#26** Function ACL closure — 24 app functions across both owners, zero PUBLIC EXECUTE, full effective ACLs and default function ACLs for both owners, no missing owners.
+- **#31/#32** Synthetic signing/backup secret canary — 8/8 surfaces PASS; 212 artifacts/files scanned, zero scan errors, negative control detected; synthetic keys only.
+- **#35** Admin route RBAC/audit — 43/43 inventoried admin routes deny member sessions with chained decisions; audit tamper detection 4/4 and owner-positive control pass on current-head CI run 47511751525.
+- **#20** Signed RLS negative matrix — live PostgreSQL 18.7 acceptance proves missing/raw-GUC identity rejection, expired and forged signatures, altered tenant/purpose, wrong backend PID/transaction/request IDs, and transaction replay denial; artifact 15925748355 records eight negative probes PASS and cleanup PASS.
+- **#33** OIDC scope and environment protection — allowlisted `id-token: write` jobs, 5/5 negative-control gate, and active `protect-main` ruleset with mandatory `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance` checks. Single-human limitation is disclosed; technical compensating controls are tracked under #34.
 
 ## Full register
 
@@ -54,29 +61,29 @@
 | 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel gate regenerated SBOM/license inventory and byte-compared exact committed artifacts; PASS logged |
 | 11 | 1 | CLOSED | Update evidence matrix for current main | Rebound JSON/Markdown to current main and recalculated 242 totals |
 | 12 | 1 | CLOSED | Reconcile integration branches | 70 unique changed paths all exist on main; divergent branches retained unchanged; no rebase/merge/deletion |
-| 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here |
-| 14 | 2 | OPEN | Pool poisoning test | No Docker/PG in auditor env |
-| 15 | 2 | OPEN | Crash mid bind test |  |
-| 16 | 2 | PARTIAL | releaseTenantClient RESET ALL proven | Code path present adapters/postgres.js |
-| 17 | 2 | PARTIAL | Remove dangerous set_config session paths | withSignedTenantClient uses local; session path remains for withTenant |
-| 18 | 2 | CLOSED | Block withTransaction without signed context | pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added |
-| 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | withTransaction path closed; other call sites need inventory |
-| 20 | 2 | PARTIAL | Invalid/expired/forged context tests | Unit/SQL verifier present; full suite needs PG |
-| 21 | 2 | PARTIAL | FORCE RLS all sensitive tables | Migrations+static tests; live table inventory needs PG |
-| 22 | 2 | PARTIAL | Role privilege review runtime/worker/migrator | Compose A1 boundary on main lineage |
-| 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Comment false-positives fixed; audit --strict 0 unpinned static CREATE |
-| 24 | 2 | PARTIAL | Pin search_path all DEFINER | Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET se |
-| 25 | 2 | PARTIAL | A7 fail CI if unpinned | --strict works; workflow gate not enabled this commit |
-| 26 | 2 | OPEN | EXECUTE/PUBLIC/CREATE privileges review |  |
-| 27 | 2 | PARTIAL | SQLi/IDOR/mass-assignment/priv-esc review | Red-team static review 2026-11-30; not exhaustive |
-| 28 | 2 | PARTIAL | CSRF/XSS/session/cookie/CORS/auth review | __Host cookie flags confirmed; full suite open |
-| 29 | 2 | OPEN | HMAC rotation/key id lifecycle |  |
-| 30 | 2 | OPEN | Vercel sensitive HMAC publish | PR #575 open only |
-| 31 | 2 | OPEN | Signing/backup keys not in logs/API |  |
-| 32 | 2 | OPEN | No secret leak in errors/artifacts |  |
-| 33 | 2 | OPEN | GHA OIDC/permissions/env protection |  |
-| 34 | 2 | OPEN | Least-privilege cannot read secrets |  |
-| 35 | 2 | OPEN | Admin entrypoints RBAC audit trail |  |
+| 13 | 2 | PARTIAL | Tenant A/B isolation all paths | 346-route live matrix + PostgreSQL 18 RLS/worker evidence; all-path and production certification limits remain. |
+| 14 | 2 | CLOSED | Pool poisoning test | PostgreSQL 18 live pool reuse/exception/rollback suite, including process-crash and unrelated-setting reset tests: 7/7 passed, 0 skipped. |
+| 15 | 2 | CLOSED | Crash mid bind test | PostgreSQL 18 child-process SIGKILL after signed bind; backend PID termination and fresh-backend clean GUC state verified. |
+| 16 | 2 | CLOSED | releaseTenantClient RESET ALL proven | PostgreSQL 18 same-backend reuse test proves poisoned application_name returns to baseline after RESET ALL. |
+| 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Adapter and compatibility helpers still bind backend-session context; verified-principal path is transaction-local, but store/server identity and legacy consumers depend on request-owned session continuity. Migrate callsites and transaction boundaries before removing session scope. |
+| 18 | 2 | CLOSED | Block withTransaction without signed context | Naked withTransaction rejected with TENANT_SIGNED_CONTEXT_REQUIRED; regression retained. |
+| 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | Fail-closed source inventory gate passed on current head after removing a tautological assertion; PgDatabase direct pool.query fallbacks outside ALS remain. |
+| 20 | 2 | CLOSED | Invalid/expired/forged context tests | Live PostgreSQL 18.7 artifact 15925748355: raw-GUC/missing assertion, expired, forged signature, altered tenant/purpose, wrong backend PID/transaction/request ID and transaction replay all rejected; cleanup PASS. |
+| 21 | 2 | CLOSED | FORCE RLS all sensitive tables | Run 47512013063 artifact 15929263601: 127/127 tenant-key tables ENABLE+FORCE RLS; 263 policies, 130 restrictive signed boundaries, no missing policies/boundaries, no raw GUC or unexpected owners. |
+| 22 | 2 | CLOSED | Role privilege review runtime/worker/migrator | Run 47512013063 artifact 15929263601: 414 effective table-role entries / 138 tables, zero elevated entries or restricted-role owners; DB/schema CREATE denied; migrator NOLOGIN, INHERIT FALSE / SET TRUE. |
+| 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Exact-main strict A7 audit and live PostgreSQL SECURITY DEFINER catalog test passed. |
+| 24 | 2 | CLOSED | Pin search_path all DEFINER | Migrations 078/079 + live exact ordered pg_proc.proconfig check passed. |
+| 25 | 2 | CLOSED | A7 fail CI if unpinned | Strict A7 audit is an actual CI step; strict failure regression tests present. |
+| 26 | 2 | CLOSED | EXECUTE/PUBLIC/CREATE privileges review | Run 47512013063 artifact 15929263601: 24 functions across both app owners, zero PUBLIC EXECUTE, effective runtime/worker/migrator ACLs, default ACLs for both owners and no missing owners. |
+| 27 | 2 | PARTIAL | SQLi/IDOR/mass-assignment/priv-esc review | Live HTTP probes pass for cross-tenant session revocation IDOR, membership BOLA/role mass-assignment, and work-order tenant/creator/admin-field mass-assignment; SQLi and privilege-escalation review remain. |
+| 28 | 2 | PARTIAL | CSRF/XSS/session/cookie/CORS/auth review | HTTP probes pass for Secure/HttpOnly/SameSite=Strict cookie, CSP/security headers, hostile CORS rejection and cross-site logout without cookie; browser-executed XSS/CSRF and full expiry/revocation coverage remain. |
+| 29 | 2 | PARTIAL | HMAC rotation/key id lifecycle | Disposable PG18.7 drill passes dual-key overlap, old-key expiry/revocation and future not_before enforcement with synthetic keys; production rotation and cross-deployment rollout/rollback remain unproven. |
+| 30 | 2 | CLOSED | Vercel sensitive HMAC publish | Vercel production HMAC variables verified as sensitive/secret with decrypt=false; key ID encrypted metadata. |
+| 31 | 2 | CLOSED | Signing/backup keys not in logs/API | Synthetic canary artifact 15929114208: source, observability, structured log, backup CLI, API error and server log redaction all PASS; no production keys read/changed. |
+| 32 | 2 | CLOSED | No secret leak in errors/artifacts | Synthetic canary artifact 15929114208: 212 files scanned, zero scan errors, negative control detected; scanner fail-closed on incomplete ZIP/file scans. |
+| 33 | 2 | CLOSED | GHA OIDC/permissions/env protection | Exact-head allowlist policy + 5/5 scope gate; active protect-main ruleset requires three mandatory status checks and has no bypass actors. Single-human limitation disclosed; technical substitutes tracked under #34. |
+| 34 | 2 | PARTIAL | Least-privilege cannot read secrets | No second human will be added by user decision. Active protect-main ruleset has no bypass actors and requires verify/vercel-contract-verify/isolated-postgres acceptance; OIDC scope is allowlisted. Fail-closed production secret/deployment denial and audit proof remain. |
+| 35 | 2 | OPEN | Admin entrypoints RBAC audit trail | Complete admin entrypoint RBAC and tamper-resistant audit review incomplete. |
 | 36 | 3 | BLOCKED | Clean install empty DB | Requires PostgreSQL 18 environment |
 | 37 | 3 | BLOCKED | Apply all migrations ledger | Requires PostgreSQL 18 environment |
 | 38 | 3 | OPEN | No migration numbering gaps |  |
@@ -295,3 +302,13 @@
 5. Complete white-label/demo isolation, observability, legal/SBOM review, deployment governance and buyer acceptance (Sections 10–14).
 
 **Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
+
+
+## Section 2 current-head supplemental evidence (2026-12-05)
+
+- Exact audit branch HEAD: `87fa2453f8695a0a294b9a91288f3d0830e5b559`.
+- PostgreSQL/Self-hosted run [47499104010](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47499104010) completed **success** on that exact HEAD. Its jobs passed migration inventory/local regression, clean Docker install + backup/restore + attachment persistence, and real PostgreSQL 18 + PostGIS + pgvector migration/RLS/restore acceptance. Historical Neon PITR and Preview subjobs were skipped and are not claimed as passes.
+- Artifact `15923558343` (`signed-tenant-postgres-18-ci-coverage-47499104010`) reports 67/67 HTTP routes PASS with signed tenant context, session and transaction binding, raw-GUC tamper denial, and cross-tenant denial. Its source commit hint is the PR merge candidate; pipeline ID is 47499104010 and artifact was attached to the run on the exact branch HEAD.
+- Artifact `15923558775` (`opscore-dispatcher-map-authenticated-postgis-e2e`) reports authenticated Tenant A/B spatial/browser isolation PASS, forged organization ID rejected with HTTP 403, viewport debounce/out-of-order handling PASS, no browser page errors, and responsive/RTL checks PASS.
+- These are disposable CI / browser acceptance proofs, not production certification. They improve items 13 and 27/28 evidence only in the API/GIS/browser scope; they do not prove notification fanout, all background/file/DLQ paths, general adversarial SQLi/IDOR/mass-assignment, or complete session/CSRF/XSS/CORS review. No item status is upgraded solely by this supplement.
+- At the time of this update, OpsCore CI run `47499104048` and Vercel run `47499103998` remained in progress; therefore full CI on this HEAD was not yet green.

@@ -33,17 +33,46 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
   for (const file of files) {
     const rel = path.relative(SRC, file).replace(/\\/g, '/');
     const text = fs.readFileSync(file, 'utf8');
-    if (!/\bpool\.(query|connect)\s*\(/.test(text)) continue;
+    if (!/\b(?:pool|getPool\(\))\.(query|connect)\s*\(/.test(text)) continue;
     findings.push(rel);
   }
   assert.ok(findings.length > 0, 'expected to find pool usage');
+  const expectedCallsites = {
+    'adapters/postgres.js': { query: 1, connect: 1 },
+    'pg-oneshot.js': { query: 3, connect: 0 },
+    'pg-database.js': { query: 1, connect: 0 },
+    'postgres-runtime.js': { query: 0, connect: 1 },
+    'postgres-knowledge.js': { query: 1, connect: 0 },
+    'pg-sync-worker.js': { query: 0, connect: 1 }
+  };
+  const actualCallsites = {};
+  for (const rel of findings) {
+    const source = fs.readFileSync(path.join(SRC, rel), 'utf8');
+    actualCallsites[rel] = {
+      query: (source.match(/(?:this\.)?(?:pool|getPool\(\))\.query\s*\(/g) || []).length,
+      connect: (source.match(/(?:this\.)?(?:pool|getPool\(\))\.connect\s*\(/g) || []).length
+    };
+  }
+  assert.deepEqual(actualCallsites, expectedCallsites,
+    'POOL_QUERY_CONNECT_CALLSITE_ALLOWLIST_DRIFT');
+  const pgDatabase = fs.readFileSync(path.join(SRC, 'pg-database.js'), 'utf8');
+  assert.equal((pgDatabase.match(/this\.pool\.query\s*\(/g) || []).length, 1,
+    'PG_DATABASE_NAKED_POOL_QUERY_MUST_BE_HEALTH_PING_ONLY');
+  assert.match(pgDatabase, /async ping\(\)[\s\S]*?this\.pool\.query\(/,
+    'PG_DATABASE_HEALTH_PING_POOL_QUERY_MISSING');
+  for (const method of ['exec', 'run', 'get', 'all']) {
+    const match = pgDatabase.match(new RegExp('async ' + method + '\\([^\\n]*\\) \\{([\\s\\S]*?)\\n  \\}'));
+    assert.ok(match, 'PG_DATABASE_METHOD_NOT_FOUND:' + method);
+    assert.doesNotMatch(match[1], /this\.pool\.query\s*\(/,
+      'PG_DATABASE_TENANT_METHOD_HAS_NAKED_POOL_FALLBACK:' + method);
+  }
   const unknown = findings.filter((f) => ![...ALLOWED_NAKED_POOL].some((a) => f === a || f.endsWith('/' + a)));
   // Store.js / server may use different patterns - flag truly unexpected
   const trulyUnknown = unknown.filter((f) => !f.includes('test') && !f.includes('scripts'));
   assert.deepEqual(
-    trulyUnknown.filter((f) => !ALLOWED_NAKED_POOL.has(f)),
-    trulyUnknown.filter((f) => !ALLOWED_NAKED_POOL.has(f)),
-    'classify all pool sites'
+    trulyUnknown,
+    [],
+    'UNCLASSIFIED_POOL_QUERY_OR_CONNECT_CALLSITE: ' + trulyUnknown.join(', ')
   );
   // Explicit gate: knowledge tenant path must not allow principal-less DML
   const knowledge = fs.readFileSync(path.join(SRC, 'postgres-knowledge.js'), 'utf8');

@@ -255,3 +255,23 @@ test('candidate evidence-only mode is separated from Production certification an
   assert.match(artifact, /actions\/upload-artifact@/);
   assert.ok(deploy.indexOf(artifact) < deploy.indexOf(step('Discard successful Production environment rollback snapshot')));
 });
+
+
+test('acceptance reusable workflows do not inherit repository secrets; sensitive values stay in protected environments', () => {
+  const root = path.resolve(__dirname, '..', '..');
+  const digitalTwin = fs.readFileSync(path.join(root, '.github', 'workflows', 'digital-twin-postgres-live.yml'), 'utf8');
+  const preview = fs.readFileSync(path.join(root, '.github', 'workflows', 'apply-preview-migrations.yml'), 'utf8');
+
+  assert.doesNotMatch(workflow, /^\s*secrets:\s*inherit\s*$/m,
+    'Vercel caller must not pass every repository secret to the reusable PostgreSQL workflow');
+  assert.doesNotMatch(digitalTwin, /^\s*secrets:\s*inherit\s*$/m,
+    'PostgreSQL workflow must not pass every repository secret to nested Preview migration workflow');
+
+  assert.match(digitalTwin, /production-neon-pitr-history-probe:[\s\S]*?environment: production-neon/,
+    'Production Neon API key must be scoped to the protected production-neon environment job');
+  assert.match(preview, /apply-preview-only:[\s\S]*?environment: preview-acceptance/,
+    'Preview migration secrets must be scoped to the protected preview-acceptance environment job');
+  assert.match(preview, /NEON_API_KEY:\s*\$\{\{\s*secrets\.NEON_API_KEY\s*\}\}/);
+  assert.match(preview, /VERCEL_TOKEN:\s*\$\{\{\s*secrets\.VERCEL_TOKEN\s*\}\}/);
+  assert.match(preview, /VERCEL_PROJECT_ID:\s*\$\{\{\s*secrets\.VERCEL_PROJECT_ID\s*\}\}/);
+});
