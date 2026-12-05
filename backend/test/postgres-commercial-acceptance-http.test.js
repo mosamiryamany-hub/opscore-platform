@@ -481,6 +481,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       const ownerBCookie = cookieFrom(x.response);
 
       // Resolve each live session only inside its own signed auth tenant context.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, accessMode: 'auth'
       });
@@ -490,7 +491,10 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       );
       assert.equal(ownerASession.rowCount, 1, 'tenant A live session must exist');
       const ownerASessionId = ownerASession.rows[0].id;
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgBId, userId: userBId, accessMode: 'auth'
       });
@@ -501,6 +505,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(ownerBSession.rowCount, 1, 'tenant B live session must exist');
       const ownerBSessionId = ownerBSession.rows[0].id;
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       x = await request('/api/v1/me', {}, ownerBCookie);
       assert.equal(x.response.status, 200);
