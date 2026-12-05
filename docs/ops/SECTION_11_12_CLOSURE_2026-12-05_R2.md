@@ -15,7 +15,7 @@ A Section 11/12 item carries exactly one of these states, and only one of them m
 
 
 **Prepared (UTC):** 2026-12-05
-**Base commit reviewed:** `fa724571` (`main`, the merge of PR #711)
+**Base commit reviewed:** `c865c0691538bce2cfe8f3bec14024bf207795c0` (`main`, current PR base)
 **Delivery branch:** `feat/section11-12-residual-closure-20261205`
 **Pull request:** #714
 **Rule applied:** Zero Illusion — an item is CLOSED only when the behaviour exists, is
