@@ -66,6 +66,11 @@ test('#31/#32 value-based canary redaction covers signing and backup key strings
 
 test('#31/#32 canary acceptance script and CI artifact upload remain wired', () => {
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'secret-canary-acceptance.js')));
+  const scanner = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'secret-canary-acceptance.js'), 'utf8');
+  assert.match(scanner, /ARTIFACT_SCAN_INCOMPLETE/);
+  assert.match(scanner, /ZIP_DIRECTORY_SCAN_FAILED/);
+  assert.match(scanner, /ZIP_ENTRY_SCAN_FAILED/);
+  assert.match(scanner, /FILE_TOO_LARGE_TO_SCAN/);
   const workflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'digital-twin-postgres-live.yml'), 'utf8');
   assert.match(workflow, /secret-canary-acceptance\.js/);
   assert.match(workflow, /secret-canary-evidence-/);
