@@ -299,6 +299,66 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     const cookieA = await login(emailA, passwordA);
     const cookieB = await login(emailB, passwordB);
 
+    // ---- Explicit HTTP adversarial probes: session IDOR, membership BOLA,
+    //      and mass-assignment attempts against tenant-owned work orders. ----
+    const sessionsA = await request('/api/v1/sessions', {}, cookieA);
+    const sessionsB = await request('/api/v1/sessions', {}, cookieB);
+    assert.equal(sessionsA.response.status, 200, 'SESSION_IDOR_TENANT_A_LIST_FAILED');
+    assert.equal(sessionsB.response.status, 200, 'SESSION_IDOR_TENANT_B_LIST_FAILED');
+    assert.ok(Array.isArray(sessionsA.data) && sessionsA.data.length > 0, 'SESSION_IDOR_TENANT_A_FIXTURE_MISSING');
+    assert.ok(Array.isArray(sessionsB.data) && sessionsB.data.length > 0, 'SESSION_IDOR_TENANT_B_FIXTURE_MISSING');
+    const foreignSessionId = sessionsB.data[0].id;
+    const sessionIdor = await request('/api/v1/sessions/' + encodeURIComponent(foreignSessionId), { method: 'DELETE' }, cookieA);
+    assert.ok(isIsolationDenial(sessionIdor.response.status), 'SESSION_IDOR_CROSS_TENANT_DELETE_ACCEPTED');
+    const sessionsBAfter = await request('/api/v1/sessions', {}, cookieB);
+    assert.ok(sessionsBAfter.data.some(row => row.id === foreignSessionId), 'SESSION_IDOR_FOREIGN_SESSION_WAS_REVOKED');
+    crossTenant.push({ id: 'http-session-idor-delete', status: 'PASS', detail: 'Tenant A cannot revoke Tenant B session; target session remains active.' });
+
+    const membershipBola = await request('/api/v1/memberships/' + encodeURIComponent(userB), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        role: 'admin',
+        organizationId: orgA,
+        tenantId: orgA,
+        userId: userA,
+        isAdmin: true,
+        accessMode: 'admin'
+      })
+    }, cookieA);
+    assert.ok(isIsolationDenial(membershipBola.response.status), 'MEMBERSHIP_BOLA_CROSS_TENANT_UPDATE_ACCEPTED');
+    const verifyMembershipClient = await control.connect();
+    let tenantBRole;
+    try {
+      await bindSignedRlsSessionContext(verifyMembershipClient, { accessMode: 'auth', userId: userB, tenantId: orgB });
+      tenantBRole = (await verifyMembershipClient.query(
+        'SELECT role FROM memberships WHERE user_id=$1 AND organization_id=$2',
+        [userB, orgB]
+      )).rows[0]?.role;
+      await clearSignedRlsSessionContext(verifyMembershipClient);
+    } finally {
+      verifyMembershipClient.release();
+    }
+    assert.equal(tenantBRole, 'owner', 'MEMBERSHIP_BOLA_CHANGED_FOREIGN_ROLE');
+    crossTenant.push({ id: 'http-membership-bola-mass-assignment', status: 'PASS', detail: 'Tenant A cannot change Tenant B membership or role through forged body fields.' });
+
+    const massAssignment = await request('/api/v1/work-orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Matrix mass-assignment probe ' + stamp,
+        organizationId: orgB,
+        tenantId: orgB,
+        createdBy: userB,
+        userId: userB,
+        role: 'owner',
+        isAdmin: true
+      })
+    }, cookieA);
+    assert.equal(massAssignment.response.status, 201, 'MASS_ASSIGNMENT_PROBE_DID_NOT_REACH_CREATE');
+    assert.equal(massAssignment.data.organization_id, orgA, 'MASS_ASSIGNMENT_CHANGED_TENANT');
+    assert.equal(massAssignment.data.created_by, userA, 'MASS_ASSIGNMENT_CHANGED_CREATOR');
+    assert.notEqual(massAssignment.data.organization_id, orgB, 'MASS_ASSIGNMENT_CREATED_FOREIGN_TENANT_ROW');
+    crossTenant.push({ id: 'http-work-order-mass-assignment', status: 'PASS', detail: 'Forged organization/tenant/creator/role/admin fields are ignored; server context determines tenant and creator.' });
+
     // ---- Tenant A fixtures through the HTTP API (documented payload contract) ----
     let x = await request('/api/v1/customers', { method: 'POST', body: JSON.stringify({ name: `Matrix Customer A ${stamp}` }) }, cookieA);
     assert.equal(x.response.status, 201, `matrix customer fixture failed: ${JSON.stringify(x.data)}`);
