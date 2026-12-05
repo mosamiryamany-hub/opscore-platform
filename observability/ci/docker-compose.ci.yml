@@ -1,0 +1,11 @@
+# CI-only override for the observability stack.
+# Adds the image renderer so a dashboard can be rendered to PNG (Section 11 item 189),
+# and pins the admin identity the render script authenticates with.
+
+services:
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_INSTALL_PLUGINS: grafana-image-renderer
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+      GF_LOG_FILTERS: "rendering:debug"
