@@ -110,7 +110,7 @@
       "section": 2,
       "title": "Tenant A/B isolation all paths",
       "status": "PARTIAL",
-      "evidence": "Exact-head Vercel run 47494263162: caller-bound tenant matrix PASS across 346 routes; live RLS/worker tests passed. True cross-tenant fixtures cover work orders, customers and evidence uploads, but all background/file/map/notification paths are not exhaustively proven.",
+      "evidence": "Exact-head Vercel run 47494263162: caller-bound tenant matrix PASS across 346 routes; live RLS/worker tests passed. True cross-tenant fixtures cover work orders, customers and evidence uploads, but all background/file/map/notification paths are not exhaustively proven. Supplemental current-branch-head evidence: PostgreSQL/Self-hosted run 47499104010 completed SUCCESS on exact HEAD 87fa2453f8695a0a294b9a91288f3d0830e5b559; its signed tenant-context artifact reports 67/67 HTTP routes PASS with Tenant A/B session+transaction binding, raw-GUC tamper denial and cross-tenant denial (artifact 15923558343). Authenticated PostGIS browser E2E artifact 15923558775 reports Tenant A/B spatial/browser isolation PASS, forged organization ID 403, viewport debounce/out-of-order handling PASS, and responsive/RTL checks PASS. This strengthens HTTP/GIS evidence but does not cover all background/file/notification/DLQ paths; item remains PARTIAL.",
       "evidenceNote": "346-route live matrix and PostgreSQL 18 RLS/worker evidence passed; formal production certification remains NOT_CERTIFIED and all-path proof is incomplete."
     },
     {
