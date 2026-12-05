@@ -19,7 +19,7 @@ Generated: 2026-12-05. Every row below is re-checkable with the handle in the la
 | 32 | CI logs and artifacts secret scan | OPEN | No artifact download + scan recorded for this commit. |
 | 33 | Workflow permissions + environment protection | **CLOSED** | `docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md` + `backend/test/vercel-deploy-oidc-scope.test.js` (5 assertions incl. negative control) + live environment API state: `production` and `production-backup` both `required_reviewers` (mosamiryamany-hub) + `branch_policy` = `main` only. |
 | 34 | Technical substitute for second principal | PARTIAL | User decided not to add a second human. Active protect-main ruleset has no bypass actors and requires verify, vercel-contract-verify and isolated-postgres acceptance; OIDC is allowlisted. Secret-read denial, fail-closed deploy rejection and audit binding still need proof. |
-| 35 | Admin entrypoint adversarial review | OPEN | Added a source-inventory-driven 43-route member-denial/audit-chain matrix; it is committed but awaits a fresh CI execution. Positive behavior for all admin routes and audit-tamper adversarial coverage remain. |
+| 35 | Admin entrypoint adversarial review | CLOSED | Current-head OpsCore CI run 47511751525: 43/43 inventory routes denied member sessions; 43 structured deny decisions and 43 chained audit events; audit tamper detection 4/4 and owner-positive control pass. |
 
 ## Item 33 — what the evidence proves, and what it does not
 
