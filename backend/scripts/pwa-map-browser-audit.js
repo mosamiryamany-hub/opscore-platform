@@ -124,7 +124,7 @@ const check = (name, ok, details = null) => {
     const degradedResponse = await degraded.goto(baseURL + '/dispatcher-map.html', { waitUntil: 'domcontentloaded' });
     await degraded.waitForTimeout(1500);
     check('map page still responds when the tile origin is unreachable', Boolean(degradedResponse && degradedResponse.ok()), degradedResponse && degradedResponse.status());
-    check('map surface still renders under tile outage', (await degraded.locator('canvas, #map, .maplibregl-map').count()) > 0);
+    check('map surface still renders under tile outage', (await degraded.locator('#dispatcherMap canvas').count()) > 0);
     check('map page keeps its real content under tile outage', (await degraded.locator('body').innerText()).includes('not continuous GPS tracking'));
     check('no uncaught page errors under tile outage', degradedErrors.length === 0, degradedErrors);
     await degraded.close();
