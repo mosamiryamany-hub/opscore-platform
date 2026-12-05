@@ -6,7 +6,7 @@ Generated: 2026-12-05. Every row below is re-checkable with the handle in the la
 | Item | Subject | Status | Handle / why not closed |
 | --- | --- | --- | --- |
 | 13 | Files/GIS/notifications/DLQ/background tenant isolation | PARTIAL | Live Tenant A/B coverage missing for notification fanout and background workers. |
-| 17 | Session-scoped GUC boundary | PARTIAL | Test claimed locally only; the five session-scoped call sites are not classified one-by-one on this branch. |
+| 17 | Session-scoped GUC boundary | PARTIAL | `adapters/postgres.js#acquireTenantClient` now starts a transaction, binds signed context to `pg_backend_pid()` + `pg_current_xact_id()`, and sets all tenant GUCs transaction-locally; release commits, clears legacy session residue, runs `RESET ALL`, verifies no signed/tenant GUC remains, and destroys on cleanup failure. Added static and live pool-reuse assertions. Not CLOSED until PostgreSQL 18 CI executes these tests on the final reconciled head and all remaining session-context paths are verified. |
 | 19 | `pool.query` / `connect` inventory gate | PARTIAL | Current-head fail-closed inventory gate passed; direct pool.query fallbacks in PgDatabase remain and require tenant-boundary review. |
 | 20 | Negative context matrix (PID/TXID/assertion reuse) | CLOSED | Live PostgreSQL 18.7 artifact 15925748355: missing/raw-GUC, expired, forged signature, altered tenant/purpose, wrong PID/TXID/request ID and transaction replay all rejected; cleanup PASS. |
 | 21 | Live pg catalog FORCE RLS count | CLOSED | Run 47512013063 artifact 15929263601: 127/127 tenant-key tables ENABLE+FORCE RLS; 263 policies, 130 restrictive signed boundaries; no missing policy/boundary, raw GUC or unexpected owner. |
