@@ -25,9 +25,10 @@ test('RLS live: Tenant A rows invisible to Tenant B on reused pool connection', 
     return;
   }
 
-  const key = crypto.randomBytes(32).toString('hex');
-  process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = key;
-  process.env.OPSC_TENANT_CONTEXT_KEY_ID = 'rls-live-key';
+  if (!process.env.OPSC_TENANT_CONTEXT_HMAC_KEY || !process.env.OPSC_TENANT_CONTEXT_KEY_ID) {
+    t.skip('Disposable signed-RLS HMAC key must be provisioned by the live PostgreSQL workflow');
+    return;
+  }
 
   const { createPostgresPool, acquireTenantClient, releaseTenantClient } = require('../src/adapters/postgres');
   const adminPool = createPostgresPool({ connectionString: ADMIN_URL, max: 2 });
@@ -117,8 +118,10 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     return;
   }
 
-  process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = crypto.randomBytes(32).toString('hex');
-  process.env.OPSC_TENANT_CONTEXT_KEY_ID = 'legal-hold-rls-live';
+  if (!process.env.OPSC_TENANT_CONTEXT_HMAC_KEY || !process.env.OPSC_TENANT_CONTEXT_KEY_ID) {
+    t.skip('Disposable signed-RLS HMAC key must be provisioned by the live PostgreSQL workflow');
+    return;
+  }
 
   const { createPostgresPool } = require('../src/adapters/postgres');
   const { bindSignedRlsSessionContext, clearSignedRlsSessionContext } = require('../src/signed-tenant-context');
