@@ -81,7 +81,8 @@
         {
           "faceIDPermission": "Allow OpsCore to unlock your account using Face ID."
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ],
     "icon": "./assets/icon.png"
   }

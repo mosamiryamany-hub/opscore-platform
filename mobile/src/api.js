@@ -146,6 +146,7 @@ export const api = {
   },
   appointment: id => request(`/api/v1/appointments/${ encodeURIComponent(id) }`),
   fieldToday: date => request(`/api/v1/field/today${ date ? `?date=${ encodeURIComponent(date) }` : '' }`),
+  mapViewport: ({ west, south, east, north, limit = 1000 }) => request(`/api/v1/map/viewport?${new URLSearchParams({ west: String(west), south: String(south), east: String(east), north: String(north), limit: String(Math.min(Math.max(Number(limit) || 1000, 1), 1000)) })}`),
   onMyWay: id => request(`/api/v1/appointments/${ encodeURIComponent(id) }/on-my-way`, {
     method: 'POST',
     headers: { 'Idempotency-Key': clientEventId() }
