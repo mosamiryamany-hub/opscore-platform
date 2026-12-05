@@ -66,7 +66,7 @@ async function collectorTarget() {
     const active = (body.data && body.data.activeTargets) || [];
     const match = active.find(function (t) { return t.labels && t.labels.job === 'opscore-collector'; });
     if (!match) return null;
-    return { health: match.health, lastError: String(match.lastError || '').slice(0, 200) };
+    return { health: match.health, lastScrapeMs: Date.parse(match.lastScrape || '') || 0, lastError: String(match.lastError || '').slice(0, 200) };
   } catch (error) { return null; }
 }
 
@@ -79,22 +79,30 @@ async function collectorOutage() {
   const delivered = await amAlerts();
   const routed = delivered.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown'; });
   compose(['start', 'collector']);
-  // Prove the container is scrapeable again before waiting on alert resolution. Waiting only on
-  // the alert hid whether the container failed to start or Prometheus simply could not scrape it.
+  // A health value recorded before the outage is not proof of recovery: the target must have been
+  // scraped successfully *after* the restart instant. Waiting only on the alert hid whether the
+  // container failed to start or Prometheus simply could not scrape it.
+  const restartedAt = Date.now();
   try {
     await waitFor(async function () {
       const target = await collectorTarget();
-      return Boolean(target && target.health === 'up');
-    }, 120 * 1000, 'COLLECTOR_SCRAPE_AFTER_RESTART');
+      return Boolean(target && target.health === 'up' && target.lastScrapeMs >= restartedAt);
+    }, 180 * 1000, 'COLLECTOR_SCRAPE_AFTER_RESTART');
   } catch (error) {
     const target = await collectorTarget();
     throw new Error(error.message + ' target=' + JSON.stringify(target) + ' ps=' + composePs() + ' logs=' + collectorLogs());
   }
-  await waitFor(async function () {
-    const alerts = await promAlerts();
-    return !alerts.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown' && alert.state === 'firing'; });
-  }, 6 * 60 * 1000, 'COLLECTOR_RECOVERY');
-  return { alertFired: true, routedToAlertmanager: routed, recovered: true };
+  const recoveryStartedAt = Date.now();
+  try {
+    await waitFor(async function () {
+      const alerts = await promAlerts();
+      return !alerts.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown' && alert.state === 'firing'; });
+    }, 6 * 60 * 1000, 'COLLECTOR_RECOVERY');
+  } catch (error) {
+    const target = await collectorTarget();
+    throw new Error(error.message + ' target=' + JSON.stringify(target) + ' ps=' + composePs() + ' logs=' + collectorLogs());
+  }
+  return { alertFired: true, routedToAlertmanager: routed, recovered: true, recoverySeconds: Math.round((Date.now() - recoveryStartedAt) / 1000) };
 }
 
 const SCENARIOS = {
