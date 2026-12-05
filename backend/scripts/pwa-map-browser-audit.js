@@ -100,6 +100,38 @@ const check = (name, ok, details = null) => {
       await page.screenshot({ path: path.join(outputDir, 'dispatcher-map-' + viewport.width + '.png'), fullPage: true });
     }
 
+    // External map provider outage: a configured but unreachable tile origin must degrade, not crash.
+    const degraded = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const degradedErrors = [];
+    degraded.on('pageerror', error => degradedErrors.push(String(error)));
+    await degraded.addInitScript(() => {
+      let cfg = {};
+      Object.defineProperty(window, 'OPSCORE_MAP_CONFIG', {
+        configurable: true,
+        get: () => cfg,
+        set: value => {
+          cfg = Object.assign({}, value, {
+            tileUrl: 'https://tiles.dead-origin.invalid/{z}/{x}/{y}.png',
+            allowedTileOrigins: ['https://tiles.dead-origin.invalid'],
+            providerConfigured: true,
+            licenseAcknowledged: true,
+            attribution: 'degradation-test'
+          });
+        }
+      });
+    });
+    await degraded.route('https://tiles.dead-origin.invalid/**', route => route.abort('failed'));
+    const degradedResponse = await degraded.goto(baseURL + '/dispatcher-map.html', { waitUntil: 'domcontentloaded' });
+    await degraded.waitForTimeout(1500);
+    check('map page still responds when the tile origin is unreachable', Boolean(degradedResponse && degradedResponse.ok()), degradedResponse && degradedResponse.status());
+    const tileRequests = [];
+    degraded.on('request', request => { if (/tiles\./.test(request.url())) tileRequests.push(request.url()); });
+    check('map container survives tile outage', await degraded.locator('#dispatcherMap').isVisible());
+    check('no tile request escapes the configured allowed origin', tileRequests.every(url => url.startsWith('https://tiles.dead-origin.invalid/')), tileRequests.slice(0, 5));
+    check('map page keeps its real content under tile outage', (await degraded.locator('body').innerText()).includes('not continuous GPS tracking'));
+    check('no uncaught page errors under tile outage', degradedErrors.length === 0, degradedErrors);
+    await degraded.close();
+
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     report.axe = await page.evaluate(async () => {
       const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });

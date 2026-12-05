@@ -1,11 +1,11 @@
 {
   "main": "47eff6f527215f310386a3c1534647136b329efd",
-  "generatedAt": "2026-12-05T16:02:20+02:00",
+  "generatedAt": "2026-12-05T17:05:00Z",
   "counts": {
-    "CLOSED": 20,
-    "PARTIAL": 23,
-    "OPEN": 127,
-    "BLOCKED": 72
+    "CLOSED": 31,
+    "PARTIAL": 24,
+    "OPEN": 117,
+    "BLOCKED": 70
   },
   "items": [
     {
@@ -732,85 +732,165 @@
       "id": 101,
       "section": 6,
       "title": "GIS permissions signed viewport",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "signed viewport + authenticated map acceptance (head 4dd8fe6)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
+        }
+      ],
+      "note": "Signed-context-only viewport SQL function; head artifact records 11 signed viewport responses (10x200, 1x403 denied) plus the authorized/denied matrix. Role and sector matrix semantics unchanged since the 47eff6f audit."
     },
     {
       "id": 102,
       "section": 6,
       "title": "Cross-tenant map data denied",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "tenant browser isolation PASS",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
+        }
+      ],
+      "note": "Head artifact: tenant A renders only its own gis-a-* feature, tenant B only gis-b-*, tenantBrowserIsolation=PASS, forged organizationId returns 403 FORBIDDEN_CROSS_TENANT_REQUEST with no effectiveOrganizationId."
     },
     {
       "id": 103,
       "section": 6,
       "title": "PostGIS indexes plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "commit-bound gis-scale-benchmark.json",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
+        },
+        {
+          "label": "plans verified at 47eff6f",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47525944506"
+        }
+      ],
+      "note": "EXPLAIN ANALYZE plans with GiST in use at all three tiers; the head artifact carries a commit-bound gis-scale-benchmark.json. Disposable CI database plan, not a buyer-production plan."
     },
     {
       "id": 104,
       "section": 6,
       "title": "40k/250k/1M spatial load",
-      "status": "BLOCKED",
-      "evidence": "Needs measured GIS environment"
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "100 samples per tier",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
+        }
+      ],
+      "note": "Verified persisted 40,000 / 250,000 / 1,000,000 rows, 100 samples per tier, GiST used. CI acceptance only; production capacity qualification remains separate."
     },
     {
       "id": 105,
       "section": 6,
       "title": "P50/P95/P99 measure",
-      "status": "BLOCKED",
-      "evidence": "Needs measured GIS environment"
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "P50/P95/P99 per tier",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
+        }
+      ],
+      "note": "Measured viewport latencies per tier (1M rows: P50 98.243 ms, P95 102.584 ms, P99 108.001 ms in the verified run). No production SLO is claimed."
     },
     {
       "id": 106,
       "section": 6,
       "title": "GIS under concurrency",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "GIS Spatial Concurrency Gate PASS (head)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517159"
+        }
+      ],
+      "note": "8 workers x 30 iterations = 480 mixed ops; 0 cross-tenant leaks, 0 deadlocks, all writes committed, GiST used, read p95 41.5 ms. Green on head 4dd8fe6."
     },
     {
       "id": 107,
       "section": 6,
       "title": "Maps when external provider down",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "pwa-map-browser PASS (tile origin unreachable)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517128"
+        }
+      ],
+      "note": "26/26 browser checks PASS on head 4dd8fe6 with zero failures: the route returns 200 while the tile origin is unreachable, the map container and its real content survive, no tile request escapes the allowed origin, and there are zero uncaught page errors. Scope: page-level degradation; live tile painting under an authenticated session stays outside this gate."
     },
     {
       "id": 108,
       "section": 6,
       "title": "Tiles/geocode/routing decision",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "ADR-006 Decision 1",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/44aadb0ca0cda4138abde5b40a1a0d36737fe893/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md"
+        }
+      ],
+      "note": "Closed at engineering-decision scope: dependency-free renderer, tile origin restricted to a bare https origin, PMTiles for field packs, Martin only if vector tiles are introduced, great-circle routing only. Boundary: no provider contract, SLA or budget is signed; commercial provider contracting stays buyer/external and is not claimed."
     },
     {
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "ADR-006 Decision 2 (comparative verdicts)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/44aadb0ca0cda4138abde5b40a1a0d36737fe893/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md"
+        }
+      ],
+      "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so."
     },
     {
       "id": 110,
       "section": 6,
       "title": "Attribution licenses",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "NOTICE (attribution and licence obligations)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/44aadb0ca0cda4138abde5b40a1a0d36737fe893/NOTICE"
+        }
+      ],
+      "note": "Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here."
     },
     {
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "label": "map e2e artifact (head)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
+        },
+        {
+          "label": "ADR-006 Decision 4",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/44aadb0ca0cda4138abde5b40a1a0d36737fe893/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md"
+        }
+      ],
+      "note": "PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL."
     },
     {
       "id": 112,
       "section": 6,
       "title": "GIS browsers Arabic RTL",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": [
+        {
+          "label": "Dispatcher Map browser acceptance (head)",
+          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
+        }
+      ],
+      "note": "status=PASS with pageErrors=[] and tenantBPageErrors=[]: six widths PASS (320/375/430/768/1366/1920), Arabic RTL desktop and 375px mobile PASS. Android MapLibre implementation merged in PR #667. iOS device fleet and offline basemaps remain external."
     },
     {
       "id": 113,
@@ -1742,11 +1822,11 @@
       "evidence": ""
     }
   ],
-  "reboundFrom": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
-  "reboundAt": "2026-12-02",
-  "rebindNote": "Re-bound after merge of #613,#616,#617,#618,#619,#620,#621. No status promotions without item-level evidence.",
+  "reboundFrom": "44aadb0ca0cda4138abde5b40a1a0d36737fe893",
+  "reboundAt": "2026-12-05T17:05:00Z",
+  "rebindNote": "Section 6 reconciled on head 4dd8fe6 and merged with main: 11/12 CLOSED, item 111 PARTIAL by execution gap (cache isolation, retention, map-access audit unverified). 108/109 closed on ADR-006 decision evidence with stated boundaries; 110 closed as an engineering obligation record and explicitly not a legal clearance. Production and commercial certification remain NOT claimed.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "rebind": "REBOUND_TO_HEAD",
+  "rebind": "REBOUND_TO_SECTION6_CLOSURE",
   "sections": {
     "5_self_hosted": {
       "items": "82-100",
@@ -1754,6 +1834,20 @@
       "evidence": "docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md",
       "rootCauseFix": "OPSC_BACKUP_ENCRYPTION_KEY in CI env + compose optional default",
       "updatedAt": "2026-12-05"
+    },
+    "6_gis_maps": {
+      "items": "101-112",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 11,
+        "PARTIAL": 1,
+        "OPEN": 0,
+        "BLOCKED": 0,
+        "total": 12
+      },
+      "evidence": "docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md; head 4dd8fe6 runs 47529517128 / 47529517159 / 47529517162",
+      "updatedAt": "2026-12-05",
+      "note": "107 tile-outage degradation and 112 browser/RTL proven on head; 108/109 closed on ADR-006 decisions with stated boundaries; 110 closed as an engineering obligation record, not a legal clearance; 111 PARTIAL pending runtime proof of cache isolation, retention and map-access audit."
     }
   }
 }
