@@ -1,4 +1,4 @@
--- 081_revoke_public_execute_on_app_functions.sql
+-- 082_revoke_public_execute_on_app_functions.sql
 -- Section 2 / item 26.
 -- Scope is deliberately limited to functions owned by the migration owner in
 -- application schemas. Extension-owned PostGIS/pgcrypto functions are not
@@ -10,7 +10,7 @@ DECLARE
   fn record;
 BEGIN
   IF current_user NOT IN ('neondb_owner', 'postgres') THEN
-    RAISE EXCEPTION 'MIGRATION_081_UNAUTHORIZED_ROLE:%', current_user;
+    RAISE EXCEPTION 'MIGRATION_082_UNAUTHORIZED_ROLE:%', current_user;
   END IF;
 
   -- Prevent future application-owned functions from inheriting PUBLIC EXECUTE.

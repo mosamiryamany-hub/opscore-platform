@@ -109,9 +109,9 @@ test('canonical 000 checksum drift remains blocked without the explicit verifier
  assert.equal(unknown.blockers[0].code,'MIGRATION_CHECKSUM_MISMATCH');
 });
 
-test('082 removes backend-session signed RLS scope and requires the active transaction id',()=>{
+test('083 removes backend-session signed RLS scope and requires the active transaction id',()=>{
  const dir=path.join(__dirname,'..','sql','postgres');
- const migration=fs.readFileSync(path.join(dir,'082_transaction_only_signed_rls_context.sql'),'utf8');
+ const migration=fs.readFileSync(path.join(dir,'083_transaction_only_signed_rls_context.sql'),'utf8');
  assert.match(migration,/CREATE OR REPLACE FUNCTION opscore_security\.verified_rls_context\(\)/);
  assert.match(migration,/expected_scope := 'transaction'/);
  assert.match(migration,/transaction_id_claim IS NULL/);

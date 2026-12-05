@@ -9,7 +9,7 @@ const backendRoot = path.resolve(__dirname, '..');
 const migrationDir = path.join(backendRoot, 'sql', 'postgres');
 const migrationRunner = path.join(backendRoot, 'scripts', 'apply-postgres-migrations.js');
 const priorTip = '079_forward_repair_security_definer_closure.sql';
-const currentTip = '082_transaction_only_signed_rls_context.sql';
+const currentTip = '083_transaction_only_signed_rls_context.sql';
 const database = 'opscore_upgrade_acceptance';
 
 function target() {
@@ -65,8 +65,10 @@ async function main() {
   const url = target();
   const files = [
     '080_sync_events_technician_trail.sql',
-    '081_revoke_public_execute_on_app_functions.sql',
-    '082_transaction_only_signed_rls_context.sql'
+    '081_attachment_legal_holds.sql',
+    '081a_attachment_legal_holds_signed_rls.sql',
+    '082_revoke_public_execute_on_app_functions.sql',
+    '083_transaction_only_signed_rls_context.sql'
   ];
   const holdDir = path.join(backendRoot, 'sql', '.opscore-upgrade-hold-' + process.pid);
   if (fs.existsSync(holdDir)) throw new Error('UPGRADE_ACCEPTANCE_HOLD_DIRECTORY_EXISTS');
@@ -103,9 +105,9 @@ async function main() {
     fs.rmSync(holdDir, { recursive: true, force: true });
   }
 
-  runMigrationPhase('upgrade-079-to-081', url);
+  runMigrationPhase('upgrade-079-to-083', url);
   const upgraded = await readLedger(url);
-  if (Number(upgraded.count) !== 81 || upgraded.tip !== currentTip) {
+  if (Number(upgraded.count) !== 83 || upgraded.tip !== currentTip) {
     throw new Error('UPGRADE_ACCEPTANCE_CURRENT_STATE_INVALID:' + JSON.stringify(upgraded));
   }
   const verify = new Client({ connectionString: url, ssl: false });
@@ -128,7 +130,7 @@ async function main() {
     status: 'PASS',
     database,
     priorRelease: { migrationTip: priorTip, migrationRows: 78 },
-    upgradedRelease: { migrationTip: currentTip, migrationRows: 81 },
+    upgradedRelease: { migrationTip: currentTip, migrationRows: 83 },
     appliedUpgradeMigrations: files,
     preservedPriorReleaseData: { table: 'organizations', id: preserved.id, name: preserved.name },
     productionTouched: false,

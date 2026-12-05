@@ -1,4 +1,4 @@
--- 082: Remove backend-session signed tenant scope; only transaction-bound assertions authorize RLS.
+-- 083: Remove backend-session signed tenant scope; only transaction-bound assertions authorize RLS.
 BEGIN;
 
 DO $preflight$
