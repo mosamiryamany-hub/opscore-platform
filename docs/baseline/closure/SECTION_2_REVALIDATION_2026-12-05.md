@@ -263,3 +263,17 @@ On the preceding head `9ba774377e50995591ca70d395f1c7f6cdabe1ea`, OpsCore CI run
 - Preview Neon and production PITR jobs were SKIPPED; no preview or production credential/restore evidence is inferred.
 
 Because commit `e78373e` changed the scanner after that run, all these results are historical evidence only and must not be attributed to `e78373e`. A new current-head run is required. Ledger counts remain Section 2: 16 CLOSED / 7 PARTIAL / 0 OPEN / 0 BLOCKED; global: 28 CLOSED / 14 PARTIAL / 133 OPEN / 67 BLOCKED. No status was promoted by this note.
+
+
+## Item 17 implementation update — transaction-bound adapter context
+
+The adapter's legacy backend-session assertion was replaced on the security branch with an explicit transaction boundary:
+- acquireTenantClient now issues BEGIN, reads pg_backend_pid() and pg_current_xact_id(), and signs the assertion against both identities.
+- Signed payload, signature, request ID, tenant, organization, user and access-mode GUCs are set with transaction-local scope (set_config(..., true)).
+- releaseTenantClient ends the transaction, clears any legacy session-scoped residue, runs RESET ALL, checks tenant and signed-context GUCs are absent, and destroys the connection if cleanup cannot be proven.
+- The pool-reuse regression now decodes the assertion claims and requires binding_scope=transaction, a numeric transaction ID and a valid backend PID.
+- The Stage 2 source contract now requires transaction identity, transaction-local GUCs, COMMIT, RESET ALL, residual checks and destroy-on-failure.
+
+Commits: adapter transaction-bound migration 45b72425fad3e56a99116f8f3393559131326b76; live pool assertion 7f77e199ef989505cc845eb19b3dbb1af3751945; legacy residue cleanup 2c13ff9ca4e06ae6070aa535e320217dea3e41ef; static contract 551ebf4ffcd1b5aa0efce82f665c80458c1ebb7e; status documentation 86350cd26396a2ca8421029082dbed953571ea6b.
+
+**Disposition remains PARTIAL.** No local or remote PostgreSQL test execution has been observed for these new commits. Workflow-run lookup for the preceding head returned no associated runs; that is not a pass. The new code must pass the live PostgreSQL 18 pool-reuse, rollback, crash-after-bind and Section 2 source gates on the exact final head. This update does not certify all possible external consumers or close item 17.
