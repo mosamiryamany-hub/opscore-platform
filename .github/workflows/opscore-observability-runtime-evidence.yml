@@ -161,12 +161,10 @@ jobs:
 
       - name: Run the collector outage scenario
         env:
-          OPSC_OBSERVABILITY_COMPOSE: observability/docker-compose.observability.yml,observability/ci/docker-compose.ci.yml
-          OPSC_EVIDENCE_DIR: observability/evidence
-        env:
           OPSC_PROMETHEUS_URL: http://127.0.0.1:9090
           OPSC_ALERTMANAGER_URL: http://127.0.0.1:9093
           OPSC_OBSERVABILITY_COMPOSE: observability/docker-compose.observability.yml,observability/ci/docker-compose.ci.yml
+          OPSC_EVIDENCE_DIR: observability/evidence
         run: |
           set -euo pipefail
           mkdir -p observability/evidence
