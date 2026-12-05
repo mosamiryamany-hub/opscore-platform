@@ -979,6 +979,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // Exercise the hard 1000-feature viewport page bound with 1005 persisted
       // PostGIS fixtures. Inserts use the signed tenant context and the test cleanup
       // ledger records every returned ID; no static or mocked geometry is involved.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
       const capFeatureIds = Array.from({ length: 1005 }, (_, index) => 'gis-cap-' + stamp + '-' + (index + 1));
       const capFixtures = await fixture.query(
@@ -1002,6 +1003,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // deterministic IDs avoid RETURNING and preserve that privilege boundary.
       created.spatialFeatureIds.push(...capFeatureIds);
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
       assert.equal(capFixtures.rowCount, 1005);
       const cappedViewport = await request(
         '/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=1000',
@@ -1043,6 +1045,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         // connection for every chunk; never extend the production assertion TTL.
         for (let chunkOffset = 0; chunkOffset < stage.add; chunkOffset += scaleChunkSize) {
           const chunkRows = Math.min(scaleChunkSize, stage.add - chunkOffset);
+          await fixture.query('BEGIN');
           await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
           try {
             const inserted = await fixture.query(
@@ -1067,9 +1070,12 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             );
             assert.equal(inserted.rowCount, chunkRows, 'each signed-context GIS insert chunk must be complete');
             insertedThisStage += inserted.rowCount;
-          } finally {
-            await clearSignedRlsSessionContext(fixture);
+          } catch (error) {
+            await fixture.query('ROLLBACK').catch(() => {});
+            throw error;
           }
+          await clearSignedRlsSessionContext(fixture);
+          await fixture.query('COMMIT');
         }
         assert.equal(insertedThisStage, stage.add);
         insertedScaleRows += insertedThisStage;
@@ -1104,6 +1110,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         }
         latenciesMs.sort((a, b) => a - b);
         const percentile = p => latenciesMs[Math.ceil(p * latenciesMs.length) - 1];
+        await fixture.query('BEGIN');
         await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'backoffice' });
         let explain;
         try {
@@ -1112,6 +1119,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           );
         } finally {
           await clearSignedRlsSessionContext(fixture);
+          await fixture.query('COMMIT');
         }
         const plan = explain.rows[0]['QUERY PLAN'][0];
         // Reproduce the function body's indexed predicate under the actual
