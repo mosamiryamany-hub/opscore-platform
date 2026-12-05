@@ -41,9 +41,9 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
   // Store.js / server may use different patterns - flag truly unexpected
   const trulyUnknown = unknown.filter((f) => !f.includes('test') && !f.includes('scripts'));
   assert.deepEqual(
-    trulyUnknown.filter((f) => !ALLOWED_NAKED_POOL.has(f)),
-    trulyUnknown.filter((f) => !ALLOWED_NAKED_POOL.has(f)),
-    'classify all pool sites'
+    trulyUnknown,
+    [],
+    'UNCLASSIFIED_POOL_QUERY_OR_CONNECT_CALLSITE: ' + trulyUnknown.join(', ')
   );
   // Explicit gate: knowledge tenant path must not allow principal-less DML
   const knowledge = fs.readFileSync(path.join(SRC, 'postgres-knowledge.js'), 'utf8');
