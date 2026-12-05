@@ -4,6 +4,20 @@
 # Required env file: backend/.env.self-hosted (never commit secrets).
 # Quickstart: docs/self-hosted/RUNTIME_COMPOSE.md
 
+x-opscore-logging: &opscore-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-opscore-app-resources: &opscore-app-resources
+  limits:
+    cpus: "2.0"
+    memory: 1536M
+  reservations:
+    cpus: "0.25"
+    memory: 256M
+
 services:
   db:
     build:
@@ -12,6 +26,7 @@ services:
     image: opscore-postgres:18-postgis-vector
     command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/var/lib/postgresql/server.crt", "-c", "ssl_key_file=/var/lib/postgresql/server.key"]
     restart: unless-stopped
+    logging: *opscore-logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-opscore}
       POSTGRES_USER: postgres
@@ -159,7 +174,7 @@ services:
       NODE_ENV: production
       OPSC_FILES_VOLUME_ROOT: /var/lib/opscore/files
       OPSC_REPOSITORY_PATH: /var/lib/opscore/files/.opscore/active
-      OPSC_BACKUP_ENCRYPTION_KEY: ${OPSC_BACKUP_ENCRYPTION_KEY:?set OPSC_BACKUP_ENCRYPTION_KEY}
+      OPSC_BACKUP_ENCRYPTION_KEY: ${OPSC_BACKUP_ENCRYPTION_KEY:-}
       OPSC_BACKUP_MAX_TOTAL_BYTES: ${OPSC_BACKUP_MAX_TOTAL_BYTES:-53687091200}
       OPSC_BACKUP_TMP_DIR: ${OPSC_BACKUP_TMP_DIR:-}
       OPSC_OFFHOST_BACKUP_REQUIRED: ${OPSC_OFFHOST_BACKUP_REQUIRED:-false}
