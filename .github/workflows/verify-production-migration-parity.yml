@@ -38,7 +38,7 @@ jobs:
           OPSC_OWNER_DATABASE_URL: ${{ secrets.DATABASE_URL }}
           RUN_ID: ${{ github.run_id }}
           HEAD_SHA: ${{ github.sha }}
-        run: node ../scripts/verify-production-migration-parity.js
+        run: node scripts/verify-production-migration-parity.js
       - name: Commit evidence
         run: |
           set -euo pipefail

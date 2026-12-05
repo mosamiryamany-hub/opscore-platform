@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Client } = require('pg');
 
-const migrationsDir = path.join(__dirname, '..', 'backend', 'sql', 'postgres');
+const migrationsDir = path.join(__dirname, '..', 'sql', 'postgres');
 const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
 
 (async () => {
@@ -17,7 +17,7 @@ const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).so
   await client.connect();
   const rows = async (sql) => (await client.query(sql)).rows;
 
-  const identity = (await rows("select current_database() as db, current_user as role_name, inet_server_addr()::text as addr, version() as version"))[0];
+  const identity = (await rows('select current_database() as db, current_user as role_name, inet_server_addr()::text as addr, version() as version'))[0];
   const ledger = (await rows('select filename from public.schema_migrations order by filename')).map((r) => r.filename);
   const extensions = await rows("select extname, extversion from pg_extension where extname in ('postgis','vector','pgcrypto','postgis_raster','pg_trgm') order by extname");
   const publicTables = (await rows("select count(*)::int as n from information_schema.tables where table_schema = 'public'"))[0].n;
@@ -52,7 +52,7 @@ const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).so
   };
 
   console.log(JSON.stringify(evidence, null, 2));
-  const out = path.join(__dirname, '..', 'docs', 'baseline', 'closure', 'PRODUCTION_MIGRATION_PARITY_' + evidence.measuredAt.slice(0, 10) + '.json');
+  const out = path.join(__dirname, '..', '..', 'docs', 'baseline', 'closure', 'PRODUCTION_MIGRATION_PARITY_' + evidence.measuredAt.slice(0, 10) + '.json');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(evidence, null, 2) + '\n');
   await client.end();
