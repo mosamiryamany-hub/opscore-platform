@@ -202,7 +202,8 @@ test('non-admin browser sessions are denied admin routes and the denial is chain
       WHERE action='api_scope:admin' AND resource_type='api' AND resource_id='admin'
       ORDER BY created_at DESC LIMIT 1
     `).get();
-    assert.deepEqual(decision, { decision: 'deny', reason_code: 'SESSION_ROLE_FORBIDDEN' });
+    assert.equal(decision?.decision, 'deny');
+    assert.equal(decision?.reason_code, 'SESSION_ROLE_FORBIDDEN');
     const audit = inspect.prepare(`
       SELECT event_hash, metadata_json FROM audit_log
       WHERE action='authorization_decision'
