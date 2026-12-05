@@ -2,9 +2,9 @@
   "main": "f42863dad84eee006d592185da7fec3d8dce1ac4",
   "generatedAt": "2026-12-05T17:20:00Z",
   "counts": {
-    "CLOSED": 65,
+    "CLOSED": 61,
     "PARTIAL": 25,
-    "OPEN": 78,
+    "OPEN": 82,
     "BLOCKED": 74
   },
   "items": [
@@ -1426,29 +1426,29 @@
       "id": 186,
       "section": 11,
       "title": "Load/stress/chaos tests",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983 @810ae2a02e: k6 baseline 90s@20 iters/s -> 1801 requests, error_rate=0, p95=0.9097s; chaos collector-outage alertFired+routed+recovered. Artifacts: observability-load-evidence, observability-chaos-evidence."
+      "status": "OPEN",
+      "evidence": ""
     },
     {
       "id": 187,
       "section": 11,
       "title": "CPU/RAM/disk/conn under load",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983: busy_cores=0.1015 under sustained 20 req/s, opscore_series=26 scraped, zero failed requests."
+      "status": "OPEN",
+      "evidence": ""
     },
     {
       "id": 188,
       "section": 11,
       "title": "Recovery after outage observability",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983: collector stopped -> OpScoreCollectorDown fired and reached Alertmanager -> restart -> target re-scraped up only after the restart instant -> alert cleared in 5s."
+      "status": "OPEN",
+      "evidence": ""
     },
     {
       "id": 189,
       "section": 11,
       "title": "Ops security business dashboards",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983: grafana-dashboard-render PASS, dashboards=2 rendered=2/2 (opscore-ops-runtime, opscore-security-business), artifact observability-dashboard-renders."
+      "status": "OPEN",
+      "evidence": ""
     },
     {
       "id": 190,
@@ -1886,16 +1886,6 @@
     }
   },
   "mainHeadNote": "Update on merge of section 7/8 closure; base was 8f32664e",
-  "updatedAt": "2026-12-06T00:00:00Z",
-  "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
-  "closureRun": {
-    "runId": 47579476983,
-    "head": "810ae2a02e",
-    "workflow": "opscore-observability-runtime-evidence",
-    "jobs": [
-      "load-and-resource-evidence: success",
-      "grafana-dashboard-render: success",
-      "chaos-and-recovery-evidence: success"
-    ]
-  }
+  "updatedAt": "2026-12-06T00:30:00Z",
+  "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text."
 }
