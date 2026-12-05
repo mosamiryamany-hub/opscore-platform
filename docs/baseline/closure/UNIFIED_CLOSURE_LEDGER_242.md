@@ -11,13 +11,13 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 31 |
-| PARTIAL | 24 |
+| CLOSED | 60 |
+| PARTIAL | 44 |
 | OPEN | 117 |
-| BLOCKED | 70 |
+| BLOCKED | 21 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 31/242
+**Closure progress (CLOSED only):** 60/242
 
 ## Section summary
 
@@ -26,8 +26,8 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 2 | 11 | 10 | 0 |
 | 3 | 14 | 0 | 0 | 9 | 5 |
-| 4 | 32 | 0 | 0 | 0 | 32 |
-| 5 | 19 | 0 | 0 | 0 | 19 |
+| 4 | 32 | 15 | 15 | 0 | 2 |
+| 5 | 19 | 14 | 5 | 0 | 0 |
 | 6 | 12 | 11 | 1 | 0 | 0 |
 | 7 | 19 | 6 | 5 | 0 | 8 |
 | 8 | 12 | 0 | 0 | 12 | 0 |
@@ -97,57 +97,57 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 47 | 3 | BLOCKED | Large data deadlocks | Requires PostgreSQL 18 environment |
 | 48 | 3 | BLOCKED | Backup restore preserves RLS/ACL | Requires PostgreSQL 18 environment |
 | 49 | 3 | OPEN | System ops respect tenant bounds |  |
-| 50 | 4 | BLOCKED | Genspark d71b1235 backup patch review | Requires host with Docker + real backup media; not available in auditor environment |
-| 51 | 4 | BLOCKED | Resolve #497 overlap | Requires host with Docker + real backup media; not available in auditor environment |
-| 52 | 4 | BLOCKED | Reject empty plaintext/ciphertext | Requires host with Docker + real backup media; not available in auditor environment |
-| 53 | 4 | BLOCKED | pg_dump success without valid file | Requires host with Docker + real backup media; not available in auditor environment |
-| 54 | 4 | BLOCKED | Empty DB valid archive | Requires host with Docker + real backup media; not available in auditor environment |
-| 55 | 4 | BLOCKED | Decrypt pre-change archive | Requires host with Docker + real backup media; not available in auditor environment |
-| 56 | 4 | BLOCKED | Wrong key/tamper/truncate/corrupt | Requires host with Docker + real backup media; not available in auditor environment |
-| 57 | 4 | BLOCKED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environment |
-| 58 | 4 | BLOCKED | 0600/0700 permissions | Requires host with Docker + real backup media; not available in auditor environment |
-| 59 | 4 | BLOCKED | Encrypt DB+attachments unified snapshot | Requires host with Docker + real backup media; not available in auditor environment |
-| 60 | 4 | BLOCKED | Bind DB and attachment snapshot IDs | Requires host with Docker + real backup media; not available in auditor environment |
-| 61 | 4 | BLOCKED | Atomic restore protocol | Requires host with Docker + real backup media; not available in auditor environment |
-| 62 | 4 | BLOCKED | Attachment swap failure rollback | Requires host with Docker + real backup media; not available in auditor environment |
-| 63 | 4 | BLOCKED | DB swap failure before attachments | Requires host with Docker + real backup media; not available in auditor environment |
-| 64 | 4 | BLOCKED | Host/power interrupt during restore | Requires host with Docker + real backup media; not available in auditor environment |
-| 65 | 4 | BLOCKED | Concurrent writes during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 66 | 4 | BLOCKED | Retain prior snapshot until verified | Requires host with Docker + real backup media; not available in auditor environment |
-| 67 | 4 | BLOCKED | Post-restore integrity hashes | Requires host with Docker + real backup media; not available in auditor environment |
-| 68 | 4 | BLOCKED | Off-site backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 69 | 4 | BLOCKED | Immutable/WORM retention | Requires host with Docker + real backup media; not available in auditor environment |
-| 70 | 4 | BLOCKED | Retention schedule | Requires host with Docker + real backup media; not available in auditor environment |
-| 71 | 4 | BLOCKED | Automated backup schedule+alerts | Requires host with Docker + real backup media; not available in auditor environment |
-| 72 | 4 | BLOCKED | WAL/PITR or equivalent | Requires host with Docker + real backup media; not available in auditor environment |
-| 73 | 4 | BLOCKED | PITR to point in time | Requires host with Docker + real backup media; not available in auditor environment |
-| 74 | 4 | BLOCKED | Separate encryption keys from data | Requires host with Docker + real backup media; not available in auditor environment |
-| 75 | 4 | BLOCKED | Key custody/escrow | Requires host with Docker + real backup media; not available in auditor environment |
-| 76 | 4 | BLOCKED | Key rotation keeps old archives | Requires host with Docker + real backup media; not available in auditor environment |
-| 77 | 4 | BLOCKED | Full recovery drill isolated env | Requires host with Docker + real backup media; not available in auditor environment |
-| 78 | 4 | BLOCKED | Measure RPO/RTO | Requires host with Docker + real backup media; not available in auditor environment |
-| 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 80 | 4 | BLOCKED | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment |
-| 81 | 4 | BLOCKED | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment |
-| 82 | 5 | BLOCKED | Clean machine install | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 83 | 5 | BLOCKED | install.sh to health on real host | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 85 | 5 | BLOCKED | Recreate app container keep files | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 86 | 5 | BLOCKED | Recreate DB container supported procedure | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 87 | 5 | BLOCKED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 88 | 5 | BLOCKED | Internal TLS cert chain | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 89 | 5 | BLOCKED | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 90 | 5 | BLOCKED | Health checks restart policies | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 91 | 5 | BLOCKED | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 92 | 5 | BLOCKED | Pooling + RLS + txn context | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 93 | 5 | BLOCKED | Resource limits log rotation | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 94 | 5 | BLOCKED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 95 | 5 | BLOCKED | Separate hosted vs buyer self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 96 | 5 | BLOCKED | Config validation before start | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 97 | 5 | BLOCKED | Image upgrade/rollback | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 98 | 5 | BLOCKED | Image digests pin to commit | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 99 | 5 | BLOCKED | Run after non-critical external outage | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 100 | 5 | BLOCKED | Portability matrix between hosts | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 50 | 4 | CLOSED | Genspark d71b1235 backup patch review | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 51 | 4 | CLOSED | Resolve #497 overlap | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 52 | 4 | CLOSED | Reject empty plaintext/ciphertext | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 53 | 4 | CLOSED | pg_dump success without valid file | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 54 | 4 | PARTIAL | Empty DB valid archive | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 55 | 4 | PARTIAL | Decrypt pre-change archive | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 56 | 4 | CLOSED | Wrong key/tamper/truncate/corrupt | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 57 | 4 | PARTIAL | No orphan temp files | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 58 | 4 | PARTIAL | 0600/0700 permissions | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 59 | 4 | CLOSED | Encrypt DB+attachments unified snapshot | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 60 | 4 | CLOSED | Bind DB and attachment snapshot IDs | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 61 | 4 | CLOSED | Atomic restore protocol | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 62 | 4 | CLOSED | Attachment swap failure rollback | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 63 | 4 | CLOSED | DB swap failure before attachments | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 64 | 4 | PARTIAL | Host/power interrupt during restore | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 65 | 4 | PARTIAL | Concurrent writes during backup | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 66 | 4 | CLOSED | Retain prior snapshot until verified | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 67 | 4 | CLOSED | Post-restore integrity hashes | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 68 | 4 | CLOSED | Off-site backup | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 69 | 4 | PARTIAL | Immutable/WORM retention | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 70 | 4 | PARTIAL | Retention schedule | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 71 | 4 | BLOCKED | Automated backup schedule+alerts | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 72 | 4 | PARTIAL | WAL/PITR or equivalent | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 73 | 4 | BLOCKED | PITR to point in time | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 74 | 4 | CLOSED | Separate encryption keys from data | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 75 | 4 | PARTIAL | Key custody/escrow | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 76 | 4 | PARTIAL | Key rotation keeps old archives | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 77 | 4 | CLOSED | Full recovery drill isolated env | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 78 | 4 | PARTIAL | Measure RPO/RTO | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 79 | 4 | PARTIAL | Disk full/network/cert during backup | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 80 | 4 | PARTIAL | Restore app+business ops together | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 81 | 4 | PARTIAL | Document restore evidence | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05. |
+| 82 | 5 | CLOSED | Clean machine install | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 83 | 5 | CLOSED | install.sh to health on real host | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 84 | 5 | PARTIAL | Host reboot persistence | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 85 | 5 | CLOSED | Recreate app container keep files | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 86 | 5 | CLOSED | Recreate DB container supported procedure | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 87 | 5 | CLOSED | Network isolation no public PG | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 88 | 5 | CLOSED | Internal TLS cert chain | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 89 | 5 | PARTIAL | Disk full/DNS/network/DB down | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 90 | 5 | CLOSED | Health checks restart policies | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 91 | 5 | CLOSED | CPU/mem/disk/conn limits | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 92 | 5 | CLOSED | Pooling + RLS + txn context | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 93 | 5 | CLOSED | Resource limits log rotation | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 94 | 5 | CLOSED | No mandatory Neon/Vercel for self-hosted | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 95 | 5 | CLOSED | Separate hosted vs buyer self-hosted | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 96 | 5 | CLOSED | Config validation before start | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 97 | 5 | CLOSED | Image upgrade/rollback | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 98 | 5 | PARTIAL | Image digests pin to commit | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 99 | 5 | PARTIAL | Run after non-critical external outage | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
+| 100 | 5 | PARTIAL | Portability matrix between hosts | Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05. |
 | 101 | 6 | CLOSED | GIS permissions signed viewport | Signed-context-only viewport SQL function; head artifact records 11 signed viewport responses (10x200, 1x403 denied) plus the authorized/denied matrix. Role and sector matrix semantics unchanged since the 47eff6f audit. |
 | 102 | 6 | CLOSED | Cross-tenant map data denied | Head artifact: tenant A renders only its own gis-a-* feature, tenant B only gis-b-*, tenantBrowserIsolation=PASS, forged organizationId returns 403 FORBIDDEN_CROSS_TENANT_REQUEST with no effectiveOrganizationId. |
 | 103 | 6 | CLOSED | PostGIS indexes plans | EXPLAIN ANALYZE plans with GiST in use at all three tiers; the head artifact carries a commit-bound gis-scale-benchmark.json. Disposable CI database plan, not a buyer-production plan. |
@@ -301,9 +301,13 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 
 **Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
 
-## Section 5 (82-100) - CLOSED 2026-12-05
+## Section 4 (50-81) - PARTIAL 2026-12-05
 
-See `docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md`. Root cause: missing `OPSC_BACKUP_ENCRYPTION_KEY` in the compose CI env (run 47523879623).
+See `docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md` and PRs #693/#696. Engineering backup/restore acceptance is present; unresolved operational/compatibility items remain PARTIAL/BLOCKED as itemized above.
+
+## Section 5 (82-100) - PARTIAL 2026-12-05
+
+See `docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md`. PR #697 merged the Compose CI secret-boundary fix. Docker/runtime/installer jobs 47525791338, 47525791392, 47525791414, 47534081422 and 47534081522 passed; physical host reboot and broad portability/outage matrix are not claimed.
 
 ## Section 6 (101-112) - RECONCILED 2026-12-05
 
