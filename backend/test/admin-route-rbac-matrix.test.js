@@ -66,6 +66,7 @@ test('every source-inventoried admin route denies member sessions and chains eac
       SQLITE_PATH: dbPath,
       DATABASE_ENGINE: 'sqlite',
       NODE_ENV: 'development',
+      OPSCORE_ENABLE_DEMO_RUNTIME: 'true',
       OPSC_WEBHOOK_ENCRYPTION_KEY: 'c'.repeat(32)
     },
     stdio: 'ignore'
