@@ -38,10 +38,10 @@ CREATE POLICY opscore_tenant_boundary_guard
 DO $grants$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_runtime') THEN
-    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.attachment_legal_holds TO opscore_runtime;
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.attachment_legal_holds TO opscore_runtime';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'opscore_app') THEN
-    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.attachment_legal_holds TO opscore_app;
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.attachment_legal_holds TO opscore_app';
   END IF;
 END
 $grants$;
