@@ -1,6 +1,6 @@
 {
   "main": "0257d6851534dfa694b8987ac4bf4d1aca4a54ff",
-  "generatedAt": "2026-12-05T19:20:23.291Z",
+  "generatedAt": "2026-12-05T19:20:52.430Z",
   "counts": {
     "CLOSED": 100,
     "PARTIAL": 62,
@@ -13,8 +13,8 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Compared all 219 enumerated branch refs against main bc57deb62a743989ab8f1ed50d9af3019338ef53. Branch-only commits remain excluded. The tags portion of this criterion is not yet independently inventoried, so the item is not fully CLOSED.",
-      "evidenceNote": "219 branch refs enumerated and compared; tag inventory still outstanding."
+      "evidence": "Current inventory contains 221 branch refs, 217 unique head SHAs and four duplicate-head groups. The prior 219 refs were compared against parent main bc57deb62a743989ab8f1ed50d9af3019338ef53; the two additional closure branches were separately compared to current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff (#706: 11 ahead/1 behind; #707: 12 ahead/1 behind). A complete re-comparison of all 221 refs against the new main tip and an independent tag inventory remain outstanding; branch-only work is not credited to main.",
+      "evidenceNote": "Current branch inventory 221 refs / 217 unique heads / 4 duplicate groups. Previous 219-ref comparison used parent main bc57; new #706/#707 branches individually compared to main 0257. Full current-tip re-comparison and tags still outstanding."
     },
     {
       "id": 2,
@@ -93,8 +93,8 @@
       "section": 1,
       "title": "Update evidence matrix for current main",
       "status": "PARTIAL",
-      "evidence": "The corrected ledger is being rebound against main bc57deb62a743989ab8f1ed50d9af3019338ef53 on a review branch; it is not yet merged into main.",
-      "evidenceNote": "Candidate branch docs/unified-242-rebind-bc57deb-20261205; do not claim main ledger updated until merge."
+      "evidence": "The canonical 242-item ledger has been rebuilt on a fresh branch from current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. JSON and Markdown contain 242 rows with matching totals (100 CLOSED / 62 PARTIAL / 77 OPEN / 3 BLOCKED); PR review and merge are still pending, so main's old ledger has not yet been replaced.",
+      "evidenceNote": "Candidate branch docs/unified-242-rebind-0257d685-20261205; do not claim main ledger updated until the new PR is accepted and merged."
     },
     {
       "id": 12,
