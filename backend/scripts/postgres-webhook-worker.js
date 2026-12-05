@@ -6,6 +6,7 @@ const { createPostgresPool } = require('../src/adapters/postgres');
 const { createSignedRlsSessionContext } = require('../src/signed-tenant-context');
 const { webhookIdempotencyKey } = require('../src/webhook-idempotency');
 const { decryptSecret, hmacSha256, validateWebhookUrl, resolvePublicWebhookHost, httpsPostPinned } = require('../src/security');
+const { recordHeartbeat } = require('./ops-state');
 
 const ORG = String(process.env.OPSC_WEBHOOK_WORKER_ORGANIZATION_ID || '').trim();
 const USER = String(process.env.OPSC_WEBHOOK_WORKER_USER_ID || 'system-webhook-worker').trim();
@@ -195,6 +196,16 @@ async function tick() {
   }
   return true;
 }
+// Observability contract (Section 11 item 182): OpscoreWorkerHeartbeatMissing reads
+// opscore_worker_last_heartbeat_timestamp_seconds, written here on every loop iteration.
+// A heartbeat write failure must never stop webhook delivery, so it is reported only.
+function writeHeartbeat(delivered) {
+  try {
+    recordHeartbeat(process.env.OPSC_WORKER_HEARTBEAT_FILE, { worker: 'postgres-webhook-worker', delivered: delivered === true });
+  } catch (error) {
+    process.stderr.write('WEBHOOK_WORKER_HEARTBEAT_FAILED ' + String(error.code || error.message) + '\n');
+  }
+}
 async function main() {
   validateConfig();
   pool = createPostgresPool({ connectionString: process.env.OPSC_DATABASE_URL || process.env.DATABASE_URL, max: 3 });
@@ -202,6 +213,7 @@ async function main() {
   try {
     do {
       const did = await tick();
+      writeHeartbeat(did);
       if (ONCE) break;
       if (!did) await new Promise(resolve => setTimeout(resolve, POLL_MS));
     } while (!stopping);

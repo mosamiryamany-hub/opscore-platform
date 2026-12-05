@@ -1,5 +1,7 @@
 'use strict';
 
+const { recordBackupSuccess, recordBackupFailure } = require('./ops-state');
+
 process.umask(0o077);
 const fs = require('node:fs');
 const os = require('node:os');
@@ -146,6 +148,7 @@ async function decryptFile(input, output, key) {
   } finally { await handle.close(); }
 }
 async function main() {
+  const startedAt = Date.now();
   const rawUrl = process.env.OPSC_BACKUP_DATABASE_URL || process.env.OPSC_DATABASE_URL;
   const url = parseDatabaseUrl(rawUrl);
   const key = readKey(process.env[KEY_ENV]);
@@ -184,6 +187,7 @@ async function main() {
     await decryptFile(tempPath, verified, key);
     await run('pg_restore', ['--list', verified], env);
     const digest = await sha256File(tempPath);
+    const backupBytes = (await fs.promises.stat(tempPath)).size;
     await fs.promises.link(tempPath, finalPath);
     await fs.promises.unlink(tempPath);
     const now = Date.now();
@@ -193,11 +197,23 @@ async function main() {
       const stat = await fs.promises.lstat(file);
       if (stat.isFile() && !stat.isSymbolicLink() && now - stat.mtimeMs > retention * 86400000) await fs.promises.unlink(file);
     }
+    // Observability contract (Section 11 item 181): the operator state file is what the
+    // textfile exporter reads for OpscoreBackupStale / OpscoreBackupFailures. A state write
+    // failure is reported but never converts a verified backup into a failure.
+    try {
+      recordBackupSuccess(process.env.OPSC_BACKUP_STATE_FILE, {
+        durationMs: Date.now() - startedAt,
+        bytes: backupBytes,
+        artifact: path.basename(finalPath),
+      });
+    } catch (stateError) {
+      process.stderr.write('BACKUP_STATE_WRITE_FAILED ' + String(stateError.code || stateError.message) + '\n');
+    }
     process.stdout.write(JSON.stringify({
       schemaVersion: 'opscore.encrypted-postgres-backup.v1',
       status: 'PASS',
       file: path.basename(finalPath),
-      bytes: (await fs.promises.stat(finalPath)).size,
+      bytes: backupBytes,
       sha256: digest,
       encryption: 'AES-256-GCM',
       restoreListValidation: 'PASS',
@@ -211,6 +227,11 @@ async function main() {
 }
 if (require.main === module) {
   main().catch(error => {
+    try {
+      recordBackupFailure(process.env.OPSC_BACKUP_STATE_FILE, { code: error.message });
+    } catch (stateError) {
+      process.stderr.write('BACKUP_STATE_WRITE_FAILED ' + String(stateError.code || stateError.message) + '\n');
+    }
     process.stderr.write(JSON.stringify({ schemaVersion: 'opscore.encrypted-postgres-backup.v1', status: 'FAIL', code: error.message }) + '\n');
     process.exitCode = 1;
   });

@@ -1,0 +1,55 @@
+# CI-only override for the observability stack.
+# - Grafana renders through the official remote image-renderer service. The in-container
+#   plugin cannot start on the Grafana image (its Chromium lacks system libraries), so the
+#   dedicated renderer image is used instead (item 189).
+# - Alertmanager uses a pre-rendered config, removing the envsubst dependency (the
+#   deployment template is still validated by amtool in the observability gate).
+# - A disposable OpsCore runtime is the target of the load profile (items 186, 187).
+
+services:
+  renderer:
+    image: grafana/grafana-image-renderer:3.11.6
+    restart: unless-stopped
+    environment:
+      ENABLE_METRICS: "true"
+    ports:
+      - "8081:8081"
+
+  grafana:
+    depends_on:
+      - renderer
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_RENDERING_SERVER_URL: http://renderer:8081/render
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+
+  alertmanager:
+    entrypoint: ["/bin/alertmanager"]
+    command:
+      - --config.file=/etc/alertmanager/ci-alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager/ci-alertmanager.yml:/etc/alertmanager/ci-alertmanager.yml:ro
+
+  backend:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    command: ["node", "src/server.js"]
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "8080"
+      SQLITE_PATH: /tmp/opscore.sqlite
+      DATABASE_ENGINE: sqlite
+      PUBLIC_ORIGIN: http://127.0.0.1:8080
+      METRICS_AUTH_TOKEN: ${OPSC_COLLECTOR_METRICS_TOKEN}
+      # The load profile drives 20 rps from a single address, which the production firewall
+      # limit (240 requests per 60s window) rejects by design. This disposable stack raises the
+      # limit only so the capacity evidence measures the runtime and not the protective control.
+      # Production limits are unchanged.
+      FIREWALL_RATE_LIMIT: "10000"
+      FIREWALL_RATE_WINDOW_MS: "60000"
+    volumes:
+      - ../backend:/app:ro
+    ports:
+      - "8080:8080"

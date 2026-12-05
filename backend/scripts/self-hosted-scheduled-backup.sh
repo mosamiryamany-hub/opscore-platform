@@ -46,6 +46,12 @@ if [ "$BACKUP_RC" -ne 0 ]; then
   printf '[opscore-backup-schedule:FAIL] backup command exit=%s duration_seconds=%s; last successful checkpoint retained\n' "$BACKUP_RC" "$DURATION_SECONDS" >&2
   printf 'last_failure_epoch=%s\nlast_failure_exit=%s\n' "$END_EPOCH" "$BACKUP_RC" > "$STATE_DIR/last-failure.env"
   chmod 600 "$STATE_DIR/last-failure.env"
+  # Observability contract (item 181): publish the failure to the state file the
+  # textfile exporter reads. Never let a state write failure mask the real exit code.
+  if [ -n "${OPSC_BACKUP_STATE_FILE:-}" ] && command -v node >/dev/null 2>&1; then
+    node "$ROOT/backend/scripts/ops-state.js" backup-failure --file "$OPSC_BACKUP_STATE_FILE" --code "SCHEDULE_EXIT_$BACKUP_RC" ||
+      printf '[opscore-backup-schedule:WARN] could not write the observability backup state\n' >&2
+  fi
   exit "$BACKUP_RC"
 fi
 RELATIVE_ARTIFACT="$(sed -nE 's/.*BACKUP_BUNDLE_OK (backups\/[^ ]+).*/\1/p' "$LOG_FILE" | tail -n 1)"
@@ -113,3 +119,10 @@ printf '[opscore-backup-schedule] BACKUP_SCHEDULE_SUCCESS=true\n'
 printf '[opscore-backup-schedule] backup_duration_seconds=%s observed_backup_gap_seconds=%s\n' "$DURATION_SECONDS" "$BACKUP_GAP_SECONDS"
 printf '[opscore-backup-schedule] artifact=%s bytes=%s sha256=%s offhost_status=%s\n' "$(basename "$ARTIFACT")" "$BYTES" "$SHA256" "$OFFHOST_STATUS"
 printf '[opscore-backup-schedule] last_success_utc=%s\n' "$(date -u -d "@$END_EPOCH" +%Y-%m-%dT%H:%M:%SZ)"
+# Observability contract (item 181): publish the verified success to the state file the
+# textfile exporter reads, so OpscoreBackupStale reflects the real last successful run.
+if [ -n "${OPSC_BACKUP_STATE_FILE:-}" ] && command -v node >/dev/null 2>&1; then
+  node "$ROOT/backend/scripts/ops-state.js" backup-success --file "$OPSC_BACKUP_STATE_FILE" \
+    --bytes "$BYTES" --duration-ms "$((DURATION_SECONDS * 1000))" --artifact "$(basename "$ARTIFACT")" ||
+    printf '[opscore-backup-schedule:WARN] could not write the observability backup state\n' >&2
+fi

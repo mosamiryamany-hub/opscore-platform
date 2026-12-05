@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DASHBOARD_DIR = path.join(__dirname, '..', 'grafana', 'dashboards');
-const KNOWN_DATASOURCES = { 'opscore-prometheus': 'prometheus', 'opscore-postgres': 'postgres' };
+const KNOWN_DATASOURCES = { 'opscore-prometheus': 'prometheus', 'opscore-postgres': 'postgres', 'opscore-loki': 'loki' };
 
 function fail(message) {
   process.stderr.write('dashboard validation: ' + message + '\n');
@@ -51,6 +51,9 @@ function validateDashboard(file) {
       }
       if (KNOWN_DATASOURCES[uid] === 'postgres' && !target.rawSql) {
         fail(name + ' panel ' + panel.id + ' has a Postgres target without rawSql');
+      }
+      if (KNOWN_DATASOURCES[uid] === 'loki' && !target.expr) {
+        fail(name + ' panel ' + panel.id + ' has a Loki target without expr');
       }
     }
   }

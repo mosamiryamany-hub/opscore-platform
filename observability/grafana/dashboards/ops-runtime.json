@@ -1,93 +1,294 @@
 {
   "uid": "opscore-ops-runtime",
   "title": "OpsCore — Runtime & SLO",
-  "tags": ["opscore", "slo", "runtime"],
+  "tags": [
+    "opscore",
+    "slo",
+    "runtime"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "30s",
-  "time": { "from": "now-6h", "to": "now" },
-  "templating": { "list": [] },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
   "panels": [
     {
       "id": 1,
       "type": "timeseries",
       "title": "Request rate (5m)",
-      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
-      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "opscore-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
       "targets": [
-        { "refId": "A", "expr": "opscore:sli_request_rate_5m", "legendFormat": "requests/s" }
+        {
+          "refId": "A",
+          "expr": "opscore:sli_request_rate_5m",
+          "legendFormat": "requests/s"
+        }
       ]
     },
     {
       "id": 2,
       "type": "timeseries",
       "title": "5xx error ratio vs 0.5% budget",
-      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "opscore-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
       "fieldConfig": {
-        "defaults": { "unit": "percentunit", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.005 }] } },
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.005
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "targets": [
-        { "refId": "A", "expr": "opscore:sli_error_ratio_5m", "legendFormat": "5m" },
-        { "refId": "B", "expr": "opscore:sli_error_ratio_1h", "legendFormat": "1h" }
+        {
+          "refId": "A",
+          "expr": "opscore:sli_error_ratio_5m",
+          "legendFormat": "5m"
+        },
+        {
+          "refId": "B",
+          "expr": "opscore:sli_error_ratio_1h",
+          "legendFormat": "1h"
+        }
       ]
     },
     {
       "id": 3,
       "type": "timeseries",
       "title": "Latency percentiles",
-      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
-      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "opscore-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
       "targets": [
-        { "refId": "A", "expr": "opscore:sli_latency_p50_5m", "legendFormat": "p50" },
-        { "refId": "B", "expr": "opscore:sli_latency_p95_5m", "legendFormat": "p95" },
-        { "refId": "C", "expr": "opscore:sli_latency_p99_5m", "legendFormat": "p99" }
+        {
+          "refId": "A",
+          "expr": "opscore:sli_latency_p50_5m",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "opscore:sli_latency_p95_5m",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "opscore:sli_latency_p99_5m",
+          "legendFormat": "p99"
+        }
       ]
     },
     {
       "id": 4,
       "type": "timeseries",
       "title": "Error-budget burn rate",
-      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "opscore-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
       "fieldConfig": {
-        "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 6 }, { "color": "red", "value": 14.4 }] } },
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 6
+              },
+              {
+                "color": "red",
+                "value": 14.4
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "targets": [
-        { "refId": "A", "expr": "opscore:slo_burn_rate_1h", "legendFormat": "1h" },
-        { "refId": "B", "expr": "opscore:slo_burn_rate_6h", "legendFormat": "6h" }
+        {
+          "refId": "A",
+          "expr": "opscore:slo_burn_rate_1h",
+          "legendFormat": "1h"
+        },
+        {
+          "refId": "B",
+          "expr": "opscore:slo_burn_rate_6h",
+          "legendFormat": "6h"
+        }
       ]
     },
     {
       "id": 5,
       "type": "stat",
       "title": "30-day error budget remaining",
-      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
-      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 16 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "opscore-prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 16
+      },
       "fieldConfig": {
-        "defaults": { "unit": "percentunit", "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 0.25 }, { "color": "green", "value": 0.5 }] } },
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.25
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "targets": [
-        { "refId": "A", "expr": "opscore:slo_error_budget_remaining_30d" }
+        {
+          "refId": "A",
+          "expr": "opscore:slo_error_budget_remaining_30d"
+        }
       ]
     },
     {
       "id": 6,
       "type": "timeseries",
       "title": "Reporting instances and counter resets",
-      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
-      "gridPos": { "h": 6, "w": 16, "x": 8, "y": 16 },
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "opscore-prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 16,
+        "x": 8,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
       "targets": [
-        { "refId": "A", "expr": "opscore_collector_instances", "legendFormat": "active" },
-        { "refId": "B", "expr": "opscore_collector_stale_instances", "legendFormat": "stale" },
-        { "refId": "C", "expr": "rate(opscore_collector_counter_resets_total[5m])", "legendFormat": "resets/s" }
+        {
+          "refId": "A",
+          "expr": "opscore_collector_instances",
+          "legendFormat": "active"
+        },
+        {
+          "refId": "B",
+          "expr": "opscore_collector_stale_instances",
+          "legendFormat": "stale"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(opscore_collector_counter_resets_total[5m])",
+          "legendFormat": "resets/s"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "logs",
+      "title": "Runtime and platform logs (redacted before ingest)",
+      "description": "Container logs shipped by Promtail with bearer tokens, JWTs, email addresses and phone numbers redacted at the source.",
+      "datasource": {
+        "type": "loki",
+        "uid": "opscore-loki"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=~\".+\"}",
+          "queryType": "range"
+        }
       ]
     }
   ]
