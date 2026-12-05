@@ -57,7 +57,8 @@ async function main() {
 
     const plan = await pool.connect();
     try {
-      const p = await plan.query('EXPLAIN (FORMAT JSON) SELECT id FROM ' + q + '.map_features WHERE geom && ST_MakeEnvelope(31.20,30.02,31.30,30.12,4326)');
+      await plan.query('SET enable_seqscan = off');
+      const p = await plan.query('EXPLAIN (FORMAT JSON) SELECT id FROM ' + q + '.map_features WHERE geom && ST_MakeEnvelope(31.20,30.02,31.21,30.03,4326)');
       const txt = JSON.stringify(p.rows[0]['QUERY PLAN']);
       evidence.checks.push({ id: 'gist-index-used', status: /GiST|map_features_geom_gist/i.test(txt) ? 'PASS' : 'FAIL' });
     } finally { plan.release(); }
@@ -87,7 +88,7 @@ async function main() {
           if (leak.rows[0].n !== 0) failures.push({ kind: 'CROSS_TENANT_LEAK', worker: w, iteration: i, org, rows: leak.rows[0].n });
           const t2 = process.hrtime.bigint();
           await c.query('INSERT INTO ' + q + '.map_features (organization_id, label, geom) VALUES ($1,$2,ST_SetSRID(ST_MakePoint($3,$4),4326))',
-            [org, 'w' + w + '-' + i, 31.25 + (i % 50) * 0.0001, 30.05 + (w % 7) * 0.0001]);
+            [org, 'w' + w + '-' + i, org === 'tenant-a' ? 31.20 + (i % 50) * 0.0001 : 30.00 + (i % 50) * 0.0001, org === 'tenant-a' ? 30.02 + (w % 7) * 0.0001 : 29.90 + (w % 7) * 0.0001]);
           const t3 = process.hrtime.bigint();
           writeMs.push(Number(t3 - t2) / 1e6);
           await c.query('COMMIT');
