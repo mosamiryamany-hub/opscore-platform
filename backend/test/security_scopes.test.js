@@ -231,7 +231,7 @@ test('non-admin browser sessions are denied admin routes and the denial is chain
   const ownerCookie = ownerLogin.headers.get('set-cookie').split(';')[0];
   const allowed = await fetch(`${base}/api/v1/billing/stripe/link`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: ownerCookie },
+    headers: { 'content-type': 'application/json', cookie: ownerCookie, origin: base, 'sec-fetch-site': 'same-origin' },
     body: JSON.stringify({ customerId: 'cus_test_only' })
   });
   assert.equal(allowed.status, 409);
