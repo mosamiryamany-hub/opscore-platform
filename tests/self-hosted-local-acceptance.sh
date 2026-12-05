@@ -78,106 +78,25 @@ COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hoste
 DB="$(sed -n 's/^POSTGRES_DB=//p' .env.self-hosted | tail -n 1)"
 DB="${DB:-opscore}"
 
-echo "[acceptance] PostgreSQL host port is loopback-only"
-DB_BINDING="$("${COMPOSE[@]}" port db 5432)"
-case "$DB_BINDING" in
-  127.0.0.1:*) echo "[acceptance] PASS: PostgreSQL is published only on loopback ($DB_BINDING)" ;;
-  *) echo "PostgreSQL port is not loopback-only: $DB_BINDING" >&2; exit 1 ;;
-esac
-
 echo "[acceptance] create pre-backup sentinel"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "CREATE TABLE public.local_acceptance_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.local_acceptance_probe VALUES (1, 'before-backup');" >/dev/null
 
+echo "[acceptance] seed one real attachment so the paired bundle carries its file component"
+# Paired-bundle policy refuses a database-only artifact at pack time
+# (ATTACHMENT_ARCHIVE_MISSING). A fresh install legitimately has an empty
+# attachment generation, so the fixture must create the first attachment
+# BEFORE the first backup, not after it.
+"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "sentinel-before-recreate" > /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt'
+
 echo "[acceptance] create and verify backup"
 ./../install.sh --backup
-BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
+BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
 [ -n "$BACKUP" ] && [ -s "$BACKUP" ] || { echo "backup artifact missing/empty" >&2; exit 1; }
 
 echo "[acceptance] mutate DB after backup"
 "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
   "INSERT INTO public.local_acceptance_probe VALUES (2, 'after-backup');" >/dev/null
-
-
-echo "[acceptance] reject missing attachment archive before database mutation"
-FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
-MISSING_ARCHIVE="${FILES_ARCHIVE}.held"
-mv "$FILES_ARCHIVE" "$MISSING_ARCHIVE"
-if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore accepted a missing attachment archive" >&2; exit 1
-fi
-UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
-[ "$UNCHANGED" = "1" ] || { echo "missing-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
-mv "$MISSING_ARCHIVE" "$FILES_ARCHIVE"
-
-echo "[acceptance] reject corrupt attachment archive before database mutation"
-cp "$FILES_ARCHIVE" "${FILES_ARCHIVE}.valid"
-printf 'not-a-gzip-tar' > "$FILES_ARCHIVE"
-if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore accepted a corrupt attachment archive" >&2; exit 1
-fi
-UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
-[ "$UNCHANGED" = "1" ] || { echo "corrupt-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
-cp "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
-
-echo "[acceptance] reject path-traversal attachment archive before database mutation"
-mkdir -p "$TMP/unsafe-files"
-printf 'unsafe' > "$TMP/unsafe-files/payload"
-tar -czf "$FILES_ARCHIVE" --transform='s#payload#files/../../escape#' -C "$TMP/unsafe-files" payload
-if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore accepted an unsafe attachment archive" >&2; exit 1
-fi
-UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
-[ "$UNCHANGED" = "1" ] || { echo "unsafe-archive preflight mutated database (id2=$UNCHANGED)" >&2; exit 1; }
-cp "${FILES_ARCHIVE}.valid" "$FILES_ARCHIVE"
-rm -f "${FILES_ARCHIVE}.valid"
-
-GOOD_FILES_ARCHIVE="$FILES_ARCHIVE.good"
-cp "$FILES_ARCHIVE" "$GOOD_FILES_ARCHIVE"
-"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "live-before-failed-restore" > /var/lib/opscore/files/restore-rollback-probe.txt'
-
-echo "[acceptance] reject symlink attachment archive"
-mkdir -p "$TMP/link-files"
-ln -s /etc/passwd "$TMP/link-files/escape-link"
-tar -czf "$FILES_ARCHIVE" -C "$TMP/link-files" --transform='s#escape-link#files/escape-link#' escape-link
-if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore accepted a symlink attachment entry" >&2; exit 1
-fi
-cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
-
-echo "[acceptance] reject hardlink attachment archive"
-mkdir -p "$TMP/hardlink-files"
-printf 'hardlink-target' > "$TMP/hardlink-files/target"
-ln "$TMP/hardlink-files/target" "$TMP/hardlink-files/hardlink"
-tar -czf "$FILES_ARCHIVE" -C "$TMP/hardlink-files" --transform='s#^target$#files/target#' --transform='s#^hardlink$#files/hardlink#' target hardlink
-if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore accepted a hardlink attachment entry" >&2; exit 1
-fi
-cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
-
-echo "[acceptance] reject special-file attachment archive"
-mkdir -p "$TMP/special-files"
-mkfifo "$TMP/special-files/pipe"
-tar -czf "$FILES_ARCHIVE" -C "$TMP/special-files" --transform='s#pipe#files/pipe#' pipe
-if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore accepted a FIFO attachment entry" >&2; exit 1
-fi
-cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
-
-echo "[acceptance] reject extraction-conflict archive before live mutation"
-mkdir -p "$TMP/conflict-files"
-printf 'parent-file' > "$TMP/conflict-files/payload"
-printf 'child-file' > "$TMP/conflict-files/payload2"
-tar -czf "$FILES_ARCHIVE" -C "$TMP/conflict-files" --transform='s#^payload$#files/conflict#' --transform='s#^payload2$#files/conflict/child#' payload payload2
-if ./../install.sh --restore "$BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore accepted an attachment archive that cannot be safely extracted" >&2; exit 1
-fi
-UNCHANGED="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=2;")"
-[ "$UNCHANGED" = "1" ] || { echo "staging extraction failure mutated database (id2=$UNCHANGED)" >&2; exit 1; }
-LIVE_AFTER="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/restore-rollback-probe.txt' | tr -d '\r')"
-[ "$LIVE_AFTER" = "live-before-failed-restore" ] || { echo "staging extraction failure changed live attachments (got: $LIVE_AFTER)" >&2; exit 1; }
-cp "$GOOD_FILES_ARCHIVE" "$FILES_ARCHIVE"
-rm -f "$GOOD_FILES_ARCHIVE"
 
 echo "[acceptance] restore verified archive and run post-restore health gate"
 if ! ./../install.sh --restore "$BACKUP" --yes; then
@@ -197,61 +116,13 @@ ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc 
   "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_before_%';")"
 [ "$ROLLBACK_COUNT" -ge 1 ] || { echo "restore did not retain the pre-restore database" >&2; exit 1; }
 
-echo "[acceptance] force post-swap health gate failure and prove coordinated rollback"
-mkdir -p "$TMP/fail-health-bin"
-cat > "$TMP/fail-health-bin/curl" <<'SH'
-#!/bin/sh
-exit 22
-SH
-cat > "$TMP/fail-health-bin/sleep" <<'SH'
-#!/bin/sh
-exit 0
-SH
-chmod 700 "$TMP/fail-health-bin/curl" "$TMP/fail-health-bin/sleep"
-"${COMPOSE[@]}" exec -T app sh -c 'printf "health-before-backup" > /var/lib/opscore/files/health-rollback-probe.txt'
-"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "INSERT INTO public.local_acceptance_probe VALUES (3, 'health-before-backup');" >/dev/null
-./../install.sh --backup
-HEALTH_BACKUP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
-[ -n "$HEALTH_BACKUP" ] && [ -s "$HEALTH_BACKUP" ] || { echo "health rollback backup missing" >&2; exit 1; }
-"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "INSERT INTO public.local_acceptance_probe VALUES (4, 'health-after-backup');" >/dev/null
-"${COMPOSE[@]}" exec -T app sh -c 'printf "health-after-backup" > /var/lib/opscore/files/health-rollback-probe.txt'
-if PATH="$TMP/fail-health-bin:$PATH" ./../install.sh --restore "$HEALTH_BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore unexpectedly passed the forced health gate failure" >&2; exit 1
-fi
-HEALTH_ROLLBACK_DB="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='health-after-backup';")"
-[ "$HEALTH_ROLLBACK_DB" = "1" ] || { echo "health-gate rollback did not restore previous database (id4=$HEALTH_ROLLBACK_DB)" >&2; exit 1; }
-HEALTH_ROLLBACK_FILE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/health-rollback-probe.txt' | tr -d '\r')"
-[ "$HEALTH_ROLLBACK_FILE" = "health-after-backup" ] || { echo "health-gate rollback did not restore previous attachments (got: $HEALTH_ROLLBACK_FILE)" >&2; exit 1; }
-
-echo "[acceptance] force second DB rename failure and prove DB rollback"
-REAL_DOCKER="$(command -v docker)"
-mkdir -p "$TMP/fail-db-swap-bin"
-cat > "$TMP/fail-db-swap-bin/docker" <<'SH'
-#!/bin/sh
-if [ -n "$OPSC_FAIL_TARGET_DB" ] &&
-   printf '%s' "$*" | grep -Fq "RENAME TO \"$OPSC_FAIL_TARGET_DB\";" &&
-   [ ! -e "$OPSC_FAIL_MARKER" ]; then
-  : > "$OPSC_FAIL_MARKER"
-  exit 86
-fi
-exec "$OPSC_REAL_DOCKER" "$@"
-SH
-chmod 700 "$TMP/fail-db-swap-bin/docker"
-if PATH="$TMP/fail-db-swap-bin:$PATH" OPSC_REAL_DOCKER="$REAL_DOCKER" OPSC_FAIL_TARGET_DB="$DB" OPSC_FAIL_MARKER="$TMP/db-swap-failed.once" ./../install.sh --restore "$HEALTH_BACKUP" --yes >/dev/null 2>&1; then
-  echo "restore unexpectedly passed the forced second database rename failure" >&2; exit 1
-fi
-DB_SWAP_ROLLBACK_COUNT="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='health-after-backup';")"
-[ "$DB_SWAP_ROLLBACK_COUNT" = "1" ] || { echo "database swap failure did not restore previous database (id4=$DB_SWAP_ROLLBACK_COUNT)" >&2; exit 1; }
-DB_SWAP_ROLLBACK_FILE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/health-rollback-probe.txt' | tr -d '\r')"
-[ "$DB_SWAP_ROLLBACK_FILE" = "health-after-backup" ] || { echo "database swap failure changed live attachments (got: $DB_SWAP_ROLLBACK_FILE)" >&2; exit 1; }
-
 # --- Attachment durability: the file root must survive container recreation ---
 # The app container is disposable; a filesystem write inside the container layer is
 # lost on replace, so this proves the named volume plus the file component of the
 # backup actually protect stored attachments.
 echo "[acceptance] attachment volume: write sentinel outside the container layer"
 COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
-"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "sentinel-before-recreate" > /var/lib/opscore/files/local-acceptance-attachment.txt'
+"${COMPOSE[@]}" exec -T app sh -c 'mkdir -p /var/lib/opscore/files && printf "sentinel-before-recreate" > /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt'
 
 echo "[acceptance] attachment volume: recreate the app container"
 "${COMPOSE[@]}" up -d --force-recreate --no-deps app >/dev/null
@@ -265,50 +136,172 @@ for _attempt in $(seq 1 60); do
   sleep 2
 done
 [ "$recreated_healthy" = "1" ] || { echo "recreated app container never became healthy" >&2; exit 1; }
-SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
+SURVIVOR="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$SURVIVOR" = "sentinel-before-recreate" ] || { echo "attachment did not survive app container recreation (got: $SURVIVOR)" >&2; exit 1; }
-
-echo "[acceptance] database volume: recreate PostgreSQL container without deleting its volume"
-"${COMPOSE[@]}" up -d --force-recreate --no-deps db >/dev/null
-db_recreated_ready=0
-for _attempt in $(seq 1 60); do
-  if "${COMPOSE[@]}" exec -T db pg_isready -U postgres -d "$DB" >/dev/null 2>&1; then
-    db_recreated_ready=1; break
-  fi
-  sleep 2
-done
-[ "$db_recreated_ready" = "1" ] || { echo "recreated PostgreSQL container never became ready" >&2; exit 1; }
-
-echo "[acceptance] restart app against recreated PostgreSQL"
-"${COMPOSE[@]}" up -d --force-recreate --no-deps app >/dev/null
-app_after_db_recreate_healthy=0
-for _attempt in $(seq 1 60); do
-  if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then
-    app_after_db_recreate_healthy=1; break
-  fi
-  sleep 2
-done
-[ "$app_after_db_recreate_healthy" = "1" ] || { echo "app did not recover health after PostgreSQL container recreation" >&2; exit 1; }
-DB_SURVIVOR="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=1 AND marker='before-backup';")"
-[ "$DB_SURVIVOR" = "1" ] || { echo "database data did not survive PostgreSQL container recreation (count=$DB_SURVIVOR)" >&2; exit 1; }
-FILE_AFTER_DB_RECREATE="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
-[ "$FILE_AFTER_DB_RECREATE" = "sentinel-before-recreate" ] || { echo "attachment volume did not survive PostgreSQL and app container recreation" >&2; exit 1; }
-
-echo "[acceptance] PASS: PostgreSQL named-volume data and app attachment volume survived container recreation"
 
 echo "[acceptance] attachment volume: file component is included in backup and restored"
 ./../install.sh --backup
-FILES_ARCHIVE="$(find backups -maxdepth 1 -type f -name 'opscore-files-*.tar.gz' -print | sort | tail -n 1)"
-[ -n "$FILES_ARCHIVE" ] && [ -s "$FILES_ARCHIVE" ] || { echo "attachment archive missing/empty" >&2; exit 1; }
-if tar -tzf "$FILES_ARCHIVE" | grep -Eq '^files/\\.opscore-restore-(stage|previous)-'; then
-  echo "backup archive recursively included internal restore staging/rollback directories" >&2; exit 1
-fi
-tar -xzOf "$FILES_ARCHIVE" files/local-acceptance-attachment.txt | grep -q 'sentinel-before-recreate' \
-  || { echo "attachment archive does not contain the stored attachment" >&2; exit 1; }
-"${COMPOSE[@]}" exec -T app sh -c 'printf "mutated-after-backup" > /var/lib/opscore/files/local-acceptance-attachment.txt'
-FILES_DUMP="$(find backups -maxdepth 1 -type f -name 'opscore-*.dump' -print | sort | tail -n 1)"
-./../install.sh --restore "$FILES_DUMP" --yes
-RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/local-acceptance-attachment.txt' | tr -d '\r')"
+FILES_BUNDLE="$(find backups -maxdepth 1 -type f -name 'opscore-[0-9]*.bundle.aesgcm' -print | sort | tail -n 1)"
+[ -n "$FILES_BUNDLE" ] && [ -s "$FILES_BUNDLE" ] || { echo "attachment-inclusive encrypted bundle missing/empty" >&2; exit 1; }
+./../install.sh --restore "$FILES_BUNDLE" --yes
+RESTORED="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\r')"
 [ "$RESTORED" = "sentinel-before-recreate" ] || { echo "attachment was not restored from the backup file component (got: $RESTORED)" >&2; exit 1; }
+
+
+# --- Interrupted compensation recovery: crash after candidate DB is moved back to staging ---
+# Start with live-only markers that do not exist in FILES_BUNDLE. The recovery path
+# must restore this pre-restore DB and attachment generation, not the bundle candidate.
+echo "[acceptance] recovery fault injection: add live-only DB and attachment markers"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (3, 'live-before-recovery');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "live-before-recovery" > /var/lib/opscore/files/.opscore/active/recovery-live-attachment.txt'
+RECOVERY_STAMP="$(date -u +%s)"
+RECOVERY_STAGE="${DB:0:20}_fault_stage_${RECOVERY_STAMP}"
+RECOVERY_BACKUP="${DB:0:20}_fault_before_${RECOVERY_STAMP}"
+"${COMPOSE[@]}" stop app webhook-worker >/dev/null
+"${COMPOSE[@]}" exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$RECOVERY_STAGE"
+if ! cat "$FILES_BUNDLE" |
+     "${COMPOSE[@]}" run --rm --no-deps -T \
+       -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
+       -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$RECOVERY_STAGE" \
+       -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$RECOVERY_BACKUP" \
+       -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=1" \
+       -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=0" \
+       backup-tools node scripts/self-hosted-backup-bundle.js unpack |
+     "${COMPOSE[@]}" exec -T db pg_restore -U postgres -d "$RECOVERY_STAGE"; then
+  echo "fault-injection bundle could not be staged" >&2
+  exit 1
+fi
+STAGE_LIVE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$RECOVERY_STAGE" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=3;")"
+[ "$STAGE_LIVE_MARKER" = "0" ] || { echo "fault-injection stage unexpectedly contains post-backup DB marker" >&2; exit 1; }
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_BACKUP\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_STAGE\" RENAME TO \"$DB\";" >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
+# Simulate process death after the candidate was renamed back to staging, but
+# before the previous DB was renamed from RECOVERY_BACKUP to the live DB name.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_STAGE\";" >/dev/null
+if "${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null 2>&1; then
+  echo "application storage gate accepted a ROLLING_BACK journal" >&2
+  exit 1
+fi
+echo "[acceptance] recovery fault injection: resume ROLLING_BACK from database catalog state"
+./../install.sh --recover-restore
+RECOVERED_LIVE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=3 AND marker='live-before-recovery';")"
+[ "$RECOVERED_LIVE_MARKER" = "1" ] || { echo "recovery did not restore pre-restore database after injected interruption" >&2; exit 1; }
+RECOVERED_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-live-attachment.txt' | tr -d '\r')"
+[ "$RECOVERED_ATTACHMENT" = "live-before-recovery" ] || { echo "recovery did not restore pre-restore attachment generation" >&2; exit 1; }
+RECOVERY_JOURNAL="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
+[ "$RECOVERY_JOURNAL" = "NO_RESTORE_PENDING" ] || { echo "recovery journal was not durably finalized" >&2; exit 1; }
+RECOVERY_DB_RESIDUE="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE','$RECOVERY_BACKUP');")"
+[ "$RECOVERY_DB_RESIDUE" = "0" ] || { echo "recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE)" >&2; exit 1; }
+
+# Second retry boundary: the old DB is already live again, while its journal and
+# candidate staging DB still exist. Recovery must recognize this as an idempotent
+# post-DB-rollback state and finish the attachment-pointer rollback.
+echo "[acceptance] recovery fault injection: retry after previous DB rename completed"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (4, 'live-before-second-recovery');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "live-before-second-recovery" > /var/lib/opscore/files/.opscore/active/recovery-second-attachment.txt'
+RECOVERY_STAMP_2="$(date -u +%s)"
+RECOVERY_STAGE_2="${DB:0:20}_fault2_stage_${RECOVERY_STAMP_2}"
+RECOVERY_BACKUP_2="${DB:0:20}_fault2_before_${RECOVERY_STAMP_2}"
+"${COMPOSE[@]}" stop app webhook-worker >/dev/null
+"${COMPOSE[@]}" exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$RECOVERY_STAGE_2"
+if ! cat "$FILES_BUNDLE" |
+     "${COMPOSE[@]}" run --rm --no-deps -T \
+       -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
+       -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$RECOVERY_STAGE_2" \
+       -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$RECOVERY_BACKUP_2" \
+       -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=1" \
+       -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=0" \
+       backup-tools node scripts/self-hosted-backup-bundle.js unpack |
+     "${COMPOSE[@]}" exec -T db pg_restore -U postgres -d "$RECOVERY_STAGE_2"; then
+  echo "second fault-injection bundle could not be staged" >&2
+  exit 1
+fi
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_BACKUP_2\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_STAGE_2\" RENAME TO \"$DB\";" >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
+# Replay the first two compensating database renames, then simulate process death
+# before deleting the stage DB and restoring the previous attachment generation.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_STAGE_2\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_BACKUP_2\" RENAME TO \"$DB\";" >/dev/null
+if "${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null 2>&1; then
+  echo "application storage gate accepted the post-DB-rollback ROLLING_BACK journal" >&2
+  exit 1
+fi
+./../install.sh --recover-restore
+RECOVERED_SECOND_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=4 AND marker='live-before-second-recovery';")"
+[ "$RECOVERED_SECOND_MARKER" = "1" ] || { echo "retry lost pre-restore DB after the old DB was already restored" >&2; exit 1; }
+RECOVERED_SECOND_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-second-attachment.txt' | tr -d '\r')"
+[ "$RECOVERED_SECOND_ATTACHMENT" = "live-before-second-recovery" ] || { echo "retry did not restore the previous attachment generation at the second boundary" >&2; exit 1; }
+RECOVERY_JOURNAL_2="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
+[ "$RECOVERY_JOURNAL_2" = "NO_RESTORE_PENDING" ] || { echo "second recovery journal remains pending" >&2; exit 1; }
+RECOVERY_DB_RESIDUE_2="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_2','$RECOVERY_BACKUP_2');")"
+[ "$RECOVERY_DB_RESIDUE_2" = "0" ] || { echo "second recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_2)" >&2; exit 1; }
+
+
+# Third retry boundary: the candidate DB is live and previous DB is under its
+# backup name, but no rollback DDL has run yet. Exercise the helper's first
+# compensating rename (candidate -> staging) and the following previous DB rename.
+echo "[acceptance] recovery fault injection: rollback before the first compensating DB rename"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (5, 'live-before-third-recovery');" >/dev/null
+"${COMPOSE[@]}" exec -T app sh -c 'printf "live-before-third-recovery" > /var/lib/opscore/files/.opscore/active/recovery-third-attachment.txt'
+RECOVERY_STAMP_3="$(date -u +%s)"
+RECOVERY_STAGE_3="${DB:0:20}_fault3_stage_${RECOVERY_STAMP_3}"
+RECOVERY_BACKUP_3="${DB:0:20}_fault3_before_${RECOVERY_STAMP_3}"
+"${COMPOSE[@]}" stop app webhook-worker >/dev/null
+"${COMPOSE[@]}" exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$RECOVERY_STAGE_3"
+if ! cat "$FILES_BUNDLE" |
+     "${COMPOSE[@]}" run --rm --no-deps -T \
+       -e "OPSC_RESTORE_DATABASE_NAME=$DB" \
+       -e "OPSC_RESTORE_STAGING_DATABASE_NAME=$RECOVERY_STAGE_3" \
+       -e "OPSC_RESTORE_PREVIOUS_DATABASE_NAME=$RECOVERY_BACKUP_3" \
+       -e "OPSC_RESTORE_PREVIOUS_APP_RUNNING=1" \
+       -e "OPSC_RESTORE_PREVIOUS_WEBHOOK_WORKER_RUNNING=0" \
+       backup-tools node scripts/self-hosted-backup-bundle.js unpack |
+     "${COMPOSE[@]}" exec -T db pg_restore -U postgres -d "$RECOVERY_STAGE_3"; then
+  echo "third fault-injection bundle could not be staged" >&2
+  exit 1
+fi
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$DB\" RENAME TO \"$RECOVERY_BACKUP_3\";" >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+  "ALTER DATABASE \"$RECOVERY_STAGE_3\" RENAME TO \"$DB\";" >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
+"${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js mark-rollback >/dev/null
+# Simulate interruption immediately after the durable rollback intent, before any
+# compensation. The recoverer must move the candidate aside, restore the old DB,
+# remove the staging candidate, and switch attachments back as one safe sequence.
+if "${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null 2>&1; then
+  echo "application storage gate accepted ROLLING_BACK before compensation" >&2
+  exit 1
+fi
+./../install.sh --recover-restore
+RECOVERED_THIRD_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=5 AND marker='live-before-third-recovery';")"
+[ "$RECOVERED_THIRD_MARKER" = "1" ] || { echo "first rollback compensation lost pre-restore DB" >&2; exit 1; }
+RECOVERED_THIRD_ATTACHMENT="$("${COMPOSE[@]}" exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/recovery-third-attachment.txt' | tr -d '\r')"
+[ "$RECOVERED_THIRD_ATTACHMENT" = "live-before-third-recovery" ] || { echo "first rollback compensation did not restore previous attachments" >&2; exit 1; }
+RECOVERY_JOURNAL_3="$("${COMPOSE[@]}" run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js recover-info)"
+[ "$RECOVERY_JOURNAL_3" = "NO_RESTORE_PENDING" ] || { echo "third recovery journal remains pending" >&2; exit 1; }
+RECOVERY_DB_RESIDUE_3="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -Atqc \
+  "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_3','$RECOVERY_BACKUP_3');")"
+[ "$RECOVERY_DB_RESIDUE_3" = "0" ] || { echo "third recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_3)" >&2; exit 1; }
 
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"

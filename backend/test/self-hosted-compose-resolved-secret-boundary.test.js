@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const { evaluateResolvedServices, parseEnvFile } = require('../scripts/assert-compose-secret-boundary.js');
+const { evaluateResolvedServices, parseEnvFile, SECRET_KEYS } = require('../scripts/assert-compose-secret-boundary.js');
 
 const backendRoot = path.resolve(__dirname, '..');
 const composePath = path.join(backendRoot, 'docker-compose.self-hosted.yml');
@@ -69,6 +69,16 @@ test('resolved services with a clean boundary are accepted (positive fixture)', 
     migrate: { OPSC_MIGRATION_DATABASE_URL: 'postgresql://opscore_migrator:migratorsecretvalue@db:5432/opscore' },
     app: { OPSC_DATABASE_URL: 'postgresql://opscore_runtime:runtimesecretvalue@db:5432/opscore' },
     'webhook-worker': { DATABASE_URL: 'postgresql://opscore_worker:workersecretvalue@db:5432/opscore' },
+    'backup-tools': {
+      OPSC_BACKUP_ENCRYPTION_KEY: 'dedicated-backup-key-material-32-bytes',
+      OPSC_OFFHOST_S3_ACCESS_KEY_ID: 'offhost-access-key',
+      OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: 'offhost-secret-key-material',
+      OPSC_OFFHOST_S3_SESSION_TOKEN: 'offhost-session-token',
+      AWS_ACCESS_KEY_ID: 'aws-access-key',
+      AWS_SECRET_ACCESS_KEY: 'aws-secret-key-material',
+      AWS_SESSION_TOKEN: 'aws-session-token',
+      AWS_CONTAINER_AUTHORIZATION_TOKEN: 'aws-container-auth-token'
+    },
     caddy: { OPSCORE_PUBLIC_HOST: 'localhost' }
   };
   const secrets = {
@@ -112,5 +122,27 @@ test('the real compose configuration resolves to a compliant boundary', (t) => {
   assert.equal(report.status, 'PASS');
   const appEntry = report.servicesScanned.find((s) => s.service === 'app');
   assert.ok(appEntry, 'app must be present in the resolved model');
-  assert.equal(appEntry.forbiddenKeysChecked, 3);
+  assert.equal(appEntry.forbiddenKeysChecked, SECRET_KEYS.length - 1);
+});
+test('backup and off-host object-storage credentials are isolated to backup-tools (negative fixture)', () => {
+  const services = {
+    app: {
+      OPSC_BACKUP_ENCRYPTION_KEY: 'backup-secret-value-32-bytes',
+      OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: 'offhost-secret-value-32-bytes'
+    },
+    'backup-tools': {
+      OPSC_BACKUP_ENCRYPTION_KEY: 'backup-secret-value-32-bytes',
+      OPSC_OFFHOST_S3_ACCESS_KEY_ID: 'offhost-access-key',
+      OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: 'offhost-secret-value-32-bytes'
+    }
+  };
+  const result = evaluateResolvedServices(services, {
+    OPSC_BACKUP_ENCRYPTION_KEY: 'backup-secret-value-32-bytes',
+    OPSC_OFFHOST_S3_SECRET_ACCESS_KEY: 'offhost-secret-value-32-bytes'
+  });
+  assert.equal(result.ok, false);
+  assert.ok(result.violations.some(v => v.service === 'app' && v.key === 'OPSC_BACKUP_ENCRYPTION_KEY'));
+  assert.ok(result.violations.some(v => v.service === 'app' && v.key === 'OPSC_OFFHOST_S3_SECRET_ACCESS_KEY'));
+  assert.equal(result.violations.some(v => v.service === 'backup-tools'), false,
+    'the one-shot maintenance service may receive the dedicated backup and S3 credentials');
 });

@@ -1,20 +1,20 @@
 # OpsCore Unified Closure Ledger (242)
 
 **Generated (UTC):** 2026-12-05T09:05:00Z  
-**Main tip reviewed:** `594dd2a9db86372a9eb19324eedfe575e0224746`  
+**Main tip reviewed:** `580c5257cde6754bdff3c8dfd303f586f7a63175`
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 14 |
-| PARTIAL | 18 |
-| OPEN | 143 |
-| BLOCKED | 67 |
+| CLOSED | 20 |
+| PARTIAL | 23 |
+| OPEN | 127 |
+| BLOCKED | 72 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 14/242
+**Closure progress (CLOSED only):** 20/242
 
 ## Why the project is NOT commercially closed
 
@@ -35,7 +35,7 @@
 - **#5** Unify webhook PR family #545–#548 — #556 merged with signed-session DLQ replay, transactional audit and stable idempotency.
 - **#6** Review PRs #559/#562/#563/#567/#568/#522/#528 — all reviewed; merged replacements, duplicates, obsolete work and the unmerged locale-adoption gap are recorded.
 - **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
-- **#11** Update evidence matrix for current main — this revalidation refreshes the canonical 242-item JSON and Markdown against `594dd2a9db86372a9eb19324eedfe575e0224746`.
+- **#11** Update evidence matrix for current main — this revalidation refreshes the canonical 242-item JSON and Markdown against `47eff6f527215f310386a3c1534647136b329efd`.
 - **#12** Reconcile integration branches — all 70 unique changed paths exist on main; both divergent branches are retained unchanged with explicit no-rebase/no-merge disposition.
 
 ## Full register
@@ -154,25 +154,25 @@
 | 110 | 6 | OPEN | Attribution licenses |  |
 | 111 | 6 | OPEN | Coords not leaked beyond authz |  |
 | 112 | 6 | OPEN | GIS browsers Arabic RTL |  |
-| 113 | 7 | OPEN | Unify mobile version numbers |  |
-| 114 | 7 | OPEN | QR server setup validation |  |
-| 115 | 7 | OPEN | Base URL SecureStore protection |  |
-| 116 | 7 | OPEN | Offline queue replay conflicts |  |
-| 117 | 7 | OPEN | Idempotency on resend |  |
-| 118 | 7 | OPEN | Two devices two tenants sync |  |
-| 119 | 7 | OPEN | Network loss mid-send |  |
-| 120 | 7 | OPEN | Session expiry with offline queue |  |
-| 121 | 7 | OPEN | Encrypt local sensitive cache |  |
-| 122 | 7 | OPEN | Offline write limits product decision |  |
-| 123 | 7 | OPEN | PWA SW cache invalidation |  |
-| 124 | 7 | OPEN | No cross-tenant cache bleed |  |
-| 125 | 7 | OPEN | A11y keyboard screen readers |  |
-| 126 | 7 | BLOCKED | Android signed release artifact | Buyer residual / no devices |
-| 127 | 7 | BLOCKED | Android install upgrade real device | Buyer residual / no devices |
-| 128 | 7 | BLOCKED | iOS signing plan real device | Buyer residual / no devices |
-| 129 | 7 | OPEN | Camera/location/storage permissions |  |
-| 130 | 7 | OPEN | Slow device weak network |  |
-| 131 | 7 | OPEN | No version drift app/server |  |
+| 113 | 7 | CLOSED | Unify mobile version numbers | Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a. |
+| 114 | 7 | CLOSED | QR server setup validation | QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow. |
+| 115 | 7 | CLOSED | Base URL SecureStore protection | SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow. |
+| 116 | 7 | PARTIAL | Offline queue replay conflicts | Candidate adds deterministic replay/conflict contract; server conflict run with two distinct organizations remains outstanding. |
+| 117 | 7 | PARTIAL | Idempotency on resend | Stable IDs, duplicate replay and lost-completion recovery are source-tested; live server resend evidence is outstanding. |
+| 118 | 7 | BLOCKED | Two devices two tenants sync | Requires two distinct real test organizations and identities; no device/server isolation run supplied. |
+| 119 | 7 | BLOCKED | Network loss mid-send | Requires physical network interruption and raw device logs; source contract is not a PASS. |
+| 120 | 7 | PARTIAL | Session expiry with offline queue | 401/403 durable gates and same-identity recovery are source-tested; physical expiry/recovery remains outstanding. |
+| 121 | 7 | CLOSED | Encrypt local sensitive cache | SQLCipher fail-closed and encrypted scoped cache/queue contracts pass source verification; physical key-loss drill remains separate. |
+| 122 | 7 | PARTIAL | Offline write limits product decision | Offline-write policy and operational limits are documented; owner approval and measured storage quota remain outstanding. |
+| 123 | 7 | CLOSED | PWA SW cache invalidation | Deterministic v2 service-worker upgrade test passes and deletes only prior OpsCore caches. |
+| 124 | 7 | PARTIAL | No cross-tenant cache bleed | Scope includes server/user/organization and source queries constrain scope; live two-organization proof remains outstanding. |
+| 125 | 7 | BLOCKED | A11y keyboard screen readers | Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices. |
+| 126 | 7 | BLOCKED | Android signed release artifact | Owner-controlled Android signing artifact absent; no synthetic signing claim. |
+| 127 | 7 | BLOCKED | Android install upgrade real device | Signed artifact and physical Android install/upgrade evidence absent. |
+| 128 | 7 | BLOCKED | iOS signing plan real device | Apple signing and physical iOS acceptance absent; external dependency remains explicit. |
+| 129 | 7 | BLOCKED | Camera/location/storage permissions | Static permission declarations pass; real Android/iOS permission acceptance absent. |
+| 130 | 7 | BLOCKED | Slow device weak network | Measured low-end device and weak-network acceptance absent. |
+| 131 | 7 | CLOSED | No version drift app/server | App/server version guard and candidate regression test are passing at the source/CI boundary. |
 | 132 | 8 | OPEN | Local vs S3 storage decision |  |
 | 133 | 8 | OPEN | RustFS evaluation |  |
 | 134 | 8 | OPEN | Bucket isolation per tenant |  |
@@ -295,3 +295,7 @@
 5. Complete white-label/demo isolation, observability, legal/SBOM review, deployment governance and buyer acceptance (Sections 10–14).
 
 **Do not announce final closure until CLOSED covers all P0/P1 and buyer acceptance evidence exists.**
+
+## Section 5 (82–100) — CLOSED 2026-12-05
+
+See `docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md`. Root-cause: missing `OPSC_BACKUP_ENCRYPTION_KEY` in compose CI env (run 47523879623).

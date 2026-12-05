@@ -24,6 +24,7 @@ test('self-hosted compose isolates DB roles: app never receives migrator or supe
   const appBlock = extractService(text, 'app');
   const workerBlock = extractService(text, 'webhook-worker');
   const migrateBlock = extractService(text, 'migrate');
+  const backupBlock = extractService(text, 'backup-tools');
 
   assert.ok(appBlock.includes('opscore_runtime'), 'app must use runtime role');
   assert.equal(appBlock.includes('opscore_migrator'), false, 'app must not reference migrator role');
@@ -41,6 +42,12 @@ test('self-hosted compose isolates DB roles: app never receives migrator or supe
   assert.equal(migrateBlock.includes('OPSCORE_RUNTIME_PASSWORD'), false);
   assert.equal(migrateBlock.includes('OPSCORE_WORKER_PASSWORD'), false);
   assert.equal(migrateBlock.includes('POSTGRES_SUPERUSER_PASSWORD'), false);
+
+  assert.ok(backupBlock.includes('OPSC_BACKUP_ENCRYPTION_KEY'), 'maintenance backup service must receive the dedicated archive key');
+  assert.equal(backupBlock.includes('POSTGRES_SUPERUSER_PASSWORD'), false);
+  assert.equal(backupBlock.includes('OPSCORE_RUNTIME_PASSWORD'), false);
+  assert.equal(backupBlock.includes('OPSCORE_MIGRATOR_PASSWORD'), false);
+  assert.equal(backupBlock.includes('OPSCORE_WORKER_PASSWORD'), false);
 });
 
 test('self-hosted compose requires distinct password env vars for each role', () => {

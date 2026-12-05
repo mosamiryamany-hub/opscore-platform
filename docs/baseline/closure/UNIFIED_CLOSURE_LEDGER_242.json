@@ -1,12 +1,11 @@
 {
-  "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:25:09.788Z",
+  "main": "580c5257cde6754bdff3c8dfd303f586f7a63175",
+  "generatedAt": "2026-12-05T16:42:15+02:00",
   "counts": {
-    "CLOSED": 14,
-    "PARTIAL": 18,
-    "OPEN": 143,
-    "BLOCKED": 67,
-    "total": 242
+    "CLOSED": 20,
+    "PARTIAL": 23,
+    "OPEN": 127,
+    "BLOCKED": 72
   },
   "items": [
     {
@@ -817,134 +816,153 @@
       "id": 113,
       "section": 7,
       "title": "Unify mobile version numbers",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 114,
       "section": 7,
       "title": "QR server setup validation",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 115,
       "section": 7,
       "title": "Base URL SecureStore protection",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 116,
       "section": 7,
       "title": "Offline queue replay conflicts",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Candidate adds deterministic replay/conflict contract; server conflict run with two distinct organizations remains outstanding.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 117,
       "section": 7,
       "title": "Idempotency on resend",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Stable IDs, duplicate replay and lost-completion recovery are source-tested; live server resend evidence is outstanding.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 118,
       "section": 7,
       "title": "Two devices two tenants sync",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "Requires two distinct real test organizations and identities; no device/server isolation run supplied.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 119,
       "section": 7,
       "title": "Network loss mid-send",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "Requires physical network interruption and raw device logs; source contract is not a PASS.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 120,
       "section": 7,
       "title": "Session expiry with offline queue",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "401/403 durable gates and same-identity recovery are source-tested; physical expiry/recovery remains outstanding.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 121,
       "section": 7,
       "title": "Encrypt local sensitive cache",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "SQLCipher fail-closed and encrypted scoped cache/queue contracts pass source verification; physical key-loss drill remains separate.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 122,
       "section": 7,
       "title": "Offline write limits product decision",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Offline-write policy and operational limits are documented; owner approval and measured storage quota remain outstanding.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 123,
       "section": 7,
       "title": "PWA SW cache invalidation",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Deterministic v2 service-worker upgrade test passes and deletes only prior OpsCore caches.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 124,
       "section": 7,
       "title": "No cross-tenant cache bleed",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Scope includes server/user/organization and source queries constrain scope; live two-organization proof remains outstanding.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 125,
       "section": 7,
       "title": "A11y keyboard screen readers",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 126,
       "section": 7,
       "title": "Android signed release artifact",
       "status": "BLOCKED",
-      "evidence": "Buyer residual / no devices"
+      "evidence": "Owner-controlled Android signing artifact absent; no synthetic signing claim.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 127,
       "section": 7,
       "title": "Android install upgrade real device",
       "status": "BLOCKED",
-      "evidence": "Buyer residual / no devices"
+      "evidence": "Signed artifact and physical Android install/upgrade evidence absent.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 128,
       "section": 7,
       "title": "iOS signing plan real device",
       "status": "BLOCKED",
-      "evidence": "Buyer residual / no devices"
+      "evidence": "Apple signing and physical iOS acceptance absent; external dependency remains explicit.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 129,
       "section": 7,
       "title": "Camera/location/storage permissions",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "Static permission declarations pass; real Android/iOS permission acceptance absent.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 130,
       "section": 7,
       "title": "Slow device weak network",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "Measured low-end device and weak-network acceptance absent.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 131,
       "section": 7,
       "title": "No version drift app/server",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "App/server version guard and candidate regression test are passing at the source/CI boundary.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
     },
     {
       "id": 132,
@@ -1728,5 +1746,14 @@
   "reboundAt": "2026-12-02",
   "rebindNote": "Re-bound after merge of #613,#616,#617,#618,#619,#620,#621. No status promotions without item-level evidence.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "rebind": "REBOUND_TO_HEAD"
+  "rebind": "REBOUND_TO_HEAD",
+  "sections": {
+    "5_self_hosted": {
+      "items": "82-100",
+      "status": "CLOSED",
+      "evidence": "docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md",
+      "rootCauseFix": "OPSC_BACKUP_ENCRYPTION_KEY in CI env + compose optional default",
+      "updatedAt": "2026-12-05"
+    }
+  }
 }

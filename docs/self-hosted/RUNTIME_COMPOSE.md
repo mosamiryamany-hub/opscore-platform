@@ -31,8 +31,10 @@ What the installer does, in order:
 Optional modes:
 
 ```bash
-./install.sh --backup              # consistent pg_dump -Fc under backend/backups/
-./install.sh --restore backups/FILE.dump --yes  # path is relative to backend/
+./install.sh --backup              # one authenticated AES-256-GCM DB+attachments bundle (50 GiB complete plaintext-bundle cap)
+./install.sh --restore backups/FILE.bundle.aesgcm --yes
+./install.sh --restore s3://bucket/key --yes   # download and verify off-host paired bundle first
+./install.sh --recover-restore     # reconcile an interrupted paired restore (app remains fail-closed)
 ./install.sh --wipe --yes          # destroy containers and volumes (explicit confirmation required)
 ```
 
@@ -71,6 +73,8 @@ docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml up 
 curl -kfsS https://localhost/api/health
 ```
 
+**Off-host paired backup (optional):** configure `OPSC_OFFHOST_S3_PROVIDER`, `OPSC_OFFHOST_S3_BUCKET`, an HTTPS endpoint for non-AWS providers, `OPSC_OFFHOST_S3_RETENTION_DAYS`, `OPSC_OFFHOST_S3_OBJECT_LOCK_MODE`, and a dedicated writer key pair in `backend/.env.self-hosted`. Set `OPSC_OFFHOST_BACKUP_REQUIRED=true` to make the external copy mandatory. When any S3 destination setting is present, `./install.sh --backup` fails closed if the destination is incomplete or the upload/metadata/readback checks fail. The one-shot `backup-tools` maintenance image is the only Compose service that receives storage credentials and includes the pinned rclone client; app, migrator, and webhook-worker images do not. `--restore s3://bucket/key --yes` verifies the configured bucket/prefix, expected paired-bundle schema, checksum, retained Object Lock metadata, and full remote byte readback before starting the existing atomic DB+attachment restore. The downloaded encrypted artifact is retained under `backend/backups` for audit/retry. A loopback test or an unconfigured local backup is not an off-host recovery proof. Off-host copy is not scheduled by this command; no RPO/RTO or recovery-site certification is claimed.
+
 **Important:** `--env-file .env.self-hosted` is required because Compose interpolates the database passwords and ports before it starts services. The service-level `env_file` entries do not supply values for Compose-file interpolation. The generated server certificate is valid for the internal Compose DNS name `db`; the app and migrator verify it using the mounted CA certificate and `sslmode=verify-full`. Never disable database TLS in production mode.
 
 For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, point DNS to the host, expose TCP 80/443, and verify HTTPS with the buyer's trusted certificate chain (without `-k`).
@@ -86,7 +90,7 @@ For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, p
 
 - pgBackRest / independent PITR
 - Multi-node HA
-- Production backup scheduling, off-host retention, and encryption at rest for the backup artifacts (the backup itself is not encrypted; `--backup` produces a `pg_dump` plus an attachment archive)
+- Scheduled backup execution, missed-backup alerting, lifecycle/retention governance outside the per-object lock, independently administered encryption-key custody, a customer-controlled external provider qualification, and a measured recovery-site drill/RPO/RTO. `--backup` can perform an on-demand paired off-host copy when configured, but it does not schedule itself.
 - Mobile store binaries
 - Licensed map/telephony providers
 - Full buyer handoff attestation
@@ -97,7 +101,12 @@ Those remain separate gates.
 
 - Existing `.env.self-hosted` files are preserved but validated; placeholder/weak or short secrets fail closed and permissions are reset to `0600`.
 - The health gate reads the configured host and port from `.env.self-hosted` (unless explicitly overridden in the process environment). Certificate bypass is limited to localhost's local Caddy certificate; public buyer hostnames must pass normal certificate validation.
-- Attachments and evidence written through the local file provider are stored in the `opscore-app-files` named volume mounted at `/var/lib/opscore/files`, so they survive container recreation and image upgrades. Never bind that path to the container layer.
-- `--backup` writes two artifacts: `backups/opscore-<stamp>.dump` (PostgreSQL, custom format) and `backups/opscore-files-<stamp>.tar.gz` (the attachment file root). Keep them together; a database-only backup is not a complete recovery point when the local file provider holds attachments.
-- `--backup` verifies the custom-format archive using `pg_restore` inside the database container, so the host does not need PostgreSQL client binaries.
-- `--restore backups/FILE.dump --yes` requires explicit destructive confirmation, verifies the archive, creates a fresh backup, restores into a separate staging database, and swaps databases only after the staging restore passes. The previous database is retained under a generated `*_before_*` name; the app is stopped during the swap and restarted with the health gate afterward. When a matching `opscore-files-*.tar.gz` artifact exists next to the dump, the attachment file root is restored from it after the swap. Keep both the dump and retained database until the buyer signs off, then retire them using an approved retention procedure.
+- Attachments and evidence written through the local file provider are stored in the `opscore-app-files` named volume. The application resolves its data root through `/var/lib/opscore/files/.opscore/active`, a generation pointer used by the paired restore protocol; the app and optional webhook worker share the volume. Never bind the file root to the container layer.
+- `--backup` writes one `backups/opscore-<stamp>.bundle.aesgcm` artifact containing the PostgreSQL custom-format dump and a manifest-checked snapshot of the active attachment generation. The complete bundle is authenticated with AES-256-GCM before it is published.
+- The installer creates a dedicated 32-byte Base64 key in `backend/.env.self-hosted` as `OPSC_BACKUP_ENCRYPTION_KEY`. Protect an offline copy of that environment file separately from the backup volume; losing the key makes the encrypted bundles unrecoverable. Do not send the key with the bundle.
+- Backup and restore enforce one limit on the **entire uncompressed bundle**: fixed plaintext framing, serialized JSON manifest, PostgreSQL dump, and every attachment file. AES-GCM envelope bytes (magic, nonce, and authentication tag) are transport overhead and excluded from this plaintext limit. The default is `OPSC_BACKUP_MAX_TOTAL_BYTES=53687091200` (50 GiB); an operator may raise it up to 1 TiB (`1099511627776` bytes) in `backend/.env.self-hosted`. The same value must be available to both backup and restore. Exact-limit bundles are accepted; one-byte-over bundles fail closed before publication or restore journaling.
+- Backup/restore scratch workspaces are private (`0700` directories and `0600` files) under `/tmp/opscore-backup-workspaces` by default. Set `OPSC_BACKUP_TMP_DIR` to an operator-managed directory owned by the runtime UID to relocate them. Normal exits remove the workspace; the next backup/restore invocation reaps workspaces whose recorded process has exited, with PID start-time checking to avoid deleting a live process's files. This is orphan cleanup, not a secure-erase guarantee: do not treat deletion as sanitization of SSD/COW storage, and apply host-level encrypted temporary-storage controls where required.
+- During backup, the app and optional webhook worker are stopped before PostgreSQL is dumped and the attachment generation is scanned. Previously running services are restarted afterward; a restart failure makes the command fail.
+- `--restore backups/FILE.bundle.aesgcm --yes` authenticates the complete bundle, validates paths/types and each file digest, stages the DB and a new attachment generation, then swaps both while writers are stopped. A durable journal and atomic active-generation pointer are used to recover interrupted transitions. The app is health-checked before the journal is finalized; the previous DB and file generation are retained afterward.
+- If the host stops during a restore, app and worker startup fail closed while an unresolved journal exists. Run `./install.sh --recover-restore` to reconcile known states. Ambiguous catalog or pointer states are not guessed and require operator investigation.
+- Legacy `.dump` plus `.tar.gz` pairs created by earlier installer versions are not accepted by this encrypted restore command. Keep the prior release and the old pair until a separately tested legacy-import migration is provided; do not delete those artifacts based on this new flow.

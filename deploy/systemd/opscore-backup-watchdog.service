@@ -1,0 +1,14 @@
+[Unit]
+Description=OpsCore backup freshness and missed-run watchdog
+After=network-online.target
+Wants=network-online.target
+OnFailure=opscore-backup-alert.service
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/opscore/backup-schedule.env
+Environment=OPSC_BACKUP_STATE_DIR=/var/lib/opscore-backup
+ExecStart=/bin/bash -ec 'cd "$OPSCORE_ROOT" && exec ./backend/scripts/self-hosted-backup-watchdog.sh'
+StandardOutput=journal
+StandardError=journal

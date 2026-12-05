@@ -1,0 +1,52 @@
+name: OpsCore Section 7 Mobile Residual Acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'backend/web/sw.js'
+      - 'backend/test/service-worker-cache-policy.test.js'
+      - 'mobile/docs/**'
+      - 'docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json'
+      - '.github/workflows/mobile-section7-residual.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  section7-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci
+      - name: Record exact evidence identity
+        run: |
+          set -euo pipefail
+          mkdir -p section7-artifacts
+          git rev-parse HEAD | tee section7-artifacts/commit-sha.txt
+          printf 'workflow=%s\nrun_id=%s\nrun_attempt=%s\n' "$GITHUB_WORKFLOW" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | tee section7-artifacts/workflow-run.txt
+          node -e "const p=require('./mobile/package.json'); console.log(JSON.stringify({version:p.version,node:process.version},null,2))" | tee section7-artifacts/build-identity.json
+      - name: Run native mobile source and policy contracts
+        working-directory: mobile
+        run: npm run verify 2>&1 | tee ../section7-artifacts/mobile-verify.log
+      - name: Run deterministic PWA cache acceptance
+        run: node --test backend/test/service-worker-cache-policy.test.js 2>&1 | tee section7-artifacts/pwa-cache.log
+      - name: Upload raw Section 7 contract evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-section7-contract-evidence-${{ github.run_id }}
+          path: section7-artifacts/
+          if-no-files-found: error
+          retention-days: 30

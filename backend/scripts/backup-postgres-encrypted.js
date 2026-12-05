@@ -216,4 +216,22 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile, MAGIC };
+
+// Directory custody contract (Section 4 item 58): the backup output directory
+// must exist as a real directory (never a symlink), be owned by the current
+// user, and carry mode 0700. Fail closed on any violation.
+async function ensureBackupDir(dir) {
+  let stat;
+  try { stat = await fs.promises.lstat(dir); } catch {
+    await fs.promises.mkdir(dir, { recursive: true, mode: 0o700 });
+    stat = await fs.promises.lstat(dir);
+  }
+  if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('BACKUP_OUTPUT_DIR_INVALID');
+  if (process.getuid && stat.uid !== process.getuid()) throw new Error('BACKUP_OUTPUT_DIR_OWNER_MISMATCH');
+  await fs.promises.chmod(dir, 0o700);
+  const final = await fs.promises.lstat(dir);
+  if (final.isSymbolicLink() || (final.mode & 0o777) !== 0o700) throw new Error('BACKUP_OUTPUT_DIR_PERMS_FAILED');
+  return { path: dir, mode: (final.mode & 0o777).toString(8) };
+}
+
+module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile, MAGIC, ensureBackupDir };
