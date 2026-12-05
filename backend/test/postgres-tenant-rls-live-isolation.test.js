@@ -116,17 +116,13 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     t.skip('OPSCORE_POOL_TEST_DATABASE_URL / DATABASE_URL not set — live PG required');
     return;
   }
-  if (!process.env.OPSCORE_POOL_TEST_ADMIN_DATABASE_URL && !process.env.OPSC_PG_ACCEPTANCE_CLEANUP_URL) {
-    t.skip('A dedicated RLS-bypass fixture admin URL is required to create organization FK fixtures');
-    return;
-  }
 
   process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = crypto.randomBytes(32).toString('hex');
   process.env.OPSC_TENANT_CONTEXT_KEY_ID = 'legal-hold-rls-live';
 
-  const { createPostgresPool, acquireTenantClient, releaseTenantClient } = require('../src/adapters/postgres');
+  const { createPostgresPool } = require('../src/adapters/postgres');
+  const { bindSignedRlsSessionContext, clearSignedRlsSessionContext } = require('../src/signed-tenant-context');
   const pool = createPostgresPool({ connectionString: RUNTIME_URL, max: 1 });
-  const adminPool = createPostgresPool({ connectionString: ADMIN_URL, max: 1 });
   const suffix = crypto.randomUUID().replace(/-/g, '');
   const orgA = `opsc_legal_a_${suffix}`;
   const orgB = `opsc_legal_b_${suffix}`;
@@ -134,30 +130,47 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
   const holdB = `opsc_hold_b_${suffix}`;
   const now = new Date().toISOString();
 
-  async function withTenant(organizationId, userId, sessionId, fn) {
-    const client = await acquireTenantClient(pool, organizationId, { userId, sessionId });
+  async function withSignedTenant(tenantId, userId, fn) {
+    const client = await pool.connect();
+    let operationError = null;
     try {
+      await bindSignedRlsSessionContext(client, {
+        tenantId,
+        userId,
+        accessMode: 'system'
+      });
+      const context = await client.query(
+        'SELECT public.opscore_current_tenant() AS tenant_id, public.opscore_access_mode() AS access_mode'
+      );
+      assert.equal(context.rows[0].tenant_id, tenantId, 'signed tenant accessor must resolve the requested tenant');
+      assert.equal(context.rows[0].access_mode, 'system', 'test must use the verified signed system-purpose context');
       return await fn(client);
+    } catch (error) {
+      operationError = error;
+      throw error;
     } finally {
-      await releaseTenantClient(client);
+      try {
+        await clearSignedRlsSessionContext(client);
+        await client.query('RESET ALL');
+        const reset = await client.query(
+          `SELECT
+             NULLIF(current_setting('app.signed_context_payload', true), '') AS payload,
+             NULLIF(current_setting('app.signed_context_signature', true), '') AS signature,
+             NULLIF(current_setting('app.tenant_id', true), '') AS tenant_id`
+        );
+        assert.equal(reset.rows[0].payload, null, 'signed payload must be cleared before pool reuse');
+        assert.equal(reset.rows[0].signature, null, 'signed signature must be cleared before pool reuse');
+        assert.equal(reset.rows[0].tenant_id, null, 'tenant GUC must be cleared before pool reuse');
+        client.release();
+      } catch (cleanupError) {
+        client.release(true);
+        if (!operationError) throw cleanupError;
+      }
     }
   }
 
   let originalError = null;
   try {
-    const adminWho = await adminPool.query(
-      'SELECT current_user AS user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user'
-    );
-    if (!adminWho.rows[0]?.rolsuper && !adminWho.rows[0]?.rolbypassrls) {
-      t.skip('Fixture admin role must be superuser or BYPASSRLS; tenant runtime remains non-bypass');
-      return;
-    }
-
-    await adminPool.query(
-      'INSERT INTO public.organizations (id, name, created_at) VALUES ($1, $2, $3), ($4, $5, $6)',
-      [orgA, 'Legal Hold Tenant A', now, orgB, 'Legal Hold Tenant B', now]
-    );
-
     const runtimeWho = await pool.query(
       'SELECT current_user AS user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user'
     );
@@ -174,12 +187,14 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     assert.equal(flags.rows[0].relrowsecurity, true, 'RLS must be enabled on attachment_legal_holds');
     assert.equal(flags.rows[0].relforcerowsecurity, true, 'RLS must be forced on attachment_legal_holds');
 
-    await withTenant(orgA, 'user_legal_a', 'session_legal_a', async client => {
-      const signedTenant = await client.query('SELECT public.opscore_current_tenant() AS tenant_id');
-      assert.equal(signedTenant.rows[0].tenant_id, orgA, 'tenant accessor must resolve the signed Tenant A context');
+    await withSignedTenant(orgA, 'system_legal_a', async client => {
+      await client.query(
+        'INSERT INTO public.organizations (id, name, created_at) VALUES ($1, $2, $3)',
+        [orgA, 'Legal Hold Tenant A', now]
+      );
       await client.query(
         'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
-        [holdA, orgA, 'tenant-a-hold', 'user_legal_a', now]
+        [holdA, orgA, 'tenant-a-hold', 'system_legal_a', now]
       );
       const own = await client.query(
         'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
@@ -188,9 +203,11 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       assert.equal(own.rowCount, 1, 'Tenant A must read its own legal hold');
     });
 
-    await withTenant(orgB, 'user_legal_b', 'session_legal_b', async client => {
-      const signedTenant = await client.query('SELECT public.opscore_current_tenant() AS tenant_id');
-      assert.equal(signedTenant.rows[0].tenant_id, orgB, 'tenant accessor must resolve the signed Tenant B context');
+    await withSignedTenant(orgB, 'system_legal_b', async client => {
+      await client.query(
+        'INSERT INTO public.organizations (id, name, created_at) VALUES ($1, $2, $3)',
+        [orgB, 'Legal Hold Tenant B', now]
+      );
       const hidden = await client.query(
         'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
         [holdA]
@@ -206,7 +223,7 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       await assert.rejects(
         () => client.query(
           'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
-          [`opsc_hold_cross_${suffix}`, orgA, 'cross-tenant-forgery', 'user_legal_b', now]
+          [`opsc_hold_cross_${suffix}`, orgA, 'cross-tenant-forgery', 'system_legal_b', now]
         ),
         /row-level security|policy|violates/i,
         'Tenant B must not create a legal hold owned by Tenant A'
@@ -214,7 +231,7 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
 
       await client.query(
         'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
-        [holdB, orgB, 'tenant-b-hold', 'user_legal_b', now]
+        [holdB, orgB, 'tenant-b-hold', 'system_legal_b', now]
       );
       const own = await client.query(
         'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
@@ -223,7 +240,7 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       assert.equal(own.rowCount, 1, 'Tenant B must read its own legal hold');
     });
 
-    await withTenant(orgA, 'user_legal_a2', 'session_legal_a2', async client => {
+    await withSignedTenant(orgA, 'system_legal_a2', async client => {
       const hiddenB = await client.query(
         'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
         [holdB]
@@ -234,20 +251,23 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     originalError = error;
     throw error;
   } finally {
-    try {
-      await adminPool.query(
-        'DELETE FROM public.attachment_legal_holds WHERE attachment_id = ANY($1::text[])',
-        [[holdA, holdB, `opsc_hold_cross_${suffix}`]]
-      );
-      await adminPool.query(
-        'DELETE FROM public.organizations WHERE id = ANY($1::text[])',
-        [[orgA, orgB]]
-      );
-    } catch (cleanupError) {
-      if (!originalError) throw cleanupError;
-    } finally {
-      await adminPool.end();
-      await pool.end();
+    const cleanupErrors = [];
+    for (const [tenant, actor, hold] of [
+      [orgA, 'system_legal_a_cleanup', holdA],
+      [orgB, 'system_legal_b_cleanup', holdB]
+    ]) {
+      try {
+        await withSignedTenant(tenant, actor, async client => {
+          await client.query('DELETE FROM public.attachment_legal_holds WHERE attachment_id = $1', [hold]);
+          await client.query('DELETE FROM public.organizations WHERE id = $1', [tenant]);
+        });
+      } catch (error) {
+        cleanupErrors.push(error.message);
+      }
+    }
+    await pool.end();
+    if (!originalError && cleanupErrors.length) {
+      throw new Error(`LEGAL_HOLD_RLS_TEST_CLEANUP_FAILED:${cleanupErrors.join('|')}`);
     }
   }
 });
