@@ -22,6 +22,8 @@ test('Section 8 item 138 has a forward signed-RLS migration after table creation
   assert.match(sql, /USING \(organization_id::text = public\.opscore_current_tenant\(\)\)/);
   assert.match(sql, /WITH CHECK \(organization_id::text = public\.opscore_current_tenant\(\)\)/);
   assert.match(sql, /AS RESTRICTIVE/);
+  assert.match(sql, /pg_get_functiondef/);
+  assert.match(sql, /verified_rls_context/);
   assert.doesNotMatch(sql, /current_setting\s*\(\s*'app\.tenant_id'/i);
 });
 
