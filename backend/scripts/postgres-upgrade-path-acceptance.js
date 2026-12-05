@@ -85,6 +85,16 @@ async function main() {
     if (Number(prior.count) !== 78 || prior.tip !== priorTip) {
       throw new Error('UPGRADE_ACCEPTANCE_PRIOR_RELEASE_STATE_INVALID:' + JSON.stringify(prior));
     }
+    const seed = new Client({ connectionString: url, ssl: false });
+    try {
+      await seed.connect();
+      await seed.query(
+        'INSERT INTO public.organizations(id,name,created_at) VALUES($1,$2,$3)',
+        ['upgrade-preservation-fixture', 'Prior Release Preservation Fixture', '2026-12-05T00:00:00.000Z']
+      );
+    } finally {
+      await seed.end().catch(() => {});
+    }
   } finally {
     for (const item of moved.reverse()) {
       if (fs.existsSync(item.held)) fs.renameSync(item.held, item.source);
@@ -97,6 +107,21 @@ async function main() {
   if (Number(upgraded.count) !== 80 || upgraded.tip !== currentTip) {
     throw new Error('UPGRADE_ACCEPTANCE_CURRENT_STATE_INVALID:' + JSON.stringify(upgraded));
   }
+  const verify = new Client({ connectionString: url, ssl: false });
+  let preserved;
+  try {
+    await verify.connect();
+    preserved = (await verify.query(
+      'SELECT id,name,created_at FROM public.organizations WHERE id=$1',
+      ['upgrade-preservation-fixture']
+    )).rows[0];
+  } finally {
+    await verify.end().catch(() => {});
+  }
+  if (!preserved || preserved.name !== 'Prior Release Preservation Fixture'
+      || preserved.created_at !== '2026-12-05T00:00:00.000Z') {
+    throw new Error('UPGRADE_ACCEPTANCE_PRIOR_DATA_NOT_PRESERVED:' + JSON.stringify(preserved || null));
+  }
   process.stdout.write(JSON.stringify({
     schemaVersion: 'opscore.postgres-upgrade-path-acceptance.v1',
     status: 'PASS',
@@ -104,6 +129,7 @@ async function main() {
     priorRelease: { migrationTip: priorTip, migrationRows: 78 },
     upgradedRelease: { migrationTip: currentTip, migrationRows: 80 },
     appliedUpgradeMigrations: files,
+    preservedPriorReleaseData: { table: 'organizations', id: preserved.id, name: preserved.name },
     productionTouched: false,
     note: 'Disposable PostgreSQL 18 database only; no production connection is permitted.'
   }, null, 2) + '\n');
