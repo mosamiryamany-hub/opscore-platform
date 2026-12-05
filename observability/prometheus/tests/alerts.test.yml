@@ -93,10 +93,10 @@ tests:
               runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#database"
 
   - name: backup staleness pages after 26 hours
-    interval: 1h
+    interval: 5m
     input_series:
       - series: 'opscore_backup_last_success_timestamp_seconds'
-        values: '0+0x30'
+        values: '0+0x360'
     alert_rule_test:
       - eval_time: 30h
         alertname: OpscoreBackupStale
