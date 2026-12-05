@@ -35,9 +35,10 @@ re-issue corrects.
    counted only Section 11. The packet's own Section 12 table records **eight further
    PARTIAL items** (191, 193, 195, 196, 198, 200, 201, 204). The correct state before this
    packet was **16 PARTIAL and 3 BLOCKED out of 31 items**, not 8.
-2. **Items 181, 182 and 189 are not closed.** They are PARTIAL in the packet and stay
-   PARTIAL until the evidence in section 4 exists. This re-issue does not count them closed
-   on the strength of committed configuration alone.
+2. **Items 181, 182 and 189 are not closed by configuration alone.** The subsequent runtime
+   evidence run now proves 181/182 through the repository gate, while item 189 remains
+   PARTIAL because both dashboards render but their panels show no data and the PostgreSQL
+   datasource health probe returns HTTP 400. This packet records that distinction explicitly.
 3. **Item 183 was effectively dropped** from the summary line while still being PARTIAL in
    the table. It is listed explicitly among the remaining items below.
 
@@ -45,8 +46,8 @@ Corrected baseline for the 31 items (172–189, 191, 193–204):
 
 | Verdict | Before this packet | After this packet |
 | --- | ---: | ---: |
-| CLOSED-ON-BRANCH-NOT-ON-MAIN | 12 | 16 |
-| PARTIAL | 16 | 12 |
+| CLOSED-ON-BRANCH-NOT-ON-MAIN | 12 | 19 |
+| PARTIAL | 16 | 9 |
 | BLOCKED | 3 | 3 |
 | **Total** | **31** | **31** |
 
@@ -124,10 +125,10 @@ deployment still required), **PARTIAL** (mechanism exists, one named step remain
 | 183 | Cert/secret expiry monitoring | CLOSED-ON-BRANCH-NOT-ON-MAIN | Inventory generator derives expiry from certificates and rotation policy; unresolved entries are reported, never invented |
 | 184 | Telemetry retention | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711; Loki now matches the same 30-day window |
 | 185 | SLO/SLI error budgets | CLOSED-ON-BRANCH-NOT-ON-MAIN | Unchanged from #711 |
-| 186 | Load/stress/chaos tests | PARTIAL | Harness committed and now executed by CI; the run is queued, so the result is not yet evidence |
-| 187 | CPU/RAM/disk/conn under load | PARTIAL | Same run records host CPU, memory and disk; queued |
-| 188 | Recovery after outage observability | PARTIAL | Chaos scenario asserts firing, routing and recovery; queued |
-| 189 | Ops security business dashboards | PARTIAL | Render job exists and renders both dashboards to PNG; queued |
+| 186 | Load/stress/chaos tests | CLOSED-ON-BRANCH-NOT-ON-MAIN | Runtime run 47579476983: load and collector-outage jobs passed; outage alert fired and routed to Alertmanager, then recovered in 5s. This is CI-only, not production evidence |
+| 187 | CPU/RAM/disk/conn under load | CLOSED-ON-BRANCH-NOT-ON-MAIN | Artifact `observability-load-evidence` (15957758436): 1,801 requests/90s, 0 error rate, p95 0.909666ms, busy_cores 0.101532, memory_available_ratio 0.912746, root filesystem free 91,748,941,824 bytes; CI-only |
+| 188 | Recovery after outage observability | CLOSED-ON-BRANCH-NOT-ON-MAIN | Artifact `observability-chaos-evidence` (15957094015): `alertFired=true`, `routedToAlertmanager=true`, `recovered=true`, `recoverySeconds=5`; CI-only |
+| 189 | Ops security business dashboards | PARTIAL | Artifact `observability-dashboard-renders` (15957990188) proves both PNG renders (HTTP 200; 42,530B and 48,413B), but visual inspection shows all dashboard panels are `No data`; PostgreSQL datasource health is HTTP 400. Need a working CI PostgreSQL datasource plus representative seeded telemetry/business data and non-empty panel assertions before closure |
 
 ### Section 12 — items 191, 193–204
 
@@ -155,17 +156,23 @@ following facts from `main`:
 | Workflow | Scope | Result |
 | --- | --- | --- |
 | OpsCore Observability Gate | unit tests (state files, credential inventory), dashboard validation, log-pipeline validation, `loki -verify-config`, promtool rules and alert tests, amtool routing, compose resolution | **success** (all steps) |
-| OpsCore Observability Runtime Evidence — load-and-resource | k6 baseline execution, CPU/memory/disk capture | queued at the time of writing |
-| OpsCore Observability Runtime Evidence — chaos-and-recovery | `OpscoreCollectorDown` fires, routes, recovers | queued at the time of writing |
-| OpsCore Observability Runtime Evidence — grafana-render | both dashboards rendered to PNG, Loki datasource health | queued at the time of writing |
+| OpsCore Observability Runtime Evidence — load-and-resource | Run [47579476983](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47579476983), job `load-and-resource-evidence` | **success**; artifact 15957758436; 1,801 requests, error rate 0, p95 0.909666ms; resource evidence captured |
+| OpsCore Observability Runtime Evidence — chaos-and-recovery | Same run, job `chaos-and-recovery-evidence` | **success**; artifact 15957094015; alert fired, routed, recovered in 5s |
+| OpsCore Observability Runtime Evidence — grafana-render | Same run, job `grafana-dashboard-render` | **job success, item acceptance incomplete**; artifact 15957990188; both PNGs render, but panels show no data and PostgreSQL datasource health is HTTP 400 |
 
-Items 186, 187, 188 and 189 stay PARTIAL until those three jobs are green on the final head.
-This document is amended with the run identifiers and the measured numbers when they are.
+Items 186, 187 and 188 are now `CLOSED-ON-BRANCH-NOT-ON-MAIN` based on all three runtime jobs in
+run 47579476983. Item 189 remains PARTIAL: an HTTP 200 PNG is not proof of useful dashboard
+content when the panels are empty and PostgreSQL datasource health is HTTP 400.
+
+Run metadata: PR head `810ae2a02e068de39038584e0acb6263d29b9903`; the PR-event workflow's
+`GITHUB_SHA` embedded in the artifacts is merge ref `3242c51a0f1dce3549b4b750bb6aa84a26ffaa9a`.
+The run is a branch/PR validation only, not a run on `main` or production.
 
 ## 5. What is explicitly not claimed
 
 - No item is claimed merged to `main`: the delivery is a reviewable branch and pull request.
 - No alert is claimed delivered to a real channel: 179 stays BLOCKED.
-- No load, chaos or render result is claimed before the evidence run is green.
-- Section 12 items 191, 193, 195, 196, 198, 200, 201 and 204 remain PARTIAL: 16 → 12 PARTIAL
-  reflects only the four Section 11 items this packet actually closes (176, 181, 182, 183).
+- Load, resource and collector-outage recovery have passing CI evidence on the PR branch; they are not production evidence.
+- Item 189 remains PARTIAL because dashboard panels are empty and the PostgreSQL datasource probe is HTTP 400.
+- Section 12 items 191, 193, 195, 196, 198, 200, 201 and 204 remain PARTIAL. The current 31-item
+  accounting is 19 `CLOSED-ON-BRANCH-NOT-ON-MAIN`, 9 PARTIAL and 3 BLOCKED.
