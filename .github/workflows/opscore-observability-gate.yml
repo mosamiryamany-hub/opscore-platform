@@ -7,6 +7,11 @@ on:
       - 'backend/src/tracing.js'
       - 'backend/src/observability.js'
       - 'backend/test/opscore_tracing.test.js'
+      - 'backend/scripts/ops-state.js'
+      - 'backend/scripts/credential-expiry-inventory.js'
+      - 'backend/test/ops-state-files.test.js'
+      - 'backend/test/credential-expiry-inventory.test.js'
+      - 'ops/**'
       - '.github/workflows/opscore-observability-gate.yml'
   workflow_dispatch:
 
@@ -36,8 +41,20 @@ jobs:
           node --test observability/slo/test/*.test.js
           node --test backend/test/opscore_tracing.test.js
 
+      - name: Operator state and credential inventory tests
+        run: |
+          set -euo pipefail
+          node --test backend/test/ops-state-files.test.js
+          node --test backend/test/credential-expiry-inventory.test.js
+
       - name: Validate Grafana dashboards
         run: node observability/scripts/validate-dashboards.js
+
+      - name: Validate the log pipeline and its redaction stages
+        run: node observability/scripts/validate-log-pipeline.js
+
+      - name: Validate the Loki configuration
+        run: docker run --rm -v "$PWD/observability/loki:/etc/loki:ro" grafana/loki:3.2.1 -config.file=/etc/loki/loki-config.yml -verify-config
 
       - name: Install promtool and amtool
         run: |
