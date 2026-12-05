@@ -107,3 +107,138 @@ test('RLS live: Tenant A rows invisible to Tenant B on reused pool connection', 
     }
   }
 });
+
+
+test('RLS live: attachment legal holds enforce the signed tenant boundary on the real table', async (t) => {
+  if (!RUNTIME_URL) {
+    t.skip('OPSCORE_POOL_TEST_DATABASE_URL / DATABASE_URL not set — live PG required');
+    return;
+  }
+
+  process.env.OPSC_TENANT_CONTEXT_HMAC_KEY = crypto.randomBytes(32).toString('hex');
+  process.env.OPSC_TENANT_CONTEXT_KEY_ID = 'legal-hold-rls-live';
+
+  const { createPostgresPool, acquireTenantClient, releaseTenantClient } = require('../src/adapters/postgres');
+  const pool = createPostgresPool({ connectionString: RUNTIME_URL, max: 1 });
+  const suffix = crypto.randomUUID().replace(/-/g, '');
+  const orgA = `opsc_legal_a_${suffix}`;
+  const orgB = `opsc_legal_b_${suffix}`;
+  const holdA = `opsc_hold_a_${suffix}`;
+  const holdB = `opsc_hold_b_${suffix}`;
+  const now = new Date().toISOString();
+
+  async function withTenant(organizationId, userId, sessionId, fn) {
+    const client = await acquireTenantClient(pool, organizationId, { userId, sessionId });
+    try {
+      return await fn(client);
+    } finally {
+      await releaseTenantClient(client);
+    }
+  }
+
+  async function cleanupTenant(organizationId, userId, sessionId, attachmentId) {
+    await withTenant(organizationId, userId, sessionId, async client => {
+      await client.query('DELETE FROM public.attachment_legal_holds WHERE attachment_id = $1', [attachmentId]);
+      await client.query('DELETE FROM public.organizations WHERE id = $1', [organizationId]);
+    });
+  }
+
+  let originalError = null;
+  try {
+    const runtimeWho = await pool.query(
+      'SELECT current_user AS user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user'
+    );
+    assert.equal(runtimeWho.rows[0]?.rolsuper, false, 'runtime role must not be superuser');
+    assert.equal(runtimeWho.rows[0]?.rolbypassrls, false, 'runtime role must not BYPASSRLS');
+
+    const flags = await pool.query(
+      `SELECT c.relrowsecurity, c.relforcerowsecurity
+         FROM pg_catalog.pg_class c
+         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relname = 'attachment_legal_holds'`
+    );
+    assert.equal(flags.rowCount, 1, 'attachment_legal_holds must exist after migrations');
+    assert.equal(flags.rows[0].relrowsecurity, true, 'RLS must be enabled on attachment_legal_holds');
+    assert.equal(flags.rows[0].relforcerowsecurity, true, 'RLS must be forced on attachment_legal_holds');
+
+    await withTenant(orgA, 'user_legal_a', 'session_legal_a', async client => {
+      await client.query(
+        'INSERT INTO public.organizations (id, name, created_at) VALUES ($1, $2, $3)',
+        [orgA, 'Legal Hold Tenant A', now]
+      );
+      await client.query(
+        'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
+        [holdA, orgA, 'tenant-a-hold', 'user_legal_a', now]
+      );
+      const own = await client.query(
+        'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
+        [holdA]
+      );
+      assert.equal(own.rowCount, 1, 'Tenant A must read its own legal hold');
+    });
+
+    await withTenant(orgB, 'user_legal_b', 'session_legal_b', async client => {
+      await client.query(
+        'INSERT INTO public.organizations (id, name, created_at) VALUES ($1, $2, $3)',
+        [orgB, 'Legal Hold Tenant B', now]
+      );
+      const hidden = await client.query(
+        'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
+        [holdA]
+      );
+      assert.equal(hidden.rowCount, 0, 'Tenant B must not read Tenant A legal holds');
+
+      const update = await client.query(
+        'UPDATE public.attachment_legal_holds SET held = 0 WHERE attachment_id = $1',
+        [holdA]
+      );
+      assert.equal(update.rowCount, 0, 'Tenant B must not update Tenant A legal holds');
+
+      await assert.rejects(
+        () => client.query(
+          'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
+          [`opsc_hold_cross_${suffix}`, orgA, 'cross-tenant-forgery', 'user_legal_b', now]
+        ),
+        /row-level security|policy|violates/i,
+        'Tenant B must not create a legal hold owned by Tenant A'
+      );
+
+      await client.query(
+        'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
+        [holdB, orgB, 'tenant-b-hold', 'user_legal_b', now]
+      );
+      const own = await client.query(
+        'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
+        [holdB]
+      );
+      assert.equal(own.rowCount, 1, 'Tenant B must read its own legal hold');
+    });
+
+    await withTenant(orgA, 'user_legal_a2', 'session_legal_a2', async client => {
+      const hiddenB = await client.query(
+        'SELECT attachment_id FROM public.attachment_legal_holds WHERE attachment_id = $1',
+        [holdB]
+      );
+      assert.equal(hiddenB.rowCount, 0, 'Tenant A must not read Tenant B legal holds');
+    });
+  } catch (error) {
+    originalError = error;
+    throw error;
+  } finally {
+    const cleanupErrors = [];
+    for (const [org, user, session, hold] of [
+      [orgA, 'user_legal_a', 'session_legal_a', holdA],
+      [orgB, 'user_legal_b', 'session_legal_b', holdB]
+    ]) {
+      try {
+        await cleanupTenant(org, user, session, hold);
+      } catch (error) {
+        cleanupErrors.push(error.message);
+      }
+    }
+    await pool.end();
+    if (!originalError && cleanupErrors.length) {
+      throw new Error(`LEGAL_HOLD_RLS_TEST_CLEANUP_FAILED:${cleanupErrors.join('|')}`);
+    }
+  }
+});
