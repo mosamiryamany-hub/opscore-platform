@@ -2,6 +2,8 @@
 
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { Client } = require('pg');
 const { openPgDatabaseSync } = require('../src/pg-database-sync');
 const { hashToken } = require('../src/security');
@@ -422,6 +424,34 @@ async function main() {
     }
     try { await owner.end(); } catch (_) {}
     try { await rawRuntime.end(); } catch (_) {}
+  }
+
+  const evidencePath = String(process.env.OPSC_SIGNED_RLS_PURPOSE_REPORT_PATH || '').trim();
+  if (evidencePath) {
+    const report = {
+      schemaVersion: 'opscore.signed-rls-purpose-acceptance.v1',
+      generatedAt: new Date().toISOString(),
+      sourceCommit: process.env.GITHUB_SHA || null,
+      status: result.status,
+      cleanup: result.cleanup,
+      negativeAssertionMatrixStatus: result.negativeAssertionMatrixStatus || 'NOT_RUN',
+      negativeAssertionMatrix: result.negativeAssertionMatrix,
+      keyLifecycleStatus: result.keyLifecycleStatus || 'NOT_RUN',
+      keyLifecycle: result.keyLifecycle,
+      validPurposes: result.validPurposes,
+      rawGucForgery: result.rawGucForgery,
+      rawGucWrite: result.rawGucWrite,
+      liveFieldSession: result.liveFieldSession,
+      immutableSignedIdentity: result.immutableSignedIdentity,
+      crossTenantWrite: result.crossTenantWrite,
+      revokedFieldSession: result.revokedFieldSession
+    };
+    const serialized = JSON.stringify(report, null, 2) + '\n';
+    fs.mkdirSync(path.dirname(evidencePath), { recursive: true });
+    fs.writeFileSync(evidencePath, serialized, 'utf8');
+    fs.writeFileSync(evidencePath + '.sha256',
+      crypto.createHash('sha256').update(serialized, 'utf8').digest('hex') +
+      '  ' + path.basename(evidencePath) + '\n', 'utf8');
   }
 
   if (result.status !== 'PASS' || result.cleanup !== 'PASS' ||
