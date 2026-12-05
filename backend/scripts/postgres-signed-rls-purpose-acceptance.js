@@ -45,6 +45,7 @@ async function main() {
     liveFieldSession: 'NOT_RUN',
     immutableSignedIdentity: 'NOT_RUN',
     negativeAssertionMatrix: [],
+    keyLifecycle: [],
     crossTenantWrite: 'NOT_RUN',
     cleanup: 'NOT_RUN'
   };
@@ -184,7 +185,7 @@ async function main() {
           backendPid: options.backendPid === undefined ? identityRow.backend_pid : options.backendPid,
           transactionId: options.transactionId === undefined ? identityRow.transaction_id : options.transactionId,
           requestId,
-          env: signingEnv,
+          env: options.env || signingEnv,
           nowMs: options.nowMs === undefined ? Date.now() : options.nowMs
         });
         let payload = signed.payload;
@@ -284,6 +285,81 @@ async function main() {
     await rawRuntime.query('ROLLBACK');
     result.negativeAssertionMatrix.push('transaction-replay:PASS');
     result.negativeAssertionMatrixStatus = 'PASS';
+
+    // Disposable-database key lifecycle drill only. Never read or rotate a
+    // production key: these random keys exist only in this isolated acceptance DB.
+    const oldKeyId = 'stage2-overlap-old-' + crypto.randomUUID();
+    const newKeyId = 'stage2-overlap-new-' + crypto.randomUUID();
+    const oldKeyHex = crypto.randomBytes(32).toString('hex');
+    const newKeyHex = crypto.randomBytes(32).toString('hex');
+    const oldKeyEnv = { OPSC_TENANT_CONTEXT_HMAC_KEY: oldKeyHex, OPSC_TENANT_CONTEXT_KEY_ID: oldKeyId };
+    const newKeyEnv = { OPSC_TENANT_CONTEXT_HMAC_KEY: newKeyHex, OPSC_TENANT_CONTEXT_KEY_ID: newKeyId };
+    const hasDefinerMembership = (await owner.query(
+      "SELECT pg_has_role(current_user, 'opscore_auth_definer', 'MEMBER') AS allowed"
+    )).rows[0].allowed;
+    assert.equal(hasDefinerMembership, true, 'HMAC_KEY_TEST_ROLE_MEMBERSHIP_REQUIRED');
+    let testKeysCreated = false;
+    try {
+      await owner.query('SET ROLE opscore_auth_definer');
+      await owner.query(
+        'INSERT INTO opscore_security.context_hmac_keys(key_id,secret,enabled,not_before,not_after) ' +
+        'VALUES ($1,$2,true,clock_timestamp() - interval \'5 minutes\',clock_timestamp() + interval \'2 minutes\'), ' +
+        '($3,$4,true,clock_timestamp() - interval \'5 minutes\',NULL)',
+        [oldKeyId, Buffer.from(oldKeyHex, 'hex'), newKeyId, Buffer.from(newKeyHex, 'hex')]
+      );
+      testKeysCreated = true;
+      await owner.query('RESET ROLE');
+
+      const oldOverlap = await probeSignedAssertion('old-key-overlap', { env: oldKeyEnv });
+      const newOverlap = await probeSignedAssertion('new-key-overlap', { env: newKeyEnv });
+      assert.equal(oldOverlap.row.tenant, tenantA, 'OLD_KEY_OVERLAP_REJECTED');
+      assert.equal(newOverlap.row.tenant, tenantA, 'NEW_KEY_OVERLAP_REJECTED');
+      result.keyLifecycle.push('dual-key-overlap:PASS');
+
+      await owner.query('SET ROLE opscore_auth_definer');
+      await owner.query(
+        "UPDATE opscore_security.context_hmac_keys SET not_after = clock_timestamp() - interval '1 second' WHERE key_id=$1",
+        [oldKeyId]
+      );
+      await owner.query('RESET ROLE');
+      const expiredOld = await probeSignedAssertion('old-key-expired', { env: oldKeyEnv });
+      const activeNew = await probeSignedAssertion('new-key-after-old-expiry', { env: newKeyEnv });
+      assert.equal(expiredOld.row.tenant, null, 'EXPIRED_OLD_KEY_ACCEPTED');
+      assert.equal(activeNew.row.tenant, tenantA, 'NEW_KEY_REJECTED_AFTER_OLD_EXPIRY');
+      result.keyLifecycle.push('old-key-expiry:PASS');
+
+      await owner.query('SET ROLE opscore_auth_definer');
+      await owner.query(
+        "UPDATE opscore_security.context_hmac_keys SET not_after=NULL, enabled=false WHERE key_id=$1",
+        [oldKeyId]
+      );
+      await owner.query('RESET ROLE');
+      const revokedOld = await probeSignedAssertion('old-key-revoked', { env: oldKeyEnv });
+      assert.equal(revokedOld.row.tenant, null, 'REVOKED_OLD_KEY_ACCEPTED');
+      result.keyLifecycle.push('old-key-revocation:PASS');
+
+      await owner.query('SET ROLE opscore_auth_definer');
+      await owner.query(
+        "UPDATE opscore_security.context_hmac_keys SET not_before=clock_timestamp() + interval '5 minutes' WHERE key_id=$1",
+        [newKeyId]
+      );
+      await owner.query('RESET ROLE');
+      const notYetActive = await probeSignedAssertion('new-key-not-before', { env: newKeyEnv });
+      assert.equal(notYetActive.row.tenant, null, 'FUTURE_KEY_ACCEPTED');
+      result.keyLifecycle.push('not-before-enforcement:PASS');
+    } finally {
+      try { await owner.query('RESET ROLE'); } catch (_) {}
+      if (testKeysCreated) {
+        try {
+          await owner.query('SET ROLE opscore_auth_definer');
+          await owner.query('DELETE FROM opscore_security.context_hmac_keys WHERE key_id = ANY($1::text[])', [[oldKeyId, newKeyId]]);
+          await owner.query('RESET ROLE');
+        } catch (cleanupError) {
+          result.keyLifecycle.push('cleanup-failed:' + String(cleanupError && (cleanupError.code || cleanupError.message) || cleanupError).slice(0, 80));
+        }
+      }
+    }
+    result.keyLifecycleStatus = result.keyLifecycle.some(x => x.startsWith('cleanup-failed:')) ? 'FAIL' : 'PASS';
 
     db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-own-write', tenantA);
     let crossTenantDenied = false;
