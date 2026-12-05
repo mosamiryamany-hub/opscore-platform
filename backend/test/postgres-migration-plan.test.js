@@ -90,7 +90,7 @@ test('canonical 000 reconciliation pins current bootstrap and forward 080 SQL by
  const record=LEGACY_CHECKSUM_RECONCILIATIONS['000_canonical_schema.sql'];
  assert.ok(record);
  assert.equal(record.ledgerSha256,'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c');
- assert.equal(record.sourceSha256,'57e41365660689d94e80dc19b9f236a1e6b1956aee8d92f77c64c2d1c28c1351');
+ assert.equal(record.sourceSha256,'3dc66567c7749affd0746fd52f55571736329fba0e485c2ea76b1d1608a1701f');
  assert.equal(record.verifier,'canonical_000_technician_trail_forward_080_v1');
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,'000_canonical_schema.sql'))).digest('hex'),record.sourceSha256);
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,'080_sync_events_technician_trail.sql'))).digest('hex'),FORWARD_REPAIR_080_SHA256);

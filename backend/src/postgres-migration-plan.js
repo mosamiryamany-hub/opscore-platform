@@ -12,7 +12,7 @@ const LEGACY_CHECKSUM_RECONCILIATIONS = Object.freeze({
   '000_canonical_schema.sql': Object.freeze({
     ledgerFilename: '000_canonical_schema.sql',
     ledgerSha256: 'be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c',
-    sourceSha256: '57e41365660689d94e80dc19b9f236a1e6b1956aee8d92f77c64c2d1c28c1351',
+    sourceSha256: '3dc66567c7749affd0746fd52f55571736329fba0e485c2ea76b1d1608a1701f',
     verifier: 'canonical_000_technician_trail_forward_080_v1'
   }),
   '042_control_plane_tables.sql': Object.freeze({
