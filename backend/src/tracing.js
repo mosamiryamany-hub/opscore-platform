@@ -120,7 +120,11 @@ function endRequestSpan(span, statusCode, durationMs, env) {
 
 function scheduleFlush(env) {
   if (flushTimer || !resolveTracesEndpoint(env)) return;
-  flushTimer = setInterval(function () { flushSpans({ env: env }).catch(function () {}); }, FLUSH_INTERVAL_MS);
+  flushTimer = setInterval(function () {
+    flushSpans({ env: env }).catch(function (error) {
+      lastFlushResult = { exported: false, error: String((error && error.message) || 'OTLP_TRACES_FLUSH_FAILED') };
+    });
+  }, FLUSH_INTERVAL_MS);
   if (typeof flushTimer.unref === 'function') flushTimer.unref();
 }
 
@@ -184,7 +188,7 @@ function parseOtlpHeaders(raw) {
     const name = pair.slice(0, split).trim();
     if (!/^[A-Za-z0-9-]{1,64}$/.test(name)) return;
     let value = pair.slice(split + 1).trim();
-    try { value = decodeURIComponent(value); } catch (error) {}
+    try { value = decodeURIComponent(value); } catch (error) { value = String(value); }
     headers[name] = value;
   });
   return headers;

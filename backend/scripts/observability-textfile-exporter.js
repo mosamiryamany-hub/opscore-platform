@@ -64,7 +64,7 @@ async function collectOutbox() {
   } catch (error) {
     process.stderr.write('observability-textfile: outbox collection skipped (' + (error.code || 'ERROR') + ')\n');
   } finally {
-    await client.end().catch(function () {});
+    await client.end().catch(function (error) { return error; });
   }
 }
 
