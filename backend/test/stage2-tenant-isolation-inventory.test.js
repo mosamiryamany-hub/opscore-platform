@@ -92,6 +92,24 @@ test('#16 releaseTenantClient source requires GUC wipe, RESET ALL, residual chec
   assert.match(src, /set_config\('app\.tenant_id',''/);
 });
 
+test('#17 adapter signed tenant context is transaction-bound to backend PID and xid', () => {
+  const src = fs.readFileSync(path.join(SRC, 'adapters/postgres.js'), 'utf8');
+  const acquire = src.match(/async function acquireTenantClient\([\s\S]*?\n}\n\n\/\*\*/);
+  assert.ok(acquire, 'ADAPTER_ACQUIRE_TENANT_CLIENT_NOT_FOUND');
+  assert.match(acquire[0], /client\.query\('BEGIN'\)/);
+  assert.match(acquire[0], /pg_backend_pid\(\).*pg_current_xact_id\(\)/);
+  assert.match(acquire[0], /transactionId/);
+  assert.match(acquire[0], /set_config\('app\.signed_context_payload',[^\n]*true\)/);
+  assert.doesNotMatch(acquire[0], /set_config\([^\n]*,false\)/,
+    'SIGNED_TENANT_CONTEXT_MUST_NOT_USE_SESSION_SCOPE');
+  const release = src.match(/async function releaseTenantClient\([\s\S]*?\n}\n\n\/\*\*/);
+  assert.ok(release, 'ADAPTER_RELEASE_TENANT_CLIENT_NOT_FOUND');
+  assert.match(release[0], /client\.query\('COMMIT'\)/);
+  assert.match(release[0], /RESET ALL/);
+  assert.match(release[0], /TENANT_CONTEXT_RESIDUAL_AFTER_RESET/);
+  assert.match(release[0], /client\.release\(true\)/);
+});
+
 test('#17 sync worker cleanup uses RESET ALL and never writes session-scoped tenant GUCs', () => {
   const src = fs.readFileSync(path.join(SRC, 'pg-sync-worker.js'), 'utf8');
   const release = src.match(/async function releaseSession\([\s\S]*?\n}\n\nasync function closeEverything/);
