@@ -406,6 +406,22 @@ async function main() {
 
     result.validPurposes.push('field');
 
+    await owner.query(
+      'UPDATE public.sessions SET expires_at=$1 WHERE id=$2',
+      [new Date(Date.now() - 60_000).toISOString(), sessionA]
+    );
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
+      const expired = db.prepare(
+        'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
+      ).get();
+      assert.equal(expired.tenant, null);
+      assert.equal(expired.user_id, null);
+      assert.equal(expired.mode, '');
+      assert.equal(expired.visible_rows, 0);
+      result.expiredFieldSession = 'PASS';
+    });
+
     await owner.query('DELETE FROM public.sessions WHERE id=$1', [sessionA]);
     await runWithRequest(async () => {
       db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
