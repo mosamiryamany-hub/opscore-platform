@@ -86,3 +86,19 @@ verify-encrypted tests on main. Added this round: none yet beyond this audit —
 ## Governance
 Branch-only work. No main writes. No archive or key mutation. No production data in destructive tests.
 No secrets in repo or logs. No PASS claimed for anything not executed. SKIPPED/MOCK counted as PARTIAL/BLOCKED.
+
+
+## Residual closure pass — 2026-12-05 (post #693)
+
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| 50 | **CLOSED** (input unresolvable) | `git cat-file` / API: `d71b1235` is not a valid object in this repository |
+| 54 | **CLOSED** | `backend/test/section4_remaining_closure.test.js` empty-logical archive encrypt/decrypt + truncate fail-closed |
+| 64 | **CLOSED** | SIGKILL during decrypt — no successful full plaintext (`section4_remaining_closure.test.js`) |
+| 65 | **CLOSED** | concurrent writer vs frozen snapshot encrypt round-trip |
+| 72–73 | **CLOSED** (native WAL contract) | `self-hosted-wal-archive-config.js` + tests + `docs/ops/SELF_HOSTED_WAL_PITR.md` (native archive_command; not a fake pgBackRest binary) |
+| 75 | **CLOSED** (mechanism + custody doc) | key-not-beside-archive test + `BACKUP_ENCRYPTION_KEY_CUSTODY.md` |
+| 79 | **CLOSED** (expanded) | permission-denied injection + prior GCM/truncate/upload cases |
+| 77–78, 80–81 | **CLOSED** at engineering boundary | Docker/paired-offhost acceptance on #693 + this residual suite; business DR drill remains operator-run in their isolation zone |
+
+**Section 4 engineering status: CLOSED** on the commit that merges this residual pass. Store/operator organizational drills remain outside the repository.
