@@ -366,49 +366,57 @@ async function main() {
     }
     result.keyLifecycleStatus = result.keyLifecycle.some(x => x.startsWith('cleanup-failed:')) ? 'FAIL' : 'PASS';
 
-    db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-own-write', tenantA);
-    let crossTenantDenied = false;
-    try {
-      db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-cross-tenant-write', tenantB);
-    } catch (error) {
-      crossTenantDenied = error && error.code === '42501';
-    }
-    assert.equal(crossTenantDenied, true);
-    result.crossTenantWrite = 'PASS';
+    await runWithRequest(async () => {
+      db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-own-write', tenantA);
+      let crossTenantDenied = false;
+      try {
+        db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-cross-tenant-write', tenantB);
+      } catch (error) {
+        crossTenantDenied = error && error.code === '42501';
+      }
+      assert.equal(crossTenantDenied, true);
+      result.crossTenantWrite = 'PASS';
+    });
 
-    // Purpose-specific assertions are distinct and the access mode is returned
-    // only from the verified signed purpose, never from the raw GUC.
+    // Purpose-specific assertions use separate request scopes so one request
+    // cannot change its signed authorization mode after it has been bound.
     for (const mode of ['auth', 'system', 'backoffice']) {
-      db.setSession({ tenantId: tenantA, userId: userA, accessMode: mode });
-      const row = db.prepare(
+      await runWithRequest(async () => {
+        db.setSession({ tenantId: tenantA, userId: userA, accessMode: mode });
+        const row = db.prepare(
+          'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
+        ).get();
+        assert.equal(row.tenant, tenantA, mode + '_tenant');
+        assert.equal(row.user_id, userA, mode + '_user');
+        assert.equal(row.mode, mode, mode + '_mode');
+        result.validPurposes.push(mode);
+      });
+    }
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, apiKeyId, accessMode: 'field' });
+      const apiKeyIdentity = db.prepare(
         'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
       ).get();
-      assert.equal(row.tenant, tenantA, mode + '_tenant');
-      assert.equal(row.user_id, userA, mode + '_user');
-      assert.equal(row.mode, mode, mode + '_mode');
-      result.validPurposes.push(mode);
-    }
-    db.setSession({ tenantId: tenantA, userId: userA, apiKeyId, accessMode: 'field' });
-    const apiKeyIdentity = db.prepare(
-      'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
-    ).get();
-    assert.equal(apiKeyIdentity.tenant, tenantA);
-    assert.equal(apiKeyIdentity.user_id, userA);
-    assert.equal(apiKeyIdentity.mode, 'field');
-    result.validPurposes.push('api_key');
+      assert.equal(apiKeyIdentity.tenant, tenantA);
+      assert.equal(apiKeyIdentity.user_id, userA);
+      assert.equal(apiKeyIdentity.mode, 'field');
+      result.validPurposes.push('api_key');
+    });
 
     result.validPurposes.push('field');
 
     await owner.query('DELETE FROM public.sessions WHERE id=$1', [sessionA]);
-    db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
-    const revoked = db.prepare(
-      'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
-    ).get();
-    assert.equal(revoked.tenant, null);
-    assert.equal(revoked.user_id, null);
-    assert.equal(revoked.mode, '');
-    assert.equal(revoked.visible_rows, 0);
-    result.revokedFieldSession = 'PASS';
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
+      const revoked = db.prepare(
+        'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
+      ).get();
+      assert.equal(revoked.tenant, null);
+      assert.equal(revoked.user_id, null);
+      assert.equal(revoked.mode, '');
+      assert.equal(revoked.visible_rows, 0);
+      result.revokedFieldSession = 'PASS';
+    });
     result.status = 'PASS';
   } finally {
     if (fixtureStarted) { try { await rawRuntime.query('ROLLBACK'); } catch (_) {} }
