@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { Client } = require('pg');
 const { openPgDatabaseSync } = require('../src/pg-database-sync');
 const { hashToken } = require('../src/security');
+const { createSignedRlsSessionContext } = require('../src/signed-tenant-context');
 
 function required(name) {
   const value = String(process.env[name] || '').trim();
@@ -43,6 +44,7 @@ async function main() {
     validPurposes: [],
     liveFieldSession: 'NOT_RUN',
     immutableSignedIdentity: 'NOT_RUN',
+    negativeAssertionMatrix: [],
     crossTenantWrite: 'NOT_RUN',
     cleanup: 'NOT_RUN'
   };
@@ -160,6 +162,128 @@ async function main() {
       throw error;
     }
     result.immutableSignedIdentity = 'PASS';
+
+    // Exercise verifier negatives with correctly signed assertions whose claims
+    // are invalid for this exact backend/transaction/request or are expired.
+    const signingEnv = {
+      OPSC_TENANT_CONTEXT_HMAC_KEY: required('OPSC_TENANT_CONTEXT_HMAC_KEY'),
+      OPSC_TENANT_CONTEXT_KEY_ID: required('OPSC_TENANT_CONTEXT_KEY_ID')
+    };
+    async function probeSignedAssertion(label, options = {}) {
+      await rawRuntime.query('BEGIN');
+      try {
+        const identityRow = (await rawRuntime.query(
+          'SELECT pg_backend_pid()::int AS backend_pid, pg_current_xact_id()::text AS transaction_id'
+        )).rows[0];
+        const requestId = crypto.randomUUID();
+        const signed = createSignedRlsSessionContext({
+          tenantId: tenantA,
+          userId: userA,
+          sessionId: sessionA,
+          accessMode: 'field',
+          backendPid: options.backendPid === undefined ? identityRow.backend_pid : options.backendPid,
+          transactionId: options.transactionId === undefined ? identityRow.transaction_id : options.transactionId,
+          requestId,
+          env: signingEnv,
+          nowMs: options.nowMs === undefined ? Date.now() : options.nowMs
+        });
+        let payload = signed.payload;
+        if (options.claimMutation) {
+          const claims = JSON.parse(payload);
+          options.claimMutation(claims);
+          payload = JSON.stringify(claims);
+        }
+        const signature = options.signatureMutation
+          ? options.signatureMutation(signed.signature)
+          : signed.signature;
+        const boundRequestId = options.boundRequestId || requestId;
+        await rawRuntime.query(
+          "SELECT set_config('app.signed_context_payload',$1,true), " +
+          "set_config('app.signed_context_signature',$2,true), " +
+          "set_config('app.signed_context_request_id',$3,true), " +
+          "set_config('app.tenant_id',$4,true), set_config('app.user_id',$5,true), " +
+          "set_config('app.access_mode','field',true)",
+          [payload, signature, boundRequestId, tenantA, userA]
+        );
+        const row = (await rawRuntime.query(
+          'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
+        )).rows[0];
+        await rawRuntime.query('ROLLBACK');
+        return { label, row };
+      } catch (error) {
+        try { await rawRuntime.query('ROLLBACK'); } catch (_) {}
+        throw error;
+      }
+    }
+    const pastNow = Date.now() - (5 * 60 * 1000);
+    const negativeProbes = [
+      await probeSignedAssertion('expired', { nowMs: pastNow }),
+      await probeSignedAssertion('forged-signature', {
+        signatureMutation: (signature) => (signature[0] === '0' ? '1' : '0') + signature.slice(1)
+      }),
+      await probeSignedAssertion('altered-tenant', {
+        claimMutation: (claims) => { claims.tenant_id = tenantB; }
+      }),
+      await probeSignedAssertion('altered-purpose', {
+        claimMutation: (claims) => { claims.purpose = 'backoffice_operation'; }
+      }),
+      await probeSignedAssertion('wrong-backend-pid', {
+        backendPid: 2147483647
+      }),
+      await probeSignedAssertion('wrong-transaction-id', {
+        transactionId: '1'
+      }),
+      await probeSignedAssertion('wrong-request-id', {
+        boundRequestId: crypto.randomUUID()
+      })
+    ];
+    for (const probe of negativeProbes) {
+      assert.equal(probe.row.tenant, null, probe.label + '_TENANT_ACCEPTED');
+      assert.equal(probe.row.user_id, null, probe.label + '_USER_ACCEPTED');
+      assert.equal(probe.row.mode, '', probe.label + '_MODE_ACCEPTED');
+      result.negativeAssertionMatrix.push(probe.label + ':PASS');
+    }
+
+    // A valid transaction-bound assertion cannot be replayed in a later transaction
+    // on the same backend, even when its signature and request ID are unchanged.
+    await rawRuntime.query('BEGIN');
+    const replayIdentity = (await rawRuntime.query(
+      'SELECT pg_backend_pid()::int AS backend_pid, pg_current_xact_id()::text AS transaction_id'
+    )).rows[0];
+    const replayRequestId = crypto.randomUUID();
+    const replayAssertion = createSignedRlsSessionContext({
+      tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field',
+      backendPid: replayIdentity.backend_pid,
+      transactionId: replayIdentity.transaction_id,
+      requestId: replayRequestId, env: signingEnv
+    });
+    await rawRuntime.query(
+      "SELECT set_config('app.signed_context_payload',$1,true), set_config('app.signed_context_signature',$2,true), " +
+      "set_config('app.signed_context_request_id',$3,true), set_config('app.tenant_id',$4,true), " +
+      "set_config('app.user_id',$5,true), set_config('app.access_mode','field',true)",
+      [replayAssertion.payload, replayAssertion.signature, replayRequestId, tenantA, userA]
+    );
+    const originalTransactionIdentity = (await rawRuntime.query(
+      'SELECT public.opscore_current_tenant() AS tenant'
+    )).rows[0];
+    assert.equal(originalTransactionIdentity.tenant, tenantA, 'VALID_TRANSACTION_ASSERTION_REJECTED');
+    await rawRuntime.query('COMMIT');
+    await rawRuntime.query('BEGIN');
+    await rawRuntime.query(
+      "SELECT set_config('app.signed_context_payload',$1,true), set_config('app.signed_context_signature',$2,true), " +
+      "set_config('app.signed_context_request_id',$3,true), set_config('app.tenant_id',$4,true), " +
+      "set_config('app.user_id',$5,true), set_config('app.access_mode','field',true)",
+      [replayAssertion.payload, replayAssertion.signature, replayRequestId, tenantA, userA]
+    );
+    const replayedTransactionIdentity = (await rawRuntime.query(
+      'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
+    )).rows[0];
+    assert.equal(replayedTransactionIdentity.tenant, null, 'TRANSACTION_ASSERTION_REPLAY_ACCEPTED');
+    assert.equal(replayedTransactionIdentity.user_id, null, 'TRANSACTION_ASSERTION_REPLAY_USER_ACCEPTED');
+    assert.equal(replayedTransactionIdentity.mode, '', 'TRANSACTION_ASSERTION_REPLAY_MODE_ACCEPTED');
+    await rawRuntime.query('ROLLBACK');
+    result.negativeAssertionMatrix.push('transaction-replay:PASS');
+    result.negativeAssertionMatrixStatus = 'PASS';
 
     db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-own-write', tenantA);
     let crossTenantDenied = false;
