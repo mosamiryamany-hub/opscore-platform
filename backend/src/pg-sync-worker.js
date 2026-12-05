@@ -173,14 +173,15 @@ async function handle(message) {
   }
 
   if (type === 'sessionIdentity') {
+    if (!session.inTransaction) {
+      return { id, ok: false, error: 'TENANT_CONTEXT_TRANSACTION_REQUIRED', code: 'TENANT_CONTEXT_TRANSACTION_REQUIRED' };
+    }
     const identity = await session.client.query(
-      session.inTransaction
-        ? 'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id'
-        : 'SELECT pg_backend_pid() AS backend_pid'
+      'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id'
     );
     return { id, ok: true, row: {
       backendPid: Number(identity.rows[0].backend_pid),
-      transactionId: identity.rows[0].transaction_id == null ? null : String(identity.rows[0].transaction_id)
+      transactionId: String(identity.rows[0].transaction_id || '')
     } };
   }
 
@@ -199,15 +200,16 @@ async function handle(message) {
       system: 'system_operation',
       backoffice: 'backoffice_operation'
     };
+    if (!session.inTransaction) {
+      return { id, ok: false, code: 'TENANT_CONTEXT_TRANSACTION_REQUIRED' };
+    }
     const requestId = String(message.requestId || '');
     const identity = await session.client.query(
-      session.inTransaction
-        ? 'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id'
-        : 'SELECT pg_backend_pid() AS backend_pid'
+      'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id'
     );
     const backendPid = Number(identity.rows[0].backend_pid);
-    const transactionId = identity.rows[0].transaction_id == null ? null : String(identity.rows[0].transaction_id);
-    const expectedScope = transactionId === null ? 'backend_session' : 'transaction';
+    const transactionId = String(identity.rows[0].transaction_id || '');
+    const expectedScope = 'transaction';
     if (!claims || claims.v !== '1' || claims.iss !== 'opscore-api' || claims.aud !== 'opscore-database'
         || purposes[claims.access_mode] !== claims.purpose
         || claims.request_id !== requestId || requestId !== String(message.requestId || '')
@@ -223,7 +225,7 @@ async function handle(message) {
             || !['session','api_key'].includes(claims.identity_kind)))) {
       return { id, ok: false, code: 'TENANT_CONTEXT_SESSION_BINDING_MISMATCH' };
     }
-    const isLocal = session.inTransaction === true;
+    const isLocal = true;
     await session.client.query(
       "SELECT set_config('app.signed_context_payload',$1,$4), set_config('app.signed_context_signature',$2,$4), set_config('app.signed_context_request_id',$3,$4), set_config('app.tenant_id',$5,$4), set_config('app.user_id',$6,$4), set_config('app.access_mode',$7,$4)",
       [payload, signature, requestId, isLocal, String(claims.tenant_id || ''), String(claims.sub || ''), String(claims.access_mode)]
