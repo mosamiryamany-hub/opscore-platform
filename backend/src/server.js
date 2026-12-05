@@ -24,6 +24,7 @@ const { readEmbeddedBuildIdentity, hasVerifiedProductionRelease } = require('./r
 const { createPlatformReleaseProof } = require('./platform-release-proof');
 const { readDatabaseSecurityProof } = require('./database-security-proof');
 const { isHttpBootstrapAllowed } = require('./bootstrap-policy');
+const { csrfCookieOriginDenial } = require('./csrf-protection');
 
 function resolveSignedContextProductionReadiness(env = process.env) {
   if (String(env.VERCEL_ENV || '').trim().toLowerCase() !== 'production') {
