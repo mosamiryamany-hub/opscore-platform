@@ -24,7 +24,8 @@ const ALLOWED_NAKED_POOL = new Set([
   'postgres-runtime.js', // withSignedTenantClient internals
   'postgres-knowledge.js', // ensure() schema probe only; tenant DML requires principal
   'postgres-control-plane.js',
-  'production-database-identity-route.js'
+  'production-database-identity-route.js',
+  'pg-sync-worker.js' // one explicit pooled client per worker request; signed-context lifecycle is separately gated
 ]);
 
 test('#19 inventory: every pool.query/connect call site is classified', () => {
@@ -89,4 +90,15 @@ test('#16 releaseTenantClient source requires GUC wipe, RESET ALL, residual chec
   assert.match(src, /TENANT_CONTEXT_RESIDUAL_AFTER_RESET/);
   assert.match(src, /client\.release\(true\)/);
   assert.match(src, /set_config\('app\.tenant_id',''/);
+});
+
+test('#17 sync worker cleanup uses RESET ALL and never writes session-scoped tenant GUCs', () => {
+  const src = fs.readFileSync(path.join(SRC, 'pg-sync-worker.js'), 'utf8');
+  const release = src.match(/async function releaseSession\([\s\S]*?\n}\n\nasync function closeEverything/);
+  assert.ok(release, 'SYNC_WORKER_RELEASE_SESSION_NOT_FOUND');
+  assert.match(release[0], /RESET ALL/);
+  assert.doesNotMatch(release[0], /set_config\s*\(/,
+    'SYNC_WORKER_MUST_NOT_WRITE_SESSION_SCOPED_TENANT_GUCS');
+  assert.match(release[0], /client\.release\(destroy\)/,
+    'SYNC_WORKER_MUST_DESTROY_CLIENT_WHEN_CLEANUP_FAILS');
 });
