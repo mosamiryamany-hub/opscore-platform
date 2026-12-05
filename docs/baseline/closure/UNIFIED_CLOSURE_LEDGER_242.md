@@ -58,7 +58,7 @@
 | 14 | 2 | CLOSED | Pool poisoning test | PostgreSQL 18 live pool reuse/exception/rollback suite, including process-crash and unrelated-setting reset tests: 7/7 passed, 0 skipped. |
 | 15 | 2 | CLOSED | Crash mid bind test | PostgreSQL 18 child-process SIGKILL after signed bind; backend PID termination and fresh-backend clean GUC state verified. |
 | 16 | 2 | CLOSED | releaseTenantClient RESET ALL proven | PostgreSQL 18 same-backend reuse test proves poisoned application_name returns to baseline after RESET ALL. |
-| 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Legacy session-scoped set_config(..., false) remains in acquireTenantClient. |
+| 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Adapter and compatibility helpers still bind backend-session context; verified-principal path is transaction-local, but store/server identity and legacy consumers depend on request-owned session continuity. Migrate callsites and transaction boundaries before removing session scope. |
 | 18 | 2 | CLOSED | Block withTransaction without signed context | Naked withTransaction rejected with TENANT_SIGNED_CONTEXT_REQUIRED; regression retained. |
 | 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | Direct pool.query fallbacks remain; full callsite classification incomplete. |
 | 20 | 2 | PARTIAL | Invalid/expired/forged context tests | Raw-GUC forgery rejection passed; complete expired/forged/altered/missing matrix incomplete. |
