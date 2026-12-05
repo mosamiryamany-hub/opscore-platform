@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T19:20:52.430Z
+**Generated (UTC):** 2026-12-05T19:22:09.938Z
 **Main tip reviewed:** 0257d6851534dfa694b8987ac4bf4d1aca4a54ff
 **Ledger source:** `UNIFIED_CLOSURE_LEDGER_242.json` (authoritative; this Markdown is generated from it).
 **Rule:** Zero Illusion — CLOSED only with merged code and item-specific evidence. Branch-only changes, skipped jobs, and docs alone do not establish implementation or runtime acceptance.
@@ -9,13 +9,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 100 |
-| PARTIAL | 62 |
+| CLOSED | 101 |
+| PARTIAL | 61 |
 | OPEN | 77 |
 | BLOCKED | 3 |
 | **Total** | **242** |
 
-**Verified engineering closure:** 100/242 (41.3%)
+**Verified engineering closure:** 101/242 (41.7%)
 
 ## Section summary
 
@@ -34,7 +34,7 @@
 | 11 | 18 | 0 | 0 | 18 | 0 |
 | 12 | 15 | 2 | 4 | 9 | 0 |
 | 13 | 15 | 0 | 3 | 12 | 0 |
-| 14 | 23 | 3 | 4 | 15 | 1 |
+| 14 | 23 | 4 | 3 | 15 | 1 |
 
 ## Current-main acceptance evidence
 
@@ -242,7 +242,7 @@
 | 12 | 193 | OPEN | Components without license expression | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 12 | 194 | OPEN | Commercial license review maps fonts | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 12 | 195 | OPEN | Dep + container vuln scan | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 12 | 196 | PARTIAL | CodeQL secret SAST DAST | CodeQL and secret/dependency gates exist, but final clean full security suite on current main is not established because latest OpsCore CI fails. — Current main run 47547486143 failed; no full SAST/DAST green claim. |
+| 12 | 196 | PARTIAL | CodeQL secret SAST DAST | Current-main OpsCore CI 47555622484 and CodeQL 47555622455 passed on 0257d685; full independent DAST and end-to-end security review coverage remains unproven. |
 | 12 | 197 | PARTIAL | Signed artifacts provenance | Cosign/release proof work merged, including HMAC-bound verification, but full customer-download artifact signing/install verification is not established. — PR #650 merged; customer package verification remains open. |
 | 12 | 198 | OPEN | Review #559 attestation key | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 12 | 199 | OPEN | Commit→build→artifact→deploy chain | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
@@ -268,7 +268,7 @@
 | 13 | 219 | OPEN | Separate hosted vs self-hosted evidence |  |
 | 14 | 220 | OPEN | Full backend tests |  |
 | 14 | 221 | OPEN | Full mobile/PWA tests |  |
-| 14 | 222 | PARTIAL | GIS tests real PostGIS | GIS/PostGIS test and acceptance evidence merged through GIS closure work and PG18 acceptance; a final buyer-equivalent GIS suite on exact current main tip is not proven. — PR #699/#703 and specialized PG18/GIS runs; latest main CI requires repair/re-run. |
+| 14 | 222 | CLOSED | GIS tests real PostGIS | PR #707 PostgreSQL 18/PostGIS 3.7.0 acceptance run 47554728333 passed authenticated dispatcher-map browser tests: two tenant contexts saw only own feature IDs, forged foreign organizationId returned 403, 1,005 geometries returned exactly the 1,000 viewport cap, and 40k/250k/1m datasets were queried 100 times per stage with GiST EXPLAIN evidence (artifact 15947412243). Synthetic disposable fixture; not buyer production capacity. |
 | 14 | 223 | CLOSED | Self-hosted fresh install acceptance | Self-hosted fresh-install acceptance is present in merged Section 5 work, including install.sh-to-health and Docker clean-install acceptance. — PR #697 merged; specialized self-hosted/Docker acceptance runs 47523879582 and 47525791338 succeeded on recorded exact heads. |
 | 14 | 224 | CLOSED | Docker recreation persistence | Attachment persistence through app-container recreation and paired storage recovery covered by merged Section 5/8 work and Docker acceptance. — PR #697/#705 merged; scoped to tested compose/runtime path. |
 | 14 | 225 | CLOSED | Backup restore fault injection | Backup restore fault injection and staged rollback/recovery tests merged through #696 and self-hosted acceptance sequence. — PR #696/#697 merged; does not claim real host power-loss or buyer-host RPO/RTO. |
