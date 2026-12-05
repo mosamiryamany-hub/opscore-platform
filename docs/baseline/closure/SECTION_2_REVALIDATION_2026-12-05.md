@@ -82,12 +82,12 @@
 Only Section 2 items 13–35 were re-evaluated. No status outside Section 2 was changed.
 
 - CLOSED: 18
-- PARTIAL: 18
-- OPEN: 139
+- PARTIAL: 16
+- OPEN: 141
 - BLOCKED: 67
 - Total: 242
 
-The section is **not closed**. Four Section 2 items are confirmed CLOSED in this revalidation (#14, #23, #24, #25, #30 counting #23 as reaffirmed; five IDs are closed overall, including existing #18). Remaining items stay PARTIAL or OPEN exactly where evidence is incomplete.
+The section is **not closed**. Five items are confirmed/revalidated CLOSED (#14, #23, #24, #25, #30); item #18 was already CLOSED. Six of the 23 Section 2 items are therefore CLOSED; the rest remain PARTIAL or OPEN where evidence is incomplete.
 
 ## Explicit exclusions
 
