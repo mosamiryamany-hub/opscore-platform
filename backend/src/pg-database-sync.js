@@ -321,6 +321,8 @@ function setVerifiedPrincipal(principal) {
     return;
   }
   context.verifiedPrincipal = Object.freeze(next);
+  context.rlsContext = null;
+  context.lastVerifiedTransactionId = null;
 }
 
 function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG_POOL_MAX || 10) } = {}) {
