@@ -247,3 +247,19 @@ These current-head artifacts close items 21, 22, 26, 31 and 32. Together with th
 - Global ledger: CLOSED 28 / PARTIAL 14 / OPEN 133 / BLOCKED 67 (242 total).
 
 The JSON ledger, Markdown ledger and Section 2 status document have been synchronized. The subsequent documentation commits require their own fresh current-head CI before final closure. No production secret, database, deployment, main branch or PR #667 was changed.
+
+
+## Follow-up: exact pool callsite inventory and workflow revalidation
+
+The current branch includes commit `e78373ebffd49a0c9d98be4c45905f0953038584`, which expands the #19 source inventory to detect both direct `pool.query/connect` and `getPool().connect()` use. The explicit allowlist now includes the worker's `pg-sync-worker.js` connection acquisition. This is a source-inventory hardening change, not proof that every worker operation is tenant-isolated; #13 and #19 remain PARTIAL until the current-head CI proves the new scanner and the complete transaction-context lifecycle.
+
+On the preceding head `9ba774377e50995591ca70d395f1c7f6cdabe1ea`, OpsCore CI run `47513635692` completed:
+- `verify`: SUCCESS; `stage2-tenant-isolation-inventory.test.js` 2/2, `vercel-deploy-hold-gate.test.js` 13/13, `vercel-deploy-oidc-scope.test.js` 5/5.
+- Real PostgreSQL 18/PostGIS acceptance: SUCCESS.
+- The self-hosted-compose fresh-db acceptance job: SKIPPED; not counted as PASS.
+- Demo migration `47513635625`: SUCCESS.
+- Combined authenticated PostGIS browser acceptance `47513635731` and Vercel deploy-bound PostgreSQL acceptance `47513635725` were still running at the time of this record; no result is inferred.
+- The Docker clean install/backup/restore/attachment persistence job in run `47513635689`: SUCCESS.
+- Preview Neon and production PITR jobs were SKIPPED; no preview or production credential/restore evidence is inferred.
+
+Because commit `e78373e` changed the scanner after that run, all these results are historical evidence only and must not be attributed to `e78373e`. A new current-head run is required. Ledger counts remain Section 2: 16 CLOSED / 7 PARTIAL / 0 OPEN / 0 BLOCKED; global: 28 CLOSED / 14 PARTIAL / 133 OPEN / 67 BLOCKED. No status was promoted by this note.
