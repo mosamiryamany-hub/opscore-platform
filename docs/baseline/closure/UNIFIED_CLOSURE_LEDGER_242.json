@@ -1,9 +1,9 @@
 {
   "main": "0257d6851534dfa694b8987ac4bf4d1aca4a54ff",
-  "generatedAt": "2026-12-05T19:20:52.430Z",
+  "generatedAt": "2026-12-05T19:22:09.938Z",
   "counts": {
-    "CLOSED": 100,
-    "PARTIAL": 62,
+    "CLOSED": 101,
+    "PARTIAL": 61,
     "OPEN": 77,
     "BLOCKED": 3
   },
@@ -1598,8 +1598,8 @@
       "section": 12,
       "title": "CodeQL secret SAST DAST",
       "status": "PARTIAL",
-      "evidence": "CodeQL and secret/dependency gates exist, but final clean full security suite on current main is not established because latest OpsCore CI fails.",
-      "evidenceNote": "Current main run 47547486143 failed; no full SAST/DAST green claim."
+      "evidence": "CodeQL and secret/dependency gates are present; current-main OpsCore CI run 47555622484 and CodeQL run 47555622455 passed after PR #707. Full independent DAST and end-to-end security review coverage is still not established, so this item remains PARTIAL.",
+      "evidenceNote": "Current main 0257d685: OpsCore CI 47555622484 and CodeQL 47555622455 successful; no blanket DAST or independent red-team closure claimed."
     },
     {
       "id": 197,
@@ -1785,9 +1785,9 @@
       "id": 222,
       "section": 14,
       "title": "GIS tests real PostGIS",
-      "status": "PARTIAL",
-      "evidence": "GIS/PostGIS test and acceptance evidence merged through GIS closure work and PG18 acceptance; a final buyer-equivalent GIS suite on exact current main tip is not proven.",
-      "evidenceNote": "PR #699/#703 and specialized PG18/GIS runs; latest main CI requires repair/re-run."
+      "status": "CLOSED",
+      "evidence": "Exact PR #707 PostgreSQL 18/PostGIS 3.7.0 acceptance run 47554728333 passed the authenticated dispatcher-map browser/PostGIS suite. Two independent Chromium tenant contexts rendered only their own tenant feature IDs; a forged foreign organizationId returned 403; 1,005 persisted tenant-A geometries produced exactly 1,000 results under the hard viewport bound; 40k/250k/1m tenant-scoped PostGIS datasets were queried 100 times per stage and GiST EXPLAIN ANALYZE BUFFERS evidence was uploaded as artifact 15947412243. PR #707 is merged into current main 0257d685.",
+      "evidenceNote": "Run 47554728333, job 145782228263, artifact 15947412243; real disposable PostgreSQL 18 + PostGIS 3.7.0, authenticated HTTP and Chromium tenant-isolation tests. Boundary: synthetic disposable fixtures, not buyer production GIS capacity."
     },
     {
       "id": 223,
@@ -2100,8 +2100,8 @@
       "items": "220-242",
       "status": "PARTIAL",
       "counts": {
-        "CLOSED": 3,
-        "PARTIAL": 4,
+        "CLOSED": 4,
+        "PARTIAL": 3,
         "OPEN": 15,
         "BLOCKED": 1,
         "total": 23
