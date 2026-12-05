@@ -62,7 +62,7 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
   for (const method of ['exec', 'run', 'get', 'all']) {
     const match = pgDatabase.match(new RegExp('async ' + method + '\\([^\\n]*\\) \\{([\\s\\S]*?)\\n  \\}'));
     assert.ok(match, 'PG_DATABASE_METHOD_NOT_FOUND:' + method);
-    assert.doesNotMatch(match[1], /this\\.pool\\.query\\s*\\(/,
+    assert.doesNotMatch(match[1], /this\.pool\.query\s*\(/,
       'PG_DATABASE_TENANT_METHOD_HAS_NAKED_POOL_FALLBACK:' + method);
   }
   const unknown = findings.filter((f) => ![...ALLOWED_NAKED_POOL].some((a) => f === a || f.endsWith('/' + a)));
