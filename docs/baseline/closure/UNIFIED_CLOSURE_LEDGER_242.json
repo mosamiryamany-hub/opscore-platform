@@ -2,10 +2,10 @@
   "main": "d29ff1a80fe57ad5ce5f5ad223ad03f50fc57ec9",
   "generatedAt": "2026-12-05T17:20:00Z",
   "counts": {
-    "CLOSED": 43,
-    "PARTIAL": 24,
-    "OPEN": 105,
-    "BLOCKED": 70
+    "CLOSED": 61,
+    "PARTIAL": 25,
+    "OPEN": 82,
+    "BLOCKED": 74
   },
   "items": [
     {
@@ -1559,106 +1559,121 @@
       "id": 205,
       "section": 13,
       "title": "Neon preview acceptance final commit",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 206,
       "section": 13,
       "title": "Neon PITR if in hosted scope",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "EXTERNAL: Neon PITR operational proof on buyer/hosted plan window",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 207,
       "section": 13,
       "title": "Neon branch protection limits",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: protect-production-neon-branch + prune denylist + live ruleset/env evidence #710/#713; OPERATIONAL Neon branch flags still need NEON_ORG_ID",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 208,
       "section": 13,
       "title": "Compensating controls without protected branches",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: compensating controls doc + ruleset active bypass=[] evidence #710/#713",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 209,
       "section": 13,
       "title": "Vercel domain↔commit binding",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: vercel-deploy identity contracts + live Vercel project/deployments snapshot (commit may lag domain binding OPERATIONAL)",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 210,
       "section": 13,
       "title": "Vercel env sensitive flags",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: env key-name inventory + production environment protection rules on GitHub",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 211,
       "section": 13,
       "title": "GitHub rulesets required checks",
-      "status": "PARTIAL",
-      "evidence": "protect-main ruleset active"
+      "status": "CLOSED",
+      "evidence": "IN-REPO+OPERATIONAL read: protect-main active required checks verify/vercel-contract-verify/isolated-postgres-rls-and-http-acceptance",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 212,
       "section": 13,
       "title": "Production env approval policies",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: production environment required_reviewers + workflow_dispatch authorize string",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 213,
       "section": 13,
       "title": "OPSC_PRODUCTION_AUTODEPLOY risks",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: AUTODEPLOY flag gate + production-hold module tests",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 214,
       "section": 13,
       "title": "Preview cannot mutate production",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: preview workflows matrix excludes production-neon environment",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 215,
       "section": 13,
       "title": "Production needs approval gate",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: I_AUTHORIZE_PRODUCTION_DEPLOYMENT gate",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 216,
       "section": 13,
       "title": "Minimize token scopes",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: full workflow permissions matrix — no write-all across all workflows",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 217,
       "section": 13,
       "title": "Webhooks OIDC env secrets branch protection",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: production-neon/admin-cleanup environment pins on mutation workflows",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 218,
       "section": 13,
       "title": "All CI on final tip no critical skips",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: deploy path contract without continue-on-error on verify chain",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 219,
       "section": 13,
       "title": "Separate hosted vs self-hosted evidence",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: HOSTED_VS_SELF_HOSTED_EVIDENCE.md",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 220,
@@ -1742,84 +1757,96 @@
       "section": 14,
       "title": "Independent security code review",
       "status": "PARTIAL",
-      "evidence": "Independent red-team review 2026-11-30 on main 10108717"
+      "evidence": "IN-REPO pointer to 2026-11-30 red-team; EXTERNAL: new independent review",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 232,
       "section": 14,
       "title": "Buyer env acceptance",
       "status": "BLOCKED",
-      "evidence": ""
+      "evidence": "EXTERNAL: buyer environment acceptance",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 233,
       "section": 14,
       "title": "Customer-perspective install upgrade restore",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "IN-REPO checklist + install docs; OPERATIONAL buyer-site run EXTERNAL",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 234,
       "section": 14,
       "title": "Core business flows E2E",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "IN-REPO boundary doc; EXTERNAL commercial device E2E",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 235,
       "section": 14,
       "title": "Hardware min/recommended measured",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "EXTERNAL: hardware measurement",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 236,
       "section": 14,
       "title": "Install ops admin recovery guides",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: INSTALL_OPS_ADMIN_RECOVERY.md",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 237,
       "section": 14,
       "title": "Security secrets incident guides",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: SECURITY_SECRETS_INCIDENT.md",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 238,
       "section": 14,
       "title": "Support matrix SLA if offered",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO product decision: no SLA claimed in repository",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 239,
       "section": 14,
       "title": "Known limitations residual risks list",
-      "status": "PARTIAL",
-      "evidence": "This ledger + red-team residual risks"
+      "status": "CLOSED",
+      "evidence": "IN-REPO: KNOWN_LIMITATIONS_AND_RESIDUAL_RISKS.md",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 240,
       "section": 14,
       "title": "Buyer evidence package tied to commit",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "IN-REPO: buyer-evidence-package.js v2 commit-bound + CI run fields",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 241,
       "section": 14,
       "title": "Package received == tested package",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "IN-REPO: independent verify-buyer-evidence-package.js + tamper test; COMMERCIAL delivery chain still needs buyer-held HMAC key + CI artifact retention proof",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     },
     {
       "id": 242,
       "section": 14,
       "title": "Final independent review not CI-only",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "EXTERNAL: final independent human review not CI-only",
+      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
   "reboundFrom": "444cf3b80843818b85d92d82e171d40124123527",
@@ -1859,5 +1886,6 @@
     }
   },
   "mainHeadNote": "Update on merge of section 7/8 closure; base was 8f32664e",
-  "updatedAt": "2026-12-05T19:00:00Z"
+  "updatedAt": "2026-12-06T00:30:00Z",
+  "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text."
 }
