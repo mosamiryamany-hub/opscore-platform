@@ -424,7 +424,10 @@ async function main() {
     try { await rawRuntime.end(); } catch (_) {}
   }
 
-  if (result.status !== 'PASS' || result.cleanup !== 'PASS') {
+  if (result.status !== 'PASS' || result.cleanup !== 'PASS' ||
+      result.negativeAssertionMatrixStatus !== 'PASS' ||
+      result.keyLifecycleStatus !== 'PASS' ||
+      result.keyLifecycle.filter((entry) => entry.endsWith(':PASS')).length !== 4) {
     process.stderr.write('SIGNED_RLS_PURPOSE_ACCEPTANCE ' + JSON.stringify(result) + '\n');
     process.exitCode = 1;
   } else {
