@@ -282,6 +282,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
 
   const requestAt = async (origin, pathname, options = {}, cookie = null) => {
     const headers = {
+      origin,
+      'sec-fetch-site': 'same-origin',
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
       origin,
       'sec-fetch-site': 'same-origin',
