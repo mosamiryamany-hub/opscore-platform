@@ -5,7 +5,7 @@ const { createPostgresPool } = require('./adapters/postgres');
   const input = JSON.parse(process.argv[2] || '{}');
   const pool = createPostgresPool({ connectionString: process.env.DATABASE_URL, max: 1 });
   try {
-    const { type, sql, params } = input;
+    const { type } = input;
     if (type === 'ping') {
       const r = await pool.query('SELECT current_database() AS database, version() AS server_version');
       process.stdout.write(JSON.stringify({ ok: true, row: r.rows[0] }));
