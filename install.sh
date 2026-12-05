@@ -4,8 +4,10 @@
 # Usage:
 #   ./install.sh              install + start + health gate (prints timings)
 #   ./install.sh --wipe       stop and DELETE all data volumes (destructive)
-#   ./install.sh --backup     consistent pg_dump backup to backups/
-#   ./install.sh --restore FILE --yes  backup current DB, then restore (destructive)
+#   ./install.sh --backup     authenticated AES-256-GCM DB+attachments bundle
+#   ./install.sh --restore FILE.bundle.aesgcm --yes  verified local paired restore (destructive)
+#   ./install.sh --restore s3://bucket/key --yes       verified off-host paired restore (destructive)
+#   ./install.sh --recover-restore  reconcile an interrupted paired restore before startup
 set -euo pipefail
 
 cd "$(dirname "$0")/backend"
@@ -43,6 +45,12 @@ validate_env() {
     esac
     [ "${#VALUE}" -ge 32 ] || fail "$KEY must contain at least 32 characters"
   done
+  local BACKUP_KEY BACKUP_KEY_BYTES
+  BACKUP_KEY="$(env_value OPSC_BACKUP_ENCRYPTION_KEY)"
+  [[ "$BACKUP_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]] || fail "OPSC_BACKUP_ENCRYPTION_KEY must be Base64 for exactly 32 random bytes"
+  BACKUP_KEY_BYTES="$(printf '%s' "$BACKUP_KEY" | openssl base64 -d -A 2>/dev/null | wc -c | tr -d '[:space:]' || true)"
+  [ "$BACKUP_KEY_BYTES" = "32" ] || fail "OPSC_BACKUP_ENCRYPTION_KEY must decode to exactly 32 bytes"
+
   # A1 guard: the secrets file is Compose interpolation input ONLY. If any service
   # regains `env_file:`, every role password reaches every service again.
   if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
@@ -80,13 +88,15 @@ write_env() {
   umask 077
   if [ ! -f .env.self-hosted ]; then
     cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
-    local SUPER RUNTIME MIGRATOR WORKER
+    local SUPER RUNTIME MIGRATOR WORKER BACKUP_KEY
     SUPER="$(gen_secret)"; RUNTIME="$(gen_secret)"; MIGRATOR="$(gen_secret)"; WORKER="$(gen_secret)"
+    BACKUP_KEY="$(openssl rand -base64 32 | tr -d '\n')"
     sed -i \
       -e "s/^POSTGRES_SUPERUSER_PASSWORD=.*/POSTGRES_SUPERUSER_PASSWORD=${SUPER}/" \
       -e "s/^OPSCORE_RUNTIME_PASSWORD=.*/OPSCORE_RUNTIME_PASSWORD=${RUNTIME}/" \
       -e "s/^OPSCORE_MIGRATOR_PASSWORD=.*/OPSCORE_MIGRATOR_PASSWORD=${MIGRATOR}/" \
       -e "s/^OPSCORE_WORKER_PASSWORD=.*/OPSCORE_WORKER_PASSWORD=${WORKER}/" \
+      -e "s|^OPSC_BACKUP_ENCRYPTION_KEY=.*|OPSC_BACKUP_ENCRYPTION_KEY=${BACKUP_KEY}|" \
       .env.self-hosted
     log "generated .env.self-hosted with fresh secrets (0600). Back this file up offline."
     cat > .env.app <<'APPENV'
@@ -100,11 +110,24 @@ APPENV
     log "generated .env.app with non-secret application settings (0600)."
   else
     log ".env.self-hosted exists; preserving configured secrets"
+    local EXISTING_BACKUP_KEY
+    EXISTING_BACKUP_KEY="$(env_value OPSC_BACKUP_ENCRYPTION_KEY)"
+    if [ -z "$EXISTING_BACKUP_KEY" ] || [ "$EXISTING_BACKUP_KEY" = "change-me-generate-32-byte-base64-key" ]; then
+      BACKUP_KEY="$(openssl rand -base64 32 | tr -d '\n')"
+      if grep -q '^OPSC_BACKUP_ENCRYPTION_KEY=' .env.self-hosted; then
+        sed -i "s|^OPSC_BACKUP_ENCRYPTION_KEY=.*|OPSC_BACKUP_ENCRYPTION_KEY=${BACKUP_KEY}|" .env.self-hosted
+      else
+        printf '\nOPSC_BACKUP_ENCRYPTION_KEY=%s\n' "$BACKUP_KEY" >> .env.self-hosted
+      fi
+      chmod 600 .env.self-hosted
+      log "generated a dedicated AES-256-GCM backup key; store .env.self-hosted in separate secure offline storage"
+    fi
   fi
   validate_env
 }
 
 wipe() {
+  maintenance_lock
   require_docker
   validate_env
   [ "${1:-}" = "--yes" ] || fail "wipe deletes ALL data. Re-run with: ./install.sh --wipe --yes"
@@ -112,203 +135,8 @@ wipe() {
   log "wipe complete: containers stopped, volumes deleted"
 }
 
-verify_archive() {
-  local FILE="$1" CONTAINER_FILE
-  CONTAINER_FILE="/tmp/opscore-archive-verify-$(date +%s%N)-$(basename "$FILE")"
-  # Compose exec stdin piping is not reliable across all Docker Compose versions.
-  # Copy the exact artifact into the DB container, then validate it by filename.
-  compose cp "$FILE" "db:$CONTAINER_FILE" >/dev/null
-  if ! compose exec -T db pg_restore --list "$CONTAINER_FILE" >/dev/null; then
-    compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null 2>&1 || true
-    return 1
-  fi
-  compose exec -T db rm -f "$CONTAINER_FILE" >/dev/null
-}
+# Encrypted paired backup/restore hooks are loaded below health_gate().
 
-# Attachments written by the local file provider live in the app files volume.
-# PostgreSQL-provider attachments are already inside pg_dump, but the volume is
-# archived too so a backup is a complete recovery point for both providers.
-files_archive_for() {
-  printf '%s/opscore-files-%s.tar.gz' "$(dirname "$1")" "$(basename "$1" | sed -n 's/^opscore-\(.*\)\.dump$/\1/p')"
-}
-
-backup_files() {
-  local OUT="$1"
-  if ! compose exec -T app sh -c 'test -d /var/lib/opscore/files' >/dev/null 2>&1; then
-    rm -f "$OUT"
-    fail "app files volume is not mounted at /var/lib/opscore/files; refusing to record an incomplete backup"
-  fi
-  if ! compose exec -T app sh -c "tar --exclude='files/.opscore-restore-stage-*' --exclude='files/.opscore-restore-previous-*' -czf - -C /var/lib/opscore files 2>/dev/null" > "$OUT"; then
-    rm -f "$OUT"
-    fail "attachment archive failed; no backup was retained"
-  fi
-  chmod 600 "$OUT"
-}
-
-
-verify_files_archive() {
-  local FILE="$1"
-  [ -f "$FILE" ] && [ -s "$FILE" ] || return 1
-  tar -tzf "$FILE" >/dev/null 2>&1 || return 1
-  # Only regular files/directories are allowed; reject links and special files.
-  LC_ALL=C tar --quoting-style=escape -tvzf "$FILE" 2>/dev/null | awk '
-    { kind = substr($0, 1, 1); if (kind != "-" && kind != "d") unsafe = 1 }
-    END { if (NR == 0 || unsafe) exit 1 }
-  ' || return 1
-  LC_ALL=C tar --quoting-style=escape -tzf "$FILE" | awk '
-    {
-      seen = 1; entry = $0; sub(/^\.\//, "", entry)
-      if (entry !~ /^files(\/|$)/ || entry ~ /^\// || entry ~ /(^|\/)\.\.(\/|$)/ || entry ~ /\\/ || entry ~ /\\x[0-9A-Fa-f][0-9A-Fa-f]/) unsafe = 1
-    }
-    END { exit (seen && !unsafe) ? 0 : 1 }
-  '
-}
-backup() {
-  require_docker
-  validate_env
-  mkdir -p backups
-  local STAMP FILE FILES DB
-  STAMP="$(date -u +%Y%m%dT%H%M%S%N)"
-  FILE="backups/opscore-${STAMP}.dump"
-  DB="$(configured_db)"
-  if ! compose exec -T db pg_dump -U postgres -Fc -d "$DB" > "$FILE"; then
-    rm -f "$FILE"
-    fail "pg_dump failed; no backup was retained"
-  fi
-  chmod 600 "$FILE"
-  if ! verify_archive "$FILE"; then
-    rm -f "$FILE"
-    fail "backup verification failed (pg_restore rejected the copied archive)"
-  fi
-  FILES="$(files_archive_for "$FILE")"
-  backup_files "$FILES"
-  log "BACKUP_OK ${FILE} ($(wc -c < "$FILE") bytes)"
-  log "BACKUP_FILES_OK ${FILES} ($(wc -c < "$FILES") bytes)"
-}
-
-app_volume_shell() {
-  compose run --rm -T --no-deps --entrypoint sh app -c "$1"
-}
-
-rollback_restore() {
-  local DB="$1" STAGE_DB="$2" BACKUP_DB="$3" STAGE_ROOT="$4" PREVIOUS_ROOT="$5" DB_SWAPPED="$6" FILES_SWAPPED="$7"
-  local rollback_failed=0
-  compose stop app >/dev/null 2>&1 || true
-  # The named volume is mounted at /var/lib/opscore/files and cannot itself
-  # be renamed. Restore its contents in place. The marker distinguishes a
-  # partially installed new tree from a partial move of the old tree.
-  if app_volume_shell "set -eu; PREVIOUS_ROOT='$PREVIOUS_ROOT'; STAGE_ROOT='$STAGE_ROOT'; if [ -d \"\$PREVIOUS_ROOT\" ]; then if [ -f \"\$PREVIOUS_ROOT/.opscore-stage-install-started\" ]; then for path in /var/lib/opscore/files/* /var/lib/opscore/files/.[!.]* /var/lib/opscore/files/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; case \"\$path\" in \"\$STAGE_ROOT\"|\"\$PREVIOUS_ROOT\") continue ;; esac; rm -rf \"\$path\"; done; fi; rm -f \"\$PREVIOUS_ROOT/.opscore-stage-install-started\"; for path in \"\$PREVIOUS_ROOT\"/* \"\$PREVIOUS_ROOT\"/.[!.]* \"\$PREVIOUS_ROOT\"/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; mv \"\$path\" /var/lib/opscore/files/; done; fi; rm -rf \"\$STAGE_ROOT\""; then
-    :
-  else
-    rollback_failed=1
-  fi
-  if [ "$DB_SWAPPED" = "1" ]; then
-    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null &&
-       compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$STAGE_DB\";" >/dev/null; then
-      compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null || rollback_failed=1
-    else
-      rollback_failed=1
-    fi
-  fi
-  app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
-  if [ "$rollback_failed" -eq 0 ]; then compose start app >/dev/null 2>&1 || rollback_failed=1; fi
-  [ "$rollback_failed" -eq 0 ]
-}
-
-restore() {
-  require_docker
-  validate_env
-  local FILE="$1" CONFIRM="$2" DB STAMP PREFIX STAGE_DB BACKUP_DB EXISTS FILES
-  local STAGE_ROOT PREVIOUS_ROOT DB_SWAPPED=0 FILES_SWAPPED=0
-  [ "$CONFIRM" = "--yes" ] || fail "restore replaces database contents. Re-run: ./install.sh --restore FILE --yes"
-  [ -f "$FILE" ] || fail "restore file not found: $FILE"
-  DB="$(configured_db)"
-  verify_archive "$FILE" || fail "not a valid custom-format pg_dump archive"
-  FILES="$(files_archive_for "$FILE" 2>/dev/null || true)"
-  verify_files_archive "$FILES" || fail "ATTACHMENT_ARCHIVE_INVALID: missing, empty, corrupt, unsafe, linked, or special attachment archive; original database was not changed"
-  log "creating verified pre-restore backup"
-  backup
-
-  STAMP="$(date -u +%Y%m%dT%H%M%S%N)"
-  PREFIX="$(printf '%s' "$DB" | cut -c1-20)"
-  STAGE_DB="$PREFIX"_restore_"$STAMP"_$$
-  BACKUP_DB="$PREFIX"_before_"$STAMP"_$$
-  STAGE_ROOT="/var/lib/opscore/files/.opscore-restore-stage-$STAMP-$$"
-  PREVIOUS_ROOT="/var/lib/opscore/files/.opscore-restore-previous-$STAMP-$$"
-  EXISTS="$(compose exec -T db psql -U postgres -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname IN ('$STAGE_DB','$BACKUP_DB')")"
-  [ -z "$EXISTS" ] || fail "temporary restore/rollback database name already exists; retry"
-
-  log "extracting attachments into isolated staging directory on persistent volume"
-  if ! app_volume_shell "set -eu; test -d /var/lib/opscore/files; test ! -e '$STAGE_ROOT'; mkdir -p '$STAGE_ROOT'" ||
-     ! app_volume_shell "set -eu; tar -xzf - --no-same-owner --no-same-permissions -C '$STAGE_ROOT'; test -d '$STAGE_ROOT/files'; test ! -L '$STAGE_ROOT/files'" < "$FILES"; then
-    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
-    fail "ATTACHMENT_STAGE_FAILED: extraction failed; live attachments and database were not changed"
-  fi
-
-  log "restoring database archive into isolated staging database $STAGE_DB"
-  if ! compose exec -T db createdb -U postgres --template=template0 --owner=neondb_owner "$STAGE_DB"; then
-    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
-    fail "could not create staging database; live data was not changed"
-  fi
-  local RESTORE_CONTAINER_FILE="/tmp/opscore-restore-$(date +%s%N)-$(basename "$FILE")"
-  if ! compose cp "$FILE" "db:$RESTORE_CONTAINER_FILE" >/dev/null ||
-     ! compose exec -T db pg_restore -U postgres -d "$STAGE_DB" "$RESTORE_CONTAINER_FILE" ||
-     ! compose exec -T db psql -U postgres -d "$STAGE_DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
-    compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null 2>&1 || true
-    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
-    fail "staging database restore or validation failed; live data was not changed"
-  fi
-  compose exec -T db rm -f "$RESTORE_CONTAINER_FILE" >/dev/null
-
-  log "entering maintenance window and swapping database and attachments"
-  compose stop app || {
-    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
-    fail "could not stop app; live data was not changed"
-  }
-  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB' AND pid<>pg_backend_pid();" >/dev/null ||
-     ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$DB\" RENAME TO \"$BACKUP_DB\";" >/dev/null; then
-    compose start app >/dev/null 2>&1 || true
-    compose exec -T db dropdb -U postgres "$STAGE_DB" >/dev/null 2>&1 || true
-    app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
-    fail "database backup rename failed; original data remains in place"
-  fi
-  if ! compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$STAGE_DB\" RENAME TO \"$DB\";" >/dev/null; then
-    if compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE \"$BACKUP_DB\" RENAME TO \"$DB\";" >/dev/null; then
-      compose start app >/dev/null 2>&1 || true
-      app_volume_shell "rm -rf '$STAGE_ROOT'" >/dev/null 2>&1 || true
-      fail "database swap failed; original database restored; attachments unchanged"
-    fi
-    fail "database swap and rollback failed; previous database remains $BACKUP_DB and app is stopped"
-  fi
-  DB_SWAPPED=1
-
-  if ! app_volume_shell "set -eu; PREVIOUS_ROOT='$PREVIOUS_ROOT'; STAGE_ROOT='$STAGE_ROOT'; mkdir -p \"\$PREVIOUS_ROOT\"; for path in /var/lib/opscore/files/* /var/lib/opscore/files/.[!.]* /var/lib/opscore/files/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; case \"\$path\" in \"\$STAGE_ROOT\"|\"\$PREVIOUS_ROOT\") continue ;; esac; mv \"\$path\" \"\$PREVIOUS_ROOT/\"; done; : > \"\$PREVIOUS_ROOT/.opscore-stage-install-started\"; for path in \"\$STAGE_ROOT/files\"/* \"\$STAGE_ROOT/files\"/.[!.]* \"\$STAGE_ROOT/files\"/..?*; do [ -e \"\$path\" ] || [ -L \"\$path\" ] || continue; mv \"\$path\" /var/lib/opscore/files/; done; test -d /var/lib/opscore/files"; then
-    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
-      fail "attachment swap failed and coordinated rollback was incomplete; app remains stopped"
-    fail "attachment swap failed; original database and attachments restored"
-  fi
-  FILES_SWAPPED=1
-
-  if ! compose exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c "SELECT 1;" >/dev/null; then
-    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
-      fail "post-swap validation failed and coordinated rollback was incomplete; app remains stopped"
-    fail "post-swap validation failed; original database and attachments restored"
-  fi
-  if ! compose start app >/dev/null; then
-    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
-      fail "app startup failed and coordinated rollback was incomplete; app remains stopped"
-    fail "app startup failed; original database and attachments restored"
-  fi
-  if ! health_gate --return-status; then
-    rollback_restore "$DB" "$STAGE_DB" "$BACKUP_DB" "$STAGE_ROOT" "$PREVIOUS_ROOT" "$DB_SWAPPED" "$FILES_SWAPPED" ||
-      fail "health gate failed and coordinated rollback was incomplete; app remains stopped"
-    fail "HEALTH_GATE_FAILED: coordinated rollback restored previous database and attachments"
-  fi
-  app_volume_shell "rm -f \"$PREVIOUS_ROOT/.opscore-stage-install-started\"; rmdir \"$STAGE_ROOT/files\" \"$STAGE_ROOT\" 2>/dev/null || true" >/dev/null 2>&1 || true
-  log "RESTORE_OK $FILE; database and attachments passed health gate; previous attachment contents retained under $PREVIOUS_ROOT"
-}
 health_gate() {
   local HOST="${OPSCORE_PUBLIC_HOST:-$(env_value OPSCORE_PUBLIC_HOST)}" PORT="${CADDY_HTTPS_PORT:-$(env_value CADDY_HTTPS_PORT)}"
   HOST="${HOST:-localhost}"
@@ -332,14 +160,17 @@ health_gate() {
     fi
     sleep 2
   done
-  if [ "${1:-}" = "--return-status" ]; then return 1; fi
-  fail "health gate did not pass within 120s — inspect: docker compose -f docker-compose.self-hosted.yml logs app"
+  printf '[install:FAIL] health gate did not pass within 120s — inspect: docker compose -f docker-compose.self-hosted.yml logs app\n' >&2
+  return 1
 }
+
+source scripts/self-hosted-install-hooks.sh
 
 case "${1:-install}" in
   --wipe) shift; wipe "${1:-}" ;;
   --backup) backup ;;
   --restore) restore "${2:-}" "${3:-}" ;;
+  --recover-restore) recover_restore ;;
   install|"")
     require_docker
     B1_START=$(date +%s)
@@ -364,7 +195,7 @@ case "${1:-install}" in
     log "TOTAL $(( $(date +%s) - START_TS ))s"
     log "next: create your organization (real data, no demo rows):"
     log "  docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec app node scripts/bootstrap.js"
-    log "backup/restore/wipe: ./install.sh --backup | --restore FILE --yes | --wipe --yes"
+    log "backup/restore/recovery/wipe: ./install.sh --backup | --restore FILE.bundle.aesgcm --yes | --recover-restore | --wipe --yes"
     ;;
   *) fail "unknown option: $1" ;;
 esac

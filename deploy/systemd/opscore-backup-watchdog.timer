@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly OpsCore backup freshness verification
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+AccuracySec=1m
+Unit=opscore-backup-watchdog.service
+
+[Install]
+WantedBy=timers.target

@@ -1,4 +1,4 @@
-FROM node:22.23.4-bookworm-slim
+FROM node:22.23.4-bookworm-slim AS runtime-base
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
@@ -6,8 +6,28 @@ COPY . .
 # Pre-create the attachment file root with container-user ownership so a named
 # volume mounted at this path is writable by the non-root node user.
 RUN mkdir -p /var/lib/opscore/files && chown -R node:node /var/lib/opscore /app
+
+# The application image deliberately contains no object-storage transfer client
+# and receives no off-host storage credentials.
+FROM runtime-base AS app
 USER node
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
-CMD ["npm","start"]
+# Fail closed if an interrupted cross-resource restore has not been reconciled.
+CMD ["sh","-ec","node scripts/self-hosted-storage-layout.js assert-ready; exec npm start"]
+
+# Maintenance-only image: rclone and its download tooling exist only here.
+# S3 credentials are injected only into this one-shot service by Compose.
+FROM runtime-base AS backup-tools
+USER root
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl unzip bash \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/install-rclone.sh /tmp/install-rclone.sh
+RUN HOME=/root RCLONE_INSTALL_DIR=/usr/local/bin bash /tmp/install-rclone.sh \
+    && rm -f /tmp/install-rclone.sh \
+    && /usr/local/bin/rclone version | grep -Fx "rclone v1.76.0" >/dev/null
+USER node
+ENV NODE_ENV=production
+CMD ["node","scripts/self-hosted-storage-layout.js","assert-ready"]

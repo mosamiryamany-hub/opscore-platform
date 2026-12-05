@@ -1,0 +1,21 @@
+[Unit]
+Description=OpsCore authenticated PostgreSQL and attachment backup
+Documentation=https://github.com/mosamiryamany-hub/opscore-platform/blob/main/docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+OnFailure=opscore-backup-alert.service
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/opscore/backup-schedule.env
+Environment=OPSC_BACKUP_STATE_DIR=/var/lib/opscore-backup
+Environment=OPSC_BACKUP_LOCK_FILE=/run/lock/opscore-backup-schedule.lock
+StateDirectory=opscore-backup
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=6h
+ExecStart=/bin/bash -ec 'cd "$OPSCORE_ROOT" && exec ./backend/scripts/self-hosted-scheduled-backup.sh'
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,46 @@
+name: offhost-s3-protocol-acceptance
+
+on:
+  pull_request:
+    paths:
+      - "backend/scripts/offhost-backup-s3.js"
+      - "backend/scripts/offhost-s3-local-protocol-acceptance.js"
+      - "backend/scripts/install-rclone.sh"
+      - "backend/scripts/backup-postgres-encrypted.js"
+      - "backend/test/offhost_backup_s3.test.js"
+      - "backend/test/offhost_backup_date_partition.test.js"
+      - "docs/ops/OFFHOST_S3_BACKUP_RUNBOOK.md"
+      - ".github/workflows/offhost-s3-protocol-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offhost-s3-protocol-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  protocol-acceptance:
+    runs-on: ubuntu-24.04
+    container:
+      image: node:22.23.4-bookworm
+    timeout-minutes: 20
+    steps:
+      - name: Install minimal build tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git unzip
+          rm -rf /var/lib/apt/lists/*
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install checksum-pinned rclone
+        env:
+          RCLONE_INSTALL_DIR: /usr/local/bin
+        run: bash backend/scripts/install-rclone.sh
+      - name: Run off-host adapter unit tests
+        run: node --test backend/test/offhost_backup_date_partition.test.js backend/test/offhost_backup_s3.test.js backend/test/backup_postgres_encrypted.test.js
+      - name: Run real loopback S3 protocol upload and download readback
+        env:
+          OPSC_RCLONE_BIN: /usr/local/bin/rclone
+        run: node backend/scripts/offhost-s3-local-protocol-acceptance.js
