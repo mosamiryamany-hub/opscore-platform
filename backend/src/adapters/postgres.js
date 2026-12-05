@@ -173,6 +173,12 @@ async function releaseTenantClient(client) {
     // COMMIT is harmless when the callback already ended its transaction. If
     // the transaction is aborted PostgreSQL treats COMMIT as ROLLBACK.
     await client.query('COMMIT');
+    // Remove any legacy session-scoped values left by older callers before
+    // the full reset. The new signed tenant assertion itself was SET LOCAL
+    // and has already expired with the transaction.
+    await client.query(
+      "SELECT set_config('app.signed_context_payload','',false), set_config('app.signed_context_signature','',false), set_config('app.signed_context_request_id','',false), set_config('app.tenant_id','',false), set_config('app.current_tenant_id','',false), set_config('app.organization_id','',false), set_config('app.user_id','',false), set_config('app.access_mode','',false)"
+    );
     await client.query('RESET ALL');
     const check = await client.query(
       "SELECT NULLIF(current_setting('app.tenant_id', true), '') AS tenant_id, NULLIF(current_setting('app.organization_id', true), '') AS organization_id, NULLIF(current_setting('app.signed_context_payload', true), '') AS signed_payload, NULLIF(current_setting('app.signed_context_signature', true), '') AS signed_signature"
