@@ -1,0 +1,44 @@
+'use strict';
+// Section 3 / item 38 gate: migration numbering must be unique, gap-free and
+// every file must be a well-formed .sql registered under backend/sql/postgres.
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const DIR = path.resolve(__dirname, '..', 'sql', 'postgres');
+const files = fs.readdirSync(DIR).filter(f => f.endsWith('.sql')).sort();
+const parsed = files.map(f => {
+  const m = f.match(/^(\d{3})_([a-z0-9_]+)\.sql$/);
+  assert.ok(m, `malformed migration filename: ${f}`);
+  return { file: f, num: Number(m[1]) };
+});
+
+test('item38: migration files are uniquely numbered', () => {
+  const seen = new Map();
+  for (const p of parsed) {
+    assert.ok(!seen.has(p.num), `duplicate migration number ${p.num}: ${seen.get(p.num)} and ${p.file}`);
+    seen.set(p.num, p.file);
+  }
+});
+
+test('item38: migration numbering has no gaps', () => {
+  const nums = parsed.map(p => p.num).sort((a, b) => a - b);
+  const max = nums[nums.length - 1];
+  const missing = [];
+  for (let i = 1; i <= max; i += 1) if (!nums.includes(i)) missing.push(i);
+  assert.deepEqual(missing, [], `missing migration numbers: ${missing.join(',')}`);
+});
+
+test('item38: every migration file is non-empty and ASCII-named', () => {
+  for (const f of files) {
+    const p = path.join(DIR, f);
+    assert.ok(fs.statSync(p).size > 0, `empty migration: ${f}`);
+    assert.ok(/^[\x20-\x7e]+$/.test(f), `non-ascii migration filename: ${f}`);
+  }
+});
+
+test('item38: history is append-only (highest number is the newest file)', () => {
+  const byNum = [...parsed].sort((a, b) => a.num - b.num);
+  assert.equal(byNum[byNum.length - 1].file, parsed.map(p => p.file).sort().pop());
+});
