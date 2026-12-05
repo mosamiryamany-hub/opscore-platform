@@ -266,6 +266,19 @@ test('process crash after signed tenant bind cannot return a poisoned backend to
     const { createPostgresPool } = require('../src/adapters/postgres');
     const pool = createPostgresPool({ connectionString: DATABASE_URL, max: 1 });
     try {
+      let childBackendStillOpen = true;
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        const activity = await pool.query(
+          'SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_stat_activity WHERE pid = $1) AS connected',
+          [bound.backendPid]
+        );
+        childBackendStillOpen = activity.rows[0].connected;
+        if (!childBackendStillOpen) break;
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      assert.equal(childBackendStillOpen, false,
+        'PostgreSQL must terminate the crashed client backend before any reuse');
+
       const result = await pool.query(`
         SELECT pg_backend_pid() AS backend_pid,
                NULLIF(current_setting('app.tenant_id', true), '') AS tenant_id,
