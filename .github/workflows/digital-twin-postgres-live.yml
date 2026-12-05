@@ -129,6 +129,8 @@ jobs:
           echo "::add-mask::${runtime_password}"
           sql=$(cat <<'SQL'
           DROP ROLE IF EXISTS opscore_runtime;
+          DROP ROLE IF EXISTS opscore_worker;
+          DROP ROLE IF EXISTS opscore_migrator;
           DROP ROLE IF EXISTS opscore_app;
           DROP ROLE IF EXISTS neon_superuser;
           DROP ROLE IF EXISTS neondb_owner;
@@ -140,6 +142,10 @@ jobs:
           CREATE ROLE opscore_app NOLOGIN
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           CREATE ROLE opscore_runtime NOLOGIN
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          CREATE ROLE opscore_worker NOLOGIN
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          CREATE ROLE opscore_migrator NOLOGIN
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           ALTER ROLE opscore_runtime WITH LOGIN PASSWORD :'runtime_password' INHERIT;
           GRANT CONNECT ON DATABASE opscore_test TO opscore_app, opscore_runtime;
