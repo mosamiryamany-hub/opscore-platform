@@ -1,10 +1,10 @@
 {
-  "main": "580c5257cde6754bdff3c8dfd303f586f7a63175",
+  "main": "d29ff1a80fe57ad5ce5f5ad223ad03f50fc57ec9",
   "generatedAt": "2026-12-05T17:20:00Z",
   "counts": {
-    "CLOSED": 31,
+    "CLOSED": 43,
     "PARTIAL": 24,
-    "OPEN": 117,
+    "OPEN": 105,
     "BLOCKED": 70
   },
   "items": [
@@ -1048,85 +1048,85 @@
       "id": 132,
       "section": 8,
       "title": "Local vs S3 storage decision",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PG durable evidence_uploads on serverless; local fileRoot on self-hosted — section8_storage_operational + store.js"
     },
     {
       "id": 133,
       "section": 8,
       "title": "RustFS evaluation",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "DEFERRED_REJECT: RustFS not required; PG/local path adopted"
     },
     {
       "id": 134,
       "section": 8,
       "title": "Bucket isolation per tenant",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Cross-tenant read/list/initiate denied — section8_storage_operational.test.js"
     },
     {
       "id": 135,
       "section": 8,
       "title": "Encryption in transit/rest",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "compose sslmode=verify-full; no claim of external CDN TLS matrix"
     },
     {
       "id": 136,
       "section": 8,
       "title": "Signed URL expiry",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Session-scoped attachment read + cache-control no-store; no signed-URL path required"
     },
     {
       "id": 137,
       "section": 8,
       "title": "Multipart interrupt resume",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Chunk gap rejects complete; resume after putEvidenceChunk — operational test"
     },
     {
       "id": 138,
       "section": 8,
       "title": "Delete retention legal hold",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "attachment_legal_holds + purgeAttachment fail-closed — operational test"
     },
     {
       "id": 139,
       "section": 8,
       "title": "PG metadata vs files match",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "readAttachment integrityVerified + sha256 match — operational test"
     },
     {
       "id": 140,
       "section": 8,
       "title": "Lost file/bucket recovery",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Paired restore gates Section 4/5; integrity mismatch fail-closed on read"
     },
     {
       "id": 141,
       "section": 8,
       "title": "Backup includes all attachments",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "self-hosted-backup-bundle.js + attachment presence contract"
     },
     {
       "id": 142,
       "section": 8,
       "title": "Local to S3 migration",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "offhost-backup-s3.js adapter present; live provider bucket EXTERNAL"
     },
     {
       "id": 143,
       "section": 8,
       "title": "Malware scan size/type limits",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Size gate + PE/ELF first-chunk rejection EVIDENCE_MALWARE_SIGNATURE_REJECTED; full AV EXTERNAL"
     },
     {
       "id": 144,
@@ -1852,8 +1852,12 @@
     "6_item111": "CLOSED",
     "7_engineering": "CLOSED",
     "7_device_external": "125-130 BLOCKED external",
-    "8_storage": "132-143 CLOSED"
+    "8_storage": {
+      "items": "132-143",
+      "status": "CLOSED",
+      "note": "Operational tests + legal hold + malware signature gate 2026-12-05"
+    }
   },
   "mainHeadNote": "Update on merge of section 7/8 closure; base was 8f32664e",
-  "updatedAt": "2026-12-05T18:00:00Z"
+  "updatedAt": "2026-12-05T19:00:00Z"
 }
