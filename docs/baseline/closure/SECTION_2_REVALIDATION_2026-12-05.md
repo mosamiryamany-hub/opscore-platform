@@ -138,3 +138,17 @@ The section is **not closed**. Nine of the 23 Section 2 items are CLOSED (#14, #
 ## Current branch-head follow-up — 2026-12-05
 
 The audit branch advanced to `87fa2453f8695a0a294b9a91288f3d0830e5b559` with ledger/report reconciliation. On this exact HEAD, PostgreSQL/Self-hosted run [47499104010](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47499104010) completed successfully. Its acceptance jobs passed migration/local regression, clean Docker install with backup/restore and attachment persistence, and live PostgreSQL 18 + PostGIS + pgvector migration/RLS/restore. The Neon PITR historical and Preview subjobs were skipped. Downloaded artifacts: `15923558343` reports 67/67 signed-tenant HTTP routes PASS; `15923558775` reports authenticated Tenant A/B PostGIS browser isolation and forged-tenant rejection PASS. This supplements but does not complete the broader all-path tenant isolation or red-team requirements. OpsCore CI `47499104048` and Vercel `47499103998` were still in progress at the time of this report update. Status counts remain unchanged pending additional evidence.
+
+
+## Current-head addendum — 2026-12-05
+
+- Latest `main` tip: `4fa436f89406c04816bd1d615b4a73262f057e25`.
+- Security branch: `security/section-2-closure-2026-12-05`; synchronized with latest main by merge commit `2862bca3d51c25d5bd4b78f36eea8de3f406826d`. The merge commit has latest main as first parent and prior security head `e21e310474e816a78ecbe14395c4cbbd8fa6da4c` as second parent. Main was not modified by this branch synchronization.
+- PR #688 remains OPEN / Draft; no merge to main.
+- Current-head PostgreSQL/Self-hosted run: [47502164518](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47502164518). The Section 2 live gate and evidence upload passed on the synthetic merge commit `8b03b2f9f685c0a05d9c019b2b89980bd9c0c8a6`.
+- Artifact `section-2-postgres-security-47502164518`: SHA-256 `115880db30dc2f6f6d8454e79abfb555f68fd9b7c800e984954e9c9319253ff9`; PostgreSQL 18.7; runtime/worker/migrator role checks PASS; migrator membership `INHERIT FALSE / SET TRUE`; effective database/schema CREATE denied for all three roles; 127/127 discovered tenant-key tables have RLS and FORCE RLS; 21 scoped application functions have no PUBLIC EXECUTE; transaction-local GUC disappears after COMMIT and on fresh connection.
+- Migration 081 is present, applies successfully in the disposable PostgreSQL 18 acceptance database, and its live postcondition passes. No production database or production secret was changed.
+- #19 inventory gate no longer contains the prior tautological self-comparison; the current-head migration/regression job passed. The item remains PARTIAL because PgDatabase retains direct pool.query fallbacks outside ALS.
+- #21, #22 and #26 remain PARTIAL despite the new live evidence: the complete per-table owner/runtime/worker ACL and policy matrix, full inherited/effective object ownership/grant audit, and all-function-owner EXECUTE inventory have not yet been established.
+- #34 is no longer BLOCKED on a second human: the user explicitly chose not to add one. It is PARTIAL pending proof of fail-closed production secret/deployment access and audit binding under the technical substitute controls. No two-person review is claimed.
+- At addendum time, the full current-head HTTP/browser acceptance and other workflow runs were still in progress. In-progress checks are not PASS; do not mark Section 2 closed until all current-head required runs and remaining item-specific adversarial gates are complete.

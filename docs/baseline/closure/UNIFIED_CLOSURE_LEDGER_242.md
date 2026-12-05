@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 **Generated (UTC):** 2026-12-05T07:54:29Z  
-**Main tip reviewed:** `a3609842422deeb4bf690cd49449e6cecb1c9af4`  
+**Main tip reviewed:** `4fa436f89406c04816bd1d615b4a73262f057e25`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
 ## Scoreboard
@@ -9,9 +9,9 @@
 | Status | Count |
 |--------|------:|
 | CLOSED | 21 |
-| PARTIAL | 14 |
+| PARTIAL | 15 |
 | OPEN | 139 |
-| BLOCKED | 68 |
+| BLOCKED | 67 |
 | **Total** | **242** |
 
 **Closure progress (CLOSED only):** 21/242
@@ -37,7 +37,7 @@
 - **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
 - **#11** Update evidence matrix for current main — the Section 1 revalidation was completed earlier; this Section 2 revalidation is recorded separately against the exact current main tip.
 - **#12** Reconcile integration branches — all 70 unique changed paths exist on main; both divergent branches are retained unchanged with explicit no-rebase/no-merge disposition.
-- **#33** OIDC scope and environment protection — allowlisted `id-token: write` jobs, 5/5 negative-control gate, and live `production`/`production-backup` reviewer + `main` branch protections; two-person enforcement remains blocked by #34.
+- **#33** OIDC scope and environment protection — allowlisted `id-token: write` jobs, 5/5 negative-control gate, and active `protect-main` ruleset with mandatory `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance` checks. Single-human limitation is disclosed; technical compensating controls are tracked under #34.
 
 ## Full register
 
@@ -61,22 +61,22 @@
 | 16 | 2 | CLOSED | releaseTenantClient RESET ALL proven | PostgreSQL 18 same-backend reuse test proves poisoned application_name returns to baseline after RESET ALL. |
 | 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Adapter and compatibility helpers still bind backend-session context; verified-principal path is transaction-local, but store/server identity and legacy consumers depend on request-owned session continuity. Migrate callsites and transaction boundaries before removing session scope. |
 | 18 | 2 | CLOSED | Block withTransaction without signed context | Naked withTransaction rejected with TENANT_SIGNED_CONTEXT_REQUIRED; regression retained. |
-| 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | Direct pool.query fallbacks remain; full callsite classification incomplete. |
+| 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | Fail-closed source inventory gate passed on current head after removing a tautological assertion; PgDatabase direct pool.query fallbacks outside ALS remain. |
 | 20 | 2 | PARTIAL | Invalid/expired/forged context tests | Raw-GUC forgery rejection passed; complete expired/forged/altered/missing matrix incomplete. |
-| 21 | 2 | PARTIAL | FORCE RLS all sensitive tables | Selected live RLS checks pass; complete sensitive-table FORCE RLS catalog inventory incomplete. |
-| 22 | 2 | PARTIAL | Role privilege review runtime/worker/migrator | Runtime/migrator/worker acceptance partial; full inherited/effective privilege review incomplete. |
+| 21 | 2 | PARTIAL | FORCE RLS all sensitive tables | Current-head PostgreSQL 18.7 catalog: 127/127 discovered tenant-key tables in public/opscore_security have ENABLE RLS + FORCE RLS; per-table owner/runtime/worker ACL and policy review remains. |
+| 22 | 2 | PARTIAL | Role privilege review runtime/worker/migrator | Current-head PG18.7 proves three roles non-superuser/NOBYPASSRLS/NOCREATEDB/NOCREATEROLE, database/schema CREATE denied, and migrator membership INHERIT FALSE / SET TRUE; full object-level ACL/ownership review remains. |
 | 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Exact-main strict A7 audit and live PostgreSQL SECURITY DEFINER catalog test passed. |
 | 24 | 2 | CLOSED | Pin search_path all DEFINER | Migrations 078/079 + live exact ordered pg_proc.proconfig check passed. |
 | 25 | 2 | CLOSED | A7 fail CI if unpinned | Strict A7 audit is an actual CI step; strict failure regression tests present. |
-| 26 | 2 | PARTIAL | EXECUTE/PUBLIC/CREATE privileges review | Claimed migration 081 and item-26 gate are absent from exact PR tree; latest migration is 080. Effective EXECUTE/PUBLIC/CREATE/default/inherited ACL review remains incomplete. |
+| 26 | 2 | PARTIAL | EXECUTE/PUBLIC/CREATE privileges review | Migration 081 applied; live PG18.7 gate proves no PUBLIC EXECUTE on 21 scoped neondb_owner-owned functions and default EXECUTE revoked in app schemas. Cross-owner/effective inherited ACL inventory remains incomplete. |
 | 27 | 2 | OPEN | SQLi/IDOR/mass-assignment/priv-esc review | No adversarial HTTP attack round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 evidenced; full attack matrix and per-finding regressions remain. |
 | 28 | 2 | OPEN | CSRF/XSS/session/cookie/CORS/auth review | No browser/session adversarial round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 evidenced; full CSRF/XSS/CORS/session suite remains. |
 | 29 | 2 | OPEN | HMAC rotation/key id lifecycle | Rotation workflows exist; dual-key overlap/expiry/revocation lifecycle unproven. |
 | 30 | 2 | CLOSED | Vercel sensitive HMAC publish | Vercel production HMAC variables verified as sensitive/secret with decrypt=false; key ID encrypted metadata. |
 | 31 | 2 | OPEN | Signing/backup keys not in logs/API | Signing/backup key redaction across API/log/error paths not fully tested. |
 | 32 | 2 | OPEN | No secret leak in errors/artifacts | Synthetic canary-secret sweep over actual logs/errors/artifacts not completed. |
-| 33 | 2 | CLOSED | GHA OIDC/permissions/env protection | Exact-head allowlist policy + 5/5 scope gate including injected-job negative control; production and production-backup require reviewers and main-only branch policy. Disclosed: can_admins_bypass=true and prevent_self_review=false pending two-person principal (#34). |
-| 34 | 2 | BLOCKED | Least-privilege cannot read secrets | No second human principal. Owner must invite GitHub Read/Triage and Vercel Viewer identities before secret-read denial tests; self-review protection cannot be enforced with one human. |
+| 33 | 2 | CLOSED | GHA OIDC/permissions/env protection | Exact-head allowlist policy + 5/5 scope gate; active protect-main ruleset requires three mandatory status checks and has no bypass actors. Single-human limitation disclosed; technical substitutes tracked under #34. |
+| 34 | 2 | PARTIAL | Least-privilege cannot read secrets | No second human will be added by user decision. Active protect-main ruleset has no bypass actors and requires verify/vercel-contract-verify/isolated-postgres acceptance; OIDC scope is allowlisted. Fail-closed production secret/deployment denial and audit proof remain. |
 | 35 | 2 | OPEN | Admin entrypoints RBAC audit trail | Complete admin entrypoint RBAC and tamper-resistant audit review incomplete. |
 | 36 | 3 | BLOCKED | Clean install empty DB | Requires PostgreSQL 18 environment |
 | 37 | 3 | BLOCKED | Apply all migrations ledger | Requires PostgreSQL 18 environment |

@@ -7,18 +7,18 @@ Generated: 2026-12-05. Every row below is re-checkable with the handle in the la
 | --- | --- | --- | --- |
 | 13 | Files/GIS/notifications/DLQ/background tenant isolation | PARTIAL | Live Tenant A/B coverage missing for notification fanout and background workers. |
 | 17 | Session-scoped GUC boundary | PARTIAL | Test claimed locally only; the five session-scoped call sites are not classified one-by-one on this branch. |
-| 19 | `pool.query` / `connect` inventory gate | PARTIAL | Inventory claimed locally only; gate file absent from this branch. |
+| 19 | `pool.query` / `connect` inventory gate | PARTIAL | Current-head fail-closed inventory gate passed; direct pool.query fallbacks in PgDatabase remain and require tenant-boundary review. |
 | 20 | Negative context matrix (PID/TXID/assertion reuse) | PARTIAL | PID, TXID and assertion-replay cases not implemented. |
-| 21 | Live pg catalog FORCE RLS count | PARTIAL | 133/134 claimed locally only; no reproducible catalog dump on this branch. |
-| 22 | Three-role superuser/bypass/create limits | PARTIAL | Effective + inherited + ownership privileges not audited; role attributes alone are insufficient. |
-| 26 | Revoke PUBLIC EXECUTE (migration 081) | PARTIAL | Migration 081 is not on this branch; cannot be reviewed or applied. |
+| 21 | Live pg catalog FORCE RLS count | PARTIAL | Current-head PG18.7 artifact: 127/127 discovered tenant-key tables in public/opscore_security have ENABLE RLS + FORCE RLS. Full per-table owner/runtime/worker ACL/policy matrix remains. |
+| 22 | Three-role superuser/bypass/create limits | PARTIAL | Runtime/worker/migrator flags, database/schema CREATE denial, and migrator INHERIT FALSE / SET TRUE membership pass on PG18.7. Full object-level inherited ACL/ownership review remains. |
+| 26 | Revoke PUBLIC EXECUTE (migration 081) | PARTIAL | Migration 081 is applied on disposable PG18.7; 21 neondb_owner-owned app functions have no PUBLIC EXECUTE. Other owners and effective/inherited ACLs remain to audit. |
 | 27 | HTTP attack round (SQLi/IDOR/mass-assignment/priv-esc) | OPEN | No adversarial HTTP run recorded for this commit. |
 | 28 | Browser/session attack round (CSRF/XSS/CORS/cookies/expiry/revocation) | OPEN | No browser-level adversarial run recorded for this commit. |
 | 29 | Live HMAC key lifecycle (dual-key overlap / expiry / revocation) | OPEN | Requires a governed key rotation on the live project; not performed. |
 | 31 | Secret canary across every path | OPEN | No synthetic canary planted and traced through API/logs/errors. |
 | 32 | CI logs and artifacts secret scan | OPEN | No artifact download + scan recorded for this commit. |
 | 33 | Workflow permissions + environment protection | **CLOSED** | `docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md` + `backend/test/vercel-deploy-oidc-scope.test.js` (5 assertions incl. negative control) + live environment API state: `production` and `production-backup` both `required_reviewers` (mosamiryamany-hub) + `branch_policy` = `main` only. |
-| 34 | Second least-privilege test principal | OPEN | No second GitHub/Vercel principal exists; the owner must create one. |
+| 34 | Technical substitute for second principal | PARTIAL | User decided not to add a second human. Active protect-main ruleset has no bypass actors and requires verify, vercel-contract-verify and isolated-postgres acceptance; OIDC is allowlisted. Secret-read denial, fail-closed deploy rejection and audit binding still need proof. |
 | 35 | Admin entrypoint adversarial review | OPEN | Admin entrypoint inventory + RBAC + audit-log tamper tests not written. |
 
 ## Item 33 — what the evidence proves, and what it does not
@@ -38,3 +38,15 @@ Not proven (disclosed, not hidden):
 - `prevent_self_review` is `false` on both environments because the repository has a single
   human account. Turning it on would make every production deployment unreviewable. A second
   reviewer account is required to raise this to a true two-person rule — that is item 34.
+
+
+## Item 34 — accepted technical alternative (single-human constraint)
+
+The owner explicitly decided that no second human principal will be added. This is not treated as a reason to invent a reviewer or claim two-person approval. The substitute control set is:
+
+- Active GitHub ruleset `protect-main` (ID `26995740`), with deletion and non-fast-forward prohibited.
+- Mandatory status contexts: `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance`.
+- `current_user_can_bypass=never` and no configured bypass actors in the ruleset.
+- OIDC write permission limited to the two documented deployment/signing jobs.
+
+Still required before #34 can close: a negative deployment test proving that production secrets are not exposed before required gates pass, an explicit deployment rejection when a gate fails, and a commit/run/deployment audit binding. No two-person review is claimed.
