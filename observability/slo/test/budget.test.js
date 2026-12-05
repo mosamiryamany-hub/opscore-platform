@@ -45,7 +45,7 @@ test('the shipped SLO definitions evaluate end to end', function () {
   assert.strictEqual(definitions.slos.length, 2);
   const results = budget.evaluateAll(definitions, {
     availability: { total: 500000, good: 499500 },
-    'latency-p95': { total: 500000, good: 490000 }
+    'latency-p95': { total: 500000, good: 470000 }
   });
   assert.strictEqual(results.length, 2);
   assert.strictEqual(results[0].status, 'WITHIN_BUDGET');

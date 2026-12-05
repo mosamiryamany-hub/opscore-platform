@@ -68,7 +68,7 @@ test('rejects invalid samples without corrupting state', function () {
       instanceId: 'inst-a',
       startedAtMs: 1000,
       counters: { requests: 11, errors: 1 },
-      histogram: { bounds: [50, 100], counts: [1, 1], sum: 10, count: 5 }
+      histogram: { bounds: [50, 100], counts: [1, 1, 1], sum: 10, count: 5 }
     });
   }, /HISTOGRAM_COUNT_MISMATCH/);
   assert.strictEqual(agg.snapshot().counters.requests, 10);
