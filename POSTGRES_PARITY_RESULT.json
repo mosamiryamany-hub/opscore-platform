@@ -13,5 +13,5 @@
     "id"
   ],
   "note": "Table parity is necessary but not sufficient for live PostgreSQL verification; runtime RLS, extensions, policies, privileges and concurrent behavior still require a real PostgreSQL environment.",
-  "generatedAt": "2026-12-05T09:30:53.307Z"
+  "generatedAt": "2026-12-05T09:36:30.219Z"
 }
