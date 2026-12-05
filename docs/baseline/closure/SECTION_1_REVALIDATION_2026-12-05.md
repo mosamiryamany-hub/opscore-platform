@@ -1,0 +1,60 @@
+# Section 1 — Current-main revalidation (2026-12-05)
+
+**Audited main:** `0257d6851534dfa694b8987ac4bf4d1aca4a54ff`  
+**Generated (UTC):** 2026-12-05T19:20:52.430Z  
+**Scope:** Section 1 items 1–12. This report supersedes the 2026-12-04 and earlier Section 1 snapshots. It does not claim every branch has been compared to the latest tip.
+
+## Current disposition
+
+| Item | Status | Current finding |
+|---:|---|---|
+| 1 | PARTIAL | 221 branch refs / 217 unique heads / four duplicate-head groups enumerated. The prior 219 refs were compared against parent main bc57deb; the two additional closure branches #706/#707 were separately compared against current main. A full 221-ref comparison against current main and independent tag inventory remain outstanding. |
+| 2 | CLOSED | Open PR overlap reviewed. Current open PRs are #706 (stale-base ledger candidate), #694 (Sections 2/3 reconciliation), and #688 (Section 2 security); none is merged and none is credited as main implementation. |
+| 3 | CLOSED | PR #577 is in main; duplicate HMAC publication paths #575/#558 are superseded. Live key rotation/custody is not claimed. |
+| 4 | CLOSED | PR #497 is closed unmerged. Current backup/restore implementation is carried by merged #693/#696; off-host provider qualification remains separate. |
+| 5 | CLOSED | PR #556 is in main with DLQ replay, signed-session administration, transactional audit and idempotency coverage. |
+| 6 | CLOSED | The requested PR family was reviewed; closed-unmerged/obsolete proposals are not counted as main implementation. |
+| 7 | PARTIAL | Current-main mobile dependency audit reports 26 HIGH vulnerabilities across 497 dependencies (0 CRITICAL); major-version remediation and device compatibility remain open. |
+| 8 | CLOSED | Current Node, PostgreSQL, PostGIS, Docker Engine and Compose pins were rechecked. |
+| 9 | PARTIAL | 11 workflow files changed or were added since the prior main snapshot; complete current caller/trigger and dependency-use inventory remains outstanding. |
+| 10 | CLOSED | SBOM reproducibility sub-gate passed; this is not legal clearance. Main's current Vercel deployment also passed after PR #707. |
+| 11 | PARTIAL | The canonical 242-item ledger is rebuilt on a fresh current-main branch but has not yet merged; main still contains stale JSON/Markdown. |
+| 12 | PARTIAL | Integration branches remain divergent; their prior comparison is against an older base and needs a current-tip recheck before any selective integration. |
+
+**Section 1 total: 7 CLOSED / 5 PARTIAL / 0 OPEN / 0 BLOCKED.**
+
+## Current main and RLS repair
+
+- Main is protected and currently points to `0257d6851534dfa694b8987ac4bf4d1aca4a54ff`.
+- PR #707 merged as this exact commit. It adds migration `081a_attachment_legal_holds_signed_rls.sql`, enables and forces RLS on `public.attachment_legal_holds`, uses the signed-context-backed tenant accessor, adds permissive and restrictive tenant policies, and adds the table to both hierarchy RLS passes.
+- PostgreSQL 18 acceptance runs `47554728333` and `47554728340` passed the live test `RLS live: attachment legal holds enforce the signed tenant boundary on the real table` under `opscore_runtime` with NOBYPASSRLS. Test output reports zero skipped tests.
+- Main push checks on the merge commit: OpsCore CI `47555622484`, Vercel `47555622540`, CodeQL `47555622455`, Demo migrations `47555622517` — all successful.
+- This does not establish buyer-host acceptance, production deployment, external provider qualification, or legal clearance.
+
+## Branch inventory
+
+- Current GitHub branch enumeration: 221 refs, 217 unique head SHAs, four duplicate-head groups.
+- Duplicate groups: `feat/s8-durable-evidence-storage-20261204` / `feat/s11-persistent-runtime-metrics-20261204`; the two mobile cross-spawn branches; the two Neon recovery branches; and the two commercial-closeout branches.
+- The prior audit compared 219 refs against parent main `bc57deb62a743989ab8f1ed50d9af3019338ef53`. This report does not misstate that as a full comparison against the new main tip.
+- The two closure branches were individually compared to current main: #706 ledger branch = 11 ahead / 1 behind; #707 RLS branch = 12 ahead / 1 behind. PR #707 is merged; #706 remains open and is superseded by the new current-main ledger branch.
+- Branch-only implementation remains excluded from main closure credit.
+
+## Current open PRs and dispositions
+
+- #706: open Draft ledger candidate based on bc57deb; stale by one main commit and superseded by `docs/unified-242-rebind-0257d685-20261205`.
+- #694: open Section 2/3 reconciliation; no merge or implementation credit.
+- #688: open Draft Section 2 security candidate; no merge or implementation credit.
+- #707: merged; item 138's signed legal-hold RLS gap is closed at the tested PostgreSQL 18 boundary.
+- Historical PRs #704/#695 and superseded #698 are closed; historical branches are retained and not credited as merged.
+
+## Remaining Section 1 work
+
+1. Complete a fresh exact 221-ref compare against current main and independently enumerate tags.
+2. Re-run full mobile dependency audit/remediation and compatibility acceptance for item 7.
+3. Rebuild the full workflow caller/trigger and dependency import-use inventory for item 9.
+4. Reconcile both integration branches file-by-file against current main; do not merge either whole branch blindly.
+5. Merge the refreshed 242-item ledger only after the exact-head validation confirms JSON, Markdown, all 14 section tables, and 242 item rows agree.
+
+## Governance
+
+This report records the current engineering evidence only. No production or buyer database was modified. No branch-only work is counted as main implementation. No production, buyer-host, external provider, physical device, or legal-clearance certification is implied.
