@@ -1041,21 +1041,29 @@ function signedSessionCtx(req) {
   return session;
 }
 function requireScope(c, scope) {
-  if (!c.apiKeyId) return;
-  const allowed = (c.scopes || []).includes('*') || (c.scopes || []).includes(scope);
+  // Browser sessions are authorized by their persisted organization membership;
+  // API keys are authorized independently by their explicit scope grants.
+  const isApiKey = Boolean(c.apiKeyId);
+  const allowed = isApiKey
+    ? (c.scopes || []).includes('*') || (c.scopes || []).includes(scope)
+    : scope !== 'admin' || ['owner', 'admin'].includes(String(c.role || '').toLowerCase());
+  const grantedReason = isApiKey ? 'API_KEY_SCOPE_GRANTED' : 'SESSION_ROLE_GRANTED';
+  const deniedReason = isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'SESSION_ROLE_FORBIDDEN';
   try {
     store.recordAuthorizationDecision(c, {
       action: `api_scope:${scope}`,
       resourceType: 'api',
       resourceId: scope,
       decision: allowed ? 'allow' : 'deny',
-      reasonCode: allowed ? 'API_KEY_SCOPE_GRANTED' : 'API_KEY_SCOPE_FORBIDDEN'
+      reasonCode: allowed ? grantedReason : deniedReason
     });
   } catch (auditError) {
     warn('authorization_decision_persistence_blocked', { userId: c.userId, organizationId: c.organizationId, scope, error: auditError });
     throw new Error('AUTHZ_EVIDENCE_REQUIRED');
   }
-  if (!allowed) throw new Error('API_KEY_SCOPE_FORBIDDEN');
+  if (!allowed) throw Object.assign(new Error(isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'FORBIDDEN'), {
+    code: isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'FORBIDDEN'
+  });
 }
 function auditSafeAi(store,c,workOrderId,out){
   try {
