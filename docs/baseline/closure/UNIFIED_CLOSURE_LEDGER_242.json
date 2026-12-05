@@ -2024,7 +2024,18 @@
       },
       "evidence": "Merged mobile foundation and PR #703 engineering work support 13 CLOSED. Items 125-130 remain PARTIAL pending physical device, accessibility, signing and store acceptance."
     },
-    "8_storage": "PARTIAL — 9 CLOSED, 3 PARTIAL; item 138 RLS gap remains.",
+    "8_storage": {
+      "items": "132-143",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 9,
+        "PARTIAL": 3,
+        "OPEN": 0,
+        "BLOCKED": 0,
+        "total": 12
+      },
+      "evidence": "PRs #703/#705 merged; item 138 remains PARTIAL because attachment_legal_holds lacks RLS policy; items 142/143 retain live S3/full AV residuals."
+    },
     "9_webhooks": {
       "items": "144-159",
       "status": "PARTIAL",
