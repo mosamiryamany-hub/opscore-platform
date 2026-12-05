@@ -65,10 +65,8 @@ async function releaseSession(requestId) {
   }
   if (!destroy) {
     try {
-      // Belt-and-suspenders: clear tenant GUCs even if a caller skipped endRequest ordering.
-      await session.client.query(
-        "SELECT set_config('app.tenant_id', '', false), set_config('app.user_id', '', false), set_config('app.access_mode', '', false), set_config('app.signed_context_payload', '', false), set_config('app.signed_context_signature', '', false), set_config('app.signed_context_request_id', '', false)"
-      );
+      // RESET ALL clears legacy and signed-context session GUCs before a pooled client is reused.
+      // If reset fails, destroy the client rather than returning potentially tenant-tainted state.
       await session.client.query('RESET ALL');
     } catch (_) { destroy = true; }
   }
