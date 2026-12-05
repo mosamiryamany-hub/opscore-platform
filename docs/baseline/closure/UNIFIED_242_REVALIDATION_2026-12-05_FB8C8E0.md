@@ -41,6 +41,8 @@ Remaining partial/blocked areas include the full disk/network/certificate/storag
 
 ## Section 5 — self-hosted runtime
 
+Current-main post-merge Self-hosted Docker acceptance run 47523879582 has now completed SUCCESS on fb8c8e0, confirming the real local runtime acceptance after merge.
+
 The exact-tree Docker acceptance proves items 82, 83 and 85; installer safety plus the real install run supports item 96; the actual TLS-verified PostgreSQL connection in the app runtime supports item 88; independent self-hosted execution supports item 94. Partial evidence is recorded for network isolation, health/restart behavior, pooling/RLS context, hosted-vs-self-hosted separation and image pinning. Host reboot, DB-container recreation, broad fault matrix, resource/log limits, image upgrade/rollback, external-outage resilience and portability matrix remain unproven.
 
 ## Sections 1–2 and current gates
@@ -49,7 +51,7 @@ The exact-tree Docker acceptance proves items 82, 83 and 85; installer safety pl
 - Section 2 statuses are not promoted from the unmerged PRs. The latest candidate PR #694 has a failed signed-RLS-purpose acceptance; items remain as last verified on main.
 - Current-main OpsCore CI run 47523879623 failed at the Compose A1 resolved secret boundary before the fresh stack could start.
 - Current-main Vercel run 47523879637 failed at CycloneDX SBOM verification.
-- Current-main local runtime run 47523879582 was still in progress at audit time; installer guard run 47523879529 passed.
+- Current-main local runtime run 47523879582 completed SUCCESS; installer guard run 47523879529 passed.
 
 ## Governance and next action
 
