@@ -24,7 +24,7 @@ scrape_configs:
     metrics_path: /metrics
     authorization:
       type: Bearer
-      credentials_file: ${OPSC_COLLECTOR_TOKEN_FILE}
+      credentials_file: secrets/collector-token
     static_configs:
       - targets:
           - collector:9464
@@ -34,7 +34,7 @@ scrape_configs:
     metrics_path: /metrics
     authorization:
       type: Bearer
-      credentials_file: ${OPSC_METRICS_TOKEN_FILE}
+      credentials_file: secrets/metrics-token
     static_configs:
       - targets:
           - backend:8080

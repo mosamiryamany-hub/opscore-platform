@@ -55,14 +55,14 @@ jobs:
         env:
           OPSC_OBSERVABILITY_ENV: ci
           OPSC_PUBLIC_BASE_URL: https://opscore.example.invalid
-          OPSC_COLLECTOR_TOKEN_FILE: /tmp/collector-token
-          OPSC_METRICS_TOKEN_FILE: /tmp/metrics-token
         run: |
           set -euo pipefail
-          printf 'ci-collector-token\n' > /tmp/collector-token
-          printf 'ci-metrics-token\n' > /tmp/metrics-token
+          mkdir -p observability/prometheus/secrets
+          printf 'ci-collector-token\n' > observability/prometheus/secrets/collector-token
+          printf 'ci-metrics-token\n' > observability/prometheus/secrets/metrics-token
           promtool check config observability/prometheus/prometheus.yml
           promtool check rules observability/prometheus/rules/*.yml
+          rm -rf observability/prometheus/secrets
 
       - name: Prometheus alert rule unit tests
         run: promtool test rules observability/prometheus/tests/alerts.test.yml
