@@ -257,9 +257,11 @@ test('process crash after signed tenant bind cannot return a poisoned backend to
     assert.ok(Number.isSafeInteger(bound.backendPid) && bound.backendPid > 0,
       'child must report the real PostgreSQL backend PID after signed context bind');
 
+    const childExit = new Promise(resolve => child.once('exit', (code, signal) => resolve({ code, signal })));
     child.kill('SIGKILL');
     killed = true;
-    await new Promise(resolve => child.once('exit', (code, signal) => resolve({ code, signal })));
+    const exitResult = await childExit;
+    assert.equal(exitResult.signal, 'SIGKILL', 'the bind child must be terminated by an uncatchable process kill');
 
     const { createPostgresPool } = require('../src/adapters/postgres');
     const pool = createPostgresPool({ connectionString: DATABASE_URL, max: 1 });
@@ -287,8 +289,9 @@ test('process crash after signed tenant bind cannot return a poisoned backend to
     }
   } finally {
     if (!killed && child.exitCode === null && child.signalCode === null) {
+      const childExit = new Promise(resolve => child.once('exit', resolve));
       child.kill('SIGKILL');
-      await new Promise(resolve => child.once('exit', resolve));
+      await childExit;
     }
   }
 });
