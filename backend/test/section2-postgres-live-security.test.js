@@ -77,9 +77,13 @@ function catalogQueries() {
     databasePrivileges: `SELECT r.rolname, has_database_privilege(r.rolname, current_database(), 'CONNECT') AS can_connect,
                          has_database_privilege(r.rolname, current_database(), 'CREATE') AS can_create
                          FROM pg_roles r WHERE r.rolname = ANY($1::text[]) ORDER BY r.rolname`,
-    schemaPrivileges: `SELECT r.rolname, has_schema_privilege(r.rolname, 'public', 'USAGE') AS usage,
-                       has_schema_privilege(r.rolname, 'public', 'CREATE') AS create
-                       FROM pg_roles r WHERE r.rolname = ANY($1::text[]) ORDER BY r.rolname`,
+    schemaPrivileges: `SELECT r.rolname, n.nspname AS schema_name,
+                       has_schema_privilege(r.rolname, n.oid, 'USAGE') AS usage,
+                       has_schema_privilege(r.rolname, n.oid, 'CREATE') AS create
+                       FROM pg_roles r CROSS JOIN pg_namespace n
+                       WHERE r.rolname = ANY($1::text[])
+                         AND n.nspname = ANY($2::text[])
+                       ORDER BY r.rolname, n.nspname`,
     tenantTables: `SELECT n.nspname AS schema_name, c.relname AS table_name,
                           tc.tenant_columns,
                           c.relrowsecurity AS rls_enabled, c.relforcerowsecurity AS force_rls,
@@ -115,10 +119,13 @@ function catalogQueries() {
                       CROSS JOIN unnest($1::text[]) AS roles(role_name)
                       WHERE c.relkind IN ('r','p')
                         AND n.nspname = ANY($2::text[])
-                        AND EXISTS (SELECT 1 FROM pg_attribute a
-                                    WHERE a.attrelid=c.oid AND a.attnum > 0
-                                      AND NOT a.attisdropped
-                                      AND a.attname = ANY(ARRAY['organization_id','tenant_id','tenant_uuid','org_id']::text[]))
+                        AND NOT EXISTS (
+                          SELECT 1 FROM pg_depend d
+                          WHERE d.classid = 'pg_class'::regclass
+                            AND d.objid = c.oid
+                            AND d.refclassid = 'pg_extension'::regclass
+                            AND d.deptype = 'e'
+                        )
                       ORDER BY n.nspname, c.relname, roles.role_name`,
     defaultFunctionAcls: `SELECT pg_get_userbyid(d.defaclrole) AS owner,
                                 COALESCE(n.nspname, '<all-schemas>') AS schema_name,
@@ -203,7 +210,7 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
       migratorOwnerMembership: migratorMembership });
 
     const dbPrivs = (await client.query(q.databasePrivileges, [CREATE_RESTRICTED_ROLES])).rows;
-    const schemaPrivs = (await client.query(q.schemaPrivileges, [CREATE_RESTRICTED_ROLES])).rows;
+    const schemaPrivs = (await client.query(q.schemaPrivileges, [CREATE_RESTRICTED_ROLES, APP_SCHEMAS])).rows;
     for (const row of dbPrivs) assert.equal(row.can_create, false, `DATABASE_CREATE_PRIVILEGE:${row.rolname}`);
     for (const row of schemaPrivs) assert.equal(row.create, false, `SCHEMA_CREATE_PRIVILEGE:${row.rolname}`);
     evidence.checks.push({ id: 'effective-create-privileges', status: 'PASS', database: dbPrivs, schema: schemaPrivs });
@@ -214,11 +221,31 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
     assert.deepEqual(missingRls, [], 'TENANT_TABLE_FORCE_RLS_GAP');
     evidence.checks.push({ id: 'tenant-table-force-rls', status: 'PASS', count: tenantTables.length, tables: tenantTables });
     const tablesWithoutPolicies = tenantTables.filter(r => !Array.isArray(r.policies) || r.policies.length === 0);
+    const missingSignedBoundary = tenantTables.filter(row =>
+      !(row.policies || []).some(policy => policy.permissive === false &&
+        /opscore_current_tenant\\s*\\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || '')))
+    );
+    const rawGucPolicies = tenantTables.flatMap(row => (row.policies || [])
+      .filter(policy => /current_setting\\s*\\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || '')))
+      .map(policy => ({ schema_name: row.schema_name, table_name: row.table_name, policy: policy.name })));
+    const unexpectedTenantTableOwners = [...new Set(tenantTables
+      .filter(row => row.owner !== 'neondb_owner')
+      .map(row => row.schema_name + '.' + row.table_name + ':' + row.owner))];
+    assert.deepEqual(tablesWithoutPolicies, [], 'TENANT_TABLE_POLICY_MISSING');
+    assert.deepEqual(missingSignedBoundary, [], 'TENANT_TABLE_SIGNED_RESTRICTIVE_BOUNDARY_MISSING');
+    assert.deepEqual(rawGucPolicies, [], 'TENANT_RLS_POLICY_USES_RAW_GUC');
+    assert.deepEqual(unexpectedTenantTableOwners, [], 'TENANT_TABLE_OWNER_OUTSIDE_MIGRATION_ROLE');
     evidence.checks.push({
       id: 'tenant-table-policy-inventory',
       status: 'PASS',
       tableCount: tenantTables.length,
-      tablesWithoutPolicies: tablesWithoutPolicies.map(r => ({ schema_name: r.schema_name, table_name: r.table_name })),
+      tablesWithoutPolicies: [],
+      missingSignedBoundary: [],
+      rawGucPolicies: [],
+      unexpectedTenantTableOwners: [],
+      restrictiveSignedBoundaryCount: tenantTables.reduce((sum, row) => sum +
+        (row.policies || []).filter(policy => policy.permissive === false &&
+          /opscore_current_tenant\\s*\\(/i.test(String(policy.using || '') + ' ' + String(policy.withCheck || ''))).length, 0),
       policyCount: tenantTables.reduce((sum, row) => sum + (Array.isArray(row.policies) ? row.policies.length : 0), 0)
     });
 
@@ -227,12 +254,18 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
       ['opscore_runtime', 'opscore_worker'].includes(r.role_name) &&
       (r.can_truncate || r.can_references || r.can_trigger)
     );
-    assert.deepEqual(elevatedTablePrivileges, [], 'TENANT_RUNTIME_OR_WORKER_HAS_ELEVATED_TABLE_PRIVILEGES');
+    const elevatedTableOwners = [...new Set(tablePrivileges
+      .filter(r => ['opscore_runtime', 'opscore_worker', 'opscore_migrator'].includes(r.owner))
+      .map(r => r.schema_name + '.' + r.table_name + ':' + r.owner))];
+    assert.deepEqual(elevatedTablePrivileges, [], 'APP_RUNTIME_OR_WORKER_HAS_ELEVATED_TABLE_PRIVILEGES');
+    assert.deepEqual(elevatedTableOwners, [], 'APP_RUNTIME_OR_WORKER_OR_MIGRATOR_OWNS_TABLES');
     evidence.checks.push({
-      id: 'effective-tenant-table-privileges',
+      id: 'effective-application-table-privileges',
       status: 'PASS',
-      entries: tablePrivileges.length,
+      applicationTableCount: new Set(tablePrivileges.map(r => r.schema_name + '.' + r.table_name)).size,
+      roleEntries: tablePrivileges.length,
       elevatedEntries: elevatedTablePrivileges.length,
+      restrictedRoleOwners: elevatedTableOwners,
       tablePrivilegeMatrix: tablePrivileges
     });
 
