@@ -27,6 +27,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const http = require('node:http');
+const net = require('node:net');
 const https = require('node:https');
 const { bindSignedRlsSessionContext, clearSignedRlsSessionContext } = require('../src/signed-tenant-context');
 const { validatePostgresAcceptanceTarget } = require('../scripts/validate-postgres-acceptance-target');
@@ -60,6 +61,18 @@ function findLavenderFeaturePixels(png) {
     }
   }
   return { count, bounds: count ? { minX, minY, maxX, maxY } : null, width: image.width, height: image.height };
+}
+
+
+async function allocateLoopbackPort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const port = server.address().port;
+  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  return port;
 }
 
 function waitForServer(child) {
@@ -218,7 +231,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
   const record = (id, detail) => checks.push({ id, status: 'PASS', detail });
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-pg-acceptance-'));
-  const port = 30000 + Math.floor(Math.random() * 15000);
+  const port = await allocateLoopbackPort();
   const child = spawn(process.execPath, ['src/server.js'], {
     cwd: path.resolve(__dirname, '..'),
     env: {
@@ -269,7 +282,11 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
 
   const requestAt = async (origin, pathname, options = {}, cookie = null) => {
     const headers = {
+      origin,
+      'sec-fetch-site': 'same-origin',
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
+      origin,
+      'sec-fetch-site': 'same-origin',
       ...(cookie ? { cookie } : {}),
       ...(options.headers || {})
     };
@@ -432,18 +449,26 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       created.users.push(userBId, memberId);
       const createdAt = new Date().toISOString();
 
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgBId, accessMode: 'system' });
       await fixture.query('INSERT INTO organizations (id,name,created_at) VALUES ($1,$2,$3)', [orgBId, `Acceptance Tenant B ${stamp}`, createdAt]);
       created.persistedOrganizations.push(orgBId);
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgBId, userId: userBId, accessMode: 'system' });
       await fixture.query('INSERT INTO users (id,email,password_hash,status,created_at) VALUES ($1,$2,$3,$4,$5)', [userBId, ownerBEmail, hashPassword('Initial-B-strong-2026'), 'active', createdAt]);
       created.persistedUsers.push(userBId);
       await fixture.query('INSERT INTO users (id,email,password_hash,status,created_at) VALUES ($1,$2,$3,$4,$5)', [memberId, memberAEmail, hashPassword('Initial-member-strong-2026'), 'active', createdAt]);
       created.persistedUsers.push(memberId);
       await fixture.query('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES ($1,$2,$3,$4)', [userBId, orgBId, 'owner', createdAt]);
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: memberId, accessMode: 'system' });
       await fixture.query('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES ($1,$2,$3,$4)', [memberId, orgAId, 'member', createdAt]);
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       record('synthetic-fixtures-created-under-rls', `second tenant and member inserted as role ${engine.role} with purpose-bound signed contexts (no BYPASSRLS)`);
 
@@ -456,6 +481,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       const ownerBCookie = cookieFrom(x.response);
 
       // Resolve each live session only inside its own signed auth tenant context.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, accessMode: 'auth'
       });
@@ -465,7 +491,10 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       );
       assert.equal(ownerASession.rowCount, 1, 'tenant A live session must exist');
       const ownerASessionId = ownerASession.rows[0].id;
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgBId, userId: userBId, accessMode: 'auth'
       });
@@ -476,6 +505,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(ownerBSession.rowCount, 1, 'tenant B live session must exist');
       const ownerBSessionId = ownerBSession.rows[0].id;
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       x = await request('/api/v1/me', {}, ownerBCookie);
       assert.equal(x.response.status, 200);
@@ -486,6 +516,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       const spatialFeatureAId = 'gis-a-' + randomUUID();
       const spatialFeatureBId = 'gis-b-' + randomUUID();
       created.spatialFeatureIds.push(spatialFeatureAId, spatialFeatureBId);
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
       const ownerAMembership = await fixture.query(
         'SELECT 1 FROM memberships WHERE user_id=$1 AND organization_id=$2 LIMIT 1',
@@ -496,17 +527,22 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       await fixture.query(
         `INSERT INTO spatial_features
           (id,organization_id,entity_type,entity_id,feature_key,geom,properties,source,created_by,created_at,updated_at)
-         VALUES ($1,$2,'site',$3,'acceptance-point-a',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.2 30.0)'),4326),'{"source":"isolated-postgres-http-e2e"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
+         VALUES ($1,$2,'site',$3,'acceptance-point-a',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.2 30.0)'),4326),'{\"source\":\"isolated-postgres-http-e2e\"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
         [spatialFeatureAId, orgAId, 'site-' + stamp, ownerAId]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
+
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgBId, userId: userBId, accessMode: 'system' });
       await fixture.query(
         `INSERT INTO spatial_features
           (id,organization_id,entity_type,entity_id,feature_key,geom,properties,source,created_by,created_at,updated_at)
-         VALUES ($1,$2,'site',$3,'acceptance-point-b',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.25 30.05)'),4326),'{"source":"isolated-postgres-http-e2e"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
+         VALUES ($1,$2,'site',$3,'acceptance-point-b',public.ST_SetSRID(public.ST_GeomFromText('POINT(31.25 30.05)'),4326),'{\"source\":\"isolated-postgres-http-e2e\"}'::jsonb,'postgres-http-e2e',$4,now(),now())`,
         [spatialFeatureBId, orgBId, 'site-' + stamp, userBId]
       );
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       const viewportPath = '/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=10';
       const mapA = await request(viewportPath, {}, ownerACookie);
@@ -943,6 +979,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // Exercise the hard 1000-feature viewport page bound with 1005 persisted
       // PostGIS fixtures. Inserts use the signed tenant context and the test cleanup
       // ledger records every returned ID; no static or mocked geometry is involved.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
       const capFeatureIds = Array.from({ length: 1005 }, (_, index) => 'gis-cap-' + stamp + '-' + (index + 1));
       const capFixtures = await fixture.query(
@@ -966,6 +1003,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // deterministic IDs avoid RETURNING and preserve that privilege boundary.
       created.spatialFeatureIds.push(...capFeatureIds);
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
       assert.equal(capFixtures.rowCount, 1005);
       const cappedViewport = await request(
         '/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=1000',
@@ -1007,6 +1045,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         // connection for every chunk; never extend the production assertion TTL.
         for (let chunkOffset = 0; chunkOffset < stage.add; chunkOffset += scaleChunkSize) {
           const chunkRows = Math.min(scaleChunkSize, stage.add - chunkOffset);
+          await fixture.query('BEGIN');
           await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
           try {
             const inserted = await fixture.query(
@@ -1031,9 +1070,12 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             );
             assert.equal(inserted.rowCount, chunkRows, 'each signed-context GIS insert chunk must be complete');
             insertedThisStage += inserted.rowCount;
-          } finally {
-            await clearSignedRlsSessionContext(fixture);
+          } catch (error) {
+            await fixture.query('ROLLBACK').catch(() => {});
+            throw error;
           }
+          await clearSignedRlsSessionContext(fixture);
+          await fixture.query('COMMIT');
         }
         assert.equal(insertedThisStage, stage.add);
         insertedScaleRows += insertedThisStage;
@@ -1068,6 +1110,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         }
         latenciesMs.sort((a, b) => a - b);
         const percentile = p => latenciesMs[Math.ceil(p * latenciesMs.length) - 1];
+        await fixture.query('BEGIN');
         await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'backoffice' });
         let explain;
         try {
@@ -1076,6 +1119,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           );
         } finally {
           await clearSignedRlsSessionContext(fixture);
+          await fixture.query('COMMIT');
         }
         const plan = explain.rows[0]['QUERY PLAN'][0];
         // Reproduce the function body's indexed predicate under the actual
@@ -1210,6 +1254,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
 
       // The database policy itself must hide tenant A's persisted snapshot from
       // tenant B and reject a cross-tenant insert, independent of route predicates.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgBId, accessMode: 'system' });
       const hiddenTwinRows = await fixture.query(
         'SELECT id FROM operational_twin_snapshots WHERE id=$1', [twinSnapshotAId]
@@ -1222,14 +1267,14 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         ),
         error => error && error.code === '42501'
       );
-      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('ROLLBACK');
       record('digital-twin-snapshot-database-rls-cross-tenant-denial',
         'opscore_runtime under tenant B signed context could not read tenant A snapshot or insert a tenant A snapshot');
 
       // Start a second application process on the same isolated PostgreSQL database.
       // The session cookie is database-backed, so both processes must resolve the
       // same authenticated tenant without sharing in-process memory or DB workers.
-      const port2 = port + 15000;
+      const port2 = await allocateLoopbackPort();
       child2 = spawn(process.execPath, ['src/server.js'], {
         cwd: path.resolve(__dirname, '..'),
         env: {
@@ -1432,6 +1477,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         assert.equal(table.restrictive_count, 1);
       }
 
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
       });
@@ -1439,6 +1485,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         'INSERT INTO decision_replays (id,organization_id,decision_type,input_json,rules_json,outcome_json,decision_sha256,created_by,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
         [autopilotDecisionId, orgAId, 'acceptance_decision', '{}', '[]', JSON.stringify({ approved: true, result: 'success' }), 'a'.repeat(64), ownerAId, new Date().toISOString()]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       x = await request('/api/v1/autopilot/incidents/replay', {
         method: 'POST',
@@ -1479,10 +1527,10 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(x.data.items.length, 0);
 
       // A tenant-B child cannot point at tenant-A's decision, even though the ID is known.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgBId, userId: userBId, sessionId: ownerBSessionId, accessMode: 'field'
       });
-      await fixture.query('BEGIN');
       let crossTenantMemoryError = null;
       try {
         await fixture.query(
@@ -1496,6 +1544,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(crossTenantMemoryError?.code, '23503', 'composite FK must reject cross-tenant decision references');
 
       // Seed a pending proposal and exercise the actual approval handler under both tenants.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
       });
@@ -1503,6 +1552,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         'INSERT INTO autopilot_proposals (id,organization_id,incident_ref,action_type,target_json,reasons_json,risk,approval_required,status,proposal_json,proposal_sha256,created_by,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
         [autopilotProposalId, orgAId, `acceptance-${stamp}`, 'keep_safe_mode', JSON.stringify({ signal: 'safe_mode' }), JSON.stringify(autopilotProposalPayload.reasons), 'low', 1, 'pending', JSON.stringify(autopilotProposalPayload), autopilotProposalSha, ownerAId, new Date().toISOString()]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
       x = await request('/api/v1/autopilot/proposals', {}, ownerACookie);
       assert.equal(x.response.status, 200, JSON.stringify(x.data));
       assert.ok(x.data.items.some(row => row.id === autopilotProposalId && row.status === 'pending'));
@@ -1556,6 +1607,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // calling Pool.query twice can select different connections and produce false results under RLS.
       const countClient = await control.connect();
       try {
+        await countClient.query('BEGIN');
         await bindSignedRlsSessionContext(countClient, {
           tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
         });
@@ -1588,6 +1640,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         record('recovery-bundle-verify-is-dry-run', `valid=true, importMode=dry_run_only, customers_before=${beforeRows.rows[0].n}, customers_after=${afterRows.rows[0].n}`);
       } finally {
         await clearSignedRlsSessionContext(countClient).catch(() => {});
+        await countClient.query('COMMIT').catch(() => countClient.query('ROLLBACK').catch(() => {}));
         countClient.release();
       }
 

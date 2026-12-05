@@ -120,9 +120,10 @@ async function pingPostgres(pool) {
 }
 
 /**
- * Multi-tenant connection session hardening.
- * Sets parameterized GUC for RLS context; RESET ALL before release to pool.
- * organizationId is bound as a parameter — never string-interpolated into SQL.
+ * Multi-tenant transaction-bound signed context.
+ * Tenant assertions are bound to the exact backend PID + PostgreSQL transaction ID.
+ * All context GUCs are transaction-local; release commits/rolls back and verifies
+ * that no tenant context survives before returning the connection to the pool.
  */
 async function acquireTenantClient(pool, organizationId, { userId = '', sessionId = '' } = {}) {
   if (!pool || typeof pool.connect !== 'function') throw new Error('POSTGRES_POOL_INVALID');
@@ -133,65 +134,77 @@ async function acquireTenantClient(pool, organizationId, { userId = '', sessionI
   if (!user || !session) throw new Error('SIGNED_FIELD_SESSION_PRINCIPAL_REQUIRED');
   const client = await pool.connect();
   try {
-    // Match the sync bridge: an authenticated field session is signed and bound to
-    // this exact PostgreSQL backend. Raw aliases are compatibility metadata only.
-    const identity = await client.query('SELECT pg_backend_pid() AS backend_pid');
+    await client.query('BEGIN');
+    const identity = await client.query(
+      'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id'
+    );
+    const row = identity.rows && identity.rows[0] || {};
+    const backendPid = Number(row.backend_pid);
+    const transactionId = String(row.transaction_id || '');
+    if (!Number.isSafeInteger(backendPid) || backendPid < 1 || !/^[0-9]{1,20}$/.test(transactionId)) {
+      throw new Error('TENANT_CONTEXT_TRANSACTION_IDENTITY_INVALID');
+    }
     const requestId = crypto.randomUUID();
     const assertion = createSignedRlsSessionContext({
       tenantId: org, userId: user, sessionId: session, accessMode: 'field',
-      backendPid: Number(identity.rows[0].backend_pid), transactionId: null, requestId
+      backendPid, transactionId, requestId
     });
     await client.query(
-      "SELECT set_config('app.signed_context_payload',$1,false), set_config('app.signed_context_signature',$2,false), set_config('app.signed_context_request_id',$3,false), set_config('app.tenant_id',$4,false), set_config('app.current_tenant_id',$4,false), set_config('app.organization_id',$4,false), set_config('app.user_id',$5,false), set_config('app.access_mode','field',false)",
+      "SELECT set_config('app.signed_context_payload',$1,true), set_config('app.signed_context_signature',$2,true), set_config('app.signed_context_request_id',$3,true), set_config('app.tenant_id',$4,true), set_config('app.current_tenant_id',$4,true), set_config('app.organization_id',$4,true), set_config('app.user_id',$5,true), set_config('app.access_mode','field',true)",
       [assertion.payload, assertion.signature, requestId, org, user]
     );
     return client;
-  } catch (e) {
-    // Fail closed: the session may already carry a partially-applied tenant context, so the
-    // connection is destroyed (pg treats a truthy release argument as "do not return to pool").
+  } catch (error) {
+    // A failed bind may have opened a transaction or partially applied context.
+    // Never recycle the connection unless rollback and cleanup can be proven.
+    try { await client.query('ROLLBACK'); } catch (_) { /* connection destroyed below */ }
     try { client.release(true); } catch (_) { /* already released */ }
-    throw e;
+    throw error;
   }
 }
 
 /**
- * Hard-reset session before returning client to the shared pool (prevents cross-tenant session leakage).
- * Fail closed: if the session cannot be proven clean, the connection is destroyed instead of pooled.
+ * End the tenant transaction, clear any legacy session-level contamination,
+ * prove the pooled backend has no tenant assertion, then release it.
  */
 async function releaseTenantClient(client) {
   if (!client) return;
   try {
-    // Explicit GUC wipe before RESET ALL so a prior tenant assertion cannot
-    // survive a partial session reset on a recycled backend.
+    // COMMIT is harmless when the callback already ended its transaction. If
+    // the transaction is aborted PostgreSQL treats COMMIT as ROLLBACK.
+    await client.query('COMMIT');
+    // Remove any legacy session-scoped values left by older callers before
+    // the full reset. The new signed tenant assertion itself was SET LOCAL
+    // and has already expired with the transaction.
     await client.query(
       "SELECT set_config('app.signed_context_payload','',false), set_config('app.signed_context_signature','',false), set_config('app.signed_context_request_id','',false), set_config('app.tenant_id','',false), set_config('app.current_tenant_id','',false), set_config('app.organization_id','',false), set_config('app.user_id','',false), set_config('app.access_mode','',false)"
     );
     await client.query('RESET ALL');
-    // Prove the backend no longer carries a tenant id before returning to the pool.
     const check = await client.query(
-      "SELECT NULLIF(current_setting('app.tenant_id', true), '') AS tenant_id, NULLIF(current_setting('app.organization_id', true), '') AS organization_id"
+      "SELECT NULLIF(current_setting('app.tenant_id', true), '') AS tenant_id, NULLIF(current_setting('app.organization_id', true), '') AS organization_id, NULLIF(current_setting('app.signed_context_payload', true), '') AS signed_payload, NULLIF(current_setting('app.signed_context_signature', true), '') AS signed_signature"
     );
     const row = check.rows[0] || {};
-    if (row.tenant_id || row.organization_id) {
+    if (row.tenant_id || row.organization_id || row.signed_payload || row.signed_signature) {
       throw new Error('TENANT_CONTEXT_RESIDUAL_AFTER_RESET');
     }
     client.release();
   } catch (_) {
-    // Any failure means session state is untrusted — destroy, never recycle.
+    // Unknown transaction outcome or dirty session: destroy, never recycle.
     try { client.release(true); } catch (__) { /* already released */ }
   }
 }
 
 /**
- * Run fn(client) with tenant session isolation and guaranteed RESET on exit.
+ * Run fn(client) inside one signed transaction and guarantee fail-closed cleanup.
  */
 async function withTenantClient(pool, organizationId, fn, principal = {}) {
+  if (typeof fn !== 'function') throw new Error('POSTGRES_TENANT_CALLBACK_REQUIRED');
   const client = await acquireTenantClient(pool, organizationId, principal);
   try {
-    return await fn(client);
+    const result = await fn(client);
+    return result;
   } catch (error) {
-    // Abandon any open transaction so a subsequent RESET ALL is not blocked.
-    try { await client.query('ROLLBACK'); } catch (_) { /* no open txn */ }
+    try { await client.query('ROLLBACK'); } catch (_) { /* release destroys on cleanup failure */ }
     throw error;
   } finally {
     await releaseTenantClient(client);

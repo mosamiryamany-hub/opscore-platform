@@ -14,7 +14,7 @@ test('PostgreSQL tenant client signs a backend-bound field session before return
   const client = {
     query: async (sql, params) => {
       calls.push({ sql, params });
-      if (sql === 'SELECT pg_backend_pid() AS backend_pid') return { rows: [{ backend_pid: 4242 }] };
+      if (sql.includes('pg_backend_pid() AS backend_pid') && sql.includes('pg_current_xact_id()::text AS transaction_id')) return { rows: [{ backend_pid: 4242, transaction_id: '7001' }] };
       return { rows: [] };
     },
     release: () => {}
@@ -26,15 +26,17 @@ test('PostgreSQL tenant client signs a backend-bound field session before return
       sessionId: 'session_contract_test'
     });
     assert.equal(acquired, client);
-    assert.equal(calls.length, 2);
-    assert.equal(calls[0].sql, 'SELECT pg_backend_pid() AS backend_pid');
-    assert.match(calls[1].sql, /set_config\('app\.signed_context_payload',\$1,false\)/);
-    assert.match(calls[1].sql, /set_config\('app\.signed_context_signature',\$2,false\)/);
-    assert.match(calls[1].sql, /set_config\('app\.signed_context_request_id',\$3,false\)/);
-    assert.deepEqual(calls[1].params.slice(3), ['org_contract_test','user_contract_test']);
-    assert.match(calls[1].sql, /set_config\('app\.access_mode','field',false\)/);
-    const claims = JSON.parse(calls[1].params[0]);
+    assert.equal(calls.length, 3);
+    assert.equal(calls[0].sql, 'BEGIN');
+    assert.equal(calls[1].sql, 'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id');
+    assert.match(calls[2].sql, /set_config\('app\.signed_context_payload',\$1,true\)/);
+    assert.match(calls[2].sql, /set_config\('app\.signed_context_signature',\$2,true\)/);
+    assert.match(calls[2].sql, /set_config\('app\.signed_context_request_id',\$3,true\)/);
+    assert.deepEqual(calls[2].params.slice(3), ['org_contract_test','user_contract_test']);
+    assert.match(calls[2].sql, /set_config\('app\.access_mode','field',true\)/);
+    const claims = JSON.parse(calls[2].params[0]);
     assert.equal(claims.backend_pid, 4242);
+    assert.equal(claims.transaction_id, '7001');
     assert.equal(claims.tenant_id, 'org_contract_test');
     assert.equal(claims.sub, 'user_contract_test');
     assert.equal(claims.session_id, 'session_contract_test');
@@ -63,7 +65,8 @@ test('PostgreSQL connection is destroyed when RESET ALL cannot prove a clean poo
     query: async (sql, params) => {
       calls.push({ sql, params });
       if (sql === 'RESET ALL') throw new Error('injected reset failure');
-      return { rows: [{ backend_pid: 4343 }] };
+      if (sql.includes('pg_backend_pid() AS backend_pid') && sql.includes('pg_current_xact_id()::text AS transaction_id')) return { rows: [{ backend_pid: 4343, transaction_id: '7003' }] };
+      return { rows: [] };
     },
     release: argument => released.push(argument === undefined ? 'pooled' : 'destroyed')
   };

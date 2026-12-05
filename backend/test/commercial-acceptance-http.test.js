@@ -87,6 +87,8 @@ test('commercial HTTP acceptance: auth/session, cross-tenant boundaries, passwor
   const request = async (pathname, options = {}, cookie = null) => {
     const headers = {
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
+      origin: base,
+      'sec-fetch-site': 'same-origin',
       ...(cookie ? { cookie } : {}),
       ...(options.headers || {})
     };

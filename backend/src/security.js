@@ -85,6 +85,9 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 function hmacSha256(secret, payload) {
+  // Justification: keyed HMAC-SHA256 signs tenant claims with a server-only 256-bit key.
+  // apiKeyId is a non-secret identifier claim; human passwords are stored with scrypt above.
+  // codeql[js/insufficient-password-hash]
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
 }
 function timingSafeHexEqual(a, b) {

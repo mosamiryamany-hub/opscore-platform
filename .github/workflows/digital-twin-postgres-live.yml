@@ -33,12 +33,11 @@ jobs:
     # parent, primary/default flags, and readiness before any DB work.
     with:
       database: "opscore_acceptance"
-    secrets: inherit
 
   live-rls:
     name: isolated-postgres-rls-and-http-acceptance
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     outputs:
       acceptance_evidence_b64: ${{ steps.publish_acceptance.outputs.evidence_b64 }}
       tenant_matrix_evidence_b64: ${{ steps.publish_scope_evidence.outputs.tenant_matrix_evidence_b64 }}
@@ -129,6 +128,8 @@ jobs:
           echo "::add-mask::${runtime_password}"
           sql=$(cat <<'SQL'
           DROP ROLE IF EXISTS opscore_runtime;
+          DROP ROLE IF EXISTS opscore_worker;
+          DROP ROLE IF EXISTS opscore_migrator;
           DROP ROLE IF EXISTS opscore_app;
           DROP ROLE IF EXISTS neon_superuser;
           DROP ROLE IF EXISTS neondb_owner;
@@ -141,6 +142,13 @@ jobs:
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           CREATE ROLE opscore_runtime NOLOGIN
             NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          CREATE ROLE opscore_worker NOLOGIN
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          CREATE ROLE opscore_migrator NOLOGIN
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          -- Migration 078 requires the migration role to be able to SET ROLE
+          -- into neondb_owner without inheriting its SECURITY DEFINER grants.
+          GRANT neondb_owner TO opscore_migrator WITH INHERIT FALSE, SET TRUE;
           ALTER ROLE opscore_runtime WITH LOGIN PASSWORD :'runtime_password' INHERIT;
           GRANT CONNECT ON DATABASE opscore_test TO opscore_app, opscore_runtime;
           GRANT USAGE ON SCHEMA public TO opscore_app, opscore_runtime;
@@ -151,9 +159,11 @@ jobs:
           CREATE DATABASE opscore_http_acceptance OWNER neondb_owner;
           CREATE DATABASE opscore_matrix_test OWNER neondb_owner;
           CREATE DATABASE opscore_restore_target OWNER postgres;
+          CREATE DATABASE opscore_upgrade_acceptance OWNER neondb_owner;
           GRANT CONNECT ON DATABASE opscore_http_acceptance TO opscore_app, opscore_runtime;
           GRANT CONNECT ON DATABASE opscore_matrix_test TO opscore_app, opscore_runtime;
           GRANT CONNECT ON DATABASE opscore_restore_target TO opscore_app, opscore_runtime;
+          GRANT CONNECT ON DATABASE opscore_upgrade_acceptance TO opscore_app, opscore_runtime;
           SQL
           )
           echo "$sql" | docker exec -i -e PGPASSWORD=postgres "${cid}"             psql -U postgres -d opscore_test -v ON_ERROR_STOP=1             -v owner_password="${owner_password}"             -v runtime_password="${runtime_password}"
@@ -167,12 +177,12 @@ jobs:
             echo "OPSC_TENANT_MATRIX_DATABASE_URL=postgresql://opscore_runtime:${runtime_password}@127.0.0.1:5432/opscore_matrix_test"
           } >> "$GITHUB_ENV"
           docker exec -e PGPASSWORD=postgres "${cid}"             psql -U postgres -d opscore_test -Atc             "SELECT rolname||' login='||rolcanlogin||' super='||rolsuper||' bypass='||rolbypassrls||' inherit='||rolinherit FROM pg_roles WHERE rolname IN ('neondb_owner','opscore_app','opscore_runtime') ORDER BY rolname"
-      - name: Initialize extension set on both disposable acceptance databases
+      - name: Initialize extension set on all disposable acceptance databases
         run: |
           set -euo pipefail
           cid="$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)"
           test -n "${cid}"
-          for db in opscore_http_acceptance opscore_matrix_test; do
+          for db in opscore_http_acceptance opscore_matrix_test opscore_upgrade_acceptance; do
             docker exec -e PGPASSWORD=postgres "${cid}"               psql -U postgres -d "${db}" -v ON_ERROR_STOP=1               -c "CREATE EXTENSION IF NOT EXISTS pgcrypto"               -c "CREATE EXTENSION IF NOT EXISTS postgis"               -c "CREATE EXTENSION IF NOT EXISTS vector"               -c "ALTER SCHEMA public OWNER TO neondb_owner"               -c "SELECT current_setting('server_version') AS postgres, (SELECT extversion FROM pg_extension WHERE extname='postgis') AS postgis, (SELECT extversion FROM pg_extension WHERE extname='vector') AS vector, (SELECT extversion FROM pg_extension WHERE extname='pgcrypto') AS pgcrypto"
           done
       - name: Install root-pinned PostgreSQL runtime dependency
@@ -180,6 +190,15 @@ jobs:
       - name: Install backend package
         working-directory: backend
         run: npm ci --ignore-scripts --omit=peer
+      - name: Prove upgrade from the prior migration tip on a dedicated disposable database
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_TARGET_CLASS: test
+          OPSC_MIGRATION_EXPECTED_DATABASE: opscore_upgrade_acceptance
+          OPSC_MIGRATION_CONFIRM_DATABASE: opscore_upgrade_acceptance
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          OPSC_MIGRATION_DATABASE_URL="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/opscore_upgrade_acceptance" node scripts/postgres-upgrade-path-acceptance.js
       - name: Install Chromium for authenticated Dispatcher Map acceptance
         working-directory: backend
         run: |
@@ -247,10 +266,39 @@ jobs:
         working-directory: backend
         env:
           OPSC_PG_SSL_MODE: disable
+          OPSC_SIGNED_RLS_PURPOSE_REPORT_PATH: ${{ runner.temp }}/SIGNED_RLS_PURPOSE_ACCEPTANCE.json
         run: |
           set -euo pipefail
           export OPSC_TENANT_CONTEXT_OWNER_URL="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/opscore_http_acceptance"
           node scripts/postgres-signed-rls-purpose-acceptance.js
+
+      - name: Upload signed RLS purpose and HMAC lifecycle evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-rls-purpose-lifecycle-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/SIGNED_RLS_PURPOSE_ACCEPTANCE.json
+            ${{ runner.temp }}/SIGNED_RLS_PURPOSE_ACCEPTANCE.json.sha256
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Run synthetic signing / backup secret canary and artifact sweep
+        working-directory: backend
+        env:
+          OPSC_SECRET_CANARY_REPORT_PATH: ${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json
+        run: node scripts/secret-canary-acceptance.js
+
+      - name: Upload synthetic secret canary evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: secret-canary-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json
+            ${{ runner.temp }}/SECRET_CANARY_ACCEPTANCE.json.sha256
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests
         working-directory: backend
@@ -267,6 +315,27 @@ jobs:
             test/postgres-tenant-rls-live-isolation.test.js \
             test/postgres-definer-proconfig-live.test.js \
             test/postgres-pg-database-tenant-exception-live.test.js
+
+      - name: Run Section 2 live PostgreSQL security gates
+        working-directory: backend
+        env:
+          OPSC_PG_SSL_MODE: disable
+          OPSCORE_SECTION2_DATABASE_URL: ${{ env.OPSC_PG_ACCEPTANCE_CLEANUP_URL }}
+          OPSCORE_SECTION2_REPORT_PATH: ${{ runner.temp }}/SECTION_2_POSTGRES_SECURITY_RESULT.json
+        run: |
+          set -euo pipefail
+          test -n "${OPSCORE_SECTION2_DATABASE_URL:-}" || { echo "OPSCORE_SECTION2_DATABASE_URL_REQUIRED" >&2; exit 1; }
+          node --test test/section2-postgres-live-security.test.js
+
+      - name: Upload Section 2 PostgreSQL security evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: section-2-postgres-security-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/SECTION_2_POSTGRES_SECURITY_RESULT.json
+            ${{ runner.temp }}/SECTION_2_POSTGRES_SECURITY_RESULT.json.sha256
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Validate exact disposable PostgreSQL 18 signed-tenant 67-route evidence
         env:

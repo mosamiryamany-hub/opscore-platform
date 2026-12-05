@@ -24,6 +24,7 @@ const { readEmbeddedBuildIdentity, hasVerifiedProductionRelease } = require('./r
 const { createPlatformReleaseProof } = require('./platform-release-proof');
 const { readDatabaseSecurityProof } = require('./database-security-proof');
 const { isHttpBootstrapAllowed } = require('./bootstrap-policy');
+const { csrfCookieOriginDenial } = require('./csrf-protection');
 
 function resolveSignedContextProductionReadiness(env = process.env) {
   if (String(env.VERCEL_ENV || '').trim().toLowerCase() !== 'production') {
@@ -1041,21 +1042,32 @@ function signedSessionCtx(req) {
   return session;
 }
 function requireScope(c, scope) {
-  if (!c.apiKeyId) return;
-  const allowed = (c.scopes || []).includes('*') || (c.scopes || []).includes(scope);
+  // Browser sessions are authorized by their persisted organization membership;
+  // API keys are authorized independently by their explicit scope grants.
+  const isApiKey = Boolean(c.apiKeyId);
+  // Preserve the existing session semantics for read/write routes; the
+  // persisted membership check is mandatory specifically for admin scope.
+  if (!isApiKey && scope !== 'admin') return;
+  const allowed = isApiKey
+    ? (c.scopes || []).includes('*') || (c.scopes || []).includes(scope)
+    : ['owner', 'admin'].includes(String(c.role || '').toLowerCase());
+  const grantedReason = isApiKey ? 'API_KEY_SCOPE_GRANTED' : 'SESSION_ROLE_GRANTED';
+  const deniedReason = isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'SESSION_ROLE_FORBIDDEN';
   try {
     store.recordAuthorizationDecision(c, {
       action: `api_scope:${scope}`,
       resourceType: 'api',
       resourceId: scope,
       decision: allowed ? 'allow' : 'deny',
-      reasonCode: allowed ? 'API_KEY_SCOPE_GRANTED' : 'API_KEY_SCOPE_FORBIDDEN'
+      reasonCode: allowed ? grantedReason : deniedReason
     });
   } catch (auditError) {
     warn('authorization_decision_persistence_blocked', { userId: c.userId, organizationId: c.organizationId, scope, error: auditError });
     throw new Error('AUTHZ_EVIDENCE_REQUIRED');
   }
-  if (!allowed) throw new Error('API_KEY_SCOPE_FORBIDDEN');
+  if (!allowed) throw Object.assign(new Error(isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'FORBIDDEN'), {
+    code: isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'FORBIDDEN'
+  });
 }
 function auditSafeAi(store,c,workOrderId,out){
   try {
@@ -1618,7 +1630,9 @@ function route(req, res) {
       return json(res, 404, { error: { code: 'BOOTSTRAP_CLI_REQUIRED' } }, { 'cache-control': 'no-store' });
     }
     return body(req).then(b => runWithRequest(() => {
-      if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
+      // Store.bootstrap binds its concrete bootstrap principal (tenant + owner)
+      // before the first FORCE-RLS identity write. Pre-binding an anonymous
+      // auth principal here would make the later principal transition fail closed.
       try {
         return json(res, 201, store.bootstrap(b));
       } catch (e) {
@@ -3939,6 +3953,14 @@ const server = http.createServer({ maxHeaderSize: config.httpMaxHeaders * 1024 }
       note: 'Operational traffic is disabled while Production release evidence is not verified. Read-only deployment and release verification endpoints remain available.',
       ...(denial ? { candidateProbeDenial: denial } : {})
     }, holdHeaders);
+  }
+  const csrfDenial = csrfCookieOriginDenial(req, config.publicOrigin);
+  if (csrfDenial) {
+    return json(res, 403, { error: { code: csrfDenial } }, {
+      'cache-control': 'no-store',
+      'pragma': 'no-cache',
+      'vary': 'Origin'
+    });
   }
   try {
     const r = route(req, res);
