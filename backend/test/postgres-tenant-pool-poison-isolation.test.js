@@ -180,12 +180,12 @@ test('process crash after signed tenant bind cannot return a poisoned backend to
           ? queryArgs[0]
           : String(queryArgs[0] && queryArgs[0].text || '');
         const result = await query(...queryArgs);
-        if (/pg_backend_pid\\(\\)/i.test(sql)) {
+        if (/pg_backend_pid\(\)/i.test(sql)) {
           backendPid = Number(result.rows && result.rows[0] && result.rows[0].backend_pid);
         }
         if (!announced && sql.includes("set_config('app.signed_context_payload'")) {
           announced = true;
-          process.stdout.write(JSON.stringify({ event: 'context-bound', backendPid }) + '\\n');
+          process.stdout.write(JSON.stringify({ event: 'context-bound', backendPid }) + '\n');
           setInterval(() => {}, 1000);
           await new Promise(() => {});
         }
@@ -225,7 +225,7 @@ test('process crash after signed tenant bind cannot return a poisoned backend to
       }, 15000);
       child.stdout.on('data', chunk => {
         buffer += chunk.toString('utf8');
-        const lines = buffer.split('\\n');
+        const lines = buffer.split('\n');
         buffer = lines.pop() || '';
         for (const line of lines) {
           if (!line.trim()) continue;
