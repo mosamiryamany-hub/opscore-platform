@@ -105,10 +105,19 @@ test('item33: the approved-scope policy document exists and stays in sync', () =
 
 test('item33 negative control: a third job with id-token is detected', () => {
   const text = fs.readFileSync(WORKFLOW_PATH, 'utf8');
-  const anchor = text.match(/^  ([A-Za-z0-9_-]+):\s*$/m);
-  assert.ok(anchor, 'expected at least one job in the workflow');
-  const injected = text.replace(anchor[0], `${anchor[0]}\n    permissions:\n      contents: read\n      id-token: write`);
+  const lines = text.split(/\r?\n/);
+  const jobsLine = lines.findIndex(l => /^jobs:\s*$/.test(l));
+  assert.ok(jobsLine >= 0, 'workflow must declare jobs:');
+  const injected = [
+    ...lines.slice(0, jobsLine + 1),
+    '  injected-control-job:',
+    '    permissions:',
+    '      contents: read',
+    '      id-token: write',
+    ...lines.slice(jobsLine + 1)
+  ].join('\n');
   const hits = jobsWithIdToken(injected);
-  assert.ok(hits.length > APPROVED_JOBS.length, 'injection must be visible to the detector');
-  assert.ok(hits.some(h => !APPROVED_JOBS.includes(h.job)), 'injected job must appear as an offender');
+  assert.ok(hits.some(h => h.job === 'injected-control-job'),
+    'detector must report the injected job, otherwise the gate is blind');
+  assert.ok(hits.length > APPROVED_JOBS.length, 'injection must increase the hit count');
 });
