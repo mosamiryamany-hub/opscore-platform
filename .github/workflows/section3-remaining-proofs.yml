@@ -1,6 +1,9 @@
 name: Section 3 remaining proofs
 
 on:
+  push:
+    branches:
+      - section3-remaining-proofs
   workflow_dispatch:
 
 permissions:
