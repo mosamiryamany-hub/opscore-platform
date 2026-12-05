@@ -34,3 +34,16 @@ test('search-path hardening preserves runtime verifier access and HMAC key secre
   assert.match(hardening, /OPSC_SIGNED_CONTEXT_PUBLIC_EXECUTE_REMAINS/);
   assert.match(hardening, /OPSC_SIGNED_CONTEXT_RUNTIME_CAN_READ_HMAC_KEYS/);
 });
+
+test('migration 063 pins schema, HMAC table, and verifier function to the dedicated non-login definer', () => {
+  const initial = read('063_signed_tenant_context_verifier.sql');
+  assert.match(initial, /rolname\s*=\s*'opscore_auth_definer'[\s\S]*?rolbypassrls[\s\S]*?NOT rolsuper[\s\S]*?NOT rolcanlogin/);
+  assert.match(initial, /ALTER SCHEMA opscore_security OWNER TO %I/);
+  assert.match(initial, /ALTER TABLE opscore_security\.context_hmac_keys OWNER TO %I/);
+  assert.match(initial, /ALTER FUNCTION opscore_security\.verified_tenant_context\(\) OWNER TO %I/);
+  assert.match(initial, /REVOKE ALL PRIVILEGES ON TABLE opscore_security\.context_hmac_keys FROM PUBLIC/);
+  assert.match(initial, /REVOKE ALL PRIVILEGES ON TABLE opscore_security\.context_hmac_keys FROM opscore_runtime/);
+  assert.match(initial, /runtime_key_read IS NOT FALSE/);
+  assert.match(initial, /public_execute IS NOT FALSE/);
+  assert.match(initial, /runtime_schema_create IS NOT FALSE/);
+});

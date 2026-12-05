@@ -75,6 +75,7 @@ const {schedulingConflictAnalysis, candidateSlots, osrmRoute, createStripePaymen
 const {status: intelligenceStatus, predictWorkOrder} = require('./2026-intelligence-core');
 const {COMMANDS: SLASH_COMMANDS} = require('./general-control');
 const contactCenter = require('./ai-contact-center');
+const { loadBranding } = require('./branding-config');
 // Anchored to the package, not the launch directory, so `node backend/src/server.js` works from any cwd.
 const webRoot = path.resolve(__dirname, '..', 'web');
 let lastOtelExport = 0;
@@ -1467,11 +1468,16 @@ function route(req, res) {
   }
   // Do not let retired static assets fall through to the generic index.html fallback.
   if (url.pathname === '/command-bridge.js' || url.pathname === '/command-bridge.css') {
+
     return json(res, 404, { error: { code: 'NOT_FOUND' } }, { 'cache-control': 'no-store' });
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    // Public health: status only — no database name, host, role, or server version.
+    // Public health remains the existing public endpoint; branding is a strict, optional allowlist.
+    let branding = null;
+    try { branding = loadBranding(); }
+    catch (e) { warn('public.branding_unavailable', { errorCode: e.message }); }
     const payload = {
+      branding,
       ok: true,
       service: 'opscore',
       status: 'healthy',
