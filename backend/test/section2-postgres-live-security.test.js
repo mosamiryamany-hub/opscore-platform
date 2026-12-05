@@ -58,7 +58,8 @@ function catalogQueries() {
     version: `SELECT current_setting('server_version_num') AS server_version_num`,
     roles: `SELECT rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolcanlogin, rolinherit
             FROM pg_roles WHERE rolname = ANY($1::text[]) ORDER BY rolname`,
-    memberships: `SELECT member.rolname AS member, parent.rolname AS parent, m.admin_option
+    memberships: `SELECT member.rolname AS member, parent.rolname AS parent,
+                         m.admin_option, m.inherit_option, m.set_option
                   FROM pg_auth_members m JOIN pg_roles member ON member.oid=m.member
                   JOIN pg_roles parent ON parent.oid=m.roleid
                   WHERE member.rolname = ANY($1::text[]) OR parent.rolname = ANY($1::text[])
@@ -70,12 +71,20 @@ function catalogQueries() {
                        has_schema_privilege(r.rolname, 'public', 'CREATE') AS create
                        FROM pg_roles r WHERE r.rolname = ANY($1::text[]) ORDER BY r.rolname`,
     tenantTables: `SELECT n.nspname AS schema_name, c.relname AS table_name,
+                          tc.tenant_columns,
                           c.relrowsecurity AS rls_enabled, c.relforcerowsecurity AS force_rls,
                           pg_get_userbyid(c.relowner) AS owner
                    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-                   WHERE c.relkind IN ('r','p') AND n.nspname='public'
-                     AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attname='organization_id' AND NOT a.attisdropped)
-                   ORDER BY c.relname`,
+                   CROSS JOIN LATERAL (
+                     SELECT array_agg(a.attname ORDER BY a.attname) AS tenant_columns
+                     FROM pg_attribute a
+                     WHERE a.attrelid=c.oid AND a.attnum > 0 AND NOT a.attisdropped
+                       AND a.attname = ANY(ARRAY['organization_id','tenant_id','tenant_uuid','org_id']::text[])
+                   ) tc
+                   WHERE c.relkind IN ('r','p')
+                     AND n.nspname = ANY(ARRAY['public','opscore_security']::text[])
+                     AND cardinality(tc.tenant_columns) > 0
+                   ORDER BY n.nspname, c.relname`,
     functionAcl: appFunctionSql()
   };
 }
@@ -137,7 +146,13 @@ test('section 2 live PostgreSQL catalog, privilege, GUC and PUBLIC EXECUTE gates
         assert.ok(!['neondb_owner', 'opscore_migrator', 'postgres'].includes(row.parent), `UNSAFE_ROLE_MEMBERSHIP:${row.member}:${row.parent}`);
       }
     }
-    evidence.checks.push({ id: 'role-memberships', status: 'PASS', memberships });
+    const migratorMembership = memberships.find(row =>
+      row.member === 'opscore_migrator' && row.parent === 'neondb_owner');
+    assert.ok(migratorMembership, 'MIGRATOR_OWNER_MEMBERSHIP_REQUIRED');
+    assert.equal(migratorMembership.inherit_option, false, 'MIGRATOR_OWNER_INHERIT_MUST_BE_FALSE');
+    assert.equal(migratorMembership.set_option, true, 'MIGRATOR_OWNER_SET_ROLE_MUST_BE_TRUE');
+    evidence.checks.push({ id: 'role-memberships', status: 'PASS', memberships,
+      migratorOwnerMembership: migratorMembership });
 
     const dbPrivs = (await client.query(q.databasePrivileges, [CREATE_RESTRICTED_ROLES])).rows;
     const schemaPrivs = (await client.query(q.schemaPrivileges, [CREATE_RESTRICTED_ROLES])).rows;
