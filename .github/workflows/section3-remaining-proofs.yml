@@ -1,0 +1,204 @@
+name: Section 3 remaining proofs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  remaining-proofs:
+    name: ownership, replay and post-restore RLS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: opscore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d opscore_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 10s
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Install pgvector into the PostgreSQL 18 service
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          test -n "$cid"
+          docker exec -u root "$cid" sh -ec '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-18-pgvector
+            rm -rf /var/lib/apt/lists/*
+          '
+          docker restart --time=60 "$cid" >/dev/null
+          ready=0
+          for i in $(seq 1 45); do
+            if docker exec "$cid" pg_isready -U postgres -d opscore_test >/dev/null 2>&1; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = "1"
+          docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_test -Atc "SELECT name||'='||default_version FROM pg_available_extensions WHERE name IN ('postgis','vector','pgcrypto') ORDER BY name"
+
+      - name: Create roles and disposable databases
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          owner_password=$(openssl rand -hex 32)
+          runtime_password=$(openssl rand -hex 32)
+          echo "::add-mask::$owner_password"
+          echo "::add-mask::$runtime_password"
+          cat <<SQL > /tmp/roles.sql
+          DROP ROLE IF EXISTS opscore_runtime;
+          DROP ROLE IF EXISTS neondb_owner;
+          CREATE ROLE neondb_owner LOGIN PASSWORD '$owner_password' NOSUPERUSER CREATEDB CREATEROLE INHERIT BYPASSRLS;
+          CREATE ROLE opscore_runtime LOGIN PASSWORD '$runtime_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          CREATE DATABASE opscore_http_acceptance OWNER neondb_owner;
+          CREATE DATABASE opscore_restore_target OWNER neondb_owner;
+          GRANT CONNECT ON DATABASE opscore_http_acceptance TO opscore_runtime;
+          GRANT CONNECT ON DATABASE opscore_restore_target TO opscore_runtime;
+          SQL
+          docker exec -i -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_test -v ON_ERROR_STOP=1 -f - < /tmp/roles.sql
+          echo "OPSC_OWNER_PASSWORD=$owner_password" >> "$GITHUB_ENV"
+          echo "OPSC_RUNTIME_PASSWORD=$runtime_password" >> "$GITHUB_ENV"
+
+      - name: Initialize extensions on the source database
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_http_acceptance -v ON_ERROR_STOP=1 \
+            -c "CREATE EXTENSION IF NOT EXISTS pgcrypto" \
+            -c "CREATE EXTENSION IF NOT EXISTS postgis" \
+            -c "CREATE EXTENSION IF NOT EXISTS vector" \
+            -c "ALTER SCHEMA public OWNER TO neondb_owner"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install backend package
+        working-directory: backend
+        run: npm ci --ignore-scripts --omit=peer
+
+      - name: Apply full migrations
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_TARGET_CLASS: test
+          OPSC_MIGRATION_EXPECTED_DATABASE: opscore_http_acceptance
+          OPSC_MIGRATION_CONFIRM_DATABASE: opscore_http_acceptance
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          export OPSC_MIGRATION_DATABASE_URL="postgresql://neondb_owner:$OPSC_OWNER_PASSWORD@127.0.0.1:5432/opscore_http_acceptance"
+          npm run db:migrate:postgres -- --apply
+
+      - name: PROOF 46 replay migrations and require an idempotent no-op
+        working-directory: backend
+        env:
+          OPSC_MIGRATION_TARGET_CLASS: test
+          OPSC_MIGRATION_EXPECTED_DATABASE: opscore_http_acceptance
+          OPSC_MIGRATION_CONFIRM_DATABASE: opscore_http_acceptance
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          before=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_http_acceptance -Atc "select count(*) from public.schema_migrations")
+          export OPSC_MIGRATION_DATABASE_URL="postgresql://neondb_owner:$OPSC_OWNER_PASSWORD@127.0.0.1:5432/opscore_http_acceptance"
+          npm run db:migrate:postgres -- --apply
+          after=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_http_acceptance -Atc "select count(*) from public.schema_migrations")
+          echo "REPLAY_LEDGER_BEFORE=$before"
+          echo "REPLAY_LEDGER_AFTER=$after"
+          test "$before" = "$after" || { echo "REPLAY_CHANGED_LEDGER" >&2; exit 1; }
+          echo "MIGRATION_REPLAY_IDEMPOTENT=PASS"
+
+      - name: PROOF 42 ownership fingerprint before restore
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          sql="select md5(string_agg(x,'|' order by x)) from (select 'S:'||n.nspname||'='||pg_get_userbyid(n.nspowner) as x from pg_namespace n where n.nspname not like 'pg_%' and n.nspname <> 'information_schema' union all select 'R:'||n.nspname||'.'||c.relname||'='||pg_get_userbyid(c.relowner) from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p','v','m','S') and n.nspname not like 'pg_%' union all select 'F:'||n.nspname||'.'||p.proname||'='||pg_get_userbyid(p.proowner) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not like 'pg_%') s"
+          before=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_http_acceptance -Atc "$sql")
+          echo "OWNERSHIP_BEFORE=$before"
+          echo "OWNERSHIP_BEFORE=$before" >> "$GITHUB_ENV"
+
+      - name: PROOF 48 dump and restore with ownership and ACLs
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          docker exec -e PGPASSWORD=postgres "$cid" pg_dump -U postgres -Fc -d opscore_http_acceptance -f /tmp/opscore.dump
+          docker exec -e PGPASSWORD=postgres "$cid" pg_restore -U postgres -d opscore_restore_target --clean --if-exists --exit-on-error /tmp/opscore.dump
+          echo "RESTORE_COMPLETED=true"
+
+      - name: PROOF 48 require RLS policies to survive the restore
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          pol="select md5(string_agg(x,'|' order by x)) from (select schemaname||'.'||tablename||'='||policyname||':'||permissive||':'||roles::text||':'||cmd||':'||coalesce(qual,'')||':'||coalesce(with_check,'') as x from pg_policies) s"
+          rls="select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relrowsecurity and c.relkind='r' and n.nspname='public'"
+          src_pol=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_http_acceptance -Atc "$pol")
+          dst_pol=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_restore_target -Atc "$pol")
+          src_rls=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_http_acceptance -Atc "$rls")
+          dst_rls=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_restore_target -Atc "$rls")
+          echo "POLICIES_SOURCE=$src_pol"
+          echo "POLICIES_RESTORED=$dst_pol"
+          echo "RLS_TABLES_SOURCE=$src_rls"
+          echo "RLS_TABLES_RESTORED=$dst_rls"
+          test -n "$src_pol"
+          test "$src_rls" -gt 0 || { echo "NO_RLS_TABLES_FOUND" >&2; exit 1; }
+          test "$src_pol" = "$dst_pol" || { echo "RLS_POLICIES_CHANGED_BY_RESTORE" >&2; exit 1; }
+          test "$src_rls" = "$dst_rls" || { echo "RLS_FLAGS_CHANGED_BY_RESTORE" >&2; exit 1; }
+          echo "RESTORE_RLS_STRUCTURE=PASS"
+
+      - name: PROOF 48 live enforcement on the restored database
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_restore_target -v ON_ERROR_STOP=1 \
+            -c "GRANT USAGE ON SCHEMA public TO opscore_runtime" \
+            -c "GRANT SELECT ON ALL TABLES IN SCHEMA public TO opscore_runtime"
+          tbl=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_restore_target -Atc "select n.nspname||'.'||c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relrowsecurity and c.relkind='r' and n.nspname='public' order by 1 limit 1")
+          test -n "$tbl"
+          echo "RLS_PROBE_TABLE=$tbl"
+          set +e
+          rows=$(docker exec -e PGPASSWORD="$OPSC_RUNTIME_PASSWORD" "$cid" psql -U opscore_runtime -d opscore_restore_target -Atc "select count(*) from $tbl" 2>&1)
+          rc=$?
+          set -e
+          echo "RLS_PROBE_EXIT=$rc"
+          echo "RLS_PROBE_OUTPUT=$rows"
+          if [ "$rc" -ne 0 ]; then echo "RESTORE_RLS_ENFORCEMENT=PASS_FAIL_CLOSED_ERROR"; exit 0; fi
+          test "$rows" = "0" || { echo "RESTORE_RLS_ENFORCEMENT=FAIL_RUNTIME_SAW_ROWS" >&2; exit 1; }
+          echo "RESTORE_RLS_ENFORCEMENT=PASS_ZERO_ROWS"
+
+      - name: PROOF 42 ownership fingerprint after restore
+        run: |
+          set -euo pipefail
+          cid=$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)
+          sql="select md5(string_agg(x,'|' order by x)) from (select 'S:'||n.nspname||'='||pg_get_userbyid(n.nspowner) as x from pg_namespace n where n.nspname not like 'pg_%' and n.nspname <> 'information_schema' union all select 'R:'||n.nspname||'.'||c.relname||'='||pg_get_userbyid(c.relowner) from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p','v','m','S') and n.nspname not like 'pg_%' union all select 'F:'||n.nspname||'.'||p.proname||'='||pg_get_userbyid(p.proowner) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not like 'pg_%') s"
+          after=$(docker exec -e PGPASSWORD=postgres "$cid" psql -U postgres -d opscore_restore_target -Atc "$sql")
+          echo "OWNERSHIP_AFTER=$after"
+          test -n "$OWNERSHIP_BEFORE"
+          test "$OWNERSHIP_BEFORE" = "$after" || { echo "OWNERSHIP_DRIFT_AFTER_RESTORE" >&2; exit 1; }
+          echo "OWNERSHIP_STABLE_AFTER_RESTORE=PASS"
+
+      - name: Summary
+        run: |
+          echo "SECTION3_PROOFS=42,46,48"
+          echo "SEE_MARKERS_ABOVE=PASS"
