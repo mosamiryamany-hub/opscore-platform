@@ -142,8 +142,8 @@
       "section": 2,
       "title": "Remove dangerous set_config session paths",
       "status": "PARTIAL",
-      "evidence": "acquireTenantClient still binds signed context and tenant GUCs with set_config(..., false); compatibility path remains active.",
-      "evidenceNote": "Session-scoped set_config remains; consumer inventory and safe transaction-local migration are incomplete."
+      "evidence": "Branch-head source audit confirms acquireTenantClient still sets signed payload/signature/request ID and tenant/user/access GUCs with session scope (set_config(..., false)); signed-tenant-context.bindSignedRlsSessionContext is also session-scoped. The sync bridge has a transaction-local verified-principal path (BEGIN → transactionIdentity → bindSignedContext with set_config(..., true) → statement → COMMIT), but its compatibility setSessionContext path binds backend_session scope for auth/field/API-key callers and keeps a request-owned worker client until endRequest. Store/server callsites still invoke setSession for identity lookup and legacy session binding. A blanket switch to transaction-local would break callers that rely on multiple statements and context continuity; complete migration needs callsite-level principal propagation and transaction boundaries, then live regression.",
+      "evidenceNote": "Deep call graph review at df944f452d7990d9d56f2214806730ae366a5414: backend/src/adapters/postgres.js acquire/release; backend/src/signed-tenant-context.js bind/clear helpers; backend/src/pg-sync-worker.js bindSignedSessionContext and bindSignedContext; backend/src/pg-database-sync.js setSessionContext/sendWithVerifiedContext; backend/src/store.js _bindAuthContext/_bindFieldContext/bootstrap; backend/src/server.js ctx/requireCtx and identity resolution. No blind boolean flip; no closure claimed."
     },
     {
       "id": 18,
