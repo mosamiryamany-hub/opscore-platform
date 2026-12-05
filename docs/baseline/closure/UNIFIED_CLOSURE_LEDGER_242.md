@@ -1,6 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-05T07:54:29Z  
+**Generated (UTC):** 2026-12-05T10:55:00Z  
 **Main tip reviewed:** `4fa436f89406c04816bd1d615b4a73262f057e25`  
 **Rule:** Zero Illusion — CLOSED only with evidence. CI green ≠ commercial closure.
 
@@ -8,13 +8,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 21 |
-| PARTIAL | 15 |
-| OPEN | 139 |
+| CLOSED | 22 |
+| PARTIAL | 17 |
+| OPEN | 136 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 21/242
+**Closure progress (CLOSED only):** 22/242
 
 ## Why the project is NOT commercially closed
 
@@ -37,6 +37,7 @@
 - **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
 - **#11** Update evidence matrix for current main — the Section 1 revalidation was completed earlier; this Section 2 revalidation is recorded separately against the exact current main tip.
 - **#12** Reconcile integration branches — all 70 unique changed paths exist on main; both divergent branches are retained unchanged with explicit no-rebase/no-merge disposition.
+- **#20** Signed RLS negative matrix — live PostgreSQL 18.7 acceptance proves missing/raw-GUC identity rejection, expired and forged signatures, altered tenant/purpose, wrong backend PID/transaction/request IDs, and transaction replay denial; artifact 15925748355 records eight negative probes PASS and cleanup PASS.
 - **#33** OIDC scope and environment protection — allowlisted `id-token: write` jobs, 5/5 negative-control gate, and active `protect-main` ruleset with mandatory `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance` checks. Single-human limitation is disclosed; technical compensating controls are tracked under #34.
 
 ## Full register
@@ -62,16 +63,16 @@
 | 17 | 2 | PARTIAL | Remove dangerous set_config session paths | Adapter and compatibility helpers still bind backend-session context; verified-principal path is transaction-local, but store/server identity and legacy consumers depend on request-owned session continuity. Migrate callsites and transaction boundaries before removing session scope. |
 | 18 | 2 | CLOSED | Block withTransaction without signed context | Naked withTransaction rejected with TENANT_SIGNED_CONTEXT_REQUIRED; regression retained. |
 | 19 | 2 | PARTIAL | Audit pool.query/connect bypass ALS | Fail-closed source inventory gate passed on current head after removing a tautological assertion; PgDatabase direct pool.query fallbacks outside ALS remain. |
-| 20 | 2 | PARTIAL | Invalid/expired/forged context tests | Raw-GUC forgery rejection passed; complete expired/forged/altered/missing matrix incomplete. |
+| 20 | 2 | CLOSED | Invalid/expired/forged context tests | Live PostgreSQL 18.7 artifact 15925748355: raw-GUC/missing assertion, expired, forged signature, altered tenant/purpose, wrong backend PID/transaction/request ID and transaction replay all rejected; cleanup PASS. |
 | 21 | 2 | PARTIAL | FORCE RLS all sensitive tables | Current-head PostgreSQL 18.7 catalog: 127/127 discovered tenant-key tables in public/opscore_security have ENABLE RLS + FORCE RLS; per-table owner/runtime/worker ACL and policy review remains. |
 | 22 | 2 | PARTIAL | Role privilege review runtime/worker/migrator | Current-head PG18.7 proves three roles non-superuser/NOBYPASSRLS/NOCREATEDB/NOCREATEROLE, database/schema CREATE denied, and migrator membership INHERIT FALSE / SET TRUE; full object-level ACL/ownership review remains. |
 | 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Exact-main strict A7 audit and live PostgreSQL SECURITY DEFINER catalog test passed. |
 | 24 | 2 | CLOSED | Pin search_path all DEFINER | Migrations 078/079 + live exact ordered pg_proc.proconfig check passed. |
 | 25 | 2 | CLOSED | A7 fail CI if unpinned | Strict A7 audit is an actual CI step; strict failure regression tests present. |
 | 26 | 2 | PARTIAL | EXECUTE/PUBLIC/CREATE privileges review | Migration 081 applied; live PG18.7 gate proves no PUBLIC EXECUTE on 21 scoped neondb_owner-owned functions and default EXECUTE revoked in app schemas. Cross-owner/effective inherited ACL inventory remains incomplete. |
-| 27 | 2 | OPEN | SQLi/IDOR/mass-assignment/priv-esc review | No adversarial HTTP attack round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 evidenced; full attack matrix and per-finding regressions remain. |
-| 28 | 2 | OPEN | CSRF/XSS/session/cookie/CORS/auth review | No browser/session adversarial round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 evidenced; full CSRF/XSS/CORS/session suite remains. |
-| 29 | 2 | OPEN | HMAC rotation/key id lifecycle | Rotation workflows exist; dual-key overlap/expiry/revocation lifecycle unproven. |
+| 27 | 2 | PARTIAL | SQLi/IDOR/mass-assignment/priv-esc review | Live HTTP probes pass for cross-tenant session revocation IDOR, membership BOLA/role mass-assignment, and work-order tenant/creator/admin-field mass-assignment; SQLi and privilege-escalation review remain. |
+| 28 | 2 | PARTIAL | CSRF/XSS/session/cookie/CORS/auth review | HTTP probes pass for Secure/HttpOnly/SameSite=Strict cookie, CSP/security headers, hostile CORS rejection and cross-site logout without cookie; browser-executed XSS/CSRF and full expiry/revocation coverage remain. |
+| 29 | 2 | PARTIAL | HMAC rotation/key id lifecycle | Disposable PG18.7 drill passes dual-key overlap, old-key expiry/revocation and future not_before enforcement with synthetic keys; production rotation and cross-deployment rollout/rollback remain unproven. |
 | 30 | 2 | CLOSED | Vercel sensitive HMAC publish | Vercel production HMAC variables verified as sensitive/secret with decrypt=false; key ID encrypted metadata. |
 | 31 | 2 | OPEN | Signing/backup keys not in logs/API | Signing/backup key redaction across API/log/error paths not fully tested. |
 | 32 | 2 | OPEN | No secret leak in errors/artifacts | Synthetic canary-secret sweep over actual logs/errors/artifacts not completed. |
