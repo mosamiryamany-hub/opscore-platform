@@ -175,7 +175,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
   const inventory = JSON.parse(fs.readFileSync(INVENTORY_PATH, 'utf8'));
   const seen = new Set();
   const routes = (inventory.routes || [])
-    .map(r => ({ method: r.method, route: r.route, auth: r.auth, patternVariable: r.patternVariable }))
+    .map(r => ({ method: r.method, route: r.route, auth: r.auth, scope: r.scope, patternVariable: r.patternVariable }))
     .filter(r => { const key = `${r.method} ${r.route}`; if (seen.has(key)) return false; seen.add(key); return true; });
   const tenantRoutes = routes.filter(r => r.auth !== 'public' && !r.route.startsWith('/api/v1/auth/') && !EXCLUDED_ROUTES.has(r.route) && !DIAGNOSTIC_ROUTES.has(r.route));
 
@@ -225,6 +225,8 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
   const base = `http://127.0.0.1:${port}`;
   const requestBase = async (pathname, options = {}, cookie = null) => {
     const headers = {
+      origin: base,
+      'sec-fetch-site': 'same-origin',
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(cookie ? { cookie } : {}),
       ...(options.headers || {})
@@ -262,10 +264,13 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     const orgB = `org_matrix_b_${stamp}`;
     const userA = `usr_matrix_a_${stamp}`;
     const userB = `usr_matrix_b_${stamp}`;
+    const userC = `usr_matrix_c_${stamp}`;
     const passwordA = 'Matrix-A-strong-2026';
     const passwordB = 'Matrix-B-strong-2026';
+    const passwordC = 'Matrix-C-strong-2026';
     const emailA = `owner-a-${stamp}@matrix.test`;
     const emailB = `owner-b-${stamp}@matrix.test`;
+    const emailC = `member-a-${stamp}@matrix.test`;
     const createdAt = new Date().toISOString();
     const setCtx = async (mode, user, tenant) => {
       await bindSignedRlsSessionContext(fx, {
@@ -282,22 +287,177 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     await fx.query('INSERT INTO users (id, email, password_hash, status, created_at) VALUES ($1,$2,$3,$4,$5)', [userA, emailA, hashPassword(passwordA), 'active', createdAt]);
     await setCtx('auth', userB, '');
     await fx.query('INSERT INTO users (id, email, password_hash, status, created_at) VALUES ($1,$2,$3,$4,$5)', [userB, emailB, hashPassword(passwordB), 'active', createdAt]);
+    await setCtx('auth', userC, '');
+    await fx.query('INSERT INTO users (id, email, password_hash, status, created_at) VALUES ($1,$2,$3,$4,$5)', [userC, emailC, hashPassword(passwordC), 'active', createdAt]);
     await setCtx('auth', userA, orgA);
     await fx.query('INSERT INTO memberships (user_id, organization_id, role, created_at) VALUES ($1,$2,$3,$4)', [userA, orgA, 'owner', createdAt]);
     await setCtx('auth', userB, orgB);
     await fx.query('INSERT INTO memberships (user_id, organization_id, role, created_at) VALUES ($1,$2,$3,$4)', [userB, orgB, 'owner', createdAt]);
+    await setCtx('auth', userC, orgA);
+    await fx.query('INSERT INTO memberships (user_id, organization_id, role, created_at) VALUES ($1,$2,$3,$4)', [userC, orgA, 'member', createdAt]);
     await clearSignedRlsSessionContext(fx);
     fx.release();
 
+    const loginSetCookies = new Map();
     const login = async (email, password) => {
       const x = await request('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       assert.equal(x.response.status, 200, `matrix login failed (${email}): HTTP ${x.response.status}`);
-      const cookie = String(x.response.headers.get('set-cookie') || '').split(';')[0];
+      const setCookie = String(x.response.headers.get('set-cookie') || '');
+      loginSetCookies.set(email, setCookie);
+      const cookie = setCookie.split(';')[0];
       assert.ok(cookie, 'matrix login must issue a session cookie');
       return cookie;
     };
     const cookieA = await login(emailA, passwordA);
     const cookieB = await login(emailB, passwordB);
+    const cookieC = await login(emailC, passwordC);
+
+    // ---- Admin entrypoint inventory and adversarial RBAC: every route
+    //      classified as scope=admin must deny a valid ordinary member. ----
+    const adminRoutes = routes.filter(route => route.auth !== 'public' && route.scope === 'admin');
+    assert.ok(adminRoutes.length > 0, 'ADMIN_ENTRYPOINT_INVENTORY_EMPTY');
+    const adminRbacEvidence = [];
+    for (const route of adminRoutes) {
+      const target = buildProbePath({
+        ...route,
+        route: String(route.route || '').replace('([A-Za-z0-9_-]+)', 'matrix-safe-id')
+      });
+      const options = {
+        method: route.method,
+        headers: {
+          'idempotency-key': `matrix-admin-denial-${stamp}-${adminRbacEvidence.length}`
+        },
+        ...(BODY_METHODS.has(route.method) ? {
+          body: JSON.stringify({
+            role: 'owner',
+            organizationId: orgB,
+            tenantId: orgB,
+            userId: userB,
+            isAdmin: true,
+            accessMode: 'admin'
+          })
+        } : {})
+      };
+      const response = await request(target, options, cookieC);
+      assert.ok(
+        response.response.status === 403 || response.response.status === 404,
+        `ADMIN_RBAC_MEMBER_NOT_DENIED:${route.method} ${route.route}:HTTP_${response.response.status}`
+      );
+      adminRbacEvidence.push({
+        route: `${route.method} ${route.route}`,
+        status: 'PASS',
+        httpStatus: response.response.status,
+        ordinaryRole: 'member'
+      });
+    }
+    assert.equal(adminRbacEvidence.length, adminRoutes.length, 'ADMIN_ENTRYPOINT_INVENTORY_NOT_FULLY_TESTED');
+    for (const evidence of adminRbacEvidence) {
+      crossTenant.push({
+        id: 'admin-rbac:' + evidence.route,
+        status: evidence.status,
+        detail: `Ordinary member denied with HTTP ${evidence.httpStatus}`
+      });
+    }
+
+    // ---- Browser-facing session, CSRF, CORS and CSP contract probes ----
+    const sessionSetCookie = loginSetCookies.get(emailA) || '';
+    assert.match(sessionSetCookie, /^__Host-opscore_session=/, 'SESSION_COOKIE_HOST_PREFIX_REQUIRED');
+    assert.match(sessionSetCookie, /; HttpOnly(?:;|$)/i, 'SESSION_COOKIE_HTTPONLY_REQUIRED');
+    assert.match(sessionSetCookie, /; Secure(?:;|$)/i, 'SESSION_COOKIE_SECURE_REQUIRED');
+    assert.match(sessionSetCookie, /; Path=\/(?:;|$)/i, 'SESSION_COOKIE_HOST_PATH_REQUIRED');
+    assert.match(sessionSetCookie, /; SameSite=Strict(?:;|$)/i, 'SESSION_COOKIE_SAMESITE_STRICT_REQUIRED');
+
+    const controlPlane = await requestBase('/control-plane.html');
+    assert.equal(controlPlane.response.status, 200, 'CSP_CONTROL_PLANE_FIXTURE_MISSING');
+    const csp = String(controlPlane.response.headers.get('content-security-policy') || '');
+    for (const directive of ["default-src 'self'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "script-src 'self'"]) {
+      assert.ok(csp.includes(directive), 'CSP_DIRECTIVE_MISSING: ' + directive);
+    }
+    assert.equal(controlPlane.response.headers.get('x-content-type-options'), 'nosniff', 'NOSNIFF_HEADER_REQUIRED');
+    assert.equal(controlPlane.response.headers.get('referrer-policy'), 'no-referrer', 'REFERRER_POLICY_REQUIRED');
+
+    const hostilePreflight = await requestBase('/api/v1/work-orders', {
+      method: 'OPTIONS',
+      headers: {
+        origin: 'https://attacker.invalid',
+        'access-control-request-method': 'POST',
+        'access-control-request-headers': 'content-type'
+      }
+    });
+    const allowOrigin = hostilePreflight.response.headers.get('access-control-allow-origin');
+    assert.ok(!allowOrigin || allowOrigin !== 'https://attacker.invalid', 'HOSTILE_CORS_ORIGIN_REFLECTED');
+
+    const sessionsBeforeCsrfProbe = await request('/api/v1/sessions', {}, cookieA);
+    const ownSessionBefore = sessionsBeforeCsrfProbe.data[0]?.id;
+    assert.ok(ownSessionBefore, 'CSRF_SESSION_FIXTURE_MISSING');
+    const crossSiteLogoutWithoutCookie = await requestBase('/api/v1/auth/logout', {
+      method: 'POST',
+      headers: { origin: 'https://attacker.invalid' }
+    });
+    assert.equal(crossSiteLogoutWithoutCookie.response.status, 200, 'CSRF_NO_COOKIE_LOGOUT_ROUTE_UNAVAILABLE');
+    const sessionsAfterCsrfProbe = await request('/api/v1/sessions', {}, cookieA);
+    assert.ok(sessionsAfterCsrfProbe.data.some(row => row.id === ownSessionBefore), 'CSRF_NO_COOKIE_REQUEST_REVOKED_SESSION');
+    crossTenant.push({ id: 'browser-cookie-csrf-cors-csp', status: 'PASS', detail: 'Host-only Secure HttpOnly SameSite=Strict session cookie; CSP/nosniff/referrer headers; hostile CORS origin not reflected; cross-site logout without cookie leaves session active.' });
+
+    // ---- Explicit HTTP adversarial probes: session IDOR, membership BOLA,
+    //      and mass-assignment attempts against tenant-owned work orders. ----
+    const sessionsA = await request('/api/v1/sessions', {}, cookieA);
+    const sessionsB = await request('/api/v1/sessions', {}, cookieB);
+    assert.equal(sessionsA.response.status, 200, 'SESSION_IDOR_TENANT_A_LIST_FAILED');
+    assert.equal(sessionsB.response.status, 200, 'SESSION_IDOR_TENANT_B_LIST_FAILED');
+    assert.ok(Array.isArray(sessionsA.data) && sessionsA.data.length > 0, 'SESSION_IDOR_TENANT_A_FIXTURE_MISSING');
+    assert.ok(Array.isArray(sessionsB.data) && sessionsB.data.length > 0, 'SESSION_IDOR_TENANT_B_FIXTURE_MISSING');
+    const foreignSessionId = sessionsB.data[0].id;
+    const sessionIdor = await request('/api/v1/sessions/' + encodeURIComponent(foreignSessionId), { method: 'DELETE' }, cookieA);
+    assert.ok(isIsolationDenial(sessionIdor.response.status), 'SESSION_IDOR_CROSS_TENANT_DELETE_ACCEPTED');
+    const sessionsBAfter = await request('/api/v1/sessions', {}, cookieB);
+    assert.ok(sessionsBAfter.data.some(row => row.id === foreignSessionId), 'SESSION_IDOR_FOREIGN_SESSION_WAS_REVOKED');
+    crossTenant.push({ id: 'http-session-idor-delete', status: 'PASS', detail: 'Tenant A cannot revoke Tenant B session; target session remains active.' });
+
+    const membershipBola = await request('/api/v1/memberships/' + encodeURIComponent(userB), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        role: 'admin',
+        organizationId: orgA,
+        tenantId: orgA,
+        userId: userA,
+        isAdmin: true,
+        accessMode: 'admin'
+      })
+    }, cookieA);
+    assert.ok(isIsolationDenial(membershipBola.response.status), 'MEMBERSHIP_BOLA_CROSS_TENANT_UPDATE_ACCEPTED');
+    const verifyMembershipClient = await control.connect();
+    let tenantBRole;
+    try {
+      await bindSignedRlsSessionContext(verifyMembershipClient, { accessMode: 'auth', userId: userB, tenantId: orgB });
+      tenantBRole = (await verifyMembershipClient.query(
+        'SELECT role FROM memberships WHERE user_id=$1 AND organization_id=$2',
+        [userB, orgB]
+      )).rows[0]?.role;
+    } finally {
+      try { await clearSignedRlsSessionContext(verifyMembershipClient); }
+      finally { verifyMembershipClient.release(); }
+    }
+    assert.equal(tenantBRole, 'owner', 'MEMBERSHIP_BOLA_CHANGED_FOREIGN_ROLE');
+    crossTenant.push({ id: 'http-membership-bola-mass-assignment', status: 'PASS', detail: 'Tenant A cannot change Tenant B membership or role through forged body fields.' });
+
+    const massAssignment = await request('/api/v1/work-orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Matrix mass-assignment probe ' + stamp,
+        organizationId: orgB,
+        tenantId: orgB,
+        createdBy: userB,
+        userId: userB,
+        role: 'owner',
+        isAdmin: true
+      })
+    }, cookieA);
+    assert.equal(massAssignment.response.status, 201, 'MASS_ASSIGNMENT_PROBE_DID_NOT_REACH_CREATE');
+    assert.equal(massAssignment.data.organization_id, orgA, 'MASS_ASSIGNMENT_CHANGED_TENANT');
+    assert.equal(massAssignment.data.created_by, userA, 'MASS_ASSIGNMENT_CHANGED_CREATOR');
+    assert.notEqual(massAssignment.data.organization_id, orgB, 'MASS_ASSIGNMENT_CREATED_FOREIGN_TENANT_ROW');
+    crossTenant.push({ id: 'http-work-order-mass-assignment', status: 'PASS', detail: 'Forged organization/tenant/creator/role/admin fields are ignored; server context determines tenant and creator.' });
 
     // ---- Tenant A fixtures through the HTTP API (documented payload contract) ----
     let x = await request('/api/v1/customers', { method: 'POST', body: JSON.stringify({ name: `Matrix Customer A ${stamp}` }) }, cookieA);

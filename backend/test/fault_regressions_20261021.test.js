@@ -53,7 +53,7 @@ test('postgres signed tenant session is destroyed, not pooled, when it cannot be
     const events = [];
     const client = {
       query: async sql => {
-        if (/SELECT pg_backend_pid\(\)/.test(sql)) return { rows: [{ backend_pid: 8811 }] };
+        if (/pg_backend_pid\(\)/.test(sql) && /pg_current_xact_id\(\)/.test(sql)) return { rows: [{ backend_pid: 8811, transaction_id: '7002' }] };
         if (/RESET ALL/.test(sql) && failReset) throw new Error('reset failed');
         if (/set_config/.test(sql) && /''/.test(sql) && failReset) throw new Error('clear failed');
         return { rows: [] };
