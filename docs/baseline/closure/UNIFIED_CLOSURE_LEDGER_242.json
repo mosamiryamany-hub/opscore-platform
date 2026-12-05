@@ -1,6 +1,6 @@
 {
   "main": "0257d6851534dfa694b8987ac4bf4d1aca4a54ff",
-  "generatedAt": "2026-12-05T19:23:01.547Z",
+  "generatedAt": "2026-12-05T19:24:42.534Z",
   "counts": {
     "CLOSED": 101,
     "PARTIAL": 61,
@@ -13,8 +13,8 @@
       "section": 1,
       "title": "Re-match main/commits/tags/branches",
       "status": "PARTIAL",
-      "evidence": "Current inventory contains 221 branch refs, 217 unique head SHAs and four duplicate-head groups. Git tag inventory is now complete: 14 tag refs, five annotated tag objects resolved, 11 unique target commits, and all 11 targets are ancestors of current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. The prior 219 branch refs were compared against parent main bc57deb; selected closure branches #706/#707/#708 were separately compared against current main. A complete re-comparison of all 221 refs against the new main tip remains outstanding; branch-only work is not credited to main.",
-      "evidenceNote": "221 branch refs / 217 unique heads / 4 duplicate groups. 14 tags / 11 unique resolved targets, all ancestors of current main. Prior 219-ref comparison used parent main bc57; full current-tip 221-ref comparison remains outstanding."
+      "evidence": "Current inventory contains 221 branch refs, 217 unique head SHAs and four duplicate-head groups. Git tag inventory: 14 refs, five annotated tag objects resolved, 11 unique target commits, all ancestors of current main 0257d6851534dfa694b8987ac4bf4d1aca4a54ff. The prior 219 refs were compared against parent main bc57deb; closure branches #706/#707/#708 were separately compared to current main (#706: 11 ahead/1 behind; #707: 12 ahead/1 behind; #708: 13 ahead/0 behind). A complete re-comparison of all 221 refs against the new main tip remains outstanding; branch-only work is not credited to main.",
+      "evidenceNote": "221 branch refs / 217 unique heads / 4 duplicate groups. 14 tags / 11 unique targets, all ancestors of current main. Prior 219-ref comparison used parent main bc57; closure branches #706/#707/#708 individually compared to current main. Full 221-ref current-tip comparison remains outstanding."
     },
     {
       "id": 2,
