@@ -282,11 +282,15 @@ function runWithRequest(fn, req, res, options = {}) {
       signedStatementCount: 0
     }, fn);
     if (result && typeof result.then === 'function') {
-      return result.catch((error) => {
+      return result.then((value) => {
+        if (!req && !res) finish();
+        return value;
+      }, (error) => {
         finish();
         throw error;
       });
     }
+    if (!req && !res) finish();
     return result;
   } catch (error) {
     finish();
