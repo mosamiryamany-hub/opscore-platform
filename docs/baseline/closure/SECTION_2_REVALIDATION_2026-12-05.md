@@ -152,3 +152,23 @@ The audit branch advanced to `87fa2453f8695a0a294b9a91288f3d0830e5b559` with led
 - #21, #22 and #26 remain PARTIAL despite the new live evidence: the complete per-table owner/runtime/worker ACL and policy matrix, full inherited/effective object ownership/grant audit, and all-function-owner EXECUTE inventory have not yet been established.
 - #34 is no longer BLOCKED on a second human: the user explicitly chose not to add one. It is PARTIAL pending proof of fail-closed production secret/deployment access and audit binding under the technical substitute controls. No two-person review is claimed.
 - At addendum time, the full current-head HTTP/browser acceptance and other workflow runs were still in progress. In-progress checks are not PASS; do not mark Section 2 closed until all current-head required runs and remaining item-specific adversarial gates are complete.
+
+
+## Execution reconciliation — 2026-12-05 (follow-up)
+
+The GitHub Actions runs associated with the security branch acceptance head were inspected at job/step and artifact level:
+
+- OpsCore CI run 47503836386: required `verify` job succeeded.
+- S3-S5 run 47503836446: migration/local regression, clean Docker backup/restore/attachment persistence, and isolated PostgreSQL 18 + PostGIS + pgvector live acceptance jobs succeeded. Neon Preview and Production PITR subjobs were skipped.
+- Combined GIS/Contact Center run 47503836413: isolated PostgreSQL 18 HTTP/browser acceptance succeeded; Neon Preview and Production PITR subjobs were skipped.
+- Vercel run 47503836469: source verification, deploy-bound PostgreSQL acceptance, and keyless Cosign PR signature acceptance succeeded; actual deploy job was skipped.
+- OpsCore Demo run 47503836415: migration dry-run/validation succeeded, but all write/apply/seed/customer-journey steps were skipped. This is not a live Demo migration acceptance.
+
+Important artifact reconciliation:
+- Artifact `section-2-postgres-security-47503836446` (artifact 15926122204) is present and SHA-256 verified by GitHub artifact metadata. Its report says PASS, PostgreSQL 18.7, role attributes/membership, database/schema CREATE denial, 127 tenant-key tables with ENABLE+FORCE RLS, and a scoped PUBLIC EXECUTE check.
+- The downloaded report contains only seven check records. It does **not** contain the source-defined `tenant-table-policy-inventory`, `effective-application-table-privileges`, or `default-function-privileges` records. Therefore it is insufficient evidence to close items 21, 22, or 26, despite the source test file defining those additional checks.
+- The job log for job 145623570500 does not contain execution of the `Run synthetic signing / backup secret canary and artifact sweep` step and the corresponding artifact is absent from run 47503836446. The current branch workflow source contains that step, but the inspected execution does not prove it ran. Items 31 and 32 remain OPEN.
+- The current-head HTTP tenant matrix reports 346 route checks with zero skips and cross-tenant work-order/customer/evidence fixtures passing. Its own report explicitly keeps production tenant isolation certification NOT_CERTIFIED; it does not prove every background worker, notification, attachment, webhook, and DLQ path. Item 13 remains PARTIAL.
+- The tenant matrix logs include passing IDOR/session-revocation, membership BOLA/mass-assignment, work-order mass-assignment, and cookie/CSP/CORS/logout probes. These are meaningful probes but do not constitute a complete SQLi, XSS, CSRF, privilege-escalation and admin-entrypoint red-team review. Items 27 and 28 remain OPEN pending the full required scope.
+
+No Section 2 status is upgraded by this addendum. The next acceptance run must be bound to the actual latest branch HEAD and must publish the full catalog/privilege report and the synthetic-canary report; absent or partial artifacts are a hard evidence failure. No production secret, database, deployment, main branch, or PR #667 was changed.
