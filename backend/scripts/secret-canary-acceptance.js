@@ -161,7 +161,7 @@ async function main() {
 
     const backup = spawnSync(process.execPath, ['scripts/backup-postgres-encrypted.js'], {
       cwd: backendRoot,
-      env: { ...env, OPSC_BACKUP_DATABASE_URL: 'not-a-valid-database-url' },
+      env: { ...env, OPSC_BACKUP_DATABASE_URL: 'postgresql://synthetic:synthetic@127.0.0.1:1/opscore' },
       encoding: 'utf8',
       timeout: 10000
     });
