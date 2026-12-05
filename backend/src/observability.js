@@ -1,5 +1,7 @@
 'use strict';
 
+const { redactKnownSecretValues } = require('./known-secret-redactor');
+
 const SENSITIVE_KEY = /(?:password|passwd|secret|token|authorization|api[_-]?key|card|pan|cvv|ssn|national[_-]?id|iban|email|phone|mobile|bearer|sql|query|password_hash)/i;
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 // Phone candidates exclude dots so IPv4 addresses and version strings are not redacted.
@@ -10,13 +12,14 @@ const JWT_RE = /eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g;
 const BEARER_RE = /Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi;
 
 function redactString(s) {
-  return String(s)
+  const normalized = String(s)
     .replace(JWT_RE, '[REDACTED_JWT]')
     .replace(BEARER_RE, 'Bearer [REDACTED]')
     .replace(EMAIL_RE, '[REDACTED_EMAIL]')
     .replace(PHONE_RE, redactPhone)
-    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[\\r\\n\\t]+/g, ' ')
     .slice(0, 256);
+  return redactKnownSecretValues(normalized);
 }
 
 function redactSensitive(value) {
