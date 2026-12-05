@@ -8,8 +8,8 @@
 
 | Item | Status | Current finding |
 |---:|---|---|
-| 1 | PARTIAL | 221 branch refs / 217 unique heads / four duplicate-head groups enumerated. The prior 219 refs were compared against parent main bc57deb; the two additional closure branches #706/#707 were separately compared against current main. A full 221-ref comparison against current main remains outstanding; the independent tag inventory is complete (14 refs, 11 unique resolved targets, all ancestors of main). |
-| 2 | CLOSED | Open PR overlap reviewed. Current open PRs are #706 (stale-base ledger candidate), #694 (Sections 2/3 reconciliation), and #688 (Section 2 security); none is merged and none is credited as main implementation. |
+| 1 | PARTIAL | 221 branch refs / 217 unique heads / four duplicate-head groups enumerated. The prior 219 refs were compared against parent main bc57deb; closure branches #706/#707/#708 were separately compared against current main. A full 221-ref comparison against current main remains outstanding; the independent tag inventory is complete (14 refs, 11 unique resolved targets, all ancestors of main). |
+| 2 | CLOSED | Open PR overlap reviewed. Current open PRs are #708 (current-main ledger refresh), #694 (Sections 2/3 reconciliation), and #688 (Section 2 security); unmerged feature branches are not credited as main implementation. |
 | 3 | CLOSED | PR #577 is in main; duplicate HMAC publication paths #575/#558 are superseded. Live key rotation/custody is not claimed. |
 | 4 | CLOSED | PR #497 is closed unmerged. Current backup/restore implementation is carried by merged #693/#696; off-host provider qualification remains separate. |
 | 5 | CLOSED | PR #556 is in main with DLQ replay, signed-session administration, transactional audit and idempotency coverage. |
@@ -19,7 +19,7 @@
 | 9 | PARTIAL | 11 workflow files changed or were added since the prior main snapshot; complete current caller/trigger and dependency-use inventory remains outstanding. |
 | 10 | CLOSED | SBOM reproducibility sub-gate passed; this is not legal clearance. Main's current Vercel deployment also passed after PR #707. |
 | 11 | PARTIAL | The canonical 242-item ledger is rebuilt on a fresh current-main branch but has not yet merged; main still contains stale JSON/Markdown. |
-| 12 | PARTIAL | Integration branches remain divergent; their prior comparison is against an older base and needs a current-tip recheck before any selective integration. |
+| 12 | PARTIAL | Integration branches remain divergent on current main: contact-center 73 ahead / 177 behind (29 changed paths); GIS/CRM 192 ahead / 177 behind (48 changed paths). Selective file-level reconciliation is still required. |
 
 **Section 1 total: 7 CLOSED / 5 PARTIAL / 0 OPEN / 0 BLOCKED.**
 
@@ -40,20 +40,23 @@ The repository exposes 14 tag refs. All five annotated tag objects were resolved
 - Current GitHub branch enumeration: 221 refs, 217 unique head SHAs, four duplicate-head groups.
 - Duplicate groups: `feat/s8-durable-evidence-storage-20261204` / `feat/s11-persistent-runtime-metrics-20261204`; the two mobile cross-spawn branches; the two Neon recovery branches; and the two commercial-closeout branches.
 - The prior audit compared 219 refs against parent main `bc57deb62a743989ab8f1ed50d9af3019338ef53`. This report does not misstate that as a full comparison against the new main tip.
-- The two closure branches were individually compared to current main: #706 ledger branch = 11 ahead / 1 behind; #707 RLS branch = 12 ahead / 1 behind. PR #707 is merged; #706 remains open and is superseded by the new current-main ledger branch.
+- The closure branches were individually compared to current main: #706 ledger branch = 11 ahead / 1 behind (closed as superseded); #707 RLS branch = 12 ahead / 1 behind (merged); #708 current ledger branch = 9 ahead / 0 behind (open).
 - Branch-only implementation remains excluded from main closure credit.
 
 ## Current open PRs and dispositions
 
-- #706: open Draft ledger candidate based on bc57deb; stale by one main commit and superseded by `docs/unified-242-rebind-0257d685-20261205`.
+- #708: open, non-Draft current-main ledger refresh based directly on 0257d685; ahead 9 / behind 0.
 - #694: open Section 2/3 reconciliation; no merge or implementation credit.
 - #688: open Draft Section 2 security candidate; no merge or implementation credit.
 - #707: merged; item 138's signed legal-hold RLS gap is closed at the tested PostgreSQL 18 boundary.
+- #706: closed unmerged as superseded by #708; its branch remains for historical traceability.
+- #694: 75 ahead / 3 behind current main, 55 changed files; latest recorded CI/Vercel/PG18 runs were cancelled. Do not merge without fresh current-main rebase and exact-head acceptance.
+- #688: 118 ahead / 62 behind current main, 31 changed files; no exact-current-head workflow runs. Do not count its branch-only work as main closure.
 - Historical PRs #704/#695 and superseded #698 are closed; historical branches are retained and not credited as merged.
 
 ## Remaining Section 1 work
 
-1. Complete a fresh exact 221-ref compare against current main and independently enumerate tags.
+1. Complete a fresh exact 221-ref compare against current main. Tag inventory is complete (14 refs / 11 unique targets, all ancestors of main).
 2. Re-run full mobile dependency audit/remediation and compatibility acceptance for item 7.
 3. Rebuild the full workflow caller/trigger and dependency import-use inventory for item 9.
 4. Reconcile both integration branches file-by-file against current main; do not merge either whole branch blindly.
