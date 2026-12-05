@@ -78,7 +78,7 @@ test('every source-inventoried admin route denies member sessions and chains eac
     const password = 'Admin-matrix-strong-pass-2026';
     const bootstrap = await fetch(base + '/api/v1/auth/bootstrap', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', origin: base, 'sec-fetch-site': 'same-origin' },
       body: JSON.stringify({ orgName: 'Admin Route Matrix', email, password })
     });
     assert.equal(bootstrap.status, 201, 'ADMIN_MATRIX_BOOTSTRAP_FAILED');
@@ -89,7 +89,7 @@ test('every source-inventoried admin route denies member sessions and chains eac
 
     const login = await fetch(base + '/api/v1/auth/login', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', origin: base, 'sec-fetch-site': 'same-origin' },
       body: JSON.stringify({ email, password })
     });
     assert.equal(login.status, 200, 'ADMIN_MATRIX_MEMBER_LOGIN_FAILED');
@@ -101,7 +101,7 @@ test('every source-inventoried admin route denies member sessions and chains eac
     for (const route of adminRoutes) {
       const method = String(route.method || '').toUpperCase();
       const target = concretePath(route.route);
-      const headers = { cookie, 'x-request-id': 'admin-matrix-' + crypto.randomUUID() };
+      const headers = { cookie, origin: base, 'sec-fetch-site': 'same-origin', 'x-request-id': 'admin-matrix-' + crypto.randomUUID() };
       const options = { method, headers, signal: AbortSignal.timeout(5000) };
       if (['POST', 'PATCH', 'PUT'].includes(method)) {
         headers['content-type'] = 'application/json';
