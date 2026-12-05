@@ -1,10 +1,10 @@
 {
-  "main": "594dd2a9db86372a9eb19324eedfe575e0224746",
-  "generatedAt": "2026-12-04T22:25:09.788Z",
+  "main": "a3609842422deeb4bf690cd49449e6cecb1c9af4",
+  "generatedAt": "2026-12-05T07:42:00.000Z",
   "counts": {
-    "CLOSED": 14,
-    "PARTIAL": 18,
-    "OPEN": 143,
+    "CLOSED": 18,
+    "PARTIAL": 16,
+    "OPEN": 141,
     "BLOCKED": 67,
     "total": 242
   },
@@ -110,169 +110,184 @@
       "section": 2,
       "title": "Tenant A/B isolation all paths",
       "status": "PARTIAL",
-      "evidence": "Tests exist; live adversarial suite not re-run here",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "evidence": "Exact-head Vercel run 47494263162: caller-bound tenant matrix PASS across 346 routes; live RLS/worker tests passed. True cross-tenant fixtures cover work orders, customers and evidence uploads, but all background/file/map/notification paths are not exhaustively proven.",
+      "evidenceNote": "346-route live matrix and PostgreSQL 18 RLS/worker evidence passed; formal production certification remains NOT_CERTIFIED and all-path proof is incomplete."
     },
     {
       "id": 14,
       "section": 2,
       "title": "Pool poisoning test",
-      "status": "OPEN",
-      "evidence": "No Docker/PG in auditor env",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live suite in run 47494263162: pool max=1 Tenant A→B reuse, exception and rollback cleanup; TAP 6/6 passed, 0 failed, 0 skipped.",
+      "evidenceNote": "Exact-head live pool poisoning/RLS tests; same pooled backend reused and foreign tenant state not observed."
     },
     {
       "id": 15,
       "section": 2,
       "title": "Crash mid bind test",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No dedicated process-crash injection during mid-bind was found in executed evidence.",
+      "evidenceNote": "Caught exception and rollback tests do not substitute for terminating the process during bind and proving safe backend disposal."
     },
     {
       "id": 16,
       "section": 2,
       "title": "releaseTenantClient RESET ALL proven",
       "status": "PARTIAL",
-      "evidence": "Code path present adapters/postgres.js",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "evidence": "releaseTenantClient source wipes tenant GUCs, executes RESET ALL and checks tenant/organization postconditions; live pool reuse tests passed. No assertion yet verifies a representative arbitrary session setting resets to its baseline.",
+      "evidenceNote": "Runtime cleanup evidence exists; strengthen the live test to prove RESET ALL behavior beyond tenant GUCs."
     },
     {
       "id": 17,
       "section": 2,
       "title": "Remove dangerous set_config session paths",
       "status": "PARTIAL",
-      "evidence": "withSignedTenantClient uses local; session path remains for withTenant",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "evidence": "acquireTenantClient still binds signed context and tenant GUCs with set_config(..., false); compatibility path remains active.",
+      "evidenceNote": "Session-scoped set_config remains; consumer inventory and safe transaction-local migration are incomplete."
     },
     {
       "id": 18,
       "section": 2,
       "title": "Block withTransaction without signed context",
       "status": "CLOSED",
-      "evidence": "pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added"
+      "evidence": "PgDatabase.withTransaction refuses a naked transaction with TENANT_SIGNED_CONTEXT_REQUIRED; exact-main release regression path passed.",
+      "evidenceNote": "Fail-closed source guard and regression evidence remain present on exact main."
     },
     {
       "id": 19,
       "section": 2,
       "title": "Audit pool.query/connect bypass ALS",
       "status": "PARTIAL",
-      "evidence": "withTransaction path closed; other call sites need inventory"
+      "evidence": "pg-database.js retains direct pool.query fallbacks for run/get/all/exec outside ALS; all callsites and non-tenant exceptions are not fully classified.",
+      "evidenceNote": "Complete pool.query/connect callsite inventory and enforced signed-context boundaries remain outstanding."
     },
     {
       "id": 20,
       "section": 2,
       "title": "Invalid/expired/forged context tests",
       "status": "PARTIAL",
-      "evidence": "Unit/SQL verifier present; full suite needs PG"
+      "evidence": "Live run proves raw-GUC forgery rejection and signed-purpose behavior; complete missing/expired/forged/altered tenant/purpose/signature matrix not established.",
+      "evidenceNote": "Negative-case matrix remains incomplete."
     },
     {
       "id": 21,
       "section": 2,
       "title": "FORCE RLS all sensitive tables",
       "status": "PARTIAL",
-      "evidence": "Migrations+static tests; live table inventory needs PG"
+      "evidence": "Migrations and live RLS acceptance prove selected tables and fixtures; no complete catalog-derived sensitive-table FORCE RLS inventory across owners/runtime/worker was produced.",
+      "evidenceNote": "All sensitive tables and owner/runtime/worker effective access remain to be reconciled."
     },
     {
       "id": 22,
       "section": 2,
       "title": "Role privilege review runtime/worker/migrator",
       "status": "PARTIAL",
-      "evidence": "Compose A1 boundary on main lineage"
+      "evidence": "Fresh self-hosted role acceptance and disposable PostgreSQL 18 least-privilege role tests passed; full inherited/effective grants and ownership review across deployment topologies remains incomplete.",
+      "evidenceNote": "Role boundaries have partial runtime evidence; complete role membership and effective privilege audit remains outstanding."
     },
     {
       "id": 23,
       "section": 2,
       "title": "SECURITY DEFINER unpinned audit",
       "status": "CLOSED",
-      "evidence": "Comment false-positives fixed; audit --strict 0 unpinned static CREATE",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "evidence": "Exact-main OpsCore CI ran strict A7 audit; PostgreSQL 18 live SECURITY DEFINER catalog test passed.",
+      "evidenceNote": "Strict audit and live catalog evidence on a3609842422deeb4bf690cd49449e6cecb1c9af4."
     },
     {
       "id": 24,
       "section": 2,
       "title": "Pin search_path all DEFINER",
-      "status": "PARTIAL",
-      "evidence": "Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET search_path",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "Migrations 078/079 enforce SECURITY DEFINER search_path/EXECUTE closure; live PostgreSQL 18 catalog test checked exact ordered search_path for the classified inventory and passed.",
+      "evidenceNote": "Static migration closure plus live pg_proc.proconfig inventory passed."
     },
     {
       "id": 25,
       "section": 2,
       "title": "A7 fail CI if unpinned",
-      "status": "PARTIAL",
-      "evidence": "--strict works; workflow gate not enabled this commit",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "OpsCore CI self-hosted acceptance executes node scripts/audit-security-definer.js --strict --json; strict regression tests cover unpinned and empty-scan failure behavior.",
+      "evidenceNote": "A7 strict fail-closed audit is wired into CI, not merely available as a manual command."
     },
     {
       "id": 26,
       "section": 2,
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
       "status": "OPEN",
-      "evidence": "",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "evidence": "Migrations 078/079 define per-function EXECUTE allowlists, but complete effective EXECUTE/PUBLIC/CREATE/default/inherited privilege audit across all database roles is not complete.",
+      "evidenceNote": "Full database/schema/function ACL and role-inheritance proof required."
     },
     {
       "id": 27,
       "section": 2,
       "title": "SQLi/IDOR/mass-assignment/priv-esc review",
       "status": "PARTIAL",
-      "evidence": "Red-team static review 2026-11-30; not exhaustive"
+      "evidence": "Existing red-team and route-level tests passed, but complete SQLi/IDOR/mass-assignment/privilege-escalation review with regression evidence for every finding was not established.",
+      "evidenceNote": "Current-main exhaustive adversarial application review remains outstanding."
     },
     {
       "id": 28,
       "section": 2,
       "title": "CSRF/XSS/session/cookie/CORS/auth review",
       "status": "PARTIAL",
-      "evidence": "__Host cookie flags confirmed; full suite open"
+      "evidence": "Existing cookie/session/auth contract checks pass; full live CSRF/XSS/CORS/session-expiry/revocation/authz adversarial suite was not established.",
+      "evidenceNote": "Complete browser/HTTP security acceptance remains outstanding."
     },
     {
       "id": 29,
       "section": 2,
       "title": "HMAC rotation/key id lifecycle",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "Rotation workflows and key identifiers exist; complete dual-key overlap, old-key expiry/revocation and cross-deployment compatibility proof was not established. No production rotation performed.",
+      "evidenceNote": "Key lifecycle acceptance is incomplete; no production key changed."
     },
     {
       "id": 30,
       "section": 2,
       "title": "Vercel sensitive HMAC publish",
-      "status": "OPEN",
-      "evidence": "PR #575 open only"
+      "status": "CLOSED",
+      "evidence": "Vercel project env metadata read with decrypt=false: OPSC_TENANT_CONTEXT_KEY_JSON and OPSC_TENANT_CONTEXT_HMAC_KEY are production-target sensitive/secret and not decrypted; OPSC_TENANT_CONTEXT_KEY_ID exists as encrypted metadata.",
+      "evidenceNote": "Production publication/configuration metadata verified without reading secret values; this does not claim a key rotation."
     },
     {
       "id": 31,
       "section": 2,
       "title": "Signing/backup keys not in logs/API",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete runtime/API/log/error redaction test for signing and backup key material was established.",
+      "evidenceNote": "Secret non-disclosure across all paths remains unproven."
     },
     {
       "id": 32,
       "section": 2,
       "title": "No secret leak in errors/artifacts",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No synthetic canary-secret sweep over actual CI logs, errors and generated artifacts was completed.",
+      "evidenceNote": "Artifact/log leak acceptance remains outstanding."
     },
     {
       "id": 33,
       "section": 2,
       "title": "GHA OIDC/permissions/env protection",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "Top-level workflow permissions are read-only and deployment OIDC is scoped, but all-workflow permission, OIDC subject/audience, environment protection and unauthorized-access review is incomplete.",
+      "evidenceNote": "Complete workflow and environment security audit required."
     },
     {
       "id": 34,
       "section": 2,
       "title": "Least-privilege cannot read secrets",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "Vercel metadata was listed without decryption; this does not prove GitHub/Vercel principals cannot read secrets they do not need.",
+      "evidenceNote": "External principal-level secret-read boundary tests remain required."
     },
     {
       "id": 35,
       "section": 2,
       "title": "Admin entrypoints RBAC audit trail",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "No complete admin entrypoint inventory and adversarial RBAC/audit-trail verification was completed.",
+      "evidenceNote": "Administrative authorization and tamper-resistant audit proof remains outstanding."
     },
     {
       "id": 36,
@@ -1724,9 +1739,9 @@
       "evidence": ""
     }
   ],
-  "reboundFrom": "10108717133b834d10f8a3457dc5b0c701e6ad7c",
-  "reboundAt": "2026-12-02",
-  "rebindNote": "Re-bound after merge of #613,#616,#617,#618,#619,#620,#621. No status promotions without item-level evidence.",
-  "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
+  "reboundFrom": "594dd2a9db86372a9eb19324eedfe575e0224746",
+  "reboundAt": "2026-12-05",
+  "rebindNote": "Revalidated against main a3609842422deeb4bf690cd49449e6cecb1c9af4. Section 2 items 13-35 only; status promotions require exact-main CI/live evidence. No status outside Section 2 changed.",
+  "previousMain": "594dd2a9db86372a9eb19324eedfe575e0224746",
   "rebind": "REBOUND_TO_HEAD"
 }
