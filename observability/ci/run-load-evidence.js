@@ -18,6 +18,11 @@ const DURATION = String(process.env.OPSC_LOADTEST_DURATION || '90s');
 const RATE = String(process.env.OPSC_LOADTEST_RATE || '20');
 const K6_IMAGE = String(process.env.OPSC_K6_IMAGE || 'grafana/k6:0.54.0');
 const K6_PROBE_UID = String(process.env.OPSC_K6_PROBE_UID || '12345');
+// k6 writes its summary into the bind-mounted evidence directory. Running the container as the
+// runner's own uid/gid removes the ownership mismatch that made every summary write fail with
+// EACCES, and keeps the uploaded evidence owned by the runner.
+const RUN_UID = String(process.getuid ? process.getuid() : 12345);
+const RUN_GID = String(process.getgid ? process.getgid() : 12345);
 const OUT_DIR = path.resolve(process.env.OPSC_EVIDENCE_DIR || 'observability/evidence');
 const SCRIPT_DIR = path.resolve(process.env.OPSC_LOADTEST_DIR || 'observability/loadtest');
 
@@ -55,6 +60,7 @@ async function promQuery(expression) {
 function runK6(summaryFile) {
   const args = [
     'run', '--rm', '--network', 'host', '--workdir', '/evidence',
+    '--user', RUN_UID + ':' + RUN_GID,
     '-v', SCRIPT_DIR + ':/scripts:ro',
     '-v', OUT_DIR + ':/evidence',
     '-e', 'OPSC_LOADTEST_BASE_URL=' + TARGET,
@@ -78,7 +84,7 @@ function prepareEvidenceDir() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   try { fs.chmodSync(OUT_DIR, 0o777); } catch (error) { /* proven by the probe */ }
   const probe = spawnSync('docker', [
-    'run', '--rm', '-u', K6_PROBE_UID + ':' + K6_PROBE_UID,
+    'run', '--rm', '-u', RUN_UID + ':' + RUN_GID,
     '-v', OUT_DIR + ':/evidence', '--entrypoint', '/bin/sh', K6_IMAGE,
     '-c', 'touch /evidence/.write-probe && rm -f /evidence/.write-probe',
   ], { encoding: 'utf8' });
