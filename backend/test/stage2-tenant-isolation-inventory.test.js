@@ -38,11 +38,11 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
   }
   assert.ok(findings.length > 0, 'expected to find pool usage');
   const pgDatabase = fs.readFileSync(path.join(SRC, 'pg-database.js'), 'utf8');
-  assert.equal((pgDatabase.match(/this\\.pool\\.query\\s*\\(/g) || []).length, 1,
+  assert.equal((pgDatabase.match(/this\.pool\.query\s*\(/g) || []).length, 1,
     'PG_DATABASE_NAKED_POOL_QUERY_MUST_BE_HEALTH_PING_ONLY');
-  assert.match(pgDatabase, /async ping\\(\\)[\\s\\S]*?this\\.pool\\.query\\(/,
+  assert.match(pgDatabase, /async ping\(\)[\s\S]*?this\.pool\.query\(/,
     'PG_DATABASE_HEALTH_PING_POOL_QUERY_MISSING');
-  assert.doesNotMatch(pgDatabase, /async (?:exec|run|get|all)\\([\\s\\S]*?this\\.pool\\.query\\(/,
+  assert.doesNotMatch(pgDatabase, /async (?:exec|run|get|all)\([\s\S]*?this\.pool\.query\(/,
     'PG_DATABASE_TENANT_METHOD_HAS_NAKED_POOL_FALLBACK');
   const unknown = findings.filter((f) => ![...ALLOWED_NAKED_POOL].some((a) => f === a || f.endsWith('/' + a)));
   // Store.js / server may use different patterns - flag truly unexpected
