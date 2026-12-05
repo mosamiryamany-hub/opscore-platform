@@ -172,8 +172,11 @@ async function main() {
     if (backup.status === 0 || containsCanary(backup.stdout + backup.stderr, canaries)) {
       throw new Error('BACKUP_CLI_CANARY_LEAK_OR_NEGATIVE_CONTROL_FAILED');
     }
-    if (!String(backup.stderr || '').includes('BACKUP_DATABASE_URL_INVALID')) {
-      throw new Error('BACKUP_CLI_ERROR_CONTRACT_CHANGED');
+    const backupLines = String(backup.stderr || '').trim().split(/\r?\n/).filter(Boolean);
+    let backupFailure = null;
+    try { backupFailure = JSON.parse(backupLines[backupLines.length - 1] || 'null'); } catch { /* rejected below */ }
+    if (!backupFailure || backupFailure.status !== 'FAIL' || typeof backupFailure.code !== 'string' || !backupFailure.code.startsWith('BACKUP_')) {
+      throw new Error('BACKUP_CLI_FAILURE_CONTRACT_INVALID');
     }
     captured.push(backup.stdout || '', backup.stderr || '');
     checks.backupCliErrorRedaction = 'PASS';
