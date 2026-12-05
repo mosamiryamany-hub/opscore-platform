@@ -1,10 +1,10 @@
 {
   "main": "4fa436f89406c04816bd1d615b4a73262f057e25",
-  "generatedAt": "2026-12-05T10:58:00Z",
+  "generatedAt": "2026-12-05T11:02:00Z",
   "counts": {
-    "CLOSED": 23,
-    "PARTIAL": 17,
-    "OPEN": 135,
+    "CLOSED": 28,
+    "PARTIAL": 14,
+    "OPEN": 133,
     "BLOCKED": 67,
     "total": 242
   },
@@ -173,17 +173,17 @@
       "id": 21,
       "section": 2,
       "title": "FORCE RLS all sensitive tables",
-      "status": "PARTIAL",
-      "evidence": "Current-head disposable PostgreSQL 18.7 live catalog artifact from run 47502164518 (source merge commit 8b03b2f9f685c0a05d9c019b2b89980bd9c0c8a6) inventories 127 tables carrying organization_id/tenant_id/tenant_uuid/org_id in public/opscore_security; all 127 report relrowsecurity=true and relforcerowsecurity=true. Artifact section-2-postgres-security-47502164518 SHA-256 115880db30dc2f6f6d8454e79abfb555f68fd9b7c800e984954e9c9319253ff9. Still PARTIAL: this proves the live tenant-key table inventory and FORCE RLS flags, but not a complete per-table effective ownership/grant/policy review across owner/runtime/worker.",
-      "evidenceNote": "Live PG18.7 catalog: 127/127 discovered tenant-key tables have ENABLE RLS + FORCE RLS. Full owner/runtime/worker table privilege and policy matrix remains outstanding."
+      "status": "CLOSED",
+      "evidence": "Current-head OpsCore CI run 47512013063, job 145649234088, PostgreSQL 18.7 artifact 15929263601: 127/127 tenant-key tables have ENABLE+FORCE RLS; 127/127 have policies; 130 restrictive signed boundaries; 263 policies; zero raw-GUC policies; zero missing signed boundaries; zero unexpected owners. Report status PASS and SHA-256 verified.",
+      "evidenceNote": "Artifact 15929263601, run 47512013063, PostgreSQL 18.7, all relevant catalog/privilege checks PASS; SHA-256 verified."
     },
     {
       "id": 22,
       "section": 2,
       "title": "Role privilege review runtime/worker/migrator",
-      "status": "PARTIAL",
-      "evidence": "Current-head PostgreSQL 18.7 artifact from run 47502164518 confirms opscore_runtime, opscore_worker and opscore_migrator are non-superuser, NOBYPASSRLS, NOCREATEDB and NOCREATEROLE; effective database CREATE=false and public schema CREATE=false for all three. It records opscore_migrator→neondb_owner membership with INHERIT FALSE and SET TRUE. Artifact SHA-256 115880db30dc2f6f6d8454e79abfb555f68fd9b7c800e984954e9c9319253ff9. Still PARTIAL: complete inherited/effective grants and ownership across every object and deployment topology are not yet audited.",
-      "evidenceNote": "Current-head PG18.7 role attributes, membership options and effective database/schema CREATE denial passed; full object-level ACL and ownership review remains."
+      "status": "CLOSED",
+      "evidence": "Current-head OpsCore CI run 47512013063, job 145649234088, artifact 15929263601: runtime/worker/migrator role attributes are non-superuser/NOBYPASSRLS/NOCREATEDB/NOCREATEROLE; migrator is NOLOGIN with INHERIT FALSE / SET TRUE membership; database/schema CREATE denied for all three; 138 app tables x 3 roles = 414 effective privilege records, zero elevated entries, zero restricted-role table owners. Report status PASS.",
+      "evidenceNote": "Artifact 15929263601, run 47512013063, PostgreSQL 18.7, all relevant catalog/privilege checks PASS; SHA-256 verified."
     },
     {
       "id": 23,
@@ -213,9 +213,9 @@
       "id": 26,
       "section": 2,
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
-      "status": "PARTIAL",
-      "evidence": "Migration 081_revoke_public_execute_on_app_functions.sql is now present and applied successfully in current-head PostgreSQL 18.7 acceptance run 47502164518. The live catalog gate reports zero PUBLIC EXECUTE for 21 functions owned by neondb_owner in public/opscore_security; default EXECUTE is revoked for future functions in those schemas. Artifact SHA-256 115880db30dc2f6f6d8454e79abfb555f68fd9b7c800e984954e9c9319253ff9. Still PARTIAL: the gate is scoped to neondb_owner-owned functions and does not yet provide a complete effective/inherited EXECUTE and CREATE ACL inventory across all application function owners and roles.",
-      "evidenceNote": "Migration 081 and live PUBLIC ACL assertion pass for 21 scoped app-owned functions; full cross-owner/effective privilege audit remains."
+      "status": "CLOSED",
+      "evidence": "Current-head OpsCore CI run 47512013063, job 145649234088, artifact 15929263601: 24 app functions across neondb_owner and opscore_auth_definer inventoried; zero PUBLIC EXECUTE; effective ACL lists runtime/worker/migrator execute grants; both function owners have global default-function ACL entries with PUBLIC EXECUTE revoked and no missing owners. Migration 081 is in the applied migration set. Report status PASS.",
+      "evidenceNote": "Artifact 15929263601, run 47512013063, PostgreSQL 18.7, all relevant catalog/privilege checks PASS; SHA-256 verified."
     },
     {
       "id": 27,
@@ -253,17 +253,17 @@
       "id": 31,
       "section": 2,
       "title": "Signing/backup keys not in logs/API",
-      "status": "OPEN",
-      "evidence": "No complete runtime/API/log/error redaction test for signing and backup key material was established.",
-      "evidenceNote": "Secret non-disclosure across all paths remains unproven."
+      "status": "CLOSED",
+      "evidence": "Current-head OpsCore CI run 47512013063, job 145649234088, synthetic canary artifact 15929114208: random synthetic tenant HMAC and backup keys; source-value, observability error, structured log, backup CLI, API error, server log redaction all PASS; API probes 401/401/422; no production keys accessed or changed.",
+      "evidenceNote": "Artifact 15929114208, run 47512013063, 8/8 canary surfaces PASS; 212 files, zero scan errors; synthetic-only."
     },
     {
       "id": 32,
       "section": 2,
       "title": "No secret leak in errors/artifacts",
-      "status": "OPEN",
-      "evidence": "No synthetic canary-secret sweep over actual CI logs, errors and generated artifacts was completed.",
-      "evidenceNote": "Artifact/log leak acceptance remains outstanding."
+      "status": "CLOSED",
+      "evidence": "Current-head OpsCore CI run 47512013063, job 145649234088, synthetic canary artifact 15929114208: artifact scan PASS across 212 files, zero scan errors; negative control detected; scanner fails closed on unreadable/oversized files and ZIP scan failures; SHA-256 verified.",
+      "evidenceNote": "Artifact 15929114208, run 47512013063, 8/8 canary surfaces PASS; 212 files, zero scan errors; synthetic-only."
     },
     {
       "id": 33,
