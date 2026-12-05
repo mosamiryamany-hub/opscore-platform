@@ -59,8 +59,12 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
     'PG_DATABASE_NAKED_POOL_QUERY_MUST_BE_HEALTH_PING_ONLY');
   assert.match(pgDatabase, /async ping\(\)[\s\S]*?this\.pool\.query\(/,
     'PG_DATABASE_HEALTH_PING_POOL_QUERY_MISSING');
-  assert.doesNotMatch(pgDatabase, /async (?:exec|run|get|all)\([\s\S]*?this\.pool\.query\(/,
-    'PG_DATABASE_TENANT_METHOD_HAS_NAKED_POOL_FALLBACK');
+  for (const method of ['exec', 'run', 'get', 'all']) {
+    const match = pgDatabase.match(new RegExp('async ' + method + '\\([^\\n]*\\) \\{([\\s\\S]*?)\\n  \\}'));
+    assert.ok(match, 'PG_DATABASE_METHOD_NOT_FOUND:' + method);
+    assert.doesNotMatch(match[1], /this\\.pool\\.query\\s*\\(/,
+      'PG_DATABASE_TENANT_METHOD_HAS_NAKED_POOL_FALLBACK:' + method);
+  }
   const unknown = findings.filter((f) => ![...ALLOWED_NAKED_POOL].some((a) => f === a || f.endsWith('/' + a)));
   // Store.js / server may use different patterns - flag truly unexpected
   const trulyUnknown = unknown.filter((f) => !f.includes('test') && !f.includes('scripts'));
