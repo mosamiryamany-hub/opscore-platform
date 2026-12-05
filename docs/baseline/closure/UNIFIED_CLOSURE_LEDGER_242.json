@@ -1,5 +1,5 @@
 {
-  "main": "580c5257cde6754bdff3c8dfd303f586f7a63175",
+  "main": "d29ff1a80fe57ad5ce5f5ad223ad03f50fc57ec9",
   "generatedAt": "2026-12-05T17:02:00Z",
   "counts": {
     "CLOSED": 60,
@@ -377,7 +377,7 @@
       "title": "Genspark d71b1235 backup patch review",
       "status": "CLOSED",
       "evidence": "Audit disposition only: abbreviated reference d71b1235 is not a Git object in this repository (section4_remaining_closure.test.js). This closes the repository review of the supplied reference, not a backup feature.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Audit disposition only: abbreviated reference d71b1235 is not a Git object in this repository (section4_remaining_closure.test.js). This closes the repository review of the supplied reference, not a backup feature."
     },
     {
       "id": 51,
@@ -385,7 +385,7 @@
       "title": "Resolve #497 overlap",
       "status": "CLOSED",
       "evidence": "PR #693 reconciled PR #497: 97/100 changed paths already on main; the 3 absent paths are a TLS test and two buyer-status documents, not backup behavior. #693/#696 merged.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "PR #693 reconciled PR #497: 97/100 changed paths already on main; the 3 absent paths are a TLS test and two buyer-status documents, not backup behavior. #693/#696 merged."
     },
     {
       "id": 52,
@@ -393,7 +393,7 @@
       "title": "Reject empty plaintext/ciphertext",
       "status": "CLOSED",
       "evidence": "Existing AES-256-GCM path rejects empty/unreadable plaintext and invalid ciphertext; negative-path tests retained. Evidence: PR #693 audit and #696 residual test suite.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Existing AES-256-GCM path rejects empty/unreadable plaintext and invalid ciphertext; negative-path tests retained. Evidence: PR #693 audit and #696 residual test suite."
     },
     {
       "id": 53,
@@ -401,7 +401,7 @@
       "title": "pg_dump success without valid file",
       "status": "CLOSED",
       "evidence": "Backup flow verifies the produced encrypted artifact rather than trusting pg_dump exit status; acceptance runs 47523533547 and 47524967786 succeeded on their recorded commits.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Backup flow verifies the produced encrypted artifact rather than trusting pg_dump exit status; acceptance runs 47523533547 and 47524967786 succeeded on their recorded commits."
     },
     {
       "id": 54,
@@ -409,7 +409,7 @@
       "title": "Empty DB valid archive",
       "status": "PARTIAL",
       "evidence": "Empty logical archive test uses a synthetic PGDMP-like payload, not an actual pg_dump-generated empty-database archive. Truncation is rejected; real empty-DB round-trip remains unproven.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Empty logical archive test uses a synthetic PGDMP-like payload, not an actual pg_dump-generated empty-database archive. Truncation is rejected; real empty-DB round-trip remains unproven."
     },
     {
       "id": 55,
@@ -417,7 +417,7 @@
       "title": "Decrypt pre-change archive",
       "status": "PARTIAL",
       "evidence": "No golden archive fixture from a pre-change release was found in the reviewed closure evidence; backward compatibility remains unproven.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "No golden archive fixture from a pre-change release was found in the reviewed closure evidence; backward compatibility remains unproven."
     },
     {
       "id": 56,
@@ -425,7 +425,7 @@
       "title": "Wrong key/tamper/truncate/corrupt",
       "status": "CLOSED",
       "evidence": "AES-GCM authentication rejects wrong-key/tampered/truncated ciphertext and removes partial plaintext on handled failure; evidence in #693/#696 tests.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "AES-GCM authentication rejects wrong-key/tampered/truncated ciphertext and removes partial plaintext on handled failure; evidence in #693/#696 tests."
     },
     {
       "id": 57,
@@ -433,7 +433,7 @@
       "title": "No orphan temp files",
       "status": "PARTIAL",
       "evidence": "Temporary workspace cleanup is implemented, but the SIGKILL test covers decrypt interruption and does not assert absence of every orphan temp/workspace artifact.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Temporary workspace cleanup is implemented, but the SIGKILL test covers decrypt interruption and does not assert absence of every orphan temp/workspace artifact."
     },
     {
       "id": 58,
@@ -441,7 +441,7 @@
       "title": "0600/0700 permissions",
       "status": "PARTIAL",
       "evidence": "0600/0700 modes are used in relevant paths and permission-denied behavior is tested; complete symlink/escape and all-host filesystem permission matrix is not proven by the cited acceptance.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "0600/0700 modes are used in relevant paths and permission-denied behavior is tested; complete symlink/escape and all-host filesystem permission matrix is not proven by the cited acceptance."
     },
     {
       "id": 59,
@@ -449,7 +449,7 @@
       "title": "Encrypt DB+attachments unified snapshot",
       "status": "CLOSED",
       "evidence": "Paired encrypted DB+attachment bundle is exercised by Docker local acceptance; run 47523533547 and paired off-host run 47523533380 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Paired encrypted DB+attachment bundle is exercised by Docker local acceptance; run 47523533547 and paired off-host run 47523533380 succeeded."
     },
     {
       "id": 60,
@@ -457,7 +457,7 @@
       "title": "Bind DB and attachment snapshot IDs",
       "status": "CLOSED",
       "evidence": "Paired bundle manifest binds DB and attachment components; protocol acceptance run 47523533505 succeeded. Scope is the tested bundle implementation, not every external provider.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Paired bundle manifest binds DB and attachment components; protocol acceptance run 47523533505 succeeded. Scope is the tested bundle implementation, not every external provider."
     },
     {
       "id": 61,
@@ -465,7 +465,7 @@
       "title": "Atomic restore protocol",
       "status": "CLOSED",
       "evidence": "Staged restore/verify-before-promote and rollback path exercised by local Docker acceptance, including recovery journal checks; run 47523533547 / 47524967786.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Staged restore/verify-before-promote and rollback path exercised by local Docker acceptance, including recovery journal checks; run 47523533547 / 47524967786."
     },
     {
       "id": 62,
@@ -473,7 +473,7 @@
       "title": "Attachment swap failure rollback",
       "status": "CLOSED",
       "evidence": "Attachment-generation rollback/recovery exercised by the interrupted-compensation scenario in tests/self-hosted-local-acceptance.sh; local-runtime acceptance run 47523533547 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Attachment-generation rollback/recovery exercised by the interrupted-compensation scenario in tests/self-hosted-local-acceptance.sh; local-runtime acceptance run 47523533547 succeeded."
     },
     {
       "id": 63,
@@ -481,7 +481,7 @@
       "title": "DB swap failure before attachments",
       "status": "CLOSED",
       "evidence": "Database rollback after interrupted candidate swap is exercised by the local acceptance fault-injection sequence; run 47523533547 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Database rollback after interrupted candidate swap is exercised by the local acceptance fault-injection sequence; run 47523533547 succeeded."
     },
     {
       "id": 64,
@@ -489,7 +489,7 @@
       "title": "Host/power interrupt during restore",
       "status": "PARTIAL",
       "evidence": "SIGKILL during decrypt and a simulated interrupted restore-compensation path are tested; this is not a real host power-loss or abrupt machine shutdown drill.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "SIGKILL during decrypt and a simulated interrupted restore-compensation path are tested; this is not a real host power-loss or abrupt machine shutdown drill."
     },
     {
       "id": 65,
@@ -497,7 +497,7 @@
       "title": "Concurrent writes during backup",
       "status": "PARTIAL",
       "evidence": "A unit test proves encryption of a frozen snapshot while a separate live file is written; no direct concurrent-write stress against a live pg_dump/database snapshot was evidenced.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "A unit test proves encryption of a frozen snapshot while a separate live file is written; no direct concurrent-write stress against a live pg_dump/database snapshot was evidenced."
     },
     {
       "id": 66,
@@ -505,7 +505,7 @@
       "title": "Retain prior snapshot until verified",
       "status": "CLOSED",
       "evidence": "Local acceptance verifies the pre-restore database is retained before candidate promotion; run 47523533547 and follow-up run 47524967786 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Local acceptance verifies the pre-restore database is retained before candidate promotion; run 47523533547 and follow-up run 47524967786 succeeded."
     },
     {
       "id": 67,
@@ -513,7 +513,7 @@
       "title": "Post-restore integrity hashes",
       "status": "CLOSED",
       "evidence": "Encrypted paired-bundle verification and restore integrity checks pass in Docker acceptance; protocol and off-host acceptance runs 47523533505 and 47523533380 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Encrypted paired-bundle verification and restore integrity checks pass in Docker acceptance; protocol and off-host acceptance runs 47523533505 and 47523533380 succeeded."
     },
     {
       "id": 68,
@@ -521,7 +521,7 @@
       "title": "Off-site backup",
       "status": "CLOSED",
       "evidence": "B2 S3-compatible put/HEAD/list/readback evidence and paired off-host acceptance succeeded (run 47523533380); limited to the tested provider/object, not universal provider certification.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "B2 S3-compatible put/HEAD/list/readback evidence and paired off-host acceptance succeeded (run 47523533380); limited to the tested provider/object, not universal provider certification."
     },
     {
       "id": 69,
@@ -529,7 +529,7 @@
       "title": "Immutable/WORM retention",
       "status": "PARTIAL",
       "evidence": "Object Lock evidence is a single 4KB acceptance object with provider refusal to delete during the retention window; not a full commercial backup restore under WORM retention.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Object Lock evidence is a single 4KB acceptance object with provider refusal to delete during the retention window; not a full commercial backup restore under WORM retention."
     },
     {
       "id": 70,
@@ -537,7 +537,7 @@
       "title": "Retention schedule",
       "status": "PARTIAL",
       "evidence": "Retention-days configuration/validation exists; automatic retention scheduling and a guaranteed never-delete-last-good-copy contract are not fully evidenced.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Retention-days configuration/validation exists; automatic retention scheduling and a guaranteed never-delete-last-good-copy contract are not fully evidenced."
     },
     {
       "id": 71,
@@ -545,7 +545,7 @@
       "title": "Automated backup schedule+alerts",
       "status": "BLOCKED",
       "evidence": "No merged and exercised automated backup scheduler with overlap prevention, retries, alert delivery and durable audit trail was established in the reviewed main evidence.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "No merged and exercised automated backup scheduler with overlap prevention, retries, alert delivery and durable audit trail was established in the reviewed main evidence."
     },
     {
       "id": 72,
@@ -553,7 +553,7 @@
       "title": "WAL/PITR or equivalent",
       "status": "PARTIAL",
       "evidence": "Native PostgreSQL archive_mode/archive_command configuration generator, tests and operator procedure are present (#696); no full live WAL archive execution drill on PostgreSQL 18 was evidenced.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Native PostgreSQL archive_mode/archive_command configuration generator, tests and operator procedure are present (#696); no full live WAL archive execution drill on PostgreSQL 18 was evidenced."
     },
     {
       "id": 73,
@@ -561,7 +561,7 @@
       "title": "PITR to point in time",
       "status": "BLOCKED",
       "evidence": "A real isolated point-in-time restore to a selected timestamp is not evidenced. Configuration guidance is not a PITR execution result.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "A real isolated point-in-time restore to a selected timestamp is not evidenced. Configuration guidance is not a PITR execution result."
     },
     {
       "id": 74,
@@ -569,7 +569,7 @@
       "title": "Separate encryption keys from data",
       "status": "CLOSED",
       "evidence": "Encryption key is supplied via secret/environment and not stored beside ciphertext; key-separation test and custody guidance are present (#696).",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Encryption key is supplied via secret/environment and not stored beside ciphertext; key-separation test and custody guidance are present (#696)."
     },
     {
       "id": 75,
@@ -577,7 +577,7 @@
       "title": "Key custody/escrow",
       "status": "PARTIAL",
       "evidence": "Key-separation mechanism and custody procedure are documented; named buyer/operator custodian, escrow and emergency recovery assignment remain customer-side obligations.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Key-separation mechanism and custody procedure are documented; named buyer/operator custodian, escrow and emergency recovery assignment remain customer-side obligations."
     },
     {
       "id": 76,
@@ -585,7 +585,7 @@
       "title": "Key rotation keeps old archives",
       "status": "PARTIAL",
       "evidence": "Nonce/tag design and key separation are present, but decrypting a golden old archive after key rotation is not demonstrated by the reviewed evidence.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Nonce/tag design and key separation are present, but decrypting a golden old archive after key rotation is not demonstrated by the reviewed evidence."
     },
     {
       "id": 77,
@@ -593,7 +593,7 @@
       "title": "Full recovery drill isolated env",
       "status": "CLOSED",
       "evidence": "Docker acceptance restores paired DB+attachment state and passes health checks; local-runtime and paired off-host acceptance succeeded (47523533547, 47523533380, 47524967786). This is engineering acceptance, not a buyer-site drill.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Docker acceptance restores paired DB+attachment state and passes health checks; local-runtime and paired off-host acceptance succeeded (47523533547, 47523533380, 47524967786). This is engineering acceptance, not a buyer-site drill."
     },
     {
       "id": 78,
@@ -601,7 +601,7 @@
       "title": "Measure RPO/RTO",
       "status": "PARTIAL",
       "evidence": "Restore duration is exercised in disposable acceptance, but measured production RPO/RTO targets and customer workload guarantees are not established.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Restore duration is exercised in disposable acceptance, but measured production RPO/RTO targets and customer workload guarantees are not established."
     },
     {
       "id": 79,
@@ -609,7 +609,7 @@
       "title": "Disk full/network/cert during backup",
       "status": "PARTIAL",
       "evidence": "GCM corruption/truncation and permission-denied paths are tested; disk-full, DNS/network outage, certificate expiry, storage outage and WAL-gap matrix remains incomplete.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "GCM corruption/truncation and permission-denied paths are tested; disk-full, DNS/network outage, certificate expiry, storage outage and WAL-gap matrix remains incomplete."
     },
     {
       "id": 80,
@@ -617,7 +617,7 @@
       "title": "Restore app+business ops together",
       "status": "PARTIAL",
       "evidence": "DB and attachment restoration are tested, but end-to-end business login, tenant isolation, RLS and external-link integrity recovery in a buyer environment are not fully evidenced.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "DB and attachment restoration are tested, but end-to-end business login, tenant isolation, RLS and external-link integrity recovery in a buyer environment are not fully evidenced."
     },
     {
       "id": 81,
@@ -625,7 +625,7 @@
       "title": "Document restore evidence",
       "status": "PARTIAL",
       "evidence": "PR/run/document evidence is now linked in this reconciliation, but a signed recovery evidence pack with full hashes, measured RPO/RTO and operator drill attestations is not present.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 4 item-level reconciliation 2026-12-05."
+      "evidenceNote": "PR/run/document evidence is now linked in this reconciliation, but a signed recovery evidence pack with full hashes, measured RPO/RTO and operator drill attestations is not present."
     },
     {
       "id": 82,
@@ -633,7 +633,7 @@
       "title": "Clean machine install",
       "status": "CLOSED",
       "evidence": "Clean install and install-to-health are exercised by Docker local acceptance; PR #697 merged and self-hosted acceptance runs 47525791338, 47525791392 and 47534081422 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Clean install and install-to-health are exercised by Docker local acceptance; PR #697 merged and self-hosted acceptance runs 47525791338, 47525791392 and 47534081422 succeeded."
     },
     {
       "id": 83,
@@ -641,7 +641,7 @@
       "title": "install.sh to health on real host",
       "status": "CLOSED",
       "evidence": "install.sh-to-health gate passed in local-runtime acceptance; run 47525791338 and subsequent run 47534081422 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "install.sh-to-health gate passed in local-runtime acceptance; run 47525791338 and subsequent run 47534081422 succeeded."
     },
     {
       "id": 84,
@@ -649,7 +649,7 @@
       "title": "Host reboot persistence",
       "status": "PARTIAL",
       "evidence": "Named DB/app-files volumes and app-container recreation prove volume persistence; physical host reboot/power-cycle was explicitly not tested in CI.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Named DB/app-files volumes and app-container recreation prove volume persistence; physical host reboot/power-cycle was explicitly not tested in CI."
     },
     {
       "id": 85,
@@ -657,7 +657,7 @@
       "title": "Recreate app container keep files",
       "status": "CLOSED",
       "evidence": "Attachment sentinel survives forced app-container recreation in tests/self-hosted-local-acceptance.sh; run 47534081422 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Attachment sentinel survives forced app-container recreation in tests/self-hosted-local-acceptance.sh; run 47534081422 succeeded."
     },
     {
       "id": 86,
@@ -665,7 +665,7 @@
       "title": "Recreate DB container supported procedure",
       "status": "CLOSED",
       "evidence": "PostgreSQL named-volume persistence and restore/rollback path are exercised by Docker acceptance; no claim of physical disk failure recovery.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "PostgreSQL named-volume persistence and restore/rollback path are exercised by Docker acceptance; no claim of physical disk failure recovery."
     },
     {
       "id": 87,
@@ -673,7 +673,7 @@
       "title": "Network isolation no public PG",
       "status": "CLOSED",
       "evidence": "PostgreSQL is not publicly exposed and internal network contract tests/compose acceptance passed; run 47525791414.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "PostgreSQL is not publicly exposed and internal network contract tests/compose acceptance passed; run 47525791414."
     },
     {
       "id": 88,
@@ -681,7 +681,7 @@
       "title": "Internal TLS cert chain",
       "status": "CLOSED",
       "evidence": "Internal TLS verify-full configuration and generated certificate-chain acceptance passed in self-hosted Compose CI; run 47525791414.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Internal TLS verify-full configuration and generated certificate-chain acceptance passed in self-hosted Compose CI; run 47525791414."
     },
     {
       "id": 89,
@@ -689,7 +689,7 @@
       "title": "Disk full/DNS/network/DB down",
       "status": "PARTIAL",
       "evidence": "Restore fault injection and fail-closed backup behavior are tested, but the full disk-full/DNS/network/DB-unavailable failure matrix is not evidenced.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Restore fault injection and fail-closed backup behavior are tested, but the full disk-full/DNS/network/DB-unavailable failure matrix is not evidenced."
     },
     {
       "id": 90,
@@ -697,7 +697,7 @@
       "title": "Health checks restart policies",
       "status": "CLOSED",
       "evidence": "Compose healthchecks and restart policy are present and covered by self-hosted acceptance; run 47525791414.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Compose healthchecks and restart policy are present and covered by self-hosted acceptance; run 47525791414."
     },
     {
       "id": 91,
@@ -705,7 +705,7 @@
       "title": "CPU/mem/disk/conn limits",
       "status": "CLOSED",
       "evidence": "App resource limits and resource contract tests are present; OpsCore CI run 47525791414 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "App resource limits and resource contract tests are present; OpsCore CI run 47525791414 succeeded."
     },
     {
       "id": 92,
@@ -713,7 +713,7 @@
       "title": "Pooling + RLS + txn context",
       "status": "CLOSED",
       "evidence": "PostgreSQL 18 isolated RLS/HTTP acceptance passed in run 47525791392; OpsCore CI run 47525791414 also passed the isolated PG/RLS job.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "PostgreSQL 18 isolated RLS/HTTP acceptance passed in run 47525791392; OpsCore CI run 47525791414 also passed the isolated PG/RLS job."
     },
     {
       "id": 93,
@@ -721,7 +721,7 @@
       "title": "Resource limits log rotation",
       "status": "CLOSED",
       "evidence": "JSON-file log max-size/max-file rotation contract is tested; OpsCore CI run 47525791414 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "JSON-file log max-size/max-file rotation contract is tested; OpsCore CI run 47525791414 succeeded."
     },
     {
       "id": 94,
@@ -729,7 +729,7 @@
       "title": "No mandatory Neon/Vercel for self-hosted",
       "status": "CLOSED",
       "evidence": "Self-hosted preflight rejects hosted Vercel/Neon control-plane dependencies; tests merged via #697 and CI run 47525791414 passed.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Self-hosted preflight rejects hosted Vercel/Neon control-plane dependencies; tests merged via #697 and CI run 47525791414 passed."
     },
     {
       "id": 95,
@@ -737,7 +737,7 @@
       "title": "Separate hosted vs buyer self-hosted",
       "status": "CLOSED",
       "evidence": "Separate self-hosted Compose/preflight path is implemented and covered by clean install acceptance; #697 merged.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Separate self-hosted Compose/preflight path is implemented and covered by clean install acceptance; #697 merged."
     },
     {
       "id": 96,
@@ -745,7 +745,7 @@
       "title": "Config validation before start",
       "status": "CLOSED",
       "evidence": "self-hosted-preflight.js validation and tests are present; installer guard run 47534081522 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "self-hosted-preflight.js validation and tests are present; installer guard run 47534081522 succeeded."
     },
     {
       "id": 97,
@@ -753,7 +753,7 @@
       "title": "Image upgrade/rollback",
       "status": "CLOSED",
       "evidence": "Migration rollback and restore rollback acceptance are present in merged main lineage; runs 47525791392 and 47534081422 succeeded.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Migration rollback and restore rollback acceptance are present in merged main lineage; runs 47525791392 and 47534081422 succeeded."
     },
     {
       "id": 98,
@@ -761,7 +761,7 @@
       "title": "Image digests pin to commit",
       "status": "PARTIAL",
       "evidence": "Caddy image digest pinning is evidenced, but a complete image-by-image digest/provenance inventory for every runtime image is not established by this evidence.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Caddy image digest pinning is evidenced, but a complete image-by-image digest/provenance inventory for every runtime image is not established by this evidence."
     },
     {
       "id": 99,
@@ -769,7 +769,7 @@
       "title": "Run after non-critical external outage",
       "status": "PARTIAL",
       "evidence": "App health is separated from the optional off-host backup profile; broad outage matrix for every non-critical external dependency was not executed.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "App health is separated from the optional off-host backup profile; broad outage matrix for every non-critical external dependency was not executed."
     },
     {
       "id": 100,
@@ -777,7 +777,7 @@
       "title": "Portability matrix between hosts",
       "status": "PARTIAL",
       "evidence": "Clean-tree Compose install and portability contracts pass on the tested runner; a multi-host/OS portability matrix is not evidenced.",
-      "evidenceNote": "Verified on main 580c5257cde6754bdff3c8dfd303f586f7a63175; PRs #693/#696/#697 merged. Section 5 item-level reconciliation 2026-12-05."
+      "evidenceNote": "Clean-tree Compose install and portability contracts pass on the tested runner; a multi-host/OS portability matrix is not evidenced."
     },
     {
       "id": 101,
@@ -1925,5 +1925,5 @@
   "mainHeadNote": "Update on merge of section 7/8 closure; base was 8f32664e",
   "updatedAt": "2026-12-05T18:00:00Z",
   "reconciledAt": "2026-12-05T17:02:00Z",
-  "reconciliationNote": "Items 50-100 re-evaluated individually against merged PRs #693/#696/#697, source tests, section closure reports and listed Actions jobs. No buyer-host, physical power-cycle, actual PITR, full legacy-archive, or full outage-matrix claims inferred from skipped jobs or documentation alone."
+  "reconciliationNote": "Items 50-100 individually reconciled against latest main d29ff1a80fe57ad5ce5f5ad223ad03f50fc57ec9, merged PRs #693/#696/#697, section reports, source tests and Actions jobs. No buyer-host, physical power-cycle, actual PITR, full legacy-archive, or complete outage-matrix claims inferred from documentation or skipped jobs."
 }
