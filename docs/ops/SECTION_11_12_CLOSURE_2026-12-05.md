@@ -139,6 +139,17 @@ ledger, with the following verified facts from `main`:
 
 ## 4. How this packet was verified
 
+**Evidence (2026-12-05, branch `feat/section11-observability-stack-20261205`, head `ca7e9338a2`):**
+
+| Workflow | Result | Link |
+| --- | --- | --- |
+| OpsCore Observability Gate | **success** (all 8 steps) | actions/runs/47565066240 |
+| OpsCore CI — `verify` job | **success** | actions/runs for the same head |
+| CodeQL (actions, python, javascript-typescript) | **success** | same head |
+| vercel-source-verify | **success** | same head |
+
+Pull request: **#711**, 36 files, +3288 lines, mergeable, base `main`.
+
 Executed by the CI job `.github/workflows/opscore-observability-gate.yml`:
 
 1. `node --test observability/collector/test/*.test.js` — aggregation, resets, retention,
