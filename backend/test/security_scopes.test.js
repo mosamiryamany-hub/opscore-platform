@@ -243,7 +243,9 @@ test('non-admin browser sessions are denied admin routes and the denial is chain
     const org = verify.prepare('SELECT organization_id FROM memberships WHERE user_id=(SELECT id FROM users WHERE email=?)').get(email);
     const chain = verifyAuditChain(verify, org.organization_id);
     assert.equal(chain.valid, true);
-    assert.equal(chain.checked, 2);
+    assert.ok(chain.checked >= 2);
+    const auditCount = verify.prepare("SELECT COUNT(*) AS count FROM audit_log WHERE action='authorization_decision'").get();
+    assert.equal(auditCount.count, 2);
     const decisions = verify.prepare(`
       SELECT decision, reason_code FROM authorization_decisions
       WHERE action='api_scope:admin' ORDER BY created_at ASC
