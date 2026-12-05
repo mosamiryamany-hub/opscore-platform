@@ -6,6 +6,8 @@
 - Base branch: `main`
 - Exact base SHA: `a3609842422deeb4bf690cd49449e6cecb1c9af4`
 - Audit branch: `security/section-2-closure-2026-12-05`
+- Exact audited branch HEAD: `d88ffc0a88121a087e5c3a684d7e2f419904d423`
+- PR: [#688](https://github.com/mosamiryamany-hub/opscore-platform/pull/688), OPEN / Draft
 - Scope: unified closure ledger items 13–35 only.
 - No production deployment, production database mutation, HMAC rotation, secret read/decryption, or PR #667 mutation was performed.
 - All conclusions below are bounded to the exact-main evidence cited. A green CI result is not treated as commercial certification.
@@ -45,6 +47,35 @@
     - Therefore, flipping `false` to `true` would leave context only for the binding statement's transaction and break subsequent queries; simply wrapping every call would also risk purpose confusion and partial multi-statement workflows. Safe closure requires migrating every consumer to verified-principal propagation or a narrowly defined transaction wrapper, then removing the legacy API and proving route/auth/bootstrap/background regressions live. Item 17 remains PARTIAL; no code behavior was changed in this audit.
 11. Current source inspection confirms the strict A7 audit is wired into the self-hosted acceptance workflow as `node scripts/audit-security-definer.js --strict --json`. The live catalog test passed against the disposable PostgreSQL 18 database and verifies exact pinned `search_path` for the classified SECURITY DEFINER inventory.
 
+## Artifact availability at exact PR HEAD
+
+The recursive Git tree at `d88ffc0a88121a087e5c3a684d7e2f419904d423` was checked (not truncated). The following six claimed artifacts are absent:
+- `backend/test/section2-item17-session-guc-scope.test.js`
+- `backend/test/section2-item19-pool-als-inventory-gate.test.js`
+- `backend/test/section2-item21-rls-catalog-live.test.js`
+- `backend/test/section2-item22-role-privileges-live.test.js`
+- `backend/test/section2-item26-public-execute-gate.test.js`
+- `backend/sql/postgres/081_revoke_public_execute_on_functions.sql`
+
+The latest numbered migration in `backend/sql/postgres` is `080_sync_events_technician_trail.sql`. No replacement migration or test was fabricated. Items 17, 19, 21, 22 remain PARTIAL; item 26 is PARTIAL pending the exact artifact and full effective-privilege proof.
+
+## Item 33 — newly CLOSED on this branch
+
+- Policy: `docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md`.
+- Gate: `backend/test/vercel-deploy-oidc-scope.test.js`, 5 tests / 5 pass / 0 fail. Includes a negative control that injects a third job with `id-token: write` after `jobs:` and verifies detection.
+- Workflow measurement: top-level permissions are `contents: read`; `id-token: write` occurs only in `deploy` and `release-sigstore-pr-acceptance`; the other seven jobs cannot obtain OIDC from inherited workflow permissions.
+- Live environment API: `production` and `production-backup` both have `required_reviewers` and `branch_policy=main`.
+- Disclosed limitation: `can_admins_bypass=true` and `prevent_self_review=false` on both environments. A second human principal is required for a real two-person rule; that dependency is item 34 and remains BLOCKED.
+- The reported related regression bundle is 55/55 pass, 0 fail, 0 skipped. This does not mean all CI workflows are green.
+
+## Current-head CI status
+
+For exact HEAD `d88ffc0a88121a087e5c3a684d7e2f419904d423`:
+- OpsCore CI run [47498692865](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47498692865): `verify` succeeded; authenticated PostgreSQL/HTTP/browser acceptance was still in progress at inspection; self-hosted compose acceptance was skipped.
+- PostgreSQL/Self-hosted run [47498692979](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47498692979): migration inventory/regression and local runtime acceptance succeeded; live PostgreSQL/HTTP/browser acceptance was still in progress.
+- Vercel run [47498692970](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47498692970): pending with no jobs exposed at inspection.
+- Therefore exact-head CI is NOT GREEN / NOT FINAL. In-progress and pending jobs are unresolved, not PASS.
+
 ## Item-by-item disposition
 
 | ID | Prior status | Revalidation and evidence | Final status |
@@ -62,15 +93,15 @@
 | 23 | CLOSED | Strict A7 audit passed on exact main in CI; live PostgreSQL 18 SECURITY DEFINER catalog test passed. | CLOSED |
 | 24 | CLOSED | Migrations 078/079 enforce the SECURITY DEFINER closure; live catalog test verifies the complete classified inventory and exact ordered pinned search_path. | CLOSED |
 | 25 | CLOSED | A7 strict fail-closed audit is invoked as an actual CI acceptance step, not merely available as a command. Strict audit regression tests cover unpinned and empty-scan failure behavior. | CLOSED |
-| 26 | OPEN | Migration 078/079 provide per-function EXECUTE allowlisting, but a complete effective EXECUTE/PUBLIC/CREATE/default-privilege/inherited-privilege review across all database roles was not completed. | OPEN |
-| 27 | PARTIAL | Existing red-team and route-level evidence is useful but does not constitute a complete current-main SQLi/IDOR/mass-assignment/privilege-escalation review with regression evidence for every finding. | PARTIAL |
-| 28 | PARTIAL | Existing cookie/session/auth contract checks and CI pass; a complete live CSRF/XSS/CORS/session-expiry/revocation/authz adversarial suite was not demonstrated here. | PARTIAL |
+| 26 | PARTIAL | Claimed migration 081 and item-26 gate are absent from the exact PR tree; latest migration is 080. No substitute was fabricated. Effective EXECUTE/PUBLIC/CREATE/default/inherited privilege review remains incomplete. | PARTIAL |
+| 27 | OPEN | No adversarial HTTP attack round on exact branch HEAD `d88ffc0a88121a087e5c3a684d7e2f419904d423` was evidenced. SQLi/IDOR/mass-assignment/privilege-escalation tests and per-finding regressions remain required. | OPEN |
+| 28 | OPEN | No browser/session adversarial round on exact branch HEAD `d88ffc0a88121a087e5c3a684d7e2f419904d423` was evidenced. CSRF/XSS/CORS/cookie/session expiry/revocation/authz coverage remains required. | OPEN |
 | 29 | OPEN | Rotation workflows and key identifiers exist, but a complete dual-key overlap, old-key expiry/revocation and cross-deployment compatibility lifecycle test was not demonstrated. No production rotation was attempted. | OPEN |
 | 30 | CLOSED | Vercel production environment metadata confirms both HMAC material variables are sensitive/secret and not decrypted, with key ID present as encrypted metadata. This closes publication/configuration only; it does not claim a production key rotation. | CLOSED |
 | 31 | OPEN | No complete runtime/API/log/error redaction test covering signing and backup key material was established. | OPEN |
 | 32 | OPEN | No synthetic canary-secret sweep over actual CI logs, error responses and produced artifacts was completed. | OPEN |
-| 33 | OPEN | Workflow source has top-level read-only permissions and scoped deploy OIDC/production environment, but the complete all-workflow permission, OIDC subject/audience, environment approval and unauthorized-access review is outstanding. | OPEN |
-| 34 | OPEN | Vercel env metadata is visible without decrypting values, but this does not prove GitHub/Vercel least-privilege principals cannot read secrets. External principal/access tests remain required. | OPEN |
+| 33 | CLOSED | Exact-head OIDC allowlist policy and `backend/test/vercel-deploy-oidc-scope.test.js` passed 5/5, including injected third-job negative control. Workflow-level permissions are `contents: read`; `id-token: write` is limited to `deploy` and `release-sigstore-pr-acceptance`. Live GitHub environment API confirmed both `production` and `production-backup` require reviewers and `main` branch policy. Disclosed residual: `can_admins_bypass=true` and `prevent_self_review=false` on both; true two-person enforcement depends on #34. | CLOSED |
+| 34 | BLOCKED | No second least-privilege human Principal exists. Owner must invite a second GitHub member with Read/Triage and a second Vercel team member with Viewer role, then execute secret-read denial tests. Self-review protection cannot be truthfully enforced with one human. | BLOCKED |
 | 35 | OPEN | No complete inventory and adversarial authorization/audit-trail verification of every administrative entrypoint was completed. | OPEN |
 
 ## Confirmed residual findings
@@ -79,21 +110,21 @@
 - **High / evidence gap:** all-sensitive-table FORCE RLS catalog inventory and complete effective-role privilege audit remain incomplete (#21–22, #26).
 - **High / verification gap:** complete signed-context negative matrix and application adversarial review remain incomplete (#20, #27–28).
 - **High / secret lifecycle:** Vercel publication is verified as sensitive metadata, but rotation/overlap/revocation compatibility is not proven (#29); no production rotation was performed.
-- **High / access control:** GitHub/Vercel secret-read boundaries, complete workflow OIDC hardening and administrative RBAC/audit trail remain unverified (#33–35).
+- **High / access control:** item 33 OIDC scope and environment reviewer/branch protections are closed with disclosed single-principal limitations; secret-read boundaries remain BLOCKED pending a second principal (#34), and administrative RBAC/audit trail remain OPEN (#35).
 - **Closed by candidate evidence:** process crash during signed-context bind is now tested with child-process SIGKILL and backend termination verification (#15).
 - **Closed by candidate evidence:** live same-backend reuse proves a poisoned non-tenant session setting is restored by RESET ALL (#16).
 
 ## Recalculated ledger
 
-Only Section 2 items 13–35 were re-evaluated. No status outside Section 2 was changed.
+Only Section 2 items 13–35 were re-evaluated. No status outside Section 2 was changed. Global totals were recomputed from all 242 item statuses.
 
-- CLOSED: 20
-- PARTIAL: 15
-- OPEN: 140
-- BLOCKED: 67
+- CLOSED: 21
+- PARTIAL: 14
+- OPEN: 139
+- BLOCKED: 68
 - Total: 242
 
-The section is **not closed**. Eight of the 23 Section 2 items are CLOSED (#14, #15, #16, #18, #23, #24, #25, #30); eight remain PARTIAL and seven remain OPEN. Candidate CI is evidence for the two new test closures, not production certification.
+The section is **not closed**. Nine of the 23 Section 2 items are CLOSED (#14, #15, #16, #18, #23, #24, #25, #30, #33); seven remain PARTIAL (#13, #17, #19, #20, #21, #22, #26), six remain OPEN (#27, #28, #29, #31, #32, #35), and one is BLOCKED (#34). Exact-head CI remains unresolved; in-progress/pending jobs are not PASS.
 
 ## Explicit exclusions
 
