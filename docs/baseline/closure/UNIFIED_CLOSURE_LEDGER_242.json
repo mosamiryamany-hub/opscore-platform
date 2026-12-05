@@ -1,9 +1,9 @@
 {
   "main": "bc57deb62a743989ab8f1ed50d9af3019338ef53",
-  "generatedAt": "2026-12-05T18:11:00Z",
+  "generatedAt": "2026-12-05T18:42:42.478Z",
   "counts": {
-    "CLOSED": 102,
-    "PARTIAL": 60,
+    "CLOSED": 99,
+    "PARTIAL": 63,
     "OPEN": 77,
     "BLOCKED": 3
   },
@@ -29,64 +29,64 @@
       "section": 1,
       "title": "Deduplicate PR #575 vs #558 HMAC",
       "status": "CLOSED",
-      "evidence": "PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is in current main; the tenant HMAC publication work supersedes the duplicate #575/#558 paths. This closes the deduplication/review task, not live key rotation or production secret custody.",
+      "evidenceNote": "Rebound to main bc57deb62a743989ab8f1ed50d9af3019338ef53; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 4,
       "section": 1,
       "title": "Review PR #497 vs encrypted backup",
       "status": "CLOSED",
-      "evidence": "PR #497 closed unmerged; current main contains 102/105 changed paths, with only two historical status documents and one replaced SSL test missing; main backup script/tests, Compose and migration runner are more hardened than old #497; buyer branding was merged in #682; external off-host backup qualification remains separate",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "PR #497 is closed unmerged. Current main's encrypted backup, paired DB/attachment backup and staged restore work is supplied by merged #693/#696; no direct import from the old #497 branch is required. Live off-host provider qualification remains separate.",
+      "evidenceNote": "Rebound to current main bc57deb62a743989ab8f1ed50d9af3019338ef53 and merged #693/#696; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 5,
       "section": 1,
       "title": "Unify webhook PR family #545-#548",
       "status": "CLOSED",
-      "evidence": "PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is an ancestor of main; merged DLQ replay, signed-session admin boundary, transactional audit and stable idempotency with regression tests",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "PR #556 merge commit 51f049a31f739572fe7a6a44fefc79e4b7f2ec7c is in current main; DLQ replay, signed-session admin boundary, transactional audit and stable idempotency are merged with regression coverage.",
+      "evidenceNote": "Rebound to current main bc57deb62a743989ab8f1ed50d9af3019338ef53; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 6,
       "section": 1,
       "title": "Review PRs 559/562/563/567/568/522/528",
       "status": "CLOSED",
-      "evidence": "Review complete: #656 lockfile guard merged as #679; #559 superseded by merged #650/#621; #562 merged; #563 duplicate/unmerged; #568/#522 superseded by #626; #528 obsolete; #567 closed-unmerged and its 101-locale official-adoption proposal remains a separate unmerged product gap",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "The requested PR family (#559/#562/#563/#567/#568/#522/#528) was reviewed for merge state and overlap. Merged replacements are credited only where present on main; closed-unmerged and obsolete proposals are not treated as implementation.",
+      "evidenceNote": "PR disposition rechecked during the 2026-12-05 main/branch audit; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 7,
       "section": 1,
       "title": "Dependency audit full tree",
-      "status": "CLOSED",
-      "evidence": "Full dependency vulnerability audit coverage verified: root lock contains 14 packages; backend lock contains the same 14 package@version entries (all covered by root audit); mobile lock contains 519 packages and the main Vercel mobile audit gate passed fullTree and productionTree with zero unaccepted findings. Main Vercel run 47410554063/job 145312596132 logged root npm audit 0 vulnerabilities. Deterministic SBOM gate also passed; license clearance is a separate item.",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "Current-main mobile dependency audit artifact 15943504418 (run 47547486193, job 145759293815; JSON SHA-256 734a48044b834c691ce6a6adb8121614ef527f22cb69b1cbd1956c21ea023bad) reports 497 dependencies, 26 HIGH vulnerabilities, 0 CRITICAL. Direct vulnerable dependencies include expo and react-native; npm reports available fixes only through major upgrades (Expo 54.0.33 / React Native 0.83.10). Root npm audit reports 0 vulnerabilities, but this does not clear the mobile tree.",
+      "evidenceNote": "Current-main audit artifact, not the stale 2026-12-04 report; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md. Mobile dependency remediation and compatibility acceptance remain open."
     },
     {
       "id": 8,
       "section": 1,
       "title": "Pin supported Node/PG/PostGIS/Docker versions",
       "status": "CLOSED",
-      "evidence": "Supported runtime pins and acceptance verified: Node 22.23.4 (.nvmrc, backend engine range and Docker base image); PostgreSQL 18; PostGIS 18-3.7 image pinned by digest; install.sh enforces Docker Engine >=24 and Compose v2. PR #685 merged with local runtime acceptance logging Docker Engine 29.4.2 and Compose v5.1.3, plus loopback/DB-volume recreation checks.",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "Current main pins Node 22.23.4 (.nvmrc, backend engine range and Docker base), PostgreSQL 18, PostGIS 18-3.7 by digest, and install.sh requires Docker Engine >=24 and Compose v2. PR #685 local runtime acceptance records Engine 29.4.2 and Compose 5.1.3.",
+      "evidenceNote": "Rechecked against current main bc57deb62a743989ab8f1ed50d9af3019338ef53; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 9,
       "section": 1,
       "title": "Remove unused packages/workflows after proof",
-      "status": "CLOSED",
-      "evidence": "Audited all 46 workflows and their reusable-workflow callers/triggers; no duplicate workflow blobs or proven-unused workflow. Reviewed root/backend pg and all 10 mobile direct dependencies against app/src imports and Expo web/native entry points; no dependency proven unused. No deletion justified.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; full workflow inventory and mobile dependency import map recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "The old 46-workflow inventory is stale: 11 workflow files changed or were added between the previously audited main 594dd2a9db86372a9eb19324eedfe575e0224746 and current main bc57deb62a743989ab8f1ed50d9af3019338ef53. A fresh complete workflow caller/trigger inventory and mobile dependency import map has not been completed; no unused workflow/package deletion is claimed.",
+      "evidenceNote": "Current main diff shows 11 changed/added workflow files; full inventory still outstanding. See docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 10,
       "section": 1,
       "title": "Regenerate inventories on final tip",
       "status": "CLOSED",
-      "evidence": "Main Vercel run 47410554063 job 145312596132 emitted SBOM_RELEASE_GATE_RESULT=PASS: regenerated SBOM bytes 569961 matched committed bytes; regenerated license inventory 144278 bytes matched; exact SBOM blob e61ceaadcf37502f1dddea2d3604a1bb182ca401 bound; verify-sbom pre/post passed. Dependency manifests/lockfiles have no later changes; #679 only changed a test. Legal clearance remains separate and is not claimed.",
-      "evidenceNote": "Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md"
+      "evidence": "Current-main Vercel run 47547486193, job 145759293815, emitted SBOM_RELEASE_GATE_RESULT=PASS and the inventory-only license status. This is a scoped SBOM reproducibility pass; the overall Vercel run failed later on the RLS coverage gate, and this does not grant legal clearance.",
+      "evidenceNote": "Rebound to current main bc57deb62a743989ab8f1ed50d9af3019338ef53; SBOM sub-gate evidence in run 47547486193; see docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 11,
@@ -100,9 +100,9 @@
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
-      "status": "CLOSED",
-      "evidence": "Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "Current compare against main shows contact-center integration branch 73 ahead / 176 behind with 29 changed paths, and GIS/CRM integration branch 192 ahead / 176 behind with 48 changed paths. Key migrations 073/074 match main, while 075 and contact-center 076 plus acceptance/UI files differ. No clean rebase or safe full-branch merge has been proven; no branch-only work is credited to main.",
+      "evidenceNote": "Current-main compare performed 2026-12-05; dedicated file-level reconciliation and selective import decision remain outstanding. See docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md."
     },
     {
       "id": 13,
@@ -1944,13 +1944,13 @@
       "items": "1-12",
       "status": "PARTIAL",
       "counts": {
-        "CLOSED": 10,
-        "PARTIAL": 2,
+        "CLOSED": 7,
+        "PARTIAL": 5,
         "OPEN": 0,
         "BLOCKED": 0,
         "total": 12
       },
-      "evidence": "219 branch refs were enumerated and compared against the audited main SHA. The Git tag inventory remains outstanding, so item 1 is PARTIAL."
+      "evidence": "Current-main reconciliation: 7 CLOSED / 5 PARTIAL. Branch comparison is complete for 219 refs; Git tags remain unaudited. The current mobile dependency artifact reports 26 HIGH vulnerabilities, 0 CRITICAL; 11 workflow files changed since the prior audit; integration branches are 176 commits behind and not proven cleanly rebased."
     },
     "2_security": {
       "items": "13-35",
@@ -2112,8 +2112,8 @@
     "7_engineering": "CLOSED — items 113-124 and 131 at engineering/source-CI boundary.",
     "7_device_external": "PARTIAL — items 125-130 require physical device, accessibility, signing and store acceptance."
   },
-  "mainHeadNote": "Audited main is bc57deb62a743989ab8f1ed50d9af3019338ef53. Section 6 item 111 and Section 8 operational evidence are credited only from merged PRs #703/#705.",
-  "updatedAt": "2026-12-05T18:11:00Z",
-  "reconciledAt": "2026-12-05T18:11:00Z",
-  "reconciliationNote": "All 242 item records were recalculated against main bc57deb62a743989ab8f1ed50d9af3019338ef53. All 219 enumerated branch refs were compared with main; branch-only work remains excluded. Five open/Draft PRs were reviewed for overlap. Current acceptance is NOT green: OpsCore CI run 47547486143 and Vercel run 47547486193 fail because attachment_legal_holds is missing from hierarchy RLS coverage. Item 138 remains PARTIAL; no production, buyer-host or legal-clearance claim is made."
+  "mainHeadNote": "Audited main is bc57deb62a743989ab8f1ed50d9af3019338ef53. The current-main mobile dependency audit reports 26 HIGH vulnerabilities; main CI/Vercel remain blocked by missing attachment_legal_holds hierarchy RLS coverage.",
+  "updatedAt": "2026-12-05T18:42:42.478Z",
+  "reconciledAt": "2026-12-05T18:42:42.478Z",
+  "reconciliationNote": "All 242 item records were recalculated against main bc57deb62a743989ab8f1ed50d9af3019338ef53. All 219 enumerated branch refs were compared with main; branch-only work remains excluded. Five open/Draft PRs were reviewed; stale ledger/GIS PRs #704/#695/#698 were closed as superseded. Current mobile dependency audit artifact 15943504418 reports 26 HIGH vulnerabilities (0 CRITICAL). SBOM sub-gate passed on main run 47547486193, but the overall Vercel and OpsCore CI gates fail on attachment_legal_holds RLS coverage. Items 1, 7, 9, 11 and 12 remain PARTIAL; no production/buyer-host/legal-clearance claim is made."
 }
