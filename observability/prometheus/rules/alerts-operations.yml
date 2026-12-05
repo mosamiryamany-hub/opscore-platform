@@ -1,0 +1,77 @@
+# Backup, worker and webhook delivery alerting.
+# Sources: the OpsCore textfile exporter (backend/scripts/observability-textfile-exporter.js).
+
+groups:
+  - name: opscore-operations
+    rules:
+      - alert: OpscoreBackupStale
+        expr: time() - opscore_backup_last_success_timestamp_seconds > 26 * 3600
+        for: 30m
+        labels:
+          severity: critical
+          component: backup
+        annotations:
+          summary: "OpsCore has no successful backup in the last 26 hours"
+          description: "Last successful backup was {{ $value }} seconds ago."
+          runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#backup"
+
+      - alert: OpscoreBackupFailures
+        expr: increase(opscore_backup_failures_total[6h]) > 0
+        for: 10m
+        labels:
+          severity: critical
+          component: backup
+        annotations:
+          summary: "OpsCore backup runs are failing"
+          description: "{{ $value }} backup failures in the last 6 hours."
+
+      - alert: OpscoreBackupVerificationFailed
+        expr: opscore_backup_last_verification_success == 0
+        for: 1h
+        labels:
+          severity: critical
+          component: backup
+        annotations:
+          summary: "The last OpsCore backup verification failed"
+          description: "Restore verification did not succeed for the most recent backup."
+
+      - alert: OpscoreWebhookOutboxBacklog
+        expr: opscore_outbox_pending > 500
+        for: 15m
+        labels:
+          severity: warning
+          component: worker
+        annotations:
+          summary: "OpsCore webhook outbox backlog above 500 pending deliveries"
+          description: "{{ $value }} deliveries are queued."
+          runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#worker"
+
+      - alert: OpscoreWebhookOutboxStalled
+        expr: opscore_outbox_oldest_pending_age_seconds > 900
+        for: 10m
+        labels:
+          severity: critical
+          component: worker
+        annotations:
+          summary: "OpsCore webhook outbox has not drained for 15 minutes"
+          description: "Oldest pending delivery is {{ $value }} seconds old."
+
+      - alert: OpscoreWebhookDeliveryFailures
+        expr: increase(opscore_outbox_failed_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          component: webhook
+        annotations:
+          summary: "OpsCore webhook deliveries are failing"
+          description: "{{ $value }} deliveries failed in the last 15 minutes."
+
+      - alert: OpscoreWorkerHeartbeatMissing
+        expr: time() - opscore_worker_last_heartbeat_timestamp_seconds > 300
+        for: 5m
+        labels:
+          severity: critical
+          component: worker
+        annotations:
+          summary: "OpsCore operational worker heartbeat is missing"
+          description: "No heartbeat for {{ $value }} seconds."

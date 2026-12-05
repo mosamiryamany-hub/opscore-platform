@@ -1,0 +1,109 @@
+{
+  "uid": "opscore-security-business",
+  "title": "OpsCore — Security & Business Operations",
+  "tags": ["opscore", "security", "business"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Backup age",
+      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": { "unit": "s", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 79200 }, { "color": "red", "value": 93600 }] } },
+        "overrides": []
+      },
+      "targets": [
+        { "refId": "A", "expr": "time() - opscore_backup_last_success_timestamp_seconds" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Webhook outbox pending",
+      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 100 }, { "color": "red", "value": 500 }] } },
+        "overrides": []
+      },
+      "targets": [
+        { "refId": "A", "expr": "opscore_outbox_pending" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Credentials by days to expiry",
+      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "d" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "(opscore_credential_expiry_timestamp_seconds - time()) / 86400", "format": "table", "instant": true }
+      ],
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true, "__name__": true } } }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Webhook deliveries by outcome (15m)",
+      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "increase(opscore_outbox_failed_total[15m])", "legendFormat": "failed" },
+        { "refId": "B", "expr": "increase(opscore_outbox_delivered_total[15m])", "legendFormat": "delivered" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Integration outbox by status (PostgreSQL)",
+      "datasource": { "type": "postgres", "uid": "opscore-postgres" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT status, count(*) AS deliveries, min(created_at) AS oldest FROM integration_outbox GROUP BY status ORDER BY deliveries DESC"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "TLS certificate days remaining",
+      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 16 },
+      "fieldConfig": {
+        "defaults": { "unit": "d", "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 14 }, { "color": "green", "value": 30 }] } },
+        "overrides": []
+      },
+      "targets": [
+        { "refId": "A", "expr": "(probe_ssl_earliest_cert_expiry{job=\"blackbox-tls\"} - time()) / 86400", "legendFormat": "{{instance}}" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Database health probe",
+      "datasource": { "type": "prometheus", "uid": "opscore-prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "short", "max": 1, "min": 0 }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "pg_up", "legendFormat": "pg_up {{instance}}" },
+        { "refId": "B", "expr": "probe_success{job=\"blackbox-http\"}", "legendFormat": "health {{instance}}" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+# Alertmanager routing template.
+# Rendered with envsubst at container start: every ${VAR} must be provided by the
+# deployment environment. No secret value is stored in this repository.
+
+global:
+  resolve_timeout: 5m
+  http_config:
+    follow_redirects: true
+
+route:
+  receiver: warning-channel
+  group_by:
+    - alertname
+    - component
+    - slo
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity = critical
+      receiver: critical-channel
+      group_wait: 10s
+      repeat_interval: 1h
+      continue: false
+    - matchers:
+        - severity = warning
+      receiver: warning-channel
+
+inhibit_rules:
+  # A collector outage explains every derived SLI alert: silence the symptoms.
+  - source_matchers:
+      - alertname = OpscoreCollectorDown
+    target_matchers:
+      - component = metrics-collector
+    equal:
+      - job
+  - source_matchers:
+      - alertname = OpscoreTelemetryStale
+    target_matchers:
+      - slo = availability
+  - source_matchers:
+      - alertname = OpscoreDatabaseDown
+    target_matchers:
+      - component = database
+
+receivers:
+  - name: critical-channel
+    webhook_configs:
+      - url: ${ALERT_CRITICAL_WEBHOOK_URL}
+        send_resolved: true
+        max_alerts: 0
+
+  - name: warning-channel
+    webhook_configs:
+      - url: ${ALERT_WARNING_WEBHOOK_URL}
+        send_resolved: true
+        max_alerts: 0

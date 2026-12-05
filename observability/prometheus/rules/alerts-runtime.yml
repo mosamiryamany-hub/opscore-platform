@@ -1,0 +1,97 @@
+# Runtime alerting: availability, latency, error-budget burn, telemetry health.
+# Expressions are evaluated on the raw aggregated series so they stay testable with promtool.
+
+groups:
+  - name: opscore-runtime
+    rules:
+      - alert: OpscoreHighErrorRate
+        expr: |
+          sum(rate(opscore_http_errors_total{service="opscore"}[5m]))
+          /
+          clamp_min(sum(rate(opscore_http_requests_total{service="opscore"}[5m])), 1e-9)
+          > 0.02
+        for: 5m
+        labels:
+          severity: critical
+          slo: availability
+        annotations:
+          summary: "OpsCore 5xx ratio above 2% for 5 minutes"
+          description: "Server-error ratio is {{ $value | humanizePercentage }} over the last 5 minutes."
+          runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#high-error-rate"
+
+      - alert: OpscoreElevatedLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(opscore_http_request_duration_ms_bucket{service="opscore"}[5m]))
+          ) > 500
+        for: 10m
+        labels:
+          severity: warning
+          slo: latency
+        annotations:
+          summary: "OpsCore p95 latency above 500 ms for 10 minutes"
+          description: "p95 request duration is {{ $value }} ms."
+          runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#latency"
+
+      - alert: OpscoreErrorBudgetBurnFast
+        expr: opscore:slo_burn_rate_1h > 14.4
+        for: 2m
+        labels:
+          severity: critical
+          slo: availability
+        annotations:
+          summary: "OpsCore is burning its 30-day error budget 14.4x faster than allowed"
+          description: "1h burn rate is {{ $value }}."
+          runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#error-budget"
+
+      - alert: OpscoreErrorBudgetBurnSlow
+        expr: opscore:slo_burn_rate_6h > 6
+        for: 15m
+        labels:
+          severity: warning
+          slo: availability
+        annotations:
+          summary: "OpsCore is burning its 30-day error budget 6x faster than allowed"
+          description: "6h burn rate is {{ $value }}."
+
+      - alert: OpscoreCollectorDown
+        expr: up{job="opscore-collector"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          component: metrics-collector
+        annotations:
+          summary: "OpsCore metrics collector is not scrapeable"
+          description: "Prometheus cannot scrape the durable collector; runtime telemetry is being lost."
+          runbook: "docs/ops/SECTION_11_OBSERVABILITY_RUNBOOK.md#collector-down"
+
+      - alert: OpscoreTelemetryStale
+        expr: time() - opscore_collector_last_ingest_timestamp_seconds > 300
+        for: 5m
+        labels:
+          severity: critical
+          component: metrics-collector
+        annotations:
+          summary: "No OpsCore instance has reported metrics for 5 minutes"
+          description: "The last accepted ingest was {{ $value }} seconds ago."
+
+      - alert: OpscoreIngestRejections
+        expr: increase(opscore_collector_ingest_rejected_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          component: metrics-collector
+        annotations:
+          summary: "OpsCore metrics ingest is rejecting samples"
+          description: "{{ $value }} samples were rejected in the last 15 minutes; check instance identity, HMAC and histogram bounds."
+
+      - alert: OpscoreHealthEndpointDown
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 3m
+        labels:
+          severity: critical
+          slo: availability
+        annotations:
+          summary: "OpsCore /api/health is not returning a 2xx response"
+          description: "Blackbox probe of {{ $labels.instance }} failed."
