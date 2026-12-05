@@ -5,11 +5,15 @@
 **Merged mobile foundation:** PR #667, `104b97ca749558adcccccda7fe46d8deb3de6c06`  
 **Merged version-drift guard:** PR #679, `ad25889158151d43f9921782e2949705bde3bc42`  
 **Workflow definition:** `.github/workflows/mobile-section7-residual.yml`  
-**Workflow run:** not yet available until the branch PR is opened; no CI PASS is claimed from the local run.
+**Section 7 workflow run:** [47528320300](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47528320300)  
+**Section 7 workflow SHA:** `18194d5c6c1870b14cee79329767266f5ab52cc6`  
+**Section 7 result:** PASS; mobile source/policy verification and PWA cache acceptance passed, and raw artifacts were downloaded under `evidence-pack/section7-ci-47528320300/`.
 
 ## Evidence boundary
 
-The candidate adds deterministic source/CI contracts and an explicit offline-write policy. Local evidence is retained under `evidence-pack/section7-local/`. The local run passed `32/32` mobile tests plus the existing static mobile verification and passed `4/4` PWA cache tests. These are source/CI results only. They do not prove camera/location/photo behavior, screen readers, process restart, physical network interruption, low-end performance, signing, installation, upgrade, or store acceptance.
+The candidate adds deterministic source/CI contracts and an explicit offline-write policy. Local evidence is retained under `evidence-pack/section7-local/`, and CI artifacts are retained under `evidence-pack/section7-ci-47528320300/`. The local run passed `32/32` mobile tests plus the existing static mobile verification and passed `4/4` PWA cache tests. The Section 7 workflow run above passed the same checks on the exact candidate SHA. These are source/CI results only. They do not prove camera/location/photo behavior, screen readers, process restart, physical network interruption, low-end performance, signing, installation, upgrade, or store acceptance.
+
+The PR also exposed three unrelated pre-existing repository checks: Android Commercial Release failed while resolving the Foojay Gradle plugin in its own workflow, and Vercel source/contract verification failed because the committed SBOM was not reproducible on this main lineage. The Section 7 workflow itself passed. Those failures are not converted to PASS and are not silently bypassed.
 
 The local device/signing preflight at the candidate commit found no `adb`, no `xcrun`, no `fastlane`, no Android keystore, and no `.apk`, `.aab`, or `.ipa` artifact. Those criteria remain `BLOCKED`.
 
