@@ -1,6 +1,6 @@
 {
   "main": "bc57deb62a743989ab8f1ed50d9af3019338ef53",
-  "generatedAt": "2026-12-05T18:42:42.478Z",
+  "generatedAt": "2026-12-05T18:43:33.026Z",
   "counts": {
     "CLOSED": 99,
     "PARTIAL": 63,
@@ -2113,7 +2113,7 @@
     "7_device_external": "PARTIAL — items 125-130 require physical device, accessibility, signing and store acceptance."
   },
   "mainHeadNote": "Audited main is bc57deb62a743989ab8f1ed50d9af3019338ef53. The current-main mobile dependency audit reports 26 HIGH vulnerabilities; main CI/Vercel remain blocked by missing attachment_legal_holds hierarchy RLS coverage.",
-  "updatedAt": "2026-12-05T18:42:42.478Z",
-  "reconciledAt": "2026-12-05T18:42:42.478Z",
+  "updatedAt": "2026-12-05T18:43:33.026Z",
+  "reconciledAt": "2026-12-05T18:43:33.026Z",
   "reconciliationNote": "All 242 item records were recalculated against main bc57deb62a743989ab8f1ed50d9af3019338ef53. All 219 enumerated branch refs were compared with main; branch-only work remains excluded. Five open/Draft PRs were reviewed; stale ledger/GIS PRs #704/#695/#698 were closed as superseded. Current mobile dependency audit artifact 15943504418 reports 26 HIGH vulnerabilities (0 CRITICAL). SBOM sub-gate passed on main run 47547486193, but the overall Vercel and OpsCore CI gates fail on attachment_legal_holds RLS coverage. Items 1, 7, 9, 11 and 12 remain PARTIAL; no production/buyer-host/legal-clearance claim is made."
 }
