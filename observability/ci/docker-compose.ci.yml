@@ -1,16 +1,27 @@
 # CI-only override for the observability stack.
-# - Grafana gets the image renderer so a dashboard can be rendered to PNG (item 189).
+# - Grafana renders through the official remote image-renderer service. The in-container
+#   plugin cannot start on the Grafana image (its Chromium lacks system libraries), so the
+#   dedicated renderer image is used instead (item 189).
 # - Alertmanager uses a pre-rendered config, removing the envsubst dependency (the
 #   deployment template is still validated by amtool in the observability gate).
 # - A disposable OpsCore runtime is the target of the load profile (items 186, 187).
 
 services:
+  renderer:
+    image: grafana/grafana-image-renderer:3.11.6
+    restart: unless-stopped
+    environment:
+      ENABLE_METRICS: "true"
+    ports:
+      - "8081:8081"
+
   grafana:
+    depends_on:
+      - renderer
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_INSTALL_PLUGINS: grafana-image-renderer
+      GF_RENDERING_SERVER_URL: http://renderer:8081/render
       GF_RENDERING_CALLBACK_URL: http://grafana:3000/
-      GF_LOG_FILTERS: "rendering:debug"
 
   alertmanager:
     entrypoint: ["/bin/alertmanager"]
