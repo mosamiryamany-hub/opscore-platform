@@ -8,13 +8,13 @@
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 22 |
+| CLOSED | 23 |
 | PARTIAL | 17 |
-| OPEN | 136 |
+| OPEN | 135 |
 | BLOCKED | 67 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 22/242
+**Closure progress (CLOSED only):** 23/242
 
 ## Why the project is NOT commercially closed
 
@@ -37,6 +37,7 @@
 - **#10** Regenerate inventories on final tip — the main Vercel run reproduced and byte-compared the SBOM and third-party inventory; exact blob binding and pre/post verification passed.
 - **#11** Update evidence matrix for current main — the Section 1 revalidation was completed earlier; this Section 2 revalidation is recorded separately against the exact current main tip.
 - **#12** Reconcile integration branches — all 70 unique changed paths exist on main; both divergent branches are retained unchanged with explicit no-rebase/no-merge disposition.
+- **#35** Admin route RBAC/audit — 43/43 inventoried admin routes deny member sessions with chained decisions; audit tamper detection 4/4 and owner-positive control pass on current-head CI run 47511751525.
 - **#20** Signed RLS negative matrix — live PostgreSQL 18.7 acceptance proves missing/raw-GUC identity rejection, expired and forged signatures, altered tenant/purpose, wrong backend PID/transaction/request IDs, and transaction replay denial; artifact 15925748355 records eight negative probes PASS and cleanup PASS.
 - **#33** OIDC scope and environment protection — allowlisted `id-token: write` jobs, 5/5 negative-control gate, and active `protect-main` ruleset with mandatory `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance` checks. Single-human limitation is disclosed; technical compensating controls are tracked under #34.
 
