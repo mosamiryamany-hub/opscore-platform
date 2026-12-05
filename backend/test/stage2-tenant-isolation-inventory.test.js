@@ -37,6 +37,23 @@ test('#19 inventory: every pool.query/connect call site is classified', () => {
     findings.push(rel);
   }
   assert.ok(findings.length > 0, 'expected to find pool usage');
+  const expectedCallsites = {
+    'adapters/postgres.js': { query: 1, connect: 1 },
+    'pg-oneshot.js': { query: 3, connect: 0 },
+    'pg-database.js': { query: 1, connect: 0 },
+    'postgres-runtime.js': { query: 0, connect: 1 },
+    'postgres-knowledge.js': { query: 1, connect: 0 }
+  };
+  const actualCallsites = {};
+  for (const rel of findings) {
+    const source = fs.readFileSync(path.join(SRC, rel), 'utf8');
+    actualCallsites[rel] = {
+      query: (source.match(/(?:this\\.)?pool\\.query\\s*\\(/g) || []).length,
+      connect: (source.match(/(?:this\\.)?pool\\.connect\\s*\\(/g) || []).length
+    };
+  }
+  assert.deepEqual(actualCallsites, expectedCallsites,
+    'POOL_QUERY_CONNECT_CALLSITE_ALLOWLIST_DRIFT');
   const pgDatabase = fs.readFileSync(path.join(SRC, 'pg-database.js'), 'utf8');
   assert.equal((pgDatabase.match(/this\.pool\.query\s*\(/g) || []).length, 1,
     'PG_DATABASE_NAKED_POOL_QUERY_MUST_BE_HEALTH_PING_ONLY');
