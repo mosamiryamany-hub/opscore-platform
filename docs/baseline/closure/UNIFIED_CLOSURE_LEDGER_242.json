@@ -3,9 +3,9 @@
   "generatedAt": "2026-12-05T07:54:29.000Z",
   "counts": {
     "CLOSED": 21,
-    "PARTIAL": 15,
+    "PARTIAL": 14,
     "OPEN": 139,
-    "BLOCKED": 67,
+    "BLOCKED": 68,
     "total": 242
   },
   "items": [
@@ -213,24 +213,24 @@
       "id": 26,
       "section": 2,
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
-      "status": "OPEN",
-      "evidence": "Migrations 078/079 define per-function EXECUTE allowlists, but complete effective EXECUTE/PUBLIC/CREATE/default/inherited privilege audit across all database roles is not complete.",
+      "status": "PARTIAL",
+      "evidence": "The claimed migration 081 and item-26 gate are absent from the exact PR tree; latest migration is 080_sync_events_technician_trail.sql. No replacement was fabricated. Effective EXECUTE/PUBLIC/CREATE/default/inherited privilege review remains incomplete; require the exact migration and catalog query/output before closure.",
       "evidenceNote": "Full database/schema/function ACL and role-inheritance proof required."
     },
     {
       "id": 27,
       "section": 2,
       "title": "SQLi/IDOR/mass-assignment/priv-esc review",
-      "status": "PARTIAL",
-      "evidence": "Existing red-team and route-level tests passed, but complete SQLi/IDOR/mass-assignment/privilege-escalation review with regression evidence for every finding was not established.",
+      "status": "OPEN",
+      "evidence": "No adversarial HTTP attack round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 was evidenced in this round. SQLi/IDOR/mass-assignment/privilege-escalation tests and per-finding regressions remain required.",
       "evidenceNote": "Current-main exhaustive adversarial application review remains outstanding."
     },
     {
       "id": 28,
       "section": 2,
       "title": "CSRF/XSS/session/cookie/CORS/auth review",
-      "status": "PARTIAL",
-      "evidence": "Existing cookie/session/auth contract checks pass; full live CSRF/XSS/CORS/session-expiry/revocation/authz adversarial suite was not established.",
+      "status": "OPEN",
+      "evidence": "No browser/session adversarial round on exact branch HEAD d88ffc0a88121a087e5c3a684d7e2f419904d423 was evidenced in this round. CSRF/XSS/CORS/cookie/session expiry/revocation/authz coverage remains required.",
       "evidenceNote": "Complete browser/HTTP security acceptance remains outstanding."
     },
     {
@@ -270,15 +270,15 @@
       "section": 2,
       "title": "GHA OIDC/permissions/env protection",
       "status": "CLOSED",
-      "evidence": "OIDC scope allowlist enforced by backend/test/vercel-deploy-oidc-scope.test.js (workflow-level permissions = contents: read only; id-token: write confined to deploy and release-sigstore-pr-acceptance, negative control included) plus live environment protection: production and production-backup both required_reviewers + branch_policy=main. See docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md and docs/baseline/closure/SECTION_2_STATUS_2026-12-05.md",
+      "evidence": "Exact-HEAD OIDC scope policy and enforced gate: docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md plus backend/test/vercel-deploy-oidc-scope.test.js (5/5 pass, including injected third-job negative control). vercel-deploy.yml grants workflow-level contents:read only; id-token:write is limited to deploy and release-sigstore-pr-acceptance. GitHub environment API confirmed production and production-backup each require reviewers and main-only branch policy. Disclosed residual: can_admins_bypass=true and prevent_self_review=false because only one human account exists; two-person enforcement remains blocked by item 34.",
       "evidenceNote": "Complete workflow and environment security audit required."
     },
     {
       "id": 34,
       "section": 2,
       "title": "Least-privilege cannot read secrets",
-      "status": "OPEN",
-      "evidence": "Vercel metadata was listed without decryption; this does not prove GitHub/Vercel principals cannot read secrets they do not need.",
+      "status": "BLOCKED",
+      "evidence": "A second least-privilege human Principal is unavailable. Closure requires owner action: invite a second GitHub member with Read/Triage on the repository and a second Vercel team member with Viewer role, then execute secret-read denial tests. Environment self-review protection cannot be truthfully enforced with a single human principal.",
       "evidenceNote": "External principal-level secret-read boundary tests remain required."
     },
     {
