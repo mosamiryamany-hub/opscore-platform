@@ -1,33 +1,33 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-05",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "4e5fdc6d667fa82041aceeda5dccdaf3541d4379",
+    "commit": "2b7a04c94311702e514a4c3ce9891a16d4f889ae",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "c0ccea89523f15123f168702b0070ec4af3fdd28",
-    "committedSbomBlobSha": "c0ccea89523f15123f168702b0070ec4af3fdd28",
-    "workingTreeBlobSha": "c0ccea89523f15123f168702b0070ec4af3fdd28",
+    "gitBlobSha": "3ac6342b499fb57b43f8422daafc411f1362d45e",
+    "committedSbomBlobSha": "3ac6342b499fb57b43f8422daafc411f1362d45e",
+    "workingTreeBlobSha": "3ac6342b499fb57b43f8422daafc411f1362d45e",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
-    "components": 518
+    "components": 534
   },
   "totals": {
-    "components": 518,
+    "components": 534,
     "distinctLicenseExpressions": 15,
     "licenseExpressionCounts": {
       "(BSD-3-Clause OR GPL-2.0)": 1,
       "(MIT OR Apache-2.0)": 1,
       "(MIT OR CC0-1.0)": 2,
-      "0BSD": 1,
+      "0BSD": 2,
       "Apache-2.0": 4,
       "BlueOak-1.0.0": 3,
-      "BSD-2-Clause": 3,
+      "BSD-2-Clause": 4,
       "BSD-3-Clause": 5,
       "CC-BY-4.0": 1,
-      "ISC": 25,
-      "MIT": 455,
+      "ISC": 28,
+      "MIT": 466,
       "MPL-2.0": 12,
       "NONE": 2,
       "Python-2.0": 1,
@@ -1511,6 +1511,58 @@
       "licenseExpression": "MIT"
     },
     {
+      "name": "@mapbox/jsonlint-lines-primitives",
+      "version": "2.0.3",
+      "purl": "pkg:npm/%40mapbox/jsonlint-lines-primitives@2.0.3",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@mapbox/unitbezier",
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40mapbox/unitbezier@1.0.0",
+      "licenses": [
+        {
+          "id": null,
+          "name": "BSD-2-Clause",
+          "url": null
+        }
+      ],
+      "licenseExpression": "BSD-2-Clause"
+    },
+    {
+      "name": "@maplibre/maplibre-gl-style-spec",
+      "version": "26.4.4",
+      "purl": "pkg:npm/%40maplibre/maplibre-gl-style-spec@26.4.4",
+      "licenses": [
+        {
+          "id": null,
+          "name": "ISC",
+          "url": null
+        }
+      ],
+      "licenseExpression": "ISC"
+    },
+    {
+      "name": "@maplibre/maplibre-react-native",
+      "version": "11.5.1",
+      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
       "name": "@noxcturnal/noxcturnal-darwin-arm64",
       "version": "0.2.2",
       "purl": "pkg:npm/%40noxcturnal/noxcturnal-darwin-arm64@0.2.2",
@@ -1797,6 +1849,84 @@
       "licenseExpression": "MIT"
     },
     {
+      "name": "@turf/distance",
+      "version": "7.5.1",
+      "purl": "pkg:npm/%40turf/distance@7.5.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@turf/helpers",
+      "version": "7.5.1",
+      "purl": "pkg:npm/%40turf/helpers@7.5.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@turf/invariant",
+      "version": "7.5.1",
+      "purl": "pkg:npm/%40turf/invariant@7.5.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@turf/length",
+      "version": "7.5.1",
+      "purl": "pkg:npm/%40turf/length@7.5.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@turf/meta",
+      "version": "7.5.1",
+      "purl": "pkg:npm/%40turf/meta@7.5.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@turf/nearest-point-on-line",
+      "version": "7.5.1",
+      "purl": "pkg:npm/%40turf/nearest-point-on-line@7.5.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
       "name": "@types/babel__core",
       "version": "7.20.5",
       "purl": "pkg:npm/%40types/babel__core@7.20.5",
@@ -1865,6 +1995,19 @@
       "name": "@types/emscripten",
       "version": "1.41.6",
       "purl": "pkg:npm/%40types/emscripten@1.41.6",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@types/geojson",
+      "version": "7946.0.16",
+      "purl": "pkg:npm/%40types/geojson@7946.0.16",
       "licenses": [
         {
           "id": null,
@@ -4020,6 +4163,19 @@
       "licenseExpression": "MIT"
     },
     {
+      "name": "json-stringify-pretty-compact",
+      "version": "4.0.0",
+      "purl": "pkg:npm/json-stringify-pretty-compact@4.0.0",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
       "name": "json5",
       "version": "2.2.3",
       "purl": "pkg:npm/json5@2.2.3",
@@ -4813,6 +4969,19 @@
       "licenseExpression": "BlueOak-1.0.0"
     },
     {
+      "name": "minimist",
+      "version": "1.2.8",
+      "purl": "pkg:npm/minimist@1.2.8",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
       "name": "ms",
       "version": "2.0.0",
       "purl": "pkg:npm/ms@2.0.0",
@@ -5501,6 +5670,19 @@
         }
       ],
       "licenseExpression": "MIT"
+    },
+    {
+      "name": "quickselect",
+      "version": "3.0.0",
+      "purl": "pkg:npm/quickselect@3.0.0",
+      "licenses": [
+        {
+          "id": null,
+          "name": "ISC",
+          "url": null
+        }
+      ],
+      "licenseExpression": "ISC"
     },
     {
       "name": "range-parser",
@@ -6296,6 +6478,19 @@
       "licenseExpression": "MIT"
     },
     {
+      "name": "tinyqueue",
+      "version": "3.0.0",
+      "purl": "pkg:npm/tinyqueue@3.0.0",
+      "licenses": [
+        {
+          "id": null,
+          "name": "ISC",
+          "url": null
+        }
+      ],
+      "licenseExpression": "ISC"
+    },
+    {
       "name": "to-regex-range",
       "version": "5.0.1",
       "purl": "pkg:npm/to-regex-range@5.0.1",
@@ -6346,6 +6541,19 @@
         }
       ],
       "licenseExpression": "MIT"
+    },
+    {
+      "name": "tslib",
+      "version": "2.9.1",
+      "purl": "pkg:npm/tslib@2.9.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "0BSD",
+          "url": null
+        }
+      ],
+      "licenseExpression": "0BSD"
     },
     {
       "name": "type-fest",
