@@ -193,12 +193,12 @@ jobs:
       - name: Prove upgrade from the prior migration tip on a dedicated disposable database
         working-directory: backend
         env:
-          OPSC_MIGRATION_DATABASE_URL: postgresql://neondb_owner:${{ env.OPSC_CI_MIGRATION_OWNER_PASSWORD }}@127.0.0.1:5432/opscore_upgrade_acceptance
           OPSC_MIGRATION_TARGET_CLASS: test
           OPSC_MIGRATION_EXPECTED_DATABASE: opscore_upgrade_acceptance
           OPSC_MIGRATION_CONFIRM_DATABASE: opscore_upgrade_acceptance
           OPSC_PG_SSL_MODE: disable
-        run: node scripts/postgres-upgrade-path-acceptance.js
+        run: |
+          OPSC_MIGRATION_DATABASE_URL="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/opscore_upgrade_acceptance" node scripts/postgres-upgrade-path-acceptance.js
       - name: Install Chromium for authenticated Dispatcher Map acceptance
         working-directory: backend
         run: |
