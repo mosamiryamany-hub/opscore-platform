@@ -55,6 +55,16 @@ test('pool reuse: Tenant B never observes Tenant A GUC after release', async (t)
     );
     assert.equal(a1.rows[0].tenant_id, 'tenant-aaa');
     assert.equal(a1.rows[0].user_id, 'user-a');
+    const signed = await clientA.query(
+      "SELECT current_setting('app.signed_context_payload', true) AS payload"
+    );
+    const claims = JSON.parse(signed.rows[0].payload);
+    assert.equal(claims.binding_scope, 'transaction',
+      'tenant assertions must be transaction-bound, never backend-session-bound');
+    assert.match(String(claims.transaction_id || ''), /^[0-9]{1,20}$/,
+      'tenant assertion must carry the active PostgreSQL transaction ID');
+    assert.ok(Number.isSafeInteger(Number(claims.backend_pid)) && Number(claims.backend_pid) > 0,
+      'tenant assertion must bind to the actual PostgreSQL backend PID');
     await releaseTenantClient(clientA);
 
     // max:1 forces the same backend connection to be reused for B.
