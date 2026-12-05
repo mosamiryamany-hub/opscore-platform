@@ -44,7 +44,12 @@ BEGIN
   JOIN pg_roles r ON r.oid = p.proowner
   WHERE n.nspname IN ('public', 'opscore_security')
     AND r.rolname = 'neondb_owner'
-    AND has_function_privilege('public', p.oid, 'EXECUTE');
+    AND EXISTS (
+      SELECT 1
+      FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+      WHERE acl.grantee = 0
+        AND acl.privilege_type = 'EXECUTE'
+    );
   IF remaining <> 0 THEN
     RAISE EXCEPTION 'MIGRATION_081_PUBLIC_EXECUTE_REMAINS:%', remaining;
   END IF;
