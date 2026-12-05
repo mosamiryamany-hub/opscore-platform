@@ -221,6 +221,8 @@ function sendCommand(type, sql, params, requestId, options = {}) {
     requestId: requestId || fallbackRequestId,
     tenantId: options.tenantId,
     userId: options.userId,
+    sessionId: options.sessionId,
+    apiKeyId: options.apiKeyId,
     accessMode: options.accessMode,
     signedContextPayload: options.signedContextPayload,
     signedContextSignature: options.signedContextSignature
@@ -273,6 +275,7 @@ function runWithRequest(fn, req, res, options = {}) {
     const result = requestStorage.run({
       requestId,
       verifiedPrincipal: null,
+      rlsContext: null,
       lastVerifiedTransactionId: null,
       transactionOpen: false,
       signedTransactionCount: 0,
@@ -428,12 +431,53 @@ function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG
     });
   }
 
+  function bindSignedRlsContext(context, requestId, state, allowAlreadyBound) {
+    if (!context || !context.rlsContext) {
+      throw makeError('TENANT_CONTEXT_RLS_CONTEXT_REQUIRED');
+    }
+    const identityResponse = sendCommand('transactionIdentity', '', [], requestId, { state });
+    const identity = identityResponse.row || {};
+    const transactionId = String(identity.transactionId || '');
+    const backendPid = Number(identity.backendPid);
+    if (!Number.isSafeInteger(backendPid) || backendPid < 1 || !/^[0-9]{1,20}$/.test(transactionId)) {
+      throw makeError('TENANT_CONTEXT_TRANSACTION_IDENTITY_INVALID');
+    }
+    if (context.lastVerifiedTransactionId === transactionId) {
+      if (allowAlreadyBound) return Object.freeze({ backendPid, transactionId, alreadyBound: true });
+      throw makeError('TENANT_CONTEXT_ALREADY_BOUND_FOR_TRANSACTION');
+    }
+    const rls = context.rlsContext;
+    const assertion = createSignedRlsSessionContext({
+      tenantId: rls.tenantId,
+      userId: rls.userId,
+      sessionId: rls.sessionId,
+      apiKeyId: rls.apiKeyId,
+      accessMode: rls.accessMode,
+      backendPid,
+      transactionId,
+      requestId
+    });
+    sendCommand('bindSignedSessionContext', '', [], requestId, {
+      state,
+      tenantId: rls.tenantId,
+      userId: rls.userId,
+      sessionId: rls.sessionId,
+      apiKeyId: rls.apiKeyId,
+      accessMode: rls.accessMode,
+      signedContextPayload: assertion.payload,
+      signedContextSignature: assertion.signature
+    });
+    context.lastVerifiedTransactionId = transactionId;
+    context.signedTransactionCount = Number(context.signedTransactionCount || 0) + 1;
+    return Object.freeze({ backendPid, transactionId, expiresAt: assertion.expiresAt, alreadyBound: false });
+  }
+
   function sendWithVerifiedContext(type, sql, params, options = {}, customExecutor = null) {
     const requestId = currentRequestId();
     const state = options.state || getTransport(connectionString, poolMax);
     const execute = customExecutor || (() => sendCommand(type, sql, params, requestId, { ...options, state }));
     const context = requestStorage.getStore();
-    if (!context || !context.verifiedPrincipal || type === 'ping') return execute();
+    if (!context || (!context.verifiedPrincipal && !context.rlsContext) || type === 'ping') return execute();
 
     const control = classifyTransactionCommand(sql);
     if (control.begin) {
@@ -458,7 +502,8 @@ function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG
     }
 
     if (context.transactionOpen === true) {
-      bindVerifiedTenantContext(context, requestId, state, true);
+      if (context.verifiedPrincipal) bindVerifiedTenantContext(context, requestId, state, true);
+      else bindSignedRlsContext(context, requestId, state, true);
       context.signedStatementCount = Number(context.signedStatementCount || 0) + 1;
       return execute();
     }
@@ -469,7 +514,8 @@ function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG
     sendCommand('exec', 'BEGIN', [], requestId, { state });
     context.transactionOpen = true;
     try {
-      bindVerifiedTenantContext(context, requestId, state, true);
+      if (context.verifiedPrincipal) bindVerifiedTenantContext(context, requestId, state, true);
+      else bindSignedRlsContext(context, requestId, state, true);
       const response = execute();
       sendCommand('exec', 'COMMIT', [], requestId, { state });
       context.transactionOpen = false;
@@ -548,31 +594,35 @@ function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG
         userId: principal.userId, sessionId: principal.sessionId, accessMode: 'field' });
     }
 
-    const requestId = currentRequestId();
-    const state = getTransport(connectionString, poolMax);
-    const identityResponse = exchange(state, { type: 'sessionIdentity', requestId });
-    if (!identityResponse || identityResponse.ok !== true || !identityResponse.row) {
-      throw makeError(identityResponse && identityResponse.code || 'TENANT_CONTEXT_SESSION_IDENTITY_FAILED');
+    if (!context) {
+      throw makeError('TENANT_CONTEXT_REQUEST_REQUIRED',
+        'Signed RLS context must be attached inside an explicit request scope');
     }
-    const assertion = createSignedRlsSessionContext({
-      tenantId, userId, sessionId, apiKeyId, accessMode: requestedMode,
-      backendPid: identityResponse.row.backendPid,
-      transactionId: identityResponse.row.transactionId,
-      requestId
+    const next = Object.freeze({
+      tenantId: String(tenantId || ''),
+      userId: String(userId || ''),
+      sessionId: String(sessionId || ''),
+      apiKeyId: String(apiKeyId || ''),
+      accessMode: requestedMode
     });
-    const response = exchange(state, {
-      type: 'bindSignedSessionContext',
-      requestId,
-      signedContextPayload: assertion.payload,
-      signedContextSignature: assertion.signature
-    });
-    if (!response || response.ok !== true) {
-      throw makeError(response && response.code || 'SIGNED_SESSION_CONTEXT_BIND_FAILED');
+    const prior = context.rlsContext;
+    if (prior) {
+      const same = prior.tenantId === next.tenantId && prior.userId === next.userId
+        && prior.sessionId === next.sessionId && prior.apiKeyId === next.apiKeyId
+        && prior.accessMode === next.accessMode;
+      const permittedAuthToField = prior.accessMode === 'auth' && next.accessMode === 'field'
+        && hasFieldPrincipal;
+      if (!same && !permittedAuthToField) {
+        throw makeError('TENANT_CONTEXT_PRINCIPAL_IMMUTABLE',
+          'A request cannot change its signed RLS principal after binding');
+      }
+      if (!same) context.lastVerifiedTransactionId = null;
     }
+    context.rlsContext = next;
     return Object.freeze({
-      ok: true, signedContext: true, tenantId: tenantId || null, userId: userId || null,
-      sessionId: sessionId || null, accessMode: requestedMode,
-      purpose: assertion.purpose, expiresAt: assertion.expiresAt
+      ok: true, signedContext: true, tenantId: next.tenantId || null, userId: next.userId || null,
+      sessionId: next.sessionId || null, accessMode: requestedMode,
+      bindingScope: 'transaction'
     });
   }
 
@@ -580,7 +630,9 @@ function openPgDatabaseSync(connectionString, { max = Number(process.env.OPSC_PG
     const context = requestStorage.getStore();
     const requestId = currentRequestId();
     const state = getTransport(connectionString, poolMax);
-    return bindVerifiedTenantContext(context, requestId, state, false);
+    if (context && context.verifiedPrincipal) return bindVerifiedTenantContext(context, requestId, state, false);
+    if (context && context.rlsContext) return bindSignedRlsContext(context, requestId, state, false);
+    throw makeError('TENANT_CONTEXT_PRINCIPAL_REQUIRED');
   }
 
 
