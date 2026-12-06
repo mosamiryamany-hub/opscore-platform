@@ -34,8 +34,8 @@ test('signed RLS helper binds only transaction-local context and confirms the sa
   const client = {
     async query(sql, params = []) {
       calls.push({ sql, params });
-      if (sql.includes('pg_stat_activity') || sql.includes('xact_start')) {
-        return { rows: [{ in_txn: true, backend_pid: 4242 }] };
+      if (sql.includes('SAVEPOINT') || sql.includes('RELEASE SAVEPOINT')) {
+        return { rows: [] };
       }
       if (sql.includes('pg_current_xact_id()::text AS transaction_id')) {
         return { rows: [{ backend_pid: 4242, transaction_id: '7001', signed_payload: payload }] };
@@ -65,8 +65,10 @@ test('signed RLS helper binds only transaction-local context and confirms the sa
 test('signed RLS helper rejects an implicit per-statement transaction', async () => {
   const client = {
     async query(sql, params = []) {
-      if (sql.includes('pg_stat_activity') || sql.includes('xact_start')) {
-        return { rows: [{ in_txn: false, backend_pid: 4242 }] };
+      if (sql.includes('SAVEPOINT')) {
+        const err = new Error('no transaction in progress');
+        err.code = '25P01';
+        throw err;
       }
       return { rows: [] };
     }
