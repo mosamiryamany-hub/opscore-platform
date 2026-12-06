@@ -1049,6 +1049,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // deterministic IDs avoid RETURNING and preserve that privilege boundary.
       created.spatialFeatureIds.push(...capFeatureIds);
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
       assert.equal(capFixtures.rowCount, 1005);
       const cappedViewport = await request(
         '/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=1000',
