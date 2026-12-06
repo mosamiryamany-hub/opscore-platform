@@ -62,7 +62,7 @@ echo "[wal-pitr] create pre-backup marker and take physical base backup"
 psql_primary -c "CREATE TABLE public.wal_pitr_probe (id integer PRIMARY KEY, marker text NOT NULL); INSERT INTO public.wal_pitr_probe VALUES (1, 'before-base-backup');" >/dev/null
 
 docker exec -e "PGPASSWORD=$PASSWORD" "$PRIMARY" \
-  pg_basebackup -h 127.0.0.1 -U postgres -D /backup/base -Fp -Xs -P
+  pg_basebackup -h 127.0.0.1 -U postgres -D /backup -Fp -Xs -P
 
 test -s "$TMP/base/PG_VERSION" || { echo "WAL_PITR_BASE_BACKUP_MISSING" >&2; exit 1; }
 PRIMARY_VERSION="$(psql_primary -Atqc "SELECT current_setting('server_version')")"
