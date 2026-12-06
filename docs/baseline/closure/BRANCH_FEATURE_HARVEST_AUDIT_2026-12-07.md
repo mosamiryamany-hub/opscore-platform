@@ -12,7 +12,7 @@ Review branch: `recovery/section2-tests-and-branch-matrix-20261206`
 - `OPSCORE_22_BRANCH_INVENTORY_20261206.json` repaired to 196 rows; removed the accidental `main` row and restored:
   - `audit/opscore-22-baseline-reconciliation-20261206` at `8fea7cbc794776151f04d378c16f882a27dcdec7`
   - `ops/ledger-rebind-351f64ae-20261206` at `f38b1df47ec95ec96157667983b6c0fdd5a5a88a`
-- Stored snapshot reports 193 unique heads and 3 duplicate-head groups. These are snapshot-derived, not a fresh live re-count.
+- Fresh live re-count from the 196 GitHub feature-branch refs: 193 unique heads and 3 duplicate-head groups; one branch head changed since the prior inventory snapshot.
 - Inventory reconciliation is complete; content review of all 196 branches is not.
 
 ## Exact-path review results
@@ -43,13 +43,13 @@ Review branch: `recovery/section2-tests-and-branch-matrix-20261206`
 
 ### Security / Section 2
 - `security/section-2-closure-2026-12-05` diverges substantially from main (118 ahead / 161 behind; 34 changed files in compare output).
-- Candidate adds unique secret-canary, known-secret-redactor and admin-route RBAC/no-naked-pool tests, but also modifies many shared runtime/workflow files and proposes migration 081, which collides with main's existing migration 081. No wholesale import or migration import approved.
+- Candidate adds unique secret-canary, known-secret-redactor and admin-route RBAC/no-naked-pool tests, but also modifies many shared runtime/workflow files and proposes migration 081. Direct checks show 081 is absent from main; main contains migrations 082 and 084 instead. Do not import 081 until migration ordering and privilege equivalence against 082/084 are proven. No wholesale import or migration import approved.
 - Item 21/22/26 remain PARTIAL/PARTIAL/OPEN in the ledger. The 10/10 PostgreSQL 18 evidence remains bound to SHA `889a0ef8ddec0b212ca0261f3be9447e28b68c72`.
 
 ## Platform evidence on PR #758
 
 - PR #758 is still Draft and not merged.
-- Neon acceptance branch `br-muddy-pine-bbrexgxx` was checked: project `sweet-union-58466913`, parent `br-weathered-tree-bbha3dx4`, non-primary, non-default, unprotected, ready.
+- Dedicated Neon acceptance branch `br-broad-cell-bbvg9x3j` was checked: project `sweet-union-58466913`, parent `br-weathered-tree-bbha3dx4`, non-primary, non-default, unprotected, ready. Its actual read-write endpoint is `ep-icy-bird-bbhb40xz.c-15.us-east-1.aws.neon.tech`; the old Vercel Development connection URIs still point to the older branch `br-muddy-pine-bbrexgxx` / endpoint `ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech`.
 - The two workflow allowlists were amended to include this review branch so that the isolated Neon preview job can run. This only permits the acceptance workflow; it is not evidence that the run passed.
 - Vercel API returned zero deployments for the reviewed SHA at the time of the check.
 - No Production deployment, main write, branch deletion, or ledger item status promotion occurred.
@@ -66,7 +66,7 @@ This is pointer reconciliation only, not a fresh item-by-item audit or commercia
 
 ## Remaining scope
 
-- Review all remaining branch families and all 196 branch diffs; 15 targeted branch comparisons have been performed in this pass.
+- 196 GitHub merge-base compare API calls are complete for discovery; this is not a direct full-tree diff. 18 exact file/blob pairs have been checked across GIS, CRM, Webhooks, Backup, Mobile and Branding. Semantic review of all 196 branches remains incomplete.
 - Review offhost S3 source delta and execute external provider object-lock/readback/restore drill.
 - Review Contact Center room HTML/CSS and Webhook worker/replay deltas.
 - Selectively port safe Section 2 candidates only after dependency review and isolated tests; do not import migration 081.
@@ -77,14 +77,14 @@ This is pointer reconciliation only, not a fresh item-by-item audit or commercia
 
 - Created a dedicated Neon acceptance branch `pr758-b3f4dbd-20261207` (`br-broad-cell-bbvg9x3j`) in project `sweet-union-58466913`, parented to `br-weathered-tree-bbha3dx4`. The branch is ready, non-primary, non-default and unprotected.
 - PR workflow run `47712901235` completed successfully, but its migration-apply, migration-hash, and HTTP acceptance steps were **skipped** because the reusable workflow gates those mutating steps to `workflow_dispatch`. The success is not a Neon migration/HTTP PASS.
-- The workflow-edit attempt to change those gates was blocked by safety checks; no alternate route was used to bypass that protection. The Neon branch remains an unused, isolated acceptance branch pending a safe, explicitly dispatched run bound to the PR SHA.
-- Vercel project `opscore-platform` exists as `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`, but Vercel reports no Git-linked project for this repository and no Preview deployment for the reviewed SHA. The project’s latest Production deployment is not evidence for the PR SHA and was not changed.
+- The prior PR run `47713583340` failed because the migration runner statically pinned the old Neon branch ID. The review branch now removes that static pin, verifies the endpoint against the Neon API, resolves the selected branch's actual read-write endpoint, and rebinds the three Vercel Development connection URIs in-memory to that branch endpoint. No Vercel secret was changed. The later run `47715756176` was cancelled before any job started; migration application and HTTP acceptance remain unproven.
+- Vercel project `opscore-platform` exists as `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`; the team has no Git-linked projects, and no project settings were changed. A direct GitHub-source deployment was created for PR head `1706cb6752ff3d936745845777a35952274e0210`: `dpl_6oBpeMVma81EyCzL8JSFxRUf96XD`, URL `opscore-platform-n9cd50z0m-fiber-nexus.vercel.app`, state `READY`. Build logs confirm the exact branch and SHA were cloned and the build/deployment completed. No Production deployment was created.
 - GitHub checks on the current PR head remain in progress at the time of this update.
 
 
 ### Branch-head freshness limitation
 
-The 196 branch **names** now match the live branch API, but only the two previously missing refs had their current head SHAs resolved during this repair. The other 194 `head_sha` values remain from the 2026-12-06 inventory snapshot. Therefore the 193 unique-head count and 3 duplicate groups are snapshot-derived, and a complete live SHA refresh for all 196 branches remains open. The inventory file explicitly records this limitation.
+The 196 branch names and current `head_sha` values were all refreshed directly from the live GitHub branches API. Exactly one head changed versus the previous snapshot. The live recount is 193 unique heads and 3 duplicate-head groups. Branch-head freshness is complete; direct full-tree comparison and semantic review of all branch content remain open.
 
 The JSON ledger is authoritative; the generated Markdown mirror still shows its older pointer and must be regenerated by the repository's ledger generator before it can be treated as synchronized.
 
@@ -96,6 +96,16 @@ Compared five mobile/Android candidate branches with main. Main contains the nat
 
 ## Final current-head check snapshot
 
-Current PR #758 head before this final audit-note commit: `1528ec494f883c25079a02195acbbcd8c2da0150` (Draft, base `db9733f2920045c506aede7aba14f0965c46ebba`). GitHub runs were queued/pending: `47713491774`, `47713491768`, `47713491816`, `47713491961`, `47713491847`. The Neon reusable workflow run `47713491875` was cancelled before a job started. The earlier successful Neon run `47712901235` validated the shared branch `br-muddy-pine-bbrexgxx` and returned `DRY_RUN_PASS`, but migration application and HTTP acceptance were skipped. A dedicated Neon branch `br-broad-cell-bbvg9x3j` was created and the caller input was bound to it; no completed workflow run has yet proven migrations/HTTP acceptance on that branch. Vercel still has no linked Git repository or Preview deployment for this SHA.
+Current PR #758 head at this audit-note update: `1706cb6752ff3d936745845777a35952274e0210` (Draft, base `db9733f2920045c506aede7aba14f0965c46ebba`). The GitHub `apply-preview-migrations` run `47715756176` was cancelled before a job started; OpsCore CI and other checks were still in progress/queued at the last poll. The previous Neon run `47713583340` failed on the static branch-ID mismatch; no migration apply or HTTP acceptance passed. The branch now uses API-bound endpoint identity and dynamic endpoint resolution, but requires a fresh run. Vercel Preview `dpl_6oBpeMVma81EyCzL8JSFxRUf96XD` is READY for this exact SHA; this does not establish database or HTTP acceptance.
 
 The latest ledger JSON pointer is updated on this review branch; its generated Markdown mirror remains stale and should be regenerated with the repository's official generator. No item status was promoted.
+
+## Exact live branch and blob reconciliation — 2026-12-07
+
+- Refreshed all 196 feature branch SHAs from GitHub; 1 head changed, 193 unique heads and 3 duplicate-head groups were re-counted live.
+- Completed 196 GitHub merge-base comparison API calls. Important limitation: base...head is merge-base discovery metadata, not a direct complete tree comparison. It is not reported as 196 full semantic file reviews.
+- Completed 18 exact blob/path checks. GIS: migration 074 identical, map JS/browser acceptance/075 differ. CRM: supervisor branch contains legacy 073 while main contains 076; 073 must not replace 076; room HTML/CSS differ, room JS identical. Webhooks: migration 077, worker test and idempotency helper identical; worker and DLQ replay differ. Backup S3 script differs. Mobile App and package manifest differ. Branding config differs and candidate-only browser branding script requires route/cache review. Migration 084 from fix/734 is byte-identical to main.
+- Main does not contain migration 081; it contains 082 and 084. Do not import 081 until the sequence and semantic equivalence are proven.
+- Item states remain 21 PARTIAL, 22 PARTIAL, 26 OPEN, 33 OPEN; ledger totals remain 77/26/64/75.
+- The review branch changed the Neon identity check from a static branch ID to Neon API verification and dynamic endpoint binding. The new branch endpoint and source URI mapping are documented in the JSON matrix.
+- Vercel Preview for SHA 1706cb6 is READY. The next PR head after this audit update will require its own Preview deployment if any further commit is made.
