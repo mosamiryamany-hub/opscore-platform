@@ -14,21 +14,10 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO opscore_runtime;
 
 -- Future application tables created by the migration owner retain the same
 -- baseline permissions. New non-tenant tables must still add their own policy.
--- Default privileges for objects created by the migration apply role (not Neon-only neondb_owner).
-DO $defpriv$
-DECLARE
-  apply_role text := session_user;
-BEGIN
-  EXECUTE format(
-    'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO opscore_runtime',
-    apply_role
-  );
-  EXECUTE format(
-    'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO opscore_runtime',
-    apply_role
-  );
-END
-$defpriv$;
+ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO opscore_runtime;
+ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO opscore_runtime;
 
 -- The migration ledger stays owner-only; the runtime uses the narrow
 -- SECURITY DEFINER attestation function established by migration 057.
