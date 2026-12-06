@@ -69,6 +69,7 @@ function createSignedRlsSessionContext({
   userId = '',
   sessionId = '',
   apiKeyId = '',
+  apiKeyRef = '',
   accessMode = 'field',
   backendPid,
   transactionId = null,
@@ -83,7 +84,7 @@ function createSignedRlsSessionContext({
   const tenant = optionalText(tenantId, 'TENANT_CONTEXT_TENANT_INVALID');
   const user = optionalText(userId, 'TENANT_CONTEXT_USER_INVALID');
   const session = optionalText(sessionId, 'TENANT_CONTEXT_SESSION_INVALID');
-  const apiKey = optionalText(apiKeyId, 'TENANT_CONTEXT_API_KEY_INVALID');
+  const apiKey = optionalText(apiKeyRef || apiKeyId, 'TENANT_CONTEXT_API_KEY_INVALID');
   const request = requiredText(requestId, 'TENANT_CONTEXT_REQUEST_ID_REQUIRED');
 
   if (mode === 'field' && (!tenant || !user || (!session && !apiKey) || (session && apiKey))) {
@@ -97,10 +98,9 @@ function createSignedRlsSessionContext({
   if (!Number.isSafeInteger(pid) || pid < 1 || pid > 2147483647) {
     throw fail('TENANT_CONTEXT_BACKEND_ID_INVALID');
   }
-  const xid = transactionId == null || transactionId === '' ? null : String(transactionId).trim();
-  if (xid !== null && !/^[0-9]{1,20}$/.test(xid)) {
-    throw fail('TENANT_CONTEXT_TRANSACTION_ID_INVALID');
-  }
+  const xid = String(transactionId == null ? '' : transactionId).trim();
+  if (!xid) throw fail('TENANT_CONTEXT_TRANSACTION_REQUIRED');
+  if (!/^[0-9]{1,20}$/.test(xid)) throw fail('TENANT_CONTEXT_TRANSACTION_ID_INVALID');
   const { key, keyId } = loadSigningKey(env);
   const issuedAt = Math.floor(Number(nowMs) / 1000);
   if (!Number.isSafeInteger(issuedAt) || issuedAt < 1) throw fail('TENANT_CONTEXT_CLOCK_INVALID');
@@ -117,7 +117,7 @@ function createSignedRlsSessionContext({
     tenant_id: tenant,
     session_id: session,
     request_id: request,
-    binding_scope: xid === null ? 'backend_session' : 'transaction',
+    binding_scope: 'transaction',
     transaction_id: xid,
     iat: issuedAt,
     nbf: issuedAt,
@@ -140,28 +140,53 @@ async function bindSignedRlsSessionContext(client, {
   userId = '',
   sessionId = '',
   apiKeyId = '',
+  apiKeyRef = '',
   accessMode = 'field',
   requestId = crypto.randomUUID(),
   env = process.env
 } = {}) {
   if (!client || typeof client.query !== 'function') throw fail('TENANT_CONTEXT_CLIENT_REQUIRED');
-  const identity = await client.query('SELECT pg_backend_pid() AS backend_pid');
+  // SET LOCAL only persists inside an explicit transaction. SAVEPOINT fails outside
+  // a transaction block and needs no special privileges (unlike pg_stat_activity
+  // after SET ROLE). Then force xid assignment with pg_current_xact_id().
+  try {
+    await client.query('SAVEPOINT opsc_signed_rls_txn_gate');
+    await client.query('RELEASE SAVEPOINT opsc_signed_rls_txn_gate');
+  } catch {
+    throw fail('TENANT_CONTEXT_TRANSACTION_REQUIRED');
+  }
+  const identity = await client.query(
+    'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id'
+  );
+  const backendPid = Number(identity.rows[0] && identity.rows[0].backend_pid);
+  const transactionId = String(identity.rows[0] && identity.rows[0].transaction_id || '');
+  if (!Number.isSafeInteger(backendPid) || backendPid < 1 || !/^[0-9]{1,20}$/.test(transactionId)) {
+    throw fail('TENANT_CONTEXT_TRANSACTION_ID_INVALID');
+  }
   const assertion = createSignedRlsSessionContext({
-    tenantId, userId, sessionId, apiKeyId, accessMode,
-    backendPid: Number(identity.rows[0] && identity.rows[0].backend_pid),
-    transactionId: null, requestId, env
+    tenantId, userId, sessionId, apiKeyId, apiKeyRef, accessMode,
+    backendPid, transactionId, requestId, env
   });
   await client.query(
-    "SELECT set_config('app.signed_context_payload',$1,false), set_config('app.signed_context_signature',$2,false), set_config('app.signed_context_request_id',$3,false), set_config('app.tenant_id',$4,false), set_config('app.user_id',$5,false), set_config('app.access_mode',$6,false)",
+    "SELECT set_config('app.signed_context_payload',$1,true), set_config('app.signed_context_signature',$2,true), set_config('app.signed_context_request_id',$3,true), set_config('app.tenant_id',$4,true), set_config('app.user_id',$5,true), set_config('app.access_mode',$6,true)",
     [assertion.payload, assertion.signature, requestId, String(tenantId || ''), String(userId || ''), accessMode]
   );
+  const confirmation = await client.query(
+    "SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id, current_setting('app.signed_context_payload', true) AS signed_payload"
+  );
+  const confirmed = confirmation.rows && confirmation.rows[0] || {};
+  if (Number(confirmed.backend_pid) !== backendPid
+      || String(confirmed.transaction_id || '') !== transactionId
+      || String(confirmed.signed_payload || '') !== assertion.payload) {
+    throw fail('TENANT_CONTEXT_TRANSACTION_BIND_MISMATCH');
+  }
   return assertion;
 }
 
 async function clearSignedRlsSessionContext(client) {
   if (!client || typeof client.query !== 'function') throw fail('TENANT_CONTEXT_CLIENT_REQUIRED');
   await client.query(
-    "SELECT set_config('app.signed_context_payload','',false), set_config('app.signed_context_signature','',false), set_config('app.signed_context_request_id','',false), set_config('app.tenant_id','',false), set_config('app.user_id','',false), set_config('app.access_mode','',false), set_config('app.current_tenant_id','',false), set_config('app.organization_id','',false)"
+    "SELECT set_config('app.signed_context_payload','',true), set_config('app.signed_context_signature','',true), set_config('app.signed_context_request_id','',true), set_config('app.tenant_id','',true), set_config('app.user_id','',true), set_config('app.access_mode','',true), set_config('app.current_tenant_id','',true), set_config('app.organization_id','',true)"
   );
 }
 

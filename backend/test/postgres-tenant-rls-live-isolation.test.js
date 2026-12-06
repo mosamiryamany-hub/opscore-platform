@@ -137,6 +137,10 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     const client = await pool.connect();
     let operationError = null;
     try {
+      // Migration 084 makes the signed RLS context transaction-only: the assertion
+      // is bound to the exact backend PID and transaction id, so the bind, the work
+      // it authorises and the commit all share one explicit transaction.
+      await client.query('BEGIN');
       await bindSignedRlsSessionContext(client, {
         tenantId,
         userId,
@@ -147,9 +151,12 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       );
       assert.equal(context.rows[0].tenant_id, tenantId, 'signed tenant accessor must resolve the requested tenant');
       assert.equal(context.rows[0].access_mode, 'system', 'test must use the verified signed system-purpose context');
-      return await fn(client);
+      const result = await fn(client);
+      await client.query('COMMIT');
+      return result;
     } catch (error) {
       operationError = error;
+      try { await client.query('ROLLBACK'); } catch (_) { /* release destroys on cleanup failure */ }
       throw error;
     } finally {
       try {
@@ -223,6 +230,9 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       );
       assert.equal(update.rowCount, 0, 'Tenant B must not update Tenant A legal holds');
 
+      // A rejected write aborts the enclosing transaction, so the negative probe
+      // runs inside a savepoint and the block continues from that savepoint.
+      await client.query('SAVEPOINT cross_tenant_hold_probe');
       await assert.rejects(
         () => client.query(
           'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
@@ -231,6 +241,7 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
         /row-level security|policy|violates/i,
         'Tenant B must not create a legal hold owned by Tenant A'
       );
+      await client.query('ROLLBACK TO SAVEPOINT cross_tenant_hold_probe');
 
       await client.query(
         'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
