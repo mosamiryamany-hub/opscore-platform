@@ -1090,6 +1090,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         // connection for every chunk; never extend the production assertion TTL.
         for (let chunkOffset = 0; chunkOffset < stage.add; chunkOffset += scaleChunkSize) {
           const chunkRows = Math.min(scaleChunkSize, stage.add - chunkOffset);
+          await fixture.query('BEGIN');
           await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
           try {
             const inserted = await fixture.query(
@@ -1115,7 +1116,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             assert.equal(inserted.rowCount, chunkRows, 'each signed-context GIS insert chunk must be complete');
             insertedThisStage += inserted.rowCount;
           } finally {
-            await clearSignedRlsSessionContext(fixture);
+            await clearSignedRlsSessionContext(fixture).catch(() => {});
+            try { await fixture.query('COMMIT'); } catch (_) { try { await fixture.query('ROLLBACK'); } catch (__) {} }
           }
         }
         assert.equal(insertedThisStage, stage.add);
@@ -1151,6 +1153,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         }
         latenciesMs.sort((a, b) => a - b);
         const percentile = p => latenciesMs[Math.ceil(p * latenciesMs.length) - 1];
+        await fixture.query('BEGIN');
         await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'backoffice' });
         let explain;
         try {
@@ -1516,6 +1519,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         assert.equal(table.restrictive_count, 1);
       }
 
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
       });
@@ -1523,6 +1527,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         'INSERT INTO decision_replays (id,organization_id,decision_type,input_json,rules_json,outcome_json,decision_sha256,created_by,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
         [autopilotDecisionId, orgAId, 'acceptance_decision', '{}', '[]', JSON.stringify({ approved: true, result: 'success' }), 'a'.repeat(64), ownerAId, new Date().toISOString()]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       x = await request('/api/v1/autopilot/incidents/replay', {
         method: 'POST',
@@ -1563,10 +1569,10 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(x.data.items.length, 0);
 
       // A tenant-B child cannot point at tenant-A's decision, even though the ID is known.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgBId, userId: userBId, sessionId: ownerBSessionId, accessMode: 'field'
       });
-      await fixture.query('BEGIN');
       let crossTenantMemoryError = null;
       try {
         await fixture.query(
@@ -1641,6 +1647,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // calling Pool.query twice can select different connections and produce false results under RLS.
       const countClient = await control.connect();
       try {
+        await countClient.query('BEGIN');
         await bindSignedRlsSessionContext(countClient, {
           tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
         });
@@ -1658,6 +1665,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         // Re-bind the verified field session before the post-verify count. Neon transaction poolers
         // and concurrent session noise must not make RLS hide live tenant rows and
         // produce a false "verify mutated data" failure.
+        await countClient.query('BEGIN');
         await bindSignedRlsSessionContext(countClient, {
           tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
         });
@@ -1767,7 +1775,10 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
     try {
       cleanupClient = await (cleanupPool || control).connect();
       const bindCleanupContext = async context => {
-        if (!cleanupUsesPrivilegedRole) await bindSignedRlsSessionContext(cleanupClient, context);
+        if (!cleanupUsesPrivilegedRole) {
+          await cleanupClient.query('BEGIN');
+          await bindSignedRlsSessionContext(cleanupClient, context);
+        }
       };
       for (const orgId of created.organizations) {
         await bindCleanupContext({ tenantId: orgId, accessMode: 'system' });
