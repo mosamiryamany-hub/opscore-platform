@@ -99,6 +99,8 @@ RECOVERY_CONFIG="$(printf "\\n# OpsCore disposable WAL PITR acceptance\\nrestore
 printf '%s' "$RECOVERY_CONFIG" | docker exec -u 0 -i "$PRIMARY" sh -c 'cat >> /backup/postgresql.auto.conf && touch /backup/recovery.signal && chown -R postgres:postgres /backup'
 docker stop "$PRIMARY" >/dev/null
 docker run -d --name "$RESTORE" \
+  -e "POSTGRES_PASSWORD=$PASSWORD" \
+  -e PGDATA=/var/lib/postgresql/data \
   -v "$TMP/base:/var/lib/postgresql/data" \
   -v "$TMP/wal:/wal:ro" \
   "$IMAGE" >/dev/null
