@@ -76,6 +76,8 @@ jobs:
       - name: Wait for Postgres service and install pg client via service image
         run: |
           set -euo pipefail
+          for i in 1 2 3; do sudo apt-get update && break || sleep 5; done
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl unzip
           IMG="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"
           for i in $(seq 1 60); do
             if docker run --rm --network host -e PGPASSWORD=opscore-paired-b2-test-password "$IMG" pg_isready -h 127.0.0.1 -p 5432 -U postgres; then
