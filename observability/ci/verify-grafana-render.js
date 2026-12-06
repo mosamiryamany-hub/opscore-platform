@@ -134,7 +134,10 @@ async function main() {
   log('dashboards=' + foundUids.length + ' rendered=' + renders.filter(function (entry) { return entry.rendered; }).length + '/' + renders.length);
   if (missing.length) process.stderr.write('grafana-render: not provisioned: ' + missing.join(', ') + '\n');
   if (blank.length) process.stderr.write('grafana-render: did not render: ' + blank.join(', ') + '\n');
-  const unhealthyDatasources = datasourceHealth.filter(function (entry) { return entry.status !== 'OK'; });\n  if (unhealthyDatasources.length) process.stderr.write('grafana-render: unhealthy datasources: ' + unhealthyDatasources.map(function (entry) { return entry.uid + '=' + entry.status; }).join(', ') + '\\n');\n  if (!postgresQuery.ok) process.stderr.write('grafana-render: PostgreSQL dashboard query returned no rows: ' + String(postgresQuery.error) + '\\n');\n  if (missing.length || blank.length || unhealthyDatasources.length || !postgresQuery.ok) process.exitCode = 1;
+  const unhealthyDatasources = datasourceHealth.filter(function (entry) { return entry.status !== 'OK'; });
+  if (unhealthyDatasources.length) process.stderr.write('grafana-render: unhealthy datasources: ' + unhealthyDatasources.map(function (entry) { return entry.uid + '=' + entry.status; }).join(', ') + '\n');
+  if (!postgresQuery.ok) process.stderr.write('grafana-render: PostgreSQL dashboard query returned no rows: ' + String(postgresQuery.error) + '\n');
+  if (missing.length || blank.length || unhealthyDatasources.length || !postgresQuery.ok) process.exitCode = 1;
 }
 
 main().catch(function (error) {
