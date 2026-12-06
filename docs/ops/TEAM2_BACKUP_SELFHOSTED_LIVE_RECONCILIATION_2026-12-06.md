@@ -112,7 +112,7 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 
 | Item(s) | Disposition | Evidence / boundary |
 |---|---|---|
-| 50 | CLOSED-IN-REPO (unresolvable source) | Historical short SHA `d71b1235` is not addressable in this repository; no patch can be safely applied without a full SHA/PR reference. |
+| 50 | BLOCKED-TRACEABILITY | Historical short SHA `d71b1235` is not addressable in this repository; no patch can be safely applied or closed without a full SHA/PR reference. |
 | 51 | CLOSED-IN-REPO | #497 is closed unmerged; encrypted backup and relevant implementation are present on main. No reimplementation required. |
 | 52–53 | CLOSED-IN-REPO | Empty/unreadable input and invalid/empty artifact checks in encrypted backup path and tests. |
 | 54–58 | CLOSED-IN-REPO | Empty logical archive, corruption/wrong-key/truncation, interrupted decrypt, temporary-workspace and permission controls covered by Section 4 residual tests. |
@@ -173,4 +173,4 @@ The central 242-item ledger on main still declares its `main` field as `593e6a17
 
 ## 7. Final decision
 
-**Engineering implementation is substantially closed in-repo; commercial/customer acceptance is not fully closed.** This scope contains 74 item IDs: 52 CLOSED-IN-REPO, 18 PARTIAL, and 4 blocked (item 75 operational; items 206, 232 and 235 external). Therefore the earlier count of 62 unclosed items is not supported by this item-by-item reconciliation; 22 items remain not fully closed. These counts do not mean buyer acceptance is complete. Do not mark the entire Team 2 scope CLOSED until the external requirements in section 4 are evidenced. No stale branch was merged, no production data or secrets were changed, and no buyer/hardware/offsite result is fabricated.
+**Engineering implementation is substantially closed in-repo; commercial/customer acceptance is not fully closed.** This scope contains 74 item IDs: 51 CLOSED-IN-REPO, 18 PARTIAL, and 5 blocked (item 50 traceability; item 75 operational; items 206, 232 and 235 external). Therefore the earlier count of 62 unclosed items is not supported by this item-by-item reconciliation; 23 items remain not fully closed. These counts do not mean buyer acceptance is complete. Do not mark the entire Team 2 scope CLOSED until the external requirements in section 4 are evidenced. No stale branch was merged, no production data or secrets were changed, and no buyer/hardware/offsite result is fabricated.
