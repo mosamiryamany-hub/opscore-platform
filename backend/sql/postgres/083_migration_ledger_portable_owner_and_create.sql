@@ -44,9 +44,14 @@ $policy$;
 
 REVOKE ALL PRIVILEGES ON TABLE public.schema_migrations FROM PUBLIC;
 
+-- Default privileges attach to the role that CREATES the objects. The runner
+-- authenticates as the dedicated migrator login and then SET ROLEs into the
+-- compatibility owner before executing files, so session_user differs from
+-- current_user on self-hosted installs. ALTER DEFAULT PRIVILEGES requires
+-- privileges of the role named in FOR ROLE, which is the executing owner.
 DO $defpriv$
 DECLARE
-  apply_role text := session_user;
+  apply_role text := current_user;
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_runtime') THEN
     EXECUTE format(

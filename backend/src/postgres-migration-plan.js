@@ -15,6 +15,17 @@ const LEGACY_CHECKSUM_RECONCILIATIONS = Object.freeze({
     sourceSha256: '3dc66567c7749affd0746fd52f55571736329fba0e485c2ea76b1d1608a1701f',
     verifier: 'canonical_000_technician_trail_forward_080_v1'
   }),
+  // 083 shipped a session_user default-privileges block that self-hosted installs
+  // reject: the runner executes files as the compatibility owner while the
+  // session identity stays the migrator login. The repaired source targets
+  // current_user. A database that recorded the original digest is accepted only
+  // after the runner proves the ledger is RLS-forced with its owner policy.
+  '083_migration_ledger_portable_owner_and_create.sql': Object.freeze({
+    ledgerFilename: '083_migration_ledger_portable_owner_and_create.sql',
+    ledgerSha256: '67959db428d464fe8f67d791109308ca58f81b02bcf50cb7f00b9e6c05d6af7b',
+    sourceSha256: '46db1635d3ed10cda1161cc043fa55057b73ca4ba2bcf6984a9eaf6ccf633e15',
+    verifier: 'migration_ledger_portable_owner_v1'
+  }),
   '042_control_plane_tables.sql': Object.freeze({
     ledgerFilename: '042_control_plane_tables.sql',
     ledgerSha256: 'cb62032f4764956822ea25cd412c29f8b9528a15f92ea03fa1b5e97417508d84',
