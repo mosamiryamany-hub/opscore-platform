@@ -1,11 +1,11 @@
 {
-  "main": "f42863dad84eee006d592185da7fec3d8dce1ac4",
-  "generatedAt": "2026-12-05T17:20:00Z",
+  "main": "593e6a175d7eaa8b3a5097099e1d771c85049231",
+  "generatedAt": "2026-12-06T04:43:37.752Z",
   "counts": {
-    "CLOSED": 65,
-    "PARTIAL": 25,
-    "OPEN": 78,
-    "BLOCKED": 74
+    "CLOSED": 77,
+    "PARTIAL": 26,
+    "OPEN": 64,
+    "BLOCKED": 75
   },
   "items": [
     {
@@ -1328,99 +1328,99 @@
       "id": 172,
       "section": 11,
       "title": "Persistent metrics collector",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 + #714 merged on main (base lineage to current main 09332749e968; merged commit ab0e4f0b5aeece6d8f2afc0d0e8a4da5621986a4). Durable collector persistence and atomic state restore; Observability Gate run 47580572274: collector suite 12/12 passed including restart persistence and retention prune. Repository/CI scope only."
     },
     {
       "id": 173,
       "section": 11,
       "title": "Aggregate multi-instance metrics",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 merged on main; cross-instance counter/histogram aggregation and reset handling. Observability Gate run 47580572274: collector aggregator tests 12/12 passed, including cross-instance aggregation and histogram contract validation. Repository/CI scope only."
     },
     {
       "id": 174,
       "section": 11,
       "title": "Prometheus or equivalent",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 merged on main; Prometheus scrape config and recording/alerting rules. Observability Gate run 47580572274: promtool config validation and four rule files passed; promtool test rules SUCCESS. No claim of external alert-channel delivery."
     },
     {
       "id": 175,
       "section": 11,
       "title": "Grafana or equivalent",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 merged on main; Grafana provisioning, Prometheus/PostgreSQL datasources and both OpsCore dashboards. PR #714 Observability Gate run 47580572274: dashboard structural validation and compose validation passed. Item 189 separately remains PARTIAL until panel data acceptance is proven."
     },
     {
       "id": 176,
       "section": 11,
       "title": "Log aggregation redaction",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #714 merged on main at ab0e4f0b5aeece6d8f2afc0d0e8a4da5621986a4; Loki + Promtail log aggregation with four pre-ingest redaction stages. Run 47580572274: validate-log-pipeline passed (4 redactions), Loki -verify-config passed, dashboard/compose gates passed. CI/repo scope, not buyer-host telemetry proof."
     },
     {
       "id": 177,
       "section": 11,
       "title": "Distributed tracing",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 merged on main; W3C trace context propagation and request lifecycle spans wired in server. Run 47580572274: tracing suite 10/10 passed. CI/repo scope."
     },
     {
       "id": 178,
       "section": 11,
       "title": "Alertmanager path",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 merged on main; Alertmanager routing/inhibition configuration. Run 47580572274: amtool check-config SUCCESS and promtool alert-rule tests SUCCESS. Delivery to a real operator channel is separately BLOCKED under item 179."
     },
     {
       "id": 179,
       "section": 11,
       "title": "Alerts to real channel",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "BLOCKED",
+      "evidence": "Prometheus/Alertmanager routing and verify-alert-delivery.js are present and validated in run 47580572274; a real destination URL plus operator confirmation of arrival is required. No genuine channel delivery evidence is present; do not count CI routing as external delivery."
     },
     {
       "id": 180,
       "section": 11,
       "title": "DB/disk/latency/5xx alerts",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 merged on main; DB/disk/latency/5xx Prometheus rules. Run 47580572274: promtool validated all four rule files and promtool test rules SUCCESS for firing/quiet cases. Rule behavior proven in CI; real alert-channel delivery remains item 179."
     },
     {
       "id": 181,
       "section": 11,
       "title": "Backup stale/fail alerts",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #714 merged on main; encrypted backup and scheduled wrapper publish verified backup success/failure state to OPSC_BACKUP_STATE_FILE; atomic ops-state writer and textfile exporter consume it. Run 47580572274: ops-state tests 9/9 passed; Prometheus rule/config tests passed. This proves repository integration/CI, not external offsite restore qualification."
     },
     {
       "id": 182,
       "section": 11,
       "title": "Worker/DLQ/webhook alerts",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #714 merged on main; webhook worker records heartbeat each loop; exporter reads heartbeat and real integration_outbox metrics. Run 47580572274: ops-state tests 9/9 passed and Prometheus rules validated/tested. Buyer production delivery and real-channel alerts are not claimed."
     },
     {
       "id": 183,
       "section": 11,
       "title": "Cert/secret expiry monitoring",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #714 merged on main; credential expiry inventory derives certificate notAfter and declared/rotation-policy expiry; unresolved entries remain explicit. Run 47580572274: credential-expiry inventory tests 6/6 passed; Prometheus config/rule tests passed. Unknown expiries are reported, never treated as healthy."
     },
     {
       "id": 184,
       "section": 11,
       "title": "Telemetry retention",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 + #714 merged on main; Prometheus 30-day retention, collector stale-instance pruning/retention and Loki 30-day retention. Run 47580572274: collector tests 12/12 passed including retention pruning/state restore; Loki config validation passed."
     },
     {
       "id": 185,
       "section": 11,
       "title": "SLO/SLI error budgets",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PR #711 merged on main; SLO/SLI definitions, error-budget arithmetic, recording rules and burn-rate alerts. Run 47580572274: SLO tests 5/5 passed and Prometheus rule tests SUCCESS. CI/repo scope."
     },
     {
       "id": 186,
@@ -1447,8 +1447,8 @@
       "id": 189,
       "section": 11,
       "title": "Ops security business dashboards",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983: grafana-dashboard-render PASS, dashboards=2 rendered=2/2 (opscore-ops-runtime, opscore-security-business), artifact observability-dashboard-renders."
+      "status": "PARTIAL",
+      "evidence": "Historical run 47580572293/PR #714 rendered 2/2 PNGs but report docs/ops/SECTION_11_12_CLOSURE_2026-12-05_R2.md records empty panels and PostgreSQL datasource HTTP 400; render-only evidence was insufficient. PR #719 is now merged on main at 593e6a175d7eaa8b3a5097099e1d771c85049231. Runtime run 47608676092 on its exact PR head validated all provisioned datasource health and a canonical integration_outbox query returning 4 rows across queued/processing/delivered/failed; dashboards rendered 2/2. Keep PARTIAL until every required dashboard panel is shown populated with representative business/telemetry data and panel-level non-empty assertions."
     },
     {
       "id": 190,
@@ -1850,10 +1850,10 @@
     }
   ],
   "reboundFrom": "444cf3b80843818b85d92d82e171d40124123527",
-  "reboundAt": "2026-12-05T17:20:00Z",
-  "rebindNote": "Section 6 reconciled on head 4dd8fe6 and merged with main: 11/12 CLOSED, item 111 PARTIAL by execution gap (cache isolation, retention, map-access audit unverified). 108/109 closed on ADR-006 decision evidence with stated boundaries; 110 closed as an engineering obligation record and explicitly not a legal clearance. Production and commercial certification remain NOT claimed.",
+  "reboundAt": "2026-12-06T04:43:37.752Z",
+  "rebindNote": "Section 11 reconciliation against main 593e6a175d7eaa8b3a5097099e1d771c85049231; PR #711 and PR #714 are already merged. Items 172-178 and 180-185 moved to CLOSED at repository/CI evidence boundary (Observability Gate run 47580572274); item 179 BLOCKED pending real operator alert channel; item 189 PARTIAL because old PNG-only render had no data and datasource HTTP 400. PR #719 exact-head run validates canonical PostgreSQL outbox query, but full dashboard-panel population remains unproven.",
   "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "rebind": "REBOUND_TO_SECTION6_CLOSURE",
+  "rebind": "RECONCILED_SECTION_11_MAIN_EVIDENCE",
   "sections": {
     "5_self_hosted": {
       "items": "82-100",
@@ -1883,19 +1883,35 @@
       "items": "132-143",
       "status": "CLOSED",
       "note": "Operational tests + legal hold + malware signature gate 2026-12-05"
+    },
+    "observability_11": {
+      "items": "172-189",
+      "status": "PARTIAL",
+      "counts": {
+        "CLOSED": 16,
+        "PARTIAL": 1,
+        "OPEN": 0,
+        "BLOCKED": 1
+      },
+      "total": 18,
+      "evidence": "PR #711/#714 merged on main; PR #719 merged at 593e6a175d7eaa8b3a5097099e1d771c85049231; Observability Gate run 47580572274; runtime evidence run 47608676092.",
+      "updatedAt": "2026-12-06",
+      "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Update on merge of section 7/8 closure; base was 8f32664e",
-  "updatedAt": "2026-12-06T00:00:00Z",
+  "mainHeadNote": "Reviewed against exact main baseline 593e6a175d7eaa8b3a5097099e1d771c85049231. This is the pre-merge reviewed base; a ledger file cannot contain its own resulting merge SHA.",
+  "updatedAt": "2026-12-06T04:43:37.752Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
-    "runId": 47579476983,
-    "head": "810ae2a02e",
+    "runId": 47608676092,
+    "head": "31a1d7dc1b750d0254f7c051ee7c4cfe36a82a63",
+    "mergedMain": "593e6a175d7eaa8b3a5097099e1d771c85049231",
     "workflow": "opscore-observability-runtime-evidence",
     "jobs": [
-      "load-and-resource-evidence: success",
-      "grafana-dashboard-render: success",
-      "chaos-and-recovery-evidence: success"
-    ]
+      "load-and-resource-evidence: success (1800 requests, error_rate=0, p95=1.1377ms, opscore_series=26)",
+      "chaos-and-recovery-evidence: success (alertFired=true, routedToAlertmanager=true, recovered=true, recoverySeconds=20)",
+      "grafana-dashboard-render: success (2/2 renders; PostgreSQL query PASS, 4 rows, statuses queued/processing/delivered/failed)"
+    ],
+    "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
   }
 }
