@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.contact-center-i18n-manifest.v1",
-  "localeCount": 105,
+  "localeCount": 101,
   "baseLocale": "en",
   "keyCount": 89,
   "translationProvenance": "machine_assisted_draft",
   "nativeReviewStatus": "not_native_reviewed",
-  "note": "105 selectable Contact Center locales: 1 English source locale, 100 machine-assisted draft translations, and 4 explicit English-fallback locales (din, nus, pau, ch). All show a machine-translation notice. Nine previously flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdrawn from runtime selection pending linguistic remediation and native-speaker review. Four structural/integrity audit rounds do not establish linguistic approval. 0/105 locales are production-qualified.",
+  "note": "101 selectable locales: the English source plus 100 machine-assisted draft translations. The four English-fallback locales (din, nus, pau, ch) were removed per the PR #567 decision; no locale falls back to English. Machine translations are not native-speaker reviewed.",
   "locales": [
     {
       "code": "af",
