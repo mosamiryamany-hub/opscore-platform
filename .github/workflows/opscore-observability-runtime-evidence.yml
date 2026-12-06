@@ -219,6 +219,14 @@ jobs:
           printf '%s\n' "$OPSC_COLLECTOR_METRICS_TOKEN" > observability/secrets/collector-token
           printf 'ci-metrics-token\n' > observability/secrets/metrics-token
 
+      - name: Generate ephemeral PostgreSQL TLS certificate
+        run: |
+          set -euo pipefail
+          mkdir -p observability/secrets
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout observability/secrets/ci-postgres.key -out observability/secrets/ci-postgres.crt -subj "/CN=postgres" -days 1
+          chmod 600 observability/secrets/ci-postgres.key
+          sudo chown 999:999 observability/secrets/ci-postgres.key
+
       - name: Start Prometheus, Loki and Grafana
         run: |
           set -euo pipefail
