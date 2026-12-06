@@ -141,7 +141,7 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 
 - **GitHub:** repository read/write access was available. PR #722 merged; current main CI, self-hosted acceptance, CodeQL, push gate and Vercel workflow passed on the merge SHA.
 - **Neon:** connected read-only inspection found the `opscore-production` primary branch ready and the separate `opscore-acceptance` default branch ready. A read-only query of the latter’s `opscore_acceptance` database returned zero public tables and no PostGIS/vector extension; it cannot certify preview acceptance. Production data was not mutated.
-- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA; the project response reported `live: false` and no custom domains. The exact-main Vercel workflow completed successfully, but the latest observed READY production deployment still points to the older commit above; the project reports `live: false` and no custom domains. No production deployment or environment variable was changed.
+- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA. The exact-main Vercel workflow completed successfully, but the project response reported `live: false` and no custom domains. No production deployment or environment variable was changed. No production deployment or environment variable was changed.
 
 ## 6. Ledger integrity warning
 
