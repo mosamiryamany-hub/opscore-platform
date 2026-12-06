@@ -419,7 +419,7 @@
     "platform_evidence": {
       "github_same_sha": "pending required checks on current PR head",
       "vercel_project": "Project opscore-platform exists (prj_55IixPihXfnI6YSlkmTC0Vh0sV3J), but no Git repository link or preview deployment is discoverable; Vercel preview cannot be claimed.",
-      "vercel_preview_same_sha": "NOT_FOUND",
+      "vercel_preview_same_sha": "NOT_FOUND; project exists but no Git link/preview deployment",
       "neon_acceptance_branch": {
         "project_id": "sweet-union-58466913",
         "branch_id": "br-broad-cell-bbvg9x3j",
@@ -428,17 +428,39 @@
         "state": "ready",
         "primary": false,
         "default": false,
-        "protected": false
+        "protected": false,
+        "binding": "caller workflow input updated to this branch on PR commit 7cd6e456d07326cd9c1620d012bba8bbf0a1c6e3"
       },
       "neon_pr_run": {
-        "workflow_run_id": 47712901235,
-        "conclusion": "success",
-        "scope": "branch identity validation and dry-run only",
-        "migration_apply": "SKIPPED",
-        "http_acceptance": "SKIPPED",
-        "reason": "workflow explicitly gates mutating preview migration and HTTP acceptance steps to workflow_dispatch; no attempt was made to bypass this safety gate."
+        "prior_run": {
+          "workflow_run_id": 47712901235,
+          "head_sha": "d6994bdf54a0ae8b15b1a97dc97a3d697a1cfc72",
+          "conclusion": "success",
+          "target_branch_id": "br-muddy-pine-bbrexgxx",
+          "dry_run": "DRY_RUN_PASS",
+          "migration_apply": "SKIPPED",
+          "http_acceptance": "SKIPPED"
+        },
+        "latest_run": {
+          "workflow_run_id": 47713491875,
+          "head_sha": "1528ec494f883c25079a02195acbbcd8c2da0150",
+          "conclusion": "cancelled",
+          "job_started": false
+        },
+        "current_state": "NO_NEON_APPLY_OR_HTTP_ACCEPTANCE_PASS_ON_CURRENT_PR_HEAD"
       },
-      "production_evidence": "not claimed"
+      "production_evidence": "not claimed",
+      "github_current_head": {
+        "sha": "1528ec494f883c25079a02195acbbcd8c2da0150",
+        "runs": [
+          47713491774,
+          47713491768,
+          47713491816,
+          47713491961,
+          47713491847
+        ],
+        "state": "queued_or_pending_at_last_check"
+      }
     },
     "policy": {
       "no_bulk_import": true,
