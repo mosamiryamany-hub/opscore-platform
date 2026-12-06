@@ -1,6 +1,6 @@
 {
-  "main": "593e6a175d7eaa8b3a5097099e1d771c85049231",
-  "generatedAt": "2026-12-06T04:43:37.752Z",
+  "main": "351f64ae1267060978e368a64e2d52f68d4a7379",
+  "generatedAt": "2026-12-06T21:01:19.863Z",
   "counts": {
     "CLOSED": 77,
     "PARTIAL": 26,
@@ -1849,11 +1849,11 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "444cf3b80843818b85d92d82e171d40124123527",
-  "reboundAt": "2026-12-06T04:43:37.752Z",
-  "rebindNote": "Section 11 reconciliation against main 593e6a175d7eaa8b3a5097099e1d771c85049231; PR #711 and PR #714 are already merged. Items 172-178 and 180-185 moved to CLOSED at repository/CI evidence boundary (Observability Gate run 47580572274); item 179 BLOCKED pending real operator alert channel; item 189 PARTIAL because old PNG-only render had no data and datasource HTTP 400. PR #719 exact-head run validates canonical PostgreSQL outbox query, but full dashboard-panel population remains unproven.",
-  "previousMain": "c9b3a5cc21990997cfa89a1e8625bb0a1170d076",
-  "rebind": "RECONCILED_SECTION_11_MAIN_EVIDENCE",
+  "reboundFrom": "593e6a175d7eaa8b3a5097099e1d771c85049231",
+  "reboundAt": "2026-12-06T21:01:19.863Z",
+  "rebindNote": "Baseline pointer only: recorded post-merge main 351f64ae1267060978e368a64e2d52f68d4a7379 after required checks passed on GitHub Actions run 47698810325. Required contexts verify, vercel-contract-verify, and isolated-postgres-rls-and-http-acceptance succeeded. No item row was revalidated or promoted; all 242 item statuses, evidence strings, and historical counts remain unchanged from the ledger previously bound to 593e6a175d7eaa8b3a5097099e1d771c85049231. Full per-item revalidation is pending. Vercel deploy and Production mutation were not performed.",
+  "previousMain": "593e6a175d7eaa8b3a5097099e1d771c85049231",
+  "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
       "items": "82-100",
@@ -1899,8 +1899,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Reviewed against exact main baseline 593e6a175d7eaa8b3a5097099e1d771c85049231. This is the pre-merge reviewed base; a ledger file cannot contain its own resulting merge SHA.",
-  "updatedAt": "2026-12-06T04:43:37.752Z",
+  "mainHeadNote": "Baseline pointer records main 351f64ae1267060978e368a64e2d52f68d4a7379 after required post-merge checks. This is not per-item evidence revalidation: all item statuses and evidence remain as previously recorded against 593e6a175d7eaa8b3a5097099e1d771c85049231 (with row-specific evidence references). The ledger-only change cannot include its own resulting merge SHA; capture the merge SHA as the next baseline. No status was promoted.",
+  "updatedAt": "2026-12-06T21:01:19.863Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "runId": 47608676092,

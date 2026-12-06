@@ -1,11 +1,13 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-06T04:43:37.752Z
-**Main tip reviewed:** 580c5257cde6754bdff3c8dfd303f586f7a63175  
+**Generated (UTC):** 2026-12-06T21:01:19.863Z
+**Main baseline pointer (not per-item revalidation):** 351f64ae1267060978e368a64e2d52f68d4a7379
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Regenerate it instead of editing rows by hand.
+
+> **Rebind semantics:** the baseline pointer now records `351f64ae1267060978e368a64e2d52f68d4a7379` after required post-merge checks. The 242 row statuses, evidence strings, and historical counts remain unchanged from `593e6a175d7eaa8b3a5097099e1d771c85049231`; no item was revalidated or promoted. Full item-by-item revalidation is pending.
 
 ## Scoreboard
 
