@@ -369,23 +369,3 @@ jobs:
       - name: Mobile dependency audit (documented-risk gate)
         working-directory: mobile
         run: node scripts/audit-gate.js
-  self-hosted-wal-pitr-acceptance:
-    name: self-hosted-postgres-18-wal-pitr-acceptance
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'test/team2-selfhosted-wal-pitr-acceptance-')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Verify Docker runtime
-        run: docker version
-      - name: Execute real WAL archive and timestamp recovery drill
-        run: bash tests/self-hosted-wal-pitr-acceptance.sh
-      - name: Upload WAL PITR acceptance evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: self-hosted-wal-pitr-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}
-          path: SELF_HOSTED_WAL_PITR_RESULT.json
-          if-no-files-found: warn
