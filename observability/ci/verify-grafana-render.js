@@ -62,6 +62,39 @@ async function main() {
     datasourceHealth.push({ uid: datasource.uid, type: datasource.type, status: body.status || 'UNKNOWN', message: body.message || null });
   }
 
+  // Exercise the exact PostgreSQL datasource used by the Security & Business dashboard.
+  // The CI database is initialized with deterministic outbox rows; a healthy TCP connection
+  // alone is insufficient if the dashboard query cannot read its expected relation.
+  const postgres = datasources.find(function (entry) { return entry.uid === 'opscore-postgres'; });
+  let postgresQuery = { ok: false, rows: 0, error: 'DATASOURCE_NOT_FOUND' };
+  if (postgres) {
+    const queryResponse = await fetch(GRAFANA + '/api/ds/query', {
+      method: 'POST',
+      headers: { Authorization: authHeader(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: String(Date.now() - 3600000),
+        to: String(Date.now()),
+        queries: [{
+          refId: 'A',
+          datasource: { type: 'postgres', uid: 'opscore-postgres' },
+          datasourceId: postgres.id,
+          intervalMs: 1000,
+          maxDataPoints: 100,
+          format: 'table',
+          rawQuery: true,
+          rawSql: 'SELECT status, count(*) AS deliveries FROM integration_outbox GROUP BY status ORDER BY status'
+        }]
+      })
+    });
+    if (queryResponse.ok) {
+      const body = await queryResponse.json();
+      const frames = body.results && body.results.A && body.results.A.frames || [];
+      postgresQuery = { ok: frames.length > 0 && frames.some(function (frame) { return Array.isArray(frame.data && frame.data.values) && frame.data.values.length > 0; }), rows: frames.reduce(function (sum, frame) { return sum + ((frame.data && frame.data.values && frame.data.values[0] && frame.data.values[0].length) || 0); }, 0), error: body.results && body.results.A && body.results.A.error || null };
+    } else {
+      postgresQuery = { ok: false, rows: 0, error: 'HTTP_' + queryResponse.status };
+    }
+  }
+
   const renders = [];
   for (const uid of REQUIRED_UIDS) {
     const trimmed = uid.trim();
@@ -91,7 +124,7 @@ async function main() {
     dashboards_found: foundUids,
     datasource_health: datasourceHealth,
     renders: renders,
-    loki_datasource_healthy: loki.length > 0 && loki.every(function (entry) { return entry.status === 'OK'; }),
+    loki_datasource_healthy: loki.length > 0 && loki.every(function (entry) { return entry.status === 'OK'; }),\n    postgres_dashboard_query: postgresQuery,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'grafana-render-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
 
@@ -100,7 +133,7 @@ async function main() {
   log('dashboards=' + foundUids.length + ' rendered=' + renders.filter(function (entry) { return entry.rendered; }).length + '/' + renders.length);
   if (missing.length) process.stderr.write('grafana-render: not provisioned: ' + missing.join(', ') + '\n');
   if (blank.length) process.stderr.write('grafana-render: did not render: ' + blank.join(', ') + '\n');
-  if (missing.length || blank.length) process.exitCode = 1;
+  const unhealthyDatasources = datasourceHealth.filter(function (entry) { return entry.status !== 'OK'; });\n  if (unhealthyDatasources.length) process.stderr.write('grafana-render: unhealthy datasources: ' + unhealthyDatasources.map(function (entry) { return entry.uid + '=' + entry.status; }).join(', ') + '\\n');\n  if (!postgresQuery.ok) process.stderr.write('grafana-render: PostgreSQL dashboard query returned no rows: ' + String(postgresQuery.error) + '\\n');\n  if (missing.length || blank.length || unhealthyDatasources.length || !postgresQuery.ok) process.exitCode = 1;
 }
 
 main().catch(function (error) {
