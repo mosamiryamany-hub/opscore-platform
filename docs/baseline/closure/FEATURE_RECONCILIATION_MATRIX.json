@@ -3,7 +3,7 @@
   "repository": "mosamiryamany-hub/opscore-platform",
   "baseline_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
   "baseline_main_sha_previous": "2151b44d42755bddf26a53c390089e660aa76652",
-  "generated_at": "2026-12-06",
+  "generated_at": "2026-12-06T23:30:00Z",
   "review_policy": "No import decision is final until main and candidate source, dependencies, migrations, tests, security, and runtime evidence have been compared. No main writes, PR merges, production changes, DDL, or branch deletion performed by this audit. Branch reconciliation note: the 196 feature branch names now match the live GitHub branch inventory excluding main and the active review branch. This is inventory reconciliation only, not a completed file-level review of all 196.",
   "feature_records": [
     {
@@ -400,7 +400,9 @@
       "head_sha_revalidation_complete": true,
       "head_sha_snapshot_date": "2026-12-06",
       "head_sha_revalidated_count": 196,
-      "unique_heads_semantics": "recounted from all 196 live GitHub branch heads at 2026-12-06T23:15:00Z"
+      "unique_heads_semantics": "fresh live recount from all 196 feature branch heads fetched from GitHub REST at 2026-12-06T23:15:00Z",
+      "changed_heads_since_previous_snapshot": 1,
+      "duplicate_head_groups": 3
     },
     "feature_review": {
       "feature_families_in_matrix": 11,
@@ -416,12 +418,166 @@
         "fix/android-release-preflight-server-origin-wiring-20261204"
       ],
       "head_sha_snapshot_complete": true,
-      "head_sha_revalidated_count": 196
+      "head_sha_revalidated_count": 196,
+      "merge_base_compare_count": 196,
+      "merge_base_compare_unique_heads": 193,
+      "merge_base_compare_status": "196/196 compare API calls completed; refs diverged from main at their merge bases",
+      "direct_tree_comparison_complete": false,
+      "exact_blob_pair_checks": 18,
+      "exact_blob_findings": {
+        "gis": {
+          "branch": "feat/dispatcher-map-postgis-rendering-20261127",
+          "checks": [
+            [
+              "backend/web/dispatcher-map.js",
+              "DIFFERENT"
+            ],
+            [
+              "backend/scripts/twin-browser-acceptance.js",
+              "DIFFERENT"
+            ],
+            [
+              "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+              "IDENTICAL"
+            ],
+            [
+              "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+              "DIFFERENT"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; no bulk import"
+        },
+        "crm": {
+          "branch": "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
+          "checks": [
+            [
+              "backend/sql/postgres/076_contact_center_crm_customer_link.sql",
+              "MISSING_ON_CANDIDATE; PRESENT_ON_MAIN"
+            ],
+            [
+              "backend/sql/postgres/073_contact_center_crm_customer_link.sql",
+              "PRESENT_ON_CANDIDATE; MISSING_ON_MAIN"
+            ],
+            [
+              "backend/web/contact-center-room.html",
+              "DIFFERENT"
+            ],
+            [
+              "backend/web/contact-center-room.css",
+              "DIFFERENT"
+            ],
+            [
+              "backend/web/contact-center-room.js",
+              "IDENTICAL"
+            ]
+          ],
+          "decision": "Do not import legacy 073; retain main 076; review only HTML/CSS"
+        },
+        "webhooks": {
+          "branch": "fix/webhook-idempotency-header-20261128",
+          "checks": [
+            [
+              "backend/sql/postgres/077_webhook_retry_dlq.sql",
+              "IDENTICAL"
+            ],
+            [
+              "backend/test/postgres-webhook-worker.test.js",
+              "IDENTICAL"
+            ],
+            [
+              "backend/src/webhook-idempotency.js",
+              "IDENTICAL"
+            ],
+            [
+              "backend/scripts/postgres-webhook-worker.js",
+              "DIFFERENT"
+            ]
+          ],
+          "additional_candidate": {
+            "branch": "fix/webhook-dlq-transactional-replay-20261128",
+            "path": "backend/src/webhook-dlq-replay.js",
+            "result": "DIFFERENT"
+          },
+          "decision": "Keep identical files; review worker/replay semantics and SSRF tests"
+        },
+        "backup": {
+          "branch": "feat/offhost-s3-object-lock-recovery-20261130",
+          "checks": [
+            [
+              "backend/scripts/offhost-backup-s3.js",
+              "DIFFERENT"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; retain main until semantic regression comparison"
+        },
+        "mobile": {
+          "branch": "feat/mobile-biometric-qr-command-ux-20261204",
+          "checks": [
+            [
+              "mobile/App.js",
+              "DIFFERENT"
+            ],
+            [
+              "mobile/package.json",
+              "DIFFERENT"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; no bulk import"
+        },
+        "branding": {
+          "branch": "feat/buyer-branding-live-web-surface-20261204",
+          "checks": [
+            [
+              "backend/src/branding-config.js",
+              "DIFFERENT"
+            ],
+            [
+              "backend/web/branding.js",
+              "PRESENT_ON_CANDIDATE; MISSING_ON_MAIN"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; unique browser client requires route/cache/security review"
+        },
+        "security": {
+          "branch": "security/section-2-evidence-20261206",
+          "checks": [
+            [
+              "backend/sql/postgres/081_revoke_public_execute_on_functions.sql",
+              "PRESENT_ON_CANDIDATE; MISSING_ON_MAIN"
+            ],
+            [
+              "backend/sql/postgres/082_revoke_public_execute_on_app_functions.sql",
+              "PRESENT_ON_MAIN"
+            ],
+            [
+              "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
+              "PRESENT_ON_MAIN"
+            ]
+          ],
+          "decision": "Do not import 081 until migration ordering and privilege equivalence against 082/084 is proven"
+        },
+        "migration_084": {
+          "branch": "fix/734-transaction-only-rls-084",
+          "path": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
+          "result": "IDENTICAL_TO_MAIN",
+          "decision": "No import needed"
+        }
+      },
+      "comparison_semantics": "GitHub compare base...head reports merge-base commit/file changes, not a complete direct tree/blob diff against main. The 196 compare results are discovery metadata only; exact blob checks above are direct file-content identity checks."
     },
     "platform_evidence": {
-      "github_same_sha": "PR #758 head 41b02ca933929b717847327d1a4b8736e51d4c74: source verification PASS; disposable PG18 acceptance PASS; Neon preview dry-run FAILED with MIGRATION_PINNED_NEON_IDENTITY_MISMATCH; migration apply and HTTP acceptance skipped; overall required gates fail.",
-      "vercel_project": "Project opscore-platform exists (prj_55IixPihXfnI6YSlkmTC0Vh0sV3J), but no Git repository link or preview deployment is discoverable; Vercel preview cannot be claimed.",
-      "vercel_preview_same_sha": "NOT_FOUND: no deployment record for exact PR head SHA 41b02ca933929b717847327d1a4b8736e51d4c74; project deployment history contains older unrelated branch SHAs.",
+      "github_same_sha": "PR #758 reviewed head 1706cb6752ff3d936745845777a35952274e0210; OpsCore CI and other checks were in progress/queued at last poll. apply-preview-migrations run 47715756176 was cancelled before any job started. No same-SHA complete required-check PASS.",
+      "vercel_project": "Project prj_55IixPihXfnI6YSlkmTC0Vh0sV3J exists, framework null and no Git-linked projects were returned for team Fiber Nexus. No project settings or Git connection were changed.",
+      "vercel_preview_same_sha": {
+        "deployment_id": "dpl_6oBpeMVma81EyCzL8JSFxRUf96XD",
+        "url": "opscore-platform-n9cd50z0m-fiber-nexus.vercel.app",
+        "sha": "1706cb6752ff3d936745845777a35952274e0210",
+        "branch": "recovery/section2-tests-and-branch-matrix-20261206",
+        "state": "READY",
+        "target": null,
+        "build": "completed; cloned exact GitHub commit and Build Completed; Deployment completed",
+        "production_promotion": false
+      },
       "neon_acceptance_branch": {
         "project_id": "sweet-union-58466913",
         "branch_id": "br-broad-cell-bbvg9x3j",
@@ -431,39 +587,39 @@
         "primary": false,
         "default": false,
         "protected": false,
-        "binding": "caller workflow input updated to this branch on PR commit 7cd6e456d07326cd9c1620d012bba8bbf0a1c6e3"
+        "endpoint_id": "ep-icy-bird-bbhb40xz",
+        "endpoint_host": "ep-icy-bird-bbhb40xz.c-15.us-east-1.aws.neon.tech",
+        "endpoint_type": "read_write",
+        "old_connection_source_branch": "br-muddy-pine-bbrexgxx",
+        "old_connection_source_host": "ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech",
+        "binding": "workflow changed to resolve target endpoint host from Neon API and rebind the three existing Vercel Development connection URIs in-memory to that exact isolated branch endpoint; no Vercel secret value was changed"
       },
       "neon_pr_run": {
-        "latest_run": {
+        "historical_failure": {
           "workflow_run_id": 47713583340,
           "head_sha": "41b02ca933929b717847327d1a4b8736e51d4c74",
-          "conclusion": "failure",
-          "dry_run": "FAIL",
           "reason": "MIGRATION_PINNED_NEON_IDENTITY_MISMATCH",
           "migration_apply": "SKIPPED",
           "http_acceptance": "SKIPPED"
         },
-        "previous_success_run": {
-          "workflow_run_id": 47713583334,
-          "head_sha": "41b02ca933929b717847327d1a4b8736e51d4c74",
-          "conclusion": "success",
-          "dry_run": "DRY_RUN_PASS",
-          "migration_apply": "SKIPPED",
-          "http_acceptance": "SKIPPED"
+        "latest_run": {
+          "workflow_run_id": 47715756176,
+          "head_sha": "1706cb6752ff3d936745845777a35952274e0210",
+          "conclusion": "cancelled",
+          "jobs_started": 0
         },
-        "current_state": "NO_NEON_MIGRATION_APPLY_OR_HTTP_ACCEPTANCE_PASS_ON_CURRENT_PR_HEAD"
+        "fix_commits": [
+          "3c444e79fe9d811de9a858edff03944b063920ca",
+          "7b0104e2929e95f3285593c3367b3cdee866231a",
+          "7c5490e1bbbd54606bc49c0b0ee328c0bb59132",
+          "1706cb6752ff3d936745845777a35952274e0210"
+        ],
+        "current_state": "NEON_API_IDENTITY_GUARD_AND_DYNAMIC_ENDPOINT_BINDING_IMPLEMENTED_ON_PR_BRANCH; fresh workflow run not yet completed; no migration apply or HTTP acceptance pass"
       },
       "production_evidence": "not claimed",
       "github_current_head": {
-        "sha": "1528ec494f883c25079a02195acbbcd8c2da0150",
-        "runs": [
-          47713491774,
-          47713491768,
-          47713491816,
-          47713491961,
-          47713491847
-        ],
-        "state": "queued_or_pending_at_last_check"
+        "sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+        "state": "main baseline unchanged at last fetch"
       }
     },
     "policy": {
@@ -482,15 +638,19 @@
       "remaining 185 branch references by feature ownership"
     ],
     "targeted_branch_comparisons": {
-      "count": 15,
+      "count": 196,
+      "unique_heads": 193,
+      "exact_blob_pairs": 18,
       "families": [
         "security-database",
         "backup-dr-storage",
+        "mobile",
         "gis-digital-twin",
         "contact-center-crm",
-        "webhooks-integrations"
+        "webhooks-integrations",
+        "buyer-branding"
       ],
-      "note": "Targeted branch-vs-main comparisons and selected exact blob comparisons; this is not all 196 branches."
+      "note": "196 merge-base compare API calls completed; 18 exact path/blob pairs sampled. This is not a direct full-tree comparison or complete semantic review."
     },
     "audit_trail": [
       {
@@ -519,6 +679,48 @@
         "preserved": [
           "No ledger item status changed",
           "No merge, branch deletion, production deployment, or migration apply was performed"
+        ]
+      },
+      {
+        "recorded_at": "2026-12-06T23:30:00Z",
+        "reference_head": "1706cb6752ff3d936745845777a35952274e0210",
+        "changes": [
+          {
+            "field": "branch_inventory.head_sha_revalidation",
+            "from": "snapshot-derived 2/196",
+            "to": "live 196/196",
+            "why": "All 196 live feature branch refs fetched; one SHA changed; 193 unique heads and 3 duplicate groups"
+          },
+          {
+            "field": "branch_comparison",
+            "from": "15 targeted comparisons",
+            "to": "196 merge-base compare API calls + 18 exact blob pairs",
+            "why": "All refs compared for discovery; direct blob checks separately identify identical/different/missing files. Full semantic review remains open."
+          },
+          {
+            "field": "security migration 081 disposition",
+            "from": "claimed collision with main migration 081",
+            "to": "081 missing on main; 082 and 084 present",
+            "why": "Direct fetch_file checks against main at db9733f"
+          },
+          {
+            "field": "Neon identity guard",
+            "from": "static branch pin mismatch",
+            "to": "Neon API endpoint verification and branch-specific endpoint resolution",
+            "why": "Current branch endpoint is ep-icy-bird...; old Vercel Development URIs point to old branch endpoint ep-green-frog..."
+          },
+          {
+            "field": "Vercel preview",
+            "from": "no deployment for exact SHA",
+            "to": "READY deployment dpl_6oBpeMVma81EyCzL8JSFxRUf96XD for SHA 1706cb6",
+            "why": "Created GitHub-source deployment and verified build completion on exact SHA"
+          }
+        ],
+        "preserved": [
+          "No ledger status changed",
+          "No merge or branch deletion",
+          "No Production deployment or project settings change",
+          "No Neon migration apply or HTTP acceptance performed"
         ]
       }
     ]
