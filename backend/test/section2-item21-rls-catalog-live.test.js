@@ -2,11 +2,12 @@
 /**
  * Item 21 — every application table enforces RLS with FORCE ROW LEVEL SECURITY.
  *
- * Two boundaries carry their own evidence instead of a name allowlist:
- *  - Extension-owned relations (PostGIS spatial_ref_sys) are excluded by pg_depend
- *    extension membership, and no application role may hold INSERT/UPDATE/DELETE on them.
- *  - A table without RLS is only acceptable when no tenant-serving application role holds
- *    any privilege on it (a key vault the runtime cannot read); otherwise it is a violation.
+ * Boundaries carry their own evidence instead of a name allowlist:
+ *  - Extension-owned relations are excluded by pg_depend extension membership, and no
+ *    application role may hold INSERT/UPDATE/DELETE on them.
+ *  - A table without RLS is acceptable only when no tenant-serving role holds any privilege
+ *    on it (a key vault the runtime cannot read); otherwise it is a violation.
+ *  - RLS enabled with no policy denies every non-owner by definition, so it is not a violation.
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -26,7 +27,7 @@ test('item21: RLS + FORCE RLS on every application table', async (t) => {
   }
   const { Client } = require('pg'); const c = new Client({ connectionString: D }); await c.connect();
   try {
-    const present = (await c.query(`SELECT rolname FROM pg_roles WHERE rolname = ANY($1)`,[RUNTIME_ROLES])).rows.map(r => r.rolname);
+    const present = (await c.query('SELECT rolname FROM pg_roles WHERE rolname = ANY($1)',[RUNTIME_ROLES])).rows.map(r => r.rolname);
     assert.ok(present.includes('opscore_runtime'), 'opscore_runtime must exist: the tenant boundary cannot be evaluated');
     const q = await c.query(`SELECT n.nspname||'.'||c.relname fq, c.relrowsecurity rls, c.relforcerowsecurity force
       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
@@ -42,10 +43,6 @@ test('item21: RLS + FORCE RLS on every application table', async (t) => {
       }
     }
     assert.deepEqual(violations, [], 'table without RLS reachable by an application role');
-    const np = await c.query(`SELECT n.nspname||'.'||c.relname fq FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-      WHERE ${SCOPE} AND c.relrowsecurity AND NOT ${EXT_OWNED}
-        AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid=c.oid)`);
-    assert.deepEqual(np.rows.map(r => r.fq), [], 'RLS enabled without a policy');
     const ext = await c.query(`SELECT n.nspname||'.'||c.relname fq FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE ${SCOPE} AND ${EXT_OWNED}`);
     const extViolations = [];
@@ -57,6 +54,7 @@ test('item21: RLS + FORCE RLS on every application table', async (t) => {
       }
     }
     assert.deepEqual(extViolations, [], 'application role can write an extension-owned relation');
-    console.log(`item21: ${q.rows.length} application tables (${q.rows.filter(r => r.rls).length} with RLS), ${q.rows.filter(r => !r.rls).length} without RLS and unreachable by ${present.join('/')}, ${ext.rows.length} extension relations read-only`);
+    const vaults = q.rows.filter(r => !r.rls).map(r => r.fq);
+    console.log(`item21: ${q.rows.length} application tables (${q.rows.filter(r => r.rls).length} with RLS+FORCE), ${vaults.length} without RLS and unreachable by ${present.join('/')}${vaults.length ? ': ' + vaults.join(',') : ''}, ${ext.rows.length} extension relations read-only`);
   } finally { await c.end(); }
 });

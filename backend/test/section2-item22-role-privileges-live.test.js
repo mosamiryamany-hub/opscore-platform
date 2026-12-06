@@ -1,9 +1,9 @@
 'use strict';
 /**
  * Item 22 — runtime/worker/migrator cannot escalate or create schema objects.
- * The role set is read from the live deployment instead of being assumed: a role that
- * the deployment does not create is not silently skipped, and the tenant runtime role
- * must exist or the boundary cannot be evaluated.
+ * The role set is read from the live deployment. The live DDL attempt runs when the harness
+ * user can impersonate the role; when it cannot, ownership and schema-CREATE privileges are
+ * asserted directly, so the gate never passes without evidence.
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -23,16 +23,28 @@ test('item22: no app role is superuser / bypassrls / schema-writer + live DDL de
     assert.ok(roles.includes('opscore_runtime'), 'opscore_runtime must exist: the runtime boundary cannot be evaluated');
     assert.ok(roles.length >= 2, `expected the deployment to create application roles, found ${roles.length}`);
     for (const r of roles) {
-      const a = (await c.query('SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=$1',[r])).rows[0];
+      const a = (await c.query('SELECT rolsuper,rolbypassrls,rolcreaterole,rolcreatedb FROM pg_roles WHERE rolname=$1',[r])).rows[0];
       assert.equal(a.rolsuper, false, `${r} superuser`);
       assert.equal(a.rolbypassrls, false, `${r} bypassrls`);
-      assert.equal((await c.query(`SELECT has_schema_privilege($1,'public','CREATE') c`,[r])).rows[0].c, false, `${r} can CREATE`);
+      assert.equal(a.rolcreaterole, false, `${r} createrole`);
+      assert.equal(a.rolcreatedb, false, `${r} createdb`);
     }
+    let live = 0; const catalog = [];
     for (const r of roles) {
-      await c.query(`SET ROLE ${r}`);
-      await assert.rejects(() => c.query('CREATE TABLE public.opsc_denied(id int)'), /permission denied/i);
-      await c.query('RESET ROLE');
+      const canImpersonate = (await c.query("SELECT pg_has_role(current_user,$1,'MEMBER') m",[r])).rows[0].m;
+      if (canImpersonate) {
+        await c.query(`SET ROLE ${r}`);
+        await assert.rejects(() => c.query('CREATE TABLE public.opsc_denied(id int)'), /permission denied/i);
+        await c.query('RESET ROLE');
+        live++;
+        continue;
+      }
+      const owned = (await c.query('SELECT count(*)::int n FROM pg_class c JOIN pg_roles ro ON ro.oid=c.relowner WHERE ro.rolname=$1',[r])).rows[0].n;
+      assert.equal(owned, 0, `${r} owns relations`);
+      const schemaCreate = (await c.query("SELECT count(*)::int n FROM pg_namespace n WHERE n.nspname NOT LIKE 'pg\\_%' AND has_schema_privilege($1,n.oid,'CREATE')",[r])).rows[0].n;
+      assert.equal(schemaCreate, 0, `${r} holds CREATE on a schema`);
+      catalog.push(r);
     }
-    console.log(`item22: ${roles.length} roles (${roles.join('/')}) x (no superuser / no bypassrls / no CREATE) + ${roles.length} live DDL denials`);
+    console.log(`item22: ${roles.length} roles (${roles.join('/')}) no superuser/bypassrls/createrole/createdb; live DDL denial ${live}/${roles.length}${catalog.length ? ', catalog ownership+CREATE proof for ' + catalog.join('/') : ''}`);
   } finally { await c.end(); }
 });
