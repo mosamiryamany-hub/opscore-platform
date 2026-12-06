@@ -397,10 +397,10 @@
       "inventory_file_rows": 196,
       "unique_heads": 193,
       "complete": true,
-      "head_sha_revalidation_complete": false,
+      "head_sha_revalidation_complete": true,
       "head_sha_snapshot_date": "2026-12-06",
-      "head_sha_revalidated_count": 2,
-      "unique_heads_semantics": "snapshot-derived; not a live re-count of all 196 branch heads"
+      "head_sha_revalidated_count": 196,
+      "unique_heads_semantics": "recounted from all 196 live GitHub branch heads at 2026-12-06T23:15:00Z"
     },
     "feature_review": {
       "feature_families_in_matrix": 11,
@@ -414,12 +414,14 @@
         "fix/android-commercial-release-candidate-20261201",
         "fix/android-preview-bundled-js-20261202",
         "fix/android-release-preflight-server-origin-wiring-20261204"
-      ]
+      ],
+      "head_sha_snapshot_complete": true,
+      "head_sha_revalidated_count": 196
     },
     "platform_evidence": {
-      "github_same_sha": "pending required checks on current PR head",
+      "github_same_sha": "PR #758 head 41b02ca933929b717847327d1a4b8736e51d4c74: source verification PASS; disposable PG18 acceptance PASS; Neon preview dry-run FAILED with MIGRATION_PINNED_NEON_IDENTITY_MISMATCH; migration apply and HTTP acceptance skipped; overall required gates fail.",
       "vercel_project": "Project opscore-platform exists (prj_55IixPihXfnI6YSlkmTC0Vh0sV3J), but no Git repository link or preview deployment is discoverable; Vercel preview cannot be claimed.",
-      "vercel_preview_same_sha": "NOT_FOUND; project exists but no Git link/preview deployment",
+      "vercel_preview_same_sha": "NOT_FOUND: no deployment record for exact PR head SHA 41b02ca933929b717847327d1a4b8736e51d4c74; project deployment history contains older unrelated branch SHAs.",
       "neon_acceptance_branch": {
         "project_id": "sweet-union-58466913",
         "branch_id": "br-broad-cell-bbvg9x3j",
@@ -432,22 +434,24 @@
         "binding": "caller workflow input updated to this branch on PR commit 7cd6e456d07326cd9c1620d012bba8bbf0a1c6e3"
       },
       "neon_pr_run": {
-        "prior_run": {
-          "workflow_run_id": 47712901235,
-          "head_sha": "d6994bdf54a0ae8b15b1a97dc97a3d697a1cfc72",
+        "latest_run": {
+          "workflow_run_id": 47713583340,
+          "head_sha": "41b02ca933929b717847327d1a4b8736e51d4c74",
+          "conclusion": "failure",
+          "dry_run": "FAIL",
+          "reason": "MIGRATION_PINNED_NEON_IDENTITY_MISMATCH",
+          "migration_apply": "SKIPPED",
+          "http_acceptance": "SKIPPED"
+        },
+        "previous_success_run": {
+          "workflow_run_id": 47713583334,
+          "head_sha": "41b02ca933929b717847327d1a4b8736e51d4c74",
           "conclusion": "success",
-          "target_branch_id": "br-muddy-pine-bbrexgxx",
           "dry_run": "DRY_RUN_PASS",
           "migration_apply": "SKIPPED",
           "http_acceptance": "SKIPPED"
         },
-        "latest_run": {
-          "workflow_run_id": 47713491875,
-          "head_sha": "1528ec494f883c25079a02195acbbcd8c2da0150",
-          "conclusion": "cancelled",
-          "job_started": false
-        },
-        "current_state": "NO_NEON_APPLY_OR_HTTP_ACCEPTANCE_PASS_ON_CURRENT_PR_HEAD"
+        "current_state": "NO_NEON_MIGRATION_APPLY_OR_HTTP_ACCEPTANCE_PASS_ON_CURRENT_PR_HEAD"
       },
       "production_evidence": "not claimed",
       "github_current_head": {
@@ -487,7 +491,37 @@
         "webhooks-integrations"
       ],
       "note": "Targeted branch-vs-main comparisons and selected exact blob comparisons; this is not all 196 branches."
-    }
+    },
+    "audit_trail": [
+      {
+        "recorded_at": "2026-12-06T23:15:00Z",
+        "reference_head": "41b02ca933929b717847327d1a4b8736e51d4c74",
+        "changes": [
+          {
+            "field": "branch_inventory.head_sha_revalidation",
+            "from": "2/196",
+            "to": "196/196",
+            "why": "All live feature branch refs were fetched from GitHub REST and exact branch names matched; one branch head changed from the previous snapshot."
+          },
+          {
+            "field": "platform_evidence.neon_pr_run",
+            "from": "DRY_RUN_PASS on prior run / no apply",
+            "to": "MIGRATION_PINNED_NEON_IDENTITY_MISMATCH on run 47713583340",
+            "why": "Read exact run metadata and job logs; migration apply and HTTP acceptance did not execute."
+          },
+          {
+            "field": "platform_evidence.vercel_preview_same_sha",
+            "from": "NOT_FOUND",
+            "to": "NOT_FOUND exact SHA verified",
+            "why": "Vercel deployment query filtered by exact PR head SHA returned zero deployments."
+          }
+        ],
+        "preserved": [
+          "No ledger item status changed",
+          "No merge, branch deletion, production deployment, or migration apply was performed"
+        ]
+      }
+    ]
   },
   "audit_trail": [
     {
