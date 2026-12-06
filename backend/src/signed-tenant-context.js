@@ -146,15 +146,24 @@ async function bindSignedRlsSessionContext(client, {
   env = process.env
 } = {}) {
   if (!client || typeof client.query !== 'function') throw fail('TENANT_CONTEXT_CLIENT_REQUIRED');
-  // SET LOCAL only persists inside an explicit transaction. Autocommit statements
-  // each get a different xid, so the assertion would evaporate before the next query.
+  // SET LOCAL only persists inside an explicit transaction. After BEGIN, PostgreSQL
+  // may not assign an xid until the first non-read catalog op; detect open txn via
+  // pg_stat_activity.xact_start, then force xid with pg_current_xact_id().
   const gate = await client.query(
-    "SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id_if_assigned()::text AS assigned_xid"
+    `SELECT a.xact_start IS NOT NULL AS in_txn, pg_backend_pid() AS backend_pid
+       FROM pg_catalog.pg_stat_activity a
+      WHERE a.pid = pg_backend_pid()`
   );
   const backendPid = Number(gate.rows[0] && gate.rows[0].backend_pid);
-  const transactionId = String(gate.rows[0] && gate.rows[0].assigned_xid || '');
-  if (!Number.isSafeInteger(backendPid) || backendPid < 1 || !/^[0-9]{1,20}$/.test(transactionId)) {
+  if (!gate.rows[0] || gate.rows[0].in_txn !== true || !Number.isSafeInteger(backendPid) || backendPid < 1) {
     throw fail('TENANT_CONTEXT_TRANSACTION_REQUIRED');
+  }
+  const identity = await client.query(
+    'SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id'
+  );
+  const transactionId = String(identity.rows[0] && identity.rows[0].transaction_id || '');
+  if (!/^[0-9]{1,20}$/.test(transactionId)) {
+    throw fail('TENANT_CONTEXT_TRANSACTION_ID_INVALID');
   }
   const assertion = createSignedRlsSessionContext({
     tenantId, userId, sessionId, apiKeyId, apiKeyRef, accessMode,
@@ -165,11 +174,11 @@ async function bindSignedRlsSessionContext(client, {
     [assertion.payload, assertion.signature, requestId, String(tenantId || ''), String(userId || ''), accessMode]
   );
   const confirmation = await client.query(
-    "SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id_if_assigned()::text AS assigned_xid, current_setting('app.signed_context_payload', true) AS signed_payload"
+    "SELECT pg_backend_pid() AS backend_pid, pg_current_xact_id()::text AS transaction_id, current_setting('app.signed_context_payload', true) AS signed_payload"
   );
   const confirmed = confirmation.rows && confirmation.rows[0] || {};
   if (Number(confirmed.backend_pid) !== backendPid
-      || String(confirmed.assigned_xid || '') !== transactionId
+      || String(confirmed.transaction_id || '') !== transactionId
       || String(confirmed.signed_payload || '') !== assertion.payload) {
     throw fail('TENANT_CONTEXT_TRANSACTION_BIND_MISMATCH');
   }
