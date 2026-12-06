@@ -17,7 +17,18 @@
         "mobile/src/server-config.js",
         "mobile/src/components/BiometricUnlock.js",
         "mobile/src/components/LoginGate.js",
-        "mobile/src/components/NativeMapScreen.js"
+        "mobile/src/components/CommandDashboard.js",
+        "mobile/src/components/MissionRoom.js",
+        "mobile/src/components/NativeMapScreen.js",
+        "mobile/src/evidence-chunks.mjs",
+        "mobile/src/sync-access-policy.mjs",
+        "mobile/src/sync-scope.js",
+        "mobile/src/sync.js",
+        ".github/workflows/mobile-native-ux-dependency-resolution.yml",
+        ".github/workflows/mobile-android-commercial-release.yml",
+        "mobile/gradle/android-commercial-signing.init.gradle",
+        "mobile/scripts/android-versioning.js",
+        "mobile/scripts/verify-android-manifest.py"
       ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
@@ -39,9 +50,9 @@
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
       "status": "PARTIAL",
-      "decision_reason": "Core mobile UX is on main. Android commercial signing/store paths remain buyer-external. High-divergence mobile branches need selective path review, not wholesale merge.",
+      "decision_reason": "Exact-path checks confirm main contains the native UX/auth components, dependency-resolution workflow, evidence chunking/sync policy modules, Android versioning, manifest verifier and signing init script. BiometricUnlock, MissionRoom, dependency-resolution workflow, Android versioning, manifest verifier, signing init script, evidence-chunks and sync-access-policy are byte-identical to sampled candidate branches. LoginGate and the Android commercial workflow differ and require focused semantic comparison; no wholesale mobile import is justified.",
       "blocker": "Device/signing/store acceptance EXTERNAL",
-      "next_step": "File-diff android commercial workflow vs main; no import without signed artifact proof"
+      "next_step": "Compare LoginGate and Android commercial workflow deltas only; require a signed Android artifact/device acceptance before commercial mobile closure. iOS signing/device acceptance remains external."
     },
     {
       "feature_id": "platform-ops",
@@ -396,7 +407,14 @@
       "top_priority_families_recorded": 11,
       "file_level_review_complete": false,
       "all_196_branch_diffs_reviewed": false,
-      "targeted_branch_comparisons": 15
+      "targeted_branch_comparisons": 15,
+      "mobile_sampled_branches": [
+        "feat/mobile-deep-signup",
+        "feat/mobile-biometric-qr-command-ux-20261204",
+        "fix/android-commercial-release-candidate-20261201",
+        "fix/android-preview-bundled-js-20261202",
+        "fix/android-release-preflight-server-origin-wiring-20261204"
+      ]
     },
     "platform_evidence": {
       "github_same_sha": "pending required checks on current PR head",
