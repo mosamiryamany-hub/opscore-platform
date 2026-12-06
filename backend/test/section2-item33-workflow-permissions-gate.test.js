@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'); const path = require('node:path');
 const WF = path.join(__dirname, '..', '..', '.github', 'workflows');
-const WRITE_OK = new Set(['mobile-sdk58-resolution.yml']);
+// Lockfile-resolution workflows that legitimately commit the resolved lockfile back.
+const WRITE_OK = new Set(['mobile-sdk58-resolution.yml', 'mobile-native-ux-dependency-resolution.yml']);
 const OIDC_OK  = new Set(['opscore-secure-release.yml','opscore-final-deployment-binding.yml','vercel-deploy.yml']);
 test('item33: permissions declared; write/id-token allowlisted; no prt; actions SHA-pinned', () => {
   const files = fs.readdirSync(WF).filter(f => /\.ya?ml$/.test(f));
@@ -26,5 +27,6 @@ test('item33: permissions declared; write/id-token allowlisted; no prt; actions 
   assert.deepEqual(badWrite, [], 'unexpected contents: write');
   assert.deepEqual(badOidc, [], 'unexpected id-token: write');
   assert.deepEqual(prt, [], 'pull_request_target/workflow_run');
+  assert.deepEqual(unpinned, [], 'actions must be pinned to a full commit SHA');
   console.log(`item33: ${files.length} workflows; ${badWrite.length} bad write, ${badOidc.length} bad oidc, ${prt.length} prt, ${unpinned.length} unpinned`);
 });
