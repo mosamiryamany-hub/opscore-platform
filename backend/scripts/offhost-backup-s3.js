@@ -396,6 +396,11 @@ async function uploadEncryptedBackup(filePath, options = {}) {
       '--stats', '0'
     ];
     if (!config.testMode) {
+      // The versioning probe above already proved the bucket exists and is visible
+      // to this key. Backblaze B2 denies HeadBucket/CreateBucket to bucket-scoped
+      // keys, so rclone's own existence check turns a valid upload into 403
+      // AccessDenied: not entitled. Skip the redundant check.
+      uploadArgs.push('--s3-no-check-bucket');
       uploadArgs.push('--s3-object-lock-mode', config.objectLockMode);
       uploadArgs.push('--s3-object-lock-retain-until-date', String(config.retentionDays) + 'd');
       if (config.setAfterUpload) uploadArgs.push('--s3-object-lock-set-after-upload');
