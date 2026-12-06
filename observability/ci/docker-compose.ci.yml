@@ -53,3 +53,18 @@ services:
       - ../backend:/app:ro
     ports:
       - "8080:8080"
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: opscore
+      POSTGRES_USER: opscore_admin
+      POSTGRES_PASSWORD: ci-postgres-admin-password
+    volumes:
+      - ./postgres/observability-init.sql:/docker-entrypoint-initdb.d/010-observability-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opscore_admin -d opscore"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
