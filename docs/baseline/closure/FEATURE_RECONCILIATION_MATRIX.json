@@ -4,7 +4,7 @@
   "baseline_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
   "baseline_main_sha_previous": "2151b44d42755bddf26a53c390089e660aa76652",
   "generated_at": "2026-12-06",
-  "review_policy": "No import decision is final until main and candidate source, dependencies, migrations, tests, security, and runtime evidence have been compared. No main writes, PR merges, production changes, DDL, or branch deletion performed by this audit.",
+  "review_policy": "No import decision is final until main and candidate source, dependencies, migrations, tests, security, and runtime evidence have been compared. No main writes, PR merges, production changes, DDL, or branch deletion performed by this audit. Branch reconciliation note: the 196 feature branch names now match the live GitHub branch inventory excluding main and the active review branch. This is inventory reconciliation only, not a completed file-level review of all 196.",
   "feature_records": [
     {
       "feature_id": "mobile",
@@ -123,14 +123,14 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "KEEP_MAIN",
+      "import_decision": "REVIEW_REQUIRED",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "PARTIAL",
+      "status": "UNVERIFIED",
       "decision_reason": "CRM/contact surfaces present on main lineage; telephony remains buyer residual.",
-      "blocker": "Live telephony/PSTN EXTERNAL",
-      "next_step": "Diff supervisor RTL branch for UI-only improvements without telephony claims"
+      "blocker": "No exact main implementation paths were verified in this pass; live telephony/PSTN is external.",
+      "next_step": "Enumerate actual CRM/contact-center paths on main and compare candidate branch diffs before KEEP_MAIN or import decision."
     },
     {
       "feature_id": "backup-dr-storage",
@@ -184,20 +184,26 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "KEEP_MAIN",
+      "import_decision": "REVIEW_REQUIRED",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "PARTIAL",
+      "status": "UNVERIFIED",
       "decision_reason": "Outbox/retry foundations merged historically; remaining branches high-behind.",
-      "blocker": "Admin replay authorization + live external webhook delivery proof",
-      "next_step": "Selective diff for SSRF pinning tests only if absent on main"
+      "blocker": "No exact webhook implementation paths were verified in this pass; external delivery remains unproven.",
+      "next_step": "Enumerate actual outbox/idempotency/DLQ/SSRF files on main and compare all three candidate branches."
     },
     {
       "feature_id": "buyer-branding",
       "feature_name": "White-label, Buyer Branding, Tenant Customization",
       "category": "buyer-branding",
-      "main_implementation_paths": [],
+      "main_implementation_paths": [
+        "backend/branding.config.json",
+        "backend/src/branding-config.js",
+        "backend/test/branding_config.test.js",
+        "backend/test/public_branding_route.test.js",
+        "docs/buyer-delivery/PUBLIC_BRANDING_CONTRACT.md"
+      ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
         "feat/buyer-branding-live-web-surface-20261204",
@@ -211,14 +217,14 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "KEEP_MAIN",
+      "import_decision": "REIMPLEMENT",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
       "status": "PARTIAL",
       "decision_reason": "Branding paths evolved on main; low unique residual expected.",
       "blocker": "Multi-tenant branding cache isolation runtime proof",
-      "next_step": "Path-level compare s10 branches before any import"
+      "next_step": "Port only strict control-character/backslash/support-email validation with negative tests; do not import separate public route or stale global branding model."
     },
     {
       "feature_id": "security-database",
@@ -256,7 +262,11 @@
       "feature_id": "observability-a11y",
       "feature_name": "Observability, Accessibility, Protected Workflows, Reliability",
       "category": "observability-a11y",
-      "main_implementation_paths": [],
+      "main_implementation_paths": [
+        "backend/scripts/ui-accessibility-audit.js",
+        "backend/scripts/ui-browser-audit.js",
+        ".github/workflows/ui-accessibility-acceptance.yml"
+      ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
         "fix/a11y-browser-audit-violations-2026-11-30",
@@ -270,20 +280,24 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "KEEP_MAIN",
+      "import_decision": "REIMPLEMENT",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
       "status": "PARTIAL",
       "decision_reason": "A11y fixes partially merged; remaining branches stale.",
       "blocker": "Full WCAG audit EXTERNAL/PARTIAL",
-      "next_step": "Re-run a11y browser audit on current main"
+      "next_step": "Review exact candidate diff and selectively raise axe blocking threshold to serious+critical with regression tests; retain current protected-workflow files."
     },
     {
       "feature_id": "release-sbom",
       "feature_name": "Release Engineering, SBOM, Licensing, Provenance, Signing",
       "category": "release-sbom",
-      "main_implementation_paths": [],
+      "main_implementation_paths": [
+        "scripts/verify-sbom.js",
+        "scripts/generate-third-party-license-inventory.js",
+        "scripts/test/sbom-release-gate.test.js"
+      ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
         "fix/sbom-reproducible-inventory-gate-20261204",
@@ -310,7 +324,12 @@
       "feature_id": "pwa-web",
       "feature_name": "PWA, Offline Shell, Web Experience",
       "category": "pwa-web",
-      "main_implementation_paths": [],
+      "main_implementation_paths": [
+        "backend/web/manifest.webmanifest",
+        "backend/web/pwa-register.js",
+        "backend/web/sw.js",
+        "backend/test/service-worker-cache-policy.test.js"
+      ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
         "feat/pwa-shell-installation-20261127"
@@ -335,716 +354,40 @@
   ],
   "audit_progress": {
     "branch_inventory": {
-      "count": 195,
-      "unique_heads": 192,
-      "duplicate_head_groups": 3,
-      "artifact": "docs/baseline/closure/OPSCORE_22_BRANCH_INVENTORY_20261206.json"
+      "classified_branches": 196,
+      "live_api_refs": 198,
+      "feature_branch_refs_reconciled": 196,
+      "inventory_file_rows": 196,
+      "unique_heads": 193,
+      "complete": true
     },
-    "candidate_comparisons": {
-      "count": 66,
-      "scope": [
-        "mobile",
-        "GIS/digital twin",
-        "contact center/CRM",
-        "backup/DR",
-        "webhooks",
-        "buyer branding",
-        "security/database",
-        "accessibility/observability",
-        "release/SBOM",
-        "PWA"
-      ],
-      "selection_note": "ahead/behind and diff volume were recorded only as navigation metadata, never as a quality ranking"
+    "feature_review": {
+      "feature_families_in_matrix": 11,
+      "top_priority_families_recorded": 11,
+      "file_level_review_complete": false,
+      "all_196_branch_diffs_reviewed": false
     },
-    "main_evidence": {
-      "exact_sha": "2151b44d42755bddf26a53c390089e660aa76652",
-      "codeql_check_runs": 9,
-      "successful_check_runs": 11,
-      "skipped_check_runs": 1,
-      "pending_or_failed_check_runs": 0,
-      "skipped_check": "digital-twin-postgres-18-postgis-acceptance",
-      "self_hosted_compose_fresh_db": "success",
-      "verify": "success",
-      "note": "GitHub commit check-runs API returned 12 entries: 11 success, 1 skipped. No separate deployment result was established by this endpoint."
+    "platform_evidence": {
+      "github_same_sha": "pending for current PR head",
+      "vercel_preview_same_sha": "not found for 3cdfb9a",
+      "neon_isolated_same_sha": "skipped in PG18 workflow",
+      "production_evidence": "not claimed"
     },
-    "mobile_main_presence": {
-      "package_version": "0.1.17",
-      "expo": "^58.0.26",
-      "react_native": "0.88.1",
-      "verified_paths": [
-        "mobile/App.js",
-        "mobile/src/auth.js",
-        "mobile/src/components/BiometricUnlock.js",
-        "mobile/src/components/LoginGate.js",
-        "mobile/src/components/CommandDashboard.js",
-        "mobile/src/components/MissionRoom.js",
-        "mobile/src/components/NativeMapScreen.js",
-        "mobile/src/api.js",
-        "mobile/scripts/verify-mobile.js",
-        "mobile/scripts/biometric-qr-ui.test.js"
-      ],
-      "note": "Repository presence confirmed; signed Android artifact and device acceptance not proven by this check."
+    "policy": {
+      "no_bulk_import": true,
+      "no_ledger_status_promotion": true,
+      "no_merge_or_branch_deletion": true,
+      "no_production_promotion": true
     },
-    "migration_conflicts": {
-      "main_has_083": "backend/sql/postgres/083_migration_ledger_portable_owner_and_create.sql",
-      "main_has_084": true,
-      "main_has_084_at_scan_2026_12_06": false,
-      "main_has_candidate_070_gps_trail": false,
-      "main_has_other_070": "backend/sql/postgres/070_evidence_upload_postgres_blob_storage.sql",
-      "note": "The candidate GPS migration numbered 070 cannot be imported under that filename/sequence. It requires contract comparison and, if needed, a new forward migration."
-    },
-    "pr_734_756": {
-      "import_decision": "BLOCKED",
-      "baseline_main_sha": "2151b44d42755bddf26a53c390089e660aa76652",
-      "pr_734": {
-        "head": "ec6debae0307fdd8337f7426db2f37546c8132a9",
-        "base": "06e4646a0c3a40e6297c6fa0ae626eea39299730",
-        "state": "OPEN",
-        "evidence": [
-          "Introduces migration 083_transaction_only_signed_rls_context.sql while current main already uses migration prefix 083 for migration-ledger repair",
-          "Latest checks observed on PR #734 include failures in verify, CodeQL, isolated-postgres-rls-and-http-acceptance and vercel-contract-verify"
-        ],
-        "decision": "DO_NOT_MERGE_STALE_BRANCH"
-      },
-      "pr_756": {
-        "head": "15314d6124f332725c9314a55205b52482bf6c52",
-        "base": "2151b44d42755bddf26a53c390089e660aa76652",
-        "state": "MERGED",
-        "state_at_scan_2026_12_06": "OPEN",
-        "migration": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
-        "migration_blob": "97835d278446b2bebcb9311ab71138bcdef0ce14",
-        "evidence": {
-          "avoids_migration_number_collision": "Uses migration 084; current main's migration 083 remains the ledger portability repair",
-          "contract_tests": [
-            "backend/test/migration-084-transaction-only-contract.test.js",
-            "backend/test/signed-tenant-context-transaction-only.test.js"
-          ],
-          "isolated_acceptance_run": 47696763154,
-          "isolated_postgres_rls_http": "SUCCESS",
-          "clean_docker_backup_restore_attachment_persistence": "SUCCESS",
-          "migration_inventory_and_local_regression_contracts": "SUCCESS",
-          "keyless_cosign_pr_signature_acceptance": "SUCCESS",
-          "verify": "SUCCESS",
-          "vercel_contract_verify": "SUCCESS",
-          "codeql": "FAILURE",
-          "production_deploy": "SKIPPED",
-          "production_pitr_probe": "SKIPPED",
-          "codeql_workflow_run": 47696763117,
-          "codeql_workflow_conclusion": "SUCCESS",
-          "codeql_required_check_conclusion": "FAILURE",
-          "latest_observed_required_checks": {
-            "verify": "SUCCESS",
-            "vercel_contract_verify": "SUCCESS",
-            "isolated_postgres_rls_http": "SUCCESS",
-            "clean_docker_backup_restore_attachment_persistence": "SUCCESS",
-            "migration_inventory_local_contracts": "SUCCESS",
-            "keyless_cosign_pr_signature": "SUCCESS",
-            "CodeQL": "FAILURE",
-            "production_deploy": "SKIPPED",
-            "production_PITR_probe": "SKIPPED"
-          }
-        },
-        "review_findings": [
-          "Migration 084 replaces verified_rls_context with transaction-id, backend PID, HMAC, request-id, live session and membership checks; fail-closed exception path returns NULL",
-          "No migration or production DDL was executed by this audit",
-          "CodeQL failure remains a required unresolved gate; no merge recommendation until the failure is inspected and corrected"
-        ]
-      },
-      "decision": "KEEP_MAIN_PENDING_REQUIRED_CHECK_RECONCILIATION",
-      "reason": "PR #756 has successful isolated acceptance and a CodeQL workflow run that completed successfully, but the PR's required CodeQL check context remains FAILURE (check run id 146231518855). Production deployment and PITR checks are skipped. Resolve the failed check context and perform independent migration review before any merge."
-    },
-    "ledger_audit": {
-      "items_count": 242,
-      "unique_item_ids": 242,
-      "missing_ids": [],
-      "duplicate_ids": [],
-      "historical_counts": {
-        "CLOSED": 77,
-        "PARTIAL": 26,
-        "OPEN": 64,
-        "BLOCKED": 75
-      },
-      "actual_section_counts": {
-        "1": {
-          "CLOSED": 12
-        },
-        "2": {
-          "PARTIAL": 11,
-          "OPEN": 10,
-          "CLOSED": 2
-        },
-        "3": {
-          "BLOCKED": 5,
-          "OPEN": 9
-        },
-        "4": {
-          "BLOCKED": 32
-        },
-        "5": {
-          "BLOCKED": 19
-        },
-        "6": {
-          "CLOSED": 11,
-          "PARTIAL": 1
-        },
-        "7": {
-          "CLOSED": 6,
-          "PARTIAL": 5,
-          "BLOCKED": 8
-        },
-        "8": {
-          "CLOSED": 12
-        },
-        "9": {
-          "OPEN": 14,
-          "PARTIAL": 2
-        },
-        "10": {
-          "OPEN": 12
-        },
-        "11": {
-          "CLOSED": 16,
-          "BLOCKED": 1,
-          "PARTIAL": 1
-        },
-        "12": {
-          "OPEN": 13,
-          "PARTIAL": 2
-        },
-        "13": {
-          "BLOCKED": 2,
-          "CLOSED": 13
-        },
-        "14": {
-          "OPEN": 6,
-          "BLOCKED": 8,
-          "PARTIAL": 4,
-          "CLOSED": 5
-        }
-      },
-      "contradictions": [
-        {
-          "section": 5,
-          "summary_status": "CLOSED",
-          "individual_counts": {
-            "BLOCKED": 19
-          },
-          "disposition": "SECTION_SUMMARY_CONTRADICTS_ALL_19_ITEMS"
-        },
-        {
-          "section": 6,
-          "summary_status": "PARTIAL",
-          "item_111_status": "PARTIAL",
-          "section_alias_status": "CLOSED",
-          "disposition": "ITEM_111_ALIAS_CONTRADICTS_INDIVIDUAL_STATUS"
-        }
-      ]
-    },
-    "mobile_gps": {
-      "import_decision": "ALREADY_IN_MAIN",
-      "evidence_paths": [
-        "mobile/App.js",
-        "backend/src/store.js",
-        "backend/src/db.js",
-        "backend/sql/postgres/069_technician_location_trail_tenant_persistence.sql",
-        "backend/sql/postgres/080_sync_events_technician_trail.sql",
-        "backend/test/mobile-gps-trail-sync.test.js",
-        "backend/test/permissions-policy-gps.test.js"
-      ],
-      "candidate_branch": "feat/mobile-gps-live-trail-20261203",
-      "candidate_migration": "backend/sql/postgres/070_sync_events_technician_trail.sql",
-      "reason": "main already has foreground GPS tracking, technician_trail sync handling, schema operation support, migrations 069/080 and the GPS sync test; candidate 070 is redundant and collides with main's 070 evidence-storage migration.",
-      "status": "ALREADY_IN_MAIN"
-    },
-    "mobile_android_release": {
-      "import_decision": "ALREADY_IN_MAIN",
-      "candidate_branch": "feat/android-commercial-candidate-mainline-20261203",
-      "main_paths": [
-        ".github/workflows/mobile-android-commercial-release.yml",
-        "mobile/gradle/android-commercial-signing.init.gradle",
-        "mobile/plugins/with-android-network-policy.js",
-        "mobile/scripts/android-versioning.js",
-        "mobile/scripts/verify-android-manifest.py",
-        "mobile/scripts/write-android-build-metadata.js",
-        "mobile/docs/ANDROID_COMMERCIAL_RELEASE.md"
-      ],
-      "comparison": "Core signing init, network-policy plugin, versioning, manifest verification and build-metadata scripts are byte-identical between candidate branch and main. Main workflow and buyer docs are more developed than candidate versions.",
-      "candidate_package_version": "0.1.16",
-      "main_package_version": "0.1.17",
-      "candidate_android_version_code": 10016,
-      "main_android_version_code": 10017,
-      "status": "ALREADY_IN_MAIN",
-      "runtime_boundary": "Source/workflow implementation confirmed; no current evidence of a commercially signed APK/AAB or physical-device acceptance."
-    },
-    "pr_756_followup": {
-      "previous_head": "7b89bf785d25f0c699212fc24f9f873ea13c80ca",
-      "new_head": "15314d6124f332725c9314a55205b52482bf6c52",
-      "branch": "fix/734-transaction-only-rls-084",
-      "root_cause": "backend/test/tenant-isolation-matrix.test.js began an explicit transaction for fixture inserts under transaction-only RLS but released the connection without COMMIT; subsequent HTTP login could not see uncommitted test users and returned 401.",
-      "fix": "Added explicit COMMIT after clearSignedRlsSessionContext(fx) and before fx.release().",
-      "changed_path": "backend/test/tenant-isolation-matrix.test.js",
-      "commit": "15314d6124f332725c9314a55205b52482bf6c52",
-      "revalidation": "GitHub created a new CodeQL run at the new head (queued at observation time). Other required acceptance runs not yet observed on the new head.",
-      "disposition": "TEST_FIX_PUSHED_TO_EXISTING_PR_BRANCH; NOT_MERGED; SECURITY_IMPLEMENTATION_STILL_UNACCEPTED"
-    },
-    "gis_digital_twin": {
-      "import_decision": "KEEP_MAIN",
-      "branches": [
-        "feat/digital-twin-gis-command-suite-20261127",
-        "feat/dispatcher-map-postgis-rendering-20261127",
-        "feat/gis-signed-rls-query-contract-20261127",
-        "feat/postgis-tenant-spatial-schema-20261127",
-        "test/dispatcher-map-postgres-browser-e2e-20261127",
-        "test/twin-browser-rtl-responsive-20261127",
-        "work/dispatcher-map-postgis-20261127",
-        "fix/dispatcher-map-init-order-20261127"
-      ],
-      "evidence": {
-        "main_paths_present": [
-          "backend/web/dispatcher-map.js",
-          "backend/web/dispatcher-map.html",
-          "backend/web/digital-twin-room.js",
-          "backend/test/geomap.test.js",
-          "backend/scripts/twin-concurrency-postgis-gate.js",
-          "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
-          "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
-          "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql"
-        ],
-        "identical_to_candidate": [
-          "backend/test/geomap.test.js",
-          "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
-          "backend/scripts/twin-concurrency-postgis-gate.js"
-        ],
-        "main_stronger_differences": [
-          "dispatcher-map.js adds viewport query construction/merge, sequence counters, stale-response handling and read-only browser E2E probes",
-          "dispatcher-map.html explicitly distinguishes appointment check-ins from GPS live trail and exposes signed tenant-scoped GIS feature layer with RTL control",
-          "geofencing.js main adds technician identity, appointment ownership and work-order assignment validation plus silent not-found isolation",
-          "075 migration on main uses resolved table/function-owner role transitions for non-superuser migration compatibility; candidate branch used ALTER FUNCTION OWNER after RESET ROLE"
-        ],
-        "digital_twin_room": "main adds safe handling when failures is not an array; candidate version is older.",
-        "skipped_acceptance": "digital-twin-postgres-18-postgis-acceptance was skipped on current main SHA; runtime acceptance remains unverified."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "Main contains the relevant feature paths and its security/runtime compatibility changes are stronger than the older candidate versions. No GIS/Digital Twin files should be imported from these branches."
-    },
-    "contact_center_crm": {
-      "import_decision": "KEEP_MAIN",
-      "branches": [
-        "feat/contact-center-command-surface-only-20261203",
-        "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
-        "integration/contact-center-crm-migration-076-20261128",
-        "integration/gis-crm-migration-sequence-20261128",
-        "fix/explicit-telephony-buyer-residual-2026-11-26"
-      ],
-      "evidence": {
-        "main_paths_present": [
-          "backend/src/ai-contact-center.js",
-          "backend/web/contact-center-room.js",
-          "backend/web/contact-center-room.html",
-          "backend/test/contact-center-workbench.test.js",
-          "backend/test/control-room-workspace-contract.test.js",
-          "backend/sql/postgres/076_contact_center_crm_customer_link.sql"
-        ],
-        "identical_to_candidate": [
-          "backend/src/ai-contact-center.js",
-          "backend/web/contact-center-room.js"
-        ],
-        "migration_conflict": "Candidate branch uses 073_contact_center_crm_customer_link.sql, but main uses 073_digital_twin_snapshot_rls.sql. The customer-link capability is already implemented by main migration 076_contact_center_crm_customer_link.sql.",
-        "stronger_main_migration": "Main 076 conditionally verifies/reuses an existing unique (id, organization_id) key before creating it; candidate 073 unconditionally attempts CREATE UNIQUE INDEX IF NOT EXISTS, which can conflict with an equivalent differently named index.",
-        "main_control_room_advantages": [
-          "10 rooms rather than 9",
-          "Dispatcher map and Digital Twin room routes are included",
-          "workspace contract tests cover CRM customer search/link, supervisor reassignment and audit behavior"
-        ],
-        "main_server_store": "Main server/store have later tenant-safe behavior and additional instrumentation; no candidate code was found to justify replacing them.",
-        "telephony_boundary": "No real telephony provider connection or live call routing is established by this source comparison."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "CRM customer association, contact center workflow, supervisor UI and workbench contracts are already present on main; the candidate migration is older and collides with the existing 073 sequence."
-    },
-    "platform_control_rooms": {
-      "import_decision": "KEEP_MAIN",
-      "branch": "feat/ops-control-rooms-agent-workspace-v1-2026-11-27",
-      "evidence": {
-        "identical_to_candidate": [
-          "backend/web/control-room.js",
-          "backend/web/control-room.html"
-        ],
-        "main_stronger": [
-          "backend/web/control-rooms.html includes ten rooms and adds Dispatcher Map/Digital Twin navigation",
-          "backend/web/rooms.js routes the Digital Twin room",
-          "backend/test/control-room-workspace-contract.test.js has expanded CRM/supervisor contract coverage"
-        ]
-      },
-      "status": "KEEP_MAIN"
-    },
-    "backup_dr": {
-      "import_decision": "KEEP_MAIN",
-      "candidate_branches": [
-        "feat/section4-backup-dr-closure-20261205",
-        "feat/section5-self-hosted-closure-20261205",
-        "feat/self-hosted-paired-offhost-backup-20261130",
-        "feat/scheduled-encrypted-postgres-b2-backup-20261203",
-        "ci/team2-paired-b2-live-acceptance-20261206",
-        "ci/team2-paired-b2-live-acceptance-final-20261206",
-        "ci/team2-paired-b2-live-acceptance-rebased-20261206",
-        "fix/b2-restore-failure-diagnostics-20261203"
-      ],
-      "evidence": {
-        "main_contains_all_candidate_backup_paths": true,
-        "identical_to_section4_candidate": [
-          "backend/scripts/self-hosted-backup-bundle.js",
-          "backend/scripts/self-hosted-offhost-backup.js",
-          "backend/scripts/self-hosted-storage-layout.js",
-          ".github/workflows/self-hosted-paired-offhost-acceptance.yml",
-          ".github/workflows/offhost-s3-protocol-acceptance.yml",
-          "backend/test/offhost_backup_s3.test.js"
-        ],
-        "stronger_main": [
-          "offhost-backup-s3.js handles B2 bucket-scoped credentials without redundant HeadBucket/CreateBucket checks and does not rely on metadata that B2 may not round-trip",
-          "verify-encrypted-postgres-backup-restore.js adds ephemeral TLS and verify-full validation absent from the older scheduled-backup candidate",
-          "scheduled encrypted backup workflow pins PostgreSQL 18 pg_dump/pg_restore alternatives explicitly",
-          "main protocol acceptance test scopes restore-row equality to local protocol mode; candidate branch asserted local-only rows in all modes"
-        ],
-        "old_section4_branch": "No candidate-only backup/offhost/self-hosted paths were found in its recursive tree; main has additional backup and recovery files.",
-        "branch_live_b2_runs": [
-          {
-            "run": 47613990388,
-            "branch": "ci/team2-paired-b2-live-acceptance-20261206",
-            "conclusion": "success",
-            "paired_b2_job": "skipped",
-            "artifacts": 0
-          },
-          {
-            "run": 47614392793,
-            "branch": "ci/team2-paired-b2-live-acceptance-rebased-20261206",
-            "conclusion": "success",
-            "paired_b2_job": "skipped",
-            "artifacts": 0
-          },
-          {
-            "run": 47615065873,
-            "branch": "ci/team2-paired-b2-live-acceptance-final-20261206",
-            "conclusion": "success",
-            "paired_b2_job": "skipped",
-            "artifacts": 0
-          }
-        ],
-        "actual_database_only_b2_run": {
-          "run": 47221894811,
-          "sha": "c84b8ff0d94f8a4051e772899071b76adce7b3ee",
-          "conclusion": "success",
-          "artifact_id": 15782897105,
-          "remote_readback": "PASS",
-          "remote_decrypt": "PASS",
-          "restore_drill": "PASS",
-          "restored_tables": 139,
-          "restored_rows": 9749,
-          "object_lock": "GOVERNANCE",
-          "retention_days": 35,
-          "production_rpo_rto": "NOT_CERTIFIED",
-          "boundary": "The backup-postgres-encrypted.js on current main differs from the version used at this run; this is not proof of the current main implementation."
-        },
-        "actual_wal_pitr_run": {
-          "run": 47614911046,
-          "sha": "1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b",
-          "conclusion": "success",
-          "artifact_id": 15972808299,
-          "postgres_version": "18.7",
-          "wal_archive": "PASS",
-          "pitr": "PASS",
-          "simulated_rpo_ms": 358,
-          "restore_rto_ms": 1274,
-          "production_rpo_rto": "NOT_CERTIFIED"
-        },
-        "current_paired_b2_gate": "The workflow exists on main and requires workflow_dispatch on main plus exact input I_AUTHORIZE_ONE_PAIRED_B2_PROBE_WRITE; no such authorized run exists. No remote paired DB+attachments B2 write/readback/restore is proven."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "Current main contains the stronger recovery implementation. Existing live database-only B2 and WAL/PITR evidence is bound to earlier SHAs; paired B2 external acceptance remains explicitly gated and unexecuted."
-    },
-    "webhooks_integrations": {
-      "import_decision": "KEEP_MAIN",
-      "branches": [
-        "feat/webhook-dlq-admin-20261128",
-        "fix/webhook-dlq-transactional-replay-20261128",
-        "fix/webhook-idempotency-header-20261128",
-        "fix/webhook-ssrf-pinning-redirect-closure-20261203",
-        "ci/enable-webhook-idempotency-postgres-acceptance-20261128"
-      ],
-      "evidence": {
-        "main_paths_present": [
-          "backend/scripts/postgres-webhook-worker.js",
-          "backend/scripts/webhook-dlq-alerts.js",
-          "backend/sql/postgres/077_webhook_retry_dlq.sql",
-          "backend/src/webhook-dlq-replay.js",
-          "backend/src/webhook-idempotency.js",
-          "backend/test/postgres-webhook-worker.test.js",
-          "backend/test/webhook-dlq-alerts.test.js",
-          "backend/test/webhook-dlq-replay.test.js",
-          "backend/test/webhook-idempotent-delivery.test.js",
-          "backend/test/security-ssrf-negative.test.js"
-        ],
-        "identical_to_candidate": [
-          "backend/scripts/webhook-dlq-alerts.js",
-          "backend/sql/postgres/077_webhook_retry_dlq.sql",
-          "backend/src/security.js",
-          "backend/test/security-ssrf-negative.test.js",
-          "backend/src/webhook-idempotency.js"
-        ],
-        "main_stronger": [
-          "backend/scripts/postgres-webhook-worker.js includes worker heartbeat and classifies WEBHOOK_REDIRECT_FORBIDDEN and WEBHOOK_TARGET_HOST_MISMATCH as dead-letter terminal failures",
-          "backend/src/webhook-dlq-replay.js preserves transactional replay and immutable audit-chain append; current main adds audit-chain tamper-evidence documentation",
-          "main server routes require signed tenant session and supervisor/admin role before replay or DLQ health access",
-          "main contains additional worker and delivery tests absent from older candidate branches"
-        ],
-        "security": "Current main security.js and SSRF negative tests are byte-identical to the SSRF closure branch.",
-        "runtime_boundary": "Repository implementation and tests are present; this comparison does not prove delivery to a live customer webhook endpoint or provider egress behavior in production."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "Candidate functionality is already present on main, and current main adds observability, stricter terminal error handling and newer tenant/session route contracts."
-    },
-    "white_label_buyer_branding": {
-      "import_decision": "REIMPLEMENT",
-      "branches": [
-        "feat/buyer-branding-live-web-surface-20261204",
-        "feat/s10-buyer-branding-public-read-model-20261204",
-        "fix/s10-buyer-branding-current-main-20261204",
-        "fix/s10-buyer-branding-main-ad258-20261204",
-        "feat/turnkey-buyer-delivery-20261127"
-      ],
-      "evidence": {
-        "main_paths_present": [
-          "backend/branding.config.json",
-          "backend/src/branding-config.js",
-          "backend/test/branding_config.test.js",
-          "backend/test/public_branding_route.test.js",
-          "docs/buyer-delivery/PUBLIC_BRANDING_CONTRACT.md"
-        ],
-        "main_api_shape": "Main attaches a strict optional allowlisted branding read model to existing public health endpoint rather than adding a new public API route; avoids new route-manifest/security inventory drift.",
-        "candidate_unique_improvements": [
-          "Reject control characters in platformName/tagline/welcomeText",
-          "Reject backslash in logoPath",
-          "Use stricter support email validation"
-        ],
-        "candidate_risks": [
-          "Candidate introduces /api/public/branding with public max-age=60 caching; this is a distinct route and must be reconciled with signed-route inventory and cache isolation before adoption",
-          "Candidate route test checks GET-only behavior but does not replace current health endpoint contract"
-        ],
-        "main_stronger": "Main logo path validation explicitly rejects leading // and path traversal; candidate has stricter control-character/email/backslash checks but does not justify importing its separate route or old server snapshot.",
-        "runtime": "Repository contract tests exist; no evidence in this review of tenant-specific branding domain mapping, custom domain live verification, or buyer-hosted public cache isolation."
-      },
-      "status": "REIMPLEMENT",
-      "reason": "Retain main's existing public read model and route architecture. Port only the stricter input validation improvements into current main in a focused PR with negative tests; do not import the candidate API route or global branding config as a tenant branding/domain-mapping solution."
-    },
-    "release_sbom_licensing_provenance": {
-      "import_decision": "KEEP_MAIN",
-      "branches": [
-        "feat/release-proof-cosign-verification-20261204",
-        "fix/release-attestation-explicit-fail-closed-20261130",
-        "fix/release-attestation-proof-fields-20261203",
-        "fix/release-attestation-hmac-vs-sigstore-20261201",
-        "fix/sbom-reproducible-inventory-gate-20261204",
-        "fix/sbom-squash-stable-gate-current-main-20261204",
-        "fix/sbom-license-inventory-current-20261129",
-        "feat/turnkey-buyer-delivery-20261127"
-      ],
-      "evidence": {
-        "identical_to_candidate": [
-          "backend/src/release-proof.js",
-          "backend/test/release-proof.test.js",
-          "scripts/lib/sbom-determinism.js",
-          "scripts/lib/sbom-inventory-reproducibility.js",
-          "scripts/test/sbom-release-gate.test.js",
-          "scripts/generate-third-party-license-inventory.js",
-          "scripts/verify-sbom.js"
-        ],
-        "main_stronger": [
-          "Current release-proof implementation and tests are byte-identical to cosign candidate",
-          "Current main workflow adds SBOM inventory squash-reproducibility regression tests and gate invocation absent from older cosign branch",
-          "Current main sbom-release-gate additionally compares committed and regenerated license inventory after normalizing only source.commit, and checks committed SBOM blob identity/uncommitted state",
-          "Current main license inventory is newer (2026-12-05) and records 534 components versus candidate 2026-11-29 inventory of 491 components"
-        ],
-        "boundary": "Source comparison establishes repository implementation only. It does not prove a current release artifact was reproducibly rebuilt, signed and independently verified at the same main SHA."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "The candidate implementations are already present or superseded on main; importing them would regress the release and SBOM gates."
-    },
-    "pwa_accessibility": {
-      "import_decision": "KEEP_MAIN",
-      "branches": [
-        "feat/pwa-shell-installation-20261127",
-        "fix/a11y-browser-audit-violations-2026-11-30",
-        "fix/ui-accessibility-current-main-20261203",
-        "fix/ui-accessibility-main-2026-11-28"
-      ],
-      "evidence": {
-        "identical_to_candidate": [
-          "backend/web/design-tokens.css",
-          "backend/scripts/ui-browser-audit.js",
-          ".github/workflows/ui-browser-acceptance.yml"
-        ],
-        "main_stronger": [
-          "Current main service worker static allowlist includes current command-fabric assets and offline.html",
-          "Current main manifest explicitly limits offline access to public command-fabric shell and states authenticated records, maps, API actions and attachments require a connection",
-          "Candidate service worker has a shorter shell allowlist and does not include main's newer asset set"
-        ],
-        "cache_security": "Main service worker excludes /api/ paths and same-origin API traffic from caching; never adopt the candidate's older cache list over current main.",
-        "pwa_paths": [
-          "backend/web/manifest.webmanifest",
-          "backend/web/pwa-register.js",
-          "backend/web/sw.js",
-          "backend/test/service-worker-cache-policy.test.js",
-          "docs/architecture/PWA_OFFLINE_CONTRACT.md"
-        ],
-        "runtime": "Browser audit and acceptance workflow exist; current PWA install/update behavior and WCAG 2.2 AA across the full application still require real browser/device acceptance evidence."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "PWA, design tokens and browser audit capability already exist on main; main's offline/cache policy is materially more current and safer than the older candidate."
-    },
-    "mobile_feature_recovery": {
-      "import_decision": "KEEP_MAIN",
-      "branches": [
-        "feat/mobile-biometric-qr-command-ux-20261204",
-        "feat/mobile-deep-signup",
-        "feat/mobile-gps-live-trail-20261203",
-        "feat/mobile-invitation-signup",
-        "feat/android-commercial-candidate-mainline-20261203",
-        "fix/android-commercial-release-candidate-20261201",
-        "fix/android-preview-bundled-js-20261202",
-        "fix/android-release-preflight-server-origin-wiring-20261204"
-      ],
-      "evidence": {
-        "main_presence": [
-          "mobile/App.js",
-          "mobile/src/auth.js",
-          "mobile/src/components/BiometricUnlock.js",
-          "mobile/src/components/LoginGate.js",
-          "mobile/src/components/CommandDashboard.js",
-          "mobile/src/components/MissionRoom.js",
-          "mobile/src/components/NativeMapScreen.js",
-          "mobile/src/api.js",
-          "mobile/src/server-config.js",
-          "mobile/src/sync-scope.js",
-          "mobile/src/sync.js",
-          "mobile/src/evidence-chunks.mjs",
-          "mobile/src/sync-access-policy.mjs",
-          "mobile/gradle/android-commercial-signing.init.gradle",
-          "mobile/scripts/android-versioning.js",
-          "mobile/scripts/verify-mobile.js"
-        ],
-        "candidate_duplicates": [
-          "Biometric unlock/login/invitation/dashboard/mission components are already on main; candidate mobile-deep-signup adds no unique reason to replace the current component set",
-          "server-config.js is byte-identical to fix/android-release-preflight-server-origin-wiring-20261204",
-          "GPS migration content is byte-identical: branch 070_sync_events_technician_trail.sql and main 080_sync_events_technician_trail.sql",
-          "main sync.js uses server-origin+user+organization scoped sync; old preview branch uses legacy user:organization scope"
-        ],
-        "gps_main_stronger": [
-          "Main GPS trail test adds technician identity binding",
-          "Main GPS trail test adds self-scoped field-member reads and supervisor-only tenant reads",
-          "Main GPS trail test rejects attributing GPS points to another technician's appointment or work order"
-        ],
-        "android_main_stronger": [
-          "Main mobile package version is 0.1.17; android candidate branch app.json is 0.1.16",
-          "Main commercial workflow includes additional native UX/auth tests and generated React Native Gradle plugin repository resolution handling",
-          "Main release-preflight verifies actual LoginGate server-origin field and invite deep-link bootstrap source wiring; older branch preflight only checked weaker config references",
-          "Main has android-commercial-signing.init.gradle and android-versioning.js"
-        ],
-        "runtime_boundary": "No successful signed Android commercial artifact or physical-device acceptance run on exact current main SHA was established in this pass; workflow source and unit tests do not certify a distributable signed APK/AAB. iOS device acceptance remains unverified."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "Main already contains the mobile UX, secure server-origin, sync, evidence chunking, GPS trail and Android release infrastructure. The older branches are stale; the GPS migration was renumbered and retained identically as migration 080, while main's tests add stronger tenant/technician isolation."
-    },
-    "security_migration_chain": {
-      "import_decision": "KEEP_MAIN",
-      "branches": [
-        "security/section-2-evidence-20261206",
-        "security/section-2-closure-2026-12-05",
-        "security/team1-transaction-only",
-        "security/team1-central-review-20261205",
-        "integration/section2-evidence-port-20261206",
-        "feat/migration-chain-self-sufficiency-20261206",
-        "fix/migration-071-078-forward-repair-20261203",
-        "fix/session-isolation-patch-probe-20261204",
-        "fix/session-isolation-principal-binding",
-        "fix/signed-context-verifier-search-path-20261115"
-      ],
-      "evidence": {
-        "migration_081_candidate": "security/section-2-evidence-20261206 proposes 081_revoke_public_execute_on_functions.sql, but main already uses migration 081 for attachment legal holds; candidate filename would collide in migration ledger ordering.",
-        "migration_082_main": "Main migration 082 is already a narrower application-owned function ACL revocation, scoped to public/opscore_security and the application owner; it deliberately leaves extension-owned PostGIS/pgcrypto functions untouched. Candidate's broad PUBLIC revoke over all public functions is not a safe replacement.",
-        "migration_083_candidate": "feat/migration-chain-self-sufficiency-20261206 has a different 083_migration_ledger_portable_owner_and_create.sql from main. Main binds ALTER DEFAULT PRIVILEGES to current_user (the role creating objects after SET ROLE); candidate binds it to session_user, which can be the migrator login and is not the role that creates objects.",
-        "main_test": "backend/test/migration_chain_self_sufficiency.test.js is byte-identical between main and candidate; no unique test value remains.",
-        "transaction_only": "Transaction-only signed RLS work is separately tracked under PR #734/#756; do not import duplicate 083 migration from stale branches.",
-        "historical_branches": "Old 071-078 forward-repair and signed-context search-path branches are not candidates for wholesale import; current main already contains later migrations 080-083 and the relevant signed-context hardening."
-      },
-      "status": "KEEP_MAIN",
-      "reason": "The candidate migrations either collide with the current migration sequence, duplicate stronger scoped security already on main, or weaken migration-owner semantics. No migration file should be imported from these branches."
-    },
-    "accessibility_and_protected_workflows": {
-      "import_decision": "REIMPLEMENT",
-      "branches": [
-        "fix/a11y-browser-audit-violations-2026-11-30",
-        "fix/ui-accessibility-current-main-20261203",
-        "fix/ui-accessibility-main-2026-11-28",
-        "feat/protected-workflow-environments-20261204",
-        "fix/production-release-gates-and-migration-verification-20261116"
-      ],
-      "evidence": {
-        "identical_to_candidate": [
-          "backend/scripts/ui-accessibility-audit.js",
-          ".github/workflows/ui-accessibility-acceptance.yml",
-          ".github/workflows/apply-preview-migrations.yml",
-          ".github/workflows/production-migration.yml"
-        ],
-        "stronger_main": [
-          "Main docs/ops/SECRET_ENVIRONMENT_MATRIX.md contains additional Vercel protected-environment and repository-secret removal evidence beyond the older branch document",
-          "Main preview/production migration workflows are byte-identical to the protected-workflow candidate"
-        ],
-        "unique_a11y_improvement": "fix/a11y-browser-audit-violations branch changes browser axe gating from critical-only to both critical and serious impacts; current main ui-browser-audit.js still fails only critical axe violations.",
-        "reimplementation": "Port the serious-impact blocking threshold into current main ui-browser-audit.js and add regression tests proving serious and critical fail while moderate/minor are reported without blocking, after verifying intended WCAG acceptance policy.",
-        "boundary": "No full browser/device audit run or full-app WCAG 2.2 AA proof at current main SHA was established in this source comparison."
-      },
-      "status": "REIMPLEMENT",
-      "reason": "The protected-workflow implementation is already present and main docs are more current. One meaningful accessibility gate improvement remains on an older branch and should be reimplemented selectively rather than importing its older UI snapshots."
-    },
-    "main_head_revalidation": {
-      "main_sha": "2151b44d42755bddf26a53c390089e660aa76652",
-      "check_runs": [
-        {
-          "name": "verify",
-          "conclusion": "SUCCESS",
-          "run": 47658602043
-        },
-        {
-          "name": "self-hosted-compose-fresh-db-acceptance",
-          "conclusion": "SUCCESS",
-          "run": 47658602043
-        },
-        {
-          "name": "CodeQL",
-          "conclusion": "SUCCESS",
-          "run": 47683662314
-        },
-        {
-          "name": "digital-twin-postgres-18-postgis-acceptance",
-          "conclusion": "SKIPPED",
-          "run": 47658602043
-        }
-      ],
-      "limitation": "The check-runs list at this exact SHA does not provide a successful Vercel production deployment check; user baseline noted vercel-deploy PENDING. Production deployment must not be inferred from CI or source verification.",
-      "current_open_prs": [
-        {
-          "number": 734,
-          "head": "ec6debae0307fdd8337f7426db2f37546c8132a9",
-          "state": "OPEN"
-        },
-        {
-          "number": 756,
-          "head": "15314d6124f332725c9314a55205b52482bf6c52",
-          "state": "OPEN"
-        }
-      ],
-      "audit_write_boundary": "Only audit branch files were changed. main was not modified."
-    }
+    "next_batch": [
+      "security-database unique tools/tests",
+      "backup-dr unique operational scripts and workflows",
+      "mobile Android release artifact differences",
+      "GIS/digital twin browser and migration differences",
+      "contact-center/CRM exact source paths",
+      "webhook outbox/DLQ/SSRF exact source paths",
+      "remaining 185 branch references by feature ownership"
+    ]
   },
   "audit_trail": [
     {
@@ -1124,7 +467,7 @@
       }
     }
   },
-  "updated_at": "2026-12-06T22:37:02.937545+00:00",
+  "updated_at": "2026-12-07T00:00:00Z",
   "top10_file_review": "docs/baseline/closure/TOP10_BRANCH_FILE_REVIEW_2026-12-07.md",
   "adr_context_hmac": "docs/baseline/closure/ADR_CONTEXT_HMAC_KEYS_NO_RLS_2026-12-07.md",
   "pg18_gate_evidence_doc": "docs/baseline/closure/SECTION2_PG18_GATE_EVIDENCE_47710060410.md"
