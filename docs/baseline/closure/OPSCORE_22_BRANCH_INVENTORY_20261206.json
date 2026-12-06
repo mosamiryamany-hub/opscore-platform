@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-06",
+  "generated_at": "2026-12-07T00:00:00Z",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "baseline_main_sha": "2151b44d42755bddf26a53c390089e660aa76652",
-  "branch_count": 195,
-  "unique_head_count": 192,
+  "baseline_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+  "branch_count": 196,
+  "unique_head_count": 193,
   "duplicate_head_groups": [
     {
       "sha": "de546669842a84cdccd4ba27789895b64acc6c39",
@@ -32,10 +32,16 @@
     "page_size": 100,
     "pages": [
       100,
-      95
-    ]
+      96
+    ],
+    "source": "GitHub branches API; reconciled to BRANCH_RECONCILIATION_COMPLETE_2026-12-06.json"
   },
   "branches": [
+    {
+      "name": "audit/opscore-22-baseline-reconciliation-20261206",
+      "head_sha": "8fea7cbc794776151f04d378c16f882a27dcdec7",
+      "protected": false
+    },
     {
       "name": "audit/revalidate-242-current-main-20261204",
       "head_sha": "9117b394dcfb7042ab33545b6c22457d4fb7cc33",
@@ -452,6 +458,11 @@
       "protected": false
     },
     {
+      "name": "fix/734-transaction-only-rls-084",
+      "head_sha": "7b89bf785d25f0c699212fc24f9f873ea13c80ca",
+      "protected": false
+    },
+    {
       "name": "fix/a11y-browser-audit-violations-2026-11-30",
       "head_sha": "50fa767cf0588c19db7728ba162c2a4a9635cc7b",
       "protected": false
@@ -487,13 +498,13 @@
       "protected": false
     },
     {
-      "name": "fix/backup-pg18-client-path",
-      "head_sha": "01fd21e60eedb7da38782394da4bf4e5f1ad4aa1",
+      "name": "fix/backup-pg-dump-and-permission-acceptance-20261202",
+      "head_sha": "3e9096ee3c37cff92f75f27e41866eba4124f5a6",
       "protected": false
     },
     {
-      "name": "fix/backup-pg-dump-and-permission-acceptance-20261202",
-      "head_sha": "3e9096ee3c37cff92f75f27e41866eba4124f5a6",
+      "name": "fix/backup-pg18-client-path",
+      "head_sha": "01fd21e60eedb7da38782394da4bf4e5f1ad4aa1",
       "protected": false
     },
     {
@@ -727,6 +738,16 @@
       "protected": false
     },
     {
+      "name": "fix/s10-buyer-branding-current-main-20261204",
+      "head_sha": "502f6027423bc19f1ec61652034ee7cc3f19695b",
+      "protected": false
+    },
+    {
+      "name": "fix/s10-buyer-branding-main-ad258-20261204",
+      "head_sha": "2009bcc01f5177d2e29f3f49aab260c64d2339a6",
+      "protected": false
+    },
+    {
       "name": "fix/s3-s5-acceptance-current-main-20261204",
       "head_sha": "6b6c50800eae9cd38032a85cc0cb62c4bb4e4acb",
       "protected": false
@@ -744,16 +765,6 @@
     {
       "name": "fix/s7-mobile-version-lockfile-drift-current-main-20261204",
       "head_sha": "6dbbada2bb00b6dbc1bea4d5b6c889bb8b28d49c",
-      "protected": false
-    },
-    {
-      "name": "fix/s10-buyer-branding-current-main-20261204",
-      "head_sha": "502f6027423bc19f1ec61652034ee7cc3f19695b",
-      "protected": false
-    },
-    {
-      "name": "fix/s10-buyer-branding-main-ad258-20261204",
-      "head_sha": "2009bcc01f5177d2e29f3f49aab260c64d2339a6",
       "protected": false
     },
     {
@@ -877,11 +888,6 @@
       "protected": false
     },
     {
-      "name": "fix/734-transaction-only-rls-084",
-      "head_sha": "7b89bf785d25f0c699212fc24f9f873ea13c80ca",
-      "protected": false
-    },
-    {
       "name": "hardening/integrated-commercial-gates-20261116",
       "head_sha": "b52f82d29a2c8d057e24a32e75b4aad5fad9cb63",
       "protected": false
@@ -912,11 +918,6 @@
       "protected": false
     },
     {
-      "name": "main",
-      "head_sha": "2151b44d42755bddf26a53c390089e660aa76652",
-      "protected": true
-    },
-    {
       "name": "maintenance/mobile-sdk58-security-remediation-2026-11-11",
       "head_sha": "0419747da9e7ce92a3f472facc933a9628626f93",
       "protected": false
@@ -924,6 +925,11 @@
     {
       "name": "manus/fix-secure-release-tag-signature",
       "head_sha": "524ae274fe36f4692b3bb74b11367963e1ed68e1",
+      "protected": false
+    },
+    {
+      "name": "ops/ledger-rebind-351f64ae-20261206",
+      "head_sha": "f38b1df47ec95ec96157667983b6c0fdd5a5a88a",
       "protected": false
     },
     {
@@ -1011,5 +1017,25 @@
       "head_sha": "b6634ae25b0750f5993335ba867467350f0ba44b",
       "protected": false
     }
-  ]
+  ],
+  "reconciliation_audit": {
+    "verified_at": "2026-12-07",
+    "reference_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+    "source_classified_branch_count": 196,
+    "live_branch_api_count": 198,
+    "removed_non_feature_ref": "main",
+    "added_missing_feature_refs": [
+      {
+        "name": "audit/opscore-22-baseline-reconciliation-20261206",
+        "head_sha": "8fea7cbc794776151f04d378c16f882a27dcdec7",
+        "source": "GitHub commit lookup"
+      },
+      {
+        "name": "ops/ledger-rebind-351f64ae-20261206",
+        "head_sha": "f38b1df47ec95ec96157667983b6c0fdd5a5a88a",
+        "source": "GitHub commit lookup"
+      }
+    ],
+    "result": "196 classified feature branches now match the reconciliation list exactly; live API includes main and the active review branch in addition."
+  }
 }
