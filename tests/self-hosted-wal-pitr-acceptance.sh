@@ -19,7 +19,10 @@ cleanup() {
   local status="$?"
   trap - EXIT
   docker rm -f "$RESTORE" "$PRIMARY" >/dev/null 2>&1 || true
-  rm -rf "$TMP"
+  if [ -d "$TMP" ]; then
+    docker run --rm --user 0 -v "$TMP:/cleanup" --entrypoint sh "$IMAGE" -c 'chmod -R a+rwX /cleanup' >/dev/null 2>&1 || true
+    rm -rf "$TMP"
+  fi
   exit "$status"
 }
 trap cleanup EXIT
@@ -75,7 +78,7 @@ psql_primary -Atqc "SELECT pg_switch_wal()" >/dev/null
 
 archived=0
 for _attempt in $(seq 1 60); do
-  if [ -s "$TMP/wal/$ARCHIVE_SEGMENT" ]; then
+  if docker exec "$PRIMARY" sh -c "test -s /wal/$ARCHIVE_SEGMENT" >/dev/null 2>&1; then
     archived=1
     break
   fi
@@ -88,7 +91,7 @@ done
   exit 1
 }
 
-ARCHIVED_BYTES="$(wc -c < "$TMP/wal/$ARCHIVE_SEGMENT" | tr -d ' ')"
+ARCHIVED_BYTES="$(docker exec "$PRIMARY" sh -c "wc -c < /wal/$ARCHIVE_SEGMENT" | tr -d ' ')"
 [ "$ARCHIVED_BYTES" -gt 0 ] || { echo "WAL_PITR_ARCHIVE_EMPTY" >&2; exit 1; }
 
 echo "[wal-pitr] stop primary and configure timestamp-targeted recovery on isolated copy"
