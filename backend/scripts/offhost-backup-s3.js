@@ -417,8 +417,15 @@ async function uploadEncryptedBackup(filePath, options = {}) {
     const stat = parseRemoteStat(statResult.stdout);
     if (stat.size !== fileInfo.size) fail('OFFHOST_REMOTE_SIZE_MISMATCH');
     if (!config.testMode) {
-      if (stat.metadata['opscore-sha256'] !== initialHash) fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
-      if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
+      // Backblaze B2 does not round-trip S3 user metadata (x-amz-meta-*) on every
+      // object, so an absent key is not evidence of a bad upload. A key that IS
+      // returned must still match exactly. Content integrity is proven by the
+      // rclone check --download below, which re-reads the stored object and
+      // compares its bytes with the local artifact.
+      if (stat.metadata['opscore-sha256'] && stat.metadata['opscore-sha256'] !== initialHash) {
+        fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
+      }
+      if (stat.metadata['opscore-backup-schema'] && stat.metadata['opscore-backup-schema'] !== schemaVersion) {
         fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
       }
     } else {
