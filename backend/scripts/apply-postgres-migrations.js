@@ -541,7 +541,17 @@ async function main(){
     if(legacyAppRoleOptionalEvidence.verified)verifiedLegacy.push(filename);
    }
   }
-  const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
+  let migrationLedgerPortableEvidence=null;
+for(const [filename,reconciliation] of Object.entries(LEGACY_CHECKSUM_RECONCILIATIONS)){
+  if(reconciliation.verifier!=='migration_ledger_portable_owner_v1')continue;
+  const row=ledger.find(x=>x.filename===reconciliation.ledgerFilename);
+  const file=migrations.find(x=>x.filename===filename);
+  if(row&&file&&String(row.sha256).toLowerCase()===reconciliation.ledgerSha256&&file.sha256===reconciliation.sourceSha256){
+    if(!migrationLedgerPortableEvidence)migrationLedgerPortableEvidence=await verifyMigrationLedgerPortableOwner(client);
+    if(migrationLedgerPortableEvidence.verified)verifiedLegacy.push(filename);
+  }
+}
+const plan=buildMigrationPlan(migrations,ledger,verifiedLegacy);
   if(plan.blockers.length){emit({status:'BLOCKED',target:{database:info.database,role:info.role,targetClass},neonIdentity,serverVersion:info.server_version,legacy000TechnicianTrailEvidence,legacy042Evidence,controlPlane053Evidence,legacyAppRoleOptionalEvidence,forwardRepair079Evidence,pending:plan.pending.map(x=>x.filename),skipped:plan.skipped,blockers:plan.blockers,note:'No SQL changes were made because migration history or catalog reconciliation was not fully verified.'},2);return;}
   const appPreflight=(await client.query(`WITH app AS (
     SELECT oid,rolsuper,rolbypassrls,rolcreaterole,rolcreatedb,rolcanlogin,rolinherit FROM pg_roles WHERE rolname='opscore_app'
@@ -777,5 +787,15 @@ SELECT
 }
 if (require.main === module) {
  main().catch(error=>emit({status:'FAIL',reason:error.message||String(error),note:'Connection values are never emitted; no production fallback is used.'},1));
+}
+async function verifyMigrationLedgerPortableOwner(client){
+  const record=LEGACY_CHECKSUM_RECONCILIATIONS['083_migration_ledger_portable_owner_and_create.sql'];
+  const base={verified:false,verifier:record.verifier};
+  const relation=(await client.query("SELECT c.relrowsecurity AS rls, c.relforcerowsecurity AS forced FROM pg_catalog.pg_class c WHERE c.oid=pg_catalog.to_regclass('public.schema_migrations')")).rows[0];
+  if(!relation)return {...base,reason:'MIGRATION_LEDGER_TABLE_ABSENT'};
+  if(!relation.rls||!relation.forced)return {...base,reason:'MIGRATION_LEDGER_RLS_NOT_FORCED'};
+  const policies=(await client.query("SELECT count(*)::int AS n FROM pg_catalog.pg_policy WHERE polrelid=pg_catalog.to_regclass('public.schema_migrations') AND polname IN ('opscore_schema_migrations_owner_only','opscore_schema_migrations_apply_role')")).rows[0];
+  if(!policies||Number(policies.n)<1)return {...base,reason:'MIGRATION_LEDGER_OWNER_POLICY_ABSENT'};
+  return {...base,verified:true,reason:'ledger-rls-forced-and-owner-policy-present'};
 }
 module.exports = { readMigrations, verifyCanonical000TechnicianTrailReconciliation, verifyLegacy042Catalog, verifyControlPlane053Catalog, verifyLegacyAppRoleOptionalCatalog, assertTarget, expectedMigrationOwnerRole, unwrapOuterTransaction, extractNeonEndpointId, verifyNeonEndpointIdentity, tenantPolicyExprValid, validateAppRolePreflight, validateAppRolePostconditions };
