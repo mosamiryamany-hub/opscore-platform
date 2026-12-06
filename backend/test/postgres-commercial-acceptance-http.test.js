@@ -1597,6 +1597,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         'INSERT INTO autopilot_proposals (id,organization_id,incident_ref,action_type,target_json,reasons_json,risk,approval_required,status,proposal_json,proposal_sha256,created_by,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
         [autopilotProposalId, orgAId, `acceptance-${stamp}`, 'keep_safe_mode', JSON.stringify({ signal: 'safe_mode' }), JSON.stringify(autopilotProposalPayload.reasons), 'low', 1, 'pending', JSON.stringify(autopilotProposalPayload), autopilotProposalSha, ownerAId, new Date().toISOString()]
       );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
       x = await request('/api/v1/autopilot/proposals', {}, ownerACookie);
       assert.equal(x.response.status, 200, JSON.stringify(x.data));
       assert.ok(x.data.items.some(row => row.id === autopilotProposalId && row.status === 'pending'));
