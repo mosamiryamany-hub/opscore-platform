@@ -78,7 +78,7 @@ jobs:
           PROJECT_ID='sweet-union-58466913'
           PRIMARY_BRANCH_ID='br-weathered-tree-bbha3dx4'
           BRANCH_ID="$INPUT_BRANCH"
-          HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+          ENDPOINTS_JSON="$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" -H 'Accept: application/json' \"https://console.neon.tech/api/v2/projects/$PROJECT_ID/endpoints?limit=100\")"
           test -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }
           [[ "$BRANCH_ID" =~ ^br-[a-z0-9-]{8,80}$ ]] || { echo 'INVALID_NEON_ACCEPTANCE_BRANCH_ID' >&2; exit 1; }
           test "$BRANCH_ID" != "$PRIMARY_BRANCH_ID" || { echo 'REFUSING_NEON_PRIMARY_BRANCH'; exit 1; }
@@ -104,6 +104,18 @@ jobs:
           if primary.get("id") != os.environ["PRIMARY_BRANCH_ID"] or primary.get("project_id") != os.environ["PROJECT_ID"] or primary.get("primary") is not True or primary.get("default") is not True:
               raise SystemExit("NEON_PRIMARY_BRANCH_IDENTITY_MISMATCH")
           PY
+          HOST="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 - <<'PY'
+          import json, os
+          endpoints = json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or []
+          matches = [e for e in endpoints if e.get("branch_id") == os.environ["BRANCH_ID"] and e.get("type") == "read_write" and e.get("disabled") is not True]
+          if len(matches) != 1:
+              raise SystemExit("NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE")
+          host = str(matches[0].get("host") or "").strip().lower()
+          if not host.startswith("ep-") or ".c-" not in host:
+              raise SystemExit("NEON_ACCEPTANCE_ENDPOINT_HOST_INVALID")
+          print(host)
+          PY
+          )"
           echo "branch_id=$BRANCH_ID" >> "$GITHUB_OUTPUT"
           echo "branch_name=acceptance-clean-security-2026-11-22" >> "$GITHUB_OUTPUT"
           echo "database=$INPUT_DB" >> "$GITHUB_OUTPUT"
@@ -117,6 +129,8 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u
+          EXPECTED_HOST: ${{ steps.neon.outputs.host }}
+          SOURCE_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
         run: |
           set -euo pipefail
           test -n "${VERCEL_TOKEN:-}" || { echo 'VERCEL_TOKEN_MISSING'; exit 1; }
@@ -141,24 +155,29 @@ jobs:
           PY
           python3 - <<'PY'
           import os,sys
-          from urllib.parse import urlsplit,parse_qs
+          from urllib.parse import urlsplit,urlunsplit,parse_qs
           root=os.environ['RUNNER_TEMP']+'/'
-          expected_host='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+          expected_host=os.environ['EXPECTED_HOST'].strip().lower()
+          source_host=os.environ['SOURCE_HOST'].strip().lower()
           expected_db='opscore_acceptance'
           checks=[
             ('OPSC_MIGRATION_DATABASE_URL','neondb_owner','owner.uri'),
             ('OPSC_ACCEPTANCE_RUNTIME_DATABASE_URL','opscore_runtime','runtime.uri'),
             ('OPSC_PREVIEW_BOOTSTRAP_DATABASE_URL','opscore_owner','bootstrap.uri')
           ]
+          if not expected_host.startswith('ep-') or '.c-' not in expected_host:
+            raise SystemExit('NEON_BRANCH_ENDPOINT_HOST_REQUIRED')
           for key,role,target_name in checks:
             value=open(root+key+'.uri').read().strip()
             u=urlsplit(value)
             q=parse_qs(u.query)
-            if u.scheme!='postgresql' or u.username!=role or u.hostname!=expected_host or u.path.lstrip('/')!=expected_db or q.get('sslmode')!=['verify-full'] or q.get('channel_binding')!=['require']:
+            if u.scheme!='postgresql' or u.username!=role or u.hostname not in (source_host,expected_host) or u.path.lstrip('/')!=expected_db or q.get('sslmode')!=['verify-full'] or q.get('channel_binding')!=['require']:
               raise SystemExit('VERCEL_NEON_CONNECTION_IDENTITY_MISMATCH:'+key)
-            print('::add-mask::'+value)
+            userinfo=u.netloc.rsplit('@',1)[0]
+            rebound=urlunsplit((u.scheme,userinfo+'@'+expected_host,u.path,u.query,u.fragment))
+            print('::add-mask::'+rebound)
             target=root+target_name
-            open(target,'w').write(value)
+            open(target,'w').write(rebound)
           PY
           chmod 600 "$RUNNER_TEMP/owner.uri" "$RUNNER_TEMP/runtime.uri" "$RUNNER_TEMP/bootstrap.uri"
           echo 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'
