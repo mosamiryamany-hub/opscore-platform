@@ -233,6 +233,7 @@ jobs:
         working-directory: backend
         env:
           OPSC_PG_SSL_MODE: disable
+          OPSCORE_REQUIRE_LIVE_DB: "1"
           OPSC_SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE: 'true'
           OPSC_CI_SIGNED_TENANT_ROUTE_COVERAGE_PATH: ${{ runner.temp }}/SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE.json
           RUNNER_TEMP: ${{ runner.temp }}
@@ -267,6 +268,9 @@ jobs:
             test/postgres-tenant-rls-live-isolation.test.js \
             test/postgres-definer-proconfig-live.test.js \
             test/postgres-pg-database-tenant-exception-live.test.js
+            test/section2-item21-rls-catalog-live.test.js \
+            test/section2-item22-role-privileges-live.test.js \
+            test/section2-item26-function-execute-gate.test.js
 
       - name: Validate exact disposable PostgreSQL 18 signed-tenant 67-route evidence
         env:

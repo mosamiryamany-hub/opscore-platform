@@ -5,7 +5,13 @@ const assert = require('node:assert/strict');
 const D = process.env.OPSCORE_POOL_TEST_DATABASE_URL || process.env.DATABASE_URL || '';
 const ROLES = ['opscore_app','opscore_worker','opscore_migrator'];
 test('item22: no app role is superuser / bypassrls / schema-writer + live DDL denial', async (t) => {
-  if (!D) { t.skip('live PG required'); return; }
+  if (!D) {
+    if (process.env.OPSCORE_REQUIRE_LIVE_DB === '1') {
+      assert.fail('OPSCORE_REQUIRE_LIVE_DB=1 requires OPSCORE_POOL_TEST_DATABASE_URL: item22 must not be skipped');
+    }
+    t.skip('live PG required (no database URL; local run only)');
+    return;
+  }
   const { Client } = require('pg'); const c = new Client({ connectionString: D }); await c.connect();
   try {
     for (const r of ROLES) {
