@@ -1,0 +1,2374 @@
+{
+  "main": "db9733f2920045c506aede7aba14f0965c46ebba",
+  "classified": 196,
+  "hints": {
+    "LOW_BEHIND_REVIEW_PRIORITY": 19,
+    "LIKELY_STALE_DOCS_ONLY": 58,
+    "DIVERGED_REVIEW": 37,
+    "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED": 82
+  },
+  "priority_top": [
+    {
+      "name": "feat/section4-backup-dr-closure-20261205",
+      "status": "diverged",
+      "ahead": 264,
+      "behind": 142,
+      "files": 49,
+      "commits": 250,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 66
+    },
+    {
+      "name": "security/section-2-closure-2026-12-05",
+      "status": "diverged",
+      "ahead": 118,
+      "behind": 161,
+      "files": 34,
+      "commits": 118,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 64
+    },
+    {
+      "name": "feat/self-hosted-backup-schedule-alerting-20261201",
+      "status": "diverged",
+      "ahead": 255,
+      "behind": 235,
+      "files": 52,
+      "commits": 250,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 57
+    },
+    {
+      "name": "feat/self-hosted-paired-offhost-backup-20261130",
+      "status": "diverged",
+      "ahead": 173,
+      "behind": 235,
+      "files": 38,
+      "commits": 173,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 57
+    },
+    {
+      "name": "closure/sections-2-3-reconcile-2026-12-05",
+      "status": "diverged",
+      "ahead": 77,
+      "behind": 102,
+      "files": 58,
+      "commits": 77,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 55
+    },
+    {
+      "name": "feat/gis-signed-rls-query-contract-20261127",
+      "status": "diverged",
+      "ahead": 87,
+      "behind": 276,
+      "files": 40,
+      "commits": 87,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 53
+    },
+    {
+      "name": "integration/gis-crm-migration-sequence-20261128",
+      "status": "diverged",
+      "ahead": 192,
+      "behind": 276,
+      "files": 48,
+      "commits": 192,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 53
+    },
+    {
+      "name": "fix/security-mobile-and-release-attestation-20261201",
+      "status": "diverged",
+      "ahead": 39,
+      "behind": 235,
+      "files": 13,
+      "commits": 39,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 46
+    },
+    {
+      "name": "fix/security-tenant-pool-definer-isolation-20261201",
+      "status": "diverged",
+      "ahead": 116,
+      "behind": 235,
+      "files": 42,
+      "commits": 116,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 42
+    },
+    {
+      "name": "fix/self-hosted-encrypted-atomic-recovery-20261130",
+      "status": "diverged",
+      "ahead": 71,
+      "behind": 235,
+      "files": 25,
+      "commits": 71,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 42
+    },
+    {
+      "name": "feat/digital-twin-gis-command-suite-20261127",
+      "status": "diverged",
+      "ahead": 55,
+      "behind": 276,
+      "files": 34,
+      "commits": 55,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "feat/dispatcher-map-postgis-rendering-20261127",
+      "status": "diverged",
+      "ahead": 89,
+      "behind": 276,
+      "files": 41,
+      "commits": 89,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "feat/postgis-tenant-spatial-schema-20261127",
+      "status": "diverged",
+      "ahead": 77,
+      "behind": 276,
+      "files": 38,
+      "commits": 77,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "integration/contact-center-crm-migration-076-20261128",
+      "status": "diverged",
+      "ahead": 73,
+      "behind": 276,
+      "files": 29,
+      "commits": 73,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "work/dispatcher-map-postgis-20261127",
+      "status": "diverged",
+      "ahead": 105,
+      "behind": 276,
+      "files": 42,
+      "commits": 105,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "feat/mobile-deep-signup",
+      "status": "diverged",
+      "ahead": 36,
+      "behind": 163,
+      "files": 36,
+      "commits": 36,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 35
+    },
+    {
+      "name": "fix/webhook-idempotency-header-20261128",
+      "status": "diverged",
+      "ahead": 45,
+      "behind": 259,
+      "files": 10,
+      "commits": 45,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 35
+    },
+    {
+      "name": "fix/section8-item138-attachment-legal-holds-rls-20261205",
+      "status": "diverged",
+      "ahead": 12,
+      "behind": 100,
+      "files": 4,
+      "commits": 12,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 32
+    },
+    {
+      "name": "fix/734-transaction-only-rls-084",
+      "status": "diverged",
+      "ahead": 16,
+      "behind": 2,
+      "files": 18,
+      "commits": 16,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 31
+    },
+    {
+      "name": "ci/enable-webhook-idempotency-postgres-acceptance-20261128",
+      "status": "diverged",
+      "ahead": 40,
+      "behind": 259,
+      "files": 9,
+      "commits": 40,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 30
+    },
+    {
+      "name": "security/section-2-evidence-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 27,
+      "files": 7,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 29
+    },
+    {
+      "name": "bre/closure-20261202",
+      "status": "diverged",
+      "ahead": 168,
+      "behind": 235,
+      "files": 46,
+      "commits": 168,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 27
+    },
+    {
+      "name": "chore/disaster-recovery-acceptance-20261201",
+      "status": "diverged",
+      "ahead": 281,
+      "behind": 235,
+      "files": 56,
+      "commits": 250,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 27
+    },
+    {
+      "name": "docs/ws00-refresh-current-main-20261201",
+      "status": "diverged",
+      "ahead": 153,
+      "behind": 235,
+      "files": 11,
+      "commits": 153,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 27
+    },
+    {
+      "name": "fix/android-preview-bundled-js-20261202",
+      "status": "diverged",
+      "ahead": 33,
+      "behind": 225,
+      "files": 15,
+      "commits": 33,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 26
+    },
+    {
+      "name": "fix/i18n-100-no-legacy-pricing-2026-11-29",
+      "status": "diverged",
+      "ahead": 109,
+      "behind": 242,
+      "files": 48,
+      "commits": 109,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 26
+    },
+    {
+      "name": "fix/i18n-100-remove-obsolete-pricing-2026-11-29",
+      "status": "diverged",
+      "ahead": 100,
+      "behind": 242,
+      "files": 44,
+      "commits": 100,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 26
+    },
+    {
+      "name": "fix/android-release-preflight-server-origin-wiring-20261204",
+      "status": "diverged",
+      "ahead": 28,
+      "behind": 185,
+      "files": 14,
+      "commits": 28,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 25
+    },
+    {
+      "name": "feat/turnkey-buyer-delivery-20261127",
+      "status": "diverged",
+      "ahead": 90,
+      "behind": 269,
+      "files": 22,
+      "commits": 90,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 24
+    },
+    {
+      "name": "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
+      "status": "diverged",
+      "ahead": 69,
+      "behind": 276,
+      "files": 29,
+      "commits": 69,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "feat/mobile-biometric-qr-command-ux-20261204",
+      "status": "diverged",
+      "ahead": 25,
+      "behind": 177,
+      "files": 29,
+      "commits": 25,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 23
+    },
+    {
+      "name": "feat/scheduled-encrypted-postgres-b2-backup-20261203",
+      "status": "diverged",
+      "ahead": 29,
+      "behind": 218,
+      "files": 4,
+      "commits": 29,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "fix/dispatcher-map-init-order-20261127",
+      "status": "diverged",
+      "ahead": 106,
+      "behind": 276,
+      "files": 42,
+      "commits": 106,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "fix/turnkey-schema-owner-reconcile-2026-11-28",
+      "status": "diverged",
+      "ahead": 81,
+      "behind": 273,
+      "files": 28,
+      "commits": 81,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "test/dispatcher-map-postgres-browser-e2e-20261127",
+      "status": "diverged",
+      "ahead": 187,
+      "behind": 276,
+      "files": 45,
+      "commits": 187,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "test/twin-browser-rtl-responsive-20261127",
+      "status": "diverged",
+      "ahead": 68,
+      "behind": 276,
+      "files": 36,
+      "commits": 68,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "fix/migration-target-identity-and-transaction-hardening",
+      "status": "diverged",
+      "ahead": 47,
+      "behind": 756,
+      "files": 8,
+      "commits": 47,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 22
+    },
+    {
+      "name": "docs/ws00-section1-closeout-20261201",
+      "status": "diverged",
+      "ahead": 29,
+      "behind": 235,
+      "files": 9,
+      "commits": 29,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 21
+    },
+    {
+      "name": "feat/offhost-s3-object-lock-recovery-20261130",
+      "status": "diverged",
+      "ahead": 44,
+      "behind": 235,
+      "files": 12,
+      "commits": 44,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 21
+    },
+    {
+      "name": "fix/migration-target-identity-and-transa",
+      "status": "diverged",
+      "ahead": 46,
+      "behind": 757,
+      "files": 8,
+      "commits": 46,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 21
+    }
+  ],
+  "all": [
+    {
+      "name": "audit/opscore-22-baseline-reconciliation-20261206",
+      "status": "diverged",
+      "ahead": 19,
+      "behind": 2,
+      "files": 4,
+      "commits": 19,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 19
+    },
+    {
+      "name": "audit/revalidate-242-current-main-20261204",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 169,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -15
+    },
+    {
+      "name": "audit/section-6-gis-revalidation-2026-12-05",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 139,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": 18
+    },
+    {
+      "name": "audit/unified-242-revalidation-fb8c8e0-2026-12-05",
+      "status": "diverged",
+      "ahead": 6,
+      "behind": 141,
+      "files": 3,
+      "commits": 6,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -8
+    },
+    {
+      "name": "bre/closure-20261202",
+      "status": "diverged",
+      "ahead": 168,
+      "behind": 235,
+      "files": 46,
+      "commits": 168,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 27
+    },
+    {
+      "name": "chore/disaster-recovery-acceptance-20261201",
+      "status": "diverged",
+      "ahead": 281,
+      "behind": 235,
+      "files": 56,
+      "commits": 250,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 27
+    },
+    {
+      "name": "chore/internal-cleanup-gaps",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 851,
+      "files": 10,
+      "commits": 1,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -39
+    },
+    {
+      "name": "chore/ledger-rebind-1591ea88",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 226,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -21
+    },
+    {
+      "name": "chore/map-csp-contract-main-20261114",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 781,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -38
+    },
+    {
+      "name": "chore/map-csp-contract-main-followup-20261114",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 780,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -38
+    },
+    {
+      "name": "chore/mobile-expo-patch-updates-20261203",
+      "status": "diverged",
+      "ahead": 7,
+      "behind": 220,
+      "files": 5,
+      "commits": 7,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 0
+    },
+    {
+      "name": "chore/ws01-close-7-8-10-20261202",
+      "status": "diverged",
+      "ahead": 5,
+      "behind": 235,
+      "files": 10,
+      "commits": 5,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -18
+    },
+    {
+      "name": "ci/enable-webhook-idempotency-postgres-acceptance-20261128",
+      "status": "diverged",
+      "ahead": 40,
+      "behind": 259,
+      "files": 9,
+      "commits": 40,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 30
+    },
+    {
+      "name": "ci/team2-paired-b2-live-acceptance-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 33,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -2
+    },
+    {
+      "name": "ci/team2-paired-b2-live-acceptance-final-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 31,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -2
+    },
+    {
+      "name": "ci/team2-paired-b2-live-acceptance-rebased-20261206",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 32,
+      "files": 1,
+      "commits": 2,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -1
+    },
+    {
+      "name": "close/s3-s5-postgres-docker-acceptance-20261204",
+      "status": "diverged",
+      "ahead": 24,
+      "behind": 179,
+      "files": 11,
+      "commits": 24,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 7
+    },
+    {
+      "name": "closeout/acceptance-http-startup-bounded",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 3,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 1
+    },
+    {
+      "name": "closeout/reconcile-production-run-45116314003-20261123",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 391,
+      "files": 3,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -36
+    },
+    {
+      "name": "closeout/section2-evidence-tests-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 5,
+      "files": 3,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 16
+    },
+    {
+      "name": "closure/sections-2-3-reconcile-2026-12-05",
+      "status": "diverged",
+      "ahead": 77,
+      "behind": 102,
+      "files": 58,
+      "commits": 77,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 55
+    },
+    {
+      "name": "dependabot/github_actions/actions/checkout-7",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 223,
+      "files": 2,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -21
+    },
+    {
+      "name": "dependabot/github_actions/sigstore/cosign-installer-4.1.4",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 223,
+      "files": 2,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -21
+    },
+    {
+      "name": "dependabot/npm_and_yarn/mobile/expo-location-58.0.23",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 223,
+      "files": 2,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -6
+    },
+    {
+      "name": "dependabot/npm_and_yarn/mobile/expo-network-58.0.6",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 223,
+      "files": 2,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -6
+    },
+    {
+      "name": "docs/branch-cleanup-statement-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 7,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 1
+    },
+    {
+      "name": "docs/closeout-baseline-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 6,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 1
+    },
+    {
+      "name": "docs/commercial-closure-live-revalidation-20261116",
+      "status": "diverged",
+      "ahead": 11,
+      "behind": 718,
+      "files": 2,
+      "commits": 11,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -29
+    },
+    {
+      "name": "docs/commercial-hold-truth-reconciliation",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 849,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -38
+    },
+    {
+      "name": "docs/commercial-runtime-hold-buyer-2026-11-12",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 847,
+      "files": 3,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -39
+    },
+    {
+      "name": "docs/current-commercial-evidence-refresh-20261130",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 236,
+      "files": 1,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -20
+    },
+    {
+      "name": "docs/customer-trust-pack-v0.11.62.18-2026-11-18",
+      "status": "diverged",
+      "ahead": 35,
+      "behind": 616,
+      "files": 18,
+      "commits": 35,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -5
+    },
+    {
+      "name": "docs/full-site-closeout-live-evidence-2026-11-23",
+      "status": "diverged",
+      "ahead": 32,
+      "behind": 389,
+      "files": 4,
+      "commits": 32,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -6
+    },
+    {
+      "name": "docs/ledger-close-item-52-backup-empty-boundary-20261130",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 235,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -6
+    },
+    {
+      "name": "docs/reconcile-242-closure-20261202",
+      "status": "diverged",
+      "ahead": 5,
+      "behind": 235,
+      "files": 1,
+      "commits": 5,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -18
+    },
+    {
+      "name": "docs/reconcile-sections-4-5-ledger-2026-12-05",
+      "status": "diverged",
+      "ahead": 4,
+      "behind": 101,
+      "files": 2,
+      "commits": 4,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 9
+    },
+    {
+      "name": "docs/section1-ledger-refresh-20261204",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 168,
+      "files": 3,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": 2
+    },
+    {
+      "name": "docs/section1-ledger-refresh-main-560d-20261204",
+      "status": "diverged",
+      "ahead": 15,
+      "behind": 166,
+      "files": 3,
+      "commits": 15,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 14
+    },
+    {
+      "name": "docs/section1-ledger-refresh-main-594d-20261204",
+      "status": "diverged",
+      "ahead": 17,
+      "behind": 165,
+      "files": 3,
+      "commits": 17,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 16
+    },
+    {
+      "name": "docs/section1-ledger-refresh-main-ad258-20261204",
+      "status": "diverged",
+      "ahead": 16,
+      "behind": 167,
+      "files": 3,
+      "commits": 16,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 15
+    },
+    {
+      "name": "docs/section1-postmerge-open-pr-reconciliation-20261205",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 164,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": 1
+    },
+    {
+      "name": "docs/team2-neon-preview-evidence-refresh-20261206-v2",
+      "status": "diverged",
+      "ahead": 6,
+      "behind": 28,
+      "files": 1,
+      "commits": 6,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 4
+    },
+    {
+      "name": "docs/unified-242-rebind-0257d685-20261205",
+      "status": "diverged",
+      "ahead": 22,
+      "behind": 99,
+      "files": 5,
+      "commits": 22,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 13
+    },
+    {
+      "name": "docs/unified-242-rebind-bc57deb-20261205",
+      "status": "diverged",
+      "ahead": 11,
+      "behind": 100,
+      "files": 4,
+      "commits": 11,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 1
+    },
+    {
+      "name": "docs/ws00-finalized-refresh-20261201",
+      "status": "diverged",
+      "ahead": 7,
+      "behind": 235,
+      "files": 3,
+      "commits": 7,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -16
+    },
+    {
+      "name": "docs/ws00-refresh-current-main-20261201",
+      "status": "diverged",
+      "ahead": 153,
+      "behind": 235,
+      "files": 11,
+      "commits": 153,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 27
+    },
+    {
+      "name": "docs/ws00-section1-closeout-20261201",
+      "status": "diverged",
+      "ahead": 29,
+      "behind": 235,
+      "files": 9,
+      "commits": 29,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 21
+    },
+    {
+      "name": "feat/android-commercial-candidate-mainline-20261203",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 206,
+      "files": 13,
+      "commits": 1,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -4
+    },
+    {
+      "name": "feat/b2-curl-unzip-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 24,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/b2-docker-pgclient-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 25,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/b2-install-unzip-curl-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 24,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/b2-rclone-homedir-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 23,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/buyer-branding-live-web-surface-20261204",
+      "status": "diverged",
+      "ahead": 19,
+      "behind": 175,
+      "files": 12,
+      "commits": 19,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 17
+    },
+    {
+      "name": "feat/close-partials-b2-preview-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 27,
+      "files": 3,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/contact-center-command-surface-only-20261203",
+      "status": "diverged",
+      "ahead": 8,
+      "behind": 235,
+      "files": 21,
+      "commits": 8,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -15
+    },
+    {
+      "name": "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
+      "status": "diverged",
+      "ahead": 69,
+      "behind": 276,
+      "files": 29,
+      "commits": 69,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "feat/digital-twin-gis-command-suite-20261127",
+      "status": "diverged",
+      "ahead": 55,
+      "behind": 276,
+      "files": 34,
+      "commits": 55,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "feat/dispatcher-map-postgis-rendering-20261127",
+      "status": "diverged",
+      "ahead": 89,
+      "behind": 276,
+      "files": 41,
+      "commits": 89,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "feat/fix-b2-pgclient-sudo-noble-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 26,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/gis-signed-rls-query-contract-20261127",
+      "status": "diverged",
+      "ahead": 87,
+      "behind": 276,
+      "files": 40,
+      "commits": 87,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 53
+    },
+    {
+      "name": "feat/migration-chain-self-sufficiency-20261206",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 21,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 15
+    },
+    {
+      "name": "feat/mobile-biometric-qr-command-ux-20261204",
+      "status": "diverged",
+      "ahead": 25,
+      "behind": 177,
+      "files": 29,
+      "commits": 25,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 23
+    },
+    {
+      "name": "feat/mobile-deep-signup",
+      "status": "diverged",
+      "ahead": 36,
+      "behind": 163,
+      "files": 36,
+      "commits": 36,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 35
+    },
+    {
+      "name": "feat/mobile-gps-live-trail-20261203",
+      "status": "diverged",
+      "ahead": 7,
+      "behind": 235,
+      "files": 27,
+      "commits": 7,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/mobile-invitation-signup",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 177,
+      "files": 2,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -1
+    },
+    {
+      "name": "feat/offhost-s3-object-lock-recovery-20261130",
+      "status": "diverged",
+      "ahead": 44,
+      "behind": 235,
+      "files": 12,
+      "commits": 44,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 21
+    },
+    {
+      "name": "feat/ops-control-rooms-agent-workspace-v1-2026-11-27",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 276,
+      "files": 14,
+      "commits": 1,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -26
+    },
+    {
+      "name": "feat/postgis-tenant-spatial-schema-20261127",
+      "status": "diverged",
+      "ahead": 77,
+      "behind": 276,
+      "files": 38,
+      "commits": 77,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "feat/protected-workflow-environments-20261204",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 183,
+      "files": 24,
+      "commits": 3,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -15
+    },
+    {
+      "name": "feat/pwa-shell-installation-20261127",
+      "status": "diverged",
+      "ahead": 6,
+      "behind": 276,
+      "files": 19,
+      "commits": 6,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -21
+    },
+    {
+      "name": "feat/release-proof-cosign-verification-20261204",
+      "status": "diverged",
+      "ahead": 24,
+      "behind": 184,
+      "files": 5,
+      "commits": 24,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 6
+    },
+    {
+      "name": "feat/s10-buyer-branding-public-read-model-20261204",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 180,
+      "files": 7,
+      "commits": 1,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -2
+    },
+    {
+      "name": "feat/scheduled-encrypted-postgres-b2-backup-20261203",
+      "status": "diverged",
+      "ahead": 29,
+      "behind": 218,
+      "files": 4,
+      "commits": 29,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "feat/section4-backup-dr-closure-20261205",
+      "status": "diverged",
+      "ahead": 264,
+      "behind": 142,
+      "files": 49,
+      "commits": 250,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 66
+    },
+    {
+      "name": "feat/section5-self-hosted-closure-20261205",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 140,
+      "files": 8,
+      "commits": 1,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 17
+    },
+    {
+      "name": "feat/section7-8-closure-20261205",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 102,
+      "files": 7,
+      "commits": 1,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 6
+    },
+    {
+      "name": "feat/section8-operational-closure-20261205",
+      "status": "diverged",
+      "ahead": 5,
+      "behind": 101,
+      "files": 11,
+      "commits": 5,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 10
+    },
+    {
+      "name": "feat/self-hosted-backup-schedule-alerting-20261201",
+      "status": "diverged",
+      "ahead": 255,
+      "behind": 235,
+      "files": 52,
+      "commits": 250,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 57
+    },
+    {
+      "name": "feat/self-hosted-open-source-stack-20261127",
+      "status": "diverged",
+      "ahead": 22,
+      "behind": 276,
+      "files": 17,
+      "commits": 22,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 10
+    },
+    {
+      "name": "feat/self-hosted-paired-offhost-backup-20261130",
+      "status": "diverged",
+      "ahead": 173,
+      "behind": 235,
+      "files": 38,
+      "commits": 173,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 57
+    },
+    {
+      "name": "feat/team5-evidence-refresh-ledger-20261206",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 86,
+      "files": 8,
+      "commits": 2,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -6
+    },
+    {
+      "name": "feat/team5-live-evidence-hardening-20261205",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 87,
+      "files": 6,
+      "commits": 1,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -7
+    },
+    {
+      "name": "feat/turnkey-buyer-delivery-20261127",
+      "status": "diverged",
+      "ahead": 90,
+      "behind": 269,
+      "files": 22,
+      "commits": 90,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 24
+    },
+    {
+      "name": "feat/webhook-dlq-admin-20261128",
+      "status": "diverged",
+      "ahead": 9,
+      "behind": 254,
+      "files": 7,
+      "commits": 9,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -1
+    },
+    {
+      "name": "fix/a11y-browser-audit-violations-2026-11-30",
+      "status": "diverged",
+      "ahead": 5,
+      "behind": 242,
+      "files": 6,
+      "commits": 5,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -19
+    },
+    {
+      "name": "fix/acceptance-http-startup-bounded-2026-12-06",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 85,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -7
+    },
+    {
+      "name": "fix/acceptance-neon-branch-binding-20261204",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 183,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -16
+    },
+    {
+      "name": "fix/android-commercial-release-candidate-20261201",
+      "status": "diverged",
+      "ahead": 22,
+      "behind": 235,
+      "files": 22,
+      "commits": 22,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 14
+    },
+    {
+      "name": "fix/android-preview-bundled-js-20261202",
+      "status": "diverged",
+      "ahead": 33,
+      "behind": 225,
+      "files": 15,
+      "commits": 33,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 26
+    },
+    {
+      "name": "fix/android-release-preflight-server-origin-wiring-20261204",
+      "status": "diverged",
+      "ahead": 28,
+      "behind": 185,
+      "files": 14,
+      "commits": 28,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 25
+    },
+    {
+      "name": "fix/b2-restore-failure-diagnostics-20261203",
+      "status": "diverged",
+      "ahead": 5,
+      "behind": 209,
+      "files": 2,
+      "commits": 5,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -15
+    },
+    {
+      "name": "fix/backup-pg18-client-path",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 215,
+      "files": 1,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -4
+    },
+    {
+      "name": "fix/backup-pg-dump-and-permission-acceptance-20261202",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 235,
+      "files": 1,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -6
+    },
+    {
+      "name": "fix/backup-restore-drill-ephemeral-postgres-tls-20261203",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 208,
+      "files": 1,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -2
+    },
+    {
+      "name": "fix/backup-workflow-runner-temp",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 217,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -5
+    },
+    {
+      "name": "fix/bootstrap-runtime-role-separation-2026-11-11",
+      "status": "diverged",
+      "ahead": 52,
+      "behind": 918,
+      "files": 24,
+      "commits": 52,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 10
+    },
+    {
+      "name": "fix/candidate-evidence-storage-and-env-restore-2026-11-19",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 480,
+      "files": 3,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -37
+    },
+    {
+      "name": "fix/canonical-schema-integrity",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 178,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -16
+    },
+    {
+      "name": "fix/ci-neon-demo-explicit-approval",
+      "status": "diverged",
+      "ahead": 4,
+      "behind": 231,
+      "files": 3,
+      "commits": 4,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -19
+    },
+    {
+      "name": "fix/ci-postgis-main-gate-2026-11-28",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 273,
+      "files": 1,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -10
+    },
+    {
+      "name": "fix/closure-forward-repair-sbom",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 216,
+      "files": 4,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -4
+    },
+    {
+      "name": "fix/demo-neon-workflow-explicit-mutation-20261203",
+      "status": "diverged",
+      "ahead": 4,
+      "behind": 230,
+      "files": 2,
+      "commits": 4,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -19
+    },
+    {
+      "name": "fix/dispatcher-map-init-order-20261127",
+      "status": "diverged",
+      "ahead": 106,
+      "behind": 276,
+      "files": 42,
+      "commits": 106,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "fix/evidence-owner-url-env",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 363,
+      "files": 1,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -33
+    },
+    {
+      "name": "fix/execute-live-postgres-tenant-security-tests-20261203",
+      "status": "diverged",
+      "ahead": 8,
+      "behind": 230,
+      "files": 4,
+      "commits": 8,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 0
+    },
+    {
+      "name": "fix/explicit-telephony-buyer-residual-2026-11-26",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 323,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -30
+    },
+    {
+      "name": "fix/i18n-100-no-legacy-pricing-2026-11-29",
+      "status": "diverged",
+      "ahead": 109,
+      "behind": 242,
+      "files": 48,
+      "commits": 109,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 26
+    },
+    {
+      "name": "fix/i18n-100-remove-obsolete-pricing-2026-11-29",
+      "status": "diverged",
+      "ahead": 100,
+      "behind": 242,
+      "files": 44,
+      "commits": 100,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 26
+    },
+    {
+      "name": "fix/isolated-neon-primary-080-acceptance-20261204",
+      "status": "diverged",
+      "ahead": 8,
+      "behind": 183,
+      "files": 7,
+      "commits": 8,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -10
+    },
+    {
+      "name": "fix/live-buyer-release-evidence-2026-11-20",
+      "status": "diverged",
+      "ahead": 4,
+      "behind": 450,
+      "files": 4,
+      "commits": 4,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -36
+    },
+    {
+      "name": "fix/migration-071-078-forward-repair-20261203",
+      "status": "diverged",
+      "ahead": 4,
+      "behind": 231,
+      "files": 6,
+      "commits": 4,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -4
+    },
+    {
+      "name": "fix/migration-target-identity-and-transa",
+      "status": "diverged",
+      "ahead": 46,
+      "behind": 757,
+      "files": 8,
+      "commits": 46,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 21
+    },
+    {
+      "name": "fix/migration-target-identity-and-transaction-hardening",
+      "status": "diverged",
+      "ahead": 47,
+      "behind": 756,
+      "files": 8,
+      "commits": 47,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 22
+    },
+    {
+      "name": "fix/mobile-cross-spawn-7-1-0-20261201",
+      "status": "diverged",
+      "ahead": 6,
+      "behind": 235,
+      "files": 5,
+      "commits": 6,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -2
+    },
+    {
+      "name": "fix/mobile-cross-spawn-7-1-0-verify-20261201",
+      "status": "diverged",
+      "ahead": 6,
+      "behind": 235,
+      "files": 5,
+      "commits": 6,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -2
+    },
+    {
+      "name": "fix/mobile-cross-spawn-ghsa-20261201",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 235,
+      "files": 3,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -5
+    },
+    {
+      "name": "fix/mobile-picomatch-high",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 621,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -23
+    },
+    {
+      "name": "fix/mobile-sdk58-refresh-20261117",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 633,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -23
+    },
+    {
+      "name": "fix/mobile-sync-auth-expiry-20261129",
+      "status": "diverged",
+      "ahead": 28,
+      "behind": 259,
+      "files": 13,
+      "commits": 28,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 18
+    },
+    {
+      "name": "fix/neon-migration-target-identity-guard-20261115",
+      "status": "diverged",
+      "ahead": 20,
+      "behind": 767,
+      "files": 3,
+      "commits": 20,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -5
+    },
+    {
+      "name": "fix/neon-pitr-sequential-branch-capacity",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 242,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -22
+    },
+    {
+      "name": "fix/neon-recovery-one-slot-rebased-20261129",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 242,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -22
+    },
+    {
+      "name": "fix/postgres-autopilot-schema-20261113",
+      "status": "diverged",
+      "ahead": 8,
+      "behind": 800,
+      "files": 4,
+      "commits": 8,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -32
+    },
+    {
+      "name": "fix/production-database-url-fail-closed-20261113",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 800,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -38
+    },
+    {
+      "name": "fix/production-hmac-secret-visibility",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 251,
+      "files": 2,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -22
+    },
+    {
+      "name": "fix/production-hmac-secret-visibility-main-20261130",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 239,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -21
+    },
+    {
+      "name": "fix/production-hold-staged-gate-20261115",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 767,
+      "files": 2,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -37
+    },
+    {
+      "name": "fix/production-release-gates-and-migration-verification-20261116",
+      "status": "diverged",
+      "ahead": 12,
+      "behind": 718,
+      "files": 8,
+      "commits": 12,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -13
+    },
+    {
+      "name": "fix/production-work-order-isolation-probe-guardrails-20261203",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 210,
+      "files": 2,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -18
+    },
+    {
+      "name": "fix/read-only-migration-ledger-attestation-2026-11-12",
+      "status": "diverged",
+      "ahead": 18,
+      "behind": 834,
+      "files": 9,
+      "commits": 18,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -7
+    },
+    {
+      "name": "fix/release-attestation-explicit-fail-closed-20261130",
+      "status": "diverged",
+      "ahead": 4,
+      "behind": 236,
+      "files": 2,
+      "commits": 4,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -19
+    },
+    {
+      "name": "fix/release-attestation-github-secret",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 251,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -24
+    },
+    {
+      "name": "fix/release-attestation-hmac-vs-sigstore-20261201",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 235,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -21
+    },
+    {
+      "name": "fix/release-attestation-proof-fields-20261203",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 231,
+      "files": 2,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -20
+    },
+    {
+      "name": "fix/release-evidence-redaction-before-provenance-2026-11-18",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 563,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -39
+    },
+    {
+      "name": "fix/release-gate-deadlock-and-cleanup-20261113",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 798,
+      "files": 4,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -39
+    },
+    {
+      "name": "fix/restore-proof-and-deploy-gate",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 628,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -38
+    },
+    {
+      "name": "fix/ruleset-dead-gate",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 621,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -39
+    },
+    {
+      "name": "fix/runtime-postgres-tls-proof-2026-11-21",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 415,
+      "files": 7,
+      "commits": 3,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -37
+    },
+    {
+      "name": "fix/s3-s5-acceptance-current-main-20261204",
+      "status": "diverged",
+      "ahead": 7,
+      "behind": 167,
+      "files": 7,
+      "commits": 7,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -9
+    },
+    {
+      "name": "fix/s3-s5-acceptance-main-560d-20261204",
+      "status": "diverged",
+      "ahead": 7,
+      "behind": 166,
+      "files": 7,
+      "commits": 7,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -9
+    },
+    {
+      "name": "fix/s7-mobile-version-lockfile-drift-20261204",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 180,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -2
+    },
+    {
+      "name": "fix/s7-mobile-version-lockfile-drift-current-main-20261204",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 168,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": 0
+    },
+    {
+      "name": "fix/s10-buyer-branding-current-main-20261204",
+      "status": "diverged",
+      "ahead": 11,
+      "behind": 168,
+      "files": 6,
+      "commits": 11,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 10
+    },
+    {
+      "name": "fix/s10-buyer-branding-main-ad258-20261204",
+      "status": "diverged",
+      "ahead": 6,
+      "behind": 167,
+      "files": 6,
+      "commits": 6,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 5
+    },
+    {
+      "name": "fix/sbom-inventory-squash-stable-compare-20261204",
+      "status": "diverged",
+      "ahead": 5,
+      "behind": 178,
+      "files": 5,
+      "commits": 5,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 3
+    },
+    {
+      "name": "fix/sbom-inventory-stable-source-anchor",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 179,
+      "files": 2,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -1
+    },
+    {
+      "name": "fix/sbom-license-inventory-current-20261129",
+      "status": "diverged",
+      "ahead": 11,
+      "behind": 259,
+      "files": 4,
+      "commits": 11,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 1
+    },
+    {
+      "name": "fix/sbom-reproducible-inventory-gate-20261204",
+      "status": "diverged",
+      "ahead": 4,
+      "behind": 180,
+      "files": 11,
+      "commits": 4,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 1
+    },
+    {
+      "name": "fix/sbom-squash-stable-gate-current-main-20261204",
+      "status": "diverged",
+      "ahead": 6,
+      "behind": 176,
+      "files": 5,
+      "commits": 6,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 4
+    },
+    {
+      "name": "fix/section8-item138-attachment-legal-holds-rls-20261205",
+      "status": "diverged",
+      "ahead": 12,
+      "behind": 100,
+      "files": 4,
+      "commits": 12,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 32
+    },
+    {
+      "name": "fix/security-mobile-and-release-attestation-20261201",
+      "status": "diverged",
+      "ahead": 39,
+      "behind": 235,
+      "files": 13,
+      "commits": 39,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 46
+    },
+    {
+      "name": "fix/security-redteam-tenant-ssrf-20261201",
+      "status": "diverged",
+      "ahead": 16,
+      "behind": 235,
+      "files": 12,
+      "commits": 16,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 8
+    },
+    {
+      "name": "fix/security-tenant-pool-definer-isolation-20261201",
+      "status": "diverged",
+      "ahead": 116,
+      "behind": 235,
+      "files": 42,
+      "commits": 116,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 42
+    },
+    {
+      "name": "fix/self-hosted-encrypted-atomic-recovery-20261130",
+      "status": "diverged",
+      "ahead": 71,
+      "behind": 235,
+      "files": 25,
+      "commits": 71,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 42
+    },
+    {
+      "name": "fix/session-isolation-patch-probe-20261204",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 173,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -15
+    },
+    {
+      "name": "fix/session-isolation-principal-binding",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 172,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -16
+    },
+    {
+      "name": "fix/session-isolation-safeHttpErrorCode-20261204",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 174,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -16
+    },
+    {
+      "name": "fix/signed-context-verifier-search-path-20261115",
+      "status": "diverged",
+      "ahead": 12,
+      "behind": 767,
+      "files": 8,
+      "commits": 12,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -28
+    },
+    {
+      "name": "fix/signed-session-autobind-preview-2026",
+      "status": "diverged",
+      "ahead": 28,
+      "behind": 757,
+      "files": 11,
+      "commits": 28,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -12
+    },
+    {
+      "name": "fix/signed-tenant-503-diagnostics-20261203",
+      "status": "diverged",
+      "ahead": 7,
+      "behind": 212,
+      "files": 5,
+      "commits": 7,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -14
+    },
+    {
+      "name": "fix/team5-post-715-evidence-integrity",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 85,
+      "files": 12,
+      "commits": 2,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": -6
+    },
+    {
+      "name": "fix/turnkey-schema-owner-reconcile-2026-11-28",
+      "status": "diverged",
+      "ahead": 81,
+      "behind": 273,
+      "files": 28,
+      "commits": 81,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "fix/ui-accessibility-current-main-20261203",
+      "status": "diverged",
+      "ahead": 10,
+      "behind": 220,
+      "files": 8,
+      "commits": 10,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -12
+    },
+    {
+      "name": "fix/ui-accessibility-main-2026-11-28",
+      "status": "diverged",
+      "ahead": 13,
+      "behind": 237,
+      "files": 7,
+      "commits": 13,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -10
+    },
+    {
+      "name": "fix/webhook-dlq-transactional-replay-20261128",
+      "status": "diverged",
+      "ahead": 29,
+      "behind": 259,
+      "files": 9,
+      "commits": 29,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 19
+    },
+    {
+      "name": "fix/webhook-idempotency-header-20261128",
+      "status": "diverged",
+      "ahead": 45,
+      "behind": 259,
+      "files": 10,
+      "commits": 45,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 35
+    },
+    {
+      "name": "fix/webhook-ssrf-pinning-redirect-closure-20261203",
+      "status": "diverged",
+      "ahead": 10,
+      "behind": 230,
+      "files": 3,
+      "commits": 10,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 2
+    },
+    {
+      "name": "fix/work-order-isolation-b2-restore-20261203",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 211,
+      "files": 6,
+      "commits": 3,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -18
+    },
+    {
+      "name": "fix/734-transaction-only-rls-084",
+      "status": "diverged",
+      "ahead": 16,
+      "behind": 2,
+      "files": 18,
+      "commits": 16,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 31
+    },
+    {
+      "name": "hardening/integrated-commercial-gates-20261116",
+      "status": "diverged",
+      "ahead": 76,
+      "behind": 709,
+      "files": 14,
+      "commits": 76,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 10
+    },
+    {
+      "name": "integrate/commercial-closeout-2026-11-11",
+      "status": "diverged",
+      "ahead": 63,
+      "behind": 918,
+      "files": 40,
+      "commits": 63,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 10
+    },
+    {
+      "name": "integrate/commercial-closeout-final-2026-11-11",
+      "status": "diverged",
+      "ahead": 63,
+      "behind": 918,
+      "files": 40,
+      "commits": 63,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 10
+    },
+    {
+      "name": "integration/contact-center-crm-migration-076-20261128",
+      "status": "diverged",
+      "ahead": 73,
+      "behind": 276,
+      "files": 29,
+      "commits": 73,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    },
+    {
+      "name": "integration/gis-crm-migration-sequence-20261128",
+      "status": "diverged",
+      "ahead": 192,
+      "behind": 276,
+      "files": 48,
+      "commits": 192,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 53
+    },
+    {
+      "name": "integration/section2-evidence-port-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 7,
+      "files": 3,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 16
+    },
+    {
+      "name": "maintenance/mobile-sdk58-security-remediation-2026-11-11",
+      "status": "diverged",
+      "ahead": 19,
+      "behind": 957,
+      "files": 7,
+      "commits": 19,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 9
+    },
+    {
+      "name": "manus/fix-secure-release-tag-signature",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 346,
+      "files": 3,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -33
+    },
+    {
+      "name": "ops/ledger-rebind-351f64ae-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 1,
+      "files": 2,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 1
+    },
+    {
+      "name": "opscore/stage7-stage8-20261202",
+      "status": "diverged",
+      "ahead": 32,
+      "behind": 233,
+      "files": 55,
+      "commits": 32,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 9
+    },
+    {
+      "name": "rebind/ledger-1e39edc0-20261206",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 7,
+      "files": 2,
+      "commits": 2,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 2
+    },
+    {
+      "name": "release/secure-builder-provenance-8011bc55",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 362,
+      "files": 1,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -33
+    },
+    {
+      "name": "release/v0.11.62.18-commercial-source-package",
+      "status": "diverged",
+      "ahead": 41,
+      "behind": 616,
+      "files": 17,
+      "commits": 41,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 1
+    },
+    {
+      "name": "section3-closure",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 156,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": 1
+    },
+    {
+      "name": "section3-remaining-proofs",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 154,
+      "files": 1,
+      "commits": 2,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": 2
+    },
+    {
+      "name": "security/fix-cross-spawn-ghsa-20261201",
+      "status": "diverged",
+      "ahead": 5,
+      "behind": 235,
+      "files": 4,
+      "commits": 5,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": -3
+    },
+    {
+      "name": "security/section-2-closure-2026-12-05",
+      "status": "diverged",
+      "ahead": 118,
+      "behind": 161,
+      "files": 34,
+      "commits": 118,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 64
+    },
+    {
+      "name": "security/section-2-evidence-20261206",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 27,
+      "files": 7,
+      "commits": 1,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 29
+    },
+    {
+      "name": "security/strict-github-oidc-host-allowlist-2026-11-13",
+      "status": "diverged",
+      "ahead": 3,
+      "behind": 800,
+      "files": 3,
+      "commits": 3,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -22
+    },
+    {
+      "name": "security/team1-central-review-20261205",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 86,
+      "files": 60,
+      "commits": 1,
+      "decision_hint": "DIVERGED_REVIEW",
+      "priority_score": 8
+    },
+    {
+      "name": "security/team1-transaction-only",
+      "status": "diverged",
+      "ahead": 2,
+      "behind": 27,
+      "files": 12,
+      "commits": 2,
+      "decision_hint": "LOW_BEHIND_REVIEW_PRIORITY",
+      "priority_score": 15
+    },
+    {
+      "name": "test/dispatcher-map-postgres-browser-e2e-20261127",
+      "status": "diverged",
+      "ahead": 187,
+      "behind": 276,
+      "files": 45,
+      "commits": 187,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "test/signed-tenant-context-67-operational-http-gate-20261116",
+      "status": "diverged",
+      "ahead": 1,
+      "behind": 666,
+      "files": 1,
+      "commits": 1,
+      "decision_hint": "LIKELY_STALE_DOCS_ONLY",
+      "priority_score": -39
+    },
+    {
+      "name": "test/twin-browser-rtl-responsive-20261127",
+      "status": "diverged",
+      "ahead": 68,
+      "behind": 276,
+      "files": 36,
+      "commits": 68,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 23
+    },
+    {
+      "name": "verify/live-postgres-acceptance-ci-2026-11-27",
+      "status": "diverged",
+      "ahead": 28,
+      "behind": 237,
+      "files": 14,
+      "commits": 28,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 5
+    },
+    {
+      "name": "work/dispatcher-map-postgis-20261127",
+      "status": "diverged",
+      "ahead": 105,
+      "behind": 276,
+      "files": 42,
+      "commits": 105,
+      "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
+      "priority_score": 38
+    }
+  ]
+}
