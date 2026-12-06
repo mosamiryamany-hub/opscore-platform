@@ -124,7 +124,8 @@ async function main() {
     dashboards_found: foundUids,
     datasource_health: datasourceHealth,
     renders: renders,
-    loki_datasource_healthy: loki.length > 0 && loki.every(function (entry) { return entry.status === 'OK'; }),\n    postgres_dashboard_query: postgresQuery,
+    loki_datasource_healthy: loki.length > 0 && loki.every(function (entry) { return entry.status === 'OK'; }),
+    postgres_dashboard_query: postgresQuery,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'grafana-render-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
 
