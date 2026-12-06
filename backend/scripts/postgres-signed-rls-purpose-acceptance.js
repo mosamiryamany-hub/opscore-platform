@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { Client } = require('pg');
-const { openPgDatabaseSync } = require('../src/pg-database-sync');
+const { openPgDatabaseSync, runWithRequest } = require('../src/pg-database-sync');
 const { hashToken } = require('../src/security');
 
 function required(name) {
@@ -130,80 +130,95 @@ async function main() {
     );
 
     db = openPgDatabaseSync(runtimeUrl);
-    db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
-    const identity = db.prepare(
-      'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
-    ).get();
-    assert.equal(identity.tenant, tenantA);
-    assert.equal(identity.user_id, userA);
-    assert.equal(identity.mode, 'field');
-    assert.equal(identity.visible_rows, 1);
-    result.liveFieldSession = 'PASS';
 
-    // Raw GUC tampering cannot replace the signed field tenant/user/purpose on
-    // the same PostgreSQL backend.
-    db.exec('BEGIN');
-    try {
-      db.prepare(
-        "SELECT set_config('app.tenant_id',$1,true), set_config('app.user_id',$2,true), set_config('app.access_mode','backoffice',true)"
-      ).get(tenantB, 'attacker-controlled-user');
-      const stable = db.prepare(
+    // The signed RLS context is transaction-only, so every principal is bound
+    // inside its own explicit request scope. Rebinding one long-lived session is
+    // rejected by design; each purpose below therefore gets a fresh scope.
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
+      const identity = db.prepare(
         'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
       ).get();
-      assert.equal(stable.tenant, tenantA);
-      assert.equal(stable.user_id, userA);
-      assert.equal(stable.mode, 'field');
-      assert.equal(stable.visible_rows, 1);
-      db.exec('COMMIT');
-    } catch (error) {
-      try { db.exec('ROLLBACK'); } catch (_) {}
-      throw error;
-    }
-    result.immutableSignedIdentity = 'PASS';
+      assert.equal(identity.tenant, tenantA);
+      assert.equal(identity.user_id, userA);
+      assert.equal(identity.mode, 'field');
+      assert.equal(identity.visible_rows, 1);
+      result.liveFieldSession = 'PASS';
 
-    db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-own-write', tenantA);
-    let crossTenantDenied = false;
-    try {
-      db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-cross-tenant-write', tenantB);
-    } catch (error) {
-      crossTenantDenied = error && error.code === '42501';
-    }
-    assert.equal(crossTenantDenied, true);
-    result.crossTenantWrite = 'PASS';
+      // Raw GUC tampering cannot replace the signed field tenant/user/purpose on
+      // the same PostgreSQL backend.
+      db.exec('BEGIN');
+      try {
+        db.prepare(
+          "SELECT set_config('app.tenant_id',$1,true), set_config('app.user_id',$2,true), set_config('app.access_mode','backoffice',true)"
+        ).get(tenantB, 'attacker-controlled-user');
+        const stable = db.prepare(
+          'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
+        ).get();
+        assert.equal(stable.tenant, tenantA);
+        assert.equal(stable.user_id, userA);
+        assert.equal(stable.mode, 'field');
+        assert.equal(stable.visible_rows, 1);
+        db.exec('COMMIT');
+      } catch (error) {
+        try { db.exec('ROLLBACK'); } catch (_) {}
+        throw error;
+      }
+      result.immutableSignedIdentity = 'PASS';
+
+      db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-own-write', tenantA);
+      let crossTenantDenied = false;
+      try {
+        db.prepare('INSERT INTO public.' + table + '(id,organization_id) VALUES(?,?)').run('signed-cross-tenant-write', tenantB);
+      } catch (error) {
+        crossTenantDenied = error && error.code === '42501';
+      }
+      assert.equal(crossTenantDenied, true);
+      result.crossTenantWrite = 'PASS';
+    });
 
     // Purpose-specific assertions are distinct and the access mode is returned
     // only from the verified signed purpose, never from the raw GUC.
     for (const mode of ['auth', 'system', 'backoffice']) {
-      db.setSession({ tenantId: tenantA, userId: userA, accessMode: mode });
-      const row = db.prepare(
+      await runWithRequest(async () => {
+        db.setSession({ tenantId: tenantA, userId: userA, accessMode: mode });
+        const row = db.prepare(
+          'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
+        ).get();
+        assert.equal(row.tenant, tenantA, mode + '_tenant');
+        assert.equal(row.user_id, userA, mode + '_user');
+        assert.equal(row.mode, mode, mode + '_mode');
+        result.validPurposes.push(mode);
+      });
+    }
+
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, apiKeyId, accessMode: 'field' });
+      const apiKeyIdentity = db.prepare(
         'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
       ).get();
-      assert.equal(row.tenant, tenantA, mode + '_tenant');
-      assert.equal(row.user_id, userA, mode + '_user');
-      assert.equal(row.mode, mode, mode + '_mode');
-      result.validPurposes.push(mode);
-    }
-    db.setSession({ tenantId: tenantA, userId: userA, apiKeyId, accessMode: 'field' });
-    const apiKeyIdentity = db.prepare(
-      'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode'
-    ).get();
-    assert.equal(apiKeyIdentity.tenant, tenantA);
-    assert.equal(apiKeyIdentity.user_id, userA);
-    assert.equal(apiKeyIdentity.mode, 'field');
-    result.validPurposes.push('api_key');
+      assert.equal(apiKeyIdentity.tenant, tenantA);
+      assert.equal(apiKeyIdentity.user_id, userA);
+      assert.equal(apiKeyIdentity.mode, 'field');
+      result.validPurposes.push('api_key');
+    });
 
     result.validPurposes.push('field');
 
     await owner.query('DELETE FROM public.sessions WHERE id=$1', [sessionA]);
-    db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
-    const revoked = db.prepare(
-      'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
-    ).get();
-    assert.equal(revoked.tenant, null);
-    assert.equal(revoked.user_id, null);
-    assert.equal(revoked.mode, '');
-    assert.equal(revoked.visible_rows, 0);
-    result.revokedFieldSession = 'PASS';
+
+    // A revoked session must not establish a signed field context.
+    await runWithRequest(async () => {
+      db.setSession({ tenantId: tenantA, userId: userA, sessionId: sessionA, accessMode: 'field' });
+      const revoked = db.prepare(
+        'SELECT public.opscore_current_tenant() AS tenant, public.opscore_current_user() AS user_id, public.opscore_access_mode() AS mode, (SELECT count(*)::int FROM public.' + table + ') AS visible_rows'
+      ).get();
+      assert.equal(revoked.tenant, null);
+      assert.equal(revoked.user_id, null);
+      assert.equal(revoked.mode, '');
+      assert.equal(revoked.visible_rows, 0);
+      result.revokedFieldSession = 'PASS';
+    });
     result.status = 'PASS';
   } finally {
     if (fixtureStarted) { try { await rawRuntime.query('ROLLBACK'); } catch (_) {} }
