@@ -78,8 +78,16 @@
       "feature_name": "GIS, Maps, PostGIS, Dispatcher Map, Digital Twin",
       "category": "gis-digital-twin",
       "main_implementation_paths": [
-        "backend/sql/postgres/",
-        "backend/test/postgres-commercial-acceptance-http.test.js"
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/test/service-worker-cache-policy.test.js"
       ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
@@ -101,15 +109,23 @@
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
       "status": "PARTIAL",
-      "decision_reason": "Top10 compare: 0 unique added paths remaining vs main for primary GIS branches; historical ahead commits only.",
+      "decision_reason": "Exact-path review confirms the dispatcher map, digital-twin room, spatial migrations and browser acceptance sources exist on main. digital-twin-room.js is byte-identical; main dispatcher-map.js uses the extracted viewport-query helpers and has a more complete map query contract; main twin-browser-acceptance.js is longer and contains additional checks; main migration 075 is longer than the stale candidate. Older branches are not wholesale imports. This does not prove live browser/RTL/tile-provider acceptance.",
       "blocker": "Browser/RTL and tile-outage operational proofs remain partial per historical ledger notes",
-      "next_step": "No bulk import; only accept new unique tests if discovered"
+      "next_step": "Keep main source; run current-main browser/RTL and tile-outage acceptance. Re-open only if a candidate demonstrates a specific behavior not present in main."
     },
     {
       "feature_id": "contact-center-crm",
       "feature_name": "Contact Center, CRM, Supervisor UI, Telephony",
       "category": "contact-center-crm",
-      "main_implementation_paths": [],
+      "main_implementation_paths": [
+        "backend/scripts/postgres-contact-center-crm-acceptance.js",
+        ".github/workflows/contact-center-crm-postgres-acceptance.yml",
+        "backend/sql/postgres/076_contact_center_crm_customer_link.sql",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/web/contact-center-room.html",
+        "backend/web/contact-center-room.js",
+        "backend/web/contact-center-room.css"
+      ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
         "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
@@ -127,19 +143,23 @@
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED",
-      "decision_reason": "CRM/contact surfaces present on main lineage; telephony remains buyer residual.",
-      "blocker": "No exact main implementation paths were verified in this pass; live telephony/PSTN is external.",
-      "next_step": "Enumerate actual CRM/contact-center paths on main and compare candidate branch diffs before KEEP_MAIN or import decision."
+      "status": "PARTIAL",
+      "decision_reason": "The integration branch's PostgreSQL CRM acceptance script, workflow and migration 076 are byte-identical to main. The supervisor branch's contact-center-room.js and control-room-workspace-contract test are identical, while contact-center-room.html and CSS differ and need focused visual/RTL diff review. Its old migration 073 must not be imported over main's 076 sequence.",
+      "blocker": "Supervisor room HTML/CSS delta not fully reviewed; live PSTN/telephony remains external.",
+      "next_step": "Review only HTML/CSS visual and RTL changes against main; preserve migration 076 and existing acceptance workflow; do not claim live telephony."
     },
     {
       "feature_id": "backup-dr-storage",
       "feature_name": "Backup, Disaster Recovery, Off-host, B2, Self-hosted",
       "category": "backup-dr-storage",
       "main_implementation_paths": [
-        "backend/scripts/",
-        "docker-compose.self-hosted.yml",
-        ".github/workflows/"
+        "backend/scripts/offhost-backup-s3.js",
+        "backend/scripts/self-hosted-offhost-backup.js",
+        "backend/scripts/self-hosted-backup-bundle.js",
+        "backend/scripts/self-hosted-backup-watchdog.sh",
+        "deploy/systemd/opscore-backup.timer",
+        ".github/workflows/self-hosted-paired-offhost-acceptance.yml",
+        "backend/test/self-hosted-offhost-backup.test.js"
       ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
@@ -161,15 +181,21 @@
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
       "status": "PARTIAL",
-      "decision_reason": "section4 Top10: 0 unique added paths vs main. Paired B2 workflow already on main. Residual is operational drill evidence, not missing source files.",
+      "decision_reason": "Exact-path review: self-hosted-offhost-backup.js, self-hosted-backup-bundle.js, watchdog, systemd timer, paired-offhost workflow and offhost test are byte-identical to main. offhost-backup-s3.js exists on both but differs (main 688 lines; candidate 669); both contain object-lock/versioning/readback paths, so the candidate is not imported without a semantic regression review. Source presence does not prove external B2/S3 versioning/object-lock or restore RPO/RTO.",
       "blocker": "Live B2/object-lock restore drill + Neon PITR production-bound",
-      "next_step": "Operational evidence only; no code import from high-behind backup branches"
+      "next_step": "Keep main for identical files; compare offhost-backup-s3.js behavior and tests line-by-line, then run real provider object-lock/readback/restore drill on an isolated target."
     },
     {
       "feature_id": "webhooks-integrations",
       "feature_name": "Webhooks, DLQ, Outbox, SSRF, Idempotency",
       "category": "webhooks-integrations",
-      "main_implementation_paths": [],
+      "main_implementation_paths": [
+        "backend/src/webhook-idempotency.js",
+        "backend/sql/postgres/077_webhook_retry_dlq.sql",
+        "backend/test/postgres-webhook-worker.test.js",
+        "backend/scripts/postgres-webhook-worker.js",
+        "backend/src/webhook-dlq-replay.js"
+      ],
       "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
         "fix/webhook-idempotency-header-20261128",
@@ -188,10 +214,10 @@
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED",
-      "decision_reason": "Outbox/retry foundations merged historically; remaining branches high-behind.",
-      "blocker": "No exact webhook implementation paths were verified in this pass; external delivery remains unproven.",
-      "next_step": "Enumerate actual outbox/idempotency/DLQ/SSRF files on main and compare all three candidate branches."
+      "status": "PARTIAL",
+      "decision_reason": "Exact comparison confirms webhook-idempotency.js, migration 077 and postgres-webhook-worker.test.js are byte-identical between the idempotency candidate and main. postgres-webhook-worker.js differs; webhook-dlq-replay.js also exists on main but differs from its candidate. Do not import old workflow or migration snapshots wholesale. External provider delivery is not established.",
+      "blocker": "Worker/DLQ source deltas need semantic review and live external delivery evidence remains absent.",
+      "next_step": "Compare worker and replay code against main with regression tests; inspect SSRF candidate tests separately; retain migration 077 and existing main idempotency helper."
     },
     {
       "feature_id": "buyer-branding",
@@ -387,7 +413,18 @@
       "contact-center/CRM exact source paths",
       "webhook outbox/DLQ/SSRF exact source paths",
       "remaining 185 branch references by feature ownership"
-    ]
+    ],
+    "targeted_branch_comparisons": {
+      "count": 15,
+      "families": [
+        "security-database",
+        "backup-dr-storage",
+        "gis-digital-twin",
+        "contact-center-crm",
+        "webhooks-integrations"
+      ],
+      "note": "Targeted branch-vs-main comparisons and selected exact blob comparisons; this is not all 196 branches."
+    }
   },
   "audit_trail": [
     {
