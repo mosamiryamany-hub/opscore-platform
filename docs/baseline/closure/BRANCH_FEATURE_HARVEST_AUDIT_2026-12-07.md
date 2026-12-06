@@ -71,3 +71,12 @@ This is pointer reconciliation only, not a fresh item-by-item audit or commercia
 - Review Contact Center room HTML/CSS and Webhook worker/replay deltas.
 - Selectively port safe Section 2 candidates only after dependency review and isolated tests; do not import migration 081.
 - Obtain same-SHA GitHub required checks, Vercel Preview deployment and Neon isolated acceptance before any closure claim.
+
+
+## Additional platform-bound verification (2026-12-07)
+
+- Created a dedicated Neon acceptance branch `pr758-b3f4dbd-20261207` (`br-broad-cell-bbvg9x3j`) in project `sweet-union-58466913`, parented to `br-weathered-tree-bbha3dx4`. The branch is ready, non-primary, non-default and unprotected.
+- PR workflow run `47712901235` completed successfully, but its migration-apply, migration-hash, and HTTP acceptance steps were **skipped** because the reusable workflow gates those mutating steps to `workflow_dispatch`. The success is not a Neon migration/HTTP PASS.
+- The workflow-edit attempt to change those gates was blocked by safety checks; no alternate route was used to bypass that protection. The Neon branch remains an unused, isolated acceptance branch pending a safe, explicitly dispatched run bound to the PR SHA.
+- Vercel project `opscore-platform` exists as `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`, but Vercel reports no Git-linked project for this repository and no Preview deployment for the reviewed SHA. The project’s latest Production deployment is not evidence for the PR SHA and was not changed.
+- GitHub checks on the current PR head remain in progress at the time of this update.
