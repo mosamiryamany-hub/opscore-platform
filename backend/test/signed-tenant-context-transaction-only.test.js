@@ -55,8 +55,10 @@ test('signed RLS helper binds only transaction-local context and confirms the sa
 
   assert.equal(assertion.transactionId, '7001');
   assert.match(assertion.payload, /"binding_scope":"transaction"/);
-  assert.match(calls[1].sql, /set_config\('app\.signed_context_payload',\$1,true\)/);
-  assert.match(calls[1].sql, /set_config\('app\.signed_context_signature',\$2,true\)/);
+  const setLocal = calls.find(call => /set_config\('app\.signed_context_payload'/.test(call.sql));
+  assert.ok(setLocal, 'expected transaction-local set_config bind');
+  assert.match(setLocal.sql, /set_config\('app\.signed_context_payload',\$1,true\)/);
+  assert.match(setLocal.sql, /set_config\('app\.signed_context_signature',\$2,true\)/);
   assert.equal(calls.some(call => /set_config\([^\n]*,false\)/.test(call.sql)), false);
 });
 
