@@ -135,30 +135,40 @@ test('self-hosted migration target skips Neon identity lookup only after explici
   );
 });
 
-test('pinned Neon identity is limited to the exact disposable Preview project, branch, direct host and database', async () => {
+test('Preview Neon identity is resolved from the Neon API for the exact isolated branch, endpoint, host and database', async () => {
+  const projectId = 'sweet-union-58466913';
+  const branchId = 'br-broad-cell-bbvg9x3j';
+  const endpointId = 'ep-green-frog-bbyayuh5';
+  const host = 'ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech';
   const env = {
-    ...envFor('preview', { OPSC_MIGRATION_EXPECTED_OWNER_ROLE: 'neondb_owner' }),
-    OPSC_MIGRATION_PINNED_NEON_IDENTITY: '1',
-    OPSC_MIGRATION_EXPECTED_PROJECT_ID: 'sweet-union-58466913',
-    OPSC_MIGRATION_EXPECTED_BRANCH_ID: 'br-muddy-pine-bbrexgxx',
-    OPSC_MIGRATION_EXPECTED_HOST: 'ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+    OPSC_MIGRATION_TARGET_CLASS: 'preview',
+    OPSC_MIGRATION_EXPECTED_PROJECT_ID: projectId,
+    OPSC_MIGRATION_EXPECTED_BRANCH_ID: branchId,
+    OPSC_MIGRATION_EXPECTED_HOST: host,
+    OPSC_MIGRATION_EXPECTED_DATABASE: 'opscore_acceptance',
+    NEON_API_KEY: 'test-neon-api-key'
   };
-  const url = new URL('postgresql://neondb_owner:never-print-this@ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech/opscore_acceptance?sslmode=verify-full&channel_binding=require');
-  const result = await verifyNeonEndpointIdentity(url, env);
-  assert.equal(result.verified, false);
-  assert.equal(result.skipped, true);
-  assert.equal(result.pinned, true);
-  assert.equal(result.verification, 'STATIC_EXACT_PREVIEW_TARGET');
-  assert.equal(result.projectId, 'sweet-union-58466913');
-  assert.equal(result.branchId, 'br-muddy-pine-bbrexgxx');
-  assert.equal(result.host, 'ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech');
+  const url = new URL('postgresql://neondb_owner:never-print-this@' + host + '/opscore_acceptance?sslmode=verify-full&channel_binding=require');
+  const api = async (requestUrl, options) => {
+    assert.equal(requestUrl, 'https://console.neon.tech/api/v2/projects/' + projectId + '/endpoints?limit=100');
+    assert.equal(options.headers.authorization, 'Bearer test-neon-api-key');
+    return { ok: true, json: async () => ({ endpoints: [{
+      id: endpointId, project_id: projectId, branch_id: branchId, host, type: 'read_write'
+    }] }) };
+  };
+  const result = await verifyNeonEndpointIdentity(url, env, api);
+  assert.equal(result.verified, true);
+  assert.equal(result.projectId, projectId);
+  assert.equal(result.branchId, branchId);
+  assert.equal(result.host, host);
+  assert.equal(result.endpointType, 'read_write');
   await assert.rejects(
-    () => verifyNeonEndpointIdentity(new URL('postgresql://opscore_owner:x@ep-other.c-15.us-east-1.aws.neon.tech/opscore_acceptance'), env),
-    /MIGRATION_PINNED_NEON_IDENTITY_MISMATCH/
+    () => verifyNeonEndpointIdentity(url, { ...env, OPSC_MIGRATION_EXPECTED_BRANCH_ID: 'br-wrong-branch' }, api),
+    /MIGRATION_NEON_BRANCH_IDENTITY_MISMATCH/
   );
   await assert.rejects(
-    () => verifyNeonEndpointIdentity(new URL('postgresql://opscore_owner:x@ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech/neondb'), env),
-    /MIGRATION_PINNED_NEON_IDENTITY_MISMATCH/
+    () => verifyNeonEndpointIdentity(new URL('postgresql://neondb_owner:x@ep-other.c-15.us-east-1.aws.neon.tech/opscore_acceptance'), env, api),
+    /MIGRATION_NEON_ENDPOINT_NOT_UNIQUELY_RESOLVED/
   );
 });
 
