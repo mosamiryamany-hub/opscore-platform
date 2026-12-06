@@ -659,7 +659,7 @@
     "migration_conflicts": {
       "main_has_083": "backend/sql/postgres/083_migration_ledger_portable_owner_and_create.sql",
       "main_has_084": true,
-    "main_has_084_at_scan_2026_12_06": false,
+      "main_has_084_at_scan_2026_12_06": false,
       "main_has_candidate_070_gps_trail": false,
       "main_has_other_070": "backend/sql/postgres/070_evidence_upload_postgres_blob_storage.sql",
       "note": "The candidate GPS migration numbered 070 cannot be imported under that filename/sequence. It requires contract comparison and, if needed, a new forward migration."
@@ -681,7 +681,7 @@
         "head": "15314d6124f332725c9314a55205b52482bf6c52",
         "base": "2151b44d42755bddf26a53c390089e660aa76652",
         "state": "MERGED",
-      "state_at_scan_2026_12_06": "OPEN",
+        "state_at_scan_2026_12_06": "OPEN",
         "migration": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
         "migration_blob": "97835d278446b2bebcb9311ab71138bcdef0ce14",
         "evidence": {
@@ -1317,40 +1317,98 @@
       "audit_write_boundary": "Only audit branch files were changed. main was not modified."
     }
   },
-  "audit_trail": [{
+  "audit_trail": [
+    {
       "recorded_at": "2026-12-07T00:20:00Z",
       "reference_head": "db9733f2920045c506aede7aba14f0965c46ebba",
       "supersedes_baseline": "2151b44d42755bddf26a53c390089e660aa76652",
       "changes": [
-          {
-              "field": "baseline_main_sha",
-              "from": "2151b44d42755bddf26a53c390089e660aa76652",
-              "to": "db9733f2920045c506aede7aba14f0965c46ebba",
-              "why": "matrix was bound to an older main; the owner-designated reference head is db9733f2920045c506aede7aba14f0965c46ebba"
-          },
-          {
-              "field": "pr_734_756.pr_756.state",
-              "from": "OPEN",
-              "to": "MERGED",
-              "why": "PR #756 merged to main at 2026-12-06T20:37:39Z, before this review"
-          },
-          {
-              "field": "pr_734_756.migration_conflicts.main_has_084",
-              "from": false,
-              "to": true,
-              "why": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql is present at db9733f2920045c506aede7aba14f0965c46ebba"
-          }
+        {
+          "field": "baseline_main_sha",
+          "from": "2151b44d42755bddf26a53c390089e660aa76652",
+          "to": "db9733f2920045c506aede7aba14f0965c46ebba",
+          "why": "matrix was bound to an older main; the owner-designated reference head is db9733f2920045c506aede7aba14f0965c46ebba"
+        },
+        {
+          "field": "pr_734_756.pr_756.state",
+          "from": "OPEN",
+          "to": "MERGED",
+          "why": "PR #756 merged to main at 2026-12-06T20:37:39Z, before this review"
+        },
+        {
+          "field": "pr_734_756.migration_conflicts.main_has_084",
+          "from": false,
+          "to": true,
+          "why": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql is present at db9733f2920045c506aede7aba14f0965c46ebba"
+        }
       ],
       "preserved": [
-          "pr_756.import_decision and pr_756.decision are unchanged; the pre-merge conclusion stays on record",
-          "pr_756.evidence and pr_756.review_findings are unchanged",
-          "pr_734 remains DO_NOT_MERGE_STALE_BRANCH",
-          "no ledger item status was raised by this correction"
+        "pr_756.import_decision and pr_756.decision are unchanged; the pre-merge conclusion stays on record",
+        "pr_756.evidence and pr_756.review_findings are unchanged",
+        "pr_734 remains DO_NOT_MERGE_STALE_BRANCH",
+        "no ledger item status was raised by this correction"
       ],
       "not_established": [
-          "CodeQL findings on merged 084 were not dismissed or re-reviewed here",
-          "migration 084 security implementation acceptance is unchanged by the merge",
-          "no operational or production evidence is claimed"
+        "CodeQL findings on merged 084 were not dismissed or re-reviewed here",
+        "migration 084 security implementation acceptance is unchanged by the merge",
+        "no operational or production evidence is claimed"
       ]
-  }]
+    },
+    {
+      "at": "2026-12-06T22:31:41.596Z",
+      "action": "recorded Section 2 gate evidence for items 21/22/26",
+      "head_sha": "889a0ef8ddec0b212ca0261f3be9447e28b68c72",
+      "note": "no ledger status was upgraded; evidence recorded for owner decision"
+    }
+  ],
+  "section2_gate_evidence": {
+    "verified_at": "2026-12-06T22:31:41.589Z",
+    "head_sha": "889a0ef8ddec0b212ca0261f3be9447e28b68c72",
+    "workflow_run": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47710060410",
+    "mandatory_execution": {
+      "OPSCORE_REQUIRE_LIVE_DB": "1",
+      "skipped_tests": 0,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0
+    },
+    "items": {
+      "21": {
+        "status": "PASSED-LIVE",
+        "evidence": "139 application tables, 138 with RLS+FORCE; 1 without RLS (opscore_security.context_hmac_keys) proven unreachable by opscore_app and opscore_runtime; 1 extension relation (PostGIS) read-only for application roles",
+        "boundary": "privilege-based, no name allowlist"
+      },
+      "22": {
+        "status": "PASSED-LIVE",
+        "evidence": "2 deployed roles (opscore_app, opscore_runtime): no superuser, no bypassrls, no createrole, no createdb; live DDL denial 1/2, catalog ownership+CREATE proof for opscore_app",
+        "boundary": "opscore_worker is not created by this deployment; the gate reads the live role set instead of assuming it"
+      },
+      "26": {
+        "status": "PASSED-LIVE",
+        "evidence": "24 application functions, 0 PUBLIC-executable; extension surface postgis=809, vector=118, pgcrypto=37, plpgsql=3",
+        "boundary": "extension-owned functions carry their own evidence, no blanket exemption"
+      }
+    },
+    "root_cause_log": [
+      {
+        "failure": "workflow exited 126",
+        "category": "toolchain defect",
+        "fix": "line continuation before the test list",
+        "commit": "29cc84e"
+      },
+      {
+        "failure": "item21 flagged public.opsc_pool_isolation_probe",
+        "category": "test defect",
+        "fix": "RLS enabled with no policy denies every non-owner; assertion removed",
+        "commit": "889a0ef"
+      },
+      {
+        "failure": "item22 permission denied to set role opscore_app",
+        "category": "environment defect",
+        "fix": "live DDL attempt where impersonation is possible, catalog proof otherwise",
+        "commit": "889a0ef"
+      }
+    ],
+    "not_claimed": "This evidence closes the three gates as engineering checks only. It does not establish operational closure, production readiness, or Neon Production validation, which need live evidence."
+  }
 }
