@@ -116,7 +116,7 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 | 142 | PARTIAL | S3 adapter and protocol tests exist; live migration against the buyer's actual S3-compatible bucket remains external. |
 | 143 | PARTIAL | File size/type and PE/ELF signature rejection exist; this is not a full antivirus engine scan. |
 | 205 | BLOCKED-EXTERNAL | Neon preview acceptance has not been executed against a qualified current preview target. The connected acceptance project’s inspected default `opscore_acceptance` database had zero public tables and no PostGIS/vector extensions; it is not a valid acceptance certificate. |
-| 206 | BLOCKED-EXTERNAL | Existing `PRODUCTION_PRIMARY_RESTORE_PROOF.json` is explicitly superseded. Production Neon primary is ready, but current hosted PITR proof for the present state/window is not established by that historical artifact. |
+| 206 | BLOCKED-EXTERNAL | Existing `PRODUCTION_PRIMARY_RESTORE_PROOF.json` is explicitly superseded. A current snapshot request against the production primary at `2026-12-06T05:15:00Z` was rejected by Neon with `snapshots limit exceeded`; the only listed manual snapshot is from `2026-11-19`, and the existing restore branch points to that historical snapshot. Current hosted PITR proof for the present state/window is therefore not established. |
 | 222 | CLOSED-IN-REPO | GIS spatial concurrency gate passed in run #47611301316 against PostgreSQL 18 + PostGIS. |
 | 223 | CLOSED-IN-REPO | Clean self-hosted Docker install and fresh database acceptance passed in #47610245396 and post-merge OpsCore CI. |
 | 224 | CLOSED-IN-REPO | Attachment sentinel survived app container recreation; named DB/files volumes are in Compose. |
@@ -134,7 +134,7 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 4. **Key custody:** buyer-designated owner, offline escrow/dual-control procedure, rotation operator, old-archive decrypt test after rotation, and controlled retirement of old keys. Do not send keys through chat or commit them.
 5. **Hardware and host resilience:** host reboot/power-loss test, disk pressure/failure, network interruption, certificate expiry, storage outage, and recovery timing on actual buyer hardware.
 6. **Antivirus:** customer-approved full scanning engine/policy if full AV is a contractual requirement; the current PE/ELF signature gate is not full AV.
-7. **Hosted Neon:** current preview branch/endpoint and authorized acceptance window; current production PITR/snapshot proof must be regenerated for the actual present primary state. Historical superseded proof is not sufficient.
+7. **Hosted Neon:** current preview branch/endpoint and authorized acceptance window; production snapshot capacity must be resolved by the Neon project owner without deleting the existing restore point, then a new timestamped snapshot and isolated restore must be executed for the present primary state. Historical superseded proof is not sufficient.
 8. **Team 1 dependency:** resolve the HTTP acceptance cleanup failure `TENANT_CONTEXT_SIGNING_KEY_REQUIRED` and rerun the exact-head HTTP suite before item 226 is closed.
 
 ## 5. Three-platform connectivity and current state
