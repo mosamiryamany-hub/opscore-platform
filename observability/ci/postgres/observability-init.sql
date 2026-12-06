@@ -1,7 +1,7 @@
 -- Disposable CI-only PostgreSQL datasource for the Grafana Security & Business dashboard.
 CREATE ROLE grafana LOGIN PASSWORD 'ci-only-not-a-secret';
 CREATE ROLE exporter LOGIN PASSWORD 'ci-only-not-a-secret';
-GRANT CONNECT ON DATABASE opscore TO grafana, exporter;
+GRANT CONNECT ON DATABASE opscore TO grafana, exporter;\nGRANT pg_monitor TO exporter;
 CREATE TABLE public.integration_outbox (
   id bigserial PRIMARY KEY,
   status text NOT NULL CHECK (status IN ('pending', 'delivered', 'failed')),
