@@ -2370,5 +2370,20 @@
       "decision_hint": "HIGH_DIVERGENCE_REIMPLEMENT_REQUIRED",
       "priority_score": 38
     }
-  ]
+  ],
+  "audit_trail": [{
+      "recorded_at": "2026-12-07T00:20:00Z",
+      "reference_head": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "rescan": {
+          "live_branch_count": 198,
+          "recorded_feature_branches": 196,
+          "main": 1,
+          "review_branch": "recovery/section2-tests-and-branch-matrix-20261206"
+      },
+      "finding": "No unaccounted branch exists: 196 recorded feature branches + main + the recovery branch equals the 198 branches returned by the branches API at the reference head.",
+      "unchanged": [
+          "the 196 recorded branch entries were not rewritten or deleted",
+          "no branch was deleted"
+      ]
+  }]
 }

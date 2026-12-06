@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "baseline_main_sha": "2151b44d42755bddf26a53c390089e660aa76652",
+  "baseline_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+  "baseline_main_sha_previous": "2151b44d42755bddf26a53c390089e660aa76652",
   "generated_at": "2026-12-06",
   "review_policy": "No import decision is final until main and candidate source, dependencies, migrations, tests, security, and runtime evidence have been compared. No main writes, PR merges, production changes, DDL, or branch deletion performed by this audit.",
   "feature_records": [
@@ -657,7 +658,8 @@
     },
     "migration_conflicts": {
       "main_has_083": "backend/sql/postgres/083_migration_ledger_portable_owner_and_create.sql",
-      "main_has_084": false,
+      "main_has_084": true,
+    "main_has_084_at_scan_2026_12_06": false,
       "main_has_candidate_070_gps_trail": false,
       "main_has_other_070": "backend/sql/postgres/070_evidence_upload_postgres_blob_storage.sql",
       "note": "The candidate GPS migration numbered 070 cannot be imported under that filename/sequence. It requires contract comparison and, if needed, a new forward migration."
@@ -678,7 +680,8 @@
       "pr_756": {
         "head": "15314d6124f332725c9314a55205b52482bf6c52",
         "base": "2151b44d42755bddf26a53c390089e660aa76652",
-        "state": "OPEN",
+        "state": "MERGED",
+      "state_at_scan_2026_12_06": "OPEN",
         "migration": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
         "migration_blob": "97835d278446b2bebcb9311ab71138bcdef0ce14",
         "evidence": {
@@ -1313,5 +1316,41 @@
       ],
       "audit_write_boundary": "Only audit branch files were changed. main was not modified."
     }
-  }
+  },
+  "audit_trail": [{
+      "recorded_at": "2026-12-07T00:20:00Z",
+      "reference_head": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "supersedes_baseline": "2151b44d42755bddf26a53c390089e660aa76652",
+      "changes": [
+          {
+              "field": "baseline_main_sha",
+              "from": "2151b44d42755bddf26a53c390089e660aa76652",
+              "to": "db9733f2920045c506aede7aba14f0965c46ebba",
+              "why": "matrix was bound to an older main; the owner-designated reference head is db9733f2920045c506aede7aba14f0965c46ebba"
+          },
+          {
+              "field": "pr_734_756.pr_756.state",
+              "from": "OPEN",
+              "to": "MERGED",
+              "why": "PR #756 merged to main at 2026-12-06T20:37:39Z, before this review"
+          },
+          {
+              "field": "pr_734_756.migration_conflicts.main_has_084",
+              "from": false,
+              "to": true,
+              "why": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql is present at db9733f2920045c506aede7aba14f0965c46ebba"
+          }
+      ],
+      "preserved": [
+          "pr_756.import_decision and pr_756.decision are unchanged; the pre-merge conclusion stays on record",
+          "pr_756.evidence and pr_756.review_findings are unchanged",
+          "pr_734 remains DO_NOT_MERGE_STALE_BRANCH",
+          "no ledger item status was raised by this correction"
+      ],
+      "not_established": [
+          "CodeQL findings on merged 084 were not dismissed or re-reviewed here",
+          "migration 084 security implementation acceptance is unchanged by the merge",
+          "no operational or production evidence is claimed"
+      ]
+  }]
 }
