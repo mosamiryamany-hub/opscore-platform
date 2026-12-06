@@ -609,7 +609,7 @@ async function downloadEncryptedBackup(locator, options = {}) {
     const downloadedInfo = await assertArtifact(outputFile);
     if (downloadedInfo.size !== stat.size) fail('OFFHOST_DOWNLOAD_SIZE_MISMATCH');
     const downloadedHash = await computeSha256(outputFile);
-    if (downloadedHash !== (config.testMode ? expectedDownloadSha256 : stat.metadata['opscore-sha256'])) fail('OFFHOST_DOWNLOAD_SHA256_MISMATCH');
+    if (downloadedHash !== expectedDownloadSha256) fail('OFFHOST_DOWNLOAD_SHA256_MISMATCH');
 
     const outputDirectory = path.dirname(outputFile);
     await run(binary, [
