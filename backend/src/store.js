@@ -679,41 +679,26 @@ class Store {
     const orgId = id('org'), userId = id('usr'), t = now();
     try {
       const passwordHash = hashPassword(password);
-      const useBatch = this._isPostgresEngine() && this.db && typeof this.db.batch === 'function';
-      if (useBatch && this.db && typeof this.db.setSession === 'function') {
-        this.db.setSession({ tenantId: String(orgId), userId: String(userId), accessMode: 'auth' });
-      }
-      if (useBatch) {
-        // One IPC round-trip: BEGIN → GUC → identity rows → COMMIT (Vercel pool-safe).
-        this.db.batch([
-          { sql: 'BEGIN', params: [] },
-
-          { sql: 'INSERT INTO organizations VALUES ($1,$2,$3)', params: [orgId, clean(orgName), t] },
-          { sql: 'INSERT INTO users VALUES ($1,$2,$3,$4,$5)', params: [userId, email(rawEmail), passwordHash, 'active', t] },
-          { sql: 'INSERT INTO memberships VALUES ($1,$2,$3,$4)', params: [userId, orgId, 'owner', t] },
-          { sql: 'INSERT INTO organization_governance (organization_id,status,reason,changed_by,changed_at,version) VALUES ($1,$2,$3,$4,$5,$6)', params: [orgId, 'active', 'bootstrap', userId, t, 1] },
-          { sql: 'COMMIT', params: [] }
-        ]);
-        // Retain the signed auth purpose for the second configuration/audit transaction.
-        this.db.exec('BEGIN');
-      } else {
-        this.db.exec('BEGIN');
-        if (this.db && typeof this.db.setSession === 'function') {
-          try {
-            this.db.setSession({
-              tenantId: String(orgId),
-              userId: String(userId),
-              accessMode: 'auth'
-            });
-          } catch (bindError) {
+      // Migration 084 makes the signed RLS context transaction-only and the
+      // PostgreSQL bridge refuses batch() while a signed context is attached.
+      // The identity rows therefore run as bound single statements inside one
+      // explicit transaction instead of a multi-statement batch.
+      this.db.exec('BEGIN');
+      if (this.db && typeof this.db.setSession === 'function') {
+        try {
+          this.db.setSession({
+            tenantId: String(orgId),
+            userId: String(userId),
+            accessMode: 'auth'
+          });
+        } catch (bindError) {
           throw Object.assign(new Error('DATABASE_SECURITY_CONTEXT_FAILED'), { cause: bindError });
         }
-        }
-        this.db.prepare('INSERT INTO organizations VALUES (?,?,?)').run(orgId, clean(orgName), t);
-        this.db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(userId, email(rawEmail), passwordHash, 'active', t);
-        this.db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(userId, orgId, 'owner', t);
-        this.db.prepare("INSERT INTO organization_governance (organization_id,status,reason,changed_by,changed_at,version) VALUES (?,?,?,?,?,?)").run(orgId, 'active', 'bootstrap', userId, t, 1);
       }
+      this.db.prepare('INSERT INTO organizations VALUES (?,?,?)').run(orgId, clean(orgName), t);
+      this.db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(userId, email(rawEmail), passwordHash, 'active', t);
+      this.db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(userId, orgId, 'owner', t);
+      this.db.prepare("INSERT INTO organization_governance (organization_id,status,reason,changed_by,changed_at,version) VALUES (?,?,?,?,?,?)").run(orgId, 'active', 'bootstrap', userId, t, 1);
 
       // Persist optional real structural data as operational_configs (no mock / seed records).
       const hasConfigs = this._tableExists('operational_configs');
