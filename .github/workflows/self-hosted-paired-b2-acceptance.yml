@@ -76,16 +76,17 @@ jobs:
       - name: Install PostgreSQL 18 client and required tools
         run: |
           set -euo pipefail
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git unzip bash gnupg
-          install -d -m 0755 /usr/share/keyrings
-          curl --fail --location --proto '=https' --tlsv1.2 https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor --yes -o /usr/share/keyrings/postgresql.gpg
-          echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-18
-          pg_dump --version | grep -E "pg_dump \\(PostgreSQL\\) 18\\."
-          until pg_isready -h postgres -p 5432 -U postgres; do sleep 1; done
-          rm -rf /var/lib/apt/lists/*
+          for i in 1 2 3; do sudo apt-get update && break || sleep 5; done
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git unzip gnupg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor --yes -o /usr/share/keyrings/postgresql.gpg
+          echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release; echo $VERSION_CODENAME)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          for i in 1 2 3; do
+            sudo apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-18 && break
+            sleep 5
+          done
+          pg_dump --version | grep -E "pg_dump \(PostgreSQL\) 18\."
+          until pg_isready -h 127.0.0.1 -p 5432 -U postgres; do sleep 1; done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
