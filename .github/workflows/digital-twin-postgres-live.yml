@@ -32,6 +32,7 @@ jobs:
     # owns the single default; its runtime Neon API guard validates project,
     # parent, primary/default flags, and readiness before any DB work.
     with:
+      branch: "br-broad-cell-bbvg9x3j"
       database: "opscore_acceptance"
     secrets: inherit
 
