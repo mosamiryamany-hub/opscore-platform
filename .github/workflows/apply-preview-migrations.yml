@@ -298,7 +298,7 @@ jobs:
         env:
           OPSC_MIGRATION_TARGET_CLASS: preview
           OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner
-          OPSC_MIGRATION_PINNED_NEON_IDENTITY: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           OPSC_MIGRATION_EXPECTED_DATABASE: ${{ steps.neon.outputs.database }}
           OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.neon.outputs.host }}
           OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ steps.neon.outputs.project_id }}
@@ -322,8 +322,8 @@ jobs:
           print("pending_count", len(pending))
           for p in pending: print(" pending", p.get("filename"))
           identity=obj.get("neonIdentity") or {}
-          if identity.get("pinned") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
-            print("DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH"); sys.exit(1)
+          if identity.get("verified") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
+            print("DRY_RUN_NEON_API_IDENTITY_NOT_VERIFIED"); sys.exit(1)
           if obj.get("status") != "DRY_RUN_PASS":
             print(json.dumps(obj, indent=2)[:2500]); sys.exit(1)
           PY
@@ -335,7 +335,7 @@ jobs:
         env:
           OPSC_MIGRATION_TARGET_CLASS: preview
           OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner
-          OPSC_MIGRATION_PINNED_NEON_IDENTITY: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           OPSC_MIGRATION_EXPECTED_DATABASE: ${{ steps.neon.outputs.database }}
           OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.neon.outputs.host }}
           OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ steps.neon.outputs.project_id }}
@@ -361,8 +361,8 @@ jobs:
             print(raw[-2500:]); print("APPLY_PARSE_FAIL"); sys.exit(1)
           print(json.dumps({k:obj.get(k) for k in ("status","applied","target","neonIdentity","serverVersion")}, indent=2, default=str)[:4000])
           identity=obj.get("neonIdentity") or {}
-          if identity.get("pinned") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
-            print("APPLY_NEON_PINNED_IDENTITY_MISMATCH"); sys.exit(1)
+          if identity.get("verified") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
+            print("APPLY_NEON_API_IDENTITY_NOT_VERIFIED"); sys.exit(1)
           st=str(obj.get("status") or "")
           if st != "APPLIED_AND_VERIFIED":
             print("APPLY_STATUS_NOT_VERIFIED:"+st)
