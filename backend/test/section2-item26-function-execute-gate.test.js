@@ -42,3 +42,30 @@ test('item26: PUBLIC holds no EXECUTE on any application-owned function', async 
     console.log(`item26: ${tot.rows[0].n} application functions, 0 PUBLIC-executable; extension surface ${ext.rows.map(r => r.extname + '=' + r.n).join(',') || 'none'}`);
   } finally { await c.end(); }
 });
+
+test('item26b: PUBLIC holds no CREATE on non-system schemas', async (t) => {
+  if (!D) {
+    if (process.env.OPSCORE_REQUIRE_LIVE_DB === '1') {
+      assert.fail('OPSCORE_REQUIRE_LIVE_DB=1 requires OPSCORE_POOL_TEST_DATABASE_URL: item26b must not be skipped');
+    }
+    t.skip('live PG required (no database URL; local run only)');
+    return;
+  }
+  const { Client } = require('pg');
+  const c = new Client({ connectionString: D });
+  await c.connect();
+  try {
+    const rows = await c.query(`
+      SELECT n.nspname
+        FROM pg_namespace n
+       WHERE n.nspname NOT IN ('pg_catalog','information_schema','pg_toast')
+         AND n.nspname NOT LIKE 'pg_temp%'
+         AND n.nspname NOT LIKE 'pg_toast_temp%'
+         AND has_schema_privilege('public', n.oid, 'CREATE')
+       ORDER BY 1`);
+    assert.deepEqual(rows.rows.map(r => r.nspname), [],
+      'PUBLIC must not hold CREATE on application schemas');
+  } finally {
+    await c.end();
+  }
+});

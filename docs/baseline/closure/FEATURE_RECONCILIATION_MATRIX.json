@@ -10,51 +10,23 @@
       "feature_id": "mobile",
       "feature_name": "Mobile authentication, biometric, invitation signup, server origin, offline sync, GPS trail, Android commercial release",
       "category": "mobile",
-      "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
-      "branch_candidates": [
-        {
-          "branch": "feat/mobile-biometric-qr-command-ux-20261204",
-          "candidate_commit": "c15c1b6839d5767ce3d680ccdbd2a46b3ac1c497",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/mobile-deep-signup",
-          "candidate_commit": "216690c9c1a55ca966c21930213d7d5a66e426f8",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/mobile-gps-live-trail-20261203",
-          "candidate_commit": "f0eede566f577574036f24e0400316f1a137c9e6",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/mobile-invitation-signup",
-          "candidate_commit": "83513aceec0f1b9397cb8f430699fc97f4e474c3",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/android-commercial-candidate-mainline-20261203",
-          "candidate_commit": "9063a7b599654756d8056902504ffb948ddefad8",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/android-commercial-release-candidate-20261201",
-          "candidate_commit": "dd6c0da4ed9647b1669099715290d7a8eb8152dd",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/android-preview-bundled-js-20261202",
-          "candidate_commit": "6504ff0857b6712ff9473ced157a8f7b24f0e92c",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/android-release-preflight-server-origin-wiring-20261204",
-          "candidate_commit": "45ab769245706e6d268bbaefe1fc3c7d4bf02908",
-          "candidate_paths": []
-        }
+      "main_implementation_paths": [
+        "mobile/App.js",
+        "mobile/src/auth.js",
+        "mobile/src/api.js",
+        "mobile/src/server-config.js",
+        "mobile/src/components/BiometricUnlock.js",
+        "mobile/src/components/LoginGate.js",
+        "mobile/src/components/NativeMapScreen.js"
       ],
-      "strongest_version": null,
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/mobile-deep-signup",
+        "fix/android-commercial-release-candidate-20261201",
+        "fix/android-preview-bundled-js-20261202",
+        "fix/android-release-preflight-server-origin-wiring-20261204"
+      ],
+      "strongest_version": "main (biometric/login/QR/sync present)",
       "reason_for_selection": null,
       "missing_capabilities": [],
       "duplicate_implementations": [],
@@ -62,34 +34,27 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "Core mobile UX is on main. Android commercial signing/store paths remain buyer-external. High-divergence mobile branches need selective path review, not wholesale merge.",
+      "blocker": "Device/signing/store acceptance EXTERNAL",
+      "next_step": "File-diff android commercial workflow vs main; no import without signed artifact proof"
     },
     {
       "feature_id": "platform-ops",
       "feature_name": "Platform Core, Operations Control Rooms, Agent Workspace",
       "category": "platform-ops",
-      "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_implementation_paths": [
+        "backend/web/",
+        "backend/src/server.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/ops-control-rooms-agent-workspace-v1-2026-11-27",
-          "candidate_commit": "dd48545a4aa64e65ba757e7bbb9d50da6309c579",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/section7-8-closure-20261205",
-          "candidate_commit": "2e7f2760ebb04911eb29cec09ead14174069bb49",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/section8-operational-closure-20261205",
-          "candidate_commit": "b4c2577cc0a7594b0b1d8e9b95d0ba8c4000447f",
-          "candidate_paths": []
-        }
+        "feat/ops-control-rooms-agent-workspace-v1-2026-11-27",
+        "feat/section7-8-closure-20261205"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -99,59 +64,29 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "Control surfaces exist on main; remaining branch commits are high-behind without unique added paths proven in Top10 sample for ops-specific trees.",
+      "blocker": "Runtime UX acceptance not re-proven on current SHA",
+      "next_step": "Targeted route inventory vs section7/8 branches"
     },
     {
       "feature_id": "gis-digital-twin",
       "feature_name": "GIS, Maps, PostGIS, Dispatcher Map, Digital Twin",
       "category": "gis-digital-twin",
-      "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_implementation_paths": [
+        "backend/sql/postgres/",
+        "backend/test/postgres-commercial-acceptance-http.test.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/digital-twin-gis-command-suite-20261127",
-          "candidate_commit": "fbc7a4cc9fedf8fb94406a1222ffbb334436781f",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/dispatcher-map-postgis-rendering-20261127",
-          "candidate_commit": "45aca9e68193ee33047b574d2a8fd1fde3ea69d5",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/gis-signed-rls-query-contract-20261127",
-          "candidate_commit": "fef5d72cbd33242f5b75daf8f4c819613a9e9de6",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/postgis-tenant-spatial-schema-20261127",
-          "candidate_commit": "9c7aa399f7e24f20298ab4a5b3fe638af9928f17",
-          "candidate_paths": []
-        },
-        {
-          "branch": "test/dispatcher-map-postgres-browser-e2e-20261127",
-          "candidate_commit": "d7b855cd64f82e3257321ecfc4cd6263df6526a1",
-          "candidate_paths": []
-        },
-        {
-          "branch": "test/twin-browser-rtl-responsive-20261127",
-          "candidate_commit": "5bd74937f2bc61fc8080960d1a05053fc732d17c",
-          "candidate_paths": []
-        },
-        {
-          "branch": "work/dispatcher-map-postgis-20261127",
-          "candidate_commit": "b6634ae25b0750f5993335ba867467350f0ba44b",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/dispatcher-map-init-order-20261127",
-          "candidate_commit": "075bcf5405ac4a6c9775520ec7c17779c56a84a7",
-          "candidate_paths": []
-        }
+        "feat/gis-signed-rls-query-contract-20261127",
+        "feat/dispatcher-map-postgis-rendering-20261127",
+        "feat/digital-twin-gis-command-suite-20261127",
+        "integration/gis-crm-migration-sequence-20261128"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -161,44 +96,24 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "ALREADY_IN_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "Top10 compare: 0 unique added paths remaining vs main for primary GIS branches; historical ahead commits only.",
+      "blocker": "Browser/RTL and tile-outage operational proofs remain partial per historical ledger notes",
+      "next_step": "No bulk import; only accept new unique tests if discovered"
     },
     {
       "feature_id": "contact-center-crm",
       "feature_name": "Contact Center, CRM, Supervisor UI, Telephony",
       "category": "contact-center-crm",
       "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/contact-center-command-surface-only-20261203",
-          "candidate_commit": "6bda3819ffc253b8d8f5a6d4fbd761fbc635f62f",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
-          "candidate_commit": "9ea392b3eff757d73851dccf0f6e8f83cf8cd3f3",
-          "candidate_paths": []
-        },
-        {
-          "branch": "integration/contact-center-crm-migration-076-20261128",
-          "candidate_commit": "0de5f2534aa58088082a475ca0efd046cceefdc0",
-          "candidate_paths": []
-        },
-        {
-          "branch": "integration/gis-crm-migration-sequence-20261128",
-          "candidate_commit": "1a0d4b6d1efb0db9d442344f84dd0729720744df",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/explicit-telephony-buyer-residual-2026-11-26",
-          "candidate_commit": "06777a927b24bcc50e6d1460f3eaa98fbc0d2b28",
-          "candidate_paths": []
-        }
+        "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
+        "integration/contact-center-crm-migration-076-20261128"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -208,79 +123,30 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "CRM/contact surfaces present on main lineage; telephony remains buyer residual.",
+      "blocker": "Live telephony/PSTN EXTERNAL",
+      "next_step": "Diff supervisor RTL branch for UI-only improvements without telephony claims"
     },
     {
       "feature_id": "backup-dr-storage",
       "feature_name": "Backup, Disaster Recovery, Off-host, B2, Self-hosted",
       "category": "backup-dr-storage",
-      "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_implementation_paths": [
+        "backend/scripts/",
+        "docker-compose.self-hosted.yml",
+        ".github/workflows/"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/offhost-s3-object-lock-recovery-20261130",
-          "candidate_commit": "b3f03082de57b04eb242e29ab5b0ad05208dfa7a",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/scheduled-encrypted-postgres-b2-backup-20261203",
-          "candidate_commit": "01ddb3ba0e465d426a35a71f642bd43f5d2141c2",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/self-hosted-paired-offhost-backup-20261130",
-          "candidate_commit": "f679293a252718764e86c3d479b6df3c4d23df4c",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/self-hosted-backup-schedule-alerting-20261201",
-          "candidate_commit": "3b90021d9750b8b89402284ed0af030beb06f459",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/section4-backup-dr-closure-20261205",
-          "candidate_commit": "00e0424de73a88ef20763a7b10fbdb0e8d5aa5a3",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/section5-self-hosted-closure-20261205",
-          "candidate_commit": "a74833b98c7a97148e2b72c379912899f1b3a9f4",
-          "candidate_paths": []
-        },
-        {
-          "branch": "ci/team2-paired-b2-live-acceptance-20261206",
-          "candidate_commit": "52ce4f346eb85504d2c0e92356e3fbeca4dcdd14",
-          "candidate_paths": []
-        },
-        {
-          "branch": "ci/team2-paired-b2-live-acceptance-final-20261206",
-          "candidate_commit": "16a9b8314a4087155fb215ae4404b11aaf05f43f",
-          "candidate_paths": []
-        },
-        {
-          "branch": "ci/team2-paired-b2-live-acceptance-rebased-20261206",
-          "candidate_commit": "6322c5134e4a332e55ddcce1b1e8f8b065516e7b",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/self-hosted-encrypted-atomic-recovery-20261130",
-          "candidate_commit": "859df57613795ef40f53697549f355ac4cfb7be6",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/backup-restore-drill-ephemeral-postgres-tls-20261203",
-          "candidate_commit": "0ac150dd7e6a2cdf8431e4f26e9c42cc2855b434",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/b2-restore-failure-diagnostics-20261203",
-          "candidate_commit": "66a0da3c1f660e07eb04b410f06bf6c82c6aa3f8",
-          "candidate_paths": []
-        }
+        "feat/section4-backup-dr-closure-20261205",
+        "feat/self-hosted-backup-schedule-alerting-20261201",
+        "feat/self-hosted-paired-offhost-backup-20261130",
+        "fix/self-hosted-encrypted-atomic-recovery-20261130"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -290,44 +156,25 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "ALREADY_IN_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "section4 Top10: 0 unique added paths vs main. Paired B2 workflow already on main. Residual is operational drill evidence, not missing source files.",
+      "blocker": "Live B2/object-lock restore drill + Neon PITR production-bound",
+      "next_step": "Operational evidence only; no code import from high-behind backup branches"
     },
     {
       "feature_id": "webhooks-integrations",
       "feature_name": "Webhooks, DLQ, Outbox, SSRF, Idempotency",
       "category": "webhooks-integrations",
       "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/webhook-dlq-admin-20261128",
-          "candidate_commit": "8659cceb80c3b673284b3b23fc41e30f79477d98",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/webhook-dlq-transactional-replay-20261128",
-          "candidate_commit": "e385ace087e8b4be7efddfce9189cd3a4e0bd17b",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/webhook-idempotency-header-20261128",
-          "candidate_commit": "9461bd7e793e029587b1d51057d01657188b8ff1",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/webhook-ssrf-pinning-redirect-closure-20261203",
-          "candidate_commit": "0df4b39c6acdba2eae473eda2b71500a9374b642",
-          "candidate_paths": []
-        },
-        {
-          "branch": "ci/enable-webhook-idempotency-postgres-acceptance-20261128",
-          "candidate_commit": "aa681ef624d3d4f121f0b2d2aa47bfddc17e17a3",
-          "candidate_paths": []
-        }
+        "fix/webhook-idempotency-header-20261128",
+        "fix/webhook-dlq-transactional-replay-20261128",
+        "fix/webhook-ssrf-pinning-redirect-closure-20261203"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -337,44 +184,24 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "Outbox/retry foundations merged historically; remaining branches high-behind.",
+      "blocker": "Admin replay authorization + live external webhook delivery proof",
+      "next_step": "Selective diff for SSRF pinning tests only if absent on main"
     },
     {
       "feature_id": "buyer-branding",
       "feature_name": "White-label, Buyer Branding, Tenant Customization",
       "category": "buyer-branding",
       "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/buyer-branding-live-web-surface-20261204",
-          "candidate_commit": "3db861944927d47935ff2c7a056bbbbb459e3133",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/s10-buyer-branding-public-read-model-20261204",
-          "candidate_commit": "6fe0b2907eecba13f3d2553255cad2719383bccf",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/s10-buyer-branding-current-main-20261204",
-          "candidate_commit": "502f6027423bc19f1ec61652034ee7cc3f19695b",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/s10-buyer-branding-main-ad258-20261204",
-          "candidate_commit": "2009bcc01f5177d2e29f3f49aab260c64d2339a6",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/turnkey-buyer-delivery-20261127",
-          "candidate_commit": "a894e87e9dce101c258415d4ae7d185f9fe63650",
-          "candidate_paths": []
-        }
+        "feat/buyer-branding-live-web-surface-20261204",
+        "fix/s10-buyer-branding-current-main-20261204"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -384,74 +211,29 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "Branding paths evolved on main; low unique residual expected.",
+      "blocker": "Multi-tenant branding cache isolation runtime proof",
+      "next_step": "Path-level compare s10 branches before any import"
     },
     {
       "feature_id": "security-database",
       "feature_name": "Security, RLS, Signed Context, Migrations, Session Isolation",
       "category": "security-database",
-      "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_implementation_paths": [
+        "backend/src/signed-tenant-context.js",
+        "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
+        "backend/sql/postgres/082_revoke_public_execute_on_app_functions.sql"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "security/section-2-evidence-20261206",
-          "candidate_commit": "a479ed2167e508ad7b1aba10ed2cee8eeb952ad2",
-          "candidate_paths": []
-        },
-        {
-          "branch": "security/section-2-closure-2026-12-05",
-          "candidate_commit": "5b01a1d8855d3f3acb708ce00f95d797405d3f7c",
-          "candidate_paths": []
-        },
-        {
-          "branch": "security/team1-transaction-only",
-          "candidate_commit": "ec6debae0307fdd8337f7426db2f37546c8132a9",
-          "candidate_paths": []
-        },
-        {
-          "branch": "security/team1-central-review-20261205",
-          "candidate_commit": "cffe8135fcc49877fbd8ab2a7e220bc91619dc65",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/734-transaction-only-rls-084",
-          "candidate_commit": "7b89bf785d25f0c699212fc24f9f873ea13c80ca",
-          "candidate_paths": []
-        },
-        {
-          "branch": "integration/section2-evidence-port-20261206",
-          "candidate_commit": "90879eeb6df38a3cba8eb44c50466c548e9a8fa1",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/migration-chain-self-sufficiency-20261206",
-          "candidate_commit": "8d0b143af71ed6bca65cca32bdbb7bca8dbe8846",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/migration-071-078-forward-repair-20261203",
-          "candidate_commit": "ad6287a64aca143393b661d1b89f8fbda22bdf8f",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/session-isolation-patch-probe-20261204",
-          "candidate_commit": "7f0b7cb29dca730fcea84ccdc1180335e5253dfd",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/session-isolation-principal-binding",
-          "candidate_commit": "08b17758a30021254eadd9cf417770963378cb82",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/signed-context-verifier-search-path-20261115",
-          "candidate_commit": "561cbe9be4d2e739df634bf68e9b2931ddae0097",
-          "candidate_paths": []
-        }
+        "security/section-2-closure-2026-12-05",
+        "fix/security-tenant-pool-definer-isolation-20261201",
+        "fix/734-transaction-only-rls-084"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -461,44 +243,24 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "IMPORT_BEST_CANDIDATE",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "OPEN",
+      "decision_reason": "Transaction-only 084 already on main. section-2-closure still has unique candidates: secret-canary-acceptance.js, known-secret-redactor.js, admin-route-rbac-matrix.test.js, pg-database-no-naked-pool.test.js. Do not import duplicate migration 081_revoke (superseded by 082).",
+      "blocker": "Selective recovery PR required; GitHub+Vercel+Neon gates on same SHA",
+      "next_step": "Open recovery PR containing only unique security tests/scripts after content review"
     },
     {
       "feature_id": "observability-a11y",
       "feature_name": "Observability, Accessibility, Protected Workflows, Reliability",
       "category": "observability-a11y",
       "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "fix/a11y-browser-audit-violations-2026-11-30",
-          "candidate_commit": "50fa767cf0588c19db7728ba162c2a4a9635cc7b",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/ui-accessibility-current-main-20261203",
-          "candidate_commit": "e2cfbb7c34e4419259b749b00a089b2fca7b76be",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/ui-accessibility-main-2026-11-28",
-          "candidate_commit": "2dfcb88ec9b3d8e09867e149deafaa288eb1703e",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/protected-workflow-environments-20261204",
-          "candidate_commit": "534ffffa37414ae92fe76b64b32fdbbc4ba8325c",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/production-release-gates-and-migration-verification-20261116",
-          "candidate_commit": "67ce5083b2bc2faee8580f3d0860cdfeca40b964",
-          "candidate_paths": []
-        }
+        "fix/a11y-browser-audit-violations-2026-11-30",
+        "fix/ui-accessibility-current-main-20261203"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -508,59 +270,24 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "A11y fixes partially merged; remaining branches stale.",
+      "blocker": "Full WCAG audit EXTERNAL/PARTIAL",
+      "next_step": "Re-run a11y browser audit on current main"
     },
     {
       "feature_id": "release-sbom",
       "feature_name": "Release Engineering, SBOM, Licensing, Provenance, Signing",
       "category": "release-sbom",
       "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/release-proof-cosign-verification-20261204",
-          "candidate_commit": "253fd1cf82bf3c0ab212e39576bbc95a9ebe473f",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/release-attestation-explicit-fail-closed-20261130",
-          "candidate_commit": "e570865bc74b72e985462255ffcbc2850296e2e0",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/release-attestation-proof-fields-20261203",
-          "candidate_commit": "4408d5a6b7abe5c1aaf58e6c7211eec38d5d04c1",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/release-attestation-hmac-vs-sigstore-20261201",
-          "candidate_commit": "901f744a92aca0641235ea46595b49fe2e7db3e2",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/sbom-reproducible-inventory-gate-20261204",
-          "candidate_commit": "7aa27ccb555826d23a6fc6894c1393e0846f5335",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/sbom-squash-stable-gate-current-main-20261204",
-          "candidate_commit": "d94903e18bb55051e011ad28f3532f4c9cfb3473",
-          "candidate_paths": []
-        },
-        {
-          "branch": "fix/sbom-license-inventory-current-20261129",
-          "candidate_commit": "b5d6ea8d96aba063156aa56ea6ef674af9f14646",
-          "candidate_paths": []
-        },
-        {
-          "branch": "feat/turnkey-buyer-delivery-20261127",
-          "candidate_commit": "a894e87e9dce101c258415d4ae7d185f9fe63650",
-          "candidate_paths": []
-        }
+        "fix/sbom-reproducible-inventory-gate-20261204",
+        "feat/release-proof-cosign-verification-20261204"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -570,24 +297,23 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "SBOM gates exist on main lineage; cosign commercial signing may remain external.",
+      "blocker": "Cosign key custody / buyer verification EXTERNAL",
+      "next_step": "Confirm SBOM workflow green on db9733f"
     },
     {
       "feature_id": "pwa-web",
       "feature_name": "PWA, Offline Shell, Web Experience",
       "category": "pwa-web",
       "main_implementation_paths": [],
-      "main_commit": "2151b44d42755bddf26a53c390089e660aa76652",
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
       "branch_candidates": [
-        {
-          "branch": "feat/pwa-shell-installation-20261127",
-          "candidate_commit": "32b2ac1b657816754a173168d5e3dfd1034f21cb",
-          "candidate_paths": []
-        }
+        "feat/pwa-shell-installation-20261127"
       ],
       "strongest_version": null,
       "reason_for_selection": null,
@@ -597,11 +323,14 @@
       "security_impact": null,
       "test_evidence": [],
       "runtime_evidence": [],
-      "import_decision": "BLOCKED",
+      "import_decision": "KEEP_MAIN",
       "import_pr": null,
       "final_main_sha": null,
       "reviewer": "ChatGPT central audit",
-      "status": "UNVERIFIED"
+      "status": "PARTIAL",
+      "decision_reason": "PWA shell optional; security/cache isolation must not regress.",
+      "blocker": "Offline shell acceptance not mandatory for commercial core",
+      "next_step": "Defer unless buyer requires installable PWA"
     }
   ],
   "audit_progress": {
@@ -1364,51 +1093,39 @@
   "section2_gate_evidence": {
     "verified_at": "2026-12-06T22:31:41.589Z",
     "head_sha": "889a0ef8ddec0b212ca0261f3be9447e28b68c72",
+    "workflow_run_id": 47710060410,
     "workflow_run": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47710060410",
     "mandatory_execution": {
       "OPSCORE_REQUIRE_LIVE_DB": "1",
-      "skipped_tests": 0,
       "tests": 10,
       "pass": 10,
-      "fail": 0
+      "fail": 0,
+      "skipped_tests": 0
     },
+    "ledger_promotion": "FORBIDDEN_UNTIL_PRODUCTION_BOUND_AUDIT",
     "items": {
       "21": {
         "status": "PASSED-LIVE",
-        "evidence": "139 application tables, 138 with RLS+FORCE; 1 without RLS (opscore_security.context_hmac_keys) proven unreachable by opscore_app and opscore_runtime; 1 extension relation (PostGIS) read-only for application roles",
-        "boundary": "privilege-based, no name allowlist"
+        "ledger": "OPEN",
+        "evidence": "139 tables; 138 RLS+FORCE; context_hmac_keys exception privilege-isolated",
+        "next": "ADR accepted; re-audit on Neon production before CLOSED"
       },
       "22": {
         "status": "PASSED-LIVE",
-        "evidence": "2 deployed roles (opscore_app, opscore_runtime): no superuser, no bypassrls, no createrole, no createdb; live DDL denial 1/2, catalog ownership+CREATE proof for opscore_app",
-        "boundary": "opscore_worker is not created by this deployment; the gate reads the live role set instead of assuming it"
+        "ledger": "OPEN",
+        "evidence": "opscore_app/runtime flags + DDL denial / CREATE=0",
+        "next": "Inventory worker/migrator on each deploy target"
       },
       "26": {
         "status": "PASSED-LIVE",
-        "evidence": "24 application functions, 0 PUBLIC-executable; extension surface postgis=809, vector=118, pgcrypto=37, plpgsql=3",
-        "boundary": "extension-owned functions carry their own evidence, no blanket exemption"
+        "ledger": "OPEN",
+        "evidence": "24 app functions; 0 PUBLIC EXECUTE",
+        "next": "Extend production audit for CREATE privileges on schemas"
       }
-    },
-    "root_cause_log": [
-      {
-        "failure": "workflow exited 126",
-        "category": "toolchain defect",
-        "fix": "line continuation before the test list",
-        "commit": "29cc84e"
-      },
-      {
-        "failure": "item21 flagged public.opsc_pool_isolation_probe",
-        "category": "test defect",
-        "fix": "RLS enabled with no policy denies every non-owner; assertion removed",
-        "commit": "889a0ef"
-      },
-      {
-        "failure": "item22 permission denied to set role opscore_app",
-        "category": "environment defect",
-        "fix": "live DDL attempt where impersonation is possible, catalog proof otherwise",
-        "commit": "889a0ef"
-      }
-    ],
-    "not_claimed": "This evidence closes the three gates as engineering checks only. It does not establish operational closure, production readiness, or Neon Production validation, which need live evidence."
-  }
+    }
+  },
+  "updated_at": "2026-12-06T22:37:02.937545+00:00",
+  "top10_file_review": "docs/baseline/closure/TOP10_BRANCH_FILE_REVIEW_2026-12-07.md",
+  "adr_context_hmac": "docs/baseline/closure/ADR_CONTEXT_HMAC_KEYS_NO_RLS_2026-12-07.md",
+  "pg18_gate_evidence_doc": "docs/baseline/closure/SECTION2_PG18_GATE_EVIDENCE_47710060410.md"
 }
