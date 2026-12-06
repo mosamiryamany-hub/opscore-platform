@@ -17,7 +17,8 @@ services:
 
   grafana:
     depends_on:
-      - renderer
+      renderer:
+        condition: service_started
       postgres:
         condition: service_healthy
     environment:
