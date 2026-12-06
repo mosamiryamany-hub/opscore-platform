@@ -62,7 +62,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgis/postgis:18-3.7
+        image: postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: opscore-paired-b2-test-password
