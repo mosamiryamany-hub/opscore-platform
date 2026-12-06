@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T00:00:00Z",
+  "generated_at": "2026-12-06T23:15:00Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "baseline_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
   "branch_count": 196,
@@ -459,7 +459,7 @@
     },
     {
       "name": "fix/734-transaction-only-rls-084",
-      "head_sha": "7b89bf785d25f0c699212fc24f9f873ea13c80ca",
+      "head_sha": "15314d6124f332725c9314a55205b52482bf6c52",
       "protected": false
     },
     {
@@ -1019,7 +1019,7 @@
     }
   ],
   "reconciliation_audit": {
-    "verified_at": "2026-12-07",
+    "verified_at": "2026-12-06T23:15:00Z",
     "reference_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
     "source_classified_branch_count": 196,
     "live_branch_api_count": 198,
@@ -1037,9 +1037,9 @@
       }
     ],
     "result": "196 classified feature branches now match the reconciliation list exactly; live API includes main and the active review branch in addition.",
-    "head_sha_revalidation_complete": false,
+    "head_sha_revalidation_complete": true,
     "head_sha_snapshot_date": "2026-12-06",
-    "head_sha_revalidated_count": 2,
-    "head_sha_revalidation_note": "Only the two previously missing branch refs were resolved to current heads in this repair. The other 194 head_sha values are retained from the prior inventory snapshot and must not be treated as refreshed current heads."
+    "head_sha_revalidated_count": 196,
+    "head_sha_revalidation_note": "All 196 feature branch refs were re-read from GitHub REST branches API at 2026-12-06T23:15:00Z and matched by branch name; 1 head SHA changed versus the prior inventory snapshot. main and the active PR #758 review branch are the two additional live refs and are excluded from the 196 feature-branch inventory."
   }
 }
