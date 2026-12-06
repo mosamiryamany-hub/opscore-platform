@@ -95,17 +95,9 @@ ARCHIVED_BYTES="$(docker exec "$PRIMARY" sh -c "wc -c < /wal/$ARCHIVE_SEGMENT" |
 [ "$ARCHIVED_BYTES" -gt 0 ] || { echo "WAL_PITR_ARCHIVE_EMPTY" >&2; exit 1; }
 
 echo "[wal-pitr] stop primary and configure timestamp-targeted recovery on isolated copy"
+RECOVERY_CONFIG="$(printf "\\n# OpsCore disposable WAL PITR acceptance\\nrestore_command = 'cp /wal/%%f %%p'\\nrecovery_target_time = '%s'\\nrecovery_target_action = 'promote'\\n" "$TARGET_TIME")"
+printf '%s' "$RECOVERY_CONFIG" | docker exec -u 0 -i "$PRIMARY" sh -c 'cat >> /backup/postgresql.auto.conf && touch /backup/recovery.signal && chown -R postgres:postgres /backup'
 docker stop "$PRIMARY" >/dev/null
-
-{
-  printf "\n# OpsCore disposable WAL PITR acceptance\n"
-  printf "restore_command = 'cp /wal/%%f %%p'\n"
-  printf "recovery_target_time = '%s'\n" "$TARGET_TIME"
-  printf "recovery_target_action = 'promote'\n"
-} >> "$TMP/base/postgresql.auto.conf"
-touch "$TMP/base/recovery.signal"
-chown -R 999:999 "$TMP/base"
-
 docker run -d --name "$RESTORE" \
   -v "$TMP/base:/var/lib/postgresql/data" \
   -v "$TMP/wal:/wal:ro" \
