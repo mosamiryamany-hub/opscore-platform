@@ -274,6 +274,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
         tenantId: tenant || ''
       });
     };
+    await fx.query('BEGIN');
     await setCtx('system', '', orgA);
     await fx.query('INSERT INTO organizations (id, name, created_at) VALUES ($1,$2,$3)', [orgA, `Matrix Tenant A ${stamp}`, createdAt]);
     await setCtx('system', '', orgB);
@@ -393,6 +394,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     };
     const setCleanupCtx = async (mode, user, tenant) => {
       try {
+        await cleanupClient.query('BEGIN');
         await bindSignedRlsSessionContext(cleanupClient, {
           accessMode: mode,
           userId: user || '',
