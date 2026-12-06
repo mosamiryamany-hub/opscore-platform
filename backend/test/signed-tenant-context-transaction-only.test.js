@@ -34,8 +34,8 @@ test('signed RLS helper binds only transaction-local context and confirms the sa
   const client = {
     async query(sql, params = []) {
       calls.push({ sql, params });
-      if (sql.includes('pg_current_xact_id()::text AS transaction_id')) {
-        return { rows: [{ backend_pid: 4242, transaction_id: '7001', signed_payload: payload }] };
+      if (sql.includes('pg_current_xact_id_if_assigned')) {
+        return { rows: [{ backend_pid: 4242, assigned_xid: '7001', signed_payload: payload }] };
       }
       if (sql.includes('set_config')) payload = params[0] || '';
       return { rows: [] };
@@ -58,16 +58,10 @@ test('signed RLS helper binds only transaction-local context and confirms the sa
 });
 
 test('signed RLS helper rejects an implicit per-statement transaction', async () => {
-  let identityCalls = 0;
   const client = {
     async query(sql, params = []) {
-      if (sql.includes('pg_current_xact_id()::text AS transaction_id')) {
-        identityCalls += 1;
-        return { rows: [{
-          backend_pid: 4242,
-          transaction_id: identityCalls === 1 ? '7001' : '7002',
-          signed_payload: identityCalls === 1 ? '' : ''
-        }] };
+      if (sql.includes('pg_current_xact_id_if_assigned')) {
+        return { rows: [{ backend_pid: 4242, assigned_xid: null }] };
       }
       return { rows: [] };
     }

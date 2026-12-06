@@ -29,6 +29,21 @@ const { spawn, execFileSync } = require('node:child_process');
 const http = require('node:http');
 const https = require('node:https');
 const { bindSignedRlsSessionContext, clearSignedRlsSessionContext } = require('../src/signed-tenant-context');
+
+async function withBoundSystemContext(client, context, fn) {
+  await client.query('BEGIN');
+  try {
+    await bindSignedRlsSessionContext(client, context);
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try { await client.query('ROLLBACK'); } catch (_) { /* release path handles destroy */ }
+    throw error;
+  }
+}
+
+
 const { validatePostgresAcceptanceTarget } = require('../scripts/validate-postgres-acceptance-target');
 const { randomUUID } = require('node:crypto');
 
@@ -483,6 +498,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
     // Synthetic second tenant + member created through SQL under the same least-privilege role,
     // using the documented access_mode/tenant session GUCs (the same contract the app uses).
     const fixture = await control.connect();
+    await fixture.query('BEGIN');
     try {
       const { hashPassword } = require('../src/security');
       const { randomUUID } = require('node:crypto');
@@ -506,6 +522,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: memberId, accessMode: 'system' });
       await fixture.query('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES ($1,$2,$3,$4)', [memberId, orgAId, 'member', createdAt]);
       await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
 
       record('synthetic-fixtures-created-under-rls', `second tenant and member inserted as role ${engine.role} with purpose-bound signed contexts (no BYPASSRLS)`);
 
@@ -518,6 +535,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       const ownerBCookie = cookieFrom(x.response);
 
       // Resolve each live session only inside its own signed auth tenant context.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, accessMode: 'auth'
       });
@@ -1558,6 +1576,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.equal(crossTenantMemoryError?.code, '23503', 'composite FK must reject cross-tenant decision references');
 
       // Seed a pending proposal and exercise the actual approval handler under both tenants.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, {
         tenantId: orgAId, userId: ownerAId, sessionId: ownerASessionId, accessMode: 'field'
       });
