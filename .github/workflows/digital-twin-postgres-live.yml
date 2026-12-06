@@ -267,7 +267,7 @@ jobs:
             test/postgres-tenant-pool-poison-isolation.test.js \
             test/postgres-tenant-rls-live-isolation.test.js \
             test/postgres-definer-proconfig-live.test.js \
-            test/postgres-pg-database-tenant-exception-live.test.js
+            test/postgres-pg-database-tenant-exception-live.test.js \
             test/section2-item21-rls-catalog-live.test.js \
             test/section2-item22-role-privileges-live.test.js \
             test/section2-item26-function-execute-gate.test.js
