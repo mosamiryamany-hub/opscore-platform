@@ -156,6 +156,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p observability/secrets
+          chmod 0777 observability/secrets
           openssl req -x509 -newkey rsa:2048 -nodes -keyout observability/secrets/ci-postgres.key -out observability/secrets/ci-postgres.crt -subj "/CN=postgres" -days 1
           chmod 600 observability/secrets/ci-postgres.key
           sudo chown 999:999 observability/secrets/ci-postgres.key
@@ -240,6 +241,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p observability/secrets
+          chmod 0777 observability/secrets
           openssl req -x509 -newkey rsa:2048 -nodes -keyout observability/secrets/ci-postgres.key -out observability/secrets/ci-postgres.crt -subj "/CN=postgres" -days 1
           chmod 600 observability/secrets/ci-postgres.key
           sudo chown 999:999 observability/secrets/ci-postgres.key
@@ -248,6 +250,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p observability/secrets
+          chmod 0777 observability/secrets
           openssl req -x509 -newkey rsa:2048 -nodes -keyout observability/secrets/ci-postgres.key -out observability/secrets/ci-postgres.crt -subj "/CN=postgres" -days 1
           chmod 600 observability/secrets/ci-postgres.key
           sudo chown 999:999 observability/secrets/ci-postgres.key
