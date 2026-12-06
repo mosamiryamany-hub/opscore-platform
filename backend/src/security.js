@@ -88,9 +88,9 @@ function hmacSha256(secret, payload) {
   // Keyed HMAC-SHA256 over a signed claims payload. The payload carries opaque
   // identifiers only (tenant/user/session/API-key ids), never a credential: the
   // API-key secret is stored through hashToken() and human passwords use scrypt.
+  // The value reaching this sink is a JSON claims document signed with a 256-bit
+  // server key; it is not a password and is never used to verify one.
   // codeql[js/insufficient-password-hash]
-  // Justification: the value reaching this sink is a JSON claims document signed
-  // with a 256-bit server key; it is not a password and is never used to verify one.
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
 }
 function timingSafeHexEqual(a, b) {

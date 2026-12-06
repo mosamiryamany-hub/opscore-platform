@@ -137,6 +137,10 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
     const client = await pool.connect();
     let operationError = null;
     try {
+      // Migration 084 makes the signed RLS context transaction-only: the assertion
+      // is bound to the exact backend PID and transaction id, so the bind, the work
+      // it authorises and the commit all share one explicit transaction.
+      await client.query('BEGIN');
       await bindSignedRlsSessionContext(client, {
         tenantId,
         userId,
@@ -147,9 +151,12 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       );
       assert.equal(context.rows[0].tenant_id, tenantId, 'signed tenant accessor must resolve the requested tenant');
       assert.equal(context.rows[0].access_mode, 'system', 'test must use the verified signed system-purpose context');
-      return await fn(client);
+      const result = await fn(client);
+      await client.query('COMMIT');
+      return result;
     } catch (error) {
       operationError = error;
+      try { await client.query('ROLLBACK'); } catch (_) { /* release destroys on cleanup failure */ }
       throw error;
     } finally {
       try {
