@@ -288,6 +288,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     await setCtx('auth', userB, orgB);
     await fx.query('INSERT INTO memberships (user_id, organization_id, role, created_at) VALUES ($1,$2,$3,$4)', [userB, orgB, 'owner', createdAt]);
     await clearSignedRlsSessionContext(fx);
+    await fx.query('COMMIT');
     fx.release();
 
     const login = async (email, password) => {
