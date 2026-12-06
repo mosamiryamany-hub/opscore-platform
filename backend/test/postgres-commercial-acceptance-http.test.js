@@ -1310,7 +1310,9 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         ),
         error => error && error.code === '42501'
       );
-      await clearSignedRlsSessionContext(fixture);
+      // PostgreSQL aborts the transaction on the expected RLS denial; exit cleanly.
+      try { await fixture.query('ROLLBACK'); } catch (_) { /* already idle */ }
+      try { await clearSignedRlsSessionContext(fixture); } catch (_) { /* no open txn */ }
       record('digital-twin-snapshot-database-rls-cross-tenant-denial',
         'opscore_runtime under tenant B signed context could not read tenant A snapshot or insert a tenant A snapshot');
 
