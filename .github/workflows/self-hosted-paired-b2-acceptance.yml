@@ -115,8 +115,12 @@ jobs:
           node-version: "22.23.4"
       - name: Install checksum-pinned rclone
         env:
-          RCLONE_INSTALL_DIR: /usr/local/bin
-        run: bash backend/scripts/install-rclone.sh
+          RCLONE_INSTALL_DIR: /home/runner/.local/bin
+        run: |
+          set -euo pipefail
+          bash backend/scripts/install-rclone.sh
+          echo "/home/runner/.local/bin" >> "$GITHUB_PATH"
+          /home/runner/.local/bin/rclone version
       - name: Confirm B2 secret presence (names only; values never printed)
         env:
           OPSC_OFFHOST_S3_ENDPOINT: ${{ secrets.OPSC_BACKUP_B2_S3_ENDPOINT_URL }}
@@ -145,7 +149,7 @@ jobs:
           OPSC_OFFHOST_S3_RETENTION_DAYS: "1"
           OPSC_OFFHOST_S3_FORCE_PATH_STYLE: "true"
           OPSC_OFFHOST_S3_COMMAND_TIMEOUT_MS: "900000"
-          OPSC_RCLONE_BIN: "/usr/local/bin/rclone"
+          OPSC_RCLONE_BIN: "/home/runner/.local/bin/rclone"
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: postgres
