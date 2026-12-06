@@ -391,12 +391,31 @@
       "feature_families_in_matrix": 11,
       "top_priority_families_recorded": 11,
       "file_level_review_complete": false,
-      "all_196_branch_diffs_reviewed": false
+      "all_196_branch_diffs_reviewed": false,
+      "targeted_branch_comparisons": 15
     },
     "platform_evidence": {
-      "github_same_sha": "pending for current PR head",
-      "vercel_preview_same_sha": "not found for 3cdfb9a",
-      "neon_isolated_same_sha": "skipped in PG18 workflow",
+      "github_same_sha": "pending required checks on current PR head",
+      "vercel_project": "Project opscore-platform exists (prj_55IixPihXfnI6YSlkmTC0Vh0sV3J), but no Git repository link or preview deployment is discoverable; Vercel preview cannot be claimed.",
+      "vercel_preview_same_sha": "NOT_FOUND",
+      "neon_acceptance_branch": {
+        "project_id": "sweet-union-58466913",
+        "branch_id": "br-broad-cell-bbvg9x3j",
+        "branch_name": "pr758-b3f4dbd-20261207",
+        "parent_id": "br-weathered-tree-bbha3dx4",
+        "state": "ready",
+        "primary": false,
+        "default": false,
+        "protected": false
+      },
+      "neon_pr_run": {
+        "workflow_run_id": 47712901235,
+        "conclusion": "success",
+        "scope": "branch identity validation and dry-run only",
+        "migration_apply": "SKIPPED",
+        "http_acceptance": "SKIPPED",
+        "reason": "workflow explicitly gates mutating preview migration and HTTP acceptance steps to workflow_dispatch; no attempt was made to bypass this safety gate."
+      },
       "production_evidence": "not claimed"
     },
     "policy": {
