@@ -1,54 +1,28 @@
-# Runtime evidence for residual partials — 2026-12-06
+# Runtime evidence for residual partials — 2026-12-06 (updated)
 
-**Main tip at dispatch:** `06e4646a0c3a`  
-**Collector:** workflow_dispatch from authorized maintainer session.
+## Proven PASS on main lineage
 
-## Item 205 — Neon Preview acceptance on current main lineage
+| Item scope | Run | Result | SHA |
+|------------|-----|--------|-----|
+| **205** Neon Preview migrations + HTTP acceptance | [47630921777](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47630921777) | **success** | `06e4646a0c3a` |
+| WAL / PITR CI (73/78 CI scope) | [47630942422](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47630942422) | **success** | `06e4646a0c3a` |
+| Paired offhost protocol (DB+attachments harness) | [47630943997](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47630943997) | **success** | `06e4646a0c3a` |
 
-| Field | Value |
-|-------|-------|
-| Run | [47630921777](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47630921777) |
-| Workflow | `apply-preview-migrations` |
-| Branch input | `br-muddy-pine-bbrexgxx` |
-| Database | `opscore_acceptance` |
-| Result | **success** (`apply-preview-only`) |
-| Notes | Applied migrations + HTTP commercial acceptance + HMAC ephemeral key revoked. Head SHA of run: `06e4646a0c3a` (includes post-082 lineage; 083 present on tip). |
+## Live B2 paired write (68–69 object store)
 
-**Classification:** CLOSED-IN-REPO + OPERATIONAL proof on isolated Preview. Not production Neon apply.
+Authorized dispatches with `I_AUTHORIZE_ONE_PAIRED_B2_PROBE_WRITE` after CI hardening PRs #735–#740:
 
-## Items 73 / 78-related — WAL / PITR acceptance
+| Run | Outcome |
+|-----|---------|
+| 47630940845 | fail — apt in nested container |
+| 47631691561 / 47632156643 | fail — host apt/pgdg |
+| 47632450651 | fail — rclone missing unzip |
+| 47632907429 | fail — rclone path |
+| **47633138670** | Wait/rclone/**secrets PRESENT** OK; **Execute** step failed |
 
-| Field | Value |
-|-------|-------|
-| Run | [47630942422](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47630942422) |
-| Workflow | Self-hosted PostgreSQL 18 WAL PITR acceptance |
-| Result | **success** |
-| Scope | Simulated RPO/RTO in CI, not production SLA certification |
+**Honest status:** infrastructure path to B2 is largely fixed; final Execute failure is **not** closed as PASS. Items 68–69 remain **PARTIAL** until Execute PASS log is on main.
 
-## Items 68–69 protocol path — paired offhost acceptance
+## EXTERNAL (unchanged)
 
-| Field | Value |
-|-------|-------|
-| Run | [47630943997](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47630943997) |
-| Workflow | self-hosted-paired-offhost-acceptance |
-| Result | **success** |
-| Scope | Real S3 API protocol + PG18 paired bundle recovery harness (provider-agnostic). Live B2 write requires separate authorized run. |
-
-## Live B2 paired write (68–69 commercial object store)
-
-| Field | Value |
-|-------|-------|
-| Run | [47630940845](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47630940845) |
-| Result | **failure** at Install PostgreSQL 18 client (container apt) |
-| Follow-up | Workflow hardened off nested container to host runner + apt retries (this PR). Re-dispatch after merge required for CLOSED on live B2 object. |
-
-## Still EXTERNAL / buyer-bound
-
-| IDs | Reason |
-|-----|--------|
-| 50, 75 | Patch ref / key custody assignment |
-| 70–71 | Client-server schedule + alerts |
-| 206 | Hosted Neon PITR window proof |
-| 232, 235 | Buyer VPS + hardware measure |
-| 77, 80–81, 89, 100 (full) | Full isolated DR matrix on buyer hosts |
+50, 75, 70–71, 206, 232, 235, full buyer DR matrix (77/80/81/89/100 commercial).
 
