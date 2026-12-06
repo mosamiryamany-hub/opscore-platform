@@ -61,6 +61,16 @@ jobs:
           printf '%s\n' "$OPSC_COLLECTOR_METRICS_TOKEN" > observability/secrets/collector-token
           printf 'ci-metrics-token\n' > observability/secrets/metrics-token
 
+      - name: Generate ephemeral PostgreSQL TLS certificate
+        run: |
+          set -euo pipefail
+          mkdir -p observability/secrets
+          chmod 0755 observability/secrets
+          rm -f observability/secrets/ci-postgres.key observability/secrets/ci-postgres.crt
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout observability/secrets/ci-postgres.key -out observability/secrets/ci-postgres.crt -subj "/CN=postgres" -days 1
+          chmod 600 observability/secrets/ci-postgres.key
+          sudo chown 999:999 observability/secrets/ci-postgres.key
+
       - name: Start the observability stack and the disposable runtime
         run: |
           set -euo pipefail
@@ -118,13 +128,6 @@ jobs:
           ALERT_CRITICAL_WEBHOOK_URL: https://alerts.example.invalid/critical
           ALERT_WARNING_WEBHOOK_URL: https://alerts.example.invalid/warning
           GF_SECURITY_ADMIN_PASSWORD: ci-admin-password
-          OPSC_GRAFANA_POSTGRES_HOST: postgres
-          OPSC_GRAFANA_POSTGRES_DB: opscore
-          OPSC_GRAFANA_POSTGRES_USER: grafana
-          OPSC_GRAFANA_POSTGRES_PASSWORD: ci-only-not-a-secret
-          OPSC_EXPORTER_POSTGRES_URI: postgres:5432/opscore
-          OPSC_EXPORTER_POSTGRES_USER: exporter
-          OPSC_EXPORTER_POSTGRES_PASSWORD: ci-only-not-a-secret
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -219,11 +222,21 @@ jobs:
           printf '%s\n' "$OPSC_COLLECTOR_METRICS_TOKEN" > observability/secrets/collector-token
           printf 'ci-metrics-token\n' > observability/secrets/metrics-token
 
+      - name: Generate ephemeral PostgreSQL TLS certificate
+        run: |
+          set -euo pipefail
+          mkdir -p observability/secrets
+          chmod 0755 observability/secrets
+          rm -f observability/secrets/ci-postgres.key observability/secrets/ci-postgres.crt
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout observability/secrets/ci-postgres.key -out observability/secrets/ci-postgres.crt -subj "/CN=postgres" -days 1
+          chmod 600 observability/secrets/ci-postgres.key
+          sudo chown 999:999 observability/secrets/ci-postgres.key
+
       - name: Start Prometheus, Loki and Grafana
         run: |
           set -euo pipefail
           docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml \
-            up -d collector alertmanager prometheus loki renderer grafana
+            up -d postgres collector alertmanager prometheus loki renderer grafana backend postgres-exporter node-exporter blackbox-exporter
 
       - name: Render every provisioned dashboard
         env:
@@ -244,7 +257,7 @@ jobs:
 
       - name: Grafana logs on failure
         if: failure()
-        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml logs --tail 120 grafana
+        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml logs --tail 160 grafana postgres postgres-exporter
 
       - name: Tear down
         if: always()
