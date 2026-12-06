@@ -587,6 +587,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
         [spatialFeatureBId, orgBId, 'site-' + stamp, userBId]
       );
       await clearSignedRlsSessionContext(fixture);
+      // HTTP path uses a different pool connection; uncommitted fixture rows are invisible.
+      await fixture.query('COMMIT');
 
       const viewportPath = '/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=10';
       const mapA = await request(viewportPath, {}, ownerACookie);
@@ -1023,6 +1025,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       // Exercise the hard 1000-feature viewport page bound with 1005 persisted
       // PostGIS fixtures. Inserts use the signed tenant context and the test cleanup
       // ledger records every returned ID; no static or mocked geometry is involved.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgAId, userId: ownerAId, accessMode: 'system' });
       const capFeatureIds = Array.from({ length: 1005 }, (_, index) => 'gis-cap-' + stamp + '-' + (index + 1));
       const capFixtures = await fixture.query(
@@ -1290,6 +1293,7 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
 
       // The database policy itself must hide tenant A's persisted snapshot from
       // tenant B and reject a cross-tenant insert, independent of route predicates.
+      await fixture.query('BEGIN');
       await bindSignedRlsSessionContext(fixture, { tenantId: orgBId, accessMode: 'system' });
       const hiddenTwinRows = await fixture.query(
         'SELECT id FROM operational_twin_snapshots WHERE id=$1', [twinSnapshotAId]
