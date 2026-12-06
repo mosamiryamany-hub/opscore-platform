@@ -38,6 +38,9 @@ test('RLS live: Tenant A rows invisible to Tenant B on reused pool connection', 
     if (who.rows[0]?.rolsuper || who.rows[0]?.rolbypassrls) {
       // DDL may be superuser; runtime pool below must not be.
     }
+    // Publish the RLS fixture atomically so the concurrent catalog gate never observes
+    // a newly-created application table between CREATE and ENABLE/FORCE RLS.
+    await admin.query('BEGIN');
     await admin.query('DROP TABLE IF EXISTS opsc_pool_isolation_probe');
     await admin.query(
       'CREATE TABLE opsc_pool_isolation_probe (id text PRIMARY KEY, organization_id text NOT NULL, payload text NOT NULL)'
@@ -56,6 +59,7 @@ test('RLS live: Tenant A rows invisible to Tenant B on reused pool connection', 
     } catch (_) {
       /* role may not exist in buyer envs — runtime URL user must already own grants */
     }
+    await admin.query('COMMIT');
   } finally {
     admin.release();
     await adminPool.end();
