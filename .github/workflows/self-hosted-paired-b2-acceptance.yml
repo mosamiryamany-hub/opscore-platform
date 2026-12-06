@@ -73,20 +73,38 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     steps:
-      - name: Install PostgreSQL 18 client and required tools
+      - name: Wait for Postgres service and install pg client via service image
         run: |
           set -euo pipefail
-          for i in 1 2 3; do sudo apt-get update && break || sleep 5; done
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git unzip gnupg
-          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor --yes -o /usr/share/keyrings/postgresql.gpg
-          echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release; echo $VERSION_CODENAME)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
-          for i in 1 2 3; do
-            sudo apt-get update
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-18 && break
-            sleep 5
+          IMG="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"
+          for i in $(seq 1 60); do
+            if docker run --rm --network host -e PGPASSWORD=opscore-paired-b2-test-password "$IMG" pg_isready -h 127.0.0.1 -p 5432 -U postgres; then
+              break
+            fi
+            sleep 2
           done
+          docker run --rm --network host "$IMG" pg_dump --version | grep -E "pg_dump \(PostgreSQL\) 18\."
+          # PATH shims so Node acceptance harness finds pg_dump/pg_restore/pg_isready
+          sudo tee /usr/local/bin/pg_dump >/dev/null <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          IMG="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"
+          exec docker run --rm --network host             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE             -v "$PWD:$PWD" -w "$PWD" "$IMG" pg_dump "$@"
+          SH
+          sudo tee /usr/local/bin/pg_restore >/dev/null <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          IMG="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"
+          exec docker run --rm --network host             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE             -v "$PWD:$PWD" -w "$PWD" "$IMG" pg_restore "$@"
+          SH
+          sudo tee /usr/local/bin/pg_isready >/dev/null <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          IMG="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"
+          exec docker run --rm --network host             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER             "$IMG" pg_isready "$@"
+          SH
+          sudo chmod +x /usr/local/bin/pg_dump /usr/local/bin/pg_restore /usr/local/bin/pg_isready
           pg_dump --version | grep -E "pg_dump \(PostgreSQL\) 18\."
-          until pg_isready -h 127.0.0.1 -p 5432 -U postgres; do sleep 1; done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
