@@ -230,6 +230,9 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       );
       assert.equal(update.rowCount, 0, 'Tenant B must not update Tenant A legal holds');
 
+      // A rejected write aborts the enclosing transaction, so the negative probe
+      // runs inside a savepoint and the block continues from that savepoint.
+      await client.query('SAVEPOINT cross_tenant_hold_probe');
       await assert.rejects(
         () => client.query(
           'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
@@ -238,6 +241,7 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
         /row-level security|policy|violates/i,
         'Tenant B must not create a legal hold owned by Tenant A'
       );
+      await client.query('ROLLBACK TO SAVEPOINT cross_tenant_hold_probe');
 
       await client.query(
         'INSERT INTO public.attachment_legal_holds (attachment_id, organization_id, held, reason, created_by, created_at) VALUES ($1, $2, 1, $3, $4, $5)',
