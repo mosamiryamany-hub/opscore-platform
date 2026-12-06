@@ -29,7 +29,7 @@ function log(message) {
 function assertCanonicalOutboxSchema() {
   const schemaPath = path.resolve(__dirname, '../../backend/db/postgresql_schema.sql');
   const source = fs.readFileSync(schemaPath, 'utf8');
-  const match = source.match(/CREATE TABLE IF NOT EXISTS integration_outbox\\s*\\(([\\s\\S]*?)\\);/i);
+  const match = source.match(/CREATE TABLE IF NOT EXISTS integration_outbox\s*\(([\s\S]*?)\);/i);
   if (!match) throw new Error('CANONICAL_INTEGRATION_OUTBOX_DDL_NOT_FOUND');
 
   const ddl = match[1];
@@ -39,9 +39,9 @@ function assertCanonicalOutboxSchema() {
     'last_error', 'created_at', 'updated_at', 'delivered_at'
   ];
   const missingFields = requiredFields.filter(function (field) {
-    return !new RegExp('\\\\b' + field + '\\\\b', 'i').test(ddl);
+    return !new RegExp('\\b' + field + '\\b', 'i').test(ddl);
   });
-  const statusConstraint = /CHECK\\s*\\(\\s*status\\s+IN\\s*\\(\\s*'queued'\\s*,\\s*'processing'\\s*,\\s*'delivered'\\s*,\\s*'failed'\\s*\\)\\s*\\)/i.test(ddl);
+  const statusConstraint = /CHECK\s*\(\s*status\s+IN\s*\(\s*'queued'\s*,\s*'processing'\s*,\s*'delivered'\s*,\s*'failed'\s*\)\s*\)/i.test(ddl);
   if (missingFields.length || !statusConstraint) {
     throw new Error('CANONICAL_INTEGRATION_OUTBOX_SCHEMA_CONTRACT_MISMATCH:' +
       JSON.stringify({ missingFields: missingFields, statusConstraint: statusConstraint }));
