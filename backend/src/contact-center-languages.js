@@ -3,7 +3,7 @@
 /**
  * OpsCore FIELD contact-centre language catalogue.
  *
- * 105 selectable language targets, sector-neutral field operations (utilities, facilities,
+ * 101 selectable language targets, sector-neutral field operations (utilities, facilities,
  * logistics, maintenance, telecom, construction - not one vertical only).
  * Registration in this catalogue is a *rollout target*, NOT provider
  * certification: every locale stays machine-assisted and unverified until text,
@@ -48,8 +48,6 @@ const CATALOGUE = [
   { code: 'ktu', name: "Kituba", nativeName: "Kituba", dir: 'ltr' },
   { code: 'sg', name: "Sango", nativeName: "Sängö", dir: 'ltr' },
   { code: 'tig', name: "Tigre", nativeName: "ትግረ", dir: 'ltr' },
-  { code: 'din', name: "Dinka", nativeName: "Thuɔŋjäŋ", dir: 'ltr' },
-  { code: 'nus', name: "Nuer", nativeName: "Thok Naath", dir: 'ltr' },
   { code: 'ber', name: "Tamazight", nativeName: "ⵜⴰⵎⴰⵣⵉⵖⵜ", dir: 'ltr' },
   { code: 'zh', name: "Mandarin Chinese", nativeName: "简体中文", dir: 'ltr' },
   { code: 'yue', name: "Cantonese", nativeName: "粵語", dir: 'ltr' },
@@ -119,8 +117,6 @@ const CATALOGUE = [
   { code: 'sm', name: "Samoan", nativeName: "Gagana Sāmoa", dir: 'ltr' },
   { code: 'to', name: "Tongan", nativeName: "Lea Faka-Tonga", dir: 'ltr' },
   { code: 'bi', name: "Bislama", nativeName: "Bislama", dir: 'ltr' },
-  { code: 'pau', name: "Palauan", nativeName: "Tekoi er a Belau", dir: 'ltr' },
-  { code: 'ch', name: "Chamorro", nativeName: "Chamoru", dir: 'ltr' }
 ];
 
 const RTL_CODES = new Set(CATALOGUE.filter(item => item.dir === 'rtl').map(item => item.code));
