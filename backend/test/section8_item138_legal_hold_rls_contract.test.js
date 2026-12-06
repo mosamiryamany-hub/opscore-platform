@@ -14,7 +14,7 @@ test('Section 8 item 138 has a forward signed-RLS migration after table creation
   const parsed = parseMigrationFilename(rlsMigration);
   assert.deepEqual(parsed, { filename: rlsMigration, number: 81, suffix: 'a' });
   assert.ok(compareMigrationFilenames(tableMigration, rlsMigration) < 0);
-  assert.ok(compareMigrationFilenames(rlsMigration, '082_transaction_only_signed_rls_context.sql') < 0);
+  assert.ok(compareMigrationFilenames(rlsMigration, '083_transaction_only_signed_rls_context.sql') < 0);
 
   const sql = fs.readFileSync(path.join(root, 'sql', 'postgres', rlsMigration), 'utf8');
   assert.match(sql, /ALTER TABLE public\.attachment_legal_holds ENABLE ROW LEVEL SECURITY/);
