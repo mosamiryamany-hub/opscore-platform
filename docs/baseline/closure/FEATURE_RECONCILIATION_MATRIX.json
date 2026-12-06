@@ -385,7 +385,11 @@
       "feature_branch_refs_reconciled": 196,
       "inventory_file_rows": 196,
       "unique_heads": 193,
-      "complete": true
+      "complete": true,
+      "head_sha_revalidation_complete": false,
+      "head_sha_snapshot_date": "2026-12-06",
+      "head_sha_revalidated_count": 2,
+      "unique_heads_semantics": "snapshot-derived; not a live re-count of all 196 branch heads"
     },
     "feature_review": {
       "feature_families_in_matrix": 11,
