@@ -121,7 +121,7 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 | 223 | CLOSED-IN-REPO | Clean self-hosted Docker install and fresh database acceptance passed in #47610245396 and post-merge OpsCore CI. |
 | 224 | CLOSED-IN-REPO | Attachment sentinel survived app container recreation; named DB/files volumes are in Compose. |
 | 225 | CLOSED-IN-REPO | Restore fault injection and rollback to previous DB + attachment generation passed in Docker acceptance. |
-| 226 | PARTIAL | Isolated PostgreSQL tenant/RLS acceptance passed in #47611292475; however, the separate HTTP commercial acceptance run #47611289145 failed during cleanup with `TENANT_CONTEXT_SIGNING_KEY_REQUIRED`. Team 1 must resolve the signing-key/cleanup contract before declaring this fully closed. No RLS/schema change was made by Team 2. |
+| 226 | CLOSED-IN-REPO | Isolated PostgreSQL tenant/RLS and HTTP commercial acceptance passed on the current-main-derived report head in run #47612682235 and the deploy-bound acceptance run in #47612205768. The earlier cleanup failure `TENANT_CONTEXT_SIGNING_KEY_REQUIRED` from #47611289145 was not reproduced and is superseded by these successful exact-head runs. No RLS/schema change was made by Team 2. |
 | 232 | BLOCKED-EXTERNAL | Requires buyer-owned VPS and real environment credentials/permissions; unavailable to this audit. |
 | 233–234 | PARTIAL | In-repository install/restore and business-flow boundaries exist; customer-perspective upgrade/restore and real device/business E2E remain to be executed at buyer site. |
 | 235 | BLOCKED-EXTERNAL | Requires measured minimum/recommended hardware acceptance on the buyer's actual host. |
