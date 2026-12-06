@@ -10,7 +10,7 @@
 
 The repository already contains substantially more implementation than the central ledger currently records. Sections 4, 5 and 8 have merged implementation and CI evidence. Do not replay their old branches or merge their divergent histories.
 
-The latest main SHA is `3e28b75f09de3d709388e65ed8124b303cc60008`. PR #722 was rebuilt from the exact preceding main (`8029a4c0394a433e3bade9c8b243765b994b26fa`), changed only the PostgreSQL commercial acceptance HTTP test, passed its required PR checks, and was squash-merged. Post-merge OpsCore CI, self-hosted Compose fresh-DB acceptance, CodeQL and Push-on-main all passed. The Vercel deployment workflow for this exact merge was still running at the last check.
+The latest main SHA is `3e28b75f09de3d709388e65ed8124b303cc60008`. PR #722 was rebuilt from the exact preceding main (`8029a4c0394a433e3bade9c8b243765b994b26fa`), changed only the PostgreSQL commercial acceptance HTTP test, passed its required PR checks, and was squash-merged. Post-merge OpsCore CI, self-hosted Compose fresh-DB acceptance, CodeQL, Push-on-main and the Vercel deployment workflow all passed on the merge SHA.
 
 **What is proven:** Docker clean install, real paired local DB+attachment backup/restore, attachment persistence after app-container recreation, restore rollback under injected failure, PostgreSQL 18/PostGIS/pgvector acceptance, and a standalone encrypted PostgreSQL backup uploaded to B2 with Object Lock, remote readback, decrypt and disposable PostgreSQL 18 restore.
 
@@ -139,9 +139,9 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 
 ## 5. Three-platform connectivity and current state
 
-- **GitHub:** repository read/write access was available. PR #722 merged; current main CI, self-hosted acceptance, CodeQL and push gate passed. Vercel workflow for the merge was still in progress at the final observation.
+- **GitHub:** repository read/write access was available. PR #722 merged; current main CI, self-hosted acceptance, CodeQL, push gate and Vercel workflow passed on the merge SHA.
 - **Neon:** connected read-only inspection found the `opscore-production` primary branch ready and the separate `opscore-acceptance` default branch ready. A read-only query of the latter’s `opscore_acceptance` database returned zero public tables and no PostGIS/vector extension; it cannot certify preview acceptance. Production data was not mutated.
-- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA; the project response reported `live: false` and no custom domains. The exact-main Vercel workflow was still running. No production deployment or environment variable was changed.
+- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA; the project response reported `live: false` and no custom domains. The exact-main Vercel workflow completed successfully, but the latest observed READY production deployment still points to the older commit above; the project reports `live: false` and no custom domains. No production deployment or environment variable was changed.
 
 ## 6. Ledger integrity warning
 
