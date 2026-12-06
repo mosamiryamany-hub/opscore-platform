@@ -563,7 +563,9 @@
           "decision": "No import needed"
         }
       },
-      "comparison_semantics": "GitHub compare base...head reports merge-base commit/file changes, not a complete direct tree/blob diff against main. The 196 compare results are discovery metadata only; exact blob checks above are direct file-content identity checks."
+      "comparison_semantics": "GitHub compare base...head reports merge-base commit/file changes, not a complete direct tree/blob diff against main. The 196 compare results are discovery metadata only; exact blob checks above are direct file-content identity checks.",
+      "workflow_guard_test_updated": true,
+      "preview_connection_cleanup_host_dynamic": true
     },
     "platform_evidence": {
       "github_same_sha": "PR #758 reviewed head 1706cb6752ff3d936745845777a35952274e0210; OpsCore CI and other checks were in progress/queued at last poll. apply-preview-migrations run 47715756176 was cancelled before any job started. No same-SHA complete required-check PASS.",
@@ -592,7 +594,8 @@
         "endpoint_type": "read_write",
         "old_connection_source_branch": "br-muddy-pine-bbrexgxx",
         "old_connection_source_host": "ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech",
-        "binding": "workflow changed to resolve target endpoint host from Neon API and rebind the three existing Vercel Development connection URIs in-memory to that exact isolated branch endpoint; no Vercel secret value was changed"
+        "binding": "workflow changed to resolve target endpoint host from Neon API and rebind the three existing Vercel Development connection URIs in-memory to that exact isolated branch endpoint; no Vercel secret value was changed",
+        "workflow_branch_name_output": "resolved from Neon API branch object"
       },
       "neon_pr_run": {
         "historical_failure": {
@@ -604,7 +607,7 @@
         },
         "latest_run": {
           "workflow_run_id": 47715756176,
-          "head_sha": "1706cb6752ff3d936745845777a35952274e0210",
+          "head_sha": "e99614a2f415c23d3df9d81016f410cbe31acf00",
           "conclusion": "cancelled",
           "jobs_started": 0
         },
@@ -614,7 +617,7 @@
           "7c5490e1bbbd54606bc49c0b0ee328c0bb59132",
           "1706cb6752ff3d936745845777a35952274e0210"
         ],
-        "current_state": "NEON_API_IDENTITY_GUARD_AND_DYNAMIC_ENDPOINT_BINDING_IMPLEMENTED_ON_PR_BRANCH; fresh workflow run not yet completed; no migration apply or HTTP acceptance pass"
+        "current_state": "Neon API identity guard and dynamic endpoint binding are implemented; workflow guard test updated to assert dynamic host and actual branch endpoint; new CI run required on resulting commit; no migration apply or HTTP acceptance PASS."
       },
       "production_evidence": "not claimed",
       "github_current_head": {
@@ -721,6 +724,29 @@
           "No merge or branch deletion",
           "No Production deployment or project settings change",
           "No Neon migration apply or HTTP acceptance performed"
+        ]
+      },
+      {
+        "recorded_at": "2026-12-06T23:40:00Z",
+        "reference_head": "e99614a2f415c23d3df9d81016f410cbe31acf00",
+        "changes": [
+          {
+            "field": "Neon preview endpoint binding",
+            "from": "hard-coded cleanup and acceptance host",
+            "to": "branch endpoint host resolved from Neon API for migration, HTTP and cleanup",
+            "why": "Prevented stale old endpoint host from being reused by HTTP acceptance after in-memory URI rebinding"
+          },
+          {
+            "field": "Preview workflow contract test",
+            "from": "asserted obsolete static pin",
+            "to": "asserts API-resolved endpoint, dynamic host and in-memory URI rebind",
+            "why": "Keep CI contract test aligned with fail-closed API identity model"
+          }
+        ],
+        "preserved": [
+          "No Vercel secret mutation",
+          "No Neon migration apply",
+          "No production deployment"
         ]
       }
     ]

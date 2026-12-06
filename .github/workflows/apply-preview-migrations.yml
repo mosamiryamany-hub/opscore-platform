@@ -78,8 +78,8 @@ jobs:
           PROJECT_ID='sweet-union-58466913'
           PRIMARY_BRANCH_ID='br-weathered-tree-bbha3dx4'
           BRANCH_ID="$INPUT_BRANCH"
-          ENDPOINTS_JSON="$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" -H 'Accept: application/json' \"https://console.neon.tech/api/v2/projects/$PROJECT_ID/endpoints?limit=100\")"
           test -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }
+          ENDPOINTS_JSON="$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" -H 'Accept: application/json' \"https://console.neon.tech/api/v2/projects/$PROJECT_ID/endpoints?limit=100\")"
           [[ "$BRANCH_ID" =~ ^br-[a-z0-9-]{8,80}$ ]] || { echo 'INVALID_NEON_ACCEPTANCE_BRANCH_ID' >&2; exit 1; }
           test "$BRANCH_ID" != "$PRIMARY_BRANCH_ID" || { echo 'REFUSING_NEON_PRIMARY_BRANCH'; exit 1; }
           test "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
@@ -117,7 +117,16 @@ jobs:
           PY
           )"
           echo "branch_id=$BRANCH_ID" >> "$GITHUB_OUTPUT"
-          echo "branch_name=acceptance-clean-security-2026-11-22" >> "$GITHUB_OUTPUT"
+          BRANCH_NAME="$(BRANCH_JSON="$BRANCH_JSON" python3 - <<'PY'
+          import json, os
+          branch = json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}
+          name = str(branch.get("name") or "").strip()
+          if not name:
+              raise SystemExit("NEON_ACCEPTANCE_BRANCH_NAME_MISSING")
+          print(name)
+          PY
+          )"
+          echo "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
           echo "database=$INPUT_DB" >> "$GITHUB_OUTPUT"
           echo "project_id=$PROJECT_ID" >> "$GITHUB_OUTPUT"
           echo "host=$HOST" >> "$GITHUB_OUTPUT"
@@ -502,9 +511,9 @@ jobs:
           set -euo pipefail
           export OPSC_PG_ACCEPTANCE_URL="$(cat "$RUNNER_TEMP/runtime.uri")"
           export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/bootstrap.uri")"
-          export OPSC_PG_ACCEPTANCE_CLEANUP_HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+          export OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'
           export OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='opscore_owner'
-          export OPSC_PG_ACCEPTANCE_HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+          export OPSC_PG_ACCEPTANCE_HOST='${{ steps.neon.outputs.host }}'
           export OPSC_PG_ACCEPTANCE_STRICT='true'
           export OPSC_PG_ACCEPTANCE_RESULT_FILE="${GITHUB_WORKSPACE}/POSTGRES_HTTP_ACCEPTANCE_RESULT.json"
           export OPSC_WRITE_EVIDENCE='1'

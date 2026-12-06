@@ -138,8 +138,8 @@ test('self-hosted migration target skips Neon identity lookup only after explici
 test('Preview Neon identity is resolved from the Neon API for the exact isolated branch, endpoint, host and database', async () => {
   const projectId = 'sweet-union-58466913';
   const branchId = 'br-broad-cell-bbvg9x3j';
-  const endpointId = 'ep-green-frog-bbyayuh5';
-  const host = 'ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech';
+  const endpointId = 'ep-icy-bird-bbhb40xz';
+  const host = 'ep-icy-bird-bbhb40xz.c-15.us-east-1.aws.neon.tech';
   const env = {
     OPSC_MIGRATION_TARGET_CLASS: 'preview',
     OPSC_MIGRATION_EXPECTED_PROJECT_ID: projectId,

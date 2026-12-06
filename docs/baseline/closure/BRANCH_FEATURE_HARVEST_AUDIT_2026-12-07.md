@@ -109,3 +109,10 @@ The latest ledger JSON pointer is updated on this review branch; its generated M
 - Item states remain 21 PARTIAL, 22 PARTIAL, 26 OPEN, 33 OPEN; ledger totals remain 77/26/64/75.
 - The review branch changed the Neon identity check from a static branch ID to Neon API verification and dynamic endpoint binding. The new branch endpoint and source URI mapping are documented in the JSON matrix.
 - Vercel Preview for SHA 1706cb6 is READY. The next PR head after this audit update will require its own Preview deployment if any further commit is made.
+
+## Neon workflow contract correction — 2026-12-07
+
+- The first API-bound endpoint patch left two downstream HTTP acceptance host assertions pinned to the old endpoint. Corrected both acceptance and cleanup host variables to consume the endpoint resolved from the selected Neon branch API response.
+- Updated the preview workflow guard test to assert Neon API endpoint resolution, in-memory connection URI rebinding, API-verified migration identity, and dynamic HTTP/cleanup host binding; removed assertions for the obsolete static identity pin.
+- Updated the migration runner's API identity test fixture to use the actual read-write endpoint ID/host for branch br-broad-cell-bbvg9x3j.
+- This is a workflow/test correction only. No migration application, HTTP acceptance, Vercel secret mutation, merge, or Production action has occurred.
