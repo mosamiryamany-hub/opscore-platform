@@ -33,3 +33,10 @@ jobs:
           docker compose version
       - name: Execute real WAL archive and timestamp recovery drill
         run: bash tests/self-hosted-wal-pitr-acceptance.sh
+      - name: Upload WAL PITR acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: self-hosted-wal-pitr-${{ github.run_id }}
+          path: SELF_HOSTED_WAL_PITR_RESULT.json
+          if-no-files-found: warn
