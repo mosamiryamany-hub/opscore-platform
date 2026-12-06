@@ -11,6 +11,9 @@ TMP="$(mktemp -d)"
 PASSWORD="$(openssl rand -hex 24)"
 ARCHIVE_SEGMENT=""
 TARGET_TIME=""
+INCIDENT_TIME=""
+SIMULATED_RPO_MS=0
+RESTORE_RTO_MS=0
 PRIMARY_VERSION=""
 RESTORE_VERSION=""
 RESULT_FILE="${OPSC_WAL_PITR_RESULT_FILE:-$PWD/SELF_HOSTED_WAL_PITR_RESULT.json}"
@@ -72,7 +75,13 @@ PRIMARY_VERSION="$(psql_primary -Atqc "SELECT current_setting('server_version')"
 
 echo "[wal-pitr] capture recovery target, commit a later marker, and force WAL archive"
 TARGET_TIME="$(psql_primary -Atqc "SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS.US') || '+00'")"
+sleep 0.25
 psql_primary -c "INSERT INTO public.wal_pitr_probe VALUES (2, 'after-recovery-target');" >/dev/null
+INCIDENT_TIME="$(psql_primary -Atqc "SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS.US') || '+00'")"
+TARGET_EPOCH_MS="$(date -u -d "$TARGET_TIME" +%s%3N)"
+INCIDENT_EPOCH_MS="$(date -u -d "$INCIDENT_TIME" +%s%3N)"
+SIMULATED_RPO_MS=$((INCIDENT_EPOCH_MS - TARGET_EPOCH_MS))
+[ "$SIMULATED_RPO_MS" -ge 250 ] || { echo "WAL_PITR_SIMULATED_RPO_TOO_SMALL" >&2; exit 1; }
 ARCHIVE_SEGMENT="$(psql_primary -Atqc "SELECT pg_walfile_name(pg_current_wal_lsn())")"
 psql_primary -Atqc "SELECT pg_switch_wal()" >/dev/null
 
@@ -98,6 +107,7 @@ echo "[wal-pitr] stop primary and configure timestamp-targeted recovery on isola
 RECOVERY_CONFIG="$(printf "\\n# OpsCore disposable WAL PITR acceptance\\nrestore_command = 'cp /wal/%%f %%p'\\nrecovery_target_time = '%s'\\nrecovery_target_action = 'promote'\\n" "$TARGET_TIME")"
 printf '%s' "$RECOVERY_CONFIG" | docker exec -u 0 -i "$PRIMARY" sh -c 'cat >> /backup/postgresql.auto.conf && touch /backup/recovery.signal && chown -R postgres:postgres /backup'
 docker stop "$PRIMARY" >/dev/null
+RESTORE_STARTED_EPOCH_MS="$(date -u +%s%3N)"
 docker run -d --name "$RESTORE" \
   -e "POSTGRES_PASSWORD=$PASSWORD" \
   -e PGDATA=/var/lib/postgresql/data \
@@ -131,6 +141,8 @@ done
   echo "WAL_PITR_RECOVERY_DID_NOT_PROMOTE" >&2
   exit 1
 }
+RESTORE_COMPLETED_EPOCH_MS="$(date -u +%s%3N)"
+RESTORE_RTO_MS=$((RESTORE_COMPLETED_EPOCH_MS - RESTORE_STARTED_EPOCH_MS))
 
 BEFORE_COUNT="$(psql_restore -Atqc "SELECT count(*) FROM public.wal_pitr_probe WHERE id=1 AND marker='before-base-backup'")"
 AFTER_COUNT="$(psql_restore -Atqc "SELECT count(*) FROM public.wal_pitr_probe WHERE id=2 AND marker='after-recovery-target'")"
@@ -138,9 +150,9 @@ RESTORE_VERSION="$(psql_restore -Atqc "SELECT current_setting('server_version')"
 [ "$BEFORE_COUNT" = "1" ] || { docker logs "$RESTORE" >&2; echo "WAL_PITR_BASE_MARKER_MISSING" >&2; exit 1; }
 [ "$AFTER_COUNT" = "0" ] || { docker logs "$RESTORE" >&2; echo "WAL_PITR_TARGET_INCLUSIVE_BOUNDARY_WRONG" >&2; exit 1; }
 
-node - "$RESULT_FILE" "$TARGET_TIME" "$ARCHIVE_SEGMENT" "$ARCHIVED_BYTES" "$PRIMARY_VERSION" "$RESTORE_VERSION" "$BEFORE_COUNT" "$AFTER_COUNT" <<'NODE'
+node - "$RESULT_FILE" "$TARGET_TIME" "$ARCHIVE_SEGMENT" "$ARCHIVED_BYTES" "$PRIMARY_VERSION" "$RESTORE_VERSION" "$BEFORE_COUNT" "$AFTER_COUNT" "$INCIDENT_TIME" "$SIMULATED_RPO_MS" "$RESTORE_RTO_MS" <<'NODE'
 const fs = require("node:fs");
-const [file, targetTime, segment, bytes, primaryVersion, restoreVersion, beforeMarker, afterMarker] = process.argv.slice(2);
+const [file, targetTime, segment, bytes, primaryVersion, restoreVersion, beforeMarker, afterMarker, incidentTime, simulatedRpoMs, restoreRtoMs] = process.argv.slice(2);
 const result = {
   schemaVersion: "opscore.self-hosted-wal-pitr.v1",
   status: "PASS",
@@ -151,6 +163,9 @@ const result = {
   archivedSegment: segment,
   archivedBytes: Number(bytes),
   recoveryTargetTime: targetTime,
+  simulatedIncidentTime: incidentTime,
+  simulatedRpoMilliseconds: Number(simulatedRpoMs),
+  restoreRtoMilliseconds: Number(restoreRtoMs),
   recoveryTargetAction: "promote",
   baseBackup: "PASS",
   restoredBeforeTargetMarker: Number(beforeMarker),
