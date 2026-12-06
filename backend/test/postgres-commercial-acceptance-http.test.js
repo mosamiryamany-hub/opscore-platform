@@ -62,36 +62,89 @@ function findLavenderFeaturePixels(png) {
   return { count, bounds: count ? { minX, minY, maxX, maxY } : null, width: image.width, height: image.height };
 }
 
-function waitForServer(child) {
+function waitForServer(child, { timeoutMs = 30000 } = {}) {
   return new Promise((resolve, reject) => {
     let out = '';
     let err = '';
-    const onStdout = chunk => {
-      out += chunk.toString();
-      const match = out.match(/OpsCore Starter: http:\/\/[^:]+:(\d+)/);
-      if (match) {
-        cleanup();
-        resolve(Number(match[1]));
-      }
-    };
-    const onStderr = chunk => { err += chunk.toString(); };
-    const onError = error => { cleanup(); reject(error); };
-    const onExit = code => {
-      cleanup();
-      reject(new Error(`OpsCore PostgreSQL test server exited (${code}). ${err.slice(-1600)}`));
+    let settled = false;
+    let startupTimer;
+    const appendTail = (current, chunk) => {
+      const next = current + chunk.toString();
+      return next.length > 8000 ? next.slice(-8000) : next;
     };
     const cleanup = () => {
+      if (startupTimer) clearTimeout(startupTimer);
       child.stdout.off('data', onStdout);
       child.stderr.off('data', onStderr);
       child.off('error', onError);
       child.off('exit', onExit);
     };
+    const fail = error => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(error);
+    };
+    const onStdout = chunk => {
+      out = appendTail(out, chunk);
+      const match = out.match(/OpsCore Starter: http:\/\/[^:]+:(\d+)/);
+      if (!settled && match) {
+        settled = true;
+        cleanup();
+        resolve(Number(match[1]));
+      }
+    };
+    const onStderr = chunk => { err = appendTail(err, chunk); };
+    const diagnostics = () => `stdout=${out.slice(-4000) || '(empty)'}; stderr=${err.slice(-4000) || '(empty)'}`;
+    const onError = error => {
+      fail(new Error(`OpsCore PostgreSQL test server failed to spawn: ${error.message}. ${diagnostics()}`));
+    };
+    const onExit = (code, signal) => {
+      fail(new Error(`OpsCore PostgreSQL test server exited before HTTP readiness (code=${code}; signal=${signal || 'none'}). ${diagnostics()}`));
+    };
+
+    if (child.exitCode !== null || child.signalCode !== null) {
+      reject(new Error(
+        `OpsCore PostgreSQL test server already exited before HTTP readiness (code=${child.exitCode}; signal=${child.signalCode || 'none'}).`
+      ));
+      return;
+    }
+
     child.stdout.on('data', onStdout);
     child.stderr.on('data', onStderr);
     child.once('error', onError);
     child.once('exit', onExit);
+    startupTimer = setTimeout(() => {
+      fail(new Error(`OpsCore PostgreSQL test server did not become ready within ${timeoutMs} ms. ${diagnostics()}`));
+    }, timeoutMs);
   });
 }
+
+test('waitForServer rejects a child that exited before readiness listeners were attached', async () => {
+  const child = spawn(process.execPath, ['-e', "process.stderr.write('synthetic startup failure'); process.exit(23)"], {
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  await new Promise(resolve => child.once('exit', resolve));
+  await assert.rejects(waitForServer(child), /already exited before HTTP readiness \(code=23/);
+});
+
+test('waitForServer bounds startup time when a child never announces readiness', async () => {
+  const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  try {
+    await assert.rejects(
+      waitForServer(child, { timeoutMs: 100 }),
+      /did not become ready within 100 ms/
+    );
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise(resolve => child.once('exit', resolve));
+      child.kill('SIGTERM');
+      await exited;
+    }
+  }
+});
 
 function cookieFrom(response) {
   return String(response.headers.get('set-cookie') || '').split(';')[0];
@@ -245,6 +298,14 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
     stdio: ['ignore', 'pipe', 'pipe']
   });
 
+  const serverReadyResult = waitForServer(child)
+    .then(port => ({ port }), error => ({ error }));
+  const serverFailure = serverReadyResult.then(result => {
+    if (result.error) throw result.error;
+    return new Promise(() => {});
+  });
+  const racePreReadiness = operation => Promise.race([operation, serverFailure]);
+
   const created = { organizations: [], users: [], persistedUsers: [], persistedOrganizations: [], loginThrottleKeys: [], spatialFeatureIds: [] };
   let base;
   let browserProxy = null;
@@ -282,15 +343,15 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
   const request = (pathname, options = {}, cookie = null) => requestAt(base, pathname, options, cookie);
 
   try {
-    const control0 = await control.connect();
+    const control0 = await racePreReadiness(control.connect());
     let engine;
     try {
-      const info = await control0.query(
+      const info = await racePreReadiness(control0.query(
         "SELECT current_database() AS database, current_user AS role, current_setting('server_version') AS server_version, " +
         'r.rolsuper AS superuser, r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname = current_user'
-      );
+      ));
       engine = info.rows[0];
-      const identityCount = await control0.query('SELECT opscore_count_users()::int AS n');
+      const identityCount = await racePreReadiness(control0.query('SELECT opscore_count_users()::int AS n'));
       if (Number(identityCount.rows[0].n) !== 0) {
         const msg =
           `DATABASE_NOT_VIRGIN: ${engine.database} target=${redact(urlText)} contains ${identityCount.rows[0].n} user row(s), including rows hidden by RLS. ` +
@@ -311,7 +372,9 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       control0.release();
     }
 
-    const boundPort = await waitForServer(child);
+    const serverReady = await serverReadyResult;
+    if (serverReady.error) throw serverReady.error;
+    const boundPort = serverReady.port;
     base = `http://127.0.0.1:${boundPort}`;
 
     // The PostgreSQL sync bridge spawns its worker lazily; the very first health
