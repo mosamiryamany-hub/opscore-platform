@@ -1036,6 +1036,10 @@
         "source": "GitHub commit lookup"
       }
     ],
-    "result": "196 classified feature branches now match the reconciliation list exactly; live API includes main and the active review branch in addition."
+    "result": "196 classified feature branches now match the reconciliation list exactly; live API includes main and the active review branch in addition.",
+    "head_sha_revalidation_complete": false,
+    "head_sha_snapshot_date": "2026-12-06",
+    "head_sha_revalidated_count": 2,
+    "head_sha_revalidation_note": "Only the two previously missing branch refs were resolved to current heads in this repair. The other 194 head_sha values are retained from the prior inventory snapshot and must not be treated as refreshed current heads."
   }
 }
