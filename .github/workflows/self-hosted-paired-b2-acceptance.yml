@@ -91,13 +91,13 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
           IMG="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"
-          exec docker run --rm --network host             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE             -v "$PWD:$PWD" -w "$PWD" "$IMG" pg_dump "$@"
+          exec docker run --rm --network host             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE             -v "$PWD:$PWD" -v /tmp:/tmp -w "$PWD" "$IMG" pg_dump "$@"
           SH
           sudo tee /usr/local/bin/pg_restore >/dev/null <<'SH'
           #!/usr/bin/env bash
           set -euo pipefail
           IMG="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"
-          exec docker run --rm --network host             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE             -v "$PWD:$PWD" -w "$PWD" "$IMG" pg_restore "$@"
+          exec docker run --rm --network host             -e PGPASSWORD -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE             -v "$PWD:$PWD" -v /tmp:/tmp -w "$PWD" "$IMG" pg_restore "$@"
           SH
           sudo tee /usr/local/bin/pg_isready >/dev/null <<'SH'
           #!/usr/bin/env bash
