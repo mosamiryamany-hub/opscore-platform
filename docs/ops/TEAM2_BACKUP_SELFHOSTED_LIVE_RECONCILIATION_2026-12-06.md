@@ -10,11 +10,11 @@
 
 The repository already contains substantially more implementation than the central ledger currently records. Sections 4, 5 and 8 have merged implementation and CI evidence. Do not replay their old branches or merge their divergent histories.
 
-The latest main SHA is `3e28b75f09de3d709388e65ed8124b303cc60008`. PR #722 was rebuilt from the exact preceding main (`8029a4c0394a433e3bade9c8b243765b994b26fa`), changed only the PostgreSQL commercial acceptance HTTP test, passed its required PR checks, and was squash-merged. Post-merge OpsCore CI, self-hosted Compose fresh-DB acceptance, CodeQL, Push-on-main and the Vercel deployment workflow all passed on the merge SHA.
+The audit baseline was `3e28b75f09de3d709388e65ed8124b303cc60008`. After this audit, PR #723 (report), PR #727 (real PostgreSQL 18 WAL/PITR acceptance), and PR #728 (gated live B2 paired-bundle acceptance workflow) were merged. Current `main` is `563fd364ccc947c7a607c5e191bdd44694653297`. On the preceding code-bearing main SHA `1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b`, post-merge OpsCore CI, self-hosted Compose fresh-DB acceptance, CodeQL, Push-on-main, Vercel acceptance, and the WAL/PITR workflow all passed. On current main `563fd3`, OpsCore CI and CodeQL also passed after PR #728.
 
-**What is proven:** Docker clean install, real paired local DB+attachment backup/restore, attachment persistence after app-container recreation, restore rollback under injected failure, PostgreSQL 18/PostGIS/pgvector acceptance, and a standalone encrypted PostgreSQL backup uploaded to B2 with Object Lock, remote readback, decrypt and disposable PostgreSQL 18 restore.
+**What is proven:** Docker clean install, real paired local DB+attachment backup/restore, attachment persistence after app-container recreation, restore rollback under injected failure, PostgreSQL 18/PostGIS/pgvector acceptance, a standalone encrypted PostgreSQL backup uploaded to B2 with Object Lock/readback/decrypt/restore, and a real disposable PostgreSQL 18.7 WAL archive + timestamp-targeted PITR drill with measured simulated RPO and restore RTO.
 
-**What is not proven:** a real customer-owned offsite destination for the *paired database+attachments bundle*, a customer-hosted WAL/PITR recovery drill, buyer VPS/hardware acceptance, customer key custody, certified production RPO/RTO, or full antivirus-engine scanning.
+**What is not proven:** a real customer-owned offsite destination for the *paired database+attachments bundle*, a buyer-hosted WAL/PITR recovery drill, buyer VPS/hardware acceptance, customer key custody, certified production RPO/RTO, or full antivirus-engine scanning. The B2 paired-bundle workflow is merged but intentionally not executed until a one-object write is explicitly authorized.
 
 ## 1. Merged implementation reused — no old branch-history merge
 
@@ -27,6 +27,9 @@ The latest main SHA is `3e28b75f09de3d709388e65ed8124b303cc60008`. PR #722 was r
 | #697 | `47eff6f527215f310386a3c1534647136b329efd` | Section 5 self-hosted runtime/preflight/network/log/resource/clean-install closure |
 | #705 | `bc57deb62a743989ab8f1ed50d9af3019338ef53` | Section 8 storage/attachment tenant-isolation, integrity, multipart, legal-hold and malware-signature controls |
 | #722 | `3e28b75f09de3d709388e65ed8124b303cc60008` | Current-main bounded startup behavior in PostgreSQL HTTP acceptance test |
+| #723 | `c9df426dd2358a3d052359bfb01aed5b6462f5ae` | Team 2 live reconciliation report; exact-head item 226 acceptance evidence |
+| #727 | `1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b` | Real PostgreSQL 18 WAL archive, physical base backup and timestamp-targeted PITR integration test with simulated RPO/RTO artifact |
+| #728 | `563fd364ccc947c7a607c5e191bdd44694653297` | Manual-only Backblaze B2 paired DB+attachments external acceptance workflow; exact confirmation required before remote write |
 
 Historical branches such as `feat/offhost-s3-object-lock-recovery-20261130`, `feat/self-hosted-paired-offhost-backup-20261130`, `chore/disaster-recovery-acceptance-20261201`, `feat/self-hosted-backup-schedule-alerting-20261201`, and the old Section 4/5 closure branches are divergent from current main. Their relevant implementation is already represented by the merged PRs and current-main files. They were inspected with compare-commits and were not merged wholesale.
 
@@ -82,22 +85,43 @@ Workflow run [#47221894811](https://github.com/mosamiryamany-hub/opscore-platfor
 
 The evidence explicitly sets `productionRpoRto: NOT_CERTIFIED`. This is a real provider-backed **database-only** backup proof. It does not establish that the paired attachments+database bundle was uploaded and restored from a customer-owned offsite provider.
 
+### 2.5 Self-hosted PostgreSQL 18 WAL archive + point-in-time recovery
+
+PR #727 added the test script tests/self-hosted-wal-pitr-acceptance.sh and a dedicated PostgreSQL 18 workflow. The test was executed on the merged main code-bearing SHA 1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b in run [#47614911046](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47614911046); evidence artifact [#15972808299](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47614911046/artifacts/15972808299).
+
+- PostgreSQL source and restored instance: 18.7.
+- Physical pg_basebackup: PASS.
+- Native WAL archive: PASS; archived segment 16 MiB.
+- Timestamp-targeted recovery and promotion: PASS.
+- Pre-target marker restored: 1; post-target marker excluded: 0.
+- Simulated RPO interval: 358 ms.
+- Disposable-container restore RTO: 1,274 ms.
+- Result explicitly retains productionRpoRto: NOT_CERTIFIED.
+
+This closes the in-repository WAL/PITR implementation and test path. It does not prove buyer-hosted archive durability, customer-owned offsite WAL destination, customer-site recovery, or production RPO/RTO.
+
+### 2.6 Live B2 paired-bundle acceptance gate
+
+PR #728 merged the manual workflow Self-hosted paired backup — live B2 acceptance. Its PR validation, OpsCore CI, CodeQL and Vercel checks passed; the external paired-b2-acceptance job was intentionally skipped. It will use only synthetic PostgreSQL 18 + PostGIS 3.7 data and synthetic attachment files, upload one paired encrypted bundle to the configured B2 test prefix, verify versioning/Governance Object Lock, read back and hash-compare the exact object, decrypt, restore the database and attachments, and verify the synthetic records. Retention is one day; no delete is attempted.
+
+The external job is gated to main and requires the exact manual input I_AUTHORIZE_ONE_PAIRED_B2_PROBE_WRITE. No new B2 paired-bundle object has been written by this audit. The existing B2 proof remains database-only (run #47221894811).
+
 ## 3. Item-by-item disposition
 
 Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on main or a merged PR; **PARTIAL** = engineering path exists but a named test/operational condition remains; **BLOCKED-EXTERNAL** = requires buyer/provider/hosted environment or customer decision not available to this audit.
 
 | Item(s) | Disposition | Evidence / boundary |
 |---|---|---|
-| 50 | CLOSED-IN-REPO (unresolvable source) | Historical short SHA `d71b1235` is not addressable in this repository; no patch can be safely applied without a full SHA/PR reference. |
+| 50 | BLOCKED-TRACEABILITY | Historical short SHA `d71b1235` is not addressable in this repository; no patch can be safely applied or closed without a full SHA/PR reference. |
 | 51 | CLOSED-IN-REPO | #497 is closed unmerged; encrypted backup and relevant implementation are present on main. No reimplementation required. |
 | 52–53 | CLOSED-IN-REPO | Empty/unreadable input and invalid/empty artifact checks in encrypted backup path and tests. |
 | 54–58 | CLOSED-IN-REPO | Empty logical archive, corruption/wrong-key/truncation, interrupted decrypt, temporary-workspace and permission controls covered by Section 4 residual tests. |
 | 59–60 | CLOSED-IN-REPO | Paired `opscore.self-hosted-backup-bundle.v1` manifest authenticates database and attachment payload together. |
 | 61–67 | CLOSED-IN-REPO | Coordinated staging/switch/rollback and integrity verification implemented; #668 and paired restore tests cover rollback boundaries. |
-| 68–69 | PARTIAL | B2 Object Lock/readback is proven for standalone encrypted PostgreSQL backup; paired DB+attachments external provider qualification is not. |
+| 68–69 | PARTIAL | Standalone encrypted PostgreSQL B2 upload/readback/restore is proven (#47221894811). PR #728 adds a real paired DB+attachments B2 workflow, but its external job was skipped pending the exact one-object write authorization; buyer-owned bucket qualification remains outstanding. |
 | 70–71 | PARTIAL | Retention, scheduler/watchdog and alerting implementation exists. Buyer installation, service enablement, real schedule execution and operational alert destination still require operator acceptance. |
-| 72 | PARTIAL | Native PostgreSQL archive_mode/archive_command/restore_command configuration contract and tests exist; no live customer WAL archive stream was demonstrated. |
-| 73 | BLOCKED-EXTERNAL | Actual self-hosted recovery to a selected timestamp on a real isolated customer target has not been executed. |
+| 72 | CLOSED-IN-REPO | PostgreSQL 18.7 native WAL archive was produced and consumed by the merged real integration test on main; 16 MiB archived segment and artifact #15972808299. Buyer-owned offsite WAL destination remains external. |
+| 73 | PARTIAL | Timestamp-targeted PITR and promotion passed on disposable PostgreSQL 18.7; simulated RPO 358 ms and restore RTO 1,274 ms. Buyer-hosted recovery and production RPO/RTO remain unproven. |
 | 74 | CLOSED-IN-REPO | Encryption key is supplied separately from ciphertext and is not embedded beside the backup artifact. |
 | 75 | BLOCKED-OPERATIONAL | Key custody document exists, but buyer must name key owner, emergency unlock/escrow and rotation operator and prove recovery of the offline key copy. |
 | 76 | CLOSED-IN-REPO | Key separation/rotation compatibility behavior and negative decryption tests are present. Buyer key-retirement policy remains operational. |
@@ -129,24 +153,24 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 ## 4. External acceptance requirements
 
 1. **Buyer VPS:** customer-provided host, OS/kernel, CPU/RAM/disk/IOPS, Docker Engine and Compose versions, network/TLS/DNS access, and authorized maintenance window.
-2. **Paired offsite destination:** customer-owned S3-compatible bucket/account with versioning and Object Lock enabled; independent credentials/role; no delete, retention-bypass or bucket-admin privileges; real upload, exact-version readback, full download, decrypt and restore of the paired DB+attachments bundle.
-3. **WAL/PITR:** customer-managed durable WAL destination, base-backup procedure, tested archive continuity, selected recovery timestamp, isolated restore target and measured RPO/RTO.
+2. **Paired offsite destination:** customer-owned S3-compatible bucket/account with versioning and Object Lock enabled; independent credentials/role; no delete, retention-bypass or bucket-admin privileges; real upload, exact-version readback, full download, decrypt and restore of the paired DB+attachments bundle. PR #728 supplies the gated B2 test harness; it has not yet been run against the B2 bucket pending explicit one-object authorization.
+3. **WAL/PITR:** customer-owned durable/offsite WAL destination, buyer-hosted archive continuity and recovery drill, plus production RPO/RTO measurement. The disposable PostgreSQL 18.7 base backup, WAL archive, selected timestamp recovery, isolated restore, simulated RPO and measured restore RTO are now proven in run #47614911046.
 4. **Key custody:** buyer-designated owner, offline escrow/dual-control procedure, rotation operator, old-archive decrypt test after rotation, and controlled retirement of old keys. Do not send keys through chat or commit them.
 5. **Hardware and host resilience:** host reboot/power-loss test, disk pressure/failure, network interruption, certificate expiry, storage outage, and recovery timing on actual buyer hardware.
 6. **Antivirus:** customer-approved full scanning engine/policy if full AV is a contractual requirement; the current PE/ELF signature gate is not full AV.
 7. **Hosted Neon:** bind the populated acceptance branch to an exact current commit and matching Vercel preview deployment, then execute HTTP acceptance. For PITR, the production snapshot capacity must be resolved by the Neon project owner without deleting the existing restore point, then a new timestamped snapshot and isolated restore must be executed for the present primary state. Historical superseded proof is not sufficient.
-8. **Team 1 dependency:** resolve the HTTP acceptance cleanup failure `TENANT_CONTEXT_SIGNING_KEY_REQUIRED` and rerun the exact-head HTTP suite before item 226 is closed.
+8. **Team 1 dependency:** item 226 is now CLOSED-IN-REPO after exact-head tenant/RLS and HTTP acceptance passed in #47612682235 and deploy-bound acceptance #47612205768. Team 2 made no RLS/schema/migration changes; future changes in those areas still require Team 1 coordination.
 
 ## 5. Three-platform connectivity and current state
 
-- **GitHub:** repository read/write access was available. PR #722 merged; current main CI, self-hosted acceptance, CodeQL, push gate and Vercel workflow passed on the merge SHA.
+- **GitHub:** repository read/write access was available. PRs #722, #723, #727 and #728 are merged. Current main `563fd364ccc947c7a607c5e191bdd44694653297` passed OpsCore CI and CodeQL; self-hosted Compose acceptance passed. WAL/PITR passed on preceding code-bearing main `1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b` in #47614911046. The B2 paired workflow is merged but its external write remains unrun.
 - **Neon:** connected read-only inspection found the `opscore-production` primary branch ready and the separate `opscore-acceptance` project ready. Its default branch's `opscore_acceptance` database is empty, but the `acceptance-clean-security-2026-11-22` branch is populated and passed the metadata/RLS probes listed under item 205. No Vercel deployment was found for that branch, so this is not a complete preview HTTP acceptance. Production data was not mutated.
-- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA. The exact-main Vercel workflow completed successfully, but the project response reported `live: false` and no custom domains. No production deployment or environment variable was changed. No production deployment or environment variable was changed.
+- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA. The Vercel deploy-bound acceptance workflow passed on code-bearing main `1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b` (#47614910964), and PR #728's Vercel source/contract checks passed. The project response reported `live: false` and no custom domains. No production deployment or environment variable was changed.
 
 ## 6. Ledger integrity warning
 
-The central 242-item ledger on main still declares its `main` field as `593e6a175d7eaa8b3a5097099e1d771c85049231` and reports 77 CLOSED / 26 PARTIAL / 64 OPEN / 75 BLOCKED, although current main is `3e28b75f09de3d709388e65ed8124b303cc60008`. Its rows for 50–100 are stale (they still carry an old generic “no Docker in auditor environment” reason despite merged PRs and newer successful Docker workflows). This report intentionally leaves the central ledger untouched per the Team 2 instruction; its owner should rebind it separately using the evidence above.
+The central 242-item ledger on main still declares its `main` field as `593e6a175d7eaa8b3a5097099e1d771c85049231` and reports 77 CLOSED / 26 PARTIAL / 64 OPEN / 75 BLOCKED, although current main is now `563fd364ccc947c7a607c5e191bdd44694653297`. Its rows for 50–100 are stale (they still carry an old generic “no Docker in auditor environment” reason despite merged PRs and newer successful Docker workflows). This report intentionally leaves the central ledger untouched per the Team 2 instruction; its owner should rebind it separately using the evidence above.
 
 ## 7. Final decision
 
-**Engineering implementation is substantially closed in-repo. Commercial/customer acceptance is not fully closed.** Do not mark the entire Team 2 scope CLOSED until the external requirements in section 4 are evidenced. No stale branch was merged, no production data or secrets were changed, and no buyer/hardware/offsite/PITR result is fabricated.
+**Engineering implementation is substantially closed in-repo; commercial/customer acceptance is not fully closed.** This scope contains 74 item IDs: 51 CLOSED-IN-REPO, 18 PARTIAL, and 5 blocked (item 50 traceability; item 75 operational; items 206, 232 and 235 external). Therefore the earlier count of 62 unclosed items is not supported by this item-by-item reconciliation; 23 items remain not fully closed. These counts do not mean buyer acceptance is complete. Do not mark the entire Team 2 scope CLOSED until the external requirements in section 4 are evidenced. No stale branch was merged, no production data or secrets were changed, and no buyer/hardware/offsite result is fabricated.
