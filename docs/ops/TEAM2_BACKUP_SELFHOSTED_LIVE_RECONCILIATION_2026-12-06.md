@@ -153,8 +153,8 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 ## 4. External acceptance requirements
 
 1. **Buyer VPS:** customer-provided host, OS/kernel, CPU/RAM/disk/IOPS, Docker Engine and Compose versions, network/TLS/DNS access, and authorized maintenance window.
-2. **Paired offsite destination:** customer-owned S3-compatible bucket/account with versioning and Object Lock enabled; independent credentials/role; no delete, retention-bypass or bucket-admin privileges; real upload, exact-version readback, full download, decrypt and restore of the paired DB+attachments bundle.
-3. **WAL/PITR:** customer-managed durable WAL destination, base-backup procedure, tested archive continuity, selected recovery timestamp, isolated restore target and measured RPO/RTO.
+2. **Paired offsite destination:** customer-owned S3-compatible bucket/account with versioning and Object Lock enabled; independent credentials/role; no delete, retention-bypass or bucket-admin privileges; real upload, exact-version readback, full download, decrypt and restore of the paired DB+attachments bundle. PR #728 supplies the gated B2 test harness; it has not yet been run against the B2 bucket pending explicit one-object authorization.
+3. **WAL/PITR:** customer-owned durable/offsite WAL destination, buyer-hosted archive continuity and recovery drill, plus production RPO/RTO measurement. The disposable PostgreSQL 18.7 base backup, WAL archive, selected timestamp recovery, isolated restore, simulated RPO and measured restore RTO are now proven in run #47614911046.
 4. **Key custody:** buyer-designated owner, offline escrow/dual-control procedure, rotation operator, old-archive decrypt test after rotation, and controlled retirement of old keys. Do not send keys through chat or commit them.
 5. **Hardware and host resilience:** host reboot/power-loss test, disk pressure/failure, network interruption, certificate expiry, storage outage, and recovery timing on actual buyer hardware.
 6. **Antivirus:** customer-approved full scanning engine/policy if full AV is a contractual requirement; the current PE/ELF signature gate is not full AV.
@@ -163,9 +163,9 @@ Status meanings: **CLOSED-IN-REPO** = implementation/test evidence exists on mai
 
 ## 5. Three-platform connectivity and current state
 
-- **GitHub:** repository read/write access was available. PR #722 merged; current main CI, self-hosted acceptance, CodeQL, push gate and Vercel workflow passed on the merge SHA.
+- **GitHub:** repository read/write access was available. PRs #722, #723, #727 and #728 are merged. Current main `563fd364ccc947c7a607c5e191bdd44694653297` passed OpsCore CI and CodeQL; self-hosted Compose acceptance passed. WAL/PITR passed on preceding code-bearing main `1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b` in #47614911046. The B2 paired workflow is merged but its external write remains unrun.
 - **Neon:** connected read-only inspection found the `opscore-production` primary branch ready and the separate `opscore-acceptance` project ready. Its default branch's `opscore_acceptance` database is empty, but the `acceptance-clean-security-2026-11-22` branch is populated and passed the metadata/RLS probes listed under item 205. No Vercel deployment was found for that branch, so this is not a complete preview HTTP acceptance. Production data was not mutated.
-- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA. The exact-main Vercel workflow completed successfully, but the project response reported `live: false` and no custom domains. No production deployment or environment variable was changed.
+- **Vercel:** project `opscore-platform` is connected. Its latest observed READY production deployment metadata pointed to commit `9bdaf1e2f95bd9d65cd767372fe5df505d249b9b`, not this audit SHA. The Vercel deploy-bound acceptance workflow passed on code-bearing main `1e6351760efe58c9c0d18cc6429fdcb6cc0b9b3b` (#47614910964), and PR #728's Vercel source/contract checks passed. The project response reported `live: false` and no custom domains. No production deployment or environment variable was changed.
 
 ## 6. Ledger integrity warning
 
