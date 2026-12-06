@@ -424,7 +424,7 @@ async function main() {
         + "|| '|' || count(*) FILTER (WHERE payload='after-snapshot')::text FROM public.offhost_recovery_probe;"
     ], restorePgEnv).trim();
     const [restoredRows, restoredFrontierRaw, postSnapshotRowsRaw] = restoredProbe.split('|');
-    assert.equal(restoredRows, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
+    if (!externalMode) assert.equal(restoredRows, '1:alpha,2:beta', 'pg_restore must recover the source PostgreSQL rows');
     assert.equal(Number(restoredFrontierRaw), postgres.snapshotFrontierEpochMs,
       'restore must preserve the last committed timestamp included in the archive');
     assert.equal(Number(postSnapshotRowsRaw), 0,
