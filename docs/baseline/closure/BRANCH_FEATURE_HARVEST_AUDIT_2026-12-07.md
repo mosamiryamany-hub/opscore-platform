@@ -92,3 +92,10 @@ The JSON ledger is authoritative; the generated Markdown mirror still shows its 
 ### Mobile / Android branch sample
 
 Compared five mobile/Android candidate branches with main. Main contains the native UX/auth components, dependency-resolution workflow, evidence chunking/sync policy modules, Android versioning, manifest verifier and signing init script. Sampled candidate files for BiometricUnlock, MissionRoom, dependency-resolution workflow, Android versioning, manifest verifier, signing init script, evidence-chunks and sync-access-policy are byte-identical to main. LoginGate and the Android commercial workflow differ and require focused semantic review. No wholesale import is justified. Signed Android artifact/device acceptance and iOS signing/device acceptance remain external/unverified.
+
+
+## Final current-head check snapshot
+
+Current PR #758 head before this final audit-note commit: `1528ec494f883c25079a02195acbbcd8c2da0150` (Draft, base `db9733f2920045c506aede7aba14f0965c46ebba`). GitHub runs were queued/pending: `47713491774`, `47713491768`, `47713491816`, `47713491961`, `47713491847`. The Neon reusable workflow run `47713491875` was cancelled before a job started. The earlier successful Neon run `47712901235` validated the shared branch `br-muddy-pine-bbrexgxx` and returned `DRY_RUN_PASS`, but migration application and HTTP acceptance were skipped. A dedicated Neon branch `br-broad-cell-bbvg9x3j` was created and the caller input was bound to it; no completed workflow run has yet proven migrations/HTTP acceptance on that branch. Vercel still has no linked Git repository or Preview deployment for this SHA.
+
+The latest ledger JSON pointer is updated on this review branch; its generated Markdown mirror remains stale and should be regenerated with the repository's official generator. No item status was promoted.
