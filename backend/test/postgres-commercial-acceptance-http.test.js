@@ -297,7 +297,6 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
     },
     stdio: ['ignore', 'pipe', 'pipe']
   });
-
   const serverReadyResult = waitForServer(child)
     .then(port => ({ port }), error => ({ error }));
   const serverFailure = serverReadyResult.then(result => {
