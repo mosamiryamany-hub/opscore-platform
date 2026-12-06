@@ -284,7 +284,7 @@ jobs:
 
       - name: Grafana logs on failure
         if: failure()
-        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml logs --tail 120 grafana
+        run: docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml logs --tail 160 grafana postgres postgres-exporter
 
       - name: Tear down
         if: always()
