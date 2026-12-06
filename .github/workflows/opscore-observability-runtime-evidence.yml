@@ -223,7 +223,7 @@ jobs:
         run: |
           set -euo pipefail
           docker compose -f observability/docker-compose.observability.yml -f observability/ci/docker-compose.ci.yml \
-            up -d collector alertmanager prometheus loki renderer grafana
+            up -d postgres collector alertmanager prometheus loki renderer grafana backend postgres-exporter node-exporter blackbox-exporter
 
       - name: Render every provisioned dashboard
         env:
