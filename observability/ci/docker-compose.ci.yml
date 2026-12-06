@@ -18,6 +18,8 @@ services:
   grafana:
     depends_on:
       - renderer
+      postgres:
+        condition: service_healthy
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_RENDERING_SERVER_URL: http://renderer:8081/render
@@ -57,12 +59,15 @@ services:
   postgres:
     image: postgres:18
     restart: unless-stopped
+    command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/var/lib/postgresql/server.crt", "-c", "ssl_key_file=/var/lib/postgresql/server.key"]
     environment:
       POSTGRES_DB: opscore
       POSTGRES_USER: opscore_admin
       POSTGRES_PASSWORD: ci-postgres-admin-password
     volumes:
       - ./postgres/observability-init.sql:/docker-entrypoint-initdb.d/010-observability-init.sql:ro
+      - ./secrets/ci-postgres.crt:/var/lib/postgresql/server.crt:ro
+      - ./secrets/ci-postgres.key:/var/lib/postgresql/server.key:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U opscore_admin -d opscore"]
       interval: 2s
