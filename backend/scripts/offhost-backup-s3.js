@@ -586,10 +586,17 @@ async function downloadEncryptedBackup(locator, options = {}) {
         fail('OFFHOST_TEST_REMOTE_SCHEMA_METADATA_MISMATCH');
       }
     } else {
-      if (!/^[a-f0-9]{64}$/.test(stat.metadata['opscore-sha256'] || '')) {
-        fail('OFFHOST_REMOTE_SHA256_METADATA_MISSING');
+      // Same provider rule as the upload path: Backblaze B2 does not always
+      // return S3 user metadata, so the expected digest supplied by the caller
+      // is the source of truth and the downloaded object is hashed locally.
+      // A metadata value that IS returned must still match it exactly.
+      if (!/^[a-f0-9]{64}$/.test(expectedDownloadSha256)) {
+        fail('OFFHOST_EXPECTED_DOWNLOAD_SHA256_REQUIRED');
       }
-      if (stat.metadata['opscore-backup-schema'] !== schemaVersion) {
+      if (stat.metadata['opscore-sha256'] && stat.metadata['opscore-sha256'] !== expectedDownloadSha256) {
+        fail('OFFHOST_REMOTE_SHA256_METADATA_MISMATCH');
+      }
+      if (stat.metadata['opscore-backup-schema'] && stat.metadata['opscore-backup-schema'] !== schemaVersion) {
         fail('OFFHOST_REMOTE_SCHEMA_METADATA_MISMATCH');
       }
     }
