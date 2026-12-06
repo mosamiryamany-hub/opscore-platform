@@ -1,0 +1,42 @@
+name: Self-hosted PostgreSQL 18 WAL PITR acceptance
+
+on:
+  pull_request:
+    paths:
+      - "tests/self-hosted-wal-pitr-acceptance.sh"
+      - ".github/workflows/self-hosted-wal-pitr-acceptance.yml"
+      - "backend/scripts/self-hosted-wal-archive-config.js"
+      - "backend/test/self_hosted_wal_archive_config.test.js"
+  push:
+    branches: [main]
+    paths:
+      - "tests/self-hosted-wal-pitr-acceptance.sh"
+      - ".github/workflows/self-hosted-wal-pitr-acceptance.yml"
+      - "backend/scripts/self-hosted-wal-archive-config.js"
+      - "backend/test/self_hosted_wal_archive_config.test.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wal-pitr-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify Docker runtime
+        run: |
+          docker version
+          docker compose version
+      - name: Execute real WAL archive and timestamp recovery drill
+        run: bash tests/self-hosted-wal-pitr-acceptance.sh
+      - name: Upload WAL PITR acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: self-hosted-wal-pitr-${{ github.run_id }}
+          path: SELF_HOSTED_WAL_PITR_RESULT.json
+          if-no-files-found: warn
