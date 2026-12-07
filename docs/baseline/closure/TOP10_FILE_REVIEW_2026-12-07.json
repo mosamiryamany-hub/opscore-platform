@@ -1,0 +1,245 @@
+{
+  "feat/section4-backup-dr-closure-20261205": {
+    "ahead": 264,
+    "behind": 142,
+    "files_changed": 49,
+    "added": 34,
+    "modified": 15,
+    "added_missing_on_main_sample": [],
+    "top_modified": [
+      "backend/docker-compose.self-hosted.yml",
+      "backend/docker/Dockerfile",
+      "backend/scripts/assert-compose-secret-boundary.js",
+      "backend/scripts/backup-postgres-encrypted.js",
+      "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+      "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+      "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+      "docs/sbom/SBOM_GENERATION_RESULT.json",
+      "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+      "docs/self-hosted/RUNTIME_COMPOSE.md"
+    ]
+  },
+  "security/section-2-closure-2026-12-05": {
+    "ahead": 118,
+    "behind": 161,
+    "files_changed": 34,
+    "added": 11,
+    "modified": 23,
+    "added_missing_on_main_sample": [
+      "backend/scripts/secret-canary-acceptance.js",
+      "backend/sql/postgres/081_revoke_public_execute_on_app_functions.sql",
+      "backend/src/known-secret-redactor.js",
+      "backend/test/admin-route-rbac-matrix.test.js",
+      "backend/test/pg-database-no-naked-pool.test.js",
+      "backend/test/section2-postgres-live-security.test.js",
+      "backend/test/vercel-deploy-oidc-scope.test.js",
+      "docs/baseline/closure/SECTION_2_3_COMBINED_REVALIDATION_2026-12-05.md",
+      "docs/baseline/closure/SECTION_2_REVALIDATION_2026-12-05.md",
+      "docs/baseline/closure/SECTION_2_STATUS_2026-12-05.md",
+      "docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md"
+    ],
+    "top_modified": [
+      ".github/workflows/digital-twin-postgres-live.yml",
+      ".github/workflows/vercel-deploy.yml",
+      "backend/scripts/postgres-signed-rls-purpose-acceptance.js",
+      "backend/src/adapters/postgres.js",
+      "backend/src/authorization-evidence.js",
+      "backend/src/egress-guard.js",
+      "backend/src/observability.js",
+      "backend/src/pg-database.js",
+      "backend/src/pg-sync-worker.js",
+      "backend/src/server.js"
+    ]
+  },
+  "feat/self-hosted-backup-schedule-alerting-20261201": {
+    "ahead": 255,
+    "behind": 235,
+    "files_changed": 52,
+    "added": 31,
+    "modified": 21,
+    "added_missing_on_main_sample": [
+      ".github/workflows/resolve-mobile-dependency-lock.yml"
+    ],
+    "top_modified": [
+      ".github/workflows/opscore-ci.yml",
+      ".github/workflows/self-hosted-installer-check.yml",
+      ".github/workflows/self-hosted-local-acceptance.yml",
+      "backend/docker-compose.self-hosted.yml",
+      "backend/docker/Dockerfile",
+      "backend/scripts/assert-compose-secret-boundary.js",
+      "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+      "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+      "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+      "docs/sbom/opscore-v0.11.62.cyclonedx.json"
+    ]
+  },
+  "feat/self-hosted-paired-offhost-backup-20261130": {
+    "ahead": 173,
+    "behind": 235,
+    "files_changed": 38,
+    "added": 17,
+    "modified": 21,
+    "added_missing_on_main_sample": [
+      ".github/workflows/resolve-mobile-dependency-lock.yml"
+    ],
+    "top_modified": [
+      ".github/workflows/opscore-ci.yml",
+      ".github/workflows/self-hosted-installer-check.yml",
+      ".github/workflows/self-hosted-local-acceptance.yml",
+      "backend/docker-compose.self-hosted.yml",
+      "backend/docker/Dockerfile",
+      "backend/scripts/assert-compose-secret-boundary.js",
+      "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+      "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+      "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+      "docs/sbom/opscore-v0.11.62.cyclonedx.json"
+    ]
+  },
+  "closure/sections-2-3-reconcile-2026-12-05": {
+    "ahead": 77,
+    "behind": 102,
+    "files_changed": 58,
+    "added": 17,
+    "modified": 41,
+    "added_missing_on_main_sample": [
+      "backend/scripts/postgres-upgrade-path-acceptance.js",
+      "backend/scripts/secret-canary-acceptance.js",
+      "backend/sql/postgres/083_transaction_only_signed_rls_context.sql",
+      "backend/src/csrf-protection.js",
+      "backend/src/known-secret-redactor.js",
+      "backend/test/admin-route-rbac-matrix.test.js",
+      "backend/test/csrf-protection.test.js",
+      "backend/test/pg-database-no-naked-pool.test.js",
+      "backend/test/section2-postgres-live-security.test.js",
+      "backend/test/section2-web-security-headers.test.js",
+      "backend/test/vercel-deploy-oidc-scope.test.js",
+      "docs/baseline/closure/SECTION_2_3_COMBINED_REVALIDATION_2026-12-05.md",
+      "docs/baseline/closure/SECTION_2_REVALIDATION_2026-12-05.md",
+      "docs/baseline/closure/SECTION_2_STATUS_2026-12-05.md",
+      "docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md"
+    ],
+    "top_modified": [
+      ".github/workflows/digital-twin-postgres-live.yml",
+      ".github/workflows/vercel-deploy.yml",
+      "backend/docker/Caddyfile",
+      "backend/scripts/postgres-signed-rls-purpose-acceptance.js",
+      "backend/scripts/seed-demo-postgres.js",
+      "backend/scripts/twin-concurrency-postgis-gate.js",
+      "backend/src/adapters/postgres.js",
+      "backend/src/authorization-evidence.js",
+      "backend/src/egress-guard.js",
+      "backend/src/observability.js"
+    ]
+  },
+  "feat/gis-signed-rls-query-contract-20261127": {
+    "ahead": 87,
+    "behind": 276,
+    "files_changed": 40,
+    "added": 24,
+    "modified": 16,
+    "added_missing_on_main_sample": [],
+    "top_modified": [
+      ".github/workflows/digital-twin-postgres-live.yml",
+      ".github/workflows/opscore-ci.yml",
+      "backend/scripts/postgres-live-rls-gate.js",
+      "backend/scripts/signed-tenant-context-postgres-gate.js",
+      "backend/src/geofencing.js",
+      "backend/src/platform-intelligence-layer.js",
+      "backend/src/server.js",
+      "backend/test/contact-center-workbench.test.js",
+      "backend/test/geomap.test.js",
+      "backend/test/postgres-commercial-acceptance-http.test.js"
+    ]
+  },
+  "integration/gis-crm-migration-sequence-20261128": {
+    "ahead": 192,
+    "behind": 276,
+    "files_changed": 48,
+    "added": 29,
+    "modified": 19,
+    "added_missing_on_main_sample": [],
+    "top_modified": [
+      ".github/workflows/apply-preview-migrations.yml",
+      ".github/workflows/digital-twin-postgres-live.yml",
+      ".github/workflows/opscore-ci.yml",
+      "backend/scripts/postgres-live-rls-gate.js",
+      "backend/scripts/signed-tenant-context-postgres-gate.js",
+      "backend/src/geofencing.js",
+      "backend/src/platform-intelligence-layer.js",
+      "backend/src/server.js",
+      "backend/test/contact-center-workbench.test.js",
+      "backend/test/geomap.test.js"
+    ]
+  },
+  "fix/security-mobile-and-release-attestation-20261201": {
+    "ahead": 39,
+    "behind": 235,
+    "files_changed": 13,
+    "added": 3,
+    "modified": 10,
+    "added_missing_on_main_sample": [
+      ".github/workflows/opscore-release-inventory-preview.yml",
+      "backend/test/mobile-audit-provenance.test.js",
+      "backend/test/release-inventory-preview-workflow.test.js"
+    ],
+    "top_modified": [
+      "backend/src/release-proof.js",
+      "backend/test/release-proof.test.js",
+      "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+      "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+      "mobile/package-lock.json",
+      "mobile/package.json",
+      "mobile/scripts/audit-gate.js",
+      "mobile/scripts/verify-mobile.js",
+      "scripts/generate-third-party-license-inventory.js",
+      "scripts/verify-sbom.js"
+    ]
+  },
+  "fix/security-tenant-pool-definer-isolation-20261201": {
+    "ahead": 116,
+    "behind": 235,
+    "files_changed": 42,
+    "added": 10,
+    "modified": 32,
+    "added_missing_on_main_sample": [
+      ".github/workflows/self-hosted-container-security.yml",
+      "backend/scripts/check-docker-runtime-versions.js",
+      "backend/test/docker-runtime-version-gate.test.js",
+      "backend/test/tenant-release-contract.test.js"
+    ],
+    "top_modified": [
+      ".github/workflows/apply-preview-migrations.yml",
+      ".github/workflows/digital-twin-postgres-live.yml",
+      ".github/workflows/opscore-ci.yml",
+      "backend/docker-compose.self-hosted.yml",
+      "backend/docker/Dockerfile",
+      "backend/docker/postgres-init/10-opscore-roles.sh",
+      "backend/scripts/apply-postgres-migrations.js",
+      "backend/scripts/assert-compose-secret-boundary.js",
+      "backend/scripts/pre-infrastructure-gate.js",
+      "backend/src/adapters/postgres.js"
+    ]
+  },
+  "fix/self-hosted-encrypted-atomic-recovery-20261130": {
+    "ahead": 71,
+    "behind": 235,
+    "files_changed": 25,
+    "added": 5,
+    "modified": 20,
+    "added_missing_on_main_sample": [
+      ".github/workflows/resolve-mobile-dependency-lock.yml"
+    ],
+    "top_modified": [
+      ".github/workflows/opscore-ci.yml",
+      ".github/workflows/self-hosted-installer-check.yml",
+      ".github/workflows/self-hosted-local-acceptance.yml",
+      "backend/docker-compose.self-hosted.yml",
+      "backend/docker/Dockerfile",
+      "backend/scripts/assert-compose-secret-boundary.js",
+      "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+      "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+      "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+      "docs/sbom/opscore-v0.11.62.cyclonedx.json"
+    ]
+  }
+}

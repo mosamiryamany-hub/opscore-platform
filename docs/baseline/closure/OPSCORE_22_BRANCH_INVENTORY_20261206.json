@@ -1,0 +1,1045 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-06T23:15:00Z",
+  "repository": "mosamiryamany-hub/opscore-platform",
+  "baseline_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+  "branch_count": 196,
+  "unique_head_count": 193,
+  "duplicate_head_groups": [
+    {
+      "sha": "de546669842a84cdccd4ba27789895b64acc6c39",
+      "names": [
+        "fix/mobile-cross-spawn-7-1-0-20261201",
+        "fix/mobile-cross-spawn-7-1-0-verify-20261201"
+      ]
+    },
+    {
+      "sha": "3076045a029d05fe4832408900a2cd7c162d84f3",
+      "names": [
+        "fix/neon-pitr-sequential-branch-capacity",
+        "fix/neon-recovery-one-slot-rebased-20261129"
+      ]
+    },
+    {
+      "sha": "a3535c10e0c22cb6edef723959f32c29392b1091",
+      "names": [
+        "integrate/commercial-closeout-2026-11-11",
+        "integrate/commercial-closeout-final-2026-11-11"
+      ]
+    }
+  ],
+  "pagination": {
+    "page_size": 100,
+    "pages": [
+      100,
+      96
+    ],
+    "source": "GitHub branches API; reconciled to BRANCH_RECONCILIATION_COMPLETE_2026-12-06.json"
+  },
+  "branches": [
+    {
+      "name": "audit/opscore-22-baseline-reconciliation-20261206",
+      "head_sha": "8fea7cbc794776151f04d378c16f882a27dcdec7",
+      "protected": false
+    },
+    {
+      "name": "audit/revalidate-242-current-main-20261204",
+      "head_sha": "9117b394dcfb7042ab33545b6c22457d4fb7cc33",
+      "protected": false
+    },
+    {
+      "name": "audit/section-6-gis-revalidation-2026-12-05",
+      "head_sha": "429ff02f70298a51293169e19d3d07eebb7ca6da",
+      "protected": false
+    },
+    {
+      "name": "audit/unified-242-revalidation-fb8c8e0-2026-12-05",
+      "head_sha": "5950a01035015f19b3acd395daec204cdeb7fe16",
+      "protected": false
+    },
+    {
+      "name": "bre/closure-20261202",
+      "head_sha": "610f9d592818b9b7ed49d725eee5e2ea0bf6676a",
+      "protected": false
+    },
+    {
+      "name": "chore/disaster-recovery-acceptance-20261201",
+      "head_sha": "c001c0822c0f52a7a39e6172e64183fc72f19979",
+      "protected": false
+    },
+    {
+      "name": "chore/internal-cleanup-gaps",
+      "head_sha": "db6afc53b4caaa499629e432c94602b0b0ce394c",
+      "protected": false
+    },
+    {
+      "name": "chore/ledger-rebind-1591ea88",
+      "head_sha": "ce548e6fd864dc1103136794ac5625d8b39a2857",
+      "protected": false
+    },
+    {
+      "name": "chore/map-csp-contract-main-20261114",
+      "head_sha": "f3b848d1c2bcea329195f858aeef8f5c5c5d4b76",
+      "protected": false
+    },
+    {
+      "name": "chore/map-csp-contract-main-followup-20261114",
+      "head_sha": "9188379f71cf31463d2cbd1a6d6704833c1dfbee",
+      "protected": false
+    },
+    {
+      "name": "chore/mobile-expo-patch-updates-20261203",
+      "head_sha": "0cdab9cdf9daf33296490f83937e224ecc8261ca",
+      "protected": false
+    },
+    {
+      "name": "chore/ws01-close-7-8-10-20261202",
+      "head_sha": "13c45a6cc894bb6391274af31cb59f5d265e7a2d",
+      "protected": false
+    },
+    {
+      "name": "ci/enable-webhook-idempotency-postgres-acceptance-20261128",
+      "head_sha": "aa681ef624d3d4f121f0b2d2aa47bfddc17e17a3",
+      "protected": false
+    },
+    {
+      "name": "ci/team2-paired-b2-live-acceptance-20261206",
+      "head_sha": "52ce4f346eb85504d2c0e92356e3fbeca4dcdd14",
+      "protected": false
+    },
+    {
+      "name": "ci/team2-paired-b2-live-acceptance-final-20261206",
+      "head_sha": "16a9b8314a4087155fb215ae4404b11aaf05f43f",
+      "protected": false
+    },
+    {
+      "name": "ci/team2-paired-b2-live-acceptance-rebased-20261206",
+      "head_sha": "6322c5134e4a332e55ddcce1b1e8f8b065516e7b",
+      "protected": false
+    },
+    {
+      "name": "close/s3-s5-postgres-docker-acceptance-20261204",
+      "head_sha": "407647e633ad75bf9a6210c9ec70fe47b4ab66a2",
+      "protected": false
+    },
+    {
+      "name": "closeout/acceptance-http-startup-bounded",
+      "head_sha": "ada1f59edac5e61fdf64a26a1325f11190593647",
+      "protected": false
+    },
+    {
+      "name": "closeout/reconcile-production-run-45116314003-20261123",
+      "head_sha": "645f2d5ab1ef04d85654de2268d9c819aeb291b9",
+      "protected": false
+    },
+    {
+      "name": "closeout/section2-evidence-tests-20261206",
+      "head_sha": "14b6c114b424c39038d86254aac0177d8b34aba7",
+      "protected": false
+    },
+    {
+      "name": "closure/sections-2-3-reconcile-2026-12-05",
+      "head_sha": "cff0f070a99b8069bf95fbf4e82d060d7805a6b3",
+      "protected": false
+    },
+    {
+      "name": "dependabot/github_actions/actions/checkout-7",
+      "head_sha": "749f2d16db1f8152939bbf8e08da89fc73c0183e",
+      "protected": false
+    },
+    {
+      "name": "dependabot/github_actions/sigstore/cosign-installer-4.1.4",
+      "head_sha": "1106637c89265089eb7739dd0e3515fc91209562",
+      "protected": false
+    },
+    {
+      "name": "dependabot/npm_and_yarn/mobile/expo-location-58.0.23",
+      "head_sha": "967b2d6e3a12499745de58ff51dd8dc0e649fccd",
+      "protected": false
+    },
+    {
+      "name": "dependabot/npm_and_yarn/mobile/expo-network-58.0.6",
+      "head_sha": "966547385c8a2089d33746f6c61692b5bad4ce91",
+      "protected": false
+    },
+    {
+      "name": "docs/branch-cleanup-statement-20261206",
+      "head_sha": "8e8fb29382f942b547830e05b852be8a1bbb92cf",
+      "protected": false
+    },
+    {
+      "name": "docs/closeout-baseline-20261206",
+      "head_sha": "2c667a8ff41f08a3b8e6caff69756c9307b79b25",
+      "protected": false
+    },
+    {
+      "name": "docs/commercial-closure-live-revalidation-20261116",
+      "head_sha": "8a7fa5314ac3de4bc7078c70d344ae3c95dcb21c",
+      "protected": false
+    },
+    {
+      "name": "docs/commercial-hold-truth-reconciliation",
+      "head_sha": "9a820e8fad53c837aaf75834e4fca06b4237beb9",
+      "protected": false
+    },
+    {
+      "name": "docs/commercial-runtime-hold-buyer-2026-11-12",
+      "head_sha": "0924441bda174707a3dc1b1b924522995ba79b4e",
+      "protected": false
+    },
+    {
+      "name": "docs/current-commercial-evidence-refresh-20261130",
+      "head_sha": "fe5a076a4bc915c3746b6cc47406f5b287a0702a",
+      "protected": false
+    },
+    {
+      "name": "docs/customer-trust-pack-v0.11.62.18-2026-11-18",
+      "head_sha": "30e27140cb86ddde4da09a7426a8d9c19e9ce220",
+      "protected": false
+    },
+    {
+      "name": "docs/full-site-closeout-live-evidence-2026-11-23",
+      "head_sha": "44be1cb3091eb0e0dc06a58ee8a27520f2cf24e8",
+      "protected": false
+    },
+    {
+      "name": "docs/ledger-close-item-52-backup-empty-boundary-20261130",
+      "head_sha": "ef073b27a68f30ee0aaa5819abd532eaad2fb889",
+      "protected": false
+    },
+    {
+      "name": "docs/reconcile-242-closure-20261202",
+      "head_sha": "0f6f38330728cb3a0e6b4583a68dd6cf1e89cbe8",
+      "protected": false
+    },
+    {
+      "name": "docs/reconcile-sections-4-5-ledger-2026-12-05",
+      "head_sha": "5802ef8da03d697453dbb322f4afc93832d5a88f",
+      "protected": false
+    },
+    {
+      "name": "docs/section1-ledger-refresh-20261204",
+      "head_sha": "05aa8b5f0d73608c0a0b681340ee45e59ed2263c",
+      "protected": false
+    },
+    {
+      "name": "docs/section1-ledger-refresh-main-560d-20261204",
+      "head_sha": "1f86317c3691a7e6d3aaf1bbd4a776075fb2ba67",
+      "protected": false
+    },
+    {
+      "name": "docs/section1-ledger-refresh-main-594d-20261204",
+      "head_sha": "784b75b3f4cbac22fefb242df39cee6ff0be97fd",
+      "protected": false
+    },
+    {
+      "name": "docs/section1-ledger-refresh-main-ad258-20261204",
+      "head_sha": "ebdd600d554fa60dfee51ce65861c27226e754d0",
+      "protected": false
+    },
+    {
+      "name": "docs/section1-postmerge-open-pr-reconciliation-20261205",
+      "head_sha": "d1b47703de4600bc70e01e7c03e70ceca720b604",
+      "protected": false
+    },
+    {
+      "name": "docs/team2-neon-preview-evidence-refresh-20261206-v2",
+      "head_sha": "d2e04e97d94cd353412f73c24bffb23b60e99edd",
+      "protected": false
+    },
+    {
+      "name": "docs/unified-242-rebind-0257d685-20261205",
+      "head_sha": "71a6e79d15ac0904f0d3c3b184005c4cb9235063",
+      "protected": false
+    },
+    {
+      "name": "docs/unified-242-rebind-bc57deb-20261205",
+      "head_sha": "27e10d887ea20d074cc8f3ddb2b936c34940fcad",
+      "protected": false
+    },
+    {
+      "name": "docs/ws00-finalized-refresh-20261201",
+      "head_sha": "1425cedb2c92bad1debdd287d17329442b6805e7",
+      "protected": false
+    },
+    {
+      "name": "docs/ws00-refresh-current-main-20261201",
+      "head_sha": "70ceb7468c7793f346e64380d6ea36c9ef360093",
+      "protected": false
+    },
+    {
+      "name": "docs/ws00-section1-closeout-20261201",
+      "head_sha": "6bd84758655b75821c9a03ecee1574b3b4c98a9d",
+      "protected": false
+    },
+    {
+      "name": "feat/android-commercial-candidate-mainline-20261203",
+      "head_sha": "9063a7b599654756d8056902504ffb948ddefad8",
+      "protected": false
+    },
+    {
+      "name": "feat/b2-curl-unzip-20261206",
+      "head_sha": "c7720d38fad3c5b39caaf9ec868a4e6aee625fc3",
+      "protected": false
+    },
+    {
+      "name": "feat/b2-docker-pgclient-20261206",
+      "head_sha": "315703c72c6d8c27333c90e13427a3136c633cbe",
+      "protected": false
+    },
+    {
+      "name": "feat/b2-install-unzip-curl-20261206",
+      "head_sha": "04b78e3bded91a5a901e88715cb18bf7daf41c5e",
+      "protected": false
+    },
+    {
+      "name": "feat/b2-rclone-homedir-20261206",
+      "head_sha": "054eb7e7240d4c8ebdfe8651a02f36c504629f27",
+      "protected": false
+    },
+    {
+      "name": "feat/buyer-branding-live-web-surface-20261204",
+      "head_sha": "3db861944927d47935ff2c7a056bbbbb459e3133",
+      "protected": false
+    },
+    {
+      "name": "feat/close-partials-b2-preview-20261206",
+      "head_sha": "1cec2efb0b79113fa4e0c08f182c8d175d67860b",
+      "protected": false
+    },
+    {
+      "name": "feat/contact-center-command-surface-only-20261203",
+      "head_sha": "6bda3819ffc253b8d8f5a6d4fbd761fbc635f62f",
+      "protected": false
+    },
+    {
+      "name": "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
+      "head_sha": "9ea392b3eff757d73851dccf0f6e8f83cf8cd3f3",
+      "protected": false
+    },
+    {
+      "name": "feat/digital-twin-gis-command-suite-20261127",
+      "head_sha": "fbc7a4cc9fedf8fb94406a1222ffbb334436781f",
+      "protected": false
+    },
+    {
+      "name": "feat/dispatcher-map-postgis-rendering-20261127",
+      "head_sha": "45aca9e68193ee33047b574d2a8fd1fde3ea69d5",
+      "protected": false
+    },
+    {
+      "name": "feat/fix-b2-pgclient-sudo-noble-20261206",
+      "head_sha": "9b663967ffd64395a753bf32e9d6c0a25f12b3a6",
+      "protected": false
+    },
+    {
+      "name": "feat/gis-signed-rls-query-contract-20261127",
+      "head_sha": "fef5d72cbd33242f5b75daf8f4c819613a9e9de6",
+      "protected": false
+    },
+    {
+      "name": "feat/migration-chain-self-sufficiency-20261206",
+      "head_sha": "8d0b143af71ed6bca65cca32bdbb7bca8dbe8846",
+      "protected": false
+    },
+    {
+      "name": "feat/mobile-biometric-qr-command-ux-20261204",
+      "head_sha": "c15c1b6839d5767ce3d680ccdbd2a46b3ac1c497",
+      "protected": false
+    },
+    {
+      "name": "feat/mobile-deep-signup",
+      "head_sha": "216690c9c1a55ca966c21930213d7d5a66e426f8",
+      "protected": false
+    },
+    {
+      "name": "feat/mobile-gps-live-trail-20261203",
+      "head_sha": "f0eede566f577574036f24e0400316f1a137c9e6",
+      "protected": false
+    },
+    {
+      "name": "feat/mobile-invitation-signup",
+      "head_sha": "83513aceec0f1b9397cb8f430699fc97f4e474c3",
+      "protected": false
+    },
+    {
+      "name": "feat/offhost-s3-object-lock-recovery-20261130",
+      "head_sha": "b3f03082de57b04eb242e29ab5b0ad05208dfa7a",
+      "protected": false
+    },
+    {
+      "name": "feat/ops-control-rooms-agent-workspace-v1-2026-11-27",
+      "head_sha": "dd48545a4aa64e65ba757e7bbb9d50da6309c579",
+      "protected": false
+    },
+    {
+      "name": "feat/postgis-tenant-spatial-schema-20261127",
+      "head_sha": "9c7aa399f7e24f20298ab4a5b3fe638af9928f17",
+      "protected": false
+    },
+    {
+      "name": "feat/protected-workflow-environments-20261204",
+      "head_sha": "534ffffa37414ae92fe76b64b32fdbbc4ba8325c",
+      "protected": false
+    },
+    {
+      "name": "feat/pwa-shell-installation-20261127",
+      "head_sha": "32b2ac1b657816754a173168d5e3dfd1034f21cb",
+      "protected": false
+    },
+    {
+      "name": "feat/release-proof-cosign-verification-20261204",
+      "head_sha": "253fd1cf82bf3c0ab212e39576bbc95a9ebe473f",
+      "protected": false
+    },
+    {
+      "name": "feat/s10-buyer-branding-public-read-model-20261204",
+      "head_sha": "6fe0b2907eecba13f3d2553255cad2719383bccf",
+      "protected": false
+    },
+    {
+      "name": "feat/scheduled-encrypted-postgres-b2-backup-20261203",
+      "head_sha": "01ddb3ba0e465d426a35a71f642bd43f5d2141c2",
+      "protected": false
+    },
+    {
+      "name": "feat/section4-backup-dr-closure-20261205",
+      "head_sha": "00e0424de73a88ef20763a7b10fbdb0e8d5aa5a3",
+      "protected": false
+    },
+    {
+      "name": "feat/section5-self-hosted-closure-20261205",
+      "head_sha": "a74833b98c7a97148e2b72c379912899f1b3a9f4",
+      "protected": false
+    },
+    {
+      "name": "feat/section7-8-closure-20261205",
+      "head_sha": "2e7f2760ebb04911eb29cec09ead14174069bb49",
+      "protected": false
+    },
+    {
+      "name": "feat/section8-operational-closure-20261205",
+      "head_sha": "b4c2577cc0a7594b0b1d8e9b95d0ba8c4000447f",
+      "protected": false
+    },
+    {
+      "name": "feat/self-hosted-backup-schedule-alerting-20261201",
+      "head_sha": "3b90021d9750b8b89402284ed0af030beb06f459",
+      "protected": false
+    },
+    {
+      "name": "feat/self-hosted-open-source-stack-20261127",
+      "head_sha": "4da2e148523a99a489773ef618024dc9aaac0f8a",
+      "protected": false
+    },
+    {
+      "name": "feat/self-hosted-paired-offhost-backup-20261130",
+      "head_sha": "f679293a252718764e86c3d479b6df3c4d23df4c",
+      "protected": false
+    },
+    {
+      "name": "feat/team5-evidence-refresh-ledger-20261206",
+      "head_sha": "b68ef38e3be9ae3a492aece814b67f548288a114",
+      "protected": false
+    },
+    {
+      "name": "feat/team5-live-evidence-hardening-20261205",
+      "head_sha": "c13f106c03d3a13c99ac70244b6ac9099be10e39",
+      "protected": false
+    },
+    {
+      "name": "feat/turnkey-buyer-delivery-20261127",
+      "head_sha": "a894e87e9dce101c258415d4ae7d185f9fe63650",
+      "protected": false
+    },
+    {
+      "name": "feat/webhook-dlq-admin-20261128",
+      "head_sha": "8659cceb80c3b673284b3b23fc41e30f79477d98",
+      "protected": false
+    },
+    {
+      "name": "fix/734-transaction-only-rls-084",
+      "head_sha": "15314d6124f332725c9314a55205b52482bf6c52",
+      "protected": false
+    },
+    {
+      "name": "fix/a11y-browser-audit-violations-2026-11-30",
+      "head_sha": "50fa767cf0588c19db7728ba162c2a4a9635cc7b",
+      "protected": false
+    },
+    {
+      "name": "fix/acceptance-http-startup-bounded-2026-12-06",
+      "head_sha": "e4620c7be736531e41261eecacb540aef997ac15",
+      "protected": false
+    },
+    {
+      "name": "fix/acceptance-neon-branch-binding-20261204",
+      "head_sha": "ba3e1cff99965cc1997fcff64cc6a90906726634",
+      "protected": false
+    },
+    {
+      "name": "fix/android-commercial-release-candidate-20261201",
+      "head_sha": "dd6c0da4ed9647b1669099715290d7a8eb8152dd",
+      "protected": false
+    },
+    {
+      "name": "fix/android-preview-bundled-js-20261202",
+      "head_sha": "6504ff0857b6712ff9473ced157a8f7b24f0e92c",
+      "protected": false
+    },
+    {
+      "name": "fix/android-release-preflight-server-origin-wiring-20261204",
+      "head_sha": "45ab769245706e6d268bbaefe1fc3c7d4bf02908",
+      "protected": false
+    },
+    {
+      "name": "fix/b2-restore-failure-diagnostics-20261203",
+      "head_sha": "66a0da3c1f660e07eb04b410f06bf6c82c6aa3f8",
+      "protected": false
+    },
+    {
+      "name": "fix/backup-pg-dump-and-permission-acceptance-20261202",
+      "head_sha": "3e9096ee3c37cff92f75f27e41866eba4124f5a6",
+      "protected": false
+    },
+    {
+      "name": "fix/backup-pg18-client-path",
+      "head_sha": "01fd21e60eedb7da38782394da4bf4e5f1ad4aa1",
+      "protected": false
+    },
+    {
+      "name": "fix/backup-restore-drill-ephemeral-postgres-tls-20261203",
+      "head_sha": "0ac150dd7e6a2cdf8431e4f26e9c42cc2855b434",
+      "protected": false
+    },
+    {
+      "name": "fix/backup-workflow-runner-temp",
+      "head_sha": "beaabb82ed5b5d517908305473bb0300274f3611",
+      "protected": false
+    },
+    {
+      "name": "fix/bootstrap-runtime-role-separation-2026-11-11",
+      "head_sha": "0f8f4fcd02eb7838f7189ee004e465befa064276",
+      "protected": false
+    },
+    {
+      "name": "fix/candidate-evidence-storage-and-env-restore-2026-11-19",
+      "head_sha": "8db75f0951fd276bcf7448412aacf3cc9df118f1",
+      "protected": false
+    },
+    {
+      "name": "fix/canonical-schema-integrity",
+      "head_sha": "f996fe69b0707107d969df864779cffbca282996",
+      "protected": false
+    },
+    {
+      "name": "fix/ci-neon-demo-explicit-approval",
+      "head_sha": "51d6350ea0a2043c8d32ca63a4255be011610f66",
+      "protected": false
+    },
+    {
+      "name": "fix/ci-postgis-main-gate-2026-11-28",
+      "head_sha": "50cee507c08f4e44c4cbb3f12c687138bd8b0395",
+      "protected": false
+    },
+    {
+      "name": "fix/closure-forward-repair-sbom",
+      "head_sha": "53759e2f30527e57f92363fda33e3b70a67c43f5",
+      "protected": false
+    },
+    {
+      "name": "fix/demo-neon-workflow-explicit-mutation-20261203",
+      "head_sha": "63a055a05be39ab780f6b4d16a23cef8f17d307d",
+      "protected": false
+    },
+    {
+      "name": "fix/dispatcher-map-init-order-20261127",
+      "head_sha": "075bcf5405ac4a6c9775520ec7c17779c56a84a7",
+      "protected": false
+    },
+    {
+      "name": "fix/evidence-owner-url-env",
+      "head_sha": "9489722485abc55128f69cd3ada05e9a380e5b62",
+      "protected": false
+    },
+    {
+      "name": "fix/execute-live-postgres-tenant-security-tests-20261203",
+      "head_sha": "0abd9e9bb454e7cf492114cb28e21fc217302537",
+      "protected": false
+    },
+    {
+      "name": "fix/explicit-telephony-buyer-residual-2026-11-26",
+      "head_sha": "06777a927b24bcc50e6d1460f3eaa98fbc0d2b28",
+      "protected": false
+    },
+    {
+      "name": "fix/i18n-100-no-legacy-pricing-2026-11-29",
+      "head_sha": "93fe07001071c91cc42a49a1d2a9cbcf0ac2bc00",
+      "protected": false
+    },
+    {
+      "name": "fix/i18n-100-remove-obsolete-pricing-2026-11-29",
+      "head_sha": "b59c91211dd7b447fc6d32aaa349ccdfc7c3a32f",
+      "protected": false
+    },
+    {
+      "name": "fix/isolated-neon-primary-080-acceptance-20261204",
+      "head_sha": "00095a6492d3881f60434ab6a5aa2918f2b8938b",
+      "protected": false
+    },
+    {
+      "name": "fix/live-buyer-release-evidence-2026-11-20",
+      "head_sha": "6dcdf6a3b3b77e318c46baedeb5f5cd160d19964",
+      "protected": false
+    },
+    {
+      "name": "fix/migration-071-078-forward-repair-20261203",
+      "head_sha": "ad6287a64aca143393b661d1b89f8fbda22bdf8f",
+      "protected": false
+    },
+    {
+      "name": "fix/migration-target-identity-and-transa",
+      "head_sha": "8323d08cf9416df80c552f70c8a09b00db2543c9",
+      "protected": false
+    },
+    {
+      "name": "fix/migration-target-identity-and-transaction-hardening",
+      "head_sha": "90c63b805bd507291c8716e1fbed578b79544d4a",
+      "protected": false
+    },
+    {
+      "name": "fix/mobile-cross-spawn-7-1-0-20261201",
+      "head_sha": "de546669842a84cdccd4ba27789895b64acc6c39",
+      "protected": false
+    },
+    {
+      "name": "fix/mobile-cross-spawn-7-1-0-verify-20261201",
+      "head_sha": "de546669842a84cdccd4ba27789895b64acc6c39",
+      "protected": false
+    },
+    {
+      "name": "fix/mobile-cross-spawn-ghsa-20261201",
+      "head_sha": "9ba20cb3e8e2b9678806eb952588800227b3f92c",
+      "protected": false
+    },
+    {
+      "name": "fix/mobile-picomatch-high",
+      "head_sha": "7c7646b4aaeb32eb72644c75374ae69f815f1a44",
+      "protected": false
+    },
+    {
+      "name": "fix/mobile-sdk58-refresh-20261117",
+      "head_sha": "1f6926233adae1bbfd853fcb4b942fdd3bb49a35",
+      "protected": false
+    },
+    {
+      "name": "fix/mobile-sync-auth-expiry-20261129",
+      "head_sha": "f089a18228204d92def62e388f38ee96c02c8d1b",
+      "protected": false
+    },
+    {
+      "name": "fix/neon-migration-target-identity-guard-20261115",
+      "head_sha": "ffc5ad3f099871ba81bd2225c9cbb1354945aea0",
+      "protected": false
+    },
+    {
+      "name": "fix/neon-pitr-sequential-branch-capacity",
+      "head_sha": "3076045a029d05fe4832408900a2cd7c162d84f3",
+      "protected": false
+    },
+    {
+      "name": "fix/neon-recovery-one-slot-rebased-20261129",
+      "head_sha": "3076045a029d05fe4832408900a2cd7c162d84f3",
+      "protected": false
+    },
+    {
+      "name": "fix/postgres-autopilot-schema-20261113",
+      "head_sha": "4dcd3d172598d605a1c89756ade8895b1dabe631",
+      "protected": false
+    },
+    {
+      "name": "fix/production-database-url-fail-closed-20261113",
+      "head_sha": "96171518b4965e58f5d7c683d8f153befb0f1fc7",
+      "protected": false
+    },
+    {
+      "name": "fix/production-hmac-secret-visibility",
+      "head_sha": "93b5dd42085c640205da999bd733bc65fdb5eea5",
+      "protected": false
+    },
+    {
+      "name": "fix/production-hmac-secret-visibility-main-20261130",
+      "head_sha": "e6572321d10070c3224c43c55aabb629e1e119c8",
+      "protected": false
+    },
+    {
+      "name": "fix/production-hold-staged-gate-20261115",
+      "head_sha": "32f2e358959129ddeb1fefd0876bacc71d4d116e",
+      "protected": false
+    },
+    {
+      "name": "fix/production-release-gates-and-migration-verification-20261116",
+      "head_sha": "67ce5083b2bc2faee8580f3d0860cdfeca40b964",
+      "protected": false
+    },
+    {
+      "name": "fix/production-work-order-isolation-probe-guardrails-20261203",
+      "head_sha": "d6a59cf64dbc76c9e61cfed4ff984fdec861f863",
+      "protected": false
+    },
+    {
+      "name": "fix/read-only-migration-ledger-attestation-2026-11-12",
+      "head_sha": "f6fd8be439cd1ad868730bd88b79ad4f8c15cab8",
+      "protected": false
+    },
+    {
+      "name": "fix/release-attestation-explicit-fail-closed-20261130",
+      "head_sha": "e570865bc74b72e985462255ffcbc2850296e2e0",
+      "protected": false
+    },
+    {
+      "name": "fix/release-attestation-github-secret",
+      "head_sha": "979570084098c66e7e280036a67011e63fde7f63",
+      "protected": false
+    },
+    {
+      "name": "fix/release-attestation-hmac-vs-sigstore-20261201",
+      "head_sha": "901f744a92aca0641235ea46595b49fe2e7db3e2",
+      "protected": false
+    },
+    {
+      "name": "fix/release-attestation-proof-fields-20261203",
+      "head_sha": "4408d5a6b7abe5c1aaf58e6c7211eec38d5d04c1",
+      "protected": false
+    },
+    {
+      "name": "fix/release-evidence-redaction-before-provenance-2026-11-18",
+      "head_sha": "f54e778809d2e8507ff0c38752c408fa5dccb3db",
+      "protected": false
+    },
+    {
+      "name": "fix/release-gate-deadlock-and-cleanup-20261113",
+      "head_sha": "f014841347ae503c31203356828af659bd832960",
+      "protected": false
+    },
+    {
+      "name": "fix/restore-proof-and-deploy-gate",
+      "head_sha": "18a6d4260b78c1eaa6ffe6227f9ec2c1822a15a1",
+      "protected": false
+    },
+    {
+      "name": "fix/ruleset-dead-gate",
+      "head_sha": "221bec1fd4af2fa514d302b450012a0eb2889541",
+      "protected": false
+    },
+    {
+      "name": "fix/runtime-postgres-tls-proof-2026-11-21",
+      "head_sha": "e6c9bfd7aebe79954bbe78dd58e6c40ff7917d2e",
+      "protected": false
+    },
+    {
+      "name": "fix/s10-buyer-branding-current-main-20261204",
+      "head_sha": "502f6027423bc19f1ec61652034ee7cc3f19695b",
+      "protected": false
+    },
+    {
+      "name": "fix/s10-buyer-branding-main-ad258-20261204",
+      "head_sha": "2009bcc01f5177d2e29f3f49aab260c64d2339a6",
+      "protected": false
+    },
+    {
+      "name": "fix/s3-s5-acceptance-current-main-20261204",
+      "head_sha": "6b6c50800eae9cd38032a85cc0cb62c4bb4e4acb",
+      "protected": false
+    },
+    {
+      "name": "fix/s3-s5-acceptance-main-560d-20261204",
+      "head_sha": "6b81b6729d774ef851a0137dd16eb8c690def08c",
+      "protected": false
+    },
+    {
+      "name": "fix/s7-mobile-version-lockfile-drift-20261204",
+      "head_sha": "bce0a87b7b50deec995e36c57057482f3a56e8a8",
+      "protected": false
+    },
+    {
+      "name": "fix/s7-mobile-version-lockfile-drift-current-main-20261204",
+      "head_sha": "6dbbada2bb00b6dbc1bea4d5b6c889bb8b28d49c",
+      "protected": false
+    },
+    {
+      "name": "fix/sbom-inventory-squash-stable-compare-20261204",
+      "head_sha": "0c29776b63dd6300115ebc8607dca75d6072cdc9",
+      "protected": false
+    },
+    {
+      "name": "fix/sbom-inventory-stable-source-anchor",
+      "head_sha": "fad0d9b384f2151147d3d91ab94ea97cf5ba7435",
+      "protected": false
+    },
+    {
+      "name": "fix/sbom-license-inventory-current-20261129",
+      "head_sha": "b5d6ea8d96aba063156aa56ea6ef674af9f14646",
+      "protected": false
+    },
+    {
+      "name": "fix/sbom-reproducible-inventory-gate-20261204",
+      "head_sha": "7aa27ccb555826d23a6fc6894c1393e0846f5335",
+      "protected": false
+    },
+    {
+      "name": "fix/sbom-squash-stable-gate-current-main-20261204",
+      "head_sha": "d94903e18bb55051e011ad28f3532f4c9cfb3473",
+      "protected": false
+    },
+    {
+      "name": "fix/section8-item138-attachment-legal-holds-rls-20261205",
+      "head_sha": "d5270507489419ba122e951353662e4f3ba521e0",
+      "protected": false
+    },
+    {
+      "name": "fix/security-mobile-and-release-attestation-20261201",
+      "head_sha": "e6d3bb6d0f69929d6645737e4f2092dcbc084544",
+      "protected": false
+    },
+    {
+      "name": "fix/security-redteam-tenant-ssrf-20261201",
+      "head_sha": "0f4477198344cda7a00c6b7c51f0aec1ea3cdafa",
+      "protected": false
+    },
+    {
+      "name": "fix/security-tenant-pool-definer-isolation-20261201",
+      "head_sha": "920625925e4a9384ca818fbc286e3d9a1b557c13",
+      "protected": false
+    },
+    {
+      "name": "fix/self-hosted-encrypted-atomic-recovery-20261130",
+      "head_sha": "859df57613795ef40f53697549f355ac4cfb7be6",
+      "protected": false
+    },
+    {
+      "name": "fix/session-isolation-patch-probe-20261204",
+      "head_sha": "7f0b7cb29dca730fcea84ccdc1180335e5253dfd",
+      "protected": false
+    },
+    {
+      "name": "fix/session-isolation-principal-binding",
+      "head_sha": "08b17758a30021254eadd9cf417770963378cb82",
+      "protected": false
+    },
+    {
+      "name": "fix/session-isolation-safeHttpErrorCode-20261204",
+      "head_sha": "3f4f1d871765ace0e7e1fbee92431b9ed6233da9",
+      "protected": false
+    },
+    {
+      "name": "fix/signed-context-verifier-search-path-20261115",
+      "head_sha": "561cbe9be4d2e739df634bf68e9b2931ddae0097",
+      "protected": false
+    },
+    {
+      "name": "fix/signed-session-autobind-preview-2026",
+      "head_sha": "c21a141e257d12c740c5735806c22619add7bd85",
+      "protected": false
+    },
+    {
+      "name": "fix/signed-tenant-503-diagnostics-20261203",
+      "head_sha": "aee7f22d95611fbad740596aebafd142f2781f2e",
+      "protected": false
+    },
+    {
+      "name": "fix/team5-post-715-evidence-integrity",
+      "head_sha": "9e2e5c0ba4d24d78a1df14b10c61b2ad5c1d0e23",
+      "protected": false
+    },
+    {
+      "name": "fix/turnkey-schema-owner-reconcile-2026-11-28",
+      "head_sha": "494f51b780e6be99e3df6f2ab4e0c61c6b392e83",
+      "protected": false
+    },
+    {
+      "name": "fix/ui-accessibility-current-main-20261203",
+      "head_sha": "e2cfbb7c34e4419259b749b00a089b2fca7b76be",
+      "protected": false
+    },
+    {
+      "name": "fix/ui-accessibility-main-2026-11-28",
+      "head_sha": "2dfcb88ec9b3d8e09867e149deafaa288eb1703e",
+      "protected": false
+    },
+    {
+      "name": "fix/webhook-dlq-transactional-replay-20261128",
+      "head_sha": "e385ace087e8b4be7efddfce9189cd3a4e0bd17b",
+      "protected": false
+    },
+    {
+      "name": "fix/webhook-idempotency-header-20261128",
+      "head_sha": "9461bd7e793e029587b1d51057d01657188b8ff1",
+      "protected": false
+    },
+    {
+      "name": "fix/webhook-ssrf-pinning-redirect-closure-20261203",
+      "head_sha": "0df4b39c6acdba2eae473eda2b71500a9374b642",
+      "protected": false
+    },
+    {
+      "name": "fix/work-order-isolation-b2-restore-20261203",
+      "head_sha": "5c75b6cbc77252187451579e88a31e55818070d0",
+      "protected": false
+    },
+    {
+      "name": "hardening/integrated-commercial-gates-20261116",
+      "head_sha": "b52f82d29a2c8d057e24a32e75b4aad5fad9cb63",
+      "protected": false
+    },
+    {
+      "name": "integrate/commercial-closeout-2026-11-11",
+      "head_sha": "a3535c10e0c22cb6edef723959f32c29392b1091",
+      "protected": false
+    },
+    {
+      "name": "integrate/commercial-closeout-final-2026-11-11",
+      "head_sha": "a3535c10e0c22cb6edef723959f32c29392b1091",
+      "protected": false
+    },
+    {
+      "name": "integration/contact-center-crm-migration-076-20261128",
+      "head_sha": "0de5f2534aa58088082a475ca0efd046cceefdc0",
+      "protected": false
+    },
+    {
+      "name": "integration/gis-crm-migration-sequence-20261128",
+      "head_sha": "1a0d4b6d1efb0db9d442344f84dd0729720744df",
+      "protected": false
+    },
+    {
+      "name": "integration/section2-evidence-port-20261206",
+      "head_sha": "90879eeb6df38a3cba8eb44c50466c548e9a8fa1",
+      "protected": false
+    },
+    {
+      "name": "maintenance/mobile-sdk58-security-remediation-2026-11-11",
+      "head_sha": "0419747da9e7ce92a3f472facc933a9628626f93",
+      "protected": false
+    },
+    {
+      "name": "manus/fix-secure-release-tag-signature",
+      "head_sha": "524ae274fe36f4692b3bb74b11367963e1ed68e1",
+      "protected": false
+    },
+    {
+      "name": "ops/ledger-rebind-351f64ae-20261206",
+      "head_sha": "f38b1df47ec95ec96157667983b6c0fdd5a5a88a",
+      "protected": false
+    },
+    {
+      "name": "opscore/stage7-stage8-20261202",
+      "head_sha": "97bcae33dd248e492d0d948b5a4e3cef6703af1e",
+      "protected": false
+    },
+    {
+      "name": "rebind/ledger-1e39edc0-20261206",
+      "head_sha": "aa76c399c7452b13f04e2dd7c0a73ca63201baff",
+      "protected": false
+    },
+    {
+      "name": "release/secure-builder-provenance-8011bc55",
+      "head_sha": "67b47f162ea4d1a03937171edf4afa73df90a594",
+      "protected": false
+    },
+    {
+      "name": "release/v0.11.62.18-commercial-source-package",
+      "head_sha": "a7b972177ecceaf6336444997aa7452504f430c7",
+      "protected": false
+    },
+    {
+      "name": "section3-closure",
+      "head_sha": "e02afec7993778e407016507228af2060c48bbe1",
+      "protected": false
+    },
+    {
+      "name": "section3-remaining-proofs",
+      "head_sha": "2c691db4e1ed9f1ffbaaab72eeb45348ea733b18",
+      "protected": false
+    },
+    {
+      "name": "security/fix-cross-spawn-ghsa-20261201",
+      "head_sha": "485f7fa7cf569d41acdfe4307531c485226ac511",
+      "protected": false
+    },
+    {
+      "name": "security/section-2-closure-2026-12-05",
+      "head_sha": "5b01a1d8855d3f3acb708ce00f95d797405d3f7c",
+      "protected": false
+    },
+    {
+      "name": "security/section-2-evidence-20261206",
+      "head_sha": "a479ed2167e508ad7b1aba10ed2cee8eeb952ad2",
+      "protected": false
+    },
+    {
+      "name": "security/strict-github-oidc-host-allowlist-2026-11-13",
+      "head_sha": "5f769eb2a0966fb9e9faf9fcff5def84d594b52f",
+      "protected": false
+    },
+    {
+      "name": "security/team1-central-review-20261205",
+      "head_sha": "cffe8135fcc49877fbd8ab2a7e220bc91619dc65",
+      "protected": false
+    },
+    {
+      "name": "security/team1-transaction-only",
+      "head_sha": "ec6debae0307fdd8337f7426db2f37546c8132a9",
+      "protected": false
+    },
+    {
+      "name": "test/dispatcher-map-postgres-browser-e2e-20261127",
+      "head_sha": "d7b855cd64f82e3257321ecfc4cd6263df6526a1",
+      "protected": false
+    },
+    {
+      "name": "test/signed-tenant-context-67-operational-http-gate-20261116",
+      "head_sha": "690ba4aa686e8b9df307a5aedf9ea519351f5561",
+      "protected": false
+    },
+    {
+      "name": "test/twin-browser-rtl-responsive-20261127",
+      "head_sha": "5bd74937f2bc61fc8080960d1a05053fc732d17c",
+      "protected": false
+    },
+    {
+      "name": "verify/live-postgres-acceptance-ci-2026-11-27",
+      "head_sha": "df6fed1070001fcaa43c165b8ee509464589758b",
+      "protected": false
+    },
+    {
+      "name": "work/dispatcher-map-postgis-20261127",
+      "head_sha": "b6634ae25b0750f5993335ba867467350f0ba44b",
+      "protected": false
+    }
+  ],
+  "reconciliation_audit": {
+    "verified_at": "2026-12-06T23:15:00Z",
+    "reference_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+    "source_classified_branch_count": 196,
+    "live_branch_api_count": 198,
+    "removed_non_feature_ref": "main",
+    "added_missing_feature_refs": [
+      {
+        "name": "audit/opscore-22-baseline-reconciliation-20261206",
+        "head_sha": "8fea7cbc794776151f04d378c16f882a27dcdec7",
+        "source": "GitHub commit lookup"
+      },
+      {
+        "name": "ops/ledger-rebind-351f64ae-20261206",
+        "head_sha": "f38b1df47ec95ec96157667983b6c0fdd5a5a88a",
+        "source": "GitHub commit lookup"
+      }
+    ],
+    "result": "196 classified feature branches now match the reconciliation list exactly; live API includes main and the active review branch in addition.",
+    "head_sha_revalidation_complete": true,
+    "head_sha_snapshot_date": "2026-12-06",
+    "head_sha_revalidated_count": 196,
+    "head_sha_revalidation_note": "All 196 feature branch refs were re-read from GitHub REST branches API at 2026-12-06T23:15:00Z and matched by branch name; 1 head SHA changed versus the prior inventory snapshot. main and the active PR #758 review branch are the two additional live refs and are excluded from the 196 feature-branch inventory."
+  }
+}

@@ -38,6 +38,9 @@ test('RLS live: Tenant A rows invisible to Tenant B on reused pool connection', 
     if (who.rows[0]?.rolsuper || who.rows[0]?.rolbypassrls) {
       // DDL may be superuser; runtime pool below must not be.
     }
+    // Publish the RLS fixture atomically so the concurrent catalog gate never observes
+    // a newly-created application table between CREATE and ENABLE/FORCE RLS.
+    await admin.query('BEGIN');
     await admin.query('DROP TABLE IF EXISTS opsc_pool_isolation_probe');
     await admin.query(
       'CREATE TABLE opsc_pool_isolation_probe (id text PRIMARY KEY, organization_id text NOT NULL, payload text NOT NULL)'
@@ -56,6 +59,21 @@ test('RLS live: Tenant A rows invisible to Tenant B on reused pool connection', 
     } catch (_) {
       /* role may not exist in buyer envs — runtime URL user must already own grants */
     }
+    const fixture = await admin.query(`
+      SELECT c.relrowsecurity, c.relforcerowsecurity,
+        (SELECT count(*)::int FROM pg_catalog.pg_policies p
+         WHERE p.schemaname = 'public'
+           AND p.tablename = 'opsc_pool_isolation_probe'
+           AND p.policyname = 'opsc_pool_isolation_tenant') AS policy_count
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = 'opsc_pool_isolation_probe'
+    `);
+    assert.equal(fixture.rowCount, 1, 'RLS_FIXTURE_TABLE_MISSING');
+    assert.equal(fixture.rows[0].relrowsecurity, true, 'RLS_FIXTURE_NOT_ENABLED');
+    assert.equal(fixture.rows[0].relforcerowsecurity, true, 'RLS_FIXTURE_NOT_FORCED');
+    assert.equal(fixture.rows[0].policy_count, 1, 'RLS_FIXTURE_POLICY_MISSING');
+    await admin.query('COMMIT');
   } finally {
     admin.release();
     await adminPool.end();
