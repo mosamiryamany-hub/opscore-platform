@@ -23,6 +23,11 @@ test('CodeQL workflow is least-privilege and preserves SARIF without auto-dismis
   assert.doesNotMatch(workflow, /security-events:\s*write/);
   assert.doesNotMatch(workflow, /dismissed_reason|code-scanning\/alerts|PATCH \/repos/);
   assert.doesNotMatch(workflow, /Dismiss reviewed opaque-token fingerprint false positives/);
+  assert.match(workflow, /Verify full-main CodeQL suppressions for opaque token fingerprints/);
+  assert.match(workflow, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /result\.suppressions \|\| \[\]/);
+  assert.match(workflow, /item\.kind === 'IN_SOURCE'/);
+  assert.match(workflow, /target\.length !== 3 \|\| seen\.size !== 3/);
 });
 
 test('reviewed opaque-token suppressions remain source-scoped in security.js', () => {
