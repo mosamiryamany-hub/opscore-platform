@@ -107,6 +107,11 @@ function legacyTokenFingerprint(opaqueToken) {
   // Compare-only path for pre-HMAC fingerprints (hex sha256). Never used to store new values.
   return crypto.createHash('sha256').update(String(opaqueToken)).digest('hex');
 }
+function tokenFingerprintCandidates(opaqueToken) {
+  // New writes use keyed HMAC; the legacy SHA-256 value is lookup-only for rows
+  // created before the fingerprint format migration. Never persist the legacy value.
+  return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)];
+}
 function tokenFingerprintMatches(presented, stored) {
   const s = String(stored || '');
   if (s.startsWith(TOKEN_FP_PREFIX)) {
@@ -464,7 +469,7 @@ module.exports = {
   verifyPasswordAsync,
   passwordHashNeedsUpgrade,
   randomToken,
-  hashToken, tokenFingerprintMatches, legacyTokenFingerprint,
+  hashToken, tokenFingerprintMatches, legacyTokenFingerprint, tokenFingerprintCandidates,
   hmacSha256,
   timingSafeHexEqual,
   encryptSecret,
