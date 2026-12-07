@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-07T14:22:02.655022+00:00",
+  "pr766": {
+    "head": "bf7006806f0460bcfa4ff491477030c2b7d1a0d9",
+    "runs": {
+      "OpsCore_CI": "failure",
+      "CodeQL_workflow": "success",
+      "CodeQL_check_run": "failure_2_new_high_alerts",
+      "S3_S5_PostgreSQL18": "success",
+      "vercel-deploy": "failure"
+    },
+    "failedChecks": [
+      "verify",
+      "vercel-contract-verify",
+      "vercel-source-verify",
+      "CodeQL"
+    ],
+    "note": "Job logs API returned 403 for this token; root cause of verify not fully extracted from logs."
+  },
+  "pr758": {
+    "head": "3d251ab6e777de549de5566d85e6ba75d2d012cf",
+    "failedChecks": [
+      "verify",
+      "isolated-postgres-rls-and-http-acceptance",
+      "apply-preview-only",
+      "vercel-contract-verify",
+      "vercel-source-verify",
+      "digital-twin/deploy-bound/real-pg18 preview paths"
+    ]
+  }
+}
