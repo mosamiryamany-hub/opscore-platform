@@ -1,67 +1,116 @@
 'use strict';
-// Read-only measurement of the live production database against the migration inventory.
+// Read-only, checksum-exact measurement of the live production database against
+// the repository migration inventory. A filename-only match is never a PASS.
 const fs = require('node:fs');
 const path = require('node:path');
 const { Client } = require('pg');
+const { readSourceMigrations, reconcileMigrationLedger } = require('../src/production-migration-parity');
 
 const migrationsDir = path.join(__dirname, '..', 'sql', 'postgres');
-const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
 
-(async () => {
-  const connectionString = process.env.OPSC_OWNER_DATABASE_URL;
+async function main(env = process.env) {
+  const connectionString = String(env.OPSC_OWNER_DATABASE_URL || '').trim();
   if (!connectionString) {
-    console.error('MISSING_OWNER_DATABASE_URL');
-    process.exit(1);
+    process.stderr.write('MISSING_OWNER_DATABASE_URL\n');
+    process.exitCode = 1;
+    return null;
   }
-  const client = new Client({ connectionString, ssl: { rejectUnauthorized: false } });
-  await client.connect();
-  const rows = async (sql) => (await client.query(sql)).rows;
 
-  const identity = (await rows('select current_database() as db, current_user as role_name, inet_server_addr()::text as addr, version() as version'))[0];
-  const ledger = (await rows('select filename from public.schema_migrations order by filename')).map((r) => r.filename);
-  const extensions = await rows("select extname, extversion from pg_extension where extname in ('postgis','vector','pgcrypto','postgis_raster','pg_trgm') order by extname");
-  const publicTables = (await rows("select count(*)::int as n from information_schema.tables where table_schema = 'public'"))[0].n;
-  const rlsTables = (await rows("select count(*)::int as n from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relrowsecurity"))[0].n;
-  const vectorColumns = (await rows("select count(*)::int as n from information_schema.columns where udt_name = 'vector'"))[0].n;
-  const digest = (await rows("select encode(digest('opscore', 'sha256'), 'hex') as h"))[0].h;
-  const postgis = (await rows('select postgis_full_version() as v'))[0].v;
+  const sourceMigrations = readSourceMigrations(migrationsDir);
+  const client = new Client({
+    connectionString,
+    ssl: { rejectUnauthorized: true },
+    connectionTimeoutMillis: 20000
+  });
+  let connected = false;
+  let transactionOpen = false;
+  try {
+    await client.connect();
+    connected = true;
+    await client.query('BEGIN READ ONLY');
+    transactionOpen = true;
 
-  const applied = new Set(ledger);
-  const pending = files.filter((f) => !applied.has(f));
-  const extraInLedger = ledger.filter((f) => files.indexOf(f) === -1);
+    const identityResult = await client.query(
+      'SELECT current_database() AS db, current_user AS role_name, inet_server_addr()::text AS addr, version() AS version'
+    );
+    const ledgerResult = await client.query(
+      'SELECT filename, sha256 FROM public.schema_migrations ORDER BY filename'
+    );
+    const extensionsResult = await client.query(
+      "SELECT extname, extversion FROM pg_extension WHERE extname IN ('postgis','vector','pgcrypto','postgis_raster','pg_trgm') ORDER BY extname"
+    );
+    const tablesResult = await client.query(
+      "SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public'"
+    );
+    const rlsResult = await client.query(
+      "SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relrowsecurity"
+    );
+    const vectorResult = await client.query(
+      "SELECT count(*)::int AS n FROM information_schema.columns WHERE udt_name = 'vector'"
+    );
+    const digestResult = await client.query(
+      "SELECT encode(digest('opscore', 'sha256'), 'hex') AS h"
+    );
+    const postgisResult = await client.query('SELECT postgis_full_version() AS v');
 
-  const evidence = {
-    measuredAt: new Date().toISOString(),
-    headSha: process.env.HEAD_SHA || null,
-    runId: process.env.RUN_ID || null,
-    target: { database: identity.db, role: identity.role_name, serverAddressPresent: Boolean(identity.addr) },
-    postgresVersion: identity.version,
-    postgisVersion: postgis,
-    extensions,
-    migrationFilesOnDisk: files.length,
-    ledgerRows: ledger.length,
-    ledgerTip: ledger.slice(-1)[0] || null,
-    diskTip: files.slice(-1)[0] || null,
-    pendingMigrations: pending,
-    ledgerEntriesMissingOnDisk: extraInLedger,
-    publicTables,
-    tablesWithRowLevelSecurity: rlsTables,
-    pgvectorColumns: vectorColumns,
-    pgcryptoDigestProbe: digest,
-    verdict: pending.length === 0 && extraInLedger.length === 0 ? 'PRODUCTION_AT_MIGRATION_TIP' : 'PRODUCTION_LAGS_MIGRATION_INVENTORY'
-  };
+    const identity = identityResult.rows[0];
+    const reconciliation = reconcileMigrationLedger(sourceMigrations, ledgerResult.rows);
+    const evidence = {
+      schemaVersion: 'opscore.production-migration-parity.v2',
+      measuredAt: new Date().toISOString(),
+      headSha: env.HEAD_SHA || null,
+      runId: env.RUN_ID || null,
+      target: {
+        database: identity.db,
+        role: identity.role_name,
+        serverAddressPresent: Boolean(identity.addr)
+      },
+      postgresVersion: identity.version,
+      postgisVersion: postgisResult.rows[0].v,
+      extensions: extensionsResult.rows,
+      ...reconciliation,
+      publicTables: tablesResult.rows[0].n,
+      tablesWithRowLevelSecurity: rlsResult.rows[0].n,
+      pgvectorColumns: vectorResult.rows[0].n,
+      pgcryptoDigestProbe: digestResult.rows[0].h,
+      verdict: reconciliation.status === 'LEDGER_COMPLETE'
+        ? 'PRODUCTION_AT_EXACT_MIGRATION_TIP'
+        : 'PRODUCTION_MIGRATION_PARITY_NOT_PROVEN'
+    };
 
-  console.log(JSON.stringify(evidence, null, 2));
-  const out = path.join(__dirname, '..', '..', 'docs', 'baseline', 'closure', 'PRODUCTION_MIGRATION_PARITY_' + evidence.measuredAt.slice(0, 10) + '.json');
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, JSON.stringify(evidence, null, 2) + '\n');
-  await client.end();
+    await client.query('ROLLBACK');
+    transactionOpen = false;
 
-  if (evidence.verdict !== 'PRODUCTION_AT_MIGRATION_TIP') {
-    console.error('PARITY_FAILED ' + evidence.verdict);
-    process.exit(1);
+    const out = path.join(
+      __dirname, '..', '..', 'docs', 'baseline', 'closure',
+      'PRODUCTION_MIGRATION_PARITY_' + evidence.measuredAt.slice(0, 10) + '.json'
+    );
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, JSON.stringify(evidence, null, 2) + '\n');
+    process.stdout.write(JSON.stringify(evidence, null, 2) + '\n');
+
+    if (evidence.verdict !== 'PRODUCTION_AT_EXACT_MIGRATION_TIP') {
+      process.stderr.write('PARITY_FAILED ' + evidence.verdict + '\n');
+      process.exitCode = 1;
+    }
+    return evidence;
+  } catch (error) {
+    if (transactionOpen) {
+      try { await client.query('ROLLBACK'); } catch { /* preserve original failure */ }
+    }
+    const reason = String(error && error.code || 'MEASUREMENT_FAILED');
+    process.stderr.write('MEASUREMENT_FAILED ' + reason + '\n');
+    process.exitCode = 1;
+    return null;
+  } finally {
+    if (connected) {
+      try { await client.end(); } catch { /* preserve measurement result */ }
+    }
   }
-})().catch((error) => {
-  console.error('MEASUREMENT_FAILED ' + (error && error.message ? error.message : String(error)));
-  process.exit(1);
-});
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = { main };

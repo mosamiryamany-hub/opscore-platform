@@ -1,12 +1,12 @@
 {
-  "main": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+  "main": "2eac71540089692eebf546f1e85a8c3b7999d6c7",
   "generatedAt": "2026-12-07T17:23:15.262Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
-    "previousBaseline": "351f64ae1267060978e368a64e2d52f68d4a7379",
+    "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "The ledger pointer is rebound to the current main head for audit traceability only. Historical item statuses and evidence are not revalidated or promoted by this change."
+    "warning": "The ledger pointer is rebound to audited main baseline 2eac71540089692eebf546f1e85a8c3b7999d6c7 for traceability only. Historical item statuses, evidence rows and counts are unchanged; no item-by-item revalidation or promotion is claimed."
   },
   "counts": {
     "CLOSED": 77,
@@ -1856,10 +1856,10 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "593e6a175d7eaa8b3a5097099e1d771c85049231",
-  "reboundAt": "2026-12-07T10:17:24.804965+00:00",
+  "reboundFrom": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+  "reboundAt": "2026-12-07T18:44:33.611Z",
   "rebindNote": "Metadata pointer to main after #763 node-forge + #764 ledger rebind. No item status promotions. CodeQL shell-injection tests remediated in companion commit.",
-  "previousMain": "b784aae58edae381dfb7914362eda223a57ae091",
+  "previousMain": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -1922,10 +1922,10 @@
     "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
   },
   "latestPointerRebind": {
-    "fromJson": "59cb1a1d744078aaabec52e0f4191089b094c990",
-    "fromMarkdown": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
-    "to": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
-    "appliedAt": "2026-12-07T17:23:15.262Z",
+    "fromJson": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+    "fromMarkdown": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+    "to": "2eac71540089692eebf546f1e85a8c3b7999d6c7",
+    "appliedAt": "2026-12-07T18:44:33.611Z",
     "scope": "BASELINE_POINTER_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
@@ -1937,6 +1937,26 @@
       "OPEN": 64,
       "BLOCKED": 75
     },
-    "note": "Aligns the authoritative JSON pointer and its Markdown projection with current main after PR #768; this is not an item-by-item closure review."
-  }
+    "note": "Aligns the authoritative JSON and Markdown baseline pointers with the exact main SHA audited by PR #771. This is metadata-only; no item closure or evidence revalidation."
+  },
+  "pointerHistory": [
+    {
+      "fromJson": "59cb1a1d744078aaabec52e0f4191089b094c990",
+      "fromMarkdown": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
+      "to": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+      "appliedAt": "2026-12-07T17:23:15.262Z",
+      "scope": "BASELINE_POINTER_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 77,
+        "PARTIAL": 26,
+        "OPEN": 64,
+        "BLOCKED": 75
+      },
+      "note": "Aligns the authoritative JSON pointer and its Markdown projection with current main after PR #768; this is not an item-by-item closure review."
+    }
+  ]
 }

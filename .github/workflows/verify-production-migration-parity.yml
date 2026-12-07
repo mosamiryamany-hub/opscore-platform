@@ -7,6 +7,12 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/verify-production-migration-parity.yml'
+      - 'backend/scripts/verify-production-migration-parity.js'
+      - 'backend/src/production-migration-parity.js'
+      - 'backend/src/postgres-migration-plan.js'
+      - 'backend/sql/postgres/**'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
 
 permissions:
   contents: read
@@ -17,13 +23,14 @@ concurrency:
 
 jobs:
   verify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: production-neon
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '22.23.4'

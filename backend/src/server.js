@@ -2117,8 +2117,6 @@ function route(req, res) {
     return json(res, 200, store.securityCenter(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/operational-intelligence')
     return json(res, 200, store.operationalIntelligence(c));
-  if (req.method === 'GET' && url.pathname === '/api/v1/audit/verify')
-    return json(res, 200, store.auditChainVerification(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/security/authorization-decisions') {
     try { return json(res, 200, store.authorizationDecisions(c, url.searchParams.get('limit'))); } catch (e) { return fail(res, e); }
   }
@@ -3305,17 +3303,6 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       limit: url.searchParams.get('limit')
     };
     return sendWorkOrderRead(req, res, c, () => store.listWorkOrders(c, filters));
-  }
-  if (req.method === 'GET' && url.pathname === '/api/v1/search') {
-    try {
-      requireScope(c, 'read');
-    } catch (e) {
-      return fail(res, e);
-    }
-    return json(res, 200, store.universalSearch(c, {
-      q: url.searchParams.get('q'),
-      limit: url.searchParams.get('limit')
-    }));
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/work-orders/bulk') {
     try {

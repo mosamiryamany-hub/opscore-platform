@@ -1,4 +1,4 @@
-# Product scope — OpsCore v0.11.56
+# Product scope — OpsCore v0.11.62
 
 ## Core included (verified in this package)
 
