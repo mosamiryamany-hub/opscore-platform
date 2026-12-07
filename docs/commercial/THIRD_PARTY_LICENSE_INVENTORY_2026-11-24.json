@@ -1,13 +1,13 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-07",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "335198916e9dea56c5ed17eb0b448c4f9b9360ea",
+    "commit": "60f9bc03256e90a8041be31fad641427de9300d2",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "d46ede2d7976e6392e3da98c4db2145ba6aec756",
-    "committedSbomBlobSha": "d46ede2d7976e6392e3da98c4db2145ba6aec756",
-    "workingTreeBlobSha": "d46ede2d7976e6392e3da98c4db2145ba6aec756",
+    "gitBlobSha": "0d80cba54aff3833b4779096e4a9233f69b8160f",
+    "committedSbomBlobSha": "0d80cba54aff3833b4779096e4a9233f69b8160f",
+    "workingTreeBlobSha": "0d80cba54aff3833b4779096e4a9233f69b8160f",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
@@ -5087,8 +5087,8 @@
     },
     {
       "name": "node-forge",
-      "version": "1.4.3",
-      "purl": "pkg:npm/node-forge@1.4.3",
+      "version": "1.4.4",
+      "purl": "pkg:npm/node-forge@1.4.4",
       "licenses": [
         {
           "id": null,

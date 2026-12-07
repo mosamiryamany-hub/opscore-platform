@@ -13934,17 +13934,17 @@
       "version": "2.7.0"
     },
     {
-      "bom-ref": "pkg:npm/node-forge@1.4.3",
+      "bom-ref": "pkg:npm/node-forge@1.4.4",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.3.tgz"
+          "url": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.4.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3fac337e1eadef46af995f05ad510077fdfab0e3c943e864689557d4b69aa7d27fefb9bb3347b2a330ef73c4b09c37f83fb30ff788306c0028d2b8376155d3fa"
+          "content": "4fa551469177f9ccc819c5d6fcb39ea03ec48f6f1df0217550c1006c9c89454b5832fc97020c543d6da46d489bba6bd5f4b894400ce724e172798725cd224c32"
         }
       ],
       "licenses": [
@@ -13965,9 +13965,9 @@
           "value": "node_modules/node-forge"
         }
       ],
-      "purl": "pkg:npm/node-forge@1.4.3",
+      "purl": "pkg:npm/node-forge@1.4.4",
       "type": "library",
-      "version": "1.4.3"
+      "version": "1.4.4"
     },
     {
       "bom-ref": "pkg:npm/node-int64@0.4.0",
@@ -19680,7 +19680,7 @@
         "pkg:npm/fetch-nodeshim@0.4.11",
         "pkg:npm/lan-network@0.2.1",
         "pkg:npm/multitars@1.0.3",
-        "pkg:npm/node-forge@1.4.3",
+        "pkg:npm/node-forge@1.4.4",
         "pkg:npm/npm-package-arg@11.0.3",
         "pkg:npm/ora@3.4.0",
         "pkg:npm/picomatch@4.0.7",
@@ -19704,7 +19704,7 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/node-forge@1.4.3"
+        "pkg:npm/node-forge@1.4.4"
       ],
       "ref": "pkg:npm/%40expo/code-signing-certificates@0.0.7"
     },
@@ -21647,7 +21647,7 @@
         "value": "0.1.17"
       }
     ],
-    "timestamp": "2026-12-05T14:02:07.000Z",
+    "timestamp": "2026-12-07T09:03:52.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",
@@ -21656,7 +21656,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:922c1230-86ef-449b-9dd1-234e02b5d0e0",
+  "serialNumber": "urn:uuid:20dee90f-36d9-47ca-86d9-9951a63a06dd",
   "specVersion": "1.6",
   "version": 1
 }
