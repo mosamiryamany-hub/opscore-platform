@@ -91,7 +91,7 @@ November maintenance window.
 
 ## Localization qualification residual
 
-The runtime locale manifest contains **105 selectable Contact Center locales**: 1 English source locale, 100 machine-assisted draft translations and no English-fallback locales (din, nus, pau and ch removed per PR #567). Nine flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdrawn from runtime selection pending linguistic remediation and native-speaker review. The separate qualification matrix contains 114 source-language rows, all marked `planned_not_qualified`; native-speaker review completed is 0/114, and current runtime production-qualified locales are 0/105. All non-native-reviewed locales must retain the machine-translation notice. Do not claim 114 runtime-selectable or native-reviewed languages.
+The runtime locale manifest contains **101 selectable Contact Center locales**: 1 English source locale and 100 machine-assisted draft translations. The four English-fallback locales (din, nus, pau and ch) were removed from the runtime catalogue and manifest per PR #567. Nine flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdrawn from runtime selection pending linguistic remediation and native-speaker review. The separate qualification matrix contains 114 source-language rows, all marked `planned_not_qualified`; native-speaker review completed is 0/114, and current runtime production-qualified locales are 0/105. All non-native-reviewed locales must retain the machine-translation notice. Do not claim 114 runtime-selectable or native-reviewed languages.
 
 ## Vercel firewall posture — read-only inspection on 17 November 2026
 
