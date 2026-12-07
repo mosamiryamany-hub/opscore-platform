@@ -33,8 +33,7 @@ test('resolved services must not expose foreign role secrets (negative fixture)'
       OPSC_DATABASE_URL: 'postgresql://opscore_runtime:runtimesecretvalue@db:5432/opscore',
       OPSCORE_MIGRATOR_PASSWORD: 'migratorsecretvalue',
       OPSCORE_WORKER_PASSWORD: 'workersecretvalue',
-      POSTGRES_SUPERUSER_PASSWORD: 'superusersecretvalue',
-      OPSC_TOKEN_FP_KEY: 'token-fingerprint-secret-32-bytes'
+      POSTGRES_SUPERUSER_PASSWORD: 'superusersecretvalue'
     },
     migrate: { OPSCORE_MIGRATOR_PASSWORD: 'migratorsecretvalue' },
     'webhook-worker': { DATABASE_URL: 'postgresql://opscore_worker:workersecretvalue@db:5432/opscore', OPSC_TOKEN_FP_KEY: 'token-fingerprint-secret-32-bytes' },
@@ -42,7 +41,8 @@ test('resolved services must not expose foreign role secrets (negative fixture)'
       POSTGRES_SUPERUSER_PASSWORD: 'superusersecretvalue',
       OPSCORE_RUNTIME_PASSWORD: 'runtimesecretvalue',
       OPSCORE_MIGRATOR_PASSWORD: 'migratorsecretvalue',
-      OPSCORE_WORKER_PASSWORD: 'workersecretvalue'
+      OPSCORE_WORKER_PASSWORD: 'workersecretvalue',
+      OPSC_TOKEN_FP_KEY: 'token-fingerprint-secret-32-bytes'
     }
   };
   const secrets = {
@@ -88,7 +88,8 @@ test('resolved services with a clean boundary are accepted (positive fixture)', 
     POSTGRES_SUPERUSER_PASSWORD: 'superusersecretvalue',
     OPSCORE_MIGRATOR_PASSWORD: 'migratorsecretvalue',
     OPSCORE_RUNTIME_PASSWORD: 'runtimesecretvalue',
-    OPSCORE_WORKER_PASSWORD: 'workersecretvalue'
+    OPSCORE_WORKER_PASSWORD: 'workersecretvalue',
+    OPSC_TOKEN_FP_KEY: 'token-fingerprint-secret-32-bytes'
   };
   const result = evaluateResolvedServices(clean, secrets);
   assert.deepEqual(APP_SECRET_KEYS, ['OPSC_TOKEN_FP_KEY']);
