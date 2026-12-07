@@ -59,3 +59,9 @@ Several closure and commercial reports are intentionally dated historical snapsh
 - No live Production database was accessed by this source change.
 - No Neon Preview migration/HTTP acceptance, Production PITR, deployment, or buyer-runtime acceptance is claimed.
 - No main ref was modified. No PR was merged. No branches were deleted.
+
+## Additional document drift found and corrected
+
+- backend/docs/PRODUCT_SCOPE.md duplicated backend/PRODUCT_SCOPE.md with only a stale version heading (0.11.56 vs 0.11.62). The duplicate's heading is now aligned to the current backend package version.
+- backend/SALES_README.md stated Expo mobile source 0.1.16 and Expo SDK 58.0.23, while mobile/package.json and mobile/app.json both specify 0.1.17 and the mobile dependency manifest specifies Expo ^58.0.26. Corrected those stale version claims and marked the backend file as supplementary to the root canonical sales overview.
+- The root and backend sales readmes are not byte-identical and carry different levels of detail; they are retained as separate audience documents rather than blindly overwritten.
