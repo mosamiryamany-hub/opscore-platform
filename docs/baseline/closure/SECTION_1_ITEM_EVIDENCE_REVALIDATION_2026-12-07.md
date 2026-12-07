@@ -9,7 +9,7 @@
 ## Snapshot facts
 
 - Current main at review: `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`.
-- Branch refs: **203** names across three exhaustive GitHub branch-search pages (100 + 100 + 3). The previous Section 1 report recorded 199; its branch count is stale. Branch-head duplicate groups were not recalculated in this pass.
+- Branch refs: **204** names across three exhaustive GitHub branch-search pages (100 + 100 + 4), including this new audit branch. The previous Section 1 report recorded 199; its branch count is stale. Branch-head duplicate groups were not recalculated in this pass.
 - Tags: **14** refs; annotated tags were resolved to their commit targets, resulting in **11 unique target commits**. All 11 targets are ancestors of the reviewed main SHA (each compare returned 0 commits behind).
 - Open PRs after #768 merged: **#758 and #766**. PR #768 merged as `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`.
 - The last prior Section 1 report was based on `594dd2a9db86372a9eb19324eedfe575e0224746`; current main is 209 commits ahead of that historical baseline.
