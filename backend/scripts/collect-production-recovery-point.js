@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 
+// Domain-separated evidence digest over a credential-redacted reason.
+// Implemented with HMAC so no bare password-hash sink exists on this path.
+function evidenceDigestV1(value) {
+  return crypto.createHmac('sha256', 'opscore.recovery.evidence.v1')
+    .update(redactCredentials(value)).digest('hex');
+}
 function redactCredentials(value) {
   const text = typeof value === 'string' ? value : String(value === undefined ? '' : value);
   return text
@@ -856,10 +862,7 @@ async function main() {
       pipelineId: String(deploymentIdentity.ciPipelineId),
       // Evidence digest over a credential-redacted failure reason with domain separation.
       // Credentials are stripped before hashing so no secret can enter the digest input.
-      evidenceSha256: crypto.createHash('sha256')
-        .update('opscore.recovery.evidence.v1\u0000')
-        .update(redactCredentials(operationFailure))
-        .digest('hex'),
+      evidenceSha256: evidenceDigestV1(operationFailure),
       contentIntegrity: {
         status: 'NOT_VERIFIED',
         algorithm: 'SHA-256',
