@@ -1,12 +1,12 @@
 {
-  "main": "b66bcc24de225738e7a6cd9b03594fcedfc5f17a",
+  "main": "52d631240e9c6ee1be7920279574dbae9f4f54d7",
   "generatedAt": "2026-12-07T17:23:15.262Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "The ledger pointer is rebound to verified main baseline b66bcc24de225738e7a6cd9b03594fcedfc5f17a for traceability only. Historical item statuses, evidence rows and counts are unchanged; no item-by-item revalidation or promotion is claimed."
+    "warning": "The ledger pointer is rebound to verified main baseline 52d631240e9c6ee1be7920279574dbae9f4f54d7 for traceability only. Historical item statuses, evidence rows and counts are unchanged; no item-by-item revalidation or promotion is claimed."
   },
   "counts": {
     "CLOSED": 77,
@@ -1906,8 +1906,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer now records current main 35bcfd923d5edf5994d23a1232dbf51bdb9b1fba after PR #768. This is metadata-only: no ledger item status, evidence string, or per-item revalidation result has changed. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). The previous JSON pointer was 59cb1a1d744078aaabec52e0f4191089b094c990; the previous Markdown pointer was 69460fbaf182d23d884f6af5a1e67e0de9c826c9. All 242 item rows remain pending their required evidence revalidation where specified.",
-  "updatedAt": "2026-12-07T17:23:15.262Z",
+  "mainHeadNote": "Baseline pointer now records current main 52d631240e9c6ee1be7920279574dbae9f4f54d7 after PR #778. This is metadata-only: no ledger item status, evidence string, or per-item revalidation result has changed. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). All 242 item rows remain pending their required evidence revalidation where specified.",
+  "updatedAt": "2026-12-07T22:33:44.326Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "runId": 47608676092,
@@ -1922,10 +1922,10 @@
     "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
   },
   "latestPointerRebind": {
-    "fromJson": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
-    "fromMarkdown": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
-    "to": "2eac71540089692eebf546f1e85a8c3b7999d6c7",
-    "appliedAt": "2026-12-07T18:44:33.611Z",
+    "fromJson": "b66bcc24de225738e7a6cd9b03594fcedfc5f17a",
+    "fromMarkdown": null,
+    "to": "52d631240e9c6ee1be7920279574dbae9f4f54d7",
+    "appliedAt": "2026-12-07T22:33:44.326Z",
     "scope": "BASELINE_POINTER_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
@@ -1937,7 +1937,7 @@
       "OPEN": 64,
       "BLOCKED": 75
     },
-    "note": "Aligns the authoritative JSON and Markdown baseline pointers with the exact main SHA audited by PR #771. This is metadata-only; no item closure or evidence revalidation."
+    "note": "Aligns the authoritative JSON pointer with the exact main SHA after PR #778. Markdown projection requires a separate synchronized update; no item closure or evidence revalidation."
   },
   "pointerHistory": [
     {
@@ -1957,6 +1957,24 @@
         "BLOCKED": 75
       },
       "note": "Aligns the authoritative JSON pointer and its Markdown projection with current main after PR #768; this is not an item-by-item closure review."
+    },
+    {
+      "fromJson": "b66bcc24de225738e7a6cd9b03594fcedfc5f17a",
+      "fromMarkdown": null,
+      "to": "52d631240e9c6ee1be7920279574dbae9f4f54d7",
+      "appliedAt": "2026-12-07T22:33:44.326Z",
+      "scope": "BASELINE_POINTER_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 77,
+        "PARTIAL": 26,
+        "OPEN": 64,
+        "BLOCKED": 75
+      },
+      "note": "JSON pointer-only correction after PR #778; no item status promotions."
     }
   ]
 }
