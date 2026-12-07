@@ -65,3 +65,10 @@ Several closure and commercial reports are intentionally dated historical snapsh
 - backend/docs/PRODUCT_SCOPE.md duplicated backend/PRODUCT_SCOPE.md with only a stale version heading (0.11.56 vs 0.11.62). The duplicate's heading is now aligned to the current backend package version.
 - backend/SALES_README.md stated Expo mobile source 0.1.16 and Expo SDK 58.0.23, while mobile/package.json and mobile/app.json both specify 0.1.17 and the mobile dependency manifest specifies Expo ^58.0.26. Corrected those stale version claims and marked the backend file as supplementary to the root canonical sales overview.
 - The root and backend sales readmes are not byte-identical and carry different levels of detail; they are retained as separate audience documents rather than blindly overwritten.
+
+## Ledger pointer and reconciliation consistency correction
+
+- Rebound JSON `UNIFIED_CLOSURE_LEDGER_242.json.main` and its Markdown projection to the exact audited baseline `2eac71540089692eebf546f1e85a8c3b7999d6c7`.
+- Preserved the former `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba` pointer in JSON pointer history and retained the earlier pointer-divergence note.
+- Kept all 242 item statuses, evidence rows and counts unchanged: CLOSED 77 / PARTIAL 26 / OPEN 64 / BLOCKED 75. Revalidation remains pending with zero items revalidated and zero promoted.
+- Marked `OPSCORE_242_RECONCILIATION.json/.md` explicitly as a historical evidence-class snapshot generated against main `59b8533014d062c5398ec8fcce97cfe0abc09580`; it is not a current-main reconciliation. The underlying historical item classifications were not rewritten or represented as fresh.
