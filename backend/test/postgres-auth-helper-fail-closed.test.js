@@ -79,6 +79,48 @@ test('session resolution and revocation propagate helper failures without direct
   }
 });
 
+test('PostgreSQL session lookup dual-reads current HMAC then legacy fingerprints', () => {
+  const row = {
+    session_id: 'session-legacy',
+    user_id: 'user-a',
+    organization_id: 'org-a',
+    email: 'a@example.com',
+    expires_at: new Date(Date.now() + 60_000).toISOString()
+  };
+  const candidates = ['hmac1:current-fingerprint', 'legacy-sha256-fingerprint'];
+  const { store, calls } = makePostgresStore({
+    get(sql, params) {
+      if (sql.includes(sqlFunction.resolveSession)) {
+        return params[0] === candidates[1] ? row : null;
+      }
+      throw new Error('UNEXPECTED_SESSION_QUERY');
+    }
+  });
+  assert.deepEqual(store._resolveSessionByTokenFingerprints(candidates), row);
+  const attempts = calls.filter(call => call.method === 'get');
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0].params[0], candidates[0]);
+  assert.equal(attempts[1].params[0], candidates[1]);
+});
+
+test('PostgreSQL session revocation dual-reads a legacy fingerprint without a direct table fallback', () => {
+  const row = { session_id: 'session-legacy', user_id: 'user-a', organization_id: 'org-a' };
+  const candidates = ['hmac1:current-fingerprint', 'legacy-sha256-fingerprint'];
+  const { store, calls } = makePostgresStore({
+    get(sql, params) {
+      if (sql.includes(sqlFunction.revokeSession)) {
+        return params[0] === candidates[1] ? row : null;
+      }
+      throw new Error('UNEXPECTED_SESSION_QUERY');
+    }
+  });
+  assert.deepEqual(store._revokeSessionByTokenFingerprints(candidates), row);
+  const attempts = calls.filter(call => call.method === 'get');
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0].params[0], candidates[0]);
+  assert.equal(attempts[1].params[0], candidates[1]);
+});
+
 test('legacy membership/session helpers fall back only for PostgreSQL undefined_function', () => {
   const missingMembership = pgError('42883', 'function opscore_list_memberships_for_user(unknown) does not exist');
   const membershipStore = makePostgresStore({
