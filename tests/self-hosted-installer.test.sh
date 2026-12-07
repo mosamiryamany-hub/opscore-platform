@@ -30,8 +30,8 @@ case "$*" in
 {"services":{
  "db":{"environment":{"POSTGRES_SUPERUSER_PASSWORD":"x","OPSCORE_RUNTIME_PASSWORD":"x","OPSCORE_MIGRATOR_PASSWORD":"x","OPSCORE_WORKER_PASSWORD":"x"}},
  "migrate":{"environment":{"OPSC_MIGRATION_DATABASE_URL":"postgresql://opscore_migrator@db:5432/opscore"}},
- "app":{"environment":{"OPSC_DATABASE_URL":"postgresql://opscore_runtime@db:5432/opscore"}},
- "webhook-worker":{"environment":{"DATABASE_URL":"postgresql://opscore_worker@db:5432/opscore"}},
+ "app":{"environment":{"OPSC_DATABASE_URL":"postgresql://opscore_runtime@db:5432/opscore","OPSC_TOKEN_FP_KEY":"token-fingerprint-secret-fixture"}},
+ "webhook-worker":{"environment":{"DATABASE_URL":"postgresql://opscore_worker@db:5432/opscore","OPSC_TOKEN_FP_KEY":"token-fingerprint-secret-fixture"}},
  "backup-tools":{"environment":{"OPSC_BACKUP_ENCRYPTION_KEY":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
  "caddy":{"environment":{"OPSCORE_PUBLIC_HOST":"localhost"}}}}
 JSON
@@ -50,6 +50,9 @@ case "$*" in
   "base64 -d -A")
     cat >/dev/null
     printf '%s' '0123456789abcdef0123456789abcdef'
+    ;;
+  *"rand -hex 32"*)
+    printf '%s' '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
     ;;
   *"-base64"*)
     printf '%s' 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
