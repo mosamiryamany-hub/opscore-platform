@@ -11,7 +11,7 @@ const migrationsDir = path.join(__dirname, '..', 'sql', 'postgres');
 async function main(env = process.env) {
   const connectionString = String(env.OPSC_OWNER_DATABASE_URL || '').trim();
   if (!connectionString) {
-    process.stderr.write('MISSING_OWNER_DATABASE_URL\\n');
+    process.stderr.write('MISSING_OWNER_DATABASE_URL\n');
     process.exitCode = 1;
     return null;
   }
@@ -86,11 +86,11 @@ async function main(env = process.env) {
       'PRODUCTION_MIGRATION_PARITY_' + evidence.measuredAt.slice(0, 10) + '.json'
     );
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, JSON.stringify(evidence, null, 2) + '\\n');
-    process.stdout.write(JSON.stringify(evidence, null, 2) + '\\n');
+    fs.writeFileSync(out, JSON.stringify(evidence, null, 2) + '\n');
+    process.stdout.write(JSON.stringify(evidence, null, 2) + '\n');
 
     if (evidence.verdict !== 'PRODUCTION_AT_EXACT_MIGRATION_TIP') {
-      process.stderr.write('PARITY_FAILED ' + evidence.verdict + '\\n');
+      process.stderr.write('PARITY_FAILED ' + evidence.verdict + '\n');
       process.exitCode = 1;
     }
     return evidence;
@@ -99,7 +99,7 @@ async function main(env = process.env) {
       try { await client.query('ROLLBACK'); } catch { /* preserve original failure */ }
     }
     const reason = String(error && error.code || 'MEASUREMENT_FAILED');
-    process.stderr.write('MEASUREMENT_FAILED ' + reason + '\\n');
+    process.stderr.write('MEASUREMENT_FAILED ' + reason + '\n');
     process.exitCode = 1;
     return null;
   } finally {
