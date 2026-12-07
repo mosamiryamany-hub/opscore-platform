@@ -63,6 +63,7 @@ set_env OPSCORE_WORKER_PASSWORD "$(openssl rand -hex 24)"
 set_env OPSC_MIGRATION_ALLOW_SELF_HOSTED 1
 set_env OPSC_MIGRATION_CONFIRM_HOST db
 set_env OPSC_MIGRATION_CONFIRM_DATABASE opscore
+set_env OPSC_TOKEN_FP_KEY "$(openssl rand -hex 32)"
 chmod 600 .env.self-hosted
 cd "$TMP"
 
