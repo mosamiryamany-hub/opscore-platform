@@ -2,33 +2,47 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('CodeQL false-positive dismissal is main-only, SARIF-gated and alert-ID scoped', () => {
+test('CodeQL workflow is least-privilege and preserves SARIF without auto-dismissing alerts', () => {
   const workflow = fs.readFileSync(
     path.resolve(__dirname, '../../.github/workflows/codeql.yml'),
     'utf8'
   );
-  assert.match(workflow, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' && matrix\.language == 'javascript-typescript'/);
-  assert.match(workflow, /codeql-results\/javascript\.sarif/);
-  assert.match(workflow, /suppressedLines\.size !== 3/);
-  assert.match(workflow, /const alertNumbers = \[18, 39, 40\]/);
-  assert.match(workflow, /dismissed_reason: 'false positive'/);
-  assert.match(workflow, /security-events: write/);
-  assert.ok(
-    workflow.indexOf('Preserve CodeQL SARIF for review') <
-      workflow.indexOf('Dismiss reviewed opaque-token fingerprint false positives'),
-    'SARIF artifact must be preserved before any dismissal API call'
+
+  assert.match(workflow, /push:\n\s+branches: \[main\]/);
+  assert.match(workflow, /pull_request:/);
+  assert.match(workflow, /upload: false/);
+  assert.match(workflow, /output: codeql-results/);
+  assert.match(workflow, /path: codeql-results\/\*\.sarif/);
+  assert.match(workflow, /name: codeql-sarif-\$\{\{ matrix\.language \}\}/);
+
+  // Code scanning alert state is global. This workflow must never dismiss
+  // findings automatically or request write permission on PR executions.
+  assert.doesNotMatch(workflow, /security-events:\s*write/);
+  assert.doesNotMatch(workflow, /dismissed_reason|code-scanning\/alerts|PATCH \/repos/);
+  assert.doesNotMatch(workflow, /Dismiss reviewed opaque-token fingerprint false positives/);
+});
+
+test('reviewed opaque-token suppressions remain source-scoped in security.js', () => {
+  const src = fs.readFileSync(
+    path.resolve(__dirname, '../src/security.js'),
+    'utf8'
   );
-  const marker = '          script: |\n';
-  const start = workflow.indexOf(marker);
-  assert.ok(start >= 0, 'main-only dismissal script must exist');
-  const scriptBody = workflow.slice(start + marker.length);
-  const script = scriptBody
-    .split(/\r?\n/)
-    .map(line => line.startsWith('            ') ? line.slice(12) : line)
-    .join('\n');
-  assert.doesNotThrow(() => new vm.Script('(async () => {\n' + script + '\n})'), 'dismissal script must be valid async JavaScript');
+  const lines = src.split(/\r?\n/);
+  const statements = [
+    "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
+    "return crypto.createHash('sha256')"
+  ];
+
+  for (const statement of statements) {
+    const index = lines.findIndex(line => line.includes(statement));
+    assert.ok(index > 0, `expected token fingerprint statement: ${statement}`);
+    assert.equal(
+      lines[index - 1].trim(),
+      '// codeql[js/insufficient-password-hash]',
+      `suppression must apply only to the next reviewed statement: ${statement}`
+    );
+  }
 });
