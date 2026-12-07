@@ -445,7 +445,7 @@ module.exports = {
   verifyPasswordAsync,
   passwordHashNeedsUpgrade,
   randomToken,
-  hashToken,
+  hashToken, tokenFingerprintMatches, legacyTokenFingerprint,
   hmacSha256,
   timingSafeHexEqual,
   encryptSecret,
