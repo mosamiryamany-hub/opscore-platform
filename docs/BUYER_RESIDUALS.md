@@ -53,7 +53,7 @@ Live recheck on 2026-11-25: Production project `summer-leaf-18448271`, default b
 
 ## Localization qualification
 
-The Contact Center currently exposes 101 selectable locales (1 English source, 100 machine-assisted drafts, 4 English fallbacks); 9 withdrawn locale codes are excluded. The separate qualification matrix retains 114 source rows, all at `planned_not_qualified` / `not_run`; that historical register is not the current catalog, and no native translation-quality approval is claimed.
+The Contact Center currently exposes 101 selectable locales (1 English source and 100 machine-assisted draft translations). The four English-fallback locales (din, nus, pau, ch) were removed from runtime selection; 9 other withdrawn locale codes are excluded. The separate qualification matrix retains 114 source rows, all at `planned_not_qualified` / `not_run`; that historical register is not the current catalog, and no native translation-quality approval is claimed.
 
 Native-speaker reviewed: **0/101 selectable locales**; the separate 114-row qualification register has **0/114 source rows reviewed**. Production-qualified: **0/101 selectable locales**.
 
