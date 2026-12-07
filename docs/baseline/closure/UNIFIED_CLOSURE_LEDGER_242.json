@@ -1,6 +1,13 @@
 {
-  "main": "351f64ae1267060978e368a64e2d52f68d4a7379",
-  "generatedAt": "2026-12-06T21:01:19.863Z",
+  "main": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
+  "generatedAt": "2026-12-07T10:33:00Z",
+  "revalidation": {
+    "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
+    "previousBaseline": "351f64ae1267060978e368a64e2d52f68d4a7379",
+    "revalidatedItemCount": 0,
+    "promotedItemCount": 0,
+    "warning": "The ledger pointer is rebound to the current main head for audit traceability only. Historical item statuses and evidence are not revalidated or promoted by this change."
+  },
   "counts": {
     "CLOSED": 77,
     "PARTIAL": 26,

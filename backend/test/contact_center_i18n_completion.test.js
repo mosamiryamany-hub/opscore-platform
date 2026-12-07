@@ -1,5 +1,5 @@
 'use strict';
-// Completion gate for the 105-locale pack: fails if UI copy is hardcoded again,
+// Completion gate for the 101-locale pack: fails if UI copy is hardcoded again,
 // if a locale drifts from the source key set, or if the coverage register lies.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -26,8 +26,8 @@ const read = name => JSON.parse(fs.readFileSync(path.join(localeRoot, name), 'ut
 const source = flatten(read('en.json'));
 const sourceKeys = Object.keys(source).sort();
 
-test('all 105 locales carry the full source key set with non-empty values and no raw English leakage in Arabic', () => {
-  assert.equal(localeFiles.length, 105);
+test('all 101 locales carry the full source key set with non-empty values and no raw English leakage in Arabic', () => {
+  assert.equal(localeFiles.length, 101);
   assert.equal(sourceKeys.length, 89, 'source key count must be 89 after the completion pass');
   for (const file of localeFiles) {
     const flat = flatten(read(file));
@@ -81,13 +81,12 @@ test('per-locale coverage register matches the real English-fallback key set on 
   const register = JSON.parse(fs.readFileSync(registerPath, 'utf8'));
   assert.equal(register.schemaVersion, 'opscore.i18n-completion-register.v2');
   assert.equal(register.keyCount, 89);
-  assert.equal(Object.keys(register.locales).length, 105);
-  assert.equal(register.catalogueLanguages, 105);
+  assert.equal(Object.keys(register.locales).length, 101);
+  assert.equal(register.catalogueLanguages, 101);
   assert.deepEqual(register.withdrawnLocales.map(item => item.code).sort(), ['es','hy','ml','ms','my','sr','sw','te','uz']);
   assert.equal(register.locales.en.status, 'source');
   assert.equal(register.locales.ar.status, 'draft_translation_pending_native_review');
   assert.equal(register.locales.ff.status, 'draft_translation_pending_native_review');
-  assert.equal(register.locales.din.status, 'english_fallback_pending');
   assert.deepEqual(register.locales.ar.englishFallbackKeys, []);
   for (const file of localeFiles) {
     const code = file.slice(0, -5);
@@ -105,8 +104,8 @@ test('per-locale coverage register matches the real English-fallback key set on 
   assert.deepEqual(register.summary.rtlLocales, ['ar', 'dv', 'fa', 'ks', 'ps', 'ur'].sort());
   const expectedFallback = Object.values(register.locales).filter(item => item.status === 'english_fallback_pending').length;
   assert.equal(register.summary.englishFallbackLocales, expectedFallback);
-  assert.equal(register.summary.draftTranslationLocales + expectedFallback + 1, 105);
-  assert.equal(register.summary.catalogue, 105);
+  assert.equal(register.summary.draftTranslationLocales + expectedFallback + 1, 101);
+  assert.equal(register.summary.catalogue, 101);
   assert.ok(register.summary.draftTranslationLocaleCodes.length === register.summary.draftTranslationLocales);
 });
 
@@ -151,5 +150,5 @@ test('loader canonicalises requested locale case and still resolves RTL directio
 test('package i18n validator passes on the completed pack', () => {
   const result = cp.spawnSync(process.execPath, ['scripts/validate-i18n.js'], { cwd: backendRoot, encoding: 'utf8' });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.match(result.stdout, /PASS locale count: 105/);
+  assert.match(result.stdout, /PASS locale count: 101/);
 });

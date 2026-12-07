@@ -2,19 +2,19 @@
 
 **Release:** OpsCore v0.11.62  
 **Runtime:** `backend/web/contact-center.html` + `backend/web/contact-center.js` + `backend/web/i18n/i18n-loader.js`  
-**Locale resources:** `backend/web/i18n/locales/` (105 locale JSON resources plus a manifest)
+**Locale resources:** `backend/web/i18n/locales/` (101 locale JSON resources plus a manifest)
 
 The locale selector is wired into the Contact Center runtime. The interface-language selector is separate from the conversation language. The loader runs before the Contact Center application script, applies text through safe text APIs, preserves placeholders, handles RTL direction, and shows a persistent machine-translation notice.
 
 ## One canonical coverage statement
 
-- 105 locale codes are registered and selectable in the Contact Center.
+- 101 locale codes are registered and selectable in the Contact Center.
 - 89 source keys are present per locale (88 data keys plus the additional registered UI key, as tracked by the register).
 - 100 locales contain machine-assisted draft translations.
-- 4 locales (`din`, `nus`, `pau`, `ch`) remain explicit English fallback.
+- No locale falls back to English; `din`, `nus`, `pau` and `ch` were removed per the PR #567 decision.
 - English (`en`) is the source locale.
-- Native-speaker linguistic review completed: **0/105**.
-- Production-qualified locales: **0/105** until native-speaker/domain review and required voice/provider tests are independently completed.
+- Native-speaker linguistic review completed: **0/101**.
+- Production-qualified locales: **0/101** until native-speaker/domain review and required voice/provider tests are independently completed.
 
 A selectable locale is not a claim that its wording has been approved, that speech recognition/synthesis works, or that the entire OpsCore application is translated. This 105-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
 
