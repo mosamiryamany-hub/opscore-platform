@@ -73,7 +73,7 @@ jobs:
             ));
             if (suppressedLines.size !== 3) {
               throw new Error(
-                \`Expected exactly 3 source-suppressed token fingerprint findings in \${targetPath}; found \${suppressedLines.size} lines: \${[...suppressedLines].join(',')}\`
+                throw new Error('Expected exactly 3 source-suppressed token fingerprint findings in ' + targetPath + '; found ' + suppressedLines.size + ' lines: ' + [...suppressedLines].join(','));
               );
             }
 
@@ -91,7 +91,7 @@ jobs:
             for (const number of alertNumbers) {
               const alert = byNumber.get(number);
               if (!alert) {
-                throw new Error(\`Expected CodeQL alert #\${number} was not found in open/dismissed/fixed states.\`);
+                throw new Error('Expected CodeQL alert #' + number + ' was not found in open/dismissed/fixed states.');
               }
               const location = alert.most_recent_instance?.location;
               if (
@@ -99,7 +99,7 @@ jobs:
                 location?.path !== targetPath ||
                 !suppressedLines.has(location.start_line)
               ) {
-                throw new Error(\`Alert #\${number} no longer matches the reviewed opaque-token fingerprint finding.\`);
+                throw new Error('Alert #' + number + ' no longer matches the reviewed opaque-token fingerprint finding.');
               }
               if (alert.state === 'open') {
                 await github.request(
@@ -113,9 +113,9 @@ jobs:
                     dismissed_comment: 'False positive: 256-bit CSPRNG opaque API/session/reset token, not a human password. New fingerprints use keyed HMAC-SHA256; legacy SHA-256 is compare-only. Human passwords use scrypt.'
                   }
                 );
-                core.info(\`Dismissed CodeQL alert #\${number} as a reviewed false positive.\`);
+                core.info('Dismissed CodeQL alert #' + number + ' as a reviewed false positive.');
               } else {
-                core.info(\`CodeQL alert #\${number} is already \${alert.state}.\`);
+                core.info('CodeQL alert #' + number + ' is already ' + alert.state + '.');
               }
             }
 
