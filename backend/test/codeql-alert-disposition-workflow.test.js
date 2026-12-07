@@ -11,7 +11,7 @@ test('CodeQL workflow is least-privilege and preserves SARIF without auto-dismis
     'utf8'
   );
 
-  assert.match(workflow, /push:\n\s+branches: \[main\]/);
+  assert.match(workflow, /push:\n\s+branches: \[main, fix\/codeql-opaque-token-fingerprint-disposition-20261207\]/);
   assert.match(workflow, /pull_request:/);
   assert.match(workflow, /upload: false/);
   assert.match(workflow, /output: codeql-results/);
