@@ -1,6 +1,6 @@
 {
-  "main": "59cb1a1d744078aaabec52e0f4191089b094c990",
-  "generatedAt": "2026-12-07T10:33:00Z",
+  "main": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+  "generatedAt": "2026-12-07T17:23:15.262Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "351f64ae1267060978e368a64e2d52f68d4a7379",
@@ -1906,8 +1906,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer records main 351f64ae1267060978e368a64e2d52f68d4a7379 after required post-merge checks. This is not per-item evidence revalidation: all item statuses and evidence remain as previously recorded against 593e6a175d7eaa8b3a5097099e1d771c85049231 (with row-specific evidence references). The ledger-only change cannot include its own resulting merge SHA; capture the merge SHA as the next baseline. No status was promoted.",
-  "updatedAt": "2026-12-06T21:01:19.863Z",
+  "mainHeadNote": "Baseline pointer now records current main 35bcfd923d5edf5994d23a1232dbf51bdb9b1fba after PR #768. This is metadata-only: no ledger item status, evidence string, or per-item revalidation result has changed. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). The previous JSON pointer was 59cb1a1d744078aaabec52e0f4191089b094c990; the previous Markdown pointer was 69460fbaf182d23d884f6af5a1e67e0de9c826c9. All 242 item rows remain pending their required evidence revalidation where specified.",
+  "updatedAt": "2026-12-07T17:23:15.262Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "runId": 47608676092,
@@ -1920,5 +1920,23 @@
       "grafana-dashboard-render: success (2/2 renders; PostgreSQL query PASS, 4 rows, statuses queued/processing/delivered/failed)"
     ],
     "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
+  },
+  "latestPointerRebind": {
+    "fromJson": "59cb1a1d744078aaabec52e0f4191089b094c990",
+    "fromMarkdown": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
+    "to": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+    "appliedAt": "2026-12-07T17:23:15.262Z",
+    "scope": "BASELINE_POINTER_ONLY",
+    "itemStatusesChanged": false,
+    "evidenceRowsChanged": false,
+    "revalidatedItemCount": 0,
+    "promotedItemCount": 0,
+    "counts": {
+      "CLOSED": 77,
+      "PARTIAL": 26,
+      "OPEN": 64,
+      "BLOCKED": 75
+    },
+    "note": "Aligns the authoritative JSON pointer and its Markdown projection with current main after PR #768; this is not an item-by-item closure review."
   }
 }
