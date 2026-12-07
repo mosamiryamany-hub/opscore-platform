@@ -1,0 +1,17 @@
+{
+  "baselineSha": "b784aae58edae381dfb7914362eda223a57ae091",
+  "startedAt": "2026-12-07T09:03:41.046563+00:00",
+  "phases": {
+    "0": "IN_PROGRESS",
+    "1": "IN_PROGRESS",
+    "2": "PENDING"
+  },
+  "dependabot": {
+    "alert": 4,
+    "package": "node-forge",
+    "from": "1.4.3",
+    "to": "1.4.4",
+    "ghsa": "GHSA-w73w-hhm4-q25p"
+  },
+  "openClaimsForbidden": true
+}
