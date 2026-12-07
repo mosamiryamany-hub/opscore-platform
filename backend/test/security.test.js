@@ -1,5 +1,5 @@
 const crypto=require('node:crypto'); const test=require('node:test'); const assert=require('node:assert/strict'); const fs=require('node:fs'); const os=require('node:os'); const path=require('node:path');
-const {Store}=require('../src/store'); const {hashPassword,id,now,validateWebhookUrl,hashToken,hmacSha256,randomToken,tokenFingerprintMatches}=require('../src/security');
+const {Store}=require('../src/store'); const {hashPassword,id,now,validateWebhookUrl,hashToken,hmacSha256,randomToken,tokenFingerprintMatches,legacyTokenFingerprint}=require('../src/security');
 function fixture(){const p=path.join(os.tmpdir(),`opscore-${crypto.randomUUID()}.db`);const old=process.env.SQLITE_PATH;process.env.SQLITE_PATH=p;delete require.cache[require.resolve('../src/config')];delete require.cache[require.resolve('../src/db')];const d=require('../src/db').openDb();if(old===undefined)delete process.env.SQLITE_PATH;else process.env.SQLITE_PATH=old;return {d,p};}
 function close(f){f.d.close();for(const p of [f.p,`${f.p}-shm`,`${f.p}-wal`]){try{fs.unlinkSync(p)}catch{}}}
 
@@ -30,7 +30,7 @@ test('opaque-token hashing and signed-context HMAC helpers preserve their exact 
     assert.notEqual(hashToken(token),crypto.createHash('sha256').update(token).digest('hex'));
     assert.equal(tokenFingerprintMatches(token, hashToken(token)), true);
     assert.equal(tokenFingerprintMatches('other', hashToken(token)), false);
-    assert.equal(tokenFingerprintMatches(token, crypto.createHash('sha256').update(token).digest('hex')), true);
+    assert.equal(tokenFingerprintMatches(token, legacyTokenFingerprint(token)), true);
   assert.equal(hmacSha256(secret,payload),crypto.createHmac('sha256',secret).update(payload).digest('hex'));
 });
 

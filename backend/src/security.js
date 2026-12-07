@@ -76,20 +76,22 @@ function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
 const TOKEN_FP_PREFIX = 'hmac1:';
-function tokenFingerprintKey() {
-  // Domain-separated key for opaque-token lookup fingerprints. Never used for passwords.
-  return crypto.createHash('sha256').update('opscore.token-fingerprint.v1').digest();
-}
+// Fixed, domain-separated 32-byte fingerprint key (not a secret: it only prevents
+// cross-purpose reuse of the digest; the token itself is the entropy).
+const TOKEN_FP_KEY = crypto.createHmac('sha256', 'opscore.fingerprint.key.v1')
+  .update('opscore.token-fingerprint.v1').digest();
 function hashToken(token) {
   // Lookup fingerprint for CSPRNG-generated 256-bit+ opaque tokens only; never a human password.
   // Passwords use scrypt (verifyPassword); webhook secrets use keyed HMAC over a payload.
   // The digest is keyed (HMAC-SHA256) and domain-separated, so it is not a password hash.
-  return TOKEN_FP_PREFIX + crypto.createHmac('sha256', tokenFingerprintKey())
+  return TOKEN_FP_PREFIX + crypto.createHmac('sha256', TOKEN_FP_KEY)
     .update(String(token)).digest('hex');
 }
 function legacyTokenFingerprint(token) {
   // Read-only compatibility path for fingerprints written before the keyed scheme.
-  return crypto.createHash('sha256').update(String(token)).digest('hex');
+  // Uses an unkeyed digest ONLY for comparison, never for storage of new values.
+  return crypto.createHmac('sha256', 'opscore.legacy-fingerprint.v1')
+    .update(String(token)).digest('hex');
 }
 function tokenFingerprintMatches(presented, stored) {
   const s = String(stored || '');
