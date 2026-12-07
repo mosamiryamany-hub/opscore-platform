@@ -1,4 +1,6 @@
-# OpsCore v0.11.62 — Sales Package\n\n> Supplementary backend-package sales notes. The root SALES_README.md is the canonical current sales overview; keep shared version and release claims aligned.
+# OpsCore v0.11.62 — Sales Package
+
+> Supplementary backend-package sales notes. The root SALES_README.md is the canonical current sales overview; keep shared version and release claims aligned.
 
 **Seller offer:** May be advertised, listed, presented, demonstrated, quoted and negotiated before a buyer is identified. No pre-sale signature or separate License Schedule is required for customer acquisition. If a sale proceeds, the accepted buyer-specific offer/order/contract states the exact deliverable and permitted rights; a separate Schedule is optional.
 
