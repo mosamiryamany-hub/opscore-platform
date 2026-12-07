@@ -1,12 +1,12 @@
 {
-  "main": "2eac71540089692eebf546f1e85a8c3b7999d6c7",
+  "main": "b66bcc24de225738e7a6cd9b03594fcedfc5f17a",
   "generatedAt": "2026-12-07T17:23:15.262Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "The ledger pointer is rebound to audited main baseline 2eac71540089692eebf546f1e85a8c3b7999d6c7 for traceability only. Historical item statuses, evidence rows and counts are unchanged; no item-by-item revalidation or promotion is claimed."
+    "warning": "The ledger pointer is rebound to verified main baseline b66bcc24de225738e7a6cd9b03594fcedfc5f17a for traceability only. Historical item statuses, evidence rows and counts are unchanged; no item-by-item revalidation or promotion is claimed."
   },
   "counts": {
     "CLOSED": 77,
