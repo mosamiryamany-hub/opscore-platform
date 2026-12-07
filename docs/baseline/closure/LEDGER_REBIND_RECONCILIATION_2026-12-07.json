@@ -1,0 +1,24 @@
+{
+  "baselineSha": "b784aae58edae381dfb7914362eda223a57ae091",
+  "previousLedgerMain": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
+  "itemCount": 242,
+  "uniqueIds": 242,
+  "counts": {
+    "CLOSED": 77,
+    "PARTIAL": 26,
+    "OPEN": 64,
+    "BLOCKED": 75
+  },
+  "closedWithoutEvidenceField": 0,
+  "migrationPreflight": {
+    "contiguous": true,
+    "duplicateNumbers": [],
+    "numericPrefixCollisions": [
+      "031",
+      "081"
+    ],
+    "sha256": "5035fee4a69baf6e6745aa38e1c16a3939d8a33dd2c05ce8223c09346586f316"
+  },
+  "note": "No item status changes in this rebind. Per-item evidence still requires Phase 2 deep revalidation against b784aae.",
+  "generatedAt": "2026-12-07T09:04:27.801664+00:00"
+}
