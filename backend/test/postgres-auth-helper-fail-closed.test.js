@@ -63,8 +63,8 @@ test('membership lookup propagates non-missing SECURITY DEFINER errors without r
 
 test('session resolution and revocation propagate helper failures without direct table fallback', () => {
   for (const [method, functionName, invoke] of [
-    ['resolve', sqlFunction.resolveSession, store => store._resolveSessionByTokenHash('token-hash')],
-    ['revoke', sqlFunction.revokeSession, store => store._revokeSessionByTokenHash('token-hash')]
+    ['resolve', sqlFunction.resolveSession, store => store._resolveSessionByTokenFingerprints(['hmac1:token-hash', 'legacy-token-hash'])],
+    ['revoke', sqlFunction.revokeSession, store => store._revokeSessionByTokenFingerprints(['hmac1:token-hash', 'legacy-token-hash'])]
   ]) {
     const denied = pgError('42501', 'permission denied for function ' + functionName);
     const { store, calls } = makePostgresStore({
@@ -77,6 +77,48 @@ test('session resolution and revocation propagate helper failures without direct
     assert.equal(calls.filter(call => call.method === 'get').length, 1, method);
     assert.equal(calls.length, 2, method);
   }
+});
+
+test('PostgreSQL session lookup dual-reads current HMAC then legacy fingerprints', () => {
+  const row = {
+    session_id: 'session-legacy',
+    user_id: 'user-a',
+    organization_id: 'org-a',
+    email: 'a@example.com',
+    expires_at: new Date(Date.now() + 60_000).toISOString()
+  };
+  const candidates = ['hmac1:current-fingerprint', 'legacy-sha256-fingerprint'];
+  const { store, calls } = makePostgresStore({
+    get(sql, params) {
+      if (sql.includes(sqlFunction.resolveSession)) {
+        return params[0] === candidates[1] ? row : null;
+      }
+      throw new Error('UNEXPECTED_SESSION_QUERY');
+    }
+  });
+  assert.deepEqual(store._resolveSessionByTokenFingerprints(candidates), row);
+  const attempts = calls.filter(call => call.method === 'get');
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0].params[0], candidates[0]);
+  assert.equal(attempts[1].params[0], candidates[1]);
+});
+
+test('PostgreSQL session revocation dual-reads a legacy fingerprint without a direct table fallback', () => {
+  const row = { session_id: 'session-legacy', user_id: 'user-a', organization_id: 'org-a' };
+  const candidates = ['hmac1:current-fingerprint', 'legacy-sha256-fingerprint'];
+  const { store, calls } = makePostgresStore({
+    get(sql, params) {
+      if (sql.includes(sqlFunction.revokeSession)) {
+        return params[0] === candidates[1] ? row : null;
+      }
+      throw new Error('UNEXPECTED_SESSION_QUERY');
+    }
+  });
+  assert.deepEqual(store._revokeSessionByTokenFingerprints(candidates), row);
+  const attempts = calls.filter(call => call.method === 'get');
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0].params[0], candidates[0]);
+  assert.equal(attempts[1].params[0], candidates[1]);
 });
 
 test('legacy membership/session helpers fall back only for PostgreSQL undefined_function', () => {
@@ -103,7 +145,7 @@ test('legacy membership/session helpers fall back only for PostgreSQL undefined_
       throw new Error('UNEXPECTED_SESSION_QUERY');
     }
   });
-  assert.equal(sessionStore.store._resolveSessionByTokenHash('token-hash'), null);
+  assert.equal(sessionStore.store._resolveSessionByTokenFingerprints(['hmac1:token-hash', 'legacy-token-hash']), null);
   assert.equal(sessionStore.calls.filter(call => call.method === 'get').length, 2);
 });
 

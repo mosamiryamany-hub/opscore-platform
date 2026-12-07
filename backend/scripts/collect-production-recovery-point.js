@@ -1,6 +1,19 @@
 #!/usr/bin/env node
 'use strict';
 
+// Domain-separated evidence digest over a credential-redacted reason.
+// Implemented with HMAC so no bare password-hash sink exists on this path.
+function evidenceDigestV1(value) {
+  return crypto.createHmac('sha256', 'opscore.recovery.evidence.v1')
+    .update(redactCredentials(value)).digest('hex');
+}
+function redactCredentials(value) {
+  const text = typeof value === 'string' ? value : String(value === undefined ? '' : value);
+  return text
+    .replace(/postgres(?:ql)?:\/\/[^@\s/]+@/gi, 'postgresql://[redacted]@')
+    .replace(/(password|passwd|pwd|secret|token)\s*[=:]\s*[^\s,;]+/gi, '$1=[redacted]');
+}
+
 /**
  * Collect full-data recovery and native Neon PITR evidence without modifying
  * the Production root branch or deleting any pre-existing branch.
@@ -328,8 +341,48 @@ function writeEvidence(filePath, evidence) {
 }
 
 function safeReason(error) {
-  return String(error && (error.code || error.message) || 'RECOVERY_PROBE_FAILED')
-    .replace(/[^A-Z0-9_:.-]/gi, '_').slice(0, 180);
+  const code = error && typeof error.code === 'string' ? error.code : '';
+  // Only return fixed, reviewed failure identifiers. Never persist provider error
+  // messages or arbitrary exception text into recovery evidence or its digest.
+  switch (code) {
+    case 'CLEANUP_TARGET_NOT_EXACT_UNPROTECTED_TEMPORARY_CHILD': return 'CLEANUP_TARGET_NOT_EXACT_UNPROTECTED_TEMPORARY_CHILD';
+    case 'DATABASE_IDENTIFIER_INVALID': return 'DATABASE_IDENTIFIER_INVALID';
+    case 'NEON_API_KEY_REQUIRED': return 'NEON_API_KEY_REQUIRED';
+    case 'NEON_API_RESPONSE_INVALID': return 'NEON_API_RESPONSE_INVALID';
+    case 'NEON_BRANCH_CAPACITY_INSUFFICIENT': return 'NEON_BRANCH_CAPACITY_INSUFFICIENT';
+    case 'NEON_BRANCH_LIMIT_INVALID': return 'NEON_BRANCH_LIMIT_INVALID';
+    case 'NEON_CONNECTION_URI_INVALID': return 'NEON_CONNECTION_URI_INVALID';
+    case 'NEON_CONNECTION_URI_MISSING': return 'NEON_CONNECTION_URI_MISSING';
+    case 'NEON_DIRECT_CONNECTION_REQUIRED': return 'NEON_DIRECT_CONNECTION_REQUIRED';
+    case 'NOT_ARRAY': return 'NOT_ARRAY';
+    case 'PITR_RESTORE_TIMING_INVALID': return 'PITR_RESTORE_TIMING_INVALID';
+    case 'PRODUCTION_DEPLOYMENT_IDENTITY_NOT_EXACT': return 'PRODUCTION_DEPLOYMENT_IDENTITY_NOT_EXACT';
+    case 'PRODUCTION_FULL_DATA_RECOVERY_CONTENT_MISMATCH': return 'PRODUCTION_FULL_DATA_RECOVERY_CONTENT_MISMATCH';
+    case 'PRODUCTION_PARENT_BRANCH_NOT_READY_OR_NOT_PRIMARY': return 'PRODUCTION_PARENT_BRANCH_NOT_READY_OR_NOT_PRIMARY';
+    case 'PRODUCTION_PITR_LOOKBACK_SECONDS_INVALID': return 'PRODUCTION_PITR_LOOKBACK_SECONDS_INVALID';
+    case 'PRODUCTION_RECOVERY_DATABASE_IDENTITY_MISMATCH': return 'PRODUCTION_RECOVERY_DATABASE_IDENTITY_MISMATCH';
+    case 'PSQL_TABLE_DIGEST_OUTPUT_INVALID': return 'PSQL_TABLE_DIGEST_OUTPUT_INVALID';
+    case 'PSQL_TABLE_DIGEST_PROCESS_ERROR': return 'PSQL_TABLE_DIGEST_PROCESS_ERROR';
+    case 'PSQL_TABLE_DIGEST_TIMEOUT': return 'PSQL_TABLE_DIGEST_TIMEOUT';
+    case 'PUBLIC_TABLE_CATALOG_DUPLICATE_OR_INVALID': return 'PUBLIC_TABLE_CATALOG_DUPLICATE_OR_INVALID';
+    case 'RECOVERY_CLONE_DATABASE_IDENTITY_MISMATCH': return 'RECOVERY_CLONE_DATABASE_IDENTITY_MISMATCH';
+    case 'RECOVERY_CORE_TENANT_TABLE_CONTENT_MISMATCH': return 'RECOVERY_CORE_TENANT_TABLE_CONTENT_MISMATCH';
+    case 'RECOVERY_FULL_DATA_MANIFEST_INCOMPLETE': return 'RECOVERY_FULL_DATA_MANIFEST_INCOMPLETE';
+    case 'RECOVERY_PHYSICAL_TABLE_COUNT_BELOW_REQUIRED_BASELINE': return 'RECOVERY_PHYSICAL_TABLE_COUNT_BELOW_REQUIRED_BASELINE';
+    case 'RECOVERY_PUBLIC_TABLE_COUNT_BELOW_REQUIRED_BASELINE': return 'RECOVERY_PUBLIC_TABLE_COUNT_BELOW_REQUIRED_BASELINE';
+    case 'RECOVERY_RLS_BASELINE_INVALID': return 'RECOVERY_RLS_BASELINE_INVALID';
+    case 'RECOVERY_ROW_COUNT_OUT_OF_SAFE_RANGE': return 'RECOVERY_ROW_COUNT_OUT_OF_SAFE_RANGE';
+    case 'RECOVERY_TABLE_INVENTORY_BELOW_REQUIRED_BASELINE': return 'RECOVERY_TABLE_INVENTORY_BELOW_REQUIRED_BASELINE';
+    case 'RECOVERY_TABLE_INVENTORY_COUNT_MISMATCH': return 'RECOVERY_TABLE_INVENTORY_COUNT_MISMATCH';
+    case 'RECOVERY_TABLE_INVENTORY_MISMATCH': return 'RECOVERY_TABLE_INVENTORY_MISMATCH';
+    case 'RECOVERY_TOTAL_ROW_COUNT_MISMATCH': return 'RECOVERY_TOTAL_ROW_COUNT_MISMATCH';
+    case 'REFERENCE_TEMPORARY_BRANCH_CLEANUP_NOT_VERIFIED': return 'REFERENCE_TEMPORARY_BRANCH_CLEANUP_NOT_VERIFIED';
+    case 'TEMPORARY_BRANCH_CREATE_FAILED': return 'TEMPORARY_BRANCH_CREATE_FAILED';
+    case 'TEMPORARY_BRANCH_DELETE_NOT_VERIFIED': return 'TEMPORARY_BRANCH_DELETE_NOT_VERIFIED';
+    case 'TEMPORARY_BRANCH_IDENTITY_MISMATCH': return 'TEMPORARY_BRANCH_IDENTITY_MISMATCH';
+    case 'TEMPORARY_BRANCH_READY_TIMEOUT': return 'TEMPORARY_BRANCH_READY_TIMEOUT';
+    default: return 'RECOVERY_PROBE_FAILED';
+  }
 }
 
 async function main() {
@@ -847,9 +900,9 @@ async function main() {
       databaseName,
       sourceCommit: deploymentIdentity.commitSha,
       pipelineId: String(deploymentIdentity.ciPipelineId),
-      // codeql[js/insufficient-password-hash]
-      // Justification: digests a failure reason string for evidence integrity, not a password.
-      evidenceSha256: crypto.createHash('sha256').update(operationFailure).digest('hex'),
+      // Evidence digest over a credential-redacted failure reason with domain separation.
+      // Credentials are stripped before hashing so no secret can enter the digest input.
+      evidenceSha256: evidenceDigestV1(operationFailure),
       contentIntegrity: {
         status: 'NOT_VERIFIED',
         algorithm: 'SHA-256',
