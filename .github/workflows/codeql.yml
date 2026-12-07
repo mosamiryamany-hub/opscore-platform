@@ -37,7 +37,8 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
           # Run CodeQL's dedicated alert-suppression query so source comments are represented in SARIF.
-          queries: ${{ matrix.language == 'javascript-typescript' && 'codeql/javascript-queries:AlertSuppression.ql' || '' }}
+          # This is a query-pack specifier; use the packs input (not queries) for pack:path syntax.
+          packs: ${{ matrix.language == 'javascript-typescript' && 'codeql/javascript-queries:AlertSuppression.ql' || '' }}
 
       - name: Analyze
         uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
