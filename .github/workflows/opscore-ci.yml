@@ -25,6 +25,7 @@ jobs:
         startsWith(github.head_ref, 'feat/section5-') ||
         startsWith(github.head_ref, 'feat/self-hosted-') ||
         startsWith(github.head_ref, 'fix/section5-') ||
+        startsWith(github.head_ref, 'fix/main-self-hosted-') ||
         github.head_ref == 'feat/self-hosted-runtime-compose-caddy' ||
         github.head_ref == 'feat/self-hosted-production-target-20261128' ||
         github.head_ref == 'ci/run-self-hosted-compose-acceptance-on-main-20261128' ||
