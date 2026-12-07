@@ -1,4 +1,4 @@
-# OpsCore v0.11.62 — Sales Package
+# OpsCore v0.11.62 — Sales Package\n\n> Supplementary backend-package sales notes. The root SALES_README.md is the canonical current sales overview; keep shared version and release claims aligned.
 
 **Seller offer:** May be advertised, listed, presented, demonstrated, quoted and negotiated before a buyer is identified. No pre-sale signature or separate License Schedule is required for customer acquisition. If a sale proceeds, the accepted buyer-specific offer/order/contract states the exact deliverable and permitted rights; a separate Schedule is optional.
 
@@ -8,12 +8,12 @@ OpsCore is a reusable multi-sector source-code operational kit, not a hosted Saa
 - Work orders, scheduling/dispatch, offline sync, evidence, audit and completion workflows.
 - Multi-tenant authorization, auth/session controls, PostgreSQL migrations and RLS controls.
 - Contact Center locale runtime with 114 selectable codes and a visible AI/machine-translation notice.
-- Expo mobile source 0.1.16 and source-level verification.
+- Expo mobile source 0.1.17 and source-level verification.
 - Release scripts, tests, evidence generation and SHA-256 manifests.
 
 ## Mobile security status
 
-Current source baseline: Expo SDK 58.0.23 / React Native 0.88.1 / React 19.3.0. Dependency findings must be read from the full mobile audit JSON produced by the exact archive-producing pipeline; historical run IDs and audit counts are not current evidence. The archive includes Expo source only, not signed native binaries or physical-device acceptance.
+Current source baseline: Expo SDK 58.0.26 / React Native 0.88.1 / React 19.3.0. Dependency findings must be read from the full mobile audit JSON produced by the exact archive-producing pipeline; historical run IDs and audit counts are not current evidence. The archive includes Expo source only, not signed native binaries or physical-device acceptance.
 
 ## Runtime dependency security
 The PostgreSQL runtime driver pg 8.23.1 is pinned in the repository root lockfile; the baseline root audit reported 0 findings. The exact archive pipeline includes the full root-dependency-audit.json.
