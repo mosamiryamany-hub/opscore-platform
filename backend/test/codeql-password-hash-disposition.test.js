@@ -29,3 +29,22 @@ test('collect-production-recovery-point.js: evidence digests failure reasons, no
   assert.match(src, /createHmac\('sha256'/, 'evidence digest must be domain-separated HMAC');
   assert.ok(!/verifyPassword|hashPassword/.test(src), 'script must not hash passwords');
 });
+
+test('CodeQL password-hash findings are narrowly suppressed only for 256-bit opaque-token fingerprints', () => {
+  const src = read('src/security.js');
+  const lines = src.split(/\r?\n/);
+  const statements = [
+    "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
+    "return crypto.createHash('sha256').update(String(opaqueToken))",
+    "return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)]"
+  ];
+  for (const statement of statements) {
+    const index = lines.findIndex(line => line.includes(statement));
+    assert.ok(index > 0, `expected reviewed opaque-token fingerprint statement: ${statement}`);
+    assert.equal(lines[index - 1].trim(), '// codeql[js/insufficient-password-hash]',
+      `suppression must apply only to the exact token-fingerprint statement: ${statement}`);
+  }
+  assert.match(src, /randomBytes\(32\)/, 'opaque tokens must remain 256-bit CSPRNG values');
+  assert.match(src, /createHmac\('sha256'/, 'new fingerprints must remain keyed HMAC-SHA-256');
+  assert.match(src, /scryptAsync/, 'human passwords must remain scrypt-hashed');
+});
