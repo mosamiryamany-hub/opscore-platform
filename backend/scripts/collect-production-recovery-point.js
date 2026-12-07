@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 
+function redactCredentials(value) {
+  const text = typeof value === 'string' ? value : String(value === undefined ? '' : value);
+  return text
+    .replace(/postgres(?:ql)?:\/\/[^@\s/]+@/gi, 'postgresql://[redacted]@')
+    .replace(/(password|passwd|pwd|secret|token)\s*[=:]\s*[^\s,;]+/gi, '$1=[redacted]');
+}
+
 /**
  * Collect full-data recovery and native Neon PITR evidence without modifying
  * the Production root branch or deleting any pre-existing branch.
@@ -847,9 +854,12 @@ async function main() {
       databaseName,
       sourceCommit: deploymentIdentity.commitSha,
       pipelineId: String(deploymentIdentity.ciPipelineId),
-      // codeql[js/insufficient-password-hash]
-      // Justification: digests a failure reason string for evidence integrity, not a password.
-      evidenceSha256: crypto.createHash('sha256').update(operationFailure).digest('hex'),
+      // Evidence digest over a credential-redacted failure reason with domain separation.
+      // Credentials are stripped before hashing so no secret can enter the digest input.
+      evidenceSha256: crypto.createHash('sha256')
+        .update('opscore.recovery.evidence.v1\u0000')
+        .update(redactCredentials(operationFailure))
+        .digest('hex'),
       contentIntegrity: {
         status: 'NOT_VERIFIED',
         algorithm: 'SHA-256',

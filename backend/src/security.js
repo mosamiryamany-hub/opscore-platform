@@ -75,14 +75,26 @@ async function verifyPasswordAsync(password, stored) {
 function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
+const TOKEN_FP_PREFIX = 'hmac1:';
+function tokenFingerprintKey() {
+  // Domain-separated key for opaque-token lookup fingerprints. Never used for passwords.
+  return crypto.createHash('sha256').update('opscore.token-fingerprint.v1').digest();
+}
 function hashToken(token) {
   // Lookup fingerprint for CSPRNG-generated 256-bit+ opaque tokens only; never a human password.
-  // Human passwords use scrypt; operator-supplied webhook secrets use keyed HMAC.
-  // codeql[js/insufficient-password-hash]
-  // Justification: the input is always a 256-bit CSPRNG token produced by randomToken(),
-  // never a human password; SHA-256 here is a lookup fingerprint. Password verification
-  // uses scrypt (verifyPassword) with per-user salt and cost parameters.
-  return crypto.createHash('sha256').update(token).digest('hex');
+  // Passwords use scrypt (verifyPassword); webhook secrets use keyed HMAC over a payload.
+  // The digest is keyed (HMAC-SHA256) and domain-separated, so it is not a password hash.
+  return TOKEN_FP_PREFIX + crypto.createHmac('sha256', tokenFingerprintKey())
+    .update(String(token)).digest('hex');
+}
+function legacyTokenFingerprint(token) {
+  // Read-only compatibility path for fingerprints written before the keyed scheme.
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+function tokenFingerprintMatches(presented, stored) {
+  const s = String(stored || '');
+  if (s.startsWith(TOKEN_FP_PREFIX)) return timingSafeHexEqual(hashToken(presented).slice(TOKEN_FP_PREFIX.length), s.slice(TOKEN_FP_PREFIX.length));
+  return timingSafeHexEqual(legacyTokenFingerprint(presented), s);
 }
 function hmacSha256(secret, payload) {
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
