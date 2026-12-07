@@ -1,13 +1,13 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-07T17:23:15.262Z
-**Main baseline pointer (not per-item revalidation):** 35bcfd923d5edf5994d23a1232dbf51bdb9b1fba
+**Generated (UTC):** 2026-12-07T18:44:33.611Z
+**Main baseline pointer (not per-item revalidation):** 2eac71540089692eebf546f1e85a8c3b7999d6c7
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Regenerate it instead of editing rows by hand.
 
-> **Rebind semantics:** the JSON and Markdown baseline pointers both record current `main` 35bcfd923d5edf5994d23a1232dbf51bdb9b1fba after PR #768. Before this pointer-only correction, the JSON pointer was `59cb1a1d744078aaabec52e0f4191089b094c990` while the Markdown pointer was `69460fbaf182d23d884f6af5a1e67e0de9c826c9`; this discrepancy is now reconciled. No item status, evidence string, or per-item revalidation result was changed. Counts remain CLOSED 77, PARTIAL 26, OPEN 64, BLOCKED 75 (242 total). Per-item revalidation remains pending; this metadata rebind is not closure evidence.
+> **Rebind semantics:** the JSON and Markdown baseline pointers now record the exact audited main baseline `2eac71540089692eebf546f1e85a8c3b7999d6c7` used by PR #771. The prior pointer `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba` is retained in JSON pointer history. Earlier JSON/Markdown pointer divergence (`59cb1a1...` / `69460fb...`) remains part of the historical record. No item status, evidence string, or per-item revalidation result was changed. Counts remain CLOSED 77, PARTIAL 26, OPEN 64, BLOCKED 75 (242 total). Per-item revalidation remains pending; this metadata rebind is not closure evidence.
 
 ## Scoreboard
 
