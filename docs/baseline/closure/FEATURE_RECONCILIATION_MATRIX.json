@@ -1,0 +1,836 @@
+{
+  "schema_version": "1.0",
+  "repository": "mosamiryamany-hub/opscore-platform",
+  "baseline_main_sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+  "baseline_main_sha_previous": "2151b44d42755bddf26a53c390089e660aa76652",
+  "generated_at": "2026-12-06T23:30:00Z",
+  "review_policy": "No import decision is final until main and candidate source, dependencies, migrations, tests, security, and runtime evidence have been compared. No main writes, PR merges, production changes, DDL, or branch deletion performed by this audit. Branch reconciliation note: the 196 feature branch names now match the live GitHub branch inventory excluding main and the active review branch. This is inventory reconciliation only, not a completed file-level review of all 196.",
+  "feature_records": [
+    {
+      "feature_id": "mobile",
+      "feature_name": "Mobile authentication, biometric, invitation signup, server origin, offline sync, GPS trail, Android commercial release",
+      "category": "mobile",
+      "main_implementation_paths": [
+        "mobile/App.js",
+        "mobile/src/auth.js",
+        "mobile/src/api.js",
+        "mobile/src/server-config.js",
+        "mobile/src/components/BiometricUnlock.js",
+        "mobile/src/components/LoginGate.js",
+        "mobile/src/components/CommandDashboard.js",
+        "mobile/src/components/MissionRoom.js",
+        "mobile/src/components/NativeMapScreen.js",
+        "mobile/src/evidence-chunks.mjs",
+        "mobile/src/sync-access-policy.mjs",
+        "mobile/src/sync-scope.js",
+        "mobile/src/sync.js",
+        ".github/workflows/mobile-native-ux-dependency-resolution.yml",
+        ".github/workflows/mobile-android-commercial-release.yml",
+        "mobile/gradle/android-commercial-signing.init.gradle",
+        "mobile/scripts/android-versioning.js",
+        "mobile/scripts/verify-android-manifest.py"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/mobile-deep-signup",
+        "fix/android-commercial-release-candidate-20261201",
+        "fix/android-preview-bundled-js-20261202",
+        "fix/android-release-preflight-server-origin-wiring-20261204"
+      ],
+      "strongest_version": "main (biometric/login/QR/sync present)",
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "KEEP_MAIN",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "Exact-path checks confirm main contains the native UX/auth components, dependency-resolution workflow, evidence chunking/sync policy modules, Android versioning, manifest verifier and signing init script. BiometricUnlock, MissionRoom, dependency-resolution workflow, Android versioning, manifest verifier, signing init script, evidence-chunks and sync-access-policy are byte-identical to sampled candidate branches. LoginGate and the Android commercial workflow differ and require focused semantic comparison; no wholesale mobile import is justified.",
+      "blocker": "Device/signing/store acceptance EXTERNAL",
+      "next_step": "Compare LoginGate and Android commercial workflow deltas only; require a signed Android artifact/device acceptance before commercial mobile closure. iOS signing/device acceptance remains external."
+    },
+    {
+      "feature_id": "platform-ops",
+      "feature_name": "Platform Core, Operations Control Rooms, Agent Workspace",
+      "category": "platform-ops",
+      "main_implementation_paths": [
+        "backend/web/",
+        "backend/src/server.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/ops-control-rooms-agent-workspace-v1-2026-11-27",
+        "feat/section7-8-closure-20261205"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "KEEP_MAIN",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "Control surfaces exist on main; remaining branch commits are high-behind without unique added paths proven in Top10 sample for ops-specific trees.",
+      "blocker": "Runtime UX acceptance not re-proven on current SHA",
+      "next_step": "Targeted route inventory vs section7/8 branches"
+    },
+    {
+      "feature_id": "gis-digital-twin",
+      "feature_name": "GIS, Maps, PostGIS, Dispatcher Map, Digital Twin",
+      "category": "gis-digital-twin",
+      "main_implementation_paths": [
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/test/service-worker-cache-policy.test.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/gis-signed-rls-query-contract-20261127",
+        "feat/dispatcher-map-postgis-rendering-20261127",
+        "feat/digital-twin-gis-command-suite-20261127",
+        "integration/gis-crm-migration-sequence-20261128"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "ALREADY_IN_MAIN",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "Exact-path review confirms the dispatcher map, digital-twin room, spatial migrations and browser acceptance sources exist on main. digital-twin-room.js is byte-identical; main dispatcher-map.js uses the extracted viewport-query helpers and has a more complete map query contract; main twin-browser-acceptance.js is longer and contains additional checks; main migration 075 is longer than the stale candidate. Older branches are not wholesale imports. This does not prove live browser/RTL/tile-provider acceptance.",
+      "blocker": "Browser/RTL and tile-outage operational proofs remain partial per historical ledger notes",
+      "next_step": "Keep main source; run current-main browser/RTL and tile-outage acceptance. Re-open only if a candidate demonstrates a specific behavior not present in main."
+    },
+    {
+      "feature_id": "contact-center-crm",
+      "feature_name": "Contact Center, CRM, Supervisor UI, Telephony",
+      "category": "contact-center-crm",
+      "main_implementation_paths": [
+        "backend/scripts/postgres-contact-center-crm-acceptance.js",
+        ".github/workflows/contact-center-crm-postgres-acceptance.yml",
+        "backend/sql/postgres/076_contact_center_crm_customer_link.sql",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/web/contact-center-room.html",
+        "backend/web/contact-center-room.js",
+        "backend/web/contact-center-room.css"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
+        "integration/contact-center-crm-migration-076-20261128"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "REVIEW_REQUIRED",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "The integration branch's PostgreSQL CRM acceptance script, workflow and migration 076 are byte-identical to main. The supervisor branch's contact-center-room.js and control-room-workspace-contract test are identical, while contact-center-room.html and CSS differ and need focused visual/RTL diff review. Its old migration 073 must not be imported over main's 076 sequence.",
+      "blocker": "Supervisor room HTML/CSS delta not fully reviewed; live PSTN/telephony remains external.",
+      "next_step": "Review only HTML/CSS visual and RTL changes against main; preserve migration 076 and existing acceptance workflow; do not claim live telephony."
+    },
+    {
+      "feature_id": "backup-dr-storage",
+      "feature_name": "Backup, Disaster Recovery, Off-host, B2, Self-hosted",
+      "category": "backup-dr-storage",
+      "main_implementation_paths": [
+        "backend/scripts/offhost-backup-s3.js",
+        "backend/scripts/self-hosted-offhost-backup.js",
+        "backend/scripts/self-hosted-backup-bundle.js",
+        "backend/scripts/self-hosted-backup-watchdog.sh",
+        "deploy/systemd/opscore-backup.timer",
+        ".github/workflows/self-hosted-paired-offhost-acceptance.yml",
+        "backend/test/self-hosted-offhost-backup.test.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/section4-backup-dr-closure-20261205",
+        "feat/self-hosted-backup-schedule-alerting-20261201",
+        "feat/self-hosted-paired-offhost-backup-20261130",
+        "fix/self-hosted-encrypted-atomic-recovery-20261130"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "ALREADY_IN_MAIN",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "Exact-path review: self-hosted-offhost-backup.js, self-hosted-backup-bundle.js, watchdog, systemd timer, paired-offhost workflow and offhost test are byte-identical to main. offhost-backup-s3.js exists on both but differs (main 688 lines; candidate 669); both contain object-lock/versioning/readback paths, so the candidate is not imported without a semantic regression review. Source presence does not prove external B2/S3 versioning/object-lock or restore RPO/RTO.",
+      "blocker": "Live B2/object-lock restore drill + Neon PITR production-bound",
+      "next_step": "Keep main for identical files; compare offhost-backup-s3.js behavior and tests line-by-line, then run real provider object-lock/readback/restore drill on an isolated target."
+    },
+    {
+      "feature_id": "webhooks-integrations",
+      "feature_name": "Webhooks, DLQ, Outbox, SSRF, Idempotency",
+      "category": "webhooks-integrations",
+      "main_implementation_paths": [
+        "backend/src/webhook-idempotency.js",
+        "backend/sql/postgres/077_webhook_retry_dlq.sql",
+        "backend/test/postgres-webhook-worker.test.js",
+        "backend/scripts/postgres-webhook-worker.js",
+        "backend/src/webhook-dlq-replay.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "fix/webhook-idempotency-header-20261128",
+        "fix/webhook-dlq-transactional-replay-20261128",
+        "fix/webhook-ssrf-pinning-redirect-closure-20261203"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "REVIEW_REQUIRED",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "Exact comparison confirms webhook-idempotency.js, migration 077 and postgres-webhook-worker.test.js are byte-identical between the idempotency candidate and main. postgres-webhook-worker.js differs; webhook-dlq-replay.js also exists on main but differs from its candidate. Do not import old workflow or migration snapshots wholesale. External provider delivery is not established.",
+      "blocker": "Worker/DLQ source deltas need semantic review and live external delivery evidence remains absent.",
+      "next_step": "Compare worker and replay code against main with regression tests; inspect SSRF candidate tests separately; retain migration 077 and existing main idempotency helper."
+    },
+    {
+      "feature_id": "buyer-branding",
+      "feature_name": "White-label, Buyer Branding, Tenant Customization",
+      "category": "buyer-branding",
+      "main_implementation_paths": [
+        "backend/branding.config.json",
+        "backend/src/branding-config.js",
+        "backend/test/branding_config.test.js",
+        "backend/test/public_branding_route.test.js",
+        "docs/buyer-delivery/PUBLIC_BRANDING_CONTRACT.md"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/buyer-branding-live-web-surface-20261204",
+        "fix/s10-buyer-branding-current-main-20261204"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "REIMPLEMENT",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "Branding paths evolved on main; low unique residual expected.",
+      "blocker": "Multi-tenant branding cache isolation runtime proof",
+      "next_step": "Port only strict control-character/backslash/support-email validation with negative tests; do not import separate public route or stale global branding model."
+    },
+    {
+      "feature_id": "security-database",
+      "feature_name": "Security, RLS, Signed Context, Migrations, Session Isolation",
+      "category": "security-database",
+      "main_implementation_paths": [
+        "backend/src/signed-tenant-context.js",
+        "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
+        "backend/sql/postgres/082_revoke_public_execute_on_app_functions.sql"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "security/section-2-closure-2026-12-05",
+        "fix/security-tenant-pool-definer-isolation-20261201",
+        "fix/734-transaction-only-rls-084"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "IMPORT_BEST_CANDIDATE",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "OPEN",
+      "decision_reason": "Transaction-only 084 already on main. section-2-closure still has unique candidates: secret-canary-acceptance.js, known-secret-redactor.js, admin-route-rbac-matrix.test.js, pg-database-no-naked-pool.test.js. Do not import duplicate migration 081_revoke (superseded by 082).",
+      "blocker": "Selective recovery PR required; GitHub+Vercel+Neon gates on same SHA",
+      "next_step": "Open recovery PR containing only unique security tests/scripts after content review"
+    },
+    {
+      "feature_id": "observability-a11y",
+      "feature_name": "Observability, Accessibility, Protected Workflows, Reliability",
+      "category": "observability-a11y",
+      "main_implementation_paths": [
+        "backend/scripts/ui-accessibility-audit.js",
+        "backend/scripts/ui-browser-audit.js",
+        ".github/workflows/ui-accessibility-acceptance.yml"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "fix/a11y-browser-audit-violations-2026-11-30",
+        "fix/ui-accessibility-current-main-20261203"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "REIMPLEMENT",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "A11y fixes partially merged; remaining branches stale.",
+      "blocker": "Full WCAG audit EXTERNAL/PARTIAL",
+      "next_step": "Review exact candidate diff and selectively raise axe blocking threshold to serious+critical with regression tests; retain current protected-workflow files."
+    },
+    {
+      "feature_id": "release-sbom",
+      "feature_name": "Release Engineering, SBOM, Licensing, Provenance, Signing",
+      "category": "release-sbom",
+      "main_implementation_paths": [
+        "scripts/verify-sbom.js",
+        "scripts/generate-third-party-license-inventory.js",
+        "scripts/test/sbom-release-gate.test.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "fix/sbom-reproducible-inventory-gate-20261204",
+        "feat/release-proof-cosign-verification-20261204"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "KEEP_MAIN",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "SBOM gates exist on main lineage; cosign commercial signing may remain external.",
+      "blocker": "Cosign key custody / buyer verification EXTERNAL",
+      "next_step": "Confirm SBOM workflow green on db9733f"
+    },
+    {
+      "feature_id": "pwa-web",
+      "feature_name": "PWA, Offline Shell, Web Experience",
+      "category": "pwa-web",
+      "main_implementation_paths": [
+        "backend/web/manifest.webmanifest",
+        "backend/web/pwa-register.js",
+        "backend/web/sw.js",
+        "backend/test/service-worker-cache-policy.test.js"
+      ],
+      "main_commit": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "branch_candidates": [
+        "feat/pwa-shell-installation-20261127"
+      ],
+      "strongest_version": null,
+      "reason_for_selection": null,
+      "missing_capabilities": [],
+      "duplicate_implementations": [],
+      "migration_dependencies": [],
+      "security_impact": null,
+      "test_evidence": [],
+      "runtime_evidence": [],
+      "import_decision": "KEEP_MAIN",
+      "import_pr": null,
+      "final_main_sha": null,
+      "reviewer": "ChatGPT central audit",
+      "status": "PARTIAL",
+      "decision_reason": "PWA shell optional; security/cache isolation must not regress.",
+      "blocker": "Offline shell acceptance not mandatory for commercial core",
+      "next_step": "Defer unless buyer requires installable PWA"
+    }
+  ],
+  "audit_progress": {
+    "branch_inventory": {
+      "classified_branches": 196,
+      "live_api_refs": 198,
+      "feature_branch_refs_reconciled": 196,
+      "inventory_file_rows": 196,
+      "unique_heads": 193,
+      "complete": true,
+      "head_sha_revalidation_complete": true,
+      "head_sha_snapshot_date": "2026-12-06",
+      "head_sha_revalidated_count": 196,
+      "unique_heads_semantics": "fresh live recount from all 196 feature branch heads fetched from GitHub REST at 2026-12-06T23:15:00Z",
+      "changed_heads_since_previous_snapshot": 1,
+      "duplicate_head_groups": 3
+    },
+    "feature_review": {
+      "feature_families_in_matrix": 11,
+      "top_priority_families_recorded": 11,
+      "file_level_review_complete": false,
+      "all_196_branch_diffs_reviewed": false,
+      "targeted_branch_comparisons": 15,
+      "mobile_sampled_branches": [
+        "feat/mobile-deep-signup",
+        "feat/mobile-biometric-qr-command-ux-20261204",
+        "fix/android-commercial-release-candidate-20261201",
+        "fix/android-preview-bundled-js-20261202",
+        "fix/android-release-preflight-server-origin-wiring-20261204"
+      ],
+      "head_sha_snapshot_complete": true,
+      "head_sha_revalidated_count": 196,
+      "merge_base_compare_count": 196,
+      "merge_base_compare_unique_heads": 193,
+      "merge_base_compare_status": "196/196 compare API calls completed; refs diverged from main at their merge bases",
+      "direct_tree_comparison_complete": false,
+      "exact_blob_pair_checks": 18,
+      "exact_blob_findings": {
+        "gis": {
+          "branch": "feat/dispatcher-map-postgis-rendering-20261127",
+          "checks": [
+            [
+              "backend/web/dispatcher-map.js",
+              "DIFFERENT"
+            ],
+            [
+              "backend/scripts/twin-browser-acceptance.js",
+              "DIFFERENT"
+            ],
+            [
+              "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+              "IDENTICAL"
+            ],
+            [
+              "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+              "DIFFERENT"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; no bulk import"
+        },
+        "crm": {
+          "branch": "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27",
+          "checks": [
+            [
+              "backend/sql/postgres/076_contact_center_crm_customer_link.sql",
+              "MISSING_ON_CANDIDATE; PRESENT_ON_MAIN"
+            ],
+            [
+              "backend/sql/postgres/073_contact_center_crm_customer_link.sql",
+              "PRESENT_ON_CANDIDATE; MISSING_ON_MAIN"
+            ],
+            [
+              "backend/web/contact-center-room.html",
+              "DIFFERENT"
+            ],
+            [
+              "backend/web/contact-center-room.css",
+              "DIFFERENT"
+            ],
+            [
+              "backend/web/contact-center-room.js",
+              "IDENTICAL"
+            ]
+          ],
+          "decision": "Do not import legacy 073; retain main 076; review only HTML/CSS"
+        },
+        "webhooks": {
+          "branch": "fix/webhook-idempotency-header-20261128",
+          "checks": [
+            [
+              "backend/sql/postgres/077_webhook_retry_dlq.sql",
+              "IDENTICAL"
+            ],
+            [
+              "backend/test/postgres-webhook-worker.test.js",
+              "IDENTICAL"
+            ],
+            [
+              "backend/src/webhook-idempotency.js",
+              "IDENTICAL"
+            ],
+            [
+              "backend/scripts/postgres-webhook-worker.js",
+              "DIFFERENT"
+            ]
+          ],
+          "additional_candidate": {
+            "branch": "fix/webhook-dlq-transactional-replay-20261128",
+            "path": "backend/src/webhook-dlq-replay.js",
+            "result": "DIFFERENT"
+          },
+          "decision": "Keep identical files; review worker/replay semantics and SSRF tests"
+        },
+        "backup": {
+          "branch": "feat/offhost-s3-object-lock-recovery-20261130",
+          "checks": [
+            [
+              "backend/scripts/offhost-backup-s3.js",
+              "DIFFERENT"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; retain main until semantic regression comparison"
+        },
+        "mobile": {
+          "branch": "feat/mobile-biometric-qr-command-ux-20261204",
+          "checks": [
+            [
+              "mobile/App.js",
+              "DIFFERENT"
+            ],
+            [
+              "mobile/package.json",
+              "DIFFERENT"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; no bulk import"
+        },
+        "branding": {
+          "branch": "feat/buyer-branding-live-web-surface-20261204",
+          "checks": [
+            [
+              "backend/src/branding-config.js",
+              "DIFFERENT"
+            ],
+            [
+              "backend/web/branding.js",
+              "PRESENT_ON_CANDIDATE; MISSING_ON_MAIN"
+            ]
+          ],
+          "decision": "REVIEW_REQUIRED; unique browser client requires route/cache/security review"
+        },
+        "security": {
+          "branch": "security/section-2-evidence-20261206",
+          "checks": [
+            [
+              "backend/sql/postgres/081_revoke_public_execute_on_functions.sql",
+              "PRESENT_ON_CANDIDATE; MISSING_ON_MAIN"
+            ],
+            [
+              "backend/sql/postgres/082_revoke_public_execute_on_app_functions.sql",
+              "PRESENT_ON_MAIN"
+            ],
+            [
+              "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
+              "PRESENT_ON_MAIN"
+            ]
+          ],
+          "decision": "Do not import 081 until migration ordering and privilege equivalence against 082/084 is proven"
+        },
+        "migration_084": {
+          "branch": "fix/734-transaction-only-rls-084",
+          "path": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql",
+          "result": "IDENTICAL_TO_MAIN",
+          "decision": "No import needed"
+        }
+      },
+      "comparison_semantics": "GitHub compare base...head reports merge-base commit/file changes, not a complete direct tree/blob diff against main. The 196 compare results are discovery metadata only; exact blob checks above are direct file-content identity checks.",
+      "workflow_guard_test_updated": true,
+      "preview_connection_cleanup_host_dynamic": true
+    },
+    "platform_evidence": {
+      "github_same_sha": "PR #758 reviewed head 1706cb6752ff3d936745845777a35952274e0210; OpsCore CI and other checks were in progress/queued at last poll. apply-preview-migrations run 47715756176 was cancelled before any job started. No same-SHA complete required-check PASS.",
+      "vercel_project": "Project prj_55IixPihXfnI6YSlkmTC0Vh0sV3J exists, framework null and no Git-linked projects were returned for team Fiber Nexus. No project settings or Git connection were changed.",
+      "vercel_preview_same_sha": {
+        "deployment_id": "dpl_6oBpeMVma81EyCzL8JSFxRUf96XD",
+        "url": "opscore-platform-n9cd50z0m-fiber-nexus.vercel.app",
+        "sha": "1706cb6752ff3d936745845777a35952274e0210",
+        "branch": "recovery/section2-tests-and-branch-matrix-20261206",
+        "state": "READY",
+        "target": null,
+        "build": "completed; cloned exact GitHub commit and Build Completed; Deployment completed",
+        "production_promotion": false
+      },
+      "neon_acceptance_branch": {
+        "project_id": "sweet-union-58466913",
+        "branch_id": "br-broad-cell-bbvg9x3j",
+        "branch_name": "pr758-b3f4dbd-20261207",
+        "parent_id": "br-weathered-tree-bbha3dx4",
+        "state": "ready",
+        "primary": false,
+        "default": false,
+        "protected": false,
+        "endpoint_id": "ep-icy-bird-bbhb40xz",
+        "endpoint_host": "ep-icy-bird-bbhb40xz.c-15.us-east-1.aws.neon.tech",
+        "endpoint_type": "read_write",
+        "old_connection_source_branch": "br-muddy-pine-bbrexgxx",
+        "old_connection_source_host": "ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech",
+        "binding": "workflow changed to resolve target endpoint host from Neon API and rebind the three existing Vercel Development connection URIs in-memory to that exact isolated branch endpoint; no Vercel secret value was changed",
+        "workflow_branch_name_output": "resolved from Neon API branch object"
+      },
+      "neon_pr_run": {
+        "historical_failure": {
+          "workflow_run_id": 47713583340,
+          "head_sha": "41b02ca933929b717847327d1a4b8736e51d4c74",
+          "reason": "MIGRATION_PINNED_NEON_IDENTITY_MISMATCH",
+          "migration_apply": "SKIPPED",
+          "http_acceptance": "SKIPPED"
+        },
+        "latest_run": {
+          "workflow_run_id": 47715756176,
+          "head_sha": "e99614a2f415c23d3df9d81016f410cbe31acf00",
+          "conclusion": "cancelled",
+          "jobs_started": 0
+        },
+        "fix_commits": [
+          "3c444e79fe9d811de9a858edff03944b063920ca",
+          "7b0104e2929e95f3285593c3367b3cdee866231a",
+          "7c5490e1bbbd54606bc49c0b0ee328c0bb59132",
+          "1706cb6752ff3d936745845777a35952274e0210"
+        ],
+        "current_state": "Neon API identity guard and dynamic endpoint binding are implemented; workflow guard test updated to assert dynamic host and actual branch endpoint; new CI run required on resulting commit; no migration apply or HTTP acceptance PASS."
+      },
+      "production_evidence": "not claimed",
+      "github_current_head": {
+        "sha": "db9733f2920045c506aede7aba14f0965c46ebba",
+        "state": "main baseline unchanged at last fetch"
+      }
+    },
+    "policy": {
+      "no_bulk_import": true,
+      "no_ledger_status_promotion": true,
+      "no_merge_or_branch_deletion": true,
+      "no_production_promotion": true
+    },
+    "next_batch": [
+      "security-database unique tools/tests",
+      "backup-dr unique operational scripts and workflows",
+      "mobile Android release artifact differences",
+      "GIS/digital twin browser and migration differences",
+      "contact-center/CRM exact source paths",
+      "webhook outbox/DLQ/SSRF exact source paths",
+      "remaining 185 branch references by feature ownership"
+    ],
+    "targeted_branch_comparisons": {
+      "count": 196,
+      "unique_heads": 193,
+      "exact_blob_pairs": 18,
+      "families": [
+        "security-database",
+        "backup-dr-storage",
+        "mobile",
+        "gis-digital-twin",
+        "contact-center-crm",
+        "webhooks-integrations",
+        "buyer-branding"
+      ],
+      "note": "196 merge-base compare API calls completed; 18 exact path/blob pairs sampled. This is not a direct full-tree comparison or complete semantic review."
+    },
+    "audit_trail": [
+      {
+        "recorded_at": "2026-12-06T23:15:00Z",
+        "reference_head": "41b02ca933929b717847327d1a4b8736e51d4c74",
+        "changes": [
+          {
+            "field": "branch_inventory.head_sha_revalidation",
+            "from": "2/196",
+            "to": "196/196",
+            "why": "All live feature branch refs were fetched from GitHub REST and exact branch names matched; one branch head changed from the previous snapshot."
+          },
+          {
+            "field": "platform_evidence.neon_pr_run",
+            "from": "DRY_RUN_PASS on prior run / no apply",
+            "to": "MIGRATION_PINNED_NEON_IDENTITY_MISMATCH on run 47713583340",
+            "why": "Read exact run metadata and job logs; migration apply and HTTP acceptance did not execute."
+          },
+          {
+            "field": "platform_evidence.vercel_preview_same_sha",
+            "from": "NOT_FOUND",
+            "to": "NOT_FOUND exact SHA verified",
+            "why": "Vercel deployment query filtered by exact PR head SHA returned zero deployments."
+          }
+        ],
+        "preserved": [
+          "No ledger item status changed",
+          "No merge, branch deletion, production deployment, or migration apply was performed"
+        ]
+      },
+      {
+        "recorded_at": "2026-12-06T23:30:00Z",
+        "reference_head": "1706cb6752ff3d936745845777a35952274e0210",
+        "changes": [
+          {
+            "field": "branch_inventory.head_sha_revalidation",
+            "from": "snapshot-derived 2/196",
+            "to": "live 196/196",
+            "why": "All 196 live feature branch refs fetched; one SHA changed; 193 unique heads and 3 duplicate groups"
+          },
+          {
+            "field": "branch_comparison",
+            "from": "15 targeted comparisons",
+            "to": "196 merge-base compare API calls + 18 exact blob pairs",
+            "why": "All refs compared for discovery; direct blob checks separately identify identical/different/missing files. Full semantic review remains open."
+          },
+          {
+            "field": "security migration 081 disposition",
+            "from": "claimed collision with main migration 081",
+            "to": "081 missing on main; 082 and 084 present",
+            "why": "Direct fetch_file checks against main at db9733f"
+          },
+          {
+            "field": "Neon identity guard",
+            "from": "static branch pin mismatch",
+            "to": "Neon API endpoint verification and branch-specific endpoint resolution",
+            "why": "Current branch endpoint is ep-icy-bird...; old Vercel Development URIs point to old branch endpoint ep-green-frog..."
+          },
+          {
+            "field": "Vercel preview",
+            "from": "no deployment for exact SHA",
+            "to": "READY deployment dpl_6oBpeMVma81EyCzL8JSFxRUf96XD for SHA 1706cb6",
+            "why": "Created GitHub-source deployment and verified build completion on exact SHA"
+          }
+        ],
+        "preserved": [
+          "No ledger status changed",
+          "No merge or branch deletion",
+          "No Production deployment or project settings change",
+          "No Neon migration apply or HTTP acceptance performed"
+        ]
+      },
+      {
+        "recorded_at": "2026-12-06T23:40:00Z",
+        "reference_head": "e99614a2f415c23d3df9d81016f410cbe31acf00",
+        "changes": [
+          {
+            "field": "Neon preview endpoint binding",
+            "from": "hard-coded cleanup and acceptance host",
+            "to": "branch endpoint host resolved from Neon API for migration, HTTP and cleanup",
+            "why": "Prevented stale old endpoint host from being reused by HTTP acceptance after in-memory URI rebinding"
+          },
+          {
+            "field": "Preview workflow contract test",
+            "from": "asserted obsolete static pin",
+            "to": "asserts API-resolved endpoint, dynamic host and in-memory URI rebind",
+            "why": "Keep CI contract test aligned with fail-closed API identity model"
+          }
+        ],
+        "preserved": [
+          "No Vercel secret mutation",
+          "No Neon migration apply",
+          "No production deployment"
+        ]
+      }
+    ]
+  },
+  "audit_trail": [
+    {
+      "recorded_at": "2026-12-07T00:20:00Z",
+      "reference_head": "db9733f2920045c506aede7aba14f0965c46ebba",
+      "supersedes_baseline": "2151b44d42755bddf26a53c390089e660aa76652",
+      "changes": [
+        {
+          "field": "baseline_main_sha",
+          "from": "2151b44d42755bddf26a53c390089e660aa76652",
+          "to": "db9733f2920045c506aede7aba14f0965c46ebba",
+          "why": "matrix was bound to an older main; the owner-designated reference head is db9733f2920045c506aede7aba14f0965c46ebba"
+        },
+        {
+          "field": "pr_734_756.pr_756.state",
+          "from": "OPEN",
+          "to": "MERGED",
+          "why": "PR #756 merged to main at 2026-12-06T20:37:39Z, before this review"
+        },
+        {
+          "field": "pr_734_756.migration_conflicts.main_has_084",
+          "from": false,
+          "to": true,
+          "why": "backend/sql/postgres/084_transaction_only_signed_rls_context.sql is present at db9733f2920045c506aede7aba14f0965c46ebba"
+        }
+      ],
+      "preserved": [
+        "pr_756.import_decision and pr_756.decision are unchanged; the pre-merge conclusion stays on record",
+        "pr_756.evidence and pr_756.review_findings are unchanged",
+        "pr_734 remains DO_NOT_MERGE_STALE_BRANCH",
+        "no ledger item status was raised by this correction"
+      ],
+      "not_established": [
+        "CodeQL findings on merged 084 were not dismissed or re-reviewed here",
+        "migration 084 security implementation acceptance is unchanged by the merge",
+        "no operational or production evidence is claimed"
+      ]
+    },
+    {
+      "at": "2026-12-06T22:31:41.596Z",
+      "action": "recorded Section 2 gate evidence for items 21/22/26",
+      "head_sha": "889a0ef8ddec0b212ca0261f3be9447e28b68c72",
+      "note": "no ledger status was upgraded; evidence recorded for owner decision"
+    }
+  ],
+  "section2_gate_evidence": {
+    "verified_at": "2026-12-06T22:31:41.589Z",
+    "head_sha": "889a0ef8ddec0b212ca0261f3be9447e28b68c72",
+    "workflow_run_id": 47710060410,
+    "workflow_run": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47710060410",
+    "mandatory_execution": {
+      "OPSCORE_REQUIRE_LIVE_DB": "1",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped_tests": 0
+    },
+    "ledger_promotion": "FORBIDDEN_UNTIL_PRODUCTION_BOUND_AUDIT",
+    "items": {
+      "21": {
+        "status": "PASSED-LIVE",
+        "ledger": "OPEN",
+        "evidence": "139 tables; 138 RLS+FORCE; context_hmac_keys exception privilege-isolated",
+        "next": "ADR accepted; re-audit on Neon production before CLOSED"
+      },
+      "22": {
+        "status": "PASSED-LIVE",
+        "ledger": "OPEN",
+        "evidence": "opscore_app/runtime flags + DDL denial / CREATE=0",
+        "next": "Inventory worker/migrator on each deploy target"
+      },
+      "26": {
+        "status": "PASSED-LIVE",
+        "ledger": "OPEN",
+        "evidence": "24 app functions; 0 PUBLIC EXECUTE",
+        "next": "Extend production audit for CREATE privileges on schemas"
+      }
+    }
+  },
+  "updated_at": "2026-12-07T00:00:00Z",
+  "top10_file_review": "docs/baseline/closure/TOP10_BRANCH_FILE_REVIEW_2026-12-07.md",
+  "adr_context_hmac": "docs/baseline/closure/ADR_CONTEXT_HMAC_KEYS_NO_RLS_2026-12-07.md",
+  "pg18_gate_evidence_doc": "docs/baseline/closure/SECTION2_PG18_GATE_EVIDENCE_47710060410.md"
+}

@@ -49,6 +49,7 @@ concurrency:
 jobs:
   apply-preview-only:
     environment: preview-acceptance
+    # This PR's Neon mutation gate stays disabled until security PR #766 is resolved.
     if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -78,8 +79,8 @@ jobs:
           PROJECT_ID='sweet-union-58466913'
           PRIMARY_BRANCH_ID='br-weathered-tree-bbha3dx4'
           BRANCH_ID="$INPUT_BRANCH"
-          HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
           test -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }
+          ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"
           [[ "$BRANCH_ID" =~ ^br-[a-z0-9-]{8,80}$ ]] || { echo 'INVALID_NEON_ACCEPTANCE_BRANCH_ID' >&2; exit 1; }
           test "$BRANCH_ID" != "$PRIMARY_BRANCH_ID" || { echo 'REFUSING_NEON_PRIMARY_BRANCH'; exit 1; }
           test "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
@@ -104,8 +105,29 @@ jobs:
           if primary.get("id") != os.environ["PRIMARY_BRANCH_ID"] or primary.get("project_id") != os.environ["PROJECT_ID"] or primary.get("primary") is not True or primary.get("default") is not True:
               raise SystemExit("NEON_PRIMARY_BRANCH_IDENTITY_MISMATCH")
           PY
+          HOST="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 - <<'PY'
+          import json, os
+          endpoints = json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or []
+          matches = [e for e in endpoints if e.get("branch_id") == os.environ["BRANCH_ID"] and e.get("type") == "read_write" and e.get("disabled") is not True]
+          if len(matches) != 1:
+              raise SystemExit("NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE")
+          host = str(matches[0].get("host") or "").strip().lower()
+          if not host.startswith("ep-") or ".c-" not in host:
+              raise SystemExit("NEON_ACCEPTANCE_ENDPOINT_HOST_INVALID")
+          print(host)
+          PY
+          )"
           echo "branch_id=$BRANCH_ID" >> "$GITHUB_OUTPUT"
-          echo "branch_name=acceptance-clean-security-2026-11-22" >> "$GITHUB_OUTPUT"
+          BRANCH_NAME="$(BRANCH_JSON="$BRANCH_JSON" python3 - <<'PY'
+          import json, os
+          branch = json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}
+          name = str(branch.get("name") or "").strip()
+          if not name:
+              raise SystemExit("NEON_ACCEPTANCE_BRANCH_NAME_MISSING")
+          print(name)
+          PY
+          )"
+          echo "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
           echo "database=$INPUT_DB" >> "$GITHUB_OUTPUT"
           echo "project_id=$PROJECT_ID" >> "$GITHUB_OUTPUT"
           echo "host=$HOST" >> "$GITHUB_OUTPUT"
@@ -117,6 +139,8 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u
+          EXPECTED_HOST: ${{ steps.neon.outputs.host }}
+          SOURCE_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
         run: |
           set -euo pipefail
           test -n "${VERCEL_TOKEN:-}" || { echo 'VERCEL_TOKEN_MISSING'; exit 1; }
@@ -141,24 +165,29 @@ jobs:
           PY
           python3 - <<'PY'
           import os,sys
-          from urllib.parse import urlsplit,parse_qs
+          from urllib.parse import urlsplit,urlunsplit,parse_qs
           root=os.environ['RUNNER_TEMP']+'/'
-          expected_host='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+          expected_host=os.environ['EXPECTED_HOST'].strip().lower()
+          source_host=os.environ['SOURCE_HOST'].strip().lower()
           expected_db='opscore_acceptance'
           checks=[
             ('OPSC_MIGRATION_DATABASE_URL','neondb_owner','owner.uri'),
             ('OPSC_ACCEPTANCE_RUNTIME_DATABASE_URL','opscore_runtime','runtime.uri'),
             ('OPSC_PREVIEW_BOOTSTRAP_DATABASE_URL','opscore_owner','bootstrap.uri')
           ]
+          if not expected_host.startswith('ep-') or '.c-' not in expected_host:
+            raise SystemExit('NEON_BRANCH_ENDPOINT_HOST_REQUIRED')
           for key,role,target_name in checks:
             value=open(root+key+'.uri').read().strip()
             u=urlsplit(value)
             q=parse_qs(u.query)
-            if u.scheme!='postgresql' or u.username!=role or u.hostname!=expected_host or u.path.lstrip('/')!=expected_db or q.get('sslmode')!=['verify-full'] or q.get('channel_binding')!=['require']:
+            if u.scheme!='postgresql' or u.username!=role or u.hostname not in (source_host,expected_host) or u.path.lstrip('/')!=expected_db or q.get('sslmode')!=['verify-full'] or q.get('channel_binding')!=['require']:
               raise SystemExit('VERCEL_NEON_CONNECTION_IDENTITY_MISMATCH:'+key)
-            print('::add-mask::'+value)
+            userinfo=u.netloc.rsplit('@',1)[0]
+            rebound=urlunsplit((u.scheme,userinfo+'@'+expected_host,u.path,u.query,u.fragment))
+            print('::add-mask::'+rebound)
             target=root+target_name
-            open(target,'w').write(value)
+            open(target,'w').write(rebound)
           PY
           chmod 600 "$RUNNER_TEMP/owner.uri" "$RUNNER_TEMP/runtime.uri" "$RUNNER_TEMP/bootstrap.uri"
           echo 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'
@@ -298,7 +327,7 @@ jobs:
         env:
           OPSC_MIGRATION_TARGET_CLASS: preview
           OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner
-          OPSC_MIGRATION_PINNED_NEON_IDENTITY: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           OPSC_MIGRATION_EXPECTED_DATABASE: ${{ steps.neon.outputs.database }}
           OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.neon.outputs.host }}
           OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ steps.neon.outputs.project_id }}
@@ -322,8 +351,8 @@ jobs:
           print("pending_count", len(pending))
           for p in pending: print(" pending", p.get("filename"))
           identity=obj.get("neonIdentity") or {}
-          if identity.get("pinned") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
-            print("DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH"); sys.exit(1)
+          if identity.get("verified") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
+            print("DRY_RUN_NEON_API_IDENTITY_NOT_VERIFIED"); sys.exit(1)
           if obj.get("status") != "DRY_RUN_PASS":
             print(json.dumps(obj, indent=2)[:2500]); sys.exit(1)
           PY
@@ -335,7 +364,7 @@ jobs:
         env:
           OPSC_MIGRATION_TARGET_CLASS: preview
           OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner
-          OPSC_MIGRATION_PINNED_NEON_IDENTITY: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           OPSC_MIGRATION_EXPECTED_DATABASE: ${{ steps.neon.outputs.database }}
           OPSC_MIGRATION_EXPECTED_HOST: ${{ steps.neon.outputs.host }}
           OPSC_MIGRATION_EXPECTED_PROJECT_ID: ${{ steps.neon.outputs.project_id }}
@@ -361,8 +390,8 @@ jobs:
             print(raw[-2500:]); print("APPLY_PARSE_FAIL"); sys.exit(1)
           print(json.dumps({k:obj.get(k) for k in ("status","applied","target","neonIdentity","serverVersion")}, indent=2, default=str)[:4000])
           identity=obj.get("neonIdentity") or {}
-          if identity.get("pinned") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
-            print("APPLY_NEON_PINNED_IDENTITY_MISMATCH"); sys.exit(1)
+          if identity.get("verified") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:
+            print("APPLY_NEON_API_IDENTITY_NOT_VERIFIED"); sys.exit(1)
           st=str(obj.get("status") or "")
           if st != "APPLIED_AND_VERIFIED":
             print("APPLY_STATUS_NOT_VERIFIED:"+st)
@@ -483,9 +512,9 @@ jobs:
           set -euo pipefail
           export OPSC_PG_ACCEPTANCE_URL="$(cat "$RUNNER_TEMP/runtime.uri")"
           export OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/bootstrap.uri")"
-          export OPSC_PG_ACCEPTANCE_CLEANUP_HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+          export OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'
           export OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='opscore_owner'
-          export OPSC_PG_ACCEPTANCE_HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'
+          export OPSC_PG_ACCEPTANCE_HOST='${{ steps.neon.outputs.host }}'
           export OPSC_PG_ACCEPTANCE_STRICT='true'
           export OPSC_PG_ACCEPTANCE_RESULT_FILE="${GITHUB_WORKSPACE}/POSTGRES_HTTP_ACCEPTANCE_RESULT.json"
           export OPSC_WRITE_EVIDENCE='1'

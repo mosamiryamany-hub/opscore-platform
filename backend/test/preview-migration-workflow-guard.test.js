@@ -10,7 +10,7 @@ const workflowDir = path.join(root, '.github', 'workflows');
 const previewApplyPath = path.join(workflowDir, 'apply-preview-migrations.yml');
 const previewApply = fs.readFileSync(previewApplyPath, 'utf8');
 
-test('Preview migrations require one exact pinned non-primary branch and the application database', () => {
+test('Preview migrations require one exact isolated non-primary branch, API-resolved endpoint and application database', () => {
   const workflowCall = previewApply.match(/workflow_call:\n([\s\S]*?)\n  push:/)?.[1] || '';
   const workflowDispatch = previewApply.match(/workflow_dispatch:\n([\s\S]*?)\n\npermissions:/)?.[1] || '';
   const workflowCallBranch = workflowCall.match(/branch:\n([\s\S]*?)(?=\n\s{6}database:)/)?.[1] || '';
@@ -66,9 +66,16 @@ test('Preview migrations require one exact pinned non-primary branch and the app
   assert.doesNotMatch(previewApply, /PREVIEW_MIGRATION_APPLY=NOT_APPLICABLE_ROLE_MODEL/);
   assert.doesNotMatch(previewApply, /PREVIEW_ACCEPTANCE=PASS_WITH_ROLE_MODEL_LIMITATION/);
   assert.doesNotMatch(previewApply, /CREATE ROLE neondb_owner|ALTER ROLE neondb_owner/);
-  assert.match(previewApply, /OPSC_MIGRATION_PINNED_NEON_IDENTITY: '1'/);
-  assert.match(previewApply, /DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH/);
-  assert.match(previewApply, /APPLY_NEON_PINNED_IDENTITY_MISMATCH/);
+  assert.doesNotMatch(previewApply, /OPSC_MIGRATION_PINNED_NEON_IDENTITY/);
+  assert.doesNotMatch(previewApply, /DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH|APPLY_NEON_PINNED_IDENTITY_MISMATCH/);
+  assert.match(previewApply, /NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE/);
+  assert.match(previewApply, /branch_id.*BRANCH_ID/);
+  assert.ok(previewApply.includes("EXPECTED_HOST: ${{ steps.neon.outputs.host }}"), "preview connection host must be API-resolved for the exact isolated branch");
+  assert.ok(previewApply.includes("SOURCE_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech"), "Vercel source connection rebinding must accept only the exact source host");
+  assert.match(previewApply, /urlunsplit/);
+  assert.ok(previewApply.includes('identity.get("verified") is not True'), "Neon identity must be verified from the live API response");
+  assert.match(previewApply, /DRY_RUN_NEON_API_IDENTITY_NOT_VERIFIED/);
+  assert.match(previewApply, /APPLY_NEON_API_IDENTITY_NOT_VERIFIED/);
   assert.ok(previewApply.includes("OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}"));
   assert.ok(previewApply.includes("OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}"));
   assert.match(previewApply, /identity\.get\("branchId"\) != os\.environ\["OPSC_MIGRATION_EXPECTED_BRANCH_ID"\]/);
@@ -140,7 +147,7 @@ test('historical migrations tolerate the absent legacy opscore_app role without 
 
 test('Preview HTTP acceptance passes the bootstrap URL only to exact-target fixture cleanup', () => {
   assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
-  assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_HOST='ep-green-frog-bbyayuh5\.c-15\.us-east-1\.aws\.neon\.tech'/);
+  assert.ok(previewApply.includes("OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'"), "fixture cleanup must use the same API-resolved preview host");
   const httpStepStart = previewApply.indexOf('Run PostgreSQL HTTP commercial acceptance against isolated Neon');
   const finalizeStepStart = previewApply.indexOf('Finalize Preview acceptance gate', httpStepStart);
   assert.ok(httpStepStart >= 0 && finalizeStepStart > httpStepStart);
