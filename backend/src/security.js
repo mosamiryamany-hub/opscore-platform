@@ -82,10 +82,8 @@ function resolveTokenFingerprintKey() {
   const raw = String(process.env.OPSC_TOKEN_FP_KEY || '').trim();
   if (raw) {
     if (/^[a-fA-F0-9]{64}$/.test(raw)) return Buffer.from(raw, 'hex');
-    try {
-      const b = Buffer.from(raw, 'base64');
-      if (b.length >= 32) return b;
-    } catch {}
+    const b = Buffer.from(raw, 'base64');
+    if (b.length >= 32) return b;
     throw new Error('OPSC_TOKEN_FP_KEY_INVALID');
   }
   if (process.env.NODE_ENV === 'production' || process.env.OPSC_REQUIRE_TOKEN_FP_KEY === '1') {
