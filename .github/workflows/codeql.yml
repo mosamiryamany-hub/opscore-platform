@@ -2,9 +2,7 @@ name: CodeQL
 
 on:
   push:
-    branches:
-      - main
-      - fix/codeql-opaque-token-fingerprint-disposition-20261207
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
