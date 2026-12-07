@@ -59,12 +59,12 @@ test('live production parity runner is read-only, TLS-verified and checksum-boun
     path.resolve(__dirname, '../scripts/verify-production-migration-parity.js'),
     'utf8'
   );
-  assert.match(runner, /ssl:\\s*\\{\\s*rejectUnauthorized:\\s*true\\s*\\}/);
+  assert.match(runner, /ssl:\s*\{\s*rejectUnauthorized:\s*true\s*\}/);
   assert.match(runner, /BEGIN READ ONLY/);
   assert.match(runner, /ROLLBACK/);
-  assert.match(runner, /SELECT filename, sha256 FROM public\\.schema_migrations/);
-  assert.match(runner, /finally[\\s\\S]*client\\.end\\(\\)/);
-  assert.doesNotMatch(runner, /rejectUnauthorized:\\s*false/);
+  assert.match(runner, /SELECT filename, sha256 FROM public\.schema_migrations/);
+  assert.match(runner, /finally[\s\S]*client\.end\(\)/);
+  assert.doesNotMatch(runner, /rejectUnauthorized:\s*false/);
 });
 
 test('production migration parity keeps suffix migrations distinct and numerically ordered', () => {
