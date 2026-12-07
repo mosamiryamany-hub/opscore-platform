@@ -54,7 +54,7 @@ jobs:
           const fs = require('node:fs');
           const sarif = JSON.parse(fs.readFileSync('codeql-results/javascript.sarif', 'utf8'));
           const sourcePath = 'backend/src/security.js';
-          const sourceLines = fs.readFileSync(sourcePath, 'utf8').split(/\\r?\\n/);
+          const sourceLines = fs.readFileSync(sourcePath, 'utf8').split(/\r?\n/);
           const statements = [
             "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
             "return crypto.createHash('sha256')",
@@ -75,14 +75,14 @@ jobs:
             result.ruleId === 'js/insufficient-password-hash' &&
             (result.locations || []).some(location =>
               String(location.physicalLocation?.artifactLocation?.uri || '')
-                .replace(/\\\\/g, '/').endsWith(sourcePath)
+                .replace(/\\/g, '/').endsWith(sourcePath)
             )
           );
           const seen = new Set();
           for (const result of target) {
             const location = result.locations.find(item =>
               String(item.physicalLocation?.artifactLocation?.uri || '')
-                .replace(/\\\\/g, '/').endsWith(sourcePath)
+                .replace(/\\/g, '/').endsWith(sourcePath)
             );
             const line = location?.physicalLocation?.region?.startLine;
             const suppressed = (result.suppressions || []).some(item => item.kind === 'IN_SOURCE');
