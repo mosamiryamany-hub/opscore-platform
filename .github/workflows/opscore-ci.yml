@@ -56,7 +56,7 @@ jobs:
             printf 'OPSC_BACKUP_ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32)"
             printf 'OPSC_WEBHOOK_WORKER_ORGANIZATION_ID=org_ci_webhook_worker\n'
             printf 'OPSC_WEBHOOK_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)"
-            printf 'OPSC_TOKEN_FP_KEY=%s\\n' "$(openssl rand -hex 32)"
+            printf 'OPSC_TOKEN_FP_KEY=%s\n' "$(openssl rand -hex 32)"
             printf 'OPSC_TENANT_CONTEXT_HMAC_KEY=%s\n' "$(openssl rand -hex 32)"
             printf 'OPSC_TENANT_CONTEXT_KEY_ID=ci-webhook-worker\n'
             printf 'POSTGRES_DB=opscore\n'
