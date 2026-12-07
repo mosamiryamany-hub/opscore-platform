@@ -30,5 +30,5 @@ test('CodeQL false-positive dismissal is main-only, SARIF-gated and alert-ID sco
     .split(/\r?\n/)
     .map(line => line.startsWith('            ') ? line.slice(12) : line)
     .join('\n');
-  assert.doesNotThrow(() => new vm.Script(script), 'dismissal script must be valid JavaScript');
+  assert.doesNotThrow(() => new vm.Script('(async () => {\n' + script + '\n})'), 'dismissal script must be valid async JavaScript');
 });
