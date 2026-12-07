@@ -42,13 +42,12 @@ test('all reviewed SHA-256 integrity uses are explicitly scoped as non-password 
   ];
   for (const [relativePath, statement] of reviewed) {
     const source = fs.readFileSync(path.resolve(__dirname, relativePath), 'utf8');
-    const lines = source.split(/\\r?\\n/);
+    const lines = source.split(/\r?\n/);
     const index = lines.findIndex(line => line.includes(statement));
     assert.ok(index > 0, `expected reviewed integrity hash: ${relativePath}`);
     assert.equal(lines[index - 1].trim(), '// codeql[js/insufficient-password-hash]',
       `suppression must apply only to reviewed integrity hash: ${relativePath}`);
   }
-});
 });
 
 test('reviewed opaque-token suppressions remain source-scoped in security.js', () => {
