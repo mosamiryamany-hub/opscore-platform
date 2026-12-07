@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const {
   reconcileMigrationLedger
 } = require('../src/production-migration-parity');
@@ -40,6 +42,29 @@ test('production migration parity rejects missing, duplicate, and orphaned ledge
   ]);
   assert.equal(orphan.status, 'LEDGER_BLOCKED');
   assert.ok(orphan.blockers.some((item) => item.code === 'MIGRATION_LEDGER_ORPHANED_ROW'));
+});
+
+
+test('production migration parity rejects malformed ledger rows', () => {
+  const source = [{ filename: '001_initial.sql', sha256: digest('a') }];
+  const malformed = reconcileMigrationLedger(source, [
+    { filename: '001_initial.sql', sha256: 'not-a-sha256' }
+  ]);
+  assert.equal(malformed.status, 'LEDGER_BLOCKED');
+  assert.ok(malformed.blockers.some((item) => item.code === 'MIGRATION_LEDGER_ROW_INVALID'));
+});
+
+test('live production parity runner is read-only, TLS-verified and checksum-bound', () => {
+  const runner = fs.readFileSync(
+    path.resolve(__dirname, '../scripts/verify-production-migration-parity.js'),
+    'utf8'
+  );
+  assert.match(runner, /ssl:\\s*\\{\\s*rejectUnauthorized:\\s*true\\s*\\}/);
+  assert.match(runner, /BEGIN READ ONLY/);
+  assert.match(runner, /ROLLBACK/);
+  assert.match(runner, /SELECT filename, sha256 FROM public\\.schema_migrations/);
+  assert.match(runner, /finally[\\s\\S]*client\\.end\\(\\)/);
+  assert.doesNotMatch(runner, /rejectUnauthorized:\\s*false/);
 });
 
 test('production migration parity keeps suffix migrations distinct and numerically ordered', () => {
