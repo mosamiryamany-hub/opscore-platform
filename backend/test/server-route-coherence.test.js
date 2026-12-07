@@ -11,7 +11,7 @@ const server = fs.readFileSync(serverPath, 'utf8');
 const store = fs.readFileSync(storePath, 'utf8');
 
 function exactRouteRegistrations(source) {
-  const pattern = /req\\.method\\s*===\\s*['"]([A-Z]+)['"]\\s*&&\\s*url\\.pathname\\s*===\\s*['"]([^'"]+)['"]/g;
+  const pattern = /req\.method\s*===\s*['"]([A-Z]+)['"]\s*&&\s*url\.pathname\s*===\s*['"]([^'"]+)['"]/g;
   const routes = [];
   let match;
   while ((match = pattern.exec(source)) !== null) {
@@ -31,15 +31,15 @@ test('server has no duplicate exact method/path route registrations', () => {
 });
 
 test('audit verification route calls the implemented Store method exactly once', () => {
-  assert.equal((server.match(/url\\.pathname === '\/api\/v1\/audit\/verify'/g) || []).length, 1);
-  assert.match(server, /url\\.pathname === '\/api\/v1\/audit\/verify'[\\s\\S]{0,100}store\\.verifyAuditChain\\(c\\)/);
-  assert.doesNotMatch(server, /store\\.auditChainVerification\\s*\\(/);
-  assert.match(store, /verifyAuditChain\\(ctx\\)\\s*\\{/);
+  assert.equal((server.match(/url\.pathname === '\/api\/v1\/audit\/verify'/g) || []).length, 1);
+  assert.match(server, /url\.pathname === '\/api\/v1\/audit\/verify'[\s\S]{0,100}store\.verifyAuditChain\(c\)/);
+  assert.doesNotMatch(server, /store\.auditChainVerification\s*\(/);
+  assert.match(store, /verifyAuditChain\(ctx\)\s*\{/);
 });
 
 test('search route calls the implemented unified search method exactly once', () => {
-  assert.equal((server.match(/url\\.pathname === '\/api\/v1\/search'/g) || []).length, 1);
-  assert.match(server, /url\\.pathname === '\/api\/v1\/search'[\\s\\S]{0,220}store\\.unifiedSearch\\(c/);
-  assert.doesNotMatch(server, /store\\.universalSearch\\s*\\(/);
-  assert.match(store, /unifiedSearch\\(ctx, q\\)\\s*\\{/);
+  assert.equal((server.match(/url\.pathname === '\/api\/v1\/search'/g) || []).length, 1);
+  assert.match(server, /url\.pathname === '\/api\/v1\/search'[\s\S]{0,220}store\.unifiedSearch\(c/);
+  assert.doesNotMatch(server, /store\.universalSearch\s*\(/);
+  assert.match(store, /unifiedSearch\(ctx, q\)\s*\{/);
 });
