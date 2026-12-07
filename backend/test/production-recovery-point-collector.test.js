@@ -135,10 +135,10 @@ test('the collector does not claim that content equality by itself certifies app
 
 
 test('recovery evidence failure reasons are fixed allowlisted codes, never raw provider exception text', () => {
-  assert.match(collector, /function safeReason\\(error\\)\\s*\\{\\s*const code = error && typeof error\\.code === 'string'/);
-  assert.match(collector, /switch \\(code\\)/);
-  assert.match(collector, /default: return 'RECOVERY_PROBE_FAILED'/);
-  assert.doesNotMatch(collector, /error && \\(error\\.code \\|\\| error\\.message\\)/);
+  assert.ok(collector.includes("const code = error && typeof error.code === 'string'"));
+  assert.ok(collector.includes('switch (code)'));
+  assert.ok(collector.includes("default: return 'RECOVERY_PROBE_FAILED'"));
+  assert.ok(!collector.includes('error.code || error.message'));
 });
 
 test('recovery collector parses as a Node.js program', () => {
