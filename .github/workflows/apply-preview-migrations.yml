@@ -80,7 +80,7 @@ jobs:
           PRIMARY_BRANCH_ID='br-weathered-tree-bbha3dx4'
           BRANCH_ID="$INPUT_BRANCH"
           test -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }
-          ENDPOINTS_JSON="$(curl -fsS --header \"Authorization: Bearer ${NEON_API_KEY}\" --header 'Accept: application/json' \"https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100\")"
+          ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"
           [[ "$BRANCH_ID" =~ ^br-[a-z0-9-]{8,80}$ ]] || { echo 'INVALID_NEON_ACCEPTANCE_BRANCH_ID' >&2; exit 1; }
           test "$BRANCH_ID" != "$PRIMARY_BRANCH_ID" || { echo 'REFUSING_NEON_PRIMARY_BRANCH'; exit 1; }
           test "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
