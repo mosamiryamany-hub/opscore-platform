@@ -1,5 +1,5 @@
-const crypto=require('node:crypto'); const test=require('node:test'); const assert=require('node:assert/strict'); const fs=require('node:fs'); const os=require('node:os'); const path=require('node:path');
-const {Store}=require('../src/store'); const {hashPassword,id,now,validateWebhookUrl,hashToken,hmacSha256,randomToken,tokenFingerprintMatches,legacyTokenFingerprint}=require('../src/security');
+const crypto=require('node:crypto'); const test=require('node:test'); const assert=require('node:assert/strict'); const fs=require('node:fs'); const os=require('node:os'); const path=require('node:path'); const {spawnSync}=require('node:child_process');
+const {Store}=require('../src/store'); const {hashPassword,id,now,validateWebhookUrl,hashToken,hmacSha256,randomToken,tokenFingerprintMatches,legacyTokenFingerprint,tokenFingerprintCandidates}=require('../src/security');
 function fixture(){const p=path.join(os.tmpdir(),`opscore-${crypto.randomUUID()}.db`);const old=process.env.SQLITE_PATH;process.env.SQLITE_PATH=p;delete require.cache[require.resolve('../src/config')];delete require.cache[require.resolve('../src/db')];const d=require('../src/db').openDb();if(old===undefined)delete process.env.SQLITE_PATH;else process.env.SQLITE_PATH=old;return {d,p};}
 function close(f){f.d.close();for(const p of [f.p,`${f.p}-shm`,`${f.p}-wal`]){try{fs.unlinkSync(p)}catch{}}}
 
@@ -10,6 +10,33 @@ test('opaque tokens are generated from 256-bit CSPRNG bytes and remain distinct'
   assert.equal(hashToken(tokens[0]), hashToken(tokens[0]));
     assert.match(hashToken(tokens[0]), /^hmac1:[a-f0-9]{64}$/);
     assert.notEqual(hashToken(tokens[0]), crypto.createHash('sha256').update(tokens[0]).digest('hex'));
+});
+
+test('production token fingerprint key is mandatory, stable across instances and independent across keys', () => {
+  const run = (key) => {
+    const env = { ...process.env, NODE_ENV: 'production' };
+    if (key === null) delete env.OPSC_TOKEN_FP_KEY;
+    else env.OPSC_TOKEN_FP_KEY = key;
+    return spawnSync(process.execPath, ['-e', "const { hashToken } = require('./src/security'); process.stdout.write(hashToken('fixture-opaque-token'));"], {
+      cwd: path.resolve(__dirname, '..'),
+      env,
+      encoding: 'utf8'
+    });
+  };
+  const keyA = '11'.repeat(32);
+  const keyB = '22'.repeat(32);
+  const first = run(keyA);
+  const second = run(keyA);
+  const rotated = run(keyB);
+  const missing = run(null);
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(second.status, 0, second.stderr);
+  assert.equal(rotated.status, 0, rotated.stderr);
+  assert.match(first.stdout, /^hmac1:[a-f0-9]{64}$/);
+  assert.equal(first.stdout, second.stdout, 'replicas with the same key must derive identical fingerprints');
+  assert.notEqual(first.stdout, rotated.stdout, 'changing the key changes fingerprints and therefore requires a migration');
+  assert.notEqual(missing.status, 0, 'production must fail closed when the key is missing');
+  assert.match(missing.stderr, /OPSC_TOKEN_FP_KEY_REQUIRED/);
 });
 
 test('operator-supplied webhook secret fingerprints use a keyed purpose-separated HMAC', () => {
@@ -31,6 +58,9 @@ test('opaque-token hashing and signed-context HMAC helpers preserve their exact 
     assert.equal(tokenFingerprintMatches(token, hashToken(token)), true);
     assert.equal(tokenFingerprintMatches('other', hashToken(token)), false);
     assert.equal(tokenFingerprintMatches(token, legacyTokenFingerprint(token)), true);
+    const candidates = tokenFingerprintCandidates(token);
+    assert.match(candidates[0], /^hmac1:[a-f0-9]{64}$/);
+    assert.equal(candidates[1], legacyTokenFingerprint(token));
   assert.equal(hmacSha256(secret,payload),crypto.createHmac('sha256',secret).update(payload).digest('hex'));
 });
 
