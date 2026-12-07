@@ -76,11 +76,13 @@ test('legacy SHA-256 token fingerprints remain usable during the HMAC format mig
     assert.equal(s.portalContext(exchanged.token)?.customerId, customer.id);
 
     // Password-reset validation uses the fingerprint version that actually matched the row.
-    const reset = s.createPasswordReset(owner, owner.userId);
+    const reset = s.createPasswordReset(owner, accepted.userId);
     f.d.prepare('UPDATE password_reset_tokens SET token_hash=? WHERE id=?')
       .run(legacyTokenFingerprint(reset.resetToken), reset.id);
-    assert.deepEqual(s.resetPassword(reset.resetToken, 'Owner-reset-pass-2026'), { reset: true });
-    assert.ok(s.login('owner@example.com', 'Owner-reset-pass-2026'));
+    assert.deepEqual(s.resetPassword(reset.resetToken, 'Member-reset-pass-2026'), { reset: true });
+    assert.ok(s.login('legacy-member@example.com', 'Member-reset-pass-2026'));
+    assert.deepEqual(s.logout(owner.token), { loggedOut: true });
+    assert.equal(s.session(owner.token), null);
   } finally {
     close(f);
   }
