@@ -132,6 +132,25 @@ function compareMigrationFilenames(a,b) {
   if(!l||!r)return String(a).localeCompare(String(b));
   return l.number-r.number||l.suffix.localeCompare(r.suffix)||String(a).localeCompare(String(b));
 }
+function findNumericPrefixCollisions(filenames) {
+  const groups = new Map();
+  for (const filename of filenames || []) {
+    const parsed = parseMigrationFilename(filename);
+    if (!parsed) continue;
+    const key = String(parsed.number).padStart(3, '0');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(filename);
+  }
+  return [...groups.entries()]
+    .filter(([, names]) => names.length > 1)
+    .map(([prefix, filenames]) => ({
+      prefix,
+      filenames: [...filenames].sort(compareMigrationFilenames),
+      classification: 'suffix-distinguished-migrations',
+      note: 'Distinct suffixes are separate migration IDs; do not rename historical files without ledger reconciliation.'
+    }));
+}
+
 function buildMigrationPlan(migrations,ledgerRows,verifiedLegacyMigrations=[]) {
   const files=[...migrations].sort((a,b)=>compareMigrationFilenames(a.filename,b.filename));
   const ledger=new Map(),blockers=[],skipped=[],pending=[],verified=new Set(verifiedLegacyMigrations);
@@ -175,4 +194,4 @@ function isForwardRepair079Available(migrations,ledgerRows) {
  const row=(ledgerRows||[]).find(x=>x.filename==='079_forward_repair_security_definer_closure.sql');
  return !row||String(row.sha256||'').toLowerCase()===FORWARD_REPAIR_079_SHA256;
 }
-module.exports={MIGRATION_FILE_PATTERN,LEGACY_MIGRATION_RENAMES,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,FORWARD_REPAIR_080_SHA256,isForwardRepair079Available,parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan};
+module.exports={MIGRATION_FILE_PATTERN,LEGACY_MIGRATION_RENAMES,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,FORWARD_REPAIR_080_SHA256,isForwardRepair079Available,parseMigrationFilename,compareMigrationFilenames,findNumericPrefixCollisions,buildMigrationPlan};

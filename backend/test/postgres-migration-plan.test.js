@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
-const {parseMigrationFilename,compareMigrationFilenames,buildMigrationPlan,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,FORWARD_REPAIR_080_SHA256,isForwardRepair079Available}=require('../src/postgres-migration-plan');
+const {parseMigrationFilename,compareMigrationFilenames,findNumericPrefixCollisions,buildMigrationPlan,LEGACY_CHECKSUM_RECONCILIATIONS,FORWARD_REPAIR_079_SHA256,FORWARD_REPAIR_080_SHA256,isForwardRepair079Available}=require('../src/postgres-migration-plan');
 const H42='8b1dd407326d51aa1a01c9ebe09bd083b31e324203a7a48b00b141115c0f62d9',OLD42='cb62032f4764956822ea25cd412c29f8b9528a15f92ea03fa1b5e97417508d84',H44='01e18ca761e6ca97c3ac259f1a67df95a7523ba5ca57b090d0d25ffa836ef338';
 const H53='238863ead435124fc0975a353aeb2c135382f8e5bfc464e14dd7e22f427041ed',OLD53='238863ebd435124fc0975a353aeb2c135382f8e5bfc464e14dd7e22f427041ed';
 test('031b migration suffix is parsed and ordered correctly',()=>{assert.deepEqual(parseMigrationFilename('031b_sessions_organization_id.sql'),{filename:'031b_sessions_organization_id.sql',number:31,suffix:'b'});assert.deepEqual(['032_identity_plane_rls.sql','031b_sessions_organization_id.sql','031_digital_twin_chain_hardening.sql'].sort(compareMigrationFilenames),['031_digital_twin_chain_hardening.sql','031b_sessions_organization_id.sql','032_identity_plane_rls.sql']);});
@@ -107,4 +107,28 @@ test('canonical 000 checksum drift remains blocked without the explicit verifier
  assert.equal(verified.skipped[0].verifier,record.verifier);
  const unknown=buildMigrationPlan([file],[{filename:file.filename,sha256:'f'.repeat(64)}],['000_canonical_schema.sql']);
  assert.equal(unknown.blockers[0].code,'MIGRATION_CHECKSUM_MISMATCH');
+});
+
+
+test('numeric prefix collisions are reported as suffix-distinguished migrations', () => {
+  assert.deepEqual(findNumericPrefixCollisions([
+    '031_digital_twin_chain_hardening.sql',
+    '031b_sessions_organization_id.sql',
+    '081_attachment_legal_holds.sql',
+    '081a_attachment_legal_holds_signed_rls.sql',
+    '082_revoke_public_execute_on_app_functions.sql'
+  ]), [
+    {
+      prefix: '031',
+      filenames: ['031_digital_twin_chain_hardening.sql', '031b_sessions_organization_id.sql'],
+      classification: 'suffix-distinguished-migrations',
+      note: 'Distinct suffixes are separate migration IDs; do not rename historical files without ledger reconciliation.'
+    },
+    {
+      prefix: '081',
+      filenames: ['081_attachment_legal_holds.sql', '081a_attachment_legal_holds_signed_rls.sql'],
+      classification: 'suffix-distinguished-migrations',
+      note: 'Distinct suffixes are separate migration IDs; do not rename historical files without ledger reconciliation.'
+    }
+  ]);
 });
