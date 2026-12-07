@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-07T14:22:02.655022+00:00",
+  "mainSha": "f8a2222e7d83f851a2fad7f3c39100c5efe41e97",
+  "open": [
+    {
+      "number": 766,
+      "draft": true,
+      "head": "bf7006806f0460bcfa4ff491477030c2b7d1a0d9",
+      "status": "IMPLEMENTED_UNRESOLVED",
+      "blockers": [
+        "verify failure",
+        "vercel-contract-verify",
+        "vercel-source-verify",
+        "CodeQL 2 new high alerts on PR"
+      ]
+    },
+    {
+      "number": 758,
+      "draft": true,
+      "head": "3d251ab6e777de549de5566d85e6ba75d2d012cf",
+      "status": "IMPLEMENTED_UNRESOLVED",
+      "aheadBy": 38,
+      "files": 20,
+      "blockers": [
+        "Neon Preview bind/apply-preview-only",
+        "isolated-postgres-rls",
+        "verify",
+        "vercel-contract-verify",
+        "vercel-source-verify"
+      ]
+    }
+  ],
+  "recentMerged": [
+    {
+      "number": 765,
+      "sha": "5fc3f912c9b3497429ec12e1dc65a3f4c0f8d0ff",
+      "topic": "shell-injection section2 + ledger pointer"
+    },
+    {
+      "number": 764,
+      "topic": "ledger rebind metadata"
+    },
+    {
+      "number": 763,
+      "topic": "node-forge 1.4.4"
+    }
+  ]
+}

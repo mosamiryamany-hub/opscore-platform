@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-07T14:22:02.655022+00:00",
+  "mainSha": "f8a2222e7d83f851a2fad7f3c39100c5efe41e97",
+  "branchCount": 201,
+  "criticalOpenBranches": [
+    {
+      "name": "fix/codeql-high-18-14",
+      "head": "bf7006806f0460bcfa4ff491477030c2b7d1a0d9",
+      "pr": 766
+    },
+    {
+      "name": "recovery/section2-tests-and-branch-matrix-20261206",
+      "head": "3d251ab6e777de549de5566d85e6ba75d2d012cf",
+      "pr": 758
+    }
+  ],
+  "deletion": "FORBIDDEN until unique commits proven empty after merge",
+  "note": "Full name list not embedded; count from GitHub API pagination at audit time."
+}

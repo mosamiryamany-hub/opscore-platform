@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "opscore.baseline-snapshot.v1",
+  "generatedAt": "2026-12-07T14:22:02.655022+00:00",
+  "mainSha": "f8a2222e7d83f851a2fad7f3c39100c5efe41e97",
+  "mainMessage": "security: remove shell grep from section2 inventory gates; rebind ledger to 59cb1a1 (#765)",
+  "ledgerPointer": "59cb1a1d744078aaabec52e0f4191089b094c990",
+  "ledgerCounts": {
+    "CLOSED": 77,
+    "PARTIAL": 26,
+    "OPEN": 64,
+    "BLOCKED": 75
+  },
+  "itemCount": 242,
+  "uniqueIds": 242,
+  "openPrs": [
+    {
+      "number": 766,
+      "draft": true,
+      "head": "bf7006806f0460bcfa4ff491477030c2b7d1a0d9",
+      "status": "IMPLEMENTED_UNRESOLVED",
+      "blockers": [
+        "verify failure",
+        "vercel-contract-verify",
+        "vercel-source-verify",
+        "CodeQL 2 new high alerts on PR"
+      ]
+    },
+    {
+      "number": 758,
+      "draft": true,
+      "head": "3d251ab6e777de549de5566d85e6ba75d2d012cf",
+      "status": "IMPLEMENTED_UNRESOLVED",
+      "aheadBy": 38,
+      "files": 20,
+      "blockers": [
+        "Neon Preview bind/apply-preview-only",
+        "isolated-postgres-rls",
+        "verify",
+        "vercel-contract-verify",
+        "vercel-source-verify"
+      ]
+    }
+  ],
+  "dependabotOpen": 0,
+  "codeScanningApi": "403_or_unavailable_via_token",
+  "branchCountObserved": 201,
+  "actionsForbiddenThisPhase": [
+    "merge",
+    "delete_branch",
+    "production_deploy",
+    "CLOSED_promotion"
+  ],
+  "classificationA90": {
+    "A_tech": 72,
+    "B_owner": 6,
+    "C_external": 12,
+    "note": "from master plan; not re-derived per-item in this snapshot"
+  }
+}

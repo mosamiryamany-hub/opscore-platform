@@ -1,0 +1,1716 @@
+{
+  "schemaVersion": "opscore.242-reconciliation.v1",
+  "generatedAt": "2026-12-07T14:41:40.440351+00:00",
+  "mainSha": "59b8533014d062c5398ec8fcce97cfe0abc09580",
+  "ledgerPointer": "59cb1a1d744078aaabec52e0f4191089b094c990",
+  "itemCount": 242,
+  "statusCounts": {
+    "CLOSED": 77,
+    "PARTIAL": 26,
+    "OPEN": 64,
+    "BLOCKED": 75
+  },
+  "evidenceClassCounts": {
+    "PRESENT_UNCLASSIFIED": 123,
+    "STALE_OR_HISTORICAL": 79,
+    "MISSING": 40
+  },
+  "promotions": [],
+  "note": "No status promotions. Evidence classification is heuristic from existing evidence fields only; does not prove Production.",
+  "items": [
+    {
+      "id": 1,
+      "section": 1,
+      "title": "Re-match main/commits/tags/branches",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 2,
+      "section": 1,
+      "title": "Review all open PRs for overlap",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 3,
+      "section": 1,
+      "title": "Deduplicate PR #575 vs #558 HMAC",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 4,
+      "section": 1,
+      "title": "Review PR #497 vs encrypted backup",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 5,
+      "section": 1,
+      "title": "Unify webhook PR family #545-#548",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 6,
+      "section": 1,
+      "title": "Review PRs 559/562/563/567/568/522/528",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 7,
+      "section": 1,
+      "title": "Dependency audit full tree",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 8,
+      "section": 1,
+      "title": "Pin supported Node/PG/PostGIS/Docker versions",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 9,
+      "section": 1,
+      "title": "Remove unused packages/workflows after proof",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 10,
+      "section": 1,
+      "title": "Regenerate inventories on final tip",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 11,
+      "section": 1,
+      "title": "Update evidence matrix for current main",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 12,
+      "section": 1,
+      "title": "Prove integration branches rebased cleanly",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 13,
+      "section": 2,
+      "title": "Tenant A/B isolation all paths",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 14,
+      "section": 2,
+      "title": "Pool poisoning test",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 15,
+      "section": 2,
+      "title": "Crash mid bind test",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 16,
+      "section": 2,
+      "title": "releaseTenantClient RESET ALL proven",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 17,
+      "section": 2,
+      "title": "Remove dangerous set_config session paths",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 18,
+      "section": 2,
+      "title": "Block withTransaction without signed context",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 19,
+      "section": 2,
+      "title": "Audit pool.query/connect bypass ALS",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 20,
+      "section": 2,
+      "title": "Invalid/expired/forged context tests",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 21,
+      "section": 2,
+      "title": "FORCE RLS all sensitive tables",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 22,
+      "section": 2,
+      "title": "Role privilege review runtime/worker/migrator",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 23,
+      "section": 2,
+      "title": "SECURITY DEFINER unpinned audit",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 24,
+      "section": 2,
+      "title": "Pin search_path all DEFINER",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 25,
+      "section": 2,
+      "title": "A7 fail CI if unpinned",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 26,
+      "section": 2,
+      "title": "EXECUTE/PUBLIC/CREATE privileges review",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 27,
+      "section": 2,
+      "title": "SQLi/IDOR/mass-assignment/priv-esc review",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 28,
+      "section": 2,
+      "title": "CSRF/XSS/session/cookie/CORS/auth review",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 29,
+      "section": 2,
+      "title": "HMAC rotation/key id lifecycle",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 30,
+      "section": 2,
+      "title": "Vercel sensitive HMAC publish",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 31,
+      "section": 2,
+      "title": "Signing/backup keys not in logs/API",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 32,
+      "section": 2,
+      "title": "No secret leak in errors/artifacts",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 33,
+      "section": 2,
+      "title": "GHA OIDC/permissions/env protection",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 34,
+      "section": 2,
+      "title": "Least-privilege cannot read secrets",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 35,
+      "section": 2,
+      "title": "Admin entrypoints RBAC audit trail",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 36,
+      "section": 3,
+      "title": "Clean install empty DB",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 37,
+      "section": 3,
+      "title": "Apply all migrations ledger",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 38,
+      "section": 3,
+      "title": "No migration numbering gaps",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 39,
+      "section": 3,
+      "title": "Mid-migration failure consistency",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 40,
+      "section": 3,
+      "title": "FK/composite/unique/check review",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 41,
+      "section": 3,
+      "title": "Types/indexes/query plans",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 42,
+      "section": 3,
+      "title": "Ownership after install/upgrade/restore",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 43,
+      "section": 3,
+      "title": "PG18 PostGIS real env",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 44,
+      "section": 3,
+      "title": "Migration 063 schema ownership",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 45,
+      "section": 3,
+      "title": "Upgrade from prior versions",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 46,
+      "section": 3,
+      "title": "Rollback on migration failure",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 47,
+      "section": 3,
+      "title": "Large data deadlocks",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 48,
+      "section": 3,
+      "title": "Backup restore preserves RLS/ACL",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 49,
+      "section": 3,
+      "title": "System ops respect tenant bounds",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 50,
+      "section": 4,
+      "title": "Genspark d71b1235 backup patch review",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 51,
+      "section": 4,
+      "title": "Resolve #497 overlap",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 52,
+      "section": 4,
+      "title": "Reject empty plaintext/ciphertext",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 53,
+      "section": 4,
+      "title": "pg_dump success without valid file",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 54,
+      "section": 4,
+      "title": "Empty DB valid archive",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 55,
+      "section": 4,
+      "title": "Decrypt pre-change archive",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 56,
+      "section": 4,
+      "title": "Wrong key/tamper/truncate/corrupt",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 57,
+      "section": 4,
+      "title": "No orphan temp files",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 58,
+      "section": 4,
+      "title": "0600/0700 permissions",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 59,
+      "section": 4,
+      "title": "Encrypt DB+attachments unified snapshot",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 60,
+      "section": 4,
+      "title": "Bind DB and attachment snapshot IDs",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 61,
+      "section": 4,
+      "title": "Atomic restore protocol",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 62,
+      "section": 4,
+      "title": "Attachment swap failure rollback",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 63,
+      "section": 4,
+      "title": "DB swap failure before attachments",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 64,
+      "section": 4,
+      "title": "Host/power interrupt during restore",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 65,
+      "section": 4,
+      "title": "Concurrent writes during backup",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 66,
+      "section": 4,
+      "title": "Retain prior snapshot until verified",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 67,
+      "section": 4,
+      "title": "Post-restore integrity hashes",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 68,
+      "section": 4,
+      "title": "Off-site backup",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 69,
+      "section": 4,
+      "title": "Immutable/WORM retention",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 70,
+      "section": 4,
+      "title": "Retention schedule",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 71,
+      "section": 4,
+      "title": "Automated backup schedule+alerts",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 72,
+      "section": 4,
+      "title": "WAL/PITR or equivalent",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 73,
+      "section": 4,
+      "title": "PITR to point in time",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 74,
+      "section": 4,
+      "title": "Separate encryption keys from data",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 75,
+      "section": 4,
+      "title": "Key custody/escrow",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 76,
+      "section": 4,
+      "title": "Key rotation keeps old archives",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 77,
+      "section": 4,
+      "title": "Full recovery drill isolated env",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 78,
+      "section": 4,
+      "title": "Measure RPO/RTO",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 79,
+      "section": 4,
+      "title": "Disk full/network/cert during backup",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 80,
+      "section": 4,
+      "title": "Restore app+business ops together",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 81,
+      "section": 4,
+      "title": "Document restore evidence",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 82,
+      "section": 5,
+      "title": "Clean machine install",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 83,
+      "section": 5,
+      "title": "install.sh to health on real host",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 84,
+      "section": 5,
+      "title": "Host reboot persistence",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 85,
+      "section": 5,
+      "title": "Recreate app container keep files",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 86,
+      "section": 5,
+      "title": "Recreate DB container supported procedure",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 87,
+      "section": 5,
+      "title": "Network isolation no public PG",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 88,
+      "section": 5,
+      "title": "Internal TLS cert chain",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 89,
+      "section": 5,
+      "title": "Disk full/DNS/network/DB down",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 90,
+      "section": 5,
+      "title": "Health checks restart policies",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 91,
+      "section": 5,
+      "title": "CPU/mem/disk/conn limits",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 92,
+      "section": 5,
+      "title": "Pooling + RLS + txn context",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 93,
+      "section": 5,
+      "title": "Resource limits log rotation",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 94,
+      "section": 5,
+      "title": "No mandatory Neon/Vercel for self-hosted",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 95,
+      "section": 5,
+      "title": "Separate hosted vs buyer self-hosted",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 96,
+      "section": 5,
+      "title": "Config validation before start",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 97,
+      "section": 5,
+      "title": "Image upgrade/rollback",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 98,
+      "section": 5,
+      "title": "Image digests pin to commit",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 99,
+      "section": 5,
+      "title": "Run after non-critical external outage",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 100,
+      "section": 5,
+      "title": "Portability matrix between hosts",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 101,
+      "section": 6,
+      "title": "GIS permissions signed viewport",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 102,
+      "section": 6,
+      "title": "Cross-tenant map data denied",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 103,
+      "section": 6,
+      "title": "PostGIS indexes plans",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 104,
+      "section": 6,
+      "title": "40k/250k/1M spatial load",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 105,
+      "section": 6,
+      "title": "P50/P95/P99 measure",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 106,
+      "section": 6,
+      "title": "GIS under concurrency",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 107,
+      "section": 6,
+      "title": "Maps when external provider down",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 108,
+      "section": 6,
+      "title": "Tiles/geocode/routing decision",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 109,
+      "section": 6,
+      "title": "MapLibre/PMTiles/Martin eval",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 110,
+      "section": 6,
+      "title": "Attribution licenses",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 111,
+      "section": 6,
+      "title": "Coords not leaked beyond authz",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 112,
+      "section": 6,
+      "title": "GIS browsers Arabic RTL",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 113,
+      "section": 7,
+      "title": "Unify mobile version numbers",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 114,
+      "section": 7,
+      "title": "QR server setup validation",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 115,
+      "section": 7,
+      "title": "Base URL SecureStore protection",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 116,
+      "section": 7,
+      "title": "Offline queue replay conflicts",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 117,
+      "section": 7,
+      "title": "Idempotency on resend",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 118,
+      "section": 7,
+      "title": "Two devices two tenants sync",
+      "status": "BLOCKED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 119,
+      "section": 7,
+      "title": "Network loss mid-send",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 120,
+      "section": 7,
+      "title": "Session expiry with offline queue",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 121,
+      "section": 7,
+      "title": "Encrypt local sensitive cache",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 122,
+      "section": 7,
+      "title": "Offline write limits product decision",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 123,
+      "section": 7,
+      "title": "PWA SW cache invalidation",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 124,
+      "section": 7,
+      "title": "No cross-tenant cache bleed",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 125,
+      "section": 7,
+      "title": "A11y keyboard screen readers",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 126,
+      "section": 7,
+      "title": "Android signed release artifact",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 127,
+      "section": 7,
+      "title": "Android install upgrade real device",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 128,
+      "section": 7,
+      "title": "iOS signing plan real device",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 129,
+      "section": 7,
+      "title": "Camera/location/storage permissions",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 130,
+      "section": 7,
+      "title": "Slow device weak network",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 131,
+      "section": 7,
+      "title": "No version drift app/server",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 132,
+      "section": 8,
+      "title": "Local vs S3 storage decision",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 133,
+      "section": 8,
+      "title": "RustFS evaluation",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 134,
+      "section": 8,
+      "title": "Bucket isolation per tenant",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 135,
+      "section": 8,
+      "title": "Encryption in transit/rest",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 136,
+      "section": 8,
+      "title": "Signed URL expiry",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 137,
+      "section": 8,
+      "title": "Multipart interrupt resume",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 138,
+      "section": 8,
+      "title": "Delete retention legal hold",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 139,
+      "section": 8,
+      "title": "PG metadata vs files match",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 140,
+      "section": 8,
+      "title": "Lost file/bucket recovery",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 141,
+      "section": 8,
+      "title": "Backup includes all attachments",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 142,
+      "section": 8,
+      "title": "Local to S3 migration",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 143,
+      "section": 8,
+      "title": "Malware scan size/type limits",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 144,
+      "section": 9,
+      "title": "Rebuild webhook PR family on fresh base",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 145,
+      "section": 9,
+      "title": "Idempotency-Key all send paths",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 146,
+      "section": 9,
+      "title": "Transactional outbox",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 147,
+      "section": 9,
+      "title": "Message+audit single txn",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 148,
+      "section": 9,
+      "title": "Worker crash lease concurrent delivery",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 149,
+      "section": 9,
+      "title": "Backoff jitter max attempts",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 150,
+      "section": 9,
+      "title": "DLQ admin replay redrive",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 151,
+      "section": 9,
+      "title": "Admin-only replay authz",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 152,
+      "section": 9,
+      "title": "Tenant ownership before replay",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 153,
+      "section": 9,
+      "title": "No duplicate on DLQ redrive",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 154,
+      "section": 9,
+      "title": "SSRF DNS rebinding IPv6 redirects",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 155,
+      "section": 9,
+      "title": "DNS pinning no metadata",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 156,
+      "section": 9,
+      "title": "Egress policy internet services",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 157,
+      "section": 9,
+      "title": "Webhook sig timestamp anti-replay",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 158,
+      "section": 9,
+      "title": "External destination failures",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 159,
+      "section": 9,
+      "title": "Telegram only after webhook foundation",
+      "status": "OPEN",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 160,
+      "section": 10,
+      "title": "Review #497 branding API mobile origin",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 161,
+      "section": 10,
+      "title": "Complete white-label assets",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 162,
+      "section": 10,
+      "title": "No branding bleed",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 163,
+      "section": 10,
+      "title": "Domains certs multi-tenant",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 164,
+      "section": 10,
+      "title": "QR mobile setup per customer",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 165,
+      "section": 10,
+      "title": "Demo sandbox isolated",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 166,
+      "section": 10,
+      "title": "Tenant A/B isolation demo",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 167,
+      "section": 10,
+      "title": "Realistic reseedable data",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 168,
+      "section": 10,
+      "title": "Wipe/seed demo only",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 169,
+      "section": 10,
+      "title": "No global wipe to prod data",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 170,
+      "section": 10,
+      "title": "Isolate users roles files maps notify",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 171,
+      "section": 10,
+      "title": "Document onboard/offboard tenant",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 172,
+      "section": 11,
+      "title": "Persistent metrics collector",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 173,
+      "section": 11,
+      "title": "Aggregate multi-instance metrics",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 174,
+      "section": 11,
+      "title": "Prometheus or equivalent",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 175,
+      "section": 11,
+      "title": "Grafana or equivalent",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 176,
+      "section": 11,
+      "title": "Log aggregation redaction",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 177,
+      "section": 11,
+      "title": "Distributed tracing",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 178,
+      "section": 11,
+      "title": "Alertmanager path",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 179,
+      "section": 11,
+      "title": "Alerts to real channel",
+      "status": "BLOCKED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 180,
+      "section": 11,
+      "title": "DB/disk/latency/5xx alerts",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 181,
+      "section": 11,
+      "title": "Backup stale/fail alerts",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 182,
+      "section": 11,
+      "title": "Worker/DLQ/webhook alerts",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 183,
+      "section": 11,
+      "title": "Cert/secret expiry monitoring",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 184,
+      "section": 11,
+      "title": "Telemetry retention",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 185,
+      "section": 11,
+      "title": "SLO/SLI error budgets",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 186,
+      "section": 11,
+      "title": "Load/stress/chaos tests",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 187,
+      "section": 11,
+      "title": "CPU/RAM/disk/conn under load",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 188,
+      "section": 11,
+      "title": "Recovery after outage observability",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 189,
+      "section": 11,
+      "title": "Ops security business dashboards",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 190,
+      "section": 12,
+      "title": "Regenerate final CycloneDX SBOM",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 191,
+      "section": 12,
+      "title": "License NOTICE attributions",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 192,
+      "section": 12,
+      "title": "SBOM != legal clearance",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 193,
+      "section": 12,
+      "title": "Components without license expression",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 194,
+      "section": 12,
+      "title": "Commercial license review maps fonts",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 195,
+      "section": 12,
+      "title": "Dep + container vuln scan",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 196,
+      "section": 12,
+      "title": "CodeQL secret SAST DAST",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 197,
+      "section": 12,
+      "title": "Signed artifacts provenance",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 198,
+      "section": 12,
+      "title": "Review #559 attestation key",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 199,
+      "section": 12,
+      "title": "Commit→build→artifact→deploy chain",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 200,
+      "section": 12,
+      "title": "Fresh release manifest",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 201,
+      "section": 12,
+      "title": "Reproducible/verifiable builds",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 202,
+      "section": 12,
+      "title": "Download package verify signatures",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 203,
+      "section": 12,
+      "title": "Release support policy",
+      "status": "OPEN",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 204,
+      "section": 12,
+      "title": "Remove unproven certified claims",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 205,
+      "section": 13,
+      "title": "Neon preview acceptance final commit",
+      "status": "BLOCKED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 206,
+      "section": 13,
+      "title": "Neon PITR if in hosted scope",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 207,
+      "section": 13,
+      "title": "Neon branch protection limits",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 208,
+      "section": 13,
+      "title": "Compensating controls without protected branches",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 209,
+      "section": 13,
+      "title": "Vercel domain↔commit binding",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 210,
+      "section": 13,
+      "title": "Vercel env sensitive flags",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 211,
+      "section": 13,
+      "title": "GitHub rulesets required checks",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 212,
+      "section": 13,
+      "title": "Production env approval policies",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 213,
+      "section": 13,
+      "title": "OPSC_PRODUCTION_AUTODEPLOY risks",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 214,
+      "section": 13,
+      "title": "Preview cannot mutate production",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 215,
+      "section": 13,
+      "title": "Production needs approval gate",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 216,
+      "section": 13,
+      "title": "Minimize token scopes",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 217,
+      "section": 13,
+      "title": "Webhooks OIDC env secrets branch protection",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 218,
+      "section": 13,
+      "title": "All CI on final tip no critical skips",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 219,
+      "section": 13,
+      "title": "Separate hosted vs self-hosted evidence",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 220,
+      "section": 14,
+      "title": "Full backend tests",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 221,
+      "section": 14,
+      "title": "Full mobile/PWA tests",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 222,
+      "section": 14,
+      "title": "GIS tests real PostGIS",
+      "status": "BLOCKED",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 223,
+      "section": 14,
+      "title": "Self-hosted fresh install acceptance",
+      "status": "BLOCKED",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 224,
+      "section": 14,
+      "title": "Docker recreation persistence",
+      "status": "BLOCKED",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 225,
+      "section": 14,
+      "title": "Backup restore fault injection",
+      "status": "BLOCKED",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 226,
+      "section": 14,
+      "title": "Tenant isolation adversarial suite",
+      "status": "BLOCKED",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 227,
+      "section": 14,
+      "title": "Security regression CodeQL deps",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 228,
+      "section": 14,
+      "title": "All required checks final candidate",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 229,
+      "section": 14,
+      "title": "No hide failures via skip",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 230,
+      "section": 14,
+      "title": "Re-run tests after overlapping fixes",
+      "status": "OPEN",
+      "evidenceStatus": "MISSING"
+    },
+    {
+      "id": 231,
+      "section": 14,
+      "title": "Independent security code review",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 232,
+      "section": 14,
+      "title": "Buyer env acceptance",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 233,
+      "section": 14,
+      "title": "Customer-perspective install upgrade restore",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 234,
+      "section": 14,
+      "title": "Core business flows E2E",
+      "status": "PARTIAL",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 235,
+      "section": 14,
+      "title": "Hardware min/recommended measured",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 236,
+      "section": 14,
+      "title": "Install ops admin recovery guides",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 237,
+      "section": 14,
+      "title": "Security secrets incident guides",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 238,
+      "section": 14,
+      "title": "Support matrix SLA if offered",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 239,
+      "section": 14,
+      "title": "Known limitations residual risks list",
+      "status": "CLOSED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    },
+    {
+      "id": 240,
+      "section": 14,
+      "title": "Buyer evidence package tied to commit",
+      "status": "CLOSED",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 241,
+      "section": 14,
+      "title": "Package received == tested package",
+      "status": "PARTIAL",
+      "evidenceStatus": "STALE_OR_HISTORICAL"
+    },
+    {
+      "id": 242,
+      "section": 14,
+      "title": "Final independent review not CI-only",
+      "status": "BLOCKED",
+      "evidenceStatus": "PRESENT_UNCLASSIFIED"
+    }
+  ]
+}
