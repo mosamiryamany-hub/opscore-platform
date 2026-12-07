@@ -63,8 +63,8 @@ test('membership lookup propagates non-missing SECURITY DEFINER errors without r
 
 test('session resolution and revocation propagate helper failures without direct table fallback', () => {
   for (const [method, functionName, invoke] of [
-    ['resolve', sqlFunction.resolveSession, store => store._resolveSessionByTokenHash('token-hash')],
-    ['revoke', sqlFunction.revokeSession, store => store._revokeSessionByTokenHash('token-hash')]
+    ['resolve', sqlFunction.resolveSession, store => store._resolveSessionByTokenFingerprints(['hmac1:token-hash', 'legacy-token-hash'])],
+    ['revoke', sqlFunction.revokeSession, store => store._revokeSessionByTokenFingerprints(['hmac1:token-hash', 'legacy-token-hash'])]
   ]) {
     const denied = pgError('42501', 'permission denied for function ' + functionName);
     const { store, calls } = makePostgresStore({
@@ -103,7 +103,7 @@ test('legacy membership/session helpers fall back only for PostgreSQL undefined_
       throw new Error('UNEXPECTED_SESSION_QUERY');
     }
   });
-  assert.equal(sessionStore.store._resolveSessionByTokenHash('token-hash'), null);
+  assert.equal(sessionStore.store._resolveSessionByTokenFingerprints(['hmac1:token-hash', 'legacy-token-hash']), null);
   assert.equal(sessionStore.calls.filter(call => call.method === 'get').length, 2);
 });
 
