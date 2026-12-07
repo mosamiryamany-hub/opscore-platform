@@ -6,7 +6,13 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/verify-production-migration-parity.yml'\n      - 'backend/scripts/verify-production-migration-parity.js'\n      - 'backend/src/production-migration-parity.js'\n      - 'backend/src/postgres-migration-plan.js'\n      - 'backend/sql/postgres/**'\n      - 'backend/package.json'\n      - 'backend/package-lock.json'
+      - '.github/workflows/verify-production-migration-parity.yml'
+      - 'backend/scripts/verify-production-migration-parity.js'
+      - 'backend/src/production-migration-parity.js'
+      - 'backend/src/postgres-migration-plan.js'
+      - 'backend/sql/postgres/**'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
 
 permissions:
   contents: read
@@ -17,6 +23,7 @@ concurrency:
 
 jobs:
   verify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: production-neon
     timeout-minutes: 15
