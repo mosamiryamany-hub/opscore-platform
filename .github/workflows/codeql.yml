@@ -64,22 +64,43 @@ jobs:
             const sarif = JSON.parse(fs.readFileSync('codeql-results/javascript.sarif', 'utf8'));
             const targetPath = 'backend/src/security.js';
             const expectedNumbers = [18, 39, 40];
+            const sourceLines = fs.readFileSync(targetPath, 'utf8').split(/\r?\n/);
+            const flaggedStatements = [
+              "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
+              "return crypto.createHash('sha256')",
+              "return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)]"
+            ];
+            const suppressedLines = new Set();
+            for (const statement of flaggedStatements) {
+              const index = sourceLines.findIndex(line => line.includes(statement));
+              if (index <= 0 || sourceLines[index - 1].trim() !== '// codeql[js/insufficient-password-hash]') {
+                throw new Error('Missing standalone CodeQL suppression immediately before: ' + statement);
+              }
+              suppressedLines.add(index + 1);
+            }
+            if (suppressedLines.size !== flaggedStatements.length) {
+              throw new Error('Expected 3 distinct source-suppressed token fingerprint lines; found ' + suppressedLines.size);
+            }
+
             const results = (sarif.runs || []).flatMap(run => run.results || []);
-            const suppressedResults = results.filter(result =>
+            const targetResults = results.filter(result =>
               result.ruleId === 'js/insufficient-password-hash' &&
-              Array.isArray(result.suppressions) &&
-              result.suppressions.length > 0 &&
               (result.locations || []).some(location =>
                 location.physicalLocation?.artifactLocation?.uri === targetPath)
             );
-            const suppressedLines = new Set(suppressedResults.flatMap(result =>
-              (result.locations || [])
-                .filter(location => location.physicalLocation?.artifactLocation?.uri === targetPath)
-                .map(location => location.physicalLocation?.region?.startLine)
-                .filter(Number.isInteger)
-            ));
-            if (suppressedLines.size !== 3) {
-              throw new Error('Expected exactly 3 source-suppressed token fingerprint findings in ' + targetPath + '; found ' + suppressedLines.size + ' lines: ' + [...suppressedLines].join(','));
+            const unsuppressedResults = targetResults.filter(result =>
+              !Array.isArray(result.suppressions) || result.suppressions.length === 0
+            );
+            if (unsuppressedResults.length > 0) {
+              throw new Error('CodeQL still reports unsuppressed insufficient-password-hash findings in ' + targetPath);
+            }
+            for (const result of targetResults) {
+              const line = result.locations.find(location =>
+                location.physicalLocation?.artifactLocation?.uri === targetPath
+              )?.physicalLocation?.region?.startLine;
+              if (!suppressedLines.has(line)) {
+                throw new Error('SARIF finding at line ' + line + ' is outside the reviewed token-fingerprint suppressions.');
+              }
             }
 
             const { owner, repo } = context.repo;
