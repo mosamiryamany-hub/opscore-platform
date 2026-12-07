@@ -9,17 +9,17 @@
 ## Snapshot facts
 
 - Current main at review: `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`.
-- Branch refs: **204** names across three exhaustive GitHub branch-search pages (100 + 100 + 4), including this new audit branch. The previous Section 1 report recorded 199; its branch count is stale. Branch-head duplicate groups were not recalculated in this pass.
+- Branch refs: **204** names across three exhaustive GitHub branch-search pages (100 + 100 + 4), representing **201 unique head SHAs**. Three exact duplicate-head groups were rechecked: `de546669842a84cdccd4ba27789895b64acc6c39` (`fix/mobile-cross-spawn-7-1-0-20261201`, `fix/mobile-cross-spawn-7-1-0-verify-20261201`); `3076045a029d05fe4832408900a2cd7c162d84f3` (`fix/neon-pitr-sequential-branch-capacity`, `fix/neon-recovery-one-slot-rebased-20261129`); and `a3535c10e0c22cb6edef723959f32c29392b1091` (`integrate/commercial-closeout-2026-11-11`, `integrate/commercial-closeout-final-2026-11-11`). The previous Section 1 report's 199-branch/195-head/four-duplicate snapshot is stale. A complete ahead/behind comparison for every unique head is still outstanding.
 - Tags: **14** refs; annotated tags were resolved to their commit targets, resulting in **11 unique target commits**. All 11 targets are ancestors of the reviewed main SHA (each compare returned 0 commits behind).
-- Open PRs after #768 merged: **#758 and #766**. PR #768 merged as `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`.
+- Open PRs after #768 merged: implementation PRs **#758 and #766**, plus this audit PR **#769**. PR #768 merged as `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`.
 - The last prior Section 1 report was based on `594dd2a9db86372a9eb19324eedfe575e0224746`; current main is 209 commits ahead of that historical baseline.
 
 ## Item-by-item result
 
 | ID | Ledger status (unchanged) | Current revalidation | Evidence | Remaining limitation |
 |---:|---|---|---|---|
-| 1 | CLOSED | **PARTIAL_CURRENT** | Current main `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`; 203 branch refs; 14 tag refs; 11 unique tag targets, all ancestors of main. | The older 199-branch/195-head inventory is obsolete. Exact branch-head deduplication and ahead/behind disposition for all 203 branches remain to be regenerated. |
-| 2 | CLOSED | **CURRENT_OPEN_PR_SNAPSHOT** | Open PRs are #758 and #766. #768 is merged at `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`. | Current inventory is refreshed, but a full overlap/content review of both open PR diffs remains separate. |
+| 1 | CLOSED | **PARTIAL_CURRENT** | Current main `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`; 204 branch refs / 201 unique heads / 3 exact duplicate-head groups; 14 tag refs; 11 unique tag targets, all ancestors of main. | The older 199-branch/195-head/four-duplicate inventory is obsolete. Full ahead/behind disposition for all 201 distinct heads remains outstanding. |
+| 2 | CLOSED | **CURRENT_OPEN_PR_SNAPSHOT** | Open PRs are #758, #766 and this audit PR #769. #768 is merged at `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`. | Current inventory is refreshed, but a full overlap/content review of both implementation PR diffs remains separate. |
 | 3 | CLOSED | **MERGED_COMMIT_CONFIRMED** | PR #577 merge commit `ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98` is an ancestor of main (main is 280 commits ahead of that commit). | This proves the code merge only; it does not prove live tenant-HMAC key rotation or production secret custody. |
 | 4 | CLOSED | **HISTORICAL_REVIEW_NOT_REPEATED** | PR #497 is closed and unmerged. | The old path-level comparison and current backup/restore superiority claim were not reconstructed against the full present-day diff in this pass. |
 | 5 | CLOSED | **MERGED_COMMIT_CONFIRMED** | PR #556 merge commit `51f049a31f739572fe7a6a44fefc79e4b7f2ec7c` is an ancestor of main (main is 293 commits ahead). | This proves merge ancestry; live webhook delivery/queue behavior remains a different operational evidence question. |
