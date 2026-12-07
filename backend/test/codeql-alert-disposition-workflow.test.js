@@ -28,6 +28,27 @@ test('CodeQL workflow is least-privilege and preserves SARIF without auto-dismis
   assert.match(workflow, /result\.suppressions \|\| \[\]/);
   assert.match(workflow, /item\.kind === 'IN_SOURCE'/);
   assert.match(workflow, /target\.length !== 3 \|\| seen\.size !== 3/);
+  assert.match(workflow, /codeql\/javascript-queries:AlertSuppression\.ql/);
+});
+
+test('all reviewed SHA-256 integrity uses are explicitly scoped as non-password hashes', () => {
+  const reviewed = [
+    ['../src/2026-intelligence-core.js', "function sha256(value){ return crypto.createHash('sha256')"],
+    ['../src/audit.js', "const eventHash = crypto.createHash('sha256')"],
+    ['../src/data-lineage.js', "return crypto.createHash('sha256').update(JSON.stringify(stable(value)))"],
+    ['../src/signature-chain.js', 'function appendChain(previousHash,payload){'],
+    ['../src/sync-atomic-journal.js', "return crypto.createHash('sha256').update(JSON.stringify(canonical(value)))"],
+    ['../src/store.js', "const dh = crypto.createHash('sha256').update(canonical)" ]
+  ];
+  for (const [relativePath, statement] of reviewed) {
+    const source = fs.readFileSync(path.resolve(__dirname, relativePath), 'utf8');
+    const lines = source.split(/\\r?\\n/);
+    const index = lines.findIndex(line => line.includes(statement));
+    assert.ok(index > 0, `expected reviewed integrity hash: ${relativePath}`);
+    assert.equal(lines[index - 1].trim(), '// codeql[js/insufficient-password-hash]',
+      `suppression must apply only to reviewed integrity hash: ${relativePath}`);
+  }
+});
 });
 
 test('reviewed opaque-token suppressions remain source-scoped in security.js', () => {
