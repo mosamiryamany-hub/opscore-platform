@@ -133,6 +133,14 @@ test('the collector does not claim that content equality by itself certifies app
   assert.match(collector, /RPO\/RTO guarantee/);
 });
 
+
+test('recovery evidence failure reasons are fixed allowlisted codes, never raw provider exception text', () => {
+  assert.match(collector, /function safeReason\\(error\\)\\s*\\{\\s*const code = error && typeof error\\.code === 'string'/);
+  assert.match(collector, /switch \\(code\\)/);
+  assert.match(collector, /default: return 'RECOVERY_PROBE_FAILED'/);
+  assert.doesNotMatch(collector, /error && \\(error\\.code \\|\\| error\\.message\\)/);
+});
+
 test('recovery collector parses as a Node.js program', () => {
   const result = spawnSync(process.execPath, ['--check', collectorPath], {
     encoding: 'utf8',
