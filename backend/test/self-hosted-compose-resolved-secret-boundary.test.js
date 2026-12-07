@@ -71,7 +71,7 @@ test('resolved services with a clean boundary are accepted (positive fixture)', 
     },
     migrate: { OPSC_MIGRATION_DATABASE_URL: 'postgresql://opscore_migrator:migratorsecretvalue@db:5432/opscore' },
     app: { OPSC_DATABASE_URL: 'postgresql://opscore_runtime:runtimesecretvalue@db:5432/opscore', OPSC_TOKEN_FP_KEY: 'token-fingerprint-secret-32-bytes' },
-    'webhook-worker': { DATABASE_URL: 'postgresql://opscore_worker:workersecretvalue@db:5432/opscore' },
+    'webhook-worker': { DATABASE_URL: 'postgresql://opscore_worker:workersecretvalue@db:5432/opscore', OPSC_TOKEN_FP_KEY: 'token-fingerprint-secret-32-bytes' },
     'backup-tools': {
       OPSC_BACKUP_ENCRYPTION_KEY: 'dedicated-backup-key-material-32-bytes',
       OPSC_OFFHOST_S3_ACCESS_KEY_ID: 'offhost-access-key',
@@ -127,7 +127,7 @@ test('the real compose configuration resolves to a compliant boundary', (t) => {
   assert.equal(report.status, 'PASS');
   const appEntry = report.servicesScanned.find((s) => s.service === 'app');
   assert.ok(appEntry, 'app must be present in the resolved model');
-  assert.equal(appEntry.forbiddenKeysChecked, SECRET_KEYS.length - 1);
+  assert.equal(appEntry.forbiddenKeysChecked, SECRET_KEYS.length - 2);
 });
 test('backup and off-host object-storage credentials are isolated to backup-tools (negative fixture)', () => {
   const services = {
