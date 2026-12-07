@@ -1,4 +1,6 @@
-# OpsCore 242 reconciliation (evidence class only)
+# OpsCore 242 reconciliation (historical evidence-class snapshot)
+
+> Historical only: generated against main `59b8533014d062c5398ec8fcce97cfe0abc09580` and ledger pointer `59cb1a1d744078aaabec52e0f4191089b094c990`. It was not recomputed against audited main baseline `2eac71540089692eebf546f1e85a8c3b7999d6c7`; do not treat it as current-main closure evidence.
 
 - main: `59b8533014d062c5398ec8fcce97cfe0abc09580`
 - ledger pointer field: `59cb1a1d744078aaabec52e0f4191089b094c990`
