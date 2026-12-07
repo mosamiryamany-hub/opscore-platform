@@ -12,7 +12,7 @@
 - Branch refs: **203** names across three exhaustive GitHub branch-search pages (100 + 100 + 3). The previous Section 1 report recorded 199; its branch count is stale. Branch-head duplicate groups were not recalculated in this pass.
 - Tags: **14** refs; annotated tags were resolved to their commit targets, resulting in **11 unique target commits**. All 11 targets are ancestors of the reviewed main SHA (each compare returned 0 commits behind).
 - Open PRs after #768 merged: **#758 and #766**. PR #768 merged as `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`.
-- The last prior Section 1 report was based on `594dd2a9db86372a9eb19324eedfe575e0224746`; current main is 208 commits ahead of that historical baseline.
+- The last prior Section 1 report was based on `594dd2a9db86372a9eb19324eedfe575e0224746`; current main is 209 commits ahead of that historical baseline.
 
 ## Item-by-item result
 
@@ -29,7 +29,7 @@
 | 9 | CLOSED | **STALE_INVENTORY** | Current `.github/workflows` directory contains 58 workflow files. | The previous report's 46-workflow inventory is stale. The full caller/trigger and dependency-import analysis must be regenerated before claiming unused workflows/packages were exhaustively excluded. |
 | 10 | CLOSED | **CURRENT_SBOM_GATE_CONFIRMED** | Main run `47844724232`, job `146717358377`: deterministic SBOM generation and byte comparison passed; committed license inventory matched regenerated inventory; exact SBOM blob `0d80cba54aff3833b4779096e4a9233f69b8160f` bound; `SBOM_RELEASE_GATE_RESULT=PASS`. #768 changed only the two reconciliation documents, not dependency lockfiles or SBOM inputs. | Inventory status is `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`; no legal clearance is claimed. |
 | 11 | CLOSED | **STALE_LEDGER_POINTER** | Root ledger still records `main=59cb1a1d744078aaabec52e0f4191089b094c990`; the merged #768 reconciliation records its pre-merge baseline `59b8533014d062c5398ec8fcce97cfe0abc09580`; reviewed current main is `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba`. | The authoritative root-ledger metadata pointer and its Markdown projection need a controlled rebind. No item status is changed by this report. |
-| 12 | CLOSED | **HISTORICAL_BRANCH_DIFF** | The earlier integration comparison was anchored at `594dd2a9db86372a9eb19324eedfe575e0224746`; current main has moved 208 commits beyond that baseline. | The Contact Center and GIS/CRM branch path/content comparison must be repeated against current main before the retain/no-import disposition is reaffirmed. |
+| 12 | CLOSED | **HISTORICAL_BRANCH_DIFF** | The earlier integration comparison was anchored at `594dd2a9db86372a9eb19324eedfe575e0224746`; current main has moved 209 commits beyond that baseline. | The Contact Center and GIS/CRM branch path/content comparison must be repeated against current main before the retain/no-import disposition is reaffirmed. |
 
 ## No status changes
 
