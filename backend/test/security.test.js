@@ -42,6 +42,50 @@ test('local attachment stores bytes and immutable digest metadata',()=>{const di
 
 test('api keys, scopes, revocation, entitlements and usage are real and tenant-scoped',()=>{const f=fixture(),s=new Store(f.d,{sessionTtlHours:24});s.bootstrap({orgName:'Tenant',email:'owner@example.com',password:'Owner-strong-pass-2026'});const owner=s.login('owner@example.com','Owner-strong-pass-2026');const key=s.createApiKey(owner,{name:'integration',scopes:['read','write']});assert.match(key.secret,/^[A-Za-z0-9_-]{80,}$/);const api=s.authenticateApiKey(key.secret);assert.equal(api.organizationId,owner.organizationId);assert.deepEqual(api.scopes,['read','write']);assert.throws(()=>s.createApiKey(owner,{name:'bad',scopes:['invalid']}),/INVALID_API_KEY/);s.setEntitlements(owner,{plan:'pro',limits:{workOrders:100,apiCalls:10000}});assert.equal(s.getEntitlements(owner).plan,'pro');assert.equal(s.incrementUsage(owner,'api_calls',2).quantity,2); assert.throws(()=>s.incrementUsage(owner,'api_calls',9999),/ENTITLEMENT_LIMIT_EXCEEDED/); assert.throws(()=>s.setEntitlements(owner,{plan:'bad',limits:{apiCalls:-1}}),/INVALID_ENTITLEMENTS/);s.revokeApiKey(owner,key.id);assert.equal(s.authenticateApiKey(key.secret),null);close(f);});
 
+test('legacy SHA-256 token fingerprints remain usable during the HMAC format migration', () => {
+  const f = fixture();
+  const s = new Store(f.d, { sessionTtlHours: 24 });
+  try {
+    s.bootstrap({ orgName: 'Legacy token compatibility', email: 'owner@example.com', password: 'Owner-strong-pass-2026' });
+    const owner = s.login('owner@example.com', 'Owner-strong-pass-2026');
+
+    // Session rows issued before the format change remain resolvable and revocable.
+    f.d.prepare('UPDATE sessions SET token_hash=? WHERE id=?')
+      .run(legacyTokenFingerprint(owner.token), owner.sessionId);
+    assert.equal(s.session(owner.token)?.userId, owner.userId);
+
+    // Existing API keys are still accepted without writing the legacy fingerprint again.
+    const key = s.createApiKey(owner, { name: 'legacy integration', scopes: ['read'] });
+    f.d.prepare('UPDATE api_keys SET key_hash=? WHERE id=?')
+      .run(legacyTokenFingerprint(key.secret), key.id);
+    assert.equal(s.authenticateApiKey(key.secret)?.apiKeyId, key.id);
+
+    // Invitation acceptance can consume a token stored using the previous fingerprint.
+    const invitation = s.inviteMember(owner, { email: 'legacy-member@example.com', role: 'member' });
+    f.d.prepare('UPDATE invitations SET token_hash=? WHERE id=?')
+      .run(legacyTokenFingerprint(invitation.inviteToken), invitation.id);
+    const accepted = s.acceptInvitation(invitation.inviteToken, { password: 'Member-strong-pass-2026', name: 'Legacy Member' });
+    assert.equal(accepted.organizationId, owner.organizationId);
+
+    // One-time customer portal exchange accepts a legacy token, then rotates to a new HMAC token.
+    const customer = s.createCustomer(owner, { name: 'Legacy portal customer' });
+    const portal = s.createPortalAccess(owner, { customerId: customer.id, ttlHours: 24 });
+    f.d.prepare('UPDATE portal_access_tokens SET token_hash=? WHERE id=?')
+      .run(legacyTokenFingerprint(portal.token), portal.id);
+    const exchanged = s.exchangePortalAccess(portal.token);
+    assert.equal(s.portalContext(exchanged.token)?.customerId, customer.id);
+
+    // Password-reset validation uses the fingerprint version that actually matched the row.
+    const reset = s.createPasswordReset(owner, owner.userId);
+    f.d.prepare('UPDATE password_reset_tokens SET token_hash=? WHERE id=?')
+      .run(legacyTokenFingerprint(reset.resetToken), reset.id);
+    assert.deepEqual(s.resetPassword(reset.resetToken, 'Owner-reset-pass-2026'), { reset: true });
+    assert.ok(s.login('owner@example.com', 'Owner-reset-pass-2026'));
+  } finally {
+    close(f);
+  }
+});
+
 test('webhook target guard rejects hexadecimal IPv4-mapped private IPv6 addresses',()=>{
  const {validateWebhookUrl,resolvePublicWebhookHost}=require('../src/security');
  assert.throws(()=>validateWebhookUrl('https://[::ffff:7f00:1]/hook'),/WEBHOOK_TARGET_FORBIDDEN/);
