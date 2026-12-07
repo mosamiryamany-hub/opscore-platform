@@ -70,7 +70,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.doesNotMatch(previewApply, /DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH|APPLY_NEON_PINNED_IDENTITY_MISMATCH/);
   assert.match(previewApply, /NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE/);
   assert.match(previewApply, /branch_id.*BRANCH_ID/);
-  assert.match(previewApply, /EXPECTED_HOST: \\$\\{\\{ steps\\.neon\\.outputs\\.host \\}\\}/);
+  assert.ok(previewApply.includes("EXPECTED_HOST: ${{ steps.neon.outputs.host }}"), "preview connection host must be API-resolved for the exact isolated branch");
   assert.match(previewApply, /SOURCE_HOST: ep-green-frog-bbyayuh5\\.c-15\\.us-east-1\\.aws\\.neon\\.tech/);
   assert.match(previewApply, /urlunsplit/);
   assert.match(previewApply, /identity\\.get\\("verified"\\) is not True/);
@@ -147,7 +147,7 @@ test('historical migrations tolerate the absent legacy opscore_app role without 
 
 test('Preview HTTP acceptance passes the bootstrap URL only to exact-target fixture cleanup', () => {
   assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_URL=.*bootstrap\.uri/);
-  assert.match(previewApply, /OPSC_PG_ACCEPTANCE_CLEANUP_HOST='ep-green-frog-bbyayuh5\.c-15\.us-east-1\.aws\.neon\.tech'/);
+  assert.ok(previewApply.includes("OPSC_PG_ACCEPTANCE_CLEANUP_HOST='${{ steps.neon.outputs.host }}'"), "fixture cleanup must use the same API-resolved preview host");
   const httpStepStart = previewApply.indexOf('Run PostgreSQL HTTP commercial acceptance against isolated Neon');
   const finalizeStepStart = previewApply.indexOf('Finalize Preview acceptance gate', httpStepStart);
   assert.ok(httpStepStart >= 0 && finalizeStepStart > httpStepStart);
