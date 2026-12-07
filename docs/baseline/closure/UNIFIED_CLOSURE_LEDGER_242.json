@@ -1,5 +1,5 @@
 {
-  "main": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
+  "main": "b784aae58edae381dfb7914362eda223a57ae091",
   "generatedAt": "2026-12-07T10:33:00Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
@@ -1857,9 +1857,9 @@
     }
   ],
   "reboundFrom": "593e6a175d7eaa8b3a5097099e1d771c85049231",
-  "reboundAt": "2026-12-06T21:01:19.863Z",
-  "rebindNote": "Baseline pointer only: recorded post-merge main 351f64ae1267060978e368a64e2d52f68d4a7379 after required checks passed on GitHub Actions run 47698810325. Required contexts verify, vercel-contract-verify, and isolated-postgres-rls-and-http-acceptance succeeded. No item row was revalidated or promoted; all 242 item statuses, evidence strings, and historical counts remain unchanged from the ledger previously bound to 593e6a175d7eaa8b3a5097099e1d771c85049231. Full per-item revalidation is pending. Vercel deploy and Production mutation were not performed.",
-  "previousMain": "593e6a175d7eaa8b3a5097099e1d771c85049231",
+  "reboundAt": "2026-12-07T09:04:27.799325+00:00",
+  "rebindNote": "Metadata-only rebind to main baseline b784aae after PRs #760/#761/#762. Item statuses NOT promoted. CLOSED/PARTIAL/OPEN/BLOCKED counts unchanged. Evidence SHAs inside items may still reference historical commits until per-item revalidation.",
+  "previousMain": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
