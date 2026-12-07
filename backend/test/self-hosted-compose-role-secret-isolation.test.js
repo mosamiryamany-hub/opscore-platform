@@ -33,6 +33,10 @@ test('self-hosted compose isolates DB roles: app never receives migrator or supe
   assert.equal(appBlock.includes('OPSCORE_WORKER_PASSWORD'), false, 'app must not receive worker password');
 
   assert.ok(workerBlock.includes('opscore_worker'), 'worker must use worker role');
+  assert.ok(appBlock.includes('OPSC_TOKEN_FP_KEY'), 'app must receive the dedicated opaque-token fingerprint key');
+  assert.ok(workerBlock.includes('OPSC_TOKEN_FP_KEY'), 'webhook worker must share the same opaque-token fingerprint key');
+  assert.equal(migrateBlock.includes('OPSC_TOKEN_FP_KEY'), false, 'migrator must not receive the application token key');
+  assert.equal(backupBlock.includes('OPSC_TOKEN_FP_KEY'), false, 'backup service must not receive the application token key');
   assert.equal(workerBlock.includes('opscore_migrator'), false);
   assert.equal(workerBlock.includes('OPSCORE_MIGRATOR_PASSWORD'), false);
   assert.equal(workerBlock.includes('POSTGRES_SUPERUSER_PASSWORD'), false);
@@ -61,4 +65,5 @@ test('self-hosted compose requires distinct password env vars for each role', ()
     assert.ok(text.includes(key), 'missing key ' + key);
     assert.ok(text.includes('${' + key), 'missing interpolation for ' + key);
   }
+  assert.equal((text.match(/OPSC_TOKEN_FP_KEY:\s*\$\{OPSC_TOKEN_FP_KEY:\?/g) || []).length, 2, 'the token fingerprint key must be mandatory for app and webhook worker');
 });

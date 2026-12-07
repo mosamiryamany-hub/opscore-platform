@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { CURRENT_SCHEMA_VERSION } = require('./schema-version');
-const {id, now, hashPassword, hashPasswordAsync, verifyPassword, verifyPasswordAsync, passwordHashNeedsUpgrade, randomToken, hashToken, hmacSha256, timingSafeHexEqual, encryptSecret, decryptSecret, validateWebhookUrl, resolvePublicWebhookHost, httpsPostPinned} = require('./security');
+const {id, now, hashPassword, hashPasswordAsync, verifyPassword, verifyPasswordAsync, passwordHashNeedsUpgrade, randomToken, hashToken, tokenFingerprintCandidates, hmacSha256, timingSafeHexEqual, encryptSecret, decryptSecret, validateWebhookUrl, resolvePublicWebhookHost, httpsPostPinned} = require('./security');
 const {requireRole, can} = require('./rbac');
 const {audit, verifyAuditChain} = require('./audit');
 const {makeBlock, verifyBlock, hash: stableHash, reconcileEvents} = require('./sync-atomic-journal');
@@ -847,18 +847,23 @@ class Store {
     }
     return this.db.prepare(`SELECT m.*,o.name org_name FROM memberships m JOIN organizations o ON o.id=m.organization_id WHERE m.user_id=? ORDER BY m.created_at,m.organization_id`).all(userId);
   }
-  _resolveSessionByTokenHash(tokenHash) {
+  _resolveSessionByTokenFingerprints(fingerprints) {
+    if (!Array.isArray(fingerprints) || fingerprints.length !== 2) {
+      throw new Error('SESSION_TOKEN_FINGERPRINT_CANDIDATES_INVALID');
+    }
     if (this._isPostgresEngine()) {
       try {
-        const row = this.db.prepare('SELECT session_id, expires_at, user_id, email, organization_id, role, org_name, organization_status FROM opscore_resolve_session_by_token_hash(?)').get(tokenHash);
-        if (row) return row;
+        for (const fingerprint of fingerprints) {
+          const row = this.db.prepare('SELECT session_id, expires_at, user_id, email, organization_id, role, org_name, organization_status FROM opscore_resolve_session_by_token_hash(?)').get(fingerprint);
+          if (row) return row;
+        }
         return null;
       } catch (error) {
         if (!isMissingPostgresFunction(error, 'opscore_resolve_session_by_token_hash')) throw error;
         // Compatibility only for schemas that have not applied migration 035.
       }
     }
-    const s = this.db.prepare(`SELECT s.id session_id,s.expires_at,u.id user_id,u.email,s.organization_id,m.role,o.name org_name FROM sessions s JOIN users u ON u.id=s.user_id JOIN memberships m ON m.user_id=s.user_id AND m.organization_id=s.organization_id JOIN organizations o ON o.id=s.organization_id WHERE s.token_hash=? AND u.status='active'`).get(tokenHash);
+    const s = this.db.prepare(`SELECT s.id session_id,s.expires_at,u.id user_id,u.email,s.organization_id,m.role,o.name org_name FROM sessions s JOIN users u ON u.id=s.user_id JOIN memberships m ON m.user_id=s.user_id AND m.organization_id=s.organization_id JOIN organizations o ON o.id=s.organization_id WHERE s.token_hash IN (?,?) AND u.status='active' ORDER BY CASE WHEN s.token_hash=? THEN 0 ELSE 1 END LIMIT 1`).get(fingerprints[0], fingerprints[1], fingerprints[0]);
     if (!s) return null;
     let organizationStatus = 'active';
     try {
@@ -867,17 +872,23 @@ class Store {
     } catch (_) { /* optional table */ }
     return { ...s, organization_status: organizationStatus };
   }
-  _revokeSessionByTokenHash(tokenHash) {
+  _revokeSessionByTokenFingerprints(fingerprints) {
+    if (!Array.isArray(fingerprints) || fingerprints.length !== 2) {
+      throw new Error('SESSION_TOKEN_FINGERPRINT_CANDIDATES_INVALID');
+    }
     if (this._isPostgresEngine()) {
       try {
-        const row = this.db.prepare('SELECT session_id, user_id, organization_id FROM opscore_revoke_session_by_token_hash(?)').get(tokenHash);
-        return row || null;
+        for (const fingerprint of fingerprints) {
+          const row = this.db.prepare('SELECT session_id, user_id, organization_id FROM opscore_revoke_session_by_token_hash(?)').get(fingerprint);
+          if (row) return row;
+        }
+        return null;
       } catch (error) {
         if (!isMissingPostgresFunction(error, 'opscore_revoke_session_by_token_hash')) throw error;
         // Compatibility only for schemas that have not applied migration 035.
       }
     }
-    const s = this.db.prepare(`SELECT s.id session_id,u.id user_id,s.organization_id FROM sessions s JOIN users u ON u.id=s.user_id JOIN memberships m ON m.user_id=s.user_id AND m.organization_id=s.organization_id WHERE s.token_hash=?`).get(tokenHash);
+    const s = this.db.prepare(`SELECT s.id session_id,u.id user_id,s.organization_id FROM sessions s JOIN users u ON u.id=s.user_id JOIN memberships m ON m.user_id=s.user_id AND m.organization_id=s.organization_id WHERE s.token_hash IN (?,?) ORDER BY CASE WHEN s.token_hash=? THEN 0 ELSE 1 END LIMIT 1`).get(fingerprints[0], fingerprints[1], fingerprints[0]);
     if (!s) return null;
     this.db.prepare('DELETE FROM sessions WHERE id=?').run(s.session_id);
     return s;
@@ -1061,7 +1072,7 @@ class Store {
   session(token) {
     if (!token)
       return null;
-    const s = this._resolveSessionByTokenHash(hashToken(token));
+    const s = this._resolveSessionByTokenFingerprints(tokenFingerprintCandidates(token));
     if (!s || new Date(s.expires_at) <= new Date())
       return null;
     return {
@@ -1088,7 +1099,8 @@ class Store {
         if (!error || error.code !== 'SIGNED_CONTEXT_PURPOSE_MISMATCH') throw error;
       }
     }
-    const s = this._resolveSessionByTokenHash(hashToken(raw));
+    const fingerprints = tokenFingerprintCandidates(raw);
+    const s = this._resolveSessionByTokenFingerprints(fingerprints);
     if (!s) return { loggedOut: true };
 
     // Audit while the session is still live, then revoke it. The database verifier
@@ -1115,7 +1127,7 @@ class Store {
       try { warn('auth.logout_audit_failed', { error: auditError, organizationId: s.organization_id, sessionId: s.session_id }); } catch (_) { /* ignore */ }
     }
 
-    const revoked = this._revokeSessionByTokenHash(hashToken(raw));
+    const revoked = this._revokeSessionByTokenFingerprints(fingerprints);
     if (!revoked) throw Object.assign(new Error('SESSION_REVOCATION_FAILED'), { code: 'SESSION_REVOCATION_FAILED' });
     return { loggedOut: true };
   }
@@ -1201,7 +1213,7 @@ class Store {
     const k = this.db.prepare(`SELECT k.*, u.status AS user_status, m.role AS membership_role
       FROM api_keys k JOIN users u ON u.id=k.created_by
       JOIN memberships m ON m.user_id=k.created_by AND m.organization_id=k.organization_id
-      WHERE k.key_hash=? AND k.revoked_at IS NULL`).get(hashToken(secret));
+      WHERE k.key_hash IN (?,?) AND k.revoked_at IS NULL`).get(...tokenFingerprintCandidates(secret));
     if (!k || k.user_status !== 'active' || k.expires_at && new Date(k.expires_at) <= new Date())
       return null;
     const bucket = new Date();
@@ -1698,17 +1710,26 @@ class Store {
     const pwd = String(password ?? '');
     if (!token) throw new Error('RESET_TOKEN_INVALID');
     if (this._isPostgresEngine()) {
-      const tokenHash = hashToken(token);
+      const fingerprints = tokenFingerprintCandidates(token);
+      let tokenHash = null;
       let validationHelperMissing = false;
       let valid = false;
-      try {
-        valid = this.db.prepare('SELECT opscore_validate_password_reset_token(?) AS valid').get(tokenHash)?.valid;
-      } catch (error) {
-        if (!isMissingPostgresFunction(error, 'opscore_validate_password_reset_token')) throw error;
-        validationHelperMissing = true;
+      for (const fingerprint of fingerprints) {
+        try {
+          const candidateValid = this.db.prepare('SELECT opscore_validate_password_reset_token(?) AS valid').get(fingerprint)?.valid;
+          if (candidateValid === true || candidateValid === 1 || candidateValid === 't') {
+            valid = true;
+            tokenHash = fingerprint;
+            break;
+          }
+        } catch (error) {
+          if (!isMissingPostgresFunction(error, 'opscore_validate_password_reset_token')) throw error;
+          validationHelperMissing = true;
+          break;
+        }
       }
       if (!validationHelperMissing) {
-        if (valid !== true && valid !== 1 && valid !== 't') throw new Error('RESET_TOKEN_INVALID');
+        if (!valid || !tokenHash) throw new Error('RESET_TOKEN_INVALID');
         const passwordHash = hashPassword(pwd);
         // Once validation is available, a missing/failed consume helper is schema
         // drift or an operational error. Do not downgrade to direct table writes.
@@ -1721,7 +1742,7 @@ class Store {
     }
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      const r = this.db.prepare('SELECT * FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL').get(hashToken(token));
+      const r = this.db.prepare('SELECT * FROM password_reset_tokens WHERE token_hash IN (?,?) AND used_at IS NULL').get(...tokenFingerprintCandidates(token));
       if (!r || new Date(r.expires_at) <= new Date())
         throw new Error('RESET_TOKEN_INVALID');
       const passwordHash = hashPassword(pwd);
@@ -1805,7 +1826,7 @@ class Store {
     if (!token) throw new Error('INVITATION_INVALID');
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      const inv = this.db.prepare('SELECT * FROM invitations WHERE token_hash=? AND accepted_at IS NULL').get(hashToken(token));
+      const inv = this.db.prepare('SELECT * FROM invitations WHERE token_hash IN (?,?) AND accepted_at IS NULL').get(...tokenFingerprintCandidates(token));
       if (!inv || new Date(inv.expires_at) <= new Date())
         throw new Error('INVITATION_INVALID');
       let u = this.db.prepare('SELECT * FROM users WHERE email=?').get(inv.email);
@@ -4887,7 +4908,7 @@ class Store {
     const token = String(raw || '').trim();
     if (!token)
       throw new Error('PORTAL_TOKEN_INVALID');
-    const k = this.db.prepare('SELECT id,expires_at,last_used_at FROM portal_access_tokens WHERE token_hash=? AND revoked_at IS NULL').get(hashToken(token));
+    const k = this.db.prepare('SELECT id,expires_at,last_used_at FROM portal_access_tokens WHERE token_hash IN (?,?) AND revoked_at IS NULL').get(...tokenFingerprintCandidates(token));
     if (!k || new Date(k.expires_at) <= new Date() || k.last_used_at)
       throw new Error('PORTAL_TOKEN_INVALID');
     const sessionToken = randomToken() + randomToken();
@@ -4901,7 +4922,7 @@ class Store {
     };
   }
   portalContext(raw) {
-    const k = this.db.prepare('SELECT p.*,c.name customer_name FROM portal_access_tokens p JOIN customers c ON c.id=p.customer_id WHERE p.token_hash=? AND p.revoked_at IS NULL').get(hashToken(String(raw || '')));
+    const k = this.db.prepare('SELECT p.*,c.name customer_name FROM portal_access_tokens p JOIN customers c ON c.id=p.customer_id WHERE p.token_hash IN (?,?) AND p.revoked_at IS NULL').get(...tokenFingerprintCandidates(String(raw || '')));
     if (!k || new Date(k.expires_at) <= new Date())
       return null;
     this.db.prepare('UPDATE portal_access_tokens SET last_used_at=? WHERE id=?').run(now(), k.id);
