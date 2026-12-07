@@ -33,7 +33,8 @@ test('reviewed opaque-token suppressions remain source-scoped in security.js', (
   const lines = src.split(/\r?\n/);
   const statements = [
     "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
-    "return crypto.createHash('sha256')"
+    "return crypto.createHash('sha256')",
+    "return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)]"
   ];
 
   for (const statement of statements) {
