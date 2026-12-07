@@ -1,5 +1,5 @@
 'use strict';
-// Disposition guard for CodeQL js/insufficient-password-hash (alerts #18 and #14).
+// Disposition guard for CodeQL js/insufficient-password-hash (alerts #18, #39 and #40).
 // Proves passwords use scrypt, opaque-token fingerprints use keyed HMAC (not password hashing),
 // and recovery evidence digests operate on failure reasons / domain-separated HMAC — never passwords.
 const test = require('node:test');
@@ -21,6 +21,25 @@ test('security.js: passwords use scrypt; opaque tokens use keyed HMAC fingerprin
   assert.match(src, /OPSC_TOKEN_FP_KEY/, 'production fingerprint key must come from env');
   // Must not claim human-password hashing via bare SHA-256 of the password variable.
   assert.ok(!/createHash\('sha256'\)\.update\(password\)/.test(src), 'must not SHA-256 human passwords');
+});
+
+test('CodeQL suppressions are standalone and scoped to the three opaque-token fingerprint paths', () => {
+  const src = read('src/security.js');
+  const lines = src.split(/\r?\n/);
+  const flaggedStatements = [
+    "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
+    "return crypto.createHash('sha256')",
+    "return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)]"
+  ];
+  for (const statement of flaggedStatements) {
+    const index = lines.findIndex(line => line.includes(statement));
+    assert.ok(index > 0, `expected CodeQL sink statement: ${statement}`);
+    assert.equal(
+      lines[index - 1].trim(),
+      '// codeql[js/insufficient-password-hash]',
+      `CodeQL suppression must be on its own line immediately before: ${statement}`
+    );
+  }
 });
 
 test('collect-production-recovery-point.js: evidence digests failure reasons, not passwords', () => {
