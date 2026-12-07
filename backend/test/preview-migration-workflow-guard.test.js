@@ -71,7 +71,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE/);
   assert.match(previewApply, /branch_id.*BRANCH_ID/);
   assert.ok(previewApply.includes("EXPECTED_HOST: ${{ steps.neon.outputs.host }}"), "preview connection host must be API-resolved for the exact isolated branch");
-  assert.match(previewApply, /SOURCE_HOST: ep-green-frog-bbyayuh5\\.c-15\\.us-east-1\\.aws\\.neon\\.tech/);
+  assert.ok(previewApply.includes("SOURCE_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech"), "Vercel source connection rebinding must accept only the exact source host");
   assert.match(previewApply, /urlunsplit/);
   assert.match(previewApply, /identity\\.get\\("verified"\\) is not True/);
   assert.match(previewApply, /DRY_RUN_NEON_API_IDENTITY_NOT_VERIFIED/);
