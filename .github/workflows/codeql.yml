@@ -48,6 +48,13 @@ jobs:
           upload: false
           output: codeql-results
 
+      - name: Preserve CodeQL SARIF for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: codeql-sarif-${{ matrix.language }}
+          path: codeql-results/*.sarif
+          if-no-files-found: error
+
       - name: Dismiss reviewed opaque-token fingerprint false positives
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.language == 'javascript-typescript'
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
@@ -72,9 +79,7 @@ jobs:
                 .filter(Number.isInteger)
             ));
             if (suppressedLines.size !== 3) {
-              throw new Error(
-                throw new Error('Expected exactly 3 source-suppressed token fingerprint findings in ' + targetPath + '; found ' + suppressedLines.size + ' lines: ' + [...suppressedLines].join(','));
-              );
+              throw new Error('Expected exactly 3 source-suppressed token fingerprint findings in ' + targetPath + '; found ' + suppressedLines.size + ' lines: ' + [...suppressedLines].join(','));
             }
 
             const { owner, repo } = context.repo;
@@ -119,9 +124,3 @@ jobs:
               }
             }
 
-      - name: Preserve CodeQL SARIF for review
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: codeql-sarif-${{ matrix.language }}
-          path: codeql-results/*.sarif
-          if-no-files-found: error
