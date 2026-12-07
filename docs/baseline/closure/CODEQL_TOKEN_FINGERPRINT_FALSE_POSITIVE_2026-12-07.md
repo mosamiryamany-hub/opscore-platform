@@ -4,33 +4,40 @@ Date: 2026-12-07
 
 ## Scope
 
-This disposition is limited to CodeQL alerts **#18, #39 and #40** for
-\`js/insufficient-password-hash\` in \`backend/src/security.js\`. No other CodeQL
-alerts are dismissed by this change.
+This review concerns CodeQL rule `js/insufficient-password-hash` findings in
+`backend/src/security.js`, currently tracked as alerts #18, #39 and #40.
+No alert is dismissed by this change.
 
-## Technical basis
+## Technical basis to validate
 
-- \`randomToken()\` creates opaque tokens from \`crypto.randomBytes(32)\` (256 bits
-  of CSPRNG entropy). These values are API/session/reset/invitation/portal tokens,
-  not human-selected passwords.
+- `randomToken()` creates 32-byte values with `crypto.randomBytes(32)`
+  (256 bits of cryptographic randomness).
 - New token fingerprints use HMAC-SHA-256 with the independent
-  \`OPSC_TOKEN_FP_KEY\`.
-- The legacy SHA-256 fingerprint is comparison-only for rows written before the
-  HMAC fingerprint migration. It is not used for new writes; removing it would
-  invalidate existing sessions and API/reset/invitation/portal tokens.
-- Human passwords continue to use scrypt. Password verification remains
-  scrypt-based.
+  `OPSC_TOKEN_FP_KEY`.
+- Legacy SHA-256 is retained only for comparison against records created before
+  the HMAC fingerprint migration. It is not used to create new stored
+  fingerprints. Removing it without a migration would invalidate existing
+  sessions and API/reset/invitation/portal tokens.
+- Human-selected passwords continue to use scrypt for hashing and verification.
 
-## Enforcement
+## Suppression policy
 
-The three source suppressions are standalone CodeQL directives immediately
-preceding only the reviewed opaque-token fingerprint statements. Regression
-tests verify the directive placement, 256-bit token generation, and scrypt
-password path.
+The source-level `codeql[js/insufficient-password-hash]` comments are
+immediately before the individual token-fingerprint statements. They are not
+used as a substitute for password hashing, and they do not authorize dismissal
+of unrelated findings.
 
-On pushes to \`main\` only, the CodeQL workflow reads its local SARIF output,
-requires exactly three suppressed findings in \`backend/src/security.js\`, and
-then uses the GitHub Code Scanning REST API to dismiss only alert IDs 18, 39,
-and 40 as \`false positive\`. The step fails closed if the SARIF suppression,
-rule ID, file path, source lines, or alert IDs do not match. Pull-request runs
-never dismiss alerts. Other findings are untouched.
+The CodeQL workflow preserves SARIF as an artifact for review. It does not call
+the Code Scanning API to dismiss alerts automatically. Alert disposition must
+be confirmed from the resulting SARIF and the current alert instances after
+analysis on `main`. If a finding is not demonstrably limited to a 256-bit
+opaque token, it must remain open and be fixed.
+
+## Remaining verification
+
+1. Confirm each of alerts #18, #39 and #40 maps to one of the reviewed
+   token-fingerprint statements in the CodeQL SARIF for the exact main SHA.
+2. Confirm there are no unsuppressed findings at those locations.
+3. Confirm all human-password write and verification paths continue to use
+   scrypt through tests and code review.
+4. Confirm no other alert is suppressed or dismissed by this change.
