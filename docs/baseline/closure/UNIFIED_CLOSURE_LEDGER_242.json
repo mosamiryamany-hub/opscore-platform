@@ -1,5 +1,5 @@
 {
-  "main": "b784aae58edae381dfb7914362eda223a57ae091",
+  "main": "59cb1a1d744078aaabec52e0f4191089b094c990",
   "generatedAt": "2026-12-07T10:33:00Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
@@ -1857,9 +1857,9 @@
     }
   ],
   "reboundFrom": "593e6a175d7eaa8b3a5097099e1d771c85049231",
-  "reboundAt": "2026-12-07T09:04:27.799325+00:00",
-  "rebindNote": "Metadata-only rebind to main baseline b784aae after PRs #760/#761/#762. Item statuses NOT promoted. CLOSED/PARTIAL/OPEN/BLOCKED counts unchanged. Evidence SHAs inside items may still reference historical commits until per-item revalidation.",
-  "previousMain": "69460fbaf182d23d884f6af5a1e67e0de9c826c9",
+  "reboundAt": "2026-12-07T10:17:24.804965+00:00",
+  "rebindNote": "Metadata pointer to main after #763 node-forge + #764 ledger rebind. No item status promotions. CodeQL shell-injection tests remediated in companion commit.",
+  "previousMain": "b784aae58edae381dfb7914362eda223a57ae091",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
