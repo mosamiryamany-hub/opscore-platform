@@ -38,3 +38,12 @@
 - Project is **not** fully closed.
 - CI success ≠ production proof.
 - Locale runtime 101 ≠ production-qualified languages.
+
+## Update 2026-12-07T10:17:24.807623+00:00
+
+- main advanced to `59cb1a1d744078aaabec52e0f4191089b094c990` (#763, #764 merged)
+- Dependabot open alerts: **0**
+- CodeQL shell-injection in section2 item17/item19 tests: remediated (no execSync/shell)
+- CodeQL insufficient-password-hash 14/18: documented fingerprint use; remains open until analyzer accepts suppression or alternate API
+- PR #758 remains Draft / not merge-ready
+- Project status: **conditional closure in progress** — not fully closed
