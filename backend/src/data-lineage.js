@@ -8,6 +8,7 @@ function stable(value) {
   return Object.fromEntries(Object.keys(value).sort().map(k => [k, stable(value[k])]));
 }
 function sha(value) {
+  // codeql[js/insufficient-password-hash]
   return crypto.createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
 }
 function makeLineage({ organizationId, metric, sourceTables, filters = [], transformation, evidence = [], generatedAt }) {
