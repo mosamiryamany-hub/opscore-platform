@@ -47,6 +47,56 @@ jobs:
           upload: false
           output: codeql-results
 
+      - name: Verify full-main CodeQL suppressions for opaque token fingerprints
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.language == 'javascript-typescript'
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const sarif = JSON.parse(fs.readFileSync('codeql-results/javascript.sarif', 'utf8'));
+          const sourcePath = 'backend/src/security.js';
+          const sourceLines = fs.readFileSync(sourcePath, 'utf8').split(/\\r?\\n/);
+          const statements = [
+            "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
+            "return crypto.createHash('sha256')",
+            "return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)]"
+          ];
+          const expectedLines = new Set();
+          for (const statement of statements) {
+            const index = sourceLines.findIndex(line => line.includes(statement));
+            if (index <= 0 || sourceLines[index - 1].trim() !== '// codeql[js/insufficient-password-hash]') {
+              throw new Error('Missing source-scoped suppression before: ' + statement);
+            }
+            expectedLines.add(index + 1);
+          }
+          if (expectedLines.size !== 3) throw new Error('Expected three distinct token-fingerprint source lines');
+
+          const results = (sarif.runs || []).flatMap(run => run.results || []);
+          const target = results.filter(result =>
+            result.ruleId === 'js/insufficient-password-hash' &&
+            (result.locations || []).some(location =>
+              String(location.physicalLocation?.artifactLocation?.uri || '')
+                .replace(/\\\\/g, '/').endsWith(sourcePath)
+            )
+          );
+          const seen = new Set();
+          for (const result of target) {
+            const location = result.locations.find(item =>
+              String(item.physicalLocation?.artifactLocation?.uri || '')
+                .replace(/\\\\/g, '/').endsWith(sourcePath)
+            );
+            const line = location?.physicalLocation?.region?.startLine;
+            const suppressed = (result.suppressions || []).some(item => item.kind === 'IN_SOURCE');
+            if (!suppressed || !expectedLines.has(line)) {
+              throw new Error('Unsuppressed or out-of-scope CodeQL result at ' + sourcePath + ':' + line);
+            }
+            seen.add(line);
+          }
+          if (target.length !== 3 || seen.size !== 3) {
+            throw new Error('Expected exactly 3 in-source-suppressed token fingerprint results; found ' + target.length);
+          }
+          console.log('CODEQL_OPAQUE_TOKEN_SUPPRESSIONS=PASS lines=' + [...seen].sort((a,b)=>a-b).join(','));
+          NODE
+
       - name: Preserve CodeQL SARIF for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
