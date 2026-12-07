@@ -1923,7 +1923,7 @@
   },
   "latestPointerRebind": {
     "fromJson": "b66bcc24de225738e7a6cd9b03594fcedfc5f17a",
-    "fromMarkdown": null,
+    "fromMarkdown": "2eac71540089692eebf546f1e85a8c3b7999d6c7",
     "to": "52d631240e9c6ee1be7920279574dbae9f4f54d7",
     "appliedAt": "2026-12-07T22:33:44.326Z",
     "scope": "BASELINE_POINTER_ONLY",
@@ -1937,7 +1937,7 @@
       "OPEN": 64,
       "BLOCKED": 75
     },
-    "note": "Aligns the authoritative JSON pointer with the exact main SHA after PR #778. Markdown projection requires a separate synchronized update; no item closure or evidence revalidation."
+    "note": "Aligns the authoritative JSON and Markdown baseline pointers with the exact main SHA after PR #778. This is metadata-only; no item closure or evidence revalidation."
   },
   "pointerHistory": [
     {
@@ -1960,7 +1960,7 @@
     },
     {
       "fromJson": "b66bcc24de225738e7a6cd9b03594fcedfc5f17a",
-      "fromMarkdown": null,
+      "fromMarkdown": "2eac71540089692eebf546f1e85a8c3b7999d6c7",
       "to": "52d631240e9c6ee1be7920279574dbae9f4f54d7",
       "appliedAt": "2026-12-07T22:33:44.326Z",
       "scope": "BASELINE_POINTER_ONLY",
@@ -1974,7 +1974,7 @@
         "OPEN": 64,
         "BLOCKED": 75
       },
-      "note": "JSON pointer-only correction after PR #778; no item status promotions."
+      "note": "Aligns the authoritative JSON and Markdown baseline pointers with the exact main SHA after PR #778; this is not an item-by-item closure review."
     }
   ]
 }
