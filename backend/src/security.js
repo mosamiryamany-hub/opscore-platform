@@ -76,26 +76,45 @@ function randomToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
 const TOKEN_FP_PREFIX = 'hmac1:';
-// Fixed, domain-separated 32-byte fingerprint key (not a secret: it only prevents
-// cross-purpose reuse of the digest; the token itself is the entropy).
-const TOKEN_FP_KEY = crypto.createHmac('sha256', 'opscore.fingerprint.key.v1')
-  .update('opscore.token-fingerprint.v1').digest();
-function hashToken(token) {
-  // Lookup fingerprint for CSPRNG-generated 256-bit+ opaque tokens only; never a human password.
-  // Passwords use scrypt (verifyPassword); webhook secrets use keyed HMAC over a payload.
-  // The digest is keyed (HMAC-SHA256) and domain-separated, so it is not a password hash.
-  return TOKEN_FP_PREFIX + crypto.createHmac('sha256', TOKEN_FP_KEY)
-    .update(String(token)).digest('hex');
+function resolveTokenFingerprintKey() {
+  // Production must supply OPSC_TOKEN_FP_KEY (32+ bytes hex or base64). This is a server-side
+  // fingerprint key for opaque CSPRNG tokens — never used for human passwords (scrypt).
+  const raw = String(process.env.OPSC_TOKEN_FP_KEY || '').trim();
+  if (raw) {
+    if (/^[a-fA-F0-9]{64}$/.test(raw)) return Buffer.from(raw, 'hex');
+    try {
+      const b = Buffer.from(raw, 'base64');
+      if (b.length >= 32) return b;
+    } catch {}
+    throw new Error('OPSC_TOKEN_FP_KEY_INVALID');
+  }
+  if (process.env.NODE_ENV === 'production' || process.env.OPSC_REQUIRE_TOKEN_FP_KEY === '1') {
+    throw new Error('OPSC_TOKEN_FP_KEY_REQUIRED');
+  }
+  // Non-production only: deterministic process-local key so unit tests stay hermetic.
+  return crypto.createHmac('sha256', 'opscore.dev-only.token-fp')
+    .update('opscore.token-fingerprint.dev').digest();
 }
-function legacyTokenFingerprint(token) {
-  // Read-only compatibility path for fingerprints written before the keyed scheme.
-  // Uses an unkeyed digest ONLY for comparison, never for storage of new values.
-  return crypto.createHmac('sha256', 'opscore.legacy-fingerprint.v1')
-    .update(String(token)).digest('hex');
+let _tokenFpKey;
+function tokenFingerprintKey() {
+  if (!_tokenFpKey) _tokenFpKey = resolveTokenFingerprintKey();
+  return _tokenFpKey;
+}
+function hashToken(opaqueToken) {
+  // Fingerprint for CSPRNG opaque session/API tokens only. Human passwords use scrypt.
+  const key = tokenFingerprintKey();
+  return TOKEN_FP_PREFIX + crypto.createHmac('sha256', key).update(String(opaqueToken)).digest('hex');
+}
+function legacyTokenFingerprint(opaqueToken) {
+  // Compare-only path for pre-HMAC fingerprints (hex sha256). Never used to store new values.
+  return crypto.createHash('sha256').update(String(opaqueToken)).digest('hex');
 }
 function tokenFingerprintMatches(presented, stored) {
   const s = String(stored || '');
-  if (s.startsWith(TOKEN_FP_PREFIX)) return timingSafeHexEqual(hashToken(presented).slice(TOKEN_FP_PREFIX.length), s.slice(TOKEN_FP_PREFIX.length));
+  if (s.startsWith(TOKEN_FP_PREFIX)) {
+    const left = hashToken(presented).slice(TOKEN_FP_PREFIX.length);
+    return timingSafeHexEqual(left, s.slice(TOKEN_FP_PREFIX.length));
+  }
   return timingSafeHexEqual(legacyTokenFingerprint(presented), s);
 }
 function hmacSha256(secret, payload) {
