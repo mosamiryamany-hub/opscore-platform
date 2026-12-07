@@ -1,6 +1,13 @@
 {
-  "main": "db9733f2920045c506aede7aba14f0965c46ebba",
-  "generatedAt": "2026-12-06T21:01:19.863Z",
+  "main": "59cb1a1d744078aaabec52e0f4191089b094c990",
+  "generatedAt": "2026-12-07T10:33:00Z",
+  "revalidation": {
+    "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
+    "previousBaseline": "351f64ae1267060978e368a64e2d52f68d4a7379",
+    "revalidatedItemCount": 0,
+    "promotedItemCount": 0,
+    "warning": "The ledger pointer is rebound to the current main head for audit traceability only. Historical item statuses and evidence are not revalidated or promoted by this change."
+  },
   "counts": {
     "CLOSED": 77,
     "PARTIAL": 26,
@@ -1849,10 +1856,10 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "351f64ae1267060978e368a64e2d52f68d4a7379",
-  "reboundAt": "2026-12-07",
-  "rebindNote": "Pointer-only rebind to the verified PR base/main reference db9733f2920045c506aede7aba14f0965c46ebba. No item status, evidence, or aggregate count was changed. This does not constitute item-level revalidation or closure.",
-  "previousMain": "351f64ae1267060978e368a64e2d52f68d4a7379",
+  "reboundFrom": "593e6a175d7eaa8b3a5097099e1d771c85049231",
+  "reboundAt": "2026-12-07T10:17:24.804965+00:00",
+  "rebindNote": "Metadata pointer to main after #763 node-forge + #764 ledger rebind. No item status promotions. CodeQL shell-injection tests remediated in companion commit.",
+  "previousMain": "b784aae58edae381dfb7914362eda223a57ae091",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -1899,8 +1906,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Main reference used for this reconciliation: db9733f2920045c506aede7aba14f0965c46ebba. Evidence must still be checked per item and per exact SHA.",
-  "updatedAt": "2026-12-07",
+  "mainHeadNote": "Baseline pointer records main 351f64ae1267060978e368a64e2d52f68d4a7379 after required post-merge checks. This is not per-item evidence revalidation: all item statuses and evidence remain as previously recorded against 593e6a175d7eaa8b3a5097099e1d771c85049231 (with row-specific evidence references). The ledger-only change cannot include its own resulting merge SHA; capture the merge SHA as the next baseline. No status was promoted.",
+  "updatedAt": "2026-12-06T21:01:19.863Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "runId": 47608676092,
