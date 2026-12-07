@@ -34,7 +34,8 @@ jobs:
         github.head_ref == 'fix/security-stage2-closure-20261202' ||
         github.head_ref == 'fix/migration-071-078-forward-repair-20261203' ||
         github.head_ref == 'fix/demo-neon-workflow-explicit-mutation-20261203' ||
-        github.head_ref == 'fix/execute-live-postgres-tenant-security-tests-20261203'
+        github.head_ref == 'fix/execute-live-postgres-tenant-security-tests-20261203' ||
+        github.head_ref == 'fix/main-self-hosted-token-fp-ci-key-20261207'
       ))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -56,6 +57,7 @@ jobs:
             printf 'OPSC_BACKUP_ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32)"
             printf 'OPSC_WEBHOOK_WORKER_ORGANIZATION_ID=org_ci_webhook_worker\n'
             printf 'OPSC_WEBHOOK_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)"
+            printf 'OPSC_TOKEN_FP_KEY=%s\n' "$(openssl rand -hex 32)"
             printf 'OPSC_TENANT_CONTEXT_HMAC_KEY=%s\n' "$(openssl rand -hex 32)"
             printf 'OPSC_TENANT_CONTEXT_KEY_ID=ci-webhook-worker\n'
             printf 'POSTGRES_DB=opscore\n'

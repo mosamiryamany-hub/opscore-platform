@@ -779,10 +779,16 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
               && ready.layers.includes('tenant-spatial-points'));
           }, null, { timeout: 30000 });
           await page.evaluate(() => window.__opscoreDispatcherMapE2E.focusTenantFeature(31.2, 30.0));
+          let renderedLayerIdsHandleA;
           try {
-            await page.waitForFunction(expected => {
+            renderedLayerIdsHandleA = await page.waitForFunction(expected => {
               const probe = window.__opscoreDispatcherMapE2E;
-              return Boolean(probe && probe.renderedSpatialFeatureIds().includes(expected));
+              const ids = probe?.renderedSpatialFeatureIds() || [];
+              const key = JSON.stringify(ids);
+              const previous = window.__opscoreMapRenderStability || { key: '', frames: 0 };
+              const frames = key === previous.key ? previous.frames + 1 : 1;
+              window.__opscoreMapRenderStability = { key, frames };
+              return ids.length === 1 && ids[0] === expected && frames >= 2 ? ids : false;
             }, spatialFeatureAId, { timeout: 10000 });
           } catch (renderError) {
             const renderDiagnosticsA = await page.evaluate(() => {
@@ -801,7 +807,10 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
             await page.screenshot({ path: path.join(browserOutputDir, 'tenant-a-render-timeout.png'), fullPage: true }).catch(() => {});
             throw new Error('TENANT_A_MAPLIBRE_FEATURE_NOT_RENDERED: ' + JSON.stringify(renderDiagnosticsA));
           }
-          const renderedLayerIdsA = await page.evaluate(() => window.__opscoreDispatcherMapE2E.renderedSpatialFeatureIds());
+          // Reuse the exact stable renderer snapshot. A second immediate
+          // queryRenderedFeatures() call can run during MapLibre's next frame
+          // and transiently return an empty set despite the verified frame.
+          const renderedLayerIdsA = await renderedLayerIdsHandleA.jsonValue();
           assert.deepEqual(renderedLayerIdsA, [spatialFeatureAId],
             'tenant A MapLibre queryRenderedFeatures must contain only tenant A PostGIS geometry');
           const canvasPngA = await page.locator('.maplibregl-canvas').screenshot();
