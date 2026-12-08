@@ -1053,8 +1053,10 @@ function requireScope(c, scope) {
         action: `api_scope:${scope}`,
         resourceType: 'api',
         resourceId: scope,
-        decision: 'deny',
-        reasonCode: isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'SESSION_ROLE_FORBIDDEN'
+        decision: isApiKey && allowed ? 'allow' : 'deny',
+        reasonCode: isApiKey
+          ? (allowed ? 'API_KEY_SCOPE_GRANTED' : 'API_KEY_SCOPE_FORBIDDEN')
+          : 'SESSION_ROLE_FORBIDDEN'
       });
     } catch (auditError) {
       warn('authorization_decision_persistence_blocked', { userId: c.userId, organizationId: c.organizationId, scope, error: auditError });
