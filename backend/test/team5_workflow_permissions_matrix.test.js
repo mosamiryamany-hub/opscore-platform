@@ -65,6 +65,7 @@ test('team5 live evidence workflow uses only supported GITHUB_TOKEN permissions 
   const permissions = parsed.jobs['signed-buyer-artifact'].permissions;
   assert.equal(permissions.administration, undefined);
   assert.equal(permissions.contents, 'read');
+  assert.equal(permissions.deployments, 'read');
   assert.equal(permissions.actions, 'write');
 });
 test('item217: production mutation workflows pin their protected GitHub environments', () => {
