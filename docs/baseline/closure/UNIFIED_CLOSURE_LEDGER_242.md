@@ -1,13 +1,13 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-07T23:24:10.552Z
-**Main baseline pointer (not per-item revalidation):** d494b4ae771353dfccee0c0f8a255682b2537a90
+**Generated (UTC):** 2026-12-08T07:45:22.623Z
+**Main baseline pointer (not per-item revalidation):** 0a90ecc5bfa3abc550dd7074364afa1db63da7d4
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Regenerate it instead of editing rows by hand.
 
-> **Rebind semantics:** the JSON and Markdown baseline pointers now record the exact audited main baseline `d494b4ae771353dfccee0c0f8a255682b2537a90` after PR #778. The prior pointer `35bcfd923d5edf5994d23a1232dbf51bdb9b1fba` is retained in JSON pointer history. Earlier JSON/Markdown pointer divergence (`59cb1a1...` / `69460fb...`) remains part of the historical record. No item status, evidence string, or per-item revalidation result was changed. Counts remain CLOSED 77, PARTIAL 26, OPEN 64, BLOCKED 75 (242 total). Per-item revalidation remains pending; this metadata rebind is not closure evidence.
+> **Rebind semantics:** the JSON and Markdown main pointers now record exact current main baseline `0a90ecc5bfa3abc550dd7074364afa1db63da7d4` after PR #781. The prior JSON pointer `5924f2df185a3d631e89932fcaee4691b6b217d1` and prior Markdown pointer `d494b4ae771353dfccee0c0f8a255682b2537a90` are recorded in pointer history. Individual evidence rows remain tied to their cited historical commit; this metadata-only rebind does not revalidate or promote any item. Counts remain CLOSED 77, PARTIAL 26, OPEN 64, BLOCKED 75 (242 total). Per-item revalidation remains pending; this pointer update is not closure evidence.
 
 ## Scoreboard
 
@@ -50,7 +50,7 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 
 | ID | Section | Status | Item | Evidence / note |
 |---:|--------:|--------|------|-----------------|
-| 1 | 1 | CLOSED | Re-match main/commits/tags/branches | Complete Git refs inventory against main b784aae58edae381dfb7914362eda223a57ae091: 199 branches, 195 unique heads, four exact duplicate-head groups; 14 tags, all 11 unique resolved targets are ancestors of main. Branch duplicate groups and exact ahead/behind dispositions are recorded in Section 1 revalidation. |
+| 1 | 1 | CLOSED | Re-match main/commits/tags/branches | Complete Git refs inventory against main 594dd2a9db86372a9eb19324eedfe575e0224746: 199 branches, 195 unique heads, four exact duplicate-head groups; 14 tags, all 11 unique resolved targets are ancestors of main. Branch duplicate groups and exact ahead/behind dispositions are recorded in Section 1 revalidation. |
 | 2 | 1 | CLOSED | Review all open PRs for overlap | All current open PRs (#667/#686) reviewed; #679/#682/#685 merged; #658/#683 closed as superseded; #684 closed as stale ledger base; #656/#657/#666/#677/#680/#681/#678 closed without merge; all superseded paths and decisions recorded |
 | 3 | 1 | CLOSED | Deduplicate PR #575 vs #558 HMAC | PR #577 merge commit ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main; supersedes #575/#558 by publishing tenant HMAC as Vercel sensitive; no live key rotation claimed |
 | 4 | 1 | CLOSED | Review PR #497 vs encrypted backup | PR #497 closed unmerged; current main contains 102/105 changed paths, with only two historical status documents and one replaced SSL test missing; main backup script/tests, Compose and migration runner are more hardened than old #497; buyer branding was merged in #682; external off-host backup qualification remains separate |
@@ -60,7 +60,7 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 8 | 1 | CLOSED | Pin supported Node/PG/PostGIS/Docker versions | Supported runtime pins and acceptance verified: Node 22.23.4 (.nvmrc, backend engine range and Docker base image); PostgreSQL 18; PostGIS 18-3.7 image pinned by digest; install.sh enforces Docker Engine >=24 and Compose v2. PR #685 merged with local runtime acceptance logging Docker Engine 29.4.2 and Compose v5.1.3, plus loopback/DB-volume recreation checks. |
 | 9 | 1 | CLOSED | Remove unused packages/workflows after proof | Audited all 46 workflows and their reusable-workflow callers/triggers; no duplicate workflow blobs or proven-unused workflow. Reviewed root/backend pg and all 10 mobile direct dependencies against app/src imports and Expo web/native entry points; no dependency proven unused. No deletion justified. |
 | 10 | 1 | CLOSED | Regenerate inventories on final tip | Main Vercel run 47410554063 job 145312596132 emitted SBOM_RELEASE_GATE_RESULT=PASS: regenerated SBOM bytes 569961 matched committed bytes; regenerated license inventory 144278 bytes matched; exact SBOM blob e61ceaadcf37502f1dddea2d3604a1bb182ca401 bound; verify-sbom pre/post passed. Dependency manifests/lockfiles have no later changes; #679 only changed a test. Legal clearance remains separate and is not claimed. |
-| 11 | 1 | CLOSED | Update evidence matrix for current main | This refresh rebinds the 242-item JSON and Markdown ledger to main b784aae58edae381dfb7914362eda223a57ae091, updates items 1-12 from item-specific evidence and recomputes all 242 status totals |
+| 11 | 1 | CLOSED | Update evidence matrix for current main | This refresh rebinds the 242-item JSON and Markdown ledger to main 594dd2a9db86372a9eb19324eedfe575e0224746, updates items 1-12 from item-specific evidence and recomputes all 242 status totals |
 | 12 | 1 | CLOSED | Prove integration branches rebased cleanly | Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import. |
 | 13 | 2 | PARTIAL | Tenant A/B isolation all paths | Tests exist; live adversarial suite not re-run here |
 | 14 | 2 | OPEN | Pool poisoning test | No Docker/PG in auditor env |
@@ -150,18 +150,18 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 98 | 5 | BLOCKED | Image digests pin to commit | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 99 | 5 | BLOCKED | Run after non-critical external outage | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 100 | 5 | BLOCKED | Portability matrix between hosts | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 101 | 6 | CLOSED | GIS permissions signed viewport | [object Object] |
-| 102 | 6 | CLOSED | Cross-tenant map data denied | [object Object] |
-| 103 | 6 | CLOSED | PostGIS indexes plans | [object Object],[object Object] |
-| 104 | 6 | CLOSED | 40k/250k/1M spatial load | [object Object] |
-| 105 | 6 | CLOSED | P50/P95/P99 measure | [object Object] |
-| 106 | 6 | CLOSED | GIS under concurrency | [object Object] |
-| 107 | 6 | CLOSED | Maps when external provider down | [object Object] |
-| 108 | 6 | CLOSED | Tiles/geocode/routing decision | [object Object] |
-| 109 | 6 | CLOSED | MapLibre/PMTiles/Martin eval | [object Object] |
-| 110 | 6 | CLOSED | Attribution licenses | [object Object] |
-| 111 | 6 | PARTIAL | Coords not leaked beyond authz | [object Object],[object Object] |
-| 112 | 6 | CLOSED | GIS browsers Arabic RTL | [object Object] |
+| 101 | 6 | CLOSED | GIS permissions signed viewport | [signed viewport + authenticated map acceptance (head 4dd8fe6)](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) — Signed-context-only viewport SQL function; head artifact records 11 signed viewport responses (10x200, 1x403 denied) plus the authorized/denied matrix. Role and sector matrix semantics unchanged since the 47eff6f audit. |
+| 102 | 6 | CLOSED | Cross-tenant map data denied | [tenant browser isolation PASS](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) — Head artifact: tenant A renders only its own gis-a-* feature, tenant B only gis-b-*, tenantBrowserIsolation=PASS, forged organizationId returns 403 FORBIDDEN_CROSS_TENANT_REQUEST with no effectiveOrganizationId. |
+| 103 | 6 | CLOSED | PostGIS indexes plans | [commit-bound gis-scale-benchmark.json](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162); [plans verified at 47eff6f](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47525944506) — EXPLAIN ANALYZE plans with GiST in use at all three tiers; the head artifact carries a commit-bound gis-scale-benchmark.json. Disposable CI database plan, not a buyer-production plan. |
+| 104 | 6 | CLOSED | 40k/250k/1M spatial load | [100 samples per tier](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) — Verified persisted 40,000 / 250,000 / 1,000,000 rows, 100 samples per tier, GiST used. CI acceptance only; production capacity qualification remains separate. |
+| 105 | 6 | CLOSED | P50/P95/P99 measure | [P50/P95/P99 per tier](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) — Measured viewport latencies per tier (1M rows: P50 98.243 ms, P95 102.584 ms, P99 108.001 ms in the verified run). No production SLO is claimed. |
+| 106 | 6 | CLOSED | GIS under concurrency | [GIS Spatial Concurrency Gate PASS (head)](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517159) — 8 workers x 30 iterations = 480 mixed ops; 0 cross-tenant leaks, 0 deadlocks, all writes committed, GiST used, read p95 41.5 ms. Green on head 4dd8fe6. |
+| 107 | 6 | CLOSED | Maps when external provider down | [pwa-map-browser PASS (tile origin unreachable)](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517128) — 26/26 browser checks PASS on head 4dd8fe6 with zero failures: the route returns 200 while the tile origin is unreachable, the map container and its real content survive, no tile request escapes the allowed origin, and there are zero uncaught page errors. Scope: page-level degradation; live tile painting under an authenticated session stays outside this gate. |
+| 108 | 6 | CLOSED | Tiles/geocode/routing decision | [ADR-006 Decision 1](https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md) — Closed at engineering-decision scope: dependency-free renderer, tile origin restricted to a bare https origin, PMTiles for field packs, Martin only if vector tiles are introduced, great-circle routing only. Boundary: no provider contract, SLA or budget is signed; commercial provider contracting stays buyer/external and is not claimed. |
+| 109 | 6 | CLOSED | MapLibre/PMTiles/Martin eval | [ADR-006 Decision 2 (comparative verdicts)](https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md) — Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so. |
+| 110 | 6 | CLOSED | Attribution licenses | [NOTICE (attribution and licence obligations)](https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/NOTICE) — Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here. |
+| 111 | 6 | PARTIAL | Coords not leaked beyond authz | [map e2e artifact (head)](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162); [ADR-006 Decision 4](https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md) — PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL. |
+| 112 | 6 | CLOSED | GIS browsers Arabic RTL | [Dispatcher Map browser acceptance (head)](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162) — status=PASS with pageErrors=[] and tenantBPageErrors=[]: six widths PASS (320/375/430/768/1366/1920), Arabic RTL desktop and 375px mobile PASS. Android MapLibre implementation merged in PR #667. iOS device fleet and offline basemaps remain external. |
 | 113 | 7 | CLOSED | Unify mobile version numbers | Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a. |
 | 114 | 7 | CLOSED | QR server setup validation | QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow. |
 | 115 | 7 | CLOSED | Base URL SecureStore protection | SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow. |
@@ -322,7 +322,7 @@ See `docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md`.
 
 ## Section 6 residual / 7 residual / 8 storage — 2026-12-05
 
-See `docs/ops/SECTION_6_7_8_CLOSURE_2026-12-05.md`. Item 111 CLOSED. Section 7 engineering residuals CLOSED; 125–130 remain EXTERNAL device/signing. Section 8 132–143 CLOSED at implemented storage boundary.
+See `docs/ops/SECTION_6_7_8_CLOSURE_2026-12-05.md`. Item 111 remains PARTIAL; runtime cache isolation, coordinate-retention behavior and per-access audit evidence remain outstanding. Section 7 engineering residuals CLOSED; 125–130 remain EXTERNAL device/signing. Section 8 132–143 CLOSED at implemented storage boundary.
 
 ## Section 8 operational closure 2026-12-05
 
