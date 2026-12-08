@@ -154,6 +154,10 @@ async function writeLimitedStream(input, outputFile, maximumBytes, errorCode) {
         return;
       }
       callback(null, chunk);
+    },
+    flush(callback) {
+      if (totalBytes === 0) callback(makeLimitError('BACKUP_PLAINTEXT_EMPTY'));
+      else callback();
     }
   });
   const output = fs.createWriteStream(outputFile, { flags: 'wx', mode: 0o600 });
@@ -377,11 +381,14 @@ async function decryptBundle(encryptedFile, plaintextFile, key, maximumBytes = D
     const decipher = crypto.createDecipheriv('aes-256-gcm', key, prefix.subarray(ENCRYPTED_MAGIC.length));
     decipher.setAuthTag(tag);
     const out = fs.createWriteStream(plaintextFile, { flags: 'wx', mode: 0o600 });
+    let outputCreated = false;
+    out.once('open', () => { outputCreated = true; });
     try {
       await pipeline(fs.createReadStream(encryptedFile, { start: prefix.length, end: stat.size - 17 }), decipher, out);
       await fs.promises.chmod(plaintextFile, 0o600);
     } catch (error) {
-      await fs.promises.rm(plaintextFile, { force: true });
+      out.destroy();
+      if (outputCreated) await fs.promises.rm(plaintextFile, { force: true }).catch(() => {});
       if (error && error.code === 'ERR_CRYPTO_AUTH_FAILED') fail('BACKUP_AUTHENTICATION_FAILED');
       throw error;
     }
