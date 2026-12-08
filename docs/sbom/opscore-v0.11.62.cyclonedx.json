@@ -21647,7 +21647,7 @@
         "value": "0.1.17"
       }
     ],
-    "timestamp": "2026-12-08T06:00:00.000Z",
+    "timestamp": "2026-12-08T13:29:43.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",
