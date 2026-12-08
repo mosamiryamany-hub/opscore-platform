@@ -30,11 +30,11 @@ test('release proof page publishes successful CI evidence separately from Produc
   assert.match(html, /Automated Neon backup schedule/);
   assert.match(html, /CRS \/ BOT RULES LOG-ONLY/);
   assert.match(html, /NO LICENSE GRANT/);
-  assert.match(html, /114 INTERFACE \/ 105 CONVERSATION/);
-  assert.match(html, /13 explicit English-fallback locales/);
-  assert.match(html, /Nine options \(ms, sw, hy, uz, my, ml, es, sr, te\) are English-fallback-only/);
-  assert.match(html, /disabled for customer conversations/);
-  assert.match(html, /0 \/ 114 REVIEWED/);
+  assert.match(html, /101 SELECTABLE LOCALES/);
+  assert.match(html, /1 English source locale and 100 machine-assisted draft locales/);
+  assert.match(html, /nine withdrawn codes \(ms, sw, hy, uz, my, ml, es, sr, te\) are also excluded/);
+  assert.match(html, /No fallback-only locale is selectable/);
+  assert.match(html, /0 \/ 100 REVIEWED/);
 });
 
 test('release proof renderer distinguishes native deployment identity and live catalog configuration from Action attestation', async () => {
