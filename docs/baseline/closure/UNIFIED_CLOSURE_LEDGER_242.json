@@ -1,12 +1,12 @@
 {
-  "main": "d494b4ae771353dfccee0c0f8a255682b2537a90",
-  "generatedAt": "2026-12-07T23:24:10.552Z",
+  "main": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+  "generatedAt": "2026-12-08T07:45:22.623Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "The ledger pointer is rebound to verified main baseline d494b4ae771353dfccee0c0f8a255682b2537a90 for traceability only. Historical item statuses, evidence rows and counts are unchanged; no item-by-item revalidation or promotion is claimed."
+    "warning": "The ledger pointer is rebound to verified main baseline 0a90ecc5bfa3abc550dd7074364afa1db63da7d4 for traceability only. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed."
   },
   "counts": {
     "CLOSED": 77,
@@ -1857,9 +1857,9 @@
     }
   ],
   "reboundFrom": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
-  "reboundAt": "2026-12-07T18:44:33.611Z",
-  "rebindNote": "Metadata pointer to main after #763 node-forge + #764 ledger rebind. No item status promotions. CodeQL shell-injection tests remediated in companion commit.",
-  "previousMain": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+  "reboundAt": "2026-12-08T07:45:22.623Z",
+  "rebindNote": "Metadata-only pointer to main after PR #781 merged at 0a90ecc5bfa3abc550dd7074364afa1db63da7d4. No item statuses changed and no per-item evidence revalidation is claimed.",
+  "previousMain": "5924f2df185a3d631e89932fcaee4691b6b217d1",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -1883,7 +1883,7 @@
       "updatedAt": "2026-12-05",
       "note": "107 tile-outage degradation and 112 browser/RTL proven on head; 108/109 closed on ADR-006 decisions with stated boundaries; 110 closed as an engineering obligation record, not a legal clearance; 111 PARTIAL pending runtime proof of cache isolation, retention and map-access audit."
     },
-    "6_item111": "CLOSED",
+    "6_item111": "PARTIAL",
     "7_engineering": "CLOSED",
     "7_device_external": "125-130 BLOCKED external",
     "8_storage": {
@@ -1906,8 +1906,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer now records current main d494b4ae771353dfccee0c0f8a255682b2537a90 after PR #780. This is metadata-only: no item status, evidence string, or per-item revalidation result has changed. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). All 242 item rows remain pending their required evidence revalidation where specified.",
-  "updatedAt": "2026-12-07T23:24:10.552Z",
+  "mainHeadNote": "Baseline pointer now records current main 0a90ecc5bfa3abc550dd7074364afa1db63da7d4 after PR #781. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited baseline.",
+  "updatedAt": "2026-12-08T07:45:22.623Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "runId": 47608676092,
@@ -1922,10 +1922,10 @@
     "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
   },
   "latestPointerRebind": {
-    "fromJson": "52d631240e9c6ee1be7920279574dbae9f4f54d7",
-    "fromMarkdown": "52d631240e9c6ee1be7920279574dbae9f4f54d7",
-    "to": "d494b4ae771353dfccee0c0f8a255682b2537a90",
-    "appliedAt": "2026-12-07T23:24:10.552Z",
+    "fromJson": "5924f2df185a3d631e89932fcaee4691b6b217d1",
+    "fromMarkdown": "d494b4ae771353dfccee0c0f8a255682b2537a90",
+    "to": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+    "appliedAt": "2026-12-08T07:45:22.623Z",
     "scope": "BASELINE_POINTER_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
@@ -1937,7 +1937,7 @@
       "OPEN": 64,
       "BLOCKED": 75
     },
-    "note": "Aligns the authoritative JSON pointer and Markdown projection with exact current main d494b4ae771353dfccee0c0f8a255682b2537a90 after PR #780; this is metadata-only, not item-by-item closure evidence."
+    "note": "Aligns the authoritative JSON pointer and Markdown projection with exact current main 0a90ecc5bfa3abc550dd7074364afa1db63da7d4 after PR #781; this is metadata-only, not item-by-item closure evidence."
   },
   "pointerHistory": [
     {
@@ -1993,6 +1993,36 @@
         "BLOCKED": 75
       },
       "note": "Aligns the authoritative JSON pointer and Markdown projection with exact current main d494b4ae771353dfccee0c0f8a255682b2537a90 after PR #780; this is metadata-only, not item-by-item closure evidence."
+    },
+    {
+      "fromJson": "5924f2df185a3d631e89932fcaee4691b6b217d1",
+      "fromMarkdown": "d494b4ae771353dfccee0c0f8a255682b2537a90",
+      "to": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+      "appliedAt": "2026-12-08T07:45:22.623Z",
+      "scope": "BASELINE_POINTER_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 77,
+        "PARTIAL": 26,
+        "OPEN": 64,
+        "BLOCKED": 75
+      },
+      "note": "Metadata-only pointer rebind after PR #781. No item status or evidence promotion."
     }
-  ]
+  ],
+  "securityNote": {
+    "codeqlOpen": 0,
+    "dependabotOpen": 0,
+    "dismissedFalsePositives": [
+      18,
+      39,
+      40
+    ],
+    "dismissedReason": "opaque CSPRNG token fingerprints via HMAC; passwords use scrypt",
+    "verificationStatus": "REPORTED_NOT_INDEPENDENTLY_VERIFIED",
+    "verificationBoundary": "The connected GitHub API session could not independently read CodeQL or Dependabot alert endpoints; zero-open counts remain recorded from the repository/user-provided state, not independently confirmed here."
+  }
 }
