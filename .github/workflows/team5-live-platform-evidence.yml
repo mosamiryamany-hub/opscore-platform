@@ -97,7 +97,7 @@ jobs:
       - name: Build and verify signed buyer package
         env:
           BUYER_EVIDENCE_HMAC_KEY: ${{ secrets.BUYER_EVIDENCE_HMAC_KEY }}
-          BUYER_EVIDENCE_HMAC_KEY_ID: ${{ vars.BUYER_EVIDENCE_HMAC_KEY_ID }}
+          BUYER_EVIDENCE_HMAC_KEY_ID: ${{ vars.BUYER_EVIDENCE_HMAC_KEY_ID || 'repo-ci' }}
           BUYER_EVIDENCE_LIVE_SNAPSHOT: ${{ runner.temp }}/TEAM5_LIVE_PLATFORM_EVIDENCE.json
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}

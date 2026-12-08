@@ -68,6 +68,16 @@ test('team5 live evidence workflow uses only supported GITHUB_TOKEN permissions 
   assert.equal(permissions.deployments, 'read');
   assert.equal(permissions.actions, 'write');
 });
+test('buyer evidence signing uses the same stable key id default in every step', () => {
+  const parsed = parseYaml(path.join(WF, 'team5-live-platform-evidence.yml'));
+  const signingSteps = parsed.jobs['signed-buyer-artifact'].steps.filter(
+    step => step.env && Object.prototype.hasOwnProperty.call(step.env, 'BUYER_EVIDENCE_HMAC_KEY')
+  );
+  assert.equal(signingSteps.length, 3);
+  for (const step of signingSteps) {
+    assert.equal(step.env.BUYER_EVIDENCE_HMAC_KEY_ID, "${{ vars.BUYER_EVIDENCE_HMAC_KEY_ID || 'repo-ci' }}");
+  }
+});
 test('item217: production mutation workflows pin their protected GitHub environments', () => {
   const protect = fs.readFileSync(path.join(WF, 'protect-production-neon-branch.yml'), 'utf8');
   const del = fs.readFileSync(path.join(WF, 'ops-delete-named-neon-branches.yml'), 'utf8');
