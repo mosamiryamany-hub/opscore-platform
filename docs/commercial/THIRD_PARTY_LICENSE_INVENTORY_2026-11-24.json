@@ -3,11 +3,11 @@
   "generatedAt": "2026-12-08",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "3f89051e00193664826ab70c692a27b58887d542",
+    "commit": "dff58681a390a6d2e8d787eab673b46ff70dd14b",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
-    "committedSbomBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
-    "workingTreeBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
+    "gitBlobSha": "f8965b376f137f0b06d370a18b4f43590634c47d",
+    "committedSbomBlobSha": "f8965b376f137f0b06d370a18b4f43590634c47d",
+    "workingTreeBlobSha": "f8965b376f137f0b06d370a18b4f43590634c47d",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
@@ -5712,8 +5712,8 @@
     },
     {
       "name": "react-dom",
-      "version": "19.3.0",
-      "purl": "pkg:npm/react-dom@19.3.0",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react-dom@19.3.1",
       "licenses": [
         {
           "id": null,
@@ -5777,8 +5777,8 @@
     },
     {
       "name": "react",
-      "version": "19.3.0",
-      "purl": "pkg:npm/react@19.3.0",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react@19.3.1",
       "licenses": [
         {
           "id": null,
