@@ -60,6 +60,11 @@ test('item216 inheritance semantics: job without permissions inherits workflow m
   assert.deepEqual(effective.inherited, { contents: 'read', actions: 'read' });
   assert.deepEqual(effective.override, { contents: 'none', checks: 'write' });
 });
+test('team5 live evidence collector has read access to repository rulesets and environments', () => {
+  const parsed = parseYaml(path.join(WF, 'team5-live-platform-evidence.yml'));
+  const permissions = parsed.jobs['signed-buyer-artifact'].permissions;
+  assert.equal(permissions.administration, 'read');
+});
 test('item217: production mutation workflows pin their protected GitHub environments', () => {
   const protect = fs.readFileSync(path.join(WF, 'protect-production-neon-branch.yml'), 'utf8');
   const del = fs.readFileSync(path.join(WF, 'ops-delete-named-neon-branches.yml'), 'utf8');
