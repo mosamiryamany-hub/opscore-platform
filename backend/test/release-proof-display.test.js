@@ -10,6 +10,24 @@ const webRoot = path.resolve(__dirname, '..', 'web', 'verify');
 const html = fs.readFileSync(path.join(webRoot, 'release.html'), 'utf8');
 const script = fs.readFileSync(path.join(webRoot, 'release-proof.js'), 'utf8');
 
+const localeManifest = JSON.parse(fs.readFileSync(
+  path.resolve(__dirname, '..', 'web', 'i18n', 'locales', 'manifest.json'), 'utf8'
+));
+const localeRegister = JSON.parse(fs.readFileSync(
+  path.resolve(__dirname, '..', 'docs', 'contact-center', 'I18N_COMPLETION_REGISTER.json'), 'utf8'
+));
+
+test('release proof locale claims stay aligned with the canonical runtime manifest', () => {
+  assert.equal(localeManifest.localeCount, 101);
+  assert.equal(localeManifest.locales.length, 101);
+  assert.equal(localeRegister.summary.draftTranslationLocales, 100);
+  assert.equal(localeRegister.summary.englishFallbackLocales, 0);
+  assert.equal(localeRegister.withdrawnLocales.length, 9);
+  assert.match(html, /101 SELECTABLE LOCALES/);
+  assert.match(html, /0 \/ 100 REVIEWED/);
+  assert.doesNotMatch(html, /114 INTERFACE \/ 105 CONVERSATION|13 explicit English-fallback locales|0 \/ 114 REVIEWED/);
+});
+
 test('release proof page publishes successful CI evidence separately from Production certification', () => {
   assert.match(html, /Engineering evidence — scoped to this deployment/);
   assert.match(html, /id="ciScopeDetails"/);
@@ -30,11 +48,11 @@ test('release proof page publishes successful CI evidence separately from Produc
   assert.match(html, /Automated Neon backup schedule/);
   assert.match(html, /CRS \/ BOT RULES LOG-ONLY/);
   assert.match(html, /NO LICENSE GRANT/);
-  assert.match(html, /114 INTERFACE \/ 105 CONVERSATION/);
-  assert.match(html, /13 explicit English-fallback locales/);
-  assert.match(html, /Nine options \(ms, sw, hy, uz, my, ml, es, sr, te\) are English-fallback-only/);
-  assert.match(html, /disabled for customer conversations/);
-  assert.match(html, /0 \/ 114 REVIEWED/);
+  assert.match(html, /101 SELECTABLE LOCALES/);
+  assert.match(html, /1 English source locale and 100 machine-assisted draft locales/);
+  assert.match(html, /nine withdrawn codes \(ms, sw, hy, uz, my, ml, es, sr, te\) are also excluded/);
+  assert.match(html, /No fallback-only locale is selectable/);
+  assert.match(html, /0 \/ 100 REVIEWED/);
 });
 
 test('release proof renderer distinguishes native deployment identity and live catalog configuration from Action attestation', async () => {
