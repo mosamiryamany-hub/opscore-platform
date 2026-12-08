@@ -34,6 +34,29 @@ function recordAuthorizationDecision(db, ctx, decision) {
     row.id,row.organizationId,row.actorUserId,row.role,row.source,row.correlationId,row.operationEnvelopeId,
     row.action,row.resourceType,row.resourceId,row.decision,row.reasonCode,row.createdAt
   );
+  // Dual-write chained audit evidence so acceptance suites can verify both the
+  // specialized authorization_decisions table and the org audit hash chain.
+  try {
+    const { audit } = require('./audit');
+    audit(db, {
+      organizationId: row.organizationId,
+      actorUserId: row.actorUserId,
+      action: 'authorization_decision',
+      resourceType: row.resourceType || 'api',
+      resourceId: row.resourceId || row.action,
+      metadata: {
+        decisionId: row.id,
+        decision: row.decision,
+        reasonCode: row.reasonCode,
+        action: row.action,
+        role: row.role,
+        source: row.source
+      }
+    });
+  } catch (error) {
+    // Authorization evidence is fail-closed: decision row already inserted; audit chain is required for product acceptance.
+    throw error;
+  }
   return {schemaVersion:'opscore.authorization-decision.v1', ...row};
 }
 
