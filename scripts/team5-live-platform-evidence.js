@@ -64,6 +64,9 @@ async function main() {
     const envs = await httpJson('https://api.github.com/repos/mosamiryamany-hub/opscore-platform/environments', headers);
     evidence.github = {
       ok: rs.status === 200 && detail.status === 200,
+      rulesetsHttpStatus: rs.status,
+      rulesetDetailHttpStatus: detail.status,
+      environmentsHttpStatus: envs.status,
       rulesetCount: Array.isArray(rs.json) ? rs.json.length : null,
       protectMain: detail.json ? {
         id: detail.json.id,
@@ -79,6 +82,9 @@ async function main() {
         protectionTypes: (e.protection_rules || []).map((p) => p.type)
       }))
     };
+    if (rs.status !== 200 || detail.status !== 200 || envs.status !== 200) {
+      evidence.externalBlocked.push(`github_ruleset_read_http_${rs.status || 0}_${detail.status || 0}_${envs.status || 0}`);
+    }
   }
 
   const vt = process.env.VERCEL_TOKEN || '';
