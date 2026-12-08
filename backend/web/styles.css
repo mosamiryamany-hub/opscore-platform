@@ -75,6 +75,8 @@ kbd{
   background-image:radial-gradient(circle at 50% 50%, rgba(77,226,255,.9) 0 2.2px, transparent 2.4px);
   background-size:8px 8px; opacity:.55
 }
+.mark.mark--custom{background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:contain;box-shadow:none}
+.mark.mark--custom::after{display:none}
 .brand small{display:block; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-3); font-weight:600}
 .spacer{flex:1 1 auto; min-width:8px}
 
