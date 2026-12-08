@@ -29,10 +29,20 @@ function httpJson(url, headers = {}) {
 async function main() {
   const outPath = process.argv[2] || path.join(process.cwd(), 'docs/ops/TEAM5_LIVE_PLATFORM_EVIDENCE.json');
   const gh = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+  const headSha = (spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout || '').trim() || null;
+  const expectedSha = process.env.GITHUB_SHA || '';
+  if (expectedSha && expectedSha !== headSha) throw new Error('GITHUB_SHA does not match checked-out HEAD');
+  const runId = process.env.GITHUB_RUN_ID || null;
+  const runAttempt = process.env.GITHUB_RUN_ATTEMPT || null;
+  const serverUrl = process.env.GITHUB_SERVER_URL || 'https://github.com';
+  const repository = process.env.GITHUB_REPOSITORY || 'mosamiryamany-hub/opscore-platform';
   const evidence = {
-    schemaVersion: 'opscore.team5-live-platform-evidence.v1',
+    schemaVersion: 'opscore.team5-live-platform-evidence.v2',
     collectedAt: new Date().toISOString(),
-    commitSha: (spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout || '').trim() || null,
+    commitSha: headSha,
+    runId,
+    runAttempt,
+    workflowRunUrl: runId ? `${serverUrl}/${repository}/actions/runs/${runId}` : null,
     github: { ok: false },
     vercel: { ok: false, note: 'optional' },
     neon: { ok: false, note: 'optional; org_id often required' },
