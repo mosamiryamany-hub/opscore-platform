@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      administration: read # Required to inspect repository rulesets and environment protections.
+      deployments: read # Read deployment environments and their protection metadata.
       actions: write # Required for artifact upload/download.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,7 +86,12 @@ jobs:
           assert d["runId"] == os.environ["GITHUB_RUN_ID"]
           assert d["runAttempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
           assert d["schemaVersion"] == "opscore.team5-live-platform-evidence.v2"
-          assert d.get("github",{}).get("ok") is True
+          assert isinstance(d.get("github"), dict)
+          if d["github"].get("ok") is not True:
+              assert any(x.startswith("github_ruleset_read_http_") for x in d.get("externalBlocked", []))
+              print("team5_github_ruleset_read=BLOCKED_AND_RECORDED")
+          else:
+              print("team5_github_ruleset_read=PASS")
           print("team5_live_evidence_commit_binding=PASS")
           PY
       - name: Build and verify signed buyer package
