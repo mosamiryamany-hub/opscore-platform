@@ -1,5 +1,5 @@
 {
-  "main": "d494b4ae771353dfccee0c0f8a255682b2537a90",
+  "main": "5924f2df185a3d631e89932fcaee4691b6b217d1",
   "generatedAt": "2026-12-07T23:24:10.552Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
@@ -1857,9 +1857,9 @@
     }
   ],
   "reboundFrom": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
-  "reboundAt": "2026-12-07T18:44:33.611Z",
-  "rebindNote": "Metadata pointer to main after #763 node-forge + #764 ledger rebind. No item status promotions. CodeQL shell-injection tests remediated in companion commit.",
-  "previousMain": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
+  "reboundAt": "2026-12-08T07:33:20.755163+00:00",
+  "rebindNote": "Metadata-only pointer to main after CodeQL false-positive dismissals #18/#39/#40 and #779/#780. No item status promotions.",
+  "previousMain": "d494b4ae771353dfccee0c0f8a255682b2537a90",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -1994,5 +1994,15 @@
       },
       "note": "Aligns the authoritative JSON pointer and Markdown projection with exact current main d494b4ae771353dfccee0c0f8a255682b2537a90 after PR #780; this is metadata-only, not item-by-item closure evidence."
     }
-  ]
+  ],
+  "securityNote": {
+    "codeqlOpen": 0,
+    "dependabotOpen": 0,
+    "dismissedFalsePositives": [
+      18,
+      39,
+      40
+    ],
+    "dismissedReason": "opaque CSPRNG token fingerprints via HMAC; passwords use scrypt"
+  }
 }
