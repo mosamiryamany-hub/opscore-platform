@@ -1,13 +1,13 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-08",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "60f9bc03256e90a8041be31fad641427de9300d2",
+    "commit": "3f89051e00193664826ab70c692a27b58887d542",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "0d80cba54aff3833b4779096e4a9233f69b8160f",
-    "committedSbomBlobSha": "0d80cba54aff3833b4779096e4a9233f69b8160f",
-    "workingTreeBlobSha": "0d80cba54aff3833b4779096e4a9233f69b8160f",
+    "gitBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
+    "committedSbomBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
+    "workingTreeBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
@@ -1551,8 +1551,8 @@
     },
     {
       "name": "@maplibre/maplibre-react-native",
-      "version": "11.5.1",
-      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+      "version": "11.5.2",
+      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.2",
       "licenses": [
         {
           "id": null,

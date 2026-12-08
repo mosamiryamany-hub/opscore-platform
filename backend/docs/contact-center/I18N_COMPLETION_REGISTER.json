@@ -1243,9 +1243,9 @@
     "status": "REQUIRES_CURRENT_CI_REPORT",
     "resultPath": "backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.json",
     "roundsDescription": [
-      "all 105 locale files: strict JSON and duplicate-key integrity",
+      "all 101 active locale files: strict JSON and duplicate-key integrity",
       "exact 89-key parity, non-empty string leaves, and placeholder parity",
-      "server catalogue, loader allow-list, manifest, and provenance-register reconciliation",
+      "server catalogue, loader allow-list, manifest, and provenance-register reconciliation; 1 source, 100 drafts, 0 English fallbacks",
       "visible notice wiring, script order, textContent rendering, and no innerHTML assignment"
     ],
     "explicitNonClaims": [
@@ -1259,7 +1259,7 @@
       "code": "ms",
       "englishName": "Malay",
       "status": "withdrawn_pending_native_review",
-      "finding": "No decisive semantic defect confirmed in the inspected high-risk sample. Withdrawn to enforce the requested 105-locale release scope; native-speaker review remains outstanding."
+      "finding": "Not included in the current 101-locale selectable set pending native-speaker review. No decisive semantic defect was confirmed in the inspected high-risk sample; native-speaker review remains outstanding."
     },
     {
       "code": "sw",
@@ -1295,7 +1295,7 @@
       "code": "es",
       "englishName": "Spanish",
       "status": "withdrawn_pending_native_review",
-      "finding": "No decisive semantic defect confirmed in the inspected high-risk sample. Withdrawn to enforce the requested 105-locale release scope; native-speaker review remains outstanding."
+      "finding": "Not included in the current 101-locale selectable set pending native-speaker review. No decisive semantic defect was confirmed in the inspected high-risk sample; native-speaker review remains outstanding."
     },
     {
       "code": "sr",
