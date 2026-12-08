@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const cp = require('node:child_process');
+const crypto = require('node:crypto');
 
 const backendRoot = path.resolve(__dirname, '..');
 const webRoot = path.join(backendRoot, 'web');
@@ -151,4 +152,31 @@ test('package i18n validator passes on the completed pack', () => {
   const result = cp.spawnSync(process.execPath, ['scripts/validate-i18n.js'], { cwd: backendRoot, encoding: 'utf8' });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /PASS locale count: 101/);
+});
+
+test('forensic audits follow the 101-locale manifest and produce a matching report digest', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(localeRoot, 'manifest.json'), 'utf8'));
+  const forensic = cp.spawnSync(process.execPath, ['scripts/forensic-i18n-audit.js'], { cwd: backendRoot, encoding: 'utf8' });
+  assert.equal(forensic.status, 0, `${forensic.stdout}\n${forensic.stderr}`);
+  const reportPath = path.join(backendRoot, 'docs', 'verification', 'I18N_FORENSIC_AUDIT_RESULT.json');
+  const digestPath = path.join(backendRoot, 'docs', 'verification', 'I18N_FORENSIC_AUDIT_RESULT.sha256');
+  const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  assert.equal(report.status, 'PASS');
+  assert.equal(report.localeFiles, manifest.localeCount);
+  assert.equal(report.passedRounds, 4);
+  const digestLine = fs.readFileSync(digestPath, 'utf8').trim();
+  const digestMatch = /^([0-9a-f]{64})  I18N_FORENSIC_AUDIT_RESULT\.json$/.exec(digestLine);
+  assert.ok(digestMatch, 'report digest file must name the generated report');
+  assert.equal(digestMatch[1], crypto.createHash('sha256').update(fs.readFileSync(reportPath)).digest('hex'));
+
+  // This legacy scanner also checks unrelated repository-wide syntax/sector rules; assert its locale-specific evidence here.
+  const legacyForensic = cp.spawnSync(process.execPath, ['scripts/audit-languages-forensic.js'], { cwd: backendRoot, encoding: 'utf8' });
+  assert.notEqual(legacyForensic.status, null, 'manifest-backed language audit must run to completion');
+  assert.match(legacyForensic.stdout, new RegExp(`catalogue: ${manifest.localeCount} unique codes`));
+  assert.match(legacyForensic.stdout, new RegExp(`structure: ${manifest.localeCount} × ${manifest.keyCount} keys, no empties, placeholders intact`));
+  assert.doesNotMatch(legacyForensic.stdout, /expected 105|!= 105|105 unique/);
+
+  const { VOLATILE_EVIDENCE } = require('../scripts/provenance-files');
+  assert.ok(VOLATILE_EVIDENCE.includes('docs/verification/I18N_FORENSIC_AUDIT_RESULT.json'));
+  assert.ok(VOLATILE_EVIDENCE.includes('docs/verification/I18N_FORENSIC_AUDIT_RESULT.sha256'));
 });

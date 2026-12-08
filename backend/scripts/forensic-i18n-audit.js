@@ -114,10 +114,12 @@ let supportedCodes = [];
 let registryCodes = [];
 let localeCodes = [];
 
-round('01_INVENTORY_AND_JSON_INTEGRITY', '105 locale files parse without duplicate keys', () => {
+round('01_INVENTORY_AND_JSON_INTEGRITY', 'Active locale files parse without duplicate keys', () => {
   localeFiles = fs.readdirSync(localeDir).filter(x => x.endsWith('.json') && x !== 'manifest.json').sort();
   localeCodes = localeFiles.map(x => x.slice(0, -5)).sort();
-  assert(localeFiles.length === 105, 'LOCALE_FILE_COUNT=' + localeFiles.length);
+  manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  register = JSON.parse(fs.readFileSync(registerPath, 'utf8'));
+  assert(Number.isInteger(manifest.localeCount) && manifest.localeCount > 0, 'MANIFEST_LOCALE_COUNT_INVALID');
   assert(new Set(localeCodes).size === localeCodes.length, 'DUPLICATE_LOCALE_FILENAME');
   const duplicateKeys = [];
   for (const file of localeFiles) {
@@ -128,14 +130,15 @@ round('01_INVENTORY_AND_JSON_INTEGRITY', '105 locale files parse without duplica
   }
   assert(!duplicateKeys.length, 'DUPLICATE_JSON_KEYS=' + JSON.stringify(duplicateKeys.slice(0, 10)));
   assert(parsedLocales.en, 'ENGLISH_BASE_LOCALE_MISSING');
-  manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  register = JSON.parse(fs.readFileSync(registerPath, 'utf8'));
+  assert(localeFiles.length === manifest.localeCount, 'LOCALE_FILE_COUNT=' + localeFiles.length + ' EXPECTED=' + manifest.localeCount);
+  assert(Array.isArray(manifest.locales) && manifest.locales.length === manifest.localeCount, 'MANIFEST_LOCALE_COUNT_MISMATCH');
   return { localeFiles: localeFiles.length, validJson: localeFiles.length, duplicateKeyCount: 0, manifestLocaleCount: manifest.localeCount };
 });
 
 round('02_KEY_AND_PLACEHOLDER_PARITY', 'All locale keys, values, and placeholders are structurally complete', () => {
+  assert(parsedLocales.en, 'ENGLISH_BASE_LOCALE_MISSING');
   baseFlat = flatten(parsedLocales.en);
-  assert(Object.keys(baseFlat).length === 89, 'ENGLISH_KEY_COUNT=' + Object.keys(baseFlat).length);
+  assert(Object.keys(baseFlat).length === manifest.keyCount, 'ENGLISH_KEY_COUNT=' + Object.keys(baseFlat).length);
   const mismatches = [];
   let emptyCount = 0;
   let placeholderMismatches = 0;
@@ -164,20 +167,27 @@ round('03_REGISTRY_AND_PROVENANCE_ALIGNMENT', 'Server catalogue, loader, manifes
   supportedCodes = [...supportMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
   registryCodes = languages.map(x => x.code).sort();
   const manifestCodes = (manifest.locales || []).map(x => x.code).sort();
+  const registerCodes = Object.keys(register.locales || {}).sort();
+  const expectedLocaleCount = manifest.localeCount;
   assert(setEqual(localeCodes, supportedCodes), 'LOCALE_FILES_VS_LOADER_MISMATCH');
   assert(setEqual(localeCodes, registryCodes), 'LOCALE_FILES_VS_SERVER_CATALOGUE_MISMATCH');
   assert(setEqual(localeCodes, manifestCodes), 'LOCALE_FILES_VS_MANIFEST_MISMATCH');
+  assert(setEqual(localeCodes, registerCodes), 'LOCALE_FILES_VS_REGISTER_MISMATCH');
   const counts = Object.entries(register.locales || {}).reduce((acc, [code, locale]) => {
     acc[locale.status] = (acc[locale.status] || 0) + 1;
     if (!localeCodes.includes(code)) acc.unknownCodes = (acc.unknownCodes || 0) + 1;
     return acc;
   }, {});
-  assert(Object.keys(register.locales || {}).length === 105, 'REGISTER_LOCALE_COUNT_MISMATCH');
-  assert(counts.source === 1 && counts.draft_translation_pending_native_review === 100 && counts.english_fallback_pending === 4, 'PROVENANCE_COUNTS_MISMATCH=' + JSON.stringify(counts));
-  assert(manifest.keyCount === 89, 'MANIFEST_KEY_COUNT=' + manifest.keyCount);
-  const expectedMachine=100;
+  assert(registerCodes.length === expectedLocaleCount, 'REGISTER_LOCALE_COUNT_MISMATCH');
+  assert(counts.source === 1 && counts.draft_translation_pending_native_review === expectedLocaleCount - 1 && (counts.english_fallback_pending || 0) === 0, 'PROVENANCE_COUNTS_MISMATCH=' + JSON.stringify(counts));
+  assert(manifest.keyCount === Object.keys(baseFlat).length, 'MANIFEST_KEY_COUNT=' + manifest.keyCount);
+  assert(register.keyCount === manifest.keyCount, 'REGISTER_KEY_COUNT_MISMATCH');
+  const expectedMachine = expectedLocaleCount - 1;
   assert(counts.draft_translation_pending_native_review === expectedMachine, 'MACHINE_DRAFT_COUNT_MISMATCH');
-  assert(register.catalogueLanguages === 105 && register.summary.catalogue === 105, 'REGISTER_CATALOGUE_COUNT_MISMATCH');
+  assert(register.summary.englishFallbackLocales === 0, 'REGISTER_ENGLISH_FALLBACK_COUNT_MISMATCH');
+  assert(register.summary.draftTranslationLocales === expectedMachine, 'REGISTER_DRAFT_TRANSLATION_COUNT_MISMATCH');
+  assert(register.summary.draftTranslationLocaleCodes.length === expectedMachine, 'REGISTER_DRAFT_TRANSLATION_CODES_MISMATCH');
+  assert(register.catalogueLanguages === expectedLocaleCount && register.summary.catalogue === expectedLocaleCount, 'REGISTER_CATALOGUE_COUNT_MISMATCH');
   assert(register.withdrawnLocales.map(item => item.code).sort().join(',') === ['es','hy','ml','ms','my','sr','sw','te','uz'].join(','), 'WITHDRAWN_LOCALE_REGISTER_MISMATCH');
   return { catalogueCodes: registryCodes.length, manifestCodes: manifestCodes.length, sourceLocales: counts.source, machineDrafts: counts.draft_translation_pending_native_review, englishFallbacks: counts.english_fallback_pending, nativeSpeakerReviewedLocales: 0, productionQualifiedLocales: 0 };
 });
@@ -203,11 +213,14 @@ const report = {
   passedRounds: rounds.filter(x => x.status === 'PASS').length,
   failedRounds: rounds.filter(x => x.status === 'FAIL').length,
   status: rounds.length === 4 && rounds.every(x => x.status === 'PASS') ? 'PASS' : 'FAIL',
-  localeFiles: 105,
+  localeFiles: localeFiles.length,
   productionQualifiedLocales: 0,
   rounds
 };
 fs.mkdirSync(path.dirname(reportPath), { recursive: true });
-fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
+const reportText = JSON.stringify(report, null, 2) + '\n';
+fs.writeFileSync(reportPath, reportText);
+const reportDigest = crypto.createHash('sha256').update(reportText, 'utf8').digest('hex');
+fs.writeFileSync(path.join(path.dirname(reportPath), 'I18N_FORENSIC_AUDIT_RESULT.sha256'), `${reportDigest}  I18N_FORENSIC_AUDIT_RESULT.json\n`);
 console.log('I18N_FORENSIC_AUDIT_STATUS=' + report.status + ' ROUNDS=' + report.passedRounds + '/4 REPORT=' + path.relative(root, reportPath));
 process.exitCode = report.status === 'PASS' ? 0 : 1;
