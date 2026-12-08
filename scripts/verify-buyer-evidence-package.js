@@ -65,7 +65,7 @@ function verify(dir, key, keyId) {
     const data = fs.readFileSync(path.join(dir, e.path.replace(/\//g, '__')));
     if (data.length !== e.bytes || sha256(data) !== e.sha256) fail('FILE_INTEGRITY_MISMATCH', { path: e.path });
   }
-  return { status: 'PASS', commitSha: m.commitSha, runId: m.ci.runId, runAttempt: m.ci.runAttempt, entriesChecked: m.entries.length, signatureVerified: true, keyId: m.signature.keyId, failures: [] };
+  return { status: 'PASS', commitSha: m.commitSha, runId: m.ci.runId, runAttempt: m.ci.runAttempt, entriesChecked: m.entries.length, signatureVerified: true, hmacVerified: true, keyId: m.signature.keyId, failures: [] };
 }
 function main() {
   try { process.stdout.write(JSON.stringify(verify(process.argv[2], process.env.BUYER_EVIDENCE_HMAC_KEY || '', process.env.BUYER_EVIDENCE_HMAC_KEY_ID || ''), null, 2) + '\n'); }
