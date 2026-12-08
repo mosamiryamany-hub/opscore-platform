@@ -1,5 +1,5 @@
 {
-  "main": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+  "main": "62bc11e3efdcf7b8c8930ee8a87f54aef2b36260",
   "generatedAt": "2026-12-08T08:40:00.000Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
@@ -1856,10 +1856,10 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
-  "reboundAt": "2026-12-08T08:40:00.000Z",
-  "rebindNote": "Metadata-only pointer correction to actual current main 0f2f8c2267ee69f0f8806a4ae34eded223f39251 after PR #789. No item statuses changed and no per-item evidence revalidation or promotion is claimed.",
-  "previousMain": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+  "reboundFrom": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+  "reboundAt": "2026-12-08T18:59:20.000Z",
+  "rebindNote": "Metadata-only pointer correction to actual current main 62bc11e3efdcf7b8c8930ee8a87f54aef2b36260 after PR #796. No item statuses changed and no per-item evidence revalidation or promotion is claimed. Section 2 engineering evidence (items 14,16,17,19,21,24,25,26,29,30,31,32,33,35) verified present on this HEAD but NOT promoted here — promotion belongs to the central reviewer.",
+  "previousMain": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -1906,8 +1906,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer now records actual current main 0f2f8c2267ee69f0f8806a4ae34eded223f39251 after PR #789. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited commit.",
-  "updatedAt": "2026-12-08T07:45:22.623Z",
+  "mainHeadNote": "Baseline pointer now records actual current main 62bc11e3efdcf7b8c8930ee8a87f54aef2b36260 after PR #796. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited commit.",
+  "updatedAt": "2026-12-08T18:59:20.000Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "runId": 47608676092,
@@ -1922,10 +1922,10 @@
     "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
   },
   "latestPointerRebind": {
-    "fromJson": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
-    "fromMarkdown": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
-    "to": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
-    "appliedAt": "2026-12-08T08:40:00.000Z",
+    "fromJson": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+    "fromMarkdown": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+    "to": "62bc11e3efdcf7b8c8930ee8a87f54aef2b36260",
+    "appliedAt": "2026-12-08T18:59:20.000Z",
     "scope": "BASELINE_POINTER_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
@@ -1937,7 +1937,7 @@
       "OPEN": 64,
       "BLOCKED": 75
     },
-    "note": "Corrects the ledger pointer to the exact current main SHA after PR #789; metadata only, not item-by-item closure evidence."
+    "note": "Metadata-only pointer rebind after PR #796. No item status or evidence promotion. Section 2 evidence verified present on HEAD but not promoted (central reviewer role)."
   },
   "pointerHistory": [
     {
@@ -2029,6 +2029,24 @@
         "BLOCKED": 75
       },
       "note": "Corrects the ledger pointer to the exact current main SHA after PR #789; metadata only, not item-by-item closure evidence."
+    },
+    {
+      "fromJson": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+      "fromMarkdown": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+      "to": "62bc11e3efdcf7b8c8930ee8a87f54aef2b36260",
+      "appliedAt": "2026-12-08T18:59:20.000Z",
+      "scope": "BASELINE_POINTER_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 77,
+        "PARTIAL": 26,
+        "OPEN": 64,
+        "BLOCKED": 75
+      },
+      "note": "Metadata-only pointer rebind after PR #796. No item status or evidence promotion. Section 2 evidence verified present on HEAD but not promoted (central reviewer role)."
     }
   ],
   "securityNote": {
