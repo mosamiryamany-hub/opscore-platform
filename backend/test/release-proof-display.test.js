@@ -20,7 +20,7 @@ const localeRegister = JSON.parse(fs.readFileSync(
 test('release proof locale claims stay aligned with the canonical runtime manifest', () => {
   assert.equal(localeManifest.localeCount, 101);
   assert.equal(localeManifest.locales.length, 101);
-  assert.equal(localeRegister.summary.machineDraftLocales, 100);
+  assert.equal(localeRegister.summary.draftTranslationLocales, 100);
   assert.equal(localeRegister.summary.englishFallbackLocales, 0);
   assert.equal(localeRegister.withdrawnLocales.length, 9);
   assert.match(html, /101 SELECTABLE LOCALES/);
