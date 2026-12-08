@@ -19,7 +19,7 @@ test('operational intelligence fabric is wired over authenticated HTTP',async()=
  s.bootstrap({orgName:'Fabric HTTP',email:'owner@fabric-http.test',password:'Owner-strong-pass-2026'});db.close();
  const h=await start(dbPath);
  try{
-  async function req(p,opts={}){const r=await fetch(h.base+p,opts);const body=await r.json().catch(()=>null);return{r,body};}
+  async function req(p,opts={}){const headers={origin:h.base,...opts.headers||{}};const r=await fetch(h.base+p,{...opts,headers});const body=await r.json().catch(()=>null);return{r,body};}
   let x=await req('/api/v1/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'owner@fabric-http.test',password:'Owner-strong-pass-2026'})});
   assert.equal(x.r.status,200);const cookie=x.r.headers.get('set-cookie').split(';')[0];
   x=await req('/api/v1/platform/twin',{headers:{cookie}});assert.equal(x.r.status,200);assert.equal(x.body.schemaVersion,'opscore.operational-twin.v2');assert.ok(x.body.counts.maintenancePlans);assert.ok(x.body.distributions.assetTypes);

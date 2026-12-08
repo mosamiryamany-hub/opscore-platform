@@ -352,6 +352,24 @@ jobs:
       - name: Backend release regression suite
         working-directory: backend
         run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
+      - name: Isolated admin route RBAC matrix
+        working-directory: backend
+        env:
+          OPSC_ADMIN_ROUTE_MATRIX_ISOLATED: '1'
+        run: node --test test/admin-route-rbac-matrix.test.js
+      - name: Synthetic secret canary acceptance
+        working-directory: backend
+        env:
+          OPSC_SECRET_CANARY_REPORT_PATH: ${{ runner.temp }}/opscore-secret-canary/acceptance.json
+        run: node scripts/secret-canary-acceptance.js
+      - name: Upload synthetic secret canary evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opscore-secret-canary-${{ github.run_id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/opscore-secret-canary
+          if-no-files-found: warn
+          retention-days: 30
       - name: Deterministic performance regression gate
         run: node scripts/performance-regression-gate.js
       - name: Verify recorded release evidence and provenance

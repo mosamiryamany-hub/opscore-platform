@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {Store} = require('./store');
 const { resolveMapTileOrigin } = require('./map-tile-security');
+const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
 const {assertRuntimeConfiguration} = require('./runtime-contract');
 const {openDatabase} = require('./db-open');
@@ -1041,21 +1042,28 @@ function signedSessionCtx(req) {
   return session;
 }
 function requireScope(c, scope) {
-  if (!c.apiKeyId) return;
-  const allowed = (c.scopes || []).includes('*') || (c.scopes || []).includes(scope);
-  try {
-    store.recordAuthorizationDecision(c, {
-      action: `api_scope:${scope}`,
-      resourceType: 'api',
-      resourceId: scope,
-      decision: allowed ? 'allow' : 'deny',
-      reasonCode: allowed ? 'API_KEY_SCOPE_GRANTED' : 'API_KEY_SCOPE_FORBIDDEN'
-    });
-  } catch (auditError) {
-    warn('authorization_decision_persistence_blocked', { userId: c.userId, organizationId: c.organizationId, scope, error: auditError });
-    throw new Error('AUTHZ_EVIDENCE_REQUIRED');
+  if (!c) throw new Error('UNAUTHENTICATED');
+  const isApiKey = Boolean(c.apiKeyId);
+  const allowed = isApiKey
+    ? (c.scopes || []).includes('*') || (c.scopes || []).includes(scope)
+    : scope === 'admin' ? rbacCan(c.role, 'admin') : true;
+  if (isApiKey || scope === 'admin') {
+    try {
+      store.recordAuthorizationDecision(c, {
+        action: `api_scope:${scope}`,
+        resourceType: 'api',
+        resourceId: scope,
+        decision: allowed ? 'allow' : 'deny',
+        reasonCode: isApiKey
+          ? (allowed ? 'API_KEY_SCOPE_GRANTED' : 'API_KEY_SCOPE_FORBIDDEN')
+          : (allowed ? 'SESSION_ROLE_GRANTED' : 'SESSION_ROLE_FORBIDDEN')
+      });
+    } catch (auditError) {
+      warn('authorization_decision_persistence_blocked', { userId: c.userId, organizationId: c.organizationId, scope, error: auditError });
+      throw new Error('AUTHZ_EVIDENCE_REQUIRED');
+    }
   }
-  if (!allowed) throw new Error('API_KEY_SCOPE_FORBIDDEN');
+  if (!allowed) throw new Error(isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'FORBIDDEN');
 }
 function auditSafeAi(store,c,workOrderId,out){
   try {
@@ -3926,6 +3934,14 @@ const server = http.createServer({ maxHeaderSize: config.httpMaxHeaders * 1024 }
       note: 'Operational traffic is disabled while Production release evidence is not verified. Read-only deployment and release verification endpoints remain available.',
       ...(denial ? { candidateProbeDenial: denial } : {})
     }, holdHeaders);
+  }
+  const csrfDenial = csrfCookieOriginDenial(req, config.publicOrigin);
+  if (csrfDenial) {
+    return json(res, 403, { error: { code: csrfDenial } }, {
+      'cache-control': 'no-store',
+      'pragma': 'no-cache',
+      'vary': 'Origin'
+    });
   }
   try {
     const r = route(req, res);

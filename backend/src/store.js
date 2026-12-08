@@ -523,6 +523,15 @@ class Store {
     this.db.prepare('DELETE FROM login_throttle WHERE throttle_key=?').run(key);
   }
   _requireOwnerOrAdmin(ctx) {
+    if (!ctx.apiKeyId) {
+      this.recordAuthorizationDecision(ctx, {
+        action: 'api_scope:admin',
+        resourceType: 'api',
+        resourceId: 'admin',
+        decision: can(ctx.role, 'admin') ? 'allow' : 'deny',
+        reasonCode: can(ctx.role, 'admin') ? 'SESSION_ROLE_GRANTED' : 'SESSION_ROLE_FORBIDDEN'
+      });
+    }
     requireRole(ctx.role, 'admin');
   }
   _nextWorkOrderNumber(orgId) {

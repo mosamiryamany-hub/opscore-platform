@@ -14,7 +14,7 @@ test('frontend console API smoke covers every static UI GET route over HTTP',asy
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-ui-smoke-')); const port=35000+Math.floor(Math.random()*8000);
  const child=spawn(process.execPath,['src/server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',SQLITE_PATH:path.join(dir,'db.sqlite'),OPSC_REPOSITORY_PATH:path.join(dir,'files'),OPSC_RELEASE_DEPLOYMENT_SOURCE:'github-actions-cli',OPSC_RELEASE_CI_COMMIT:'a'.repeat(40),OPSC_RELEASE_CI_PIPELINE_ID:'999999999',OPSC_RELEASE_CI_REF:'main',OPSC_SOURCE_COMMIT_SHA:'a'.repeat(40),OPSC_RELEASE_PACKAGE_SHA256:'b'.repeat(64),OPSC_RELEASE_PACKAGE_COMMIT:'a'.repeat(40),OPSC_RELEASE_TAG:'v0.11.62-test',CI_COMMIT_SHA:'a'.repeat(40),CI_PIPELINE_ID:'999999999',CI_COMMIT_TAG:'v0.11.62-test',VERCEL_DEPLOYMENT_ID:'dpl_123456',VERCEL_ENV:'production',VERCEL_GIT_COMMIT_SHA:'',VERCEL_GIT_COMMIT_REF:'',VERCEL_GIT_PROVIDER:''},stdio:['ignore','pipe','pipe']});
  try{await waitForServer(child);const base=`http://127.0.0.1:${port}`;
-  const req=async(p,o={})=>fetch(base+p,{...o,headers:{...(o.body?{'content-type':'application/json'}:{}),...(o.headers||{})}});
+  const req=async(p,o={})=>fetch(base+p,{...o,headers:{origin:base,...(o.body?{'content-type':'application/json'}:{}),...(o.headers||{})}});
   const login=await req('/login',{redirect:'manual'});
   assert.equal(login.status,307,'/login must route to the authenticated Control Plane login surface');
   assert.equal(login.headers.get('location'),'/control-plane.html');

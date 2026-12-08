@@ -25,7 +25,7 @@ test('customer portal bootstrap works through the real HTTP route and establishe
   try{
     await waitForServer(child);
     const base=`http://127.0.0.1:${port}`;
-    const req=async(pathname,opts={})=>{const r=await fetch(base+pathname,{...opts,headers:{...(opts.body?{'content-type':'application/json'}:{}),...(opts.headers||{})}});const data=await r.json().catch(()=>null);return {r,data};};
+    const req=async(pathname,opts={})=>{const r=await fetch(base+pathname,{...opts,headers:{origin:base,...(opts.body?{'content-type':'application/json'}:{}),...(opts.headers||{})}});const data=await r.json().catch(()=>null);return {r,data};};
     let x=await req('/api/v1/auth/bootstrap',{method:'POST',body:JSON.stringify({orgName:'Portal E2E',email:'owner@example.com',password:'Strong-pass-2026'})});assert.equal(x.r.status,201);
     x=await req('/api/v1/auth/login',{method:'POST',body:JSON.stringify({email:'owner@example.com',password:'Strong-pass-2026'})});assert.equal(x.r.status,200);const adminCookie=cookieFrom(x.r.headers.get('set-cookie'));assert.match(adminCookie,/^__Host-opscore_session=/);
     x=await req('/api/v1/customers',{method:'POST',headers:{cookie:adminCookie},body:JSON.stringify({name:'E2E Customer'})});assert.equal(x.r.status,201);const customer=x.data;
