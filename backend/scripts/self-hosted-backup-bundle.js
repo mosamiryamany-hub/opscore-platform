@@ -338,6 +338,10 @@ async function encryptPlaintextStream(plaintextStream, encryptedFile, key, maxim
         return;
       }
       callback(null, chunk);
+    },
+    flush(callback) {
+      if (totalBytes === 0) callback(makeLimitError('BACKUP_PLAINTEXT_EMPTY'));
+      else callback();
     }
   });
   const appendTag = new Transform({
