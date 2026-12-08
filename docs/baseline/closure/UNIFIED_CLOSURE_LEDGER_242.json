@@ -1,12 +1,12 @@
 {
-  "main": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
-  "generatedAt": "2026-12-08T07:45:22.623Z",
+  "main": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+  "generatedAt": "2026-12-08T08:40:00.000Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "The ledger pointer is rebound to verified main baseline 0a90ecc5bfa3abc550dd7074364afa1db63da7d4 for traceability only. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed."
+    "warning": "The ledger pointer is rebound to actual current main baseline 0f2f8c2267ee69f0f8806a4ae34eded223f39251 for traceability only. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed."
   },
   "counts": {
     "CLOSED": 77,
@@ -1856,10 +1856,10 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
-  "reboundAt": "2026-12-08T07:45:22.623Z",
-  "rebindNote": "Metadata-only pointer to main after PR #781 merged at 0a90ecc5bfa3abc550dd7074364afa1db63da7d4. No item statuses changed and no per-item evidence revalidation is claimed.",
-  "previousMain": "5924f2df185a3d631e89932fcaee4691b6b217d1",
+  "reboundFrom": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+  "reboundAt": "2026-12-08T08:40:00.000Z",
+  "rebindNote": "Metadata-only pointer correction to actual current main 0f2f8c2267ee69f0f8806a4ae34eded223f39251 after PR #789. No item statuses changed and no per-item evidence revalidation or promotion is claimed.",
+  "previousMain": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -1906,7 +1906,7 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer now records current main 0a90ecc5bfa3abc550dd7074364afa1db63da7d4 after PR #781. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited baseline.",
+  "mainHeadNote": "Baseline pointer now records actual current main 0f2f8c2267ee69f0f8806a4ae34eded223f39251 after PR #789. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited commit.",
   "updatedAt": "2026-12-08T07:45:22.623Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -1922,10 +1922,10 @@
     "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
   },
   "latestPointerRebind": {
-    "fromJson": "5924f2df185a3d631e89932fcaee4691b6b217d1",
-    "fromMarkdown": "d494b4ae771353dfccee0c0f8a255682b2537a90",
-    "to": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
-    "appliedAt": "2026-12-08T07:45:22.623Z",
+    "fromJson": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+    "fromMarkdown": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+    "to": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+    "appliedAt": "2026-12-08T08:40:00.000Z",
     "scope": "BASELINE_POINTER_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
@@ -1937,7 +1937,7 @@
       "OPEN": 64,
       "BLOCKED": 75
     },
-    "note": "Aligns the authoritative JSON pointer and Markdown projection with exact current main 0a90ecc5bfa3abc550dd7074364afa1db63da7d4 after PR #781; this is metadata-only, not item-by-item closure evidence."
+    "note": "Corrects the ledger pointer to the exact current main SHA after PR #789; metadata only, not item-by-item closure evidence."
   },
   "pointerHistory": [
     {
@@ -2011,6 +2011,24 @@
         "BLOCKED": 75
       },
       "note": "Metadata-only pointer rebind after PR #781. No item status or evidence promotion."
+    },
+    {
+      "fromJson": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+      "fromMarkdown": "0a90ecc5bfa3abc550dd7074364afa1db63da7d4",
+      "to": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
+      "appliedAt": "2026-12-08T08:40:00.000Z",
+      "scope": "BASELINE_POINTER_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 77,
+        "PARTIAL": 26,
+        "OPEN": 64,
+        "BLOCKED": 75
+      },
+      "note": "Corrects the ledger pointer to the exact current main SHA after PR #789; metadata only, not item-by-item closure evidence."
     }
   ],
   "securityNote": {
