@@ -3,11 +3,11 @@
   "generatedAt": "2026-12-08",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "d26bdd5a08a547d7a630f35f3034d87f1d68ca8c",
+    "commit": "3f89051e00193664826ab70c692a27b58887d542",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "3c827134c92b22e3604b285069cbda9b4431267d",
-    "committedSbomBlobSha": "3c827134c92b22e3604b285069cbda9b4431267d",
-    "workingTreeBlobSha": "3c827134c92b22e3604b285069cbda9b4431267d",
+    "gitBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
+    "committedSbomBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
+    "workingTreeBlobSha": "ed3005b894ebab02a379f184da0e7c0e5a31de8f",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
@@ -1551,8 +1551,8 @@
     },
     {
       "name": "@maplibre/maplibre-react-native",
-      "version": "11.5.1",
-      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+      "version": "11.5.2",
+      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.2",
       "licenses": [
         {
           "id": null,
@@ -5712,8 +5712,8 @@
     },
     {
       "name": "react-dom",
-      "version": "19.3.1",
-      "purl": "pkg:npm/react-dom@19.3.1",
+      "version": "19.3.0",
+      "purl": "pkg:npm/react-dom@19.3.0",
       "licenses": [
         {
           "id": null,
@@ -5777,8 +5777,8 @@
     },
     {
       "name": "react",
-      "version": "19.3.1",
-      "purl": "pkg:npm/react@19.3.1",
+      "version": "19.3.0",
+      "purl": "pkg:npm/react@19.3.0",
       "licenses": [
         {
           "id": null,

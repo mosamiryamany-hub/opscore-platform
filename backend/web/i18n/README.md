@@ -16,7 +16,7 @@ The locale selector is wired into the Contact Center runtime. The interface-lang
 - Native-speaker linguistic review completed: **0/101**.
 - Production-qualified locales: **0/101** until native-speaker/domain review and required voice/provider tests are independently completed.
 
-A selectable locale is not a claim that its wording has been approved, that speech recognition/synthesis works, or that the entire OpsCore application is translated. This 105-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
+A selectable locale is not a claim that its wording has been approved, that speech recognition/synthesis works, or that the entire OpsCore application is translated. This 101-locale scope applies to the Contact Center module and its registered strings, not every screen of the entire product.
 
 Nine previously flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdrawn from the runtime catalogue and locale resource directory pending complete linguistic remediation and native-speaker review. Their source history remains in Git; they are not selectable by the runtime.
 
@@ -24,16 +24,16 @@ Nine previously flagged locales (ms, sw, hy, uz, my, ml, es, sr, te) are withdra
 
 The reproducible CI command `npm run contact-center:i18n:forensic` writes `backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.json`. It executes four distinct rounds:
 
-1. Inventory, strict JSON parse, and duplicate-key scan for all 105 locale files.
+1. Inventory, strict JSON parse, and duplicate-key scan for all 101 active locale files.
 2. Exact key-set, non-empty value, and placeholder parity against the English source.
-3. Locale-code parity across resource files, server catalogue, loader allow-list, manifest, and provenance register; reconcile the 1/100/4 coverage counts.
+3. Locale-code parity across resource files, server catalogue, loader allow-list, manifest, and provenance register; reconcile the 1/100/0 coverage counts (source/drafts/English-fallback locales).
 4. Runtime notice wiring and safety: loader ordering, visible notice selector, `textContent` rendering, no `innerHTML =` assignment in the locale loader, and required runtime test files.
 
 The buyer should consider the four-round forensic/structural audit passed only when the generated report says `status: PASS` and `passedRounds: 4` for the exact delivered commit. The audit validates file integrity and integration safety; it does **not** validate the linguistic meaning of every translation.
 
 ## Prominent translation notice
 
-The interface notice says that these are AI/machine translations that passed four structural/integrity checks but still need native-speaker linguistic review. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “105 production-qualified languages.”
+The interface notice says that these are AI/machine translations that passed four structural/integrity checks but still need native-speaker linguistic review. The notice must not be rewritten as “human-reviewed,” “certified translations,” or “production-qualified locales.”
 
 ## Reproducible checks
 

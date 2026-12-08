@@ -40,8 +40,6 @@
     "ktu": "Kusoba ya masini — ke yo kufimpa na muntu ya ndinga ya bwala ve.",
     "sg": "Gbëgë ti masini — a bâa na zo ti ndîngo ti kodoro pëpe.",
     "tig": "ትርጉም መሽን — ክሳብ ሕጂ ብተዛራቢ ወላዲ ኣይተረጋገጸን።",
-    "din": "Machine translation — not yet reviewed by a native speaker.",
-    "nus": "Machine translation — not yet reviewed by a native speaker.",
     "ber": "Tasuqilt n umecṭi — ur tettwasenqed ara s umeslay aneṣli.",
     "zh": "机器翻译 —— 尚未经过母语者审校。",
     "yue": "機器翻譯 —— 未經母語者審核。",
@@ -110,9 +108,7 @@
     "fj": "Vakadewa ni misini — e se bera ni raica e dua na dauvosavosa dina.",
     "sm": "Faaliliuga faʻamasini — e lei iloiloina e se tagata tautala moni.",
     "to": "Liliu lea ʻaki e misini — ʻoku teʻeki sivi ʻe ha tokotaha lea ʻiloa.",
-    "bi": "Masin translesen — i no gat man we i tok long lanwis ya i jekem yet.",
-    "pau": "Machine translation — not yet reviewed by a native speaker.",
-    "ch": "Machine translation — not yet reviewed by a native speaker."
+    "bi": "Masin translesen — i no gat man we i tok long lanwis ya i jekem yet."
   };
   const scriptUrl = document.currentScript && document.currentScript.src;
   const LOADER_BASE = new URL('.', scriptUrl || location.href);
@@ -172,7 +168,7 @@
       if (typeof candidate !== 'string') continue;
       const normalized = candidate.trim().toLowerCase();
       let code = null;
-      // Map BCP-47 browser tags onto the 105 package-owned codes (zh-CN/zh-TW -> zh, yue/zh-HK -> yue, fil -> tl, nb/nn -> no).
+      // Map BCP-47 browser tags onto the supported package-owned codes (zh-CN/zh-TW -> zh, yue/zh-HK -> yue, fil -> tl, nb/nn -> no).
       if (normalized.startsWith('yue') || normalized.startsWith('zh-hk')) code = 'yue';
       else if (normalized.startsWith('zh')) code = 'zh';
       else if (normalized.startsWith('fil') || normalized === 'tl' || normalized.startsWith('tl-')) code = 'tl';

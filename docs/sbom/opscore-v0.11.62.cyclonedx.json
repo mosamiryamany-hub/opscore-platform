@@ -4142,17 +4142,17 @@
       "version": "26.4.4"
     },
     {
-      "bom-ref": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+      "bom-ref": "pkg:npm/%40maplibre/maplibre-react-native@11.5.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@maplibre/maplibre-react-native/-/maplibre-react-native-11.5.1.tgz"
+          "url": "https://registry.npmjs.org/@maplibre/maplibre-react-native/-/maplibre-react-native-11.5.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "46d1dd6cfcd54a00ef1fc24131f5fc343e509a4c749a19a4ea1a4b12ebfe23f35b3f70d3a775bc28e1ab353a66c770a467f48c689c8d3f5d45ba504244890a49"
+          "content": "db0be04fd8c819251de2ef3f5ac96580a9ff1240104762a8a7b91ec90c86355fafcfca11ad34cefb02a8ff81cb17d5045b1e73d04df61ce55f2fe47a9fb993ee"
         }
       ],
       "licenses": [
@@ -4173,9 +4173,9 @@
           "value": "node_modules/@maplibre/maplibre-react-native"
         }
       ],
-      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+      "purl": "pkg:npm/%40maplibre/maplibre-react-native@11.5.2",
       "type": "library",
-      "version": "11.5.1"
+      "version": "11.5.2"
     },
     {
       "bom-ref": "pkg:npm/%40noxcturnal/noxcturnal-darwin-arm64@0.2.2",
@@ -20011,7 +20011,7 @@
         "pkg:npm/%40turf/length@7.5.1",
         "pkg:npm/%40turf/nearest-point-on-line@7.5.1"
       ],
-      "ref": "pkg:npm/%40maplibre/maplibre-react-native@11.5.1"
+      "ref": "pkg:npm/%40maplibre/maplibre-react-native@11.5.2"
     },
     {
       "dependsOn": [
@@ -21209,7 +21209,7 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40maplibre/maplibre-react-native@11.5.1",
+        "pkg:npm/%40maplibre/maplibre-react-native@11.5.2",
         "pkg:npm/expo-camera@58.0.14",
         "pkg:npm/expo-image-picker@58.0.10",
         "pkg:npm/expo-local-authentication@58.0.3",
@@ -21656,7 +21656,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:2f4c61c6-0556-4a62-9349-e26ea3e3dcbd",
+  "serialNumber": "urn:uuid:2ab8db88-add1-4c79-bc4b-748cb9ce0e41",
   "specVersion": "1.6",
   "version": 1
 }
