@@ -13,6 +13,12 @@ test('team5 live evidence collector is present and syntax-valid', () => {
   const r = spawnSync(process.execPath, ['--check', script], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });
+test('collector records repository-ruleset authorization gaps instead of hiding or inventing proof', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'scripts/team5-live-platform-evidence.js'), 'utf8');
+  assert.match(source, /rulesetsHttpStatus/);
+  assert.match(source, /ruleSetDetailHttpStatus|rulesetDetailHttpStatus/);
+  assert.match(source, /github_ruleset_read_http_/);
+});
 test('committed live evidence snapshot is explicitly marked historical, not current', () => {
   const p = path.join(ROOT, 'docs/ops/TEAM5_LIVE_PLATFORM_EVIDENCE.json');
   const j = JSON.parse(fs.readFileSync(p, 'utf8'));
