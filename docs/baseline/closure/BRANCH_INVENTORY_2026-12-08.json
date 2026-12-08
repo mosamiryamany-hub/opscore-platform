@@ -1,0 +1,4116 @@
+{
+  "artifact": "OPSCORE_BRANCH_INVENTORY",
+  "generatedAt": "2026-12-08T14:46:35.988Z",
+  "mainSha": "483334751f623301411aa6352590b76bfcbe0351",
+  "branchTotal": 170,
+  "uniqueHeads": 167,
+  "duplicateGroups": [
+    [
+      "fix/mobile-cross-spawn-7-1-0-20261201",
+      "fix/mobile-cross-spawn-7-1-0-verify-20261201"
+    ],
+    [
+      "fix/neon-pitr-sequential-branch-capacity",
+      "fix/neon-recovery-one-slot-rebased-20261129"
+    ],
+    [
+      "integrate/commercial-closeout-2026-11-11",
+      "integrate/commercial-closeout-final-2026-11-11"
+    ]
+  ],
+  "classificationCounts": {
+    "LEDGER_ARTIFACT_ONLY": 14,
+    "CODE_OR_MIXED": 124,
+    "CI_ONLY": 13,
+    "DOCS_ONLY": 6,
+    "DEPENDABOT_UPGRADE": 7,
+    "DUPLICATE_HEAD": 3
+  },
+  "note": "Each row records the five evidences: head SHA, ahead/behind vs main, actual changed files, last commit, linked open PR. Classification is mechanical (paths only); CODE_OR_MIXED rows still require content review before any merge or deletion. No branch was deleted or merged by this artifact.",
+  "rows": [
+    {
+      "sha": "52ce4f346eb85504d2c0e92356e3fbeca4dcdd14",
+      "branches": [
+        "ci/team2-paired-b2-live-acceptance-20261206"
+      ],
+      "ahead": 1,
+      "behind": 109,
+      "files": [
+        ".github/workflows/self-hosted-paired-b2-acceptance.yml"
+      ],
+      "lastCommit": "ci(backup): add gated live B2 paired bundle acceptance",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "6322c5134e4a332e55ddcce1b1e8f8b065516e7b",
+      "branches": [
+        "ci/team2-paired-b2-live-acceptance-rebased-20261206"
+      ],
+      "ahead": 2,
+      "behind": 108,
+      "files": [
+        ".github/workflows/self-hosted-paired-b2-acceptance.yml"
+      ],
+      "lastCommit": "ci(backup): pin PostgreSQL 18 PostGIS 3.7 test image",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "04b78e3bded91a5a901e88715cb18bf7daf41c5e",
+      "branches": [
+        "feat/b2-install-unzip-curl-20261206"
+      ],
+      "ahead": 1,
+      "behind": 100,
+      "files": [
+        ".github/workflows/self-hosted-paired-b2-acceptance.yml"
+      ],
+      "lastCommit": "fix(ci): install curl/unzip before rclone in paired B2 job",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "ba3e1cff99965cc1997fcff64cc6a90906726634",
+      "branches": [
+        "fix/acceptance-neon-branch-binding-20261204"
+      ],
+      "ahead": 2,
+      "behind": 259,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/vercel-deploy.yml"
+      ],
+      "lastCommit": "fix(ci): preserve reusable workflow output contract with branch input",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "01fd21e60eedb7da38782394da4bf4e5f1ad4aa1",
+      "branches": [
+        "fix/backup-pg18-client-path"
+      ],
+      "ahead": 2,
+      "behind": 291,
+      "files": [
+        ".github/workflows/opscore-scheduled-encrypted-postgres-backup.yml"
+      ],
+      "lastCommit": "Merge branch 'main' into fix/backup-pg18-client-path",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "beaabb82ed5b5d517908305473bb0300274f3611",
+      "branches": [
+        "fix/backup-workflow-runner-temp"
+      ],
+      "ahead": 1,
+      "behind": 293,
+      "files": [
+        ".github/workflows/opscore-scheduled-encrypted-postgres-backup.yml"
+      ],
+      "lastCommit": "fix(backup): replace runner.temp in job env with static path to unblock workflow parse",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "50cee507c08f4e44c4cbb3f12c687138bd8b0395",
+      "branches": [
+        "fix/ci-postgis-main-gate-2026-11-28"
+      ],
+      "ahead": 2,
+      "behind": 349,
+      "files": [
+        ".github/workflows/opscore-ci.yml"
+      ],
+      "lastCommit": "ci: run PostGIS acceptance on buyer delivery branch",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "9489722485abc55128f69cd3ada05e9a380e5b62",
+      "branches": [
+        "fix/evidence-owner-url-env"
+      ],
+      "ahead": 3,
+      "behind": 439,
+      "files": [
+        ".github/workflows/vercel-deploy.yml"
+      ],
+      "lastCommit": "chore: re-run required checks after stale-head push startup failure",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "1f2ebe899c288790a1418d1532cffa89dcbb5b2f",
+      "branches": [
+        "fix/main-self-hosted-token-fp-key-20261207"
+      ],
+      "ahead": 2,
+      "behind": 27,
+      "files": [
+        ".github/workflows/opscore-ci.yml"
+      ],
+      "lastCommit": "ci: run fresh-db acceptance for main self-hosted fixes",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "979570084098c66e7e280036a67011e63fde7f63",
+      "branches": [
+        "fix/release-attestation-github-secret"
+      ],
+      "ahead": 1,
+      "behind": 327,
+      "files": [
+        ".github/workflows/vercel-deploy.yml"
+      ],
+      "lastCommit": "security: source release attestation key from GitHub environment secret",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "221bec1fd4af2fa514d302b450012a0eb2889541",
+      "branches": [
+        "fix/ruleset-dead-gate"
+      ],
+      "ahead": 1,
+      "behind": 697,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml"
+      ],
+      "lastCommit": "fix(ci): remove paths filter so the required acceptance check is never skipped",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "67b47f162ea4d1a03937171edf4afa73df90a594",
+      "branches": [
+        "release/secure-builder-provenance-8011bc55"
+      ],
+      "ahead": 3,
+      "behind": 438,
+      "files": [
+        ".github/workflows/opscore-secure-release.yml"
+      ],
+      "lastCommit": "fix(release): generate native SLSA and separate pinned-source attestation",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "2c691db4e1ed9f1ffbaaab72eeb45348ea733b18",
+      "branches": [
+        "section3-remaining-proofs"
+      ],
+      "ahead": 2,
+      "behind": 230,
+      "files": [
+        ".github/workflows/section3-remaining-proofs.yml"
+      ],
+      "lastCommit": "test(section3): trigger proofs on branch push",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CI_ONLY"
+    },
+    {
+      "sha": "610f9d592818b9b7ed49d725eee5e2ea0bf6676a",
+      "branches": [
+        "bre/closure-20261202"
+      ],
+      "ahead": 168,
+      "behind": 311,
+      "files": [
+        ".github/workflows/codeql.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/resolve-mobile-dependency-lock.yml",
+        ".github/workflows/self-hosted-installer-check.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml",
+        ".github/workflows/self-hosted-paired-offhost-acceptance.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/docker/Dockerfile",
+        "backend/scripts/assert-compose-secret-boundary.js",
+        "backend/scripts/backup-scratch-qualification.js",
+        "backend/scripts/install-rclone.sh",
+        "backend/scripts/offhost-backup-s3.js",
+        "backend/scripts/offhost-provider-capabilities.js",
+        "backend/scripts/self-hosted-backup-bundle.js",
+        "backend/scripts/self-hosted-install-hooks.sh",
+        "backend/scripts/self-hosted-offhost-backup.js",
+        "backend/scripts/self-hosted-offhost-protocol-acceptance.js",
+        "backend/scripts/self-hosted-storage-layout.js",
+        "backend/test/backup-attachment-durability.test.js",
+        "backend/test/backup-clock-boundaries.test.js",
+        "backend/test/backup-integrity-and-limits.test.js",
+        "backend/test/backup-paired-recovery-journal.test.js",
+        "backend/test/backup-scratch-qualification.test.js",
+        "backend/test/offhost-provider-capabilities.test.js",
+        "backend/test/offhost_backup_date_partition.test.js",
+        "backend/test/offhost_backup_object_key_safety.test.js",
+        "backend/test/offhost_backup_s3.test.js",
+        "backend/test/self-hosted-backup-bundle.test.js",
+        "backend/test/self-hosted-bundle-attachment-presence.test.js",
+        "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+        "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+        "backend/test/self-hosted-offhost-backup.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "docs/self-hosted/RUNTIME_COMPOSE.md",
+        "docs/self-hosted/env.self-hosted.example",
+        "install.sh",
+        "mobile/mobile-dependency-audit.json",
+        "mobile/package-lock.json"
+      ],
+      "lastCommit": "test(backup): integrity, journal recovery, clock boundaries, attachment durability",
+      "fileCount": 46,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "c001c0822c0f52a7a39e6172e64183fc72f19979",
+      "branches": [
+        "chore/disaster-recovery-acceptance-20261201"
+      ],
+      "ahead": 281,
+      "behind": 311,
+      "files": [
+        ".github/workflows/codeql.yml",
+        ".github/workflows/disaster-recovery-operational-acceptance.yml",
+        ".github/workflows/offhost-s3-protocol-acceptance.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/resolve-mobile-dependency-lock.yml",
+        ".github/workflows/self-hosted-installer-check.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml",
+        ".github/workflows/self-hosted-paired-offhost-acceptance.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/docker/Dockerfile",
+        "backend/scripts/assert-compose-secret-boundary.js",
+        "backend/scripts/install-rclone.sh",
+        "backend/scripts/offhost-backup-s3.js",
+        "backend/scripts/offhost-s3-local-protocol-acceptance.js",
+        "backend/scripts/self-hosted-backup-alert.sh",
+        "backend/scripts/self-hosted-backup-bundle.js",
+        "backend/scripts/self-hosted-backup-watchdog.sh",
+        "backend/scripts/self-hosted-install-hooks.sh",
+        "backend/scripts/self-hosted-offhost-backup.js",
+        "backend/scripts/self-hosted-offhost-protocol-acceptance.js",
+        "backend/scripts/self-hosted-scheduled-backup.sh",
+        "backend/scripts/self-hosted-storage-layout.js",
+        "backend/test/backup_postgres_encrypted.test.js",
+        "backend/test/disaster-recovery-b2-manual-acceptance.test.js",
+        "backend/test/offhost_backup_date_partition.test.js",
+        "backend/test/offhost_backup_integrity_negative.test.js",
+        "backend/test/offhost_backup_object_key_safety.test.js",
+        "backend/test/offhost_backup_s3.test.js",
+        "backend/test/self-hosted-backup-bundle.test.js",
+        "backend/test/self-hosted-bundle-attachment-presence.test.js",
+        "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+        "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+        "backend/test/self-hosted-offhost-backup.test.js",
+        "deploy/systemd/install-backup-schedule.sh",
+        "deploy/systemd/opscore-backup-alert.service",
+        "deploy/systemd/opscore-backup-watchdog.service",
+        "deploy/systemd/opscore-backup-watchdog.timer",
+        "deploy/systemd/opscore-backup.service",
+        "deploy/systemd/opscore-backup.timer",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json"
+      ],
+      "lastCommit": "test(backup): correct workflow permissions assertion regex",
+      "fileCount": 56,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "db6afc53b4caaa499629e432c94602b0b0ce394c",
+      "branches": [
+        "chore/internal-cleanup-gaps"
+      ],
+      "ahead": 1,
+      "behind": 927,
+      "files": [
+        "backend/RELEASE_COMPONENT_SHA256SUMS.txt",
+        "backend/RELEASE_FILE_SHA256SUMS.txt",
+        "backend/SALES_PACKAGE_MANIFEST.json",
+        "backend/docs/contact-center/I18N_NATIVE_REVIEW_WORKFLOW.json",
+        "backend/docs/verification/POSTGRES_HTTP_ACCEPTANCE_RESULT.json.sha256",
+        "backend/test/geomap.test.js",
+        "backend/web/map-config.js",
+        "mobile/app.json",
+        "mobile/eas.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "chore: close internal gaps - mobile private flag, iOS privacy manifest, version fields, eas.json autoIncrement, CSP/map-config guard test, e",
+      "fileCount": 10,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f3b848d1c2bcea329195f858aeef8f5c5c5d4b76",
+      "branches": [
+        "chore/map-csp-contract-main-20261114"
+      ],
+      "ahead": 2,
+      "behind": 857,
+      "files": [
+        "backend/test/geomap.test.js",
+        "backend/web/map-config.js"
+      ],
+      "lastCommit": "test(map): verify CSP-compatible default and same-origin proxy mode",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9188379f71cf31463d2cbd1a6d6704833c1dfbee",
+      "branches": [
+        "chore/map-csp-contract-main-followup-20261114"
+      ],
+      "ahead": 2,
+      "behind": 856,
+      "files": [
+        "backend/test/geomap.test.js",
+        "backend/web/map-config.js"
+      ],
+      "lastCommit": "test(map): verify CSP-safe defaults and same-origin proxy mode",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0cdab9cdf9daf33296490f83937e224ecc8261ca",
+      "branches": [
+        "chore/mobile-expo-patch-updates-20261203"
+      ],
+      "ahead": 7,
+      "behind": 296,
+      "files": [
+        "backend/test/release-artifact-attestation.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "chore(sbom): refresh license inventory source blob binding",
+      "fileCount": 5,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "13c45a6cc894bb6391274af31cb59f5d265e7a2d",
+      "branches": [
+        "chore/ws01-close-7-8-10-20261202"
+      ],
+      "ahead": 5,
+      "behind": 311,
+      "files": [
+        "backend/docker-compose.self-hosted.yml",
+        "backend/docker/postgres/Dockerfile",
+        "backend/src/security.js",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/ops/PHASE0_EVIDENCE_MATRIX_2026-11-30.md",
+        "docs/ops/REPO_INVENTORY_c9b3a5cc.json",
+        "docs/sbom/opscore-c9b3a5cc-backend.cyclonedx.json",
+        "docs/sbom/opscore-c9b3a5cc-mobile.cyclonedx.json",
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "ci: exercise required PR status checks for ruleset (no behavioral change)",
+      "fileCount": 10,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "aa681ef624d3d4f121f0b2d2aa47bfddc17e17a3",
+      "branches": [
+        "ci/enable-webhook-idempotency-postgres-acceptance-20261128"
+      ],
+      "ahead": 40,
+      "behind": 335,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/package.json",
+        "backend/scripts/postgres-webhook-worker.js",
+        "backend/sql/postgres/077_webhook_retry_dlq.sql",
+        "backend/src/db.js",
+        "backend/src/store.js",
+        "backend/test/postgres-webhook-worker.test.js",
+        "docs/self-hosted/POSTGRES_WEBHOOK_RETRY_DLQ.md"
+      ],
+      "lastCommit": "ci(webhooks): keep compose acceptance scoped to pull requests",
+      "fileCount": 9,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "407647e633ad75bf9a6210c9ec70fe47b4ab66a2",
+      "branches": [
+        "close/s3-s5-postgres-docker-acceptance-20261204"
+      ],
+      "ahead": 24,
+      "behind": 255,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/s3-s5-postgres-docker-acceptance.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml",
+        "backend/scripts/test-postgres-migration-rollback-live.js",
+        "backend/test/s3-s5-acceptance-workflow-contract.test.js",
+        "backend/test/signed-tenant-context-search-path.test.js",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md",
+        "docs/baseline/closure/evidence/S3_S4_S5_ACCEPTANCE_20261204.json",
+        "install.sh",
+        "tests/self-hosted-local-acceptance.sh"
+      ],
+      "lastCommit": "docs(closure): sync s3-s5 ledger with verified rollback and Docker evidence",
+      "fileCount": 11,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "cff0f070a99b8069bf95fbf4e82d060d7805a6b3",
+      "branches": [
+        "closure/sections-2-3-reconcile-2026-12-05"
+      ],
+      "ahead": 77,
+      "behind": 178,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "backend/docker/Caddyfile",
+        "backend/scripts/postgres-signed-rls-purpose-acceptance.js",
+        "backend/scripts/postgres-upgrade-path-acceptance.js",
+        "backend/scripts/secret-canary-acceptance.js",
+        "backend/scripts/seed-demo-postgres.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/082_revoke_public_execute_on_app_functions.sql",
+        "backend/sql/postgres/083_transaction_only_signed_rls_context.sql",
+        "backend/src/adapters/postgres.js",
+        "backend/src/authorization-evidence.js",
+        "backend/src/csrf-protection.js",
+        "backend/src/egress-guard.js",
+        "backend/src/known-secret-redactor.js",
+        "backend/src/observability.js",
+        "backend/src/pg-database-sync.js",
+        "backend/src/pg-database.js",
+        "backend/src/pg-oneshot.js",
+        "backend/src/pg-sync-worker.js",
+        "backend/src/postgres-runtime.js",
+        "backend/src/server.js",
+        "backend/src/signed-tenant-context.js",
+        "backend/src/store.js",
+        "backend/test/admin-route-rbac-matrix.test.js",
+        "backend/test/audit-chain-order.test.js",
+        "backend/test/combined_hardening_0_11_61.test.js",
+        "backend/test/commercial-acceptance-http.test.js",
+        "backend/test/csrf-protection.test.js",
+        "backend/test/fault_regressions_20261021.test.js",
+        "backend/test/frontend-http-smoke.test.js",
+        "backend/test/integrity-authorization.test.js",
+        "backend/test/operational_intelligence_fabric_http.test.js",
+        "backend/test/operational_loop_http.test.js",
+        "backend/test/pg-database-no-naked-pool.test.js",
+        "backend/test/pg-sync-worker-tenant-context-local.test.js",
+        "backend/test/portal-http.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/postgres-migration-plan.test.js",
+        "backend/test/postgres-runtime-policy-grants.test.js"
+      ],
+      "lastCommit": "fix(db): reconcile security migrations after main 081a",
+      "fileCount": 58,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "873db75ca5925de6aee7657a5e49f7f5bee16219",
+      "branches": [
+        "deps/mobile-react-19.3.1-integrated"
+      ],
+      "ahead": 0,
+      "behind": 1,
+      "files": [],
+      "lastCommit": "",
+      "fileCount": 0,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "8a7fa5314ac3de4bc7078c70d344ae3c95dcb21c",
+      "branches": [
+        "docs/commercial-closure-live-revalidation-20261116"
+      ],
+      "ahead": 11,
+      "behind": 794,
+      "files": [
+        "COMMERCIAL_CLOSURE_REVALIDATION_2026-11-16.md",
+        "COMMERCIAL_CLOSURE_STATUS.md"
+      ],
+      "lastCommit": "docs(closure): record signed tenant route gate and remaining 67 route gap",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9a820e8fad53c837aaf75834e4fca06b4237beb9",
+      "branches": [
+        "docs/commercial-hold-truth-reconciliation"
+      ],
+      "ahead": 2,
+      "behind": 925,
+      "files": [
+        "COMMERCIAL_CLOSURE_STATUS.md",
+        "COMMERCIAL_RELEASE_STATUS.md"
+      ],
+      "lastCommit": "docs(release): reconcile commercial handoff to verified hold state",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0924441bda174707a3dc1b1b924522995ba79b4e",
+      "branches": [
+        "docs/commercial-runtime-hold-buyer-2026-11-12"
+      ],
+      "ahead": 1,
+      "behind": 923,
+      "files": [
+        "backend/docs/verification/PRODUCTION_RUNTIME_ROLE_AUDIT.json",
+        "docs/commercial/BUYER_RESIDUALS.md",
+        "docs/commercial/COMMERCIAL_HOLD_DECISION.md"
+      ],
+      "lastCommit": "docs(commercial): runtime role audit, HOLD decision, buyer residuals",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "fe5a076a4bc915c3746b6cc47406f5b287a0702a",
+      "branches": [
+        "docs/current-commercial-evidence-refresh-20261130"
+      ],
+      "ahead": 3,
+      "behind": 312,
+      "files": [
+        "COMMERCIAL_CLOSURE_STATUS.md"
+      ],
+      "lastCommit": "docs(closeout): add live repo and recovery review follow-up",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "30e27140cb86ddde4da09a7426a8d9c19e9ce220",
+      "branches": [
+        "docs/customer-trust-pack-v0.11.62.18-2026-11-18"
+      ],
+      "ahead": 35,
+      "behind": 692,
+      "files": [
+        ".github/workflows/opscore-secure-release.yml",
+        "backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.sha256",
+        "backend/docs/verification/PRODUCTION_RECOVERY_POINT.json.sha256",
+        "backend/docs/verification/PRODUCTION_SESSION_ISOLATION.json.sha256",
+        "backend/docs/verification/RECOVERY_GATE_RESULT.sha256",
+        "backend/docs/verification/RELEASE_TEST_RUN_RESULT.sha256",
+        "docs/commercial/CLIENT_TRUST_PACK.md",
+        "docs/commercial/CLIENT_TRUST_PACK_FINAL_v0.11.62.18.md",
+        "docs/commercial/CLIENT_TRUST_PACK_v0.11.62.18.md",
+        "docs/commercial/COMMERCIAL_CLOSEOUT_FINAL.md",
+        "docs/commercial/REMAINING_CLOSEOUT_CHECKLIST.md",
+        "docs/ops/REMAINING_CLOSEOUT_GATES.md",
+        "docs/security/OPSC_APP_SECURITY_DISPOSITION.md",
+        "scripts/finalize-draft-release.js",
+        "scripts/package-release.js",
+        "scripts/refresh-evidence-sidecars.js",
+        "scripts/release-artifact-gate.js",
+        "scripts/write-release-attestation.js"
+      ],
+      "lastCommit": "docs(commercial): publish bilingual exact .18 customer trust record",
+      "fileCount": 18,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9063a7b599654756d8056902504ffb948ddefad8",
+      "branches": [
+        "feat/android-commercial-candidate-mainline-20261203"
+      ],
+      "ahead": 1,
+      "behind": 282,
+      "files": [
+        ".github/workflows/mobile-android-commercial-release.yml",
+        "mobile/app.json",
+        "mobile/docs/ANDROID_COMMERCIAL_RELEASE.md",
+        "mobile/gradle/android-commercial-signing.init.gradle",
+        "mobile/plugins/with-android-network-policy.js",
+        "mobile/scripts/android-release-config.test.js",
+        "mobile/scripts/android-versioning.js",
+        "mobile/scripts/android-versioning.test.js",
+        "mobile/scripts/bump-version.js",
+        "mobile/scripts/bump-version.test.js",
+        "mobile/scripts/release-preflight.js",
+        "mobile/scripts/verify-android-manifest.py",
+        "mobile/scripts/write-android-build-metadata.js"
+      ],
+      "lastCommit": "feat(android): add isolated commercial candidate validation",
+      "fileCount": 13,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "3db861944927d47935ff2c7a056bbbbb459e3133",
+      "branches": [
+        "feat/buyer-branding-live-web-surface-20261204"
+      ],
+      "ahead": 19,
+      "behind": 251,
+      "files": [
+        "backend/branding.config.json",
+        "backend/docs/API_INVENTORY.json",
+        "backend/scripts/api-inventory.js",
+        "backend/src/branding-config.js",
+        "backend/src/server.js",
+        "backend/test/branding_config.test.js",
+        "backend/test/public_branding_client.test.js",
+        "backend/test/public_branding_route.test.js",
+        "backend/web/branding.js",
+        "backend/web/index.html",
+        "backend/web/portal.html",
+        "backend/web/styles.css"
+      ],
+      "lastCommit": "test(branding): assert usable mailto support link",
+      "fileCount": 12,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "6bda3819ffc253b8d8f5a6d4fbd761fbc635f62f",
+      "branches": [
+        "feat/contact-center-command-surface-only-20261203"
+      ],
+      "ahead": 8,
+      "behind": 311,
+      "files": [
+        ".github/workflows/mobile-android-commercial-release.yml",
+        "backend/web/contact-center-room.css",
+        "backend/web/contact-center-room.html",
+        "backend/web/contact-center.css",
+        "backend/web/contact-center.html",
+        "mobile/app.json",
+        "mobile/docs/ANDROID_COMMERCIAL_RELEASE.md",
+        "mobile/gradle/android-commercial-signing.init.gradle",
+        "mobile/mobile-dependency-audit.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/plugins/with-android-network-policy.js",
+        "mobile/scripts/android-release-config.test.js",
+        "mobile/scripts/android-versioning.js",
+        "mobile/scripts/android-versioning.test.js",
+        "mobile/scripts/bump-version.js",
+        "mobile/scripts/bump-version.test.js",
+        "mobile/scripts/dependency-upgrade-gate.test.js",
+        "mobile/scripts/release-preflight.js",
+        "mobile/scripts/verify-android-manifest.py",
+        "mobile/scripts/write-android-build-metadata.js"
+      ],
+      "lastCommit": "feat: deepen contact center intelligence surfaces",
+      "fileCount": 21,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9ea392b3eff757d73851dccf0f6e8f83cf8cd3f3",
+      "branches": [
+        "feat/contact-center-crm-supervisor-rtl-visual-2026-11-27"
+      ],
+      "ahead": 69,
+      "behind": 352,
+      "files": [
+        ".github/workflows/contact-center-crm-postgres-acceptance.yml",
+        "backend/docs/openapi.json",
+        "backend/scripts/postgres-contact-center-crm-acceptance.js",
+        "backend/sql/postgres/073_contact_center_crm_customer_link.sql",
+        "backend/src/ai-contact-center.js",
+        "backend/src/db.js",
+        "backend/src/schema-version.js",
+        "backend/src/server.js",
+        "backend/src/store.js",
+        "backend/test/ai_contact_center.test.js",
+        "backend/test/api_inventory_contract.test.js",
+        "backend/test/audit-chain-order.test.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/control-room-workspace-contract.test.js",
+        "backend/test/enterprise_2026_additions.test.js",
+        "backend/test/next_value_2026.test.js",
+        "backend/test/sector_neutral_contract.test.js",
+        "backend/web/contact-center-room.css",
+        "backend/web/contact-center-room.html",
+        "backend/web/contact-center-room.js",
+        "backend/web/contact-center.css",
+        "backend/web/contact-center.html",
+        "backend/web/contact-center.js",
+        "backend/web/control-room.css",
+        "backend/web/control-room.html",
+        "backend/web/control-room.js",
+        "backend/web/control-rooms.html",
+        "backend/web/rooms.js",
+        "docs/contact-center/CRM_AND_SUPERVISOR_API_CONTRACT.md"
+      ],
+      "lastCommit": "fix(test): match PostgreSQL composite index definition",
+      "fileCount": 29,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "fbc7a4cc9fedf8fb94406a1222ffbb334436781f",
+      "branches": [
+        "feat/digital-twin-gis-command-suite-20261127"
+      ],
+      "ahead": 55,
+      "behind": 352,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js",
+        "backend/web/sw.js",
+        "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md",
+        "docs/architecture/ENTERPRISE_SYSTEMS_BLUEPRINT_V2_2026-11-27.md",
+        "docs/self-hosted/IMPLEMENTATION_STATUS_20261127.md",
+        "docs/self-hosted/OPEN_SOURCE_ZERO_LICENSE_PLAN.md"
+      ],
+      "lastCommit": "test(twin): fix second PostgreSQL acceptance server TLS mode selection",
+      "fileCount": 34,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "45aca9e68193ee33047b574d2a8fd1fde3ea69d5",
+      "branches": [
+        "feat/dispatcher-map-postgis-rendering-20261127"
+      ],
+      "ahead": 89,
+      "behind": 352,
+      "files": [
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/postgres-live-rls-gate.js",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map-geojson.mjs",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js",
+        "backend/web/sw.js",
+        "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md",
+        "docs/architecture/ENTERPRISE_SYSTEMS_BLUEPRINT_V2_2026-11-27.md",
+        "docs/self-hosted/IMPLEMENTATION_STATUS_20261127.md"
+      ],
+      "lastCommit": "feat(gis): render signed PostGIS features in dispatcher map",
+      "fileCount": 41,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "fef5d72cbd33242f5b75daf8f4c819613a9e9de6",
+      "branches": [
+        "feat/gis-signed-rls-query-contract-20261127"
+      ],
+      "ahead": 87,
+      "behind": 352,
+      "files": [
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/postgres-live-rls-gate.js",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js",
+        "backend/web/sw.js",
+        "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md",
+        "docs/architecture/ENTERPRISE_SYSTEMS_BLUEPRINT_V2_2026-11-27.md",
+        "docs/self-hosted/IMPLEMENTATION_STATUS_20261127.md",
+        "docs/self-hosted/OPEN_SOURCE_ZERO_LICENSE_PLAN.md"
+      ],
+      "lastCommit": "ci(gis): syntax-check PostGIS map adapter",
+      "fileCount": 40,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "c15c1b6839d5767ce3d680ccdbd2a46b3ac1c497",
+      "branches": [
+        "feat/mobile-biometric-qr-command-ux-20261204"
+      ],
+      "ahead": 25,
+      "behind": 253,
+      "files": [
+        ".github/workflows/mobile-android-commercial-release.yml",
+        ".github/workflows/mobile-native-ux-dependency-resolution.yml",
+        "backend/src/store.js",
+        "backend/test/field_contract_hardening.test.js",
+        "backend/test/mobile_version_consistency.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/App.js",
+        "mobile/README.md",
+        "mobile/app.json",
+        "mobile/assets/icon.png",
+        "mobile/docs/MOBILE_NATIVE_UX_AND_AUTH.md",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/android-release-config.test.js",
+        "mobile/scripts/android-versioning.test.js",
+        "mobile/scripts/biometric-qr-ui.test.js",
+        "mobile/scripts/bump-version.test.js",
+        "mobile/scripts/dependency-upgrade-gate.js",
+        "mobile/scripts/mission-room.test.js",
+        "mobile/scripts/release-preflight.js",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/src/api.js",
+        "mobile/src/auth.js",
+        "mobile/src/components/BiometricUnlock.js",
+        "mobile/src/components/CommandDashboard.js",
+        "mobile/src/components/LoginGate.js",
+        "mobile/src/components/MissionRoom.js",
+        "scripts/sbom-release-gate.js"
+      ],
+      "lastCommit": "chore(sbom): regenerate license inventory with the canonical purl ordering",
+      "fileCount": 29,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f0eede566f577574036f24e0400316f1a137c9e6",
+      "branches": [
+        "feat/mobile-gps-live-trail-20261203"
+      ],
+      "ahead": 7,
+      "behind": 311,
+      "files": [
+        ".github/workflows/mobile-android-commercial-release.yml",
+        "backend/sql/postgres/000_canonical_schema.sql",
+        "backend/sql/postgres/070_sync_events_technician_trail.sql",
+        "backend/src/db.js",
+        "backend/src/field-value-extensions.js",
+        "backend/src/schema-version.js",
+        "backend/src/store.js",
+        "backend/test/mobile-gps-trail-sync.test.js",
+        "backend/web/dispatcher-map.html",
+        "mobile/App.js",
+        "mobile/app.json",
+        "mobile/docs/ANDROID_COMMERCIAL_RELEASE.md",
+        "mobile/gradle/android-commercial-signing.init.gradle",
+        "mobile/mobile-dependency-audit.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/plugins/with-android-network-policy.js",
+        "mobile/scripts/android-release-config.test.js",
+        "mobile/scripts/android-versioning.js",
+        "mobile/scripts/android-versioning.test.js",
+        "mobile/scripts/bump-version.js",
+        "mobile/scripts/bump-version.test.js",
+        "mobile/scripts/dependency-upgrade-gate.test.js",
+        "mobile/scripts/release-preflight.js",
+        "mobile/scripts/verify-android-manifest.py",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/scripts/write-android-build-metadata.js"
+      ],
+      "lastCommit": "feat: add foreground technician GPS trail sync",
+      "fileCount": 27,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "83513aceec0f1b9397cb8f430699fc97f4e474c3",
+      "branches": [
+        "feat/mobile-invitation-signup"
+      ],
+      "ahead": 1,
+      "behind": 253,
+      "files": [
+        "mobile/App.js",
+        "mobile/src/api.js"
+      ],
+      "lastCommit": "feat(mobile): add invitation-based account creation screen",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "b3f03082de57b04eb242e29ab5b0ad05208dfa7a",
+      "branches": [
+        "feat/offhost-s3-object-lock-recovery-20261130"
+      ],
+      "ahead": 44,
+      "behind": 311,
+      "files": [
+        ".github/workflows/offhost-s3-protocol-acceptance.yml",
+        "backend/scripts/backup-postgres-encrypted.js",
+        "backend/scripts/install-rclone.sh",
+        "backend/scripts/offhost-backup-s3.js",
+        "backend/scripts/offhost-s3-local-protocol-acceptance.js",
+        "backend/test/backup_postgres_encrypted.test.js",
+        "backend/test/offhost_backup_s3.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/ops/OFFHOST_S3_BACKUP_RUNBOOK.md",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "fix(sbom): rebind license inventory to ws 7.5.14 SBOM",
+      "fileCount": 12,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "dd48545a4aa64e65ba757e7bbb9d50da6309c579",
+      "branches": [
+        "feat/ops-control-rooms-agent-workspace-v1-2026-11-27"
+      ],
+      "ahead": 1,
+      "behind": 352,
+      "files": [
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/control-room-workspace-contract.test.js",
+        "backend/web/contact-center-room.css",
+        "backend/web/contact-center-room.html",
+        "backend/web/contact-center-room.js",
+        "backend/web/contact-center.css",
+        "backend/web/contact-center.html",
+        "backend/web/contact-center.js",
+        "backend/web/control-room.css",
+        "backend/web/control-room.html",
+        "backend/web/control-room.js",
+        "backend/web/control-rooms.html",
+        "backend/web/rooms.js"
+      ],
+      "lastCommit": "feat(operations): build live control room and contact center workspaces",
+      "fileCount": 14,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9c7aa399f7e24f20298ab4a5b3fe638af9928f17",
+      "branches": [
+        "feat/postgis-tenant-spatial-schema-20261127"
+      ],
+      "ahead": 77,
+      "behind": 352,
+      "files": [
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/postgres-live-rls-gate.js",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js",
+        "backend/web/sw.js",
+        "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md",
+        "docs/architecture/ENTERPRISE_SYSTEMS_BLUEPRINT_V2_2026-11-27.md",
+        "docs/self-hosted/IMPLEMENTATION_STATUS_20261127.md",
+        "docs/self-hosted/OPEN_SOURCE_ZERO_LICENSE_PLAN.md"
+      ],
+      "lastCommit": "test(gis): reject creators outside feature tenant",
+      "fileCount": 38,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "32b2ac1b657816754a173168d5e3dfd1034f21cb",
+      "branches": [
+        "feat/pwa-shell-installation-20261127"
+      ],
+      "ahead": 6,
+      "behind": 352,
+      "files": [
+        ".github/workflows/ui-browser-acceptance.yml",
+        "backend/docs/ui/UI_UX_AUDIT_20261127.md",
+        "backend/scripts/ui-browser-audit.js",
+        "backend/web/contact-center-room.html",
+        "backend/web/contact-center.html",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/design-tokens.css",
+        "backend/web/index.html",
+        "backend/web/legal.html",
+        "backend/web/portal.html",
+        "backend/web/pricing.html",
+        "backend/web/privacy.html",
+        "backend/web/refund.html",
+        "backend/web/security.html",
+        "backend/web/terms.html",
+        "backend/web/verify/database.html",
+        "backend/web/verify/deployment.html",
+        "backend/web/verify/release.html"
+      ],
+      "lastCommit": "fix(ci): upload UI browser audit artifacts from workspace",
+      "fileCount": 19,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "253fd1cf82bf3c0ab212e39576bbc95a9ebe473f",
+      "branches": [
+        "feat/release-proof-cosign-verification-20261204"
+      ],
+      "ahead": 24,
+      "behind": 260,
+      "files": [
+        ".github/workflows/vercel-deploy.yml",
+        "backend/src/release-proof.js",
+        "backend/test/release-attestation-workflow.test.js",
+        "backend/test/release-proof.test.js",
+        "docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md"
+      ],
+      "lastCommit": "test(release): verify exact source archive is retained with signature bundle",
+      "fileCount": 5,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "6fe0b2907eecba13f3d2553255cad2719383bccf",
+      "branches": [
+        "feat/s10-buyer-branding-public-read-model-20261204"
+      ],
+      "ahead": 1,
+      "behind": 256,
+      "files": [
+        "backend/branding.config.json",
+        "backend/docs/API_INVENTORY.json",
+        "backend/src/branding-config.js",
+        "backend/src/server.js",
+        "backend/test/branding_config.test.js",
+        "backend/test/public_branding_route.test.js",
+        "docs/buyer-delivery/PUBLIC_BRANDING_CONTRACT.md"
+      ],
+      "lastCommit": "feat(branding): restore the buyer branding read model from PR #497 (s10)",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "01ddb3ba0e465d426a35a71f642bd43f5d2141c2",
+      "branches": [
+        "feat/scheduled-encrypted-postgres-b2-backup-20261203"
+      ],
+      "ahead": 29,
+      "behind": 294,
+      "files": [
+        ".github/workflows/opscore-scheduled-encrypted-postgres-backup.yml",
+        "backend/scripts/verify-encrypted-postgres-backup-restore.js",
+        "backend/test/scheduled-postgres-backup-workflow.test.js",
+        "docs/ops/SCHEDULED_ENCRYPTED_POSTGRES_BACKUP.md"
+      ],
+      "lastCommit": "fix(test): point full backup restore test at backend script path",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "3b90021d9750b8b89402284ed0af030beb06f459",
+      "branches": [
+        "feat/self-hosted-backup-schedule-alerting-20261201"
+      ],
+      "ahead": 255,
+      "behind": 311,
+      "files": [
+        ".github/workflows/codeql.yml",
+        ".github/workflows/offhost-s3-protocol-acceptance.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/resolve-mobile-dependency-lock.yml",
+        ".github/workflows/self-hosted-installer-check.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml",
+        ".github/workflows/self-hosted-paired-offhost-acceptance.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/docker/Dockerfile",
+        "backend/scripts/assert-compose-secret-boundary.js",
+        "backend/scripts/install-rclone.sh",
+        "backend/scripts/offhost-backup-s3.js",
+        "backend/scripts/offhost-s3-local-protocol-acceptance.js",
+        "backend/scripts/self-hosted-backup-alert.sh",
+        "backend/scripts/self-hosted-backup-bundle.js",
+        "backend/scripts/self-hosted-backup-watchdog.sh",
+        "backend/scripts/self-hosted-install-hooks.sh",
+        "backend/scripts/self-hosted-offhost-backup.js",
+        "backend/scripts/self-hosted-offhost-protocol-acceptance.js",
+        "backend/scripts/self-hosted-scheduled-backup.sh",
+        "backend/scripts/self-hosted-storage-layout.js",
+        "backend/test/offhost_backup_date_partition.test.js",
+        "backend/test/offhost_backup_integrity_negative.test.js",
+        "backend/test/offhost_backup_object_key_safety.test.js",
+        "backend/test/offhost_backup_s3.test.js",
+        "backend/test/self-hosted-backup-bundle.test.js",
+        "backend/test/self-hosted-bundle-attachment-presence.test.js",
+        "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+        "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+        "backend/test/self-hosted-offhost-backup.test.js",
+        "deploy/systemd/install-backup-schedule.sh",
+        "deploy/systemd/opscore-backup-alert.service",
+        "deploy/systemd/opscore-backup-watchdog.service",
+        "deploy/systemd/opscore-backup-watchdog.timer",
+        "deploy/systemd/opscore-backup.service",
+        "deploy/systemd/opscore-backup.timer",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/ops/OFFHOST_S3_BACKUP_RUNBOOK.md",
+        "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json"
+      ],
+      "lastCommit": "merge(sbom): inherit current CycloneDX and license inventory",
+      "fileCount": 52,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "4da2e148523a99a489773ef618024dc9aaac0f8a",
+      "branches": [
+        "feat/self-hosted-open-source-stack-20261127"
+      ],
+      "ahead": 22,
+      "behind": 352,
+      "files": [
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/src/server.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/sw.js",
+        "docs/self-hosted/IMPLEMENTATION_STATUS_20261127.md",
+        "docs/self-hosted/OPEN_SOURCE_ZERO_LICENSE_PLAN.md"
+      ],
+      "lastCommit": "fix(pwa): preserve unrelated origin caches during service-worker activation",
+      "fileCount": 17,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f679293a252718764e86c3d479b6df3c4d23df4c",
+      "branches": [
+        "feat/self-hosted-paired-offhost-backup-20261130"
+      ],
+      "ahead": 173,
+      "behind": 311,
+      "files": [
+        ".github/workflows/codeql.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/resolve-mobile-dependency-lock.yml",
+        ".github/workflows/self-hosted-installer-check.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml",
+        ".github/workflows/self-hosted-paired-offhost-acceptance.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/docker/Dockerfile",
+        "backend/scripts/assert-compose-secret-boundary.js",
+        "backend/scripts/install-rclone.sh",
+        "backend/scripts/offhost-backup-s3.js",
+        "backend/scripts/self-hosted-backup-bundle.js",
+        "backend/scripts/self-hosted-install-hooks.sh",
+        "backend/scripts/self-hosted-offhost-backup.js",
+        "backend/scripts/self-hosted-offhost-protocol-acceptance.js",
+        "backend/scripts/self-hosted-storage-layout.js",
+        "backend/test/offhost_backup_date_partition.test.js",
+        "backend/test/offhost_backup_object_key_safety.test.js",
+        "backend/test/offhost_backup_s3.test.js",
+        "backend/test/self-hosted-backup-bundle.test.js",
+        "backend/test/self-hosted-bundle-attachment-presence.test.js",
+        "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+        "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+        "backend/test/self-hosted-offhost-backup.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "docs/self-hosted/RUNTIME_COMPOSE.md",
+        "docs/self-hosted/env.self-hosted.example",
+        "install.sh",
+        "mobile/mobile-dependency-audit.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/dependency-upgrade-gate.js",
+        "mobile/scripts/dependency-upgrade-gate.test.js",
+        "tests/self-hosted-installer.test.sh",
+        "tests/self-hosted-local-acceptance.sh",
+        "tests/self-hosted-restore-attachment-gate.test.sh"
+      ],
+      "lastCommit": "fix(self-hosted): create local S3 acceptance bucket",
+      "fileCount": 38,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "a894e87e9dce101c258415d4ae7d185f9fe63650",
+      "branches": [
+        "feat/turnkey-buyer-delivery-20261127"
+      ],
+      "ahead": 90,
+      "behind": 345,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        "backend/.env.example",
+        "backend/branding.config.json",
+        "backend/package.json",
+        "backend/scripts/backup-postgres-encrypted.js",
+        "backend/src/adapters/postgres.js",
+        "backend/src/bootstrap-policy.js",
+        "backend/src/branding-config.js",
+        "backend/src/server.js",
+        "backend/src/signed-tenant-context-policy.js",
+        "backend/test/backup_postgres_encrypted.test.js",
+        "backend/test/bootstrap-security-policy.test.js",
+        "backend/test/branding_config.test.js",
+        "backend/test/postgres-ssl-config.test.js",
+        "backend/test/postgres-ssl-policy.test.js",
+        "backend/test/signed-tenant-context-policy.test.js",
+        "docs/buyer-delivery/SECURITY_ROTATION_BLOCKERS_20261127.md",
+        "docs/buyer-delivery/TURNKEY_IMPLEMENTATION_STATUS_20261127.md",
+        "mobile/App.js",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/src/api.js",
+        "mobile/src/server-config.js"
+      ],
+      "lastCommit": "test(self-hosted): run Compose acceptance for buyer delivery branch",
+      "fileCount": 22,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "8659cceb80c3b673284b3b23fc41e30f79477d98",
+      "branches": [
+        "feat/webhook-dlq-admin-20261128"
+      ],
+      "ahead": 9,
+      "behind": 330,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        "backend/scripts/webhook-dlq-alerts.js",
+        "backend/src/webhook-dlq-replay.js",
+        "backend/test/webhook-dlq-alerts.test.js",
+        "backend/test/webhook-dlq-replay.test.js",
+        "backend/test/webhook-idempotent-delivery.test.js",
+        "docs/ops/WEBHOOK_DLQ_OPERATIONS.md"
+      ],
+      "lastCommit": "Merge branch 'main' into feat/webhook-dlq-admin-20261128",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "50fa767cf0588c19db7728ba162c2a4a9635cc7b",
+      "branches": [
+        "fix/a11y-browser-audit-violations-2026-11-30"
+      ],
+      "ahead": 5,
+      "behind": 318,
+      "files": [
+        "backend/scripts/ui-browser-audit.js",
+        "backend/test/ui-browser-accessibility-policy.test.js",
+        "backend/web/contact-center.html",
+        "backend/web/control-rooms.html",
+        "backend/web/fabric-core.js",
+        "backend/web/verify/database.html"
+      ],
+      "lastCommit": "test(a11y): verify room names use visible button content",
+      "fileCount": 6,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "e4620c7be736531e41261eecacb540aef997ac15",
+      "branches": [
+        "fix/acceptance-http-startup-bounded-2026-12-06"
+      ],
+      "ahead": 1,
+      "behind": 161,
+      "files": [
+        "backend/test/postgres-commercial-acceptance-http.test.js"
+      ],
+      "lastCommit": "test: bound PostgreSQL acceptance server startup",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "dd6c0da4ed9647b1669099715290d7a8eb8152dd",
+      "branches": [
+        "fix/android-commercial-release-candidate-20261201"
+      ],
+      "ahead": 22,
+      "behind": 311,
+      "files": [
+        ".github/workflows/mobile-android-commercial-release.yml",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/App.js",
+        "mobile/app.json",
+        "mobile/docs/ANDROID_COMMERCIAL_RELEASE.md",
+        "mobile/gradle/android-commercial-signing.init.gradle",
+        "mobile/mobile-dependency-audit.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/plugins/with-android-network-policy.js",
+        "mobile/scripts/android-release-config.test.js",
+        "mobile/scripts/android-versioning.js",
+        "mobile/scripts/android-versioning.test.js",
+        "mobile/scripts/bump-version.js",
+        "mobile/scripts/bump-version.test.js",
+        "mobile/scripts/dependency-upgrade-gate.test.js",
+        "mobile/scripts/release-preflight.js",
+        "mobile/scripts/server-config.test.js",
+        "mobile/scripts/verify-android-manifest.py",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/scripts/write-android-build-metadata.js"
+      ],
+      "lastCommit": "fix(sbom): rebind license inventory to ws 7.5.14 SBOM",
+      "fileCount": 22,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "6504ff0857b6712ff9473ced157a8f7b24f0e92c",
+      "branches": [
+        "fix/android-preview-bundled-js-20261202"
+      ],
+      "ahead": 33,
+      "behind": 301,
+      "files": [
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "docs/ops/STAGE7_STAGE8_CLOSEOUT_2026-12-02.md",
+        "mobile/App.js",
+        "mobile/docs/OFFLINE_SYNC_AND_EVIDENCE_UPLOAD.md",
+        "mobile/package.json",
+        "mobile/scripts/evidence-chunks.test.mjs",
+        "mobile/scripts/sync-access-policy.test.mjs",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/src/api.js",
+        "mobile/src/auth.js",
+        "mobile/src/db.js",
+        "mobile/src/evidence-chunks.mjs",
+        "mobile/src/sync-access-policy.mjs",
+        "mobile/src/sync.js"
+      ],
+      "lastCommit": "fix(android): correct Gradle repository matcher escaping",
+      "fileCount": 15,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "45ab769245706e6d268bbaefe1fc3c7d4bf02908",
+      "branches": [
+        "fix/android-release-preflight-server-origin-wiring-20261204"
+      ],
+      "ahead": 28,
+      "behind": 261,
+      "files": [
+        ".github/workflows/mobile-android-commercial-release.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        "mobile/App.js",
+        "mobile/docs/ANDROID_COMMERCIAL_RELEASE.md",
+        "mobile/package.json",
+        "mobile/scripts/android-release-config.test.js",
+        "mobile/scripts/release-preflight.js",
+        "mobile/scripts/server-config.test.js",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/src/api.js",
+        "mobile/src/db.js",
+        "mobile/src/server-config.js",
+        "mobile/src/sync-scope.js",
+        "mobile/src/sync.js"
+      ],
+      "lastCommit": "fix(android): avoid duplicate NDK setup in preview job",
+      "fileCount": 14,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "66a0da3c1f660e07eb04b410f06bf6c82c6aa3f8",
+      "branches": [
+        "fix/b2-restore-failure-diagnostics-20261203"
+      ],
+      "ahead": 5,
+      "behind": 285,
+      "files": [
+        "backend/scripts/verify-encrypted-postgres-backup-restore.js",
+        "backend/test/backup-restore-atomic.test.js"
+      ],
+      "lastCommit": "Merge branch 'main' into fix/b2-restore-failure-diagnostics-20261203",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "3e9096ee3c37cff92f75f27e41866eba4124f5a6",
+      "branches": [
+        "fix/backup-pg-dump-and-permission-acceptance-20261202"
+      ],
+      "ahead": 2,
+      "behind": 311,
+      "files": [
+        "backend/test/backup_postgres_encrypted.test.js"
+      ],
+      "lastCommit": "test(backup): fix temporary executable script newlines",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0ac150dd7e6a2cdf8431e4f26e9c42cc2855b434",
+      "branches": [
+        "fix/backup-restore-drill-ephemeral-postgres-tls-20261203"
+      ],
+      "ahead": 3,
+      "behind": 284,
+      "files": [
+        "backend/scripts/verify-encrypted-postgres-backup-restore.js"
+      ],
+      "lastCommit": "fix(backup): import path for ephemeral TLS files",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0f8f4fcd02eb7838f7189ee004e465befa064276",
+      "branches": [
+        "fix/bootstrap-runtime-role-separation-2026-11-11"
+      ],
+      "ahead": 52,
+      "behind": 994,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/opscore-secure-release.yml",
+        ".gitlab-ci.yml",
+        "BUYER_DELIVERY.md",
+        "BUYER_FIRST.md",
+        "CLIENT_INSPECTION_PACKAGE_STATUS.md",
+        "CLOSEOUT_EXECUTION_RUNBOOK.md",
+        "COMMERCIAL_CLOSURE_STATUS.md",
+        "COMMERCIAL_RELEASE_STATUS.md",
+        "backend/BUYER_QUICKSTART.md",
+        "backend/README.md",
+        "backend/scripts/bootstrap.js",
+        "backend/src/bootstrap-policy.js",
+        "backend/src/config.js",
+        "backend/src/server.js",
+        "backend/test/bootstrap-security-policy.test.js",
+        "backend/test/config-database-url-priority.test.js",
+        "backend/test/release-documentation-consistency.test.js",
+        "docs/00-START-HERE/BUYER_QUICKSTART.md",
+        "docs/COMMERCIAL_HANDOFF.md",
+        "docs/commercial/BUYER_FINAL_VERIFICATION.md",
+        "docs/commercial/BUYER_INSTALLATION_GUIDE.md",
+        "docs/commercial/DEPLOYMENT_HANDOFF_CHECKLIST.md",
+        "docs/release/RELEASE_SCOPE.md"
+      ],
+      "lastCommit": "docs: update PR 22 verification count to latest green run",
+      "fileCount": 24,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "8db75f0951fd276bcf7448412aacf3cc9df118f1",
+      "branches": [
+        "fix/candidate-evidence-storage-and-env-restore-2026-11-19"
+      ],
+      "ahead": 3,
+      "behind": 556,
+      "files": [
+        "backend/src/candidate-evidence-storage.js",
+        "backend/src/store.js",
+        "backend/test/candidate-evidence-storage.test.js"
+      ],
+      "lastCommit": "fix(storage): isolate held candidate evidence files under tmp",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f996fe69b0707107d969df864779cffbca282996",
+      "branches": [
+        "fix/canonical-schema-integrity"
+      ],
+      "ahead": 1,
+      "behind": 254,
+      "files": [
+        "backend/sql/postgres/000_canonical_schema.sql"
+      ],
+      "lastCommit": "fix(db): restore 000_canonical_schema.sql to the exact applied bytes",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "51d6350ea0a2043c8d32ca63a4255be011610f66",
+      "branches": [
+        "fix/ci-neon-demo-explicit-approval"
+      ],
+      "ahead": 4,
+      "behind": 307,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/opscore-customer-demo-neon-migrations.yml",
+        "backend/test/demo-neon-write-gates.test.js"
+      ],
+      "lastCommit": "ci: unify fresh Compose acceptance branch allowlist",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "53759e2f30527e57f92363fda33e3b70a67c43f5",
+      "branches": [
+        "fix/closure-forward-repair-sbom"
+      ],
+      "ahead": 2,
+      "behind": 292,
+      "files": [
+        "backend/scripts/generate-production-acceptance-v1.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "scripts/generate-sbom.js"
+      ],
+      "lastCommit": "fix(release): bind third-party license inventory to the branch-tip SBOM blob",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "63a055a05be39ab780f6b4d16a23cef8f17d307d",
+      "branches": [
+        "fix/demo-neon-workflow-explicit-mutation-20261203"
+      ],
+      "ahead": 4,
+      "behind": 306,
+      "files": [
+        ".github/workflows/opscore-customer-demo-neon-migrations.yml",
+        "backend/test/demo-neon-write-gates.test.js"
+      ],
+      "lastCommit": "fix(ci): remove duplicate self-hosted job if-condition after rebase",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "075bcf5405ac4a6c9775520ec7c17779c56a84a7",
+      "branches": [
+        "fix/dispatcher-map-init-order-20261127"
+      ],
+      "ahead": 106,
+      "behind": 352,
+      "files": [
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/postgres-live-rls-gate.js",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/dispatcher-map-geojson.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map-geojson.mjs",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js",
+        "backend/web/sw.js",
+        "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md",
+        "docs/architecture/ENTERPRISE_SYSTEMS_BLUEPRINT_V2_2026-11-27.md"
+      ],
+      "lastCommit": "fix(gis): bind map layer events after layer creation",
+      "fileCount": 42,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0abd9e9bb454e7cf492114cb28e21fc217302537",
+      "branches": [
+        "fix/execute-live-postgres-tenant-security-tests-20261203"
+      ],
+      "ahead": 8,
+      "behind": 306,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        "backend/src/pg-database.js",
+        "backend/test/postgres-live-security-regression-workflow.test.js",
+        "backend/test/postgres-pg-database-tenant-exception-live.test.js"
+      ],
+      "lastCommit": "test(ci): run PgDatabase tenant exception rollback against PostgreSQL 18",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "06777a927b24bcc50e6d1460f3eaa98fbc0d2b28",
+      "branches": [
+        "fix/explicit-telephony-buyer-residual-2026-11-26"
+      ],
+      "ahead": 2,
+      "behind": 399,
+      "files": [
+        "backend/src/release-proof.js",
+        "backend/test/release-proof.test.js"
+      ],
+      "lastCommit": "test(release-proof): assert explicit telephony buyer residual",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "93fe07001071c91cc42a49a1d2a9cbcf0ac2bc00",
+      "branches": [
+        "fix/i18n-100-no-legacy-pricing-2026-11-29"
+      ],
+      "ahead": 109,
+      "behind": 318,
+      "files": [
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/opscore-ci.yml",
+        "BUYER_DELIVERY.md",
+        "BUYER_FIRST.md",
+        "CLOSEOUT_EXECUTION_RUNBOOK.md",
+        "COMMERCIAL_CLOSURE_STATUS.md",
+        "COMMERCIAL_RELEASE_STATUS.md",
+        "NO_LICENSE_GRANT_NOTICE.txt",
+        "SALES_README.md",
+        "backend/SALES_KIT.md",
+        "backend/docs/contact-center/I18N_COMPLETION_REGISTER.json",
+        "backend/docs/contact-center/I18N_TRANSLATOR_HANDOFF_din_nus_pau_ch.json",
+        "backend/scripts/audit-languages-forensic.js",
+        "backend/scripts/forensic-i18n-audit.js",
+        "backend/scripts/release-hardening-gate.js",
+        "backend/scripts/validate-i18n.js",
+        "backend/src/contact-center-languages.js",
+        "backend/src/release-proof.js",
+        "backend/test/ai_contact_center.test.js",
+        "backend/test/ci-release-hardening.test.js",
+        "backend/test/commercial-and-browser-policy.test.js",
+        "backend/test/contact_center_i18n.test.js",
+        "backend/test/contact_center_i18n_completion.test.js",
+        "backend/test/postgres-release-hardening.test.js",
+        "backend/test/production-commercial-closeout-runbook-consistency.test.js",
+        "backend/test/release-documentation-consistency.test.js",
+        "backend/test/release-proof-display.test.js",
+        "backend/test/release-proof.test.js",
+        "backend/test/release_hardening_1160.test.js",
+        "backend/web/i18n/README.md",
+        "backend/web/i18n/i18n-loader.js",
+        "backend/web/i18n/locales/ch.json",
+        "backend/web/i18n/locales/din.json",
+        "backend/web/i18n/locales/manifest.json",
+        "backend/web/i18n/locales/nus.json",
+        "backend/web/i18n/locales/pau.json",
+        "backend/web/pricing.html",
+        "backend/web/verify/release.html",
+        "docs/BUYER_RESIDUALS.md"
+      ],
+      "lastCommit": "fix(release-proof): align translation residual with 101-locale policy",
+      "fileCount": 48,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "b59c91211dd7b447fc6d32aaa349ccdfc7c3a32f",
+      "branches": [
+        "fix/i18n-100-remove-obsolete-pricing-2026-11-29"
+      ],
+      "ahead": 100,
+      "behind": 318,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        "CLOSEOUT_EXECUTION_RUNBOOK.md",
+        "backend/docs/COMMERCIAL_HANDOFF.md",
+        "backend/docs/contact-center/I18N_COMPLETION_REGISTER.json",
+        "backend/docs/contact-center/I18N_TRANSLATOR_HANDOFF_din_nus_pau_ch.json",
+        "backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.json",
+        "backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.sha256",
+        "backend/package.json",
+        "backend/scripts/audit-languages-forensic.js",
+        "backend/scripts/contact-center-language-matrix.js",
+        "backend/scripts/forensic-i18n-audit.js",
+        "backend/scripts/validate-i18n.js",
+        "backend/src/contact-center-languages.js",
+        "backend/test/ai_contact_center.test.js",
+        "backend/test/commercial-and-browser-policy.test.js",
+        "backend/test/contact_center_i18n.test.js",
+        "backend/test/contact_center_i18n_completion.test.js",
+        "backend/test/production-commercial-closeout-runbook-consistency.test.js",
+        "backend/test/release-proof-display.test.js",
+        "backend/web/i18n/README.md",
+        "backend/web/i18n/i18n-loader.js",
+        "backend/web/i18n/locales/ch.json",
+        "backend/web/i18n/locales/din.json",
+        "backend/web/i18n/locales/ku.json",
+        "backend/web/i18n/locales/manifest.json",
+        "backend/web/i18n/locales/nus.json",
+        "backend/web/i18n/locales/pau.json",
+        "backend/web/i18n/locales/tl.json",
+        "backend/web/i18n/locales/zgh.json",
+        "backend/web/i18n/locales/zh-Hans.json",
+        "backend/web/pricing.html",
+        "backend/web/verify/release.html",
+        "docs/BUYER_RESIDUALS.md",
+        "docs/COMMERCIAL_CERTIFICATION_REGISTER_2026-11-25.md",
+        "docs/COMMERCIAL_CERTIFICATION_REGISTER_2026-11-26.md",
+        "docs/commercial/COMMERCIAL_SALES_PAGE.html",
+        "docs/commercial/LICENSE_FRAMEWORK.md",
+        "docs/commercial/LICENSE_SCHEDULE_TEMPLATE.md",
+        "docs/commercial/SALES_KIT.md",
+        "docs/commercial/SELLER_COMMERCIAL_MODEL.md"
+      ],
+      "lastCommit": "ci(i18n): publish exact-run forensic report and checksum artifact",
+      "fileCount": 44,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "00095a6492d3881f60434ab6a5aa2918f2b8938b",
+      "branches": [
+        "fix/isolated-neon-primary-080-acceptance-20261204"
+      ],
+      "ahead": 8,
+      "behind": 259,
+      "files": [
+        ".github/workflows/verify-production-migration-080-readonly.yml",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/scripts/generate-production-acceptance-v1.js",
+        "backend/scripts/production-neon-primary-080-acceptance.js",
+        "backend/test/apply-postgres-migrations-target.test.js",
+        "backend/test/generate-production-acceptance-v1.test.js",
+        "backend/test/production-neon-primary-080-acceptance.test.js"
+      ],
+      "lastCommit": "fix(production): harden Neon acceptance gates",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "6dcdf6a3b3b77e318c46baedeb5f5cd160d19964",
+      "branches": [
+        "fix/live-buyer-release-evidence-2026-11-20"
+      ],
+      "ahead": 4,
+      "behind": 526,
+      "files": [
+        "backend/test/release-proof-display.test.js",
+        "backend/test/release-proof-ui.test.js",
+        "backend/web/verify/release-proof.js",
+        "backend/web/verify/release.html"
+      ],
+      "lastCommit": "Update display contract tests for live scoped buyer evidence",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "ad6287a64aca143393b661d1b89f8fbda22bdf8f",
+      "branches": [
+        "fix/migration-071-078-forward-repair-20261203"
+      ],
+      "ahead": 4,
+      "behind": 307,
+      "files": [
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/opscore-ci.yml",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/sql/postgres/079_forward_repair_security_definer_closure.sql",
+        "backend/src/postgres-migration-plan.js",
+        "backend/test/postgres-migration-plan.test.js"
+      ],
+      "lastCommit": "ci: unify fresh Compose acceptance branch allowlist",
+      "fileCount": 6,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "8323d08cf9416df80c552f70c8a09b00db2543c9",
+      "branches": [
+        "fix/migration-target-identity-and-transa"
+      ],
+      "ahead": 46,
+      "behind": 833,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/sql/postgres/066_signed_tenant_context_verifier_search_path_hardening.sql",
+        "backend/sql/postgres/067_signed_tenant_context_rls_policy_accessor_alignment.sql",
+        "backend/sql/postgres/068_opscore_app_role_privilege_lockdown.sql",
+        "backend/test/apply-postgres-migrations-target.test.js",
+        "backend/test/signed-tenant-context-policy-accessor.test.js",
+        "backend/test/signed-tenant-context-search-path.test.js"
+      ],
+      "lastCommit": "test(db): use clean non-login app probe in disposable acceptance",
+      "fileCount": 8,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "90c63b805bd507291c8716e1fbed578b79544d4a",
+      "branches": [
+        "fix/migration-target-identity-and-transaction-hardening"
+      ],
+      "ahead": 47,
+      "behind": 832,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/sql/postgres/066_signed_tenant_context_verifier_search_path_hardening.sql",
+        "backend/sql/postgres/067_signed_tenant_context_rls_policy_accessor_alignment.sql",
+        "backend/sql/postgres/068_opscore_app_role_privilege_lockdown.sql",
+        "backend/test/apply-postgres-migrations-target.test.js",
+        "backend/test/signed-tenant-context-policy-accessor.test.js",
+        "backend/test/signed-tenant-context-search-path.test.js"
+      ],
+      "lastCommit": "chore: merge main into migration hardening branch",
+      "fileCount": 8,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9ba20cb3e8e2b9678806eb952588800227b3f92c",
+      "branches": [
+        "fix/mobile-cross-spawn-ghsa-20261201"
+      ],
+      "ahead": 3,
+      "behind": 311,
+      "files": [
+        ".github/workflows/refresh-mobile-lockfile-cross-spawn.yml",
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "fix(mobile): regenerate lockfile with cross-spawn 7.1.0",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "7c7646b4aaeb32eb72644c75374ae69f815f1a44",
+      "branches": [
+        "fix/mobile-picomatch-high"
+      ],
+      "ahead": 2,
+      "behind": 697,
+      "files": [
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "Merge branch 'main' into fix/mobile-picomatch-high",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "1f6926233adae1bbfd853fcb4b942fdd3bb49a35",
+      "branches": [
+        "fix/mobile-sdk58-refresh-20261117"
+      ],
+      "ahead": 2,
+      "behind": 709,
+      "files": [
+        ".github/workflows/mobile-sdk58-refresh-validation.yml",
+        "mobile/package.json"
+      ],
+      "lastCommit": "fix(mobile): require latest Expo SDK 58 patch",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f089a18228204d92def62e388f38ee96c02c8d1b",
+      "branches": [
+        "fix/mobile-sync-auth-expiry-20261129"
+      ],
+      "ahead": 28,
+      "behind": 335,
+      "files": [
+        ".github/workflows/vercel-deploy.yml",
+        "mobile/App.js",
+        "mobile/docs/OFFLINE_SYNC_AND_EVIDENCE_UPLOAD.md",
+        "mobile/package.json",
+        "mobile/scripts/evidence-chunks.test.mjs",
+        "mobile/scripts/sync-access-policy.test.mjs",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/src/api.js",
+        "mobile/src/auth.js",
+        "mobile/src/db.js",
+        "mobile/src/evidence-chunks.mjs",
+        "mobile/src/sync-access-policy.mjs",
+        "mobile/src/sync.js"
+      ],
+      "lastCommit": "docs(mobile): specify explicit conflict review and retry boundary",
+      "fileCount": 13,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "ffc5ad3f099871ba81bd2225c9cbb1354945aea0",
+      "branches": [
+        "fix/neon-migration-target-identity-guard-20261115"
+      ],
+      "ahead": 20,
+      "behind": 843,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/test/apply-postgres-migrations-target.test.js"
+      ],
+      "lastCommit": "fix(db): define tenant policy validator at module scope",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "4dcd3d172598d605a1c89756ade8895b1dabe631",
+      "branches": [
+        "fix/postgres-autopilot-schema-20261113"
+      ],
+      "ahead": 8,
+      "behind": 876,
+      "files": [
+        "backend/scripts/test-runtime-migration-ledger-attestation.js",
+        "backend/sql/postgres/059_operational_autopilot_tables.sql",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/postgres-operational-autopilot-schema.test.js"
+      ],
+      "lastCommit": "test(db): enforce cross-tenant foreign-key contracts",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "96171518b4965e58f5d7c683d8f153befb0f1fc7",
+      "branches": [
+        "fix/production-database-url-fail-closed-20261113"
+      ],
+      "ahead": 2,
+      "behind": 876,
+      "files": [
+        "backend/src/db-open.js",
+        "backend/test/db-open-engine.test.js"
+      ],
+      "lastCommit": "test(db): prevent privileged production URL fallback",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "93b5dd42085c640205da999bd733bc65fdb5eea5",
+      "branches": [
+        "fix/production-hmac-secret-visibility"
+      ],
+      "ahead": 3,
+      "behind": 327,
+      "files": [
+        ".github/workflows/production-migration.yml",
+        "backend/test/production-tenant-hmac-rotation-workflow.test.js"
+      ],
+      "lastCommit": "fix(test): correct workflow line parsing in HMAC visibility guard",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "e6572321d10070c3224c43c55aabb629e1e119c8",
+      "branches": [
+        "fix/production-hmac-secret-visibility-main-20261130"
+      ],
+      "ahead": 2,
+      "behind": 315,
+      "files": [
+        ".github/workflows/production-migration.yml",
+        "backend/test/production-tenant-hmac-rotation-workflow.test.js"
+      ],
+      "lastCommit": "test(security): guard initial production HMAC secret visibility",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "32f2e358959129ddeb1fefd0876bacc71d4d116e",
+      "branches": [
+        "fix/production-hold-staged-gate-20261115"
+      ],
+      "ahead": 3,
+      "behind": 843,
+      "files": [
+        ".github/workflows/vercel-deploy.yml",
+        "backend/test/vercel-deploy-hold-gate.test.js"
+      ],
+      "lastCommit": "test(release): prevent premature release verified flag",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "67ce5083b2bc2faee8580f3d0860cdfeca40b964",
+      "branches": [
+        "fix/production-release-gates-and-migration-verification-20261116"
+      ],
+      "ahead": 12,
+      "behind": 794,
+      "files": [
+        ".github/workflows/apply-preview-migration-068.yml",
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/apply-production-migration-068.yml",
+        ".github/workflows/collect-production-isolation-evidence.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "backend/test/preview-migration-workflow-guard.test.js",
+        "backend/test/production-migration-068-readonly-workflow.test.js",
+        "backend/test/vercel-deploy-hold-gate.test.js"
+      ],
+      "lastCommit": "test(ci): enforce safe Preview migration target and pinned actions",
+      "fileCount": 8,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "d6a59cf64dbc76c9e61cfed4ff984fdec861f863",
+      "branches": [
+        "fix/production-work-order-isolation-probe-guardrails-20261203"
+      ],
+      "ahead": 3,
+      "behind": 286,
+      "files": [
+        "backend/scripts/collect-production-session-isolation.js",
+        "backend/test/production-session-isolation-collector.test.js"
+      ],
+      "lastCommit": "test(probe): make cleanup SQL contract assertion robust",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f6fd8be439cd1ad868730bd88b79ad4f8c15cab8",
+      "branches": [
+        "fix/read-only-migration-ledger-attestation-2026-11-12"
+      ],
+      "ahead": 18,
+      "behind": 910,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        "backend/scripts/production-database-identity-preflight.js",
+        "backend/scripts/test-runtime-migration-ledger-attestation.js",
+        "backend/sql/postgres/057_read_only_runtime_migration_ledger_attestation.sql",
+        "backend/src/production-database-identity-route.js",
+        "backend/test/postgres-runtime-policy-grants.test.js",
+        "backend/test/production-database-identity-preflight.test.js",
+        "scripts/production-runtime-diagnostic.js",
+        "scripts/production-runtime-diagnostic.test.js"
+      ],
+      "lastCommit": "fix(db): correct migration attestation config catalog aliases",
+      "fileCount": 9,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "e570865bc74b72e985462255ffcbc2850296e2e0",
+      "branches": [
+        "fix/release-attestation-explicit-fail-closed-20261130"
+      ],
+      "ahead": 4,
+      "behind": 312,
+      "files": [
+        "backend/src/release-proof.js",
+        "backend/test/release-proof.test.js"
+      ],
+      "lastCommit": "test(release): prevent HMAC from claiming detached signature verification",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "901f744a92aca0641235ea46595b49fe2e7db3e2",
+      "branches": [
+        "fix/release-attestation-hmac-vs-sigstore-20261201"
+      ],
+      "ahead": 2,
+      "behind": 311,
+      "files": [
+        "backend/src/release-proof.js",
+        "backend/test/release-proof.test.js"
+      ],
+      "lastCommit": "test(release): prevent HMAC from claiming Sigstore verification",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "4408d5a6b7abe5c1aaf58e6c7211eec38d5d04c1",
+      "branches": [
+        "fix/release-attestation-proof-fields-20261203"
+      ],
+      "ahead": 3,
+      "behind": 307,
+      "files": [
+        "backend/src/release-proof.js",
+        "backend/test/release-proof.test.js"
+      ],
+      "lastCommit": "test(release): bind HMAC to digest of actual archive bytes",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f54e778809d2e8507ff0c38752c408fa5dccb3db",
+      "branches": [
+        "fix/release-evidence-redaction-before-provenance-2026-11-18"
+      ],
+      "ahead": 1,
+      "behind": 639,
+      "files": [
+        "scripts/package-release.js"
+      ],
+      "lastCommit": "fix(release): redact evidence before provenance hashing",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "f014841347ae503c31203356828af659bd832960",
+      "branches": [
+        "fix/release-gate-deadlock-and-cleanup-20261113"
+      ],
+      "ahead": 1,
+      "behind": 874,
+      "files": [
+        "scripts/performance-regression-gate.js",
+        "scripts/production-runtime-diagnostic.js",
+        "scripts/production-runtime-diagnostic.test.js",
+        "scripts/release-audit-status.js"
+      ],
+      "lastCommit": "fix(release): stop the isolation claim from deadlocking promotion",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "18a6d4260b78c1eaa6ffe6227f9ec2c1822a15a1",
+      "branches": [
+        "fix/restore-proof-and-deploy-gate"
+      ],
+      "ahead": 2,
+      "behind": 704,
+      "files": [
+        ".github/workflows/vercel-deploy.yml",
+        "scripts/neon_primary_restore_proof.py"
+      ],
+      "lastCommit": "ci(deploy): lift if:false hard gate so typed confirmation + repo vars gate production deploy as designed",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "e6c9bfd7aebe79954bbe78dd58e6c40ff7917d2e",
+      "branches": [
+        "fix/runtime-postgres-tls-proof-2026-11-21"
+      ],
+      "ahead": 3,
+      "behind": 491,
+      "files": [
+        "backend/src/pg-database-sync.js",
+        "backend/src/pg-sync-worker.js",
+        "backend/src/production-database-identity-route.js",
+        "backend/src/server.js",
+        "backend/test/pg-sync-worker-tenant-context-local.test.js",
+        "backend/test/production-database-identity-preflight.test.js",
+        "backend/test/production-database-identity-route.test.js"
+      ],
+      "lastCommit": "fix(security): make release-proof diagnostic failure explicit",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "502f6027423bc19f1ec61652034ee7cc3f19695b",
+      "branches": [
+        "fix/s10-buyer-branding-current-main-20261204"
+      ],
+      "ahead": 11,
+      "behind": 244,
+      "files": [
+        "backend/branding.config.json",
+        "backend/src/branding-config.js",
+        "backend/src/server.js",
+        "backend/test/branding_config.test.js",
+        "backend/test/public_branding_route.test.js",
+        "docs/buyer-delivery/PUBLIC_BRANDING_CONTRACT.md"
+      ],
+      "lastCommit": "docs(branding): document additive health branding field",
+      "fileCount": 6,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "6b6c50800eae9cd38032a85cc0cb62c4bb4e4acb",
+      "branches": [
+        "fix/s3-s5-acceptance-current-main-20261204"
+      ],
+      "ahead": 7,
+      "behind": 243,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/s3-s5-postgres-docker-acceptance.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml",
+        "backend/scripts/test-postgres-migration-rollback-live.js",
+        "backend/test/s3-s5-acceptance-workflow-contract.test.js",
+        "backend/test/signed-tenant-context-search-path.test.js",
+        "tests/self-hosted-local-acceptance.sh"
+      ],
+      "lastCommit": "ci(postgres): add S3-S5 PostgreSQL and Docker acceptance orchestration",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "bce0a87b7b50deec995e36c57057482f3a56e8a8",
+      "branches": [
+        "fix/s7-mobile-version-lockfile-drift-20261204"
+      ],
+      "ahead": 1,
+      "behind": 256,
+      "files": [
+        "backend/test/mobile_version_consistency.test.js"
+      ],
+      "lastCommit": "fix(mobile): pin the lockfile to the shipped version (s7)",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0c29776b63dd6300115ebc8607dca75d6072cdc9",
+      "branches": [
+        "fix/sbom-inventory-squash-stable-compare-20261204"
+      ],
+      "ahead": 5,
+      "behind": 254,
+      "files": [
+        ".github/workflows/opscore-secure-release.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "scripts/lib/sbom-inventory-reproducibility.js",
+        "scripts/sbom-release-gate.js",
+        "scripts/test/sbom-release-gate.test.js"
+      ],
+      "lastCommit": "test(sbom): run inventory regression suite in Vercel verification",
+      "fileCount": 5,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "fad0d9b384f2151147d3d91ab94ea97cf5ba7435",
+      "branches": [
+        "fix/sbom-inventory-stable-source-anchor"
+      ],
+      "ahead": 1,
+      "behind": 255,
+      "files": [
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "scripts/generate-third-party-license-inventory.js"
+      ],
+      "lastCommit": "fix(sbom): anchor the license inventory to the SBOM inputs, not the SBOM path",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "b5d6ea8d96aba063156aa56ea6ef674af9f14646",
+      "branches": [
+        "fix/sbom-license-inventory-current-20261129"
+      ],
+      "ahead": 11,
+      "behind": 335,
+      "files": [
+        ".github/workflows/vercel-deploy.yml",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "scripts/generate-third-party-license-inventory.js",
+        "scripts/verify-sbom.js"
+      ],
+      "lastCommit": "fix(sbom): remove duplicate license inventory verifier block",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "e6d3bb6d0f69929d6645737e4f2092dcbc084544",
+      "branches": [
+        "fix/security-mobile-and-release-attestation-20261201"
+      ],
+      "ahead": 39,
+      "behind": 311,
+      "files": [
+        ".github/workflows/opscore-release-inventory-preview.yml",
+        "backend/src/release-proof.js",
+        "backend/test/mobile-audit-provenance.test.js",
+        "backend/test/release-inventory-preview-workflow.test.js",
+        "backend/test/release-proof.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/audit-gate.js",
+        "mobile/scripts/verify-mobile.js",
+        "scripts/generate-third-party-license-inventory.js",
+        "scripts/verify-sbom.js"
+      ],
+      "lastCommit": "test(release-proof): assert explicit HMAC verification state",
+      "fileCount": 13,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0f4477198344cda7a00c6b7c51f0aec1ea3cdafa",
+      "branches": [
+        "fix/security-redteam-tenant-ssrf-20261201"
+      ],
+      "ahead": 16,
+      "behind": 311,
+      "files": [
+        "backend/src/adapters/postgres.js",
+        "backend/src/security.js",
+        "backend/test/backup_postgres_encrypted.test.js",
+        "backend/test/postgres_rls_context_contract.test.js",
+        "backend/test/security-ssrf-negative.test.js",
+        "backend/test/tenant-release-contract.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/dependency-upgrade-gate.js",
+        "mobile/scripts/verify-mobile.js"
+      ],
+      "lastCommit": "test(backup): cover truncated AES-GCM framing boundaries",
+      "fileCount": 12,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "920625925e4a9384ca818fbc286e3d9a1b557c13",
+      "branches": [
+        "fix/security-tenant-pool-definer-isolation-20261201"
+      ],
+      "ahead": 116,
+      "behind": 311,
+      "files": [
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/self-hosted-container-security.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/docker/Dockerfile",
+        "backend/docker/postgres-init/10-opscore-roles.sh",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/scripts/assert-compose-secret-boundary.js",
+        "backend/scripts/check-docker-runtime-versions.js",
+        "backend/scripts/pre-infrastructure-gate.js",
+        "backend/sql/postgres/078_security_definer_execute_and_search_path_closure.sql",
+        "backend/src/adapters/postgres.js",
+        "backend/src/pg-database.js",
+        "backend/src/release-proof.js",
+        "backend/src/security.js",
+        "backend/test/apply-postgres-migrations-target.test.js",
+        "backend/test/backup_postgres_encrypted.test.js",
+        "backend/test/docker-runtime-version-gate.test.js",
+        "backend/test/postgres-definer-proconfig-live.test.js",
+        "backend/test/postgres-tenant-pool-poison-isolation.test.js",
+        "backend/test/postgres-tenant-rls-live-isolation.test.js",
+        "backend/test/postgres_rls_context_contract.test.js",
+        "backend/test/pre_infrastructure_gate.test.js",
+        "backend/test/release-proof.test.js",
+        "backend/test/security-definer-proconfig-contract.test.js",
+        "backend/test/security-ssrf-negative.test.js",
+        "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+        "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+        "backend/test/tenant-release-contract.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/ops/dependency_versions_2026-11-30.txt",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "docs/self-hosted/RUNTIME_COMPOSE.md",
+        "docs/self-hosted/env.self-hosted.example",
+        "install.sh",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/dependency-upgrade-gate.js",
+        "mobile/scripts/verify-mobile.js"
+      ],
+      "lastCommit": "fix(backup): invoke pinned BusyBox helper with explicit shell entrypoint",
+      "fileCount": 42,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "33337d7ae16ced9072f2e25e8869499b411432c3",
+      "branches": [
+        "fix/self-hosted-acceptance-token-fp-key-20261207"
+      ],
+      "ahead": 1,
+      "behind": 27,
+      "files": [
+        "tests/self-hosted-local-acceptance.sh"
+      ],
+      "lastCommit": "fix: provide isolated token fingerprint key in self-hosted acceptance",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "859df57613795ef40f53697549f355ac4cfb7be6",
+      "branches": [
+        "fix/self-hosted-encrypted-atomic-recovery-20261130"
+      ],
+      "ahead": 71,
+      "behind": 311,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/resolve-mobile-dependency-lock.yml",
+        ".github/workflows/self-hosted-installer-check.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/docker/Dockerfile",
+        "backend/scripts/assert-compose-secret-boundary.js",
+        "backend/scripts/self-hosted-backup-bundle.js",
+        "backend/scripts/self-hosted-install-hooks.sh",
+        "backend/scripts/self-hosted-storage-layout.js",
+        "backend/test/self-hosted-backup-bundle.test.js",
+        "backend/test/self-hosted-compose-resolved-secret-boundary.test.js",
+        "backend/test/self-hosted-compose-role-secret-isolation.test.js",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "docs/self-hosted/RUNTIME_COMPOSE.md",
+        "docs/self-hosted/env.self-hosted.example",
+        "install.sh",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/dependency-upgrade-gate.js",
+        "mobile/scripts/dependency-upgrade-gate.test.js",
+        "tests/self-hosted-installer.test.sh",
+        "tests/self-hosted-local-acceptance.sh",
+        "tests/self-hosted-restore-attachment-gate.test.sh"
+      ],
+      "lastCommit": "chore(licenses): rebind inventory to regenerated CycloneDX SBOM",
+      "fileCount": 25,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "561cbe9be4d2e739df634bf68e9b2931ddae0097",
+      "branches": [
+        "fix/signed-context-verifier-search-path-20261115"
+      ],
+      "ahead": 12,
+      "behind": 843,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        "backend/docs/security/SIGNED_TENANT_CONTEXT_VERIFIER_SEARCH_PATH_REVIEW_2026-11-15.md",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/sql/postgres/066_signed_tenant_context_verifier_search_path_hardening.sql",
+        "backend/sql/postgres/067_signed_tenant_context_rls_policy_accessor_alignment.sql",
+        "backend/test/apply-postgres-migrations-target.test.js",
+        "backend/test/signed-tenant-context-policy-accessor.test.js",
+        "backend/test/signed-tenant-context-search-path.test.js"
+      ],
+      "lastCommit": "test(db): validate migration transaction after comment header",
+      "fileCount": 8,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "c21a141e257d12c740c5735806c22619add7bd85",
+      "branches": [
+        "fix/signed-session-autobind-preview-2026"
+      ],
+      "ahead": 28,
+      "behind": 833,
+      "files": [
+        ".github/workflows/rotate-preview-tenant-hmac.yml",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/src/pg-database-sync.js",
+        "backend/src/pg-sync-worker.js",
+        "backend/src/postgres-knowledge.js",
+        "backend/src/postgres-runtime.js",
+        "backend/src/server.js",
+        "backend/src/signed-tenant-context.js",
+        "backend/test/fixtures/pg-sync-worker-mock.js",
+        "backend/test/pg-database-sync.test.js",
+        "backend/test/preview-hmac-rotation-workflow.test.js"
+      ],
+      "lastCommit": "test(security): guard Preview HMAC rotation workflow",
+      "fileCount": 11,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "aee7f22d95611fbad740596aebafd142f2781f2e",
+      "branches": [
+        "fix/signed-tenant-503-diagnostics-20261203"
+      ],
+      "ahead": 7,
+      "behind": 288,
+      "files": [
+        "backend/scripts/collect-production-session-isolation.js",
+        "backend/src/server.js",
+        "backend/src/store.js",
+        "backend/test/async_idempotency.test.js",
+        "backend/test/production-session-isolation-collector.test.js"
+      ],
+      "lastCommit": "test(tenant): cover failing write probe diagnostics",
+      "fileCount": 5,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9e2e5c0ba4d24d78a1df14b10c61b2ad5c1d0e23",
+      "branches": [
+        "fix/team5-post-715-evidence-integrity"
+      ],
+      "ahead": 2,
+      "behind": 161,
+      "files": [
+        ".github/workflows/team5-live-platform-evidence.yml",
+        "backend/test/buyer_evidence_package.test.js",
+        "backend/test/team5_live_evidence_contract.test.js",
+        "backend/test/team5_workflow_permissions_matrix.test.js",
+        "backend/test/verify_buyer_evidence_package.test.js",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md",
+        "docs/ops/BUYER_EVIDENCE_SIGNING_AND_RETENTION.md",
+        "docs/ops/TEAM5_LIVE_PLATFORM_EVIDENCE.json",
+        "scripts/buyer-evidence-package.js",
+        "scripts/team5-live-platform-evidence.js",
+        "scripts/verify-buyer-evidence-package.js"
+      ],
+      "lastCommit": "test(buyer-evidence): assert verifier signatureVerified contract",
+      "fileCount": 12,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "494f51b780e6be99e3df6f2ab4e0c61c6b392e83",
+      "branches": [
+        "fix/turnkey-schema-owner-reconcile-2026-11-28"
+      ],
+      "ahead": 81,
+      "behind": 349,
+      "files": [
+        ".github/workflows/self-hosted-postgres18-acceptance.yml",
+        "backend/.env.example",
+        "backend/branding.config.json",
+        "backend/docker-compose.postgres.yml",
+        "backend/docker/postgres-init/10-opscore-roles.sh",
+        "backend/docker/postgres-init/20-opscore-extensions.sh",
+        "backend/docker/postgres/Dockerfile",
+        "backend/package.json",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/scripts/backup-postgres-encrypted.js",
+        "backend/src/adapters/postgres.js",
+        "backend/src/bootstrap-policy.js",
+        "backend/src/branding-config.js",
+        "backend/src/server.js",
+        "backend/src/signed-tenant-context-policy.js",
+        "backend/test/apply-postgres-migrations-target.test.js",
+        "backend/test/backup_postgres_encrypted.test.js",
+        "backend/test/bootstrap-security-policy.test.js",
+        "backend/test/branding_config.test.js",
+        "backend/test/postgres-ssl-config.test.js",
+        "backend/test/postgres-ssl-policy.test.js",
+        "backend/test/signed-tenant-context-policy.test.js",
+        "docs/buyer-delivery/SECURITY_ROTATION_BLOCKERS_20261127.md",
+        "docs/buyer-delivery/TURNKEY_IMPLEMENTATION_STATUS_20261127.md",
+        "mobile/App.js",
+        "mobile/scripts/verify-mobile.js",
+        "mobile/src/api.js",
+        "mobile/src/server-config.js"
+      ],
+      "lastCommit": "fix(self-hosted): preserve security schema owner contract",
+      "fileCount": 28,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "e2cfbb7c34e4419259b749b00a089b2fca7b76be",
+      "branches": [
+        "fix/ui-accessibility-current-main-20261203"
+      ],
+      "ahead": 10,
+      "behind": 296,
+      "files": [
+        ".github/workflows/ui-accessibility-acceptance.yml",
+        "backend/scripts/ui-accessibility-audit.js",
+        "backend/test/release-artifact-attestation.test.js",
+        "backend/web/command-fabric-v3.css",
+        "backend/web/contact-center.html",
+        "backend/web/control-rooms.html",
+        "backend/web/fabric-core.js",
+        "backend/web/verify/database.html"
+      ],
+      "lastCommit": "test(release): align Cosign installer assertion with v4.1.4",
+      "fileCount": 8,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "2dfcb88ec9b3d8e09867e149deafaa288eb1703e",
+      "branches": [
+        "fix/ui-accessibility-main-2026-11-28"
+      ],
+      "ahead": 13,
+      "behind": 313,
+      "files": [
+        ".github/workflows/ui-accessibility-acceptance.yml",
+        "backend/scripts/ui-accessibility-audit.js",
+        "backend/web/command-fabric-v3.css",
+        "backend/web/contact-center.html",
+        "backend/web/control-rooms.html",
+        "backend/web/fabric-core.js",
+        "backend/web/verify/database.html"
+      ],
+      "lastCommit": "Merge branch 'main' into fix/ui-accessibility-main-2026-11-28",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "e385ace087e8b4be7efddfce9189cd3a4e0bd17b",
+      "branches": [
+        "fix/webhook-dlq-transactional-replay-20261128"
+      ],
+      "ahead": 29,
+      "behind": 335,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        "backend/docs/openapi.json",
+        "backend/scripts/webhook-dlq-alerts.js",
+        "backend/src/server.js",
+        "backend/src/webhook-dlq-replay.js",
+        "backend/test/webhook-dlq-alerts.test.js",
+        "backend/test/webhook-dlq-replay.test.js",
+        "backend/test/webhook-idempotent-delivery.test.js",
+        "docs/ops/WEBHOOK_DLQ_OPERATIONS.md"
+      ],
+      "lastCommit": "Merge DLQ admin base into transactional replay feature branch",
+      "fileCount": 9,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "9461bd7e793e029587b1d51057d01657188b8ff1",
+      "branches": [
+        "fix/webhook-idempotency-header-20261128"
+      ],
+      "ahead": 45,
+      "behind": 335,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        "backend/docker-compose.self-hosted.yml",
+        "backend/package.json",
+        "backend/scripts/postgres-webhook-worker.js",
+        "backend/sql/postgres/077_webhook_retry_dlq.sql",
+        "backend/src/db.js",
+        "backend/src/store.js",
+        "backend/src/webhook-idempotency.js",
+        "backend/test/postgres-webhook-worker.test.js",
+        "docs/self-hosted/POSTGRES_WEBHOOK_RETRY_DLQ.md"
+      ],
+      "lastCommit": "ci(webhooks): scope compose acceptance branch condition correctly",
+      "fileCount": 10,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0df4b39c6acdba2eae473eda2b71500a9374b642",
+      "branches": [
+        "fix/webhook-ssrf-pinning-redirect-closure-20261203"
+      ],
+      "ahead": 10,
+      "behind": 306,
+      "files": [
+        "backend/scripts/postgres-webhook-worker.js",
+        "backend/src/security.js",
+        "backend/test/security-ssrf-negative.test.js"
+      ],
+      "lastCommit": "test(security): cover IPv6 transition and special-use SSRF targets",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "5c75b6cbc77252187451579e88a31e55818070d0",
+      "branches": [
+        "fix/work-order-isolation-b2-restore-20261203"
+      ],
+      "ahead": 3,
+      "behind": 287,
+      "files": [
+        "backend/scripts/collect-production-session-isolation.js",
+        "backend/scripts/verify-encrypted-postgres-backup-restore.js",
+        "backend/src/server.js",
+        "backend/src/store.js",
+        "backend/test/async_idempotency.test.js",
+        "backend/test/production-session-isolation-collector.test.js"
+      ],
+      "lastCommit": "test: rewrite isolation collector contract for work-order policy",
+      "fileCount": 6,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "b52f82d29a2c8d057e24a32e75b4aad5fad9cb63",
+      "branches": [
+        "hardening/integrated-commercial-gates-20261116"
+      ],
+      "ahead": 76,
+      "behind": 785,
+      "files": [
+        ".github/workflows/apply-preview-migration-068.yml",
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/apply-production-migration-068.yml",
+        ".github/workflows/collect-production-isolation-evidence.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_AUDIT_2026-11-16.md",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/src/server.js",
+        "backend/src/signed-tenant-context-policy.js",
+        "backend/test/ci-release-hardening.test.js",
+        "backend/test/preview-migration-workflow-guard.test.js",
+        "backend/test/production-migration-068-readonly-workflow.test.js",
+        "backend/test/signed-tenant-context-policy.test.js",
+        "backend/test/vercel-deploy-hold-gate.test.js"
+      ],
+      "lastCommit": "Merge main into hardening/integrated-commercial-gates-20261116",
+      "fileCount": 14,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0de5f2534aa58088082a475ca0efd046cceefdc0",
+      "branches": [
+        "integration/contact-center-crm-migration-076-20261128"
+      ],
+      "ahead": 73,
+      "behind": 352,
+      "files": [
+        ".github/workflows/contact-center-crm-postgres-acceptance.yml",
+        "backend/docs/openapi.json",
+        "backend/scripts/postgres-contact-center-crm-acceptance.js",
+        "backend/sql/postgres/076_contact_center_crm_customer_link.sql",
+        "backend/src/ai-contact-center.js",
+        "backend/src/db.js",
+        "backend/src/schema-version.js",
+        "backend/src/server.js",
+        "backend/src/store.js",
+        "backend/test/ai_contact_center.test.js",
+        "backend/test/api_inventory_contract.test.js",
+        "backend/test/audit-chain-order.test.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/control-room-workspace-contract.test.js",
+        "backend/test/enterprise_2026_additions.test.js",
+        "backend/test/next_value_2026.test.js",
+        "backend/test/sector_neutral_contract.test.js",
+        "backend/web/contact-center-room.css",
+        "backend/web/contact-center-room.html",
+        "backend/web/contact-center-room.js",
+        "backend/web/contact-center.css",
+        "backend/web/contact-center.html",
+        "backend/web/contact-center.js",
+        "backend/web/control-room.css",
+        "backend/web/control-room.html",
+        "backend/web/control-room.js",
+        "backend/web/control-rooms.html",
+        "backend/web/rooms.js",
+        "docs/contact-center/CRM_AND_SUPERVISOR_API_CONTRACT.md"
+      ],
+      "lastCommit": "fix(db): remove conflicting CRM migration 073 filename",
+      "fileCount": 29,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "1a0d4b6d1efb0db9d442344f84dd0729720744df",
+      "branches": [
+        "integration/gis-crm-migration-sequence-20261128"
+      ],
+      "ahead": 192,
+      "behind": 352,
+      "files": [
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/contact-center-crm-postgres-acceptance.yml",
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/postgres-contact-center-crm-acceptance.js",
+        "backend/scripts/postgres-live-rls-gate.js",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/sql/postgres/076_contact_center_crm_customer_link.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/dispatcher-map-geojson.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-acceptance-cleanup-safety.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/preview-migration-workflow-guard.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map-geojson.mjs",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest"
+      ],
+      "lastCommit": "test(db): assert CRM migration reuses composite index",
+      "fileCount": 48,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "90879eeb6df38a3cba8eb44c50466c548e9a8fa1",
+      "branches": [
+        "integration/section2-evidence-port-20261206"
+      ],
+      "ahead": 1,
+      "behind": 83,
+      "files": [
+        "backend/sql/postgres/081_revoke_public_execute_on_functions.sql",
+        "backend/test/section2-item17-session-guc-scope.test.js",
+        "backend/test/section2-item19-pool-als-inventory-gate.test.js"
+      ],
+      "lastCommit": "feat(security): port section-2 evidence gates (081 revoke public execute + item17/item19 tests)",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "483334751f623301411aa6352590b76bfcbe0351",
+      "branches": [
+        "main"
+      ],
+      "ahead": 0,
+      "behind": 0,
+      "files": [],
+      "lastCommit": "",
+      "fileCount": 0,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "0419747da9e7ce92a3f472facc933a9628626f93",
+      "branches": [
+        "maintenance/mobile-sdk58-security-remediation-2026-11-11"
+      ],
+      "ahead": 19,
+      "behind": 1033,
+      "files": [
+        ".github/workflows/mobile-sdk58-resolution.yml",
+        "mobile/SDK58_SECURITY_REMEDIATION.md",
+        "mobile/app.json",
+        "mobile/mobile-dependency-audit.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/dependency-upgrade-gate.js"
+      ],
+      "lastCommit": "fix(mobile): refresh SDK 58 dependencies and audit evidence",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "524ae274fe36f4692b3bb74b11367963e1ed68e1",
+      "branches": [
+        "manus/fix-secure-release-tag-signature"
+      ],
+      "ahead": 1,
+      "behind": 422,
+      "files": [
+        ".github/workflows/opscore-secure-release.yml",
+        "backend/test/release-artifact-attestation.test.js",
+        "docs/security/PRIVATE_RELEASE_ARCHIVE_SIGNATURE.md"
+      ],
+      "lastCommit": "fix release signature identity for tags",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "97bcae33dd248e492d0d948b5a4e3cef6703af1e",
+      "branches": [
+        "opscore/stage7-stage8-20261202"
+      ],
+      "ahead": 32,
+      "behind": 309,
+      "files": [
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/opscore-customer-demo-neon-migrations.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "backend/docker/postgres-init/10-opscore-roles.sh",
+        "backend/scripts/apply-postgres-migrations.js",
+        "backend/scripts/audit-security-definer.js",
+        "backend/scripts/postgres-webhook-worker.js",
+        "backend/sql/postgres/071_signed_rls_context_all_access_modes.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/sql/postgres/078_security_definer_execute_and_search_path_closure.sql",
+        "backend/sql/postgres/079_forward_repair_security_definer_closure.sql",
+        "backend/src/adapters/postgres.js",
+        "backend/src/pg-database.js",
+        "backend/src/postgres-knowledge.js",
+        "backend/src/postgres-migration-plan.js",
+        "backend/src/release-proof.js",
+        "backend/src/security.js",
+        "backend/test/demo-neon-write-gates.test.js",
+        "backend/test/postgres-definer-proconfig-live.test.js",
+        "backend/test/postgres-live-security-regression-workflow.test.js",
+        "backend/test/postgres-migration-plan.test.js",
+        "backend/test/postgres-pg-database-tenant-exception-live.test.js",
+        "backend/test/postgres-tenant-pool-poison-isolation.test.js",
+        "backend/test/postgres-tenant-rls-live-isolation.test.js",
+        "backend/test/postgres_rls_context_contract.test.js",
+        "backend/test/release-proof.test.js",
+        "backend/test/security-definer-audit.test.js",
+        "backend/test/security-definer-proconfig-contract.test.js",
+        "backend/test/security-ssrf-negative.test.js",
+        "backend/test/self-hosted-migrator-role-contract.test.js",
+        "backend/test/stage2-force-rls-migration-contract.test.js",
+        "backend/test/stage2-secret-leak-guards.test.js",
+        "backend/test/stage2-signed-context-negatives.test.js",
+        "backend/test/stage2-tenant-isolation-inventory.test.js",
+        "docs/baseline/closure/STAGE2_PR613_ROLE_CONTRACT_EVIDENCE.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json"
+      ],
+      "lastCommit": "fix(android): produce standalone preview APK with embedded JS bundle (#615)",
+      "fileCount": 55,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "a7b972177ecceaf6336444997aa7452504f430c7",
+      "branches": [
+        "release/v0.11.62.18-commercial-source-package"
+      ],
+      "ahead": 41,
+      "behind": 692,
+      "files": [
+        ".github/workflows/opscore-secure-release.yml",
+        "backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.sha256",
+        "backend/docs/verification/PRODUCTION_RECOVERY_POINT.json.sha256",
+        "backend/docs/verification/PRODUCTION_SESSION_ISOLATION.json.sha256",
+        "backend/docs/verification/RECOVERY_GATE_RESULT.sha256",
+        "backend/docs/verification/RELEASE_TEST_RUN_RESULT.sha256",
+        "docs/commercial/CLIENT_TRUST_PACK.md",
+        "docs/commercial/CLIENT_TRUST_PACK_v0.11.62.18.md",
+        "docs/commercial/COMMERCIAL_CLOSEOUT_FINAL.md",
+        "docs/commercial/REMAINING_CLOSEOUT_CHECKLIST.md",
+        "docs/ops/REMAINING_CLOSEOUT_GATES.md",
+        "docs/security/OPSC_APP_SECURITY_DISPOSITION.md",
+        "scripts/finalize-draft-release.js",
+        "scripts/package-release.js",
+        "scripts/refresh-evidence-sidecars.js",
+        "scripts/release-artifact-gate.js",
+        "scripts/write-release-attestation.js"
+      ],
+      "lastCommit": "fix(release): avoid stale draft asset URLs in release description",
+      "fileCount": 17,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "485f7fa7cf569d41acdfe4307531c485226ac511",
+      "branches": [
+        "security/fix-cross-spawn-ghsa-20261201"
+      ],
+      "ahead": 5,
+      "behind": 311,
+      "files": [
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "ci: revalidate dependency and SBOM remediation",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "5b01a1d8855d3f3acb708ce00f95d797405d3f7c",
+      "branches": [
+        "security/section-2-closure-2026-12-05"
+      ],
+      "ahead": 118,
+      "behind": 237,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "backend/scripts/postgres-signed-rls-purpose-acceptance.js",
+        "backend/scripts/secret-canary-acceptance.js",
+        "backend/sql/postgres/081_revoke_public_execute_on_app_functions.sql",
+        "backend/src/adapters/postgres.js",
+        "backend/src/authorization-evidence.js",
+        "backend/src/egress-guard.js",
+        "backend/src/known-secret-redactor.js",
+        "backend/src/observability.js",
+        "backend/src/pg-database.js",
+        "backend/src/pg-sync-worker.js",
+        "backend/src/server.js",
+        "backend/test/admin-route-rbac-matrix.test.js",
+        "backend/test/audit-chain-order.test.js",
+        "backend/test/integrity-authorization.test.js",
+        "backend/test/pg-database-no-naked-pool.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/postgres-tenant-pool-poison-isolation.test.js",
+        "backend/test/section2-postgres-live-security.test.js",
+        "backend/test/security_scopes.test.js",
+        "backend/test/stage2-secret-leak-guards.test.js",
+        "backend/test/stage2-tenant-isolation-inventory.test.js",
+        "backend/test/tenant-isolation-matrix.test.js",
+        "backend/test/vercel-deploy-hold-gate.test.js",
+        "backend/test/vercel-deploy-oidc-scope.test.js",
+        "docs/baseline/closure/SECTION_2_3_COMBINED_REVALIDATION_2026-12-05.md",
+        "docs/baseline/closure/SECTION_2_REVALIDATION_2026-12-05.md",
+        "docs/baseline/closure/SECTION_2_STATUS_2026-12-05.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md",
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "docs/security/OIDC_APPROVED_WORKFLOW_SCOPES.md"
+      ],
+      "lastCommit": "docs(closure): join Sections 2 and 3 revalidation plan",
+      "fileCount": 34,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "a479ed2167e508ad7b1aba10ed2cee8eeb952ad2",
+      "branches": [
+        "security/section-2-evidence-20261206"
+      ],
+      "ahead": 1,
+      "behind": 103,
+      "files": [
+        "backend/sql/postgres/081_revoke_public_execute_on_functions.sql",
+        "backend/test/section2-item17-session-guc-scope.test.js",
+        "backend/test/section2-item19-pool-als-inventory-gate.test.js",
+        "backend/test/section2-item21-rls-catalog-live.test.js",
+        "backend/test/section2-item22-role-privileges-live.test.js",
+        "backend/test/section2-item26-function-execute-gate.test.js",
+        "backend/test/section2-item33-workflow-permissions-gate.test.js"
+      ],
+      "lastCommit": "test(section-2): live RLS/role/function-ACL evidence + revoke PUBLIC EXECUTE (items 17,19,21,22,26,33)",
+      "fileCount": 7,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "5f769eb2a0966fb9e9faf9fcff5def84d594b52f",
+      "branches": [
+        "security/strict-github-oidc-host-allowlist-2026-11-13"
+      ],
+      "ahead": 3,
+      "behind": 876,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        "backend/test/request-vercel-trusted-oidc.test.js",
+        "scripts/request-vercel-trusted-oidc.js"
+      ],
+      "lastCommit": "ci: run PostgreSQL acceptance for OIDC security changes",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "cffe8135fcc49877fbd8ab2a7e220bc91619dc65",
+      "branches": [
+        "security/team1-central-review-20261205"
+      ],
+      "ahead": 1,
+      "behind": 162,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/vercel-deploy.yml",
+        "backend/docker/Caddyfile",
+        "backend/scripts/postgres-signed-rls-purpose-acceptance.js",
+        "backend/scripts/postgres-upgrade-path-acceptance.js",
+        "backend/scripts/secret-canary-acceptance.js",
+        "backend/scripts/seed-demo-postgres.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/082_revoke_public_execute_on_app_functions.sql",
+        "backend/sql/postgres/083_transaction_only_signed_rls_context.sql",
+        "backend/src/adapters/postgres.js",
+        "backend/src/authorization-evidence.js",
+        "backend/src/csrf-protection.js",
+        "backend/src/egress-guard.js",
+        "backend/src/known-secret-redactor.js",
+        "backend/src/observability.js",
+        "backend/src/pg-database-sync.js",
+        "backend/src/pg-database.js",
+        "backend/src/pg-oneshot.js",
+        "backend/src/pg-sync-worker.js",
+        "backend/src/postgres-runtime.js",
+        "backend/src/security.js",
+        "backend/src/server.js",
+        "backend/src/signed-tenant-context.js",
+        "backend/src/store.js",
+        "backend/test/admin-route-rbac-matrix.test.js",
+        "backend/test/audit-chain-order.test.js",
+        "backend/test/combined_hardening_0_11_61.test.js",
+        "backend/test/commercial-acceptance-http.test.js",
+        "backend/test/csrf-protection.test.js",
+        "backend/test/fault_regressions_20261021.test.js",
+        "backend/test/frontend-http-smoke.test.js",
+        "backend/test/integrity-authorization.test.js",
+        "backend/test/operational_intelligence_fabric_http.test.js",
+        "backend/test/operational_loop_http.test.js",
+        "backend/test/pg-database-no-naked-pool.test.js",
+        "backend/test/pg-sync-worker-tenant-context-local.test.js",
+        "backend/test/portal-http.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/postgres-migration-plan.test.js"
+      ],
+      "lastCommit": "security(closure): rebase candidate onto latest main",
+      "fileCount": 60,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "ec6debae0307fdd8337f7426db2f37546c8132a9",
+      "branches": [
+        "security/team1-transaction-only"
+      ],
+      "ahead": 2,
+      "behind": 103,
+      "files": [
+        "backend/sql/postgres/083_transaction_only_signed_rls_context.sql",
+        "backend/src/adapters/postgres.js",
+        "backend/src/pg-database-sync.js",
+        "backend/src/pg-sync-worker.js",
+        "backend/src/postgres-runtime.js",
+        "backend/src/signed-tenant-context.js",
+        "backend/test/migration-083-transaction-only-contract.test.js",
+        "backend/test/pg-sync-worker-tenant-context-local.test.js",
+        "backend/test/postgres_rls_context_contract.test.js",
+        "backend/test/postgres_rls_static_hardening.test.js",
+        "backend/test/signed-rls-session-context.test.js",
+        "backend/test/signed-tenant-context-transaction-only.test.js"
+      ],
+      "lastCommit": "test(postgres): update adapter contract for transaction identity",
+      "fileCount": 12,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "d7b855cd64f82e3257321ecfc4cd6263df6526a1",
+      "branches": [
+        "test/dispatcher-map-postgres-browser-e2e-20261127"
+      ],
+      "ahead": 187,
+      "behind": 352,
+      "files": [
+        ".github/workflows/apply-preview-migrations.yml",
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/postgres-live-rls-gate.js",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/dispatcher-map-geojson.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-acceptance-cleanup-safety.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/preview-migration-workflow-guard.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map-geojson.mjs",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js"
+      ],
+      "lastCommit": "ci: correct generated Gradle settings parser expression",
+      "fileCount": 45,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "690ba4aa686e8b9df307a5aedf9ea519351f5561",
+      "branches": [
+        "test/signed-tenant-context-67-operational-http-gate-20261116"
+      ],
+      "ahead": 1,
+      "behind": 742,
+      "files": [
+        "backend/scripts/signed-tenant-context-postgres-gate.js"
+      ],
+      "lastCommit": "test(security): enable operational signed routes in real postgres gate",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "5bd74937f2bc61fc8080960d1a05053fc732d17c",
+      "branches": [
+        "test/twin-browser-rtl-responsive-20261127"
+      ],
+      "ahead": 68,
+      "behind": 352,
+      "files": [
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js",
+        "backend/web/sw.js",
+        "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md",
+        "docs/architecture/ENTERPRISE_SYSTEMS_BLUEPRINT_V2_2026-11-27.md",
+        "docs/self-hosted/IMPLEMENTATION_STATUS_20261127.md",
+        "docs/self-hosted/OPEN_SOURCE_ZERO_LICENSE_PLAN.md"
+      ],
+      "lastCommit": "test(twin): assert expected unauthenticated static API boundary",
+      "fileCount": 36,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "df6fed1070001fcaa43c165b8ee509464589758b",
+      "branches": [
+        "verify/live-postgres-acceptance-ci-2026-11-27"
+      ],
+      "ahead": 28,
+      "behind": 313,
+      "files": [
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/opscore-ci.yml",
+        "backend/scripts/ci-seed-tenant-context-key.js",
+        "backend/scripts/release-test-runner.js",
+        "backend/scripts/validate-postgres-acceptance-target.js",
+        "backend/scripts/verify-ci-acceptance-spatial-schema.js",
+        "backend/src/server.js",
+        "backend/test/ci-seed-tenant-context-key.test.js",
+        "backend/test/postgres-acceptance-cleanup-safety.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/release_test_runner_reporting.test.js",
+        "backend/test/tenant-isolation-matrix.test.js",
+        "backend/test/validate-postgres-acceptance-target.test.js",
+        "scripts/ci_neon_postgres_acceptance.py"
+      ],
+      "lastCommit": "test(ci): verify PostgreSQL acceptance timeout is scoped to live target",
+      "fileCount": 14,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "b6634ae25b0750f5993335ba867467350f0ba44b",
+      "branches": [
+        "work/dispatcher-map-postgis-20261127"
+      ],
+      "ahead": 105,
+      "behind": 352,
+      "files": [
+        ".github/workflows/digital-twin-browser-acceptance.yml",
+        ".github/workflows/digital-twin-postgres-live.yml",
+        ".github/workflows/mobile-android-preview-apk.yml",
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/pwa-map-browser-acceptance.yml",
+        "backend/scripts/postgres-live-rls-gate.js",
+        "backend/scripts/pwa-map-browser-audit.js",
+        "backend/scripts/signed-tenant-context-postgres-gate.js",
+        "backend/scripts/twin-browser-acceptance.js",
+        "backend/scripts/twin-concurrency-postgis-gate.js",
+        "backend/sql/postgres/073_digital_twin_snapshot_rls.sql",
+        "backend/sql/postgres/074_tenant_scoped_postgis_spatial_features.sql",
+        "backend/sql/postgres/075_signed_rls_spatial_viewport_query.sql",
+        "backend/src/geofencing.js",
+        "backend/src/platform-intelligence-layer.js",
+        "backend/src/server.js",
+        "backend/test/contact-center-workbench.test.js",
+        "backend/test/digital-twin-room-contract.test.js",
+        "backend/test/dispatcher-map-geojson.test.js",
+        "backend/test/geomap.test.js",
+        "backend/test/postgres-commercial-acceptance-http.test.js",
+        "backend/test/service-worker-cache-policy.test.js",
+        "backend/web/control-plane.html",
+        "backend/web/control-rooms.html",
+        "backend/web/digital-twin-room.css",
+        "backend/web/digital-twin-room.html",
+        "backend/web/digital-twin-room.js",
+        "backend/web/dispatcher-map-geojson.mjs",
+        "backend/web/dispatcher-map.css",
+        "backend/web/dispatcher-map.html",
+        "backend/web/dispatcher-map.js",
+        "backend/web/icons/opscore-mark.svg",
+        "backend/web/index.html",
+        "backend/web/manifest.webmanifest",
+        "backend/web/offline.html",
+        "backend/web/pwa-register.js",
+        "backend/web/rooms.js",
+        "backend/web/sw.js",
+        "docs/architecture/DIGITAL_TWIN_AND_GIS_EXPANSION_2026-11-27.md",
+        "docs/architecture/ENTERPRISE_SYSTEMS_BLUEPRINT_V2_2026-11-27.md"
+      ],
+      "lastCommit": "test(gis): reject nonnumeric and 3D viewport coordinates",
+      "fileCount": 42,
+      "openPr": [],
+      "classification": "CODE_OR_MIXED"
+    },
+    {
+      "sha": "749f2d16db1f8152939bbf8e08da89fc73c0183e",
+      "branches": [
+        "dependabot/github_actions/actions/checkout-7"
+      ],
+      "ahead": 1,
+      "behind": 299,
+      "files": [
+        ".github/workflows/self-hosted-installer-check.yml",
+        ".github/workflows/self-hosted-local-acceptance.yml"
+      ],
+      "lastCommit": "chore(deps): bump actions/checkout from 4 to 7",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "DEPENDABOT_UPGRADE"
+    },
+    {
+      "sha": "ccbfeb418476588d3fc22033b5eb0dd1f9c48f79",
+      "branches": [
+        "dependabot/github_actions/actions/setup-java-6.3.0"
+      ],
+      "ahead": 6,
+      "behind": 8,
+      "files": [
+        ".github/workflows/mobile-android-commercial-release.yml"
+      ],
+      "lastCommit": "merge(main): sync after #791 setup-node",
+      "fileCount": 1,
+      "openPr": [
+        786
+      ],
+      "classification": "DEPENDABOT_UPGRADE"
+    },
+    {
+      "sha": "cdc3f1182171892cf7505c989780faaa06409d0f",
+      "branches": [
+        "dependabot/github_actions/github/codeql-action/init-4.39.5"
+      ],
+      "ahead": 1,
+      "behind": 21,
+      "files": [
+        ".github/workflows/codeql.yml"
+      ],
+      "lastCommit": "chore(deps): bump github/codeql-action/init from 3.39.5 to 4.39.5",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "DEPENDABOT_UPGRADE"
+    },
+    {
+      "sha": "1106637c89265089eb7739dd0e3515fc91209562",
+      "branches": [
+        "dependabot/github_actions/sigstore/cosign-installer-4.1.4"
+      ],
+      "ahead": 1,
+      "behind": 299,
+      "files": [
+        ".github/workflows/opscore-final-deployment-binding.yml",
+        ".github/workflows/opscore-secure-release.yml"
+      ],
+      "lastCommit": "chore(deps): bump sigstore/cosign-installer from 4.1.3 to 4.1.4",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "DEPENDABOT_UPGRADE"
+    },
+    {
+      "sha": "967b2d6e3a12499745de58ff51dd8dc0e649fccd",
+      "branches": [
+        "dependabot/npm_and_yarn/mobile/expo-location-58.0.23"
+      ],
+      "ahead": 1,
+      "behind": 299,
+      "files": [
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "chore(deps): bump expo-location from 58.0.22 to 58.0.23 in /mobile",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "DEPENDABOT_UPGRADE"
+    },
+    {
+      "sha": "966547385c8a2089d33746f6c61692b5bad4ce91",
+      "branches": [
+        "dependabot/npm_and_yarn/mobile/expo-network-58.0.6"
+      ],
+      "ahead": 1,
+      "behind": 299,
+      "files": [
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "chore(deps): bump expo-network from 58.0.5 to 58.0.6 in /mobile",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "DEPENDABOT_UPGRADE"
+    },
+    {
+      "sha": "862531332393f39d5ea3b569bd27bb8b1d9121b7",
+      "branches": [
+        "dependabot/npm_and_yarn/mobile/react-dom-19.3.1"
+      ],
+      "ahead": 1,
+      "behind": 23,
+      "files": [
+        "mobile/package-lock.json",
+        "mobile/package.json"
+      ],
+      "lastCommit": "chore(deps): bump react-dom from 19.3.0 to 19.3.1 in /mobile",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "DEPENDABOT_UPGRADE"
+    },
+    {
+      "sha": "645f2d5ab1ef04d85654de2268d9c819aeb291b9",
+      "branches": [
+        "closeout/reconcile-production-run-45116314003-20261123"
+      ],
+      "ahead": 3,
+      "behind": 467,
+      "files": [
+        "docs/commercial/COMMERCIAL_CLOSEOUT_STATUS_2026-11-22.md",
+        "docs/commercial/COMMERCIAL_CLOSEOUT_STATUS_2026-11-23.md",
+        "docs/ops/REMAINING_CLOSEOUT_GATES.md"
+      ],
+      "lastCommit": "docs(closeout): mark previous handoff status superseded",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "DOCS_ONLY"
+    },
+    {
+      "sha": "44be1cb3091eb0e0dc06a58ee8a27520f2cf24e8",
+      "branches": [
+        "docs/full-site-closeout-live-evidence-2026-11-23"
+      ],
+      "ahead": 32,
+      "behind": 465,
+      "files": [
+        "docs/BUYER_RESIDUALS.md",
+        "docs/commercial/BUYER_EVIDENCE_INDEX.md",
+        "docs/commercial/SELLER_CODE_ONLY_CLOSEOUT_2026-11-23.md",
+        "docs/ops/REMAINING_CLOSEOUT_GATES.md"
+      ],
+      "lastCommit": "docs(proof): document explicit certification scopes in pending PR",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "DOCS_ONLY"
+    },
+    {
+      "sha": "d2e04e97d94cd353412f73c24bffb23b60e99edd",
+      "branches": [
+        "docs/team2-neon-preview-evidence-refresh-20261206-v2"
+      ],
+      "ahead": 6,
+      "behind": 104,
+      "files": [
+        "docs/ops/TEAM2_BACKUP_SELFHOSTED_LIVE_RECONCILIATION_2026-12-06.md"
+      ],
+      "lastCommit": "docs(ops): reconcile stale central ledger against live evidence",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "DOCS_ONLY"
+    },
+    {
+      "sha": "1425cedb2c92bad1debdd287d17329442b6805e7",
+      "branches": [
+        "docs/ws00-finalized-refresh-20261201"
+      ],
+      "ahead": 7,
+      "behind": 311,
+      "files": [
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242_2026-12-01.json",
+        "docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md",
+        "docs/baseline/ws00/WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md"
+      ],
+      "lastCommit": "docs(ws00): add latest 39-PR and combined CI snapshot",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "DOCS_ONLY"
+    },
+    {
+      "sha": "70ceb7468c7793f346e64380d6ea36c9ef360093",
+      "branches": [
+        "docs/ws00-refresh-current-main-20261201"
+      ],
+      "ahead": 153,
+      "behind": 311,
+      "files": [
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242_2026-12-01.json",
+        "docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md",
+        "docs/baseline/ws00/WS00_BRANCH_REF_INVENTORY_2026-12-01.csv",
+        "docs/baseline/ws00/WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md",
+        "docs/baseline/ws00/WS00_CI_DELTA_2026-12-01.md",
+        "docs/baseline/ws00/WS00_COMBINED_SECURITY_CANDIDATE_PR601_2026-12-01.md",
+        "docs/baseline/ws00/WS00_LATEST_CI_POLL_2026-12-01.md",
+        "docs/baseline/ws00/WS00_LATEST_EVIDENCE_2026-12-01.md",
+        "docs/baseline/ws00/WS00_OPEN_PR_ANCESTRY_2026-12-01.csv",
+        "docs/baseline/ws00/WS00_PR_FAMILY_REVIEW_2026-12-01.md",
+        "docs/baseline/ws00/WS00_SECTION1_CLOSEOUT_2026-12-01.md"
+      ],
+      "lastCommit": "docs(ws00): reconcile ledger with independent artifact provenance audit",
+      "fileCount": 11,
+      "openPr": [],
+      "classification": "DOCS_ONLY"
+    },
+    {
+      "sha": "6bd84758655b75821c9a03ecee1574b3b4c98a9d",
+      "branches": [
+        "docs/ws00-section1-closeout-20261201"
+      ],
+      "ahead": 29,
+      "behind": 311,
+      "files": [
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242_2026-12-01.json",
+        "docs/baseline/ws00/BASELINE_REFRESH_2026-12-01.md",
+        "docs/baseline/ws00/WS00_BRANCH_REF_INVENTORY_2026-12-01.csv",
+        "docs/baseline/ws00/WS00_BRANCH_TAG_RELEASE_INVENTORY_2026-12-01.md",
+        "docs/baseline/ws00/WS00_CI_DELTA_2026-12-01.md",
+        "docs/baseline/ws00/WS00_COMBINED_SECURITY_CANDIDATE_PR601_2026-12-01.md",
+        "docs/baseline/ws00/WS00_LATEST_CI_POLL_2026-12-01.md",
+        "docs/baseline/ws00/WS00_LATEST_EVIDENCE_2026-12-01.md",
+        "docs/baseline/ws00/WS00_SECTION1_CLOSEOUT_2026-12-01.md"
+      ],
+      "lastCommit": "docs(ws00): add current PR 601 combined security candidate evidence",
+      "fileCount": 9,
+      "openPr": [],
+      "classification": "DOCS_ONLY"
+    },
+    {
+      "sha": "de546669842a84cdccd4ba27789895b64acc6c39",
+      "branches": [
+        "fix/mobile-cross-spawn-7-1-0-20261201",
+        "fix/mobile-cross-spawn-7-1-0-verify-20261201"
+      ],
+      "ahead": 6,
+      "behind": 311,
+      "files": [
+        "docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+        "docs/sbom/opscore-v0.11.62.cyclonedx.json",
+        "mobile/package-lock.json",
+        "mobile/package.json",
+        "mobile/scripts/verify-mobile.js"
+      ],
+      "lastCommit": "test(mobile): guard patched cross-spawn lock and install",
+      "fileCount": 5,
+      "openPr": [],
+      "classification": "DUPLICATE_HEAD"
+    },
+    {
+      "sha": "3076045a029d05fe4832408900a2cd7c162d84f3",
+      "branches": [
+        "fix/neon-pitr-sequential-branch-capacity",
+        "fix/neon-recovery-one-slot-rebased-20261129"
+      ],
+      "ahead": 2,
+      "behind": 318,
+      "files": [
+        "backend/scripts/collect-production-recovery-point.js",
+        "backend/test/production-recovery-point-collector.test.js"
+      ],
+      "lastCommit": "test(recovery): enforce one-slot sequential branch cleanup",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "DUPLICATE_HEAD"
+    },
+    {
+      "sha": "a3535c10e0c22cb6edef723959f32c29392b1091",
+      "branches": [
+        "integrate/commercial-closeout-2026-11-11",
+        "integrate/commercial-closeout-final-2026-11-11"
+      ],
+      "ahead": 63,
+      "behind": 994,
+      "files": [
+        ".github/workflows/opscore-ci.yml",
+        ".github/workflows/opscore-secure-release.yml",
+        ".github/workflows/vercel-deploy.yml",
+        ".gitlab-ci.yml",
+        "BUYER_DELIVERY.md",
+        "BUYER_FIRST.md",
+        "CLIENT_INSPECTION_PACKAGE_STATUS.md",
+        "CLOSEOUT_EXECUTION_RUNBOOK.md",
+        "COMMERCIAL_CLOSURE_STATUS.md",
+        "COMMERCIAL_RELEASE_STATUS.md",
+        "backend/BUYER_QUICKSTART.md",
+        "backend/README.md",
+        "backend/scripts/bootstrap.js",
+        "backend/src/bootstrap-policy.js",
+        "backend/src/config.js",
+        "backend/src/database-security-proof.js",
+        "backend/src/firewall.js",
+        "backend/src/release-proof.js",
+        "backend/src/server.js",
+        "backend/test/bootstrap-security-policy.test.js",
+        "backend/test/config-database-url-priority.test.js",
+        "backend/test/database-security-proof.test.js",
+        "backend/test/high_value_security_1146.test.js",
+        "backend/test/production-deployment-smoke.test.js",
+        "backend/test/production-environment-preflight.test.js",
+        "backend/test/production-safety-gate.test.js",
+        "backend/test/release-documentation-consistency.test.js",
+        "backend/test/release-proof.test.js",
+        "backend/test/sbom-1-7-contract.test.js",
+        "backend/test/vercel-deploy-hold-gate.test.js",
+        "docs/00-START-HERE/BUYER_QUICKSTART.md",
+        "docs/COMMERCIAL_HANDOFF.md",
+        "docs/commercial/BUYER_FINAL_VERIFICATION.md",
+        "docs/commercial/BUYER_INSTALLATION_GUIDE.md",
+        "docs/commercial/DEPLOYMENT_HANDOFF_CHECKLIST.md",
+        "docs/release/RELEASE_SCOPE.md",
+        "scripts/generate-sbom.js",
+        "scripts/production-deployment-smoke.js",
+        "scripts/verify-production-environment.js",
+        "scripts/verify-sbom.js"
+      ],
+      "lastCommit": "docs: disclose current PR24 SBOM verifier status accurately",
+      "fileCount": 40,
+      "openPr": [],
+      "classification": "DUPLICATE_HEAD"
+    },
+    {
+      "sha": "8fea7cbc794776151f04d378c16f882a27dcdec7",
+      "branches": [
+        "audit/opscore-22-baseline-reconciliation-20261206"
+      ],
+      "ahead": 19,
+      "behind": 78,
+      "files": [
+        "docs/baseline/closure/FEATURE_RECONCILIATION_MATRIX.json",
+        "docs/baseline/closure/OPSCORE_22_BASELINE_AUDIT_20261206.md",
+        "docs/baseline/closure/OPSCORE_22_BRANCH_INVENTORY_20261206.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json"
+      ],
+      "lastCommit": "docs(audit): refresh remaining closure gates and matrix pointer",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "9117b394dcfb7042ab33545b6c22457d4fb7cc33",
+      "branches": [
+        "audit/revalidate-242-current-main-20261204"
+      ],
+      "ahead": 1,
+      "behind": 245,
+      "files": [
+        "docs/baseline/closure/REVALIDATION_242_2026-12-04.md"
+      ],
+      "lastCommit": "docs(closure): record live 242-item revalidation checkpoint",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "429ff02f70298a51293169e19d3d07eebb7ca6da",
+      "branches": [
+        "audit/section-6-gis-revalidation-2026-12-05"
+      ],
+      "ahead": 1,
+      "behind": 215,
+      "files": [
+        "docs/baseline/closure/SECTION_6_GIS_REVALIDATION_2026-12-05.md"
+      ],
+      "lastCommit": "docs(gis): revalidate Section 6 against current main",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "5950a01035015f19b3acd395daec204cdeb7fe16",
+      "branches": [
+        "audit/unified-242-revalidation-fb8c8e0-2026-12-05"
+      ],
+      "ahead": 6,
+      "behind": 217,
+      "files": [
+        "docs/baseline/closure/UNIFIED_242_REVALIDATION_2026-12-05_FB8C8E0.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closure): sync Markdown ledger with latest acceptance result",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "ce548e6fd864dc1103136794ac5625d8b39a2857",
+      "branches": [
+        "chore/ledger-rebind-1591ea88"
+      ],
+      "ahead": 1,
+      "behind": 302,
+      "files": [
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json"
+      ],
+      "lastCommit": "docs(closure): rebind UNIFIED_CLOSURE_LEDGER_242 to main 1591ea88 after #617-#621",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "ef073b27a68f30ee0aaa5819abd532eaad2fb889",
+      "branches": [
+        "docs/ledger-close-item-52-backup-empty-boundary-20261130"
+      ],
+      "ahead": 2,
+      "behind": 311,
+      "files": [
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closeout): sync human-readable 242-item ledger",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "0f6f38330728cb3a0e6b4583a68dd6cf1e89cbe8",
+      "branches": [
+        "docs/reconcile-242-closure-20261202"
+      ],
+      "ahead": 5,
+      "behind": 311,
+      "files": [
+        "docs/baseline/closure/UNIFIED_CLOSURE_RECONCILIATION_2026-12-02.md"
+      ],
+      "lastCommit": "docs(closeout): refresh exact-head evidence for B2 and release proof",
+      "fileCount": 1,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "5802ef8da03d697453dbb322f4afc93832d5a88f",
+      "branches": [
+        "docs/reconcile-sections-4-5-ledger-2026-12-05"
+      ],
+      "ahead": 4,
+      "behind": 177,
+      "files": [
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closure): regenerate evidence rows for Sections 4-5",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "05aa8b5f0d73608c0a0b681340ee45e59ed2263c",
+      "branches": [
+        "docs/section1-ledger-refresh-20261204"
+      ],
+      "ahead": 3,
+      "behind": 244,
+      "files": [
+        "docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closure): add section one revalidation evidence",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "1f86317c3691a7e6d3aaf1bbd4a776075fb2ba67",
+      "branches": [
+        "docs/section1-ledger-refresh-main-560d-20261204"
+      ],
+      "ahead": 15,
+      "behind": 242,
+      "files": [
+        "docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closure): add tested runtime version evidence",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "ebdd600d554fa60dfee51ce65861c27226e754d0",
+      "branches": [
+        "docs/section1-ledger-refresh-main-ad258-20261204"
+      ],
+      "ahead": 16,
+      "behind": 243,
+      "files": [
+        "docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closure): align closure summary with verified item statuses",
+      "fileCount": 3,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "71a6e79d15ac0904f0d3c3b184005c4cb9235063",
+      "branches": [
+        "docs/unified-242-rebind-0257d685-20261205"
+      ],
+      "ahead": 22,
+      "behind": 175,
+      "files": [
+        "docs/baseline/closure/COMMERCIAL_CLOSURE_BOARD.md",
+        "docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md",
+        "docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closure): record 222 branch inventory and targeted branch diffs",
+      "fileCount": 5,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "27e10d887ea20d074cc8f3ddb2b936c34940fcad",
+      "branches": [
+        "docs/unified-242-rebind-bc57deb-20261205"
+      ],
+      "ahead": 11,
+      "behind": 176,
+      "files": [
+        "docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md",
+        "docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-05.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+      ],
+      "lastCommit": "docs(closure): regenerate complete 242-item Markdown ledger",
+      "fileCount": 4,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    },
+    {
+      "sha": "aa76c399c7452b13f04e2dd7c0a73ca63201baff",
+      "branches": [
+        "rebind/ledger-1e39edc0-20261206"
+      ],
+      "ahead": 2,
+      "behind": 83,
+      "files": [
+        "docs/baseline/closure/REMAINING_242_REBOUND_STATEMENT.md",
+        "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242_REBOUND.json"
+      ],
+      "lastCommit": "docs(closure): remaining 242 statement after rebind and branch cleanup",
+      "fileCount": 2,
+      "openPr": [],
+      "classification": "LEDGER_ARTIFACT_ONLY"
+    }
+  ]
+}
