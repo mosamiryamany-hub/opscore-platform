@@ -1047,16 +1047,14 @@ function requireScope(c, scope) {
   const allowed = isApiKey
     ? (c.scopes || []).includes('*') || (c.scopes || []).includes(scope)
     : scope === 'admin' ? rbacCan(c.role, 'admin') : true;
-  if (isApiKey || scope === 'admin') {
+  if (isApiKey || (scope === 'admin' && !allowed)) {
     try {
       store.recordAuthorizationDecision(c, {
         action: `api_scope:${scope}`,
         resourceType: 'api',
         resourceId: scope,
-        decision: allowed ? 'allow' : 'deny',
-        reasonCode: isApiKey
-          ? (allowed ? 'API_KEY_SCOPE_GRANTED' : 'API_KEY_SCOPE_FORBIDDEN')
-          : (allowed ? 'SESSION_ROLE_GRANTED' : 'SESSION_ROLE_FORBIDDEN')
+        decision: 'deny',
+        reasonCode: isApiKey ? 'API_KEY_SCOPE_FORBIDDEN' : 'SESSION_ROLE_FORBIDDEN'
       });
     } catch (auditError) {
       warn('authorization_decision_persistence_blocked', { userId: c.userId, organizationId: c.organizationId, scope, error: auditError });
