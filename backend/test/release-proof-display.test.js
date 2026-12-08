@@ -10,6 +10,24 @@ const webRoot = path.resolve(__dirname, '..', 'web', 'verify');
 const html = fs.readFileSync(path.join(webRoot, 'release.html'), 'utf8');
 const script = fs.readFileSync(path.join(webRoot, 'release-proof.js'), 'utf8');
 
+const localeManifest = JSON.parse(fs.readFileSync(
+  path.resolve(__dirname, '..', 'web', 'i18n', 'locales', 'manifest.json'), 'utf8'
+));
+const localeRegister = JSON.parse(fs.readFileSync(
+  path.resolve(__dirname, '..', 'docs', 'contact-center', 'I18N_COMPLETION_REGISTER.json'), 'utf8'
+));
+
+test('release proof locale claims stay aligned with the canonical runtime manifest', () => {
+  const machineDrafts = localeManifest.locales.filter(item => item.status === 'machine_draft').length;
+  assert.equal(localeManifest.localeCount, 101);
+  assert.equal(machineDrafts, 100);
+  assert.equal(localeRegister.summary.englishFallbackLocales, 0);
+  assert.equal(localeRegister.withdrawnLocales.length, 9);
+  assert.match(html, /101 SELECTABLE LOCALES/);
+  assert.match(html, /0 \/ 100 REVIEWED/);
+  assert.doesNotMatch(html, /114 INTERFACE \/ 105 CONVERSATION|13 explicit English-fallback locales|0 \/ 114 REVIEWED/);
+});
+
 test('release proof page publishes successful CI evidence separately from Production certification', () => {
   assert.match(html, /Engineering evidence — scoped to this deployment/);
   assert.match(html, /id="ciScopeDetails"/);
