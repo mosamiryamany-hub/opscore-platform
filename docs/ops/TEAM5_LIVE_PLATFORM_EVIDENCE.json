@@ -170,5 +170,7 @@
   },
   "externalBlocked": [
     "neon_project_list_requires_org_id"
-  ]
+  ],
+  "snapshotStatus": "HISTORICAL_STALE_REQUIRES_MAIN_CI_REFRESH",
+  "refreshPolicy": "The authoritative current snapshot is generated on the exact main commit by the team5-live-platform-evidence workflow and retained inside the signed buyer evidence artifact. This committed snapshot is historical and must not be treated as current live evidence."
 }

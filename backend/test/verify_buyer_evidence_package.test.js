@@ -20,7 +20,7 @@ test('item241: independent verifier PASSes a freshly built package and fails on 
   const ok = spawnSync(process.execPath, [path.join(ROOT, 'scripts/verify-buyer-evidence-package.js'), out], {
     encoding: 'utf8',
     cwd: ROOT,
-    env: { ...process.env, BUYER_EVIDENCE_HMAC_KEY: key }
+    env: { ...process.env, BUYER_EVIDENCE_HMAC_KEY: key, BUYER_EVIDENCE_HMAC_KEY_ID: 'test' }
   });
   assert.equal(ok.status, 0, ok.stderr + ok.stdout);
   const result = JSON.parse(ok.stdout);
@@ -34,7 +34,7 @@ test('item241: independent verifier PASSes a freshly built package and fails on 
   const bad = spawnSync(process.execPath, [path.join(ROOT, 'scripts/verify-buyer-evidence-package.js'), out], {
     encoding: 'utf8',
     cwd: ROOT,
-    env: { ...process.env, BUYER_EVIDENCE_HMAC_KEY: key }
+    env: { ...process.env, BUYER_EVIDENCE_HMAC_KEY: key, BUYER_EVIDENCE_HMAC_KEY_ID: 'test' }
   });
   assert.notEqual(bad.status, 0);
   assert.equal(JSON.parse(bad.stdout).status, 'FAIL');
