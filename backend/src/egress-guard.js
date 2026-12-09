@@ -1,5 +1,7 @@
 'use strict';
 
+const { redactKnownSecretValues } = require('./known-secret-redactor');
+
 const SENSITIVE_KEY = /(authorization|cookie|set-cookie|token|secret|password|api[_-]?key|private[_-]?key|client[_-]?secret|credential|signature|webhook[_-]?secret)/i;
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 // Dots are excluded so IPv4 addresses are not mistaken for phone numbers; 10+ digits required.
@@ -30,6 +32,7 @@ function redactString(value) {
   for (const secret of secretValuePatterns()) {
     if (secret && text.includes(secret)) text = text.split(secret).join('[redacted-secret]');
   }
+  text = redactKnownSecretValues(text);
   return text
     .replace(BEARER, 'Bearer [redacted-token]')
     .replace(LONG_SECRET, '[redacted-secret]')
