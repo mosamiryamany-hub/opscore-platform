@@ -224,9 +224,12 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
 
   const base = `http://127.0.0.1:${port}`;
   const requestBase = async (pathname, options = {}, cookie = null) => {
+    const method = String(options.method || 'GET').trim().toUpperCase();
     const headers = {
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(cookie ? { cookie } : {}),
+      // Browser-session cookie writes require same-origin Origin (csrf-protection.js).
+      ...((cookie && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) ? { origin: base } : {}),
       ...(options.headers || {})
     };
     const response = await fetch(base + pathname, { ...options, headers, signal: AbortSignal.timeout(20000) });

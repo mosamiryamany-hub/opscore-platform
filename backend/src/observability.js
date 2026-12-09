@@ -9,8 +9,32 @@ const redactPhone = (m) => (m.replace(/\D/g, '').length >= 10 ? '[REDACTED_PHONE
 const JWT_RE = /eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g;
 const BEARER_RE = /Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi;
 
+function secretValuePatterns() {
+  // Runtime secrets that must never appear in logs/errors when present in process.env.
+  // Values are treated as opaque substrings (hex/base64); never logged themselves.
+  const keys = [
+    'OPSC_TENANT_CONTEXT_HMAC_KEY',
+    'OPSC_BACKUP_ENCRYPTION_KEY',
+    'OPSC_TOKEN_FP_KEY',
+    'DATABASE_URL',
+    'OPSC_DATABASE_URL'
+  ];
+  const out = [];
+  for (const key of keys) {
+    const value = String(process.env[key] || '').trim();
+    if (value.length >= 16) out.push(value);
+  }
+  return out;
+}
+
 function redactString(s) {
-  return String(s)
+  let text = String(s);
+  for (const secret of secretValuePatterns()) {
+    if (!secret) continue;
+    // Split-safe replace for long random secrets without RegExp metachar risk.
+    if (text.includes(secret)) text = text.split(secret).join('[REDACTED_SECRET]');
+  }
+  return text
     .replace(JWT_RE, '[REDACTED_JWT]')
     .replace(BEARER_RE, 'Bearer [REDACTED]')
     .replace(EMAIL_RE, '[REDACTED_EMAIL]')

@@ -8,8 +8,29 @@ const redactPhone = (m) => (m.replace(/\D/g, '').length >= 10 ? '[redacted-phone
 const BEARER = /\bBearer\s+[A-Za-z0-9._~+\-/]+=*/gi;
 const LONG_SECRET = /\b(?:sk|rk|pk)_[A-Za-z0-9_-]{16,}\b/g;
 
+function secretValuePatterns() {
+  // Opaque runtime secrets that must not appear in sanitized logs/errors.
+  const keys = [
+    'OPSC_TENANT_CONTEXT_HMAC_KEY',
+    'OPSC_BACKUP_ENCRYPTION_KEY',
+    'OPSC_TOKEN_FP_KEY',
+    'DATABASE_URL',
+    'OPSC_DATABASE_URL'
+  ];
+  const out = [];
+  for (const key of keys) {
+    const value = String(process.env[key] || '').trim();
+    if (value.length >= 16) out.push(value);
+  }
+  return out;
+}
+
 function redactString(value) {
-  return String(value)
+  let text = String(value);
+  for (const secret of secretValuePatterns()) {
+    if (secret && text.includes(secret)) text = text.split(secret).join('[redacted-secret]');
+  }
+  return text
     .replace(BEARER, 'Bearer [redacted-token]')
     .replace(LONG_SECRET, '[redacted-secret]')
     .replace(EMAIL, '[redacted-email]')

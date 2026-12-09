@@ -245,7 +245,7 @@ test('HTTP: tenant mismatch, viewer write block, read_only org, availability and
     };
     const ownerCookie = await login('owner@h.test', PASS);
     const viewerCookie = await login('viewer@h.test', 'Viewer-strong-pass-2026');
-    const json = (cookie, key, extra = {}, body) => ({ method: body ? 'POST' : 'GET', headers: { cookie, 'content-type': 'application/json', ...(key ? { 'Idempotency-Key': key } : {}), ...extra }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const json = (cookie, key, extra = {}, body) => ({ method: body ? 'POST' : 'GET', headers: { origin: h.base, cookie, 'content-type': 'application/json', ...(key ? { 'Idempotency-Key': key } : {}), ...extra }, ...(body ? { body: JSON.stringify(body) } : {}) });
 
     // tenant fingerprinting
     let x = await call('/api/v1/me', json(ownerCookie, null, { 'x-organization-id': 'org_foreign' }));

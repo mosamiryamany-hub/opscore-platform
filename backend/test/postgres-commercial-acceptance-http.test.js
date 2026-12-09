@@ -343,9 +343,12 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
   };
 
   const requestAt = async (origin, pathname, options = {}, cookie = null) => {
+    const method = String(options.method || 'GET').trim().toUpperCase();
     const headers = {
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(cookie ? { cookie } : {}),
+      // Browser-session cookie POSTs require a same-origin Origin (csrf-protection.js).
+      ...((cookie && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) ? { origin } : {}),
       ...(options.headers || {})
     };
     const response = await fetch(origin + pathname, { ...options, headers });
