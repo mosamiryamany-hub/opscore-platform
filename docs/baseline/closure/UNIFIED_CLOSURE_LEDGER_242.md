@@ -1,13 +1,13 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-08T08:40:00.000Z
-**Main baseline pointer (not per-item revalidation):** 0f2f8c2267ee69f0f8806a4ae34eded223f39251
+**Generated (UTC):** 2026-12-09T19:34:00.000Z
+**Main baseline pointer (not per-item revalidation):** 1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Regenerate it instead of editing rows by hand.
 
-> **Rebind semantics:** the JSON and Markdown main pointers now record exact current main baseline `0f2f8c2267ee69f0f8806a4ae34eded223f39251` after PR #789. The prior pointer `0a90ecc5bfa3abc550dd7074364afa1db63da7d4` is retained in JSON pointer history. Individual evidence rows remain tied to their cited historical commit; this metadata-only correction does not revalidate or promote any item. Counts remain CLOSED 77, PARTIAL 26, OPEN 64, BLOCKED 75 (242 total). Per-item revalidation remains pending; this pointer update is not closure evidence.
+> **Rebind semantics:** the JSON and Markdown baseline pointers record source head `1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af`, assessed immediately before this metadata-only ledger commit after PR #811. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed. Counts remain CLOSED 77, PARTIAL 26, OPEN 64, BLOCKED 75 (242 total). Per-item revalidation remains pending; this pointer update is not closure evidence.
 
 ## Scoreboard
 
