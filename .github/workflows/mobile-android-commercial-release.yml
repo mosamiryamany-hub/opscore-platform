@@ -118,7 +118,7 @@ jobs:
           test -x "$ANDROID_SDK_ROOT/ndk/27.1.12297006/ndk-build"
           echo 'ANDROID_NDK_INSTALL=PASS'
       - name: Cache Gradle dependencies and wrapper
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           cache-read-only: false
           gradle-home-cache-cleanup: false
