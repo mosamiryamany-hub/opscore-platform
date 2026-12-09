@@ -192,6 +192,20 @@ jobs:
           chmod 600 "$RUNNER_TEMP/owner.uri" "$RUNNER_TEMP/runtime.uri" "$RUNNER_TEMP/bootstrap.uri"
           echo 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'
 
+      - name: Diagnose the three migration connections (masked identity evidence)
+        run: |
+          set -euo pipefail
+          for f in owner runtime bootstrap; do
+            URI="$(cat "$RUNNER_TEMP/$f.uri")"
+            case "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac
+            MASKED_HOST="$(python3 -c "from urllib.parse import urlsplit;u=urlsplit('$URI');print(u.hostname)")"
+            echo "connection=$f host=$MASKED_HOST"
+            psql "$URI" -v ON_ERROR_STOP=1 -Atc "SELECT current_user, current_database(), inet_server_addr()::text;" | while IFS='|' read -r u db addr; do
+              echo "connection=$f current_user=$u database=$db endpoint=$MASKED_HOST server_addr=$addr"
+            done
+          done
+          echo 'NEON_PREVIEW_CONNECTION_DIAGNOSTIC=PASS'
+
       - name: Bootstrap Neon Preview migration privileges from the dedicated admin connection
         if: github.event_name == 'workflow_dispatch'
         run: |
@@ -218,6 +232,15 @@ jobs:
                OR bootstrap_role.rolcreatedb IS NOT TRUE
                OR bootstrap_role.rolcreaterole IS NOT TRUE THEN
               RAISE EXCEPTION 'PREVIEW_BOOTSTRAP_ROLE_CAPABILITIES_INVALID';
+            END IF;
+          END $$;
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'neondb_owner') THEN
+              -- Discover-or-create: fresh preview branches may not carry the
+              -- historical owner role; the admin bootstrap (opscore_owner,
+              -- CREATEROLE) creates it least-privileged instead of assuming it.
+              CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
             END IF;
           END $$;
           GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner;
