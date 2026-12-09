@@ -299,6 +299,8 @@ for (const rel of forbidden) {
 }
 // Redact connection metadata before hashing. The backend provenance manifests
 // must describe the exact sanitized files that ship in the archive.
+const evidenceRedaction = redactCommercialEvidence(releaseDir);
+console.log('COMMERCIAL_EVIDENCE_REDACTION=' + JSON.stringify(evidenceRedaction));
 run('regenerate backend provenance after evidence redaction', 'require(\'./scripts/generate-provenance.js\')', path.join(releaseDir, 'backend'));
 run('verify staged backend provenance after evidence redaction', 'require(\'./scripts/verify.js\')', path.join(releaseDir, 'backend'), { OPSC_VERIFY_RECORDED_TEST_EVIDENCE: 'true' });
 // Verification exercises real SQLite/attachment paths. Remove those generated runtime
@@ -320,8 +322,6 @@ run('release artifact gate after staged runtime cleanup', 'require(\'./scripts/r
 // excludes itself plus the two top-level integrity metadata files to avoid cyclic hashes;
 // the integrated manifest and sums are generated immediately afterward and cover every
 // other release file, including this evidence checksum list.
-const evidenceRedaction = redactCommercialEvidence(releaseDir);
-console.log('COMMERCIAL_EVIDENCE_REDACTION=' + JSON.stringify(evidenceRedaction));
 const evidenceSumPath = path.join(releaseDir, 'evidence-pack', 'SHA256SUMS.txt');
 if (!fs.existsSync(evidenceSumPath)) throw new Error('EVIDENCE_CHECKSUM_MANIFEST_MISSING');
 const evidenceExcluded = new Set([
