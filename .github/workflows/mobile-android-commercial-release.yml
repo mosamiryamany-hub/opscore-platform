@@ -117,6 +117,12 @@ jobs:
           test -d "$ANDROID_SDK_ROOT/ndk/27.1.12297006"
           test -x "$ANDROID_SDK_ROOT/ndk/27.1.12297006/ndk-build"
           echo 'ANDROID_NDK_INSTALL=PASS'
+      - name: Cache Gradle dependencies and wrapper
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: false
+
       - name: Build release variants with a one-run ephemeral test certificate
         working-directory: mobile
         shell: bash
@@ -146,7 +152,7 @@ jobs:
               gradle_status=0
               break
             fi
-            [ "$attempt" -lt 3 ] && sleep 10
+            [ "$attempt" -lt 3 ] && { delay=$((15 * (2 ** (attempt - 1)))); echo "GRADLE_RETRY_AFTER_SECONDS=$delay"; sleep "$delay"; }
           done
           test "$gradle_status" -eq 0 || { echo 'GRADLE_RELEASE_FAILED_AFTER_RETRIES'; exit 1; }
           apk='app/build/outputs/apk/release/app-release.apk'
