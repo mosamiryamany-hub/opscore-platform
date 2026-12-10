@@ -1,5 +1,5 @@
 {
-  "main": "1b39d812126cc2afff032635d0445a2e8916506a",
+  "main": "779a73741ec2232e74dbf0cfd916c1e6c7df0bcb",
   "generatedAt": "2026-12-10T13:20:00.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 95,
-    "PARTIAL": 11,
+    "CLOSED": 96,
+    "PARTIAL": 10,
     "OPEN": 64,
     "BLOCKED": 72
   },
@@ -2028,9 +2028,9 @@
       "id": 189,
       "section": 11,
       "title": "Ops security business dashboards",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — render path exists; full ops/security/business Grafana panels + healthy datasource still require operational proof | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "CLOSED",
+      "evidence": "CLOSED — Grafana 11.3.0 isolated runtime acceptance on tested source commit 1b39d812126cc2afff032635d0445a2e8916506a (ancestor of current main 779a73741ec2232e74dbf0cfd916c1e6c7df0bcb; intervening #832 commit changed only closure-ledger JSON/Markdown). Run 48600105888, job 149343610244: datasource health 3/3 (Loki, PostgreSQL, Prometheus); dashboards 2/2 rendered HTTP 200 PNG (81,274 and 108,962 bytes); PostgreSQL outbox query returned all 4 statuses; panel acceptance 14/14, empty=0. Artifact 16428954752 SHA-256 f9b0e54d6d8c29f8d4a5ea953ba5644579d4f48f945e9472b1ab0ca0b3de9bbc. Scope: isolated CI operational runtime only; no Production/customer-host certification claimed | verified=2026-12-10T17:04:41.225Z",
+      "evidenceNote": "docs/baseline/closure/ITEM_189_GRAFANA_RUNTIME_EVIDENCE_2026-12-10.md; run 48600105888; artifact 16428954752"
     },
     {
       "id": 190,
@@ -2622,19 +2622,20 @@
       "items": "172-189",
       "status": "PARTIAL",
       "counts": {
-        "CLOSED": 16,
-        "PARTIAL": 1,
+        "CLOSED": 17,
+        "PARTIAL": 0,
         "OPEN": 0,
-        "BLOCKED": 1
+        "BLOCKED": 1,
+        "total": 18
       },
       "total": 18,
-      "evidence": "PR #711/#714 merged on main; PR #719 merged at 593e6a175d7eaa8b3a5097099e1d771c85049231; Observability Gate run 47580572274; runtime evidence run 47608676092.",
-      "updatedAt": "2026-12-06",
-      "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
+      "evidence": "PR #711/#714/#719; runtime evidence run 47608676092 and 48600105888 at source commit 1b39d812126cc2afff032635d0445a2e8916506a.",
+      "updatedAt": "2026-12-10",
+      "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Baseline pointer records exact main 1b39d812126cc2afff032635d0445a2e8916506a, after PR #831 merged. This is a metadata-only pointer rebind; it does not state that all items were retested at this SHA. The 18 existing CLOSED items retain their item-specific evidence SHAs. PR #831 passed 18 checks with 6 environment-gated/skipped checks and produced isolated CI artifacts; this is not production observability or external acceptance evidence. No item status or evidence row changed; 0 items promoted. Counts remain CLOSED=95, PARTIAL=11, OPEN=64, BLOCKED=72 (242 total).",
-  "updatedAt": "2026-12-10T17:02:48.656Z",
+  "mainHeadNote": "Baseline pointer records current main at 779a73741ec2232e74dbf0cfd916c1e6c7df0bcb (post-PR #832, the parent of this ledger-evidence update). Item 189 is newly CLOSED at the repository/isolated-runtime CI boundary using Grafana runtime run 48600105888 on ancestor source commit 1b39d812126cc2afff032635d0445a2e8916506a; intervening #832 changed only the closure-ledger JSON/Markdown, not observability/runtime code. The artifact proves 3/3 datasource health, 2/2 dashboard renders, PostgreSQL 4/4 outbox status categories, and 14/14 non-empty panels. No Production/customer-host claim is made. The other 10 PARTIAL items remain open pending their specified external/live evidence; counts now CLOSED=96, PARTIAL=10, OPEN=64, BLOCKED=72.",
+  "updatedAt": "2026-12-10T18:22:18.198Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -2929,13 +2930,80 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from the 242 item status fields in this file. This is a consistency correction, not item-by-item revalidation at current main.",
-  "repositoryHeadAtMetadataRefresh": "1b39d812126cc2afff032635d0445a2e8916506a",
+  "statusCountsBasis": "Computed directly from the 242 item status fields in this file after the evidence-backed item 189 promotion on 2026-12-10; this does not imply that all items were revalidated on the same SHA.",
+  "repositoryHeadAtMetadataRefresh": "779a73741ec2232e74dbf0cfd916c1e6c7df0bcb",
   "postMergePointerRebind": {
     "from": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
     "to": "1b39d812126cc2afff032635d0445a2e8916506a",
     "verifiedAt": "2026-12-10T17:02:48.656Z",
     "reason": "Rebind ledger metadata after PR #831 merged. This records the exact current main pointer only; PR #831 CI evidence does not promote any ledger item and does not establish production observability, Neon Production/PITR, buyer/device/legal acceptance.",
     "priorPointerWorkflowRunsAreNotSubstituted": true
-  }
+  },
+  "item189RuntimeEvidence": {
+    "verifiedAt": "2026-12-10T17:04:41.225Z",
+    "currentMainAtLedgerBase": "779a73741ec2232e74dbf0cfd916c1e6c7df0bcb",
+    "testedSourceCommit": "1b39d812126cc2afff032635d0445a2e8916506a",
+    "testedCommitIsAncestorOfCurrentMain": true,
+    "interveningCommit": "779a73741ec2232e74dbf0cfd916c1e6c7df0bcb",
+    "interveningCommitChangedOnly": [
+      "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+      "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md"
+    ],
+    "workflowRun": 48600105888,
+    "jobId": 149343610244,
+    "grafanaVersion": "11.3.0",
+    "datasources": {
+      "healthy": 3,
+      "required": 3,
+      "uids": [
+        "opscore-loki",
+        "opscore-postgres",
+        "opscore-prometheus"
+      ]
+    },
+    "dashboards": {
+      "rendered": 2,
+      "required": 2,
+      "uids": [
+        "opscore-ops-runtime",
+        "opscore-security-business"
+      ],
+      "httpStatus": 200,
+      "pngBytes": [
+        81274,
+        108962
+      ]
+    },
+    "postgresOutbox": {
+      "queryPassed": true,
+      "rows": 4,
+      "statuses": [
+        "queued",
+        "processing",
+        "delivered",
+        "failed"
+      ]
+    },
+    "panels": {
+      "passed": 14,
+      "total": 14,
+      "empty": 0
+    },
+    "artifact": {
+      "id": 16428954752,
+      "name": "observability-dashboard-renders",
+      "sha256": "f9b0e54d6d8c29f8d4a5ea953ba5644579d4f48f945e9472b1ab0ca0b3de9bbc"
+    },
+    "scope": "ISOLATED_CI_RUNTIME_ONLY_NOT_PRODUCTION_OR_BUYER_HOST"
+  },
+  "itemStatusUpdates": [
+    {
+      "id": 189,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-10T17:04:41.225Z",
+      "evidenceRef": "item189RuntimeEvidence",
+      "scope": "repository/isolated-runtime CI acceptance only"
+    }
+  ]
 }
