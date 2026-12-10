@@ -354,6 +354,8 @@ jobs:
         run: npm run verify:hardened
       - name: Backend release regression suite
         working-directory: backend
+        env:
+          OPSC_BASE_REF: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha || 'origin/main' }}
         run: OPSC_RELEASE_TEST_CONCURRENCY=4 node scripts/release-test-runner.js
       - name: Isolated admin route RBAC matrix
         working-directory: backend
