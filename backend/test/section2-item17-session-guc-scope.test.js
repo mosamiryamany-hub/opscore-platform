@@ -5,9 +5,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { addedSitesSinceBase, scanText } = require('../scripts/lib/source-call-inventory');
 const { inventorySessionScopedSites } = require('../scripts/lib/session-guc-inventory');
-const PG_SYNC_WORKER = require('node:fs').readFileSync(path.join(BACKEND, 'src', 'pg-sync-worker.js'), 'utf8');
-
 const BACKEND = path.resolve(__dirname, '..');
+const PG_SYNC_WORKER = require('node:fs').readFileSync(path.join(BACKEND, 'src', 'pg-sync-worker.js'), 'utf8');
 const REPO = path.resolve(BACKEND, '..');
 const SESSION_SCOPED = /set_config\s*\(\s*(['"])([^'"\n]+)\1\s*,\s*([^,]+?)\s*,\s*false\s*\)/gi;
 
