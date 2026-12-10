@@ -75,5 +75,5 @@ test('non-password SHA-256 call sites are explicitly and narrowly dispositioned'
   assert.match(read('src/data-lineage.js'), /stable\(value\)/);
   assert.match(read('src/2026-intelligence-core.js'), /JSON\.stringify\(context\)/);
   assert.match(read('src/signature-chain.js'), /canonical\(payload\)/);
-  assert.match(read('src/sync-atomic-journal.js'), /canonical\\(value\\)/);
+  assert.match(read('src/sync-atomic-journal.js'), /canonical\(value\)/);
 });
