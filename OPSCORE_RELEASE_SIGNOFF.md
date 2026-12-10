@@ -5,4 +5,3 @@
 - Sign-off: **WITHHELD**
 - Reason: 62 OPEN, 7 PARTIAL and 69 BLOCKED items remain; commercial release is not attested.
 - PR #854 adds repository/isolated-CI evidence only; production, buyer-host, physical-device, legal and independent-security acceptance remain unverified.
-- PR #854 adds repository/isolated-CI evidence only; production, buyer-host, physical-device, legal and independent-security acceptance remain unverified.
