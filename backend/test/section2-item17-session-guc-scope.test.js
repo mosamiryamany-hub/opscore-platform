@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { addedSitesSinceBase, scanText } = require('../scripts/lib/source-call-inventory');
+const { inventorySessionScopedSites } = require('../scripts/lib/session-guc-inventory');
 
 const BACKEND = path.resolve(__dirname, '..');
 const REPO = path.resolve(BACKEND, '..');
@@ -26,6 +27,28 @@ test('item17: SET LOCAL tenant context cannot survive COMMIT or ROLLBACK', async
     await c.query('ROLLBACK');
     assert.equal((await c.query("SELECT coalesce(current_setting('app.tenant_id',true),'') AS v")).rows[0].v, '');
   } finally { await c.end(); }
+});
+
+test('item17: the complete session-scoped cleanup inventory is frozen and reviewed', () => {
+  const actual = inventorySessionScopedSites(path.join(BACKEND, 'src'))
+    .map(site => site.file + '|' + site.guc + '|' + site.call)
+    .sort();
+  const expected = [
+    "adapters/postgres.js|app.signed_context_payload|set_config('app.signed_context_payload','',false)",
+    "adapters/postgres.js|app.signed_context_signature|set_config('app.signed_context_signature','',false)",
+    "adapters/postgres.js|app.signed_context_request_id|set_config('app.signed_context_request_id','',false)",
+    "adapters/postgres.js|app.tenant_id|set_config('app.tenant_id','',false)",
+    "adapters/postgres.js|app.current_tenant_id|set_config('app.current_tenant_id','',false)",
+    "adapters/postgres.js|app.organization_id|set_config('app.organization_id','',false)",
+    "adapters/postgres.js|app.user_id|set_config('app.user_id','',false)",
+    "adapters/postgres.js|app.access_mode|set_config('app.access_mode','',false)",
+    "postgres-runtime.js|app.tenant_id|set_config('app.tenant_id','',false)",
+    "postgres-runtime.js|app.user_id|set_config('app.user_id','',false)",
+    "postgres-runtime.js|app.access_mode|set_config('app.access_mode','',false)",
+    "postgres-runtime.js|app.signed_context_payload|set_config('app.signed_context_payload','',false)",
+    "postgres-runtime.js|app.signed_context_signature|set_config('app.signed_context_signature','',false)"
+  ].sort();
+  assert.deepEqual(actual, expected);
 });
 
 test('item17: no changed backend source adds a session-scoped set_config site', t => {
