@@ -82,7 +82,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.confirm_b2_write == 'I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE'
         env:
           OPSC_DR_B2_ACCEPTANCE: '1'
-          OPSC_RCLONE_BIN: /usr/local/bin/rclone
+          OPSC_RCLONE_BIN: /home/runner/.local/bin/rclone
           OPSC_OFFHOST_S3_BUCKET: ${{ secrets.OPSC_BACKUP_B2_BUCKET_NAME }}
           OPSC_OFFHOST_S3_PROVIDER: Other
           OPSC_OFFHOST_S3_ENDPOINT: ${{ secrets.OPSC_BACKUP_B2_S3_ENDPOINT_URL }}
