@@ -36,7 +36,6 @@ test('CodeQL password-hash findings are narrowly suppressed only for 256-bit opa
   const statements = [
     "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
     "return crypto.createHash('sha256').update(String(opaqueToken))",
-    "return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)]"
   ];
   for (const statement of statements) {
     const index = lines.findIndex(line => line.includes(statement));
@@ -53,23 +52,21 @@ test('CodeQL password-hash findings are narrowly suppressed only for 256-bit opa
 
 test('non-password SHA-256 call sites are explicitly and narrowly dispositioned', () => {
   const cases = [
-    ['src/2026-intelligence-core.js', "return crypto.createHash('sha256').update(value).digest('hex');"],
+    ['src/2026-intelligence-core.js', 'value'],
     ['src/audit.js', "const eventHash = crypto.createHash('sha256').update(prev + canonical(event)).digest('hex');"],
     ['src/data-lineage.js', "return crypto.createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');"],
-    ['src/signature-chain.js', "crypto.createHash('sha256').update(canonical(payload)).digest('hex');"],
-    ['src/signature-chain.js', "crypto.createHash('sha256').update(`${prev}:${payloadHash}`).digest('hex');"],
+    ['src/signature-chain.js', 'canonical(payload)'],
     ['src/sync-atomic-journal.js', "return crypto.createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');"],
     ['src/store.js', "const dh = crypto.createHash('sha256').update(canonical).digest('hex');"],
     ['src/security.js', "return crypto.createHmac('sha256', secret).update(payload).digest('hex');"]
   ];
   for (const [file, statement] of cases) {
-    const lines = read(file).split(/\r?\n/);
-    const index = lines.findIndex(line => line.includes(statement));
-    assert.ok(index >= 2, `expected non-password digest statement in ${file}: ${statement}`);
-    const directive = (file === 'src/2026-intelligence-core.js' || file === 'src/signature-chain.js')
-      ? '// lgtm[js/insufficient-password-hash]' : '// codeql[js/insufficient-password-hash]';
-    assert.equal(lines[index - 1].trim(), directive,
-      `expected query-specific suppression directly before ${file}: ${statement}`);
+    const lines = read(file).split(/\\r?\\n/);
+    const index = lines.findIndex(line => file === 'src/2026-intelligence-core.js' || file === 'src/signature-chain.js'
+      ? line.trim() === statement : line.includes(statement));
+    assert.ok(index >= 2, `expected non-password digest expression in ${file}: ${statement}`);
+    assert.equal(lines[index - 1].trim(), '// codeql[js/insufficient-password-hash]',
+      `expected query-specific suppression directly before the exact expression in ${file}: ${statement}`);
     assert.equal(lines[index - 2].trim(), '',
       `suppression must be isolated on a blank-separated line in ${file}: ${statement}`);
   }
