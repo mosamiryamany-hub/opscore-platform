@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createServerScopedSyncScope } from '../src/sync-scope.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
@@ -56,6 +57,31 @@ test('server, user and organization are all part of the isolation key', () => {
   has(db, 'WHERE scope=?', 'reads must be scope constrained');
   has(db, 'WHERE scope=?', 'writes must be scope constrained');
   has(db, 'Never reinterpret old, unscoped mutations', 'legacy rows must not be assigned to a new identity');
+});
+
+test('mission cache and encrypted sync data are isolated by server, user and organization scope', () => {
+  const tenantA = createServerScopedSyncScope('https://api.example.test', 'user-a', 'org-a');
+  const tenantB = createServerScopedSyncScope('https://api.example.test', 'user-b', 'org-a');
+  const organizationB = createServerScopedSyncScope('https://api.example.test', 'user-a', 'org-b');
+  const serverB = createServerScopedSyncScope('https://api-alt.example.test', 'user-a', 'org-a');
+  assert.equal(new Set([tenantA, tenantB, organizationB, serverB]).size, 4,
+    'changing server, user or organization must produce a distinct local cache/queue scope');
+
+  const db = read('src/db.js');
+  has(db, 'function missionAad(scope)', 'mission cache encryption must use scope-bound associated data');
+  has(db, '${scope}|mission-cache|v2', 'mission cache AAD must bind the full scope');
+  has(db, 'INSERT OR REPLACE INTO mission_cache_v2(scope,payload_json,saved_at) VALUES(?,?,?)',
+    'mission cache writes must persist the active scope as their primary key');
+  has(db, 'SELECT payload_json FROM mission_cache_v2 WHERE scope=?',
+    'mission cache reads must select only the active scope');
+  has(db, 'decryptPayloadText(row.payload_json, missionAad(scope))',
+    'mission cache decryption must reject ciphertext from a different scope');
+  has(db, 'SELECT * FROM sync_queue WHERE status=\'pending\' AND scope=?',
+    'offline queue reads must be scoped to the active identity');
+  has(db, 'WHERE client_event_id=? AND scope=?',
+    'queue mutations must require both event ID and scope');
+  has(db, 'LOCAL_CACHE_SCOPE_MISMATCH',
+    'legacy cache migration must fail closed on mismatched associated data');
 });
 
 test('SQLCipher key loss and migration fail closed without deleting source data', () => {
