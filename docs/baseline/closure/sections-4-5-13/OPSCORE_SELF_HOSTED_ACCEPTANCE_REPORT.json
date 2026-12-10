@@ -1,33 +1,21 @@
 {
   "report": "OPSCORE_SELF_HOSTED_ACCEPTANCE_REPORT",
-  "main_sha": "a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5",
-  "evidence_head_sha": "922c5f41800cae4e7423c56b2880f86d0d5fc612",
-  "runs": [
-    {
-      "id": 48105913131,
-      "workflow": "S3-S5 PostgreSQL 18 and Self-hosted Closure",
-      "conclusion": "success"
-    },
-    {
-      "id": 48105912334,
-      "workflow": "self-hosted-paired-offhost-acceptance",
-      "conclusion": "success"
-    },
-    {
-      "id": 48105915418,
-      "workflow": "Self-hosted paired backup - live B2 acceptance",
-      "conclusion": "success",
-      "note": "B2 write steps gated off"
-    }
-  ],
+  "main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
   "self_hosted_runners": 0,
-  "not_executed": [
-    "real host install",
-    "reboot persistence",
-    "internal tls",
-    "upgrade + failed-upgrade rollback",
-    "no-neon/no-vercel proof"
+  "runs": [
+    [
+      48105913131,
+      "PASS"
+    ],
+    [
+      48105912334,
+      "PASS"
+    ],
+    [
+      48105915418,
+      "PASS"
+    ]
   ],
-  "blocker": "no registered self-hosted runner or owner-provided host",
-  "status": "PARTIAL"
+  "real_host_steps": "NOT EXECUTED",
+  "section_verdict": "BLOCKED"
 }
