@@ -1120,7 +1120,7 @@ function runSignedWorkOrdersRead(req, res, c, reader, responseHeaders = {}) {
     return json(res, 200, result, {
       ...responseHeaders,
       ...gucTamperHeaders,
-      'cache-control': 'no-store',
+      'cache-control': responseHeaders['cache-control'] || 'no-store',
       'x-opscore-signed-tenant-context': 'verified'
     });
   } catch (error) {
@@ -3282,24 +3282,18 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
         north: url.searchParams.get('north'),
         limit: url.searchParams.get('limit')
       };
-      try {
-        if (typeof store.recordAudit === 'function') {
-          store.recordAudit(c, {
-            action: 'map_viewport_access',
-            resourceType: 'map_viewport',
-            meta: {
-              organizationId: c.organizationId,
-              userId: c.userId || c.actorUserId || null,
-              bounds: { west: bounds.west, south: bounds.south, east: bounds.east, north: bounds.north },
-              limit: bounds.limit
-            }
-          });
-        }
-      } catch (_) { /* audit must not break map read */ }
-      return sendWorkOrderRead(req, res, c, () => store.listMapViewport(c, {
+      const readViewport = () => sendWorkOrderRead(req, res, c, () => store.listMapViewport(c, {
         ...bounds,
         includeSpatialFeatures: signedWorkOrdersReadEnabled(req, process.env, signedContextProductionReadiness)
       }), { 'cache-control': 'no-store, private, max-age=0', 'pragma': 'no-cache' });
+      const recordViewportAudit = () => store.recordMapViewportAccess(c, { limit: bounds.limit });
+      // The signed read path is read-only. Persist the minimal audit event in its
+      // own verified tenant transaction before executing the viewport SELECT.
+      if (signedWorkOrdersReadEnabled(req, process.env, signedContextProductionReadiness)) {
+        return runSignedWorkOrderWrite(req, res, c, recordViewportAudit, () => readViewport());
+      }
+      recordViewportAudit();
+      return readViewport();
     } catch (e) { return fail(res, e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/work-orders') {
