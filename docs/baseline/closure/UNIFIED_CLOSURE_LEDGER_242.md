@@ -2,14 +2,14 @@
 
 > Updated 2026-12-10 (`items-live-acceptance-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
 **Generated (UTC):** 2026-12-10T21:56:48Z
-**Main pointer (post-PR #852 governance merge):** fa596951d92a99915f7ec19ad39a2c776f56d6ce
-**Current-main pointer after PR #852 governance merge:** fa596951d92a99915f7ec19ad39a2c776f56d6ce
+**Main pointer (PR #854 base after PR #853):** d6c2272537d0090469f99d60e3c4f2f8e308eba4
+**Current-main pointer at PR #854 base after PR #853:** d6c2272537d0090469f99d60e3c4f2f8e308eba4
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** ledger pointer is current main `fa596951d92a99915f7ec19ad39a2c776f56d6ce` after PR #852. This pointer-only update changes no item statuses or evidence rows. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`), with successful PR-head reruns in OpsCore CI `48654101306` and Vercel acceptance `48654101397`. PRs #845, #848 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 99 CLOSED, 7 PARTIAL, 64 OPEN and 72 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`.
+> **Baseline semantics:** ledger pointer is the exact main baseline `d6c2272537d0090469f99d60e3c4f2f8e308eba4` at PR #854 creation, after PR #853 merged. The pointer update itself changes no item statuses or evidence rows. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`), with successful PR-head reruns in OpsCore CI `48654101306` and Vercel acceptance `48654101397`. PRs #845, #848 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 99 CLOSED, 7 PARTIAL, 64 OPEN and 72 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`.
 
 ## Scoreboard
 
