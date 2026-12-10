@@ -20,6 +20,7 @@ const screenshotPages = new Set(['index.html', 'control-rooms.html', 'contact-ce
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
+  const blockingAxeImpacts = new Set(['critical', 'serious']);
   const report = { schemaVersion: 'opscore.ui-browser-audit.v1', baseURL, pages: [], axe: [], failures: [] };
   const outputDir = path.resolve(process.env.OPSC_UI_ARTIFACT_DIR || 'ui-browser-artifacts');
   fs.mkdirSync(outputDir, { recursive: true });
@@ -80,7 +81,7 @@ const screenshotPages = new Set(['index.html', 'control-rooms.html', 'contact-ce
         };
       });
       report.axe.push({ file, ...axe });
-      for (const violation of axe.violations.filter(v => v.impact === 'critical')) report.failures.push({ file, kind: 'axe-critical', violation: violation.id, nodes: violation.nodes });
+      for (const violation of axe.violations.filter(v => blockingAxeImpacts.has(v.impact))) report.failures.push({ file, kind: 'axe-blocking', impact: violation.impact, violation: violation.id, nodes: violation.nodes });
       if (pageErrors.length) report.failures.push({ file, kind: 'page-errors', errors: pageErrors });
       await page.close();
     }

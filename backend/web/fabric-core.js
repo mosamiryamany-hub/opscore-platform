@@ -100,7 +100,7 @@
       '<div class="palette__box">' +
       '<div class="palette__input"><span class="mono tiny muted">⌘K</span>' +
       '<input type="search" placeholder="Jump to a surface or action…" aria-label="Command palette search" autocomplete="off"></div>' +
-      '<div class="palette__list" role="listbox" aria-label="Command palette results"></div>' +
+      '<nav class="palette__list" aria-label="Command navigation"></nav>' +
       '<div class="palette__hint"><span>↑ ↓ move</span><span>↵ open</span><span>esc close</span></div></div>';
     doc.body.appendChild(host);
     const input = host.querySelector('input');
@@ -114,7 +114,6 @@
       items.forEach((it, i) => {
         const row = el('a', 'palette__item' + (i === active ? ' is-active' : ''));
         row.href = it.href;
-        row.setAttribute('role', 'option');
         const b = el('b', null, it.label);
         row.appendChild(b);
         row.appendChild(el('span', 'tiny muted', it.hint));
