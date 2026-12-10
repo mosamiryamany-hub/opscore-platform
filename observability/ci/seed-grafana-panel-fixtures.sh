@@ -21,8 +21,8 @@ opscore_collector_counter_resets_total{environment="ci",fixture="true"} 0
 opscore_backup_last_success_timestamp_seconds{environment="ci",fixture="true"} $((NOW - 600))
 opscore_outbox_pending{environment="ci",fixture="true"} 2
 opscore_credential_expiry_timestamp_seconds{environment="ci",fixture="true"} $((NOW + 7776000))
-opscore_outbox_failed_total{environment="ci",fixture="true"} 1
-opscore_outbox_delivered_total{environment="ci",fixture="true"} 8
+opscore_outbox_failed_total{environment="ci",fixture="true"} 0
+opscore_outbox_delivered_total{environment="ci",fixture="true"} 0
 probe_ssl_earliest_cert_expiry{job="blackbox-tls",instance="https://opscore.example.invalid",fixture="true"} $((NOW + 7776000))
 pg_up{environment="ci",fixture="true"} 1
 probe_success{job="blackbox-http",instance="https://opscore.example.invalid/api/health",fixture="true"} 1
@@ -32,5 +32,13 @@ now_ns="$(date +%s%N)"
 curl --fail --silent --show-error -X POST http://127.0.0.1:3100/loki/api/v1/push \
   -H 'Content-Type: application/json' \
   --data-binary "{\"streams\":[{\"stream\":{\"service\":\"opscore-ci-fixture\",\"level\":\"info\"},\"values\":[[\"$now_ns\",\"CI dashboard fixture: synthetic telemetry; no production data\"]]}]}"
-# Allow two Prometheus scrapes so rate()/increase() targets have sample pairs.
-sleep 70
+# Allow two scrapes at the initial counter values, then increment the counters and
+# allow two more scrapes. This makes increase() panels return non-zero CI-only data.
+sleep 35
+docker run --rm -v observability_textfile-metrics:/metrics alpine:3.20 sh -ec '
+  sed -i \
+    -e "s/opscore_outbox_failed_total{environment=\\\"ci\\\",fixture=\\\"true\\\"} 0/opscore_outbox_failed_total{environment=\\\"ci\\\",fixture=\\\"true\\\"} 1/" \
+    -e "s/opscore_outbox_delivered_total{environment=\\\"ci\\\",fixture=\\\"true\\\"} 0/opscore_outbox_delivered_total{environment=\\\"ci\\\",fixture=\\\"true\\\"} 8/" \
+    /metrics/opscore-ci-dashboard-fixtures.prom
+'
+sleep 35
