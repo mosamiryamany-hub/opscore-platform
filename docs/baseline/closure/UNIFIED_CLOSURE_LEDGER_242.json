@@ -1,12 +1,12 @@
 {
-  "main": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
-  "generatedAt": "2026-12-09T19:34:00.000Z",
+  "main": "40ef47311a2abdd2e11ada3db858b169ec6dc49b",
+  "generatedAt": "2026-12-10T00:10:00.000Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "Baseline pointer records main 1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af as the source head assessed before this metadata-only ledger commit. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed."
+    "warning": "Baseline pointer records main 40ef47311a2abdd2e11ada3db858b169ec6dc49b as the source head assessed before this metadata-only pointer update. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed."
   },
   "counts": {
     "CLOSED": 77,
@@ -1856,10 +1856,10 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "62bc11e3efdcf7b8c8930ee8a87f54aef2b36260",
-  "reboundAt": "2026-12-09T19:34:00.000Z",
-  "rebindNote": "Metadata-only pointer correction to main 1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af after PR #811. No item statuses changed and no per-item evidence revalidation or promotion is claimed.",
-  "previousMain": "62bc11e3efdcf7b8c8930ee8a87f54aef2b36260",
+  "reboundFrom": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
+  "reboundAt": "2026-12-10T00:10:00.000Z",
+  "rebindNote": "Metadata-only pointer correction to main 40ef47311a2abdd2e11ada3db858b169ec6dc49b after PR #813. No item statuses changed and no per-item evidence revalidation or promotion is claimed.",
+  "previousMain": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -1906,8 +1906,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer records main 1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af, the source head assessed before this metadata-only ledger commit. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited commit.",
-  "updatedAt": "2026-12-09T19:34:00.000Z",
+  "mainHeadNote": "Baseline pointer records main 40ef47311a2abdd2e11ada3db858b169ec6dc49b, the source head assessed immediately before this metadata-only ledger pointer PR. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited commit.",
+  "updatedAt": "2026-12-10T00:10:00.000Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "runId": 47608676092,
@@ -1922,10 +1922,10 @@
     "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
   },
   "latestPointerRebind": {
-    "fromJson": "62bc11e3efdcf7b8c8930ee8a87f54aef2b36260",
-    "fromMarkdown": "0f2f8c2267ee69f0f8806a4ae34eded223f39251",
-    "to": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
-    "appliedAt": "2026-12-09T19:34:00.000Z",
+    "fromJson": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
+    "fromMarkdown": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
+    "to": "40ef47311a2abdd2e11ada3db858b169ec6dc49b",
+    "appliedAt": "2026-12-10T00:10:00.000Z",
     "scope": "BASELINE_POINTER_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
@@ -1937,7 +1937,7 @@
       "OPEN": 64,
       "BLOCKED": 75
     },
-    "note": "Metadata-only pointer rebind after PR #811. No item status or evidence promotion; the referenced SHA is the source head assessed before this ledger-only commit."
+    "note": "Metadata-only pointer rebind after PR #813. No item status or evidence promotion; target SHA is the exact main head used as the PR base."
   },
   "pointerHistory": [
     {
@@ -2065,6 +2065,24 @@
         "BLOCKED": 75
       },
       "note": "Metadata-only pointer rebind after PR #811. No item status or evidence promotion."
+    },
+    {
+      "fromJson": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
+      "fromMarkdown": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
+      "to": "40ef47311a2abdd2e11ada3db858b169ec6dc49b",
+      "appliedAt": "2026-12-10T00:10:00.000Z",
+      "scope": "BASELINE_POINTER_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 77,
+        "PARTIAL": 26,
+        "OPEN": 64,
+        "BLOCKED": 75
+      },
+      "note": "Metadata-only pointer rebind after PR #813. No item status or evidence promotion; target SHA is the exact main head used as the PR base."
     }
   ],
   "securityNote": {
