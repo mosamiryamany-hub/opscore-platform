@@ -331,3 +331,13 @@ Items 132–143 CLOSED with `backend/test/section8_storage_operational.test.js`,
 ## Team5 ledger rebind 2026-12-06
 
 CLOSED on Team5-assigned rows means **CLOSED-IN-REPO** (code/docs/contracts/live API snapshot in repo). EXTERNAL/OPERATIONAL/COMMERCIAL remain explicit in evidence strings. Sources: PR #710, #713, and follow-up evidence refresh.
+
+
+## Sections 4/5/13 measurement - 2026-12-10
+
+main SHA: a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5 (measured 2026-12-10T07:58:47Z). Evidence head: 922c5f4180 (PR #796).
+
+- Items 61, 62, 63: BLOCKED -> PARTIAL. Evidence: run 48105912307 (Docker paired restore, rollback, real systemd acceptance, isolated environment). No item moved to CLOSED.
+- Authoritative totals after this change: CLOSED 77, PARTIAL 29, OPEN 64, BLOCKED 72 (total 242).
+- Remaining blockers: 32 section-4 items need an authorized B2 cycle or RPO/RTO measurement; 19 section-5 items need a real host or self-hosted runner (registered runners = 0); 2 section-13 items need a Neon API credential.
+- Full matrix: docs/baseline/closure/sections-4-5-13/OPSCORE_SECTIONS_4_5_13_EVIDENCE_MATRIX.md
