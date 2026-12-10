@@ -38,6 +38,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
         with:
           node-version: '22.23.4'
+      - name: Install locked Node dependencies for live PostgreSQL test
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run fail-closed A7 SECURITY DEFINER audit
         run: node backend/scripts/audit-security-definer.js --strict --json
       - name: Run closure gate regression tests (items 17, 19, 25, 189)
