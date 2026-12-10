@@ -1,0 +1,23 @@
+{
+  "report": "OPSCORE_DISASTER_RECOVERY_FINAL_REPORT",
+  "main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+  "environment": "isolated-github-hosted",
+  "run_id": 48105912307,
+  "run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
+  "steps": {
+    "docker_systemd": "PASS",
+    "source_contracts": "PASS",
+    "paired_restore_rollback_systemd": "PASS",
+    "rclone_install": "SKIPPED",
+    "b2_cycle": "SKIPPED",
+    "upload_evidence": "PASS"
+  },
+  "artifact": "opscore-disaster-recovery-acceptance-48105912307-9f1d14a54f8f3b2a6ff7e81deb3b1b4b0cbd2230",
+  "items_promoted": [
+    61,
+    62,
+    63
+  ],
+  "promoted_to": "PARTIAL",
+  "section_verdict": "PARTIAL"
+}

@@ -1,0 +1,12 @@
+{
+  "report": "OPSCORE_NEON_PREVIEW_ACCEPTANCE_REPORT",
+  "main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+  "label": "NOT EXECUTED",
+  "blocker": [
+    "NEON_API_KEY",
+    "NEON_PROJECT_ID"
+  ],
+  "section_13_closed_items": 13,
+  "closed_items_evidence": "HISTORICAL EVIDENCE",
+  "revalidated_at_head": false
+}
