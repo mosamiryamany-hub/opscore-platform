@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 99,
+    "CLOSED": 104,
     "PARTIAL": 7,
-    "OPEN": 64,
-    "BLOCKED": 72
+    "OPEN": 62,
+    "BLOCKED": 69
   },
   "items": [
     {
@@ -351,15 +351,15 @@
       "id": 36,
       "section": 3,
       "title": "Clean install empty DB",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — newly provisioned disposable PostgreSQL 18/PostGIS 18-3.7 acceptance database; full migrations applied successfully. PR #853 acceptance run 48661103095, job 149561936652 (steps: Initialize service; Apply full migrations to disposable acceptance databases). Isolated CI only; not production install."
     },
     {
       "id": 37,
       "section": 3,
       "title": "Apply all migrations ledger",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — full migration set applied to disposable PostgreSQL 18 acceptance databases and runtime-only migration ledger attestation passed. PR #853 acceptance run 48661103095, job 149561936652. Isolated CI only."
     },
     {
       "id": 38,
@@ -372,8 +372,8 @@
       "id": 39,
       "section": 3,
       "title": "Mid-migration failure consistency",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — injected live migration failure and verified DDL plus migration-ledger rollback on disposable PostgreSQL 18. PR #853 acceptance run 48661103095, job 149561936652, step 'Inject a live migration failure and verify DDL plus ledger rollback'."
     },
     {
       "id": 40,
@@ -400,8 +400,8 @@
       "id": 43,
       "section": 3,
       "title": "PG18 PostGIS real env",
-      "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — real disposable PostGIS PostgreSQL 18 service (postgis/postgis:18-3.7; PostGIS 3.7.0) initialized; Digital Twin concurrency/RLS/application-adapter/PostGIS gates passed. PR #853 acceptance run 48661103095, job 149561936652. Isolated CI, not hosted production."
     },
     {
       "id": 44,
@@ -421,8 +421,8 @@
       "id": 46,
       "section": 3,
       "title": "Rollback on migration failure",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — live migration-failure rollback verified for both DDL and migration ledger on disposable PostgreSQL 18. PR #853 acceptance run 48661103095, job 149561936652, step 'Inject a live migration failure and verify DDL plus ledger rollback'."
     },
     {
       "id": 47,
