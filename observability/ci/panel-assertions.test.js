@@ -18,8 +18,14 @@ test('item189: dashboard JSON contains exactly fourteen query-backed panels', ()
 });
 
 test('item189: null-only frames do not count as populated data', () => {
-  assert.equal(countNonEmptyDataPoints({ schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] }, data: { values: [[1, 2], [null, null]] } }), 0);
-  assert.equal(countNonEmptyDataPoints({ schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] }, data: { values: [[1], [0]] } }), 1);
+  assert.equal(countNonEmptyDataPoints({
+    schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] },
+    data: { values: [[1, 2], [null, null]] }
+  }), 0);
+  assert.equal(countNonEmptyDataPoints({
+    schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] },
+    data: { values: [[1], [0]] }
+  }), 1);
 });
 
 test('item189: a panel passes only when Grafana returns non-empty data', async () => {
@@ -27,9 +33,33 @@ test('item189: a panel passes only when Grafana returns non-empty data', async (
   const goodFetch = async (_url, options) => {
     const request = JSON.parse(options.body);
     assert.equal(request.queries[0].datasource.uid, 'prom');
-    return { ok: true, json: async () => ({ results: { A: { frames: [{ schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] }, data: { values: [[1], [1]] } }] } } }) };
+    return {
+      ok: true,
+      json: async () => ({
+        results: {
+          A: {
+            frames: [{
+              schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] },
+              data: { values: [[1], [1]] }
+            }]
+          }
+        }
+      })
+    };
   };
-  const emptyFetch = async () => ({ ok: true, json: async () => ({ results: { A: { frames: [{ schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] }, data: { values: [[1], [null]] } }] } } }) };
+  const emptyFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      results: {
+        A: {
+          frames: [{
+            schema: { fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] },
+            data: { values: [[1], [null]] }
+          }]
+        }
+      }
+    })
+  });
   const good = await queryPanel('http://grafana', 'Basic test', panel, { from: '1', to: '2' }, [], goodFetch);
   const empty = await queryPanel('http://grafana', 'Basic test', panel, { from: '1', to: '2' }, [], emptyFetch);
   assert.equal(good.ok, true);
@@ -49,8 +79,17 @@ test('item189: missing query targets and query errors fail closed', async () => 
 });
 
 test('item189: all panels are reported individually', async () => {
-  const dashboards = [{ uid: 'one', title: 'One', panels: [{ id: 1, title: 'A', targets: [{ refId: 'A', expr: 'up' }], datasource: { type: 'prometheus', uid: 'prom' } }, { id: 2, title: 'B', targets: [] }] }];
-  const result = await assertAllPanels('http://grafana', 'x', dashboards, { from: '1', to: '2' }, [], async () => ({ ok: true, json: async () => ({ results: { A: { frames: [{ data: { values: [[1]] } }] } } }) }));
+  const dashboards = [{
+    uid: 'one', title: 'One',
+    panels: [
+      { id: 1, title: 'A', targets: [{ refId: 'A', expr: 'up' }], datasource: { type: 'prometheus', uid: 'prom' } },
+      { id: 2, title: 'B', targets: [] }
+    ]
+  }];
+  const result = await assertAllPanels('http://grafana', 'x', dashboards, { from: '1', to: '2' }, [], async () => ({
+    ok: true,
+    json: async () => ({ results: { A: { frames: [{ data: { values: [[1]] } }] } } })
+  }));
   assert.equal(result.total, 2);
   assert.equal(result.passed, 1);
   assert.equal(result.empty.length, 1);
