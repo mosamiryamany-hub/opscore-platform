@@ -2,14 +2,14 @@
 
 > Updated 2026-12-10 (`items-29-evidence-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
 **Generated (UTC):** 2026-12-10T15:30:00.000Z
-**Main pointer (post-PR #827 merge):** 388baf46574c43fcd136525b7a418b9b4ed691b8
+**Main pointer (post-PR #828 merge):** 272ec40dc95b2138c6abe1df27a73d0f1426ae4b
 **Evidence verification SHA for the 18 IDs in the 2026-12-10 evidence pack:** 99f0b6e4e50e37c94249e29b4b1c75a6ba848888
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** the `main` field identifies the exact current main head `388baf46574c43fcd136525b7a418b9b4ed691b8` (PR #827 merge). The 18 IDs in the 2026-12-10 evidence pack retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`, which is an ancestor of current main. All four listed workflows completed successfully on the parent main head `511558b0134145642d58048f55403def6f08e607` (before PR #827's documentation-only merge): OpsCore CI (48568597034), Closure Security and Observability Gates (48568597049), CodeQL (48568597253), and Vercel deploy (48568597071). This revalidation retains the 18 existing CLOSED statuses and promotes 0 new items. The 11 PARTIAL IDs `111, 116, 117, 120, 124, 189, 196, 231, 233, 234, 241` remain PARTIAL and were excluded from this batch.
+> **Baseline semantics:** the `main` field identifies the exact current main head `272ec40dc95b2138c6abe1df27a73d0f1426ae4b` (PR #828 merge). The 18 IDs in the 2026-12-10 evidence pack retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`, which is an ancestor of current main. All four listed workflows completed successfully on the exact current main head `272ec40dc95b2138c6abe1df27a73d0f1426ae4b`: OpsCore CI (48595320690), Closure Security and Observability Gates (48595320954), CodeQL (48595320677), and Vercel deploy (48595320759). PostgreSQL 18 authenticated Dispatcher Map, PostGIS, tenant-isolation and logical-restore acceptance completed successfully within the Vercel deploy run; Neon Production PITR and Neon Preview probes were skipped and are not claimed. This revalidation retains the 18 existing CLOSED statuses and promotes 0 new items. The 11 PARTIAL IDs `111, 116, 117, 120, 124, 189, 196, 231, 233, 234, 241` remain PARTIAL and were excluded from this batch.
 
 ## Scoreboard
 
