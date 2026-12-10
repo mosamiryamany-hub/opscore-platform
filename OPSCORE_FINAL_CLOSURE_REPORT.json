@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-10T22:00:58Z",
+  "mainHead": "d7a1334be732962294249389f0a5c9c3aa0f069c",
+  "status": "NOT_CLOSED",
+  "items_closed_in_this_change": 0,
+  "counts": {
+    "CLOSED": 96,
+    "PARTIAL": 10,
+    "OPEN": 64,
+    "BLOCKED": 72
+  },
+  "note": "Governance artifacts restored after #846 closed without merge. Zero OPEN items closed.",
+  "closedThisSession": 0,
+  "mergeCommits": []
+}
