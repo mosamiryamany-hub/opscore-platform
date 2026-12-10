@@ -1,5 +1,5 @@
 {
-  "main": "511558b0134145642d58048f55403def6f08e607",
+  "main": "388baf46574c43fcd136525b7a418b9b4ed691b8",
   "generatedAt": "2026-12-10T13:20:00.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -30,7 +30,7 @@
     "evidence": {
       "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
       "evidenceCommitIsAncestorOfCurrentMain": true,
-      "currentMain": "511558b0134145642d58048f55403def6f08e607",
+      "currentMain": "388baf46574c43fcd136525b7a418b9b4ed691b8",
       "currentMainWorkflowRuns": [
         {
           "id": 48568597034,
@@ -2945,5 +2945,14 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from the 242 item status fields in this file. This is a consistency correction, not item-by-item revalidation at current main.",
-  "repositoryHeadAtMetadataRefresh": "511558b0134145642d58048f55403def6f08e607"
+  "repositoryHeadAtMetadataRefresh": "388baf46574c43fcd136525b7a418b9b4ed691b8",
+  "postMergePointerRebind": {
+    "status": "REBOUND_AFTER_PR_827_MERGE",
+    "pullRequest": 827,
+    "previousMain": "511558b0134145642d58048f55403def6f08e607",
+    "currentMain": "388baf46574c43fcd136525b7a418b9b4ed691b8",
+    "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
+    "evidenceCommitIsAncestorOfCurrentMain": true,
+    "note": "Pointer-only correction after PR #827 merged. The four listed workflow runs were executed on the previous main head 511558b0134145642d58048f55403def6f08e607, not on this post-merge head. No item status changed and no item was promoted."
+  }
 }
