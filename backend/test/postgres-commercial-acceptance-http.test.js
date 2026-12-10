@@ -594,18 +594,69 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       await fixture.query('COMMIT');
 
       const viewportPath = '/api/v1/map/viewport?west=31&south=29.9&east=31.4&north=30.2&limit=10';
+      const assertPrivateViewportHeaders = response => {
+        const cacheControl = String(response.headers.get('cache-control') || '');
+        assert.match(cacheControl, /no-store/i);
+        assert.match(cacheControl, /private/i);
+        assert.match(cacheControl, /max-age=0/i);
+        assert.equal(response.headers.get('pragma'), 'no-cache');
+      };
       const mapA = await request(viewportPath, {}, ownerACookie);
       assert.equal(mapA.response.status, 200, JSON.stringify(mapA.data));
       assert.equal(mapA.response.headers.get('x-opscore-signed-tenant-context'), 'verified');
+      assertPrivateViewportHeaders(mapA.response);
       assert.equal(mapA.data.organizationId, orgAId);
       assert.deepEqual(mapA.data.spatialFeatures.map(feature => feature.id), [spatialFeatureAId]);
       assert.equal(JSON.stringify(mapA.data).includes(spatialFeatureBId), false);
       const mapB = await request(viewportPath, {}, ownerBCookie);
       assert.equal(mapB.response.status, 200, JSON.stringify(mapB.data));
       assert.equal(mapB.response.headers.get('x-opscore-signed-tenant-context'), 'verified');
+      assertPrivateViewportHeaders(mapB.response);
       assert.equal(mapB.data.organizationId, orgBId);
       assert.deepEqual(mapB.data.spatialFeatures.map(feature => feature.id), [spatialFeatureBId]);
       assert.equal(JSON.stringify(mapB.data).includes(spatialFeatureAId), false);
+
+      const verifyViewportAudit = async (organizationId, actorUserId, sessionId) => {
+        await fixture.query('BEGIN');
+        try {
+          await bindSignedRlsSessionContext(fixture, {
+            tenantId: organizationId, userId: actorUserId, sessionId, accessMode: 'field'
+          });
+          const auditRows = await fixture.query(
+            `SELECT action, resource_type, metadata_json
+               FROM audit_log
+              WHERE organization_id = $1
+                AND actor_user_id = $2
+                AND action = 'map_viewport_access'
+                AND resource_type = 'map_viewport'
+              ORDER BY created_at`,
+            [organizationId, actorUserId]
+          );
+          assert.ok(auditRows.rowCount >= 1,
+            `map viewport access must be persisted for tenant ${organizationId}`);
+          for (const row of auditRows.rows) {
+            const metadata = typeof row.metadata_json === 'string'
+              ? JSON.parse(row.metadata_json)
+              : row.metadata_json;
+            assert.deepEqual(Object.keys(metadata).sort(), ['limit', 'source']);
+            assert.equal(metadata.source, 'dispatcher_map');
+            assert.equal(metadata.limit, 10);
+            assert.doesNotMatch(JSON.stringify(metadata), /west|south|east|north|latitude|longitude/i,
+              'map audit metadata must not retain raw viewport coordinates');
+          }
+          await clearSignedRlsSessionContext(fixture);
+          await fixture.query('COMMIT');
+          return auditRows.rowCount;
+        } catch (error) {
+          try { await clearSignedRlsSessionContext(fixture); } catch (_) { /* rollback below */ }
+          try { await fixture.query('ROLLBACK'); } catch (_) { /* preserve assertion failure */ }
+          throw error;
+        }
+      };
+      const mapAuditA = await verifyViewportAudit(orgAId, ownerAId, ownerASessionId);
+      const mapAuditB = await verifyViewportAudit(orgBId, userBId, ownerBSessionId);
+      record('signed-postgis-viewport-audit-and-private-cache',
+        `Both tenant viewport responses carried private no-store headers; persisted map-access audits were verified for tenants A/B (rows=${mapAuditA}/${mapAuditB}) and contain no raw bounds or coordinates.`);
       record('signed-postgis-viewport-http-two-tenant-isolation',
         'Real HTTP requests from two independently authenticated sessions returned exactly one matching tenant feature each; signed-context response header verified.');
 
