@@ -1,0 +1,464 @@
+{
+ "generated_at": "2026-12-10T21:08:52+00:00",
+ "source_ledger": "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+ "recomputed": true,
+ "main_head_observed": "99ce46a0c59e5642959389486b18be1baa4baff6",
+ "total": 242,
+ "counts": {
+  "CLOSED": 96,
+  "PARTIAL": 10,
+  "OPEN": 64,
+  "BLOCKED": 72
+ },
+ "open_items": [
+  {
+   "id": 14,
+   "section": 2,
+   "title": "Pool poisoning test",
+   "evidence": "No Docker/PG in auditor env",
+   "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+  },
+  {
+   "id": 15,
+   "section": 2,
+   "title": "Crash mid bind test",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 26,
+   "section": 2,
+   "title": "EXECUTE/PUBLIC/CREATE privileges review",
+   "evidence": "",
+   "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+  },
+  {
+   "id": 29,
+   "section": 2,
+   "title": "HMAC rotation/key id lifecycle",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 30,
+   "section": 2,
+   "title": "Vercel sensitive HMAC publish",
+   "evidence": "PR #575 open only",
+   "evidenceNote": ""
+  },
+  {
+   "id": 31,
+   "section": 2,
+   "title": "Signing/backup keys not in logs/API",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 32,
+   "section": 2,
+   "title": "No secret leak in errors/artifacts",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 33,
+   "section": 2,
+   "title": "GHA OIDC/permissions/env protection",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 34,
+   "section": 2,
+   "title": "Least-privilege cannot read secrets",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 35,
+   "section": 2,
+   "title": "Admin entrypoints RBAC audit trail",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 38,
+   "section": 3,
+   "title": "No migration numbering gaps",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 39,
+   "section": 3,
+   "title": "Mid-migration failure consistency",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 40,
+   "section": 3,
+   "title": "FK/composite/unique/check review",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 41,
+   "section": 3,
+   "title": "Types/indexes/query plans",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 42,
+   "section": 3,
+   "title": "Ownership after install/upgrade/restore",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 44,
+   "section": 3,
+   "title": "Migration 063 schema ownership",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 45,
+   "section": 3,
+   "title": "Upgrade from prior versions",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 46,
+   "section": 3,
+   "title": "Rollback on migration failure",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 49,
+   "section": 3,
+   "title": "System ops respect tenant bounds",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 144,
+   "section": 9,
+   "title": "Rebuild webhook PR family on fresh base",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 145,
+   "section": 9,
+   "title": "Idempotency-Key all send paths",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 146,
+   "section": 9,
+   "title": "Transactional outbox",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 147,
+   "section": 9,
+   "title": "Message+audit single txn",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 148,
+   "section": 9,
+   "title": "Worker crash lease concurrent delivery",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 149,
+   "section": 9,
+   "title": "Backoff jitter max attempts",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 150,
+   "section": 9,
+   "title": "DLQ admin replay redrive",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 151,
+   "section": 9,
+   "title": "Admin-only replay authz",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 152,
+   "section": 9,
+   "title": "Tenant ownership before replay",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 153,
+   "section": 9,
+   "title": "No duplicate on DLQ redrive",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 156,
+   "section": 9,
+   "title": "Egress policy internet services",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 157,
+   "section": 9,
+   "title": "Webhook sig timestamp anti-replay",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 158,
+   "section": 9,
+   "title": "External destination failures",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 159,
+   "section": 9,
+   "title": "Telegram only after webhook foundation",
+   "evidence": "Webhook admin PRs not merged",
+   "evidenceNote": ""
+  },
+  {
+   "id": 160,
+   "section": 10,
+   "title": "Review #497 branding API mobile origin",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 161,
+   "section": 10,
+   "title": "Complete white-label assets",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 162,
+   "section": 10,
+   "title": "No branding bleed",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 163,
+   "section": 10,
+   "title": "Domains certs multi-tenant",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 164,
+   "section": 10,
+   "title": "QR mobile setup per customer",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 165,
+   "section": 10,
+   "title": "Demo sandbox isolated",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 166,
+   "section": 10,
+   "title": "Tenant A/B isolation demo",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 167,
+   "section": 10,
+   "title": "Realistic reseedable data",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 168,
+   "section": 10,
+   "title": "Wipe/seed demo only",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 169,
+   "section": 10,
+   "title": "No global wipe to prod data",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 170,
+   "section": 10,
+   "title": "Isolate users roles files maps notify",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 171,
+   "section": 10,
+   "title": "Document onboard/offboard tenant",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 190,
+   "section": 12,
+   "title": "Regenerate final CycloneDX SBOM",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 191,
+   "section": 12,
+   "title": "License NOTICE attributions",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 192,
+   "section": 12,
+   "title": "SBOM != legal clearance",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 193,
+   "section": 12,
+   "title": "Components without license expression",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 194,
+   "section": 12,
+   "title": "Commercial license review maps fonts",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 195,
+   "section": 12,
+   "title": "Dep + container vuln scan",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 197,
+   "section": 12,
+   "title": "Signed artifacts provenance",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 198,
+   "section": 12,
+   "title": "Review #559 attestation key",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 199,
+   "section": 12,
+   "title": "Commit→build→artifact→deploy chain",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 200,
+   "section": 12,
+   "title": "Fresh release manifest",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 201,
+   "section": 12,
+   "title": "Reproducible/verifiable builds",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 202,
+   "section": 12,
+   "title": "Download package verify signatures",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 203,
+   "section": 12,
+   "title": "Release support policy",
+   "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED",
+   "evidenceNote": ""
+  },
+  {
+   "id": 220,
+   "section": 14,
+   "title": "Full backend tests",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 221,
+   "section": 14,
+   "title": "Full mobile/PWA tests",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 227,
+   "section": 14,
+   "title": "Security regression CodeQL deps",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 228,
+   "section": 14,
+   "title": "All required checks final candidate",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 229,
+   "section": 14,
+   "title": "No hide failures via skip",
+   "evidence": "",
+   "evidenceNote": ""
+  },
+  {
+   "id": 230,
+   "section": 14,
+   "title": "Re-run tests after overlapping fixes",
+   "evidence": "",
+   "evidenceNote": ""
+  }
+ ],
+ "note": "Counts recomputed by script from ledger items; no item status changed by this commit."
+}
