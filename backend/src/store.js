@@ -2726,6 +2726,9 @@ class Store {
           actorUserId: ctx.userId,
           createdAt: created
         });
+        // Integrity digest for a canonical workflow-transition record; not a password hash.
+
+        // codeql[js/insufficient-password-hash]
         const dh = crypto.createHash('sha256').update(canonical).digest('hex');
         this.db.prepare('INSERT INTO workflow_transition_log (id,organization_id,workflow_id,entity_id,from_status,to_status,actor_user_id,created_at,reason,workflow_version,decision_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?)').run(id('wfl'), ctx.organizationId, workflowDecision.workflowId, idv, locked.status, next.status, ctx.userId, created, workflowDecision.reason ?? null, workflowDecision.workflowVersion, dh);
       }
