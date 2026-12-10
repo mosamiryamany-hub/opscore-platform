@@ -1,0 +1,4 @@
+batch1_rows=50000
+batch2_rows=0
+live_batch2_rows=50000
+dump_sha256=c75ab521efa1124b07d5922f58901ed0b99b9df6559842d6429ccdea559dfb99

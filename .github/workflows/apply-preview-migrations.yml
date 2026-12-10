@@ -239,8 +239,11 @@ jobs:
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'neondb_owner') THEN
               -- Discover-or-create: fresh preview branches may not carry the
               -- historical owner role; the admin bootstrap (opscore_owner,
-              -- CREATEROLE) creates it least-privileged instead of assuming it.
-              CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+              -- CREATEROLE) creates it instead of assuming it. The created role
+              -- must match the migration-owner contract the checks below enforce
+              -- (LOGIN, NOSUPERUSER, BYPASSRLS, CREATEDB, CREATEROLE), which is
+              -- the same capability set as the historical Neon owner role.
+              CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE;
             END IF;
           END $$;
           GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner;

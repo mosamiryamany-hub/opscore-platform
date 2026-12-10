@@ -1,0 +1,428 @@
+{
+  "schemaVersion": "opscore.postgres-migration-runner.v1",
+  "generatedAt": "2026-12-10T07:02:34.895Z",
+  "status": "APPLIED_AND_VERIFIED",
+  "target": {
+    "database": "opscore_acceptance",
+    "role": "neondb_owner",
+    "targetClass": "preview-or-test"
+  },
+  "neonIdentity": {
+    "verified": false,
+    "skipped": true,
+    "reason": "loopback-test-target"
+  },
+  "serverVersion": "18.7 (Debian 18.7-1.pgdg13+5)",
+  "legacy000TechnicianTrailEvidence": null,
+  "legacy042Evidence": null,
+  "controlPlane053Evidence": null,
+  "legacyAppRoleOptionalEvidence": null,
+  "applied": [
+    {
+      "filename": "068_opscore_app_role_privilege_lockdown.sql",
+      "sha256": "15f41e628bba840c36fc97a479726803d6010840d85c441356d9fb1c3c94daf1"
+    },
+    {
+      "filename": "069_technician_location_trail_tenant_persistence.sql",
+      "sha256": "9a88cd60350fcfb1dcf120f87506394e0b569f27dac21201a7313c7497039ef6"
+    },
+    {
+      "filename": "070_evidence_upload_postgres_blob_storage.sql",
+      "sha256": "5a7642ab5b82dfb0763553100a1af1d224a9fbf7e9882127126747533a539b4f"
+    },
+    {
+      "filename": "071_signed_rls_context_all_access_modes.sql",
+      "sha256": "7bca595ec6df163425a09d79f0d29ff755235e9c99c8483c54af9f58937b476f"
+    },
+    {
+      "filename": "072_deployment_release_evidence_store.sql",
+      "sha256": "84c8ad55d4aae5aaa33a7e1edbb1dec5c25cfab773c2238c93956eea67dd2b17"
+    },
+    {
+      "filename": "073_digital_twin_snapshot_rls.sql",
+      "sha256": "91436a28413fb5e626bac4156a4b1e74794abe9f51b25b3f1bfcac4c203e66a5"
+    },
+    {
+      "filename": "074_tenant_scoped_postgis_spatial_features.sql",
+      "sha256": "363d6c4ef91e1edcdf253bac576fd3d684127542a5cc8477f061bf661c2a8f45"
+    },
+    {
+      "filename": "075_signed_rls_spatial_viewport_query.sql",
+      "sha256": "072050e50d9357f5626cf193aebad7468479098a2590f514cce9a58be80afe44"
+    },
+    {
+      "filename": "076_contact_center_crm_customer_link.sql",
+      "sha256": "398f67a719f9d5c17108a3f4972cffbe63975f1d626d549183ec2076888ffdd9"
+    },
+    {
+      "filename": "077_webhook_retry_dlq.sql",
+      "sha256": "0855ead85392d3fb398ab90d07acc78517c7f2c62cbe682f9376bb93210af376"
+    },
+    {
+      "filename": "078_security_definer_execute_and_search_path_closure.sql",
+      "sha256": "3a6759b8ae06b178627e2a205a5e98fac03cd262fc113c772896b2c7627b7506"
+    },
+    {
+      "filename": "079_forward_repair_security_definer_closure.sql",
+      "sha256": "09e707c41ef5b97fc2986b7c366fb926a768c10982ee94e6794462d9e176ed40"
+    },
+    {
+      "filename": "080_sync_events_technician_trail.sql",
+      "sha256": "2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442"
+    },
+    {
+      "filename": "081_attachment_legal_holds.sql",
+      "sha256": "b87c34abedabd0e479fca0484061382d5e029e49cfd36dda0f7dbea305053d38"
+    },
+    {
+      "filename": "081a_attachment_legal_holds_signed_rls.sql",
+      "sha256": "c7d7f9c507b2aaab8737ffb6332a02673c52ae872add173d0a9ce58965384aef"
+    },
+    {
+      "filename": "082_revoke_public_execute_on_app_functions.sql",
+      "sha256": "2c001b8f28ebcacb2ee59217ec6643338c5bf2759ec916850b7774616d47faa3"
+    },
+    {
+      "filename": "083_migration_ledger_portable_owner_and_create.sql",
+      "sha256": "46db1635d3ed10cda1161cc043fa55057b73ca4ba2bcf6984a9eaf6ccf633e15"
+    },
+    {
+      "filename": "084_transaction_only_signed_rls_context.sql",
+      "sha256": "a50d2378aeac5057aef962cebef03fe2f711b03253a7ea5924ccba0e62f2d199"
+    }
+  ],
+  "skipped": [
+    {
+      "filename": "000_canonical_schema.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "001_initial.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "002_enterprise_value.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "003_advanced_enterprise.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "004_commercial_quotes_invoices.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "005_field_ai_time_conflicts.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "009_pdf_signatures.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "010_first_time_right_and_security.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "011_operational_queue_migration_reconciliation.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "012_general_operations_closure_and_worker.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "013_general_control.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "014_operational_resilience.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "015_gateway_purge_signature_billing.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "016_enterprise_value_additions.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "017_worker_guard_geofencing_signoff.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "018_finalize_enterprise_parity.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "019_worker_circuit_geofence_signoff_hardening.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "020_shared_runtime_security_state.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "021_platform_intelligence_layer.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "022_field_value_extensions.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "023_contextual_sync_and_rls.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "024_governance_envelopes_idempotency_config.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "025_gateway_scope.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "026_generalize_service_line_reference.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "027_2026_ai_and_operations.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "028_runtime_performance_hardening.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "029_oidc_and_field_signoff_challenges.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "030_ai_contact_center.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "031_digital_twin_chain_hardening.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "031b_sessions_organization_id.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "032_identity_plane_rls.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "033_sessions_rls_boundary.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "034_close_auth_mode_tenant_bypass.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "035_auth_plane_functions.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "036_identity_auth_access_mode_guard.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "037_permissive_tenant_policies.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "038_audit_log_hash_columns.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "039_performance_indexes.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "040_security_state_scope.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "041_access_mode_guc_hardening.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "042_control_plane_tables.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "043_work_order_context_privileged_definer.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "044_system_tables_rls.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "045_password_reset_token_definer_hardening.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "046_migration_ledger_access_lockdown.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "047_control_plane_runtime_privileges.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "048_system_table_app_grants.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "049_app_role_table_privileges.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "050_app_role_schema_create.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "051_revoke_runtime_role_ddl_privileges.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "052_runtime_policy_function_grants.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "053_control_plane_restrictive_tenant_guards.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "054_tenant_composite_foreign_keys.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "055_completion_policy_version.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "056_runtime_auth_definer_function_grants.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "057_read_only_runtime_migration_ledger_attestation.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "058_security_definer_search_path_hardening.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "059_runtime_system_table_policy_and_privilege_alignment.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "060_firewall_rate_bucket_expiry_index.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "061_operational_autopilot_tenant_persistence.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "062_autopilot_table_privilege_minimization.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "063_signed_tenant_context_verifier.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "064_signed_tenant_context_work_orders_routing.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "065_signed_tenant_context_evidence_upload_chunks.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "066_signed_tenant_context_verifier_search_path_hardening.sql",
+      "reason": "exact-ledger-checksum-match"
+    },
+    {
+      "filename": "067_signed_tenant_context_rls_policy_accessor_alignment.sql",
+      "reason": "exact-ledger-checksum-match"
+    }
+  ],
+  "postconditions": {
+    "app_can_create_database_schema": false,
+    "app_can_create_public_objects": false,
+    "ledger_forced_rls": true,
+    "app_can_select": false,
+    "app_can_insert": false,
+    "app_can_update": false,
+    "app_can_delete": false,
+    "privileged_is_definer": true,
+    "reset_token_row_security_off": true,
+    "runtime_role_exists": true,
+    "runtime_login": true,
+    "runtime_superuser": false,
+    "runtime_bypassrls": false,
+    "runtime_create_role": false,
+    "runtime_create_db": false,
+    "runtime_database_create": false,
+    "runtime_schema_create": false,
+    "runtime_neon_superuser_member": false,
+    "runtime_neon_superuser_set": false,
+    "runtime_app_role_member": false,
+    "runtime_schema_migrations_access": false,
+    "runtime_privileged_execute": true,
+    "runtime_policy_function_gap_count": "0",
+    "runtime_control_plane_privilege_gap_count": "0",
+    "runtime_autopilot_table_privilege_gap_count": "0",
+    "runtime_privileged_membership_count": "0",
+    "app_role_exists": true,
+    "app_superuser": false,
+    "app_bypassrls": false,
+    "app_create_role": false,
+    "app_create_db": false,
+    "app_login": false,
+    "app_inherit": false,
+    "app_privileged_membership_count": "0",
+    "app_neon_superuser_membership_count": "0",
+    "app_incoming_membership_count": "0",
+    "control_plane_table_count": "3",
+    "control_plane_privilege_gap_count": "0",
+    "control_plane_policy_results": [
+      {
+        "table": "feature_flags",
+        "status": "PASS",
+        "rlsEnabled": true,
+        "forceRls": true,
+        "permissiveTenantPolicies": 1,
+        "restrictiveBoundaryGuards": 1
+      },
+      {
+        "table": "safe_mode_states",
+        "status": "PASS",
+        "rlsEnabled": true,
+        "forceRls": true,
+        "permissiveTenantPolicies": 1,
+        "restrictiveBoundaryGuards": 1
+      },
+      {
+        "table": "control_plane_runs",
+        "status": "PASS",
+        "rlsEnabled": true,
+        "forceRls": true,
+        "permissiveTenantPolicies": 1,
+        "restrictiveBoundaryGuards": 1
+      }
+    ],
+    "control_plane_restrictive_policy_gap_count": 0
+  },
+  "note": "Only the explicitly confirmed target database was changed. The sole allowed app-role residual is a dormant Neon-managed neon_superuser membership on a NOLOGIN/NOINHERIT/NOBYPASSRLS role with zero incoming memberships; removing that membership requires Neon role-admin authority. Production certification remains separate."
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "qualification": "LOCAL_S3_PROTOCOL_ONLY",
+  "server": "rclone serve s3 loopback",
+  "remoteReadback": "PASS",
+  "bytes": 89,
+  "sha256": "cc2eee9d679fe8a705cab1a3018d4848a78ed5f516f100dd270f1d3a33f58c9d",
+  "objectLock": "NOT_TESTED",
+  "bucketVersioning": "NOT_TESTED",
+  "externalProviderAcceptance": false
+}

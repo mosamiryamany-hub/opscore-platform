@@ -1,0 +1,21 @@
+[1] baseline canonical export
+9dbc3dfaf34d8dca4d6214b4a1885619be27b0684e352fab999d440be8b64278  /tmp/baseline.txt
+[2] consistent logical backup of the 084 release
+dump_bytes=790020
+2812bd083c29154655d6c40bc934489a4983408cde070debedb8cfe68aa629b0  /tmp/upgrade-084.dump
+[3] inject a failed upgrade (partial 085 DDL then broken statement)
+CREATE TABLE
+ERROR:  null value in column "sha256" of relation "schema_migrations" violates not-null constraint
+DETAIL:  Failing row contains (085_simulated_failed_upgrade.sql, null, 2026-12-10 07:03:27.456585+00).
+INSERT 0 1
+ERROR:  division by zero
+[3b] post-failure state
+084_transaction_only_signed_rls_context.sql
+1
+[4] restore the backup into an isolated database
+DROP DATABASE
+CREATE DATABASE
+[5] verify restored state
+9dbc3dfaf34d8dca4d6214b4a1885619be27b0684e352fab999d440be8b64278  /tmp/restored.txt
+RESTORE_MATCH=TRUE
+failed_upgrade_table_absent=t

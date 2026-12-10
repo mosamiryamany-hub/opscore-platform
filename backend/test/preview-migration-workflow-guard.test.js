@@ -66,9 +66,11 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.doesNotMatch(previewApply, /PREVIEW_MIGRATION_APPLY=NOT_APPLICABLE_ROLE_MODEL/);
   assert.doesNotMatch(previewApply, /PREVIEW_ACCEPTANCE=PASS_WITH_ROLE_MODEL_LIMITATION/);
   // Discover-or-create contract (run 48298624471): the bootstrap may create the
-  // migration role when absent, but only least-privileged — never elevated.
+  // migration role when absent, but it may never ALTER an existing role upward.
   assert.doesNotMatch(previewApply, /ALTER ROLE neondb_owner/);
-  assert.match(previewApply, /CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE/);
+  // The created role must satisfy the migration-owner contract the same workflow
+  // verifies (BYPASSRLS, CREATEDB, CREATEROLE, NOSUPERUSER) and the runner enforces.
+  assert.match(previewApply, /CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE/);
   assert.doesNotMatch(previewApply, /OPSC_MIGRATION_PINNED_NEON_IDENTITY/);
   assert.doesNotMatch(previewApply, /DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH|APPLY_NEON_PINNED_IDENTITY_MISMATCH/);
   assert.match(previewApply, /NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE/);

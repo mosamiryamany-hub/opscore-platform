@@ -1,0 +1,2 @@
+installer guard tests passed (Docker/Caddy are mocked; not a VPS E2E)
+A1 negative control: env_file regression rejected

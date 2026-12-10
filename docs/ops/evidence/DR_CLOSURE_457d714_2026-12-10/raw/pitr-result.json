@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "opscore.self-hosted-wal-pitr.v1",
+  "status": "PASS",
+  "engine": "PostgreSQL",
+  "primaryVersion": "18.7 (Debian 18.7-1.pgdg13+5)",
+  "restoreVersion": "18.7 (Debian 18.7-1.pgdg13+5)",
+  "walArchive": "PASS",
+  "archivedSegment": "000000010000000000000005",
+  "archivedBytes": 16777216,
+  "recoveryTargetTime": "2026-12-10 06:50:46.040884+00",
+  "simulatedIncidentTime": "2026-12-10 06:50:46.492792+00",
+  "simulatedRpoMilliseconds": 452,
+  "restoreRtoMilliseconds": 1570,
+  "recoveryTargetAction": "promote",
+  "baseBackup": "PASS",
+  "restoredBeforeTargetMarker": 1,
+  "excludedAfterTargetMarker": 0,
+  "pointInTimeRecovery": "PASS",
+  "productionRpoRto": "NOT_CERTIFIED"
+}

@@ -75,6 +75,7 @@ async function main() {
   if (fs.existsSync(holdDir)) throw new Error('UPGRADE_ACCEPTANCE_HOLD_DIRECTORY_EXISTS');
   fs.mkdirSync(holdDir, { recursive: false });
   const moved = [];
+  let prior;
   try {
     for (const filename of files) {
       const source = path.join(migrationDir, filename);
@@ -85,7 +86,7 @@ async function main() {
     }
 
     runMigrationPhase('prior-release-079', url);
-    const prior = await readLedger(url);
+    prior = await readLedger(url);
     if (prior.tip !== priorTip) {
       throw new Error('UPGRADE_ACCEPTANCE_PRIOR_RELEASE_STATE_INVALID:' + JSON.stringify(prior));
     }

@@ -1,0 +1,44 @@
+[acceptance] B1-B3 install + health gate
+[install:18s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:54:41.719Z"}
+[acceptance] create pre-backup sentinel
+[acceptance] seed one real attachment so the paired bundle carries its file component
+[acceptance] create and verify backup
+[install:3s] BACKUP_BUNDLE_OK backups/opscore-20261210T065442477644251.bundle.aesgcm (792519 encrypted bytes)
+[install:3s] BACKUP_BUNDLE_FORMAT AES-256-GCM; database and attachment tree are authenticated together
+[install:6s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:54:48.510Z"}
+[acceptance] mutate DB after backup
+[acceptance] restore verified archive and run post-restore health gate
+[install:17s] PRE_RESTORE_BUNDLE_OK backups/opscore-20261210T065448-pre-restore-43304.bundle.aesgcm
+[install:24s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:55:12.711Z"}
+[install:26s] RESTORE_OK backups/opscore-20261210T065442477644251.bundle.aesgcm; database and attachment generation were authenticated, staged, switched and health-checked
+[install:26s] RESTORE_RTO_MILLISECONDS 25069
+[acceptance] attachment volume: write sentinel outside the container layer
+[acceptance] attachment volume: recreate the app container
+[acceptance] attachment volume: file component is included in backup and restored
+[install:19s] BACKUP_BUNDLE_OK backups/opscore-20261210T065518652274897.bundle.aesgcm (792513 encrypted bytes)
+[install:19s] BACKUP_BUNDLE_FORMAT AES-256-GCM; database and attachment tree are authenticated together
+[install:23s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:55:41.022Z"}
+[install:18s] PRE_RESTORE_BUNDLE_OK backups/opscore-20261210T065541-pre-restore-53659.bundle.aesgcm
+[install:25s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:56:06.337Z"}
+[install:26s] RESTORE_OK backups/opscore-20261210T065518652274897.bundle.aesgcm; database and attachment generation were authenticated, staged, switched and health-checked
+[install:26s] RESTORE_RTO_MILLISECONDS 26424
+[acceptance] recovery fault injection: add live-only DB and attachment markers
+[acceptance] recovery fault injection: resume ROLLING_BACK from database catalog state
+[install:20s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:56:33.663Z"}
+[install:20s] RESTORE_RECOVERY=PASS; previous database and attachment generation are active
+[acceptance] recovery fault injection: retry after previous DB rename completed
+[install:6s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:56:46.349Z"}
+[install:6s] RESTORE_RECOVERY=PASS; previous database and attachment generation are active
+[acceptance] recovery fault injection: rollback before the first compensating DB rename
+[install:6s] HEALTH_GATE_PASS after attempt 2
+{"branding":{"schemaVersion":"opscore.branding.v1","platformName":"OpsCore","tagline":"Operations, connected.","logoPath":"/icons/opscore-mark.svg","primaryColor":"#155EEF","supportEmail":"","supportUrl":"","welcomeText":"Welcome to your operations workspace."},"ok":true,"service":"opscore","status":"healthy","version":"0.11.62","engine":"postgres","time":"2026-12-10T06:56:58.806Z"}
+[install:6s] RESTORE_RECOVERY=PASS; previous database and attachment generation are active
+[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery
+[acceptance] CLEANUP_PASS: disposable containers, volumes, and networks removed

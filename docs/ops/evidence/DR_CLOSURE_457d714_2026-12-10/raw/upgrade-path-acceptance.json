@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "opscore.postgres-upgrade-path-acceptance.v1",
+  "status": "PASS",
+  "database": "opscore_upgrade_acceptance",
+  "priorRelease": {
+    "migrationTip": "079_forward_repair_security_definer_closure.sql",
+    "migrationRows": 78
+  },
+  "upgradedRelease": {
+    "migrationTip": "084_transaction_only_signed_rls_context.sql",
+    "migrationRows": 84
+  },
+  "appliedUpgradeMigrations": [
+    "080_sync_events_technician_trail.sql",
+    "081_attachment_legal_holds.sql",
+    "081a_attachment_legal_holds_signed_rls.sql",
+    "082_revoke_public_execute_on_app_functions.sql",
+    "083_migration_ledger_portable_owner_and_create.sql",
+    "084_transaction_only_signed_rls_context.sql"
+  ],
+  "preservedPriorReleaseData": {
+    "table": "organizations",
+    "id": "upgrade-preservation-fixture",
+    "name": "Prior Release Preservation Fixture"
+  },
+  "productionTouched": false,
+  "note": "Disposable PostgreSQL 18 database only; no production connection is permitted."
+}

@@ -1,0 +1,10 @@
+DR_ACCEPTANCE_PASS real Docker daemon and compose named volume contract
+DR_ACCEPTANCE_PASS attachment hashes and files survive named-volume container recreation
+DR_ACCEPTANCE_DB_SHA256_BEFORE 537cc5df1941917b6893be006596c0fa3272c3ee9db33d68692663da98c6f0be  /tmp/opscore-dr-acceptance.FdumNU/db-before.txt
+DR_ACCEPTANCE_ATTACHMENT_SHA256_BEFORE
+DR_ACCEPTANCE_PASS real PostgreSQL dump and attachment volume packed into authenticated bundle
+DR_ACCEPTANCE_ATTACHMENT_SHA256_AFTER
+DR_ACCEPTANCE_DB_SHA256_AFTER 537cc5df1941917b6893be006596c0fa3272c3ee9db33d68692663da98c6f0be  /tmp/opscore-dr-acceptance.FdumNU/db-after.txt
+DR_ACCEPTANCE_PASS clean restore matches database fixture and every attachment SHA-256
+DR_ACCEPTANCE_PASS wrong-key and checksum/authentication failures preserve active pointer and prior generation
+DR_ACCEPTANCE_PASS real systemd service, checkpoint retention, watchdog alert and flock concurrency
