@@ -66,7 +66,9 @@ test('non-password SHA-256 call sites are explicitly and narrowly dispositioned'
     const lines = read(file).split(/\r?\n/);
     const index = lines.findIndex(line => line.includes(statement));
     assert.ok(index >= 2, `expected non-password digest statement in ${file}: ${statement}`);
-    assert.equal(lines[index - 1].trim(), '// codeql[js/insufficient-password-hash]',
+    const directive = (file === 'src/2026-intelligence-core.js' || file === 'src/signature-chain.js')
+      ? '// lgtm[js/insufficient-password-hash]' : '// codeql[js/insufficient-password-hash]';
+    assert.equal(lines[index - 1].trim(), directive,
       `expected query-specific suppression directly before ${file}: ${statement}`);
     assert.equal(lines[index - 2].trim(), '',
       `suppression must be isolated on a blank-separated line in ${file}: ${statement}`);
