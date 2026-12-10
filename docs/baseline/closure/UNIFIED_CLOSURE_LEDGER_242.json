@@ -1,5 +1,5 @@
 {
-  "main": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
+  "main": "1b39d812126cc2afff032635d0445a2e8916506a",
   "generatedAt": "2026-12-10T13:20:00.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -2633,8 +2633,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer records exact main fa58eb19bb8f55c7e94139b9a22df43b679d5707, the source head used as the base for this metadata-only pointer PR. This does not state that all items were retested at this SHA. The 18 IDs in closureRun.closedIds remain evidenced at tested main 99f0b6e4e50e37c94249e29b4b1c75a6ba848888; their evidence file is explicit. This pointer-only update changes no item status or evidence row, and promotes 0 items. Counts recomputed from the 242 status fields: CLOSED=95, PARTIAL=11, OPEN=64, BLOCKED=72 (242 total).",
-  "updatedAt": "2026-12-10T13:20:00.000Z",
+  "mainHeadNote": "Baseline pointer records exact main 1b39d812126cc2afff032635d0445a2e8916506a, after PR #831 merged. This is a metadata-only pointer rebind; it does not state that all items were retested at this SHA. The 18 existing CLOSED items retain their item-specific evidence SHAs. PR #831 passed 18 checks with 6 environment-gated/skipped checks and produced isolated CI artifacts; this is not production observability or external acceptance evidence. No item status or evidence row changed; 0 items promoted. Counts remain CLOSED=95, PARTIAL=11, OPEN=64, BLOCKED=72 (242 total).",
+  "updatedAt": "2026-12-10T17:02:48.656Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -2705,14 +2705,14 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "fromJson": "38591cff05a090428de58f1974c7f8b732c1467b",
-    "fromMarkdown": "c56e74ae62bfee41a7925d06010f9b1b1e5b2512",
-    "to": "511558b0134145642d58048f55403def6f08e607",
-    "appliedAt": "2026-12-10T15:30:00Z",
-    "scope": "REVALIDATE_18_EXISTING_CLOSED_ITEMS_AND_REBIND_POINTER",
+    "fromJson": "347024f41a57967137191e6c60369f5e5a448fa7",
+    "fromMarkdown": "88e1a2a20bfdbb48449157f5d3bd996d45ded945",
+    "to": "1b39d812126cc2afff032635d0445a2e8916506a",
+    "appliedAt": "2026-12-10T17:02:48.656Z",
+    "scope": "POST_PR_831_MAIN_POINTER_REBIND_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
-    "revalidatedItemCount": 18,
+    "revalidatedItemCount": 0,
     "promotedItemCount": 0,
     "counts": {
       "CLOSED": 95,
@@ -2720,40 +2720,7 @@
       "OPEN": 64,
       "BLOCKED": 72
     },
-    "revalidatedIds": [
-      13,
-      16,
-      17,
-      19,
-      20,
-      21,
-      22,
-      24,
-      25,
-      27,
-      28,
-      61,
-      62,
-      63,
-      122,
-      154,
-      155,
-      204
-    ],
-    "excludedPartialIds": [
-      111,
-      116,
-      117,
-      120,
-      124,
-      189,
-      196,
-      231,
-      233,
-      234,
-      241
-    ],
-    "note": "Evidence commit 99f0b6e4e50e37c94249e29b4b1c75a6ba848888 is an ancestor of current main 511558b0134145642d58048f55403def6f08e607; four current-main workflows succeeded. Existing 18 CLOSED statuses retained; 11 PARTIAL statuses unchanged."
+    "note": "Pointer-only update after PR #831 merge. No item statuses or evidence rows changed. PR #831 had 18 successful checks and 6 skipped environment-gated checks; its artifacts are isolated CI evidence, not production sign-off."
   },
   "pointerHistory": [
     {
@@ -2917,6 +2884,24 @@
         "BLOCKED": 72
       },
       "note": "Align JSON and Markdown pointers to the exact main base fa58eb19bb8f55c7e94139b9a22df43b679d5707 for this metadata-only PR. Item evidence remains bound to the exact SHAs recorded in each row; the 18 items in the current evidence pack remain tied to 99f0b6e4e50e37c94249e29b4b1c75a6ba848888. No status change or item promotion."
+    },
+    {
+      "fromJson": "347024f41a57967137191e6c60369f5e5a448fa7",
+      "fromMarkdown": "88e1a2a20bfdbb48449157f5d3bd996d45ded945",
+      "to": "1b39d812126cc2afff032635d0445a2e8916506a",
+      "appliedAt": "2026-12-10T17:02:48.656Z",
+      "scope": "POST_PR_831_MAIN_POINTER_REBIND_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 95,
+        "PARTIAL": 11,
+        "OPEN": 64,
+        "BLOCKED": 72
+      },
+      "note": "Metadata-only rebind to exact main after PR #831. No item status/evidence promotion; PR #831 CI artifacts are isolated CI evidence only."
     }
   ],
   "securityNote": {
@@ -2945,12 +2930,12 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from the 242 item status fields in this file. This is a consistency correction, not item-by-item revalidation at current main.",
-  "repositoryHeadAtMetadataRefresh": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
+  "repositoryHeadAtMetadataRefresh": "1b39d812126cc2afff032635d0445a2e8916506a",
   "postMergePointerRebind": {
-    "from": "388baf46574c43fcd136525b7a418b9b4ed691b8",
-    "to": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
-    "verifiedAt": "2026-12-10T16:45:00Z",
-    "reason": "Rebind ledger metadata after PR #828 merged; current-main CI, closure/security/observability gates, CodeQL and Vercel deployment workflow all completed successfully on this exact head. No item statuses changed.",
+    "from": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
+    "to": "1b39d812126cc2afff032635d0445a2e8916506a",
+    "verifiedAt": "2026-12-10T17:02:48.656Z",
+    "reason": "Rebind ledger metadata after PR #831 merged. This records the exact current main pointer only; PR #831 CI evidence does not promote any ledger item and does not establish production observability, Neon Production/PITR, buyer/device/legal acceptance.",
     "priorPointerWorkflowRunsAreNotSubstituted": true
   }
 }
