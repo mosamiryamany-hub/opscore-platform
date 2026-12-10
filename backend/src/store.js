@@ -395,6 +395,27 @@ class Store {
       startedAt: now()
     };
   }
+
+  recordMapViewportAccess(ctx, { limit } = {}) {
+    if (!ctx?.organizationId || !(ctx.userId || ctx.actorUserId)) {
+      throw new Error('MAP_VIEWPORT_AUDIT_CONTEXT_REQUIRED');
+    }
+    const requestedLimit = Number(limit);
+    const safeLimit = Number.isSafeInteger(requestedLimit) && requestedLimit > 0
+      ? Math.min(requestedLimit, 1000)
+      : null;
+    // Do not persist requested bounds or coordinates in the audit trail.
+    return audit(this.db, {
+      organizationId: ctx.organizationId,
+      actorUserId: ctx.userId || ctx.actorUserId,
+      action: 'map_viewport_access',
+      resourceType: 'map_viewport',
+      metadata: {
+        source: 'dispatcher_map',
+        limit: safeLimit
+      }
+    });
+  }
   withCallerManagedTransaction(fn, lifecycle = {}) {
     if (typeof fn !== 'function') throw new Error('CALLER_MANAGED_TRANSACTION_CALLBACK_REQUIRED');
     if (this.db?.engine !== 'postgres') throw new Error('CALLER_MANAGED_TRANSACTION_POSTGRES_REQUIRED');
