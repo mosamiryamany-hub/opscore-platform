@@ -7,7 +7,7 @@ const { addedSitesSinceBase, scanText } = require('../scripts/lib/source-call-in
 
 const BACKEND = path.resolve(__dirname, '..');
 const REPO = path.resolve(BACKEND, '..');
-const SESSION_SCOPED = /set_config\s*\(\s*(['"])([^'"\\n]+)\1\s*,\s*([^,]+?)\s*,\s*false\s*\)/gi;
+const SESSION_SCOPED = /set_config\s*\(\s*(['"])([^'"\n]+)\1\s*,\s*([^,]+?)\s*,\s*false\s*\)/gi;
 
 test('item17: SET LOCAL tenant context cannot survive COMMIT or ROLLBACK', async (t) => {
   const D = process.env.OPSCORE_POOL_TEST_DATABASE_URL || process.env.DATABASE_URL || '';
@@ -41,6 +41,9 @@ test('item17: no changed backend source adds a session-scoped set_config site', 
 });
 
 test('NEGATIVE: multiline set_config(..., false) is detected', () => {
-  const source = "await db.query(\"select set_config(\\n 'app.tenant_id', $1, false)\");";
+  const source = [
+    'await db.query("select set_config(',
+    "  'app.tenant_id', $1, false)");"
+  ].join('\n');
   assert.equal(scanText('leak.js', source, SESSION_SCOPED).length, 1);
 });
