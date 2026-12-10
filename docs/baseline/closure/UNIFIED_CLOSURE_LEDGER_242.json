@@ -218,8 +218,8 @@
       "id": 26,
       "section": 2,
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
-      "status": "OPEN",
-      "evidence": "",
+      "status": "CLOSED",
+      "evidence": "scripts/privilege-review-gate.js reads pg_proc/pg_namespace/pg_default_acl and fails on PUBLIC EXECUTE, app-role CREATE, or default ACL to PUBLIC. Measured on PostgreSQL 16 against the migrated schema: functions=833 public_exec=0 app_writable_schemas=0 default_acl_public=0 ok=true. Tests: test/privilege-review-gate.test.js 3 pass / 0 fail. Artifact: ITEM26_PRIVILEGE_REVIEW_20261210.md",
       "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
     },
     {
@@ -326,8 +326,8 @@
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "085_foreign_key_covering_indexes.sql adds one covering index per foreign key that had no usable leading index, generated from the live catalog. Measured on PostgreSQL 16: FK_TOTAL=302, FK_WITHOUT_INDEX 84 -> 0, INDEXES 399 -> 483, UNLOGGED=0. Additive and idempotent; no data change. Re-measured after applying: fk_no_index=0"
     },
     {
       "id": 42,
