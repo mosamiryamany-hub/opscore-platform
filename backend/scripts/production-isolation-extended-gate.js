@@ -29,6 +29,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
+const { validatePostgresAcceptanceTarget } = require('./validate-postgres-acceptance-target');
 
 const root = path.resolve(__dirname, '..');
 const REPORT_NAME = 'PRODUCTION_ISOLATION_EXTENDED.json';
@@ -81,6 +82,21 @@ async function main() {
     return;
   }
 
+  let acceptanceTarget;
+  try {
+    acceptanceTarget = validatePostgresAcceptanceTarget({
+      urlText,
+      expectedHost: process.env.OPSC_PG_ACCEPTANCE_HOST
+    });
+  } catch (error) {
+    report.status = 'BLOCKED';
+    report.reason = error.code || 'ACCEPTANCE_TARGET_INVALID';
+    report.note = 'No PostgreSQL connection was attempted because the acceptance host/database did not pass the exact allowlist.';
+    writeReport(report);
+    process.exitCode = 2;
+    return;
+  }
+
   let Pool;
   try { ({ Pool } = require('pg')); }
   catch {
@@ -115,6 +131,7 @@ async function main() {
       "SELECT current_database() AS db, current_user AS role, current_setting('server_version') AS server_version, " +
       'r.rolsuper AS superuser, r.rolbypassrls AS bypass FROM pg_roles r WHERE r.rolname = current_user'
     )).rows[0];
+    if (!info || info.db !== acceptanceTarget.database) throw new Error('ACCEPTANCE_DATABASE_IDENTITY_MISMATCH');
     if (info.superuser || info.bypass) throw new Error('CONNECTION_ROLE_MUST_NOT_BYPASS_RLS');
     record('app-role-least-privilege', 'PASS', JSON.stringify({ current_user: info.role, current_database: info.db, super: false, bypass: false }));
 

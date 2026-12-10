@@ -9,6 +9,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { assertAllPanels } = require('./panel-assertions');
 
 const GRAFANA = String(process.env.OPSC_GRAFANA_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
 const USER = String(process.env.OPSC_GRAFANA_USER || 'admin');
@@ -144,6 +145,19 @@ async function main() {
     }
   }
 
+  const dashboardPayloads = [];
+  for (const uid of REQUIRED_UIDS) {
+    const response = await fetch(GRAFANA + '/api/dashboards/uid/' + uid.trim(), { headers: { Authorization: authHeader() } });
+    if (!response.ok) throw new Error('DASHBOARD_FETCH_' + response.status + '_' + uid.trim());
+    const payload = await response.json();
+    if (!payload.dashboard) throw new Error('DASHBOARD_BODY_MISSING_' + uid.trim());
+    dashboardPayloads.push(payload.dashboard);
+  }
+  const panelRange = { from: String(Date.now() - 6 * 3600000), to: String(Date.now()) };
+  const panelAcceptance = await assertAllPanels(GRAFANA, authHeader(), dashboardPayloads, panelRange, datasources);
+  const expectedPanelCount = Number(process.env.OPSC_REQUIRED_PANEL_COUNT || 14);
+  fs.writeFileSync(path.join(OUT_DIR, 'panel-acceptance.json'), JSON.stringify(panelAcceptance, null, 2) + '\\n');
+
   const renders = [];
   for (const uid of REQUIRED_UIDS) {
     const trimmed = uid.trim();
@@ -176,6 +190,7 @@ async function main() {
     loki_datasource_healthy: loki.length > 0 && loki.every(function (entry) { return entry.status === 'OK'; }),
     postgres_schema_contract: postgresSchemaContract,
     postgres_dashboard_query: postgresQuery,
+    panel_acceptance: panelAcceptance,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'grafana-render-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
 
@@ -183,12 +198,14 @@ async function main() {
   const blank = renders.filter(function (entry) { return entry.provisioned && !entry.rendered; }).map(function (entry) { return entry.uid + '(' + entry.http_status + ',' + entry.bytes + 'B)'; });
   log('dashboards=' + foundUids.length + ' rendered=' + renders.filter(function (entry) { return entry.rendered; }).length + '/' + renders.length);
   log('postgres-dashboard-query=' + (postgresQuery.ok ? 'PASS' : 'FAIL') + ' rows=' + postgresQuery.rows + ' statuses=' + (postgresQuery.statuses || []).join(','));
+  log('per-panel acceptance=' + panelAcceptance.passed + '/' + panelAcceptance.total + ' expected=' + expectedPanelCount);
+  if (panelAcceptance.empty.length) process.stderr.write('grafana-render: empty or failed panels: ' + panelAcceptance.empty.map(p => p.dashboardUid + '/' + p.id + '(' + p.error + ')').join(', ') + '\\n');
   if (missing.length) process.stderr.write('grafana-render: not provisioned: ' + missing.join(', ') + '\n');
   if (blank.length) process.stderr.write('grafana-render: did not render: ' + blank.join(', ') + '\n');
   const unhealthyDatasources = datasourceHealth.filter(function (entry) { return entry.status !== 'OK'; });
   if (unhealthyDatasources.length) process.stderr.write('grafana-render: unhealthy datasources: ' + unhealthyDatasources.map(function (entry) { return entry.uid + '=' + entry.status; }).join(', ') + '\n');
   if (!postgresQuery.ok) process.stderr.write('grafana-render: PostgreSQL dashboard query returned no rows: ' + String(postgresQuery.error) + '\n');
-  if (missing.length || blank.length || unhealthyDatasources.length || !postgresQuery.ok) process.exitCode = 1;
+  if (missing.length || blank.length || unhealthyDatasources.length || !postgresQuery.ok || panelAcceptance.total !== expectedPanelCount || panelAcceptance.empty.length) process.exitCode = 1;
 }
 
 main().catch(function (error) {

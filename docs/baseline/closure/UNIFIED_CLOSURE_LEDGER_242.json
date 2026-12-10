@@ -1,13 +1,13 @@
 {
-  "main": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
-  "generatedAt": "2026-12-10T08:32:00.000Z",
+  "main": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+  "generatedAt": "2026-12-10T13:20:00.000Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "The main field identifies the live repository head at metadata refresh (5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073). Item evidence and statuses are not thereby revalidated on this head. Item-level revalidation remains pending; 0 items were revalidated against this current head and 0 statuses were promoted. Counts are recomputed from the existing 242 status fields only.",
-    "repositoryHeadAtMetadataRefresh": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073"
+    "warning": "The main field identifies the exact main head used as the base for this metadata-only pointer update (fa58eb19bb8f55c7e94139b9a22df43b679d5707). It does not claim item-by-item revalidation on this SHA. The 18 IDs closed in closureRun retain their explicit evidence verification SHA 99f0b6e4e50e37c94249e29b4b1c75a6ba848888; item-level revalidation against the pointer remains pending (0 revalidated, 0 promoted). Counts are computed from the 242 existing item status fields only.",
+    "repositoryHeadAtMetadataRefresh": "fa58eb19bb8f55c7e94139b9a22df43b679d5707"
   },
   "counts": {
     "CLOSED": 95,
@@ -2523,10 +2523,10 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
-  "reboundAt": "2026-12-10T00:10:00.000Z",
-  "rebindNote": "Metadata-only pointer correction to main 40ef47311a2abdd2e11ada3db858b169ec6dc49b after PR #813. No item statuses changed and no per-item evidence revalidation or promotion is claimed.",
-  "previousMain": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
+  "reboundFrom": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
+  "reboundAt": "2026-12-10T13:20:00.000Z",
+  "rebindNote": "Metadata-only pointer correction to main fa58eb19bb8f55c7e94139b9a22df43b679d5707 after PR #821. No item statuses or evidence rows changed and no item-level revalidation/promotion is claimed. The 18 automated closure rows in ITEMS_29_EVIDENCE_2026-12-10.md remain explicitly tied to tested main 99f0b6e4e50e37c94249e29b4b1c75a6ba848888.",
+  "previousMain": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
     "5_self_hosted": {
@@ -2573,8 +2573,8 @@
       "note": "172-178 and 180-188 are CLOSED at repository/CI boundary. Item 179 BLOCKED until real alert-channel delivery. Item 189 PARTIAL: PR #719 proves datasource health + 4 canonical outbox status rows and 2/2 renders, but full required panel population still needs evidence."
     }
   },
-  "mainHeadNote": "Baseline pointer records main 40ef47311a2abdd2e11ada3db858b169ec6dc49b, the source head assessed immediately before this metadata-only ledger pointer PR. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited commit.",
-  "updatedAt": "2026-12-10T13:11:51Z",
+  "mainHeadNote": "Baseline pointer records exact main fa58eb19bb8f55c7e94139b9a22df43b679d5707, the source head used as the base for this metadata-only pointer PR. This does not state that all items were retested at this SHA. The 18 IDs in closureRun.closedIds remain evidenced at tested main 99f0b6e4e50e37c94249e29b4b1c75a6ba848888; their evidence file is explicit. This pointer-only update changes no item status or evidence row, and promotes 0 items. Counts recomputed from the 242 status fields: CLOSED=95, PARTIAL=11, OPEN=64, BLOCKED=72 (242 total).",
+  "updatedAt": "2026-12-10T13:20:00.000Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -2645,22 +2645,22 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "fromJson": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
-    "fromMarkdown": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
-    "to": "40ef47311a2abdd2e11ada3db858b169ec6dc49b",
-    "appliedAt": "2026-12-10T00:10:00.000Z",
+    "fromJson": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
+    "fromMarkdown": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073",
+    "to": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+    "appliedAt": "2026-12-10T13:20:00.000Z",
     "scope": "BASELINE_POINTER_ONLY",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
     "counts": {
-      "CLOSED": 77,
-      "PARTIAL": 26,
+      "CLOSED": 95,
+      "PARTIAL": 11,
       "OPEN": 64,
-      "BLOCKED": 75
+      "BLOCKED": 72
     },
-    "note": "Metadata-only pointer rebind after PR #813. No item status or evidence promotion; target SHA is the exact main head used as the PR base."
+    "note": "Align JSON and Markdown pointers to the exact main base fa58eb19bb8f55c7e94139b9a22df43b679d5707 for this metadata-only PR. Item evidence remains bound to the exact SHAs recorded in each row; the 18 items in the current evidence pack remain tied to 99f0b6e4e50e37c94249e29b4b1c75a6ba848888. No status change or item promotion."
   },
   "pointerHistory": [
     {
@@ -2806,6 +2806,24 @@
         "BLOCKED": 75
       },
       "note": "Metadata-only pointer rebind after PR #813. No item status or evidence promotion; target SHA is the exact main head used as the PR base."
+    },
+    {
+      "fromJson": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
+      "fromMarkdown": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073",
+      "to": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+      "appliedAt": "2026-12-10T13:20:00.000Z",
+      "scope": "BASELINE_POINTER_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 95,
+        "PARTIAL": 11,
+        "OPEN": 64,
+        "BLOCKED": 72
+      },
+      "note": "Align JSON and Markdown pointers to the exact main base fa58eb19bb8f55c7e94139b9a22df43b679d5707 for this metadata-only PR. Item evidence remains bound to the exact SHAs recorded in each row; the 18 items in the current evidence pack remain tied to 99f0b6e4e50e37c94249e29b4b1c75a6ba848888. No status change or item promotion."
     }
   ],
   "securityNote": {
