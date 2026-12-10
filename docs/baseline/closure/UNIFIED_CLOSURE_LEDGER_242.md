@@ -1,15 +1,15 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-10 (`items-29-evidence-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
-**Generated (UTC):** 2026-12-10T13:20:00.000Z
-**Main pointer (exact base of this metadata-only pointer update):** fa58eb19bb8f55c7e94139b9a22df43b679d5707
+**Generated (UTC):** 2026-12-10T15:30:00.000Z
+**Main pointer (revalidated current main):** 511558b0134145642d58048f55403def6f08e607
 **Evidence verification SHA for the 18 IDs in the 2026-12-10 evidence pack:** 99f0b6e4e50e37c94249e29b4b1c75a6ba848888
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** the `main` field identifies the exact main head used as the base for this metadata-only pointer update (fa58eb19bb8f55c7e94139b9a22df43b679d5707); it does not assert that all 242 items were retested on that SHA. The 18 automated closure IDs in `closureRun.closedIds` retain the exact tested SHA 99f0b6e4e50e37c94249e29b4b1c75a6ba848888, recorded in `ITEMS_29_EVIDENCE_2026-12-10.md`. Item-by-item revalidation at the pointer SHA remains pending: 0 items revalidated and 0 statuses promoted. All counts below are recomputed directly from the 242 status fields.
+> **Baseline semantics:** the `main` field identifies the exact current main head `511558b0134145642d58048f55403def6f08e607`. The 18 IDs in the 2026-12-10 evidence pack retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`, which is an ancestor of current main. All four workflows on current main completed successfully: OpsCore CI (48568597034), Closure Security and Observability Gates (48568597049), CodeQL (48568597253), and Vercel deploy (48568597071). This revalidation retains the 18 existing CLOSED statuses and promotes 0 new items. The 11 PARTIAL IDs `111, 116, 117, 120, 124, 189, 196, 231, 233, 234, 241` remain PARTIAL and were excluded from this batch.
 
 ## Scoreboard
 
