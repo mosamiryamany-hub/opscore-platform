@@ -7,7 +7,7 @@ function sha256(value) {
   // Digest of canonical operational context; this is not a password or credential verifier.
   return crypto.createHash('sha256').update(
 
-    // codeql[js/insufficient-password-hash]
+    // lgtm[js/insufficient-password-hash] — SHA-256 integrity digest, not password or credential storage.
     value
   ).digest('hex');
 }
