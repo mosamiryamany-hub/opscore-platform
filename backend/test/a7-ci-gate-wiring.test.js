@@ -17,8 +17,8 @@ test('item25: A7 strict gate runs independently on every pull request and main p
   assert.match(source, /^  push:\n    branches: \[main\]/m);
   assert.match(source, /audit-security-definer\.js --strict --json/);
   assert.match(source, /persist-credentials:\s*false/);
-  const start = source.indexOf('  security-definer-a7:');
-  assert.notEqual(start, -1);
+  const start = source.indexOf('  closure-gates:');
+  assert.notEqual(start, -1, 'dedicated closure gate job missing');
   const job = source.slice(start);
   assert.doesNotMatch(job, /^    if:/m);
   assert.doesNotMatch(job, /^        continue-on-error:\s*true/m);
