@@ -1,14 +1,20 @@
 'use strict';
-/** Item 17 — transaction-scoped GUC proof + frozen inventory of session-scoped set_config. */
+/** Item 17 — transaction-scoped GUC proof and regression guard for session-scoped set_config. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const D = process.env.OPSCORE_POOL_TEST_DATABASE_URL || process.env.DATABASE_URL || '';
+const { addedSitesSinceBase, scanText } = require('../scripts/lib/source-call-inventory');
+
+const BACKEND = path.resolve(__dirname, '..');
+const REPO = path.resolve(BACKEND, '..');
+const SESSION_SCOPED = /set_config\s*\(\s*(['"])([^'"\\n]+)\1\s*,\s*([^,]+?)\s*,\s*false\s*\)/gi;
 
 test('item17: SET LOCAL tenant context cannot survive COMMIT or ROLLBACK', async (t) => {
-  if (!D) { t.skip('live PG required'); return; }
-  const { Client } = require('pg'); const c = new Client({ connectionString: D }); await c.connect();
+  const D = process.env.OPSCORE_POOL_TEST_DATABASE_URL || process.env.DATABASE_URL || '';
+  if (!D) { t.skip('live PostgreSQL required'); return; }
+  const { Client } = require('pg');
+  const c = new Client({ connectionString: D });
+  await c.connect();
   try {
     await c.query('BEGIN');
     await c.query("SELECT set_config('app.tenant_id','org-alpha',true)");
@@ -19,36 +25,22 @@ test('item17: SET LOCAL tenant context cannot survive COMMIT or ROLLBACK', async
     await c.query("SELECT set_config('app.tenant_id','org-beta',true)");
     await c.query('ROLLBACK');
     assert.equal((await c.query("SELECT coalesce(current_setting('app.tenant_id',true),'') AS v")).rows[0].v, '');
-    console.log('item17: SET LOCAL proven transaction-scoped across COMMIT and ROLLBACK');
   } finally { await c.end(); }
 });
 
-/** Match set_config(..., false) without invoking a shell. */
-function inventorySessionScopedSetConfig(rootDir) {
-  const re = /set_config\s*\([^)]*,\s*false\s*\)/;
-  const hits = [];
-  function walk(dir) {
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, ent.name);
-      if (ent.isDirectory()) {
-        if (ent.name === 'node_modules' || ent.name === '.git') continue;
-        walk(full);
-      } else if (ent.isFile() && ent.name.endsWith('.js')) {
-        const text = fs.readFileSync(full, 'utf8');
-        for (const line of text.split('\n')) {
-          if (re.test(line)) hits.push(path.relative(rootDir, full));
-        }
-      }
-    }
+test('item17: no changed backend source adds a session-scoped set_config site', t => {
+  const baseRef = process.env.OPSC_BASE_REF || (process.env.GITHUB_BASE_REF ? 'origin/' + process.env.GITHUB_BASE_REF : '');
+  if (!baseRef) {
+    if (process.env.CI) assert.fail('OPSC_BASE_REF or GITHUB_BASE_REF is required in CI');
+    t.skip('PR merge-base comparison is available in CI');
+    return;
   }
-  walk(rootDir);
-  return hits;
-}
+  const result = addedSitesSinceBase(REPO, baseRef, ['backend/src'], SESSION_SCOPED);
+  assert.deepEqual(result.added, [], 'new session-scoped set_config sites require security review: ' + JSON.stringify(result.added));
+  console.log('item17: compared ' + result.changedFiles.length + ' changed JS files against ' + result.base);
+});
 
-test('item17: session-scoped set_config(...,false) inventory is frozen', () => {
-  const root = path.join(__dirname, '..', 'src');
-  const hits = inventorySessionScopedSetConfig(root);
-  const n = hits.length;
-  assert.ok(n <= 6, `session-scoped set_config sites grew: ${n} > 6 (${hits.join(', ')})`);
-  console.log(`item17: frozen inventory holds (${n} <= 6)`);
+test('NEGATIVE: multiline set_config(..., false) is detected', () => {
+  const source = "await db.query(\"select set_config(\\n 'app.tenant_id', $1, false)\");";
+  assert.equal(scanText('leak.js', source, SESSION_SCOPED).length, 1);
 });
