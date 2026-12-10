@@ -5,7 +5,7 @@ function appendChain(previousHash, payload) {
   const prev = String(previousHash || '0'.repeat(64));
   const payloadHash = crypto.createHash('sha256').update(
 
-    // codeql[js/insufficient-password-hash]
+    // lgtm[js/insufficient-password-hash] — SHA-256 integrity digest, not password or credential storage.
     canonical(payload)
   ).digest('hex');
   const chainHash = crypto.createHash('sha256').update(`${prev}:${payloadHash}`).digest('hex');
