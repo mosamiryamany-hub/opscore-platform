@@ -1,0 +1,138 @@
+{
+  "frozenAt": "2026-12-10T14:41:02.676Z",
+  "reason": "Pre-existing occurrences frozen for review. Item 229 stays OPEN until each entry is either removed or justified in writing.",
+  "entries": [
+    {
+      "key": ".github/workflows/apply-preview-migrations.yml:386:CONTINUE_ON_ERROR_TRUE",
+      "text": "continue-on-error: true"
+    },
+    {
+      "key": ".github/workflows/apply-preview-migrations.yml:403:OR_TRUE",
+      "text": "unset OPSC_MIGRATION_ALLOW_PRODUCTION || true"
+    },
+    {
+      "key": ".github/workflows/apply-preview-migrations.yml:427:CONTINUE_ON_ERROR_TRUE",
+      "text": "continue-on-error: true"
+    },
+    {
+      "key": ".github/workflows/apply-preview-migrations.yml:532:CONTINUE_ON_ERROR_TRUE",
+      "text": "continue-on-error: true"
+    },
+    {
+      "key": ".github/workflows/mobile-android-commercial-release.yml:109:OR_TRUE",
+      "text": "rm -rf \"$ANDROID_SDK_ROOT/temp/\"* \"$HOME/.android/cache/\"* 2>/dev/null || true"
+    },
+    {
+      "key": ".github/workflows/mobile-android-commercial-release.yml:321:OR_TRUE",
+      "text": "rm -rf \"$ANDROID_SDK_ROOT/temp/\"* \"$HOME/.android/cache/\"* 2>/dev/null || true"
+    },
+    {
+      "key": ".github/workflows/mobile-android-preview-apk.yml:89:OR_TRUE",
+      "text": "rm -rf \"$ANDROID_SDK_ROOT/temp/\"* \"$HOME/.android/cache/\"* 2>/dev/null || true"
+    },
+    {
+      "key": ".github/workflows/mobile-sdk58-current-main-validation.yml:83:SET_PLUS_E",
+      "text": "set +e"
+    },
+    {
+      "key": ".github/workflows/neon-primary-manual-snapshot.yml:47:OR_TRUE",
+      "text": "\"https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}/snapshots\" -o /tmp/snaps.json || true"
+    },
+    {
+      "key": ".github/workflows/opscore-ci.yml:270:OR_TRUE",
+      "text": "docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml logs --no-color || true"
+    },
+    {
+      "key": ".github/workflows/opscore-ci.yml:271:OR_TRUE",
+      "text": "docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down --volumes --remove-orphans |"
+    },
+    {
+      "key": ".github/workflows/opscore-ci.yml:305:OR_TRUE",
+      "text": "docker image rm -f \"$image\" >/dev/null 2>&1 || true"
+    },
+    {
+      "key": ".github/workflows/opscore-customer-demo-neon-migrations.yml:198:OR_TRUE",
+      "text": "unset OPSC_MIGRATION_ALLOW_PRODUCTION || true"
+    },
+    {
+      "key": ".github/workflows/opscore-customer-demo-neon-migrations.yml:340:OR_TRUE",
+      "text": "trap 'kill \"$server_pid\" 2>/dev/null || true; wait \"$server_pid\" 2>/dev/null || true' EXIT"
+    },
+    {
+      "key": ".github/workflows/opscore-customer-demo-neon-migrations.yml:350:OR_TRUE",
+      "text": "tail -n 120 \"$RUNNER_TEMP/demo-server.log\" || true"
+    },
+    {
+      "key": ".github/workflows/opscore-secure-release.yml:136:SET_PLUS_E",
+      "text": "set +e"
+    },
+    {
+      "key": ".github/workflows/opscore-secure-release.yml:148:SET_PLUS_E",
+      "text": "set +e"
+    },
+    {
+      "key": ".github/workflows/preview-proof-smoke.yml:37:SET_PLUS_E",
+      "text": "set +e"
+    },
+    {
+      "key": ".github/workflows/preview-synthetic-accounts-and-proof.yml:163:SET_PLUS_E",
+      "text": "set +e"
+    },
+    {
+      "key": ".github/workflows/preview-synthetic-accounts-and-proof.yml:171:OR_TRUE",
+      "text": "wc -c \"$RUNNER_TEMP/health.raw\" \"$RUNNER_TEMP/me.raw\" \"$RUNNER_TEMP/proof.raw\" || true"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:62:OR_TRUE",
+      "text": "-d '{\"source_branch_id\":\"${{ inputs.expected_branch_id }}\"}' || true)"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:70:OR_TRUE",
+      "text": "echo \"SNAPSHOT_UNAVAILABLE http=$code body=$(head -c 300 \"$RUNNER_TEMP/snap.json\" || true)\""
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:90:OR_TRUE",
+      "text": "print(f'curl -sS -X DELETE -H \"Authorization: Bearer $NEON_API_KEY\" -H \"Accept: application/json\" \"$API/branch"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:95:OR_TRUE",
+      "text": "cat \"$RUNNER_TEMP/prune.sh\" || true"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:96:OR_TRUE",
+      "text": "bash -x \"$RUNNER_TEMP/prune.sh\" || true"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:109:OR_TRUE",
+      "text": "echo \"ROLLBACK_BRANCH_FAILED http=$code2 body=$(head -c 500 \"$RUNNER_TEMP/br.json\" || true)\""
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:154:SET_PLUS_E",
+      "text": "set +e"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:158:OR_TRUE",
+      "text": "cat /tmp/dry.json || true"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:226:SET_PLUS_E",
+      "text": "set +e"
+    },
+    {
+      "key": ".github/workflows/production-migration.yml:230:OR_TRUE",
+      "text": "cat /tmp/apply.json || true"
+    },
+    {
+      "key": ".github/workflows/redeploy-preview.yml:104:OR_TRUE",
+      "text": "CODE=$(curl -sS -m 20 -o /tmp/proof.json -w \"%{http_code}\" \"$BASE/api/v1/_internal/tenant-context-proof\" || tr"
+    },
+    {
+      "key": ".github/workflows/redeploy-preview.yml:106:OR_TRUE",
+      "text": "cat /tmp/proof.json || true"
+    },
+    {
+      "key": ".github/workflows/vercel-deploy.yml:1259:OR_TRUE",
+      "text": "identity_file=\"$(find .vercel/output -type f -name 'opscore-vercel-release-identity.json' 2>/dev/null | head -"
+    }
+  ]
+}
