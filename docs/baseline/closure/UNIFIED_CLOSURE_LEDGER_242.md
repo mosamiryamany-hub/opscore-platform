@@ -1,22 +1,22 @@
 # OpsCore Unified Closure Ledger (242)
 
-**Generated (UTC):** 2026-12-10T00:10:00.000Z
-**Main baseline pointer (not per-item revalidation):** 40ef47311a2abdd2e11ada3db858b169ec6dc49b
+**Generated (UTC):** 2026-12-10T08:32:00.000Z
+**Current main pointer (not per-item revalidation):** 5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is authoritative. Regenerate it instead of editing rows by hand.
 
-> **Rebind semantics:** the JSON and Markdown baseline pointers record source head `40ef47311a2abdd2e11ada3db858b169ec6dc49b`, assessed immediately before this metadata-only ledger pointer PR after PR #813. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed. Counts remain CLOSED 77, PARTIAL 26, OPEN 64, BLOCKED 75 (242 total). Per-item revalidation remains pending; this pointer update is not closure evidence.
+> **Baseline semantics:** the JSON `main` field records the live repository head at metadata refresh (5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073); it does not assert that all ledger items were retested on that head. Item-by-item revalidation remains pending: 0 items revalidated on the current head and 0 statuses promoted. The scoreboard below is recomputed from the 242 existing item status fields only. This corrects stale aggregate metadata; it does not change any item status or claim closure.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
 | CLOSED | 77 |
-| PARTIAL | 26 |
+| PARTIAL | 29 |
 | OPEN | 64 |
-| BLOCKED | 75 |
+| BLOCKED | 72 |
 | **Total** | **242** |
 
 **Closure progress (CLOSED only):** 77/242
@@ -28,7 +28,7 @@ This file is generated from `UNIFIED_CLOSURE_LEDGER_242.json`; the JSON is autho
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 2 | 11 | 10 | 0 |
 | 3 | 14 | 0 | 0 | 9 | 5 |
-| 4 | 32 | 0 | 0 | 0 | 32 |
+| 4 | 32 | 0 | 3 | 0 | 29 |
 | 5 | 19 | 0 | 0 | 0 | 19 |
 | 6 | 12 | 11 | 1 | 0 | 0 |
 | 7 | 19 | 6 | 5 | 0 | 8 |

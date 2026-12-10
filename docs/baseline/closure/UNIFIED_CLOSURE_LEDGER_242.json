@@ -1,18 +1,19 @@
 {
-  "main": "40ef47311a2abdd2e11ada3db858b169ec6dc49b",
-  "generatedAt": "2026-12-10T00:10:00.000Z",
+  "main": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073",
+  "generatedAt": "2026-12-10T08:32:00.000Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
     "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
-    "warning": "Baseline pointer records main 40ef47311a2abdd2e11ada3db858b169ec6dc49b as the source head assessed before this metadata-only pointer update. Historical per-item statuses and evidence remain unchanged; no item-by-item revalidation or status promotion is claimed."
+    "warning": "The main field identifies the live repository head at metadata refresh (5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073). Item evidence and statuses are not thereby revalidated on this head. Item-level revalidation remains pending; 0 items were revalidated against this current head and 0 statuses were promoted. Counts are recomputed from the existing 242 status fields only.",
+    "repositoryHeadAtMetadataRefresh": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073"
   },
   "counts": {
     "CLOSED": 77,
-    "PARTIAL": 26,
+    "PARTIAL": 29,
     "OPEN": 64,
-    "BLOCKED": 75
+    "BLOCKED": 72
   },
   "items": [
     {
@@ -2771,5 +2772,7 @@
       63
     ],
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
-  }
+  },
+  "statusCountsComputedFromItems": true,
+  "statusCountsBasis": "Computed directly from the 242 item status fields in this file. This is a consistency correction, not item-by-item revalidation at current main."
 }

@@ -1,6 +1,8 @@
 # INFRASTRUCTURE BRANCH AUDIT
 
-main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Branch inventory evidence measured against main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Repository HEAD at reconciliation: 5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073 (branch-by-branch ahead/behind was not rerun on this head)
+Current GitHub branch count: 71 total (main + 70 non-main); per-branch inventory below remains measured at 8f3da4e9e07437199fa33ab35e1a03e4c579dd75.
 Measured (UTC): 2026-12-10T08:03:54Z
 Environment class: ISOLATED (GitHub-hosted ubuntu-24.04, real Docker + systemd). No Production evidence.
 
