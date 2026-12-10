@@ -1,27 +1,27 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-10 (`items-29-evidence-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
-**Generated (UTC):** 2026-12-10T17:02:48.656Z
-**Main pointer (post-PR #831 merge):** 1b39d812126cc2afff032635d0445a2e8916506a
+**Generated (UTC):** 2026-12-10T18:22:18.198Z
+**Main pointer (post-PR #832 merge / evidence-update base):** 779a73741ec2232e74dbf0cfd916c1e6c7df0bcb
 **Evidence verification SHA for the 18 IDs in the 2026-12-10 evidence pack:** 99f0b6e4e50e37c94249e29b4b1c75a6ba848888
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** the `main` field identifies the exact current main head `1b39d812126cc2afff032635d0445a2e8916506a` (PR #831 merge). This is a metadata-only pointer rebind, not an item-by-item revalidation. The 18 existing CLOSED items retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`; their historical revalidation was performed against `272ec40dc95b2138c6abe1df27a73d0f1426ae4b`. PR #831 completed 18 successful checks and 6 skipped checks, including environment-gated Neon Preview/Production PITR and self-hosted jobs. Its load, chaos/recovery and Grafana render artifacts are isolated CI evidence, not production Grafana/runtime proof. No item status changed and 0 items were promoted. The 11 PARTIAL IDs `111, 116, 117, 120, 124, 189, 196, 231, 233, 234, 241` remain PARTIAL.
+> **Baseline semantics:** the `main` field records the evidence-update base `779a73741ec2232e74dbf0cfd916c1e6c7df0bcb` (post-PR #832). Item 189 is newly CLOSED at the repository/isolated-runtime CI boundary using Grafana runtime run `48600105888` on source commit `1b39d812126cc2afff032635d0445a2e8916506a`, an ancestor of this base. The intervening #832 commit changed only the JSON/Markdown closure-ledger projections, not observability or runtime code. Run `48600105888` proved 3/3 datasource health, 2/2 dashboard renders, all four PostgreSQL outbox states, and 14/14 non-empty panels; its artifact is `16428954752`. This is not Production or buyer-host certification. The 18 earlier CLOSED items retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`. The remaining 10 PARTIAL IDs are `111, 116, 117, 120, 124, 196, 231, 233, 234, 241`.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 95 |
-| PARTIAL | 11 |
+| CLOSED | 96 |
+| PARTIAL | 10 |
 | OPEN | 64 |
 | BLOCKED | 72 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 95/242
+**Closure progress (CLOSED only):** 96/242
 
 ## Section summary
 
@@ -37,7 +37,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 8 | 12 | 12 | 0 | 0 | 0 |
 | 9 | 16 | 2 | 0 | 14 | 0 |
 | 10 | 12 | 0 | 0 | 12 | 0 |
-| 11 | 18 | 16 | 1 | 0 | 1 |
+| 11 | 18 | 17 | 0 | 0 | 1 |
 | 12 | 15 | 1 | 1 | 13 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
 | 14 | 23 | 5 | 4 | 6 | 8 |
@@ -226,7 +226,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 172 | 11 | CLOSED | Persistent metrics collector | PR #711 + #714 merged on main (base lineage to current main 09332749e968; merged commit ab0e4f0b5aeece6d8f2afc0d0e8a4da5621986a4). Durable collector persistence and atomic state restore; Observability Gate run 47580572274: collector suite 12/12 passed including restart persistence and retention prune. Repository/CI scope only. |
 | 173 | 11 | CLOSED | Aggregate multi-instance metrics | PR #711 merged on main; cross-instance counter/histogram aggregation and reset handling. Observability Gate run 47580572274: collector aggregator tests 12/12 passed, including cross-instance aggregation and histogram contract validation. Repository/CI scope only. |
 | 174 | 11 | CLOSED | Prometheus or equivalent | PR #711 merged on main; Prometheus scrape config and recording/alerting rules. Observability Gate run 47580572274: promtool config validation and four rule files passed; promtool test rules SUCCESS. No claim of external alert-channel delivery. |
-| 175 | 11 | CLOSED | Grafana or equivalent | PR #711 merged on main; Grafana provisioning, Prometheus/PostgreSQL datasources and both OpsCore dashboards. PR #714 Observability Gate run 47580572274: dashboard structural validation and compose validation passed. Item 189 separately remains PARTIAL until panel data acceptance is proven. |
+| 175 | 11 | CLOSED | Grafana or equivalent | PR #711 merged on main; Grafana provisioning, Prometheus/PostgreSQL datasources and both OpsCore dashboards. PR #714 Observability Gate run 47580572274: dashboard structural validation and compose validation passed. Item 189 is now CLOSED at the isolated-runtime CI panel/data acceptance boundary; this does not certify Production or buyer-host telemetry. |
 | 176 | 11 | CLOSED | Log aggregation redaction | PR #714 merged on main at ab0e4f0b5aeece6d8f2afc0d0e8a4da5621986a4; Loki + Promtail log aggregation with four pre-ingest redaction stages. Run 47580572274: validate-log-pipeline passed (4 redactions), Loki -verify-config passed, dashboard/compose gates passed. CI/repo scope, not buyer-host telemetry proof. |
 | 177 | 11 | CLOSED | Distributed tracing | PR #711 merged on main; W3C trace context propagation and request lifecycle spans wired in server. Run 47580572274: tracing suite 10/10 passed. CI/repo scope. |
 | 178 | 11 | CLOSED | Alertmanager path | PR #711 merged on main; Alertmanager routing/inhibition configuration. Run 47580572274: amtool check-config SUCCESS and promtool alert-rule tests SUCCESS. Delivery to a real operator channel is separately BLOCKED under item 179. |
@@ -240,7 +240,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 186 | 11 | CLOSED | Load/stress/chaos tests | Run 47579476983 @810ae2a02e: k6 baseline 90s@20 iters/s -> 1801 requests, error_rate=0, p95=0.9097s; chaos collector-outage alertFired+routed+recovered. Artifacts: observability-load-evidence, observability-chaos-evidence. |
 | 187 | 11 | CLOSED | CPU/RAM/disk/conn under load | Run 47579476983: busy_cores=0.1015 under sustained 20 req/s, opscore_series=26 scraped, zero failed requests. |
 | 188 | 11 | CLOSED | Recovery after outage observability | Run 47579476983: collector stopped -> OpScoreCollectorDown fired and reached Alertmanager -> restart -> target re-scraped up only after the restart instant -> alert cleared in 5s. |
-| 189 | 11 | PARTIAL | Ops security business dashboards | PARTIAL — render path exists; full ops/security/business Grafana panels + healthy datasource still require operational proof \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
+| 189 | 11 | CLOSED | Ops security business dashboards | Run 48600105888 / job 149343610244 on source 1b39d812126cc2afff032635d0445a2e8916506a (ancestor of current main base 779a73741ec2232e74dbf0cfd916c1e6c7df0bcb): Grafana 11.3.0; Loki/PostgreSQL/Prometheus 3/3 healthy; dashboards 2/2 HTTP 200 PNG; PostgreSQL outbox query 4/4 statuses; panel acceptance 14/14, empty=0. Artifact 16428954752 (SHA-256 f9b0e54d6d8c29f8d4a5ea953ba5644579d4f48f945e9472b1ab0ca0b3de9bbc). Isolated CI runtime scope only; no Production/buyer-host claim. |
 | 190 | 12 | OPEN | Regenerate final CycloneDX SBOM | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 191 | 12 | OPEN | License NOTICE attributions | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 192 | 12 | OPEN | SBOM != legal clearance | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
@@ -310,7 +310,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 Items 172–178 and 180–188 are CLOSED at the repository/CI acceptance boundary after PRs #711, #714 and #719 merged to main. PR #714's Observability Gate run 47580572274 proved collector, SLO, tracing, ops-state and credential-expiry tests; PR #719 runtime run 47608676092 proved the canonical outbox query returns all four status categories, the dashboards render 2/2, load/resource checks pass, and collector-outage alerts route and recover in 20 seconds.
 
 - Item 179 remains BLOCKED until the operator supplies a real alert-channel destination and confirms delivery.
-- Item 189 remains PARTIAL. The historical R2 report documented empty panels and PostgreSQL datasource HTTP 400. PR #719 corrected the disposable datasource and proved four canonical outbox rows, but the complete set of dashboard panels still needs representative business/telemetry data and panel-level non-empty assertions.
+- Item 189 is now CLOSED at the repository/isolated-runtime CI boundary. Run 48600105888 used Grafana 11.3.0, verified 3/3 data sources, rendered both dashboards, queried all four outbox states, and passed all 14 non-empty panel checks. Artifact 16428954752 preserves the two PNGs and JSON evidence. This does not prove Production or buyer-host runtime.
 
 This is repository/CI closure, not buyer-host or production certification.
 
