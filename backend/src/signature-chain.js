@@ -5,11 +5,11 @@ function appendChain(previousHash, payload) {
   const prev = String(previousHash || '0'.repeat(64));
   const payloadHash =
 
-    // codeql[js/insufficient-password-hash]
+    // lgtm[js/insufficient-password-hash]
     crypto.createHash('sha256').update(canonical(payload)).digest('hex');
   const chainHash =
 
-    // codeql[js/insufficient-password-hash]
+    // lgtm[js/insufficient-password-hash]
     crypto.createHash('sha256').update(`${prev}:${payloadHash}`).digest('hex');
   return { previousHash: prev, payloadHash, chainHash };
 }
