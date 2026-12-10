@@ -1,6 +1,6 @@
 'use strict';
 
-const SENSITIVE_KEY = /(?:password|passwd|secret|token|authorization|api[_-]?key|card|pan|cvv|ssn|national[_-]?id|iban|email|phone|mobile|bearer|sql|query|password_hash)/i;
+const SENSITIVE_KEY = /(?:password|passwd|secret|token|authorization|api[_-]?key|card|pan|cvv|ssn|national[_-]?id|iban|email|phone|mobile|bearer|sql|query|password_hash|coordinates?|latitude|longitude|geopoint|geolocation|geojson|geometry)/i;
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 // Phone candidates exclude dots so IPv4 addresses and version strings are not redacted.
 // A candidate is only treated as a phone number when it carries at least 10 digits.
