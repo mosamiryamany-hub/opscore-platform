@@ -5,9 +5,11 @@ const crypto = require('node:crypto');
 function clean(v){ return String(v ?? '').trim(); }
 function sha256(value) {
   // Digest of canonical operational context; this is not a password or credential verifier.
+  return crypto.createHash('sha256').update(
 
-  // lgtm[js/insufficient-password-hash]
-  return crypto.createHash('sha256').update(value).digest('hex');
+    // codeql[js/insufficient-password-hash]
+    value
+  ).digest('hex');
 }
 function status(){
   const endpoint=clean(process.env.OPSC_LOCAL_INFERENCE_URL);
