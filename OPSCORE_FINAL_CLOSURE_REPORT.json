@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-11",
+  "mainHead": "d2a65b90424edaba2fb06bdbf4d3796e654bc4bf",
+  "status": "NOT_CLOSED",
+  "items_closed_in_this_change": 0,
+  "counts": {
+    "CLOSED": 99,
+    "PARTIAL": 7,
+    "OPEN": 64,
+    "BLOCKED": 72
+  },
+  "note": "Counts are computed from all 242 authoritative ledger item statuses. This documentation-only change does not promote or close any item.",
+  "closedThisSession": 0,
+  "mergeCommits": [
+    "d2a65b90424edaba2fb06bdbf4d3796e654bc4bf"
+  ]
+}
