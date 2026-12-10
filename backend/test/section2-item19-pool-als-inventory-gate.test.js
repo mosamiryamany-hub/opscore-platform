@@ -8,12 +8,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { inventoryPoolCallSites, summarize } = require('../scripts/lib/pool-usage-inventory');
 const { addedSitesSinceBase } = require('../scripts/lib/source-call-inventory');
 
 const BACKEND = path.resolve(__dirname, '..');
 const REPO = path.resolve(BACKEND, '..');
 const SRC = path.join(BACKEND, 'src');
+const ISOLATION_GATE = fs.readFileSync(path.join(BACKEND, 'scripts', 'production-isolation-extended-gate.js'), 'utf8');
 const ALLOWED_SRC_FILES = new Set([
   'adapters/postgres.js', 'pg-database.js', 'postgres-runtime.js', 'pg-oneshot.js',
   'postgres-live-rls-gate.js', 'postgres-knowledge.js',
@@ -54,6 +56,17 @@ test('item19: all current backend raw pool sites match the reviewed inventory ba
   };
   assert.deepEqual(actual, expected);
   assert.equal(Object.values(actual).reduce((sum, item) => sum + item.total, 0), 45);
+});
+
+test('item19: write-capable isolation gate validates exact acceptance host/database before opening a pool', () => {
+  assert.match(ISOLATION_GATE, /validate-postgres-acceptance-target/);
+  const validation = ISOLATION_GATE.indexOf('validatePostgresAcceptanceTarget({');
+  const poolOpen = ISOLATION_GATE.indexOf('new Pool(');
+  assert.ok(validation >= 0 && poolOpen > validation,
+    'the exact host/database allowlist must run before opening the database pool');
+  assert.match(ISOLATION_GATE, /expectedHost:\s*process\.env\.OPSC_PG_ACCEPTANCE_HOST/);
+  assert.match(ISOLATION_GATE, /info\.db\s*!==\s*acceptanceTarget\.database/);
+  assert.match(ISOLATION_GATE, /report\.status = 'BLOCKED'/);
 });
 
 test('item19: no changed backend source or script adds an unreviewed pool call site', t => {
