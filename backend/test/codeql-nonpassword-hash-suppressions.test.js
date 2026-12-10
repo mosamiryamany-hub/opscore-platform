@@ -38,6 +38,12 @@ test('API-key authentication returns identity and authorization context, never t
     'the raw API key must never be included in the returned request identity');
 });
 
+test('CodeQL workflow loads the JavaScript AlertSuppression query so in-source directives enter SARIF', () => {
+  const workflow = read('../.github/workflows/codeql.yml');
+  assert.match(workflow, /query_packs:\s*codeql\/javascript-queries:AlertSuppression\.ql/);
+  assert.match(workflow, /packs:\s*\$\{\{\s*matrix\.query_packs\s*\}\}/);
+});
+
 test('human passwords remain scrypt-hashed', () => {
   const security = read('src/security.js');
   assert.match(security, /scryptAsync/);
