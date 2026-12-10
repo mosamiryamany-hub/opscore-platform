@@ -61,7 +61,7 @@ test('non-password SHA-256 call sites are explicitly and narrowly dispositioned'
     ['src/security.js', "return crypto.createHmac('sha256', secret).update(payload).digest('hex');"]
   ];
   for (const [file, statement] of cases) {
-    const lines = read(file).split(/\\r?\\n/);
+    const lines = read(file).split(/\r?\n/);
     const index = lines.findIndex(line => file === 'src/2026-intelligence-core.js' || file === 'src/signature-chain.js'
       ? line.trim() === statement : line.includes(statement));
     assert.ok(index >= 2, `expected non-password digest expression in ${file}: ${statement}`);
