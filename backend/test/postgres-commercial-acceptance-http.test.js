@@ -566,6 +566,64 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.notEqual(x.data.organization.id, orgAId);
       record('session-tenant-binding-across-two-tenants', `tenant B session resolved to ${orgBId}, distinct from tenant A ${orgAId}`);
 
+      // Exercise the mobile offline sync endpoint over authenticated HTTP against
+      // real PostgreSQL. Replays must be idempotent; conflicting reuse must be
+      // recorded as a governed conflict; tenant B must not observe tenant A data.
+      const syncEventId = `offline-replay-${stamp}`;
+      const syncEvent = {
+        clientEventId: syncEventId,
+        entityId: workOrderAId,
+        operation: 'comment',
+        payload: { body: `offline replay acceptance ${stamp}` },
+        createdAt: '2026-12-10T00:00:00.000Z'
+      };
+      const syncBlock = { blockId: `offline-block-a-${stamp}`, events: [syncEvent] };
+      let syncA = await request('/api/v1/sync', {
+        method: 'POST',
+        body: JSON.stringify({ block: syncBlock })
+      }, ownerACookie);
+      assert.equal(syncA.response.status, 200, JSON.stringify(syncA.data));
+      assert.equal(syncA.data.results?.[0]?.status, 'applied', JSON.stringify(syncA.data));
+      const syncReplay = await request('/api/v1/sync', {
+        method: 'POST',
+        body: JSON.stringify({ block: syncBlock })
+      }, ownerACookie);
+      assert.equal(syncReplay.response.status, 200, JSON.stringify(syncReplay.data));
+      assert.equal(syncReplay.data.results?.[0]?.status, 'duplicate', JSON.stringify(syncReplay.data));
+      const syncConflict = await request('/api/v1/sync', {
+        method: 'POST',
+        body: JSON.stringify({
+          block: {
+            blockId: `offline-block-conflict-${stamp}`,
+            events: [{ ...syncEvent, payload: { body: `altered payload ${stamp}` } }]
+          }
+        })
+      }, ownerACookie);
+      assert.equal(syncConflict.response.status, 200, JSON.stringify(syncConflict.data));
+      assert.equal(syncConflict.data.results?.[0]?.status, 'failed', JSON.stringify(syncConflict.data));
+      assert.equal(syncConflict.data.results?.[0]?.errorCode, 'SYNC_IDEMPOTENCY_CONFLICT', JSON.stringify(syncConflict.data));
+      const tenantBReplay = await request('/api/v1/sync', {
+        method: 'POST',
+        body: JSON.stringify({
+          block: {
+            blockId: `offline-block-tenant-b-${stamp}`,
+            events: [syncEvent]
+          }
+        })
+      }, ownerBCookie);
+      assert.equal(tenantBReplay.response.status, 200, JSON.stringify(tenantBReplay.data));
+      assert.equal(tenantBReplay.data.results?.[0]?.status, 'failed', JSON.stringify(tenantBReplay.data));
+      assert.equal(tenantBReplay.data.results?.[0]?.errorCode, 'NOT_FOUND', JSON.stringify(tenantBReplay.data));
+      const tenantBConflicts = await request('/api/v1/sync/conflicts', {}, ownerBCookie);
+      assert.equal(tenantBConflicts.response.status, 200, JSON.stringify(tenantBConflicts.data));
+      assert.equal((tenantBConflicts.data || []).some(row => row.client_event_id === syncEventId && row.error_code === 'NOT_FOUND'), true);
+      const tenantAConflicts = await request('/api/v1/sync/conflicts', {}, ownerACookie);
+      assert.equal(tenantAConflicts.response.status, 200, JSON.stringify(tenantAConflicts.data));
+      assert.equal((tenantAConflicts.data || []).some(row => row.client_event_id === syncEventId && row.error_code === 'SYNC_IDEMPOTENCY_CONFLICT'), true);
+      assert.equal((tenantAConflicts.data || []).some(row => row.client_event_id === syncEventId && row.error_code === 'NOT_FOUND'), false);
+      record('mobile-offline-sync-live-http-replay-conflict-two-tenant',
+        'Authenticated PostgreSQL HTTP sync: initial apply, exact replay as duplicate, altered payload as SYNC_IDEMPOTENCY_CONFLICT, and cross-tenant target as isolated NOT_FOUND with tenant-scoped conflict queues.');
+
       const spatialFeatureAId = 'gis-a-' + randomUUID();
       const spatialFeatureBId = 'gis-b-' + randomUUID();
       created.spatialFeatureIds.push(spatialFeatureAId, spatialFeatureBId);
@@ -1777,6 +1835,65 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       x = await request('/api/v1/me', {}, ownerACookie);
       assert.equal(x.response.status, 401);
       record('logout-revokes-session', 'post-logout reuse of the same cookie received HTTP 401');
+
+      // A fresh server session is expired in PostgreSQL, then the real sync endpoint
+      // must reject it before accepting an offline replay. Client-side queue retention
+      // is separately guarded by the mobile SQLCipher/source contract tests.
+      const reauth = await request('/api/v1/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: ownerAEmail, password: 'Initial-A-strong-2026' })
+      });
+      assert.equal(reauth.response.status, 200, JSON.stringify(reauth.data));
+      const reauthCookie = cookieFrom(reauth.response);
+      assert.ok(reauthCookie, 'reauthentication must issue a fresh session cookie');
+      await fixture.query('BEGIN');
+      await bindSignedRlsSessionContext(fixture, {
+        tenantId: orgAId, userId: ownerAId, accessMode: 'auth'
+      });
+      const latestSession = await fixture.query(
+        `SELECT id FROM sessions
+          WHERE user_id=$1 AND organization_id=$2 AND expires_at::timestamptz > now()
+          ORDER BY created_at DESC LIMIT 1`,
+        [ownerAId, orgAId]
+      );
+      assert.equal(latestSession.rowCount, 1, 'fresh authenticated session must exist');
+      await fixture.query(
+        'UPDATE sessions SET expires_at=$1 WHERE id=$2',
+        [new Date(Date.now() - 60_000).toISOString(), latestSession.rows[0].id]
+      );
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
+      const expiredSync = await request('/api/v1/sync', {
+        method: 'POST',
+        body: JSON.stringify({
+          block: {
+            blockId: `expired-session-sync-${stamp}`,
+            events: [{
+              clientEventId: `expired-session-event-${stamp}`,
+              entityId: workOrderAId,
+              operation: 'comment',
+              payload: { body: 'must not be accepted after session expiry' },
+              createdAt: '2026-12-10T00:00:00.000Z'
+            }]
+          }
+        })
+      }, reauthCookie);
+      assert.equal(expiredSync.response.status, 401, JSON.stringify(expiredSync.data));
+      await fixture.query('BEGIN');
+      await bindSignedRlsSessionContext(fixture, {
+        tenantId: orgAId, userId: ownerAId, accessMode: 'auth'
+      });
+      const expiredEvent = await fixture.query(
+        'SELECT count(*)::int AS n FROM sync_events WHERE organization_id=$1 AND actor_user_id=$2 AND client_event_id=$3',
+        [orgAId, ownerAId, `expired-session-event-${stamp}`]
+      );
+      assert.equal(Number(expiredEvent.rows[0].n), 0,
+        'expired-session sync request must not persist an event');
+      await clearSignedRlsSessionContext(fixture);
+      await fixture.query('COMMIT');
+      record('mobile-offline-sync-expired-session-denied',
+        'A newly issued session expired in PostgreSQL; the authenticated sync endpoint returned HTTP 401 and persisted no event.');
+
     } finally {
       // Session GUCs are transaction/connection scoped; release the fixture connection cleanly.
       await clearSignedRlsSessionContext(fixture).catch(() => {});
