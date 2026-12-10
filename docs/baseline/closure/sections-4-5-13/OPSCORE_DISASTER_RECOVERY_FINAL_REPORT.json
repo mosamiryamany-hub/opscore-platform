@@ -1,0 +1,27 @@
+{
+  "report": "OPSCORE_DISASTER_RECOVERY_FINAL_REPORT",
+  "main_sha": "a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5",
+  "evidence_head_sha": "922c5f41800cae4e7423c56b2880f86d0d5fc612",
+  "environment": "isolated-github-hosted",
+  "run_id": 48105912307,
+  "run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
+  "conclusion": "success",
+  "steps": {
+    "prerequisites_docker_systemd": "success",
+    "source_level_contracts": "success",
+    "docker_volume_paired_restore_rollback_systemd": "success",
+    "rclone_install": "skipped",
+    "b2_paired_upload_readback_restore": "skipped",
+    "upload_evidence": "success"
+  },
+  "artifact": "opscore-disaster-recovery-acceptance-48105912307-9f1d14a54f8f3b2a6ff7e81deb3b1b4b0cbd2230",
+  "proves": [
+    "paired db+attachment restore with rollback in isolated env",
+    "real systemd service acceptance"
+  ],
+  "does_not_prove": [
+    "b2 off-host restore",
+    "production certificate"
+  ],
+  "status": "PARTIAL"
+}
