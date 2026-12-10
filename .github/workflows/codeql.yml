@@ -25,8 +25,11 @@ jobs:
       matrix:
         include:
           - language: javascript-typescript
+            query_packs: codeql/javascript-queries:AlertSuppression.ql
           - language: python
+            query_packs: ''
           - language: actions
+            query_packs: ''
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -36,6 +39,9 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # AlertSuppression is not part of the default query suite; load it
+          # explicitly so codeql[...] comments are reflected as SARIF IN_SOURCE.
+          packs: ${{ matrix.query_packs }}
 
       - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
