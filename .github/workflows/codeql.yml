@@ -26,10 +26,13 @@ jobs:
         include:
           - language: javascript-typescript
             query_packs: codeql/javascript-queries:AlertSuppression.ql
+            sarif_file: ${{ matrix.sarif_file }}
           - language: python
             query_packs: ''
+            sarif_file: codeql-results/python.sarif
           - language: actions
             query_packs: ''
+            sarif_file: codeql-results/actions.sarif
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
