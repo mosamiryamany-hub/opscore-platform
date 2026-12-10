@@ -1,5 +1,5 @@
 {
-  "main": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+  "main": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "generatedAt": "2026-12-10T21:56:48Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -2643,7 +2643,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Pointer-only binding to the exact main SHA at PR #854 base, after PR #853 merged. Five evidence-backed CI-only item reconciliations are recorded separately; no production or buyer acceptance is implied.",
+  "mainHeadNote": "Pointer-only binding to main after PR #854 merge. PR #854 reconciled five items using isolated PostgreSQL 18/PostGIS CI evidence only; no production or buyer acceptance is implied. Remaining PARTIAL IDs: 120, 124, 196, 231, 233, 234, 241.",
   "updatedAt": "2026-12-10T21:44:00Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
