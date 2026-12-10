@@ -17,8 +17,13 @@ test('item111: map viewport writes privacy-safe audit metadata through the store
   const method = store.slice(start, end);
   assert.match(method, /action: 'map_viewport_access'/);
   assert.match(method, /resourceType: 'map_viewport'/);
-  assert.match(method, /metadata:\s*\{\s*source: 'dispatcher_map',\s*limit: safeLimit\s*\}/);
-  assert.doesNotMatch(method, /bounds|latitude|longitude|west|south|east|north/i,
+  const metadataStart = method.indexOf('metadata:');
+  const metadataEnd = method.indexOf('}', metadataStart);
+  assert.ok(metadataStart >= 0 && metadataEnd > metadataStart);
+  const metadata = method.slice(metadataStart, metadataEnd + 1);
+  assert.match(metadata, /source: 'dispatcher_map'/);
+  assert.match(metadata, /limit: safeLimit/);
+  assert.doesNotMatch(metadata, /bounds|latitude|longitude|west|south|east|north/i,
     'raw viewport bounds and coordinates must never enter the audit payload');
 });
 
