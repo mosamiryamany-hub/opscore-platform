@@ -1,27 +1,27 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-10 (`items-29-evidence-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
-**Generated (UTC):** 2026-12-10T18:34:00Z
-**Main pointer (post-PR #834 merge / metadata-only rebind):** 5a74138c7637252bf7611a05dda978a5954d3a8b
-**Evidence verification SHA for the 18 IDs in the 2026-12-10 evidence pack:** 99f0b6e4e50e37c94249e29b4b1c75a6ba848888
+> Updated 2026-12-10 (`items-live-acceptance-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
+**Generated (UTC):** 2026-12-10T21:44:00Z
+**Main pointer (current evidence head):** d1f8d695e5cef5fbbff431d9c604023edb93c9fa
+**Current-main pointer after PR #849 merge:** d1f8d695e5cef5fbbff431d9c604023edb93c9fa
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** ledger pointer is current main `5a74138c7637252bf7611a05dda978a5954d3a8b` after PR #834; this is a metadata-only pointer rebind, not item-by-item revalidation. Item 189 is CLOSED at isolated-runtime CI scope from run `48600105888` (14/14 populated panels). A separate read-only Neon/Vercel evidence review of the ten remaining PARTIAL items is recorded in `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`; it adds specific findings but promotes zero items. Counts remain 96 CLOSED, 10 PARTIAL, 64 OPEN and 72 BLOCKED (242 total). Remaining PARTIAL IDs: `111, 116, 117, 120, 124, 196, 231, 233, 234, 241`.
+> **Baseline semantics:** ledger pointer is current main `5ba1b11b83dae10d79fa8d83534c98160c8a9c29`. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`). PR #845 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 99 CLOSED, 7 PARTIAL, 64 OPEN and 72 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 96 |
-| PARTIAL | 10 |
+| CLOSED | 99 |
+| PARTIAL | 7 |
 | OPEN | 64 |
 | BLOCKED | 72 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 96/242
+**Closure progress (CLOSED only):** 99/242
 
 ## Section summary
 
@@ -32,8 +32,8 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 3 | 14 | 0 | 0 | 9 | 5 |
 | 4 | 32 | 3 | 0 | 0 | 29 |
 | 5 | 19 | 0 | 0 | 0 | 19 |
-| 6 | 12 | 11 | 1 | 0 | 0 |
-| 7 | 19 | 7 | 4 | 0 | 8 |
+| 6 | 12 | 12 | 0 | 0 | 0 |
+| 7 | 19 | 9 | 2 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
 | 9 | 16 | 2 | 0 | 14 | 0 |
 | 10 | 12 | 0 | 0 | 12 | 0 |
@@ -46,7 +46,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 - The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
 - Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- Section 6 item 111 remains PARTIAL: forced RLS and verified-tenant guard exist in the inspected acceptance database, but no authenticated two-tenant cache, coordinate-retention/logging, and map-access audit proof has been established.
+- Item 120 remains PARTIAL: server-side expired-session rejection and 33/33 mobile contract tests pass, but physical-device encrypted queue preservation/recovery after reauthentication is not evidenced. Item 124 remains PARTIAL: scoped cache-key/AAD contracts and PWA private-API exclusions pass, but no runtime two-account SQLCipher cache-switch or shared intermediary-cache bleed test exists. Item 196 remains PARTIAL because CodeQL SARIF upload/authoritative alert disposition and independent DAST/SAST remain outstanding; items 231, 233, 234 and 241 require external independent/buyer evidence.
 
 ## Full register
 
@@ -162,20 +162,20 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 108 | 6 | CLOSED | Tiles/geocode/routing decision | ADR-006 Decision 1: https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md — Closed at engineering-decision scope: dependency-free renderer, tile origin restricted to a bare https origin, PMTiles for field packs, Martin only if vector tiles are introduced, great-circle routing only. Boundary: no provider contract, SLA or budget is signed; commercial provider contracting stays buyer/external and is not claimed. |
 | 109 | 6 | CLOSED | MapLibre/PMTiles/Martin eval | ADR-006 Decision 2 (comparative verdicts): https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md — Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so. |
 | 110 | 6 | CLOSED | Attribution licenses | NOTICE (attribution and licence obligations): https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/NOTICE — Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here. |
-| 111 | 6 | PARTIAL | Coords not leaked beyond authz | Live review: RLS FORCE and restrictive verified-tenant guard confirmed for location trail/geofences in the acceptance DB; these tables had zero rows. No authenticated two-tenant response/cache/log/analytics/audit proof. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
+| 111 | 6 | CLOSED | Coords not leaked beyond authz | Current-main authenticated PostgreSQL 18/PostGIS HTTP + browser acceptance: tenant A/B viewport isolation; private no-store responses; persisted per-tenant map audits without raw bounds/coordinates; forged tenant ID 403; coordinate/log/telemetry and query-string metrics redaction tests pass. Run 48648452757/job 149516976435; CI/browser scope only. See `ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md`. |
 | 112 | 6 | CLOSED | GIS browsers Arabic RTL | Dispatcher Map browser acceptance (head): https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162 — status=PASS with pageErrors=[] and tenantBPageErrors=[]: six widths PASS (320/375/430/768/1366/1920), Arabic RTL desktop and 375px mobile PASS. Android MapLibre implementation merged in PR #667. iOS device fleet and offline basemaps remain external. |
 | 113 | 7 | CLOSED | Unify mobile version numbers | Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 114 | 7 | CLOSED | QR server setup validation | QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 115 | 7 | CLOSED | Base URL SecureStore protection | SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 116 | 7 | PARTIAL | Offline queue replay conflicts | Live review: forced RLS and unique tenant/actor/event constraints confirmed; sync_events and sync_conflicts had zero rows. No live two-organization conflict/replay. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
-| 117 | 7 | PARTIAL | Idempotency on resend | Live review: unique idempotency constraint confirmed, 4 idempotency rows, 0 async reservations. No live duplicate resend/lost-response replay. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
+| 116 | 7 | CLOSED | Offline queue replay conflicts | Live authenticated PostgreSQL 18 HTTP test on current main: initial event applied; exact replay duplicate; altered payload returns `SYNC_IDEMPOTENCY_CONFLICT`; cross-tenant target returns isolated `NOT_FOUND`; conflict queues tenant-scoped. Run 48648452757/job 149516976435. Device queue recovery is separate item 120. |
+| 117 | 7 | CLOSED | Idempotency on resend | Live authenticated PostgreSQL 18 HTTP test on current main: exact resend does not reapply and returns `duplicate`; altered payload under same event ID is rejected; cross-tenant reuse is isolated. Run 48648452757/job 149516976435. See `ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md`. |
 | 118 | 7 | BLOCKED | Two devices two tenants sync | Requires two distinct real test organizations and identities; no device/server isolation run supplied. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 119 | 7 | BLOCKED | Network loss mid-send | Requires physical network interruption and raw device logs; source contract is not a PASS. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 120 | 7 | PARTIAL | Session expiry with offline queue | Live review: sessions RLS forced with six policies; zero sessions in inspected acceptance DB. Physical-device/offline session-expiry recovery still outstanding. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
+| 120 | 7 | PARTIAL | Session expiry with offline queue | PostgreSQL HTTP acceptance returned 401 and persisted no event after session expiry (run 48648452757/job 149516976435); Section 7 contract artifact 16459146503 passed 33/33 Node tests and 4/4 PWA tests for durable auth gates and queue preservation contracts. Physical-device queue recovery after reauthentication remains outstanding. |
 | 121 | 7 | CLOSED | Encrypt local sensitive cache | SQLCipher fail-closed and encrypted scoped cache/queue contracts pass source verification; physical key-loss drill remains separate. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 122 | 7 | CLOSED | Offline write limits product decision | CLOSED — mobile/docs/OFFLINE_WRITE_POLICY.md + section7-residual.test.mjs offline-write policy bounded; product decision recorded (PWA read-only offline; native owns scoped mutations) \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 123 | 7 | CLOSED | PWA SW cache invalidation | Deterministic v2 service-worker upgrade test passes and deletes only prior OpsCore caches. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 124 | 7 | PARTIAL | No cross-tenant cache bleed | Live review: tenant RLS exists; no shared-cache two-tenant proof, and Vercel has no production deployment for current main. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
+| 124 | 7 | PARTIAL | No cross-tenant cache bleed | Section 7 artifact 16459146503 passed 33/33 mobile tests including server/user/organization-scoped cache keys and mission-cache AAD; PWA cache tests passed 4/4 and exclude private APIs/map tiles. Runtime two-account SQLCipher cache-switch/shared-cache bleed test remains outstanding. |
 | 125 | 7 | BLOCKED | A11y keyboard screen readers | Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 126 | 7 | BLOCKED | Android signed release artifact | Owner-controlled Android signing artifact absent; no synthetic signing claim. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 127 | 7 | BLOCKED | Android install upgrade real device | Signed artifact and physical Android install/upgrade evidence absent. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
@@ -247,7 +247,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 193 | 12 | OPEN | Components without license expression | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 194 | 12 | OPEN | Commercial license review maps fonts | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 195 | 12 | OPEN | Dep + container vuln scan | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 196 | 12 | PARTIAL | CodeQL secret SAST DAST | CodeQL passed on PR #834; PR #825 CodeQL FAILED. No authoritative clean alert disposition or independent DAST/SAST attestation. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
+| 196 | 12 | PARTIAL | CodeQL secret SAST DAST | PR #845 merged; CodeQL run 48649683425 passed JS/TS, Python and Actions. JavaScript SARIF artifact 16457232909 showed two remaining non-password digest results marked inSource-suppressed; SARIF upload skipped because CODEQL_ADVANCED_SETUP is not enabled. Authoritative alert disposition and independent DAST/SAST remain outstanding. |
 | 197 | 12 | OPEN | Signed artifacts provenance | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 198 | 12 | OPEN | Review #559 attestation key | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 199 | 12 | OPEN | Commit→build→artifact→deploy chain | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |

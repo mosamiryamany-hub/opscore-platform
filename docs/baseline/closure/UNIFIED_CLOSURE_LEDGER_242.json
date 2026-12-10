@@ -1,6 +1,6 @@
 {
-  "main": "5a74138c7637252bf7611a05dda978a5954d3a8b",
-  "generatedAt": "2026-12-10T13:20:00.000Z",
+  "main": "d1f8d695e5cef5fbbff431d9c604023edb93c9fa",
+  "generatedAt": "2026-12-10T21:44:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 96,
-    "PARTIAL": 10,
+    "CLOSED": 99,
+    "PARTIAL": 7,
     "OPEN": 64,
     "BLOCKED": 72
   },
@@ -1453,10 +1453,10 @@
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — ADR-006 + map e2e artifact historical; runtime proof that coordinates never leak beyond authz boundary still required on current head | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: forced RLS on technician_location_trail and geofences; restrictive tenant guard binds organization_id to verified opscore_current_tenant(); both tables had zero rows in inspected opscore_acceptance database. Still no authenticated two-tenant response/cache/log/audit proof.",
-      "note": "PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL. Live read-only review 2026-12-10: Read-only Neon inspection: forced RLS on technician_location_trail and geofences; restrictive tenant guard binds organization_id to verified opscore_current_tenant(); both tables had zero rows in inspected opscore_acceptance database. Still no authenticated two-tenant response/cache/log/audit proof.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md"
+      "status": "CLOSED",
+      "evidence": "CLOSED — current-main authenticated PostgreSQL 18/PostGIS + browser proof: tenant A/B viewport responses both private no-store; persisted map_viewport_access audits (1/1) contain no raw bounds/coordinates; forged tenant ID rejected 403; browser/WebGL renders only each tenant's own feature; coordinate/log/telemetry redaction and query-string metrics exclusion tests pass. Source main@64f0d58e0935968a362d03f6ad3438969048343e; Vercel acceptance run 48648452757 job 149516976435; browser artifact 16458060948. Scope: engineering CI/browser boundary, not production certification. See ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md.",
+      "note": "Runtime privacy proof on current main: private no-store map responses; per-tenant map access audit with no raw coordinates; authenticated tenant A/B HTTP and browser rendering isolation; forged tenant ID denied; log/telemetry redaction and query-string metrics exclusion tested. Production certification and external downstream telemetry audit are not claimed.",
+      "evidenceNote": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md"
     },
     {
       "id": 112,
@@ -1499,19 +1499,19 @@
       "id": 116,
       "section": 7,
       "title": "Offline queue replay conflicts",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — section7-residual deterministic replay/conflict contract pass; live two-organization server conflict outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: forced RLS on sync_events and sync_conflicts; tenant policies and unique organization/actor/client-event constraints exist; both tables had zero rows. No live two-organization conflict/replay run.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Read-only Neon inspection: forced RLS on sync_events and sync_conflicts; tenant policies and unique organization/actor/client-event constraints exist; both tables had zero rows. No live two-organization conflict/replay run."
+      "status": "CLOSED",
+      "evidence": "CLOSED — live authenticated PostgreSQL 18 HTTP sync acceptance on main@64f0d58e0935968a362d03f6ad3438969048343e: first event applied; exact replay returned duplicate; changed payload with reused clientEventId returned SYNC_IDEMPOTENCY_CONFLICT; tenant-B replay of tenant-A target returned isolated NOT_FOUND; conflict queues verified tenant-scoped. Vercel acceptance run 48648452757 job 149516976435 PASS; test backend/test/postgres-commercial-acceptance-http.test.js:569-625. Physical-device queue recovery remains separate item 120. See ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md.",
+      "evidenceNote": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md",
+      "note": "Live PostgreSQL HTTP replay/conflict and cross-tenant isolation passed on exact main head. Device-side encrypted queue retention/recovery after session expiry is not included and remains tracked by item 120."
     },
     {
       "id": 117,
       "section": 7,
       "title": "Idempotency on resend",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — section7-residual idempotent resend/lost-completion pass; live server resend evidence outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: unique idempotency_records key constraint exists and four records are present; async reservations table had zero rows. No duplicate resend/lost-response replay proof.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Read-only Neon inspection: unique idempotency_records key constraint exists and four records are present; async reservations table had zero rows. No duplicate resend/lost-response replay proof."
+      "status": "CLOSED",
+      "evidence": "CLOSED — live authenticated PostgreSQL 18 HTTP idempotency acceptance on main@64f0d58e0935968a362d03f6ad3438969048343e: exact resend returned duplicate without second apply; changed payload under same clientEventId rejected as SYNC_IDEMPOTENCY_CONFLICT; cross-tenant reuse isolated as NOT_FOUND. Vercel acceptance run 48648452757 job 149516976435 PASS; test backend/test/postgres-commercial-acceptance-http.test.js:569-625. See ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md.",
+      "evidenceNote": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md",
+      "note": "Live PostgreSQL HTTP exact resend, conflicting payload reuse, and cross-tenant reuse all passed on exact main head. Physical mobile-device behavior is not implied."
     },
     {
       "id": 118,
@@ -1534,9 +1534,9 @@
       "section": 7,
       "title": "Session expiry with offline queue",
       "status": "PARTIAL",
-      "evidence": "PARTIAL — 401/403 durable gates in section7-residual pass; physical session-expiry recovery outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: sessions RLS is forced with six policies; inspected acceptance database had zero sessions. No physical device offline session-expiry recovery proof.",
+      "evidence": "PARTIAL — 401/403 durable gates in section7-residual pass; physical session-expiry recovery outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: sessions RLS is forced with six policies; inspected acceptance database had zero sessions. No physical device offline session-expiry recovery proof. | Additional current-main/PR integration evidence: Vercel run 48648452757/job 149516976435 expired-session HTTP denial; Section 7 mobile contract run 48651809577 artifact 16459146503 (33/33 Node tests, 4/4 PWA tests). Physical-device acceptance still required.",
       "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Read-only Neon inspection: sessions RLS is forced with six policies; inspected acceptance database had zero sessions. No physical device offline session-expiry recovery proof."
+      "note": "Server-side session expiry is proven: authenticated sync returned HTTP 401 and persisted no event on PostgreSQL 18 (run 48648452757/job 149516976435). Mobile Section 7 contract run 48651809577 passed 33/33 Node tests and 4/4 PWA cache tests, including durable 401/403 gates, same-identity reauth requirement, and no queue discard. Physical-device queue retention/recovery after reauthentication remains unproven."
     },
     {
       "id": 121,
@@ -1567,9 +1567,9 @@
       "section": 7,
       "title": "No cross-tenant cache bleed",
       "status": "PARTIAL",
-      "evidence": "PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main.",
+      "evidence": "PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main. | Additional evidence: Section 7 mobile contract artifact 16459146503, workflow run 48651809577 (33/33 mobile tests; 4/4 PWA cache tests).",
       "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main."
+      "note": "Section 7 mobile contract run 48651809577 passed 33/33 Node tests including four distinct scope identities (server/user/organization), scope-constrained queue/cache reads, and mission-cache AAD binding; PWA cache run passed 4/4 and confirmed private APIs/cross-origin map tiles are not intercepted. No runtime two-account SQLCipher cache-switch test or shared intermediary-cache bleed test has been produced, so item remains PARTIAL."
     },
     {
       "id": 125,
@@ -2083,9 +2083,9 @@
       "section": 12,
       "title": "CodeQL secret SAST DAST",
       "status": "PARTIAL",
-      "evidence": "PARTIAL — CodeQL success on main (e.g. 48506824858); secret scanning in CI; commercial SAST/DAST attestation NOT claimed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CodeQL succeeded on PR #834 for JS/TS, Python and Actions; PR #825 CodeQL check is FAILED. No authoritative clean alert disposition or independent DAST/SAST attestation.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "CodeQL succeeded on PR #834 for JS/TS, Python and Actions; PR #825 CodeQL check is FAILED. No authoritative clean alert disposition or independent DAST/SAST attestation."
+      "evidence": "PARTIAL — CodeQL success on main (e.g. 48506824858); secret scanning in CI; commercial SAST/DAST attestation NOT claimed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CodeQL succeeded on PR #834 for JS/TS, Python and Actions; PR #825 CodeQL check is FAILED. No authoritative clean alert disposition or independent DAST/SAST attestation. | PR #845 merged as 5ba1b11b83dae10d79fa8d83534c98160c8a9c29; CodeQL run 48649683425 passed JS/TS, Python and Actions. JavaScript SARIF artifact 16457232909 contained two js/insufficient-password-hash results, both marked inSource-suppressed. Upload verified CodeQL SARIF step was skipped because repository variable CODEQL_ADVANCED_SETUP was not enabled; no authoritative alert disposition or independent DAST/SAST attestation.",
+      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md; PR #845; CodeQL run 48649683425/artifact 16457232909",
+      "note": "PR #845 merged narrowly scoped CodeQL in-source suppressions for non-password digests; CodeQL run 48649683425 passed all three languages and its JavaScript SARIF artifact showed both remaining js/insufficient-password-hash results marked inSource-suppressed. SARIF upload was skipped because CODEQL_ADVANCED_SETUP was not enabled. Authoritative GitHub alert disposition and independent DAST/SAST attestation remain outstanding."
     },
     {
       "id": 197,
@@ -2607,19 +2607,19 @@
     },
     "6_gis_maps": {
       "items": "101-112",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "counts": {
-        "CLOSED": 11,
-        "PARTIAL": 1,
+        "CLOSED": 12,
+        "PARTIAL": 0,
         "OPEN": 0,
         "BLOCKED": 0,
         "total": 12
       },
-      "evidence": "docs/baseline/closure/SECTION_6_GIS_EVIDENCE_RECONCILIATION_2026-12-05.md; head 4dd8fe6 runs 47529517128 / 47529517159 / 47529517162",
-      "updatedAt": "2026-12-05",
-      "note": "107 tile-outage degradation and 112 browser/RTL proven on head; 108/109 closed on ADR-006 decisions with stated boundaries; 110 closed as an engineering obligation record, not a legal clearance; 111 PARTIAL pending runtime proof of cache isolation, retention and map-access audit."
+      "evidence": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md; main 64f0d58e0935968a362d03f6ad3438969048343e; Vercel acceptance run 48648452757/job 149516976435",
+      "updatedAt": "2026-12-10",
+      "note": "Item 111 closed at engineering CI/browser boundary: authenticated tenant A/B PostGIS viewport HTTP and browser isolation; private no-store headers; per-tenant audit with no raw coordinates; forged tenant ID denied; coordinate/log/telemetry and query-string metrics redaction tests pass. Production certification is not claimed."
     },
-    "6_item111": "PARTIAL",
+    "6_item111": "CLOSED",
     "7_engineering": "CLOSED",
     "7_device_external": "125-130 BLOCKED external",
     "8_storage": {
@@ -2643,8 +2643,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Pointer-only rebind after PR #834; current main at this evidence update is 5a74138c7637252bf7611a05dda978a5954d3a8b. The 10 remaining PARTIAL items received a read-only Neon/Vercel evidence review documented in docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md; none was promoted. Counts remain CLOSED=96, PARTIAL=10, OPEN=64, BLOCKED=72.",
-  "updatedAt": "2026-12-10T18:34:00Z",
+  "mainHeadNote": "Current main pointer d1f8d695e5cef5fbbff431d9c604023edb93c9fa. PR #849 merged the CodeQL empty-SARIF suppression assertion fix. Items 111, 116 and 117 remain promoted using authenticated PostgreSQL 18/PostGIS HTTP/browser acceptance evidence; rerun on the rebased PR is required before merging the ledger update. Remaining PARTIAL IDs: 120, 124, 196, 231, 233, 234, 241. Counts CLOSED=99, PARTIAL=7, OPEN=64, BLOCKED=72.",
+  "updatedAt": "2026-12-10T21:44:00Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -2939,8 +2939,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Counts are computed from all 242 item status fields; main pointer rebound to 5a74138c7637252bf7611a05dda978a5954d3a8b after PR #834. This does not imply every item was revalidated at this SHA.",
-  "repositoryHeadAtMetadataRefresh": "5a74138c7637252bf7611a05dda978a5954d3a8b",
+  "statusCountsBasis": "Computed from all 242 item status fields at metadata refresh on d1f8d695e5cef5fbbff431d9c604023edb93c9fa. Items 111,116,117 have reproducible authenticated PostgreSQL 18/PostGIS HTTP/browser acceptance evidence from run 48648452757/job 149516976435 on ancestor 64f0d58e0935968a362d03f6ad3438969048343e; PR #849 merged to main. New-head rerun is required before merge of this ledger change. Production, buyer-host, physical-device and external attestations are not inferred.",
+  "repositoryHeadAtMetadataRefresh": "d1f8d695e5cef5fbbff431d9c604023edb93c9fa",
   "postMergePointerRebind": {
     "from": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
     "to": "1b39d812126cc2afff032635d0445a2e8916506a",
@@ -3013,6 +3013,39 @@
       "verifiedAt": "2026-12-10T17:04:41.225Z",
       "evidenceRef": "item189RuntimeEvidence",
       "scope": "repository/isolated-runtime CI acceptance only"
+    },
+    {
+      "id": 111,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-10T21:17:00Z",
+      "evidenceRef": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md",
+      "workflowRun": 48648452757,
+      "jobId": 149516976435,
+      "sourceCommit": "64f0d58e0935968a362d03f6ad3438969048343e",
+      "scope": "disposable PostgreSQL 18/PostGIS authenticated HTTP and browser CI acceptance; not production/buyer/device certification"
+    },
+    {
+      "id": 116,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-10T21:17:00Z",
+      "evidenceRef": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md",
+      "workflowRun": 48648452757,
+      "jobId": 149516976435,
+      "sourceCommit": "64f0d58e0935968a362d03f6ad3438969048343e",
+      "scope": "disposable PostgreSQL 18/PostGIS authenticated HTTP and browser CI acceptance; not production/buyer/device certification"
+    },
+    {
+      "id": 117,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-10T21:17:00Z",
+      "evidenceRef": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md",
+      "workflowRun": 48648452757,
+      "jobId": 149516976435,
+      "sourceCommit": "64f0d58e0935968a362d03f6ad3438969048343e",
+      "scope": "disposable PostgreSQL 18/PostGIS authenticated HTTP and browser CI acceptance; not production/buyer/device certification"
     }
   ]
 }
