@@ -2,14 +2,14 @@
 
 > Updated 2026-12-10 (`items-29-evidence-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
 **Generated (UTC):** 2026-12-10T18:22:18.198Z
-**Main pointer (post-PR #832 merge / evidence-update base):** 779a73741ec2232e74dbf0cfd916c1e6c7df0bcb
+**Main pointer (post-PR #834 merge / metadata-only rebind):** 5a74138c7637252bf7611a05dda978a5954d3a8b
 **Evidence verification SHA for the 18 IDs in the 2026-12-10 evidence pack:** 99f0b6e4e50e37c94249e29b4b1c75a6ba848888
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** the `main` field records the evidence-update base `779a73741ec2232e74dbf0cfd916c1e6c7df0bcb` (post-PR #832). Item 189 is newly CLOSED at the repository/isolated-runtime CI boundary using Grafana runtime run `48600105888` on source commit `1b39d812126cc2afff032635d0445a2e8916506a`, an ancestor of this base. The intervening #832 commit changed only the JSON/Markdown closure-ledger projections, not observability or runtime code. Run `48600105888` proved 3/3 datasource health, 2/2 dashboard renders, all four PostgreSQL outbox states, and 14/14 non-empty panels; its artifact is `16428954752`. This is not Production or buyer-host certification. The 18 earlier CLOSED items retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`. The remaining 10 PARTIAL IDs are `111, 116, 117, 120, 124, 196, 231, 233, 234, 241`.
+> **Baseline semantics:** the ledger pointer was rebound to current main `5a74138c7637252bf7611a05dda978a5954d3a8b` after PR #834. This is a metadata-only pointer update, not item-by-item revalidation. Item 189 is CLOSED at the repository/isolated-runtime CI boundary using Grafana run `48600105888` on ancestor source commit `1b39d812126cc2afff032635d0445a2e8916506a`; PR #834 added only evidence and ledger updates. Counts remain CLOSED=96, PARTIAL=10, OPEN=64, BLOCKED=72. The remaining 10 PARTIAL items are `111, 116, 117, 120, 124, 196, 231, 233, 234, 241`.
 
 ## Scoreboard
 
