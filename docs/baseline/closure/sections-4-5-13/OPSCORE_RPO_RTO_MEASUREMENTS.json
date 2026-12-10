@@ -1,0 +1,12 @@
+{
+  "report": "OPSCORE_RPO_RTO_MEASUREMENTS",
+  "main_sha": "a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5",
+  "measured_at_utc": "2026-12-10T08:00:33Z",
+  "rpo_seconds": null,
+  "rto_seconds": null,
+  "worst_case_seconds": null,
+  "scenarios": [],
+  "status": "NOT_MEASURED",
+  "reason": "requires authorized off-host restore and declared failure point",
+  "reference_run": 48105912307
+}
