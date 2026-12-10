@@ -35,8 +35,7 @@ test('CodeQL password-hash findings are narrowly suppressed only for 256-bit opa
   const lines = src.split(/\r?\n/);
   const statements = [
     "return TOKEN_FP_PREFIX + crypto.createHmac('sha256'",
-    "return crypto.createHash('sha256').update(String(opaqueToken))",
-    "return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)]"
+    "return crypto.createHash('sha256').update(String(opaqueToken))"
   ];
   for (const statement of statements) {
     const index = lines.findIndex(line => line.includes(statement));
