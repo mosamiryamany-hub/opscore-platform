@@ -1,5 +1,5 @@
 {
-  "main": "388baf46574c43fcd136525b7a418b9b4ed691b8",
+  "main": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
   "generatedAt": "2026-12-10T13:20:00.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -30,25 +30,25 @@
     "evidence": {
       "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
       "evidenceCommitIsAncestorOfCurrentMain": true,
-      "currentMain": "388baf46574c43fcd136525b7a418b9b4ed691b8",
+      "currentMain": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
       "currentMainWorkflowRuns": [
         {
-          "id": 48568597034,
+          "id": 48595320690,
           "name": "OpsCore CI",
           "conclusion": "success"
         },
         {
-          "id": 48568597049,
+          "id": 48595320954,
           "name": "OpsCore Closure Security and Observability Gates",
           "conclusion": "success"
         },
         {
-          "id": 48568597253,
+          "id": 48595320677,
           "name": "CodeQL",
           "conclusion": "success"
         },
         {
-          "id": 48568597071,
+          "id": 48595320759,
           "name": "vercel-deploy",
           "conclusion": "success"
         }
@@ -2945,14 +2945,12 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from the 242 item status fields in this file. This is a consistency correction, not item-by-item revalidation at current main.",
-  "repositoryHeadAtMetadataRefresh": "388baf46574c43fcd136525b7a418b9b4ed691b8",
+  "repositoryHeadAtMetadataRefresh": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
   "postMergePointerRebind": {
-    "status": "REBOUND_AFTER_PR_827_MERGE",
-    "pullRequest": 827,
-    "previousMain": "511558b0134145642d58048f55403def6f08e607",
-    "currentMain": "388baf46574c43fcd136525b7a418b9b4ed691b8",
-    "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
-    "evidenceCommitIsAncestorOfCurrentMain": true,
-    "note": "Pointer-only correction after PR #827 merged. The four listed workflow runs were executed on the previous main head 511558b0134145642d58048f55403def6f08e607, not on this post-merge head. No item status changed and no item was promoted."
+    "from": "388baf46574c43fcd136525b7a418b9b4ed691b8",
+    "to": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
+    "verifiedAt": "2026-12-10T16:45:00Z",
+    "reason": "Rebind ledger metadata after PR #828 merged; current-main CI, closure/security/observability gates, CodeQL and Vercel deployment workflow all completed successfully on this exact head. No item statuses changed.",
+    "priorPointerWorkflowRunsAreNotSubstituted": true
   }
 }
