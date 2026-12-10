@@ -1,34 +1,31 @@
 # SECTIONS 4 / 5 / 13 - EVIDENCE MATRIX
 
-main SHA: a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5
-Evidence head: 922c5f41800cae4e7423c56b2880f86d0d5fc612 (PR #796)
-Measured at (UTC): 2026-12-10T08:00:33Z
+main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Measured (UTC): 2026-12-10T08:03:54Z
+Environment class: ISOLATED (GitHub-hosted ubuntu-24.04, real Docker + systemd). No Production evidence.
+Ledger: CLOSED 77 / PARTIAL 29 / OPEN 64 / BLOCKED 72 / TOTAL 242.
+Section 4: 3 PARTIAL (61,62,63) + 29 BLOCKED. Section 5: 19 BLOCKED. Section 13: 13 CLOSED (HISTORICAL) + 2 BLOCKED.
+Labels: PASS / FAIL / BLOCKED / NOT EXECUTED / SKIPPED / HISTORICAL EVIDENCE
 
-## Ledger position at measurement
 | Section | Items | CLOSED | PARTIAL | OPEN | BLOCKED |
 |---|---|---|---|---|---|
-| 4 - Backup / B2 / DR | 32 | 0 | 0 | 0 | 32 |
+| 4 - Backup / B2 / DR | 32 | 0 | 3 | 0 | 29 |
 | 5 - Self-hosted | 19 | 0 | 0 | 0 | 19 |
 | 13 - Neon / PITR | 15 | 13 | 0 | 0 | 2 |
-| Total | 66 | 13 | 0 | 0 | 53 |
+| Total | 66 | 13 | 3 | 0 | 50 |
 
-Repository-wide: 242 items = 77 CLOSED, 26 PARTIAL, 64 OPEN, 75 BLOCKED.
+Repository-wide: 242 = 77 CLOSED / 29 PARTIAL / 64 OPEN / 72 BLOCKED.
 
-## Evidence added this cycle
-| Run | Workflow | Conclusion | Covers |
-|---|---|---|---|
-| 48105912307 | Disaster Recovery Operational Acceptance | success | Docker + systemd paired restore, rollback, source-level contracts |
-| 48105913131 | S3-S5 PostgreSQL 18 and Self-hosted Closure | success | PostgreSQL 18, PostGIS/pgvector, signed tenant context |
-| 48105912334 | self-hosted-paired-offhost-acceptance | success | off-host protocol acceptance (local S3-compatible) |
-| 48105915418 | Self-hosted paired backup - live B2 | success | gated: B2 write steps not executed |
+| Item | Old | New | Evidence | Label |
+|---|---|---|---|---|
+| 61 Atomic restore protocol | BLOCKED | PARTIAL | run 48105912307 | PASS (isolated scope) |
+| 62 Attachment swap failure rollback | BLOCKED | PARTIAL | run 48105912307 | PASS (isolated scope) |
+| 63 DB swap failure ordering | BLOCKED | PARTIAL | run 48105912307 | PASS (isolated scope) |
 
-## Status changes applied to the ledger
-Only three items change, all BLOCKED -> PARTIAL, all on run 48105912307 evidence: atomic restore protocol, attachment-swap rollback, db-swap-failure ordering. No item was moved to CLOSED.
+promotedItemCount = 0. revalidatedItemCount = 3 (items 61-63 only; every other item was not reviewed item by item at this head).
 
-## Why the 53 remaining items stay blocked
-- 32 section-4 items need an authorized B2 cycle (versioning, Object Lock, retention, readback, off-host restore) or RPO/RTO measurement.
-- 19 section-5 items need a real host or a self-hosted runner; registered runners = 0.
-- 2 section-13 blocked items need a Neon API credential.
+Items 207-219: CLOSED-IN-REPO, evidence is HISTORICAL EVIDENCE, not revalidated at main 8f3da4e.
 
-## Preview vs Production
-Every run above is ISOLATED / GitHub-hosted. No Production evidence exists for this head and none is claimed.
+Remaining 50 blocked: 29 section-4 (B2 cycle or RPO/RTO), 19 section-5 (real host, runners 0), 2 section-13 (Neon credential; PITR also needs tenantAccessorUsesVerifier).
+
+Deliverable hashes: SHA256SUMS.md in this directory.
