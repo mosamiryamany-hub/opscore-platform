@@ -5,6 +5,14 @@ name: OpsCore Observability Runtime Evidence
 # production target, no credential, no alert channel.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'observability/**'
+      - 'backend/src/server.js'
+      - 'backend/src/tracing.js'
+      - 'backend/src/observability.js'
+      - '.github/workflows/opscore-observability-runtime-evidence.yml'
   pull_request:
     paths:
       - 'observability/**'
