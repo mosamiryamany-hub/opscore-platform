@@ -1,13 +1,73 @@
 {
-  "main": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+  "main": "511558b0134145642d58048f55403def6f08e607",
   "generatedAt": "2026-12-10T13:20:00.000Z",
   "revalidation": {
-    "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
-    "previousBaseline": "35bcfd923d5edf5994d23a1232dbf51bdb9b1fba",
-    "revalidatedItemCount": 0,
+    "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
+    "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+    "revalidatedItemCount": 18,
+    "revalidatedItemIds": [
+      13,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      24,
+      25,
+      27,
+      28,
+      61,
+      62,
+      63,
+      122,
+      154,
+      155,
+      204
+    ],
     "promotedItemCount": 0,
-    "warning": "The main field identifies the exact main head used as the base for this metadata-only pointer update (fa58eb19bb8f55c7e94139b9a22df43b679d5707). It does not claim item-by-item revalidation on this SHA. The 18 IDs closed in closureRun retain their explicit evidence verification SHA 99f0b6e4e50e37c94249e29b4b1c75a6ba848888; item-level revalidation against the pointer remains pending (0 revalidated, 0 promoted). Counts are computed from the 242 existing item status fields only.",
-    "repositoryHeadAtMetadataRefresh": "fa58eb19bb8f55c7e94139b9a22df43b679d5707"
+    "verifiedAt": "2026-12-10T15:30:00Z",
+    "evidence": {
+      "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
+      "evidenceCommitIsAncestorOfCurrentMain": true,
+      "currentMain": "511558b0134145642d58048f55403def6f08e607",
+      "currentMainWorkflowRuns": [
+        {
+          "id": 48568597034,
+          "name": "OpsCore CI",
+          "conclusion": "success"
+        },
+        {
+          "id": 48568597049,
+          "name": "OpsCore Closure Security and Observability Gates",
+          "conclusion": "success"
+        },
+        {
+          "id": 48568597253,
+          "name": "CodeQL",
+          "conclusion": "success"
+        },
+        {
+          "id": 48568597071,
+          "name": "vercel-deploy",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "excludedPartialIds": [
+      111,
+      116,
+      117,
+      120,
+      124,
+      189,
+      196,
+      231,
+      233,
+      234,
+      241
+    ],
+    "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
     "CLOSED": 95,
@@ -2523,9 +2583,9 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
-  "reboundAt": "2026-12-10T13:20:00.000Z",
-  "rebindNote": "Metadata-only pointer correction to main fa58eb19bb8f55c7e94139b9a22df43b679d5707 after PR #821. No item statuses or evidence rows changed and no item-level revalidation/promotion is claimed. The 18 automated closure rows in ITEMS_29_EVIDENCE_2026-12-10.md remain explicitly tied to tested main 99f0b6e4e50e37c94249e29b4b1c75a6ba848888.",
+  "reboundFrom": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+  "reboundAt": "2026-12-10T15:30:00Z",
+  "rebindNote": "Revalidated the 18 existing CLOSED IDs from the 2026-12-10 evidence pack against current main 511558b0134145642d58048f55403def6f08e607: evidence commit 99f0b6e4e50e37c94249e29b4b1c75a6ba848888 is an ancestor of current main; all four current-main workflows (OpsCore CI, Closure Security and Observability Gates, CodeQL, Vercel deploy) completed successfully. No item status changed and no new item was promoted. The 11 PARTIAL IDs remain explicitly excluded.",
   "previousMain": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
   "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
   "sections": {
@@ -2645,14 +2705,14 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "fromJson": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
-    "fromMarkdown": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073",
-    "to": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
-    "appliedAt": "2026-12-10T13:20:00.000Z",
-    "scope": "BASELINE_POINTER_ONLY",
+    "fromJson": "38591cff05a090428de58f1974c7f8b732c1467b",
+    "fromMarkdown": "c56e74ae62bfee41a7925d06010f9b1b1e5b2512",
+    "to": "511558b0134145642d58048f55403def6f08e607",
+    "appliedAt": "2026-12-10T15:30:00Z",
+    "scope": "REVALIDATE_18_EXISTING_CLOSED_ITEMS_AND_REBIND_POINTER",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
-    "revalidatedItemCount": 0,
+    "revalidatedItemCount": 18,
     "promotedItemCount": 0,
     "counts": {
       "CLOSED": 95,
@@ -2660,7 +2720,40 @@
       "OPEN": 64,
       "BLOCKED": 72
     },
-    "note": "Align JSON and Markdown pointers to the exact main base fa58eb19bb8f55c7e94139b9a22df43b679d5707 for this metadata-only PR. Item evidence remains bound to the exact SHAs recorded in each row; the 18 items in the current evidence pack remain tied to 99f0b6e4e50e37c94249e29b4b1c75a6ba848888. No status change or item promotion."
+    "revalidatedIds": [
+      13,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      24,
+      25,
+      27,
+      28,
+      61,
+      62,
+      63,
+      122,
+      154,
+      155,
+      204
+    ],
+    "excludedPartialIds": [
+      111,
+      116,
+      117,
+      120,
+      124,
+      189,
+      196,
+      231,
+      233,
+      234,
+      241
+    ],
+    "note": "Evidence commit 99f0b6e4e50e37c94249e29b4b1c75a6ba848888 is an ancestor of current main 511558b0134145642d58048f55403def6f08e607; four current-main workflows succeeded. Existing 18 CLOSED statuses retained; 11 PARTIAL statuses unchanged."
   },
   "pointerHistory": [
     {
@@ -2838,7 +2931,7 @@
     "verificationStatus": "REPORTED_NOT_INDEPENDENTLY_VERIFIED",
     "verificationBoundary": "The connected GitHub API session could not independently read CodeQL or Dependabot alert endpoints; zero-open counts remain recorded from the repository/user-provided state, not independently confirmed here."
   },
-  "revalidatedItemCount": 3,
+  "revalidatedItemCount": 18,
   "promotedItemCount": 0,
   "evidenceCycle": {
     "measured_at_utc": "2026-12-10T08:03:54Z",
@@ -2851,5 +2944,6 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from the 242 item status fields in this file. This is a consistency correction, not item-by-item revalidation at current main."
+  "statusCountsBasis": "Computed directly from the 242 item status fields in this file. This is a consistency correction, not item-by-item revalidation at current main.",
+  "repositoryHeadAtMetadataRefresh": "511558b0134145642d58048f55403def6f08e607"
 }
