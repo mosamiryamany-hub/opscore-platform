@@ -1,17 +1,25 @@
 {
   "generatedAt": "2026-12-11",
-  "mainHead": "d2a65b90424edaba2fb06bdbf4d3796e654bc4bf",
+  "mainHead": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "status": "NOT_CLOSED",
   "items_closed_in_this_change": 0,
   "counts": {
-    "CLOSED": 99,
+    "CLOSED": 104,
     "PARTIAL": 7,
-    "OPEN": 64,
-    "BLOCKED": 72
+    "OPEN": 62,
+    "BLOCKED": 69
   },
-  "note": "Counts are computed from all 242 authoritative ledger item statuses. This documentation-only change does not promote or close any item.",
-  "closedThisSession": 0,
+  "note": "Refreshed after PR #854 merged. Five items (36, 37, 39, 43, 46) were reconciled to CLOSED using isolated PostgreSQL 18/PostGIS CI evidence; no production, buyer-host or external acceptance is implied. This report refresh itself changes no item status.",
+  "closedThisSession": 5,
   "mergeCommits": [
-    "d2a65b90424edaba2fb06bdbf4d3796e654bc4bf"
+    "d2a65b90424edaba2fb06bdbf4d3796e654bc4bf",
+    "979a9b812ac8c4de836d0d436c208a970fe05b7d"
+  ],
+  "itemStatusChangesSincePreviousReport": [
+    36,
+    37,
+    39,
+    43,
+    46
   ]
 }
