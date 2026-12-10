@@ -1,15 +1,15 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-10 (`items-29-evidence-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
-**Generated (UTC):** 2026-12-10T15:30:00.000Z
-**Main pointer (post-PR #828 merge):** 272ec40dc95b2138c6abe1df27a73d0f1426ae4b
+**Generated (UTC):** 2026-12-10T17:02:48.656Z
+**Main pointer (post-PR #831 merge):** 1b39d812126cc2afff032635d0445a2e8916506a
 **Evidence verification SHA for the 18 IDs in the 2026-12-10 evidence pack:** 99f0b6e4e50e37c94249e29b4b1c75a6ba848888
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** the `main` field identifies the exact current main head `272ec40dc95b2138c6abe1df27a73d0f1426ae4b` (PR #828 merge). The 18 IDs in the 2026-12-10 evidence pack retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`, which is an ancestor of current main. All four listed workflows completed successfully on the exact current main head `272ec40dc95b2138c6abe1df27a73d0f1426ae4b`: OpsCore CI (48595320690), Closure Security and Observability Gates (48595320954), CodeQL (48595320677), and Vercel deploy (48595320759). PostgreSQL 18 authenticated Dispatcher Map, PostGIS, tenant-isolation and logical-restore acceptance completed successfully within the Vercel deploy run; Neon Production PITR and Neon Preview probes were skipped and are not claimed. This revalidation retains the 18 existing CLOSED statuses and promotes 0 new items. The 11 PARTIAL IDs `111, 116, 117, 120, 124, 189, 196, 231, 233, 234, 241` remain PARTIAL and were excluded from this batch.
+> **Baseline semantics:** the `main` field identifies the exact current main head `1b39d812126cc2afff032635d0445a2e8916506a` (PR #831 merge). This is a metadata-only pointer rebind, not an item-by-item revalidation. The 18 existing CLOSED items retain their item-specific evidence SHA `99f0b6e4e50e37c94249e29b4b1c75a6ba848888`; their historical revalidation was performed against `272ec40dc95b2138c6abe1df27a73d0f1426ae4b`. PR #831 completed 18 successful checks and 6 skipped checks, including environment-gated Neon Preview/Production PITR and self-hosted jobs. Its load, chaos/recovery and Grafana render artifacts are isolated CI evidence, not production Grafana/runtime proof. No item status changed and 0 items were promoted. The 11 PARTIAL IDs `111, 116, 117, 120, 124, 189, 196, 231, 233, 234, 241` remain PARTIAL.
 
 ## Scoreboard
 
