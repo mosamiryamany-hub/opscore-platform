@@ -13,7 +13,9 @@
   "closedThisSession": 5,
   "mergeCommits": [
     "d2a65b90424edaba2fb06bdbf4d3796e654bc4bf",
-    "979a9b812ac8c4de836d0d436c208a970fe05b7d"
+    "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+    "fa596951d92a99915f7ec19ad39a2c776f56d6ce",
+    "d6c2272537d0090469f99d60e3c4f2f8e308eba4"
   ],
   "itemStatusChangesSincePreviousReport": [
     36,
@@ -21,5 +23,31 @@
     39,
     43,
     46
+  ],
+  "pullRequestHistory": [
+    {
+      "number": 851,
+      "state": "closed",
+      "merged": false,
+      "note": "Superseded; its intended governance content is present through PR #852."
+    },
+    {
+      "number": 852,
+      "state": "merged",
+      "mergeCommit": "fa596951d92a99915f7ec19ad39a2c776f56d6ce",
+      "note": "Governance artifacts merged to main."
+    },
+    {
+      "number": 853,
+      "state": "merged",
+      "mergeCommit": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+      "note": "Ledger pointer rebound after PR #852."
+    },
+    {
+      "number": 854,
+      "state": "merged",
+      "mergeCommit": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+      "note": "Five PostgreSQL 18/PostGIS CI evidence reconciliations."
+    }
   ]
 }
