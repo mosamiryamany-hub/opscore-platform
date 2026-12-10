@@ -1,31 +1,28 @@
 # OPSCORE DISASTER RECOVERY - FINAL REPORT
 
-main SHA: a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5
-Evidence head (PR #796): 922c5f41800cae4e7423c56b2880f86d0d5fc612
-Measured at (UTC): 2026-12-10T07:58:47Z / 08:00:33Z
-Environment: GitHub-hosted ubuntu-24.04 with real Docker and systemd (ISOLATED, not Production)
+main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Measured (UTC): 2026-12-10T08:03:54Z
+Environment class: ISOLATED (GitHub-hosted ubuntu-24.04, real Docker + systemd). No Production evidence.
+Ledger: CLOSED 77 / PARTIAL 29 / OPEN 64 / BLOCKED 72 / TOTAL 242.
+Section 4: 3 PARTIAL (61,62,63) + 29 BLOCKED. Section 5: 19 BLOCKED. Section 13: 13 CLOSED (HISTORICAL) + 2 BLOCKED.
+Labels: PASS / FAIL / BLOCKED / NOT EXECUTED / SKIPPED / HISTORICAL EVIDENCE
 
-## Run 48105912307 - operational-acceptance (SUCCESS)
-Steps and conclusions:
-| Step | Result |
+Run 48105912307 - operational-acceptance (isolated)
+https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307
+
+| Step | Label |
 |---|---|
-| Confirm real Docker and systemd prerequisites | success |
-| Run source-level scheduler and recovery contract checks | success |
-| Run Docker volume, paired restore, rollback and real systemd acceptance | success |
-| Install checksum-pinned rclone for explicit B2 qualification | skipped (no authorization) |
-| Run paired-bundle upload, remote readback and restore against Backblaze B2 | skipped (no authorization) |
-| Upload immutable acceptance evidence | success |
-Artifact: opscore-disaster-recovery-acceptance-48105912307-9f1d14a54f8f3b2a6ff7e81deb3b1b4b0cbd2230 (3952 B)
-URL: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307
+| Real Docker and systemd prerequisites | PASS |
+| Source-level scheduler and recovery contracts | PASS |
+| Docker volume, paired restore, rollback, real systemd | PASS |
+| Install checksum-pinned rclone | SKIPPED (authorization gate) |
+| Paired-bundle upload, readback, restore against B2 | SKIPPED (authorization gate) |
+| Upload immutable acceptance evidence | PASS |
+| Artifact | opscore-disaster-recovery-acceptance-48105912307-9f1d14a54f8f3b2a6ff7e81deb3b1b4b0cbd2230 (3952 B) |
 
-## What this proves
-- A paired DB + attachment recovery with rollback and real systemd services completes successfully in an isolated environment.
-- Negative-path contracts (corrupt, truncated, wrong key, empty plaintext) are asserted at source level and pass.
+Proved: paired DB + attachment restore with rollback and real systemd services in an isolated environment; DB-swap and attachment-swap failure rollback exercised.
+Not proved: restore from an off-host B2 copy; isolation from the source environment for a B2-resident source; any Production restore.
 
-## What it does NOT prove
-- Restore from off-host B2 storage (steps skipped).
-- Isolation from the original environment when the source is B2-resident.
-- Production readiness or a Production restore certificate.
+Item effect: 61, 62, 63 BLOCKED -> PARTIAL on run 48105912307. Not promoted to CLOSED; the external requirement is unmet.
 
-## Status
-Atomic-restore protocol, rollback and paired-restore items move to PARTIAL with this run as evidence. All off-site and RPO/RTO items remain BLOCKED.
+Section verdict: PARTIAL (3 of 32 items).
