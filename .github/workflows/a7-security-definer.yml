@@ -42,6 +42,8 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run fail-closed A7 SECURITY DEFINER audit
         run: node backend/scripts/audit-security-definer.js --strict --json
+      - name: Fetch base branch for merge-base regression inventories
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
       - name: Run closure gate regression tests (items 17, 19, 25, 189)
         env:
           CI: 'true'
