@@ -63,7 +63,7 @@ test('non-password SHA-256 call sites are explicitly and narrowly dispositioned'
     ['src/security.js', "return crypto.createHmac('sha256', secret).update(payload).digest('hex');"]
   ];
   for (const [file, statement] of cases) {
-    const lines = read(file).split(/\\r?\\n/);
+    const lines = read(file).split(/\r?\n/);
     const index = lines.findIndex(line => line.includes(statement));
     assert.ok(index >= 2, `expected non-password digest statement in ${file}: ${statement}`);
     assert.equal(lines[index - 1].trim(), '// codeql[js/insufficient-password-hash]',
@@ -71,9 +71,9 @@ test('non-password SHA-256 call sites are explicitly and narrowly dispositioned'
     assert.equal(lines[index - 2].trim(), '',
       `suppression must be isolated on a blank-separated line in ${file}: ${statement}`);
   }
-  assert.match(read('src/audit.js'), /canonical\\(event\\)/);
-  assert.match(read('src/data-lineage.js'), /stable\\(value\\)/);
-  assert.match(read('src/2026-intelligence-core.js'), /JSON\\.stringify\\(context\\)/);
-  assert.match(read('src/signature-chain.js'), /canonical\\(payload\\)/);
+  assert.match(read('src/audit.js'), /canonical\(event\)/);
+  assert.match(read('src/data-lineage.js'), /stable\(value\)/);
+  assert.match(read('src/2026-intelligence-core.js'), /JSON\.stringify\(context\)/);
+  assert.match(read('src/signature-chain.js'), /canonical\(payload\)/);
   assert.match(read('src/sync-atomic-journal.js'), /canonical\\(value\\)/);
 });
