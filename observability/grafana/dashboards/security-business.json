@@ -90,7 +90,7 @@
         "overrides": []
       },
       "targets": [
-        { "refId": "A", "expr": "(probe_ssl_earliest_cert_expiry{job=\"blackbox-tls\"} - time()) / 86400", "legendFormat": "{{instance}}" }
+        { "refId": "A", "expr": "(probe_ssl_earliest_cert_expiry - time()) / 86400", "legendFormat": "{{instance}}" }
       ]
     },
     {
