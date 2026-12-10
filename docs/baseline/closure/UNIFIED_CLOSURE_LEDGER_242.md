@@ -1,5 +1,6 @@
 # OpsCore Unified Closure Ledger (242)
 
+> Updated 2026-12-10 (`close/items-29-evidence`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. Counts in JSON are authoritative.
 **Generated (UTC):** 2026-12-10T08:32:00.000Z
 **Current main pointer (not per-item revalidation):** 5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  

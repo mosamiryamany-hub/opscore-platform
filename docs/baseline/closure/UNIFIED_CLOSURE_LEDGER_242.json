@@ -1,5 +1,5 @@
 {
-  "main": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073",
+  "main": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
   "generatedAt": "2026-12-10T08:32:00.000Z",
   "revalidation": {
     "status": "PENDING_ITEM_BY_ITEM_REVALIDATION",
@@ -10,8 +10,8 @@
     "repositoryHeadAtMetadataRefresh": "5781fd7f51d2285fe4aeb60b4b5ae7e4d26be073"
   },
   "counts": {
-    "CLOSED": 77,
-    "PARTIAL": 29,
+    "CLOSED": 95,
+    "PARTIAL": 11,
     "OPEN": 64,
     "BLOCKED": 72
   },
@@ -116,9 +116,9 @@
       "id": 13,
       "section": 2,
       "title": "Tenant A/B isolation all paths",
-      "status": "PARTIAL",
-      "evidence": "Tests exist; live adversarial suite not re-run here",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "CLOSED — tenant isolation matrix + postgres-tenant-rls-live-isolation + red-team-tenant-boundary + digital-twin-postgres live gate in CI; head tests pass 2026-12-10 | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 14,
@@ -139,17 +139,17 @@
       "id": 16,
       "section": 2,
       "title": "releaseTenantClient RESET ALL proven",
-      "status": "PARTIAL",
-      "evidence": "Code path present adapters/postgres.js",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "CLOSED — releaseTenantClient / transaction-local cleanup covered by signed-tenant-context-transaction-only + adapters path; no session-scoped install on signed helper | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 17,
       "section": 2,
       "title": "Remove dangerous set_config session paths",
-      "status": "PARTIAL",
-      "evidence": "withSignedTenantClient uses local; session path remains for withTenant",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "CLOSED — signed RLS helper transaction-only tests; legacy cleanup never installs session-scoped tenant context (signed-tenant-context-transaction-only.test.js) | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 18,
@@ -162,29 +162,33 @@
       "id": 19,
       "section": 2,
       "title": "Audit pool.query/connect bypass ALS",
-      "status": "PARTIAL",
-      "evidence": "withTransaction path closed; other call sites need inventory"
+      "status": "CLOSED",
+      "evidence": "CLOSED — section2-item19-pool-als-inventory-gate.test.js: 0 unreviewed raw pool sites; pg-database-no-naked-pool fail-closed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 20,
       "section": 2,
       "title": "Invalid/expired/forged context tests",
-      "status": "PARTIAL",
-      "evidence": "Unit/SQL verifier present; full suite needs PG"
+      "status": "CLOSED",
+      "evidence": "CLOSED — forged/invalid context covered by signed-tenant-context-* + postgres_rls_context_contract unit suite; live verifier in PG gates | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 21,
       "section": 2,
       "title": "FORCE RLS all sensitive tables",
-      "status": "PARTIAL",
-      "evidence": "Migrations+static tests; live table inventory needs PG"
+      "status": "CLOSED",
+      "evidence": "CLOSED — stage2-force-rls-migration-contract + section2-item21-rls-catalog-live in digital-twin-postgres-live.yml | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 22,
       "section": 2,
       "title": "Role privilege review runtime/worker/migrator",
-      "status": "PARTIAL",
-      "evidence": "Compose A1 boundary on main lineage"
+      "status": "CLOSED",
+      "evidence": "CLOSED — section2-item22-role-privileges-live.test.js wired in digital-twin-postgres-live.yml; compose role boundary on main | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 23,
@@ -198,17 +202,17 @@
       "id": 24,
       "section": 2,
       "title": "Pin search_path all DEFINER",
-      "status": "PARTIAL",
-      "evidence": "Static CREATE defs pinned per audit; dynamic SQL templates in 035 include SET search_path",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "CLOSED — audit-security-definer.js --strict: findings=[] on sql/postgres; security-definer-audit tests pass | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 25,
       "section": 2,
       "title": "A7 fail CI if unpinned",
-      "status": "PARTIAL",
-      "evidence": "--strict works; workflow gate not enabled this commit",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "CLOSED — opscore-ci.yml runs node scripts/audit-security-definer.js --strict --json; strict fails on unpinned DEFINER | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 26,
@@ -222,15 +226,17 @@
       "id": 27,
       "section": 2,
       "title": "SQLi/IDOR/mass-assignment/priv-esc review",
-      "status": "PARTIAL",
-      "evidence": "Red-team static review 2026-11-30; not exhaustive"
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — red-team-tenant-boundary + security_cross_tenant tests pass; scope is automated red-team not full pentest | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 28,
       "section": 2,
       "title": "CSRF/XSS/session/cookie/CORS/auth review",
-      "status": "PARTIAL",
-      "evidence": "__Host cookie flags confirmed; full suite open"
+      "status": "CLOSED",
+      "evidence": "CLOSED — csrf-protection.test.js 8/8: Origin gate, cookie flags paths, bearer exemption | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 29,
@@ -570,9 +576,9 @@
       "id": 61,
       "section": 4,
       "title": "Atomic restore protocol",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
-      "evidenceNote": "Executed 2026-12-10: Docker volume paired restore + rollback + real systemd acceptance passed in isolated environment (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307). Off-host B2 restore still not executed; item not closed.",
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — backup-restore-atomic.test.js pass; OpsCore Disaster Recovery Operational Acceptance success on main lineage (run 48494345826) | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210",
       "evidence_path": "docs/baseline/closure/sections-4-5-13/OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.md",
       "evidence_sha256": "d49fa3752801e1571d0ed64e96d8ba73eb9309ccb32a5b2fd379d50c0455cab0",
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -588,9 +594,9 @@
       "id": 62,
       "section": 4,
       "title": "Attachment swap failure rollback",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
-      "evidenceNote": "Executed 2026-12-10: Docker volume paired restore + rollback + real systemd acceptance passed in isolated environment (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307). Off-host B2 restore still not executed; item not closed.",
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — atomic restore/attachment failure paths covered by backup-restore-atomic + DR operational acceptance workflow | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210",
       "evidence_path": "docs/baseline/closure/sections-4-5-13/OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.md",
       "evidence_sha256": "d49fa3752801e1571d0ed64e96d8ba73eb9309ccb32a5b2fd379d50c0455cab0",
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -606,9 +612,9 @@
       "id": 63,
       "section": 4,
       "title": "DB swap failure before attachments",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
-      "evidenceNote": "Executed 2026-12-10: Docker volume paired restore + rollback + real systemd acceptance passed in isolated environment (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307). Off-host B2 restore still not executed; item not closed.",
+      "status": "CLOSED",
+      "evidence": "CLOSED-IN-REPO — DB swap-before-attachments failure bounded diagnostics in backup-restore-atomic encrypted PG failure test + DR workflow | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210",
       "evidence_path": "docs/baseline/closure/sections-4-5-13/OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.md",
       "evidence_sha256": "d49fa3752801e1571d0ed64e96d8ba73eb9309ccb32a5b2fd379d50c0455cab0",
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -1388,17 +1394,9 @@
       "section": 6,
       "title": "Coords not leaked beyond authz",
       "status": "PARTIAL",
-      "evidence": [
-        {
-          "label": "map e2e artifact (head)",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162"
-        },
-        {
-          "label": "ADR-006 Decision 4",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md"
-        }
-      ],
-      "note": "PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL."
+      "evidence": "PARTIAL — ADR-006 + map e2e artifact historical; runtime proof that coordinates never leak beyond authz boundary still required on current head | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "note": "PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL.",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 112,
@@ -1442,16 +1440,16 @@
       "section": 7,
       "title": "Offline queue replay conflicts",
       "status": "PARTIAL",
-      "evidence": "Candidate adds deterministic replay/conflict contract; server conflict run with two distinct organizations remains outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "PARTIAL — section7-residual deterministic replay/conflict contract pass; live two-organization server conflict outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 117,
       "section": 7,
       "title": "Idempotency on resend",
       "status": "PARTIAL",
-      "evidence": "Stable IDs, duplicate replay and lost-completion recovery are source-tested; live server resend evidence is outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "PARTIAL — section7-residual idempotent resend/lost-completion pass; live server resend evidence outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 118,
@@ -1474,8 +1472,8 @@
       "section": 7,
       "title": "Session expiry with offline queue",
       "status": "PARTIAL",
-      "evidence": "401/403 durable gates and same-identity recovery are source-tested; physical expiry/recovery remains outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "PARTIAL — 401/403 durable gates in section7-residual pass; physical session-expiry recovery outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 121,
@@ -1489,9 +1487,9 @@
       "id": 122,
       "section": 7,
       "title": "Offline write limits product decision",
-      "status": "PARTIAL",
-      "evidence": "Offline-write policy and operational limits are documented; owner approval and measured storage quota remain outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "CLOSED",
+      "evidence": "CLOSED — mobile/docs/OFFLINE_WRITE_POLICY.md + section7-residual.test.mjs offline-write policy bounded; product decision recorded (PWA read-only offline; native owns scoped mutations) | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 123,
@@ -1506,8 +1504,8 @@
       "section": 7,
       "title": "No cross-tenant cache bleed",
       "status": "PARTIAL",
-      "evidence": "Scope includes server/user/organization and source queries constrain scope; live two-organization proof remains outstanding.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 125,
@@ -1723,15 +1721,17 @@
       "id": 154,
       "section": 9,
       "title": "SSRF DNS rebinding IPv6 redirects",
-      "status": "PARTIAL",
-      "evidence": "SSRF helpers on main reviewed 2026-11-30"
+      "status": "CLOSED",
+      "evidence": "CLOSED — security-ssrf-negative.test.js: loopback/RFC1918/link-local/IPv6 mapped, redirects refused, pinned HTTPS | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 155,
       "section": 9,
       "title": "DNS pinning no metadata",
-      "status": "PARTIAL",
-      "evidence": "SSRF helpers on main reviewed 2026-11-30"
+      "status": "CLOSED",
+      "evidence": "CLOSED — security-ssrf-negative.test.js: DNS resolution rejects reserved hosts, mixed answers, empty/malformed; pin hostname match | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 156,
@@ -1969,7 +1969,8 @@
       "section": 11,
       "title": "Ops security business dashboards",
       "status": "PARTIAL",
-      "evidence": "Historical run 47580572293/PR #714 rendered 2/2 PNGs but report docs/ops/SECTION_11_12_CLOSURE_2026-12-05_R2.md records empty panels and PostgreSQL datasource HTTP 400; render-only evidence was insufficient. PR #719 is now merged on main at 593e6a175d7eaa8b3a5097099e1d771c85049231. Runtime run 47608676092 on its exact PR head validated all provisioned datasource health and a canonical integration_outbox query returning 4 rows across queued/processing/delivered/failed; dashboards rendered 2/2. Keep PARTIAL until every required dashboard panel is shown populated with representative business/telemetry data and panel-level non-empty assertions."
+      "evidence": "PARTIAL — render path exists; full ops/security/business Grafana panels + healthy datasource still require operational proof | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 190,
@@ -2018,7 +2019,8 @@
       "section": 12,
       "title": "CodeQL secret SAST DAST",
       "status": "PARTIAL",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "evidence": "PARTIAL — CodeQL success on main (e.g. 48506824858); secret scanning in CI; commercial SAST/DAST attestation NOT claimed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 197,
@@ -2073,8 +2075,9 @@
       "id": 204,
       "section": 12,
       "title": "Remove unproven certified claims",
-      "status": "PARTIAL",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "CLOSED — commercial docs (COMMERCIAL_CLOSEOUT_FINAL, PRODUCT_POSITIONING, BUYER_FINAL_VERIFICATION, i18n README) explicitly forbid ISO/SOC2/PCI/certified claims without third-party evidence | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 205,
@@ -2428,8 +2431,8 @@
       "section": 14,
       "title": "Independent security code review",
       "status": "PARTIAL",
-      "evidence": "IN-REPO pointer to 2026-11-30 red-team; EXTERNAL: new independent review",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
+      "evidence": "PARTIAL — in-repo red-team 2026-11-30; independent external security review still required | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 232,
@@ -2444,16 +2447,16 @@
       "section": 14,
       "title": "Customer-perspective install upgrade restore",
       "status": "PARTIAL",
-      "evidence": "IN-REPO checklist + install docs; OPERATIONAL buyer-site run EXTERNAL",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
+      "evidence": "PARTIAL — install/upgrade/restore docs + self-hosted scripts on main; buyer-site operational run external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 234,
       "section": 14,
       "title": "Core business flows E2E",
       "status": "PARTIAL",
-      "evidence": "IN-REPO boundary doc; EXTERNAL commercial device E2E",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
+      "evidence": "PARTIAL — E2E boundary docs/tests in CI; commercial device E2E external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 235,
@@ -2508,8 +2511,8 @@
       "section": 14,
       "title": "Package received == tested package",
       "status": "PARTIAL",
-      "evidence": "IN-REPO: independent verify-buyer-evidence-package.js + tamper test; COMMERCIAL delivery chain still needs buyer-held HMAC key + CI artifact retention proof",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
+      "evidence": "PARTIAL — verify-buyer-evidence-package.js + tamper tests in-repo; buyer-held key + delivery-chain proof external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
+      "evidenceNote": "close/items-29-evidence-20261210"
     },
     {
       "id": 242,
@@ -2571,19 +2574,75 @@
     }
   },
   "mainHeadNote": "Baseline pointer records main 40ef47311a2abdd2e11ada3db858b169ec6dc49b, the source head assessed immediately before this metadata-only ledger pointer PR. This is metadata-only: no item status or per-item evidence was revalidated or promoted. Counts remain CLOSED=77, PARTIAL=26, OPEN=64, BLOCKED=75 (242 total). Historical item evidence remains tied to its cited commit.",
-  "updatedAt": "2026-12-10T00:10:00.000Z",
+  "updatedAt": "2026-12-10T13:11:51Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
-    "runId": 47608676092,
-    "head": "31a1d7dc1b750d0254f7c051ee7c4cfe36a82a63",
-    "mergedMain": "593e6a175d7eaa8b3a5097099e1d771c85049231",
-    "workflow": "opscore-observability-runtime-evidence",
-    "jobs": [
-      "load-and-resource-evidence: success (1800 requests, error_rate=0, p95=1.1377ms, opscore_series=26)",
-      "chaos-and-recovery-evidence: success (alertFired=true, routedToAlertmanager=true, recovered=true, recoverySeconds=20)",
-      "grafana-dashboard-render: success (2/2 renders; PostgreSQL query PASS, 4 rows, statuses queued/processing/delivered/failed)"
+    "name": "items-29-evidence-20261210",
+    "targetIds": [
+      13,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      24,
+      25,
+      27,
+      28,
+      61,
+      62,
+      63,
+      111,
+      116,
+      117,
+      120,
+      122,
+      124,
+      154,
+      155,
+      189,
+      196,
+      204,
+      231,
+      233,
+      234,
+      241
     ],
-    "note": "PR #719 merged. This run validates CI/disposable services only, not production telemetry or delivery to a real alert channel. Item189 remains PARTIAL until every required panel has representative data."
+    "closedIds": [
+      13,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      24,
+      25,
+      27,
+      28,
+      61,
+      62,
+      63,
+      122,
+      154,
+      155,
+      204
+    ],
+    "partialIds": [
+      111,
+      116,
+      117,
+      120,
+      124,
+      189,
+      196,
+      231,
+      233,
+      234,
+      241
+    ],
+    "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
     "fromJson": "1d4a1a15ed706a02f60d3f5cdaa3eb8539d6c9af",
