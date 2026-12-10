@@ -51,3 +51,7 @@ jobs:
             backend/test/section2-item19-pool-als-inventory-gate.test.js \
             backend/test/a7-ci-gate-wiring.test.js \
             observability/ci/panel-assertions.test.js
+      - name: Emit reviewed source inventories for items 17 and 19
+        run: |
+          node backend/scripts/lib/session-guc-inventory.js backend/src
+          node backend/scripts/lib/pool-usage-inventory.js backend
