@@ -616,11 +616,11 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.deepEqual(mapB.data.spatialFeatures.map(feature => feature.id), [spatialFeatureBId]);
       assert.equal(JSON.stringify(mapB.data).includes(spatialFeatureAId), false);
 
-      const verifyViewportAudit = async (organizationId, actorUserId) => {
+      const verifyViewportAudit = async (organizationId, actorUserId, sessionId) => {
         await fixture.query('BEGIN');
         try {
           await bindSignedRlsSessionContext(fixture, {
-            tenantId: organizationId, userId: actorUserId, accessMode: 'field'
+            tenantId: organizationId, userId: actorUserId, sessionId, accessMode: 'field'
           });
           const auditRows = await fixture.query(
             `SELECT action, resource_type, metadata_json
@@ -653,8 +653,8 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           throw error;
         }
       };
-      const mapAuditA = await verifyViewportAudit(orgAId, ownerAId);
-      const mapAuditB = await verifyViewportAudit(orgBId, userBId);
+      const mapAuditA = await verifyViewportAudit(orgAId, ownerAId, ownerASessionId);
+      const mapAuditB = await verifyViewportAudit(orgBId, userBId, ownerBSessionId);
       record('signed-postgis-viewport-audit-and-private-cache',
         `Both tenant viewport responses carried private no-store headers; persisted map-access audits were verified for tenants A/B (rows=${mapAuditA}/${mapAuditB}) and contain no raw bounds or coordinates.`);
       record('signed-postgis-viewport-http-two-tenant-isolation',
