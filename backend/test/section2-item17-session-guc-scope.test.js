@@ -41,9 +41,7 @@ test('item17: no changed backend source adds a session-scoped set_config site', 
 });
 
 test('NEGATIVE: multiline set_config(..., false) is detected', () => {
-  const source = [
-    'await db.query("select set_config(',
-    "  'app.tenant_id', $1, false)");"
-  ].join('\n');
+  const source = `await db.query("select set_config(
+  'app.tenant_id', $1, false)")`;
   assert.equal(scanText('leak.js', source, SESSION_SCOPED).length, 1);
 });
