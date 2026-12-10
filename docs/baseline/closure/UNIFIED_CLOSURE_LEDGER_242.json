@@ -1,6 +1,6 @@
 {
-  "main": "5a74138c7637252bf7611a05dda978a5954d3a8b",
-  "generatedAt": "2026-12-10T13:20:00.000Z",
+  "main": "64f0d58e0935968a362d03f6ad3438969048343e",
+  "generatedAt": "2026-12-10T21:20:00.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 96,
-    "PARTIAL": 10,
+    "CLOSED": 99,
+    "PARTIAL": 7,
     "OPEN": 64,
     "BLOCKED": 72
   },
@@ -1453,10 +1453,10 @@
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — ADR-006 + map e2e artifact historical; runtime proof that coordinates never leak beyond authz boundary still required on current head | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: forced RLS on technician_location_trail and geofences; restrictive tenant guard binds organization_id to verified opscore_current_tenant(); both tables had zero rows in inspected opscore_acceptance database. Still no authenticated two-tenant response/cache/log/audit proof.",
-      "note": "PROVEN at runtime: signed tenant viewport, forged organizationId -> 403 FORBIDDEN_CROSS_TENANT_REQUEST, tenant A/B render only their own feature IDs, GeoJSON property allowlist. NOT PROVEN at runtime: (a) no-store / shared-cache isolation on spatial responses, (b) coordinate retention enforcement (no coordinate in logs or analytics), (c) an audit record per map access. ADR-006 Decision 4 states the rule; a written rule is not execution evidence, so the item stays PARTIAL. Live read-only review 2026-12-10: Read-only Neon inspection: forced RLS on technician_location_trail and geofences; restrictive tenant guard binds organization_id to verified opscore_current_tenant(); both tables had zero rows in inspected opscore_acceptance database. Still no authenticated two-tenant response/cache/log/audit proof.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md"
+      "status": "CLOSED",
+      "evidence": "CLOSED — CI acceptance scope; not production certification. Current main 64f0d58e0935968a362d03f6ad3438969048343e; Vercel isolated PostgreSQL 18 HTTP + authenticated Dispatcher Map acceptance run 48648452757, job 149516976435=success. backend/test/postgres-commercial-acceptance-http.test.js verifies tenant A/B viewport responses, forged organizationId=403, private no-store/max-age=0 + pragma=no-cache, persisted map_viewport_access audits for both tenants, and audit metadata excludes raw bounds/coordinates. backend/test/section6_item111_map_privacy.test.js verifies coordinate redaction from logs/production telemetry and query strings excluded from request metrics. Browser artifact 16458060948 report.json=PASS; productionCertification=false.",
+      "note": "Runtime acceptance now covers the previously missing two-tenant viewport boundary, forged-tenant denial, private no-store cache headers, map-access audit records for both tenants, and coordinate-free audit metadata. Source/CI regression tests cover coordinate redaction in logs/telemetry and request metrics. Scope is CI acceptance only; no production certification is claimed.",
+      "evidenceNote": "backend/test/postgres-commercial-acceptance-http.test.js; backend/test/section6_item111_map_privacy.test.js; Actions run 48648452757; artifact 16458060948"
     },
     {
       "id": 112,
@@ -1499,10 +1499,10 @@
       "id": 116,
       "section": 7,
       "title": "Offline queue replay conflicts",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — section7-residual deterministic replay/conflict contract pass; live two-organization server conflict outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: forced RLS on sync_events and sync_conflicts; tenant policies and unique organization/actor/client-event constraints exist; both tables had zero rows. No live two-organization conflict/replay run.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Read-only Neon inspection: forced RLS on sync_events and sync_conflicts; tenant policies and unique organization/actor/client-event constraints exist; both tables had zero rows. No live two-organization conflict/replay run."
+      "status": "CLOSED",
+      "evidence": "CLOSED — live disposable PostgreSQL 18 HTTP acceptance on current main 64f0d58e0935968a362d03f6ad3438969048343e; run 48648452757, job 149516976435=success. backend/test/postgres-commercial-acceptance-http.test.js verifies first sync event applied, exact resend classified duplicate, altered payload rejected as SYNC_IDEMPOTENCY_CONFLICT, tenant B foreign-target replay hidden as NOT_FOUND, and tenant A/B conflict queues remain isolated. This is repeatable CI server acceptance, not a production customer run.",
+      "evidenceNote": "backend/test/postgres-commercial-acceptance-http.test.js; Actions run 48648452757 job 149516976435",
+      "note": "The previously missing live two-organization server conflict/replay exercise now passes against real PostgreSQL 18 over authenticated HTTP. CI acceptance only; production customer/device acceptance is not asserted."
     },
     {
       "id": 117,
@@ -1566,10 +1566,10 @@
       "id": 124,
       "section": 7,
       "title": "No cross-tenant cache bleed",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main."
+      "status": "CLOSED",
+      "evidence": "CLOSED — authenticated two-tenant cache boundary verified on current main 64f0d58e0935968a362d03f6ad3438969048343e; run 48648452757, job 149516976435=success. backend/test/postgres-commercial-acceptance-http.test.js sends the same /api/v1/map/viewport URL under independent tenant A and tenant B sessions, asserts both responses are private/no-store/max-age=0 with pragma=no-cache, and asserts each response contains only its own tenant's spatial feature. Browser artifact 16458060948 separately records tenant A/B feature isolation PASS. CI acceptance only; no production deployment/cache certification is claimed.",
+      "evidenceNote": "backend/test/postgres-commercial-acceptance-http.test.js; Actions run 48648452757; artifact 16458060948",
+      "note": "Shared-cache bleed is prevented at the authenticated map API boundary by private no-store response headers; the same viewport request was exercised under two independent tenant sessions and each returned only its own feature. This is CI acceptance scope, not production CDN certification."
     },
     {
       "id": 125,
