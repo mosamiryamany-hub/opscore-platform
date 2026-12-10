@@ -36,6 +36,9 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # Include the language-specific alert-suppression query so source
+          # annotations are represented as suppressions in the SARIF output.
+          queries: ${{ matrix.language == 'javascript-typescript' && '+./.github/codeql/AlertSuppression.ql' || '' }}
 
       - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
