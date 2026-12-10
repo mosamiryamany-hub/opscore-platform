@@ -65,10 +65,10 @@ test('non-password SHA-256 call sites are explicitly and narrowly dispositioned'
     const index = lines.findIndex(line => file === 'src/2026-intelligence-core.js' || file === 'src/signature-chain.js'
       ? line.trim() === statement : line.includes(statement));
     assert.ok(index >= 2, `expected non-password digest expression in ${file}: ${statement}`);
-    const suppression = ['src/2026-intelligence-core.js', 'src/signature-chain.js'].includes(file)
-      ? /^\\/\\/ lgtm\\[js\\/insufficient-password-hash\\]/
-      : /^\\/\\/ codeql\\[js\\/insufficient-password-hash\\]/;
-    assert.match(lines[index - 1].trim(), suppression,
+    const suppressionPrefix = ['src/2026-intelligence-core.js', 'src/signature-chain.js'].includes(file)
+      ? '// lgtm[js/insufficient-password-hash]'
+      : '// codeql[js/insufficient-password-hash]';
+    assert.ok(lines[index - 1].trim().startsWith(suppressionPrefix),
       `expected query-specific suppression directly before the exact expression in ${file}: ${statement}`);
     assert.equal(lines[index - 2].trim(), '',
       `suppression must be isolated on a blank-separated line in ${file}: ${statement}`);
