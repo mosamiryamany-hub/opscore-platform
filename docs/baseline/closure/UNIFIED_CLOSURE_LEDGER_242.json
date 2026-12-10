@@ -2715,8 +2715,8 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "fromJson": "3dd7a6951ab713f801ceb4c8cbe3cdf3c7ee87c6",
-    "fromMarkdown": "4f1d3f58e0b6b380776c2339b898e66cd9246b9e",
+    "fromJson": "4011fde7c4c17d72272089462309d0bd33215410",
+    "fromMarkdown": "see pointerHistory",
     "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
     "appliedAt": "2026-12-11",
     "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
@@ -2730,7 +2730,7 @@
       "OPEN": 62,
       "BLOCKED": 69
     },
-    "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence. This is not production or buyer acceptance."
+    "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence. Not production or buyer acceptance."
   },
   "pointerHistory": [
     {
@@ -2916,6 +2916,24 @@
     {
       "fromJson": "3dd7a6951ab713f801ceb4c8cbe3cdf3c7ee87c6",
       "fromMarkdown": "4f1d3f58e0b6b380776c2339b898e66cd9246b9e",
+      "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+      "appliedAt": "2026-12-11",
+      "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
+      "itemStatusesChanged": true,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 5,
+      "promotedItemCount": 5,
+      "counts": {
+        "CLOSED": 104,
+        "PARTIAL": 7,
+        "OPEN": 62,
+        "BLOCKED": 69
+      },
+      "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence from run 48661103095/job 149561936652 at PR #853 head 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3."
+    },
+    {
+      "fromJson": "4011fde7c4c17d72272089462309d0bd33215410",
+      "fromMarkdown": "pending paired Markdown blob in same PR",
       "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
       "appliedAt": "2026-12-11",
       "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
