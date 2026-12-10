@@ -46,11 +46,39 @@ jobs:
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
         with:
           category: /language:${{ matrix.language }}
-          # The repository currently has GitHub's default CodeQL setup enabled.
-          # Keep this advanced workflow non-uploading until that setting is switched
-          # to advanced setup; SARIF remains available as a CI artifact.
-          upload: false
+          upload: true
           output: codeql-results
+
+      - name: Verify JavaScript non-password hash suppressions in SARIF
+        if: matrix.language == 'javascript-typescript'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const files = fs.readdirSync('codeql-results').filter(name => name.endsWith('.sarif'));
+          if (!files.length) throw new Error('CODEQL_SARIF_MISSING');
+          const results = files.flatMap(name => {
+            const sarif = JSON.parse(fs.readFileSync(path.join('codeql-results', name), 'utf8'));
+            return (sarif.runs || []).flatMap(run => run.results || []);
+          }).filter(result => result.ruleId === 'js/insufficient-password-hash');
+          const expected = new Set([
+            'backend/src/2026-intelligence-core.js',
+            'backend/src/signature-chain.js'
+          ]);
+          const seen = new Set();
+          for (const result of results) {
+            const uri = result.locations?.[0]?.physicalLocation?.artifactLocation?.uri;
+            if (!expected.has(uri)) continue;
+            const suppressed = (result.suppressions || []).some(item => item.kind === 'inSource');
+            if (!suppressed) throw new Error('UNSUPPRESSED_NON_PASSWORD_HASH:' + uri);
+            seen.add(uri);
+          }
+          for (const uri of expected) {
+            if (!seen.has(uri)) throw new Error('EXPECTED_NON_PASSWORD_HASH_RESULT_MISSING:' + uri);
+          }
+          console.log('Verified in-source suppressions for ' + [...seen].join(', '));
+          NODE
 
       - name: Preserve CodeQL SARIF for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
