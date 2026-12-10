@@ -6,7 +6,7 @@ function clean(v){ return String(v ?? '').trim(); }
 function sha256(value) {
   // Digest of canonical operational context; this is not a password or credential verifier.
 
-  // codeql[js/insufficient-password-hash]
+  // lgtm[js/insufficient-password-hash]
   return crypto.createHash('sha256').update(value).digest('hex');
 }
 function status(){
