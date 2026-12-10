@@ -1,6 +1,6 @@
 {
-  "main": "d1f8d695e5cef5fbbff431d9c604023edb93c9fa",
-  "generatedAt": "2026-12-10T21:44:00Z",
+  "main": "d7a1334be732962294249389f0a5c9c3aa0f069c",
+  "generatedAt": "2026-12-10T21:56:48Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -2643,7 +2643,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main pointer d1f8d695e5cef5fbbff431d9c604023edb93c9fa. PR #849 merged the CodeQL empty-SARIF suppression assertion fix. Items 111, 116 and 117 remain promoted using authenticated PostgreSQL 18/PostGIS HTTP/browser acceptance evidence; rerun on the rebased PR is required before merging the ledger update. Remaining PARTIAL IDs: 120, 124, 196, 231, 233, 234, 241. Counts CLOSED=99, PARTIAL=7, OPEN=64, BLOCKED=72.",
+  "mainHeadNote": "Current main pointer d7a1334be732962294249389f0a5c9c3aa0f069c; PR #848 merged the evidence-backed ledger updates for items 111, 116 and 117. PR-head reruns passed: OpsCore CI 48654101306 and Vercel acceptance 48654101397. CodeQL analysis passed but SARIF upload remains skipped until CODEQL_ADVANCED_SETUP is enabled. Remaining PARTIAL IDs: 120, 124, 196, 231, 233, 234, 241. Counts CLOSED=99, PARTIAL=7, OPEN=64, BLOCKED=72.",
   "updatedAt": "2026-12-10T21:44:00Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -2939,8 +2939,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed from all 242 item status fields at metadata refresh on d1f8d695e5cef5fbbff431d9c604023edb93c9fa. Items 111,116,117 have reproducible authenticated PostgreSQL 18/PostGIS HTTP/browser acceptance evidence from run 48648452757/job 149516976435 on ancestor 64f0d58e0935968a362d03f6ad3438969048343e; PR #849 merged to main. New-head rerun is required before merge of this ledger change. Production, buyer-host, physical-device and external attestations are not inferred.",
-  "repositoryHeadAtMetadataRefresh": "d1f8d695e5cef5fbbff431d9c604023edb93c9fa",
+  "statusCountsBasis": "Computed from all 242 item status fields at metadata refresh on d7a1334be732962294249389f0a5c9c3aa0f069c. Items 111, 116 and 117 are supported by authenticated PostgreSQL 18/PostGIS HTTP/browser acceptance run 48648452757/job 149516976435 on ancestor 64f0d58e0935968a362d03f6ad3438969048343e; PR #848 head 425f18b39dbb75e378da9369b95329f194cbc2b2 was rerun successfully in OpsCore CI 48654101306 and Vercel acceptance 48654101397 before merge as d7a1334be732962294249389f0a5c9c3aa0f069c. These are engineering CI/browser results, not production, buyer-host, physical-device or external attestations.",
+  "repositoryHeadAtMetadataRefresh": "d7a1334be732962294249389f0a5c9c3aa0f069c",
   "postMergePointerRebind": {
     "from": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
     "to": "1b39d812126cc2afff032635d0445a2e8916506a",
