@@ -1,0 +1,14 @@
+{
+  "frozenAt": "2026-12-10T14:41:02.570Z",
+  "reason": "Legacy numbering anomalies frozen so the gate blocks NEW duplicates/gaps only. Item 38 remains OPEN until the listed files are renumbered.",
+  "duplicatePrefixes": [
+    "031",
+    "081"
+  ],
+  "gaps": [
+    "006",
+    "007",
+    "008"
+  ],
+  "files": 84
+}
