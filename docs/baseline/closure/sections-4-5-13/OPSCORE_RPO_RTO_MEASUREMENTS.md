@@ -1,22 +1,24 @@
 # OPSCORE RPO / RTO MEASUREMENTS
 
-main SHA: a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5
-Evidence head (PR #796): 922c5f41800cae4e7423c56b2880f86d0d5fc612
-Measured at (UTC): 2026-12-10T07:58:47Z / 08:00:33Z
-Environment: GitHub-hosted ubuntu-24.04 with real Docker and systemd (ISOLATED, not Production)
+main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Measured (UTC): 2026-12-10T08:03:54Z
+Environment class: ISOLATED (GitHub-hosted ubuntu-24.04, real Docker + systemd). No Production evidence.
+Ledger: CLOSED 77 / PARTIAL 29 / OPEN 64 / BLOCKED 72 / TOTAL 242.
+Section 4: 3 PARTIAL (61,62,63) + 29 BLOCKED. Section 5: 19 BLOCKED. Section 13: 13 CLOSED (HISTORICAL) + 2 BLOCKED.
+Labels: PASS / FAIL / BLOCKED / NOT EXECUTED / SKIPPED / HISTORICAL EVIDENCE
 
-## Result: NOT MEASURED
-No RPO or RTO figure is reported. Producing one requires a declared failure point, an actual restore from the off-host copy, and a health-check completion timestamp - none of which can run without the B2 write authorization and an approved target environment.
+Result: NOT EXECUTED. rpo_seconds and rto_seconds are null. A valid measurement needs an authorized off-host copy, a declared failure instant, and health checks completing after restore; none existed in this cycle.
 
-## Measured facts that are usable
-- The isolated paired restore + rollback + systemd acceptance completed within a single job in run 48105912307. The job duration is observable in the run log but is NOT an RTO: it does not start at a declared failure and does not restore from off-host storage.
+Run 48105912307 restored inside one job. Its duration is not an RTO and is recorded as HISTORICAL EVIDENCE only.
 
-## Measurement plan (ready to execute)
-1. Declare failure at timestamp T0; record last confirmed data point T_data.
-2. Restore from the B2 bundle into a clean environment; record completion of health checks as T1.
-3. RPO = T0 - T_data; RTO = T1 - T0.
-4. Repeat for: single-service loss, database loss, full host loss. Record each result and the worst case.
-5. Keep isolated results separate from any Production certificate.
+| Field | Value |
+|---|---|
+| failure_declared_at | null |
+| last_confirmed_data_point | null |
+| restore_completed_at | null |
+| health_checks_passed_at | null |
+| rpo_seconds | null |
+| rto_seconds | null |
+| worst_case_seconds | null |
 
-## Blocker
-Missing I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE (needed for the off-host bundle) and an approved drill window.
+Blocker: I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE plus an approved drill window.
