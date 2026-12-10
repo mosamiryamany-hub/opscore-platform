@@ -87,17 +87,17 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 33 | 2 | OPEN | GHA OIDC/permissions/env protection |  |
 | 34 | 2 | OPEN | Least-privilege cannot read secrets |  |
 | 35 | 2 | OPEN | Admin entrypoints RBAC audit trail |  |
-| 36 | 3 | BLOCKED | Clean install empty DB | Requires PostgreSQL 18 environment |
-| 37 | 3 | BLOCKED | Apply all migrations ledger | Requires PostgreSQL 18 environment |
+| 36 | 3 | CLOSED | Clean install empty DB | CLOSED-IN-REPO — new disposable PostgreSQL 18/PostGIS acceptance database; full migrations applied successfully (PR #853 run 48661103095, job 149561936652). Isolated CI only. |
+| 37 | 3 | CLOSED | Apply all migrations ledger | CLOSED-IN-REPO — full migrations applied to disposable PostgreSQL 18 databases; runtime-only migration ledger attestation passed (run 48661103095, job 149561936652). |
 | 38 | 3 | OPEN | No migration numbering gaps |  |
-| 39 | 3 | OPEN | Mid-migration failure consistency |  |
+| 39 | 3 | CLOSED | Mid-migration failure consistency | CLOSED-IN-REPO — injected live migration failure; DDL and migration-ledger rollback verified (run 48661103095, job 149561936652). |
 | 40 | 3 | OPEN | FK/composite/unique/check review |  |
 | 41 | 3 | OPEN | Types/indexes/query plans |  |
 | 42 | 3 | OPEN | Ownership after install/upgrade/restore |  |
-| 43 | 3 | BLOCKED | PG18 PostGIS real env | Requires PostgreSQL 18 environment |
+| 43 | 3 | CLOSED | PG18 PostGIS real env | CLOSED-IN-REPO — disposable postgis/postgis:18-3.7 service with PostGIS 3.7.0; Digital Twin/PostGIS gates passed (run 48661103095, job 149561936652). Not production. |
 | 44 | 3 | OPEN | Migration 063 schema ownership |  |
 | 45 | 3 | OPEN | Upgrade from prior versions |  |
-| 46 | 3 | OPEN | Rollback on migration failure |  |
+| 46 | 3 | CLOSED | Rollback on migration failure | CLOSED-IN-REPO — live migration-failure rollback verified for DDL and migration ledger (run 48661103095, job 149561936652). |
 | 47 | 3 | BLOCKED | Large data deadlocks | Requires PostgreSQL 18 environment |
 | 48 | 3 | BLOCKED | Backup restore preserves RLS/ACL | Requires PostgreSQL 18 environment |
 | 49 | 3 | OPEN | System ops respect tenant bounds |  |
