@@ -1,21 +1,16 @@
 # OPSCORE NEON PITR RESTORE
 
-main SHA: a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5
-Evidence head (PR #796): 922c5f41800cae4e7423c56b2880f86d0d5fc612
-Measured at (UTC): 2026-12-10T07:58:47Z / 08:00:33Z
-Environment: GitHub-hosted ubuntu-24.04 with real Docker and systemd (ISOLATED, not Production)
+main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Measured (UTC): 2026-12-10T08:03:54Z
+Environment class: ISOLATED (GitHub-hosted ubuntu-24.04, real Docker + systemd). No Production evidence.
+Ledger: CLOSED 77 / PARTIAL 29 / OPEN 64 / BLOCKED 72 / TOTAL 242.
+Section 4: 3 PARTIAL (61,62,63) + 29 BLOCKED. Section 5: 19 BLOCKED. Section 13: 13 CLOSED (HISTORICAL) + 2 BLOCKED.
+Labels: PASS / FAIL / BLOCKED / NOT EXECUTED / SKIPPED / HISTORICAL EVIDENCE
 
-## Result: NOT EXECUTED
-No restore point selected, no restore branch created, no postconditions re-asserted.
+Result: NOT EXECUTED. No restore point, no restore branch, no postcondition re-run.
 
-## Blocker (exact)
-Same missing Neon API credential as the Preview report. PITR in Neon is performed through the platform API/console; without a key there is no way to create a restore branch or query its state.
+Blocker: no Neon API credential; tenantAccessorUsesVerifier failure unremediated, and a restore must not be accepted while a security postcondition fails.
 
-## Known open security item
-tenantAccessorUsesVerifier failure is listed as unremediated. Per the order, a restore must not be accepted while any security postcondition fails, so the fix must land and pass before any PITR run is scheduled.
+Required: recorded timestamp or LSN; separate restore branch; data-at-point and absence-after-point checks; re-run of signed-context and tenant-isolation postconditions; migrations, roles and RLS verification; schema comparison against the approved reference; raw timings and query results stored.
 
-## Required before execution
-1. Neon API key + project id.
-2. Recorded restore timestamp or LSN.
-3. Separate restore branch, then data-at-point and absence-after-point checks.
-4. Re-run signed-context and tenant-isolation postconditions, migrations, roles and RLS.
+Section verdict: BLOCKED.
