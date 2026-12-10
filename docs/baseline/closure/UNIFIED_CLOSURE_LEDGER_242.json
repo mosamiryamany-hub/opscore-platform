@@ -459,22 +459,25 @@
       "id": 61,
       "section": 4,
       "title": "Atomic restore protocol",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
+      "evidenceNote": "Executed 2026-12-10: Docker volume paired restore + rollback + real systemd acceptance passed in isolated environment (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307). Off-host B2 restore still not executed; item not closed."
     },
     {
       "id": 62,
       "section": 4,
       "title": "Attachment swap failure rollback",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
+      "evidenceNote": "Executed 2026-12-10: Docker volume paired restore + rollback + real systemd acceptance passed in isolated environment (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307). Off-host B2 restore still not executed; item not closed."
     },
     {
       "id": 63,
       "section": 4,
       "title": "DB swap failure before attachments",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment"
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
+      "evidenceNote": "Executed 2026-12-10: Docker volume paired restore + rollback + real systemd acceptance passed in isolated environment (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307). Off-host B2 restore still not executed; item not closed."
     },
     {
       "id": 64,
