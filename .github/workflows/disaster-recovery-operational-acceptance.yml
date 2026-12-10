@@ -74,8 +74,10 @@ jobs:
       - name: Install checksum-pinned rclone for explicit B2 qualification
         if: github.event_name == 'workflow_dispatch' && inputs.confirm_b2_write == 'I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE'
         env:
-          RCLONE_INSTALL_DIR: /usr/local/bin
-        run: bash backend/scripts/install-rclone.sh
+          RCLONE_INSTALL_DIR: /home/runner/.local/bin
+        run: |
+          bash backend/scripts/install-rclone.sh
+          echo "/home/runner/.local/bin" >> "$GITHUB_PATH"
       - name: Run paired-bundle upload, remote readback and restore against Backblaze B2
         if: github.event_name == 'workflow_dispatch' && inputs.confirm_b2_write == 'I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE'
         env:
