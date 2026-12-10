@@ -1,27 +1,22 @@
 # OPSCORE SELF-HOSTED ACCEPTANCE
 
-main SHA: a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5
-Evidence head (PR #796): 922c5f41800cae4e7423c56b2880f86d0d5fc612
-Measured at (UTC): 2026-12-10T07:58:47Z / 08:00:33Z
-Environment: GitHub-hosted ubuntu-24.04 with real Docker and systemd (ISOLATED, not Production)
+main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Measured (UTC): 2026-12-10T08:03:54Z
+Environment class: ISOLATED (GitHub-hosted ubuntu-24.04, real Docker + systemd). No Production evidence.
+Ledger: CLOSED 77 / PARTIAL 29 / OPEN 64 / BLOCKED 72 / TOTAL 242.
+Section 4: 3 PARTIAL (61,62,63) + 29 BLOCKED. Section 5: 19 BLOCKED. Section 13: 13 CLOSED (HISTORICAL) + 2 BLOCKED.
+Labels: PASS / FAIL / BLOCKED / NOT EXECUTED / SKIPPED / HISTORICAL EVIDENCE
 
-## Executed (containerized, isolated)
-| Run | Workflow | Result | Artifacts |
-|---|---|---|---|
-| 48105913131 | S3-S5 PostgreSQL 18 and Self-hosted Closure | success | dispatcher-map-authenticated-postgis-e2e (3379028 B), signed-tenant-postgres-18-ci-coverage (3296 B) |
-| 48105912334 | self-hosted-paired-offhost-acceptance | success | none emitted |
-| 48105915418 | Self-hosted paired backup - live B2 acceptance | success | none emitted (B2 steps gated off) |
+Registered self-hosted runners: 0 (measured 2026-12-10T08:03:54Z). GitHub-hosted runs are not customer-host acceptance.
 
-PostGIS/pgvector, migrations on a clean PostgreSQL 18 database, role separation and signed tenant context are covered by run 48105913131.
+| Run | Workflow | Label |
+|---|---|---|
+| 48105913131 | S3-S5 PostgreSQL 18 and Self-hosted Closure | PASS |
+| 48105912334 | self-hosted-paired-offhost-acceptance | PASS |
+| 48105915418 | Self-hosted paired backup - live B2 | PASS, B2 steps SKIPPED |
 
-## NOT executed (real host required)
-- Clean-machine install to health on a real host; host reboot persistence.
-- Internal TLS chain, DNS/network failure behaviour, real resource limits and log rotation.
-- Upgrade from a previous version, failed-upgrade rollback, restore after failed upgrade.
-- Proof that no Neon/Vercel dependency is required in a real deployment.
+Covered: PostgreSQL 18, PostGIS/pgvector, migrations on clean DB, role separation, signed tenant context.
 
-## Blocker (exact)
-Registered self-hosted runners: 0. Runner labels: none. Every real-host item needs a self-hosted runner with Docker and systemd, or an owner-provided host with credentials.
+Required on a real host, all NOT EXECUTED: clean install; services/secrets; reboot persistence; internal TLS; supported upgrade; failure injection during upgrade with rollback; DB+attachment restore after failed upgrade; no undeclared Neon/Vercel dependency; tenant isolation and RLS on host; performance and resource measurement; buyer runbook.
 
-## Status
-Containerized items: PARTIAL with the runs above. Real-host items: BLOCKED.
+Blocker: no self-hosted runner and no owner host. Section 5 stays 19 BLOCKED.
