@@ -2716,7 +2716,7 @@
   },
   "latestPointerRebind": {
     "fromJson": "4011fde7c4c17d72272089462309d0bd33215410",
-    "fromMarkdown": "see pointerHistory",
+    "fromMarkdown": "21668782ff1bcfe44f606cbf5172527a1297d1ca",
     "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
     "appliedAt": "2026-12-11",
     "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
@@ -2933,7 +2933,7 @@
     },
     {
       "fromJson": "4011fde7c4c17d72272089462309d0bd33215410",
-      "fromMarkdown": "pending paired Markdown blob in same PR",
+      "fromMarkdown": "21668782ff1bcfe44f606cbf5172527a1297d1ca",
       "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
       "appliedAt": "2026-12-11",
       "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
