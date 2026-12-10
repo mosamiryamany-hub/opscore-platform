@@ -1,0 +1,16 @@
+{
+  "report": "OPSCORE_NEON_PREVIEW_ACCEPTANCE_REPORT",
+  "main_sha": "a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5",
+  "measured_at_utc": "2026-12-10T08:00:33Z",
+  "executed": [],
+  "status": "BLOCKED",
+  "blocker": "no NEON_API_KEY / NEON_PROJECT_ID secret configured",
+  "section_13_closed_items": 13,
+  "closed_items_evidence_stale_for_head": true,
+  "required": [
+    "NEON_API_KEY",
+    "NEON_PROJECT_ID",
+    "named preview branch",
+    "migration write approval"
+  ]
+}
