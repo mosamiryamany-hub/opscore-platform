@@ -11,6 +11,9 @@ on:
       - 'backend/src/server.js'
       - 'backend/src/tracing.js'
       - 'backend/src/observability.js'
+      - 'backend/src/audit.js'
+      - 'backend/src/store.js'
+      - 'backend/src/security.js'
       - '.github/workflows/opscore-observability-runtime-evidence.yml'
   workflow_dispatch:
 
