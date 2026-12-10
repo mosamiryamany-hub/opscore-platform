@@ -1,25 +1,63 @@
 {
   "report": "OPSCORE_BACKUP_B2_FINAL_REPORT",
-  "main_sha": "a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5",
-  "evidence_head_sha": "922c5f41800cae4e7423c56b2880f86d0d5fc612",
-  "measured_at_utc": "2026-12-10T08:00:33Z",
+  "main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+  "measured_at_utc": "2026-12-10T08:03:54Z",
   "environment": "isolated-github-hosted",
-  "executed": [
-    "source-level backup encryption/integrity contract checks (run 48105912307)",
-    "offhost s3 protocol acceptance (run 48105912334)"
+  "steps": [
+    [
+      "source-level backup contracts",
+      "PASS",
+      48105912307
+    ],
+    [
+      "offhost protocol acceptance local s3",
+      "PASS",
+      48105912334
+    ],
+    [
+      "b2 provider identity live",
+      "NOT EXECUTED",
+      null
+    ],
+    [
+      "versioning/object-lock/retention",
+      "NOT EXECUTED",
+      null
+    ],
+    [
+      "b2 upload",
+      "SKIPPED",
+      null
+    ],
+    [
+      "b2 download+sha256",
+      "SKIPPED",
+      null
+    ],
+    [
+      "decrypt+integrity from b2",
+      "SKIPPED",
+      null
+    ],
+    [
+      "restore from b2",
+      "SKIPPED",
+      null
+    ],
+    [
+      "key permissions+audit",
+      "NOT EXECUTED",
+      null
+    ],
+    [
+      "schedule/concurrency/alerts",
+      "PASS",
+      null
+    ]
   ],
-  "not_executed": [
-    "b2 probe write",
-    "b2 paired bundle write",
-    "b2 versioning/object-lock/retention verification",
-    "b2 download+decrypt+sha256 readback",
-    "restore from b2 bundle"
+  "blocker": [
+    "I_AUTHORIZE_ONE_B2_PROBE_WRITE",
+    "I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE"
   ],
-  "blocker": "literal owner authorizations I_AUTHORIZE_ONE_B2_PROBE_WRITE and I_AUTHORIZE_ONE_PAIRED_BUNDLE_WRITE not provided",
-  "evidence": {
-    "run_id": 48105912307,
-    "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48105912307",
-    "b2_steps": "skipped"
-  },
-  "status": "BLOCKED"
+  "section_verdict": "BLOCKED"
 }
