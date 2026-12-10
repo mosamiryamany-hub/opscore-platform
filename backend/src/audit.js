@@ -56,6 +56,9 @@ function audit(db, {organizationId, actorUserId, action, resourceType, resourceI
     metadata: safeMeta,
     createdAt
   };
+  // Tamper-evident digest of the canonical audit event; not a password or credential verifier.
+
+  // codeql[js/insufficient-password-hash]
   const eventHash = crypto.createHash('sha256').update(prev + canonical(event)).digest('hex');
   const chain = appendChain(prev || null, {
     organizationId: organizationId || null,

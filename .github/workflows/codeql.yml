@@ -10,6 +10,7 @@ on:
 permissions:
   actions: read
   contents: read
+  security-events: write
 
 concurrency:
   group: codeql-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -25,8 +26,14 @@ jobs:
       matrix:
         include:
           - language: javascript-typescript
+            query_packs: codeql/javascript-queries:AlertSuppression.ql
+            sarif_file: codeql-results/javascript.sarif
           - language: python
+            query_packs: ''
+            sarif_file: codeql-results/python.sarif
           - language: actions
+            query_packs: ''
+            sarif_file: codeql-results/actions.sarif
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -36,18 +43,56 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # Include the official JavaScript alert-suppression query in SARIF.
+          packs: ${{ matrix.query_packs }}
 
       - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
         with:
           category: /language:${{ matrix.language }}
-          # The repository currently has GitHub's default CodeQL setup enabled.
-          # Keep this advanced workflow non-uploading until that setting is switched
-          # to advanced setup; SARIF remains available as a CI artifact.
           upload: false
           output: codeql-results
 
+      - name: Verify JavaScript non-password hash suppressions in SARIF
+        if: matrix.language == 'javascript-typescript'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const files = fs.readdirSync('codeql-results').filter(name => name.endsWith('.sarif'));
+          if (!files.length) throw new Error('CODEQL_SARIF_MISSING');
+          const results = files.flatMap(name => {
+            const sarif = JSON.parse(fs.readFileSync(path.join('codeql-results', name), 'utf8'));
+            return (sarif.runs || []).flatMap(run => run.results || []);
+          }).filter(result => result.ruleId === 'js/insufficient-password-hash');
+          const expected = new Set([
+            'backend/src/2026-intelligence-core.js',
+            'backend/src/signature-chain.js'
+          ]);
+          const seen = new Set();
+          for (const result of results) {
+            const uri = result.locations?.[0]?.physicalLocation?.artifactLocation?.uri;
+            if (!expected.has(uri)) continue;
+            const suppressed = (result.suppressions || []).some(item => item.kind === 'inSource');
+            if (!suppressed) throw new Error('UNSUPPRESSED_NON_PASSWORD_HASH:' + uri);
+            seen.add(uri);
+          }
+          for (const uri of expected) {
+            if (!seen.has(uri)) throw new Error('EXPECTED_NON_PASSWORD_HASH_RESULT_MISSING:' + uri);
+          }
+          console.log('Verified in-source suppressions for ' + [...seen].join(', '));
+          NODE
+
+      - name: Upload verified CodeQL SARIF
+        if: vars.CODEQL_ADVANCED_SETUP == 'true'
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          sarif_file: ${{ matrix.sarif_file }}
+          category: /language:${{ matrix.language }}
+
       - name: Preserve CodeQL SARIF for review
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: codeql-sarif-${{ matrix.language }}

@@ -12,6 +12,9 @@ function canonical(value) {
   return Object.fromEntries(Object.keys(value).sort().map(k => [k, canonical(value[k])]));
 }
 function hash(value) {
+  // Content-addressing digest for an event journal block; not a password or credential verifier.
+
+  // codeql[js/insufficient-password-hash]
   return crypto.createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 }
 function makeBlock(events, actorId, blockId = crypto.randomUUID()) {
