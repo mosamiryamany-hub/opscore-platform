@@ -8,8 +8,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const cp = require('node:child_process');
-const { inventoryPoolCallSites } = require('../scripts/lib/pool-usage-inventory');
+const { inventoryPoolCallSites, summarize } = require('../scripts/lib/pool-usage-inventory');
 const { addedSitesSinceBase } = require('../scripts/lib/source-call-inventory');
 
 const BACKEND = path.resolve(__dirname, '..');
@@ -28,6 +27,33 @@ test('item19: every raw pool call in backend/src belongs to a reviewed file', ()
   const sites = inventoryPoolCallSites(SRC);
   const unreviewed = [...new Set(sites.map(s => s.file).filter(file => !ALLOWED_SRC_FILES.has(file)))];
   assert.deepEqual(unreviewed, [], 'unreviewed raw pool files: ' + unreviewed.join(', '));
+});
+
+test('item19: all current backend raw pool sites match the reviewed inventory baseline', () => {
+  // Runtime source sites are limited to health/schema probes and tenant-scoped
+  // client acquisition. Script sites are migration/acceptance gates with guarded
+  // disposable targets, isolated schemas, or read-only production diagnostics.
+  const actual = summarize(inventoryPoolCallSites(BACKEND));
+  const expected = {
+    'scripts/apply-postgres-migrations.js': { query: 0, connect: 1, total: 1 },
+    'scripts/commercial-closure-gate.js': { query: 2, connect: 0, total: 2 },
+    'scripts/gis-spatial-concurrency-postgis-gate.js': { query: 0, connect: 4, total: 4 },
+    'scripts/live-production-gate.js': { query: 0, connect: 1, total: 1 },
+    'scripts/postgres-identity-rls-gate.js': { query: 0, connect: 1, total: 1 },
+    'scripts/postgres-live-rls-gate.js': { query: 0, connect: 1, total: 1 },
+    'scripts/postgres-logical-restore-drill.js': { query: 17, connect: 0, total: 17 },
+    'scripts/postgres-tenant-composite-fk-gate.js': { query: 0, connect: 1, total: 1 },
+    'scripts/postgres-webhook-worker.js': { query: 0, connect: 1, total: 1 },
+    'scripts/production-isolation-extended-gate.js': { query: 0, connect: 1, total: 1 },
+    'scripts/twin-concurrency-postgis-gate.js': { query: 6, connect: 3, total: 9 },
+    'src/adapters/postgres.js': { query: 1, connect: 1, total: 2 },
+    'src/pg-database.js': { query: 1, connect: 0, total: 1 },
+    'src/pg-oneshot.js': { query: 1, connect: 0, total: 1 },
+    'src/postgres-knowledge.js': { query: 1, connect: 0, total: 1 },
+    'src/postgres-runtime.js': { query: 0, connect: 1, total: 1 }
+  };
+  assert.deepEqual(actual, expected);
+  assert.equal(Object.values(actual).reduce((sum, item) => sum + item.total, 0), 45);
 });
 
 test('item19: no changed backend source or script adds an unreviewed pool call site', t => {
