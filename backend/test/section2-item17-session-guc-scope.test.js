@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { addedSitesSinceBase, scanText } = require('../scripts/lib/source-call-inventory');
 const { inventorySessionScopedSites } = require('../scripts/lib/session-guc-inventory');
+const PG_SYNC_WORKER = require('node:fs').readFileSync(path.join(BACKEND, 'src', 'pg-sync-worker.js'), 'utf8');
 
 const BACKEND = path.resolve(__dirname, '..');
 const REPO = path.resolve(BACKEND, '..');
@@ -30,7 +31,7 @@ test('item17: SET LOCAL tenant context cannot survive COMMIT or ROLLBACK', async
 });
 
 test('item17: the complete session-scoped cleanup inventory is frozen and reviewed', () => {
-  const actual = inventorySessionScopedSites(path.join(BACKEND, 'src'))
+  const actual = inventorySessionScopedSites(BACKEND)
     .map(site => site.file + '|' + site.guc + '|' + site.call)
     .sort();
   const expected = [
@@ -46,9 +47,26 @@ test('item17: the complete session-scoped cleanup inventory is frozen and review
     "postgres-runtime.js|app.user_id|set_config('app.user_id','',false)",
     "postgres-runtime.js|app.access_mode|set_config('app.access_mode','',false)",
     "postgres-runtime.js|app.signed_context_payload|set_config('app.signed_context_payload','',false)",
-    "postgres-runtime.js|app.signed_context_signature|set_config('app.signed_context_signature','',false)"
+    "postgres-runtime.js|app.signed_context_signature|set_config('app.signed_context_signature','',false)",
+
+    "sql/postgres/041_access_mode_guc_hardening.sql|app.access_mode|set_config('app.access_mode', '', false)",
+    "sql/postgres/041_access_mode_guc_hardening.sql|app.tenant_id|set_config('app.tenant_id', '', false)",
+    "sql/postgres/041_access_mode_guc_hardening.sql|app.current_tenant_id|set_config('app.current_tenant_id', '', false)",
+    "sql/postgres/041_access_mode_guc_hardening.sql|app.organization_id|set_config('app.organization_id', '', false)",
+    "sql/postgres/041_access_mode_guc_hardening.sql|app.user_id|set_config('app.user_id', '', false)",
   ].sort();
   assert.deepEqual(actual, expected);
+});
+
+test('item17: pg-sync-worker binds all signed tenant GUCs transaction-locally', () => {
+  const start = PG_SYNC_WORKER.indexOf('const isLocal = true;');
+  const end = PG_SYNC_WORKER.indexOf('session.signedSessionRequestId = requestId;', start);
+  assert.ok(start >= 0 && end > start, 'signed tenant binding block is present');
+  const block = PG_SYNC_WORKER.slice(start, end);
+  assert.match(block, /const isLocal = true;/);
+  assert.match(block, /set_config\('app\.signed_context_payload',\$1,\$4\)/);
+  assert.match(block, /\[payload, signature, requestId, isLocal,/);
+  assert.doesNotMatch(block, /const isLocal = false/);
 });
 
 test('item17: no changed backend source adds a session-scoped set_config site', t => {
