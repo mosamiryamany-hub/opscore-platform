@@ -1,15 +1,15 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-10 (`items-live-acceptance-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
-**Generated (UTC):** 2026-12-10T21:44:00Z
-**Main pointer (current evidence head):** d1f8d695e5cef5fbbff431d9c604023edb93c9fa
-**Current-main pointer after PR #849 merge:** d1f8d695e5cef5fbbff431d9c604023edb93c9fa
+**Generated (UTC):** 2026-12-10T21:56:48Z
+**Main pointer (post-PR #848 merge):** d7a1334be732962294249389f0a5c9c3aa0f069c
+**Current-main pointer after PR #848 merge:** d7a1334be732962294249389f0a5c9c3aa0f069c
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** ledger pointer is current main `5ba1b11b83dae10d79fa8d83534c98160c8a9c29`. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`). PR #845 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 99 CLOSED, 7 PARTIAL, 64 OPEN and 72 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`.
+> **Baseline semantics:** ledger pointer is current main `d7a1334be732962294249389f0a5c9c3aa0f069c` after PR #848. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`), with successful PR-head reruns in OpsCore CI `48654101306` and Vercel acceptance `48654101397`. PRs #845, #848 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 99 CLOSED, 7 PARTIAL, 64 OPEN and 72 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`.
 
 ## Scoreboard
 
