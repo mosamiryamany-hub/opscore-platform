@@ -1,5 +1,5 @@
 {
-  "main": "779a73741ec2232e74dbf0cfd916c1e6c7df0bcb",
+  "main": "5a74138c7637252bf7611a05dda978a5954d3a8b",
   "generatedAt": "2026-12-10T13:20:00.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -2634,7 +2634,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Baseline pointer records current main at 779a73741ec2232e74dbf0cfd916c1e6c7df0bcb (post-PR #832, the parent of this ledger-evidence update). Item 189 is newly CLOSED at the repository/isolated-runtime CI boundary using Grafana runtime run 48600105888 on ancestor source commit 1b39d812126cc2afff032635d0445a2e8916506a; intervening #832 changed only the closure-ledger JSON/Markdown, not observability/runtime code. The artifact proves 3/3 datasource health, 2/2 dashboard renders, PostgreSQL 4/4 outbox status categories, and 14/14 non-empty panels. No Production/customer-host claim is made. The other 10 PARTIAL items remain open pending their specified external/live evidence; counts now CLOSED=96, PARTIAL=10, OPEN=64, BLOCKED=72.",
+  "mainHeadNote": "Pointer-only rebind after PR #834 merged item 189 evidence. Current main at metadata refresh: 5a74138c7637252bf7611a05dda978a5954d3a8b. This pointer update does not revalidate all ledger items; item 189 retains its explicit isolated-runtime Grafana evidence on ancestor source commit 1b39d812126cc2afff032635d0445a2e8916506a. Counts remain CLOSED=96, PARTIAL=10, OPEN=64, BLOCKED=72.",
   "updatedAt": "2026-12-10T18:22:18.198Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -2930,8 +2930,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from the 242 item status fields in this file after the evidence-backed item 189 promotion on 2026-12-10; this does not imply that all items were revalidated on the same SHA.",
-  "repositoryHeadAtMetadataRefresh": "779a73741ec2232e74dbf0cfd916c1e6c7df0bcb",
+  "statusCountsBasis": "Counts are computed from all 242 item status fields; main pointer rebound to 5a74138c7637252bf7611a05dda978a5954d3a8b after PR #834. This does not imply every item was revalidated at this SHA.",
+  "repositoryHeadAtMetadataRefresh": "5a74138c7637252bf7611a05dda978a5954d3a8b",
   "postMergePointerRebind": {
     "from": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
     "to": "1b39d812126cc2afff032635d0445a2e8916506a",
