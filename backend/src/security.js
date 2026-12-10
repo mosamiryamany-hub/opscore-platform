@@ -101,17 +101,20 @@ function tokenFingerprintKey() {
 function hashToken(opaqueToken) {
   // Fingerprint for CSPRNG opaque session/API tokens only. Human passwords use scrypt.
   const key = tokenFingerprintKey();
+
   // codeql[js/insufficient-password-hash]
   return TOKEN_FP_PREFIX + crypto.createHmac('sha256', key).update(String(opaqueToken)).digest('hex');
 }
 function legacyTokenFingerprint(opaqueToken) {
   // Compare-only path for pre-HMAC fingerprints (hex sha256). Never used to store new values.
+
   // codeql[js/insufficient-password-hash]
   return crypto.createHash('sha256').update(String(opaqueToken)).digest('hex');
 }
 function tokenFingerprintCandidates(opaqueToken) {
   // New writes use keyed HMAC; the legacy SHA-256 value is lookup-only for rows
   // created before the fingerprint format migration. Never persist the legacy value.
+
   // codeql[js/insufficient-password-hash]
   return [hashToken(opaqueToken), legacyTokenFingerprint(opaqueToken)];
 }
@@ -124,6 +127,9 @@ function tokenFingerprintMatches(presented, stored) {
   return timingSafeHexEqual(legacyTokenFingerprint(presented), s);
 }
 function hmacSha256(secret, payload) {
+  // Domain-separated signing helper for signed tenant context and webhook signatures; not password storage.
+
+  // codeql[js/insufficient-password-hash]
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
 }
 function timingSafeHexEqual(a, b) {
