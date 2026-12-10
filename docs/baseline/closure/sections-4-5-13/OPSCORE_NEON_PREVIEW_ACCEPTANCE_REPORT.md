@@ -1,21 +1,16 @@
 # OPSCORE NEON PREVIEW ACCEPTANCE
 
-main SHA: a4ecd9a4551dd9fd61662ec81c1bfdd96834ebf5
-Evidence head (PR #796): 922c5f41800cae4e7423c56b2880f86d0d5fc612
-Measured at (UTC): 2026-12-10T07:58:47Z / 08:00:33Z
-Environment: GitHub-hosted ubuntu-24.04 with real Docker and systemd (ISOLATED, not Production)
+main SHA: 8f3da4e9e07437199fa33ab35e1a03e4c579dd75
+Measured (UTC): 2026-12-10T08:03:54Z
+Environment class: ISOLATED (GitHub-hosted ubuntu-24.04, real Docker + systemd). No Production evidence.
+Ledger: CLOSED 77 / PARTIAL 29 / OPEN 64 / BLOCKED 72 / TOTAL 242.
+Section 4: 3 PARTIAL (61,62,63) + 29 BLOCKED. Section 5: 19 BLOCKED. Section 13: 13 CLOSED (HISTORICAL) + 2 BLOCKED.
+Labels: PASS / FAIL / BLOCKED / NOT EXECUTED / SKIPPED / HISTORICAL EVIDENCE
 
-## Result: NOT EXECUTED
-No Preview branch was created or migrated in this order, and no role/RLS/extension query was run. Nothing in this report is claimed as verified.
+Result: NOT EXECUTED. No branch created, no migration ran, no role or RLS query executed.
 
-## Blocker (exact)
-The repository holds no Neon API credential: the 25 configured secrets contain no NEON_API_KEY / NEON_PROJECT_ID. Branch creation, role inspection and postcondition queries cannot be performed.
+Blocker: the secret set contains no NEON_API_KEY and no NEON_PROJECT_ID.
 
-## Required before execution
-1. NEON_API_KEY (project-scoped) and NEON_PROJECT_ID as repository secrets.
-2. Named Preview branch (name + id) and confirmation that migrations may write to it.
-3. The neondb_owner root-cause fix reviewed at the current head, then migrations executed on the Preview branch.
-4. Runtime role connected and proven non-owner; RLS and required extensions verified; migration guard proven to reject an unintended target.
+Required: Neon API key and project id as secrets; named disposable Preview branch; separate approval for branch creation and migrations; neondb_owner root-cause fix reviewed at this head; runtime role proven non-owner; extensions and RLS verified; migration guard proven to reject an unintended target.
 
-## Existing ledger position
-Section 13 currently carries 13 CLOSED items. Their evidence predates the current main SHA, so per the order they are NOT evidence for this head and must be re-verified before they can stay CLOSED.
+Items 207-219 are CLOSED-IN-REPO with HISTORICAL EVIDENCE only. They were not revalidated at main 8f3da4e and are not presented as re-approved.
