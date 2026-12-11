@@ -1,6 +1,6 @@
 {
-  "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:46:37.981Z",
+  "main": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
+  "generatedAt": "2026-12-11T10:07:34.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -1931,8 +1931,8 @@
       "section": 10,
       "title": "Isolate users roles files maps notify",
       "status": "PARTIAL",
-      "evidence": "Current PostgreSQL 18 CI run 48753615140/job 149875315032 provides 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks; signed tenant context coverage is 67/67 and includes attachment isolation, map viewport scoping and role-bound routes. The route inventory also probes notification endpoints, but the signed evidence does not yet create a Tenant A notification fixture and prove Tenant B cannot list/mark it read. A targeted cross-tenant notification fixture and rerun are required before closing the complete users/roles/files/maps/notifications scope.",
-      "evidenceNote": "Strong disposable PostgreSQL evidence exists; notification row-level A/B behavior is the remaining explicit test gap. No Production certification is claimed."
+      "evidence": "Current PostgreSQL 18 CI run 48753615140/job 149875315032 provides 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks; signed tenant context coverage is 67/67 and includes attachment isolation, map viewport scoping and role-bound routes. The route inventory also probes notification endpoints, but the signed evidence does not yet create a Tenant A notification fixture and prove Tenant B cannot list/mark it read. A targeted cross-tenant notification fixture and rerun are required before closing the complete users/roles/files/maps/notifications scope. Addendum 2026-12-11: PR #870 merged at af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f adds the missing fixture — backend/test/tenant-isolation-matrix.test.js (+54/-3) inserts a Tenant A notification under a signed tenant context and proves Tenant B neither lists it nor marks it read; the required check isolated-postgres-rls-and-http-acceptance passed on that head. The notification gap in this item is closed by merged, executed evidence. The item remains PARTIAL only because its maps scope is tied to the reopened items 109/111 review (Dispatcher Map defaults to MapLibre/OpenFreeMap against ADR-006) and because live production acceptance is still unproven.",
+      "evidenceNote": "Notification A/B row-level behavior is now proven on main by PR #870. Remaining gap: maps scope under items 109/111 review; no Production certification is claimed."
     },
     {
       "id": 171,
@@ -2647,7 +2647,7 @@
   "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
-  "previousMain": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+  "previousMain": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
   "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
     "5_self_hosted": {
@@ -2695,7 +2695,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #868 merged; PR #869 remains the docs-only ledger refresh PR. Current-main acceptance/source review records 116 CLOSED, 55 PARTIAL, 2 OPEN, 69 BLOCKED (242 total). Items 159 and 163 moved from OPEN to PARTIAL because webhook foundation and tenant-scoped branding code are on main; Telegram bot token/live roundtrip and customer-owned DNS/TLS/device/onboarding acceptance remain external.",
+  "mainHeadNote": "Current main source SHA af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f. PR #870 (tenant-scoped notification isolation proof) merged on top of 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 remains the documentation-only ledger refresh PR, now rebased onto af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f. Counts unchanged by this pointer refresh: 122 CLOSED, 51 PARTIAL, 0 OPEN, 69 BLOCKED (242 total). Application code at this pointer is identical to the pre-#870 base plus one test file (backend/test/tenant-isolation-matrix.test.js, +54/-3); no production or buyer acceptance is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -2982,6 +2982,24 @@
         "BLOCKED": 69
       },
       "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence from run 48661103095/job 149561936652 at PR #853 head 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3."
+    },
+    {
+      "fromJson": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+      "fromMarkdown": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+      "to": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
+      "appliedAt": "2026-12-11T10:07:34.000Z",
+      "scope": "POST_PR_870_MAIN_POINTER_REBIND_AND_PR869_REBASE",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 1,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 122,
+        "PARTIAL": 51,
+        "OPEN": 0,
+        "BLOCKED": 69
+      },
+      "note": "PR #869 rebased onto af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f after PR #870 merged. No item promoted or demoted; item 170 gains the merged cross-tenant notification fixture as evidence but stays PARTIAL because the maps part of its scope is under the reopened items 109/111 review."
     }
   ],
   "securityNote": {
