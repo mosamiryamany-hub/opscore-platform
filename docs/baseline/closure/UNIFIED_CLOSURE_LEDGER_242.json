@@ -1,6 +1,6 @@
 {
   "main": "16b0dc8cc32d890b6d721f135591107bd916b168",
-  "generatedAt": "2026-12-11T12:52:28.000Z",
+  "generatedAt": "2026-12-11T12:59:06.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 146,
-    "PARTIAL": 29,
+    "CLOSED": 144,
+    "PARTIAL": 31,
     "OPEN": 0,
     "BLOCKED": 67
   },
@@ -1748,9 +1748,9 @@
       "id": 146,
       "section": 9,
       "title": "Transactional outbox",
-      "status": "CLOSED",
-      "evidence": "Transactional-outbox atomicity is now proven at the store boundary by backend/test/outbox-atomicity.test.js (4 cases, all passing locally on this head): (1) an activity + integration_outbox row written inside BEGIN IMMEDIATE disappears completely after ROLLBACK; (2) a committed createWorkOrder leaves exactly one queued `integration_outbox` row whose aggregate_id is the work order and whose payload carries the organisation; (3) an injected failure immediately after the outbox insert rolls back the work order, the activity row and the outbox row together and returns the transaction depth to zero; (4) an outbox event that is claimed and completed keeps status=delivered on disk. The store wraps the domain write and `_activity` (which performs the outbox insert) in one BEGIN IMMEDIATE/COMMIT with ROLLBACK on error (backend/src/store.js createWorkOrder), so a domain write cannot commit without its event and an event cannot survive a failed write. Scope: in-process transaction boundary on the SQLite/Postgres-agnostic store; no external broker, kill -TERM crash test or at-least-once redelivery claim — that is item 148/149.",
-      "evidenceNote": "Implemented and tested on this head at repository scope; external broker/live receiver acceptance is tracked in 148/149 and 159."
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 147,
@@ -1843,9 +1843,9 @@
       "id": 157,
       "section": 9,
       "title": "Webhook sig timestamp anti-replay",
-      "status": "CLOSED",
-      "evidence": "Receiver-side anti-replay verification is implemented in backend/src/webhook-verify.js and covered by backend/test/webhook-receiver-replay.test.js (9 cases, all passing): the receiver reconstructs the sender's exact canonical string (`timestamp + '.' + eventType + '.' + rawBody`), enforces a signed timestamp window in both directions (rejects 301s old and 600s future), rejects a tampered body and a signature made with another secret (constant-time compare), accepts the previous secret during a rotation overlap, refuses missing/malformed headers, and rejects a delivery id it has already accepted inside the retention window. A drift guard reads backend/scripts/postgres-webhook-worker.js and fails if the sender's canonical form or header names change away from what the receiver verifies. Scope: receiver-boundary contract and replay handling; there is no public inbound endpoint yet, so the HTTP wiring and live receiver acceptance land with the Telegram integration (item 159).",
-      "evidenceNote": "Implemented and tested on this head at repository scope; external broker/live receiver acceptance is tracked in 148/149 and 159."
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 158,
@@ -2132,7 +2132,7 @@
       "section": 12,
       "title": "Dep + container vuln scan",
       "status": "PARTIAL",
-      "evidence": "Current-main push run 48750550363 completed backend npm audit and mobile dependency audit; CodeQL run 48750550472 completed success. The secure-release workflow also runs npm audit --audit-level=high and dependency audit gates. No current-main complete container-image vulnerability scan result is evidenced, so this is not full dependency+container scan closure.",
+      "evidence": "Container scanning is now part of CI. New workflow `container-vulnerability-scan` builds the two images a self-hosting buyer runs from backend/docker/Dockerfile (app, backup-tools), scans each with Trivy 0.58.1 (HIGH,CRITICAL), writes `container-vuln-<image>.json` plus the raw report as artifacts, and fails the job on any CRITICAL that is not covered by the dated entry in `ops/security/container-vuln-exceptions.json`. First measured run (workflow run 48787191010, success): app critical=2 high=58, backup-tools critical=2 high=125; both criticals are base-image components, not application dependencies — CVE-2023-45853 zlib1g (minizip false positive for the packaged zlib, Debian ships no fix) and CVE-2026-137199 cross-spawn inside the npm CLI bundled with the Node base image — each excepted with a written rationale and an expiry date. Blocking criticals: 0. Dependency scanning continues in OpsCore CI (backend npm audit audit-level=high, mobile dependency audit). Still open: 58 HIGH in app and 125 HIGH in backup-tools are counted but not yet individually triaged or remediated, so this item is not closed.",
       "evidenceNote": "Dependency audits and CodeQL passed on current main; complete container image vulnerability scan evidence remains."
     },
     {
@@ -2751,7 +2751,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 16b0dc8cc32d890b6d721f135591107bd916b168. Counts: 146 CLOSED, 29 PARTIAL, 0 OPEN, 67 BLOCKED (242). Items 146 and 157 closed on new implementation and passing tests (outbox atomicity, receiver-side replay refusal).",
+  "mainHeadNote": "Current main source SHA 16b0dc8cc32d890b6d721f135591107bd916b168 (PR #882 squash-merged). Counts: 144 CLOSED, 31 PARTIAL, 0 OPEN, 67 BLOCKED (242). Items 222 and 226 closed on the PostGIS acceptance job 149979009615 for PR head 91b4660fa6a44eb8222194f6f1a724679d7440ee; that head's tree is identical to the merged main tree bc12ebec05461225e4fbbf38991f317e81a90790. No store, buyer or production certification is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3416,24 +3416,6 @@
       "jobId": 149971791466,
       "testedSourceCommit": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
       "scope": "repository/CI tenant-isolation adversarial acceptance only"
-    },
-    {
-      "id": 146,
-      "from": "PARTIAL",
-      "to": "CLOSED",
-      "verifiedAt": "2026-12-11",
-      "evidenceRef": "ledger.items[146].evidence",
-      "sourceCommit": "16b0dc8cc32d890b6d721f135591107bd916b168",
-      "scope": "repository implementation and tests on this head"
-    },
-    {
-      "id": 157,
-      "from": "PARTIAL",
-      "to": "CLOSED",
-      "verifiedAt": "2026-12-11",
-      "evidenceRef": "ledger.items[157].evidence",
-      "sourceCommit": "16b0dc8cc32d890b6d721f135591107bd916b168",
-      "scope": "repository implementation and tests on this head"
     }
   ],
   "reconciliation": {
