@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:26:00Z",
+  "generatedAt": "2026-12-11T09:28:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -71,9 +71,9 @@
   },
   "counts": {
     "CLOSED": 116,
-    "PARTIAL": 53,
+    "PARTIAL": 55,
     "BLOCKED": 69,
-    "OPEN": 4
+    "OPEN": 2
   },
   "items": [
     {
@@ -1850,9 +1850,9 @@
       "id": 159,
       "section": 9,
       "title": "Telegram only after webhook foundation",
-      "status": "OPEN",
-      "evidence": "Telegram integration is not implemented: Team 2 matrix explicitly records no Telegram client in the webhook worker; a real bot token and live send/receive round-trip are required. PR #860 does not implement Telegram.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; PR #860"
+      "status": "PARTIAL",
+      "evidence": "PR #860 is merged on main and supplies the webhook foundation: tenant-aware endpoint configuration, signed/timestamp validation, idempotent delivery, outbox, retry/DLQ/replay and contract tests. The Team 2 closure matrix and issue #866 explicitly keep Telegram bot integration pending a real bot token and live send/receive roundtrip. This is PARTIAL engineering foundation only; no Telegram integration is claimed.",
+      "evidenceNote": "Webhook foundation is on main; Telegram bot token and live send/receive remain."
     },
     {
       "id": 160,
@@ -1882,9 +1882,9 @@
       "id": 163,
       "section": 10,
       "title": "Domains certs multi-tenant",
-      "status": "OPEN",
-      "evidence": "External dependency remains: per-customer DNS ownership, CNAME/ACME and issued TLS certificates are not evidenced. PR #858 does not provide external DNS/certificate proof.",
-      "evidenceNote": "docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; PR #858"
+      "status": "PARTIAL",
+      "evidence": "PR #858 and PR #868 are merged on main. Tenant-specific branding is now selected from authenticated organization context via /api/v1/me and a fail-closed tenant map; Team 3 contract matrix and PR #868 tests cover tenant mapping/unknown/malformed config. Issue #867 still requires customer-owned domain/DNS, CNAME/ACME/TLS, physical QR/device scan, real customer tenant onboarding/offboarding and live A/B isolation. No customer domain/certificate is claimed.",
+      "evidenceNote": "Tenant-scoped branding/code is implemented; customer DNS/TLS and real-device/customer acceptance remain."
     },
     {
       "id": 164,
@@ -2701,7 +2701,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #868 merged; PR #869 remains the docs-only ledger refresh PR. Current-main acceptance evidence and source review now record 116 CLOSED, 53 PARTIAL, 4 OPEN, 69 BLOCKED (242 total). Section 12 items 192 explicitly closes only the SBOM-vs-legal-clearance disclaimer control; licensing clearance, NOTICE completeness, key rotation, signed current release artifact, fresh manifest, and full reproducible builds remain partial/open as recorded.",
+  "mainHeadNote": "Current main source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #868 merged; PR #869 remains the docs-only ledger refresh PR. Current-main acceptance/source review records 116 CLOSED, 55 PARTIAL, 2 OPEN, 69 BLOCKED (242 total). Items 159 and 163 moved from OPEN to PARTIAL because webhook foundation and tenant-scoped branding code are on main; Telegram bot token/live roundtrip and customer-owned DNS/TLS/device/onboarding acceptance remain external.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3201,14 +3201,14 @@
   "latestMainPointerRefresh": {
     "from": "141b3784bae32878801dddc406ef6e16640caa70",
     "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-    "verifiedAt": "2026-12-11T09:26:00Z",
+    "verifiedAt": "2026-12-11T09:28:00Z",
     "reason": "PR #868 merged; pointer rebound to exact main head.",
     "itemStatusesChanged": true,
     "counts": {
       "CLOSED": 116,
-      "PARTIAL": 53,
+      "PARTIAL": 55,
       "BLOCKED": 69,
-      "OPEN": 4
+      "OPEN": 2
     },
     "itemsPromoted": [
       14,
@@ -3246,7 +3246,9 @@
       199,
       200,
       201,
-      202
+      202,
+      159,
+      163
     ]
   }
 }
