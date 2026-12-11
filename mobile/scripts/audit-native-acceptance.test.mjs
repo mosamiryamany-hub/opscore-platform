@@ -31,7 +31,7 @@ test('the mobile source tree passes every static native acceptance check', () =>
   assert.match(report.sourceDigest, /^[a-f0-9]{64}$/);
   const touchTargets = report.checks.find(check => check.id === 'A11Y-03');
   assert.equal(touchTargets.status, 'PASS');
-  assert.match(touchTargets.detail, /interactiveElements=26 declaredStylesChecked=20/);
+  assert.match(touchTargets.detail, /interactiveElements=26 declaredStylesChecked=20 minimumWidthAndHeight=48pt/);
   assert.equal(report.interactiveElements.length, 26);
   for (const element of report.interactiveElements) {
     assert.ok(element.componentFile && element.sourceLine && element.elementType);
@@ -39,6 +39,7 @@ test('the mobile source tree passes every static native acceptance check', () =>
     assert.ok(element.accessibleName);
     assert.notEqual(element.accessibleNameSource, 'missing');
     assert.notEqual(element.sourceHeightStatus, 'MISSING_STYLE');
+    assert.notEqual(element.sourceWidthStatus, 'WIDTH_NOT_STATICALLY_DECLARED');
     assert.equal(element.renderedMeasurementStatus, 'DEVICE_REQUIRED');
   }
 });
@@ -56,6 +57,40 @@ test('the three previously unmeasured controls declare 48pt minimum width and he
     assert.equal(element.declaredMinimumWidth, 48);
     assert.equal(element.declaredMinimumHeight, 48);
     assert.equal(element.sourceGeometryStatus, 'MINIMUM_DECLARED_ON_BOTH_AXES');
+  }
+});
+
+test('a declared width below 48pt fails A11Y-03', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48', 'viewAllButton:{minHeight:48,minWidth:24');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const touchTarget = report.checks.find(check => check.id === 'A11Y-03');
+    assert.equal(touchTarget.status, 'FAIL');
+    assert.match(touchTarget.detail, /undersizedWidth=.*viewAllButton=24<=minWidth/);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('a missing static width declaration fails A11Y-03', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48,', 'viewAllButton:{minHeight:48,');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const touchTarget = report.checks.find(check => check.id === 'A11Y-03');
+    assert.equal(touchTarget.status, 'FAIL');
+    assert.match(touchTarget.detail, /unknownWidth=.*viewAllButton=unknown_width/);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
   }
 });
 

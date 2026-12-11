@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const SCHEMA_VERSION = 'opscore.mobile-native-acceptance-audit.v1';
-const MIN_TOUCH_TARGET = 44;
+const MIN_TOUCH_TARGET = 48;
 const INTERACTIVE_TAGS = ['TouchableOpacity', 'Pressable'];
 
 function sha256(text) {
@@ -201,7 +201,7 @@ function buildInteractiveElementMatrix(interactive, sources) {
         : hasTextContent(element.children) ? 'visible text child' : 'missing';
     const accessibleName = literalLabel || (hasLabelAttribute ? 'dynamic accessibilityLabel expression'
       : visibleText || (hasTextContent(element.children) ? 'visible text or expression child' : 'missing'));
-    const heightStatus = !styleReference ? 'MISSING_STYLE'
+    const heightStatus = !styleReference || !styleBlock ? 'MISSING_STYLE'
       : !height ? 'HEIGHT_NOT_STATICALLY_DECLARED'
         : height.height < MIN_TOUCH_TARGET ? 'BELOW_MINIMUM' : 'PASS_SOURCE_DECLARATION';
     const widthStatus = !width ? 'WIDTH_NOT_STATICALLY_DECLARED'
@@ -355,24 +355,29 @@ export function runAudit(root) {
       : fail(`${unnamed.length}/${interactive.length} without label or text child: ${unnamed.slice(0, 6).map(element => `${element.file}:${element.tagName}@${element.start}`).join(' ')}`);
   }));
 
-  checks.push(check('A11Y-03', 'accessibility', `Source-declared vertical touch targets are at least ${MIN_TOUCH_TARGET}pt`, () => {
-    const undersized = interactiveMatrix
+  checks.push(check('A11Y-03', 'accessibility', `Source-declared horizontal and vertical touch targets are at least ${MIN_TOUCH_TARGET}pt`, () => {
+    const undersizedHeight = interactiveMatrix
       .filter(element => element.sourceHeightStatus === 'BELOW_MINIMUM')
       .map(element => `${element.componentFile}:${element.styleReference}=${element.declaredMinimumHeight}<=${element.declaredHeightBasis}`);
-    const unknown = interactiveMatrix
+    const unknownHeight = interactiveMatrix
       .filter(element => element.sourceHeightStatus === 'HEIGHT_NOT_STATICALLY_DECLARED')
       .map(element => `${element.componentFile}:${element.styleReference}=unknown_height`);
+    const undersizedWidth = interactiveMatrix
+      .filter(element => ['DECLARED_BELOW_MINIMUM', 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED'].includes(element.sourceWidthStatus))
+      .map(element => `${element.componentFile}:${element.styleReference}=${element.sourceWidthLowerBound}<=${element.declaredWidthBasis || 'unknown_width'}`);
+    const unknownWidth = interactiveMatrix
+      .filter(element => element.sourceWidthStatus === 'WIDTH_NOT_STATICALLY_DECLARED')
+      .map(element => `${element.componentFile}:${element.styleReference}=unknown_width`);
     const unclassified = interactiveMatrix
-      .filter(element => element.sourceHeightStatus === 'MISSING_STYLE')
+      .filter(element => element.sourceHeightStatus === 'MISSING_STYLE' || !element.styleReference)
       .map(element => `${element.componentFile}:${element.elementType}@${element.sourceLine}=missing_style`);
-    const paddingOnlyBelow = interactiveMatrix
-      .filter(element => element.sourceHeightStatus === 'BELOW_MINIMUM' && ['padding', 'paddingVertical'].includes(element.declaredHeightBasis))
-      .map(element => `${element.componentFile}:${element.styleReference}=padding-only ${element.declaredHeightBasis}*2=${element.declaredMinimumHeight}`);
-    if (undersized.length || unknown.length || unclassified.length) {
-      return fail(`undersized=${[...undersized, ...paddingOnlyBelow].join(' ') || 'none'} unknown=${unknown.join(' ') || 'none'} unclassified=${unclassified.join(' ') || 'none'}`);
+    const incompleteMatrix = interactiveMatrix.length !== interactive.length
+      ? [`matrix_rows=${interactiveMatrix.length} interactive_elements=${interactive.length}`] : [];
+    if (undersizedHeight.length || unknownHeight.length || undersizedWidth.length || unknownWidth.length || unclassified.length || incompleteMatrix.length) {
+      return fail(`undersizedHeight=${undersizedHeight.join(' ') || 'none'} unknownHeight=${unknownHeight.join(' ') || 'none'} undersizedWidth=${undersizedWidth.join(' ') || 'none'} unknownWidth=${unknownWidth.join(' ') || 'none'} unclassified=${unclassified.join(' ') || 'none'} matrix=${incompleteMatrix.join(' ') || 'complete'}`);
     }
-    const declaredStyles = new Set(interactiveMatrix.map(element => `${element.componentFile}:${element.styleReference}`).filter(value => !value.endsWith(':null')));
-    return pass(`interactiveElements=${interactiveMatrix.length} declaredStylesChecked=${declaredStyles.size} minimumHeight=${MIN_TOUCH_TARGET}pt`);
+    const declaredStyles = new Set(interactiveMatrix.map(element => `${element.componentFile}:${element.styleReference}`));
+    return pass(`interactiveElements=${interactiveMatrix.length} declaredStylesChecked=${declaredStyles.size} minimumWidthAndHeight=${MIN_TOUCH_TARGET}pt`);
   }));
 
   checks.push(check('A11Y-04', 'accessibility', 'Dynamic type scaling is not disabled', () => {
