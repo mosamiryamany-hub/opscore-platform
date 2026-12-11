@@ -30,17 +30,17 @@ start() {
   ${DOCKER:-docker} run -d --rm --name "$name" \
     -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e POSTGRES_DB=postgres \
     "$IMAGE" >/dev/null
+  # The image initialises the cluster and restarts the server once; pg_isready alone
+  # can answer during that window, so require a real query to succeed.
   local ready=0
-  for _ in $(seq 1 60); do
-    if ${DOCKER:-docker} exec "$name" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+  for _ in $(seq 1 90); do
+    if ${DOCKER:-docker} exec "$name" psql -U postgres -d postgres -Atqc 'SELECT 1' >/dev/null 2>&1; then
       ready=1
       break
     fi
     sleep 2
   done
-  [ "$ready" = "1" ] || { echo "container $name did not become ready" >&2; exit 1; }
-  # PostgreSQL 18 images ship the server on a non-default port in some tags; probe once.
-  ${DOCKER:-docker} exec "$name" psql -U postgres -d postgres -Atqc 'SELECT 1' >/dev/null
+  [ "$ready" = "1" ] || { echo "container $name never accepted a query" >&2; ${DOCKER:-docker} logs "$name" >&2 || true; exit 1; }
 }
 
 psql_src() { ${DOCKER:-docker} exec -i "$SOURCE" psql -v ON_ERROR_STOP=1 -U postgres "$@"; }
