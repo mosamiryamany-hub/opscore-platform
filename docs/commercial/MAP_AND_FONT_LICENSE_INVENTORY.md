@@ -39,7 +39,7 @@ The map must also make the OpenStreetMap ODbL licence information accessible, e.
 
 ## 4. Provider operational and privacy boundary
 
-OpenFreeMap's published terms (last updated 2026-11-24) state that the service is free and commercial use is allowed, but the service is provided as-is, without warranty; the provider may discontinue it, and Cloudflare may be used as a CDN. The published site also states that it does not offer an SLA or personalized support.
+OpenFreeMap's published terms (last updated 2026-11-24) state that the service is free and commercial use is allowed, but the service is provided as-is, without warranty; the provider may discontinue it, and Cloudflare may be used as a CDN. The published site also states that it does not offer an SLA or personalized support. Its privacy policy says default access logs omit IP addresses, while error logs may contain an IP address and requested URL for up to seven days; during security incidents temporary IP logging may be enabled for up to 30 days. Cloudflare may collect information under its own privacy policy.
 
 This is a public third-party dependency. It is not equivalent to self-hosted/offline tiles and it is not covered by OpsCore's production support policy. Before production/customer use, the operator must explicitly accept the provider/privacy boundary or replace the default with a self-hosted/contracted provider. Tenant coordinates or identifying data must never be added to tile URLs or referrers.
 
@@ -54,7 +54,7 @@ This is a public third-party dependency. It is not equivalent to self-hosted/off
 ## 6. Sources
 
 - OpenFreeMap public service and commercial-use statement: https://openfreemap.org/
-- OpenFreeMap Terms of Service (last updated 2026-11-24): https://openfreemap.org/tos/
+- OpenFreeMap Terms of Service (last updated 2026-11-24): https://openfreemap.org/tos/\n- OpenFreeMap Privacy Policy (last updated 2026-12-05): https://openfreemap.org/privacy/
 - OSM Liberty style licence and attribution: https://github.com/openmaptiles/osm-liberty-gl-style/blob/gh-pages/LICENSE.md
 - OpenMapTiles code/design licence: https://github.com/openmaptiles/openmaptiles/blob/master/LICENSE.md
 - OpenStreetMap copyright and ODbL: https://www.openstreetmap.org/copyright
