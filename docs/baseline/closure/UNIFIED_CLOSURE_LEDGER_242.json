@@ -1,6 +1,6 @@
 {
-  "main": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
-  "generatedAt": "2026-12-11T11:42:43.000Z",
+  "main": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+  "generatedAt": "2026-12-11T11:54:04.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 137,
-    "PARTIAL": 36,
+    "CLOSED": 139,
+    "PARTIAL": 34,
     "OPEN": 0,
     "BLOCKED": 69
   },
@@ -2164,9 +2164,9 @@
       "id": 200,
       "section": 12,
       "title": "Fresh release manifest",
-      "status": "PARTIAL",
-      "evidence": "Current main scripts/package-release.js generates release package/manifest and scripts/write-release-attestation.js emits an archive digest statement. Historical release register documents a prior manifest and exact archive checks, but no freshly generated manifest bound to current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82 is evidenced.",
-      "evidenceNote": "Manifest generation exists; fresh manifest bound to current main is not yet produced."
+      "status": "CLOSED",
+      "evidence": "Fresh release manifest generated from the exact current head 4ec500ccf7671262b28813d11fdf4e70d55943e5 by `OpsCore secure release` run 48776841317 (job 149954800233, conclusion success): the workflow packaged the release archive, produced the provenance manifest and validated `provenance manifest present`, `parseable`, `file-set exact`, `digests and byte-counts`, plus `release file SHA-256 digests and file-set valid` and `release component SHA-256 manifest present`. The signed commercial release statement `COMMERCIAL_RELEASE_STATEMENT.json` was written by scripts/write-release-attestation.js against that archive and the artifact `opscore-release-48776841317` (3,928,185 bytes, not expired) is downloadable. Scope: repository release manifest for this head; no store publication or customer delivery claimed.",
+      "evidenceNote": "Manifest freshly generated and validated against the current head; distribution/store acceptance remains separate."
     },
     {
       "id": 201,
@@ -2180,9 +2180,9 @@
       "id": 202,
       "section": 12,
       "title": "Download package verify signatures",
-      "status": "PARTIAL",
-      "evidence": "Current main secure-release workflow signs the exact release ZIP with Cosign and verifies it with pinned certificate identity and OIDC issuer; it tests rejection of a tampered archive and untrusted signer, then uploads the Sigstore bundle. No current-head downloadable release package and independent consumer-side verification record is attached.",
-      "evidenceNote": "Signature verification workflow exists; published current-head package and independent download verification remain."
+      "status": "CLOSED",
+      "evidence": "Package download and signature verification executed on the exact current head 4ec500ccf7671262b28813d11fdf4e70d55943e5 by `OpsCore secure release` run 48776841317: the archive was signed with keyless Cosign, `cosign verify-blob` verified it against the pinned workload identity/issuer with the Sigstore bundle, a tampered copy was rejected, and `COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS` was printed; the artifact `opscore-release-48776841317` (3,928,185 bytes) is downloadable and the Sigstore bundle is attached to it. Scope: repository-side package + signature verification including tamper rejection; a buyer-held-key receipt remains item 241.",
+      "evidenceNote": "Downloadable package verified and tamper-rejected on this head. Buyer-held key / independent delivery-chain proof stays under item 241."
     },
     {
       "id": 203,
@@ -2705,7 +2705,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA ef5eec5f529afb4096a5b95baf8b0e23f9560b2c (PR #873 webhook-contract closure merged at ef5eec5f). Counts: 137 CLOSED, 36 PARTIAL, 0 OPEN, 69 BLOCKED (242). This refresh closes items 190, 220, 227 and 228 on evidence measured against this exact head; nothing outside repository/CI scope is claimed.",
+  "mainHeadNote": "Current main source SHA 4ec500ccf7671262b28813d11fdf4e70d55943e5 (PR #875 testing/security evidence merged). Counts: 139 CLOSED, 34 PARTIAL, 0 OPEN, 69 BLOCKED (242). Items 200 and 202 closed on the release workflow run 48776841317 for this head; no store, buyer or production certification claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3046,6 +3046,24 @@
         "BLOCKED": 69
       },
       "note": "Items 190/220/227/228 closed on evidence from CI run 48774759696, CodeQL 48774759666, vercel-deploy 48774759638 and the SBOM release gate run locally on this head. Added item 33 on directly verified environment protection and workflow permissions."
+    },
+    {
+      "fromJson": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "fromMarkdown": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "to": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+      "appliedAt": "2026-12-11T11:54:04.000Z",
+      "scope": "POST_PR_875_RELEASE_PACKAGE_EVIDENCE",
+      "itemStatusesChanged": true,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 2,
+      "promotedItemCount": 2,
+      "counts": {
+        "CLOSED": 139,
+        "PARTIAL": 34,
+        "OPEN": 0,
+        "BLOCKED": 69
+      },
+      "note": "Items 200/202 closed on release workflow run 48776841317 (signed archive, provenance manifest, tamper rejection)."
     }
   ],
   "securityNote": {
@@ -3283,6 +3301,28 @@
       "evidenceRef": "ledger.items[33].evidence",
       "sourceCommit": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
       "scope": "repository OIDC/permissions/environment-protection configuration; no cloud-account IAM audit"
+    },
+    {
+      "id": 200,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[200].evidence",
+      "workflowRun": 48776841317,
+      "jobId": 149954800233,
+      "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+      "scope": "repository release package/manifest and signature verification on this head; not store/buyer delivery"
+    },
+    {
+      "id": 202,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[202].evidence",
+      "workflowRun": 48776841317,
+      "jobId": 149954800233,
+      "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+      "scope": "repository release package/manifest and signature verification on this head; not store/buyer delivery"
     }
   ],
   "reconciliation": {

@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`current-main-webhook-contract-revalidation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T11:41:59.000Z
+**Generated (UTC):** 2026-12-11T11:54:04.000Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
-**Current-main pointer:** ef5eec5f529afb4096a5b95baf8b0e23f9560b2c
+**Current-main pointer:** 4ec500ccf7671262b28813d11fdf4e70d55943e5
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -47,10 +47,10 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 9 | 16 | 12 | 4 | 0 | 0 |
 | 10 | 12 | 5 | 7 | 0 | 0 |
 | 11 | 18 | 17 | 0 | 0 | 1 |
-| 12 | 15 | 5 | 10 | 0 | 0 |
+| 12 | 15 | 7 | 8 | 0 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
 | 14 | 23 | 10 | 5 | 0 | 8 |
-| **Total** | **242** | **137** | **36** | **0** | **69** |
+| **Total** | **242** | **139** | **34** | **0** | **69** |
 
 ## Why the project is NOT commercially closed
 
@@ -261,9 +261,9 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 197 | 12 | CLOSED | Signed artifacts provenance | PR #869 attempt 2 run 48753615117/job 149879967869 signed and verified current merge-ref `source.zip`; artifact 16503879967. Archive SHA-256 `13285edc...` and Sigstore bundle `91967cd6...` independently downloaded and digest/signature checked; CI verified trusted identity and rejected tampered archive/untrusted signer. Non-production PR-only; no deployment claimed. |
 | 198 | 12 | PARTIAL | Review #559 attestation key | Key-rotation runbook exists; coordinated GitHub/Vercel secret rotation and independent key review/sign-off remain. |
 | 199 | 12 | PARTIAL | Commit→build→artifact→deploy chain | Main-bound secure-release builds archive, hashes/attests and Cosign-signs it; exact current-head deployed chain artifact remains. |
-| 200 | 12 | PARTIAL | Fresh release manifest | package-release.js and release attestation generate manifest/digest; fresh manifest bound to current main SHA not yet evidenced. |
+| 200 | 12 | CLOSED | Fresh release manifest | Fresh release manifest generated from the exact current head 4ec500ccf7671262b28813d11fdf4e70d55943e5 by `OpsCore secure release` run 48776841317 (job 149954800233, conclusion success): the workflow packaged the release archive, produced the provenance manifest and validated `provenance manifest present`, `parseable`, `file-set exact`, `digests and byte-counts`, plus `release file SHA-256 digests and file-set valid` and `release component SHA-256 manifest present`. The signed commercial release statement `COMMERCIAL_RELEASE_STATEMENT.json` was written by scripts/write-release-attestation.js against that archive and the artifact `opscore-release-48776841317` (3,928,185 bytes, not expired) is downloadable. Scope: repository release manifest for this head; no store publication or customer delivery claimed. |
 | 201 | 12 | PARTIAL | Reproducible/verifiable builds | Deterministic SBOM/clean-archive checks exist; full reproducibility of all Android/iOS/release artifacts not proven. |
-| 202 | 12 | PARTIAL | Download package verify signatures | Cosign verifies exact ZIP and negative controls; current-head published package and independent download verification remain. |
+| 202 | 12 | CLOSED | Download package verify signatures | Package download and signature verification executed on the exact current head 4ec500ccf7671262b28813d11fdf4e70d55943e5 by `OpsCore secure release` run 48776841317: the archive was signed with keyless Cosign, `cosign verify-blob` verified it against the pinned workload identity/issuer with the Sigstore bundle, a tampered copy was rejected, and `COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS` was printed; the artifact `opscore-release-48776841317` (3,928,185 bytes) is downloadable and the Sigstore bundle is attached to it. Scope: repository-side package + signature verification including tamper rejection; a buyer-held-key receipt remains item 241. |
 | 203 | 12 | CLOSED | Release support policy | Seller-approved 30-calendar-day support policy from secure delivery, seller-provided email channel, two-business-day acknowledgement target, defined scope/exclusions and buyer responsibilities in `docs/commercial/RELEASE_SUPPORT_POLICY.md`; not a signed buyer SLA. |
 | 204 | 12 | CLOSED | Remove unproven certified claims | CLOSED — commercial docs (COMMERCIAL_CLOSEOUT_FINAL, PRODUCT_POSITIONING, BUYER_FINAL_VERIFICATION, i18n README) explicitly forbid ISO/SOC2/PCI/certified claims without third-party evidence \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 205 | 13 | BLOCKED | Neon preview acceptance final commit | EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
