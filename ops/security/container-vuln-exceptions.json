@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "opscore.container-vuln-exceptions.v1",
+  "policy": "A CRITICAL finding fails the container scan unless its CVE is listed here with a written rationale and an expiry date in the future. Exceptions are re-reviewed at expiry; an expired exception is not applied.",
+  "updatedAt": "2026-12-11",
+  "exceptions": [
+    {
+      "cve": "CVE-2023-45853",
+      "images": ["app", "backup-tools"],
+      "package": "zlib1g",
+      "component": "Debian bookworm base layer (node:22.23.4-bookworm-slim)",
+      "reason": "Vendor-reported as a false positive for zlib itself: the flaw is in minizip, which is not built or shipped by the zlib1g Debian package. Debian tracks the issue as not affecting the packaged binary and ships no fixed version.",
+      "expires": "2027-03-31",
+      "owner": "mosamiryamany-hub"
+    },
+    {
+      "cve": "CVE-2026-137199",
+      "images": ["app", "backup-tools"],
+      "package": "cross-spawn",
+      "component": "npm CLI bundled inside the Node base image (/usr/local/lib/node_modules/npm)",
+      "reason": "Not an application dependency: the OpsCore application image installs only pg. The package belongs to the npm CLI shipped with the Node base image, so it cannot be patched from this repository without replacing the base image; tracked for the next Node 22 minor upgrade.",
+      "expires": "2027-01-31",
+      "owner": "mosamiryamany-hub"
+    }
+  ]
+}
