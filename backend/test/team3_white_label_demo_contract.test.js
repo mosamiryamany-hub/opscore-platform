@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { loadBranding } = require('../src/branding-config');
+const { loadBranding, loadTenantBranding } = require('../src/branding-config');
 const {
   validateServerBaseUrl,
   parseServerInviteLink,
@@ -24,24 +24,30 @@ function runNode(script, env) {
   });
 }
 
-test('team 3 records the current branding scope as repository-global', () => {
+test('team 3 resolves branding only from the authenticated tenant mapping', () => {
   const config = JSON.parse(fs.readFileSync(path.join(backendRoot, 'branding.config.json'), 'utf8'));
-  const branding = loadBranding();
-  assert.equal(branding.platformName, config.platformName);
-  assert.equal(Object.hasOwn(branding, 'organizationId'), false);
-  assert.equal(Object.hasOwn(branding, 'tenantId'), false);
-
+  assert.equal(loadBranding().platformName, config.platformName);
+  const env = { OPSC_TENANT_BRANDING_JSON: JSON.stringify({
+    org_alpha: { ...config, platformName: 'Alpha Ops' },
+    org_beta: { ...config, platformName: 'Beta Ops', primaryColor: '#224466' }
+  }) };
+  const a = loadTenantBranding('org_alpha', env);
+  const b = loadTenantBranding('org_beta', env);
+  assert.equal(a.platformName, 'Alpha Ops');
+  assert.equal(b.platformName, 'Beta Ops');
+  assert.notEqual(a.primaryColor, b.primaryColor);
+  assert.equal(loadTenantBranding('org_missing', env), null);
+  assert.throws(() => loadTenantBranding('org_alpha', { OPSC_TENANT_BRANDING_JSON: '{bad' }), /BRANDING_TENANT_MAP_INVALID/);
+  assert.throws(() => loadTenantBranding('../org_alpha', env), /BRANDING_TENANT_ID_INVALID/);
   const server = fs.readFileSync(path.join(backendRoot, 'src', 'server.js'), 'utf8');
-  assert.match(server, /url\.pathname === '\/api\/health'/);
-  assert.match(server, /loadBranding\(\)/);
-  assert.doesNotMatch(server, /branding.*organizationId|organizationId.*branding/);
+  assert.match(server, /url\\.pathname === '\\/api\\/v1\\/me'/);
+  assert.match(server, /loadTenantBranding\\(c\\.organizationId\\)/);
 });
 
-test('team 3 proves two client contexts cannot be claimed as branding-isolated', () => {
-  const a = loadBranding();
-  const b = loadBranding();
-  assert.deepEqual(a, b, 'the current public branding contract is shared by the environment');
-  assert.equal(a.schemaVersion, 'opscore.branding.v1');
+test('team 3 proves the client obtains branding from its authenticated tenant profile, not public health', () => {
+  const client = fs.readFileSync(path.join(backendRoot, 'web', 'branding.js'), 'utf8');
+  assert.match(client, /fetch\\('\/api\/v1\/me'/);
+  assert.doesNotMatch(client, /fetch\\('\/api\/health'/);
 });
 
 test('team 3 preserves per-customer mobile origin validation and invite roundtrip', () => {
