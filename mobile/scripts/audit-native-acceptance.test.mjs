@@ -39,7 +39,9 @@ test('the mobile source tree passes every static native acceptance check', () =>
     assert.ok(element.accessibleName);
     assert.notEqual(element.accessibleNameSource, 'missing');
     assert.notEqual(element.sourceHeightStatus, 'MISSING_STYLE');
-    assert.notEqual(element.sourceWidthStatus, 'WIDTH_NOT_STATICALLY_DECLARED');
+    assert.equal(element.sourceWidthStatus, 'PASS_SOURCE_DECLARATION');
+    assert.equal(element.sourceHeightStatus, 'PASS_SOURCE_DECLARATION');
+    assert.equal(element.sourceGeometryStatus, 'MINIMUM_DECLARED_ON_BOTH_AXES');
     assert.equal(element.renderedMeasurementStatus, 'DEVICE_REQUIRED');
   }
 });
@@ -82,7 +84,7 @@ test('a missing static width declaration fails A11Y-03', () => {
   try {
     const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
     const source = fs.readFileSync(target, 'utf8');
-    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48,', 'viewAllButton:{minHeight:48,');
+    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48,justifyContent:\'center\',alignItems:\'center\',paddingHorizontal:8}', 'viewAllButton:{minHeight:48,justifyContent:\'center\',alignItems:\'center\'}');
     assert.notEqual(tampered, source);
     fs.writeFileSync(target, tampered);
     const report = runAudit(copy);
@@ -94,13 +96,24 @@ test('a missing static width declaration fails A11Y-03', () => {
   }
 });
 
-test('padding-only width is recorded as a lower bound and never as a measured minimum width', () => {
-  const report = runAudit(root);
-  const row = report.interactiveElements.find(element => element.declaredWidthBasis === 'paddingHorizontal');
-  assert.ok(row);
-  assert.equal(row.declaredMinimumWidth, null);
-  assert.equal(row.sourceWidthStatus, 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED');
-  assert.equal(row.renderedMeasurementStatus, 'DEVICE_REQUIRED');
+test('padding-only width is insufficient and fails A11Y-03', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48,', 'viewAllButton:{minHeight:48,');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const row = report.interactiveElements.find(element => element.styleReference === 'S.viewAllButton');
+    assert.ok(row);
+    assert.equal(row.declaredMinimumWidth, null);
+    assert.equal(row.sourceWidthStatus, 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED');
+    assert.equal(report.checks.find(check => check.id === 'A11Y-03').status, 'FAIL');
+    assert.equal(row.renderedMeasurementStatus, 'DEVICE_REQUIRED');
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
 });
 
 test('device, signing, store, rendered touch-target and measured-performance acceptance is never reported as PASS', () => {
