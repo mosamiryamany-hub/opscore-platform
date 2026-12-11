@@ -1,27 +1,27 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-10 (`items-live-acceptance-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
+> Updated 2026-12-11 (`post-PR-863-main-rebind`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
 **Generated (UTC):** 2026-12-10T21:56:48Z
-**Main pointer (PR #854 base after PR #853):** d6c2272537d0090469f99d60e3c4f2f8e308eba4
-**Current-main pointer at PR #854 base after PR #853:** d6c2272537d0090469f99d60e3c4f2f8e308eba4
+**Main pointer after PR #854 merge:** cb8af8171b657b9a37c90aa7dcab7909c5855626
+**Current-main pointer:** cb8af8171b657b9a37c90aa7dcab7909c5855626
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** ledger pointer is the exact main baseline `d6c2272537d0090469f99d60e3c4f2f8e308eba4` at PR #854 creation, after PR #853 merged. The pointer update itself changes no item statuses or evidence rows. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`), with successful PR-head reruns in OpsCore CI `48654101306` and Vercel acceptance `48654101397`. PRs #845, #848 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 104 CLOSED, 7 PARTIAL, 62 OPEN and 69 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`.
+> **Baseline semantics:** ledger pointer is the exact main baseline `d6c2272537d0090469f99d60e3c4f2f8e308eba4` at PR #854 creation, after PR #853 merged. PR #854 reconciled items 36, 37, 39, 43 and 46 to CLOSED using successful isolated PostgreSQL 18/PostGIS CI evidence (run 48661103095, job 149561936652). This is repository/CI evidence only, not production or buyer acceptance. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`), with successful PR-head reruns in OpsCore CI `48654101306` and Vercel acceptance `48654101397`. PRs #845, #848 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 104 CLOSED, 7 PARTIAL, 62 OPEN and 69 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`. Remaining OPEN items: 62; BLOCKED items: 69. PR #854 records CI-only PostgreSQL 18/PostGIS evidence for items 36, 37, 39, 43 and 46; this does not establish production or buyer acceptance.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 99 |
+| CLOSED | 104 |
 | PARTIAL | 7 |
-| OPEN | 64 |
-| BLOCKED | 72 |
+| OPEN | 62 |
+| BLOCKED | 69 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 99/242
+**Closure progress (CLOSED only):** 104/242
 
 ## Section summary
 
