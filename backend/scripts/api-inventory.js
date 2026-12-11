@@ -8,6 +8,10 @@ const EXACT = /if\s*\(\s*req\.method\s*===\s*'(GET|POST|PUT|PATCH|DELETE)'\s*&&\
 const MATCH = /const\s+(\w+)\s*=\s*url\.pathname\.match\(\/\^(.+?)\$\/\);/;
 const METHOD = /req\.method\s*===\s*'(GET|POST|PUT|PATCH|DELETE)'/g;
 const SCOPE = /requireScope\s*\(\s*c\s*,\s*'(admin|write|read)'\s*\)/g;
+// assertAdmin() is the session-role guard used by admin graders that do not sit
+// behind requireScope(c, ...); recording it as admin scope keeps the inventory
+// from reporting a mutating route as unscoped.
+const ADMIN_GUARD = /assertAdmin\s*\(/;
 const routes = [];
 function classifyAuth(route) {
   if (route === '/api/health' || route === '/api/openapi.json' ||
@@ -40,7 +44,7 @@ for (let i=0;i<lines.length;i++) {
   if (exact) {
     const method=exact[1], route=exact[2], block=blockFrom(i,12);
     const scopes=[...block.matchAll(SCOPE)].map(x=>x[1]);
-    routes.push({method,route,auth:classifyAuth(route),scope:scopes[0]||null,sourceLine:i+1});
+    routes.push({method,route,auth:classifyAuth(route),scope:scopes[0]||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1});
     continue;
   }
   const match=line.match(MATCH);
@@ -49,7 +53,7 @@ for (let i=0;i<lines.length;i++) {
   const methods=[...block.matchAll(METHOD)].map(x=>x[1]);
   const scopes=[...block.matchAll(SCOPE)].map(x=>x[1]);
   for (const method of [...new Set(methods)]) {
-    routes.push({method,route:normalizeRegex(match[2]),auth:classifyAuth(normalizeRegex(match[2])),scope:scopes[0]||null,sourceLine:i+1,patternVariable:match[1]});
+    routes.push({method,route:normalizeRegex(match[2]),auth:classifyAuth(normalizeRegex(match[2])),scope:scopes[0]||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1,patternVariable:match[1]});
   }
 }
 const seen=new Set();

@@ -1379,6 +1379,13 @@ function sendFile(res, file, download) {
   if (path.basename(file) === 'dispatcher-map.html') {
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob: https://unpkg.com;";
   }
+  // Item 196/197 (team 4): documents served by the app itself carry an explicit
+  // COEP. `credentialless` keeps the cross-origin map tiles on the dispatcher map
+  // loading while still isolating the document from credentialed subresources.
+  // The Vercel edge headers for the static frontend are a deployment-config
+  // change owned by team 2 (docs/closure/team-1/TEAM2_CHANGE_REQUESTS_2026-12-11.md).
+  headers['cross-origin-embedder-policy'] = 'credentialless';
+  headers['cross-origin-resource-policy'] = 'same-origin';
   if (config.nodeEnv === 'production')
     headers['strict-transport-security'] = 'max-age=31536000; includeSubDomains';
   if (download)

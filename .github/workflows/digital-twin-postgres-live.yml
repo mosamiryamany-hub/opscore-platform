@@ -281,13 +281,30 @@ jobs:
           set -euo pipefail
           # Use the disposable database owner for isolated fixture DDL.
           export OPSC_T1_PG_URL="${OPSC_PG_ACCEPTANCE_CLEANUP_URL:?OPSC_T1_PG_URL_REQUIRED}"
+          export OPSC_T1_EVIDENCE_PATH="${RUNNER_TEMP}/team1-item41-query-plans.json"
+          # Collect the catalogue evidence first: the report is the artefact that
+          # carries any finding, and it must exist even when a gate below fails.
+          node scripts/team1-db-contract-evidence.js --out "${RUNNER_TEMP}/team1-db-contract-report.json"
           node --test \
             test/team1_item14_pool_poison_realpg.test.js \
             test/team1_item15_crash_mid_bind_realpg.test.js \
             test/team1_item26_public_execute_catalog_realpg.test.js \
             test/team1_item29_hmac_key_lifecycle_realpg.test.js \
             test/team1_item40_fk_integrity_realpg.test.js \
+            test/team1_item40_tenant_key_contract_realpg.test.js \
+            test/team1_item41_query_plan_realpg.test.js \
             test/team1_item42_ownership_contract_realpg.test.js
+
+      - name: Team-1 database contract evidence (items 40, 41)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: team1-db-contract-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/team1-db-contract-report.json
+            ${{ runner.temp }}/team1-item41-query-plans.json
+          retention-days: 30
+          if-no-files-found: warn
 
       - name: Validate exact disposable PostgreSQL 18 signed-tenant 67-route evidence
         env:
