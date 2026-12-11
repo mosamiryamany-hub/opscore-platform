@@ -7,11 +7,11 @@
   "source": {
     "requiredBaselineCommit": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
     "mainAtInitialInspection": "19e9ab2d131c39651042c51d98c54e97bdf1f851",
-    "mainAtFinalSync": "2581a7155270057d109922e8c66d330612d61255",
-    "currentMainRelationship": "the required baseline was integrated with later main changes from Teams 3 and 2; no files owned by either team were edited",
-    "mergeCommitContainingFinalMain": "19ce0ae017b79303d62a68f0a785039a05b49d8f",
-    "verifiedSourceCommit": "19ce0ae017b79303d62a68f0a785039a05b49d8f",
-    "testedSourceTree": "exact PR source commit 19ce0ae017b79303d62a68f0a785039a05b49d8f; required checks and GitHub verify completed successfully",
+    "mainAtFinalSync": "cb8af8171b657b9a37c90aa7dcab7909c5855626",
+    "currentMainRelationship": "the required baseline was integrated with later main changes from Teams 3, 2, and 1; no files owned by those teams were edited",
+    "mergeCommitContainingFinalMain": "9ce976571a360c77fb24a0e97f7dec731e1e4879",
+    "verifiedSourceCommit": "9ce976571a360c77fb24a0e97f7dec731e1e4879",
+    "testedSourceTree": "exact PR source commit 9ce976571a360c77fb24a0e97f7dec731e1e4879; required checks and GitHub verify completed successfully",
     "postVerificationChanges": "subsequent branch update only refreshes Team 4 verification report and manifest; no product source, workflow, lockfile, or SBOM changes",
     "taskBranch": "team-4/release-legal-verification-closure",
     "targetBranch": "main"
@@ -72,16 +72,16 @@
       "report": "backend/docs/verification/RELEASE_TEST_RUN_RESULT.json",
       "reportSha256": "6f5e44de89be9e648da20205628dda8ec1f300bef85728343a0a3714b2c0821f",
       "finalPrCi": {
-        "head": "19ce0ae017b79303d62a68f0a785039a05b49d8f",
-        "workflowRun": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48740167658",
-        "files": 284,
-        "passedFiles": 284,
+        "head": "9ce976571a360c77fb24a0e97f7dec731e1e4879",
+        "workflowRun": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48742601416",
+        "files": 290,
+        "passedFiles": 290,
         "failedFiles": 0,
-        "tests": 1537,
-        "passed": 1519,
+        "tests": 1545,
+        "passed": 1521,
         "failed": 0,
-        "skipped": 18,
-        "skippedFiles": 14,
+        "skipped": 24,
+        "skippedFiles": 20,
         "status": "PASS_WITH_SKIPS"
       }
     },
@@ -137,7 +137,7 @@
   },
   "limitations": [
     "This manifest binds package inputs and local/CI verification evidence to the exact verified PR head. It is not an archive manifest and does not establish Commit-to-Build-to-Artifact-to-Deploy.",
-    "The backend full runner reports 20 environment-gated skips; see the verification report for their files and constraints.",
+    "The local backend runner reports 20 environment-gated skips; final PR-head CI reports 24 skips across 20 files, including live-database-gated Team 1 tests. See the verification report for names and constraints.",
     "The manifest is not legal clearance and establishes neither third-party rights nor a first-party licence grant.",
     "Final release artifact manifest, signature, provenance, and deployment identity still require an explicitly authorized exact-candidate release workflow after outstanding security and legal gates are resolved; PR validation is not production release evidence."
   ]
