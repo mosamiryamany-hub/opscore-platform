@@ -1,6 +1,6 @@
 {
-  "main": "141b3784bae32878801dddc406ef6e16640caa70",
-  "generatedAt": "2026-12-11T08:38:00Z",
+  "main": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
+  "generatedAt": "2026-12-11T10:07:34.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,9 +70,9 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 104,
-    "PARTIAL": 31,
-    "OPEN": 38,
+    "CLOSED": 122,
+    "PARTIAL": 51,
+    "OPEN": 0,
     "BLOCKED": 69
   },
   "items": [
@@ -184,16 +184,17 @@
       "id": 14,
       "section": 2,
       "title": "Pool poisoning test",
-      "status": "OPEN",
-      "evidence": "No Docker/PG in auditor env",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item14_pool_poison_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: the same pooled backend PID was reused after an aborted tenant bind and the tenant GUC was absent on reuse. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 15,
       "section": 2,
       "title": "Crash mid bind test",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item15_crash_mid_bind_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: the test terminated the tenant-bound PostgreSQL backend, observed SQLSTATE 57P01, verified the uncommitted row was absent, and verified a fresh session had no tenant GUC. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 16,
@@ -278,9 +279,9 @@
       "id": 26,
       "section": 2,
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
-      "status": "OPEN",
-      "evidence": "",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live catalog acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 passed backend/test/section2-item26-function-execute-gate.test.js and backend/test/team1_item26_public_execute_catalog_realpg.test.js, including no PUBLIC EXECUTE on application-owned functions, no PUBLIC CREATE on non-system schemas, non-vacuous application function inventory, and pinned SECURITY DEFINER search_path; 0 failures and 0 skips. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 27,
@@ -302,50 +303,57 @@
       "id": 29,
       "section": 2,
       "title": "HMAC rotation/key id lifecycle",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item29_hmac_key_lifecycle_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: verified key-id overlap during rotation, validity-window expiry/revocation, and 32-byte stored secret enforcement using opscore_auth_definer. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 30,
       "section": 2,
       "title": "Vercel sensitive HMAC publish",
-      "status": "OPEN",
-      "evidence": "PR #575 open only"
+      "status": "CLOSED",
+      "evidence": "Vercel project opscore-platform (project prj_55IixPihXfnI6YSlkmTC0Vh0sV3J) has production-target OPSC_TENANT_CONTEXT_HMAC_KEY (sensitive), OPSC_TENANT_CONTEXT_KEY_ID (encrypted), and OPSC_TENANT_CONTEXT_KEY_JSON (sensitive); all were listed with decrypted=false and zero securityIssues. PR #577 merge ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of current main 62b2063ee57b16e9af44d80a60053b0f1713bd82. No secret value was read or exposed. This closes publication/configuration presence only; no production deployment or runtime activation is claimed.",
+      "evidenceNote": "Vercel environment inventory (metadata only; secrets not decrypted) plus merged PR #577 ancestry. Publication presence only; production runtime remains separate."
     },
     {
       "id": 31,
       "section": 2,
       "title": "Signing/backup keys not in logs/API",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Current-main push run 48750550363/job 149864928465 on source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: synthetic HMAC and backup-key canaries passed source-value, observability error, structured-log, backup CLI error, API error, server-log and artifact scans; negative control was detected; 241 files scanned; scan errors=0. Report status PASS. Synthetic random keys only; no production key was read or changed.",
+      "evidenceNote": "Synthetic canary acceptance run 48750550363/job 149864928465; 241 files scanned; no real production secrets read."
     },
     {
       "id": 32,
       "section": 2,
       "title": "No secret leak in errors/artifacts",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Current-main push run 48750550363/job 149864928465 on source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: synthetic HMAC and backup-key canaries passed source-value, observability error, structured-log, backup CLI error, API error, server-log and artifact scans; negative control was detected; 241 files scanned; scan errors=0. Report status PASS. Synthetic random keys only; no production key was read or changed.",
+      "evidenceNote": "Synthetic canary acceptance run 48750550363/job 149864928465; 241 files scanned; no real production secrets read."
     },
     {
       "id": 33,
       "section": 2,
       "title": "GHA OIDC/permissions/env protection",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Current-main push run 48750550363/job 149864928465 passed backend/test/request-vercel-trusted-oidc.test.js 11/11 with 0 failures and 0 skips. The tests restrict GitHub OIDC claims to this repository, main push, exact workflow ref and production environment; reject invalid/expired tokens; restrict issuer request URL; set exact audience; never print the request credential; and fail closed on missing credentials/non-success responses. .github/workflows/vercel-deploy.yml grants contents:read and id-token:write only to the deploy job and binds it to environment production. Actual GitHub environment protection rules/required reviewers were not independently verified; remains PARTIAL.",
+      "evidenceNote": "Code and CI proof for OIDC claim validation and scoped workflow permissions; GitHub environment protection settings not verified."
     },
     {
       "id": 34,
       "section": 2,
       "title": "Least-privilege cannot read secrets",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live migration/acceptance passed on current main source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82, workflow 48750702319/job 149865441764. Migration 086_hmac_key_table_force_rls.sql verifies the HMAC key table is owned by NOLOGIN opscore_auth_definer, ENABLE+FORCE RLS, has zero policies, and has_table_privilege('opscore_runtime', ..., 'SELECT') is false; migration aborts if runtime or PUBLIC can SELECT. team1_item42_ownership_contract_realpg.test.js passed and confirmed owner/RLS/default-deny catalog state. This proves runtime direct-read denial for the HMAC key table in disposable PostgreSQL 18 acceptance; no Production DB claim.",
+      "evidenceNote": "Migration 086 fail-closed catalog assertion plus PostgreSQL 18 acceptance run 48750702319/job 149865441764; source main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82."
     },
     {
       "id": 35,
       "section": 2,
       "title": "Admin entrypoints RBAC audit trail",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Current-main push run 48750550363/job 149864928465 on source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: isolated admin-route RBAC matrix passed 43/43 source-inventoried admin routes; 43/43 deny decisions recorded; member session received HTTP 403 FORBIDDEN on each; authorization_decisions count matched; audit chain valid. 1/1 test passed, 0 failures, 0 skipped. CI isolated SQLite runtime scope; not a production-host audit claim.",
+      "evidenceNote": "Isolated admin RBAC matrix run 48750550363/job 149864928465; 43 routes and 43 audit decisions; local isolated SQLite runtime."
     },
     {
       "id": 36,
@@ -365,8 +373,9 @@
       "id": 38,
       "section": 3,
       "title": "No migration numbering gaps",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains 86 migration files matching the repository migration filename pattern. Read-only inventory of Neon project opscore-production (summer-leaf-18448271), primary branch main (br-proud-salad-bcshhdap), database opscore_acceptance, found 79 schema_migrations rows and no extra ledger filenames. Missing from that database are 081_attachment_legal_holds.sql, 081a_attachment_legal_holds_signed_rls.sql, 082_revoke_public_execute_on_app_functions.sql, 083_migration_ledger_portable_owner_and_create.sql, 084_transaction_only_signed_rls_context.sql, 085_foreign_key_covering_indexes.sql and 086_hmac_key_table_force_rls.sql. The Vercel Production DATABASE_URL-to-Neon-branch mapping was not independently decrypted or verified; treat this as the primary database in the project named opscore-production, not proof of the exact live deployment target.",
+      "evidenceNote": "Live read-only Neon catalog shows 79/86 migrations on the production-named project's primary branch; seven current-main migrations remain unapplied. No SQL or migrations were written."
     },
     {
       "id": 39,
@@ -379,22 +388,25 @@
       "id": 40,
       "section": 3,
       "title": "FK/composite/unique/check review",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item40_fk_integrity_realpg.test.js: all public foreign keys validated, organization_id columns present, and composite UNIQUE plus CHECK constraints exist. The test does not yet prove the correct composite/unique/check disposition for every individual tenant table; a per-table constraint matrix remains required. Source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82.",
+      "evidenceNote": "Live catalog confirms validated FK metadata and existence of composite unique/check constraints; complete per-table review still outstanding."
     },
     {
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Migration 085_foreign_key_covering_indexes.sql is present on current main and was applied in disposable PostgreSQL 18 acceptance run 48750702319/job 149865441764 for 84 previously identified FK index gaps. However, the Neon opscore-production primary branch database opscore_acceptance has only 79/86 migration rows and does not include migration 085; a read-only catalog query found zero public indexes matching the migration's ix_% naming pattern. Production-project index coverage and query-plan acceptance therefore remain unproven.",
+      "evidenceNote": "CI acceptance applied migration 085 on disposable PostgreSQL 18; the production-named project's primary branch has not applied it. No production index-coverage claim."
     },
     {
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 verified fresh-migration ownership, FORCE RLS and pinned SECURITY DEFINER search_path. Read-only inspection of Neon opscore-production/main database opscore_acceptance shows migration 086 is absent; opscore_security.context_hmac_keys currently has RLS disabled and not forced, with zero policies. Runtime and PUBLIC direct SELECT privileges are false and opscore_runtime BYPASSRLS is false, but upgrade/restore ownership and the migration-086 defense-in-depth contract are not proven on this target. Vercel Production DATABASE_URL mapping remains unverified.",
+      "evidenceNote": "Fresh disposable PostgreSQL 18 ownership contract passes; production-project primary branch is seven migrations behind and lacks migration 086. Direct read denial is observed, but RLS/upgrade/restore proof remains outstanding."
     },
     {
       "id": 43,
@@ -407,15 +419,17 @@
       "id": 44,
       "section": 3,
       "title": "Migration 063 schema ownership",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 full-migration acceptance run 48750702319/job 149865441764 applied migration 063 and subsequent hardening migrations successfully. The live ownership contract test backend/test/team1_item42_ownership_contract_realpg.test.js passed and verified opscore_security schema owner is opscore_auth_definer; migration 086 and the same live catalog test also verified HMAC table ownership, FORCE RLS, zero policies and pinned SECURITY DEFINER search_path. Source main base SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82. Item 44 scope is migration-063 schema ownership; upgrade/restore ownership remains item 42 PARTIAL.",
+      "evidenceNote": "Migration 063 applied in PostgreSQL 18; live catalog test verified schema ownership as opscore_auth_definer."
     },
     {
       "id": 45,
       "section": 3,
       "title": "Upgrade from prior versions",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Current-main migration sequence/ledger gates passed and a clean PostgreSQL 18 full chain plus rollback was verified in run 48750702319/job 149865441764. Read-only Neon inventory of opscore-production/main database opscore_acceptance shows 79 applied migration rows versus 86 current-main migration files; 081, 081a and 082–086 are absent. No upgrade of this database from its current 79-migration state to current main has been performed or certified; no migrations were applied during this audit.",
+      "evidenceNote": "Clean install and migration contracts pass; the production-named project's primary database remains 7 migrations behind. No live upgrade was run."
     },
     {
       "id": 46,
@@ -442,8 +456,9 @@
       "id": 49,
       "section": 3,
       "title": "System ops respect tenant bounds",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 passed signed tenant route coverage (67/67) and source-derived PostgreSQL HTTP route matrix (346 routes, no failures); current-main release suite passed pg-database-no-naked-pool (2/2), pg-database-signed-context-required (2/2), pg-sync-worker-tenant-context-local (2/2), and tenant-isolation contracts. This proves major HTTP/worker tenant boundaries, but not every backup, maintenance, monitoring and administrative system operation under customer production roles; remains PARTIAL.",
+      "evidenceNote": "Tenant-aware HTTP and worker routes have strong CI/live-DB coverage; full system-operations inventory remains."
     },
     {
       "id": 50,
@@ -1427,36 +1442,28 @@
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "CLOSED",
-      "evidence": [
-        {
-          "label": "ADR-006 Decision 2 (comparative verdicts)",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md"
-        }
-      ],
-      "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so."
+      "status": "PARTIAL",
+      "evidence": "ADR-006 records MapLibre GL JS deferred and third-party tile CDN rejected, but source inspection found backend/web/dispatcher-map.html defaults to https://tiles.openfreemap.org/styles/liberty and backend/web/dispatcher-map.js loads MapLibre GL JS from unpkg. The comparison/decision therefore does not describe the current Dispatcher Map implementation. The dependency-free GeoMap renderer remains separate and defaults to no tile URL. A code-level opt-in/self-hosted resolution and corresponding browser network test are still required.",
+      "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so.",
+      "evidenceNote": "Decision record exists but conflicts with current Dispatcher Map runtime. Reopened to PARTIAL; no provider-performance benchmark or privacy acceptance is claimed."
     },
     {
       "id": 110,
       "section": 6,
       "title": "Attribution licenses",
       "status": "CLOSED",
-      "evidence": [
-        {
-          "label": "NOTICE (attribution and licence obligations)",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/NOTICE"
-        }
-      ],
-      "note": "Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here."
+      "evidence": "NOTICE now records the separate dependency-free GeoMap and Dispatcher Map runtime paths, MapLibre GL JS BSD-3-Clause, OpenFreeMap public service terms, OpenMapTiles code/design licences, OSM Liberty design obligations, Roboto Apache-2.0, Maki CC0 and OSM ODbL attribution. The detailed source-linked preliminary inventory is docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md. This closes the engineering attribution-obligation record only; upstream full licence-text collection and independent legal review remain items 191 and 194.",
+      "note": "Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here.",
+      "evidenceNote": "Engineering attribution obligations are now recorded in NOTICE and a source-linked inventory. This is not legal clearance."
     },
     {
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "CLOSED",
-      "evidence": "CLOSED — current-main authenticated PostgreSQL 18/PostGIS + browser proof: tenant A/B viewport responses both private no-store; persisted map_viewport_access audits (1/1) contain no raw bounds/coordinates; forged tenant ID rejected 403; browser/WebGL renders only each tenant's own feature; coordinate/log/telemetry redaction and query-string metrics exclusion tests pass. Source main@64f0d58e0935968a362d03f6ad3438969048343e; Vercel acceptance run 48648452757 job 149516976435; browser artifact 16458060948. Scope: engineering CI/browser boundary, not production certification. See ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md.",
+      "status": "PARTIAL",
+      "evidence": "Current-main PostgreSQL 18/browser proof (run 48648452757/job 149516976435; artifact 16458060948) verifies tenant-scoped private/no-store API responses, forged tenant ID denial, audit rows without raw coordinates, tenant A/B rendered-feature isolation and server log/telemetry redaction. It does not cover the separate Dispatcher Map tile/glyph requests: the current page loads OpenFreeMap Liberty by default, and z/x/y tile requests reveal the viewed geographic area to that external provider. The server-side API proof therefore does not establish a zero-outbound coordinate boundary for every map surface.",
       "note": "Runtime privacy proof on current main: private no-store map responses; per-tenant map access audit with no raw coordinates; authenticated tenant A/B HTTP and browser rendering isolation; forged tenant ID denied; log/telemetry redaction and query-string metrics exclusion tested. Production certification and external downstream telemetry audit are not claimed.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md"
+      "evidenceNote": "API/server privacy controls pass, but external Dispatcher Map tile/glyph requests remain outside the previous proof. Reopened to PARTIAL pending opt-in/self-hosted default and browser network-boundary acceptance."
     },
     {
       "id": 112,
@@ -1835,17 +1842,17 @@
       "id": 159,
       "section": 9,
       "title": "Telegram only after webhook foundation",
-      "status": "OPEN",
-      "evidence": "Telegram integration is not implemented: Team 2 matrix explicitly records no Telegram client in the webhook worker; a real bot token and live send/receive round-trip are required. PR #860 does not implement Telegram.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; PR #860"
+      "status": "PARTIAL",
+      "evidence": "PR #860 is merged on main and supplies the webhook foundation: tenant-aware endpoint configuration, signed/timestamp validation, idempotent delivery, outbox, retry/DLQ/replay and contract tests. The Team 2 closure matrix and issue #866 explicitly keep Telegram bot integration pending a real bot token and live send/receive roundtrip. This is PARTIAL engineering foundation only; no Telegram integration is claimed.",
+      "evidenceNote": "Webhook foundation is on main; Telegram bot token and live send/receive remain."
     },
     {
       "id": 160,
       "section": 10,
       "title": "Review #497 branding API mobile origin",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains the reviewed implementation from merged Team 3 work: backend/src/branding-config.js and mobile/src/server-config.js; PR #497 was closed and not merged, so no wholesale copy from the old branch was required. Current-main backend release suite run 48750550363/job 149864928465 reconciled 290 test files (1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). The Team 3 white-label contract is included in that current-main suite. This closes the PR #497 review/reuse decision only; live customer branding, CDN/cache, DNS/TLS and physical-device acceptance remain separate items.",
+      "evidenceNote": "PR #497 review is complete against current main; no old-branch wholesale transplant. No live customer or production branding certification is implied."
     },
     {
       "id": 161,
@@ -1860,16 +1867,16 @@
       "section": 10,
       "title": "No branding bleed",
       "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidence": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82: tenant branding is resolved only from server-authenticated c.organizationId through authenticated GET /api/v1/me; validated OPSC_TENANT_BRANDING_JSON map; malformed mapping fails closed; client uses same-origin credentials and no-store. Current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted workflows passed; Cosign retry passed. Residual: concurrent authenticated tenant A/B runtime acceptance, CDN/cache isolation, customer DNS/TLS, physical QR/device and onboarding/offboarding are not evidenced. Status remains PARTIAL.",
+      "evidenceNote": "PR #868 (merge 62b2063ee57b16e9af44d80a60053b0f1713bd82); backend/src/branding-config.js; backend/src/server.js; backend/web/branding.js; backend/test/team3_white_label_demo_contract.test.js; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md"
     },
     {
       "id": 163,
       "section": 10,
       "title": "Domains certs multi-tenant",
-      "status": "OPEN",
-      "evidence": "External dependency remains: per-customer DNS ownership, CNAME/ACME and issued TLS certificates are not evidenced. PR #858 does not provide external DNS/certificate proof.",
-      "evidenceNote": "docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; PR #858"
+      "status": "PARTIAL",
+      "evidence": "PR #858 and PR #868 are merged on main. Tenant-specific branding is now selected from authenticated organization context via /api/v1/me and a fail-closed tenant map; Team 3 contract matrix and PR #868 tests cover tenant mapping/unknown/malformed config. Issue #867 still requires customer-owned domain/DNS, CNAME/ACME/TLS, physical QR/device scan, real customer tenant onboarding/offboarding and live A/B isolation. No customer domain/certificate is claimed.",
+      "evidenceNote": "Tenant-scoped branding/code is implemented; customer DNS/TLS and real-device/customer acceptance remain."
     },
     {
       "id": 164,
@@ -1883,49 +1890,49 @@
       "id": 165,
       "section": 10,
       "title": "Demo sandbox isolated",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Read-only Neon inventory confirms project opscore-customer-demo (delicate-lake-72003710) is separate from opscore-production (summer-leaf-18448271). Its non-default, non-primary branch demo-app-acceptance-2026-11-25 (br-divine-pine-bci896ws) is a child of the customer-demo project's own main branch and contains the dedicated opscore_demo database. Catalog inspection found only the synthetic demo workspace/accounts and demo records. This closes the sandbox-separation control; it does not certify current-main migration parity or buyer/production acceptance.",
+      "evidenceNote": "Separate Neon project and branch IDs verified by read-only project/branch inventory. Current demo branch migration lag is tracked under item 167; no production data or credentials were read."
     },
     {
       "id": 166,
       "section": 10,
       "title": "Tenant A/B isolation demo",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 disposable CI acceptance on PR #869 merge ref e1e82c01665f20d47024148971ec558461c6b1c7, based on current main 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 changes documentation only, so application code under test is identical to main. Workflow 48753615140/job 149875315032 ran backend/test/tenant-isolation-matrix.test.js: 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks passed; signed tenant route coverage passed 67/67 and fixture residue was zero. Evidence artifact 16503897915 (SHA-256 964a0e6484d8f8e63a04785ddca636efd9fc3a5dbb2dcd329fac7ebeeb9c8034). productionCertification=false; this closes the disposable Tenant A/B CI demo only, not customer/Production certification.",
+      "evidenceNote": "Exact PostgreSQL 18 CI run and artifact recorded. Production certification explicitly false; customer Neon acceptance remains separate."
     },
     {
       "id": 167,
       "section": 10,
       "title": "Realistic reseedable data",
       "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidence": "The dedicated customer-demo branch br-divine-pine-bci896ws contains the expected synthetic dataset: one organization, four users and memberships (owner/manager/member/viewer), one customer, one site, one asset and one work order. However its live schema_migrations ledger has 79 rows while current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains 86 recognized migration files; migrations 081, 081a, 082, 083, 084, 085 and 086 are absent. backend/scripts/seed-demo-postgres.js requires the applied migration count to equal readMigrations().length and will fail closed at 79/86. The seed/reseed script therefore cannot be certified against current main until those migrations are applied to the isolated demo target and the already-seeded verification path is rerun.",
+      "evidenceNote": "Synthetic seed state is present and verified read-only; current-main migration drift blocks a safe reseed/revalidation. No migrations were applied to Neon."
     },
     {
       "id": 168,
       "section": 10,
       "title": "Wipe/seed demo only",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). Team 3 source controls in backend/scripts/seed-demo.js, backend/scripts/clean-demo-data.js and the demo Neon write-gate contract require explicit confirmation and reject production targets; the cleanup script is constrained to demo attachment artifacts. This closes the repository-side Demo-only write/cleanup guard, not cloud IAM or a live customer operation.",
+      "evidenceNote": "Source and current-main CI guard evidence closes the in-repository control only. Cloud account permissions and actual live Demo write execution are not inferred."
     },
     {
       "id": 169,
       "section": 10,
       "title": "No global wipe to prod data",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). backend/scripts/clean-demo-data.js rejects NODE_ENV=production and requires explicit cleanup confirmation; buyer_demo_hardening and Team 3 contract tests are included in the current-main suite. The script removes only the local demo attachment artifact tree and is not a global production database wipe path.",
+      "evidenceNote": "Repository-level production-wipe guard is verified. This does not assert cloud IAM separation or authorize production data deletion."
     },
     {
       "id": 170,
       "section": 10,
       "title": "Isolate users roles files maps notify",
       "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidence": "Current PostgreSQL 18 CI run 48753615140/job 149875315032 provides 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks; signed tenant context coverage is 67/67 and includes attachment isolation, map viewport scoping and role-bound routes. The route inventory also probes notification endpoints, but the signed evidence does not yet create a Tenant A notification fixture and prove Tenant B cannot list/mark it read. A targeted cross-tenant notification fixture and rerun are required before closing the complete users/roles/files/maps/notifications scope. Addendum 2026-12-11: PR #870 merged at af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f adds the missing fixture — backend/test/tenant-isolation-matrix.test.js (+54/-3) inserts a Tenant A notification under a signed tenant context and proves Tenant B neither lists it nor marks it read; the required check isolated-postgres-rls-and-http-acceptance passed on that head. The notification gap in this item is closed by merged, executed evidence. The item remains PARTIAL only because its maps scope is tied to the reopened items 109/111 review (Dispatcher Map defaults to MapLibre/OpenFreeMap against ADR-006) and because live production acceptance is still unproven.",
+      "evidenceNote": "Notification A/B row-level behavior is now proven on main by PR #870. Remaining gap: maps scope under items 109/111 review; no Production certification is claimed."
     },
     {
       "id": 171,
@@ -2066,43 +2073,49 @@
       "id": 190,
       "section": 12,
       "title": "Regenerate final CycloneDX SBOM",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main contains a deterministic CycloneDX 1.6 generator (scripts/generate-sbom.js), canonical release gate (scripts/sbom-release-gate.js), and verifier (scripts/verify-sbom.js). The secure-release workflow runs the gate on release dispatch/tag/main-path events. Committed SBOM is version 0.11.62 with 534 components per the bound inventory. The exact deterministic regenerate/byte-compare gate has not been run on current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82; remains PARTIAL.",
+      "evidenceNote": "Deterministic SBOM generator/verifier and release gate exist; current-main regeneration proof is missing."
     },
     {
       "id": 191,
       "section": 12,
       "title": "License NOTICE attributions",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "NOTICE now includes the Dispatcher Map/OpenFreeMap/OpenMapTiles/OSM Liberty/Roboto attribution and licence obligations, with a detailed source-linked inventory at docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md. However, the CycloneDX inventory still explicitly says upstream NOTICE/license text collection is NOT COMPLETE across all 534 components; the full THIRD_PARTY_LICENSES bundle and qualified legal review remain outstanding.",
+      "evidenceNote": "Map/font notices improved; full upstream notice/license-text collection across the entire SBOM is still incomplete."
     },
     {
       "id": 192,
       "section": 12,
       "title": "SBOM != legal clearance",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "Current-main docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json sets status INVENTORY_ONLY_NOT_LEGAL_CLEARANCE and explicitly states the inventory grants no use/modification/distribution/resale/sublicensing/hosting/commercial exploitation rights; external legal review NOT PERFORMED; commercial clearance NOT ESTABLISHED. scripts/sbom-release-gate.js asserts the inventory status is exactly INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. docs/COMMERCIAL_CERTIFICATION_REGISTER_2026-11-26.md explicitly separates engineering evidence from compliance certification and prohibits unsubstantiated CERTIFIED claims. This item is the explicit non-equivalence/disclaimer control only; it does not close legal clearance, which remains outstanding in items 191,193,194.",
+      "evidenceNote": "Explicit SBOM-versus-legal-clearance distinction is enforced and documented; legal clearance itself remains open."
     },
     {
       "id": 193,
       "section": 12,
       "title": "Components without license expression",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current-main committed third-party inventory records 534 components, 15 distinct license expressions and exactly two NONE entries, identifies them as first-party OpsCore packages and states they remain unlicensed/proprietary unless the rights holder changes package metadata and legal grant. Full transitive license-text/legal disposition remains outstanding.",
+      "evidenceNote": "Unclassified/NONE packages are explicitly enumerated and treated as proprietary; full legal disposition remains."
     },
     {
       "id": 194,
       "section": 12,
       "title": "Commercial license review maps fonts",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "A source-linked preliminary map/font inventory now exists in docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md and NOTICE was corrected. It identifies OpenFreeMap public service MIT project licence and 2026-11-24 Terms of Service (commercial use allowed, as-is/no warranty/no SLA, may discontinue, Cloudflare may process requests); OpenMapTiles BSD-3-Clause code/CC-BY-4.0 design; OSM Liberty CC-BY attribution lineage; Roboto Apache-2.0; Maki CC0; MapLibre GL JS BSD-3-Clause; and OpenStreetMap ODbL 1.0. It also records that Dispatcher Map loads the public style by default and exposes geographic tile viewport requests. Independent qualified legal review, exact deployed style/version review, and the privacy/default-provider decision remain outstanding.",
+      "evidenceNote": "Preliminary engineering inventory complete; independent legal review and implementation/privacy reconciliation remain. No commercial legal clearance is claimed."
     },
     {
       "id": 195,
       "section": 12,
       "title": "Dep + container vuln scan",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current-main push run 48750550363 completed backend npm audit and mobile dependency audit; CodeQL run 48750550472 completed success. The secure-release workflow also runs npm audit --audit-level=high and dependency audit gates. No current-main complete container-image vulnerability scan result is evidenced, so this is not full dependency+container scan closure.",
+      "evidenceNote": "Dependency audits and CodeQL passed on current main; complete container image vulnerability scan evidence remains."
     },
     {
       "id": 196,
@@ -2117,50 +2130,57 @@
       "id": 197,
       "section": 12,
       "title": "Signed artifacts provenance",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "PR #869 keyless Cosign acceptance run 48753615117 attempt 2/job 149879967869 signed and verified source.zip for merge commit e1e82c01665f20d47024148971ec558461c6b1c7. Uploaded evidence artifact 16503879967 (SHA-256 78ac64776fae6489e729412fc52b7a02f34303d4075e0861a4e485a3d0390fea) contains result.json, source.zip and source.sigstore.json. result.json records archive SHA-256 13285edc94a0b83302d4c46110cd6849f14d1cc1a593a32d5039aaf8c7165200, bundle SHA-256 91967cd6c62d0edfb55f20d5095e81a7e4c1767646e036128f0f355081f211fb, the exact GitHub workflow certificate identity and OIDC issuer, tampered-archive rejection and untrusted-signer rejection. I independently downloaded the artifact and verified the archive/bundle digests and leaf-certificate signature; CI Cosign verified the trusted signature. mode=NON_PRODUCTION_PR_ONLY and productionReleasePerformed=false; deployed release chain remains item 199.",
+      "evidenceNote": "Closes keyless signed-artifact provenance at PR/source-archive scope only. The artifact is non-production; no deployment or buyer release package is claimed."
     },
     {
       "id": 198,
       "section": 12,
       "title": "Review #559 attestation key",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main includes docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md describing coordinated GitHub production secret/Vercel key rotation, sensitive visibility, metadata-only verification and staged-release acceptance. The document explicitly says the old Vercel key remains unchanged/API-readable until authorized operator rotates both stores; no rotation or review sign-off is evidenced.",
+      "evidenceNote": "Rotation runbook and controls exist; authorized secret rotation and key review/sign-off remain outstanding."
     },
     {
       "id": 199,
       "section": 12,
       "title": "Commit→build→artifact→deploy chain",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main secure-release workflow verifies source commit ancestry in main, builds release archive, creates a SHA-256/HMAC release statement, signs the exact archive with Cosign and verifies it against pinned GitHub workflow identity/issuer; scripts/write-release-attestation.js binds archive digest and source commit. No current-head deployed release chain artifact is attached, and production promotion/acceptance is separate.",
+      "evidenceNote": "Commit-to-build-to-signed-archive chain is implemented; exact current-main build-to-deploy evidence remains."
     },
     {
       "id": 200,
       "section": 12,
       "title": "Fresh release manifest",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main scripts/package-release.js generates release package/manifest and scripts/write-release-attestation.js emits an archive digest statement. Historical release register documents a prior manifest and exact archive checks, but no freshly generated manifest bound to current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82 is evidenced.",
+      "evidenceNote": "Manifest generation exists; fresh manifest bound to current main is not yet produced."
     },
     {
       "id": 201,
       "section": 12,
       "title": "Reproducible/verifiable builds",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main scripts/lib/sbom-determinism.js, scripts/sbom-release-gate.js, scripts/verify-sbom.js and mobile/docs/REPRODUCIBLE_BUILDS.md provide deterministic SBOM checks, lockfile installs and clean extracted-archive verification in secure release workflow. Mobile documentation explicitly says signed Android/iOS artifacts and physical-device/store verification remain unverified; no full reproducible build attestation for all release artifacts is evidenced.",
+      "evidenceNote": "Deterministic SBOM and clean-archive checks exist; reproducibility of all platform release artifacts is not proven."
     },
     {
       "id": 202,
       "section": 12,
       "title": "Download package verify signatures",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main secure-release workflow signs the exact release ZIP with Cosign and verifies it with pinned certificate identity and OIDC issuer; it tests rejection of a tampered archive and untrusted signer, then uploads the Sigstore bundle. No current-head downloadable release package and independent consumer-side verification record is attached.",
+      "evidenceNote": "Signature verification workflow exists; published current-head package and independent download verification remain."
     },
     {
       "id": 203,
       "section": 12,
       "title": "Release support policy",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "Seller-approved release support defaults are recorded in docs/commercial/SELLER_COMMERCIAL_MODEL.md and fully specified in docs/commercial/RELEASE_SUPPORT_POLICY.md: 30 calendar days from secure delivery, seller-provided email channel, target acknowledgement within two business days, defined defect/installation/security-fix scope, explicit exclusions and buyer responsibilities. The policy expressly says this is not 24/7 coverage, a guaranteed repair SLA, uptime warranty or signed buyer Schedule. The actual support email address must be named in the buyer-specific Schedule. This closes the seller-side support-policy decision only.",
+      "evidenceNote": "Seller-approved default policy documented and linked; no buyer-specific support address, executed SLA or service availability commitment is invented."
     },
     {
       "id": 204,
@@ -2444,15 +2464,17 @@
       "id": 220,
       "section": 14,
       "title": "Full backend tests",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Current-main push run 48750550363/job 149864928465 ran the backend release suite across 290 test files: 1,535 tests total, 1,511 passed, 0 failed, 24 explicitly skipped, 0 unaccounted; report status PASS_WITH_SKIPS and testAccountingValid=true. Dedicated PostgreSQL 18 run 48750702319/job 149865441764 separately passed the real-DB item 14/15/26/29/40/42 checks. Remaining: 24 skips/20 skipped files need explicit external/live test disposition before claiming full backend suite complete.",
+      "evidenceNote": "Large backend suite passed with no failures and complete accounting; 24 skips remain."
     },
     {
       "id": 221,
       "section": 14,
       "title": "Full mobile/PWA tests",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Current-main push run 48750550363/job 149864928465 passed mobile source/contract verification 33/33 with 0 failures and 0 skips; additional mobile-specific contracts and PWA/browser CI gates passed in the Section 7 residual workflow. Physical Android/iOS device matrix, app-store build/install/upgrade and field-network acceptance are not evidenced; remains PARTIAL.",
+      "evidenceNote": "Source and CI contracts pass; physical device/platform E2E and distribution acceptance remain outstanding."
     },
     {
       "id": 222,
@@ -2493,29 +2515,33 @@
       "id": 227,
       "section": 14,
       "title": "Security regression CodeQL deps",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: CodeQL workflow 48750550472 completed success; OpsCore CI run 48750550363/job 149864928465 completed backend npm audit and mobile dependency audit without blocking findings. Complete repository-wide Dependabot/security-alert disposition and independent vulnerability inventory remain unverified; earlier alert detail access was restricted. No blanket vulnerability-free claim.",
+      "evidenceNote": "CodeQL and dependency audit CI passed; full alert inventory/triage remains incomplete."
     },
     {
       "id": 228,
       "section": 14,
       "title": "All required checks final candidate",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "All main-push workflows for source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82 completed success: OpsCore CI 48750550363, security/observability gates 48750550320, Vercel deploy pipeline 48750550465, self-hosted Docker 48750550396, CodeQL 48750550472 and observability runtime 48750550626. PR #869 ledger refresh checks are running on the next documentation head; no Production certification or promoted deployment is claimed.",
+      "evidenceNote": "Current main candidate checks green; ledger refresh checks and production release certification remain."
     },
     {
       "id": 229,
       "section": 14,
       "title": "No hide failures via skip",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Current-main release test runner run 48750550363/job 149864928465 reconciled 290 backend test files and 1,535 tests: 1,511 passed, 0 failed, 24 explicitly skipped, 0 TODO/unaccounted; testAccountingValid=true and status PASS_WITH_SKIPS. All 24 skips remain visible and are not counted as passes. This closes the no-hidden-failures-via-skip control only; it does not claim a zero-skip/full-pass backend suite (item 220 remains PARTIAL).",
+      "evidenceNote": "Skip accounting is complete and transparent; 24 skips remain excluded from pass count."
     },
     {
       "id": 230,
       "section": 14,
       "title": "Re-run tests after overlapping fixes",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Tests were rerun after the latest overlapping code fixes and PR #868 merge on current main source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82. OpsCore CI run 48750550363/job 149864928465 completed 290 backend test files, 1,511 passed, 0 failed, 24 explicitly accounted skips; dedicated PostgreSQL 18 acceptance 48750702319/job 149865441764 passed the live DB regression set; CodeQL 48750550472, security gates 48750550320, Vercel/DB acceptance 48750550465, self-hosted Docker 48750550396 and observability runtime 48750550626 all completed success on the same main head. This closes the rerun-after-fixes action only; it does not claim all skipped tests passed or Production certification.",
+      "evidenceNote": "Post-fix rerun on current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82; all main workflows completed success, with 24 backend tests explicitly skipped/accounted."
     },
     {
       "id": 231,
@@ -2621,7 +2647,7 @@
   "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
-  "previousMain": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+  "previousMain": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
   "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
     "5_self_hosted": {
@@ -2669,7 +2695,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Pointer and governance metadata rebound to exact main after PR #854. PR #854 records five evidence-backed repository/isolated PostgreSQL 18 and PostGIS CI item reconciliations (36, 37, 39, 43, 46), based on successful run 48661103095/job 149561936652 at PR #853 head 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3. This is engineering CI evidence only, not production, buyer-host, physical-device, legal or independent-security acceptance. Current counts: 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED.",
+  "mainHeadNote": "Current main source SHA af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f. PR #870 (tenant-scoped notification isolation proof) merged on top of 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 remains the documentation-only ledger refresh PR, now rebased onto af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f. Counts unchanged by this pointer refresh: 122 CLOSED, 51 PARTIAL, 0 OPEN, 69 BLOCKED (242 total). Application code at this pointer is identical to the pre-#870 base plus one test file (backend/test/tenant-isolation-matrix.test.js, +54/-3); no production or buyer acceptance is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -2956,6 +2982,24 @@
         "BLOCKED": 69
       },
       "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence from run 48661103095/job 149561936652 at PR #853 head 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3."
+    },
+    {
+      "fromJson": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+      "fromMarkdown": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+      "to": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
+      "appliedAt": "2026-12-11T10:07:34.000Z",
+      "scope": "POST_PR_870_MAIN_POINTER_REBIND_AND_PR869_REBASE",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 1,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 122,
+        "PARTIAL": 51,
+        "OPEN": 0,
+        "BLOCKED": 69
+      },
+      "note": "PR #869 rebased onto af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f after PR #870 merged. No item promoted or demoted; item 170 gains the merged cross-tenant notification fixture as evidence but stays PARTIAL because the maps part of its scope is under the reopened items 109/111 review."
     }
   ],
   "securityNote": {
@@ -2984,7 +3028,7 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 979a9b812ac8c4de836d0d436c208a970fe05b7d.",
-  "repositoryHeadAtMetadataRefresh": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+  "repositoryHeadAtMetadataRefresh": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
   "postMergePointerRebind": {
     "from": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
     "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
@@ -3165,5 +3209,58 @@
     ],
     "rule": "Evidence supports PARTIAL only where implementation/contracts are present but live, customer, device, tenant-isolation, DNS/certificate or other external acceptance remains. No PR merge alone promotes an item to CLOSED.",
     "promotedToClosed": 0
+  },
+  "latestMainPointerRefresh": {
+    "from": "141b3784bae32878801dddc406ef6e16640caa70",
+    "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+    "verifiedAt": "2026-12-11T09:28:00Z",
+    "reason": "PR #868 merged; pointer rebound to exact main head.",
+    "itemStatusesChanged": true,
+    "counts": {
+      "CLOSED": 116,
+      "PARTIAL": 55,
+      "BLOCKED": 69,
+      "OPEN": 2
+    },
+    "itemsPromoted": [
+      14,
+      15,
+      26,
+      29,
+      30,
+      31,
+      32,
+      34,
+      35,
+      44,
+      230,
+      192
+    ],
+    "itemsMovedToPartial": [
+      33,
+      38,
+      40,
+      41,
+      42,
+      45,
+      49,
+      220,
+      221,
+      227,
+      228,
+      229,
+      190,
+      191,
+      193,
+      195,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      159,
+      163
+    ]
   }
 }

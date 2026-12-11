@@ -55,10 +55,27 @@ PostgreSQL — PostgreSQL Licence (BSD-style). PostGIS — GPL-2.0-or-later.
   Both run as separate server processes and are not linked into the OpsCore
   application binary; they are distributed as unmodified upstream packages.
 
-Tile data is not bundled. No third-party tile service is contracted by default
-  (map-config.js ships tileUrl: ''), so no tile provider attribution is owed in
-  the default configuration. A buyer who configures an external provider must
-  supply that provider's attribution string and honour its terms.
+The dependency-free GeoMap renderer (`backend/web/geomap.js`) defaults to
+  no tile URL (`map-config.js` ships `tileUrl: ''`). However, the separate
+  Dispatcher Map page (`backend/web/dispatcher-map.html`) currently defaults
+  to the OpenFreeMap Liberty style and loads MapLibre GL JS from unpkg; opening
+  that page requests external tiles/glyphs. The public OpenFreeMap service is
+  stated to allow commercial use, but is provided as-is without warranty or SLA
+  and may be discontinued. Cloudflare may process requests.
+
+  The Dispatcher Map attribution must visibly credit:
+  `© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors`
+  and provide access to the OpenStreetMap ODbL information. OpenMapTiles code
+  is BSD-3-Clause and its design/schema cartography is CC-BY-4.0. OSM Liberty
+  design carries CC-BY attribution obligations; its Roboto glyph font is
+  Apache-2.0 and Maki icons are CC0. OpenStreetMap data is ODbL 1.0, including
+  attribution and possible share-alike duties for adapted databases.
+
+  See `docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md` for the exact runtime
+  references, upstream source links, privacy boundary and open legal-review
+  requirements. The public tile service is not a production SLA or a self-hosted
+  tile deployment. The exact rendered attribution and provider choice still
+  require verification/approval before commercial customer deployment.
 
 4. CI-ONLY COMPONENTS (NOT DISTRIBUTED)
 ---------------------------------------
