@@ -1,22 +1,53 @@
 {
-  "generatedAt": "2026-12-11T15:16:36Z",
-  "baseSha": "8572386ceca4420bfe825c8ab5b5bbc904539b05",
+  "generatedAt": "2026-12-11T17:00:00Z",
+  "baseSha": "0e2367b",
   "schemaConstraint": {
-    "ok": null,
-    "tablesParsed": null,
-    "parseErrors": null,
-    "foreignKeyReferences": null
+    "ok": true,
+    "tablesParsed": 349,
+    "parseErrors": 0,
+    "foreignKeyReferences": 758
   },
-  "migrationNumberingExit": 1,
+  "migrationNumberingExit": 0,
   "ledgerModified": false,
   "items": {
-    "40": "evidence_strengthened",
-    "41": "partial_needs_live_explain",
-    "49": "partial_needs_live_pg",
-    "148": "implemented_on_main_webhook_worker",
-    "50_81": "blocked_external_backup_host",
-    "82_100": "blocked_self_hosted_host",
-    "205_206": "blocked_neon_credentials",
-    "223": "blocked_physical_host"
+    "40": "evidenced_on_live_pg18_ready_to_close",
+    "41": "partial_measured_gaps_93_fk_indexes_4_money_types",
+    "49": "evidenced_in_repo_manifest_rebind_external",
+    "148": "reuse_team2_evidence_no_new_work",
+    "50_81": "blocked_external_offhost_executor",
+    "82_100": "blocked_buyer_host",
+    "205_206": "blocked_neon_orgid_and_plan_window",
+    "179": "blocked_real_alert_receiver",
+    "223": "blocked_operator_on_real_host",
+    "231_242": "blocked_independent_reviewer"
+  },
+  "livePostgres18": {
+    "runId": "48829203503",
+    "jobId": "150138682469",
+    "sourceCommit": "6435a5caf92ffc9bb336f568d422a012e5f2cb55",
+    "serverVersion": "18.7 (Debian 18.7-1.pgdg13+5)",
+    "tables": 139,
+    "indexes": 495,
+    "foreignKeys": 296,
+    "foreignKeysValidated": 296,
+    "uniqueConstraints": 63,
+    "checkConstraints": 168,
+    "rlsTables": 138,
+    "rlsPolicies": 286,
+    "tenantForeignKeysMissingTenantColumn": 0,
+    "unvalidatedForeignKeys": 0,
+    "tenantTablesWithoutTenantUnique": 76,
+    "typeAnomalies": 4,
+    "foreignKeysWithoutCoveringIndex": 93,
+    "queryPlansCaptured": 12
+  },
+  "pr902": {
+    "state": "MERGED",
+    "mergeCommit": "89df5a3bbd5bb3b6db8fbffd419926dce5f491fb"
+  },
+  "pr906": {
+    "number": 906,
+    "branch": "closure/team-1-database-recovery",
+    "purpose": "PG18 gates for 40/41/49, COEP/CORP headers, DAST summary fix, licence metadata"
   }
 }
