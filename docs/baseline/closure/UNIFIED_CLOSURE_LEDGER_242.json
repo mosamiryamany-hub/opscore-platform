@@ -1,6 +1,6 @@
 {
-  "main": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
-  "generatedAt": "2026-12-11T10:07:34.000Z",
+  "main": "8f2f0124095435a436fd74a6a3d80af25925debb",
+  "generatedAt": "2026-12-11T10:46:41.665Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -2647,7 +2647,7 @@
   "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
-  "previousMain": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+  "previousMain": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
   "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
     "5_self_hosted": {
@@ -2695,7 +2695,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f. PR #870 (tenant-scoped notification isolation proof) merged on top of 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 remains the documentation-only ledger refresh PR, now rebased onto af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f. Counts unchanged by this pointer refresh: 122 CLOSED, 51 PARTIAL, 0 OPEN, 69 BLOCKED (242 total). Application code at this pointer is identical to the pre-#870 base plus one test file (backend/test/tenant-isolation-matrix.test.js, +54/-3); no production or buyer acceptance is claimed.",
+  "mainHeadNote": "Current main source SHA 8f2f0124095435a436fd74a6a3d80af25925debb. PR #871 fixes secure-release workflow OPSC_BASE_REF on push. This pointer refresh is metadata-only: item statuses and item evidence rows are unchanged. Counts remain 122 CLOSED, 51 PARTIAL, 0 OPEN, 69 BLOCKED (242 total). A separate Neon Preview acceptance rerun failed at the neondb_owner password-authentication step before migration/HTTP acceptance; this is a Preview credential failure, not evidence of Production Neon failure. Item 205 remains BLOCKED; no production acceptance is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3000,6 +3000,24 @@
         "BLOCKED": 69
       },
       "note": "PR #869 rebased onto af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f after PR #870 merged. No item promoted or demoted; item 170 gains the merged cross-tenant notification fixture as evidence but stays PARTIAL because the maps part of its scope is under the reopened items 109/111 review."
+    },
+    {
+      "fromJson": "a955bc0b19f804ad979906c178e02a9dbaafd822",
+      "fromMarkdown": "411bb23d45fc7a343c6f1e7688404a8ccc627bdb",
+      "to": "8f2f0124095435a436fd74a6a3d80af25925debb",
+      "appliedAt": "2026-12-11T10:46:41.665Z",
+      "scope": "POST_PR_871_MAIN_POINTER_REBIND_ONLY",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 0,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 122,
+        "PARTIAL": 51,
+        "OPEN": 0,
+        "BLOCKED": 69
+      },
+      "note": "PR #871 changes only secure-release workflow OPSC_BASE_REF handling. This rebind updates the ledger pointer only; it does not validate item-level evidence or promote/demote statuses. Separate Neon Preview acceptance rerun failed at neondb_owner password authentication before migration/HTTP acceptance; item 205 remains BLOCKED."
     }
   ],
   "securityNote": {
@@ -3211,56 +3229,19 @@
     "promotedToClosed": 0
   },
   "latestMainPointerRefresh": {
-    "from": "141b3784bae32878801dddc406ef6e16640caa70",
-    "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-    "verifiedAt": "2026-12-11T09:28:00Z",
-    "reason": "PR #868 merged; pointer rebound to exact main head.",
-    "itemStatusesChanged": true,
+    "from": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
+    "to": "8f2f0124095435a436fd74a6a3d80af25925debb",
+    "verifiedAt": "2026-12-11T10:46:41.665Z",
+    "reason": "PR #871 merged; metadata-only pointer rebind to exact current main head.",
+    "itemStatusesChanged": false,
+    "evidenceRowsChanged": false,
+    "revalidatedItemCount": 0,
+    "promotedItemCount": 0,
     "counts": {
-      "CLOSED": 116,
-      "PARTIAL": 55,
-      "BLOCKED": 69,
-      "OPEN": 2
-    },
-    "itemsPromoted": [
-      14,
-      15,
-      26,
-      29,
-      30,
-      31,
-      32,
-      34,
-      35,
-      44,
-      230,
-      192
-    ],
-    "itemsMovedToPartial": [
-      33,
-      38,
-      40,
-      41,
-      42,
-      45,
-      49,
-      220,
-      221,
-      227,
-      228,
-      229,
-      190,
-      191,
-      193,
-      195,
-      197,
-      198,
-      199,
-      200,
-      201,
-      202,
-      159,
-      163
-    ]
+      "CLOSED": 122,
+      "PARTIAL": 51,
+      "OPEN": 0,
+      "BLOCKED": 69
+    }
   }
 }
