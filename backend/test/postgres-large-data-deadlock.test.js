@@ -148,7 +148,7 @@ test('item47: large-data deadlock gate', { skip: SKIP }, async (t) => {
       const after = await deadlocks();
       assert.ok(after > before, 'deadlock counter did not move: ' + before + ' -> ' + after);
 
-      const rows = (await pool.query('SELECT id, amount FROM ' + table + ' WHERE id IN (1,2) ORDER BY id')).rows;
+      const rows = (await pool.query('SELECT id, amount::int AS amount FROM ' + table + ' WHERE id IN (1,2) ORDER BY id')).rows;
       assert.deepEqual(rows.map((r) => r.amount), [1, 1], 'aborted transaction left partial writes');
 
       evidence.checks.push({
@@ -225,7 +225,7 @@ test('item47: large-data deadlock gate', { skip: SKIP }, async (t) => {
       } finally {
         client.release();
       }
-      const rows = (await pool.query('SELECT id, amount FROM ' + table + ' WHERE id IN (1,2) ORDER BY id')).rows;
+      const rows = (await pool.query('SELECT id, amount::int AS amount FROM ' + table + ' WHERE id IN (1,2) ORDER BY id')).rows;
       assert.deepEqual(rows.map((r) => r.amount), [6, 6], 'retry after deadlock did not apply cleanly');
       evidence.checks.push({ id: 'retry-after-deadlock-succeeds', status: 'PASS' });
     });
