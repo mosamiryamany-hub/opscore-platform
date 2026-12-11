@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "opscore.mobile-reproducible-build.v1",
+  "kind": "summary",
+  "capturedAt": "2026-12-11",
+  "tool": "mobile/scripts/reproducible-bundle.mjs",
+  "commands": [
+    "cd mobile && node scripts/reproducible-bundle.mjs manifest --root . --out build-inputs.json",
+    "npm ci --ignore-scripts  (into two separate empty directories from the same package.json + package-lock.json)",
+    "cd mobile && node scripts/reproducible-bundle.mjs tree --dir <install-one> --out install-one.json",
+    "npx expo export --platform <p> --no-bytecode --clear --output-dir <a> ; repeat into <b>",
+    "node scripts/reproducible-bundle.mjs compare --a <a> --b <b> --label <p> --require-identical"
+  ],
+  "buildInputs": {
+    "fileCount": 72,
+    "digest": "f02e5de1ec641146588f1e8ca34878d29b1ab24e5489c5e9b4fb28f7c04cd15d",
+    "lockfileSha256": "91c24876e6765fac3ebe94f16493509dc01945eb6dbb1d15b55bdfbe1541e322",
+    "package": {
+      "name": "opscore-mobile",
+      "version": "0.1.17"
+    }
+  },
+  "installDeterminism": {
+    "fileCount": 25078,
+    "digestOne": "4e7148045c71c096b4b978a748222222e61b317ded9dc1c9d2a47d6e180b3383",
+    "digestTwo": "4e7148045c71c096b4b978a748222222e61b317ded9dc1c9d2a47d6e180b3383",
+    "identical": true
+  },
+  "jsAndAssetBundles": {
+    "android": {
+      "label": "android-no-bytecode",
+      "identical": true,
+      "comparedFileCount": 6,
+      "digest": "173c57ed1fc27f9ec0f914a0ea7b2d20e8ff586757adb5f8d774cd89a4fefcfc",
+      "counts": {
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "changed": 0
+      }
+    },
+    "ios": {
+      "label": "ios-no-bytecode",
+      "identical": true,
+      "comparedFileCount": 6,
+      "digest": "048273fb9132882b64e78924b531fd13a6c34b1d8bab5492b55acee2749c5ab3",
+      "counts": {
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "changed": 0
+      }
+    },
+    "web": {
+      "label": "web-no-bytecode",
+      "identical": true,
+      "comparedFileCount": 7,
+      "digest": "ea75eac0fca004981c8495340412febe7638af7faf7230382c8b44aaae3b7176",
+      "counts": {
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "changed": 0
+      }
+    }
+  },
+  "bytecodeBoundary": {
+    "label": "android-hermes-bytecode",
+    "byteIdentical": false,
+    "changedFiles": 1,
+    "changedPaths": [
+      "_expo/static/js/android/AppEntry-6dba35cd28dbbc69966d6f61feb826bd.hbc"
+    ],
+    "bytesA": 2043986,
+    "bytesB": 2043986,
+    "statement": "Hermes .hbc output is not byte-identical between two independent runs of the same source. Reproducible-byte verification is claimed for the JavaScript and asset exports produced with --no-bytecode, not for the bytecode image. Signed release artifacts and store builds remain owner-held and unverified."
+  },
+  "notClaimed": [
+    "signed Android APK/AAB",
+    "signed iOS IPA",
+    "store submission or approval",
+    "physical-device install or upgrade",
+    "Hermes bytecode byte-for-byte reproducibility"
+  ]
+}

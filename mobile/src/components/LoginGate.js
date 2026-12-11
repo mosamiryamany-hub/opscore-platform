@@ -89,7 +89,7 @@ export default function LoginGate({ onLoggedIn }) {
   if (showSignup) return (
     <KeyboardAvoidingView style={S.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={S.scroll} keyboardShouldPersistTaps="handled">
-        <View style={S.topline}><View><Text style={S.kicker}>IDENTITY ENROLLMENT</Text><Text style={S.formTitle}>Create account</Text></View><TouchableOpacity onPress={() => { setShowSignup(false); setError(''); }} style={S.closeButton}><Text style={S.closeText}>×</Text></TouchableOpacity></View>
+        <View style={S.topline}><View><Text style={S.kicker}>IDENTITY ENROLLMENT</Text><Text style={S.formTitle}>Create account</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close account creation" onPress={() => { setShowSignup(false); setError(''); }} style={S.closeButton}><Text style={S.closeText}>×</Text></TouchableOpacity></View>
         <View style={S.formCard}>
           <Text style={S.copy}>Use an organization invitation to create your account. Owner accounts are provisioned administratively.</Text>
           <Text style={S.fieldLabel}>INVITATION TOKEN</Text>
@@ -102,7 +102,7 @@ export default function LoginGate({ onLoggedIn }) {
           <TextInput secureTextEntry placeholder="Repeat password" placeholderTextColor="#65748B" value={signupConfirm} onChangeText={setSignupConfirm} style={S.input}/>
           {error ? <Text accessibilityRole="alert" style={S.error}>{error}</Text> : null}
           <TouchableOpacity disabled={busy || !inviteToken.trim() || !displayName.trim() || !signupPassword || !signupConfirm} style={[S.submit,busy&&{opacity:.65}]} onPress={submitSignup} accessibilityRole="button"><Text style={S.submitText}>{busy ? 'Creating account…' : 'Create account'}</Text><Text style={S.submitArrow}>↗</Text></TouchableOpacity>
-          <TouchableOpacity disabled={busy} style={S.backLink} onPress={() => { setShowSignup(false); setError(''); }}><Text style={S.backLinkText}>Back to sign in</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to sign in" disabled={busy} style={S.backLink} onPress={() => { setShowSignup(false); setError(''); }}><Text style={S.backLinkText}>Back to sign in</Text></TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -162,7 +162,7 @@ export default function LoginGate({ onLoggedIn }) {
                 {busy ? <ActivityIndicator color="#04101C"/> : <><Text style={S.submitText}>Authenticate & enter</Text><Text style={S.submitArrow}>↗</Text></>}
               </TouchableOpacity>
               <TouchableOpacity disabled={busy} style={S.signupLink} onPress={() => { setShowSignup(true); setError(''); }} accessibilityRole="button"><Text style={S.signupLinkText}>Create account with invitation</Text></TouchableOpacity>
-              {organizations.length ? <View style={S.orgPicker}><Text style={S.fieldLabel}>SELECT AUTHORIZED ORGANIZATION</Text>{organizations.map(org => <TouchableOpacity key={org.id} onPress={() => submit(org.id)} disabled={busy} style={S.orgRow}><Text style={S.orgName}>{org.name}</Text><Text style={S.orgRole}>{org.role}</Text></TouchableOpacity>)}</View> : null}
+              {organizations.length ? <View style={S.orgPicker}><Text style={S.fieldLabel}>SELECT AUTHORIZED ORGANIZATION</Text>{organizations.map(org => <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Sign in to ${org.name}`} key={org.id} onPress={() => submit(org.id)} disabled={busy} style={S.orgRow}><Text style={S.orgName}>{org.name}</Text><Text style={S.orgRole}>{org.role}</Text></TouchableOpacity>)}</View> : null}
               <Text style={S.securityFoot}>Credentials are verified by your OpsCore server. Biometric unlock is enabled when this device supports an enrolled fingerprint or Face ID.</Text>
             </View>
           </>
@@ -186,7 +186,7 @@ const S = StyleSheet.create({
   formCard:{backgroundColor:'rgba(11,19,36,.94)',borderRadius:22,borderWidth:1,borderColor:T.line,padding:19,shadowColor:'#4DE2FF',shadowOpacity:.09,shadowRadius:35,elevation:10},
   formHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:18},formTitle:{color:T.text,fontWeight:'900',fontSize:22,marginTop:7},
   lockBadge:{width:42,height:42,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(77,226,255,.09)',borderWidth:1,borderColor:'rgba(77,226,255,.22)'},lockGlyph:{color:T.cyan,fontSize:25,fontWeight:'800'},
-  scanButton:{flexDirection:'row',alignItems:'center',gap:12,padding:13,borderRadius:15,borderWidth:1,borderColor:'rgba(77,226,255,.34)',backgroundColor:'rgba(77,226,255,.07)'},
+  scanButton:{minHeight:44,flexDirection:'row',alignItems:'center',gap:12,padding:13,borderRadius:15,borderWidth:1,borderColor:'rgba(77,226,255,.34)',backgroundColor:'rgba(77,226,255,.07)'},
   scanGlyphBox:{width:38,height:38,borderRadius:11,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(77,226,255,.14)'},scanGlyph:{fontSize:24,color:T.cyan},
   scanTitle:{color:T.text,fontSize:13,fontWeight:'800'},scanSub:{color:T.muted,fontSize:10,marginTop:4},arrow:{color:T.cyan,fontSize:27,fontWeight:'400'},
   orRow:{flexDirection:'row',alignItems:'center',gap:9,marginVertical:19},rule:{height:1,flex:1,backgroundColor:T.line},orText:{fontSize:8,color:'#74829A',fontWeight:'800',letterSpacing:1.1},
@@ -195,11 +195,11 @@ const S = StyleSheet.create({
   submit:{height:54,borderRadius:13,backgroundColor:T.cyan,marginTop:20,paddingHorizontal:17,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   submitText:{color:'#04101C',fontSize:13,fontWeight:'900',letterSpacing:.2},submitArrow:{color:'#04101C',fontSize:20,fontWeight:'800'},
   securityFoot:{color:'#718097',fontSize:9,lineHeight:15,marginTop:15,textAlign:'center'},orgPicker:{marginTop:17,gap:8},
-  orgRow:{padding:12,borderWidth:1,borderColor:T.line,borderRadius:10,flexDirection:'row',justifyContent:'space-between'},orgName:{color:T.text,fontSize:12,fontWeight:'800'},orgRole:{color:T.cyan,fontSize:10,fontWeight:'800'},
+  orgRow:{minHeight:44,padding:12,borderWidth:1,borderColor:T.line,borderRadius:10,flexDirection:'row',justifyContent:'space-between'},orgName:{color:T.text,fontSize:12,fontWeight:'800'},orgRole:{color:T.cyan,fontSize:10,fontWeight:'800'},
   footer:{marginTop:26,alignItems:'center',gap:4},footerBrand:{color:'#70809A',fontSize:9,fontWeight:'900',letterSpacing:2.5},footerCopy:{color:'#59677C',fontSize:9},
-  signupLink:{alignItems:'center',paddingVertical:14},signupLinkText:{color:T.cyan,fontSize:11,fontWeight:'800'},backLink:{alignItems:'center',paddingVertical:15},backLinkText:{color:T.muted,fontSize:11,fontWeight:'800'},
+  signupLink:{alignItems:'center',justifyContent:'center',minHeight:44,paddingVertical:14},signupLinkText:{color:T.cyan,fontSize:11,fontWeight:'800'},backLink:{alignItems:'center',justifyContent:'center',minHeight:44,paddingVertical:15},backLinkText:{color:T.muted,fontSize:11,fontWeight:'800'},
   scannerCard:{backgroundColor:T.panel,borderColor:T.line,borderWidth:1,borderRadius:22,padding:17},scannerHead:{flexDirection:'row',gap:12,alignItems:'flex-start'},
-  scannerTitle:{color:T.text,fontSize:20,fontWeight:'900',marginTop:7},closeButton:{width:38,height:38,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:T.panel2},
+  scannerTitle:{color:T.text,fontSize:20,fontWeight:'900',marginTop:7},closeButton:{width:44,height:44,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:T.panel2},
   closeText:{color:T.text,fontSize:25},cameraFrame:{height:330,overflow:'hidden',borderRadius:17,marginTop:18,backgroundColor:'#02050B'},
   scanReticle:{...StyleSheet.absoluteFillObject,margin:35,borderColor:'rgba(77,226,255,.2)',borderWidth:1,borderRadius:16},
   cornerTL:{position:'absolute',top:-2,left:-2,width:28,height:28,borderTopWidth:4,borderLeftWidth:4,borderColor:T.cyan,borderTopLeftRadius:10},

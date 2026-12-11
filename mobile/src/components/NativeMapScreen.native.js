@@ -122,8 +122,8 @@ export default function NativeMapScreen({onBack}) {
       </Map>
       <View style={styles.overlay} pointerEvents="box-none">
         <View style={styles.status}><Text style={styles.statusText}>{status}</Text><Text style={styles.attribution}>© OpenStreetMap contributors · OpenFreeMap</Text></View>
-        {selected ? <View style={styles.selected}><Text style={styles.selectedTitle}>Selected GIS feature</Text><Text style={styles.selectedText}>{selected.entityType} · {selected.entityId || selected.id || 'No operational record id'}</Text><TouchableOpacity onPress={() => setSelected(null)}><Text style={styles.dismiss}>Dismiss</Text></TouchableOpacity></View> : null}
-        <TouchableOpacity style={styles.back} onPress={onBack}><Text style={styles.backText}>Back</Text></TouchableOpacity>
+        {selected ? <View style={styles.selected}><Text style={styles.selectedTitle}>Selected GIS feature</Text><Text style={styles.selectedText}>{selected.entityType} · {selected.entityId || selected.id || 'No operational record id'}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss selected GIS feature" onPress={() => setSelected(null)}><Text style={styles.dismiss}>Dismiss</Text></TouchableOpacity></View> : null}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.back} onPress={onBack}><Text style={styles.backText}>Back</Text></TouchableOpacity>
       </View>
     </View>
   );
