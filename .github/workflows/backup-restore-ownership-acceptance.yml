@@ -1,0 +1,51 @@
+name: Backup restore ownership and ACL acceptance
+
+# Item 48 — a logical dump/restore that preserves object ownership and GRANT/REVOKE
+# privileges, not just rows. The existing drill deliberately used
+# `--no-owner --no-acl` (see item 48's previous evidence), which cannot prove this.
+#
+# Two disposable PostgreSQL 18 containers: a source with distinct owner/runtime/auditor
+# roles, schemas, tables, sequences and a tenant RLS policy, and an empty target.
+# Roles are dumped with `pg_dumpall --roles-only`; the database is dumped and restored
+# WITHOUT --no-owner/--no-acl; owners, ACLs, RLS and an unauthorised-read refusal are
+# then compared and the machine report is uploaded as an artifact.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tests/backup-restore-ownership-acceptance.sh'
+      - '.github/workflows/backup-restore-ownership-acceptance.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/backup-restore-ownership-acceptance.sh'
+      - '.github/workflows/backup-restore-ownership-acceptance.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-restore-ownership-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ownership-acceptance:
+    name: restore preserves ownership ACL and RLS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the ownership and ACL restore acceptance
+        run: bash tests/backup-restore-ownership-acceptance.sh
+
+      - name: Upload the acceptance report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: backup-restore-ownership-acceptance-${{ github.run_id }}
+          path: backup-restore-ownership-report.json
+          retention-days: 30
+          if-no-files-found: warn
