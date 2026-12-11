@@ -30,7 +30,8 @@ function normalizePostgresConnectionString(connectionString, env = process.env) 
     throw new Error('POSTGRES_CONNECTION_STRING_PROTOCOL_INVALID');
   }
   const tls = {};
-  const configuredCa = String(env.OPSC_PG_CA_CERT || '').trim();
+  const configuredCaRaw = String(env.OPSC_PG_CA_CERT || '');
+  const configuredCa = configuredCaRaw.trim();
   for (const [parameter, property] of Object.entries(CONNECTION_STRING_SSL_OPTIONS)) {
     const filePath = url.searchParams.get(parameter);
     // libpq accepts sslrootcert=system for the OS trust store. node-pg has no
@@ -51,7 +52,7 @@ function normalizePostgresConnectionString(connectionString, env = process.env) 
   url.searchParams.delete(CONNECTION_STRING_SSL_MODE);
   if (configuredCa && configuredCa.toLowerCase() !== 'system') {
     if (configuredCa.includes('-----BEGIN CERTIFICATE-----')) {
-      tls.ca = configuredCa;
+      tls.ca = configuredCaRaw;
     } else {
       try {
         tls.ca = fs.readFileSync(configuredCa);
