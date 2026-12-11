@@ -1,10 +1,10 @@
 {
   "schemaVersion": "opscore.pre-infrastructure-gate.v1",
   "release": "0.11.62",
-  "mobileVersion": "0.1.16",
-  "generatedAt": "2026-11-30T09:29:07.414Z",
+  "mobileVersion": "0.1.17",
+  "generatedAt": "2026-12-11T12:48:56.256Z",
   "status": "PASS_WITH_REMAINING",
-  "sourceFileCount": 1008,
+  "sourceFileCount": 1376,
   "evidenceBoundary": "SOURCE_STATIC_DETERMINISTIC",
   "summary": "Pre-database and pre-infrastructure readiness assessment for generic OpsCore; not a production certification.",
   "checks": [

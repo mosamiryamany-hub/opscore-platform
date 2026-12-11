@@ -1,9 +1,9 @@
 {
   "schemaVersion": "opscore.red-team-transaction-audit.v2",
   "scope": "pre-infrastructure-static-independent",
-  "generatedAt": "2026-11-30T09:29:09.218Z",
+  "generatedAt": "2026-12-11T12:48:57.514Z",
   "checks": {
-    "sourceFiles": 81,
+    "sourceFiles": 86,
     "mutationRoutes": 33,
     "unwrappedMutationRoutes": 0,
     "reviewedMutationRouteContracts": 5,
@@ -15,36 +15,36 @@
     {
       "id": "portal_self_schedule_booking",
       "verified": true,
-      "startLine": 1685,
-      "endLine": 1696,
+      "startLine": 1826,
+      "endLine": 1837,
       "missing": []
     },
     {
       "id": "customer_service_line_assignment",
       "verified": true,
-      "startLine": 3411,
-      "endLine": 3421,
+      "startLine": 3551,
+      "endLine": 3561,
       "missing": []
     },
     {
       "id": "geofence_create",
       "verified": true,
-      "startLine": 3435,
-      "endLine": 3443,
+      "startLine": 3575,
+      "endLine": 3583,
       "missing": []
     },
     {
       "id": "geofence_technician_assignment",
       "verified": true,
-      "startLine": 3443,
-      "endLine": 3453,
+      "startLine": 3583,
+      "endLine": 3593,
       "missing": []
     },
     {
       "id": "geofence_dynamic_event",
       "verified": true,
-      "startLine": 3467,
-      "endLine": 3475,
+      "startLine": 3607,
+      "endLine": 3615,
       "missing": []
     }
   ],
@@ -162,7 +162,7 @@
       "code": "UNSCOPED_DELETE",
       "file": "backend/src/store.js",
       "originalLine": 614,
-      "currentLine": 897,
+      "currentLine": 923,
       "sha256": "f5eecca9e704ccc99f4d7d8eb495574f81c098cd2ce5db7a52d15e698fdfa2e6",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Session deletion follows a previously authenticated session lookup; session ids are globally unique authentication-plane state."
@@ -171,7 +171,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 590,
-      "currentLine": 965,
+      "currentLine": 991,
       "sha256": "2b4b34ba1a7144c689293339497c22e0d074c38f7ce1b02c4e5e835479c9baa2",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Authentication-time password rehash is intentionally system-scoped in the async login path: the user row is selected by globally unique user id after a successful credential check and before issuing a session; no tenant-owned resource is being mutated."
@@ -180,7 +180,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 589,
-      "currentLine": 1028,
+      "currentLine": 1054,
       "sha256": "8ad2efa82f8636a04036a4d01f729d441209e5be9886bbf2dabfa0592634a735",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Authentication-time password rehash is intentionally system-scoped: the user row is selected by globally unique user id after a successful credential check and before issuing a session; no tenant-owned resource is being mutated."
@@ -189,7 +189,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 713,
-      "currentLine": 1230,
+      "currentLine": 1257,
       "sha256": "810f509a34a3f583a37acd6fd85b3cec0c94aa24fc119325dcdbbd205f03a19f",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "API-key last-use timestamp follows a globally unique authenticated key lookup; it does not mutate tenant business data."
@@ -198,7 +198,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 1319,
-      "currentLine": 1744,
+      "currentLine": 1780,
       "sha256": "7053065a938fdc3df1e8dd4a4c91a14fdb21ed4e972098aced57e67fb5a350d4",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Password reset updates the user selected by a previously validated reset-token row; token is globally unique and the reset is transactional."
@@ -207,7 +207,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 1174,
-      "currentLine": 1745,
+      "currentLine": 1781,
       "sha256": "87c124c5e716349d03902b80d822d523f1eafb5d0a52db5dc694562d845defe1",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Password-reset token is globally unique and guarded by used_at IS NULL."
@@ -216,7 +216,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 1239,
-      "currentLine": 1837,
+      "currentLine": 1873,
       "sha256": "5a36be0f19476ed65f54bad3831a9e802c34a4f6b3b6335dbd089a806bf18265",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Invitation acceptance updates the invitation already loaded and validated against the target organization; accepted_at is guarded against replay."
@@ -225,7 +225,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 1291,
-      "currentLine": 1889,
+      "currentLine": 1925,
       "sha256": "3059bde2e7cba59fe9e145be4ab11fc53290dd3a063373521906f09769b7c67e",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Deleted-record restore operates on a record already loaded under authenticated organization scope; deleted record id is globally unique."
@@ -234,7 +234,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 2325,
-      "currentLine": 2986,
+      "currentLine": 3025,
       "sha256": "36fcceddc5c732a337be8bc3de868e845f4f4d2a7ea6897c3099f92ee584b1de",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Notification read operates on a notification already loaded under tenant scope; notification id is globally unique."
@@ -243,7 +243,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 2376,
-      "currentLine": 3050,
+      "currentLine": 3089,
       "sha256": "ab0ed2e751a133a25032864b4722084196ca7c7253181008b2b8028ea4c96487",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Webhook delivery state follows prior tenant-scoped delivery validation; delivery id is globally unique."
@@ -252,7 +252,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 2387,
-      "currentLine": 3061,
+      "currentLine": 3100,
       "sha256": "072b32de5232a100d53fbad5f0a28415fc36fdabe6d96c4ec67aa5c1d7c5b9a0",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Webhook delivery state follows prior tenant-scoped delivery validation; delivery id is globally unique."
@@ -261,7 +261,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 2396,
-      "currentLine": 3070,
+      "currentLine": 3109,
       "sha256": "197451999ecc15eec89d99164c2d34ed4300d03294aa9ad0db416116f5a44772",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Webhook delivery failure state follows prior tenant-scoped delivery validation; delivery id is globally unique."
@@ -270,7 +270,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 3583,
-      "currentLine": 4621,
+      "currentLine": 4690,
       "sha256": "652d69ef5e885463158e6d3934966ae6a16f4c9e7f5515e65c7ae6eab7edef08",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Inventory stock is loaded through tenant-scoped location/stock validation before this atomic quantity decrement; quantity>=requested prevents negative inventory."
@@ -279,7 +279,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 3840,
-      "currentLine": 4880,
+      "currentLine": 4949,
       "sha256": "df0ccfabd5723c451f71198a0429bfa47187964440873eb5e1190fc355ccc0e5",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Portal token rotation follows tenant-scoped token validation; token id is globally unique and single-use guarded."
@@ -288,7 +288,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 3852,
-      "currentLine": 4892,
+      "currentLine": 4961,
       "sha256": "a398d97a13b9e9a5d2328584e3c67a4ca9f63bb748293dfeaed711ddee8b57ee",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Portal token usage follows tenant-scoped token validation; token id is globally unique."
@@ -297,7 +297,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 4886,
-      "currentLine": 5946,
+      "currentLine": 6028,
       "sha256": "49258d897bef8e33c0cc88b0d060b8dfa7c1095530f3dab78849de80252d1100",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Procedure run is loaded through tenant-scoped procedure/run validation before state advancement; run id is globally unique."
@@ -306,7 +306,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 5133,
-      "currentLine": 6197,
+      "currentLine": 6279,
       "sha256": "f378e92eaa07a47188ee6deab29b3e2dd65f0e59d835387fe86b7ec03a332987",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Maintenance plan is loaded through tenant-scoped maintenance validation before advancing due state; plan id is globally unique."
