@@ -1,7 +1,8 @@
 {
  "schemaVersion": "opscore.closure.team1.blocked-50-81.evidence-index.v1",
  "mainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
- "generatedAtUtc": "2026-12-11T19:06:00Z",
+ "generatedAtUtc": "2026-12-11T19:14:00Z",
+ "status": "27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (71, 75)",
  "harness": [
   "00-env.sh",
   "20-backup-restore.sh",
@@ -13,6 +14,7 @@
   "70-paired-bundle.sh",
   "80-pitr.sh",
   "90-keys-retention.sh",
+  "95-offsite-b2.py",
   "decrypt.js",
   "fingerprint.sql",
   "raw"
@@ -50,6 +52,56 @@
    "bytes": 0,
    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "items": []
+  },
+  {
+   "path": "raw/offsite/item68.json",
+   "bytes": 1345,
+   "sha256": "f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953",
+   "items": [
+    68
+   ]
+  },
+  {
+   "path": "raw/offsite/item68.txt",
+   "bytes": 792,
+   "sha256": "e1c0399a1fe3c909c0ab1b4c982715ddc2e425cc689d5a8a4fa648deaa133ae3",
+   "items": [
+    68
+   ]
+  },
+  {
+   "path": "raw/offsite/item69.json",
+   "bytes": 3317,
+   "sha256": "8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25",
+   "items": [
+    69,
+    70
+   ]
+  },
+  {
+   "path": "raw/offsite/item69.txt",
+   "bytes": 917,
+   "sha256": "480619513551bdbb8af0b35d44864a401093fd04e86e1e8dc5bb67f17248b921",
+   "items": [
+    69,
+    70
+   ]
+  },
+  {
+   "path": "raw/offsite/owner-initial-probe.json",
+   "bytes": 366,
+   "sha256": "8b06f7b89af55770f535031b6a1b77be4409220f206119dbfc222b509ecd61b3",
+   "items": [
+    68
+   ]
+  },
+  {
+   "path": "raw/offsite/owner-initial-probe.md",
+   "bytes": 1466,
+   "sha256": "ad1553f98b8829a23c34961ddb7b67899bf577dfbaac083343f5973ba544d09c",
+   "items": [
+    68
+   ]
   },
   {
    "path": "raw/faults/item64-retry.txt",
