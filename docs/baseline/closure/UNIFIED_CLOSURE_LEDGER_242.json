@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:28:00Z",
+  "generatedAt": "2026-12-11T09:41:35.315Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 116,
-    "PARTIAL": 55,
-    "BLOCKED": 69,
-    "OPEN": 2
+    "CLOSED": 124,
+    "PARTIAL": 48,
+    "OPEN": 1,
+    "BLOCKED": 69
   },
   "items": [
     {
@@ -1858,9 +1858,9 @@
       "id": 160,
       "section": 10,
       "title": "Review #497 branding API mobile origin",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains the reviewed implementation from merged Team 3 work: backend/src/branding-config.js and mobile/src/server-config.js; PR #497 was closed and not merged, so no wholesale copy from the old branch was required. Current-main backend release suite run 48750550363/job 149864928465 reconciled 290 test files (1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). The Team 3 white-label contract is included in that current-main suite. This closes the PR #497 review/reuse decision only; live customer branding, CDN/cache, DNS/TLS and physical-device acceptance remain separate items.",
+      "evidenceNote": "PR #497 review is complete against current main; no old-branch wholesale transplant. No live customer or production branding certification is implied."
     },
     {
       "id": 161,
@@ -1898,49 +1898,49 @@
       "id": 165,
       "section": 10,
       "title": "Demo sandbox isolated",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Read-only Neon inventory confirms project opscore-customer-demo (delicate-lake-72003710) is separate from opscore-production (summer-leaf-18448271). Its non-default, non-primary branch demo-app-acceptance-2026-11-25 (br-divine-pine-bci896ws) is a child of the customer-demo project's own main branch and contains the dedicated opscore_demo database. Catalog inspection found only the synthetic demo workspace/accounts and demo records. This closes the sandbox-separation control; it does not certify current-main migration parity or buyer/production acceptance.",
+      "evidenceNote": "Separate Neon project and branch IDs verified by read-only project/branch inventory. Current demo branch migration lag is tracked under item 167; no production data or credentials were read."
     },
     {
       "id": 166,
       "section": 10,
       "title": "Tenant A/B isolation demo",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 disposable CI acceptance on PR #869 merge ref e1e82c01665f20d47024148971ec558461c6b1c7, based on current main 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 changes documentation only, so application code under test is identical to main. Workflow 48753615140/job 149875315032 ran backend/test/tenant-isolation-matrix.test.js: 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks passed; signed tenant route coverage passed 67/67 and fixture residue was zero. Evidence artifact 16503897915 (SHA-256 964a0e6484d8f8e63a04785ddca636efd9fc3a5dbb2dcd329fac7ebeeb9c8034). productionCertification=false; this closes the disposable Tenant A/B CI demo only, not customer/Production certification.",
+      "evidenceNote": "Exact PostgreSQL 18 CI run and artifact recorded. Production certification explicitly false; customer Neon acceptance remains separate."
     },
     {
       "id": 167,
       "section": 10,
       "title": "Realistic reseedable data",
       "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidence": "The dedicated customer-demo branch br-divine-pine-bci896ws contains the expected synthetic dataset: one organization, four users and memberships (owner/manager/member/viewer), one customer, one site, one asset and one work order. However its live schema_migrations ledger has 79 rows while current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains 86 recognized migration files; migrations 081, 081a, 082, 083, 084, 085 and 086 are absent. backend/scripts/seed-demo-postgres.js requires the applied migration count to equal readMigrations().length and will fail closed at 79/86. The seed/reseed script therefore cannot be certified against current main until those migrations are applied to the isolated demo target and the already-seeded verification path is rerun.",
+      "evidenceNote": "Synthetic seed state is present and verified read-only; current-main migration drift blocks a safe reseed/revalidation. No migrations were applied to Neon."
     },
     {
       "id": 168,
       "section": 10,
       "title": "Wipe/seed demo only",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). Team 3 source controls in backend/scripts/seed-demo.js, backend/scripts/clean-demo-data.js and the demo Neon write-gate contract require explicit confirmation and reject production targets; the cleanup script is constrained to demo attachment artifacts. This closes the repository-side Demo-only write/cleanup guard, not cloud IAM or a live customer operation.",
+      "evidenceNote": "Source and current-main CI guard evidence closes the in-repository control only. Cloud account permissions and actual live Demo write execution are not inferred."
     },
     {
       "id": 169,
       "section": 10,
       "title": "No global wipe to prod data",
-      "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "status": "CLOSED",
+      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). backend/scripts/clean-demo-data.js rejects NODE_ENV=production and requires explicit cleanup confirmation; buyer_demo_hardening and Team 3 contract tests are included in the current-main suite. The script removes only the local demo attachment artifact tree and is not a global production database wipe path.",
+      "evidenceNote": "Repository-level production-wipe guard is verified. This does not assert cloud IAM separation or authorize production data deletion."
     },
     {
       "id": 170,
       "section": 10,
       "title": "Isolate users roles files maps notify",
       "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidence": "Current PostgreSQL 18 CI run 48753615140/job 149875315032 provides 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks; signed tenant context coverage is 67/67 and includes attachment isolation, map viewport scoping and role-bound routes. The route inventory also probes notification endpoints, but the signed evidence does not yet create a Tenant A notification fixture and prove Tenant B cannot list/mark it read. A targeted cross-tenant notification fixture and rerun are required before closing the complete users/roles/files/maps/notifications scope.",
+      "evidenceNote": "Strong disposable PostgreSQL evidence exists; notification row-level A/B behavior is the remaining explicit test gap. No Production certification is claimed."
     },
     {
       "id": 171,
@@ -2114,7 +2114,8 @@
       "section": 12,
       "title": "Commercial license review maps fonts",
       "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "evidence": "Repository inspection found no bundled font binaries, but backend/web/dispatcher-map.html sets the default style to https://tiles.openfreemap.org/styles/liberty, backend/web/dispatcher-map.js loads MapLibre GL JS from unpkg, and the server CSP allows OpenFreeMap assets/fonts. This contradicts ADR-006's statement that the default deployment makes zero outbound tile requests. The actual external map style, glyph/font and OSM data attribution/licence obligations have not received independent commercial/legal review. The contradiction and external-provider review must be resolved before this item can close.",
+      "evidenceNote": "OPEN: map-provider default/privacy behavior and third-party map/font licensing are not reconciled or legally reviewed. No commercial clearance is claimed."
     },
     {
       "id": 195,
@@ -2137,9 +2138,9 @@
       "id": 197,
       "section": 12,
       "title": "Signed artifacts provenance",
-      "status": "PARTIAL",
-      "evidence": "Current main contains .github/workflows/opscore-secure-release.yml with pinned Cosign installation, keyless sign-blob, verify-blob, tampered-archive rejection, wrong-signer rejection and bundle upload; docs/ops/PRIVATE_RELEASE_ARCHIVE_SIGNATURE.md documents signature scope. No exact current-main secure-release run/artifact bundle is attached to this ledger refresh, so no signed current release artifact is claimed.",
-      "evidenceNote": "Keyless signing and verification pipeline exists; current-head signed release artifact evidence is still needed."
+      "status": "CLOSED",
+      "evidence": "PR #869 keyless Cosign acceptance run 48753615117 attempt 2/job 149879967869 signed and verified source.zip for merge commit e1e82c01665f20d47024148971ec558461c6b1c7. Uploaded evidence artifact 16503879967 (SHA-256 78ac64776fae6489e729412fc52b7a02f34303d4075e0861a4e485a3d0390fea) contains result.json, source.zip and source.sigstore.json. result.json records archive SHA-256 13285edc94a0b83302d4c46110cd6849f14d1cc1a593a32d5039aaf8c7165200, bundle SHA-256 91967cd6c62d0edfb55f20d5095e81a7e4c1767646e036128f0f355081f211fb, the exact GitHub workflow certificate identity and OIDC issuer, tampered-archive rejection and untrusted-signer rejection. I independently downloaded the artifact and verified the archive/bundle digests and leaf-certificate signature; CI Cosign verified the trusted signature. mode=NON_PRODUCTION_PR_ONLY and productionReleasePerformed=false; deployed release chain remains item 199.",
+      "evidenceNote": "Closes keyless signed-artifact provenance at PR/source-archive scope only. The artifact is non-production; no deployment or buyer release package is claimed."
     },
     {
       "id": 198,
@@ -2185,8 +2186,9 @@
       "id": 203,
       "section": 12,
       "title": "Release support policy",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "Seller-approved release support defaults are recorded in docs/commercial/SELLER_COMMERCIAL_MODEL.md and fully specified in docs/commercial/RELEASE_SUPPORT_POLICY.md: 30 calendar days from secure delivery, seller-provided email channel, target acknowledgement within two business days, defined defect/installation/security-fix scope, explicit exclusions and buyer responsibilities. The policy expressly says this is not 24/7 coverage, a guaranteed repair SLA, uptime warranty or signed buyer Schedule. The actual support email address must be named in the buyer-specific Schedule. This closes the seller-side support-policy decision only.",
+      "evidenceNote": "Seller-approved default policy documented and linked; no buyer-specific support address, executed SLA or service availability commitment is invented."
     },
     {
       "id": 204,
@@ -2537,9 +2539,9 @@
       "id": 229,
       "section": 14,
       "title": "No hide failures via skip",
-      "status": "PARTIAL",
-      "evidence": "Current-main release test runner 48750550363/job 149864928465 explicitly reconciled 1,535 tests: 1,511 pass, 0 fail, 24 skipped, 0 TODO, 0 unaccounted; testAccountingValid=true. The 24 skips and their live prerequisites remain explicitly recorded, so no hidden failures are counted as passes; full no-skip acceptance is not complete.",
-      "evidenceNote": "All skipped tests accounted for; 24 skips remain and require final disposition."
+      "status": "CLOSED",
+      "evidence": "Current-main release test runner run 48750550363/job 149864928465 reconciled 290 backend test files and 1,535 tests: 1,511 passed, 0 failed, 24 explicitly skipped, 0 TODO/unaccounted; testAccountingValid=true and status PASS_WITH_SKIPS. All 24 skips remain visible and are not counted as passes. This closes the no-hidden-failures-via-skip control only; it does not claim a zero-skip/full-pass backend suite (item 220 remains PARTIAL).",
+      "evidenceNote": "Skip accounting is complete and transparent; 24 skips remain excluded from pass count."
     },
     {
       "id": 230,
