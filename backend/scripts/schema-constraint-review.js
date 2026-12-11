@@ -22,22 +22,41 @@ function sqlFiles(roots = ROOTS) {
 
 function parseTables(text, file) {
   const tables = [];
-  const re = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"?([A-Za-z0-9_.]+)"?\s*\(([\s\S]*?)\n\s*\)\s*;/gi;
+  // Strip line comments to reduce false parse failures on annotated DDL.
+  const cleaned = text.replace(/--[^\n]*/g, '');
+  // Balanced-paren extractor: handles nested CHECK() and multi-line CREATE TABLE.
+  const startRe = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"?public"?\.)?"?([A-Za-z0-9_]+)"?/gi;
   let m;
-  while ((m = re.exec(text)) !== null) {
+  while ((m = startRe.exec(cleaned)) !== null) {
     const name = m[1];
-    const body = m[2];
-    tables.push({
-      name,
-      file,
-      hasPrimaryKey: /\bPRIMARY\s+KEY\b/i.test(body),
-      foreignKeys: (body.match(/\bREFERENCES\b/gi) || []).length,
-      uniques: (body.match(/\bUNIQUE\b/gi) || []).length,
-      checks: (body.match(/\bCHECK\s*\(/gi) || []).length,
-      notNulls: (body.match(/\bNOT\s+NULL\b/gi) || []).length,
-      compositeUnique: /UNIQUE\s*\([^)]*,[^)]*\)/i.test(body),
-      tenantColumn: /\b(tenant_id|organization_id)\b/i.test(body),
-    });
+    let i = startRe.lastIndex;
+    while (i < cleaned.length && /\s/.test(cleaned[i])) i += 1;
+    if (cleaned[i] !== '(') continue;
+    let depth = 0;
+    const bodyStart = i + 1;
+    for (; i < cleaned.length; i += 1) {
+      const ch = cleaned[i];
+      if (ch === '(') depth += 1;
+      else if (ch === ')') {
+        depth -= 1;
+        if (depth === 0) {
+          const body = cleaned.slice(bodyStart, i);
+          tables.push({
+            name,
+            file,
+            hasPrimaryKey: /\bPRIMARY\s+KEY\b/i.test(body),
+            foreignKeys: (body.match(/\bREFERENCES\b/gi) || []).length,
+            uniques: (body.match(/\bUNIQUE\b/gi) || []).length,
+            checks: (body.match(/\bCHECK\s*\(/gi) || []).length,
+            notNulls: (body.match(/\bNOT\s+NULL\b/gi) || []).length,
+            compositeUnique: /UNIQUE\s*\([^)]*,[^)]*\)/i.test(body),
+            tenantColumn: /\b(tenant_id|organization_id)\b/i.test(body),
+          });
+          startRe.lastIndex = i + 1;
+          break;
+        }
+      }
+    }
   }
   return tables;
 }
@@ -49,8 +68,12 @@ function review(files = sqlFiles()) {
     const text = fs.readFileSync(f, 'utf8');
     const before = tables.length;
     tables.push(...parseTables(text, path.relative(path.join(__dirname, '..'), f)));
-    if (tables.length === before && /CREATE\s+TABLE/i.test(text)) {
-      parseErrors.push({ file: path.relative(path.join(__dirname, '..'), f), reason: 'CREATE TABLE present but no block parsed' });
+    if (tables.length === before) {
+      const cleaned = text.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      // Only flag true DDL table definitions with a column list, not mentions in comments/docs.
+      if (/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"?public"?\.)?"?[A-Za-z0-9_]+"?\s*\(/i.test(cleaned)) {
+        parseErrors.push({ file: path.relative(path.join(__dirname, '..'), f), reason: 'CREATE TABLE present but no block parsed' });
+      }
     }
   }
   const withoutPk = tables.filter((t) => !t.hasPrimaryKey).map((t) => ({ name: t.name, file: t.file }));

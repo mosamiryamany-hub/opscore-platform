@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-11T15:16:36Z",
+  "baseSha": "8572386ceca4420bfe825c8ab5b5bbc904539b05",
+  "schemaConstraint": {
+    "ok": null,
+    "tablesParsed": null,
+    "parseErrors": null,
+    "foreignKeyReferences": null
+  },
+  "migrationNumberingExit": 1,
+  "ledgerModified": false,
+  "items": {
+    "40": "evidence_strengthened",
+    "41": "partial_needs_live_explain",
+    "49": "partial_needs_live_pg",
+    "148": "implemented_on_main_webhook_worker",
+    "50_81": "blocked_external_backup_host",
+    "82_100": "blocked_self_hosted_host",
+    "205_206": "blocked_neon_credentials",
+    "223": "blocked_physical_host"
+  }
+}
