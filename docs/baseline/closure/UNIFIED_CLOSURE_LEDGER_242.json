@@ -1,5 +1,5 @@
 {
-  "main": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+  "main": "cb8af8171b657b9a37c90aa7dcab7909c5855626",
   "generatedAt": "2026-12-10T21:56:48Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -2592,9 +2592,9 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+  "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "reboundAt": "2026-12-11",
-  "rebindNote": "After PR #854 merged as 979a9b812ac8c4de836d0d436c208a970fe05b7d, reconcile five statuses using successful PostgreSQL 18/PostGIS isolated CI evidence from run 48661103095/job 149561936652 at source commit 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3. No production or buyer-host acceptance is implied.",
+  "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
   "previousMain": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
   "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
