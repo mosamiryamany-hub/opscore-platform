@@ -1,13 +1,13 @@
 {
   "generatedAt": "2026-12-11",
-  "mainHead": "16b0dc8cc32d890b6d721f135591107bd916b168",
+  "mainHead": "619149d25c07de47e6e85b5b7821f139676f959a",
   "status": "NOT_CLOSED",
-  "items_closed_in_this_change": 2,
+  "items_closed_in_this_change": 3,
   "counts": {
-    "CLOSED": 144,
-    "PARTIAL": 31,
+    "CLOSED": 147,
+    "PARTIAL": 29,
     "OPEN": 0,
-    "BLOCKED": 67
+    "BLOCKED": 66
   },
   "note": "Counts recomputed from the status field of all 242 items at main 606a36443e66f4384397773106f3566c97d1d0db. Items 222 and 226 moved BLOCKED -> CLOSED on the PostGIS acceptance job 149971791466 (run 48781781664) for commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. The earlier copy of this file carried CLOSED 104 / PARTIAL 7 / OPEN 62, which contradicted the ledger; that defect is corrected here.",
   "openIds": [],
@@ -45,7 +45,6 @@
     241
   ],
   "blockedIds": [
-    47,
     48,
     50,
     51,
@@ -158,6 +157,7 @@
     44,
     45,
     46,
+    47,
     61,
     62,
     63,
@@ -194,6 +194,7 @@
     143,
     144,
     145,
+    146,
     147,
     149,
     150,
@@ -203,6 +204,7 @@
     154,
     155,
     156,
+    157,
     158,
     160,
     165,
