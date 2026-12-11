@@ -63,9 +63,11 @@ jobs:
           const files = fs.readdirSync('zap-out').map((f) => 'zap-out/' + f).filter((f) => f.endsWith('.json'));
           const jsonFile = files.find((f) => f.endsWith('.json'));
           if (!jsonFile) {
-            console.log('DAST_REPORT_MISSING');
-            process.exitCode = 1;
-            return;
+            // Top-level `return` is a syntax error in a stdin script; it aborted
+            // the whole summary before any report was written (run 48791586790).
+            console.error('DAST_REPORT_MISSING');
+            console.error('zap-out contents: ' + JSON.stringify(fs.readdirSync('zap-out')));
+            process.exit(1);
           }
           const report = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
           const sites = report.site || [];

@@ -1,0 +1,110 @@
+'use strict';
+// Item 49 — system operations must not escape tenant bounds.
+//
+// This gate is source-derived: it regenerates the route inventory from
+// backend/src/server.js on every run, so a newly added system/ops route cannot
+// ship unclassified. It never edits the committed inventory; instead it asserts
+// that the committed evidence inventory is a subset of the source (no fabricated
+// routes) and reports additions that need the 67-route manifest rebind.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+const BACKEND_ROOT = path.join(__dirname, '..');
+const COMMITTED_INVENTORY = path.join(BACKEND_ROOT, 'docs', 'API_INVENTORY.json');
+const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+// Prefixes that expose platform-wide or administrative behaviour rather than a
+// single tenant's data. They may never be reachable without authentication, and
+// their mutating verbs must declare write or admin scope.
+const SYSTEM_PREFIXES = ['/api/v1/admin', '/api/v1/system', '/api/v1/platform', '/api/v1/maintenance', '/api/v1/webhook-deliveries'];
+
+function sourceInventory() {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-item49-'));
+  const target = path.join(directory, 'API_INVENTORY.json');
+  execFileSync(process.execPath, [path.join(BACKEND_ROOT, 'scripts', 'api-inventory.js')], {
+    cwd: BACKEND_ROOT,
+    env: { ...process.env, OPSC_API_INVENTORY_PATH: target },
+    stdio: 'pipe'
+  });
+  const parsed = JSON.parse(fs.readFileSync(target, 'utf8'));
+  fs.rmSync(directory, { recursive: true, force: true });
+  return parsed;
+}
+
+const inventory = sourceInventory();
+const committed = JSON.parse(fs.readFileSync(COMMITTED_INVENTORY, 'utf8'));
+const key = (row) => String(row.method).toUpperCase() + ' ' + row.route;
+const systemRoutes = inventory.routes.filter((row) => SYSTEM_PREFIXES.some((prefix) => String(row.route).startsWith(prefix)));
+const looksLikeSystem = (row) => /(^|[\/_-])(admin|system|platform|internal|superuser|maintenance|ops)([\/_-]|$)/i.test(String(row.route).replace(/^\/api\/v1\//, ''));
+
+test('item49: no system or platform route is reachable without authentication', () => {
+  assert.ok(inventory.routes.length > 300, 'source route inventory looks truncated: ' + inventory.routes.length);
+  for (const row of inventory.routes) {
+    if (!looksLikeSystem(row)) continue;
+    assert.notEqual(row.auth, 'public', row.method + ' ' + row.route + ' is a system route classified public');
+  }
+});
+
+test('item49: system operations outside the tenant prefix are all enumerated here', () => {
+  // Keeps the gate honest: if the regexp stops matching, the count drops and the
+  // assertion below fails instead of silently passing an empty set.
+  assert.ok(systemRoutes.length >= 15, 'expected the documented system/ops route set, measured ' + systemRoutes.length);
+  assert.ok(systemRoutes.some((row) => row.route.startsWith('/api/v1/admin/')), 'admin routes missing from the source inventory');
+  assert.ok(systemRoutes.some((row) => row.route.startsWith('/api/v1/platform/')), 'platform routes missing from the source inventory');
+});
+
+// POST routes that only compute over the request body and persist nothing keep
+// read scope on purpose. Each entry is reviewed code, not an escape hatch: the
+// route must stay a pure read of tenant data.
+const COMPUTE_ONLY_POST = new Set([
+  // backend/src/server.js: store.matchPlatformSkills(c, b) — deterministic match, no write.
+  'POST /api/v1/platform/skills/match'
+]);
+
+test('item49: mutating system operations declare write or admin scope', () => {
+  const violations = systemRoutes
+    .filter((row) => MUTATING.has(String(row.method).toUpperCase()))
+    .filter((row) => !['write', 'admin'].includes(row.scope))
+    .filter((row) => !COMPUTE_ONLY_POST.has(`${String(row.method).toUpperCase()} ${row.route}`))
+    .map((row) => `${row.method} ${row.route} scope=${row.scope}`);
+  assert.deepEqual(violations, [], 'mutating system routes without write/admin scope: ' + violations.join(', '));
+});
+
+test('item49: every route carries an authentication classification', () => {
+  const allowed = new Set(['public', 'public/scoped', 'required']);
+  const unknown = inventory.routes.filter((row) => !allowed.has(row.auth)).map(key);
+  assert.deepEqual(unknown, [], 'routes with an unknown authentication class: ' + unknown.join(', '));
+});
+
+test('item49: the committed evidence inventory contains no route absent from source', () => {
+  const sourceKeys = new Set(inventory.routes.map(key));
+  const fabricated = committed.routes.map(key).filter((entry) => !sourceKeys.has(entry));
+  assert.deepEqual(fabricated, [], 'committed inventory rows with no source route: ' + fabricated.join(', '));
+});
+
+test('item49: route additions since the bound evidence are reported, not silently accepted', () => {
+  const committedKeys = new Set(committed.routes.map(key));
+  const added = inventory.routes.map(key).filter((entry) => !committedKeys.has(entry));
+  // Baseline accepted at the time of this gate: the additions must be the ones
+  // already reviewed in docs/closure/team-1/. A new addition fails here so the
+  // 67-route manifest rebind is never skipped without notice.
+  const REVIEWED = new Set([
+    'GET /api/v1/auth/oidc/callback',
+    'GET /api/v1/auth/oidc/config',
+    'GET /api/v1/auth/oidc/start',
+    'POST /api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-link',
+    'GET /api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-profile',
+    'GET /api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign',
+    'POST /api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign',
+    'POST /api/v1/webhook-deliveries/{id}/replay',
+    'GET /api/v1/webhook-deliveries/health'
+  ]);
+  const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
+  assert.deepEqual(unreviewed, [],
+    'routes added since the bound inventory without review: ' + unreviewed.join(', ') +
+    ' — regenerate backend/docs/API_INVENTORY.json and rebind SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json');
+});
