@@ -169,12 +169,20 @@ jobs:
           set -euo pipefail
           cid="$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)"
           owner_password="$(openssl rand -hex 32)"
+          runtime_password="$(openssl rand -hex 32)"
           echo "::add-mask::${owner_password}"
+          echo "::add-mask::${runtime_password}"
           echo "OPSC_CI_DEMO_OWNER_PASSWORD=${owner_password}" >> "$GITHUB_ENV"
+          echo "OPSC_CI_DEMO_RUNTIME_PASSWORD=${runtime_password}" >> "$GITHUB_ENV"
           cat <<SQL | docker exec -i -e PGPASSWORD=postgres "${cid}" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v db="${DEMO_DATABASE}"
+          DROP ROLE IF EXISTS opscore_runtime;
           DROP ROLE IF EXISTS neondb_owner;
           CREATE ROLE neondb_owner LOGIN PASSWORD '${owner_password}'
             NOSUPERUSER CREATEDB CREATEROLE INHERIT BYPASSRLS;
+          -- The migration runner refuses to apply migrations without a
+          -- least-privilege runtime role present (MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED).
+          CREATE ROLE opscore_runtime LOGIN PASSWORD '${runtime_password}'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           SELECT format('CREATE DATABASE %I OWNER neondb_owner', :'db') \gexec
           SQL
           docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 \
@@ -182,6 +190,11 @@ jobs:
             -c "CREATE EXTENSION IF NOT EXISTS postgis" \
             -c "CREATE EXTENSION IF NOT EXISTS vector" \
             -c "SELECT current_setting('server_version') AS postgres"
+          docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 \
+            -c "GRANT CONNECT ON DATABASE ${DEMO_DATABASE} TO opscore_runtime" \
+            -c "GRANT USAGE ON SCHEMA public TO opscore_runtime" \
+            -c "ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO opscore_runtime" \
+            -c "ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO opscore_runtime"
 
       - name: Install backend package
         working-directory: backend
