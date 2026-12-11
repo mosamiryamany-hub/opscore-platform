@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`team2-team3-evidence-reconciliation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T09:17:00Z
+**Generated (UTC):** 2026-12-11T09:19:00Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Current-main pointer:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -9,20 +9,20 @@
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. PostgreSQL 18 acceptance on the current main base promoted items 14, 15, 26 and 29 to CLOSED. A separate current-main push run promoted items 30, 31, 32 and 35 based on Vercel production-secret metadata, synthetic secret-canary scans and the isolated 43-route admin RBAC/audit matrix. Exact run IDs, source SHAs and scope limitations are recorded in each row. Current evidence refresh: 113 CLOSED, 35 PARTIAL, 25 OPEN and 69 BLOCKED.
-> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; items 14, 15, 26 and 29 are now CLOSED on PostgreSQL 18 acceptance evidence from workflow 48750702319/job 149865441764, executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 is documentation-only, so application code in the acceptance run is identical to the stated main base SHA. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 113 CLOSED, 35 PARTIAL, 25 OPEN and 69 BLOCKED.
+> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. PostgreSQL 18 acceptance on the current main base promoted items 14, 15, 26 and 29 to CLOSED. A separate current-main push run promoted items 30, 31, 32 and 35 based on Vercel production-secret metadata, synthetic secret-canary scans and the isolated 43-route admin RBAC/audit matrix. Exact run IDs, source SHAs and scope limitations are recorded in each row. Current evidence refresh: 114 CLOSED, 40 PARTIAL, 19 OPEN and 69 BLOCKED.
+> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; items 14, 15, 26 and 29 are now CLOSED on PostgreSQL 18 acceptance evidence from workflow 48750702319/job 149865441764, executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 is documentation-only, so application code in the acceptance run is identical to the stated main base SHA. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 114 CLOSED, 40 PARTIAL, 19 OPEN and 69 BLOCKED.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 113 |
-| PARTIAL | 35 |
-| OPEN | 25 |
+| CLOSED | 114 |
+| PARTIAL | 40 |
+| OPEN | 19 |
 | BLOCKED | 69 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 113/242
+**Closure progress (CLOSED only):** 114/242
 
 ## Section summary
 
@@ -41,7 +41,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 11 | 18 | 17 | 0 | 0 | 1 |
 | 12 | 15 | 1 | 1 | 13 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
-| 14 | 23 | 5 | 4 | 6 | 8 |
+| 14 | 23 | 6 | 9 | 0 | 8 |
 
 ## Why the project is NOT commercially closed
 
@@ -272,17 +272,17 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 217 | 13 | CLOSED | Webhooks OIDC env secrets branch protection | IN-REPO: production-neon/admin-cleanup environment pins on mutation workflows — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 218 | 13 | CLOSED | All CI on final tip no critical skips | IN-REPO: deploy path contract without continue-on-error on verify chain — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 219 | 13 | CLOSED | Separate hosted vs self-hosted evidence | IN-REPO: HOSTED_VS_SELF_HOSTED_EVIDENCE.md — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
-| 220 | 14 | OPEN | Full backend tests |  |
-| 221 | 14 | OPEN | Full mobile/PWA tests |  |
+| 220 | 14 | PARTIAL | Full backend tests | Current-main run 48750550363/job 149864928465: 290 files, 1,535 tests, 1,511 pass, 0 fail, 24 explicit skips, 0 unaccounted. PostgreSQL 18 live regressions separately passed; remaining skips need final disposition. |
+| 221 | 14 | PARTIAL | Full mobile/PWA tests | Current-main CI mobile source/contract verification 33/33 pass, 0 skips; Section 7 CI gates passed. Physical Android/iOS device matrix, app-store install/upgrade and field-network acceptance remain. |
 | 222 | 14 | BLOCKED | GIS tests real PostGIS |  |
 | 223 | 14 | BLOCKED | Self-hosted fresh install acceptance |  |
 | 224 | 14 | BLOCKED | Docker recreation persistence |  |
 | 225 | 14 | BLOCKED | Backup restore fault injection |  |
 | 226 | 14 | BLOCKED | Tenant isolation adversarial suite |  |
-| 227 | 14 | OPEN | Security regression CodeQL deps |  |
-| 228 | 14 | OPEN | All required checks final candidate |  |
-| 229 | 14 | OPEN | No hide failures via skip |  |
-| 230 | 14 | OPEN | Re-run tests after overlapping fixes |  |
+| 227 | 14 | PARTIAL | Security regression CodeQL deps | Current-main CodeQL run 48750550472 succeeded and backend/mobile dependency audits passed in 48750550363. Complete Dependabot/security-alert inventory and disposition remain unverified. |
+| 228 | 14 | PARTIAL | All required checks final candidate | All main-push workflows on 62b2063ee57b16e9af44d80a60053b0f1713bd82 passed (CI, security, Vercel/DB, self-hosted Docker, CodeQL, observability); PR #869 ledger refresh checks and Production certification remain. |
+| 229 | 14 | PARTIAL | No hide failures via skip | Release test runner reconciled 1,535 tests: 1,511 pass, 0 fail, 24 explicit skips, 0 unaccounted. Skips remain visible and are not counted as passes; final disposition pending. |
+| 230 | 14 | CLOSED | Re-run tests after overlapping fixes | Rerun on main 62b2063ee57b16e9af44d80a60053b0f1713bd82: 290 backend files, 1,511 pass, 0 fail, 24 accounted skips; PostgreSQL 18, CodeQL, security, Vercel/DB, self-hosted Docker and observability workflows all succeeded. Rerun action closed; skips/production acceptance tracked separately. |
 | 231 | 14 | PARTIAL | Independent security code review | Internal red-team only; independent external security review and signed report remain outstanding. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
 | 232 | 14 | BLOCKED | Buyer env acceptance | EXTERNAL: buyer environment acceptance — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 233 | 14 | PARTIAL | Customer-perspective install upgrade restore | Self-hosted Compose CI passed; no current-main Vercel production deployment and no buyer-hosted install/upgrade/restore acceptance. See `ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md`. |
