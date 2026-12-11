@@ -107,16 +107,21 @@ async function foreignKeysWithoutCoveringIndex(client) {
   const { rows: idxRows } = await client.query(`
     select i.indrelid::regclass::text as tbl, i.indkey::int2[] as cols
     from pg_index i`);
+  // pg returns int2[] as a JS array; older drivers hand back the `{1,2}` text form.
+  const toNumbers = (value) => {
+    if (Array.isArray(value)) return value.map(Number);
+    return String(value || '').replace(/[{}]/g, '').split(',').filter(Boolean).map(Number);
+  };
   const byTable = new Map();
   for (const row of idxRows) {
     const list = byTable.get(row.tbl) || [];
-    list.push(row.cols.filter((c) => c > 0));
+    list.push(toNumbers(row.cols).filter((c) => c > 0));
     byTable.set(row.tbl, list);
   }
   const uncovered = [];
   for (const fk of rows) {
     const candidates = byTable.get(fk.child) || [];
-    const key = (fk.conkey || '').replace(/[{}]/g, '').split(',').filter(Boolean).map(Number);
+    const key = toNumbers(fk.conkey);
     const covered = candidates.some((cols) => key.every((attnum, i) => cols[i] === attnum));
     if (!covered) uncovered.push(`${fk.child}.${fk.conname}`);
   }
