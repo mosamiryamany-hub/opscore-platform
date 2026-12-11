@@ -271,7 +271,7 @@ jobs:
           if (!same || !organizationStable) process.exit(1);
           NODE
 
-          docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 -AtX <<'SQL' | tee -a evidence/seed-idempotency-report.txt
+          docker exec -i -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 -AtX <<'SQL' | tee -a evidence/seed-idempotency-report.txt
           SELECT 'migration_ledger_rows=' || count(*) FROM schema_migrations;
           SELECT 'distinct_organizations=' || count(DISTINCT id) FROM organizations;
           SELECT 'distinct_tenant_ids=' || count(DISTINCT organization_id) FROM (
