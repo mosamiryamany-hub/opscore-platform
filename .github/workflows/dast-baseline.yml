@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p zap-out
+          chmod 777 zap-out
           docker run --rm --network=host \
             -v "$PWD/zap-out:/zap/wrk:rw" \
             -v "$PWD/.zap/rules.tsv:/zap/wrk/rules.tsv:ro" \
