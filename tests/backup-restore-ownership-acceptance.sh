@@ -140,7 +140,10 @@ SELECT 'sequence_owner|' || n.nspname || '.' || c.relname || '|' || pg_get_userb
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE c.relkind = 'S' AND n.nspname = 'ops'
 UNION ALL
-SELECT 'table_acl|' || n.nspname || '.' || c.relname || '|' || coalesce(c.relacl::text, '')
+SELECT 'table_acl|' || n.nspname || '.' || c.relname || '|' ||
+       CASE WHEN c.relacl IS NULL
+            THEN '{' || pg_get_userbyid(c.relowner) || '=arwdDxtm/' || pg_get_userbyid(c.relowner) || '}'
+            ELSE c.relacl::text END
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE c.relkind = 'r' AND n.nspname IN ('ops','audit')
 UNION ALL
@@ -177,6 +180,13 @@ AUDITOR_DENIED="$(${DOCKER:-docker} exec -e PGPASSWORD=app_auditor_pw -i "$TARGE
 case "$AUDITOR_DENIED" in
   *"permission denied"*) : ;;
   *) echo "auditor column privilege was not enforced after restore: $AUDITOR_DENIED" >&2; exit 1 ;;
+esac
+
+AUDITOR_INSERT_DENIED="$(${DOCKER:-docker} exec -e PGPASSWORD=app_auditor_pw -i "$TARGET" \
+  psql -U app_auditor -d opscore_ownership -Atq -c "INSERT INTO audit.events (id, organization_id, payload) VALUES ('ev-x','org-a','x');" 2>&1 || true)"
+case "$AUDITOR_INSERT_DENIED" in
+  *"permission denied"*) : ;;
+  *) echo "auditor insert was not refused after restore: $AUDITOR_INSERT_DENIED" >&2; exit 1 ;;
 esac
 
 ROWS_SRC="$(${DOCKER:-docker} exec -i "$SOURCE" psql -U postgres -d opscore_ownership -Atq -c 'SELECT count(*) FROM ops.work_orders;')"
