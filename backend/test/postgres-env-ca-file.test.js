@@ -30,7 +30,7 @@ test('PostgreSQL adapter accepts inline PEM CA and rejects unreadable CA paths',
     'postgresql://runtime:secret@db.example.test:5432/opscore?sslmode=verify-full',
     { OPSC_PG_CA_CERT: pem }
   );
-  assert.equal(normalized.tls.ca, pem);
+  assert.equal(normalized.tls.ca.toString(), pem);
   assert.throws(() => normalizePostgresConnectionString(
     'postgresql://runtime:secret@db.example.test:5432/opscore?sslmode=verify-full',
     { OPSC_PG_CA_CERT: '/definitely/missing/opscore-ca.pem' }
