@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:41:35.315Z",
+  "generatedAt": "2026-12-11T09:46:37.981Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,9 +70,9 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 124,
-    "PARTIAL": 48,
-    "OPEN": 1,
+    "CLOSED": 122,
+    "PARTIAL": 51,
+    "OPEN": 0,
     "BLOCKED": 69
   },
   "items": [
@@ -374,8 +374,8 @@
       "section": 3,
       "title": "No migration numbering gaps",
       "status": "PARTIAL",
-      "evidence": "Current-main run 48750550363/job 149864928465 passed backend/test/migration-sequence-integrity.test.js (4/4) and full-migration-ledger-gate.test.js (2/2); PostgreSQL 18 full-migration acceptance run 48750702319/job 149865441764 applied the migration chain successfully. Static sequence/ledger contracts are green, but a fresh authoritative current-production ledger-vs-disk diff proving zero gaps/extras is not available; remains PARTIAL.",
-      "evidenceNote": "Migration sequence and ledger CI gates pass; production ledger-vs-disk attestation remains outstanding."
+      "evidence": "Current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains 86 migration files matching the repository migration filename pattern. Read-only inventory of Neon project opscore-production (summer-leaf-18448271), primary branch main (br-proud-salad-bcshhdap), database opscore_acceptance, found 79 schema_migrations rows and no extra ledger filenames. Missing from that database are 081_attachment_legal_holds.sql, 081a_attachment_legal_holds_signed_rls.sql, 082_revoke_public_execute_on_app_functions.sql, 083_migration_ledger_portable_owner_and_create.sql, 084_transaction_only_signed_rls_context.sql, 085_foreign_key_covering_indexes.sql and 086_hmac_key_table_force_rls.sql. The Vercel Production DATABASE_URL-to-Neon-branch mapping was not independently decrypted or verified; treat this as the primary database in the project named opscore-production, not proof of the exact live deployment target.",
+      "evidenceNote": "Live read-only Neon catalog shows 79/86 migrations on the production-named project's primary branch; seven current-main migrations remain unapplied. No SQL or migrations were written."
     },
     {
       "id": 39,
@@ -397,16 +397,16 @@
       "section": 3,
       "title": "Types/indexes/query plans",
       "status": "PARTIAL",
-      "evidence": "Migration backend/sql/postgres/085_foreign_key_covering_indexes.sql is present on main and was applied during full PostgreSQL 18 migrations in run 48750702319/job 149865441764. It adds covering indexes for the 84 FK gaps identified by its source audit. No independent post-migration catalog measurement proving zero uncovered FKs, no complete column-type disposition, and no query-plan acceptance are recorded; remains PARTIAL.",
-      "evidenceNote": "Index migration exists and was applied in disposable PostgreSQL 18 acceptance; independent index-coverage and query-plan measurements remain outstanding."
+      "evidence": "Migration 085_foreign_key_covering_indexes.sql is present on current main and was applied in disposable PostgreSQL 18 acceptance run 48750702319/job 149865441764 for 84 previously identified FK index gaps. However, the Neon opscore-production primary branch database opscore_acceptance has only 79/86 migration rows and does not include migration 085; a read-only catalog query found zero public indexes matching the migration's ix_% naming pattern. Production-project index coverage and query-plan acceptance therefore remain unproven.",
+      "evidenceNote": "CI acceptance applied migration 085 on disposable PostgreSQL 18; the production-named project's primary branch has not applied it. No production index-coverage claim."
     },
     {
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
       "status": "PARTIAL",
-      "evidence": "PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item42_ownership_contract_realpg.test.js: all non-extension public application tables share one migration owner; opscore_security and context_hmac_keys are owned by NOLOGIN opscore_auth_definer; HMAC key table has ENABLE+FORCE RLS, zero policies; SECURITY DEFINER routines have pinned search_path. Ownership after upgrade and after logical restore, plus Production/customer target verification, are not yet evidenced; remains PARTIAL.",
-      "evidenceNote": "Fresh migrated PostgreSQL 18 ownership/RLS contract proven; upgrade/restore ownership proof remains outstanding."
+      "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 verified fresh-migration ownership, FORCE RLS and pinned SECURITY DEFINER search_path. Read-only inspection of Neon opscore-production/main database opscore_acceptance shows migration 086 is absent; opscore_security.context_hmac_keys currently has RLS disabled and not forced, with zero policies. Runtime and PUBLIC direct SELECT privileges are false and opscore_runtime BYPASSRLS is false, but upgrade/restore ownership and the migration-086 defense-in-depth contract are not proven on this target. Vercel Production DATABASE_URL mapping remains unverified.",
+      "evidenceNote": "Fresh disposable PostgreSQL 18 ownership contract passes; production-project primary branch is seven migrations behind and lacks migration 086. Direct read denial is observed, but RLS/upgrade/restore proof remains outstanding."
     },
     {
       "id": 43,
@@ -428,8 +428,8 @@
       "section": 3,
       "title": "Upgrade from prior versions",
       "status": "PARTIAL",
-      "evidence": "Current-main run 48750550363/job 149864928465 passed migration-chain-self-sufficiency.test.js (3/3), migration-sequence-integrity.test.js (4/4), migration plan (14/14), and full-migration-ledger-gate (2/2). PostgreSQL 18 acceptance run 48750702319/job 149865441764 applied the complete migration chain on a clean disposable database and exercised rollback. No full upgrade from each supported prior customer schema/version is evidenced; remains PARTIAL.",
-      "evidenceNote": "Clean install/full chain and migration contract tests pass; real prior-version upgrade matrix remains."
+      "evidence": "Current-main migration sequence/ledger gates passed and a clean PostgreSQL 18 full chain plus rollback was verified in run 48750702319/job 149865441764. Read-only Neon inventory of opscore-production/main database opscore_acceptance shows 79 applied migration rows versus 86 current-main migration files; 081, 081a and 082–086 are absent. No upgrade of this database from its current 79-migration state to current main has been performed or certified; no migrations were applied during this audit.",
+      "evidenceNote": "Clean install and migration contracts pass; the production-named project's primary database remains 7 migrations behind. No live upgrade was run."
     },
     {
       "id": 46,
@@ -1442,36 +1442,28 @@
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "CLOSED",
-      "evidence": [
-        {
-          "label": "ADR-006 Decision 2 (comparative verdicts)",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/docs/architecture/ADR-006_GIS_MAP_STACK_DECISION_2026-12-05.md"
-        }
-      ],
-      "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so."
+      "status": "PARTIAL",
+      "evidence": "ADR-006 records MapLibre GL JS deferred and third-party tile CDN rejected, but source inspection found backend/web/dispatcher-map.html defaults to https://tiles.openfreemap.org/styles/liberty and backend/web/dispatcher-map.js loads MapLibre GL JS from unpkg. The comparison/decision therefore does not describe the current Dispatcher Map implementation. The dependency-free GeoMap renderer remains separate and defaults to no tile URL. A code-level opt-in/self-hosted resolution and corresponding browser network test are still required.",
+      "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so.",
+      "evidenceNote": "Decision record exists but conflicts with current Dispatcher Map runtime. Reopened to PARTIAL; no provider-performance benchmark or privacy acceptance is claimed."
     },
     {
       "id": 110,
       "section": 6,
       "title": "Attribution licenses",
       "status": "CLOSED",
-      "evidence": [
-        {
-          "label": "NOTICE (attribution and licence obligations)",
-          "href": "https://github.com/mosamiryamany-hub/opscore-platform/blob/4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb/NOTICE"
-        }
-      ],
-      "note": "Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here."
+      "evidence": "NOTICE now records the separate dependency-free GeoMap and Dispatcher Map runtime paths, MapLibre GL JS BSD-3-Clause, OpenFreeMap public service terms, OpenMapTiles code/design licences, OSM Liberty design obligations, Roboto Apache-2.0, Maki CC0 and OSM ODbL attribution. The detailed source-linked preliminary inventory is docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md. This closes the engineering attribution-obligation record only; upstream full licence-text collection and independent legal review remain items 191 and 194.",
+      "note": "Engineering obligation record: NOTICE derives its obligations from THIRD_PARTY_LICENSE_INVENTORY and the CycloneDX SBOM and states MPL-2.0 file-level copyleft, the single CC-BY-4.0 attribution duty and the two unlicensed first-party packages. Boundary: this is NOT a legal clearance; qualified review of the flagged licences is still required before commercial sale and is not claimed here.",
+      "evidenceNote": "Engineering attribution obligations are now recorded in NOTICE and a source-linked inventory. This is not legal clearance."
     },
     {
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "CLOSED",
-      "evidence": "CLOSED — current-main authenticated PostgreSQL 18/PostGIS + browser proof: tenant A/B viewport responses both private no-store; persisted map_viewport_access audits (1/1) contain no raw bounds/coordinates; forged tenant ID rejected 403; browser/WebGL renders only each tenant's own feature; coordinate/log/telemetry redaction and query-string metrics exclusion tests pass. Source main@64f0d58e0935968a362d03f6ad3438969048343e; Vercel acceptance run 48648452757 job 149516976435; browser artifact 16458060948. Scope: engineering CI/browser boundary, not production certification. See ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md.",
+      "status": "PARTIAL",
+      "evidence": "Current-main PostgreSQL 18/browser proof (run 48648452757/job 149516976435; artifact 16458060948) verifies tenant-scoped private/no-store API responses, forged tenant ID denial, audit rows without raw coordinates, tenant A/B rendered-feature isolation and server log/telemetry redaction. It does not cover the separate Dispatcher Map tile/glyph requests: the current page loads OpenFreeMap Liberty by default, and z/x/y tile requests reveal the viewed geographic area to that external provider. The server-side API proof therefore does not establish a zero-outbound coordinate boundary for every map surface.",
       "note": "Runtime privacy proof on current main: private no-store map responses; per-tenant map access audit with no raw coordinates; authenticated tenant A/B HTTP and browser rendering isolation; forged tenant ID denied; log/telemetry redaction and query-string metrics exclusion tested. Production certification and external downstream telemetry audit are not claimed.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md"
+      "evidenceNote": "API/server privacy controls pass, but external Dispatcher Map tile/glyph requests remain outside the previous proof. Reopened to PARTIAL pending opt-in/self-hosted default and browser network-boundary acceptance."
     },
     {
       "id": 112,
@@ -2090,8 +2082,8 @@
       "section": 12,
       "title": "License NOTICE attributions",
       "status": "PARTIAL",
-      "evidence": "NOTICE exists on main and third-party inventory generator plus committed CycloneDX inventory enumerate obligations. The inventory explicitly states upstream NOTICE/license text collection is NOT COMPLETE and commercial clearance is NOT ESTABLISHED; full attribution bundle cannot be claimed complete.",
-      "evidenceNote": "NOTICE and inventory exist; upstream notices/license-text collection remains incomplete."
+      "evidence": "NOTICE now includes the Dispatcher Map/OpenFreeMap/OpenMapTiles/OSM Liberty/Roboto attribution and licence obligations, with a detailed source-linked inventory at docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md. However, the CycloneDX inventory still explicitly says upstream NOTICE/license text collection is NOT COMPLETE across all 534 components; the full THIRD_PARTY_LICENSES bundle and qualified legal review remain outstanding.",
+      "evidenceNote": "Map/font notices improved; full upstream notice/license-text collection across the entire SBOM is still incomplete."
     },
     {
       "id": 192,
@@ -2113,9 +2105,9 @@
       "id": 194,
       "section": 12,
       "title": "Commercial license review maps fonts",
-      "status": "OPEN",
-      "evidence": "Repository inspection found no bundled font binaries, but backend/web/dispatcher-map.html sets the default style to https://tiles.openfreemap.org/styles/liberty, backend/web/dispatcher-map.js loads MapLibre GL JS from unpkg, and the server CSP allows OpenFreeMap assets/fonts. This contradicts ADR-006's statement that the default deployment makes zero outbound tile requests. The actual external map style, glyph/font and OSM data attribution/licence obligations have not received independent commercial/legal review. The contradiction and external-provider review must be resolved before this item can close.",
-      "evidenceNote": "OPEN: map-provider default/privacy behavior and third-party map/font licensing are not reconciled or legally reviewed. No commercial clearance is claimed."
+      "status": "PARTIAL",
+      "evidence": "A source-linked preliminary map/font inventory now exists in docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md and NOTICE was corrected. It identifies OpenFreeMap public service MIT project licence and 2026-11-24 Terms of Service (commercial use allowed, as-is/no warranty/no SLA, may discontinue, Cloudflare may process requests); OpenMapTiles BSD-3-Clause code/CC-BY-4.0 design; OSM Liberty CC-BY attribution lineage; Roboto Apache-2.0; Maki CC0; MapLibre GL JS BSD-3-Clause; and OpenStreetMap ODbL 1.0. It also records that Dispatcher Map loads the public style by default and exposes geographic tile viewport requests. Independent qualified legal review, exact deployed style/version review, and the privacy/default-provider decision remain outstanding.",
+      "evidenceNote": "Preliminary engineering inventory complete; independent legal review and implementation/privacy reconciliation remain. No commercial legal clearance is claimed."
     },
     {
       "id": 195,
