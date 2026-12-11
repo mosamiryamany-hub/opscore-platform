@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:12:00Z",
+  "generatedAt": "2026-12-11T09:14:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 108,
-    "OPEN": 34,
+    "CLOSED": 112,
+    "OPEN": 30,
     "BLOCKED": 69,
     "PARTIAL": 31
   },
@@ -311,22 +311,25 @@
       "id": 30,
       "section": 2,
       "title": "Vercel sensitive HMAC publish",
-      "status": "OPEN",
-      "evidence": "PR #575 open only"
+      "status": "CLOSED",
+      "evidence": "Vercel project opscore-platform (project prj_55IixPihXfnI6YSlkmTC0Vh0sV3J) has production-target OPSC_TENANT_CONTEXT_HMAC_KEY (sensitive), OPSC_TENANT_CONTEXT_KEY_ID (encrypted), and OPSC_TENANT_CONTEXT_KEY_JSON (sensitive); all were listed with decrypted=false and zero securityIssues. PR #577 merge ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of current main 62b2063ee57b16e9af44d80a60053b0f1713bd82. No secret value was read or exposed. This closes publication/configuration presence only; no production deployment or runtime activation is claimed.",
+      "evidenceNote": "Vercel environment inventory (metadata only; secrets not decrypted) plus merged PR #577 ancestry. Publication presence only; production runtime remains separate."
     },
     {
       "id": 31,
       "section": 2,
       "title": "Signing/backup keys not in logs/API",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Current-main push run 48750550363/job 149864928465 on source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: synthetic HMAC and backup-key canaries passed source-value, observability error, structured-log, backup CLI error, API error, server-log and artifact scans; negative control was detected; 241 files scanned; scan errors=0. Report status PASS. Synthetic random keys only; no production key was read or changed.",
+      "evidenceNote": "Synthetic canary acceptance run 48750550363/job 149864928465; 241 files scanned; no real production secrets read."
     },
     {
       "id": 32,
       "section": 2,
       "title": "No secret leak in errors/artifacts",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Current-main push run 48750550363/job 149864928465 on source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: synthetic HMAC and backup-key canaries passed source-value, observability error, structured-log, backup CLI error, API error, server-log and artifact scans; negative control was detected; 241 files scanned; scan errors=0. Report status PASS. Synthetic random keys only; no production key was read or changed.",
+      "evidenceNote": "Synthetic canary acceptance run 48750550363/job 149864928465; 241 files scanned; no real production secrets read."
     },
     {
       "id": 33,
@@ -346,8 +349,9 @@
       "id": 35,
       "section": 2,
       "title": "Admin entrypoints RBAC audit trail",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "Current-main push run 48750550363/job 149864928465 on source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: isolated admin-route RBAC matrix passed 43/43 source-inventoried admin routes; 43/43 deny decisions recorded; member session received HTTP 403 FORBIDDEN on each; authorization_decisions count matched; audit chain valid. 1/1 test passed, 0 failures, 0 skipped. CI isolated SQLite runtime scope; not a production-host audit claim.",
+      "evidenceNote": "Isolated admin RBAC matrix run 48750550363/job 149864928465; 43 routes and 43 audit decisions; local isolated SQLite runtime."
     },
     {
       "id": 36,
@@ -2671,7 +2675,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. PostgreSQL 18 acceptance run 48750702319/job 149865441764 on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 (base main 62b2063...) passed item 14 pool poisoning, item 15 crash-mid-bind, item 26 PUBLIC EXECUTE/CREATE catalog gates, item 29 HMAC lifecycle; also 346 tenant routes and 140-table logical restore evidence passed. Items 14,15,26,29 provisionally recorded CLOSED with source main SHA and merge-ref evidence; post-merge main rerun is still required for final current-head attestation. Item 40 remains OPEN pending a deeper per-table constraint disposition. Counts: CLOSED 108, PARTIAL 31, OPEN 34, BLOCKED 69.",
+  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Current-main PostgreSQL 18 PR-merge acceptance run 48750702319/job 149865441764 passed items 14,15,26,29. Current-main push run 48750550363/job 149864928465 passed synthetic secret canary (241 files, all surfaces PASS), admin-route RBAC audit matrix (43/43), and OIDC/backup-related regression suites. Vercel production environment metadata confirms sensitive HMAC key, key id and key JSON variables are configured without decrypting values; PR #577 is an ancestor of main. Items 14,15,26,29,30,31,32,35 recorded CLOSED with evidence scopes explicit. Item 40 remains OPEN pending full per-table constraint disposition. Counts: CLOSED 112, PARTIAL 31, OPEN 30, BLOCKED 69.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3171,12 +3175,12 @@
   "latestMainPointerRefresh": {
     "from": "141b3784bae32878801dddc406ef6e16640caa70",
     "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-    "verifiedAt": "2026-12-11T09:12:00Z",
+    "verifiedAt": "2026-12-11T09:14:00Z",
     "reason": "PR #868 merged; pointer rebound to exact main head.",
     "itemStatusesChanged": true,
     "counts": {
-      "CLOSED": 108,
-      "OPEN": 34,
+      "CLOSED": 112,
+      "OPEN": 30,
       "BLOCKED": 69,
       "PARTIAL": 31
     },
@@ -3184,7 +3188,11 @@
       14,
       15,
       26,
-      29
+      29,
+      30,
+      31,
+      32,
+      35
     ]
   }
 }
