@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:05:00Z",
+  "generatedAt": "2026-12-11T09:12:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 104,
-    "PARTIAL": 31,
-    "OPEN": 38,
-    "BLOCKED": 69
+    "CLOSED": 108,
+    "OPEN": 34,
+    "BLOCKED": 69,
+    "PARTIAL": 31
   },
   "items": [
     {
@@ -184,16 +184,17 @@
       "id": 14,
       "section": 2,
       "title": "Pool poisoning test",
-      "status": "OPEN",
-      "evidence": "No Docker/PG in auditor env",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item14_pool_poison_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: the same pooled backend PID was reused after an aborted tenant bind and the tenant GUC was absent on reuse. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
     },
     {
       "id": 15,
       "section": 2,
       "title": "Crash mid bind test",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item15_crash_mid_bind_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: the test terminated the tenant-bound PostgreSQL backend, observed SQLSTATE 57P01, verified the uncommitted row was absent, and verified a fresh session had no tenant GUC. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
     },
     {
       "id": 16,
@@ -278,9 +279,9 @@
       "id": 26,
       "section": 2,
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
-      "status": "OPEN",
-      "evidence": "",
-      "evidenceNote": "Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted."
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live catalog acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 passed backend/test/section2-item26-function-execute-gate.test.js and backend/test/team1_item26_public_execute_catalog_realpg.test.js, including no PUBLIC EXECUTE on application-owned functions, no PUBLIC CREATE on non-system schemas, non-vacuous application function inventory, and pinned SECURITY DEFINER search_path; 0 failures and 0 skips. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
     },
     {
       "id": 27,
@@ -302,8 +303,9 @@
       "id": 29,
       "section": 2,
       "title": "HMAC rotation/key id lifecycle",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item29_hmac_key_lifecycle_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: verified key-id overlap during rotation, validity-window expiry/revocation, and 32-byte stored secret enforcement using opscore_auth_definer. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
+      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
     },
     {
       "id": 30,
@@ -2669,7 +2671,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82: tenant-specific branding resolves only from the server-authenticated organization context through GET /api/v1/me. Current-head PR workflows passed CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks; Cosign retry passed. Production tenant A/B runtime, CDN/cache, customer DNS/TLS, physical QR/device and customer onboarding/offboarding acceptance remain outstanding. No ledger status promoted by this merge. Counts remain CLOSED 104, PARTIAL 31, OPEN 38, BLOCKED 69.",
+  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. PostgreSQL 18 acceptance run 48750702319/job 149865441764 on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 (base main 62b2063...) passed item 14 pool poisoning, item 15 crash-mid-bind, item 26 PUBLIC EXECUTE/CREATE catalog gates, item 29 HMAC lifecycle; also 346 tenant routes and 140-table logical restore evidence passed. Items 14,15,26,29 provisionally recorded CLOSED with source main SHA and merge-ref evidence; post-merge main rerun is still required for final current-head attestation. Item 40 remains OPEN pending a deeper per-table constraint disposition. Counts: CLOSED 108, PARTIAL 31, OPEN 34, BLOCKED 69.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3169,14 +3171,20 @@
   "latestMainPointerRefresh": {
     "from": "141b3784bae32878801dddc406ef6e16640caa70",
     "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-    "verifiedAt": "2026-12-11T09:05:00Z",
+    "verifiedAt": "2026-12-11T09:12:00Z",
     "reason": "PR #868 merged; pointer rebound to exact main head.",
-    "itemStatusesChanged": false,
+    "itemStatusesChanged": true,
     "counts": {
-      "CLOSED": 104,
-      "PARTIAL": 31,
-      "OPEN": 38,
-      "BLOCKED": 69
-    }
+      "CLOSED": 108,
+      "OPEN": 34,
+      "BLOCKED": 69,
+      "PARTIAL": 31
+    },
+    "itemsPromoted": [
+      14,
+      15,
+      26,
+      29
+    ]
   }
 }
