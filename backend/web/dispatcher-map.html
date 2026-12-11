@@ -10,7 +10,6 @@
   <link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/command-fabric-v3.css">
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
   <link rel="stylesheet" href="/dispatcher-map.css">
   <script type="module" src="/dispatcher-map.js"></script>
   <script defer src="/pwa-register.js"></script>
@@ -41,10 +40,13 @@
       <div class="dispatcher-map-panel">
         <div class="dispatcher-map-head">
           <div><span class="eyebrow">GEOGRAPHIC VIEW</span><h2>Recorded positions &amp; GIS features</h2></div>
-          <div class="map-provider-group"><span class="map-provider">MapLibre · OpenFreeMap</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span></div>
+          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span></div>
         </div>
-        <div id="dispatcherMap" class="dispatcher-map" data-style-url="https://tiles.openfreemap.org/styles/liberty" role="region" aria-label="Map of recorded technician check-ins"></div>
-        <p class="map-attribution">© OpenStreetMap contributors · OpenFreeMap</p>
+        <!-- External map assets are a deployment decision, not a default. The server sets
+             data-external-assets="enabled" only when OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED;
+             otherwise the page renders records without any third-party request (ADR-006). -->
+        <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="https://tiles.openfreemap.org/styles/liberty" role="region" aria-label="Map of recorded technician check-ins"></div>
+        <p class="map-attribution" id="mapAttribution" hidden>© OpenStreetMap contributors · OpenFreeMap</p>
         <p id="mapMessage" class="map-message" role="status" aria-live="polite">Verifying your session…</p>
       </div>
       <aside class="dispatcher-side">
