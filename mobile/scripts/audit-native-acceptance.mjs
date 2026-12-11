@@ -205,7 +205,9 @@ function buildInteractiveElementMatrix(interactive, sources) {
       : !height ? 'HEIGHT_NOT_STATICALLY_DECLARED'
         : height.height < MIN_TOUCH_TARGET ? 'BELOW_MINIMUM' : 'PASS_SOURCE_DECLARATION';
     const widthStatus = !width ? 'WIDTH_NOT_STATICALLY_DECLARED'
-      : width.width < MIN_TOUCH_TARGET ? 'BELOW_MINIMUM' : 'PASS_SOURCE_DECLARATION';
+      : width.excludesContent
+        ? width.width < MIN_TOUCH_TARGET ? 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED' : 'PADDING_LOWER_BOUND_AT_LEAST_MINIMUM'
+        : width.width < MIN_TOUCH_TARGET ? 'DECLARED_BELOW_MINIMUM' : 'PASS_SOURCE_DECLARATION';
     const sourceLine = element.line || (sources[element.file].slice(0, element.start).match(/\n/g) || []).length + 1;
     return {
       index: index + 1,
@@ -216,7 +218,8 @@ function buildInteractiveElementMatrix(interactive, sources) {
       accessibleName,
       accessibleNameSource,
       styleReference: styleKey,
-      declaredMinimumWidth: width?.width ?? null,
+      declaredMinimumWidth: width && !width.excludesContent ? width.width : null,
+      sourceWidthLowerBound: width?.width ?? null,
       declaredWidthBasis: width?.basis ?? null,
       sourceWidthStatus: widthStatus,
       declaredMinimumHeight: height?.height ?? null,

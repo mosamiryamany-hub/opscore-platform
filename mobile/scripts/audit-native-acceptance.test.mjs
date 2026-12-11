@@ -59,6 +59,15 @@ test('the three previously unmeasured controls declare 48pt minimum width and he
   }
 });
 
+test('padding-only width is recorded as a lower bound and never as a measured minimum width', () => {
+  const report = runAudit(root);
+  const row = report.interactiveElements.find(element => element.declaredWidthBasis === 'paddingHorizontal');
+  assert.ok(row);
+  assert.equal(row.declaredMinimumWidth, null);
+  assert.equal(row.sourceWidthStatus, 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED');
+  assert.equal(row.renderedMeasurementStatus, 'DEVICE_REQUIRED');
+});
+
 test('device, signing, store, rendered touch-target and measured-performance acceptance is never reported as PASS', () => {
   const report = runAudit(root);
   const deviceChecks = report.checks.filter(check => check.area === 'device');
