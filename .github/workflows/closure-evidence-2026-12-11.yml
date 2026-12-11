@@ -169,12 +169,26 @@ jobs:
           set -euo pipefail
           cid="$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)"
           owner_password="$(openssl rand -hex 32)"
+          runtime_password="$(openssl rand -hex 32)"
           echo "::add-mask::${owner_password}"
+          echo "::add-mask::${runtime_password}"
           echo "OPSC_CI_DEMO_OWNER_PASSWORD=${owner_password}" >> "$GITHUB_ENV"
+          echo "OPSC_CI_DEMO_RUNTIME_PASSWORD=${runtime_password}" >> "$GITHUB_ENV"
+          # The signed RLS session context is mandatory once PostgreSQL is the
+          # engine; bootstrap binds a per-organisation context before it inserts.
+          context_key="$(openssl rand -hex 32)"
+          echo "::add-mask::${context_key}"
+          echo "OPSC_TENANT_CONTEXT_HMAC_KEY=${context_key}" >> "$GITHUB_ENV"
+          echo "OPSC_TENANT_CONTEXT_KEY_ID=ci-demo-reseed" >> "$GITHUB_ENV"
           cat <<SQL | docker exec -i -e PGPASSWORD=postgres "${cid}" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v db="${DEMO_DATABASE}"
+          DROP ROLE IF EXISTS opscore_runtime;
           DROP ROLE IF EXISTS neondb_owner;
           CREATE ROLE neondb_owner LOGIN PASSWORD '${owner_password}'
             NOSUPERUSER CREATEDB CREATEROLE INHERIT BYPASSRLS;
+          -- The migration runner refuses to apply migrations without a
+          -- least-privilege runtime role present (MIGRATION_RUNTIME_ROLE_NOT_LEAST_PRIVILEGED).
+          CREATE ROLE opscore_runtime LOGIN PASSWORD '${runtime_password}'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           SELECT format('CREATE DATABASE %I OWNER neondb_owner', :'db') \gexec
           SQL
           docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 \
@@ -182,6 +196,11 @@ jobs:
             -c "CREATE EXTENSION IF NOT EXISTS postgis" \
             -c "CREATE EXTENSION IF NOT EXISTS vector" \
             -c "SELECT current_setting('server_version') AS postgres"
+          docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 \
+            -c "GRANT CONNECT ON DATABASE ${DEMO_DATABASE} TO opscore_runtime" \
+            -c "GRANT USAGE ON SCHEMA public TO opscore_runtime" \
+            -c "ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO opscore_runtime" \
+            -c "ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO opscore_runtime"
 
       - name: Install backend package
         working-directory: backend
@@ -245,12 +264,21 @@ jobs:
           console.log('COUNTS_AFTER_RUN_1=' + JSON.stringify(one.counts));
           console.log('COUNTS_AFTER_RUN_2=' + JSON.stringify(two.counts));
           console.log('COUNTS_IDENTICAL=' + same);
-          console.log('ORGANIZATION_ID_STABLE=' + (one.organizationId === two.organizationId));
-          if (!same || one.organizationId !== two.organizationId) process.exit(1);
+          // The second run reports ALREADY_SEEDED_VERIFIED with counts only, so the
+          // stable organisation identity is asserted against the database below.
+          const organizationStable = !two.organizationId || two.organizationId === one.organizationId;
+          console.log('ORGANIZATION_ID_STABLE=' + organizationStable);
+          if (!same || !organizationStable) process.exit(1);
           NODE
 
-          docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 -AtX <<'SQL' | tee -a evidence/seed-idempotency-report.txt
+          docker exec -i -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 -AtX <<'SQL' | tee -a evidence/seed-idempotency-report.txt
           SELECT 'migration_ledger_rows=' || count(*) FROM schema_migrations;
+          SELECT 'distinct_organizations=' || count(DISTINCT id) FROM organizations;
+          SELECT 'distinct_tenant_ids=' || count(DISTINCT organization_id) FROM (
+            SELECT organization_id FROM memberships
+            UNION ALL SELECT organization_id FROM customers UNION ALL SELECT organization_id FROM sites
+            UNION ALL SELECT organization_id FROM assets UNION ALL SELECT organization_id FROM work_orders
+          ) per_tenant;
           SELECT 'tenant_rows=' || count(DISTINCT organization_id) FROM work_orders;
           SELECT 'orphan_work_orders=' || count(*) FROM work_orders w LEFT JOIN sites s ON s.id = w.site_id AND s.organization_id = w.organization_id WHERE s.id IS NULL;
           SELECT 'orphan_assets=' || count(*) FROM assets a LEFT JOIN sites s ON s.id = a.site_id AND s.organization_id = a.organization_id WHERE s.id IS NULL;
@@ -269,6 +297,8 @@ jobs:
           grep -q 'orphan_memberships=0' evidence/seed-idempotency-report.txt
           grep -q 'cross_tenant_fk_rows=0' evidence/seed-idempotency-report.txt
           grep -q 'tenant_rows=1' evidence/seed-idempotency-report.txt
+          grep -q 'distinct_organizations=1' evidence/seed-idempotency-report.txt
+          grep -q 'distinct_tenant_ids=1' evidence/seed-idempotency-report.txt
           echo "RESEED_IDEMPOTENCY=PASS" | tee -a evidence/seed-idempotency-report.txt
 
       - name: Upload reseed evidence
