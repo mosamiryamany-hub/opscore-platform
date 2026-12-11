@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:15:00Z",
+  "generatedAt": "2026-12-11T09:17:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -71,9 +71,9 @@
   },
   "counts": {
     "CLOSED": 113,
-    "OPEN": 29,
-    "BLOCKED": 69,
-    "PARTIAL": 31
+    "PARTIAL": 35,
+    "OPEN": 25,
+    "BLOCKED": 69
   },
   "items": [
     {
@@ -335,8 +335,9 @@
       "id": 33,
       "section": 2,
       "title": "GHA OIDC/permissions/env protection",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Current-main push run 48750550363/job 149864928465 passed backend/test/request-vercel-trusted-oidc.test.js 11/11 with 0 failures and 0 skips. The tests restrict GitHub OIDC claims to this repository, main push, exact workflow ref and production environment; reject invalid/expired tokens; restrict issuer request URL; set exact audience; never print the request credential; and fail closed on missing credentials/non-success responses. .github/workflows/vercel-deploy.yml grants contents:read and id-token:write only to the deploy job and binds it to environment production. Actual GitHub environment protection rules/required reviewers were not independently verified; remains PARTIAL.",
+      "evidenceNote": "Code and CI proof for OIDC claim validation and scoped workflow permissions; GitHub environment protection settings not verified."
     },
     {
       "id": 34,
@@ -386,22 +387,25 @@
       "id": 40,
       "section": 3,
       "title": "FK/composite/unique/check review",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item40_fk_integrity_realpg.test.js: all public foreign keys validated, organization_id columns present, and composite UNIQUE plus CHECK constraints exist. The test does not yet prove the correct composite/unique/check disposition for every individual tenant table; a per-table constraint matrix remains required. Source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82.",
+      "evidenceNote": "Live catalog confirms validated FK metadata and existence of composite unique/check constraints; complete per-table review still outstanding."
     },
     {
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Migration backend/sql/postgres/085_foreign_key_covering_indexes.sql is present on main and was applied during full PostgreSQL 18 migrations in run 48750702319/job 149865441764. It adds covering indexes for the 84 FK gaps identified by its source audit. No independent post-migration catalog measurement proving zero uncovered FKs, no complete column-type disposition, and no query-plan acceptance are recorded; remains PARTIAL.",
+      "evidenceNote": "Index migration exists and was applied in disposable PostgreSQL 18 acceptance; independent index-coverage and query-plan measurements remain outstanding."
     },
     {
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item42_ownership_contract_realpg.test.js: all non-extension public application tables share one migration owner; opscore_security and context_hmac_keys are owned by NOLOGIN opscore_auth_definer; HMAC key table has ENABLE+FORCE RLS, zero policies; SECURITY DEFINER routines have pinned search_path. Ownership after upgrade and after logical restore, plus Production/customer target verification, are not yet evidenced; remains PARTIAL.",
+      "evidenceNote": "Fresh migrated PostgreSQL 18 ownership/RLS contract proven; upgrade/restore ownership proof remains outstanding."
     },
     {
       "id": 43,
@@ -2676,7 +2680,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Current-main PostgreSQL 18 PR-merge acceptance run 48750702319/job 149865441764 passed items 14,15,26,29. Current-main push run 48750550363/job 149864928465 passed synthetic secret canary (241 files, all surfaces PASS), admin-route RBAC audit matrix (43/43), and OIDC/backup-related regression suites. Vercel production environment metadata confirms sensitive HMAC key, key id and key JSON variables are configured without decrypting values; PR #577 is an ancestor of main. Items 14,15,26,29,30,31,32,34,35 recorded CLOSED with evidence scopes explicit. Item 40 remains OPEN pending full per-table constraint disposition. Counts: CLOSED 113, PARTIAL 31, OPEN 29, BLOCKED 69.",
+  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Current-main PostgreSQL 18 PR-merge acceptance run 48750702319/job 149865441764 passed items 14,15,26,29. Current-main push run 48750550363/job 149864928465 passed synthetic secret canary (241 files, all surfaces PASS), admin-route RBAC audit matrix (43/43), and OIDC/backup-related regression suites. Vercel production environment metadata confirms sensitive HMAC key, key id and key JSON variables are configured without decrypting values; PR #577 is an ancestor of main. Items 14,15,26,29,30,31,32,34,35 recorded CLOSED; items 33,40,41,42 moved to PARTIAL with scoped current-main evidence with evidence scopes explicit. Item 40 remains OPEN pending full per-table constraint disposition. Counts: CLOSED 113, PARTIAL 35, OPEN 25, BLOCKED 69.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3176,14 +3180,14 @@
   "latestMainPointerRefresh": {
     "from": "141b3784bae32878801dddc406ef6e16640caa70",
     "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-    "verifiedAt": "2026-12-11T09:15:00Z",
+    "verifiedAt": "2026-12-11T09:17:00Z",
     "reason": "PR #868 merged; pointer rebound to exact main head.",
     "itemStatusesChanged": true,
     "counts": {
       "CLOSED": 113,
-      "OPEN": 29,
-      "BLOCKED": 69,
-      "PARTIAL": 31
+      "PARTIAL": 35,
+      "OPEN": 25,
+      "BLOCKED": 69
     },
     "itemsPromoted": [
       14,
@@ -3195,6 +3199,12 @@
       32,
       34,
       35
+    ],
+    "itemsMovedToPartial": [
+      33,
+      40,
+      41,
+      42
     ]
   }
 }
