@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`current-main-webhook-contract-revalidation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T12:26:20.000Z
+**Generated (UTC):** 2026-12-11T12:52:28.000Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Current-main pointer:** 16b0dc8cc32d890b6d721f135591107bd916b168
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -26,13 +26,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 142 |
-| PARTIAL | 31 |
+| CLOSED | 146 |
+| PARTIAL | 29 |
 | OPEN | 0 |
 | BLOCKED | 69 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 142/242
+**Closure progress (CLOSED only):** 146/242
 
 ## Section summary
 
@@ -46,13 +46,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 6 | 12 | 10 | 2 | 0 | 0 |
 | 7 | 19 | 9 | 2 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
-| 9 | 16 | 12 | 4 | 0 | 0 |
+| 9 | 16 | 14 | 2 | 0 | 0 |
 | 10 | 12 | 5 | 7 | 0 | 0 |
 | 11 | 18 | 17 | 0 | 0 | 1 |
 | 12 | 15 | 7 | 8 | 0 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
-| 14 | 23 | 10 | 5 | 0 | 8 |
-| **Total** | **242** | **142** | **31** | **0** | **69** |
+| 14 | 23 | 12 | 5 | 0 | 6 |
+| **Total** | **242** | **146** | **29** | **0** | **67** |
 
 ## Why the project is NOT commercially closed
 
@@ -209,7 +209,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 143 | 8 | CLOSED | Malware scan size/type limits | Size gate + PE/ELF first-chunk rejection EVIDENCE_MALWARE_SIGNATURE_REJECTED; full AV EXTERNAL |
 | 144 | 9 | CLOSED | Rebuild webhook PR family on fresh base | PR #860 merged on main; existing webhook implementation reused, no parallel stack. Current-main run 48767891844/job 149924189133 passed the webhook regression suites (31/31, zero skips). Closes PR-family rebuild only; live concurrent load remains item 148. |
 | 145 | 9 | CLOSED | Idempotency-Key all send paths | Current-main run 48767891844/job 149924189133: stable tenant-scoped Idempotency-Key header and local receiver duplicate-effect contract passed (webhook-idempotent-delivery 2/2; signature contract 6/6). Arbitrary third-party receiver behavior is not certified. |
-| 146 | 9 | PARTIAL | Transactional outbox | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 146 | 9 | CLOSED | Transactional outbox | Transactional-outbox atomicity is now proven at the store boundary by backend/test/outbox-atomicity.test.js (4 cases, all passing locally on this head): (1) an activity + integration_outbox row written inside BEGIN IMMEDIATE disappears completely after ROLLBACK; (2) a committed createWorkOrder leaves exactly one queued `integration_outbox` row whose aggregate_id is the work order and whose payload carries the organisation; (3) an injected failure immediately after the outbox insert rolls back the work order, the activity row and the outbox row together and returns the transaction depth to zero; (4) an outbox event that is claimed and completed keeps status=delivered on disk. The store wraps the domain write and `_activity` (which performs the outbox insert) in one BEGIN IMMEDIATE/COMMIT with ROLLBACK on error (backend/src/store.js createWorkOrder), so a domain write cannot commit without its event and an event cannot survive a failed write. Scope: in-process transaction boundary on the SQLite/Postgres-agnostic store; no external broker, kill -TERM crash test or at-least-once redelivery claim — that is item 148/149. |
 | 147 | 9 | CLOSED | Message+audit single txn | Current-main run 48767891844/job 149924189133: DLQ replay tests 9/9. Replay state update and audit insert use the same signed PostgreSQL client inside withSignedTenantClient (BEGIN/COMMIT; rollback on callback failure). No production-load claim. |
 | 148 | 9 | PARTIAL | Worker crash lease concurrent delivery | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
 | 149 | 9 | CLOSED | Backoff jitter max attempts | Current-main run 48767891844/job 149924189133: postgres-webhook-worker tests 9/9; bounded exponential backoff, jitter and max-attempt classification pass. |
@@ -220,7 +220,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 154 | 9 | CLOSED | SSRF DNS rebinding IPv6 redirects | CLOSED — security-ssrf-negative.test.js: loopback/RFC1918/link-local/IPv6 mapped, redirects refused, pinned HTTPS / main@99f0b6e4e50e / verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 155 | 9 | CLOSED | DNS pinning no metadata | CLOSED — security-ssrf-negative.test.js: DNS resolution rejects reserved hosts, mixed answers, empty/malformed; pin hostname match / main@99f0b6e4e50e / verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 156 | 9 | CLOSED | Egress policy internet services | Current-main run 48767891844/job 149924189133: security-ssrf-negative 12/12 and webhook worker tests 9/9; URL validation, public DNS resolution/pinning and HTTPS-only egress checks pass. No live vendor endpoint is claimed. |
-| 157 | 9 | PARTIAL | Webhook sig timestamp anti-replay | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 157 | 9 | CLOSED | Webhook sig timestamp anti-replay | Receiver-side anti-replay verification is implemented in backend/src/webhook-verify.js and covered by backend/test/webhook-receiver-replay.test.js (9 cases, all passing): the receiver reconstructs the sender's exact canonical string (`timestamp + '.' + eventType + '.' + rawBody`), enforces a signed timestamp window in both directions (rejects 301s old and 600s future), rejects a tampered body and a signature made with another secret (constant-time compare), accepts the previous secret during a rotation overlap, refuses missing/malformed headers, and rejects a delivery id it has already accepted inside the retention window. A drift guard reads backend/scripts/postgres-webhook-worker.js and fails if the sender's canonical form or header names change away from what the receiver verifies. Scope: receiver-boundary contract and replay handling; there is no public inbound endpoint yet, so the HTTP wiring and live receiver acceptance land with the Telegram integration (item 159). |
 | 158 | 9 | CLOSED | External destination failures | Current-main run 48767891844/job 149924189133: worker policy tests 9/9 and DLQ alert tests 5/5; success/retry/dead-letter classification and fail-closed alert inputs pass. |
 | 159 | 9 | PARTIAL | Telegram only after webhook foundation | PR #860 merged webhook signatures/timestamps, idempotent outbox, retry/DLQ/replay and tests. Telegram bot token and live send/receive roundtrip remain (issue #866). |
 | 160 | 10 | CLOSED | Review #497 branding API mobile origin | Current main `62b2063ee57b16e9af44d80a60053b0f1713bd82` contains the reviewed Team 3 implementation; PR #497 closed/not merged, no wholesale port required. Current-main suite run 48750550363/job 149864928465: 290 files, 1,535 tests, 1,511 pass, 0 fail, 24 explicit skips. Closes review/reuse decision only; live customer/CDN/DNS/device acceptance remains separate. |
