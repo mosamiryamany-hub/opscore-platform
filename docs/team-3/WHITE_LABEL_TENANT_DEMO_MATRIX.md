@@ -5,10 +5,11 @@
 هذا الملف هو سجل أدلة مستقل للبنود 160–171. لا يعدل سجل الإغلاق المركزي ولا يرفع أي بند إلى `CLOSED` دون دليل قابل لإعادة التشغيل.
 
 **المستودع:** `mosamiryamany-hub/opscore-platform`  
-**فرع المراجعة الحالي:** `fix/tenant-scoped-branding-20261211`  
+**فرع المراجعة الحالي:** `governance/ledger-main-pointer-after-868-20261211` (PR #869)
+**نقطة أساس main الحالية:** `62b2063ee57b16e9af44d80a60053b0f1713bd82`  
 **نقطة الأساس:** `39b5370103421a1d1d9bc4649cea514cea3849d7`  
 **مرجع التنفيذ:** PR #858 مدمج (أدلة Team 3)؛ PR #868 يضيف ربط Branding بسياق المؤسسة الموثق.  
-**الحالة العامة:** تنفيذ الكود الموجود موثق؛ أضيف Tenant-scoped branding إلى `/api/v1/me` باستخدام سياق المؤسسة الموثق، مع بقاء أدلة DNS والأجهزة والقبول الخارجي مطلوبة.
+**الحالة العامة:** تنفيذ الكود الموجود موثق؛ أضيف Tenant-scoped branding إلى `/api/v1/me` باستخدام سياق المؤسسة الموثق. تم إثبات فصل مشروع Demo وTenant A/B على PostgreSQL 18 disposable CI؛ لا تزال DNS/TLS والأجهزة وقبول العميل الخارجي غير معتمدة.
 
 ## مصفوفة البنود
 
@@ -17,14 +18,14 @@
 | 160 | مراجعة PR #497 لـBranding وMobile Origin | `PASS — source review` | PR #497 مغلق وغير مدمج؛ التنفيذ الحالي موجود في `backend/src/branding-config.js` و`mobile/src/server-config.js`؛ اختبار `team3_white_label_demo_contract.test.js` | لا يوجد نقل wholesale من الفرع القديم |
 | 161 | أصول White-label | `PARTIAL` | `backend/branding.config.json`، `backend/src/branding-config.js`، `backend/web/branding.js`، `backend/web/index.html`، `backend/web/portal.html`، واختبارات Branding | أصل الشعار المنشور ومسارات CDN النهائية يحتاجان تحقق نشر فعلي |
 | 162 | منع Branding bleed | `PARTIAL — tenant mapping implemented; adversarial runtime acceptance pending` | `loadTenantBranding(organizationId)` يقرأ mapping من `OPSC_TENANT_BRANDING_JSON`، و`GET /api/v1/me` يعيد branding للمؤسسة من سياق الجلسة الموثق؛ العميل لا يطلب العلامة من health العام | يلزم نشر mapping منفصل لكل مؤسسة، واختبار جلسات A/B متزامنة وcache/CDN وعدم وجود fallback عابر للمؤسسات |
-| 163 | Domains وCertificates متعددة العملاء | `OPEN — external dependency` | عقد Branding لا يدعي اعتماد Domain أو Certificate | DNS، الشهادة، CNAME/ACME، وملكية النطاق لكل عميل تحتاج تنفيذًا وتسجيلًا خارجيًا |
+| 163 | Domains وCertificates متعددة العملاء | `PARTIAL — implementation foundation; external DNS/TLS pending` | PRs #858/#868 تنفذ tenant-scoped branding من سياق المؤسسة الموثق؛ لا يوجد ادعاء اعتماد نطاق أو شهادة | DNS، CNAME/ACME، إصدار TLS وملكية النطاق لكل عميل تحتاج تنفيذًا وتسجيلًا خارجيًا |
 | 164 | QR Mobile Setup لكل عميل | `PASS — source contract` | `mobile/src/server-config.js` و`mobile/scripts/server-config.test.js`؛ origin HTTPS فقط، invite roundtrip، ومنع تغيير origin أثناء الجلسة | اختبار جهاز حقيقي ومسح كاميرا وشهادة منشورة لكل عميل |
-| 165 | Demo Sandbox معزول | `PARTIAL` | `backend/scripts/seed-demo-postgres.js` يثبت مشروع/فرع/قاعدة Demo محددة؛ workflow يطلب confirmation؛ اختبارات البوابات | تشغيل Neon حي موثق في run خارجي مطلوب لإغلاق بند البيئة |
-| 166 | Tenant A/B isolation demo | `PARTIAL — source and disposable-target path` | `backend/test/tenant-isolation-matrix.test.js` ينشئ Tenant A/B ويفحص القراءة والتعديل والحذف والمرفقات | يلزم تشغيل الاختبار بعنوان PostgreSQL disposable وحفظ JSON الناتج؛ لا توجد شهادة Production |
-| 167 | بيانات Demo واقعية قابلة لإعادة التهيئة | `PASS — seed contract` | `backend/scripts/seed-demo.js` و`seed-demo-postgres.js`؛ بيانات synthetic وحسابات أدوار ومسار reseed متحقق | لا تستخدم بيانات حقيقية؛ إعادة التشغيل الحي تبقى مرتبطة ببيئة Demo المحددة |
-| 168 | Wipe/Seed على Demo فقط | `PASS — guarded source` | seed المحلي يرفض production وPostgreSQL؛ cleanup يتطلب confirmation | لا يوجد ادعاء أن هذا وحده يثبت صلاحيات الحساب السحابي |
-| 169 | منع Global Wipe لبيانات Production | `PASS — guard evidence` | `backend/scripts/clean-demo-data.js` يرفض `NODE_ENV=production`؛ اختبارات `buyer_demo_hardening.test.js` و`team3_white_label_demo_contract.test.js` | يلزم إبقاء صلاحيات الإنتاج منفصلة أثناء النشر |
-| 170 | عزل المستخدمين والأدوار والملفات والخرائط والإشعارات | `PARTIAL — source and matrix` | Store يربط الاستعلامات بـ`organization_id`، والعضويات بالأدوار، والمرفقات والموقع والإشعارات بسياق العميل؛ matrix يغطي المسارات العامة وforeign-ID | تشغيل PostgreSQL disposable وحفظ التقرير؛ الشهادة الإنتاجية صراحة `NOT_CERTIFIED` |
+| 165 | Demo Sandbox معزول | `PASS — isolated Neon project/branch verified` | مشروع `opscore-customer-demo` (`delicate-lake-72003710`) منفصل عن مشروع `opscore-production` (`summer-leaf-18448271`)؛ الفرع `demo-app-acceptance-2026-11-25` (`br-divine-pine-bci896ws`) غير افتراضي وغير primary، وقاعدة `opscore_demo` تحوي بيانات synthetic فقط بحسب فحص catalog read-only | هذا يغلق فصل البيئة فقط؛ فرع Demo متأخر 7 migrations عن main الحالي، ولا يعني قبول مشتري أو Production |
+| 166 | Tenant A/B isolation demo | `PASS — disposable PostgreSQL 18 CI` | PR #869 merge ref `e1e82c01665f20d47024148971ec558461c6b1c7`, workflow `48753615140`/job `149875315032`: 346/346 unauthenticated denials، 101/101 foreign-ID denials، 12/12 cross-tenant fixture checks؛ signed tenant route coverage 67/67؛ fixture residue صفر؛ artifact `16503897915` | CI demo فقط؛ `productionCertification=false`، ولا توجد شهادة Production أو قبول عميل |
+| 167 | بيانات Demo واقعية قابلة لإعادة التهيئة | `PARTIAL — seeded data present; current-main reseed blocked by migration drift` | فرع Demo الفعلي يحتوي مؤسسة واحدة و4 مستخدمين/عضويات (owner/manager/member/viewer) وعميلًا وموقعًا وأصلًا وأمر عمل synthetic؛ لكن `schema_migrations=79` مقابل 86 migration في main الحالي، والملفات 081 و081a و082–086 غير مطبقة. `seed-demo-postgres.js` يفشل مغلقًا عند اختلاف العدد | يلزم تطبيق migrations 081–086 على فرع Demo المعزول ثم إعادة تشغيل مسار `ALREADY_SEEDED_VERIFIED`؛ لم تُنفذ أي كتابة على Neon |
+| 168 | Wipe/Seed على Demo فقط | `PASS — current-main source and CI guards` | run `48750550363`/job `149864928465`: current-main backend suite 290 files، 1,535 tests، 1,511 pass، 0 fail، 24 explicit skips؛ seed/cleanup guards ترفض Production وتتطلب confirmation | لا يثبت هذا وحده صلاحيات حساب Neon السحابي أو تنفيذ wipe حي |
+| 169 | منع Global Wipe لبيانات Production | `PASS — current-main guard and CI evidence` | run `48750550363`/job `149864928465` على main؛ `clean-demo-data.js` يرفض `NODE_ENV=production`، ويتطلب تأكيدًا صريحًا، ويحذف شجرة مرفقات Demo المحلية فقط؛ suite 0 failures | صلاحيات cloud IAM منفصلة تظل مطلوبة؛ لا يوجد تنفيذ حذف Production |
+| 170 | عزل المستخدمين والأدوار والملفات والخرائط والإشعارات | `PARTIAL — broad PostgreSQL matrix; notification row fixture missing` | workflow `48753615140`/job `149875315032`: 346/346 unauthenticated، 101/101 foreign-ID، 12/12 cross-tenant fixture؛ signed route coverage 67/67 يتضمن attachment isolation وmap viewport وrole-bound routes | يلزم fixture حقيقي لإشعار Tenant A وإثبات أن Tenant B لا يستطيع عرضه أو تغيير حالته؛ بعدها يعاد تشغيل matrix. Production remains `NOT_CERTIFIED` |
 | 171 | Onboarding وOffboarding للعميل | `PARTIAL — documented runbook` | قسم التشغيل أدناه يحدد المدخلات والخطوات وحدود المسؤوليات | موافقة العميل وDNS والشهادة وبيانات الاتصال الفعلية غير مرفقة |
 
 ## الأصول الموجودة
