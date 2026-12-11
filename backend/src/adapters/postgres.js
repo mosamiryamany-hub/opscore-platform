@@ -30,6 +30,8 @@ function normalizePostgresConnectionString(connectionString, env = process.env) 
     throw new Error('POSTGRES_CONNECTION_STRING_PROTOCOL_INVALID');
   }
   const tls = {};
+  const configuredCaRaw = String(env.OPSC_PG_CA_CERT || '');
+  const configuredCa = configuredCaRaw.trim();
   for (const [parameter, property] of Object.entries(CONNECTION_STRING_SSL_OPTIONS)) {
     const filePath = url.searchParams.get(parameter);
     // libpq accepts sslrootcert=system for the OS trust store. node-pg has no
@@ -38,7 +40,7 @@ function normalizePostgresConnectionString(connectionString, env = process.env) 
       url.searchParams.delete(parameter);
       continue;
     }
-    if (filePath && !(parameter === 'sslrootcert' && String(env.OPSC_PG_CA_CERT || '').trim())) {
+    if (filePath && !(parameter === 'sslrootcert' && configuredCa)) {
       try {
         tls[property] = fs.readFileSync(filePath);
       } catch {
@@ -48,6 +50,17 @@ function normalizePostgresConnectionString(connectionString, env = process.env) 
     url.searchParams.delete(parameter);
   }
   url.searchParams.delete(CONNECTION_STRING_SSL_MODE);
+  if (configuredCa && configuredCa.toLowerCase() !== 'system') {
+    if (configuredCa.includes('-----BEGIN CERTIFICATE-----')) {
+      tls.ca = configuredCaRaw;
+    } else {
+      try {
+        tls.ca = fs.readFileSync(configuredCa);
+      } catch {
+        throw new Error('POSTGRES_TLS_CA_FILE_UNREADABLE');
+      }
+    }
+  }
   if (Boolean(tls.cert) !== Boolean(tls.key)) {
     throw new Error('POSTGRES_TLS_CLIENT_CERTIFICATE_KEY_PAIR_REQUIRED');
   }
@@ -89,7 +102,7 @@ function createPostgresPool({
   const normalizedConnection = normalizePostgresConnectionString(connectionString);
   const normalizedSsl = ssl === false ? false : {
     ...ssl,
-    ca: process.env.OPSC_PG_CA_CERT || normalizedConnection.tls.ca || undefined,
+    ca: normalizedConnection.tls.ca || undefined,
     cert: normalizedConnection.tls.cert || undefined,
     key: normalizedConnection.tls.key || undefined
   };
