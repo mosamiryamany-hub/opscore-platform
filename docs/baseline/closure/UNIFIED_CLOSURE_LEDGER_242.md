@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-10 (`items-live-acceptance-20261210`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
+> Updated 2026-12-11 (`post-PR-863-main-rebind`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
 **Generated (UTC):** 2026-12-10T21:56:48Z
-**Main pointer after PR #854 merge:** 979a9b812ac8c4de836d0d436c208a970fe05b7d
-**Current-main pointer:** 979a9b812ac8c4de836d0d436c208a970fe05b7d
+**Main pointer after PR #854 merge:** cb8af8171b657b9a37c90aa7dcab7909c5855626
+**Current-main pointer:** cb8af8171b657b9a37c90aa7dcab7909c5855626
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
