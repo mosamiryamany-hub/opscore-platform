@@ -1,0 +1,92 @@
+name: dast-baseline
+
+# Item 196 — dynamic application security testing (DAST).
+# A passive OWASP ZAP baseline scan of the live OpsCore surface. It is
+# unauthenticated on purpose: it looks at what an anonymous visitor sees
+# (headers, cookies, TLS, error handling, exposed files), which is exactly the
+# surface the public deployment exposes. Authenticated business logic is covered
+# by the API/tenant acceptance suites instead.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Exact https URL to scan
+        required: false
+        default: https://opscore-platform.vercel.app
+  schedule:
+    - cron: '43 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dast-baseline
+  cancel-in-progress: false
+
+jobs:
+  zap-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TARGET_URL: ${{ github.event.inputs.target || 'https://opscore-platform.vercel.app' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Confirm the target answers before scanning
+        run: |
+          set -euo pipefail
+          code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "${TARGET_URL}/api/health")"
+          echo "TARGET=${TARGET_URL} health_http=${code}"
+          test "${code}" = "200"
+
+      - name: OWASP ZAP baseline scan
+        uses: zaproxy/action-baseline@de8ad967d3548d44efb229bc26aef9198e124e69 # v0.13.0
+        with:
+          target: ${{ env.TARGET_URL }}
+          rules_file_name: '.zap/rules.tsv'
+          cmd_options: '-a -j -m 5 -T 15'
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: dast-baseline-report-${{ github.run_id }}
+
+      - name: Summarise the scan
+        if: always()
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const files = fs.readdirSync('.').filter((f) => /^report_(json|md)$/.test(f) || /report.*\.json$/.test(f));
+          const jsonFile = files.find((f) => f.endsWith('.json'));
+          if (!jsonFile) {
+            console.log('DAST_REPORT_MISSING');
+            process.exitCode = 1;
+            return;
+          }
+          const report = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
+          const sites = report.site || [];
+          const alerts = sites.flatMap((s) => s.alerts || []);
+          const byRisk = { High: 0, Medium: 0, Low: 0, Informational: 0 };
+          for (const a of alerts) byRisk[a.riskdesc?.split(' ')[0] || 'Informational'] = (byRisk[a.riskdesc?.split(' ')[0] || 'Informational'] || 0) + (a.count || 1);
+          const summary = {
+            schemaVersion: 'opscore.dast-baseline.v1',
+            target: process.env.TARGET_URL,
+            sourceCommit: process.env.GITHUB_SHA,
+            scannedAt: new Date().toISOString(),
+            alerts: alerts.map((a) => ({ name: a.name, risk: a.riskdesc, confidence: a.confidence, instances: a.count || 0 })),
+            counts: byRisk
+          };
+          fs.writeFileSync('dast-baseline.json', JSON.stringify(summary, null, 2));
+          console.log(`DAST_RESULT high=${byRisk.High || 0} medium=${byRisk.Medium || 0} low=${byRisk.Low || 0} info=${byRisk.Informational || 0} alerts=${alerts.length}`);
+          if ((byRisk.High || 0) > 0) process.exitCode = 1;
+          NODE
+
+      - name: Upload the DAST summary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dast-baseline-summary-${{ github.run_id }}
+          path: dast-baseline.json
+          retention-days: 30
+          if-no-files-found: warn
