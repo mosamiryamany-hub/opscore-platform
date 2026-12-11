@@ -1,9 +1,9 @@
 {
   "release": "0.11.62",
   "status": "PASS",
-  "sqliteTableCount": 127,
-  "postgresCanonicalTableCount": 127,
-  "postgresMigrationTableCount": 129,
+  "sqliteTableCount": 128,
+  "postgresCanonicalTableCount": 128,
+  "postgresMigrationTableCount": 130,
   "missingInPostgresCanonical": [],
   "missingInPostgresMigrations": [],
   "missingCanonicalTablesInMigrations": [],
@@ -13,5 +13,5 @@
     "id"
   ],
   "note": "Table parity is necessary but not sufficient for live PostgreSQL verification; runtime RLS, extensions, policies, privileges and concurrent behavior still require a real PostgreSQL environment.",
-  "generatedAt": "2026-12-05T09:36:30.219Z"
+  "generatedAt": "2026-12-11T12:48:54.563Z"
 }

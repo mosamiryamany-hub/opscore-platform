@@ -404,6 +404,23 @@ jobs:
           set -euo pipefail
           node --check scripts/twin-concurrency-postgis-gate.js
           node scripts/twin-concurrency-postgis-gate.js
+      - name: Run large-data deadlock gate
+        working-directory: backend
+        env:
+          OPSC_PG_TEST_URL: postgresql://postgres:postgres@127.0.0.1:5432/opscore_test
+          OPSC_DEADLOCK_REPORT_PATH: ${{ runner.temp }}/POSTGRES_LARGE_DATA_DEADLOCK_RESULT.json
+        run: |
+          set -euo pipefail
+          node --test test/postgres-large-data-deadlock.test.js
+      - name: Upload large-data deadlock evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: postgres-large-data-deadlock-${{ github.run_id }}
+          path: ${{ runner.temp }}/POSTGRES_LARGE_DATA_DEADLOCK_RESULT.json
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Run real PostgreSQL HTTP and authenticated Dispatcher Map browser acceptance as opscore_runtime
         working-directory: backend
         env:
