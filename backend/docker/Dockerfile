@@ -1,18 +1,20 @@
 FROM node:22.23.4-bookworm-slim AS runtime-base
 WORKDIR /app
 
-# Security (team 4 finding, Trivy run 48795593276): apply the Debian point fixes
-# available in the current bookworm archive and replace the npm CLI that ships with
-# the Node image, which carries the HIGH findings Trivy attributes to the "Node.js"
-# target (tar, brace-expansion, cross-spawn, pacote, ip-address). Build stage only:
-# the runtime user stays `node` and no extra package is installed for it.
+# Security (team 4 finding, Trivy run 48795593276 and 48849927699): apply the Debian
+# fixes available in the current bookworm archive, then upgrade the bundled npm CLI
+# so the dependency install below uses a current one. npm itself is removed from the
+# runtime image further down: nothing in this image runs it, and its bundled `tar`
+# carried 22 of the HIGH findings Trivy attributes to the "Node.js" target.
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
     && rm -rf /var/lib/apt/lists/* \
     && npm install -g npm@11 --silent \
     && npm --version
 COPY package*.json ./
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm ci --omit=dev --ignore-scripts \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+    && ! command -v npm
 COPY . .
 # Pre-create the attachment file root with container-user ownership so a named
 # volume mounted at this path is writable by the non-root node user.
@@ -26,7 +28,7 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
 # Fail closed if an interrupted cross-resource restore has not been reconciled.
-CMD ["sh","-ec","node scripts/self-hosted-storage-layout.js assert-ready; exec npm start"]
+CMD ["sh","-ec","node scripts/self-hosted-storage-layout.js assert-ready; exec env NODE_ENV=production node src/server.js"]
 
 # Maintenance-only image: rclone and its download tooling exist only here.
 # S3 credentials are injected only into this one-shot service by Compose.
