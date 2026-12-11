@@ -3,11 +3,13 @@
 > Updated 2026-12-11 (`current-main-webhook-contract-revalidation`): JSON is authoritative.
 **Generated (UTC):** 2026-12-11T14:20:09.000Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
-**Current-main pointer:** 7c53ceec0a82a2e293f9ec7c2a9098c619276058
+**Current-main pointer:** b594822352f3e7825727cfc9efa7a1b2fe891fdc
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
+
+> **Reconciliation (`reconcile-after-pr898`, 2026-12-11T16:00:00Z`):** main is `b594822352f3e7825727cfc9efa7a1b2fe891fdc`. PR #898 merged a ledger copy that predated the item 48 closure, so item 48 is restored to CLOSED here. Items 224 and 225 keep CLOSED and their evidence is re-pointed at acceptance runs executed on this exact head: self-hosted-local-acceptance run 48801016885 and disaster-recovery-operational-acceptance run 48801021055. Counts are now 150 CLOSED / 29 PARTIAL / 0 OPEN / 63 BLOCKED. No production, buyer or independent-audit certification is claimed.
 
 > **Post-#896 update (`post-pr896-owner-acl-closure`, 2026-12-11T15:20:00Z):** main is `7c53ceec0a82a2e293f9ec7c2a9098c619276058`. Item 48 (Backup restore preserves RLS/ACL) is CLOSED. The backup path gained OPSC_BACKUP_ACL_MODE=preserve (default strip unchanged) and backend/test/postgres-restore-owner-acl.test.js proves on PostgreSQL 18 that a preserve-mode dump and restore reproduce schema, relation and function owners, table and sequence ACLs, function ACL, RLS flags and the policy definition, with no PUBLIC privilege added and the reader role still confined to its own tenant (job 150030905373). Counts are now 148 CLOSED / 29 PARTIAL / 0 OPEN / 65 BLOCKED. No production, buyer or independent-audit certification is claimed.
 
