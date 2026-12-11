@@ -1,6 +1,6 @@
 {
-  "main": "141b3784bae32878801dddc406ef6e16640caa70",
-  "generatedAt": "2026-12-11T08:38:00Z",
+  "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+  "generatedAt": "2026-12-11T09:05:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -1860,8 +1860,8 @@
       "section": 10,
       "title": "No branding bleed",
       "status": "PARTIAL",
-      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidence": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82: tenant branding is resolved only from server-authenticated c.organizationId through authenticated GET /api/v1/me; validated OPSC_TENANT_BRANDING_JSON map; malformed mapping fails closed; client uses same-origin credentials and no-store. Current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted workflows passed; Cosign retry passed. Residual: concurrent authenticated tenant A/B runtime acceptance, CDN/cache isolation, customer DNS/TLS, physical QR/device and onboarding/offboarding are not evidenced. Status remains PARTIAL.",
+      "evidenceNote": "PR #868 (merge 62b2063ee57b16e9af44d80a60053b0f1713bd82); backend/src/branding-config.js; backend/src/server.js; backend/web/branding.js; backend/test/team3_white_label_demo_contract.test.js; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md"
     },
     {
       "id": 163,
@@ -2669,7 +2669,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Pointer and governance metadata rebound to exact main after PR #854. PR #854 records five evidence-backed repository/isolated PostgreSQL 18 and PostGIS CI item reconciliations (36, 37, 39, 43, 46), based on successful run 48661103095/job 149561936652 at PR #853 head 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3. This is engineering CI evidence only, not production, buyer-host, physical-device, legal or independent-security acceptance. Current counts: 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED.",
+  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82: tenant-specific branding resolves only from the server-authenticated organization context through GET /api/v1/me. Current-head PR workflows passed CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks; Cosign retry passed. Production tenant A/B runtime, CDN/cache, customer DNS/TLS, physical QR/device and customer onboarding/offboarding acceptance remain outstanding. No ledger status promoted by this merge. Counts remain CLOSED 104, PARTIAL 31, OPEN 38, BLOCKED 69.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -2984,7 +2984,7 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 979a9b812ac8c4de836d0d436c208a970fe05b7d.",
-  "repositoryHeadAtMetadataRefresh": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+  "repositoryHeadAtMetadataRefresh": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
   "postMergePointerRebind": {
     "from": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
     "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
@@ -3165,5 +3165,18 @@
     ],
     "rule": "Evidence supports PARTIAL only where implementation/contracts are present but live, customer, device, tenant-isolation, DNS/certificate or other external acceptance remains. No PR merge alone promotes an item to CLOSED.",
     "promotedToClosed": 0
+  },
+  "latestMainPointerRefresh": {
+    "from": "141b3784bae32878801dddc406ef6e16640caa70",
+    "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+    "verifiedAt": "2026-12-11T09:05:00Z",
+    "reason": "PR #868 merged; pointer rebound to exact main head.",
+    "itemStatusesChanged": false,
+    "counts": {
+      "CLOSED": 104,
+      "PARTIAL": 31,
+      "OPEN": 38,
+      "BLOCKED": 69
+    }
   }
 }
