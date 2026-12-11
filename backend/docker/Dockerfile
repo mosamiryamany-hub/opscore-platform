@@ -1,5 +1,16 @@
 FROM node:22.23.4-bookworm-slim AS runtime-base
 WORKDIR /app
+
+# Security (team 4 finding, Trivy run 48795593276): apply the Debian point fixes
+# available in the current bookworm archive and replace the npm CLI that ships with
+# the Node image, which carries the HIGH findings Trivy attributes to the "Node.js"
+# target (tar, brace-expansion, cross-spawn, pacote, ip-address). Build stage only:
+# the runtime user stays `node` and no extra package is installed for it.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g npm@11 --silent \
+    && npm --version
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY . .
