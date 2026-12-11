@@ -9,7 +9,7 @@ const { normalizePostgresConnectionString } = require('../src/adapters/postgres'
 test('PostgreSQL adapter loads OPSC_PG_CA_CERT from a PEM file path', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-pg-ca-'));
   const caFile = path.join(dir, 'ca.crt');
-  const pem = '-----BEGIN CERTIFICATE-----\\nTEST-CA\\n-----END CERTIFICATE-----\\n';
+  const pem = '-----BEGIN CERTIFICATE-----\nTEST-CA\n-----END CERTIFICATE-----\n';
   try {
     fs.writeFileSync(caFile, pem, { mode: 0o600 });
     const normalized = normalizePostgresConnectionString(
@@ -25,7 +25,7 @@ test('PostgreSQL adapter loads OPSC_PG_CA_CERT from a PEM file path', () => {
 });
 
 test('PostgreSQL adapter accepts inline PEM CA and rejects unreadable CA paths', () => {
-  const pem = '-----BEGIN CERTIFICATE-----\\nINLINE-CA\\n-----END CERTIFICATE-----\\n';
+  const pem = '-----BEGIN CERTIFICATE-----\nINLINE-CA\n-----END CERTIFICATE-----\n';
   const normalized = normalizePostgresConnectionString(
     'postgresql://runtime:secret@db.example.test:5432/opscore?sslmode=verify-full',
     { OPSC_PG_CA_CERT: pem }
@@ -40,7 +40,7 @@ test('PostgreSQL adapter accepts inline PEM CA and rejects unreadable CA paths',
 test('PostgreSQL adapter loads a CA path from the connection URL', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-pg-ca-url-'));
   const caFile = path.join(dir, 'ca.crt');
-  const pem = '-----BEGIN CERTIFICATE-----\\nURL-CA\\n-----END CERTIFICATE-----\\n';
+  const pem = '-----BEGIN CERTIFICATE-----\nURL-CA\n-----END CERTIFICATE-----\n';
   try {
     fs.writeFileSync(caFile, pem, { mode: 0o600 });
     const url = new URL('postgresql://runtime:secret@db.example.test:5432/opscore');
