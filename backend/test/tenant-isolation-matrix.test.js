@@ -312,6 +312,33 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     assert.equal(x.response.status, 201, `matrix work-order fixture failed: ${JSON.stringify(x.data)}`);
     const workOrderAId = x.data.id;
 
+    // A real Tenant A notification fixture is inserted under a signed,
+    // transaction-bound system context. Tenant B must not list or mark it read.
+    const notificationId = `ntf_matrix_a_${stamp}`;
+    const notificationFixture = await control.connect();
+    try {
+      await notificationFixture.query('BEGIN');
+      await bindSignedRlsSessionContext(notificationFixture, {
+        accessMode: 'system',
+        userId: '',
+        tenantId: orgA
+      });
+      await notificationFixture.query(
+        `INSERT INTO public.notifications
+          (id, organization_id, user_id, channel, event_type, title, body, status, created_at)
+         VALUES ($1,$2,$3,'in_app','tenant_matrix','Matrix Tenant A notification',
+                 'Synthetic tenant-isolation fixture','delivered',$4)`,
+        [notificationId, orgA, userA, createdAt]
+      );
+      await clearSignedRlsSessionContext(notificationFixture);
+      await notificationFixture.query('COMMIT');
+    } catch (error) {
+      try { await notificationFixture.query('ROLLBACK'); } catch (_) {}
+      throw error;
+    } finally {
+      notificationFixture.release();
+    }
+
     // ---- 1) Unauthenticated denial for every tenant-data route ----
     for (const r of tenantRoutes) {
       const target = ID_PLACEHOLDER.test(r.route) ? buildProbePath(r) : r.route;
@@ -389,6 +416,29 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     const uploadAId = x.data.uploadId;
     x = await request(`/api/v1/evidence-uploads/${encodeURIComponent(uploadAId)}/chunks/0`, { method: 'PUT', body: JSON.stringify({ contentBase64: 'eA==' }) }, cookieB);
     recordC('cross-tenant-evidence-chunk-write-denied', x.response.status === 403 || x.response.status === 404, `tenant B PUT tenant A evidence chunk → HTTP ${x.response.status}`);
+
+    // Notifications are tenant- and user-scoped. A foreign tenant cannot
+    // discover or mutate Tenant A's real persisted notification row.
+    x = await request('/api/v1/notifications', {}, cookieB);
+    recordC('cross-tenant-notification-list-excludes-foreign-row',
+      x.response.status === 200 && Array.isArray(x.data) && !x.data.some(row => row.id === notificationId),
+      `tenant B notification list excludes tenant A notification → HTTP ${x.response.status}`);
+    x = await request(`/api/v1/notifications/${encodeURIComponent(notificationId)}/read`, { method: 'POST' }, cookieB);
+    recordC('cross-tenant-notification-mark-read-denied',
+      x.response.status === 403 || x.response.status === 404,
+      `tenant B POST read for tenant A notification → HTTP ${x.response.status}`);
+    x = await request('/api/v1/notifications', {}, cookieA);
+    recordC('tenant-a-notification-remains-delivered-after-foreign-probe',
+      x.response.status === 200 && Array.isArray(x.data) && x.data.some(row => row.id === notificationId && row.status === 'delivered'),
+      `tenant A notification remains delivered after tenant B probe → HTTP ${x.response.status}`);
+    x = await request(`/api/v1/notifications/${encodeURIComponent(notificationId)}/read`, { method: 'POST' }, cookieA);
+    recordC('tenant-a-can-mark-own-notification-read',
+      x.response.status === 200 && x.data && x.data.ok === true,
+      `tenant A POST read for own notification → HTTP ${x.response.status}`);
+    x = await request('/api/v1/notifications', {}, cookieA);
+    recordC('tenant-a-notification-read-state-persists',
+      x.response.status === 200 && Array.isArray(x.data) && x.data.some(row => row.id === notificationId && row.status === 'read'),
+      `tenant A notification read state persisted → HTTP ${x.response.status}`);
 
     // ---- Targeted cleanup: remove only this run's fixture rows, verify removal ----
     const cleanupClient = await control.connect();
