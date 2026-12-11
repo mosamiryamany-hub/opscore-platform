@@ -1,7 +1,7 @@
 # Master unified remaining audit
 
 - Generated: 2026-12-11
-- Main HEAD at refresh: `606a36443e66f4384397773106f3566c97d1d0db`
+- Main HEAD at refresh: `16b0dc8cc32d890b6d721f135591107bd916b168`
 - Status: **NOT_CLOSED**
 - Counts: CLOSED 144 · PARTIAL 31 · OPEN 0 · BLOCKED 67 (242)
 - Items closed in this change: **2** — 222 (GIS tests real PostGIS), 226 (tenant isolation adversarial suite)
