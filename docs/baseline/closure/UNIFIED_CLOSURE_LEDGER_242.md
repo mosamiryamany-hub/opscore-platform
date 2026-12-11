@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`team2-team3-evidence-reconciliation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T09:21:00Z
+**Generated (UTC):** 2026-12-11T09:26:00Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Current-main pointer:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -9,20 +9,20 @@
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. PostgreSQL 18 acceptance on the current main base promoted items 14, 15, 26 and 29 to CLOSED. A separate current-main push run promoted items 30, 31, 32 and 35 based on Vercel production-secret metadata, synthetic secret-canary scans and the isolated 43-route admin RBAC/audit matrix. Exact run IDs, source SHAs and scope limitations are recorded in each row. Current evidence refresh: 115 CLOSED, 43 PARTIAL, 15 OPEN and 69 BLOCKED.
-> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; items 14, 15, 26 and 29 are now CLOSED on PostgreSQL 18 acceptance evidence from workflow 48750702319/job 149865441764, executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 is documentation-only, so application code in the acceptance run is identical to the stated main base SHA. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 115 CLOSED, 43 PARTIAL, 15 OPEN and 69 BLOCKED.
+> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. PostgreSQL 18 acceptance on the current main base promoted items 14, 15, 26 and 29 to CLOSED. A separate current-main push run promoted items 30, 31, 32 and 35 based on Vercel production-secret metadata, synthetic secret-canary scans and the isolated 43-route admin RBAC/audit matrix. Exact run IDs, source SHAs and scope limitations are recorded in each row. Current evidence refresh: 116 CLOSED, 53 PARTIAL, 4 OPEN and 69 BLOCKED.
+> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; items 14, 15, 26 and 29 are now CLOSED on PostgreSQL 18 acceptance evidence from workflow 48750702319/job 149865441764, executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82; PR #869 is documentation-only, so application code in the acceptance run is identical to the stated main base SHA. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 116 CLOSED, 53 PARTIAL, 4 OPEN and 69 BLOCKED.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 115 |
-| PARTIAL | 43 |
-| OPEN | 15 |
+| CLOSED | 116 |
+| PARTIAL | 53 |
+| OPEN | 4 |
 | BLOCKED | 69 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 115/242
+**Closure progress (CLOSED only):** 116/242
 
 ## Section summary
 
@@ -39,7 +39,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 9 | 16 | 2 | 13 | 1 | 0 |
 | 10 | 12 | 0 | 11 | 1 | 0 |
 | 11 | 18 | 17 | 0 | 0 | 1 |
-| 12 | 15 | 1 | 1 | 13 | 0 |
+| 12 | 15 | 2 | 11 | 2 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
 | 14 | 23 | 6 | 9 | 0 | 8 |
 
@@ -242,19 +242,19 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 187 | 11 | CLOSED | CPU/RAM/disk/conn under load | Run 47579476983: busy_cores=0.1015 under sustained 20 req/s, opscore_series=26 scraped, zero failed requests. |
 | 188 | 11 | CLOSED | Recovery after outage observability | Run 47579476983: collector stopped -> OpScoreCollectorDown fired and reached Alertmanager -> restart -> target re-scraped up only after the restart instant -> alert cleared in 5s. |
 | 189 | 11 | CLOSED | Ops security business dashboards | Run 48600105888 / job 149343610244 on source 1b39d812126cc2afff032635d0445a2e8916506a (ancestor of current main base 779a73741ec2232e74dbf0cfd916c1e6c7df0bcb): Grafana 11.3.0; Loki/PostgreSQL/Prometheus 3/3 healthy; dashboards 2/2 HTTP 200 PNG; PostgreSQL outbox query 4/4 statuses; panel acceptance 14/14, empty=0. Artifact 16428954752 (SHA-256 f9b0e54d6d8c29f8d4a5ea953ba5644579d4f48f945e9472b1ab0ca0b3de9bbc). Isolated CI runtime scope only; no Production/buyer-host claim. |
-| 190 | 12 | OPEN | Regenerate final CycloneDX SBOM | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 191 | 12 | OPEN | License NOTICE attributions | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 192 | 12 | OPEN | SBOM != legal clearance | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 193 | 12 | OPEN | Components without license expression | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 190 | 12 | PARTIAL | Regenerate final CycloneDX SBOM | Deterministic CycloneDX generator, verifier and release gate exist; committed v0.11.62 SBOM has 534 components. Exact current-main regeneration/byte-compare run not yet evidenced. |
+| 191 | 12 | PARTIAL | License NOTICE attributions | NOTICE and third-party inventory exist; inventory explicitly says upstream NOTICE/license text collection is NOT COMPLETE. |
+| 192 | 12 | CLOSED | SBOM != legal clearance | Inventory and release gate explicitly enforce INVENTORY_ONLY_NOT_LEGAL_CLEARANCE; no commercial/legal clearance is implied. Disclaimer control only; legal clearance remains separate. |
+| 193 | 12 | PARTIAL | Components without license expression | Inventory enumerates 534 components, 15 expressions and two NONE first-party packages as proprietary/unlicensed; full legal disposition remains. |
 | 194 | 12 | OPEN | Commercial license review maps fonts | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 195 | 12 | OPEN | Dep + container vuln scan | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 195 | 12 | PARTIAL | Dep + container vuln scan | Current-main backend/mobile dependency audits and CodeQL passed; secure-release includes npm audit gate. Complete current-head container image vulnerability scan not evidenced. |
 | 196 | 12 | PARTIAL | CodeQL secret SAST DAST | PR #845 merged; CodeQL run 48649683425 passed JS/TS, Python and Actions. JavaScript SARIF artifact 16457232909 showed two remaining non-password digest results marked inSource-suppressed; SARIF upload skipped because CODEQL_ADVANCED_SETUP is not enabled. Authoritative alert disposition and independent DAST/SAST remain outstanding. |
-| 197 | 12 | OPEN | Signed artifacts provenance | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 198 | 12 | OPEN | Review #559 attestation key | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 199 | 12 | OPEN | Commit→build→artifact→deploy chain | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 200 | 12 | OPEN | Fresh release manifest | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 201 | 12 | OPEN | Reproducible/verifiable builds | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
-| 202 | 12 | OPEN | Download package verify signatures | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
+| 197 | 12 | PARTIAL | Signed artifacts provenance | Pinned Cosign keyless sign/verify, tamper rejection, wrong-signer rejection and bundle upload implemented; no current-head signed release artifact attached. |
+| 198 | 12 | PARTIAL | Review #559 attestation key | Key-rotation runbook exists; coordinated GitHub/Vercel secret rotation and independent key review/sign-off remain. |
+| 199 | 12 | PARTIAL | Commit→build→artifact→deploy chain | Main-bound secure-release builds archive, hashes/attests and Cosign-signs it; exact current-head deployed chain artifact remains. |
+| 200 | 12 | PARTIAL | Fresh release manifest | package-release.js and release attestation generate manifest/digest; fresh manifest bound to current main SHA not yet evidenced. |
+| 201 | 12 | PARTIAL | Reproducible/verifiable builds | Deterministic SBOM/clean-archive checks exist; full reproducibility of all Android/iOS/release artifacts not proven. |
+| 202 | 12 | PARTIAL | Download package verify signatures | Cosign verifies exact ZIP and negative controls; current-head published package and independent download verification remain. |
 | 203 | 12 | OPEN | Release support policy | CodeQL runs in CI; commercial claims remain NOT_ATTESTED |
 | 204 | 12 | CLOSED | Remove unproven certified claims | CLOSED — commercial docs (COMMERCIAL_CLOSEOUT_FINAL, PRODUCT_POSITIONING, BUYER_FINAL_VERIFICATION, i18n README) explicitly forbid ISO/SOC2/PCI/certified claims without third-party evidence \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 205 | 13 | BLOCKED | Neon preview acceptance final commit | EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
