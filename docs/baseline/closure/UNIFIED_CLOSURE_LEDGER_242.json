@@ -1,6 +1,6 @@
 {
-  "main": "cb8af8171b657b9a37c90aa7dcab7909c5855626",
-  "generatedAt": "2026-12-10T21:56:48Z",
+  "main": "141b3784bae32878801dddc406ef6e16640caa70",
+  "generatedAt": "2026-12-11T08:38:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -71,8 +71,8 @@
   },
   "counts": {
     "CLOSED": 104,
-    "PARTIAL": 7,
-    "OPEN": 62,
+    "PARTIAL": 31,
+    "OPEN": 38,
     "BLOCKED": 69
   },
   "items": [
@@ -1715,71 +1715,81 @@
       "id": 144,
       "section": 9,
       "title": "Rebuild webhook PR family on fresh base",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 145,
       "section": 9,
       "title": "Idempotency-Key all send paths",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 146,
       "section": 9,
       "title": "Transactional outbox",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 147,
       "section": 9,
       "title": "Message+audit single txn",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 148,
       "section": 9,
       "title": "Worker crash lease concurrent delivery",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 149,
       "section": 9,
       "title": "Backoff jitter max attempts",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 150,
       "section": 9,
       "title": "DLQ admin replay redrive",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 151,
       "section": 9,
       "title": "Admin-only replay authz",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 152,
       "section": 9,
       "title": "Tenant ownership before replay",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 153,
       "section": 9,
       "title": "No duplicate on DLQ redrive",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 154,
@@ -1801,113 +1811,129 @@
       "id": 156,
       "section": 9,
       "title": "Egress policy internet services",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 157,
       "section": 9,
       "title": "Webhook sig timestamp anti-replay",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 158,
       "section": 9,
       "title": "External destination failures",
-      "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "status": "PARTIAL",
+      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
     },
     {
       "id": 159,
       "section": 9,
       "title": "Telegram only after webhook foundation",
       "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "evidence": "Telegram integration is not implemented: Team 2 matrix explicitly records no Telegram client in the webhook worker; a real bot token and live send/receive round-trip are required. PR #860 does not implement Telegram.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; PR #860"
     },
     {
       "id": 160,
       "section": 10,
       "title": "Review #497 branding API mobile origin",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 161,
       "section": 10,
       "title": "Complete white-label assets",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 162,
       "section": 10,
       "title": "No branding bleed",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 163,
       "section": 10,
       "title": "Domains certs multi-tenant",
       "status": "OPEN",
-      "evidence": ""
+      "evidence": "External dependency remains: per-customer DNS ownership, CNAME/ACME and issued TLS certificates are not evidenced. PR #858 does not provide external DNS/certificate proof.",
+      "evidenceNote": "docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; PR #858"
     },
     {
       "id": 164,
       "section": 10,
       "title": "QR mobile setup per customer",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 165,
       "section": 10,
       "title": "Demo sandbox isolated",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 166,
       "section": 10,
       "title": "Tenant A/B isolation demo",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 167,
       "section": 10,
       "title": "Realistic reseedable data",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 168,
       "section": 10,
       "title": "Wipe/seed demo only",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 169,
       "section": 10,
       "title": "No global wipe to prod data",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 170,
       "section": 10,
       "title": "Isolate users roles files maps notify",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 171,
       "section": 10,
       "title": "Document onboard/offboard tenant",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "PARTIAL",
+      "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
+      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
     },
     {
       "id": 172,
@@ -3120,5 +3146,24 @@
       "sourceCommit": "955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3",
       "scope": "disposable PostgreSQL 18/PostGIS CI acceptance only; not production/buyer/device certification"
     }
-  ]
+  ],
+  "reconciliation": {
+    "status": "RECONCILED_MERGED_TEAM2_TEAM3_EVIDENCE",
+    "verifiedAt": "2026-12-11T08:38:00Z",
+    "baselineMain": "141b3784bae32878801dddc406ef6e16640caa70",
+    "mergedEvidence": [
+      {
+        "pr": 858,
+        "mergeCommit": "19e9ab2d131c39651042c51d98c54e97bdf1f851",
+        "scope": "Team 3 white-label/tenant/demo contract test and evidence matrix; 19 successful checks, 8 conditional skips, 0 failures/pending as supplied in merge record."
+      },
+      {
+        "pr": 860,
+        "mergeCommit": "2581a7155270057d109922e8c66d330612d61255",
+        "scope": "Team 2 webhook contract test and closure matrix; merge commit is an ancestor of baseline main."
+      }
+    ],
+    "rule": "Evidence supports PARTIAL only where implementation/contracts are present but live, customer, device, tenant-isolation, DNS/certificate or other external acceptance remains. No PR merge alone promotes an item to CLOSED.",
+    "promotedToClosed": 0
+  }
 }

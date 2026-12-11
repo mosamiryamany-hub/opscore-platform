@@ -1,23 +1,23 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-11 (`post-PR-863-main-rebind`): see `ITEMS_29_EVIDENCE_2026-12-10.md`. JSON is authoritative.
-**Generated (UTC):** 2026-12-10T21:56:48Z
-**Main pointer after PR #854 merge:** cb8af8171b657b9a37c90aa7dcab7909c5855626
-**Current-main pointer:** cb8af8171b657b9a37c90aa7dcab7909c5855626
+> Updated 2026-12-11 (`team2-team3-evidence-reconciliation`): JSON is authoritative.
+**Generated (UTC):** 2026-12-11T08:38:00Z
+**Main pointer after Team 2/3 evidence reconciliation:** 141b3784bae32878801dddc406ef6e16640caa70
+**Current-main pointer:** 141b3784bae32878801dddc406ef6e16640caa70
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Baseline semantics:** ledger pointer is the exact main baseline `d6c2272537d0090469f99d60e3c4f2f8e308eba4` at PR #854 creation, after PR #853 merged. PR #854 reconciled items 36, 37, 39, 43 and 46 to CLOSED using successful isolated PostgreSQL 18/PostGIS CI evidence (run 48661103095, job 149561936652). This is repository/CI evidence only, not production or buyer acceptance. Items 111, 116 and 117 are CLOSED on reproducible authenticated PostgreSQL 18/PostGIS HTTP and browser CI evidence tested at ancestor `64f0d58e0935968a362d03f6ad3438969048343e` (run `48648452757`, job `149516976435`), with successful PR-head reruns in OpsCore CI `48654101306` and Vercel acceptance `48654101397`. PRs #845, #848 and #849 are merged; CodeQL analysis passed, but SARIF upload remains gated until `CODEQL_ADVANCED_SETUP` is enabled. Engineering CI/browser acceptance only, not production, buyer-host or physical-device certification. Counts: 104 CLOSED, 7 PARTIAL, 62 OPEN and 69 BLOCKED. Remaining PARTIAL IDs: `120, 124, 196, 231, 233, 234, 241`. Remaining OPEN items: 62; BLOCKED items: 69. PR #854 records CI-only PostgreSQL 18/PostGIS evidence for items 36, 37, 39, 43 and 46; this does not establish production or buyer acceptance.
+> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; no new item is promoted to CLOSED. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 104 CLOSED, 31 PARTIAL, 38 OPEN and 69 BLOCKED.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
 | CLOSED | 104 |
-| PARTIAL | 7 |
-| OPEN | 62 |
+| PARTIAL | 31 |
+| OPEN | 38 |
 | BLOCKED | 69 |
 | **Total** | **242** |
 
@@ -29,14 +29,14 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 |--------:|------:|-------:|--------:|-----:|--------:|
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 13 | 0 | 10 | 0 |
-| 3 | 14 | 0 | 0 | 9 | 5 |
+| 3 | 14 | 5 | 0 | 7 | 2 |
 | 4 | 32 | 3 | 0 | 0 | 29 |
 | 5 | 19 | 0 | 0 | 0 | 19 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 9 | 2 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
-| 9 | 16 | 2 | 0 | 14 | 0 |
-| 10 | 12 | 0 | 0 | 12 | 0 |
+| 9 | 16 | 2 | 13 | 1 | 0 |
+| 10 | 12 | 0 | 11 | 1 | 0 |
 | 11 | 18 | 17 | 0 | 0 | 1 |
 | 12 | 15 | 1 | 1 | 13 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
@@ -195,34 +195,34 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 141 | 8 | CLOSED | Backup includes all attachments | self-hosted-backup-bundle.js + attachment presence contract |
 | 142 | 8 | CLOSED | Local to S3 migration | offhost-backup-s3.js adapter present; live provider bucket EXTERNAL |
 | 143 | 8 | CLOSED | Malware scan size/type limits | Size gate + PE/ELF first-chunk rejection EVIDENCE_MALWARE_SIGNATURE_REJECTED; full AV EXTERNAL |
-| 144 | 9 | OPEN | Rebuild webhook PR family on fresh base | Webhook admin PRs not merged |
-| 145 | 9 | OPEN | Idempotency-Key all send paths | Webhook admin PRs not merged |
-| 146 | 9 | OPEN | Transactional outbox | Webhook admin PRs not merged |
-| 147 | 9 | OPEN | Message+audit single txn | Webhook admin PRs not merged |
-| 148 | 9 | OPEN | Worker crash lease concurrent delivery | Webhook admin PRs not merged |
-| 149 | 9 | OPEN | Backoff jitter max attempts | Webhook admin PRs not merged |
-| 150 | 9 | OPEN | DLQ admin replay redrive | Webhook admin PRs not merged |
-| 151 | 9 | OPEN | Admin-only replay authz | Webhook admin PRs not merged |
-| 152 | 9 | OPEN | Tenant ownership before replay | Webhook admin PRs not merged |
-| 153 | 9 | OPEN | No duplicate on DLQ redrive | Webhook admin PRs not merged |
-| 154 | 9 | CLOSED | SSRF DNS rebinding IPv6 redirects | CLOSED — security-ssrf-negative.test.js: loopback/RFC1918/link-local/IPv6 mapped, redirects refused, pinned HTTPS \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
-| 155 | 9 | CLOSED | DNS pinning no metadata | CLOSED — security-ssrf-negative.test.js: DNS resolution rejects reserved hosts, mixed answers, empty/malformed; pin hostname match \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
-| 156 | 9 | OPEN | Egress policy internet services | Webhook admin PRs not merged |
-| 157 | 9 | OPEN | Webhook sig timestamp anti-replay | Webhook admin PRs not merged |
-| 158 | 9 | OPEN | External destination failures | Webhook admin PRs not merged |
-| 159 | 9 | OPEN | Telegram only after webhook foundation | Webhook admin PRs not merged |
-| 160 | 10 | OPEN | Review #497 branding API mobile origin |  |
-| 161 | 10 | OPEN | Complete white-label assets |  |
-| 162 | 10 | OPEN | No branding bleed |  |
-| 163 | 10 | OPEN | Domains certs multi-tenant |  |
-| 164 | 10 | OPEN | QR mobile setup per customer |  |
-| 165 | 10 | OPEN | Demo sandbox isolated |  |
-| 166 | 10 | OPEN | Tenant A/B isolation demo |  |
-| 167 | 10 | OPEN | Realistic reseedable data |  |
-| 168 | 10 | OPEN | Wipe/seed demo only |  |
-| 169 | 10 | OPEN | No global wipe to prod data |  |
-| 170 | 10 | OPEN | Isolate users roles files maps notify |  |
-| 171 | 10 | OPEN | Document onboard/offboard tenant |  |
+| 144 | 9 | PARTIAL | Rebuild webhook PR family on fresh base | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 145 | 9 | PARTIAL | Idempotency-Key all send paths | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 146 | 9 | PARTIAL | Transactional outbox | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 147 | 9 | PARTIAL | Message+audit single txn | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 148 | 9 | PARTIAL | Worker crash lease concurrent delivery | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 149 | 9 | PARTIAL | Backoff jitter max attempts | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 150 | 9 | PARTIAL | DLQ admin replay redrive | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 151 | 9 | PARTIAL | Admin-only replay authz | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 152 | 9 | PARTIAL | Tenant ownership before replay | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 153 | 9 | PARTIAL | No duplicate on DLQ redrive | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 154 | 9 | CLOSED | SSRF DNS rebinding IPv6 redirects | CLOSED — security-ssrf-negative.test.js: loopback/RFC1918/link-local/IPv6 mapped, redirects refused, pinned HTTPS / main@99f0b6e4e50e / verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
+| 155 | 9 | CLOSED | DNS pinning no metadata | CLOSED — security-ssrf-negative.test.js: DNS resolution rejects reserved hosts, mixed answers, empty/malformed; pin hostname match / main@99f0b6e4e50e / verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
+| 156 | 9 | PARTIAL | Egress policy internet services | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 157 | 9 | PARTIAL | Webhook sig timestamp anti-replay | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 158 | 9 | PARTIAL | External destination failures | Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860 |
+| 159 | 9 | OPEN | Telegram only after webhook foundation | Telegram integration is not implemented: Team 2 matrix records no Telegram client in the webhook worker; a real bot token and live send/receive round-trip are required. PR #860 does not implement Telegram. — docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; PR #860 |
+| 160 | 10 | PARTIAL | Review #497 branding API mobile origin | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 161 | 10 | PARTIAL | Complete white-label assets | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 162 | 10 | PARTIAL | No branding bleed | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 163 | 10 | OPEN | Domains certs multi-tenant | External dependency remains: per-customer DNS ownership, CNAME/ACME and issued TLS certificates are not evidenced. PR #858 does not provide external DNS/certificate proof. — docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; PR #858 |
+| 164 | 10 | PARTIAL | QR mobile setup per customer | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 165 | 10 | PARTIAL | Demo sandbox isolated | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 166 | 10 | PARTIAL | Tenant A/B isolation demo | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 167 | 10 | PARTIAL | Realistic reseedable data | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 168 | 10 | PARTIAL | Wipe/seed demo only | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 169 | 10 | PARTIAL | No global wipe to prod data | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 170 | 10 | PARTIAL | Isolate users roles files maps notify | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
+| 171 | 10 | PARTIAL | Document onboard/offboard tenant | Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix. — docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858 |
 | 172 | 11 | CLOSED | Persistent metrics collector | PR #711 + #714 merged on main (base lineage to current main 09332749e968; merged commit ab0e4f0b5aeece6d8f2afc0d0e8a4da5621986a4). Durable collector persistence and atomic state restore; Observability Gate run 47580572274: collector suite 12/12 passed including restart persistence and retention prune. Repository/CI scope only. |
 | 173 | 11 | CLOSED | Aggregate multi-instance metrics | PR #711 merged on main; cross-instance counter/histogram aggregation and reset handling. Observability Gate run 47580572274: collector aggregator tests 12/12 passed, including cross-instance aggregation and histogram contract validation. Repository/CI scope only. |
 | 174 | 11 | CLOSED | Prometheus or equivalent | PR #711 merged on main; Prometheus scrape config and recording/alerting rules. Observability Gate run 47580572274: promtool config validation and four rule files passed; promtool test rules SUCCESS. No claim of external alert-channel delivery. |
