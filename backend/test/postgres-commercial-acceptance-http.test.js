@@ -22,6 +22,14 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+
+// The authenticated Dispatcher Map browser acceptance is the explicit opt-in that
+// loads real MapLibre and tiles. Every other run of the application keeps ADR-006's
+// same-origin default, where the dispatcher map makes no third-party request.
+if (process.env.OPSC_MAP_BROWSER_E2E === 'true' && !process.env.OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS) {
+  process.env.OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS = 'ENABLED';
+}
+
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
