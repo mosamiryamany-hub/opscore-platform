@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "opscore.deployed-release-verification.v1",
+  "checkedAt": "2026-12-11T15:21:54.780Z",
+  "baseUrl": "https://opscore-platform.vercel.app",
+  "repo": "mosamiryamany-hub/opscore-platform",
+  "branch": "main",
+  "httpEvidence": {
+    "/api/health": {
+      "httpStatus": 200,
+      "ok": true,
+      "attempts": 1,
+      "error": null
+    },
+    "/api/verify/deployment": {
+      "httpStatus": 200,
+      "ok": true,
+      "attempts": 1,
+      "error": null
+    },
+    "/api/verify/release": {
+      "httpStatus": 200,
+      "ok": true,
+      "attempts": 1,
+      "error": null
+    }
+  },
+  "github": {
+    "branchHeadResolved": true,
+    "httpStatus": 200,
+    "error": null
+  },
+  "deployment": {
+    "id": "dpl_42C6Gg5ASAZ764esoQY3HVMBBpFQ",
+    "environment": "production",
+    "commitSha": "1e39edc00411b932975e737a6e41ce6205475ca7",
+    "commitIdentitySource": "vercel-git-metadata",
+    "ref": "main"
+  },
+  "branchHead": {
+    "commitSha": "8ccfabfe566ca0dc53d672b850ea7a1f23c50436"
+  },
+  "comparison": {
+    "status": "ahead",
+    "aheadBy": 204,
+    "behindBy": 0,
+    "compareStatus": 200
+  },
+  "verdict": {
+    "productionStatus": "PRODUCTION_BEHIND_BRANCH",
+    "reason": "BRANCH_HEAD_IS_AHEAD_OF_DEPLOYMENT",
+    "deployedMatchesBranchHead": false
+  },
+  "releaseProof": {
+    "status": "UNVERIFIED",
+    "version": "0.11.62",
+    "sourceCommit": "1e39edc00411b932975e737a6e41ce6205475ca7",
+    "packageFingerprintStatus": "UNVERIFIED",
+    "packageFingerprintValue": null,
+    "releaseArchiveAttestationStatus": "NOT_VERIFIED",
+    "releaseArchiveSignatureStatus": "NOT_VERIFIED",
+    "productionAcceptanceStatus": "NOT_VERIFIED",
+    "productionIsolationCertification": "NOT_CERTIFIED",
+    "gates": {
+      "commercialClosure": "UNVERIFIED",
+      "functionalApiRouteAcceptance": "NOT_VERIFIED",
+      "licensedStreetMap": "REMAINING_BUYER",
+      "licensedTelephony": "REMAINING_BUYER",
+      "livePostgresRls": "UNVERIFIED",
+      "mobileStoreArtifacts": "REMAINING_BUYER",
+      "nativeTranslationReview": "REMAINING_BUYER",
+      "neonPointInTimeRecovery": "NOT_VERIFIED",
+      "postgresHttpAcceptance": "NOT_VERIFIED",
+      "productionEvidenceDeploymentBinding": "NOT_VERIFIED",
+      "productionIsolationCertification": "NOT_CERTIFIED",
+      "productionRecoveryBundle": "NOT_VERIFIED",
+      "productionSessionTenantBoundary": "NOT_VERIFIED",
+      "releaseArchiveAttestation": "NOT_VERIFIED",
+      "releaseArchiveSignature": "NOT_VERIFIED",
+      "signedTenantSessionRouteCoverage": "NOT_VERIFIED",
+      "tenantRouteSecurityCoverage": "NOT_VERIFIED"
+    },
+    "unverifiedGates": [
+      "commercialClosure",
+      "functionalApiRouteAcceptance",
+      "livePostgresRls",
+      "neonPointInTimeRecovery",
+      "postgresHttpAcceptance",
+      "productionEvidenceDeploymentBinding",
+      "productionIsolationCertification",
+      "productionRecoveryBundle",
+      "productionSessionTenantBoundary",
+      "releaseArchiveAttestation",
+      "releaseArchiveSignature",
+      "signedTenantSessionRouteCoverage",
+      "tenantRouteSecurityCoverage"
+    ]
+  },
+  "runtime": {
+    "healthy": true,
+    "version": "0.11.62",
+    "engine": "postgres"
+  },
+  "captureNote": "Point-in-time capture from an anonymous read of the public endpoints plus the GitHub REST API. Re-run scripts/verify-deployed-release.js to refresh; do not reuse these values as a current claim."
+}
