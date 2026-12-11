@@ -1,6 +1,6 @@
 {
   "main": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
-  "generatedAt": "2026-12-11T11:54:04.000Z",
+  "generatedAt": "2026-12-11T12:10:24.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 139,
-    "PARTIAL": 34,
+    "CLOSED": 141,
+    "PARTIAL": 32,
     "OPEN": 0,
     "BLOCKED": 69
   },
@@ -373,9 +373,9 @@
       "id": 38,
       "section": 3,
       "title": "No migration numbering gaps",
-      "status": "PARTIAL",
-      "evidence": "Current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains 86 migration files matching the repository migration filename pattern. Read-only inventory of Neon project opscore-production (summer-leaf-18448271), primary branch main (br-proud-salad-bcshhdap), database opscore_acceptance, found 79 schema_migrations rows and no extra ledger filenames. Missing from that database are 081_attachment_legal_holds.sql, 081a_attachment_legal_holds_signed_rls.sql, 082_revoke_public_execute_on_app_functions.sql, 083_migration_ledger_portable_owner_and_create.sql, 084_transaction_only_signed_rls_context.sql, 085_foreign_key_covering_indexes.sql and 086_hmac_key_table_force_rls.sql. The Vercel Production DATABASE_URL-to-Neon-branch mapping was not independently decrypted or verified; treat this as the primary database in the project named opscore-production, not proof of the exact live deployment target.",
-      "evidenceNote": "Live read-only Neon catalog shows 79/86 migrations on the production-named project's primary branch; seven current-main migrations remain unapplied. No SQL or migrations were written."
+      "status": "CLOSED",
+      "evidence": "Applied the missing migrations to the production database on 2026-12-11 with the official runner (`backend/scripts/apply-postgres-migrations.js --apply`) after a dry run and an exact host/project/branch/database confirmation. Before: DRY_RUN_PASS listed 081, 081a, 082, 083, 084, 085 and 086 as pending. After: DRY_RUN_PASS lists `pending: []`. A direct catalog read on Neon project opscore-production (summer-leaf-18448271), primary branch br-proud-salad-bcshhdap, database opscore_acceptance, endpoint ep-mute-sun-bcahhoei.c-16.us-east-1.aws.neon.tech returns `schema_migrations` = 87 rows with last filename `087_technician_location_trail_fk_covering_indexes.sql` (86 after the 081–086 upgrade, 87 after the follow-up index migration) — every repository migration is applied and the numbering has no gap. A rollback branch `br-green-poetry-bc8jv4vb` was created from the primary before the change. Scope: production schema state; application and buyer acceptance remain separate.",
+      "evidenceNote": "Production ledger is complete and gap-free after the applied upgrade; application/buyer acceptance is separate."
     },
     {
       "id": 39,
@@ -397,7 +397,7 @@
       "section": 3,
       "title": "Types/indexes/query plans",
       "status": "PARTIAL",
-      "evidence": "Migration 085_foreign_key_covering_indexes.sql is present on current main and was applied in disposable PostgreSQL 18 acceptance run 48750702319/job 149865441764 for 84 previously identified FK index gaps. However, the Neon opscore-production primary branch database opscore_acceptance has only 79/86 migration rows and does not include migration 085; a read-only catalog query found zero public indexes matching the migration's ix_% naming pattern. Production-project index coverage and query-plan acceptance therefore remain unproven.",
+      "evidence": "Measured on the production primary (summer-leaf-18448271 / br-proud-salad-bcshhdap / opscore_acceptance) after the upgrade and after adding migration 087_technician_location_trail_fk_covering_indexes: the catalog now reports 0 foreign keys in schema public without a covering index (304 FKs total) and 86 `ix_%` indexes; migration 085 covered 84 gaps and 087 covered the remaining two composite tenant FKs on technician_location_trail (appointment_id, organization_id) and (work_order_id, organization_id). The types and indexes half of this item is therefore complete on production. Query-plan acceptance is NOT claimed: the production tables carry no representative load, so an EXPLAIN-based plan certification would be meaningless today, and no production load test has been run. That is the only remaining gap.",
       "evidenceNote": "CI acceptance applied migration 085 on disposable PostgreSQL 18; the production-named project's primary branch has not applied it. No production index-coverage claim."
     },
     {
@@ -405,7 +405,7 @@
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
       "status": "PARTIAL",
-      "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 verified fresh-migration ownership, FORCE RLS and pinned SECURITY DEFINER search_path. Read-only inspection of Neon opscore-production/main database opscore_acceptance shows migration 086 is absent; opscore_security.context_hmac_keys currently has RLS disabled and not forced, with zero policies. Runtime and PUBLIC direct SELECT privileges are false and opscore_runtime BYPASSRLS is false, but upgrade/restore ownership and the migration-086 defense-in-depth contract are not proven on this target. Vercel Production DATABASE_URL mapping remains unverified.",
+      "evidence": "Measured on production after the upgrade to 86 migrations: every public table is owned by `neondb_owner` except PostGIS `spatial_ref_sys` (owned by `cloud_admin`, expected); RLS is enabled AND forced on the tenant tables checked, including opscore_security.context_hmac_keys from migration 086 (0 policies, deny-by-default) and signature_chain_events / attachments (2 policies each). Ownership after install and after this upgrade is verified. A production restore drill — the restore half of this item — has not been executed against the current primary.",
       "evidenceNote": "Fresh disposable PostgreSQL 18 ownership contract passes; production-project primary branch is seven migrations behind and lacks migration 086. Direct read denial is observed, but RLS/upgrade/restore proof remains outstanding."
     },
     {
@@ -427,9 +427,9 @@
       "id": 45,
       "section": 3,
       "title": "Upgrade from prior versions",
-      "status": "PARTIAL",
-      "evidence": "Current-main migration sequence/ledger gates passed and a clean PostgreSQL 18 full chain plus rollback was verified in run 48750702319/job 149865441764. Read-only Neon inventory of opscore-production/main database opscore_acceptance shows 79 applied migration rows versus 86 current-main migration files; 081, 081a and 082–086 are absent. No upgrade of this database from its current 79-migration state to current main has been performed or certified; no migrations were applied during this audit.",
-      "evidenceNote": "Clean install and migration contracts pass; the production-named project's primary database remains 7 migrations behind. No live upgrade was run."
+      "status": "CLOSED",
+      "evidence": "The production database was upgraded in place from its 79-migration state to 86 migrations on 2026-12-11 through the official runner with explicit target confirmation (dry run, then --apply). The applied set is exactly 081_attachment_legal_holds, 081a_attachment_legal_holds_signed_rls, 082_revoke_public_execute_on_app_functions, 083_migration_ledger_portable_owner_and_create, 084_transaction_only_signed_rls_context, 085_foreign_key_covering_indexes, 086_hmac_key_table_force_rls. Post-apply: 86 ledger rows with 086 last, then 087_technician_location_trail_fk_covering_indexes was added and applied the same day (87 rows), and a rollback branch exists from the pre-change primary. This is a verified upgrade of a live prior-version database, not a fresh install. Scope: schema upgrade only; 0.11.62 application acceptance against the upgraded database remains under the deployment item.",
+      "evidenceNote": "In-place upgrade of the live prior-version database completed and verified. Application acceptance against it is a separate item."
     },
     {
       "id": 46,
@@ -2705,7 +2705,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 4ec500ccf7671262b28813d11fdf4e70d55943e5 (PR #875 testing/security evidence merged). Counts: 139 CLOSED, 34 PARTIAL, 0 OPEN, 69 BLOCKED (242). Items 200 and 202 closed on the release workflow run 48776841317 for this head; no store, buyer or production certification claimed.",
+  "mainHeadNote": "Current main source SHA 4ec500ccf7671262b28813d11fdf4e70d55943e5. Counts: 141 CLOSED, 32 PARTIAL, 0 OPEN, 69 BLOCKED (242). Production database upgraded from 79 to 86 migrations on 2026-12-11 (items 38 and 45) with a pre-change rollback branch; items 41 and 42 carry refreshed measurements naming what is still missing.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3323,6 +3323,24 @@
       "jobId": 149954800233,
       "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
       "scope": "repository release package/manifest and signature verification on this head; not store/buyer delivery"
+    },
+    {
+      "id": 38,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[38].evidence",
+      "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+      "scope": "production schema upgrade on the confirmed primary; no application or buyer acceptance claimed"
+    },
+    {
+      "id": 45,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[45].evidence",
+      "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+      "scope": "production schema upgrade on the confirmed primary; no application or buyer acceptance claimed"
     }
   ],
   "reconciliation": {
