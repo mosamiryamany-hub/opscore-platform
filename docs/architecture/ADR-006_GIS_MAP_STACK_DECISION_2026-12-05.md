@@ -62,3 +62,17 @@ Re-evaluation trigger: a requirement for vector styling, 3D, or >100k simultaneo
 - Item 110 stays partial until the NOTICE file carries the obligations listed above.
 - Items 106 and 107 stay partial until the concurrency gate and the degradation test run green.
 - No production claim is made by this ADR.
+
+## Implementation divergence recorded 2026-12-11 — unresolved
+
+A source-level review found that this ADR describes the dependency-free GeoMap renderer but was written too broadly as a statement about every map surface:
+
+- `backend/web/geomap.js` uses the local canvas renderer and defaults to no tile URL.
+- The separate `backend/web/dispatcher-map.html` page sets OpenFreeMap Liberty as its default style.
+- `backend/web/dispatcher-map.js` loads MapLibre GL JS from unpkg and requests remote style, tile and glyph resources when Dispatcher Map is opened.
+
+Accordingly, Decision 2's blanket rejection of third-party tile CDNs and Decision 4's blanket zero-outbound-tile guarantee are **not satisfied by the current Dispatcher Map implementation**. Tile/glyph requests reveal the viewed geographic area to the external provider even though the application does not intentionally place tenant identifiers in those URLs.
+
+Do not use the original ADR as proof that all map surfaces are offline/self-hosted or that no geographic viewport leaves the deployment. Items 109 and 111 have been returned to PARTIAL pending a code-level opt-in/self-hosted resolution and a browser test that asserts the default network boundary. Item 194 is PARTIAL pending independent legal review of the provider/style/font/data stack.
+
+The preliminary upstream inventory and current source references are in `docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md`. No production privacy certification or legal clearance is implied.
