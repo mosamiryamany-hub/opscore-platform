@@ -13,7 +13,7 @@ const FILES = (process.env.OPSC_T1_MIGRATIONS ||
   '000_canonical_schema.sql,063_signed_tenant_context_verifier.sql,071_signed_rls_context_all_access_modes.sql,075_signed_rls_spatial_viewport_query.sql,082_revoke_public_execute_on_app_functions.sql,084_transaction_only_signed_rls_context.sql,085_foreign_key_covering_indexes.sql')
   .split(',').map(s => s.trim()).filter(Boolean);
 
-const ROLES = ['opscore_owner', 'opscore_auth_definer', 'opscore_migrator', 'opscore_runtime', 'opscore_app', 'opscore_worker'];
+const ROLES = ['opscore_owner', 'opscore_auth_definer', 'opscore_migrator', 'opscore_runtime', 'opscore_app', 'opscore_worker', 'opscore_public_helper', 'opscore_helper', 'opscore_reader', 'neondb_owner'];
 
 function withDb(url, db) {
   const u = new URL(url);
@@ -33,23 +33,31 @@ function withDb(url, db) {
   }
   await admin.end();
 
-  const c = new Client({ connectionString: withDb(ADMIN_URL, DB) });
-  await c.connect();
-  await c.query('create extension if not exists pgcrypto');
-  await c.query('create extension if not exists pg_stat_statements');
   const root = path.resolve(__dirname, '..', 'sql', 'postgres');
   let errors = 0;
+  let last = null;
   for (const f of FILES) {
     const p = path.join(root, f);
     if (!fs.existsSync(p)) { console.log(`MISSING ${f}`); errors += 1; continue; }
+    // fresh connection per migration: a failed statement must not poison the next file
+    const c = new Client({ connectionString: withDb(ADMIN_URL, DB) });
+    await c.connect();
     try {
+      if (f.startsWith('000_')) {
+        await c.query('create extension if not exists pgcrypto');
+        await c.query('create extension if not exists pg_stat_statements');
+      }
       await c.query(fs.readFileSync(p, 'utf8'));
       console.log(`APPLIED ${f}`);
     } catch (e) {
       errors += 1;
       console.log(`FAILED ${f} :: ${String(e.message).slice(0, 160)}`);
     }
+    last = c;
+    await c.end();
   }
+  const c = new Client({ connectionString: withDb(ADMIN_URL, DB) });
+  await c.connect();
   const m = await c.query(`select
       (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and n.nspname='public') as tables,
       (select count(*) from pg_constraint where contype='f' and connamespace='public'::regnamespace) as fks,
