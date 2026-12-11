@@ -36,6 +36,7 @@ test('the mobile source tree passes every static native acceptance check', () =>
   for (const element of report.interactiveElements) {
     assert.ok(element.componentFile && element.sourceLine && element.elementType);
     assert.ok(element.accessibilityRole);
+    assert.ok(element.accessibleName);
     assert.notEqual(element.accessibleNameSource, 'missing');
     assert.notEqual(element.sourceHeightStatus, 'MISSING_STYLE');
     assert.equal(element.renderedMeasurementStatus, 'DEVICE_REQUIRED');

@@ -194,9 +194,13 @@ function buildInteractiveElementMatrix(interactive, sources) {
     const role = /\baccessibilityRole\s*=\s*(["'])(.*?)\1/.exec(element.attributes)?.[2] || null;
     const literalLabel = /\baccessibilityLabel\s*=\s*(["'])(.*?)\1/.exec(element.attributes)?.[2] || null;
     const hasLabelAttribute = /\baccessibilityLabel\s*=/.test(element.attributes);
+    const visibleText = [...element.children.matchAll(/>([^<>{}]*)[<]/g)]
+      .map(match => match[1].trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ');
     const accessibleNameSource = literalLabel ? 'literal accessibilityLabel'
       : hasLabelAttribute ? 'dynamic accessibilityLabel'
         : hasTextContent(element.children) ? 'visible text child' : 'missing';
+    const accessibleName = literalLabel || (hasLabelAttribute ? 'dynamic accessibilityLabel expression'
+      : visibleText || (hasTextContent(element.children) ? 'visible text or expression child' : 'missing'));
     const heightStatus = !styleReference ? 'MISSING_STYLE'
       : !height ? 'HEIGHT_NOT_STATICALLY_DECLARED'
         : height.height < MIN_TOUCH_TARGET ? 'BELOW_MINIMUM' : 'PASS_SOURCE_DECLARATION';
@@ -209,6 +213,7 @@ function buildInteractiveElementMatrix(interactive, sources) {
       sourceLine,
       elementType: element.tagName,
       accessibilityRole: role,
+      accessibleName,
       accessibleNameSource,
       styleReference: styleKey,
       declaredMinimumWidth: width?.width ?? null,
