@@ -3,8 +3,8 @@
 - Generated: 2026-12-11
 - Main HEAD at refresh: `16b0dc8cc32d890b6d721f135591107bd916b168`
 - Status: **NOT_CLOSED**
-- Counts: CLOSED 144 · PARTIAL 31 · OPEN 0 · BLOCKED 67 (242)
-- Items closed in this change: **2** — 222 (GIS tests real PostGIS), 226 (tenant isolation adversarial suite)
+- Counts: CLOSED 147 · PARTIAL 29 · OPEN 0 · BLOCKED 66 (242)
+- Items closed in this change: **3** — 47 (large data deadlocks), 222 (GIS tests real PostGIS), 226 (tenant isolation adversarial suite)
 - Evidence: digital-twin PostGIS acceptance job 149971791466, run 48781781664, commit `603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2`, service
   container `postgis/postgis:18-3.7`.
 
