@@ -1,0 +1,113 @@
+{
+ "schemaVersion": "opscore.backup-negative-battery.v1",
+ "implementation": "backend/scripts/backup-postgres-encrypted.js",
+ "encryptedArchiveBytes": 65589,
+ "cases": [
+  {
+   "id": "control",
+   "case": "valid archive with correct key is accepted",
+   "outcome": "ACCEPTED",
+   "detail": {
+    "bytes": 65536,
+    "mode": "600"
+   },
+   "durationMs": 2
+  },
+  {
+   "id": "C1",
+   "case": "missing archive path",
+   "outcome": "REJECTED",
+   "code": "ENOENT",
+   "message": "ENOENT: no such file or directory, open '/tmp/opscore-neg-xBmPCI/absent.aesgcm'",
+   "durationMs": 1
+  },
+  {
+   "id": "C2",
+   "case": "zero-byte archive",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "BACKUP_CIPHERTEXT_TRUNCATED",
+   "durationMs": 0
+  },
+  {
+   "id": "C3",
+   "case": "random bytes (wrong magic)",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "BACKUP_FORMAT_INVALID",
+   "durationMs": 0
+  },
+  {
+   "id": "C4",
+   "case": "truncated archive (tail cut)",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "Unsupported state or unable to authenticate data",
+   "durationMs": 4
+  },
+  {
+   "id": "C5",
+   "case": "archive shorter than header",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "BACKUP_CIPHERTEXT_TRUNCATED",
+   "durationMs": 1
+  },
+  {
+   "id": "C6",
+   "case": "single-bit flip inside ciphertext",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "Unsupported state or unable to authenticate data",
+   "durationMs": 2
+  },
+  {
+   "id": "C7",
+   "case": "tampered GCM auth tag",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "Unsupported state or unable to authenticate data",
+   "durationMs": 2
+  },
+  {
+   "id": "C8",
+   "case": "wrong 32-byte key",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "Unsupported state or unable to authenticate data",
+   "durationMs": 1
+  },
+  {
+   "id": "C9",
+   "case": "zero-length plaintext refused at write",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "BACKUP_PLAINTEXT_EMPTY",
+   "durationMs": 1
+  },
+  {
+   "id": "C10",
+   "case": "malformed key (not 32 bytes base64)",
+   "outcome": "REJECTED",
+   "code": null,
+   "message": "BACKUP_KEY_MUST_BE_BASE64_32_BYTES",
+   "durationMs": 0
+  },
+  {
+   "id": "C11",
+   "case": "archive that is a directory",
+   "outcome": "REJECTED",
+   "code": "EISDIR",
+   "message": "EISDIR: illegal operation on a directory, read",
+   "durationMs": 0
+  }
+ ],
+ "acceptedCount": 1,
+ "rejectedCount": 11,
+ "partialPlaintextLeftBehind": [],
+ "keyMaterialInArchive": false,
+ "pgRestoreListOnTampered": {
+  "status": 1,
+  "stderr": "pg_restore: error: input file does not appear to be a valid tar archive"
+ }
+}

@@ -1,0 +1,8 @@
+7a2aed736c7eba5c06a345a1f002eb6f2454562ca9f2010cd23da60ef1d3df19  ./raw/faults/item79-decrypt.dump
+7a2aed736c7eba5c06a345a1f002eb6f2454562ca9f2010cd23da60ef1d3df19  ./raw/faults/item65.dump
+ef50adb7dc4861df9232758596226c5864583f1b581293c318ba9982214e91a1  ./raw/restore-drill/restored.pgdump
+80e9c03bf41541db207a53fc796f9efbdfb25a256b9135f3c2e2d3890930fe38  ./raw/restore-drill-after-fix/restored.pgdump
+bf85162b8c687a3b808fa0ab45f0ea443156ff9597979c231144e8237730eb83  ./raw/keys/rotated-archive.aesgcm
+17f40b2c53fb3366773a30160e49e9187ab1baf51021904ad4941297fd92c58b  ./raw/filesystem/item66-decrypt.dump
+ef50adb7dc4861df9232758596226c5864583f1b581293c318ba9982214e91a1  ./raw/paired/extracted.dump
+e240b92167c0336af8f75f76731fe2adc6ff05787503e05f6c10c4df27a5a91b  ./raw/paired/snapshot.bundle.aesgcm

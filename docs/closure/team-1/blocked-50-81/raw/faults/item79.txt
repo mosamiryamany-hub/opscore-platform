@@ -1,0 +1,26 @@
+## item 79: fault injection
+last_good_snapshot=opscore-2026-12-11T18-59-44-398Z-d4059024abafbe11.pgdump.aesgcm
+last_good_sha256=387d28f65a592e3ac81d9c9dc73aaf3ee8a845c0cf912b4a5abb0bfbe8e25d1f
+-- disk full (8 MiB tmpfs output volume)
+exit_code=1
+status=EPERM: operation not permitted, chmod '/home/user/lab/tiny'
+files_left_on_small_volume=0 (before=0)
+tmp_leftovers=1
+-- network: database port unreachable
+exit_code=1
+BACKUP_TOOL_FAILED:pg_dump:1:pg_dump: error: connection to server at \
+-- certificate: wrong CA / hostname
+exit_code=1
+BACKUP_TOOL_FAILED:pg_dump:1:pg_dump: error: connection to server at \
+tls_mode_downgrade_exit=1
+{"schemaVersion":"opscore.encrypted-postgres-backup.v1","status":"FAIL","code":"BACKUP_POSTGRES_TLS_VERIFICATION_REQUIRED"}
+last_good_still_present=yes
+last_good_sha_unchanged=yes
+{"status":"PASS","output":"/home/user/repos/opscore-platform/docs/closure/team-1/blocked-50-81/harness/../raw/faults/item79-decrypt.dump","bytes":14961524,"mode":"600","durationMs":42}
+## item 79 disk full (retry with user-owned volume)
+tmpfs           8.0M     0  8.0M   0% /home/user/lab/tiny
+disk_full_exit=1
+disk_full_status=ENOSPC: no space left on device, write
+files_left_on_small_volume=0
+free_space_after=8.0M
+tmp_leftovers_after_disk_fault=1

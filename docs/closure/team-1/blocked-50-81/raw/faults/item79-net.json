@@ -1,0 +1,1 @@
+{"schemaVersion":"opscore.encrypted-postgres-backup.v1","status":"FAIL","code":"BACKUP_TOOL_FAILED:pg_dump:1:pg_dump: error: connection to server at \"127.0.0.1\", port 5499 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?\n"}

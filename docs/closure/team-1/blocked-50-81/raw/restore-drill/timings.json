@@ -1,0 +1,11 @@
+{
+ "startUtc": "2026-12-11T18:58:12Z",
+ "units": "seconds",
+ "backupSeconds": 8.689,
+ "decryptSeconds": 0.099,
+ "dropCreateSeconds": 0.047,
+ "pgRestoreSeconds": 11.879,
+ "verifyFingerprintSeconds": 5.611,
+ "rtoSeconds": 26.326,
+ "fingerprintMatch": true
+}

@@ -1,0 +1,7 @@
+## item 74: key material separation from archive media
+archives_scanned=18
+archives_containing_key_material=0
+db_functions_with_backup_key_literal=0
+600 user:user /home/user/lab/keys/backup.key
+700 user:user /home/user/lab/backups
+key_file_inside_backup_dir=no
