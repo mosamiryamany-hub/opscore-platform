@@ -1,6 +1,6 @@
 {
-  "main": "8f2f0124095435a436fd74a6a3d80af25925debb",
-  "generatedAt": "2026-12-11T10:46:41.665Z",
+  "main": "80ba270ba429d5441f4995b0c239271fb66addcb",
+  "generatedAt": "2026-12-11T10:58:27.049Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -2657,7 +2657,7 @@
   "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
-  "previousMain": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
+  "previousMain": "8f2f0124095435a436fd74a6a3d80af25925debb",
   "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
     "5_self_hosted": {
