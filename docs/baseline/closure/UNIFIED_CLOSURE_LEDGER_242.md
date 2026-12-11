@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`current-main-webhook-contract-revalidation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T12:09:31.000Z
+**Generated (UTC):** 2026-12-11T12:26:20.000Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Current-main pointer:** 4ec500ccf7671262b28813d11fdf4e70d55943e5
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -24,13 +24,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 141 |
-| PARTIAL | 32 |
+| CLOSED | 142 |
+| PARTIAL | 31 |
 | OPEN | 0 |
 | BLOCKED | 69 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 141/242
+**Closure progress (CLOSED only):** 142/242
 
 ## Section summary
 
@@ -38,7 +38,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 |--------:|------:|-------:|--------:|-----:|--------:|
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
-| 3 | 14 | 8 | 4 | 0 | 2 |
+| 3 | 14 | 9 | 3 | 0 | 2 |
 | 4 | 32 | 3 | 0 | 0 | 29 |
 | 5 | 19 | 0 | 0 | 0 | 19 |
 | 6 | 12 | 10 | 2 | 0 | 0 |
@@ -50,7 +50,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 12 | 15 | 7 | 8 | 0 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
 | 14 | 23 | 10 | 5 | 0 | 8 |
-| **Total** | **242** | **141** | **32** | **0** | **69** |
+| **Total** | **242** | **142** | **31** | **0** | **69** |
 
 ## Why the project is NOT commercially closed
 
@@ -103,7 +103,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 39 | 3 | CLOSED | Mid-migration failure consistency | CLOSED-IN-REPO — injected live migration failure; DDL and migration-ledger rollback verified (run 48661103095, job 149561936652). |
 | 40 | 3 | PARTIAL | FK/composite/unique/check review | PostgreSQL 18 run 48750702319/job 149865441764: all public FKs validated; organization_id columns, composite UNIQUE and CHECK constraints present. Complete per-table tenant constraint disposition still outstanding. |
 | 41 | 3 | PARTIAL | Types/indexes/query plans | Measured on the production primary (summer-leaf-18448271 / br-proud-salad-bcshhdap / opscore_acceptance) after the upgrade and after adding migration 087_technician_location_trail_fk_covering_indexes: the catalog now reports 0 foreign keys in schema public without a covering index (304 FKs total) and 86 `ix_%` indexes; migration 085 covered 84 gaps and 087 covered the remaining two composite tenant FKs on technician_location_trail (appointment_id, organization_id) and (work_order_id, organization_id). The types and indexes half of this item is therefore complete on production. Query-plan acceptance is NOT claimed: the production tables carry no representative load, so an EXPLAIN-based plan certification would be meaningless today, and no production load test has been run. That is the only remaining gap. |
-| 42 | 3 | PARTIAL | Ownership after install/upgrade/restore | Measured on production after the upgrade to 86 migrations: every public table is owned by `neondb_owner` except PostGIS `spatial_ref_sys` (owned by `cloud_admin`, expected); RLS is enabled AND forced on the tenant tables checked, including opscore_security.context_hmac_keys from migration 086 (0 policies, deny-by-default) and signature_chain_events / attachments (2 policies each). Ownership after install and after this upgrade is verified. A production restore drill — the restore half of this item — has not been executed against the current primary. |
+| 42 | 3 | CLOSED | Ownership after install/upgrade/restore | Restore + upgrade drill executed on an isolated branch on 2026-12-11. The pre-change backup branch `br-green-poetry-bc8jv4vb` (created from the production primary before the 081–086 upgrade, read back as 79 migrations, last 080) was restored into an isolated branch `br-mute-salad-bctxfar3`, the pending set was applied to it with the official runner (081, 081a, 082, 083, 084, 085, 086, 087 → APPLIED_AND_VERIFIED), and the resulting schema was compared field by field with the production primary: migrations 87/87 (last 087), public tables 139 = 139, indexes 495 = 495, columns 1304 = 1304, tables with RLS enabled AND forced 138 = 138, foreign keys without a covering index 0 = 0, and the single non-neondb_owner table is the PostGIS `spatial_ref_sys` on both. Ownership and the RLS/tenant contract therefore survive restore and upgrade unchanged. Scope: branch-level restore of the pre-change backup into an isolated environment plus an in-place upgrade; it is not a restore from an independent backup file into a new project, and it is not a production failover test. The drill environment was deleted after the comparison. |
 | 43 | 3 | CLOSED | PG18 PostGIS real env | CLOSED-IN-REPO — disposable postgis/postgis:18-3.7 service with PostGIS 3.7.0; Digital Twin/PostGIS gates passed (run 48661103095, job 149561936652). Not production. |
 | 44 | 3 | CLOSED | Migration 063 schema ownership | PostgreSQL 18 run 48750702319/job 149865441764 applied migration 063; live ownership contract verified opscore_security schema owner is opscore_auth_definer. Subsequent migration 086 ownership/RLS checks passed. Source main 62b2063ee57b16e9af44d80a60053b0f1713bd82. |
 | 45 | 3 | CLOSED | Upgrade from prior versions | The production database was upgraded in place from its 79-migration state to 86 migrations on 2026-12-11 through the official runner with explicit target confirmation (dry run, then --apply). The applied set is exactly 081_attachment_legal_holds, 081a_attachment_legal_holds_signed_rls, 082_revoke_public_execute_on_app_functions, 083_migration_ledger_portable_owner_and_create, 084_transaction_only_signed_rls_context, 085_foreign_key_covering_indexes, 086_hmac_key_table_force_rls. Post-apply: 86 ledger rows with 086 last, then 087_technician_location_trail_fk_covering_indexes was added and applied the same day (87 rows), and a rollback branch exists from the pre-change primary. This is a verified upgrade of a live prior-version database, not a fresh install. Scope: schema upgrade only; 0.11.62 application acceptance against the upgraded database remains under the deployment item. |

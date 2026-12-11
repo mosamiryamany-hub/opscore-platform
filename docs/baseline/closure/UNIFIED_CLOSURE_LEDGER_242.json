@@ -1,6 +1,6 @@
 {
   "main": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
-  "generatedAt": "2026-12-11T12:10:24.000Z",
+  "generatedAt": "2026-12-11T12:26:20.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 141,
-    "PARTIAL": 32,
+    "CLOSED": 142,
+    "PARTIAL": 31,
     "OPEN": 0,
     "BLOCKED": 69
   },
@@ -404,9 +404,9 @@
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
-      "status": "PARTIAL",
-      "evidence": "Measured on production after the upgrade to 86 migrations: every public table is owned by `neondb_owner` except PostGIS `spatial_ref_sys` (owned by `cloud_admin`, expected); RLS is enabled AND forced on the tenant tables checked, including opscore_security.context_hmac_keys from migration 086 (0 policies, deny-by-default) and signature_chain_events / attachments (2 policies each). Ownership after install and after this upgrade is verified. A production restore drill — the restore half of this item — has not been executed against the current primary.",
-      "evidenceNote": "Fresh disposable PostgreSQL 18 ownership contract passes; production-project primary branch is seven migrations behind and lacks migration 086. Direct read denial is observed, but RLS/upgrade/restore proof remains outstanding."
+      "status": "CLOSED",
+      "evidence": "Restore + upgrade drill executed on an isolated branch on 2026-12-11. The pre-change backup branch `br-green-poetry-bc8jv4vb` (created from the production primary before the 081–086 upgrade, read back as 79 migrations, last 080) was restored into an isolated branch `br-mute-salad-bctxfar3`, the pending set was applied to it with the official runner (081, 081a, 082, 083, 084, 085, 086, 087 → APPLIED_AND_VERIFIED), and the resulting schema was compared field by field with the production primary: migrations 87/87 (last 087), public tables 139 = 139, indexes 495 = 495, columns 1304 = 1304, tables with RLS enabled AND forced 138 = 138, foreign keys without a covering index 0 = 0, and the single non-neondb_owner table is the PostGIS `spatial_ref_sys` on both. Ownership and the RLS/tenant contract therefore survive restore and upgrade unchanged. Scope: branch-level restore of the pre-change backup into an isolated environment plus an in-place upgrade; it is not a restore from an independent backup file into a new project, and it is not a production failover test. The drill environment was deleted after the comparison.",
+      "evidenceNote": "Ownership/RLS verified identical after a restore-and-upgrade drill on an isolated branch. Backup-file restore and production failover remain separate operational items."
     },
     {
       "id": 43,
@@ -2705,7 +2705,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 4ec500ccf7671262b28813d11fdf4e70d55943e5. Counts: 141 CLOSED, 32 PARTIAL, 0 OPEN, 69 BLOCKED (242). Production database upgraded from 79 to 86 migrations on 2026-12-11 (items 38 and 45) with a pre-change rollback branch; items 41 and 42 carry refreshed measurements naming what is still missing.",
+  "mainHeadNote": "Current main source SHA 4ec500ccf7671262b28813d11fdf4e70d55943e5. Counts: 142 CLOSED, 31 PARTIAL, 0 OPEN, 69 BLOCKED (242). Item 42 closed after an isolated restore-and-upgrade drill whose schema matched production field by field; item 41 remains PARTIAL only for query-plan acceptance under load.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3341,6 +3341,15 @@
       "evidenceRef": "ledger.items[45].evidence",
       "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
       "scope": "production schema upgrade on the confirmed primary; no application or buyer acceptance claimed"
+    },
+    {
+      "id": 42,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[42].evidence",
+      "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+      "scope": "isolated branch restore + upgrade drill; not a backup-file restore or production failover"
     }
   ],
   "reconciliation": {
