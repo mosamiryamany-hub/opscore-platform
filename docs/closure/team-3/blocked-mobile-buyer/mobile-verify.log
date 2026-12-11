@@ -6,199 +6,199 @@ TAP version 13
 # Subtest: saved credentials require OS biometric authentication and stay in secure storage
 ok 1 - saved credentials require OS biometric authentication and stay in secure storage
   ---
-  duration_ms: 1.461606
+  duration_ms: 1.455501
   type: 'test'
   ...
 # Subtest: biometric cancellation and key invalidation do not delete credentials
 ok 2 - biometric cancellation and key invalidation do not delete credentials
   ---
-  duration_ms: 0.493857
+  duration_ms: 0.501529
   type: 'test'
   ...
 # Subtest: server origin cannot change while a protected session exists, even while biometric locked
 ok 3 - server origin cannot change while a protected session exists, even while biometric locked
   ---
-  duration_ms: 0.276319
+  duration_ms: 0.280258
   type: 'test'
   ...
 # Subtest: QR scanner only configures HTTPS server; email/password remain required for identity
 ok 4 - QR scanner only configures HTTPS server; email/password remain required for identity
   ---
-  duration_ms: 0.620341
+  duration_ms: 0.623975
   type: 'test'
   ...
 # Subtest: app identity assets and native biometrics/camera permissions are configured
 ok 5 - app identity assets and native biometrics/camera permissions are configured
   ---
-  duration_ms: 0.525997
+  duration_ms: 0.810603
   type: 'test'
   ...
 # Subtest: backgrounding locks biometric memory session and network reconnect cannot replay while locked
 ok 6 - backgrounding locks biometric memory session and network reconnect cannot replay while locked
   ---
-  duration_ms: 0.445692
+  duration_ms: 0.490189
   type: 'test'
   ...
 # Subtest: command dashboard contains server sourced mission data and not synthetic KPIs
 ok 7 - command dashboard contains server sourced mission data and not synthetic KPIs
   ---
-  duration_ms: 0.4857
+  duration_ms: 0.530912
   type: 'test'
   ...
 # Subtest: evidence descriptor hashes decoded file bytes, not the base64 text
 ok 8 - evidence descriptor hashes decoded file bytes, not the base64 text
   ---
-  duration_ms: 39.546043
+  duration_ms: 47.088292
   type: 'test'
   ...
 # Subtest: evidence chunks obey the server-provided byte size and reassemble byte-for-byte
 ok 9 - evidence chunks obey the server-provided byte size and reassemble byte-for-byte
   ---
-  duration_ms: 108.129049
+  duration_ms: 116.001359
   type: 'test'
   ...
 # Subtest: evidence chunks support a single partial chunk and one-byte final chunk
 ok 10 - evidence chunks support a single partial chunk and one-byte final chunk
   ---
-  duration_ms: 0.614761
+  duration_ms: 0.603372
   type: 'test'
   ...
 # Subtest: invalid base64 and invalid server chunk sizes fail closed
 ok 11 - invalid base64 and invalid server chunk sizes fail closed
   ---
-  duration_ms: 0.779718
+  duration_ms: 0.770151
   type: 'test'
   ...
 # Subtest: mission room filters and searches authenticated server appointments
 ok 12 - mission room filters and searches authenticated server appointments
   ---
-  duration_ms: 1.485467
+  duration_ms: 1.770836
   type: 'test'
   ...
 # Subtest: sync center exposes actual queue, failed, conflict and account scope states
 ok 13 - sync center exposes actual queue, failed, conflict and account scope states
   ---
-  duration_ms: 0.638022
+  duration_ms: 0.702605
   type: 'test'
   ...
 # Subtest: iOS CFBundleVersion is explicit and aligned with the shipped app version
 ok 14 - iOS CFBundleVersion is explicit and aligned with the shipped app version
   ---
-  duration_ms: 1.254941
+  duration_ms: 1.273993
   type: 'test'
   ...
 # Subtest: version and native permission declarations are explicit
 ok 15 - version and native permission declarations are explicit
   ---
-  duration_ms: 1.199055
+  duration_ms: 1.409725
   type: 'test'
   ...
 # Subtest: queue and evidence replay are idempotent and recover lost completion responses
 ok 16 - queue and evidence replay are idempotent and recover lost completion responses
   ---
-  duration_ms: 0.438512
+  duration_ms: 0.438972
   type: 'test'
   ...
 # Subtest: authorization expiry and identity recovery preserve queued work
 ok 17 - authorization expiry and identity recovery preserve queued work
   ---
-  duration_ms: 0.193102
+  duration_ms: 0.228967
   type: 'test'
   ...
 # Subtest: server, user and organization are all part of the isolation key
 ok 18 - server, user and organization are all part of the isolation key
   ---
-  duration_ms: 0.185299
+  duration_ms: 0.200232
   type: 'test'
   ...
 # Subtest: mission cache and encrypted sync data are isolated by server, user and organization scope
 ok 19 - mission cache and encrypted sync data are isolated by server, user and organization scope
   ---
-  duration_ms: 0.768215
+  duration_ms: 0.779439
   type: 'test'
   ...
 # Subtest: SQLCipher key loss and migration fail closed without deleting source data
 ok 20 - SQLCipher key loss and migration fail closed without deleting source data
   ---
-  duration_ms: 0.198574
+  duration_ms: 0.204671
   type: 'test'
   ...
 # Subtest: offline-write policy is bounded and explicit
 ok 21 - offline-write policy is bounded and explicit
   ---
-  duration_ms: 0.442434
+  duration_ms: 0.420887
   type: 'test'
   ...
 # Subtest: accepts a clean https origin and normalizes it
 ok 22 - accepts a clean https origin and normalizes it
   ---
-  duration_ms: 1.246087
+  duration_ms: 1.285965
   type: 'test'
   ...
 # Subtest: rejects http, credentials, paths, query and empty input
 ok 23 - rejects http, credentials, paths, query and empty input
   ---
-  duration_ms: 0.897382
+  duration_ms: 0.92555
   type: 'test'
   ...
 # Subtest: invite link roundtrip parses to the origin only
 ok 24 - invite link roundtrip parses to the origin only
   ---
-  duration_ms: 0.531009
+  duration_ms: 0.540035
   type: 'test'
   ...
 # Subtest: invite link rejects wrong scheme, wrong host and embedded credentials
 ok 25 - invite link rejects wrong scheme, wrong host and embedded credentials
   ---
-  duration_ms: 0.645974
+  duration_ms: 0.657034
   type: 'test'
   ...
 # Subtest: authenticated sessions cannot switch server origins before signing out
 ok 26 - authenticated sessions cannot switch server origins before signing out
   ---
-  duration_ms: 0.629645
+  duration_ms: 0.604119
   type: 'test'
   ...
 # Subtest: offline sync scope is bound to normalized server origin and authenticated identity
 ok 27 - offline sync scope is bound to normalized server origin and authenticated identity
   ---
-  duration_ms: 1.391944
+  duration_ms: 1.379668
   type: 'test'
   ...
 # Subtest: sync replay compares the canonical server-origin and tenant scope used at login
 ok 28 - sync replay compares the canonical server-origin and tenant scope used at login
   ---
-  duration_ms: 0.662048
+  duration_ms: 0.685506
   type: 'test'
   ...
 # Subtest: HTTP 401 requires reauthentication and never becomes a retryable transport error
 ok 29 - HTTP 401 requires reauthentication and never becomes a retryable transport error
   ---
-  duration_ms: 2.830321
+  duration_ms: 2.85465
   type: 'test'
   ...
 # Subtest: HTTP 403 is an authorization block, not a sign-out condition
 ok 30 - HTTP 403 is an authorization block, not a sign-out condition
   ---
-  duration_ms: 0.280225
+  duration_ms: 0.259613
   type: 'test'
   ...
 # Subtest: network/server retry statuses do not incorrectly set auth gates
 ok 31 - network/server retry statuses do not incorrectly set auth gates
   ---
-  duration_ms: 0.392563
+  duration_ms: 0.361293
   type: 'test'
   ...
 # Subtest: replay is blocked for both persisted access states and enabled only when ready
 ok 32 - replay is blocked for both persisted access states and enabled only when ready
   ---
-  duration_ms: 0.24363
+  duration_ms: 0.216905
   type: 'test'
   ...
 # Subtest: auth gate requires verified same identity, forbidden gate requires explicit retry
 ok 33 - auth gate requires verified same identity, forbidden gate requires explicit retry
   ---
-  duration_ms: 1.164117
+  duration_ms: 1.153541
   type: 'test'
   ...
 1..33
@@ -209,7 +209,7 @@ ok 33 - auth gate requires verified same identity, forbidden gate requires expli
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 270.372892
+# duration_ms 291.408628
 PASS file:App.js
 PASS file:src/api.js
 PASS file:src/auth.js

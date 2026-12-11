@@ -1,9 +1,12 @@
 {
-  "commit": "1646d39dd534d41034a9c44f195b35f6817da2db",
-  "npmCiExitCode": 0,
+  "mainCommit": "3305e01a31c0c540c467b7c54e0cdff347e71c4e",
+  "branchHeadAtRun": "527e6a3cc1eb3ab4492f557c1b5c3a13c9d8a2ca",
+  "npmCiCommit": "1646d39dd534d41034a9c44f195b35f6817da2db",
+  "npmCiReusedBecauseMobileLockfileUnchangedSinceThatCommit": true,
   "npmRunVerifyExitCode": 0,
   "androidSourceTestsExitCode": 0,
   "nativeAcceptanceAuditExitCode": 0,
+  "interactiveMatrixGenerationExitCode": 0,
   "releasePreflightExitCode": 0,
-  "classification": "SOURCE_TESTS_ONLY; no device or buyer acceptance claimed"
+  "classification": "source tests and static inventory only; no physical-device or buyer acceptance"
 }

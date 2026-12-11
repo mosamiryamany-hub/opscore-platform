@@ -2,97 +2,97 @@ TAP version 13
 # Subtest: Android package, version and code follow the central version scheme
 ok 1 - Android package, version and code follow the central version scheme
   ---
-  duration_ms: 1.570391
+  duration_ms: 1.562949
   type: 'test'
   ...
 # Subtest: Android release config denies cleartext through the native manifest plugin and disables OS cloud backup
 ok 2 - Android release config denies cleartext through the native manifest plugin and disables OS cloud backup
   ---
-  duration_ms: 0.510702
+  duration_ms: 0.535744
   type: 'test'
   ...
 # Subtest: permissions are limited to foreground location and camera
 ok 3 - permissions are limited to foreground location and camera
   ---
-  duration_ms: 1.846801
+  duration_ms: 1.918169
   type: 'test'
   ...
 # Subtest: HTTPS-only origin validation and the OpsCore custom scheme are defined
 ok 4 - HTTPS-only origin validation and the OpsCore custom scheme are defined
   ---
-  duration_ms: 0.424284
+  duration_ms: 0.447136
   type: 'test'
   ...
 # Subtest: server QR scanner, manual HTTPS origin and invite deep links are wired into the app
 ok 5 - server QR scanner, manual HTTPS origin and invite deep links are wired into the app
   ---
-  duration_ms: 1.823917
+  duration_ms: 0.850529
   type: 'test'
   ...
 # Subtest: current mobile SemVer maps deterministically to Android versionCode
 ok 6 - current mobile SemVer maps deterministically to Android versionCode
   ---
-  duration_ms: 1.288993
+  duration_ms: 1.400264
   type: 'test'
   ...
 # Subtest: versionCode increases across patch, minor and major version bumps
 ok 7 - versionCode increases across patch, minor and major version bumps
   ---
-  duration_ms: 0.609173
+  duration_ms: 0.647778
   type: 'test'
   ...
 # Subtest: rejects non-stable SemVer, leading zeros and values outside the code scheme
 ok 8 - rejects non-stable SemVer, leading zeros and values outside the code scheme
   ---
-  duration_ms: 0.441376
+  duration_ms: 0.439021
   type: 'test'
   ...
 # Subtest: rejects version codes above the Android Play limit
 ok 9 - rejects version codes above the Android Play limit
   ---
-  duration_ms: 0.411788
+  duration_ms: 0.401269
   type: 'test'
   ...
 # Subtest: the mobile source tree passes every static native acceptance check
 ok 10 - the mobile source tree passes every static native acceptance check
   ---
-  duration_ms: 31.856239
+  duration_ms: 32.263455
   type: 'test'
   ...
 # Subtest: device, signing, store and measured-performance acceptance is never reported as PASS
 ok 11 - device, signing, store and measured-performance acceptance is never reported as PASS
   ---
-  duration_ms: 6.625823
+  duration_ms: 6.708245
   type: 'test'
   ...
 # Subtest: a widened permission set fails the audit instead of passing silently
 ok 12 - a widened permission set fails the audit instead of passing silently
   ---
-  duration_ms: 23.904688
+  duration_ms: 23.706851
   type: 'test'
   ...
 # Subtest: an interactive element without a role or accessible name is caught
 ok 13 - an interactive element without a role or accessible name is caught
   ---
-  duration_ms: 17.723531
+  duration_ms: 17.148828
   type: 'test'
   ...
 # Subtest: an undersized declared touch target is caught
 ok 14 - an undersized declared touch target is caught
   ---
-  duration_ms: 18.210528
+  duration_ms: 16.805775
   type: 'test'
   ...
 # Subtest: the JSX tag reader ignores attribute expressions, strings and nested braces
 ok 15 - the JSX tag reader ignores attribute expressions, strings and nested braces
   ---
-  duration_ms: 0.488983
+  duration_ms: 0.50152
   type: 'test'
   ...
 # Subtest: element scanning pairs each opener with its own children, not a sibling element
 ok 16 - element scanning pairs each opener with its own children, not a sibling element
   ---
-  duration_ms: 0.259901
+  duration_ms: 0.261016
   type: 'test'
   ...
 1..16
@@ -103,4 +103,4 @@ ok 16 - element scanning pairs each opener with its own children, not a sibling 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 226.566462
+# duration_ms 224.397524

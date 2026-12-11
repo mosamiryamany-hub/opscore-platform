@@ -1,0 +1,10 @@
+{
+  "mainCommit": "3305e01a31c0c540c467b7c54e0cdff347e71c4e",
+  "sourceDigest": "d7232652753a96828a06a044d2a2ac4d5543a1707e6bfc1192e4306fa61a2c96",
+  "count": 26,
+  "targetStatuses": {
+    "PASS_DECLARED_44PT": 23,
+    "NOT_MEASURED_NO_STYLE_PROP": 2,
+    "NOT_MEASURED_UNSUPPORTED_STYLE_PREFIX": 1
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.mobile-native-acceptance-audit.v1",
-  "generatedAt": "2026-12-11T19:05:23.585Z",
-  "commit": "1646d39dd534d41034a9c44f195b35f6817da2db",
+  "generatedAt": "2026-12-11T19:28:29.604Z",
+  "commit": "3305e01a31c0c540c467b7c54e0cdff347e71c4e",
   "scope": "SOURCE_CONTRACT_ONLY",
   "scopeStatement": "Static source audit. Device, signing, store and measured-performance acceptance is not claimed.",
   "package": {

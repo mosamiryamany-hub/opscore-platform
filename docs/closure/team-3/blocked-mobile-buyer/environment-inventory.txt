@@ -1,10 +1,9 @@
-commit=1646d39dd534d41034a9c44f195b35f6817da2db
+main_commit=3305e01a31c0c540c467b7c54e0cdff347e71c4e
 branch=closure/team-3-blocked-mobile-buyer-20261211
-origin_main=1646d39dd534d41034a9c44f195b35f6817da2db
 os=Linux c3ead6209f82 6.18.38+ #1 SMP Mon Nov 16 06:45:49 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
 architecture=aarch64
 cpu_count=6
-memory=9.6Gi total, 7.7Gi available
+memory=6.6Gi total, 5.1Gi available
 root_disk=48G total, 37G available
 adb=NOT_INSTALLED
 emulator=NOT_INSTALLED
@@ -12,4 +11,3 @@ sdkmanager=NOT_INSTALLED
 apksigner=NOT_INSTALLED
 xcodebuild=NOT_INSTALLED
 fastlane=NOT_INSTALLED
-usb_device_list=0 (lsusb installed: no)
