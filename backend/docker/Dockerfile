@@ -12,9 +12,12 @@ RUN apt-get update \
     && npm install -g npm@11 --silent \
     && npm --version
 COPY package*.json ./
-RUN npm ci --omit=dev --ignore-scripts \
-    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
-    && ! command -v npm
+RUN npm ci --omit=dev --ignore-scripts
+# Remove every package manager from the runtime base: nothing in this image runs
+# one, and npm's bundled tooling is what Trivy reports as Node.js HIGH findings.
+RUN rm -rf /usr/local/lib/node_modules /usr/lib/node_modules \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/bin/npm /usr/bin/npx \
+    && (command -v npm >/dev/null 2>&1 && echo "NPM_STILL_PRESENT" && exit 1 || echo "NO_PACKAGE_MANAGER_IN_RUNTIME")
 COPY . .
 # Pre-create the attachment file root with container-user ownership so a named
 # volume mounted at this path is writable by the non-root node user.
