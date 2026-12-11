@@ -40,7 +40,7 @@ if (!pool.options.ssl || pool.options.ssl.rejectUnauthorized !== true) {
 }
 `;
 
-function run(mode, rejectUnauthorized = 'true', configuredCa = '-----BEGIN CERTIFICATE-----\\nTEST-CA\\n-----END CERTIFICATE-----\\n') {
+function run(mode, rejectUnauthorized = 'true', configuredCa = '-----BEGIN CERTIFICATE-----\nTEST-CA\n-----END CERTIFICATE-----\n') {
   const env = { ...process.env, NODE_ENV: 'production', OPSC_PG_SSL_REJECT_UNAUTHORIZED: rejectUnauthorized };
   if (configuredCa === null) delete env.OPSC_PG_CA_CERT;
   else env.OPSC_PG_CA_CERT = configuredCa;
