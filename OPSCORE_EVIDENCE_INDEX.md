@@ -1,7 +1,7 @@
 # OpsCore evidence index
 
 - Generated: 2026-12-11
-- Main HEAD at refresh: `979a9b812ac8c4de836d0d436c208a970fe05b7d`
+- Main HEAD at refresh: `cb8af8171b657b9a37c90aa7dcab7909c5855626`
 - Ledger: `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json`
 - Status: **NOT_CLOSED**
 - Current ledger: 104 CLOSED · 7 PARTIAL · 62 OPEN · 69 BLOCKED.
