@@ -10,8 +10,9 @@
  *   1. unauthenticated request → HTTP 401/403/404; server errors are failures;
  *   2. foreign-ID probe (tenant B session, source-rendered resource ID) → HTTP
  *      401/403/404 or a documented empty collection; server errors are failures;
- *   3. true cross-tenant fixtures cover work-orders, customers and evidence
- *      uploads, including customer soft-delete/restore and evidence-chunk writes.
+ *   3. true cross-tenant fixtures cover work-orders, customers, evidence uploads
+ *      and persisted notifications, including customer soft-delete/restore,
+ *      evidence-chunk writes and notification list/read isolation.
  *   4. write probes carry valid idempotency keys so they reach resource checks.
  *
  * Two tenants are provisioned through SQL under purpose-bound HMAC assertions
@@ -507,7 +508,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
       productionCertification: false,
       isolationCertification: 'NOT_CERTIFIED',
       status: failed.length || cleanupErrors.length ? 'FAIL' : 'PASS',
-      note: 'Route-level matrix executed against the source-derived inventory at the tested commit. Unauthenticated probes cover every non-public tenant-data route; foreign-ID probes cover every tenant-data route with an ID placeholder; true cross-tenant fixture checks cover work-orders, customers and evidence uploads. Even on PASS, formal production isolation certification remains NOT_CERTIFIED until the required certification procedures complete.'
+      note: 'Route-level matrix executed against the source-derived inventory at the tested commit. Unauthenticated probes cover every non-public tenant-data route; foreign-ID probes cover every tenant-data route with an ID placeholder; true cross-tenant fixture checks cover work-orders, customers, evidence uploads and persisted notification list/read isolation. Even on PASS, formal production isolation certification remains NOT_CERTIFIED until the required certification procedures complete.'
     };
     writeResult(report);
     process.stdout.write(`TENANT_ISOLATION_MATRIX_REPORT=${RESULT_PATH}\n`);
