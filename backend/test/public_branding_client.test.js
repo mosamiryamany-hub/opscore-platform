@@ -60,7 +60,7 @@ test('branding client applies validated server branding without HTML injection',
     }})
   });
   assert.equal(result.applied, true);
-  assert.deepEqual(result.fetchCalls, ['/api/health']);
+  assert.deepEqual(result.fetchCalls, ['/api/v1/me']);
   assert.equal(result.selectors.get('[data-branding-platform]')[0].textContent, 'Buyer Ops');
   assert.equal(result.selectors.get('[data-branding-tagline]')[0].textContent, 'Connected operations');
   assert.equal(result.document.title, 'Buyer Ops Customer Portal');
