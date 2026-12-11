@@ -20,6 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const config = require('../src/config');
 const { openDatabase } = require('../src/db-open');
+const { runWithRequest } = require('../src/pg-database-sync');
 const { Store } = require('../src/store');
 const { id, now, hashPassword } = require('../src/security');
 const { resolveBootstrapConfig, assertBootstrapDatabaseRole } = require('../src/bootstrap-policy');
@@ -60,7 +61,7 @@ function preflight() {
   if (config.databaseEngine !== 'postgres') throw new Error('SELFHOSTED_SEED_POSTGRES_REQUIRED');
 }
 
-async function main() {
+async function seedInsideRequest() {
   preflight();
   const ownerUrl = required('OPSC_BOOTSTRAP_DATABASE_URL');
   const bootstrapConfig = resolveBootstrapConfig(config, process.env);
@@ -170,6 +171,14 @@ async function main() {
   });
   writeJson(resultFile, { status: 'SEEDED_AND_VERIFIED', counts, organizationId: orgId });
   console.log('SELFHOSTED_SEED_STATUS=SEEDED_AND_VERIFIED');
+}
+
+// The signed RLS session context is transaction-scoped and only exists inside an
+// explicit request scope; bootstrap binds a per-organisation context before it
+// inserts. Without this wrapper a PostgreSQL seed fails with
+// DATABASE_SECURITY_CONTEXT_FAILED before writing anything.
+async function main() {
+  return runWithRequest(() => seedInsideRequest());
 }
 
 main().catch(error => {
