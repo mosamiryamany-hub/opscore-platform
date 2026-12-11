@@ -1,0 +1,48 @@
+PASS package version matches app.json
+PASS API MOBILE_VERSION matches package version
+PASS package-lock top-level version matches package.json
+PASS package-lock root package version matches package.json
+PASS Android versionCode follows the SemVer mapping
+PASS Android package ID is fixed to com.opscore.mobile
+PASS iOS bundle identifier configured
+PASS Android cleartext traffic explicitly disabled by native manifest plugin
+PASS Android OS backup explicitly disabled
+PASS Android permissions are least privilege
+PASS unneeded Android permissions are blocked
+PASS HTTPS origin validation present
+PASS OpsCore deep-link scheme configured
+PASS server-origin entry, invite deep-link and persisted bootstrap are wired in app source
+PASS development EAS profile exists
+PASS preview EAS profile exists
+PASS production EAS profile exists
+PASS submit production profile exists
+PASS source entry exists
+{
+  "version": "0.1.17",
+  "androidVersionCode": 10017,
+  "derivedAndroidVersionCode": 10017,
+  "androidPackage": "com.opscore.mobile",
+  "iosBundleIdentifier": "com.opscore.mobile",
+  "permissions": [
+    "ACCESS_COARSE_LOCATION",
+    "ACCESS_FINE_LOCATION",
+    "CAMERA"
+  ],
+  "scheme": "opscore",
+  "lockfile": "PRESENT",
+  "serverConfigUi": "WIRED_IN_SOURCE_DEVICE_ACCEPTANCE_PENDING",
+  "serverConfigWiring": {
+    "manualOriginEntry": true,
+    "inviteDeepLinkHandling": true,
+    "persistedOriginBootstrap": true
+  },
+  "signedAndroid": "UNVERIFIED",
+  "signedIOS": "UNVERIFIED",
+  "physicalDevice": "UNVERIFIED",
+  "releaseQualification": "BLOCKED",
+  "blockers": [
+    "commercial Android signing has not been verified on this source run",
+    "physical-device install, upgrade, rollback and runtime acceptance have not been performed"
+  ],
+  "truthBoundary": "Passing source checks are not signing, artifact, physical-device, self-hosted-server or end-to-end acceptance evidence."
+}

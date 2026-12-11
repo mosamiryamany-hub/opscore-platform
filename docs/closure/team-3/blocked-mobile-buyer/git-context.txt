@@ -1,0 +1,6 @@
+local_head=1646d39dd534d41034a9c44f195b35f6817da2db
+origin_main=1646d39dd534d41034a9c44f195b35f6817da2db
+branch=closure/team-3-blocked-mobile-buyer-20261211
+working_tree_before_commit=
+?? docs/closure/team-3/blocked-mobile-buyer/
+ledger_file_sha256=79ab31eec3370007801343f41f6aabb11143b3de25488be85a266e7255eb16d8

@@ -1,0 +1,14 @@
+ledger_sha256=79ab31eec3370007801343f41f6aabb11143b3de25488be85a266e7255eb16d8
+head=1646d39dd534d41034a9c44f195b35f6817da2db
+{"id": 118, "status": "BLOCKED", "title": "Two devices two tenants sync"}
+{"id": 119, "status": "BLOCKED", "title": "Network loss mid-send"}
+{"id": 125, "status": "BLOCKED", "title": "A11y keyboard screen readers"}
+{"id": 126, "status": "BLOCKED", "title": "Android signed release artifact"}
+{"id": 127, "status": "BLOCKED", "title": "Android install upgrade real device"}
+{"id": 128, "status": "BLOCKED", "title": "iOS signing plan real device"}
+{"id": 129, "status": "BLOCKED", "title": "Camera/location/storage permissions"}
+{"id": 130, "status": "BLOCKED", "title": "Slow device weak network"}
+{"id": 223, "status": "BLOCKED", "title": "Self-hosted fresh install acceptance"}
+{"id": 232, "status": "BLOCKED", "title": "Buyer env acceptance"}
+{"id": 235, "status": "BLOCKED", "title": "Hardware min/recommended measured"}
+{"id": 242, "status": "BLOCKED", "title": "Final independent review not CI-only"}

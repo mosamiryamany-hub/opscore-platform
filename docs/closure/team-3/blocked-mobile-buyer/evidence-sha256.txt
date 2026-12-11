@@ -1,0 +1,10 @@
+5f8715df7398ba916cf7077564aa6f467cd7e425c9780d86555d457ce1ef3b5c  docs/closure/team-3/blocked-mobile-buyer/TEAM3_BLOCKED_MOBILE_BUYER_ACCEPTANCE.md
+8b9dd85889dd9c9aff2f9daaffa6ddc37eb7f9a831faf6b344677704aa0df922  docs/closure/team-3/blocked-mobile-buyer/android-release-preflight.log
+b720485109f084210a69815410ccb2394302ee6e0d84c6751a26d582a3df49ca  docs/closure/team-3/blocked-mobile-buyer/android-source-tests.log
+07c5e12cf2e20e6d46fbb40e430794033a1b42ad8fde6037195e7943e9a0f720  docs/closure/team-3/blocked-mobile-buyer/current-ledger-target-statuses.txt
+c8b2099737e2ec35706c720d72ef272fc488bec6cfd4986b6dcdcb84ca19a1cb  docs/closure/team-3/blocked-mobile-buyer/environment-inventory.txt
+32a71c2332adac530d2dfbf9e5ad5f09f9bfc7b6ef4dee471a7211c041e8263b  docs/closure/team-3/blocked-mobile-buyer/git-context.txt
+e421c7666a0c3b894848664cc21f9a683f75b82904e640b3f22c27b8890ce1f3  docs/closure/team-3/blocked-mobile-buyer/local-test-status.json
+0a2f4833f28b3f5003f3342f5e8a36b12e5d16b41a94792aecc89c0ec4615ef9  docs/closure/team-3/blocked-mobile-buyer/mobile-verify.log
+1d229e41a256290afcf1ce04b90408a7de6d14203c0849aa30a501a1765bc3f1  docs/closure/team-3/blocked-mobile-buyer/native-acceptance-audit.json
+e4a4ee2c6240cdcca498abe6c42d5fecde543dec4f65eff277ad7116844e51f3  docs/closure/team-3/blocked-mobile-buyer/npm-ci.log

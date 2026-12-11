@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "opscore.mobile-native-acceptance-audit.v1",
+  "generatedAt": "2026-12-11T19:05:23.585Z",
+  "commit": "1646d39dd534d41034a9c44f195b35f6817da2db",
+  "scope": "SOURCE_CONTRACT_ONLY",
+  "scopeStatement": "Static source audit. Device, signing, store and measured-performance acceptance is not claimed.",
+  "package": {
+    "name": "opscore-mobile",
+    "version": "0.1.17"
+  },
+  "sourceDigest": "d7232652753a96828a06a044d2a2ac4d5543a1707e6bfc1192e4306fa61a2c96",
+  "interactiveElementCount": 26,
+  "minimumTouchTarget": 44,
+  "summary": {
+    "pass": 16,
+    "fail": 0,
+    "deviceRequired": 5
+  },
+  "checks": [
+    {
+      "id": "PERM-01",
+      "area": "permissions",
+      "title": "Android declares only the field permissions the app uses",
+      "status": "PASS",
+      "detail": "declared=ACCESS_COARSE_LOCATION,ACCESS_FINE_LOCATION,CAMERA"
+    },
+    {
+      "id": "PERM-02",
+      "area": "permissions",
+      "title": "Media, storage, overlay and background-location permissions are blocked",
+      "status": "PASS",
+      "detail": "blocked=8"
+    },
+    {
+      "id": "PERM-03",
+      "area": "permissions",
+      "title": "Camera plugin does not request audio recording",
+      "status": "PASS",
+      "detail": "recordAudioAndroid=false barcodeScannerEnabled=true"
+    },
+    {
+      "id": "PERM-04",
+      "area": "permissions",
+      "title": "No background location mode is enabled on either platform",
+      "status": "PASS",
+      "detail": "foreground-only location: no background permission, flag or iOS background location mode"
+    },
+    {
+      "id": "PERM-05",
+      "area": "permissions",
+      "title": "Android manifest blocks cleartext traffic",
+      "status": "PASS",
+      "detail": "android:usesCleartextTraffic=false set by the network policy plugin"
+    },
+    {
+      "id": "PERM-06",
+      "area": "permissions",
+      "title": "Android backup is disabled and the secure store is excluded from backup",
+      "status": "PASS",
+      "detail": "allowBackup=false configureAndroidBackup=true"
+    },
+    {
+      "id": "PERM-07",
+      "area": "permissions",
+      "title": "iOS usage descriptions exist for every requested capability",
+      "status": "PASS",
+      "detail": "descriptions=4"
+    },
+    {
+      "id": "PERM-08",
+      "area": "permissions",
+      "title": "iOS privacy manifest declares every accessed API category with a reason code",
+      "status": "PASS",
+      "detail": "categories=NSPrivacyAccessedAPICategoryUserDefaults reasonCodes=CA92.1"
+    },
+    {
+      "id": "A11Y-01",
+      "area": "accessibility",
+      "title": "Every interactive element declares an accessibility role",
+      "status": "PASS",
+      "detail": "interactiveElements=26"
+    },
+    {
+      "id": "A11Y-02",
+      "area": "accessibility",
+      "title": "Every interactive element exposes an accessible name",
+      "status": "PASS",
+      "detail": "interactiveElements=26"
+    },
+    {
+      "id": "A11Y-03",
+      "area": "accessibility",
+      "title": "Declared touch targets are at least 44pt",
+      "status": "PASS",
+      "detail": "declaredTargetsChecked=17"
+    },
+    {
+      "id": "A11Y-04",
+      "area": "accessibility",
+      "title": "Dynamic type scaling is not disabled",
+      "status": "PASS",
+      "detail": "no allowFontScaling={false}"
+    },
+    {
+      "id": "A11Y-05",
+      "area": "accessibility",
+      "title": "Sync and authentication failures are announced as alerts",
+      "status": "PASS",
+      "detail": "alertElements=3"
+    },
+    {
+      "id": "A11Y-06",
+      "area": "accessibility",
+      "title": "Screen reader speech, focus order and keyboard navigation on device",
+      "status": "DEVICE_REQUIRED",
+      "detail": "requires VoiceOver/TalkBack, hardware or emulator keyboard, and recorded focus order on a real build"
+    },
+    {
+      "id": "COMPAT-01",
+      "area": "compatibility",
+      "title": "Expo SDK, React Native and React versions agree with the lockfile",
+      "status": "PASS",
+      "detail": "expo=58.1.1 react-native=0.88.1 react=19.3.1"
+    },
+    {
+      "id": "COMPAT-02",
+      "area": "compatibility",
+      "title": "EAS build profiles cover development, internal preview and production",
+      "status": "PASS",
+      "detail": "profiles=development,preview,production productionAndroid=app-bundle"
+    },
+    {
+      "id": "COMPAT-03",
+      "area": "compatibility",
+      "title": "The new architecture is not disabled in configuration",
+      "status": "PASS",
+      "detail": "newArchEnabled not disabled"
+    },
+    {
+      "id": "DEVICE-01",
+      "area": "device",
+      "title": "Signed Android artifact installed, upgraded and launched",
+      "status": "DEVICE_REQUIRED",
+      "detail": "owner-held upload key + physical/emulator device install and in-place upgrade"
+    },
+    {
+      "id": "DEVICE-02",
+      "area": "device",
+      "title": "Signed iOS artifact installed on a registered device",
+      "status": "DEVICE_REQUIRED",
+      "detail": "owner-held Apple certificate, provisioning profile and a physical device"
+    },
+    {
+      "id": "DEVICE-03",
+      "area": "device",
+      "title": "Real runtime permission prompts for camera, location and photos",
+      "status": "DEVICE_REQUIRED",
+      "detail": "requires granting, denying and revoking each permission on device"
+    },
+    {
+      "id": "DEVICE-04",
+      "area": "device",
+      "title": "Measured low-end device performance and weak-network behaviour",
+      "status": "DEVICE_REQUIRED",
+      "detail": "requires measured frame times and throttled-network runs on supported hardware"
+    }
+  ]
+}
