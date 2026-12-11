@@ -1,17 +1,17 @@
 {
   "schemaVersion": "opscore.release-test-runner.v2",
   "release": "0.11.62",
-  "files": 292,
-  "passedFiles": 290,
+  "files": 295,
+  "passedFiles": 293,
   "failedFiles": 2,
-  "totalTests": 1537,
-  "passedTests": 1505,
+  "totalTests": 1563,
+  "passedTests": 1530,
   "failedTests": 5,
-  "skippedTests": 27,
+  "skippedTests": 28,
   "todoTests": 0,
   "unaccountedTests": 0,
   "testAccountingValid": true,
-  "skippedFiles": 22,
+  "skippedFiles": 23,
   "todoFiles": 0,
   "runtimeMinimumSatisfied": true,
   "runtimeEngineRangeSatisfied": true,
@@ -24,11 +24,11 @@
   "failedCases": [
     {
       "file": "team5_workflow_permissions_matrix.test.js",
-      "tail": "    parseYaml (/tmp/opscore-platform/backend/test/team5_workflow_permissions_matrix.test.js:21:10)\n    TestContext.<anonymous> (/tmp/opscore-platform/backend/test/team5_workflow_permissions_matrix.test.js:72:18)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: item217: production mutation workflows pin their protected GitHub environments\nok 5 - item217: production mutation workflows pin their protected GitHub environments\n  ---\n  duration_ms: 0.494671\n  type: 'test'\n  ...\n# Subtest: item214: preview migration workflow cannot use production-neon environment\nok 6 - item214: preview migration workflow cannot use production-neon environment\n  ---\n  duration_ms: 0.214549\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 2\n# fail 4\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 92.626547"
+      "tail": "    parseYaml (/tmp/opscore-platform/backend/test/team5_workflow_permissions_matrix.test.js:21:10)\n    TestContext.<anonymous> (/tmp/opscore-platform/backend/test/team5_workflow_permissions_matrix.test.js:72:18)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: item217: production mutation workflows pin their protected GitHub environments\nok 5 - item217: production mutation workflows pin their protected GitHub environments\n  ---\n  duration_ms: 0.415807\n  type: 'test'\n  ...\n# Subtest: item214: preview migration workflow cannot use production-neon environment\nok 6 - item214: preview migration workflow cannot use production-neon environment\n  ---\n  duration_ms: 0.233276\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 2\n# fail 4\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 92.377894"
     },
     {
       "file": "verify_buyer_evidence_package.test.js",
-      "tail": "  type: 'test'\n  location: '/tmp/opscore-platform/backend/test/verify_buyer_evidence_package.test.js:11:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT are required\n    \n    \n    2 !== 0\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 0\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/opscore-platform/backend/test/verify_buyer_evidence_package.test.js:19:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 124.01126"
+      "tail": "  type: 'test'\n  location: '/tmp/opscore-platform/backend/test/verify_buyer_evidence_package.test.js:11:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT are required\n    \n    \n    2 !== 0\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 0\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/opscore-platform/backend/test/verify_buyer_evidence_package.test.js:19:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 120.544607"
     }
   ]
 }
