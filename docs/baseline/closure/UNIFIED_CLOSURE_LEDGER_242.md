@@ -3,11 +3,13 @@
 > Updated 2026-12-11 (`current-main-webhook-contract-revalidation`): JSON is authoritative.
 **Generated (UTC):** 2026-12-11T12:52:28.000Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
-**Current-main pointer:** 16b0dc8cc32d890b6d721f135591107bd916b168
+**Current-main pointer:** 7c53ceec0a82a2e293f9ec7c2a9098c619276058
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
+
+> **Post-#896 update (`post-pr896-owner-acl-closure`, 2026-12-11T15:20:00Z):** main is `7c53ceec0a82a2e293f9ec7c2a9098c619276058`. Item 48 (Backup restore preserves RLS/ACL) is CLOSED. The backup path gained OPSC_BACKUP_ACL_MODE=preserve (default strip unchanged) and backend/test/postgres-restore-owner-acl.test.js proves on PostgreSQL 18 that a preserve-mode dump and restore reproduce schema, relation and function owners, table and sequence ACLs, function ACL, RLS flags and the policy definition, with no PUBLIC privilege added and the reader role still confined to its own tenant (job 150030905373). Counts are now 148 CLOSED / 29 PARTIAL / 0 OPEN / 65 BLOCKED. No production, buyer or independent-audit certification is claimed.
 
 > **Post-#885 update (`post-pr885-deadlock-closure`, 2026-12-11T14:00:00Z):** main is `619149d25c07de47e6e85b5b7821f139676f959a`. Item 47 (Large data deadlocks) is CLOSED: a deadlock assertion now exists (backend/test/postgres-large-data-deadlock.test.js) and passed on PostgreSQL 18 in job 150001990547 for PR head fa5319b — opposite-order deadlock, deadlock over a 200,000-row bulk range, atomic rollback, no partial writes, retry, and the pg_stat_database.deadlocks counter in both scenarios. Counts are now 147 CLOSED / 29 PARTIAL / 0 OPEN / 66 BLOCKED. Item 48 remains BLOCKED: the restore drill runs --no-owner --no-acl and reports ownershipAndAclRestored false. No production, buyer or independent-audit certification is claimed.
 
