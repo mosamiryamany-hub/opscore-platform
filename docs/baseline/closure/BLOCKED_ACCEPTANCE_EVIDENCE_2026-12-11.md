@@ -103,3 +103,15 @@ The following items have fresh evidence for the exact engineering/test scope des
 - 232, 235, 242: buyer environment, hardware measurements and independent human review remain external gates.
 
 No ledger status is changed by this report alone. Any CLOSED promotion must be tied to a current-main rerun after this documentation PR merges.
+
+
+## Fresh revalidation on the current PR head
+
+- Current PR head tested: `c4b324f5d75371875db7ce5c17287b9b2285dcda`.
+- Self-hosted Docker acceptance run: `48776344876`, job `149953082494`, conclusion SUCCESS.
+- This is a fresh rerun on the current PR head (not merely the earlier `78eca2b` run).
+- The actual Compose install/restore path emitted repeated `HEALTH_GATE_PASS` results, `RESTORE_RECOVERY=PASS`, and final `PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery`.
+- The same run emitted `CLEANUP_PASS`: disposable containers, volumes and networks were removed.
+- Repeated synthetic fixture restore measurements included `RESTORE_RTO_MILLISECONDS 22489` and `22880`; these remain test-fixture measurements only and are not customer/production RTO commitments.
+- The PR-head `verify` job in run `48776344957` completed SUCCESS. The paired PostgreSQL 18/PostGIS jobs in runs `48776344957` and `48776345021` were still in progress when this note was written; no result is inferred for them.
+- The `self-hosted-compose-fresh-db-acceptance` job remained SKIPPED by its workflow condition. It is not counted as a pass.
