@@ -30,7 +30,7 @@
 
   async function apply() {
     try {
-      const response = await window.fetch('/api/health', {
+      const response = await window.fetch('/api/v1/me', {
         method: 'GET',
         credentials: 'same-origin',
         cache: 'no-store',
