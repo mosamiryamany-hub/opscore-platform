@@ -1,5 +1,5 @@
 {
-  "main": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+  "main": "cb8af8171b657b9a37c90aa7dcab7909c5855626",
   "generatedAt": "2026-12-10T21:56:48Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -2592,11 +2592,11 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
-  "reboundAt": "2026-12-10T15:30:00Z",
-  "rebindNote": "Revalidated the 18 existing CLOSED IDs from the 2026-12-10 evidence pack against current main 511558b0134145642d58048f55403def6f08e607: evidence commit 99f0b6e4e50e37c94249e29b4b1c75a6ba848888 is an ancestor of current main; all four current-main workflows (OpsCore CI, Closure Security and Observability Gates, CodeQL, Vercel deploy) completed successfully. No item status changed and no new item was promoted. The 11 PARTIAL IDs remain explicitly excluded.",
-  "previousMain": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
-  "rebind": "BASELINE_POINTER_ONLY_REVALIDATION_PENDING",
+  "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+  "reboundAt": "2026-12-11",
+  "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
+  "previousMain": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+  "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
     "5_self_hosted": {
       "items": "82-100",
@@ -2643,8 +2643,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Pointer-only binding to the exact main SHA at PR #854 base, after PR #853 merged. Five evidence-backed CI-only item reconciliations are recorded separately; no production or buyer acceptance is implied.",
-  "updatedAt": "2026-12-10T21:44:00Z",
+  "mainHeadNote": "Pointer and governance metadata rebound to exact main after PR #854. PR #854 records five evidence-backed repository/isolated PostgreSQL 18 and PostGIS CI item reconciliations (36, 37, 39, 43, 46), based on successful run 48661103095/job 149561936652 at PR #853 head 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3. This is engineering CI evidence only, not production, buyer-host, physical-device, legal or independent-security acceptance. Current counts: 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED.",
+  "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -2715,22 +2715,22 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "fromJson": "347024f41a57967137191e6c60369f5e5a448fa7",
-    "fromMarkdown": "88e1a2a20bfdbb48449157f5d3bd996d45ded945",
-    "to": "1b39d812126cc2afff032635d0445a2e8916506a",
-    "appliedAt": "2026-12-10T17:02:48.656Z",
-    "scope": "POST_PR_831_MAIN_POINTER_REBIND_ONLY",
-    "itemStatusesChanged": false,
-    "evidenceRowsChanged": false,
-    "revalidatedItemCount": 0,
-    "promotedItemCount": 0,
+    "fromJson": "3dd7a6951ab713f801ceb4c8cbe3cdf3c7ee87c6",
+    "fromMarkdown": "4f1d3f58e0b6b380776c2339b898e66cd9246b9e",
+    "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+    "appliedAt": "2026-12-11",
+    "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
+    "itemStatusesChanged": true,
+    "evidenceRowsChanged": true,
+    "revalidatedItemCount": 5,
+    "promotedItemCount": 5,
     "counts": {
-      "CLOSED": 95,
-      "PARTIAL": 11,
-      "OPEN": 64,
-      "BLOCKED": 72
+      "CLOSED": 104,
+      "PARTIAL": 7,
+      "OPEN": 62,
+      "BLOCKED": 69
     },
-    "note": "Pointer-only update after PR #831 merge. No item statuses or evidence rows changed. PR #831 had 18 successful checks and 6 skipped environment-gated checks; its artifacts are isolated CI evidence, not production sign-off."
+    "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence. Not production or buyer acceptance."
   },
   "pointerHistory": [
     {
@@ -2912,6 +2912,24 @@
         "BLOCKED": 72
       },
       "note": "Metadata-only rebind to exact main after PR #831. No item status/evidence promotion; PR #831 CI artifacts are isolated CI evidence only."
+    },
+    {
+      "fromJson": "3dd7a6951ab713f801ceb4c8cbe3cdf3c7ee87c6",
+      "fromMarkdown": "4f1d3f58e0b6b380776c2339b898e66cd9246b9e",
+      "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+      "appliedAt": "2026-12-11",
+      "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
+      "itemStatusesChanged": true,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 5,
+      "promotedItemCount": 5,
+      "counts": {
+        "CLOSED": 104,
+        "PARTIAL": 7,
+        "OPEN": 62,
+        "BLOCKED": 69
+      },
+      "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence from run 48661103095/job 149561936652 at PR #853 head 955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3."
     }
   ],
   "securityNote": {
@@ -2939,13 +2957,13 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed from all 242 item status fields at metadata refresh on d7a1334be732962294249389f0a5c9c3aa0f069c. Items 111, 116 and 117 are supported by authenticated PostgreSQL 18/PostGIS HTTP/browser acceptance run 48648452757/job 149516976435 on ancestor 64f0d58e0935968a362d03f6ad3438969048343e; PR #848 head 425f18b39dbb75e378da9369b95329f194cbc2b2 was rerun successfully in OpsCore CI 48654101306 and Vercel acceptance 48654101397 before merge as d7a1334be732962294249389f0a5c9c3aa0f069c. These are engineering CI/browser results, not production, buyer-host, physical-device or external attestations.",
-  "repositoryHeadAtMetadataRefresh": "d7a1334be732962294249389f0a5c9c3aa0f069c",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 979a9b812ac8c4de836d0d436c208a970fe05b7d.",
+  "repositoryHeadAtMetadataRefresh": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "postMergePointerRebind": {
-    "from": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
-    "to": "1b39d812126cc2afff032635d0445a2e8916506a",
-    "verifiedAt": "2026-12-10T17:02:48.656Z",
-    "reason": "Rebind ledger metadata after PR #831 merged. This records the exact current main pointer only; PR #831 CI evidence does not promote any ledger item and does not establish production observability, Neon Production/PITR, buyer/device/legal acceptance.",
+    "from": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
+    "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+    "verifiedAt": "2026-12-11",
+    "reason": "Rebind after PR #854 merged; five CI-only PostgreSQL 18/PostGIS evidence reconciliations are recorded in itemStatusUpdates.",
     "priorPointerWorkflowRunsAreNotSubstituted": true
   },
   "item189RuntimeEvidence": {
@@ -3046,6 +3064,61 @@
       "jobId": 149516976435,
       "sourceCommit": "64f0d58e0935968a362d03f6ad3438969048343e",
       "scope": "disposable PostgreSQL 18/PostGIS authenticated HTTP and browser CI acceptance; not production/buyer/device certification"
+    },
+    {
+      "id": 36,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[36].evidence",
+      "workflowRun": 48661103095,
+      "jobId": 149561936652,
+      "sourceCommit": "955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3",
+      "scope": "disposable PostgreSQL 18/PostGIS CI acceptance only; not production/buyer/device certification"
+    },
+    {
+      "id": 37,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[37].evidence",
+      "workflowRun": 48661103095,
+      "jobId": 149561936652,
+      "sourceCommit": "955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3",
+      "scope": "disposable PostgreSQL 18/PostGIS CI acceptance only; not production/buyer/device certification"
+    },
+    {
+      "id": 39,
+      "from": "OPEN",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[39].evidence",
+      "workflowRun": 48661103095,
+      "jobId": 149561936652,
+      "sourceCommit": "955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3",
+      "scope": "disposable PostgreSQL 18/PostGIS CI acceptance only; not production/buyer/device certification"
+    },
+    {
+      "id": 43,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[43].evidence",
+      "workflowRun": 48661103095,
+      "jobId": 149561936652,
+      "sourceCommit": "955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3",
+      "scope": "disposable PostgreSQL 18/PostGIS CI acceptance only; not production/buyer/device certification"
+    },
+    {
+      "id": 46,
+      "from": "OPEN",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[46].evidence",
+      "workflowRun": 48661103095,
+      "jobId": 149561936652,
+      "sourceCommit": "955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3",
+      "scope": "disposable PostgreSQL 18/PostGIS CI acceptance only; not production/buyer/device certification"
     }
   ]
 }

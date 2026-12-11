@@ -1,15 +1,15 @@
 {
   "generatedAt": "2026-12-11",
-  "mainHead": "d2a65b90424edaba2fb06bdbf4d3796e654bc4bf",
+  "mainHead": "cb8af8171b657b9a37c90aa7dcab7909c5855626",
   "status": "NOT_CLOSED",
   "items_closed_in_this_change": 0,
   "counts": {
-    "CLOSED": 99,
+    "CLOSED": 104,
     "PARTIAL": 7,
-    "OPEN": 64,
-    "BLOCKED": 72
+    "OPEN": 62,
+    "BLOCKED": 69
   },
-  "note": "Rebased governance artifacts onto current main after PR #850. Counts are computed from all 242 authoritative ledger item statuses. No item status changed in this documentation-only change.",
+  "note": "Refreshed after PR #854 merged at main 979a9b812ac8c4de836d0d436c208a970fe05b7d. Five evidence-backed CI-only item reconciliations (36, 37, 39, 43, 46) are already present in the authoritative ledger. This report refresh changes no item status.",
   "openIds": [
     14,
     15,
@@ -22,13 +22,11 @@
     34,
     35,
     38,
-    39,
     40,
     41,
     42,
     44,
     45,
-    46,
     49,
     144,
     145,
