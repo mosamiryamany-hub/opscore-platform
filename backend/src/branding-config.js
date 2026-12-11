@@ -41,6 +41,19 @@ function normalizeBranding(input) {
   });
 }
 
+function loadTenantBranding(organizationId, env = process.env) {
+  const tenantId = String(organizationId || '').trim();
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(tenantId)) throw new Error('BRANDING_TENANT_ID_INVALID');
+  const raw = String(env.OPSC_TENANT_BRANDING_JSON || '').trim();
+  if (!raw) return null;
+  let tenants;
+  try { tenants = JSON.parse(raw); }
+  catch { throw new Error('BRANDING_TENANT_MAP_INVALID'); }
+  if (!tenants || typeof tenants !== 'object' || Array.isArray(tenants)) throw new Error('BRANDING_TENANT_MAP_INVALID');
+  const entry = Object.prototype.hasOwnProperty.call(tenants, tenantId) ? tenants[tenantId] : null;
+  return entry == null ? null : normalizeBranding(entry);
+}
+
 function loadBranding(filePath = DEFAULT_PATH) {
   let parsed;
   try { parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
@@ -48,4 +61,4 @@ function loadBranding(filePath = DEFAULT_PATH) {
   return normalizeBranding(parsed);
 }
 
-module.exports = { normalizeBranding, loadBranding };
+module.exports = { normalizeBranding, loadBranding, loadTenantBranding };
