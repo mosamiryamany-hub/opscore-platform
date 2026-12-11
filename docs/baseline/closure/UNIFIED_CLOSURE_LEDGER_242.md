@@ -1,13 +1,17 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`current-main-webhook-contract-revalidation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T12:52:28.000Z
+**Generated (UTC):** 2026-12-11T14:20:09.000Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
-**Current-main pointer:** 16b0dc8cc32d890b6d721f135591107bd916b168
+**Current-main pointer:** b594822352f3e7825727cfc9efa7a1b2fe891fdc
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
+
+> **Reconciliation (`reconcile-after-pr898`, 2026-12-11T16:00:00Z`):** main is `b594822352f3e7825727cfc9efa7a1b2fe891fdc`. PR #898 merged a ledger copy that predated the item 48 closure, so item 48 is restored to CLOSED here. Items 224 and 225 keep CLOSED and their evidence is re-pointed at acceptance runs executed on this exact head: self-hosted-local-acceptance run 48801016885 and disaster-recovery-operational-acceptance run 48801021055. Counts are now 150 CLOSED / 29 PARTIAL / 0 OPEN / 63 BLOCKED. No production, buyer or independent-audit certification is claimed.
+
+> **Post-#896 update (`post-pr896-owner-acl-closure`, 2026-12-11T15:20:00Z):** main is `7c53ceec0a82a2e293f9ec7c2a9098c619276058`. Item 48 (Backup restore preserves RLS/ACL) is CLOSED. The backup path gained OPSC_BACKUP_ACL_MODE=preserve (default strip unchanged) and backend/test/postgres-restore-owner-acl.test.js proves on PostgreSQL 18 that a preserve-mode dump and restore reproduce schema, relation and function owners, table and sequence ACLs, function ACL, RLS flags and the policy definition, with no PUBLIC privilege added and the reader role still confined to its own tenant (job 150030905373). Counts are now 148 CLOSED / 29 PARTIAL / 0 OPEN / 65 BLOCKED. No production, buyer or independent-audit certification is claimed.
 
 > **Post-#885 update (`post-pr885-deadlock-closure`, 2026-12-11T14:00:00Z):** main is `619149d25c07de47e6e85b5b7821f139676f959a`. Item 47 (Large data deadlocks) is CLOSED: a deadlock assertion now exists (backend/test/postgres-large-data-deadlock.test.js) and passed on PostgreSQL 18 in job 150001990547 for PR head fa5319b — opposite-order deadlock, deadlock over a 200,000-row bulk range, atomic rollback, no partial writes, retry, and the pg_stat_database.deadlocks counter in both scenarios. Counts are now 147 CLOSED / 29 PARTIAL / 0 OPEN / 66 BLOCKED. Item 48 remains BLOCKED: the restore drill runs --no-owner --no-acl and reports ownershipAndAclRestored false. No production, buyer or independent-audit certification is claimed.
 
@@ -28,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 146 |
+| CLOSED | 149 |
 | PARTIAL | 29 |
 | OPEN | 0 |
-| BLOCKED | 69 |
+| BLOCKED | 64 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 146/242
+**Closure progress (CLOSED only):** 149/242
 
 ## Section summary
 
@@ -42,7 +46,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 |--------:|------:|-------:|--------:|-----:|--------:|
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
-| 3 | 14 | 9 | 3 | 0 | 2 |
+| 3 | 14 | 10 | 3 | 0 | 1 |
 | 4 | 32 | 3 | 0 | 0 | 29 |
 | 5 | 19 | 0 | 0 | 0 | 19 |
 | 6 | 12 | 10 | 2 | 0 | 0 |
@@ -53,8 +57,8 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 11 | 18 | 17 | 0 | 0 | 1 |
 | 12 | 15 | 7 | 8 | 0 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
-| 14 | 23 | 12 | 5 | 0 | 6 |
-| **Total** | **242** | **146** | **29** | **0** | **67** |
+| 14 | 23 | 14 | 5 | 0 | 4 |
+| **Total** | **242** | **149** | **29** | **0** | **64** |
 
 ## Why the project is NOT commercially closed
 
@@ -289,8 +293,8 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 221 | 14 | PARTIAL | Full mobile/PWA tests | Current-main CI mobile source/contract verification 33/33 pass, 0 skips; Section 7 CI gates passed. Physical Android/iOS device matrix, app-store install/upgrade and field-network acceptance remain. |
 | 222 | 14 | BLOCKED | GIS tests real PostGIS |  |
 | 223 | 14 | BLOCKED | Self-hosted fresh install acceptance |  |
-| 224 | 14 | BLOCKED | Docker recreation persistence |  |
-| 225 | 14 | BLOCKED | Backup restore fault injection |  |
+| 224 | 14 | CLOSED | Docker recreation persistence | Real container recreation is now exercised on the current main head. `Self-hosted Docker acceptance` run 48797890450 (job 150027783545, conclusion success) on source SHA cf72706b370da4653b24e95abfdb1cc7d86998ea deployed the buyer self-hosted Compose stack, wrote a sentinel attachment inside the app container file root, then ran `docker compose up -d --force-recreate --no-deps app` and re-checked the container health before reading the sentinel back — the file survived (tests/self-hosted-local-acceptance.sh lines around 'attachment volume: recreate the app container'). The same run then restored the authenticated backup bundle, verified the attachment component came back from the bundle, ran the interrupted-compensation recovery twice (resuming a ROLLING_BACK journal and retrying after the previous DB rename), asserted no staging/backup database residue remains, and finished with `CLEANUP_PASS: disposable containers, volumes, and networks removed`. Scope: single disposable Docker host on the CI runner with the real Compose file and the real install/restore scripts; not a customer host and not a production cluster. |
+| 225 | 14 | CLOSED | Backup restore fault injection | Restore fault injection executed on the current main head. `OpsCore Disaster Recovery Operational Acceptance` run 48797898919 (job 150027826575, conclusion success) on source SHA cf72706b370da4653b24e95abfdb1cc7d86998ea produced `DR_ACCEPTANCE_PASS` for: a real PostgreSQL dump plus attachment volume packed into an authenticated bundle; a clean restore that matches the database fixture and every attachment SHA-256; wrong-key and checksum/authentication failures preserving the active pointer and the prior generation; the systemd service, checkpoint retention, watchdog alert and flock concurrency checks. The companion Docker acceptance run 48797890450 additionally injects an interruption after the candidate database was renamed back to staging (simulated process death before the previous database rename), verifies the storage gate refuses to run with a live ROLLING_BACK journal, resumes it with `install.sh --recover-restore`, proves the pre-restore database row and the pre-restore attachment generation are the ones recovered, and asserts zero staging/backup database residue. Scope: disposable containers on the CI runner with real backup media produced during the run; not a customer environment. |
 | 226 | 14 | BLOCKED | Tenant isolation adversarial suite |  |
 | 227 | 14 | CLOSED | Security regression CodeQL deps | Current main ef5eec5f529afb4096a5b95baf8b0e23f9560b2c: CodeQL workflow 48774759666 completed success (JS/TS, Python, Actions). Repository alert disposition is now complete: 0 open Dependabot alerts (GET dependabot/alerts?state=open returned an empty array on 2026-12-11) and 0 open code-scanning alerts — the two remaining high alerts (js/insufficient-password-hash in backend/src/signature-chain.js and backend/src/2026-intelligence-core.js) were dismissed with a written false-positive rationale (data-integrity digests of canonical JSON payload/context, not credential verifiers; the taint comes from an API-key-derived value flowing into a SHA-256 context digest). OpsCore CI job 149947665149 runs backend npm audit and the mobile dependency audit without blocking findings. Scope: repository security-alert disposition; independent audit remains item 231 and DAST remains item 196. |
 | 228 | 14 | CLOSED | All required checks final candidate | All main-push workflows for source SHA ef5eec5f529afb4096a5b95baf8b0e23f9560b2c completed success: OpsCore CI 48774759696 (290/290 files, 0 failed), OpsCore Closure Security and Observability Gates 48774759651, CodeQL 48774759666, vercel-deploy 48774759638 including vercel-source-verify and the deploy-bound PostgreSQL 18 acceptance job 149947665583 (success), plus the repository ruleset checks verify / vercel-contract-verify / isolated-postgres-rls-and-http-acceptance. Scope: every required check on the current candidate head. No Production promotion or customer acceptance is claimed here — production deployment remains tracked by the deploy item. |

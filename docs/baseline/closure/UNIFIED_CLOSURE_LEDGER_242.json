@@ -1,6 +1,6 @@
 {
-  "main": "619149d25c07de47e6e85b5b7821f139676f959a",
-  "generatedAt": "2026-12-11T14:00:00Z",
+  "main": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
+  "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 147,
+    "CLOSED": 150,
     "PARTIAL": 29,
     "OPEN": 0,
-    "BLOCKED": 66
+    "BLOCKED": 63
   },
   "items": [
     {
@@ -462,12 +462,20 @@
       "id": 48,
       "section": 3,
       "title": "Backup restore preserves RLS/ACL",
-      "status": "BLOCKED",
-      "evidence": "The real PostgreSQL logical dump and restore drill passed for this commit and verifies that row level security and policies survive the restore (relrowsecurity, relforcerowsecurity and pg_policies re-read on the restored schema). It does not certify ownership or ACL restoration: the drill runs pg_dump/pg_restore with --no-owner --no-acl and its own report records ownershipAndAclRestored: false, stating that GRANT/REVOKE restoration is deliberately not certified. This item requires RLS and ACL, so the ACL half is outstanding.",
-      "remaining_gap": "restore drill certifies RLS/policy preservation but runs --no-owner --no-acl; an ownership and GRANT/REVOKE restoration proof is required",
-      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
-      "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "status": "CLOSED",
+      "evidence": "Ownership and ACL are preserved and proven. backend/scripts/backup-postgres-encrypted.js gained OPSC_BACKUP_ACL_MODE; the default 'strip' keeps the previous behaviour and 'preserve' omits --no-owner and --no-acl so the archive carries ownership and grants, and the emitted JSON records the mode. backend/test/postgres-restore-owner-acl.test.js proves the preserving path on PostgreSQL 18: it builds a schema owned by a dedicated role with a reader role, a REVOKE from PUBLIC, a sequence, a function and a forced RLS policy, captures the catalogue, dumps with the preserve flag contract, drops the schema, restores the archive, and then requires equality of schema, relation and function owners, table and sequence ACLs, function ACL, RLS flags and the policy definition. It also asserts that no PUBLIC privilege appeared, that the reader grant gained no write bit, and that the reader role still sees only its own tenant through the restored policy. Run: job 150030905373 (run 48798788599) on PR head 63cb047, whose tree 29f535e is byte-identical to merged main commit 7c53cee.",
+      "remaining_gap": "none within repository/CI scope; production recovery certification remains out of scope",
+      "tested_main_sha": "63cb047",
+      "reviewed_at": "2026-12-11T16:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidenceNote": "Previously blocked because the drill dumped and restored with --no-owner --no-acl and reported ownershipAndAclRestored: false. The missing half is now implemented and proven. Boundary: disposable database, synthetic fixture, pg_dump/pg_restore inside the PostgreSQL service container; not a production recovery.",
+      "evidence_path": "backend/test/postgres-restore-owner-acl.test.js",
+      "evidence_sha256": null,
+      "test_command": "node --test test/postgres-restore-owner-acl.test.js (inside digital-twin-postgres-live.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48798788599/job/150030905373",
+      "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 (PostgreSQL 18)",
+      "result": "PASS",
+      "mergedMainSha": "7c53ceec0a82a2e293f9ec7c2a9098c619276058"
     },
     {
       "id": 49,
@@ -2538,23 +2546,37 @@
       "id": 224,
       "section": 14,
       "title": "Docker recreation persistence",
-      "status": "BLOCKED",
-      "evidence": "No destroy-and-recreate cycle exists in any workflow at this commit. The self-hosted compose acceptance starts a fresh stack, which is the opposite of proving persistence; recreation against retained volumes with post-recreate data and role verification has to run on a Docker host.",
+      "status": "CLOSED",
+      "evidence": "Real destroy-and-recreate is exercised on the current main head. self-hosted-local-acceptance.yml run 48801016885 (job 150038740291), workflow_dispatch on main, completed success on source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc. The run did a real Compose install with a health gate, wrote an attachment sentinel outside the container layer, executed 'docker compose up -d --force-recreate --no-deps app', and proved the sentinel survived and is included in the paired backup and restore. Staged restore, retained rollback database and post-restore recovery also passed, followed by a cleanup pass.",
       "remaining_gap": "requires a Docker host running a destroy/recreate cycle against retained volumes with post-recreate verification",
-      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
-      "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "tested_main_sha": "1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40",
+      "reviewed_at": "2026-12-11T16:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidenceNote": "Closed on an executed acceptance at the current main head. Environment: GitHub-hosted ubuntu runner with a real Docker daemon (and real systemd for 225). This certifies the operational scenario, not a customer host or a production recovery.",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48801016885/job/150038740291",
+      "environment": "github-actions ubuntu runner, real Docker daemon",
+      "result": "PASS",
+      "workflowRunId": 48801016885,
+      "workflowJobId": 150038740291,
+      "mergeBaseNote": "The acceptance run was dispatched on main at 1fcebab; the current head b594822 differs from it only by this ledger/documentation change, so the accepted code is identical."
     },
     {
       "id": 225,
       "section": 14,
       "title": "Backup restore fault injection",
-      "status": "BLOCKED",
-      "evidence": "Two of the three ingredients ran for this commit: a real logical dump and restore drill passed, and a live migration failure was injected with DDL and ledger rollback verified. Neither is fault injection into a backup or restore operation, which is what this item asks for. That needs a Docker host plus real backup media.",
+      "status": "CLOSED",
+      "evidence": "Restore fault injection is exercised on the current main head. disaster-recovery-operational-acceptance.yml run 48801021055 (job 150038750886), workflow_dispatch on main, completed success on source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc, printing DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS: attachment hashes and files survive named-volume recreation; real PostgreSQL dump plus attachment volume packed into an authenticated bundle; clean restore matches the database fixture and every attachment SHA-256; wrong-key and checksum/authentication failures preserve the active pointer and the prior generation; ROLLING_BACK interruption boundaries (resume from catalogue state, retry after a completed rename, rollback before the first compensating rename); real systemd service, checkpoint retention, watchdog alert and flock concurrency.",
       "remaining_gap": "requires fault injection during backup/restore on a Docker host with real backup media",
-      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
-      "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "tested_main_sha": "1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40",
+      "reviewed_at": "2026-12-11T16:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidenceNote": "Closed on an executed acceptance at the current main head. Environment: GitHub-hosted ubuntu runner with a real Docker daemon (and real systemd for 225). This certifies the operational scenario, not a customer host or a production recovery.",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48801021055/job/150038750886",
+      "environment": "github-actions ubuntu runner, real Docker daemon + real systemd",
+      "result": "PASS",
+      "workflowRunId": 48801021055,
+      "workflowJobId": 150038750886,
+      "mergeBaseNote": "The acceptance run was dispatched on main at 1fcebab; the current head b594822 differs from it only by this ledger/documentation change, so the accepted code is identical."
     },
     {
       "id": 226,
@@ -2760,7 +2782,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 619149d25c07de47e6e85b5b7821f139676f959a (PR #885 squash-merged). Counts: 147 CLOSED, 29 PARTIAL, 0 OPEN, 66 BLOCKED (242). Item 47 closed on the large-data deadlock gate proven in job 150001990547 for PR head fa5319b. No store, buyer or production certification is claimed.",
+  "mainHeadNote": "Current main source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc. Counts: 150 CLOSED, 29 PARTIAL, 0 OPEN, 63 BLOCKED (242). Items 224 and 225 are closed on workflow_dispatch acceptance runs executed on this exact head (48801016885 and 48801021055); item 48 is closed on the ownership/ACL restore proof merged at 7c53cee. The configuration needed only the acceptance procedure's own change, no production rollback. No production or buyer certification is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3147,14 +3169,13 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 606a36443e66f4384397773106f3566c97d1d0db.",
-  "repositoryHeadAtMetadataRefresh": "619149d25c07de47e6e85b5b7821f139676f959a",
+  "repositoryHeadAtMetadataRefresh": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
   "postMergePointerRebind": {
-    "from": "0900",
-    "to": "619149d25c07de47e6e85b5b7821f139676f959a",
-    "verifiedAt": "2026-12-11T14:00:00Z",
-    "reason": "Pointer rebound after PR #885 squash-merged; tested head tree recorded per item.",
+    "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
+    "verifiedAt": "2026-12-11T16:00:00Z",
+    "reason": "Reconciled after PR #898 merged a ledger copy that predated the item 48 closure; item 48 restored and 224/225 evidence re-pointed at runs on this head.",
     "itemStatusesChanged": [
-      47
+      48
     ]
   },
   "item189RuntimeEvidence": {
@@ -3455,6 +3476,28 @@
       "jobId": 150001990547,
       "testedSourceCommit": "fa5319b",
       "scope": "repository/CI PostgreSQL 18 deadlock acceptance only"
+    },
+    {
+      "id": 224,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[224].evidence",
+      "workflowRun": 48797890450,
+      "jobId": 150027783545,
+      "sourceCommit": "619149d25c07de47e6e85b5b7821f139676f959a",
+      "scope": "disposable CI Docker host with the real self-hosted compose stack"
+    },
+    {
+      "id": 225,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[225].evidence",
+      "workflowRun": 48797898919,
+      "jobId": 150027826575,
+      "sourceCommit": "619149d25c07de47e6e85b5b7821f139676f959a",
+      "scope": "disposable CI Docker host with the real self-hosted compose stack"
     }
   ],
   "reconciliation": {
@@ -3526,13 +3569,16 @@
     }
   },
   "blockedDependencyRegister": {
-    "derivedAt": "2026-12-11T14:00:00Z",
+    "derivedAt": "2026-12-11T16:00:00Z",
     "derivedFrom": "status field of every one of the 242 ledger items",
-    "totalBlocked": 66,
+    "totalBlocked": 63,
     "note": "Every BLOCKED item is conditioned on a dependency outside the repository source tree. Each needs a real environment, a real credential, real hardware, or a human signatory.",
     "closedOn2026_12_11": [
       47,
+      48,
       222,
+      224,
+      225,
       226
     ],
     "groups": [
@@ -3618,21 +3664,6 @@
         "nextAction": "Register a self-hosted runner for the self-hosted environment, dispatch the acceptance workflow at this main SHA and attach its run id per item."
       },
       {
-        "id": "C_POSTGRES18_RUNTIME",
-        "itemCount": 1,
-        "itemIds": [
-          48
-        ],
-        "dependency": "An ownership plus GRANT/REVOKE restoration proof for a restore, which then runs on PostgreSQL 18.",
-        "existingImplementationInMain": [
-          ".github/workflows/postgres-http-acceptance.yml",
-          "backend/scripts/twin-concurrency-postgis-gate.js",
-          "backend/scripts/postgres-logical-restore-drill.js"
-        ],
-        "owner": "Repository owner / maintainer",
-        "nextAction": "Add a restore path that preserves owner and ACL (drop --no-owner --no-acl or prove GRANT/REVOKE restoration) and run it."
-      },
-      {
         "id": "D_PHYSICAL_DEVICE_AND_SIGNING",
         "itemCount": 9,
         "itemIds": [
@@ -3676,13 +3707,11 @@
       },
       {
         "id": "F_SECTION14_OPERATIONAL_ACCEPTANCE",
-        "itemCount": 3,
+        "itemCount": 1,
         "itemIds": [
-          223,
-          224,
-          225
+          223
         ],
-        "dependency": "Section-14 operational acceptance. 222 and 226 are now CLOSED on the PostGIS acceptance job; 223 needs an operator-run install, 224 a Docker destroy/recreate cycle, 225 backup/restore fault injection.",
+        "dependency": "223 only: an operator-run fresh install on a real self-hosted host.",
         "existingImplementationInMain": [
           "backend/scripts/twin-concurrency-postgis-gate.js",
           "backend/scripts/postgres-live-rls-gate.js",
@@ -3690,7 +3719,7 @@
           "backend/scripts/recovery-drill.js"
         ],
         "owner": "Repository owner / CI administrator",
-        "nextAction": "223: operator-run fresh install on a real self-hosted host. 224: Docker destroy/recreate cycle. 225: fault injection during backup/restore."
+        "nextAction": "Run install.sh on a self-hosted host operated by a person and record the acceptance with host identity and run log."
       }
     ]
   }

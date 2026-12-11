@@ -368,6 +368,24 @@ jobs:
           export OPSC_RESTORE_DRILL_TARGET_URL="postgresql://postgres:postgres@127.0.0.1:5432/opscore_restore_target"
           export OPSC_RESTORE_DRILL_DOCKER_CONTAINER="$cid"
           node scripts/postgres-logical-restore-drill.js
+      - name: Run restore ownership and ACL proof
+        working-directory: backend
+        env:
+          OPSC_PG_TEST_URL: postgresql://postgres:postgres@127.0.0.1:5432/opscore_test
+          OPSC_RESTORE_DOCKER_IMAGE: postgis/postgis:18-3.7
+          OPSC_OWNER_ACL_REPORT_PATH: ${{ runner.temp }}/POSTGRES_OWNER_ACL_RESTORE_RESULT.json
+        run: |
+          set -euo pipefail
+          node --test test/postgres-restore-owner-acl.test.js
+      - name: Upload restore ownership and ACL evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: postgres-restore-owner-acl-${{ github.run_id }}
+          path: ${{ runner.temp }}/POSTGRES_OWNER_ACL_RESTORE_RESULT.json
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Verify runtime-only migration ledger attestation
         working-directory: backend
         run: node scripts/test-runtime-migration-ledger-attestation.js

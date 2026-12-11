@@ -1,16 +1,16 @@
 # OpsCore final closure report (in progress)
 
 - Generated: 2026-12-11
-- Main HEAD at refresh: `16b0dc8cc32d890b6d721f135591107bd916b168`
+- Main HEAD at refresh: `b594822352f3e7825727cfc9efa7a1b2fe891fdc`
 - Status: **NOT_CLOSED**
-- Ledger counts: CLOSED 147 · PARTIAL 29 · OPEN 0 · BLOCKED 66 (242)
-- Items closed in this change: **3** — 47, 222, 226
+- Ledger counts: CLOSED 150 · PARTIAL 29 · OPEN 0 · BLOCKED 63 (242)
+- Items closed in this change: **4** — 47, 48, 222, 226
 - Production, buyer-host, physical-device, legal and independent-security certification: **not established**
 
 ## Closed, and on what evidence
 
 Items 222 and 226 closed on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit
-`603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2`, against a real `postgis/postgis:18-3.7` service container.
+`b594822352f3e7825727cfc9efa7a1b2fe891fdc`, against a real `postgis/postgis:18-3.7` service container.
 
 - **222 GIS tests real PostGIS** — passing `postgis-extension` and `postgis-gist-multitenant-scale-tiers`:
   a 1,000,000-row spatial fixture across two tenants, GiST index at the 40k / 250k / 1M tiers,
