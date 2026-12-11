@@ -102,7 +102,10 @@ INSERT INTO audit.events (id, organization_id, payload) VALUES ('ev-1', 'org-a',
 SQL
 
 echo "[acceptance] dumping roles and the database (ownership and ACLs included)"
-${DOCKER:-docker} exec "$SOURCE" pg_dumpall -U postgres --roles-only > "$WORK/roles.sql"
+${DOCKER:-docker} exec "$SOURCE" pg_dumpall -U postgres --roles-only > "$WORK/roles.all.sql"
+# The target already has the image's built-in roles; restore only the roles this
+# acceptance created so the comparison is about ownership, not role bootstrapping.
+grep -E '^(CREATE ROLE|ALTER ROLE) (app_owner|app_runtime|app_auditor)\b' "$WORK/roles.all.sql" > "$WORK/roles.sql" || true
 ${DOCKER:-docker} exec "$SOURCE" pg_dump -U postgres -Fc -C -d opscore_ownership > "$WORK/opscore_ownership.dump"
 test -s "$WORK/roles.sql" && test -s "$WORK/opscore_ownership.dump"
 
