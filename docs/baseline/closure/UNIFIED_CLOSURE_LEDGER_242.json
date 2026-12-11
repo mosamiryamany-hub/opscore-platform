@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:21:00Z",
+  "generatedAt": "2026-12-11T09:26:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 115,
-    "PARTIAL": 43,
+    "CLOSED": 116,
+    "PARTIAL": 53,
     "BLOCKED": 69,
-    "OPEN": 15
+    "OPEN": 4
   },
   "items": [
     {
@@ -2081,29 +2081,33 @@
       "id": 190,
       "section": 12,
       "title": "Regenerate final CycloneDX SBOM",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main contains a deterministic CycloneDX 1.6 generator (scripts/generate-sbom.js), canonical release gate (scripts/sbom-release-gate.js), and verifier (scripts/verify-sbom.js). The secure-release workflow runs the gate on release dispatch/tag/main-path events. Committed SBOM is version 0.11.62 with 534 components per the bound inventory. The exact deterministic regenerate/byte-compare gate has not been run on current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82; remains PARTIAL.",
+      "evidenceNote": "Deterministic SBOM generator/verifier and release gate exist; current-main regeneration proof is missing."
     },
     {
       "id": 191,
       "section": 12,
       "title": "License NOTICE attributions",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "NOTICE exists on main and third-party inventory generator plus committed CycloneDX inventory enumerate obligations. The inventory explicitly states upstream NOTICE/license text collection is NOT COMPLETE and commercial clearance is NOT ESTABLISHED; full attribution bundle cannot be claimed complete.",
+      "evidenceNote": "NOTICE and inventory exist; upstream notices/license-text collection remains incomplete."
     },
     {
       "id": 192,
       "section": 12,
       "title": "SBOM != legal clearance",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "CLOSED",
+      "evidence": "Current-main docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json sets status INVENTORY_ONLY_NOT_LEGAL_CLEARANCE and explicitly states the inventory grants no use/modification/distribution/resale/sublicensing/hosting/commercial exploitation rights; external legal review NOT PERFORMED; commercial clearance NOT ESTABLISHED. scripts/sbom-release-gate.js asserts the inventory status is exactly INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. docs/COMMERCIAL_CERTIFICATION_REGISTER_2026-11-26.md explicitly separates engineering evidence from compliance certification and prohibits unsubstantiated CERTIFIED claims. This item is the explicit non-equivalence/disclaimer control only; it does not close legal clearance, which remains outstanding in items 191,193,194.",
+      "evidenceNote": "Explicit SBOM-versus-legal-clearance distinction is enforced and documented; legal clearance itself remains open."
     },
     {
       "id": 193,
       "section": 12,
       "title": "Components without license expression",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current-main committed third-party inventory records 534 components, 15 distinct license expressions and exactly two NONE entries, identifies them as first-party OpsCore packages and states they remain unlicensed/proprietary unless the rights holder changes package metadata and legal grant. Full transitive license-text/legal disposition remains outstanding.",
+      "evidenceNote": "Unclassified/NONE packages are explicitly enumerated and treated as proprietary; full legal disposition remains."
     },
     {
       "id": 194,
@@ -2116,8 +2120,9 @@
       "id": 195,
       "section": 12,
       "title": "Dep + container vuln scan",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current-main push run 48750550363 completed backend npm audit and mobile dependency audit; CodeQL run 48750550472 completed success. The secure-release workflow also runs npm audit --audit-level=high and dependency audit gates. No current-main complete container-image vulnerability scan result is evidenced, so this is not full dependency+container scan closure.",
+      "evidenceNote": "Dependency audits and CodeQL passed on current main; complete container image vulnerability scan evidence remains."
     },
     {
       "id": 196,
@@ -2132,43 +2137,49 @@
       "id": 197,
       "section": 12,
       "title": "Signed artifacts provenance",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main contains .github/workflows/opscore-secure-release.yml with pinned Cosign installation, keyless sign-blob, verify-blob, tampered-archive rejection, wrong-signer rejection and bundle upload; docs/ops/PRIVATE_RELEASE_ARCHIVE_SIGNATURE.md documents signature scope. No exact current-main secure-release run/artifact bundle is attached to this ledger refresh, so no signed current release artifact is claimed.",
+      "evidenceNote": "Keyless signing and verification pipeline exists; current-head signed release artifact evidence is still needed."
     },
     {
       "id": 198,
       "section": 12,
       "title": "Review #559 attestation key",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main includes docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md describing coordinated GitHub production secret/Vercel key rotation, sensitive visibility, metadata-only verification and staged-release acceptance. The document explicitly says the old Vercel key remains unchanged/API-readable until authorized operator rotates both stores; no rotation or review sign-off is evidenced.",
+      "evidenceNote": "Rotation runbook and controls exist; authorized secret rotation and key review/sign-off remain outstanding."
     },
     {
       "id": 199,
       "section": 12,
       "title": "Commit→build→artifact→deploy chain",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main secure-release workflow verifies source commit ancestry in main, builds release archive, creates a SHA-256/HMAC release statement, signs the exact archive with Cosign and verifies it against pinned GitHub workflow identity/issuer; scripts/write-release-attestation.js binds archive digest and source commit. No current-head deployed release chain artifact is attached, and production promotion/acceptance is separate.",
+      "evidenceNote": "Commit-to-build-to-signed-archive chain is implemented; exact current-main build-to-deploy evidence remains."
     },
     {
       "id": 200,
       "section": 12,
       "title": "Fresh release manifest",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main scripts/package-release.js generates release package/manifest and scripts/write-release-attestation.js emits an archive digest statement. Historical release register documents a prior manifest and exact archive checks, but no freshly generated manifest bound to current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82 is evidenced.",
+      "evidenceNote": "Manifest generation exists; fresh manifest bound to current main is not yet produced."
     },
     {
       "id": 201,
       "section": 12,
       "title": "Reproducible/verifiable builds",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main scripts/lib/sbom-determinism.js, scripts/sbom-release-gate.js, scripts/verify-sbom.js and mobile/docs/REPRODUCIBLE_BUILDS.md provide deterministic SBOM checks, lockfile installs and clean extracted-archive verification in secure release workflow. Mobile documentation explicitly says signed Android/iOS artifacts and physical-device/store verification remain unverified; no full reproducible build attestation for all release artifacts is evidenced.",
+      "evidenceNote": "Deterministic SBOM and clean-archive checks exist; reproducibility of all platform release artifacts is not proven."
     },
     {
       "id": 202,
       "section": 12,
       "title": "Download package verify signatures",
-      "status": "OPEN",
-      "evidence": "CodeQL runs in CI; commercial claims remain NOT_ATTESTED"
+      "status": "PARTIAL",
+      "evidence": "Current main secure-release workflow signs the exact release ZIP with Cosign and verifies it with pinned certificate identity and OIDC issuer; it tests rejection of a tampered archive and untrusted signer, then uploads the Sigstore bundle. No current-head downloadable release package and independent consumer-side verification record is attached.",
+      "evidenceNote": "Signature verification workflow exists; published current-head package and independent download verification remain."
     },
     {
       "id": 203,
@@ -2690,7 +2701,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Current-main PostgreSQL 18 PR-merge acceptance run 48750702319/job 149865441764 passed items 14,15,26,29. Current-main push run 48750550363/job 149864928465 passed synthetic secret canary (241 files, all surfaces PASS), admin-route RBAC audit matrix (43/43), and OIDC/backup-related regression suites. Vercel production environment metadata confirms sensitive HMAC key, key id and key JSON variables are configured without decrypting values; PR #577 is an ancestor of main. Items 14,15,26,29,30,31,32,34,35 recorded CLOSED; items 33,40,41,42 moved to PARTIAL with scoped current-main evidence with evidence scopes explicit. Item 40 remains OPEN pending full per-table constraint disposition. Counts: CLOSED 115, PARTIAL 43, OPEN 15, BLOCKED 69.",
+  "mainHeadNote": "Current main source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #868 merged; PR #869 remains the docs-only ledger refresh PR. Current-main acceptance evidence and source review now record 116 CLOSED, 53 PARTIAL, 4 OPEN, 69 BLOCKED (242 total). Section 12 items 192 explicitly closes only the SBOM-vs-legal-clearance disclaimer control; licensing clearance, NOTICE completeness, key rotation, signed current release artifact, fresh manifest, and full reproducible builds remain partial/open as recorded.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3190,14 +3201,14 @@
   "latestMainPointerRefresh": {
     "from": "141b3784bae32878801dddc406ef6e16640caa70",
     "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-    "verifiedAt": "2026-12-11T09:21:00Z",
+    "verifiedAt": "2026-12-11T09:26:00Z",
     "reason": "PR #868 merged; pointer rebound to exact main head.",
     "itemStatusesChanged": true,
     "counts": {
-      "CLOSED": 115,
-      "PARTIAL": 43,
+      "CLOSED": 116,
+      "PARTIAL": 53,
       "BLOCKED": 69,
-      "OPEN": 15
+      "OPEN": 4
     },
     "itemsPromoted": [
       14,
@@ -3210,7 +3221,8 @@
       34,
       35,
       44,
-      230
+      230,
+      192
     ],
     "itemsMovedToPartial": [
       33,
@@ -3224,7 +3236,17 @@
       221,
       227,
       228,
-      229
+      229,
+      190,
+      191,
+      193,
+      195,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202
     ]
   }
 }
