@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`team2-team3-evidence-reconciliation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T09:12:00Z
+**Generated (UTC):** 2026-12-11T09:14:00Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Current-main pointer:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -9,27 +9,27 @@
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. A subsequent PostgreSQL 18 acceptance refresh promoted items 14, 15, 26 and 29 to CLOSED; the evidence and exact run/base SHAs are recorded in their rows below. Counts after the PostgreSQL 18 acceptance refresh: 108 CLOSED, 31 PARTIAL, 34 OPEN and 69 BLOCKED.
-> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; items 14, 15, 26 and 29 are now CLOSED on PostgreSQL 18 acceptance evidence from workflow 48750702319/job 149865441764, executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82; post-merge main revalidation remains required. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 108 CLOSED, 31 PARTIAL, 34 OPEN and 69 BLOCKED.
+> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. A subsequent PostgreSQL 18 acceptance refresh promoted items 14, 15, 26 and 29 to CLOSED; the evidence and exact run/base SHAs are recorded in their rows below. Current evidence refresh: 112 CLOSED, 31 PARTIAL, 30 OPEN and 69 BLOCKED.
+> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; items 14, 15, 26 and 29 are now CLOSED on PostgreSQL 18 acceptance evidence from workflow 48750702319/job 149865441764, executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82; post-merge main revalidation remains required. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 112 CLOSED, 31 PARTIAL, 30 OPEN and 69 BLOCKED.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 108 |
+| CLOSED | 112 |
 | PARTIAL | 31 |
-| OPEN | 34 |
+| OPEN | 30 |
 | BLOCKED | 69 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 108/242
+**Closure progress (CLOSED only):** 112/242
 
 ## Section summary
 
 | Section | Items | CLOSED | PARTIAL | OPEN | BLOCKED |
 |--------:|------:|-------:|--------:|-----:|--------:|
 | 1 | 12 | 12 | 0 | 0 | 0 |
-| 2 | 23 | 17 | 0 | 6 | 0 |
+| 2 | 23 | 21 | 0 | 2 | 0 |
 | 3 | 14 | 5 | 0 | 7 | 2 |
 | 4 | 32 | 3 | 0 | 0 | 29 |
 | 5 | 19 | 0 | 0 | 0 | 19 |
@@ -82,12 +82,12 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 27 | 2 | CLOSED | SQLi/IDOR/mass-assignment/priv-esc review | CLOSED-IN-REPO — red-team-tenant-boundary + security_cross_tenant tests pass; scope is automated red-team not full pentest \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 28 | 2 | CLOSED | CSRF/XSS/session/cookie/CORS/auth review | CLOSED — csrf-protection.test.js 8/8: Origin gate, cookie flags paths, bearer exemption \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 29 | 2 | CLOSED | HMAC rotation/key id lifecycle | PostgreSQL 18 live catalog test passed in workflow 48750702319/job 149865441764: dual-key overlap, validity expiry/revocation and 32-byte secret enforcement; 1/1 pass, 0 skipped. Source main 62b2063ee57b16e9af44d80a60053b0f1713bd82. |
-| 30 | 2 | OPEN | Vercel sensitive HMAC publish | PR #575 open only |
-| 31 | 2 | OPEN | Signing/backup keys not in logs/API |  |
-| 32 | 2 | OPEN | No secret leak in errors/artifacts |  |
+| 30 | 2 | CLOSED | Vercel sensitive HMAC publish | Vercel project has production-target sensitive/encrypted OPSC_TENANT_CONTEXT_HMAC_KEY, OPSC_TENANT_CONTEXT_KEY_ID and OPSC_TENANT_CONTEXT_KEY_JSON; values were not decrypted. PR #577 merge ddc9559b3271ed4ba3cbf0a4c3c40b9355d44d98 is an ancestor of main 62b2063ee57b16e9af44d80a60053b0f1713bd82. Publication/configuration only; no runtime deployment claimed. |
+| 31 | 2 | CLOSED | Signing/backup keys not in logs/API | Current-main run 48750550363/job 149864928465: synthetic HMAC/backup canaries passed API, logs, error, backup CLI and artifact scans; 241 files scanned, 0 scan errors, negative control detected. No production keys read. |
+| 32 | 2 | CLOSED | No secret leak in errors/artifacts | Current-main run 48750550363/job 149864928465: all synthetic canary surfaces PASS; API errors, server logs, backup CLI errors and artifacts clean; 241 files scanned, 0 scan errors. No production secrets read or changed. |
 | 33 | 2 | OPEN | GHA OIDC/permissions/env protection |  |
 | 34 | 2 | OPEN | Least-privilege cannot read secrets |  |
-| 35 | 2 | OPEN | Admin entrypoints RBAC audit trail |  |
+| 35 | 2 | CLOSED | Admin entrypoints RBAC audit trail | Current-main run 48750550363/job 149864928465: isolated matrix denied member sessions on 43/43 admin routes, recorded 43/43 authorization decisions, and verified audit chain; 1/1 test pass, 0 skipped. CI isolated SQLite scope. |
 | 36 | 3 | CLOSED | Clean install empty DB | CLOSED-IN-REPO — new disposable PostgreSQL 18/PostGIS acceptance database; full migrations applied successfully (PR #853 run 48661103095, job 149561936652). Isolated CI only. |
 | 37 | 3 | CLOSED | Apply all migrations ledger | CLOSED-IN-REPO — full migrations applied to disposable PostgreSQL 18 databases; runtime-only migration ledger attestation passed (run 48661103095, job 149561936652). |
 | 38 | 3 | OPEN | No migration numbering gaps |  |
