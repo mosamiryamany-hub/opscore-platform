@@ -1,5 +1,5 @@
 {
-  "main": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+  "main": "1646d39dd534d41034a9c44f195b35f6817da2db",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -1942,18 +1942,18 @@
       "section": 10,
       "title": "Realistic reseedable data",
       "status": "CLOSED",
-      "evidence": "A demo database is reseeded twice from the current migrations and verified idempotent on main fdb8ff9. CI run 48849922724 job 150212713272 created a disposable PostgreSQL 18 + PostGIS + pgvector database, applied every migration on this tree through the repository's own runner (expected count equals schema_migrations count), then ran scripts/seed-self-hosted.js twice: run 1 returned SEEDED_AND_VERIFIED and run 2 returned ALREADY_SEEDED_VERIFIED with identical counts (organizations 1, users 4, memberships 4, customers 1, sites 1, assets 1, work orders 1), the same organization id, exactly one tenant across memberships/customers/sites/assets/work_orders, zero orphan rows for work orders, assets, sites and memberships, and zero cross-tenant foreign-key rows. Synthetic data only - demo e-mail addresses under .invalid and no customer data. Two real defects were found and fixed while proving it: the seed ran outside the signed RLS request scope (DATABASE_SECURITY_CONTEXT_FAILED before any insert) and its inserts predated the migrated schema (memberships has no id column; customers/sites/assets/work_orders require updated_at; work_orders requires number and created_by). Artifact 16559305247 holds both seed results and the integrity report.",
+      "evidence": "A demo database is reseeded twice from the current migrations and verified idempotent on main 1646d39. CI run 48853716558 job 150225711056 created a disposable PostgreSQL 18 + PostGIS + pgvector database, applied every migration on this tree through the repository's own runner (expected count equals schema_migrations count), then ran scripts/seed-self-hosted.js twice: run 1 returned SEEDED_AND_VERIFIED and run 2 returned ALREADY_SEEDED_VERIFIED with identical counts (organizations 1, users 4, memberships 4, customers 1, sites 1, assets 1, work orders 1), the same organization id, exactly one tenant across memberships/customers/sites/assets/work_orders, zero orphan rows for work orders, assets, sites and memberships, and zero cross-tenant foreign-key rows. Synthetic data only - demo e-mail addresses under .invalid and no customer data. Two real defects were found and fixed while proving it: the seed ran outside the signed RLS request scope (DATABASE_SECURITY_CONTEXT_FAILED before any insert) and its inserts predated the migrated schema (memberships has no id column; customers/sites/assets/work_orders require updated_at; work_orders requires number and created_by). Artifact 16559305247 holds both seed results and the integrity report.",
       "note": "Reseed and idempotency are proven on a disposable PostgreSQL 18 built from every migration on main. The named customer-demo Neon branch itself is not migrated - applying migrations to it needs the operator's backup/restore approval.",
       "remaining_gap": "none within repository/CI scope",
-      "tested_main_sha": "fdb8ff9",
+      "tested_main_sha": "1646d39",
       "reviewed_at": "2026-12-11T19:00:00Z",
       "revalidation_status": "REVALIDATED",
       "evidence_path": "backend/scripts/seed-self-hosted.js; .github/workflows/closure-evidence-2026-12-11.yml",
       "test_command": "node scripts/seed-self-hosted.js (twice, inside closure-evidence-2026-12-11.yml)",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48849922724/job/150212713272",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48853716558/job/150225711056",
       "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 with pgvector, disposable database opscore_demo_reseed",
       "result": "PASS",
-      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
+      "mergedMainSha": "1646d39dd534d41034a9c44f195b35f6817da2db"
     },
     {
       "id": 168,
@@ -2127,18 +2127,18 @@
       "section": 12,
       "title": "License NOTICE attributions",
       "status": "CLOSED",
-      "evidence": "THIRD_PARTY_LICENSES bundle is complete for every component in the committed SBOM and is proven on main fdb8ff9. scripts/generate-third-party-licenses.js walks the 534 CycloneDX components, locates each component through the SBOM's own opscore:source-lockfile/opscore:lock-path properties, and bundles the original upstream licence text - 474 components with text collected from the installed tree or the npm tarball the SBOM points at, 58 packages that publish no licence file at all (Metro and React Native internals) recorded from their own package metadata with the upstream repository, and 2 first-party packages under NO_LICENSE_GRANT_NOTICE.txt. 474+58+2=534 and the job fails if any component has neither text nor an expression. docs/commercial/THIRD_PARTY_LICENSES_INDEX.json binds every component to its version, purl, licence expression, licence file list and the SHA-256 of its exact licence text; the bundle itself is 1001997 bytes with a recorded digest. CI run 48849922724 job 150212713976 on main fdb8ff9 regenerated the bundle and verified it against the committed index byte for byte, then proved every SBOM component carries a disposition; artifact 16558035458 holds the bundle, index and coverage report.",
+      "evidence": "THIRD_PARTY_LICENSES bundle is complete for every component in the committed SBOM and is proven on main 1646d39. scripts/generate-third-party-licenses.js walks the 534 CycloneDX components, locates each component through the SBOM's own opscore:source-lockfile/opscore:lock-path properties, and bundles the original upstream licence text - 474 components with text collected from the installed tree or the npm tarball the SBOM points at, 58 packages that publish no licence file at all (Metro and React Native internals) recorded from their own package metadata with the upstream repository, and 2 first-party packages under NO_LICENSE_GRANT_NOTICE.txt. 474+58+2=534 and the job fails if any component has neither text nor an expression. docs/commercial/THIRD_PARTY_LICENSES_INDEX.json binds every component to its version, purl, licence expression, licence file list and the SHA-256 of its exact licence text; the bundle itself is 1001997 bytes with a recorded digest. CI run 48853716558 job 150225710717 on main 1646d39 regenerated the bundle and verified it against the committed index byte for byte, then proved every SBOM component carries a disposition; artifact 16558035458 holds the bundle, index and coverage report.",
       "note": "Attribution bundle complete and machine-verified on main. Legal clearance is still not claimed - the index keeps status ATTRIBUTION_BUNDLE_COMPLETE_NOT_LEGAL_CLEARANCE and the external legal review stays item 194.",
       "remaining_gap": "none within repository/CI scope",
-      "tested_main_sha": "fdb8ff9",
+      "tested_main_sha": "1646d39",
       "reviewed_at": "2026-12-11T19:00:00Z",
       "revalidation_status": "REVALIDATED",
       "evidence_path": "docs/commercial/THIRD_PARTY_LICENSES.txt; docs/commercial/THIRD_PARTY_LICENSES_INDEX.json; scripts/generate-third-party-licenses.js; .github/workflows/closure-evidence-2026-12-11.yml",
       "test_command": "node scripts/generate-third-party-licenses.js --verify (inside closure-evidence-2026-12-11.yml)",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48849922724/job/150212713976",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48853716558/job/150225710717",
       "environment": "github-actions ubuntu-24.04, node 22.23.4, locked backend and mobile dependency trees",
       "result": "PASS",
-      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
+      "mergedMainSha": "1646d39dd534d41034a9c44f195b35f6817da2db"
     },
     {
       "id": 192,
