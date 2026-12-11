@@ -1,5 +1,5 @@
 {
-  "main": "ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda",
+  "main": "a9824016ca0dba913f85521b5ee2e0565b9c5154",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 155,
-    "PARTIAL": 24,
+    "CLOSED": 157,
+    "PARTIAL": 22,
     "OPEN": 0,
     "BLOCKED": 63
   },
@@ -1467,10 +1467,20 @@
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "PARTIAL",
-      "evidence": "ADR-006 records MapLibre GL JS deferred and third-party tile CDN rejected, but source inspection found backend/web/dispatcher-map.html defaults to https://tiles.openfreemap.org/styles/liberty and backend/web/dispatcher-map.js loads MapLibre GL JS from unpkg. The comparison/decision therefore does not describe the current Dispatcher Map implementation. The dependency-free GeoMap renderer remains separate and defaults to no tile URL. A code-level opt-in/self-hosted resolution and corresponding browser network test are still required.",
-      "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so.",
-      "evidenceNote": "Decision record exists but conflicts with current Dispatcher Map runtime. Reopened to PARTIAL; no provider-performance benchmark or privacy acceptance is claimed."
+      "status": "CLOSED",
+      "evidence": "The dispatcher map no longer contacts any third-party origin unless the deployment opts in, and the opt-in is a named server setting. PR #920 merged as a982401: dispatcher-map.html ships data-external-assets=\"disabled\" and carries no CDN stylesheet or script; server.js answers with a same-origin-only CSP for that document (script-src 'self', connect-src 'self', no unpkg or openfreemap origin) unless OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED, in which case it flips the marker server-side; dispatcher-map.js imports MapLibre and its stylesheet only after that marker and otherwise states why no map is drawn while the authenticated check-in list keeps working. Proof on main a982401: the Playwright audit (run 48873396647, job 150295615154, artifact 16567952745) records every request the document makes - 29 checks, 0 failed - and fails if any request leaves the origin while the map is policy-disabled; the previous 'CDN pinned' assertion is replaced by that proof. The source test test/section6_item109_111_external_map_default.test.js pins all three enforcement points and runs in the required verify job (run 48873367505). What is still open is a product decision, not a defect: where tiles come from if the owner enables external assets - self-hosting versus amending ADR-006.",
+      "note": "Default behaviour now complies with ADR-006: no external map asset and no map provider request in a normal deployment. Enabling external tiles is an explicit deployment opt-in and remains the owner's ADR-006 decision.",
+      "evidenceNote": "Decision record exists but conflicts with current Dispatcher Map runtime. Reopened to PARTIAL; no provider-performance benchmark or privacy acceptance is claimed.",
+      "remaining_gap": "none in the default mode; the self-hosted tile source is a separate product decision",
+      "tested_main_sha": "a982401",
+      "reviewed_at": "2026-12-11T21:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "backend/web/dispatcher-map.html; backend/web/dispatcher-map.js; backend/src/server.js; backend/scripts/pwa-map-browser-audit.js; backend/test/section6_item109_111_external_map_default.test.js",
+      "test_command": "gh workflow run pwa-map-browser-acceptance.yml --ref main; node --test backend/test/section6_item109_111_external_map_default.test.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48873396647/job/150295615154",
+      "environment": "github-actions ubuntu-24.04, headless Chromium 1.65.1 against the served dispatcher map; static and server-served modes",
+      "result": "PASS",
+      "mergedMainSha": "a9824016ca0dba913f85521b5ee2e0565b9c5154"
     },
     {
       "id": 110,
@@ -1485,10 +1495,20 @@
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "PARTIAL",
-      "evidence": "Current-main PostgreSQL 18/browser proof (run 48648452757/job 149516976435; artifact 16458060948) verifies tenant-scoped private/no-store API responses, forged tenant ID denial, audit rows without raw coordinates, tenant A/B rendered-feature isolation and server log/telemetry redaction. It does not cover the separate Dispatcher Map tile/glyph requests: the current page loads OpenFreeMap Liberty by default, and z/x/y tile requests reveal the viewed geographic area to that external provider. The server-side API proof therefore does not establish a zero-outbound coordinate boundary for every map surface.",
-      "note": "Runtime privacy proof on current main: private no-store map responses; per-tenant map access audit with no raw coordinates; authenticated tenant A/B HTTP and browser rendering isolation; forged tenant ID denied; log/telemetry redaction and query-string metrics exclusion tested. Production certification and external downstream telemetry audit are not claimed.",
-      "evidenceNote": "API/server privacy controls pass, but external Dispatcher Map tile/glyph requests remain outside the previous proof. Reopened to PARTIAL pending opt-in/self-hosted default and browser network-boundary acceptance."
+      "status": "CLOSED",
+      "evidence": "No coordinate or viewport value reaches a third party in the default configuration, proven at both layers. Browser layer: with the map policy-disabled the document makes zero non-origin requests - run 48873396647 on a982401 (job 150295615154, artifact 16567952745) records every request and asserts none leaves the origin, so no tile, glyph, sprite, style or library request carries a viewport range. API layer (already on main): signed map viewport reads are tenant-scoped with tenant A/B isolation proving exactly one matching feature per tenant, forged tenant headers are rejected, and the viewport audit records only source/limit with raw bounds and coordinates redacted (test/section6_item111_map_privacy.test.js, run in the required verify job 48873367505). The external tile path can only run after an explicit deployment opt-in, and the same PR keeps it out of the default CSP.",
+      "note": "Default-mode leakage is closed at the browser network boundary and at the API. If the owner enables an external tile provider, tile coordinates necessarily reach that provider - recorded as the ADR-006 decision.",
+      "evidenceNote": "API/server privacy controls pass, but external Dispatcher Map tile/glyph requests remain outside the previous proof. Reopened to PARTIAL pending opt-in/self-hosted default and browser network-boundary acceptance.",
+      "remaining_gap": "none in the default mode",
+      "tested_main_sha": "a982401",
+      "reviewed_at": "2026-12-11T21:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "backend/web/dispatcher-map.js; backend/src/server.js; backend/scripts/pwa-map-browser-audit.js; backend/test/section6_item111_map_privacy.test.js",
+      "test_command": "gh workflow run pwa-map-browser-acceptance.yml --ref main",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48873396647/job/150295615154",
+      "environment": "github-actions ubuntu-24.04, headless Chromium, served dispatcher map in default policy mode",
+      "result": "PASS",
+      "mergedMainSha": "a9824016ca0dba913f85521b5ee2e0565b9c5154"
     },
     {
       "id": 112,
@@ -3582,6 +3602,20 @@
       "to": "CLOSED",
       "verifiedAt": "2026-12-11T20:15:00Z",
       "scope": "repository container images and dependency audits only"
+    },
+    {
+      "id": 109,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T21:00:00Z",
+      "scope": "default deployment behaviour; external tile source left to the ADR-006 owner decision"
+    },
+    {
+      "id": 111,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T21:00:00Z",
+      "scope": "default mode only; an enabled external provider necessarily receives tile coordinates"
     }
   ],
   "reconciliation": {
