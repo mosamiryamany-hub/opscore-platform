@@ -76,7 +76,7 @@ const {schedulingConflictAnalysis, candidateSlots, osrmRoute, createStripePaymen
 const {status: intelligenceStatus, predictWorkOrder} = require('./2026-intelligence-core');
 const {COMMANDS: SLASH_COMMANDS} = require('./general-control');
 const contactCenter = require('./ai-contact-center');
-const { loadBranding } = require('./branding-config');
+const { loadBranding, loadTenantBranding } = require('./branding-config');
 // Anchored to the package, not the launch directory, so `node backend/src/server.js` works from any cwd.
 const webRoot = path.resolve(__dirname, '..', 'web');
 let lastOtelExport = 0;
@@ -2109,18 +2109,17 @@ function route(req, res) {
     try { requireScope(c, 'admin'); } catch (e) { return fail(res, e); }
     return body(req).then(b => json(res, 200, store.changeOrganizationStatus(c, b))).catch(e => fail(res, e));
   }
-  if (req.method === 'GET' && url.pathname === '/api/v1/me')
+  if (req.method === 'GET' && url.pathname === '/api/v1/me') {
+    let branding = null;
+    try { branding = loadTenantBranding(c.organizationId); }
+    catch (error) { warn('tenant.branding_unavailable', { errorCode: error.message }); }
     return json(res, 200, {
-      user: {
-        id: c.userId,
-        email: c.email
-      },
-      organization: {
-        id: c.organizationId,
-        name: c.organizationName
-      },
-      role: c.role
+      user: { id: c.userId, email: c.email },
+      organization: { id: c.organizationId, name: c.organizationName },
+      role: c.role,
+      branding
     });
+  }
   if (req.method === 'GET' && url.pathname === '/api/v1/security-center')
     return json(res, 200, store.securityCenter(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/operational-intelligence')
