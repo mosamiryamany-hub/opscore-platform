@@ -5,8 +5,8 @@ This is the follow-up report the closure order asks for, written from runs and c
 one thing still missing. Nothing here changes a row's status by description: a row is
 `CLOSED` only where a run on `main` carries the acceptance criterion.
 
-Baseline `main` for this cycle: `fdb8ff9`. Ledger after the cycle:
-**154 CLOSED · 25 PARTIAL · 0 OPEN · 63 BLOCKED** (computed from `items`, not headers).
+Baseline `main` for this cycle: `fdb8ff9`, then `ebfaa50` for the container work. Ledger after the cycle:
+**155 CLOSED · 24 PARTIAL · 0 OPEN · 63 BLOCKED** (computed from `items`, not headers).
 
 | Item | Owner | Status now | Evidence / remaining gap |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Baseline `main` for this cycle: `fdb8ff9`. Ledger after the cycle:
 | 111 Coordinates not leaked | Dev 2 + reviewer | PARTIAL | Tenant A/B API, forged-tenant and audit-redaction proofs pass on main. Gap: same browser network-boundary proof as 109 — external tile/glyph requests in the default mode are the open leak. |
 | 120 Session expiry with offline queue | Dev 3 + QA | PARTIAL | Server-side 401 and durable gates pass. Gap: physical device test of expiry with queued items, re-auth with the same identity and replay without loss or duplication. |
 | 124 No cross-tenant cache bleed | Dev 3 + QA | PARTIAL | Scope keys include server/user/organisation; PWA cache tests pass. Gap: physical device account switch including SQLCipher and queues. |
-| 148 Worker crash lease concurrent delivery | Dev 4 + reviewer | PARTIAL | Delivery, DLQ, replay and idempotency contracts pass 26/26. Gap: a concurrency test that crashes a worker after claim and before ack, on a real PostgreSQL, covering retry, DLQ, replay and tenant isolation. |
+| 148 Worker crash lease concurrent delivery | Dev 4 + reviewer | PARTIAL | Delivery, DLQ, replay and idempotency contracts pass 26/26. Gap: a concurrency test that crashes a worker after claim and before ack on a real PostgreSQL. The worker only delivers to a public HTTPS target (`validateWebhookUrl` + `resolvePublicWebhookHost` reject loopback), so this needs one allowlisted receiver the operator owns; it cannot be proven inside CI with a local mock. |
 | 159 Telegram integration | Dev 4 + owner | PARTIAL | Webhook foundation is on main. Gap: a real Bot Token in secret storage and a live send/receive test. Blocked on the owner's token. |
 | 161 Complete white-label assets | Dev 5 | PARTIAL | Contract test and demo matrix merged. Gap: complete asset pack per tenant plus a run on an isolated demo environment. |
 | 162 No branding bleed | Dev 5 | PARTIAL | Branding resolves only from the authenticated organisation id; malformed maps fail closed (#868). Gap: concurrent A/B CDN and cache proof against a live environment. |
@@ -29,7 +29,7 @@ Baseline `main` for this cycle: `fdb8ff9`. Ledger after the cycle:
 | 191 License NOTICE attributions | Dev 6 | **CLOSED** | Run 48849922724 / job 150212713976: bundle of 534 components (474 with upstream text, 58 upstream-textless by metadata, 2 first-party), index binds each text by SHA-256, verified byte for byte against the committed bundle. Legal clearance stays with 194. |
 | 193 Components without license expression | Dev 6 | **CLOSED** | PR #910 (`fdb8ff9`): both first-party packages state `UNLICENSED`, the generator records it, inventory shows 534 components / 0 unclassified, and `sbom-release-gate` passes on main. |
 | 194 Commercial licence review maps and fonts | Owner + lawyer | PARTIAL | Inventory, corrected NOTICE and terms snapshot are prepared. Gap: a signed legal memo. Only a lawyer can close it. |
-| 195 Dependency and container vulnerability scan | Dev 6 | PARTIAL | Run 48849927699 on `fdb8ff9`: both images built and scanned with Trivy; `backup-tools` clean; `app` carries 1 CRITICAL (zlib CVE-2023-45853, no upstream fix, excepted in `ops/security/container-vuln-exceptions.json`) and **30 HIGH, 22 of them with a fix available**. Criterion asks for zero unaddressed HIGH, so the base image needs an upgrade and a re-scan rather than a status change. |
+| 195 Dependency and container vulnerability scan | Dev 6 | **CLOSED** | Run 48865180698 on `ebfaa50`: `app` critical=1 high=8 highWithFix=0 blocking=0, `backup-tools` the same. 30 HIGH -> 8 and 75 HIGH -> 8 by removing what the images did not need (npm, and curl/unzip from the backup image). The gate now blocks on HIGH as well as CRITICAL; the 8 remaining findings are 5 Debian CVEs with no published fix, registered with owner and a 2027-03-31 expiry. The CRITICAL is the documented zlib false positive. |
 | 196 CodeQL / secrets / SAST / DAST | Dev 6 | **CLOSED** | 0 open code-scanning alerts (14 dismissed with reason, 9 fixed), SARIF uploaded on every main push, workflown CodeQL green on `fdb8ff9`, DAST run 48849932164 / job 150212339622 returned `high=0`, with the 21 alert types dispositioned in `docs/closure/team-4/DAST_BASELINE_2026-12-11.md`. Independent attestation remains item 231. |
 | 198 Attestation key rotation | Owner | PARTIAL | Runbook exists. Gap: rotating the GitHub/Vercel attestation key needs the secret owner's approval and an independent signed review. Not started by an agent on purpose. |
 | 199 Commit → build → artifact → deploy | Dev 6 + operator | PARTIAL | Production still serves `1e39edc` (v0.11.62) while `main` is `fdb8ff9`; `/api/verify/release` is UNVERIFIED. Gap: a production promotion run on current main, which needs the `production` environment approval and the Neon preview acceptance that has been failing. |
@@ -49,10 +49,14 @@ Two merged PRs and four ledger rows:
 - **#910** (`fdb8ff9`) — explicit `UNLICENSED` for the first-party packages, the SBOM generator fix
   that made them resolvable, regenerated SBOM and inventory, plus two real seed defects fixed
   (missing signed RLS request scope, inserts predating the migrated schema).
-- **Closed with evidence on `main`:** 191, 167, 193, 196.
-- **Not closed, with the measured reason:** 195 (30 HIGH findings, 22 fixable) and the remaining 20
-  rows, each of which needs a device, a real domain, a real secret, a lawyer, an independent human
-  reviewer, the receiving party's key, or an owner approval.
+- **#915** (`ebfaa50`) — npm removed from the runtime image (its bundled `tar` was 22 HIGH findings),
+  the `curl`/`unzip` download tooling purged from the backup image after rclone verifies (75 HIGH ->
+  8), and the scan gate extended to block HIGH with a published fix.
+- **Closed with evidence on `main`:** 191, 167, 193, 196, 195.
+- **Not closed, with the measured reason:** the remaining 24 rows, each of which needs a device, a
+  real domain, a real secret, an allowlisted webhook receiver, a lawyer, an independent human
+  reviewer, the receiving party's key, a production migration with backup and operator approval, or
+  an owner approval.
 
 ## Items that need the owner, not more code
 
