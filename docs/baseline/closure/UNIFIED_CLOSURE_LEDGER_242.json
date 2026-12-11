@@ -1836,7 +1836,8 @@
       "section": 9,
       "title": "Telegram only after webhook foundation",
       "status": "OPEN",
-      "evidence": "Webhook admin PRs not merged"
+      "evidence": "Telegram integration is not implemented: Team 2 matrix explicitly records no Telegram client in the webhook worker; a real bot token and live send/receive round-trip are required. PR #860 does not implement Telegram.",
+      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; PR #860"
     },
     {
       "id": 160,
