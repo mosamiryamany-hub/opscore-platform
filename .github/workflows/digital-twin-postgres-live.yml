@@ -273,6 +273,22 @@ jobs:
             test/section2-item22-role-privileges-live.test.js \
             test/section2-item26-function-execute-gate.test.js
 
+      - name: Run Team-1 PostgreSQL 18 acceptance regression tests
+        working-directory: backend
+        env:
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          # Use the disposable database owner for isolated fixture DDL.
+          export OPSC_T1_PG_URL="${OPSC_PG_ACCEPTANCE_CLEANUP_URL:?OPSC_T1_PG_URL_REQUIRED}"
+          node --test \
+            test/team1_item14_pool_poison_realpg.test.js \
+            test/team1_item15_crash_mid_bind_realpg.test.js \
+            test/team1_item26_public_execute_catalog_realpg.test.js \
+            test/team1_item29_hmac_key_lifecycle_realpg.test.js \
+            test/team1_item40_fk_integrity_realpg.test.js \
+            test/team1_item42_ownership_contract_realpg.test.js
+
       - name: Validate exact disposable PostgreSQL 18 signed-tenant 67-route evidence
         env:
           COVERAGE_PATH: ${{ runner.temp }}/SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE.json
