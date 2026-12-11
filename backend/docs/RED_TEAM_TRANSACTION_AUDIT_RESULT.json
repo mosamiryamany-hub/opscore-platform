@@ -1,9 +1,9 @@
 {
   "schemaVersion": "opscore.red-team-transaction-audit.v2",
   "scope": "pre-infrastructure-static-independent",
-  "generatedAt": "2026-12-11T12:48:57.514Z",
+  "generatedAt": "2026-12-11T13:58:49.306Z",
   "checks": {
-    "sourceFiles": 86,
+    "sourceFiles": 87,
     "mutationRoutes": 33,
     "unwrappedMutationRoutes": 0,
     "reviewedMutationRouteContracts": 5,

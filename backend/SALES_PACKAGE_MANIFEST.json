@@ -1,7 +1,7 @@
 {
   "product": "OpsCore Operational SaaS Starter Kit",
   "version": "0.11.62",
-  "generatedAt": "2026-12-11T12:49:15.587Z",
+  "generatedAt": "2026-12-11T13:59:06.327Z",
   "integrityExclusions": [
     "RELEASE_COMPONENT_SHA256SUMS.txt",
     "RELEASE_FILE_SHA256SUMS.txt",
@@ -531,8 +531,8 @@
     },
     {
       "path": "scripts/backup-postgres-encrypted.js",
-      "sha256": "ff427c67e4d072da452d67cd3c267e55d7294642670b241f89f4134f4c7483e4",
-      "bytes": 12200
+      "sha256": "48a789371f45793048b66a6733ae648fb8e7e55669774b8daa72e2143cf9697d",
+      "bytes": 12858
     },
     {
       "path": "scripts/backup-restore-atomic-selftest.js",
@@ -2010,6 +2010,11 @@
       "bytes": 565
     },
     {
+      "path": "src/webhook-verify.js",
+      "sha256": "84d35dcf0a8c068150fd05e41766ece799b3817a5adc2024aa33beb5d2d7310b",
+      "bytes": 5265
+    },
+    {
       "path": "src/worker-guard.js",
       "sha256": "6c90bc496df04c1c5f6cb6a47320c6f5b60772dea333002ace6e1725ad3fa49e",
       "bytes": 4810
@@ -2630,6 +2635,11 @@
       "bytes": 2462
     },
     {
+      "path": "test/outbox-atomicity.test.js",
+      "sha256": "d0be5c01b74d1869222fe70f08424f595d00b9f93da2efd63aaf8e366e2e6913",
+      "bytes": 5193
+    },
+    {
       "path": "test/outbox_commercial_events.test.js",
       "sha256": "624206c4349ede885473fe3b9920b9ac1325ffc957fd94a4b0a060b3b48edc99",
       "bytes": 2352
@@ -2706,8 +2716,8 @@
     },
     {
       "path": "test/postgres-large-data-deadlock.test.js",
-      "sha256": "13916dcfb6f1a9eff04703f91e5b29e3f2bfc923aa387b39d13ea71be922ffb0",
-      "bytes": 9482
+      "sha256": "7188d64b9310dd3d92e9ca48492d9b7db68e03a4380786d164818549798a0bf3",
+      "bytes": 9512
     },
     {
       "path": "test/postgres-live-security-regression-workflow.test.js",
@@ -2733,6 +2743,11 @@
       "path": "test/postgres-release-hardening.test.js",
       "sha256": "55f9cdac25110236198efee0296c560866362fb344ab3b06c04ceaa73abf1cc1",
       "bytes": 7431
+    },
+    {
+      "path": "test/postgres-restore-owner-acl.test.js",
+      "sha256": "f727f2158d7cae01e1f0ae91711f8d852118400dc6e6600195a47f2419d83548",
+      "bytes": 14113
     },
     {
       "path": "test/postgres-runtime-policy-grants.test.js",
@@ -3478,6 +3493,11 @@
       "path": "test/webhook-idempotent-delivery.test.js",
       "sha256": "e9573cba36bc9b28042d707932534435e85b2c8f29246902e2a089c0e15a089b",
       "bytes": 2421
+    },
+    {
+      "path": "test/webhook-receiver-replay.test.js",
+      "sha256": "d4751db9cb49b9a3f7ed6ac628b9e7b715a2454117b907a99690627df42c8a64",
+      "bytes": 5538
     },
     {
       "path": "test/webhook-signature-timestamp-contract.test.js",
