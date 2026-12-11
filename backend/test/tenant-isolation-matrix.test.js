@@ -10,8 +10,9 @@
  *   1. unauthenticated request → HTTP 401/403/404; server errors are failures;
  *   2. foreign-ID probe (tenant B session, source-rendered resource ID) → HTTP
  *      401/403/404 or a documented empty collection; server errors are failures;
- *   3. true cross-tenant fixtures cover work-orders, customers and evidence
- *      uploads, including customer soft-delete/restore and evidence-chunk writes.
+ *   3. true cross-tenant fixtures cover work-orders, customers, evidence uploads
+ *      and persisted notifications, including customer soft-delete/restore,
+ *      evidence-chunk writes and notification list/read isolation.
  *   4. write probes carry valid idempotency keys so they reach resource checks.
  *
  * Two tenants are provisioned through SQL under purpose-bound HMAC assertions
@@ -312,6 +313,33 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     assert.equal(x.response.status, 201, `matrix work-order fixture failed: ${JSON.stringify(x.data)}`);
     const workOrderAId = x.data.id;
 
+    // A real Tenant A notification fixture is inserted under a signed,
+    // transaction-bound system context. Tenant B must not list or mark it read.
+    const notificationId = `ntf_matrix_a_${stamp}`;
+    const notificationFixture = await control.connect();
+    try {
+      await notificationFixture.query('BEGIN');
+      await bindSignedRlsSessionContext(notificationFixture, {
+        accessMode: 'system',
+        userId: '',
+        tenantId: orgA
+      });
+      await notificationFixture.query(
+        `INSERT INTO public.notifications
+          (id, organization_id, user_id, channel, event_type, title, body, status, created_at)
+         VALUES ($1,$2,$3,'in_app','tenant_matrix','Matrix Tenant A notification',
+                 'Synthetic tenant-isolation fixture','delivered',$4)`,
+        [notificationId, orgA, userA, createdAt]
+      );
+      await clearSignedRlsSessionContext(notificationFixture);
+      await notificationFixture.query('COMMIT');
+    } catch (error) {
+      try { await notificationFixture.query('ROLLBACK'); } catch (_) {}
+      throw error;
+    } finally {
+      notificationFixture.release();
+    }
+
     // ---- 1) Unauthenticated denial for every tenant-data route ----
     for (const r of tenantRoutes) {
       const target = ID_PLACEHOLDER.test(r.route) ? buildProbePath(r) : r.route;
@@ -390,6 +418,29 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
     x = await request(`/api/v1/evidence-uploads/${encodeURIComponent(uploadAId)}/chunks/0`, { method: 'PUT', body: JSON.stringify({ contentBase64: 'eA==' }) }, cookieB);
     recordC('cross-tenant-evidence-chunk-write-denied', x.response.status === 403 || x.response.status === 404, `tenant B PUT tenant A evidence chunk → HTTP ${x.response.status}`);
 
+    // Notifications are tenant- and user-scoped. A foreign tenant cannot
+    // discover or mutate Tenant A's real persisted notification row.
+    x = await request('/api/v1/notifications', {}, cookieB);
+    recordC('cross-tenant-notification-list-excludes-foreign-row',
+      x.response.status === 200 && Array.isArray(x.data) && !x.data.some(row => row.id === notificationId),
+      `tenant B notification list excludes tenant A notification → HTTP ${x.response.status}`);
+    x = await request(`/api/v1/notifications/${encodeURIComponent(notificationId)}/read`, { method: 'POST' }, cookieB);
+    recordC('cross-tenant-notification-mark-read-denied',
+      x.response.status === 403 || x.response.status === 404,
+      `tenant B POST read for tenant A notification → HTTP ${x.response.status}`);
+    x = await request('/api/v1/notifications', {}, cookieA);
+    recordC('tenant-a-notification-remains-delivered-after-foreign-probe',
+      x.response.status === 200 && Array.isArray(x.data) && x.data.some(row => row.id === notificationId && row.status === 'delivered'),
+      `tenant A notification remains delivered after tenant B probe → HTTP ${x.response.status}`);
+    x = await request(`/api/v1/notifications/${encodeURIComponent(notificationId)}/read`, { method: 'POST' }, cookieA);
+    recordC('tenant-a-can-mark-own-notification-read',
+      x.response.status === 200 && x.data && x.data.ok === true,
+      `tenant A POST read for own notification → HTTP ${x.response.status}`);
+    x = await request('/api/v1/notifications', {}, cookieA);
+    recordC('tenant-a-notification-read-state-persists',
+      x.response.status === 200 && Array.isArray(x.data) && x.data.some(row => row.id === notificationId && row.status === 'read'),
+      `tenant A notification read state persisted → HTTP ${x.response.status}`);
+
     // ---- Targeted cleanup: remove only this run's fixture rows, verify removal ----
     const cleanupClient = await control.connect();
     const attempt = async (operation, sql, params = []) => {
@@ -457,7 +508,7 @@ test('Tenant isolation matrix: unauthenticated denial, foreign-ID denial and cro
       productionCertification: false,
       isolationCertification: 'NOT_CERTIFIED',
       status: failed.length || cleanupErrors.length ? 'FAIL' : 'PASS',
-      note: 'Route-level matrix executed against the source-derived inventory at the tested commit. Unauthenticated probes cover every non-public tenant-data route; foreign-ID probes cover every tenant-data route with an ID placeholder; true cross-tenant fixture checks cover work-orders, customers and evidence uploads. Even on PASS, formal production isolation certification remains NOT_CERTIFIED until the required certification procedures complete.'
+      note: 'Route-level matrix executed against the source-derived inventory at the tested commit. Unauthenticated probes cover every non-public tenant-data route; foreign-ID probes cover every tenant-data route with an ID placeholder; true cross-tenant fixture checks cover work-orders, customers, evidence uploads and persisted notification list/read isolation. Even on PASS, formal production isolation certification remains NOT_CERTIFIED until the required certification procedures complete.'
     };
     writeResult(report);
     process.stdout.write(`TENANT_ISOLATION_MATRIX_REPORT=${RESULT_PATH}\n`);
