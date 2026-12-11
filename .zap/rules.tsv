@@ -1,0 +1,3 @@
+# OpsCore ZAP baseline rules (TSV: ruleId<TAB>action<TAB>description)
+# Empty on purpose: the first runs collect every finding so it can be triaged
+# explicitly. Add an IGNORE line only with a reviewed reason.
