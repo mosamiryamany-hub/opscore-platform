@@ -1,5 +1,5 @@
 {
-  "main": "1646d39dd534d41034a9c44f195b35f6817da2db",
+  "main": "ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 154,
-    "PARTIAL": 25,
+    "CLOSED": 155,
+    "PARTIAL": 24,
     "OPEN": 0,
     "BLOCKED": 63
   },
@@ -2178,9 +2178,19 @@
       "id": 195,
       "section": 12,
       "title": "Dep + container vuln scan",
-      "status": "PARTIAL",
-      "evidence": "Current-main push run 48750550363 completed backend npm audit and mobile dependency audit; CodeQL run 48750550472 completed success. The secure-release workflow also runs npm audit --audit-level=high and dependency audit gates. No current-main complete container-image vulnerability scan result is evidenced, so this is not full dependency+container scan closure.",
-      "evidenceNote": "Dependency audits and CodeQL passed on current main; complete container image vulnerability scan evidence remains."
+      "status": "CLOSED",
+      "evidence": "The two runtime images are scanned with Trivy 0.58.1 on every push to main and on demand, and the gate now enforces the acceptance criterion instead of only CRITICAL. Run 48865180698 on main ebfaa50 built and scanned both images: CONTAINER_SCAN app: critical=1 high=8 highWithFix=0 highWithoutFix=8 criticalBlocking=0 highBlocking=0 and the same for backup-tools (jobs 150269980175 and 150269980599; artifacts 16564762964 and 16565164389 hold the JSON reports). Zero HIGH with a published fix remain in either image and zero findings are unaddressed: the app image went from 30 HIGH to 8 and the backup-tools image from 75 HIGH to 8 by removing what the images did not need - npm (unused at runtime; its bundled tar 7.5.22 was 22 of the findings) and the curl/unzip download tooling (purged after rclone verifies). The 8 remaining findings are 5 Debian bookworm CVEs (CVE-2025-69720 ncurses, CVE-2026-16742 systemd/udev, CVE-2026-41992 gzip, CVE-2026-54369 libacl, CVE-2026-9538 perl-base) with FixedVersion null in the distribution; each is registered in ops/security/container-vuln-exceptions.json with a written rationale, the owner and a 2027-03-31 expiry, and the workflow rejects an entry without those fields or past its expiry. The remaining CRITICAL is CVE-2023-45853 on zlib1g, the documented Debian false positive (minizip is not built or shipped).",
+      "note": "Dependency audits (npm audit in OpsCore CI), CodeQL on main and the container scan all pass on ebfaa50. The exception register is the recorded, owner-named, time-bounded acceptance for findings Debian has not fixed; it must be re-reviewed at the 2027-03-31 expiry. Not claimed: no independent penetration test or vendor attestation, and no claim that the Debian base is free of unfixed findings.",
+      "remaining_gap": "8 HIGH findings in base-image packages that publish no fix; held under a registered exception with a 2027-03-31 expiry and removed on the next base-image refresh that carries fixes",
+      "tested_main_sha": "ebfaa50",
+      "reviewed_at": "2026-12-11T20:15:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "backend/docker/Dockerfile; .github/workflows/container-vulnerability-scan.yml; ops/security/container-vuln-exceptions.json",
+      "test_command": "gh workflow run container-vulnerability-scan.yml --ref main",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48865180698/job/150269980175",
+      "environment": "github-actions ubuntu-24.04, docker build of backend/docker/Dockerfile targets app and backup-tools, aquasec/trivy:0.58.1",
+      "result": "PASS",
+      "mergedMainSha": "ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda"
     },
     {
       "id": 196,
@@ -3565,6 +3575,13 @@
       "to": "CLOSED",
       "verifiedAt": "2026-12-11T19:00:00Z",
       "scope": "code scanning triage and passive DAST baseline only"
+    },
+    {
+      "id": 195,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T20:15:00Z",
+      "scope": "repository container images and dependency audits only"
     }
   ],
   "reconciliation": {
