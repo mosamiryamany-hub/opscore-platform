@@ -186,7 +186,7 @@
       "title": "Pool poisoning test",
       "status": "CLOSED",
       "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item14_pool_poison_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: the same pooled backend PID was reused after an aborted tenant bind and the tenant GUC was absent on reuse. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
-      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 15,
@@ -194,7 +194,7 @@
       "title": "Crash mid bind test",
       "status": "CLOSED",
       "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item15_crash_mid_bind_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: the test terminated the tenant-bound PostgreSQL backend, observed SQLSTATE 57P01, verified the uncommitted row was absent, and verified a fresh session had no tenant GUC. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
-      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 16,
@@ -281,7 +281,7 @@
       "title": "EXECUTE/PUBLIC/CREATE privileges review",
       "status": "CLOSED",
       "evidence": "PostgreSQL 18 live catalog acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 passed backend/test/section2-item26-function-execute-gate.test.js and backend/test/team1_item26_public_execute_catalog_realpg.test.js, including no PUBLIC EXECUTE on application-owned functions, no PUBLIC CREATE on non-system schemas, non-vacuous application function inventory, and pinned SECURITY DEFINER search_path; 0 failures and 0 skips. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
-      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 27,
@@ -305,7 +305,7 @@
       "title": "HMAC rotation/key id lifecycle",
       "status": "CLOSED",
       "evidence": "PostgreSQL 18 live acceptance passed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077, with source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. Workflow 48750702319/job 149865441764 ran backend/test/team1_item29_hmac_key_lifecycle_realpg.test.js with 1/1 pass, 0 fail, 0 skipped: verified key-id overlap during rotation, validity-window expiry/revocation, and 32-byte stored secret enforcement using opscore_auth_definer. Code under test is unchanged from main; PR #869 changes only closure-ledger docs.",
-      "evidenceNote": "PostgreSQL 18 disposable live acceptance, workflow 48750702319/job 149865441764; exact PR merge-ref SHA and main base SHA recorded in evidence. Re-run on post-merge main still required for final current-head attestation."
+      "evidenceNote": "Evidence run 48750702319/job 149865441764 executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 with exact current main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. PR #869 changes only the two closure-ledger documentation files; application code under test is identical to main."
     },
     {
       "id": 30,
