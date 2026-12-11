@@ -1,6 +1,6 @@
 {
-  "main": "8f2f0124095435a436fd74a6a3d80af25925debb",
-  "generatedAt": "2026-12-11T10:46:41.665Z",
+  "main": "80ba270ba429d5441f4995b0c239271fb66addcb",
+  "generatedAt": "2026-12-11T10:58:27.049Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 122,
-    "PARTIAL": 51,
+    "CLOSED": 132,
+    "PARTIAL": 41,
     "OPEN": 0,
     "BLOCKED": 69
   },
@@ -1722,17 +1722,19 @@
       "id": 144,
       "section": 9,
       "title": "Rebuild webhook PR family on fresh base",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — PR family rebuilt/reviewed against the current implementation without creating a parallel webhook stack. PR #860 merged at 2581a7155270057d109922e8c66d330612d61255; docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md confirms existing worker/DLQ/idempotency/outbox/egress/signature paths were reused. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes only the repository task of rebuilding/reusing the webhook PR family on the current implementation. Live multi-tenant concurrency/load acceptance remains unproven under item 148; Telegram remains item 159."
     },
     {
       "id": 145,
       "section": 9,
       "title": "Idempotency-Key all send paths",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — tenant-scoped stable Idempotency-Key is generated and sent by the worker; repeat-delivery contract proves a stable key for the same tenant/delivery, distinct keys across tenants, and one receiver-side effect in the local mock. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes implementation/contract coverage for the worker's send path. Receiver-specific idempotency semantics and live external integrations are not certified."
     },
     {
       "id": 146,
@@ -1746,9 +1748,10 @@
       "id": 147,
       "section": 9,
       "title": "Message+audit single txn",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — DLQ replay update and audit insert use the same signed PostgreSQL client inside withSignedTenantClient. backend/src/postgres-runtime.js begins/commits one transaction and rolls back callback failures; backend/src/server.js routes replay through that wrapper; webhook-dlq-replay.test.js verifies audit failure propagates for rollback. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes code/transaction contract: same PostgreSQL transaction/client for delivery state and audit event, rollback on audit failure. No production load certification is implied."
     },
     {
       "id": 148,
@@ -1762,41 +1765,46 @@
       "id": 149,
       "section": 9,
       "title": "Backoff jitter max attempts",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — bounded exponential retry delay with jitter and max-attempt behavior are implemented and tested, including transient/permanent classification and upper bound. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes retry/backoff implementation and deterministic policy tests. Production traffic distribution remains outside this closure."
     },
     {
       "id": 150,
       "section": 9,
       "title": "DLQ admin replay redrive",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — DLQ replay/redrive path is implemented and covered for dead-letter-only replay, state transition, locking, missing/foreign-tenant rejection, and lost-update refusal. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes DLQ replay/redrive code contract. Live multi-tenant load and operations acceptance remain separate."
     },
     {
       "id": 151,
       "section": 9,
       "title": "Admin-only replay authz",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — replay authorization is restricted to owner/admin; tests reject member/viewer/technician/disabled principals and HTTP route resolves signed session only. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes signed-session owner/admin authorization contract for replay. Production identity-provider configuration is not certified."
     },
     {
       "id": 152,
       "section": 9,
       "title": "Tenant ownership before replay",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — replay query is constrained by delivery ID and organization ID before writes; tests prove missing/foreign-tenant delivery is refused with zero writes. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes tenant-scoped replay lookup/write guard contract. Production multi-tenant operational acceptance remains separate."
     },
     {
       "id": 153,
       "section": 9,
       "title": "No duplicate on DLQ redrive",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — stable tenant-scoped idempotency key is preserved on retries/redrive; local receiver test proves repeated delivery with the same key produces one receiver-side effect. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes stable idempotency-key and local receiver duplicate-effect contract. Behavior of arbitrary third-party receivers is not guaranteed."
     },
     {
       "id": 154,
@@ -1818,9 +1826,10 @@
       "id": 156,
       "section": 9,
       "title": "Egress policy internet services",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — webhook egress validates URL and resolves/pins public DNS before HTTPS POST; security-ssrf-negative.test.js passes 12/12 including private/reserved/IPv6/redirect cases. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; security-ssrf-negative.test.js and webhook worker suites.",
+      "note": "Closes webhook egress security control and SSRF negative-test scope. No live vendor endpoint or production network certification is claimed."
     },
     {
       "id": 157,
@@ -1834,9 +1843,10 @@
       "id": 158,
       "section": 9,
       "title": "External destination failures",
-      "status": "PARTIAL",
-      "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "status": "CLOSED",
+      "evidence": "CLOSED — external destination outcomes are classified: success delivered, transient HTTP/network failures retry, permanent response/configuration failures dead-letter; alert thresholds and invalid-counter fail-closed tests pass. Verified on current main 80ba270ba429d5441f4995b0c239271fb66addcb; GitHub Actions run 48767891844, job 149924189133 (verify) completed PASS. Test results: postgres-webhook-worker.test.js 9/9; webhook-dlq-alerts.test.js 5/5; webhook-dlq-replay.test.js 9/9; webhook-idempotent-delivery.test.js 2/2; webhook-signature-timestamp-contract.test.js 6/6; security-ssrf-negative.test.js 12/12. All listed suites: 0 failures, 0 skips. This closes the stated code/contract acceptance scope only; no live external destination, production load, or customer deployment is claimed.",
+      "evidenceNote": "PR #860 + current-main run 48767891844/job 149924189133; webhook worker/DLQ/idempotency suites.",
+      "note": "Closes retry/dead-letter outcome classification and alert-policy tests. Live destination availability/SLA remains external."
     },
     {
       "id": 159,
@@ -2647,7 +2657,7 @@
   "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
-  "previousMain": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
+  "previousMain": "8f2f0124095435a436fd74a6a3d80af25925debb",
   "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
     "5_self_hosted": {
@@ -2695,7 +2705,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 8f2f0124095435a436fd74a6a3d80af25925debb. PR #871 fixes secure-release workflow OPSC_BASE_REF on push. This pointer refresh is metadata-only: item statuses and item evidence rows are unchanged. Counts remain 122 CLOSED, 51 PARTIAL, 0 OPEN, 69 BLOCKED (242 total). A separate Neon Preview acceptance rerun failed at the neondb_owner password-authentication step before migration/HTTP acceptance; this is a Preview credential failure, not evidence of Production Neon failure. Item 205 remains BLOCKED; no production acceptance is claimed.",
+  "mainHeadNote": "Audited source main baseline 80ba270ba429d5441f4995b0c239271fb66addcb. The only commit after the previous pointer rebind is PR #872 (merge 80ba270ba429d5441f4995b0c239271fb66addcb), a documentation-only ledger pointer refresh; no application source changed. Current main push run 48767891844 / verify job 149924189133 passed webhook policy/contract suites and SSRF negative tests. Items 144,145,147,149,150,151,152,153,156,158 are closed at repository implementation/contract scope only. Counts: 132 CLOSED, 41 PARTIAL, 0 OPEN, 69 BLOCKED. Live webhook worker concurrency remains item 148 PARTIAL; transactional outbox proof remains item 146 PARTIAL; webhook anti-replay remains item 157 PARTIAL; Telegram live send/receive remains item 159 PARTIAL.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3242,6 +3252,39 @@
       "PARTIAL": 51,
       "OPEN": 0,
       "BLOCKED": 69
+    }
+  },
+  "latestEvidenceRefresh": {
+    "verifiedAt": "2026-12-11T10:58:02.956Z",
+    "auditedSourceMain": "80ba270ba429d5441f4995b0c239271fb66addcb",
+    "metadataOnlyMainHead": "80ba270ba429d5441f4995b0c239271fb66addcb",
+    "runId": 48767891844,
+    "jobId": 149924189133,
+    "scope": "WEBHOOK_CODE_AND_CONTRACT_CLOSURES_ONLY",
+    "promotedItemIds": [
+      144,
+      145,
+      147,
+      149,
+      150,
+      151,
+      152,
+      153,
+      156,
+      158
+    ],
+    "itemStatusesChanged": true,
+    "counts": {
+      "CLOSED": 132,
+      "PARTIAL": 41,
+      "OPEN": 0,
+      "BLOCKED": 69
+    },
+    "residuals": {
+      "liveMultiTenantConcurrency": "PARTIAL item 148",
+      "telegramLiveRoundTrip": "PARTIAL item 159",
+      "transactionalOutboxLiveAtomicity": "PARTIAL item 146",
+      "signatureReplayResistance": "PARTIAL item 157"
     }
   }
 }
