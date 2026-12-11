@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-11 (`team2-team3-evidence-reconciliation`): JSON is authoritative.
-**Generated (UTC):** 2026-12-11T09:05:00Z
+**Generated (UTC):** 2026-12-11T09:12:00Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Current-main pointer:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -9,27 +9,27 @@
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
-> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. No status was promoted by this pointer refresh. Counts remain 104 CLOSED, 31 PARTIAL, 38 OPEN and 69 BLOCKED.
-> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; no new item is promoted to CLOSED. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 104 CLOSED, 31 PARTIAL, 38 OPEN and 69 BLOCKED.
+> **Post-#868 update:** PR #868 is merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Tenant branding now uses authenticated organization context and a fail-closed tenant map; current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted checks passed, and Cosign retry passed. Item 162 remains PARTIAL pending live tenant A/B, CDN/cache, customer DNS/TLS, physical QR/device and onboarding/offboarding acceptance. No status was promoted by this pointer refresh. Counts after the PostgreSQL 18 acceptance refresh: 108 CLOSED, 31 PARTIAL, 34 OPEN and 69 BLOCKED.
+> **Baseline semantics:** The authoritative JSON and this Markdown projection are reconciled against baseline `141b3784bae32878801dddc406ef6e16640caa70`. Team 3 PR #858 (merge `19e9ab2d131c39651042c51d98c54e97bdf1f851`) and Team 2 PR #860 (merge `2581a7155270057d109922e8c66d330612d61255`) are ancestors of that baseline. Their merged matrices and contract tests justify moving engineering-evidenced items to PARTIAL only; items 14, 15, 26 and 29 are now CLOSED on PostgreSQL 18 acceptance evidence from workflow 48750702319/job 149865441764, executed on PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82; post-merge main revalidation remains required. Items 159 (Telegram) and 163 (customer DNS/TLS) remain OPEN. Live tenant/load, customer, device and production acceptance remain outstanding where stated. PR #854's prior CI-only PostgreSQL 18/PostGIS evidence remains repository/CI evidence, not production or buyer acceptance. Counts: 104 CLOSED, 31 PARTIAL, 38 OPEN and 69 BLOCKED.
 
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 104 |
+| CLOSED | 108 |
 | PARTIAL | 31 |
-| OPEN | 38 |
+| OPEN | 34 |
 | BLOCKED | 69 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 104/242
+**Closure progress (CLOSED only):** 108/242
 
 ## Section summary
 
 | Section | Items | CLOSED | PARTIAL | OPEN | BLOCKED |
 |--------:|------:|-------:|--------:|-----:|--------:|
 | 1 | 12 | 12 | 0 | 0 | 0 |
-| 2 | 23 | 13 | 0 | 10 | 0 |
+| 2 | 23 | 17 | 0 | 6 | 0 |
 | 3 | 14 | 5 | 0 | 7 | 2 |
 | 4 | 32 | 3 | 0 | 0 | 29 |
 | 5 | 19 | 0 | 0 | 0 | 19 |
@@ -66,8 +66,8 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 11 | 1 | CLOSED | Update evidence matrix for current main | This refresh rebinds the 242-item JSON and Markdown ledger to main 594dd2a9db86372a9eb19324eedfe575e0224746, updates items 1-12 from item-specific evidence and recomputes all 242 status totals — Revalidated against main 594dd2a9db86372a9eb19324eedfe575e0224746 on 2026-12-04; detailed source and limitations are in docs/baseline/closure/SECTION_1_REVALIDATION_2026-12-04.md |
 | 12 | 1 | CLOSED | Prove integration branches rebased cleanly | Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import. — Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md |
 | 13 | 2 | CLOSED | Tenant A/B isolation all paths | CLOSED — tenant isolation matrix + postgres-tenant-rls-live-isolation + red-team-tenant-boundary + digital-twin-postgres live gate in CI; head tests pass 2026-12-10 \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
-| 14 | 2 | OPEN | Pool poisoning test | No Docker/PG in auditor env — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
-| 15 | 2 | OPEN | Crash mid bind test |  |
+| 14 | 2 | CLOSED | Pool poisoning test | PostgreSQL 18 live acceptance, workflow 48750702319/job 149865441764, PR #869 merge ref 511e46814991502ca8a7a25a68268b933e529077 based on main 62b2063ee57b16e9af44d80a60053b0f1713bd82: same backend PID reused after aborted bind; tenant GUC absent; 1/1 pass, 0 skipped. |
+| 15 | 2 | CLOSED | Crash mid bind test | PostgreSQL 18 live acceptance, workflow 48750702319/job 149865441764: backend terminated mid-bind (SQLSTATE 57P01); uncommitted row absent and fresh session had no tenant GUC; 1/1 pass, 0 skipped. Source main 62b2063ee57b16e9af44d80a60053b0f1713bd82. |
 | 16 | 2 | CLOSED | releaseTenantClient RESET ALL proven | CLOSED — releaseTenantClient / transaction-local cleanup covered by signed-tenant-context-transaction-only + adapters path; no session-scoped install on signed helper \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 17 | 2 | CLOSED | Remove dangerous set_config session paths | CLOSED — signed RLS helper transaction-only tests; legacy cleanup never installs session-scoped tenant context (signed-tenant-context-transaction-only.test.js) \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 18 | 2 | CLOSED | Block withTransaction without signed context | pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added |
@@ -78,10 +78,10 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 23 | 2 | CLOSED | SECURITY DEFINER unpinned audit | Comment false-positives fixed; audit --strict 0 unpinned static CREATE — Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
 | 24 | 2 | CLOSED | Pin search_path all DEFINER | CLOSED — audit-security-definer.js --strict: findings=[] on sql/postgres; security-definer-audit tests pass \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 25 | 2 | CLOSED | A7 fail CI if unpinned | CLOSED — opscore-ci.yml runs node scripts/audit-security-definer.js --strict --json; strict fails on unpinned DEFINER \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
-| 26 | 2 | OPEN | EXECUTE/PUBLIC/CREATE privileges review | Related work merged via #613/#619 on main 1591ea88; item status not auto-promoted. |
+| 26 | 2 | CLOSED | EXECUTE/PUBLIC/CREATE privileges review | PostgreSQL 18 catalog gates passed in workflow 48750702319/job 149865441764: no PUBLIC EXECUTE on app functions, no PUBLIC CREATE on non-system schemas, non-vacuous function inventory and pinned SECURITY DEFINER search_path; 0 failures/skips. Source main 62b2063ee57b16e9af44d80a60053b0f1713bd82. |
 | 27 | 2 | CLOSED | SQLi/IDOR/mass-assignment/priv-esc review | CLOSED-IN-REPO — red-team-tenant-boundary + security_cross_tenant tests pass; scope is automated red-team not full pentest \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 28 | 2 | CLOSED | CSRF/XSS/session/cookie/CORS/auth review | CLOSED — csrf-protection.test.js 8/8: Origin gate, cookie flags paths, bearer exemption \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
-| 29 | 2 | OPEN | HMAC rotation/key id lifecycle |  |
+| 29 | 2 | CLOSED | HMAC rotation/key id lifecycle | PostgreSQL 18 live catalog test passed in workflow 48750702319/job 149865441764: dual-key overlap, validity expiry/revocation and 32-byte secret enforcement; 1/1 pass, 0 skipped. Source main 62b2063ee57b16e9af44d80a60053b0f1713bd82. |
 | 30 | 2 | OPEN | Vercel sensitive HMAC publish | PR #575 open only |
 | 31 | 2 | OPEN | Signing/backup keys not in logs/API |  |
 | 32 | 2 | OPEN | No secret leak in errors/artifacts |  |
