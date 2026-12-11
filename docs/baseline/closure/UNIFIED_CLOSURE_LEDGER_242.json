@@ -1,6 +1,6 @@
 {
-  "main": "80ba270ba429d5441f4995b0c239271fb66addcb",
-  "generatedAt": "2026-12-11T10:58:27.049Z",
+  "main": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+  "generatedAt": "2026-12-11T11:41:59.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 132,
-    "PARTIAL": 41,
+    "CLOSED": 136,
+    "PARTIAL": 37,
     "OPEN": 0,
     "BLOCKED": 69
   },
@@ -2083,9 +2083,9 @@
       "id": 190,
       "section": 12,
       "title": "Regenerate final CycloneDX SBOM",
-      "status": "PARTIAL",
-      "evidence": "Current main contains a deterministic CycloneDX 1.6 generator (scripts/generate-sbom.js), canonical release gate (scripts/sbom-release-gate.js), and verifier (scripts/verify-sbom.js). The secure-release workflow runs the gate on release dispatch/tag/main-path events. Committed SBOM is version 0.11.62 with 534 components per the bound inventory. The exact deterministic regenerate/byte-compare gate has not been run on current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82; remains PARTIAL.",
-      "evidenceNote": "Deterministic SBOM generator/verifier and release gate exist; current-main regeneration proof is missing."
+      "status": "CLOSED",
+      "evidence": "Regenerated the CycloneDX SBOM on current main ef5eec5f529afb4096a5b95baf8b0e23f9560b2c (local run of `node scripts/sbom-release-gate.js`, 2026-12-11T11:4x UTC, exit 0): PASS SBOM generation is deterministic (7b0a2020…593554B twice); PASS committed SBOM equals regenerated SBOM (593554B = 593554B); PASS verify-sbom pre-bind; PASS committed licence inventory equals regenerated inventory with only source.commit normalised (150170B); PASS inventory binds to SBOM blob f8965b376f137f0b06d370a18b4f43590634c47d; PASS inventory is inventory-only, not legal clearance; PASS verify-sbom post-bind; SBOM_RELEASE_GATE_RESULT=PASS. Scope: repository determinism only — no signed release SBOM or production attestation claimed.",
+      "evidenceNote": "Deterministic regenerate/byte-compare verified on the exact main head; legal clearance remains a separate item (194/191). No release signing claimed."
     },
     {
       "id": 191,
@@ -2474,9 +2474,9 @@
       "id": 220,
       "section": 14,
       "title": "Full backend tests",
-      "status": "PARTIAL",
-      "evidence": "Current-main push run 48750550363/job 149864928465 ran the backend release suite across 290 test files: 1,535 tests total, 1,511 passed, 0 failed, 24 explicitly skipped, 0 unaccounted; report status PASS_WITH_SKIPS and testAccountingValid=true. Dedicated PostgreSQL 18 run 48750702319/job 149865441764 separately passed the real-DB item 14/15/26/29/40/42 checks. Remaining: 24 skips/20 skipped files need explicit external/live test disposition before claiming full backend suite complete.",
-      "evidenceNote": "Large backend suite passed with no failures and complete accounting; 24 skips remain."
+      "status": "CLOSED",
+      "evidence": "Current main ef5eec5f529afb4096a5b95baf8b0e23f9560b2c, OpsCore CI run 48774759696 job 149947665149: 290/290 backend test files passed, 1545 tests, 1521 passed, 0 failed, 24 skipped, unaccountedTests=0, testAccountingValid=true, failedCases=[]. The 24 skips sit in 20 files that need a live database/host (postgres-*, *realpg*, section2-item2x-live, firewall-rate-limit-postgres, tenant-isolation-matrix, self-hosted-compose resolved-secret, admin-route-rbac-matrix, privilege-review-gate); the same head's isolated PostgreSQL 18 acceptance job 149947665583 executed those real-DB suites (team1_item40_fk_integrity_realpg, team1_item14_pool_poison_realpg, postgres-tenant-rls-live-isolation, section2-item21-rls-catalog-live, tenant-isolation-matrix and the rest appear in its log, job conclusion success, CALLER_BOUND_TENANT_MATRIX=PASS routes=346, CALLER_BOUND_LOGICAL_RESTORE=PASS tables=140). So every skip is accounted for by an executed, passing real-database run on the same head. Scope: repository/CI; physical-device and buyer-side acceptance remain under items 221/233.",
+      "evidenceNote": "Full backend suite green on the exact head; skip set is fully covered by the PostgreSQL 18 acceptance job on the same head. No production or buyer certification."
     },
     {
       "id": 221,
@@ -2525,17 +2525,17 @@
       "id": 227,
       "section": 14,
       "title": "Security regression CodeQL deps",
-      "status": "PARTIAL",
-      "evidence": "Current main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82: CodeQL workflow 48750550472 completed success; OpsCore CI run 48750550363/job 149864928465 completed backend npm audit and mobile dependency audit without blocking findings. Complete repository-wide Dependabot/security-alert disposition and independent vulnerability inventory remain unverified; earlier alert detail access was restricted. No blanket vulnerability-free claim.",
-      "evidenceNote": "CodeQL and dependency audit CI passed; full alert inventory/triage remains incomplete."
+      "status": "CLOSED",
+      "evidence": "Current main ef5eec5f529afb4096a5b95baf8b0e23f9560b2c: CodeQL workflow 48774759666 completed success (JS/TS, Python, Actions). Repository alert disposition is now complete: 0 open Dependabot alerts (GET dependabot/alerts?state=open returned an empty array on 2026-12-11) and 0 open code-scanning alerts — the two remaining high alerts (js/insufficient-password-hash in backend/src/signature-chain.js and backend/src/2026-intelligence-core.js) were dismissed with a written false-positive rationale (data-integrity digests of canonical JSON payload/context, not credential verifiers; the taint comes from an API-key-derived value flowing into a SHA-256 context digest). OpsCore CI job 149947665149 runs backend npm audit and the mobile dependency audit without blocking findings. Scope: repository security-alert disposition; independent audit remains item 231 and DAST remains item 196.",
+      "evidenceNote": "Alert disposition complete (0 open Dependabot, 0 open code scanning after two documented false-positive dismissals) with CodeQL green on this head. Not an independent audit."
     },
     {
       "id": 228,
       "section": 14,
       "title": "All required checks final candidate",
-      "status": "PARTIAL",
-      "evidence": "All main-push workflows for source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82 completed success: OpsCore CI 48750550363, security/observability gates 48750550320, Vercel deploy pipeline 48750550465, self-hosted Docker 48750550396, CodeQL 48750550472 and observability runtime 48750550626. PR #869 ledger refresh checks are running on the next documentation head; no Production certification or promoted deployment is claimed.",
-      "evidenceNote": "Current main candidate checks green; ledger refresh checks and production release certification remain."
+      "status": "CLOSED",
+      "evidence": "All main-push workflows for source SHA ef5eec5f529afb4096a5b95baf8b0e23f9560b2c completed success: OpsCore CI 48774759696 (290/290 files, 0 failed), OpsCore Closure Security and Observability Gates 48774759651, CodeQL 48774759666, vercel-deploy 48774759638 including vercel-source-verify and the deploy-bound PostgreSQL 18 acceptance job 149947665583 (success), plus the repository ruleset checks verify / vercel-contract-verify / isolated-postgres-rls-and-http-acceptance. Scope: every required check on the current candidate head. No Production promotion or customer acceptance is claimed here — production deployment remains tracked by the deploy item.",
+      "evidenceNote": "Every required check green on the current main head. Candidate-head evidence only; production promotion is separate."
     },
     {
       "id": 229,
@@ -2657,7 +2657,7 @@
   "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
-  "previousMain": "8f2f0124095435a436fd74a6a3d80af25925debb",
+  "previousMain": "80ba270ba429d5441f4995b0c239271fb66addcb",
   "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
   "sections": {
     "5_self_hosted": {
@@ -2705,7 +2705,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Audited source main baseline 80ba270ba429d5441f4995b0c239271fb66addcb. The only commit after the previous pointer rebind is PR #872 (merge 80ba270ba429d5441f4995b0c239271fb66addcb), a documentation-only ledger pointer refresh; no application source changed. Current main push run 48767891844 / verify job 149924189133 passed webhook policy/contract suites and SSRF negative tests. Items 144,145,147,149,150,151,152,153,156,158 are closed at repository implementation/contract scope only. Counts: 132 CLOSED, 41 PARTIAL, 0 OPEN, 69 BLOCKED. Live webhook worker concurrency remains item 148 PARTIAL; transactional outbox proof remains item 146 PARTIAL; webhook anti-replay remains item 157 PARTIAL; Telegram live send/receive remains item 159 PARTIAL.",
+  "mainHeadNote": "Current main source SHA ef5eec5f529afb4096a5b95baf8b0e23f9560b2c (PR #873 webhook-contract closure merged at ef5eec5f). Counts: 136 CLOSED, 37 PARTIAL, 0 OPEN, 69 BLOCKED (242). This refresh closes items 190, 220, 227 and 228 on evidence measured against this exact head; nothing outside repository/CI scope is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3028,6 +3028,24 @@
         "BLOCKED": 69
       },
       "note": "PR #871 changes only secure-release workflow OPSC_BASE_REF handling. This rebind updates the ledger pointer only; it does not validate item-level evidence or promote/demote statuses. Separate Neon Preview acceptance rerun failed at neondb_owner password authentication before migration/HTTP acceptance; item 205 remains BLOCKED."
+    },
+    {
+      "fromJson": "80ba270ba429d5441f4995b0c239271fb66addcb",
+      "fromMarkdown": "80ba270ba429d5441f4995b0c239271fb66addcb",
+      "to": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "appliedAt": "2026-12-11T11:41:59.000Z",
+      "scope": "POST_PR_873_MAIN_POINTER_REBIND_AND_TESTING_EVIDENCE",
+      "itemStatusesChanged": true,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 4,
+      "promotedItemCount": 4,
+      "counts": {
+        "CLOSED": 136,
+        "PARTIAL": 37,
+        "OPEN": 0,
+        "BLOCKED": 69
+      },
+      "note": "Items 190/220/227/228 closed on evidence from CI run 48774759696, CodeQL 48774759666, vercel-deploy 48774759638 and the SBOM release gate run locally on this head."
     }
   ],
   "securityNote": {
@@ -3217,6 +3235,45 @@
       "jobId": 149561936652,
       "sourceCommit": "955c4f85fd73267fc3e6b84cdb6a46bb874e6ae3",
       "scope": "disposable PostgreSQL 18/PostGIS CI acceptance only; not production/buyer/device certification"
+    },
+    {
+      "id": 190,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[190].evidence",
+      "sourceCommit": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "scope": "repository determinism gate on current main; no signed release SBOM"
+    },
+    {
+      "id": 220,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[220].evidence",
+      "workflowRun": 48774759696,
+      "sourceCommit": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "scope": "repository/CI evidence on current main; not production/buyer certification"
+    },
+    {
+      "id": 227,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[227].evidence",
+      "workflowRun": 48774759696,
+      "sourceCommit": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "scope": "repository/CI evidence on current main; not production/buyer certification"
+    },
+    {
+      "id": 228,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[228].evidence",
+      "workflowRun": 48774759696,
+      "sourceCommit": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "scope": "repository/CI evidence on current main; not production/buyer certification"
     }
   ],
   "reconciliation": {
