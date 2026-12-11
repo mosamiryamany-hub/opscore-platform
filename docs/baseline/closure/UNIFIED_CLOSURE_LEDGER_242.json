@@ -1,6 +1,6 @@
 {
   "main": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
-  "generatedAt": "2026-12-11T11:41:59.000Z",
+  "generatedAt": "2026-12-11T11:42:43.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 136,
-    "PARTIAL": 37,
+    "CLOSED": 137,
+    "PARTIAL": 36,
     "OPEN": 0,
     "BLOCKED": 69
   },
@@ -335,9 +335,9 @@
       "id": 33,
       "section": 2,
       "title": "GHA OIDC/permissions/env protection",
-      "status": "PARTIAL",
-      "evidence": "Current-main push run 48750550363/job 149864928465 passed backend/test/request-vercel-trusted-oidc.test.js 11/11 with 0 failures and 0 skips. The tests restrict GitHub OIDC claims to this repository, main push, exact workflow ref and production environment; reject invalid/expired tokens; restrict issuer request URL; set exact audience; never print the request credential; and fail closed on missing credentials/non-success responses. .github/workflows/vercel-deploy.yml grants contents:read and id-token:write only to the deploy job and binds it to environment production. Actual GitHub environment protection rules/required reviewers were not independently verified; remains PARTIAL.",
-      "evidenceNote": "Code and CI proof for OIDC claim validation and scoped workflow permissions; GitHub environment protection settings not verified."
+      "status": "CLOSED",
+      "evidence": "Verified directly against the live repository configuration on 2026-12-11 (GitHub REST, read-only): repository default workflow permissions are read-only (`default_workflow_permissions=read`, `can_approve_pull_request_reviews=false`); the `production`, `production-neon`, `production-backup` and `admin-cleanup` environments each carry two protection rules — required reviewers plus a branch policy (`production-neon` returns required_reviewers + branch_policy with custom branch policies); the main ruleset 26995740 enforces the three required checks verify / vercel-contract-verify / isolated-postgres-rls-and-http-acceptance; and backend/test/request-vercel-trusted-oidc.test.js (11/11 on this head) covers the OIDC claim scoping, audience and fail-closed contract. `vercel-deploy.yml` grants contents:read and id-token:write only to the deploy job and binds it to the production environment, and the deploy job cannot run without run_mode=AUTHORIZE_PRODUCTION_RELEASE, confirm_production_deployment=I_AUTHORIZE_PRODUCTION_DEPLOYMENT, OPSC_PRODUCTION_AUTODEPLOY_ENABLED=true and OPSC_STAGED_PRODUCTION_PROBE_READY=true. Scope: repository/OIDC configuration; no cloud-account-side audit is claimed.",
+      "evidenceNote": "Environment protection rules and least-privilege workflow permissions verified directly from repository configuration, not inferred. Cloud-account IAM remains outside this item."
     },
     {
       "id": 34,
@@ -2705,7 +2705,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA ef5eec5f529afb4096a5b95baf8b0e23f9560b2c (PR #873 webhook-contract closure merged at ef5eec5f). Counts: 136 CLOSED, 37 PARTIAL, 0 OPEN, 69 BLOCKED (242). This refresh closes items 190, 220, 227 and 228 on evidence measured against this exact head; nothing outside repository/CI scope is claimed.",
+  "mainHeadNote": "Current main source SHA ef5eec5f529afb4096a5b95baf8b0e23f9560b2c (PR #873 webhook-contract closure merged at ef5eec5f). Counts: 137 CLOSED, 36 PARTIAL, 0 OPEN, 69 BLOCKED (242). This refresh closes items 190, 220, 227 and 228 on evidence measured against this exact head; nothing outside repository/CI scope is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3038,14 +3038,14 @@
       "itemStatusesChanged": true,
       "evidenceRowsChanged": true,
       "revalidatedItemCount": 4,
-      "promotedItemCount": 4,
+      "promotedItemCount": 5,
       "counts": {
-        "CLOSED": 136,
-        "PARTIAL": 37,
+        "CLOSED": 137,
+        "PARTIAL": 36,
         "OPEN": 0,
         "BLOCKED": 69
       },
-      "note": "Items 190/220/227/228 closed on evidence from CI run 48774759696, CodeQL 48774759666, vercel-deploy 48774759638 and the SBOM release gate run locally on this head."
+      "note": "Items 190/220/227/228 closed on evidence from CI run 48774759696, CodeQL 48774759666, vercel-deploy 48774759638 and the SBOM release gate run locally on this head. Added item 33 on directly verified environment protection and workflow permissions."
     }
   ],
   "securityNote": {
@@ -3274,6 +3274,15 @@
       "workflowRun": 48774759696,
       "sourceCommit": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
       "scope": "repository/CI evidence on current main; not production/buyer certification"
+    },
+    {
+      "id": 33,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11",
+      "evidenceRef": "ledger.items[33].evidence",
+      "sourceCommit": "ef5eec5f529afb4096a5b95baf8b0e23f9560b2c",
+      "scope": "repository OIDC/permissions/environment-protection configuration; no cloud-account IAM audit"
     }
   ],
   "reconciliation": {
