@@ -47,6 +47,8 @@ migrated to 087. They measure different things and are not a contradiction.
 ## 2. PR #906 — PostgreSQL 18 gates on live evidence (this branch)
 
 `closure/team-1-database-recovery`, continuation after #902 merged.
+**Merged into `main` at `6d062e336b42e618da21be700d1719780217f099` (PR #906)**, all
+required checks green at the head that was merged.
 
 ### What runs
 
@@ -135,6 +137,17 @@ integration owner's call; it is written up with the exact list in
 | 223 | BLOCKED | Scripted acceptance passing in CI | **Blocked**: operator on a real host — CI is explicitly not accepted |
 | 179 | BLOCKED | Routing + verifier implemented | **Blocked**: real receiver URL + operator confirmation |
 | 231, 242 | BLOCKED | Dossier + evidence pack prepared (`docs/closure/team-4/INDEPENDENT_REVIEW_DOSSIER_2026-12-11.md`) | **Blocked**: an independent reviewer must sign; the executing team cannot |
+
+## 3b. DAST after the summary fix
+
+Run **48834398792** (`dast-baseline`, `main`, commit `6d062e33`) completed with
+`DAST_RESULT high=0 medium=0` and wrote its report — the first successful summary
+after the top-level `return` defect was removed. The first successful run also exposed
+a second defect in the same step: ZAP returns `count` as a string, so the risk counters
+concatenated (`'015511'`); the counters are now coerced and the step fails if they are
+not integers. Per-warning dispositions, including the curl check that disproves the
+"Strict-Transport-Security not set" warning on this target, are in
+`docs/closure/team-4/DAST_BASELINE_2026-12-11.md`.
 
 ## 4. RPO / RTO
 

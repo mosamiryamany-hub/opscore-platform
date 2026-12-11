@@ -72,8 +72,14 @@ jobs:
           const report = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
           const sites = report.site || [];
           const alerts = sites.flatMap((s) => s.alerts || []);
+          // ZAP reports `count` as a string in its JSON; adding it to a number
+          // concatenated the counters ('015511'), so the summary reported corrupt
+          // totals on run 48834398792. Coerce and keep the counters numeric.
           const byRisk = { High: 0, Medium: 0, Low: 0, Informational: 0 };
-          for (const a of alerts) byRisk[a.riskdesc?.split(' ')[0] || 'Informational'] = (byRisk[a.riskdesc?.split(' ')[0] || 'Informational'] || 0) + (a.count || 1);
+          for (const a of alerts) {
+            const key = String(a.riskdesc || '').split(' ')[0] || 'Informational';
+            byRisk[key] = (byRisk[key] || 0) + (Number(a.count) || 1);
+          }
           const summary = {
             schemaVersion: 'opscore.dast-baseline.v1',
             target: process.env.TARGET_URL,
@@ -83,7 +89,11 @@ jobs:
             counts: byRisk
           };
           fs.writeFileSync('dast-baseline.json', JSON.stringify(summary, null, 2));
-          console.log(`DAST_RESULT high=${byRisk.High || 0} medium=${byRisk.Medium || 0} low=${byRisk.Low || 0} info=${byRisk.Informational || 0} alerts=${alerts.length}`);
+          if (!Number.isInteger(byRisk.High) || !Number.isInteger(byRisk.Medium)) {
+            console.error('DAST_COUNTS_NOT_NUMERIC ' + JSON.stringify(byRisk));
+            process.exit(1);
+          }
+          console.log(`DAST_RESULT high=${byRisk.High} medium=${byRisk.Medium} low=${byRisk.Low} info=${byRisk.Informational} alerts=${alerts.length}`);
           if ((byRisk.High || 0) > 0) process.exitCode = 1;
           NODE
 
