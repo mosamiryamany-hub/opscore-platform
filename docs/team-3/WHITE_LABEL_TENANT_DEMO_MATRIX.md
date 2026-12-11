@@ -8,7 +8,7 @@
 **الفرع:** `team-3/white-label-tenant-demo-closure`  
 **نقطة الأساس:** `979a9b812ac8c4de836d0d436c208a970fe05b7d`  
 **مرجع المراجعة:** PR #497 مغلق وغير مدمج.  
-**الحالة العامة:** تنفيذ الكود الموجود موثق، وإثباتات البيئة الخارجية وBranding متعدد العملاء غير مكتملة.
+**الحالة العامة:** تنفيذ الكود الموجود موثق؛ أضيف Tenant-scoped branding إلى `/api/v1/me` باستخدام سياق المؤسسة الموثق، مع بقاء أدلة DNS والأجهزة والقبول الخارجي مطلوبة.
 
 ## مصفوفة البنود
 
@@ -16,7 +16,7 @@
 |---:|---|---|---|---|
 | 160 | مراجعة PR #497 لـBranding وMobile Origin | `PASS — source review` | PR #497 مغلق وغير مدمج؛ التنفيذ الحالي موجود في `backend/src/branding-config.js` و`mobile/src/server-config.js`؛ اختبار `team3_white_label_demo_contract.test.js` | لا يوجد نقل wholesale من الفرع القديم |
 | 161 | أصول White-label | `PARTIAL` | `backend/branding.config.json`، `backend/src/branding-config.js`، `backend/web/branding.js`، `backend/web/index.html`، `backend/web/portal.html`، واختبارات Branding | أصل الشعار المنشور ومسارات CDN النهائية يحتاجان تحقق نشر فعلي |
-| 162 | منع Branding bleed | `PARTIAL — environment scoped` | allowlist وsame-origin logo path واختبار ثبات payload | Branding الحالي global على مستوى المستودع/البيئة؛ لا يوجد runtime tenant-scoped branding، لذلك لا يمكن إثبات اختلاف A/B في نفس البيئة |
+| 162 | منع Branding bleed | `PARTIAL — tenant mapping implemented; adversarial runtime acceptance pending` | `loadTenantBranding(organizationId)` يقرأ mapping من `OPSC_TENANT_BRANDING_JSON`، و`GET /api/v1/me` يعيد branding للمؤسسة من سياق الجلسة الموثق؛ العميل لا يطلب العلامة من health العام | يلزم نشر mapping منفصل لكل مؤسسة، واختبار جلسات A/B متزامنة وcache/CDN وعدم وجود fallback عابر للمؤسسات |
 | 163 | Domains وCertificates متعددة العملاء | `OPEN — external dependency` | عقد Branding لا يدعي اعتماد Domain أو Certificate | DNS، الشهادة، CNAME/ACME، وملكية النطاق لكل عميل تحتاج تنفيذًا وتسجيلًا خارجيًا |
 | 164 | QR Mobile Setup لكل عميل | `PASS — source contract` | `mobile/src/server-config.js` و`mobile/scripts/server-config.test.js`؛ origin HTTPS فقط، invite roundtrip، ومنع تغيير origin أثناء الجلسة | اختبار جهاز حقيقي ومسح كاميرا وشهادة منشورة لكل عميل |
 | 165 | Demo Sandbox معزول | `PARTIAL` | `backend/scripts/seed-demo-postgres.js` يثبت مشروع/فرع/قاعدة Demo محددة؛ workflow يطلب confirmation؛ اختبارات البوابات | تشغيل Neon حي موثق في run خارجي مطلوب لإغلاق بند البيئة |
@@ -38,9 +38,20 @@
 
 ## عقد Branding الحالي
 
-`GET /api/health` يعرض read model عامًا من إعداد repository. الحقول allowlisted ومتحققة. لا يحتوي payload على `tenantId` أو `organizationId`. هذا يمنع تسرب هوية العميل عبر الصحة العامة، لكنه يعني أن العميلين في نفس البيئة يحصلان على نفس العلامة. لذلك بند منع التسرب مثبت على مستوى البيئة، وليس عزل Branding بين المستأجرين.
+`GET /api/v1/me` يعيد `branding` للمؤسسة الحالية فقط. المصدر هو `OPSC_TENANT_BRANDING_JSON`، وهو JSON map keyed by canonical organization ID. كل قيمة تمر عبر `normalizeBranding`؛ القيم غير الصالحة تفشل مغلقًا إلى `branding: null`. لا يُقبل tenant ID من query أو body أو header. العميل يقرأ branding من endpoint الجلسة وليس من public `/api/health`.
 
-إغلاق Branding متعدد العملاء يحتاج تصميمًا منفصلًا يربط branding بسياق جلسة موثق، ويحدد cache key وdomain mapping وسياسة fallback. لم يُنفذ هذا التصميم في هذا PR.
+مثال إعداد يُحقن كمتغير بيئة/سر ولا يحفظ بيانات العملاء في المستودع:
+
+```json
+{
+  "org_alpha": { "platformName": "Alpha Ops", "tagline": "...", "logoPath": "/brand/alpha.svg", "primaryColor": "#155EEF", "supportEmail": "", "supportUrl": "", "welcomeText": "..." },
+  "org_beta": { "platformName": "Beta Ops", "tagline": "...", "logoPath": "/brand/beta.svg", "primaryColor": "#224466", "supportEmail": "", "supportUrl": "", "welcomeText": "..." }
+}
+```
+
+
+
+`GET /api/health` يظل عامًا ويعرض العلامة الافتراضية للمنصة فقط؛ لا يحتوي هوية مؤسسة أو إعدادها الخاص. إعدادات العملاء لا تُعرض إلا عبر `/api/v1/me` بعد المصادقة، ويُشتق المفتاح من `c.organizationId` الموثق على الخادم. يلزم اختبار نشر A/B الفعلي وسياسات CDN/cache قبل اعتماد عزل الإنتاج.
 
 ## Runbook مختصر لـOnboarding وOffboarding
 
