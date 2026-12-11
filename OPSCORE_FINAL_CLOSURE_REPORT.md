@@ -3,8 +3,8 @@
 - Generated: 2026-12-11
 - Main HEAD at refresh: `16b0dc8cc32d890b6d721f135591107bd916b168`
 - Status: **NOT_CLOSED**
-- Ledger counts: CLOSED 144 · PARTIAL 31 · OPEN 0 · BLOCKED 67 (242)
-- Items closed in this change: **2** — 222, 226
+- Ledger counts: CLOSED 147 · PARTIAL 29 · OPEN 0 · BLOCKED 66 (242)
+- Items closed in this change: **3** — 47, 222, 226
 - Production, buyer-host, physical-device, legal and independent-security certification: **not established**
 
 ## Closed, and on what evidence
