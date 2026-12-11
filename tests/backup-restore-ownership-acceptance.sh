@@ -59,7 +59,7 @@ CREATE DATABASE opscore_ownership OWNER app_owner;
 SQL
 
 psql_src -d opscore_ownership <<'SQL' >/dev/null
-CREATE SCHEMA ops OWNER AUTHORIZATION app_owner;
+CREATE SCHEMA ops AUTHORIZATION app_owner;
 CREATE SCHEMA audit AUTHORIZATION app_owner;
 GRANT USAGE ON SCHEMA ops TO app_runtime;
 GRANT USAGE ON SCHEMA audit TO app_auditor;
