@@ -40,14 +40,14 @@ test('team 3 resolves branding only from the authenticated tenant mapping', () =
   assert.throws(() => loadTenantBranding('org_alpha', { OPSC_TENANT_BRANDING_JSON: '{bad' }), /BRANDING_TENANT_MAP_INVALID/);
   assert.throws(() => loadTenantBranding('../org_alpha', env), /BRANDING_TENANT_ID_INVALID/);
   const server = fs.readFileSync(path.join(backendRoot, 'src', 'server.js'), 'utf8');
-  assert.match(server, /url\\.pathname === '\\/api\\/v1\\/me'/);
-  assert.match(server, /loadTenantBranding\\(c\\.organizationId\\)/);
+  assert.ok(server.includes("url.pathname === '/api/v1/me'"));
+  assert.ok(server.includes('loadTenantBranding(c.organizationId)'));
 });
 
 test('team 3 proves the client obtains branding from its authenticated tenant profile, not public health', () => {
   const client = fs.readFileSync(path.join(backendRoot, 'web', 'branding.js'), 'utf8');
-  assert.match(client, /fetch\\('\/api\/v1\/me'/);
-  assert.doesNotMatch(client, /fetch\\('\/api\/health'/);
+  assert.ok(client.includes("fetch('/api/v1/me'"));
+  assert.ok(!client.includes("fetch('/api/health'"));
 });
 
 test('team 3 preserves per-customer mobile origin validation and invite roundtrip', () => {
