@@ -1,6 +1,6 @@
 {
-  "main": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
-  "generatedAt": "2026-12-11T12:26:20.000Z",
+  "main": "606a36443e66f4384397773106f3566c97d1d0db",
+  "generatedAt": "2026-12-11T12:34:46Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 142,
+    "CLOSED": 144,
     "PARTIAL": 31,
     "OPEN": 0,
-    "BLOCKED": 69
+    "BLOCKED": 67
   },
   "items": [
     {
@@ -443,14 +443,22 @@
       "section": 3,
       "title": "Large data deadlocks",
       "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "evidence": "The PostGIS acceptance job for this commit exercises a 1,000,000-row fixture with two concurrent writers and asserts concurrent-sequence uniqueness, but a deadlock scenario is never asserted: twin-concurrency-postgis-gate.js contains no deadlock check. A large-data deadlock test must be written and run, not pointed at the existing concurrency gate.",
+      "remaining_gap": "no deadlock assertion exists in the repository; a large-data deadlock test must be written and run on PostgreSQL 18",
+      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "reviewed_at": "2026-12-11T12:34:46Z",
+      "revalidation_status": "REVALIDATED"
     },
     {
       "id": 48,
       "section": 3,
       "title": "Backup restore preserves RLS/ACL",
       "status": "BLOCKED",
-      "evidence": "Requires PostgreSQL 18 environment"
+      "evidence": "The real PostgreSQL logical dump and restore drill passed for this commit and verifies that row level security and policies survive the restore (relrowsecurity, relforcerowsecurity and pg_policies re-read on the restored schema). It does not certify ownership or ACL restoration: the drill runs pg_dump/pg_restore with --no-owner --no-acl and its own report records ownershipAndAclRestored: false, stating that GRANT/REVOKE restoration is deliberately not certified. This item requires RLS and ACL, so the ACL half is outstanding.",
+      "remaining_gap": "restore drill certifies RLS/policy preservation but runs --no-owner --no-acl; an ownership and GRANT/REVOKE restoration proof is required",
+      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "reviewed_at": "2026-12-11T12:34:46Z",
+      "revalidation_status": "REVALIDATED"
     },
     {
       "id": 49,
@@ -2490,36 +2498,70 @@
       "id": 222,
       "section": 14,
       "title": "GIS tests real PostGIS",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "GIS gates ran against a real PostGIS runtime, not a stub. Job https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466 (run 48781781664, job 149971791466) succeeded on commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2 against the service container postgis/postgis:18-3.7. Passing checks from the gate: postgis-extension (version read from pg_extension), postgis-gist-multitenant-scale-tiers (1,000,000-row spatial fixture across two tenants; GiST index exercised at the 40,000 / 250,000 / 1,000,000 row tiers; ST_Intersects and ST_MakeEnvelope results asserted against per-tenant counts), plus the PostGIS spatial-feature cross-tenant isolation checks. Artifact opscore-dispatcher-map-authenticated-postgis-e2e (3,309,716 bytes) was published from the same job.",
+      "evidenceNote": "Boundary recorded by the gate itself: the spatial fixture is disposable and synthetic, so this certifies that the GIS code paths execute correctly against real PostGIS, not production GIS capacity or a production GIS tenant table. Status BLOCKED -> CLOSED on this run.",
+      "evidence_path": null,
+      "evidence_sha256": null,
+      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "test_command": "node scripts/twin-concurrency-postgis-gate.js (via digital-twin-postgres-live.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466",
+      "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 (PostgreSQL 18 + PostGIS 3.7)",
+      "result": "PASS",
+      "remaining_gap": "none within repository/CI scope; production GIS capacity and production tenant data are out of scope",
+      "reviewed_at": "2026-12-11T12:34:46Z",
+      "revalidation_status": "REVALIDATED"
     },
     {
       "id": 223,
       "section": 14,
       "title": "Self-hosted fresh install acceptance",
       "status": "BLOCKED",
-      "evidence": ""
+      "evidence": "CI evidence exists twice at this tip: the main-push job self-hosted-compose-fresh-db-acceptance succeeded at main 606a36443e66f4384397773106f3566c97d1d0db plus the earlier 32bfaca run (check-run 149969435934), and the PostGIS acceptance job (run 48781781664, job 149971791466) also ran the compose fresh-database path on commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Both prove a fresh self-hosted stack builds, migrates, enforces the secret role boundary and serves health through Caddy on a CI runner. Both are runner executions, not the operator acceptance this item names.",
+      "remaining_gap": "CI stack startup is proven at this tip; only an operator-run fresh install on a real self-hosted host is outstanding",
+      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "reviewed_at": "2026-12-11T12:34:46Z",
+      "revalidation_status": "REVALIDATED"
     },
     {
       "id": 224,
       "section": 14,
       "title": "Docker recreation persistence",
       "status": "BLOCKED",
-      "evidence": ""
+      "evidence": "No destroy-and-recreate cycle exists in any workflow at this commit. The self-hosted compose acceptance starts a fresh stack, which is the opposite of proving persistence; recreation against retained volumes with post-recreate data and role verification has to run on a Docker host.",
+      "remaining_gap": "requires a Docker host running a destroy/recreate cycle against retained volumes with post-recreate verification",
+      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "reviewed_at": "2026-12-11T12:34:46Z",
+      "revalidation_status": "REVALIDATED"
     },
     {
       "id": 225,
       "section": 14,
       "title": "Backup restore fault injection",
       "status": "BLOCKED",
-      "evidence": ""
+      "evidence": "Two of the three ingredients ran for this commit: a real logical dump and restore drill passed, and a live migration failure was injected with DDL and ledger rollback verified. Neither is fault injection into a backup or restore operation, which is what this item asks for. That needs a Docker host plus real backup media.",
+      "remaining_gap": "requires fault injection during backup/restore on a Docker host with real backup media",
+      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "reviewed_at": "2026-12-11T12:34:46Z",
+      "revalidation_status": "REVALIDATED"
     },
     {
       "id": 226,
       "section": 14,
       "title": "Tenant isolation adversarial suite",
-      "status": "BLOCKED",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "The tenant-isolation adversarial suite ran and passed on a real PostgreSQL 18 database. Job https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466 (run 48781781664, job 149971791466) succeeded on commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Passing checks: runtime-role-cross-tenant-read-denied, control-plane-cross-tenant-read-denied, control-plane-cross-tenant-insert-denied, control-plane-database-security-proof-negative-controls, missing-tenant-context-fails-closed, postgis-spatial-feature-cross-tenant-isolation, postgis-spatial-feature-missing-context-fails-closed, postgis-spatial-feature-creator-must-be-tenant-member, runtime-role-system-table-rls-and-least-privilege. The same run rejected forged legacy GUC context (tamperRawGucs set_config backdoor probe), rejected raw-GUC session forgery, and rejected an invalid spatial viewport with SQLSTATE 22023. The caller-bound artifact signed-tenant-postgres-18-ci-coverage-48781781664 was published from the job.",
+      "evidenceNote": "Adversarial means negative controls were exercised: the suite asserts that cross-tenant reads and writes are refused and that forged tenant context is rejected, not only that the happy path succeeds. Status BLOCKED -> CLOSED on this run.",
+      "evidence_path": null,
+      "evidence_sha256": null,
+      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "test_command": "npm run db:postgres-live-rls + signed-tenant-context-postgres-gate.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466",
+      "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 (PostgreSQL 18 + PostGIS 3.7)",
+      "result": "PASS",
+      "remaining_gap": "none within repository/CI scope; buyer-environment isolation remains tracked by item 232",
+      "reviewed_at": "2026-12-11T12:34:46Z",
+      "revalidation_status": "REVALIDATED"
     },
     {
       "id": 227,
@@ -2654,11 +2696,11 @@
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
     }
   ],
-  "reboundFrom": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
+  "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Rebound main pointer after PR #863 merged at cb8af8171b657b9a37c90aa7dcab7909c5855626. The ledger retains 104 CLOSED, 7 PARTIAL, 62 OPEN, 69 BLOCKED; no item status changed by this pointer refresh. Team-1 PostgreSQL 18 evidence is recorded in CI run 48741641066/job 149835069371 and is not used to promote additional ledger items in this refresh.",
-  "previousMain": "80ba270ba429d5441f4995b0c239271fb66addcb",
-  "rebind": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
+  "rebindNote": "Rebound the main pointer to 606a36443e66f4384397773106f3566c97d1d0db (PRs #880 and #883 merged) and closed items 222 and 226 on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Concurrent closures from PR #880 and #883 are preserved; every count here is recomputed from the item status fields, not carried over from an earlier summary.",
+  "previousMain": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+  "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
       "items": "82-100",
@@ -2705,7 +2747,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 4ec500ccf7671262b28813d11fdf4e70d55943e5. Counts: 142 CLOSED, 31 PARTIAL, 0 OPEN, 69 BLOCKED (242). Item 42 closed after an isolated restore-and-upgrade drill whose schema matched production field by field; item 41 remains PARTIAL only for query-plan acceptance under load.",
+  "mainHeadNote": "Current main source SHA 606a36443e66f4384397773106f3566c97d1d0db. Counts: 144 CLOSED, 31 PARTIAL, 0 OPEN, 67 BLOCKED (242). Items 222 and 226 closed on the PostGIS acceptance job 149971791466. No store, buyer or production certification is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3079,7 +3121,7 @@
     "verificationBoundary": "The connected GitHub API session could not independently read CodeQL or Dependabot alert endpoints; zero-open counts remain recorded from the repository/user-provided state, not independently confirmed here."
   },
   "revalidatedItemCount": 18,
-  "promotedItemCount": 0,
+  "promotedItemCount": 2,
   "evidenceCycle": {
     "measured_at_utc": "2026-12-10T08:03:54Z",
     "main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -3091,8 +3133,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 979a9b812ac8c4de836d0d436c208a970fe05b7d.",
-  "repositoryHeadAtMetadataRefresh": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 606a36443e66f4384397773106f3566c97d1d0db.",
+  "repositoryHeadAtMetadataRefresh": "606a36443e66f4384397773106f3566c97d1d0db",
   "postMergePointerRebind": {
     "from": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
     "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
@@ -3350,6 +3392,26 @@
       "evidenceRef": "ledger.items[42].evidence",
       "sourceCommit": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
       "scope": "isolated branch restore + upgrade drill; not a backup-file restore or production failover"
+    },
+    {
+      "id": 222,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T12:34:46Z",
+      "runId": 48781781664,
+      "jobId": 149971791466,
+      "testedSourceCommit": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "scope": "repository/CI PostGIS acceptance only"
+    },
+    {
+      "id": 226,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T12:34:46Z",
+      "runId": 48781781664,
+      "jobId": 149971791466,
+      "testedSourceCommit": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "scope": "repository/CI tenant-isolation adversarial acceptance only"
     }
   ],
   "reconciliation": {
@@ -3419,5 +3481,174 @@
       "transactionalOutboxLiveAtomicity": "PARTIAL item 146",
       "signatureReplayResistance": "PARTIAL item 157"
     }
+  },
+  "blockedDependencyRegister": {
+    "derivedAt": "2026-12-11T12:34:46Z",
+    "derivedFrom": "status field of every one of the 242 ledger items",
+    "totalBlocked": 67,
+    "note": "Every BLOCKED item is conditioned on a dependency outside the repository source tree. Each needs a real environment, a real credential, real hardware, or a human signatory.",
+    "closedOn2026_12_11": [
+      222,
+      226
+    ],
+    "groups": [
+      {
+        "id": "A_BACKUP_CYCLE_REAL_MEDIA",
+        "itemCount": 29,
+        "itemIds": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "dependency": "A host with Docker plus real backup media: a live B2 bucket with application key id, application key, versioning, Object Lock and retention, readback verification and an off-host restore target; or a full RPO/RTO drill.",
+        "existingImplementationInMain": [
+          "backend/scripts/backup.js",
+          "backend/scripts/restore.js",
+          "backend/scripts/backup-postgres-encrypted.js",
+          "backend/scripts/verify-encrypted-postgres-backup-restore.js",
+          "backend/scripts/offhost-backup-s3.js",
+          "backend/scripts/self-hosted-offhost-backup.js",
+          "backend/scripts/postgres-logical-restore-drill.js",
+          "backend/scripts/recovery-drill.js"
+        ],
+        "owner": "Repository owner (B2 account holder)",
+        "nextAction": "Supply the B2 application key and bucket to a Docker-capable host, run the documented backup/restore cycle and attach the produced evidence bundle."
+      },
+      {
+        "id": "B_SELF_HOSTED_REPROOF_AT_TIP",
+        "itemCount": 19,
+        "itemIds": [
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100
+        ],
+        "dependency": "A Docker-capable runner bound to a self-hosted environment to re-prove each section-5 self-hosted task against the current main tip.",
+        "existingImplementationInMain": [
+          ".github/workflows/opscore-ci.yml (self-hosted-compose-fresh-db-acceptance)",
+          "backend/docker-compose.self-hosted.yml",
+          "install.sh"
+        ],
+        "owner": "Repository owner / CI administrator",
+        "nextAction": "Register a self-hosted runner for the self-hosted environment, dispatch the acceptance workflow at this main SHA and attach its run id per item."
+      },
+      {
+        "id": "C_POSTGRES18_RUNTIME",
+        "itemCount": 2,
+        "itemIds": [
+          47,
+          48
+        ],
+        "dependency": "A large-data deadlock test that does not yet exist in the repository, and an ownership plus GRANT/REVOKE restoration proof; both then run on PostgreSQL 18.",
+        "existingImplementationInMain": [
+          ".github/workflows/postgres-http-acceptance.yml",
+          "backend/scripts/twin-concurrency-postgis-gate.js",
+          "backend/scripts/postgres-logical-restore-drill.js"
+        ],
+        "owner": "Repository owner / maintainer",
+        "nextAction": "47: write and run a large-data deadlock test. 48: add a restore path that preserves owner and ACL (drop --no-owner --no-acl or prove GRANT/REVOKE restoration) and run it."
+      },
+      {
+        "id": "D_PHYSICAL_DEVICE_AND_SIGNING",
+        "itemCount": 9,
+        "itemIds": [
+          118,
+          119,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          235
+        ],
+        "dependency": "Physical devices and release signing: owner-controlled Android keystore and signed artifact, Apple signing identity with a physical iOS device, native screen-reader and keyboard/touch-target rig, measured low-end device on a throttled network, and hardware measurement for the minimum/recommended tier.",
+        "existingImplementationInMain": [
+          "mobile/ (Android and iOS projects, accessibility declarations)",
+          ".github/workflows/mobile-android-commercial-release.yml",
+          ".github/workflows/mobile-section7-residual.yml"
+        ],
+        "owner": "Repository owner (signing identities and hardware)",
+        "nextAction": "Sign and install the artifacts on real devices and record the acceptance runs; a keystore and an Apple identity cannot be produced by an agent."
+      },
+      {
+        "id": "E_EXTERNAL_ACCOUNT_OR_HUMAN",
+        "itemCount": 5,
+        "itemIds": [
+          179,
+          205,
+          206,
+          232,
+          242
+        ],
+        "dependency": "179: a real alert destination URL plus an operator confirming arrival. 205/206: Neon NEON_ORG_ID with a project/branch inventory and a PITR window on the hosted plan. 232: a buyer environment. 242: an independent human reviewer, who cannot be the agent that did the work.",
+        "existingImplementationInMain": [
+          "observability/ (Prometheus, Alertmanager, verify-alert-delivery.js)",
+          ".github/workflows/neon-primary-manual-snapshot.yml",
+          ".github/workflows/ops-primary-restore-proof.yml"
+        ],
+        "owner": "Repository owner and the external counterparties",
+        "nextAction": "Provide the Neon organisation id and API key, a receiver URL for alert delivery, buyer environment access, and appoint a human reviewer who signs off independently."
+      },
+      {
+        "id": "F_SECTION14_OPERATIONAL_ACCEPTANCE",
+        "itemCount": 3,
+        "itemIds": [
+          223,
+          224,
+          225
+        ],
+        "dependency": "Section-14 operational acceptance. 222 and 226 are now CLOSED on the PostGIS acceptance job; 223 needs an operator-run install, 224 a Docker destroy/recreate cycle, 225 backup/restore fault injection.",
+        "existingImplementationInMain": [
+          "backend/scripts/twin-concurrency-postgis-gate.js",
+          "backend/scripts/postgres-live-rls-gate.js",
+          "backend/docker-compose.self-hosted.yml",
+          "backend/scripts/recovery-drill.js"
+        ],
+        "owner": "Repository owner / CI administrator",
+        "nextAction": "223: operator-run fresh install on a real self-hosted host. 224: Docker destroy/recreate cycle. 225: fault injection during backup/restore."
+      }
+    ]
   }
 }

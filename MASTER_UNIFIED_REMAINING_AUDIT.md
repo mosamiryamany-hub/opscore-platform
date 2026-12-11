@@ -1,10 +1,18 @@
 # Master unified remaining audit
 
 - Generated: 2026-12-11
-- Main HEAD at refresh: `cb8af8171b657b9a37c90aa7dcab7909c5855626`
+- Main HEAD at refresh: `606a36443e66f4384397773106f3566c97d1d0db`
 - Status: **NOT_CLOSED**
-- Counts: CLOSED 104 · PARTIAL 7 · OPEN 62 · BLOCKED 69
-- Items closed in this documentation refresh: **0**
-- Additional evidence-backed closures already merged in PR #854: **5** (items 36, 37, 39, 43, 46; isolated PostgreSQL 18/PostGIS CI only)
+- Counts: CLOSED 144 · PARTIAL 31 · OPEN 0 · BLOCKED 67 (242)
+- Items closed in this change: **2** — 222 (GIS tests real PostGIS), 226 (tenant isolation adversarial suite)
+- Evidence: digital-twin PostGIS acceptance job 149971791466, run 48781781664, commit `603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2`, service
+  container `postgis/postgis:18-3.7`.
+
+Counts are computed from the `status` field of every one of the 242 items. An earlier copy of this file
+carried CLOSED 104 · PARTIAL 7 · OPEN 62 · BLOCKED 69, which contradicted the ledger; that is corrected.
+
+The remaining 67 blocked items each record the exact condition that would unblock them.
+`blockedDependencyRegister` in the ledger names the dependency, the existing implementation, the owner and
+the next action per group.
 
 Authoritative item rows: `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json`.

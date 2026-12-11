@@ -1,9 +1,33 @@
 # OpsCore final closure report (in progress)
 
 - Generated: 2026-12-11
-- Main HEAD at refresh: `cb8af8171b657b9a37c90aa7dcab7909c5855626`
+- Main HEAD at refresh: `606a36443e66f4384397773106f3566c97d1d0db`
 - Status: **NOT_CLOSED**
-- Ledger counts: CLOSED 104 · PARTIAL 7 · OPEN 62 · BLOCKED 69
-- OPEN items closed in this artifact refresh: **0**
-- Evidence-backed CI-only closures merged in PR #854: **5** (36, 37, 39, 43, 46)
+- Ledger counts: CLOSED 144 · PARTIAL 31 · OPEN 0 · BLOCKED 67 (242)
+- Items closed in this change: **2** — 222, 226
 - Production, buyer-host, physical-device, legal and independent-security certification: **not established**
+
+## Closed, and on what evidence
+
+Items 222 and 226 closed on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit
+`603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2`, against a real `postgis/postgis:18-3.7` service container.
+
+- **222 GIS tests real PostGIS** — passing `postgis-extension` and `postgis-gist-multitenant-scale-tiers`:
+  a 1,000,000-row spatial fixture across two tenants, GiST index at the 40k / 250k / 1M tiers,
+  `ST_Intersects`/`ST_MakeEnvelope` results asserted per tenant. The gate records its own boundary: the
+  fixture is synthetic, so this certifies the GIS code paths, not production capacity.
+- **226 Tenant isolation adversarial suite** — cross-tenant read and insert denial, negative controls,
+  missing-context fail-closed, raw-GUC forgery rejection, forged legacy GUC rejection and invalid viewport
+  rejection (SQLSTATE 22023), with the caller-bound evidence artifact published.
+
+## What was made precise instead of closed
+
+- **48** is half-proven: the restore drill certifies that RLS and policies survive a restore, but runs
+  `pg_dump`/`pg_restore` with `--no-owner --no-acl` and reports `ownershipAndAclRestored: false`.
+- **47** has no deadlock assertion anywhere in the repository.
+- **223** has successful CI stack-startup runs at this tip and still needs an operator-run install.
+- **224** has no destroy/recreate cycle; **225** has a restore drill and a migration-failure injection but
+  no fault injection into a backup or restore operation.
+
+The other 62 blocked items are untouched and each records the exact external
+dependency that keeps it blocked.

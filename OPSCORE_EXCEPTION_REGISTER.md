@@ -1,9 +1,9 @@
 # OpsCore exception register
 
 - Generated: 2026-12-11
-- Main HEAD at refresh: `cb8af8171b657b9a37c90aa7dcab7909c5855626`
-- CLOSED: 104 · PARTIAL: 7 · OPEN: 62 · BLOCKED: 69
+- Main HEAD at refresh: `606a36443e66f4384397773106f3566c97d1d0db`
+- CLOSED: 144 · PARTIAL: 31 · OPEN: 0 · BLOCKED: 67
 - Authoritative source: `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json`
-- PARTIAL items: 120, 124, 196, 231, 233, 234, 241.
-- PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence only.
-- Outstanding evidence must be resolved per item; no exception is treated as approved by this register.
+- PARTIAL items (31): 40, 41, 49, 109, 111, 120, 124, 146, 148, 157, 159, 161, 162, 163, 164, 167, 170, 171, 191, 193, 194, 195, 196, 198, 199, 201, 221, 231, 233, 234, 241.
+- BLOCKED items (67): 47, 48, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 118, 119, 125, 126, 127, 128, 129, 130, 179, 205, 206, 223, 224, 225, 232, 235, 242.
+- No exception is treated as approved by this register. Outstanding evidence must be resolved per item.
