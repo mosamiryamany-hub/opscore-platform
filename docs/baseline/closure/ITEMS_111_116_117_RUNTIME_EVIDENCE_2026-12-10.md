@@ -57,3 +57,12 @@ The run's acceptance report states that Vercel preview deployment and mobile dev
 - PR #845 merged at `5ba1b11b83dae10d79fa8d83534c98160c8a9c29`; CodeQL run 48649683425 passed JS/TS, Python and Actions.
 - JavaScript SARIF artifact 16457232909 contained two `js/insufficient-password-hash` results, both marked `inSource` suppressed and verified by the workflow's SARIF assertion.
 - The SARIF upload step was skipped because repository variable `CODEQL_ADVANCED_SETUP` was not enabled. No GitHub alert disposition or independent DAST/SAST attestation is claimed.
+
+
+## Scope correction — Dispatcher Map external tiles (2026-12-11)
+
+The evidence above proves the authenticated API, tenant-scoped PostgreSQL/PostGIS responses, browser-rendered tenant feature isolation, and server-side log/telemetry redaction for the tested GeoMap/API path. It does **not** prove that every map surface is offline or that no geographic viewport leaves the deployment.
+
+A separate source inspection found that `backend/web/dispatcher-map.html` defaults to the OpenFreeMap Liberty style and `backend/web/dispatcher-map.js` loads MapLibre GL JS from unpkg. Opening Dispatcher Map therefore makes external style/tile/glyph requests that reveal the viewed geographic area to the provider. This path was not part of run 48648452757/job 149516976435 or artifact 16458060948.
+
+Accordingly, do not use this evidence as a global zero-outbound-coordinate claim. Closure items 109 and 111 are PARTIAL until Dispatcher Map is explicitly opt-in/self-hosted and a browser network-boundary test proves the default. Item 194 remains PARTIAL pending independent map/font/data legal review. See `docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md` and the implementation-divergence note in ADR-006.
