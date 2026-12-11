@@ -37,13 +37,21 @@ CMD ["sh","-ec","node scripts/self-hosted-storage-layout.js assert-ready; exec e
 # S3 credentials are injected only into this one-shot service by Compose.
 FROM runtime-base AS backup-tools
 USER root
+# curl and unzip exist only to fetch and unpack the pinned rclone release. Both pull
+# the libcurl and krb5 stacks, which shipped 50+ HIGH findings with no published fix,
+# so they are removed again in the same layer once rclone is verified. rclone itself
+# is a static binary and needs neither: `rclone version` is re-checked after the purge.
+COPY scripts/install-rclone.sh /tmp/install-rclone.sh
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl unzip bash \
-    && rm -rf /var/lib/apt/lists/*
-COPY scripts/install-rclone.sh /tmp/install-rclone.sh
-RUN HOME=/root RCLONE_INSTALL_DIR=/usr/local/bin bash /tmp/install-rclone.sh \
+    && rm -rf /var/lib/apt/lists/* \
+    && HOME=/root RCLONE_INSTALL_DIR=/usr/local/bin bash /tmp/install-rclone.sh \
     && rm -f /tmp/install-rclone.sh \
-    && /usr/local/bin/rclone version | grep -Fx "rclone v1.76.0" >/dev/null
+    && /usr/local/bin/rclone version | grep -Fx "rclone v1.76.0" >/dev/null \
+    && DEBIAN_FRONTEND=noninteractive apt-get purge -y --auto-remove curl unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && /usr/local/bin/rclone version | grep -Fx "rclone v1.76.0" >/dev/null \
+    && (command -v curl >/dev/null 2>&1 && echo "CURL_STILL_PRESENT" && exit 1 || echo "TRANSFER_CLIENTS_REMOVED")
 USER node
 ENV NODE_ENV=production
 CMD ["node","scripts/self-hosted-storage-layout.js","assert-ready"]
