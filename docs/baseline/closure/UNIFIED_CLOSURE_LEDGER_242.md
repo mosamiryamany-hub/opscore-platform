@@ -3,7 +3,7 @@
 > Updated 2026-12-11 (`current-main-webhook-contract-revalidation`): JSON is authoritative.
 **Generated (UTC):** 2026-12-11T12:26:20.000Z
 **Main pointer after Team 2/3 evidence reconciliation:** 62b2063ee57b16e9af44d80a60053b0f1713bd82
-**Current-main pointer:** 606a36443e66f4384397773106f3566c97d1d0db
+**Current-main pointer:** 16b0dc8cc32d890b6d721f135591107bd916b168
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 

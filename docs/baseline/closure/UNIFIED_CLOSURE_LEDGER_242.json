@@ -1,6 +1,6 @@
 {
-  "main": "606a36443e66f4384397773106f3566c97d1d0db",
-  "generatedAt": "2026-12-11T12:34:46Z",
+  "main": "16b0dc8cc32d890b6d721f135591107bd916b168",
+  "generatedAt": "2026-12-11T13:05:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -2500,17 +2500,19 @@
       "title": "GIS tests real PostGIS",
       "status": "CLOSED",
       "evidence": "GIS gates ran against a real PostGIS runtime, not a stub. Job https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466 (run 48781781664, job 149971791466) succeeded on commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2 against the service container postgis/postgis:18-3.7. Passing checks from the gate: postgis-extension (version read from pg_extension), postgis-gist-multitenant-scale-tiers (1,000,000-row spatial fixture across two tenants; GiST index exercised at the 40,000 / 250,000 / 1,000,000 row tiers; ST_Intersects and ST_MakeEnvelope results asserted against per-tenant counts), plus the PostGIS spatial-feature cross-tenant isolation checks. Artifact opscore-dispatcher-map-authenticated-postgis-e2e (3,309,716 bytes) was published from the same job.",
-      "evidenceNote": "Boundary recorded by the gate itself: the spatial fixture is disposable and synthetic, so this certifies that the GIS code paths execute correctly against real PostGIS, not production GIS capacity or a production GIS tenant table. Status BLOCKED -> CLOSED on this run.",
+      "evidenceNote": "Boundary recorded by the gate itself: the spatial fixture is disposable and synthetic, so this certifies that the GIS code paths execute correctly against real PostGIS, not production GIS capacity or a production GIS tenant table. Status BLOCKED -> CLOSED on this run. Evidence chain: the acceptance job ran on PR head 91b4660fa6a44eb8222194f6f1a724679d7440ee (run 48783868346, job 149979009615) and succeeded; that head's tree bc12ebec05461225e4fbbf38991f317e81a90790 is byte-identical to the tree of the merged main commit 16b0dc8cc32d890b6d721f135591107bd916b168, whose parent is 606a36443e66f4384397773106f3566c97d1d0db.",
       "evidence_path": null,
       "evidence_sha256": null,
-      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "tested_main_sha": "91b4660fa6a44eb8222194f6f1a724679d7440ee",
       "test_command": "node scripts/twin-concurrency-postgis-gate.js (via digital-twin-postgres-live.yml)",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48783868346/job/149979009615",
       "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 (PostgreSQL 18 + PostGIS 3.7)",
       "result": "PASS",
       "remaining_gap": "none within repository/CI scope; production GIS capacity and production tenant data are out of scope",
       "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "16b0dc8cc32d890b6d721f135591107bd916b168",
+      "mergeCommitTree": "bc12ebec05461225e4fbbf38991f317e81a90790"
     },
     {
       "id": 223,
@@ -2551,17 +2553,19 @@
       "title": "Tenant isolation adversarial suite",
       "status": "CLOSED",
       "evidence": "The tenant-isolation adversarial suite ran and passed on a real PostgreSQL 18 database. Job https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466 (run 48781781664, job 149971791466) succeeded on commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Passing checks: runtime-role-cross-tenant-read-denied, control-plane-cross-tenant-read-denied, control-plane-cross-tenant-insert-denied, control-plane-database-security-proof-negative-controls, missing-tenant-context-fails-closed, postgis-spatial-feature-cross-tenant-isolation, postgis-spatial-feature-missing-context-fails-closed, postgis-spatial-feature-creator-must-be-tenant-member, runtime-role-system-table-rls-and-least-privilege. The same run rejected forged legacy GUC context (tamperRawGucs set_config backdoor probe), rejected raw-GUC session forgery, and rejected an invalid spatial viewport with SQLSTATE 22023. The caller-bound artifact signed-tenant-postgres-18-ci-coverage-48781781664 was published from the job.",
-      "evidenceNote": "Adversarial means negative controls were exercised: the suite asserts that cross-tenant reads and writes are refused and that forged tenant context is rejected, not only that the happy path succeeds. Status BLOCKED -> CLOSED on this run.",
+      "evidenceNote": "Adversarial means negative controls were exercised: the suite asserts that cross-tenant reads and writes are refused and that forged tenant context is rejected, not only that the happy path succeeds. Status BLOCKED -> CLOSED on this run. Evidence chain: the acceptance job ran on PR head 91b4660fa6a44eb8222194f6f1a724679d7440ee (run 48783868346, job 149979009615) and succeeded; that head's tree bc12ebec05461225e4fbbf38991f317e81a90790 is byte-identical to the tree of the merged main commit 16b0dc8cc32d890b6d721f135591107bd916b168, whose parent is 606a36443e66f4384397773106f3566c97d1d0db.",
       "evidence_path": null,
       "evidence_sha256": null,
-      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
+      "tested_main_sha": "91b4660fa6a44eb8222194f6f1a724679d7440ee",
       "test_command": "npm run db:postgres-live-rls + signed-tenant-context-postgres-gate.js",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48781781664/job/149971791466",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48783868346/job/149979009615",
       "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 (PostgreSQL 18 + PostGIS 3.7)",
       "result": "PASS",
       "remaining_gap": "none within repository/CI scope; buyer-environment isolation remains tracked by item 232",
       "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "16b0dc8cc32d890b6d721f135591107bd916b168",
+      "mergeCommitTree": "bc12ebec05461225e4fbbf38991f317e81a90790"
     },
     {
       "id": 227,
@@ -2699,7 +2703,7 @@
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound the main pointer to 606a36443e66f4384397773106f3566c97d1d0db (PRs #880 and #883 merged) and closed items 222 and 226 on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Concurrent closures from PR #880 and #883 are preserved; every count here is recomputed from the item status fields, not carried over from an earlier summary.",
-  "previousMain": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
+  "previousMain": "606a36443e66f4384397773106f3566c97d1d0db",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -2747,7 +2751,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 606a36443e66f4384397773106f3566c97d1d0db. Counts: 144 CLOSED, 31 PARTIAL, 0 OPEN, 67 BLOCKED (242). Items 222 and 226 closed on the PostGIS acceptance job 149971791466. No store, buyer or production certification is claimed.",
+  "mainHeadNote": "Current main source SHA 16b0dc8cc32d890b6d721f135591107bd916b168 (PR #882 squash-merged). Counts: 144 CLOSED, 31 PARTIAL, 0 OPEN, 67 BLOCKED (242). Items 222 and 226 closed on the PostGIS acceptance job 149979009615 for PR head 91b4660fa6a44eb8222194f6f1a724679d7440ee; that head's tree is identical to the merged main tree bc12ebec05461225e4fbbf38991f317e81a90790. No store, buyer or production certification is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3134,13 +3138,13 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 606a36443e66f4384397773106f3566c97d1d0db.",
-  "repositoryHeadAtMetadataRefresh": "606a36443e66f4384397773106f3566c97d1d0db",
+  "repositoryHeadAtMetadataRefresh": "16b0dc8cc32d890b6d721f135591107bd916b168",
   "postMergePointerRebind": {
-    "from": "d6c2272537d0090469f99d60e3c4f2f8e308eba4",
-    "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
-    "verifiedAt": "2026-12-11",
-    "reason": "Rebind after PR #854 merged; five CI-only PostgreSQL 18/PostGIS evidence reconciliations are recorded in itemStatusUpdates.",
-    "priorPointerWorkflowRunsAreNotSubstituted": true
+    "from": "606a36443e66f4384397773106f3566c97d1d0db",
+    "to": "16b0dc8cc32d890b6d721f135591107bd916b168",
+    "verifiedAt": "2026-12-11T13:05:00Z",
+    "reason": "Pointer rebound after PR #882 squash-merged; tested PR head recorded per item so the evidence chain resolves to this main tree.",
+    "itemStatusesChanged": false
   },
   "item189RuntimeEvidence": {
     "verifiedAt": "2026-12-10T17:04:41.225Z",
