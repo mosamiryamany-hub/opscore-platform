@@ -1,29 +1,32 @@
 {
   "generatedAt": "2026-12-11",
-  "mainHead": "7c53ceec0a82a2e293f9ec7c2a9098c619276058",
+  "mainHead": "1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40",
   "status": "NOT_CLOSED",
   "items_closed_in_this_change": 3,
   "counts": {
-    "CLOSED": 148,
+    "CLOSED": 150,
     "PARTIAL": 29,
     "OPEN": 0,
-    "BLOCKED": 65
+    "BLOCKED": 63
   },
   "closedThisSession": [
     47,
     48,
     222,
+    224,
+    225,
     226
   ],
   "note": "Two blocked items closed on real runtime evidence from a PostGIS 18 service container (job 149971791466, run 48781781664, commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2). The remaining 67 need something outside the repository and each records the exact condition.",
   "itemStatusChangesSincePreviousReport": [
-    48
+    224,
+    225
   ],
   "externalDependenciesOutstanding": [
     "Docker host with real B2 backup media and off-host restore target (29 items)",
     "Self-hosted CI runner re-proving section-5 tasks at this tip (19 items)",
     "Physical devices, Android keystore and Apple signing identity (9 items)",
     "Neon org id, buyer environment, alert receiver, independent human reviewer (5 items)",
-    "Operator acceptance, Docker recreate cycle, backup fault injection (3 items: 223, 224, 225)"
+    "Operator-run fresh install on a real self-hosted host (1 item: 223)"
   ]
 }
