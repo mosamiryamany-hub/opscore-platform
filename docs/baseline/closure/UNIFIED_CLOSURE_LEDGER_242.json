@@ -1,6 +1,6 @@
 {
-  "main": "619149d25c07de47e6e85b5b7821f139676f959a",
-  "generatedAt": "2026-12-11T14:00:00Z",
+  "main": "7c53ceec0a82a2e293f9ec7c2a9098c619276058",
+  "generatedAt": "2026-12-11T15:20:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 147,
+    "CLOSED": 148,
     "PARTIAL": 29,
     "OPEN": 0,
-    "BLOCKED": 66
+    "BLOCKED": 65
   },
   "items": [
     {
@@ -462,12 +462,21 @@
       "id": 48,
       "section": 3,
       "title": "Backup restore preserves RLS/ACL",
-      "status": "BLOCKED",
-      "evidence": "The real PostgreSQL logical dump and restore drill passed for this commit and verifies that row level security and policies survive the restore (relrowsecurity, relforcerowsecurity and pg_policies re-read on the restored schema). It does not certify ownership or ACL restoration: the drill runs pg_dump/pg_restore with --no-owner --no-acl and its own report records ownershipAndAclRestored: false, stating that GRANT/REVOKE restoration is deliberately not certified. This item requires RLS and ACL, so the ACL half is outstanding.",
-      "remaining_gap": "restore drill certifies RLS/policy preservation but runs --no-owner --no-acl; an ownership and GRANT/REVOKE restoration proof is required",
-      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
-      "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "status": "CLOSED",
+      "evidence": "Ownership and ACL are now preserved and proven, not merely assumed. backend/scripts/backup-postgres-encrypted.js gained OPSC_BACKUP_ACL_MODE; the default 'strip' keeps the previous behaviour and 'preserve' omits --no-owner and --no-acl so the archive carries ownership and grants, and the emitted JSON records the mode. backend/test/postgres-restore-owner-acl.test.js proves the preserving path on PostgreSQL 18: it builds a schema owned by a dedicated role with a reader role, a REVOKE from PUBLIC, a sequence, a function and a forced RLS policy, captures the catalogue, dumps with the preserve flag contract, drops the schema, restores the archive, and then requires equality of schema, relation and function owners, table and sequence ACLs, function ACL, RLS flags and the policy definition. It also asserts that no PUBLIC privilege appeared, that the reader grant gained no write bit, and that the reader role still sees only its own tenant through the restored policy. Run: job 150030905373 (run 48798788599). Evidence chain: tested PR head 63cb047 tree 29f535e60f4bf1268cf833f9ca3cfa867eee1177 is byte-identical to the tree of merged main commit 7c53ceec0a82a2e293f9ec7c2a9098c619276058 (parent cf72706b370da4653b24e95abfdb1cc7d86998ea).",
+      "remaining_gap": "none within repository/CI scope; production recovery certification remains out of scope",
+      "tested_main_sha": "63cb047",
+      "reviewed_at": "2026-12-11T15:20:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidenceNote": "Previously blocked because the drill dumped and restored with --no-owner --no-acl and reported ownershipAndAclRestored: false, so RLS survived a restore but ownership and GRANT/REVOKE never did. The missing half is now implemented and proven. Boundary: disposable database, synthetic fixture, pg_dump/pg_restore executed inside the PostgreSQL service container; this certifies the preserving path, not a production recovery.",
+      "evidence_path": "backend/test/postgres-restore-owner-acl.test.js",
+      "evidence_sha256": null,
+      "test_command": "node --test test/postgres-restore-owner-acl.test.js (inside digital-twin-postgres-live.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48798788599/job/150030905373",
+      "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 (PostgreSQL 18)",
+      "result": "PASS",
+      "mergedMainSha": "7c53ceec0a82a2e293f9ec7c2a9098c619276058",
+      "mergeCommitTree": "29f535e60f4bf1268cf833f9ca3cfa867eee1177"
     },
     {
       "id": 49,
@@ -2712,7 +2721,7 @@
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound the main pointer to 606a36443e66f4384397773106f3566c97d1d0db (PRs #880 and #883 merged) and closed items 222 and 226 on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Concurrent closures from PR #880 and #883 are preserved; every count here is recomputed from the item status fields, not carried over from an earlier summary.",
-  "previousMain": "0510f43",
+  "previousMain": "619149d",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -2760,7 +2769,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 619149d25c07de47e6e85b5b7821f139676f959a (PR #885 squash-merged). Counts: 147 CLOSED, 29 PARTIAL, 0 OPEN, 66 BLOCKED (242). Item 47 closed on the large-data deadlock gate proven in job 150001990547 for PR head fa5319b. No store, buyer or production certification is claimed.",
+  "mainHeadNote": "Current main source SHA 7c53ceec0a82a2e293f9ec7c2a9098c619276058 (PR #896 squash-merged). Counts: 148 CLOSED, 29 PARTIAL, 0 OPEN, 65 BLOCKED (242). Item 48 closed on the ownership/ACL restore proof in job 150030905373 for PR head 63cb047. No production or buyer certification is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3147,14 +3156,14 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 606a36443e66f4384397773106f3566c97d1d0db.",
-  "repositoryHeadAtMetadataRefresh": "619149d25c07de47e6e85b5b7821f139676f959a",
+  "repositoryHeadAtMetadataRefresh": "7c53ceec0a82a2e293f9ec7c2a9098c619276058",
   "postMergePointerRebind": {
-    "from": "0900",
-    "to": "619149d25c07de47e6e85b5b7821f139676f959a",
-    "verifiedAt": "2026-12-11T14:00:00Z",
-    "reason": "Pointer rebound after PR #885 squash-merged; tested head tree recorded per item.",
+    "from": "cf72706b370da4653b24e95abfdb1cc7d86998ea",
+    "to": "7c53ceec0a82a2e293f9ec7c2a9098c619276058",
+    "verifiedAt": "2026-12-11T15:20:00Z",
+    "reason": "Pointer rebound after PR #896 squash-merged; tested head tree recorded per item.",
     "itemStatusesChanged": [
-      47
+      48
     ]
   },
   "item189RuntimeEvidence": {
@@ -3455,6 +3464,16 @@
       "jobId": 150001990547,
       "testedSourceCommit": "fa5319b",
       "scope": "repository/CI PostgreSQL 18 deadlock acceptance only"
+    },
+    {
+      "id": 48,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T15:20:00Z",
+      "runId": 48798788599,
+      "jobId": 150030905373,
+      "testedSourceCommit": "63cb047",
+      "scope": "repository/CI PostgreSQL 18 ownership and ACL restore proof only"
     }
   ],
   "reconciliation": {
@@ -3526,12 +3545,13 @@
     }
   },
   "blockedDependencyRegister": {
-    "derivedAt": "2026-12-11T14:00:00Z",
+    "derivedAt": "2026-12-11T15:20:00Z",
     "derivedFrom": "status field of every one of the 242 ledger items",
-    "totalBlocked": 66,
+    "totalBlocked": 65,
     "note": "Every BLOCKED item is conditioned on a dependency outside the repository source tree. Each needs a real environment, a real credential, real hardware, or a human signatory.",
     "closedOn2026_12_11": [
       47,
+      48,
       222,
       226
     ],
@@ -3616,21 +3636,6 @@
         ],
         "owner": "Repository owner / CI administrator",
         "nextAction": "Register a self-hosted runner for the self-hosted environment, dispatch the acceptance workflow at this main SHA and attach its run id per item."
-      },
-      {
-        "id": "C_POSTGRES18_RUNTIME",
-        "itemCount": 1,
-        "itemIds": [
-          48
-        ],
-        "dependency": "An ownership plus GRANT/REVOKE restoration proof for a restore, which then runs on PostgreSQL 18.",
-        "existingImplementationInMain": [
-          ".github/workflows/postgres-http-acceptance.yml",
-          "backend/scripts/twin-concurrency-postgis-gate.js",
-          "backend/scripts/postgres-logical-restore-drill.js"
-        ],
-        "owner": "Repository owner / maintainer",
-        "nextAction": "Add a restore path that preserves owner and ACL (drop --no-owner --no-acl or prove GRANT/REVOKE restoration) and run it."
       },
       {
         "id": "D_PHYSICAL_DEVICE_AND_SIGNING",
