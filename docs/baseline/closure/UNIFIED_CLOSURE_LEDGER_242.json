@@ -1,6 +1,6 @@
 {
   "main": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-  "generatedAt": "2026-12-11T09:14:00Z",
+  "generatedAt": "2026-12-11T09:15:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 112,
-    "OPEN": 30,
+    "CLOSED": 113,
+    "OPEN": 29,
     "BLOCKED": 69,
     "PARTIAL": 31
   },
@@ -342,8 +342,9 @@
       "id": 34,
       "section": 2,
       "title": "Least-privilege cannot read secrets",
-      "status": "OPEN",
-      "evidence": ""
+      "status": "CLOSED",
+      "evidence": "PostgreSQL 18 live migration/acceptance passed on current main source SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82, workflow 48750702319/job 149865441764. Migration 086_hmac_key_table_force_rls.sql verifies the HMAC key table is owned by NOLOGIN opscore_auth_definer, ENABLE+FORCE RLS, has zero policies, and has_table_privilege('opscore_runtime', ..., 'SELECT') is false; migration aborts if runtime or PUBLIC can SELECT. team1_item42_ownership_contract_realpg.test.js passed and confirmed owner/RLS/default-deny catalog state. This proves runtime direct-read denial for the HMAC key table in disposable PostgreSQL 18 acceptance; no Production DB claim.",
+      "evidenceNote": "Migration 086 fail-closed catalog assertion plus PostgreSQL 18 acceptance run 48750702319/job 149865441764; source main SHA 62b2063ee57b16e9af44d80a60053b0f1713bd82."
     },
     {
       "id": 35,
@@ -2675,7 +2676,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Current-main PostgreSQL 18 PR-merge acceptance run 48750702319/job 149865441764 passed items 14,15,26,29. Current-main push run 48750550363/job 149864928465 passed synthetic secret canary (241 files, all surfaces PASS), admin-route RBAC audit matrix (43/43), and OIDC/backup-related regression suites. Vercel production environment metadata confirms sensitive HMAC key, key id and key JSON variables are configured without decrypting values; PR #577 is an ancestor of main. Items 14,15,26,29,30,31,32,35 recorded CLOSED with evidence scopes explicit. Item 40 remains OPEN pending full per-table constraint disposition. Counts: CLOSED 112, PARTIAL 31, OPEN 30, BLOCKED 69.",
+  "mainHeadNote": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82. Current-main PostgreSQL 18 PR-merge acceptance run 48750702319/job 149865441764 passed items 14,15,26,29. Current-main push run 48750550363/job 149864928465 passed synthetic secret canary (241 files, all surfaces PASS), admin-route RBAC audit matrix (43/43), and OIDC/backup-related regression suites. Vercel production environment metadata confirms sensitive HMAC key, key id and key JSON variables are configured without decrypting values; PR #577 is an ancestor of main. Items 14,15,26,29,30,31,32,34,35 recorded CLOSED with evidence scopes explicit. Item 40 remains OPEN pending full per-table constraint disposition. Counts: CLOSED 113, PARTIAL 31, OPEN 29, BLOCKED 69.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3175,12 +3176,12 @@
   "latestMainPointerRefresh": {
     "from": "141b3784bae32878801dddc406ef6e16640caa70",
     "to": "62b2063ee57b16e9af44d80a60053b0f1713bd82",
-    "verifiedAt": "2026-12-11T09:14:00Z",
+    "verifiedAt": "2026-12-11T09:15:00Z",
     "reason": "PR #868 merged; pointer rebound to exact main head.",
     "itemStatusesChanged": true,
     "counts": {
-      "CLOSED": 112,
-      "OPEN": 30,
+      "CLOSED": 113,
+      "OPEN": 29,
       "BLOCKED": 69,
       "PARTIAL": 31
     },
@@ -3192,6 +3193,7 @@
       30,
       31,
       32,
+      34,
       35
     ]
   }
