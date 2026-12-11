@@ -42,14 +42,16 @@ jobs:
           test "${code}" = "200"
 
       - name: OWASP ZAP baseline scan
-        uses: zaproxy/action-baseline@de8ad967d3548d44efb229bc26aef9198e124e69 # v0.13.0
-        with:
-          target: ${{ env.TARGET_URL }}
-          rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a -j -m 5 -T 15'
-          allow_issue_writing: false
-          fail_action: false
-          artifact_name: dast-baseline-report-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p zap-out
+          docker run --rm --network=host \
+            -v "$PWD/zap-out:/zap/wrk:rw" \
+            -v "$PWD/.zap/rules.tsv:/zap/wrk/rules.tsv:ro" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t "${TARGET_URL}" -J report.json -w report.md -r report.html \
+            -c rules.tsv -a -j -m 5 -T 15 || true
+          ls -la zap-out
 
       - name: Summarise the scan
         if: always()
@@ -57,7 +59,7 @@ jobs:
           set -euo pipefail
           node - <<'NODE'
           const fs = require('node:fs');
-          const files = fs.readdirSync('.').filter((f) => /^report_(json|md)$/.test(f) || /report.*\.json$/.test(f));
+          const files = fs.readdirSync('zap-out').map((f) => 'zap-out/' + f).filter((f) => f.endsWith('.json'));
           const jsonFile = files.find((f) => f.endsWith('.json'));
           if (!jsonFile) {
             console.log('DAST_REPORT_MISSING');
