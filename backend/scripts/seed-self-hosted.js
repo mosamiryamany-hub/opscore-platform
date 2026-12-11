@@ -122,25 +122,31 @@ async function seedInsideRequest() {
 
   db.exec('BEGIN');
   try {
+    // Column lists follow the migrated schema on main: memberships is keyed by
+    // (user_id, organization_id), and customers/sites/assets/work_orders all
+    // carry updated_at while work_orders requires number and created_by.
+    const adminRow = db.prepare('SELECT id FROM users WHERE email=?').get(ACCOUNT_SPECS[0].email);
+    const adminUserId = adminRow && adminRow.id;
+    if (!adminUserId) throw new Error('SELFHOSTED_SEED_ADMIN_USER_MISSING');
     for (const spec of ACCOUNT_SPECS.slice(1)) {
       const userId = id();
-      db.prepare('INSERT INTO users (id,email,password_hash,created_at,status) VALUES (?,?,?,?,?)')
-        .run(userId, spec.email, hashPassword(passwords[spec.key]), now(), 'active');
-      db.prepare('INSERT INTO memberships (id,organization_id,user_id,role,created_at) VALUES (?,?,?,?,?)')
-        .run(id(), orgId, userId, spec.role, now());
+      db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)')
+        .run(userId, spec.email, hashPassword(passwords[spec.key]), 'active', now());
+      db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)')
+        .run(userId, orgId, spec.role, now());
     }
     const customerId = id();
-    db.prepare('INSERT INTO customers (id,organization_id,external_ref,name,created_at) VALUES (?,?,?,?,?)')
-      .run(customerId, orgId, 'DEMO-CUST-001', 'Demo Customer (synthetic)', now());
+    db.prepare('INSERT INTO customers (id,organization_id,name,external_ref,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
+      .run(customerId, orgId, 'Demo Customer (synthetic)', 'DEMO-CUST-001', 'active', now(), now());
     const siteId = id();
-    db.prepare('INSERT INTO sites (id,organization_id,external_ref,customer_id,name,created_at) VALUES (?,?,?,?,?,?)')
-      .run(siteId, orgId, 'DEMO-SITE-001', customerId, 'Demo Site (synthetic)', now());
+    db.prepare('INSERT INTO sites (id,organization_id,customer_id,name,external_ref,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
+      .run(siteId, orgId, customerId, 'Demo Site (synthetic)', 'DEMO-SITE-001', now(), now());
     const assetId = id();
-    db.prepare('INSERT INTO assets (id,organization_id,external_ref,site_id,name,created_at) VALUES (?,?,?,?,?,?)')
-      .run(assetId, orgId, 'DEMO-ASSET-001', siteId, 'Demo Asset (synthetic)', now());
+    db.prepare('INSERT INTO assets (id,organization_id,site_id,name,asset_type,external_ref,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
+      .run(assetId, orgId, siteId, 'Demo Asset (synthetic)', 'network_node', 'DEMO-ASSET-001', 'active', now(), now());
     const workOrderId = id();
-    db.prepare('INSERT INTO work_orders (id,organization_id,external_ref,site_id,title,status,created_at) VALUES (?,?,?,?,?,?,?)')
-      .run(workOrderId, orgId, 'DEMO-WO-001', siteId, 'Inspect the synthetic demo network node', 'open', now());
+    db.prepare('INSERT INTO work_orders (id,organization_id,number,title,status,customer_id,site_id,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .run(workOrderId, orgId, 'DEMO-WO-001', 'Inspect the synthetic demo network node', 'open', customerId, siteId, adminUserId, now(), now());
     db.exec('COMMIT');
   } catch (error) {
     try { db.exec('ROLLBACK'); } catch (_) {}
