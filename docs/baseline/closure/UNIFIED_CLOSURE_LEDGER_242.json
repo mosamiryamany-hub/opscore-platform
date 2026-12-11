@@ -1,6 +1,6 @@
 {
-  "main": "16b0dc8cc32d890b6d721f135591107bd916b168",
-  "generatedAt": "2026-12-11T12:52:28.000Z",
+  "main": "619149d25c07de47e6e85b5b7821f139676f959a",
+  "generatedAt": "2026-12-11T14:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 146,
+    "CLOSED": 147,
     "PARTIAL": 29,
     "OPEN": 0,
-    "BLOCKED": 67
+    "BLOCKED": 66
   },
   "items": [
     {
@@ -442,12 +442,21 @@
       "id": 47,
       "section": 3,
       "title": "Large data deadlocks",
-      "status": "BLOCKED",
-      "evidence": "The PostGIS acceptance job for this commit exercises a 1,000,000-row fixture with two concurrent writers and asserts concurrent-sequence uniqueness, but a deadlock scenario is never asserted: twin-concurrency-postgis-gate.js contains no deadlock check. A large-data deadlock test must be written and run, not pointed at the existing concurrency gate.",
-      "remaining_gap": "no deadlock assertion exists in the repository; a large-data deadlock test must be written and run on PostgreSQL 18",
-      "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
-      "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "status": "CLOSED",
+      "evidence": "A deadlock assertion now exists and passed on PostgreSQL 18. backend/test/postgres-large-data-deadlock.test.js ran inside the digital-twin PostgreSQL acceptance job https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48790507674/job/150001990547 (run 48790507674) on PR head fa5319b and all three subtests passed: opposite-order deadlock between two sessions (exactly one aborted with SQLSTATE 40P01), deadlock over a bulk update where a session holding a 200,000-row locked range needs a row held by a session that in turn needs a row inside that range (again exactly one 40P01, bulk range rolled back atomically), and retry of the lost work succeeding. The gate also asserted pg_stat_database.deadlocks moved in both scenarios, that the aborted transaction left no partial writes, and it fails closed below PostgreSQL 18. Fixture: 300,000 rows on a disposable database. Evidence chain: tested PR head tree aa4a46b6fbe8b8c81d5def3b59a757e5c3dbd621 is byte-identical to the tree of merged main commit 619149d25c07de47e6e85b5b7821f139676f959a (parent 90d1eca4ca3268391de2dba76279e24660f28775).",
+      "remaining_gap": "none within repository/CI scope; production workload deadlock behaviour is out of scope",
+      "tested_main_sha": "fa5319b",
+      "reviewed_at": "2026-12-11T14:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidenceNote": "Previously blocked because no deadlock assertion existed anywhere in the repository; the concurrency gate proved unique sequence allocation under two writers, which is a different property. New test written and proven green, then merged in PR #885. Boundary: disposable database and synthetic fixture, so this certifies deadlock detection and transaction-boundary behaviour, not a production workload.",
+      "evidence_path": "backend/test/postgres-large-data-deadlock.test.js",
+      "evidence_sha256": null,
+      "test_command": "node --test test/postgres-large-data-deadlock.test.js (inside digital-twin-postgres-live.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48790507674/job/150001990547",
+      "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 (PostgreSQL 18)",
+      "result": "PASS",
+      "mergedMainSha": "619149d25c07de47e6e85b5b7821f139676f959a",
+      "mergeCommitTree": "aa4a46b6fbe8b8c81d5def3b59a757e5c3dbd621"
     },
     {
       "id": 48,
@@ -2703,7 +2712,7 @@
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
   "rebindNote": "Rebound the main pointer to 606a36443e66f4384397773106f3566c97d1d0db (PRs #880 and #883 merged) and closed items 222 and 226 on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Concurrent closures from PR #880 and #883 are preserved; every count here is recomputed from the item status fields, not carried over from an earlier summary.",
-  "previousMain": "606a36443e66f4384397773106f3566c97d1d0db",
+  "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -2751,7 +2760,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA 16b0dc8cc32d890b6d721f135591107bd916b168. Counts: 146 CLOSED, 29 PARTIAL, 0 OPEN, 67 BLOCKED (242). Items 146 and 157 closed on new implementation and passing tests (outbox atomicity, receiver-side replay refusal).",
+  "mainHeadNote": "Current main source SHA 619149d25c07de47e6e85b5b7821f139676f959a (PR #885 squash-merged). Counts: 147 CLOSED, 29 PARTIAL, 0 OPEN, 66 BLOCKED (242). Item 47 closed on the large-data deadlock gate proven in job 150001990547 for PR head fa5319b. No store, buyer or production certification is claimed.",
   "updatedAt": "2026-12-11",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3138,13 +3147,15 @@
   },
   "statusCountsComputedFromItems": true,
   "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 606a36443e66f4384397773106f3566c97d1d0db.",
-  "repositoryHeadAtMetadataRefresh": "16b0dc8cc32d890b6d721f135591107bd916b168",
+  "repositoryHeadAtMetadataRefresh": "619149d25c07de47e6e85b5b7821f139676f959a",
   "postMergePointerRebind": {
-    "from": "606a36443e66f4384397773106f3566c97d1d0db",
-    "to": "16b0dc8cc32d890b6d721f135591107bd916b168",
-    "verifiedAt": "2026-12-11T13:05:00Z",
-    "reason": "Pointer rebound after PR #882 squash-merged; tested PR head recorded per item so the evidence chain resolves to this main tree.",
-    "itemStatusesChanged": false
+    "from": "0900",
+    "to": "619149d25c07de47e6e85b5b7821f139676f959a",
+    "verifiedAt": "2026-12-11T14:00:00Z",
+    "reason": "Pointer rebound after PR #885 squash-merged; tested head tree recorded per item.",
+    "itemStatusesChanged": [
+      47
+    ]
   },
   "item189RuntimeEvidence": {
     "verifiedAt": "2026-12-10T17:04:41.225Z",
@@ -3434,6 +3445,16 @@
       "evidenceRef": "ledger.items[157].evidence",
       "sourceCommit": "16b0dc8cc32d890b6d721f135591107bd916b168",
       "scope": "repository implementation and tests on this head"
+    },
+    {
+      "id": 47,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T14:00:00Z",
+      "runId": 48790507674,
+      "jobId": 150001990547,
+      "testedSourceCommit": "fa5319b",
+      "scope": "repository/CI PostgreSQL 18 deadlock acceptance only"
     }
   ],
   "reconciliation": {
@@ -3505,11 +3526,12 @@
     }
   },
   "blockedDependencyRegister": {
-    "derivedAt": "2026-12-11T12:34:46Z",
+    "derivedAt": "2026-12-11T14:00:00Z",
     "derivedFrom": "status field of every one of the 242 ledger items",
-    "totalBlocked": 67,
+    "totalBlocked": 66,
     "note": "Every BLOCKED item is conditioned on a dependency outside the repository source tree. Each needs a real environment, a real credential, real hardware, or a human signatory.",
     "closedOn2026_12_11": [
+      47,
       222,
       226
     ],
@@ -3597,19 +3619,18 @@
       },
       {
         "id": "C_POSTGRES18_RUNTIME",
-        "itemCount": 2,
+        "itemCount": 1,
         "itemIds": [
-          47,
           48
         ],
-        "dependency": "A large-data deadlock test that does not yet exist in the repository, and an ownership plus GRANT/REVOKE restoration proof; both then run on PostgreSQL 18.",
+        "dependency": "An ownership plus GRANT/REVOKE restoration proof for a restore, which then runs on PostgreSQL 18.",
         "existingImplementationInMain": [
           ".github/workflows/postgres-http-acceptance.yml",
           "backend/scripts/twin-concurrency-postgis-gate.js",
           "backend/scripts/postgres-logical-restore-drill.js"
         ],
         "owner": "Repository owner / maintainer",
-        "nextAction": "47: write and run a large-data deadlock test. 48: add a restore path that preserves owner and ACL (drop --no-owner --no-acl or prove GRANT/REVOKE restoration) and run it."
+        "nextAction": "Add a restore path that preserves owner and ACL (drop --no-owner --no-acl or prove GRANT/REVOKE restoration) and run it."
       },
       {
         "id": "D_PHYSICAL_DEVICE_AND_SIGNING",
