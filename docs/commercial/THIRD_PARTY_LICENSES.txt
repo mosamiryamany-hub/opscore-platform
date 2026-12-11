@@ -2,7 +2,7 @@ OPSCORE — THIRD-PARTY LICENCES BUNDLE
 ========================================================================
 
 Source SBOM: docs/sbom/opscore-v0.11.62.cyclonedx.json
-SBOM digest (sha256): 94dfd8f98e6986da714e7a6f3cf14661004593b49bda83ec227b11e6ca2aded5
+SBOM digest (sha256): a6483fa1e8c25edeeec30b40c37cf556453f7ed996494e71b113f1d009be8c5e
 Components in SBOM: 534
 Third-party texts bundled: 474
 Third-party components whose published package ships no licence file (metadata-dispositioned): 58
@@ -20675,7 +20675,7 @@ DISPOSITION: the published package ships no licence file; the obligation is reco
 ------------------------------------------------------------------------
 COMPONENT: opscore-mobile@0.1.17 (first-party)
 PURL: pkg:npm/opscore-mobile@0.1.17
-LICENCE EXPRESSION: NONE
+LICENCE EXPRESSION: UNLICENSED
 DISPOSITION: first-party package, no licence granted.
 No licence is granted for this OpsCore package; see NO_LICENSE_GRANT_NOTICE.txt.
 ------------------------------------------------------------------------
@@ -20683,7 +20683,7 @@ No licence is granted for this OpsCore package; see NO_LICENSE_GRANT_NOTICE.txt.
 ------------------------------------------------------------------------
 COMPONENT: opscore-starter@0.11.62 (first-party)
 PURL: pkg:npm/opscore-starter@0.11.62
-LICENCE EXPRESSION: NONE
+LICENCE EXPRESSION: UNLICENSED
 DISPOSITION: first-party package, no licence granted.
 No licence is granted for this OpsCore package; see NO_LICENSE_GRANT_NOTICE.txt.
 ------------------------------------------------------------------------

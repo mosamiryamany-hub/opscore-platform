@@ -1,9 +1,9 @@
 {
   "schemaVersion": "opscore.third-party-licences-index.v1",
-  "generatedAt": "2026-12-11T17:55:50.406Z",
+  "generatedAt": "2026-12-11T18:05:09.889Z",
   "source": {
     "sbom": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "sbomSha256": "94dfd8f98e6986da714e7a6f3cf14661004593b49bda83ec227b11e6ca2aded5",
+    "sbomSha256": "a6483fa1e8c25edeeec30b40c37cf556453f7ed996494e71b113f1d009be8c5e",
     "backendVersion": "0.11.62"
   },
   "totals": {
@@ -16,8 +16,8 @@
   "status": "ATTRIBUTION_BUNDLE_COMPLETE_NOT_LEGAL_CLEARANCE",
   "bundle": {
     "path": "docs/commercial/THIRD_PARTY_LICENSES.txt",
-    "sha256": "f1276db94df55cafb588c50e4522d4c0786f9bbce1e5a85b63672fff017d95e0",
-    "bytes": 1001985
+    "sha256": "cdc00892550d72925c761b96915ebcbdef76ba45aa754acf64bbfd3c891aef82",
+    "bytes": 1001997
   },
   "components": [
     {
@@ -6259,7 +6259,7 @@
       "name": "opscore-mobile",
       "version": "0.1.17",
       "purl": "pkg:npm/opscore-mobile@0.1.17",
-      "licenseExpression": "NONE",
+      "licenseExpression": "UNLICENSED",
       "disposition": "FIRST_PARTY_NO_LICENSE_GRANTED",
       "notice": "No licence is granted for this OpsCore package; see NO_LICENSE_GRANT_NOTICE.txt."
     },
@@ -6267,7 +6267,7 @@
       "name": "opscore-starter",
       "version": "0.11.62",
       "purl": "pkg:npm/opscore-starter@0.11.62",
-      "licenseExpression": "NONE",
+      "licenseExpression": "UNLICENSED",
       "disposition": "FIRST_PARTY_NO_LICENSE_GRANTED",
       "notice": "No licence is granted for this OpsCore package; see NO_LICENSE_GRANT_NOTICE.txt."
     }
