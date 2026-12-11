@@ -181,7 +181,15 @@ async function main() {
     const tlsEnv = resolveBackupTls(url, process.env, inlineCaFile);
     const env = { ...process.env, ...tlsEnv, PGPASSFILE: passFile };
     delete env.PGPASSWORD;
-    await run('pg_dump', ['--format=custom', '--no-owner', '--no-acl', '--file', dump, '--host', host, '--port', port, '--username', username, '--dbname', database], env);
+    // ACL contract (ledger item 48): the default strips object ownership and ACLs so a
+    // restore into a differently-provisioned cluster still succeeds. Setting
+    // OPSC_BACKUP_ACL_MODE=preserve keeps ownership and GRANT/REVOKE in the archive so the
+    // restore target reproduces them; that path is proven by
+    // backend/test/postgres-restore-owner-acl.test.js against PostgreSQL 18.
+    const aclMode = String(process.env.OPSC_BACKUP_ACL_MODE || 'strip').trim();
+    if (aclMode !== 'strip' && aclMode !== 'preserve') throw new Error('BACKUP_ACL_MODE_INVALID');
+    const aclFlags = aclMode === 'preserve' ? [] : ['--no-owner', '--no-acl'];
+    await run('pg_dump', ['--format=custom', ...aclFlags, '--file', dump, '--host', host, '--port', port, '--username', username, '--dbname', database], env);
     await assertNonEmptyRegularFile(dump, 'BACKUP_DUMP_EMPTY', 'BACKUP_DUMP_UNREADABLE');
     await encryptFile(dump, tempPath, key);
     await decryptFile(tempPath, verified, key);
@@ -217,6 +225,7 @@ async function main() {
       sha256: digest,
       encryption: 'AES-256-GCM',
       restoreListValidation: 'PASS',
+      aclMode,
       retentionDays: retention,
       warning: 'pg_restore --list validates archive readability, not a full database restore. Perform scheduled isolated restore drills.'
     }, null, 2) + '\n');
