@@ -183,7 +183,7 @@ case "$AUDITOR_DENIED" in
 esac
 
 AUDITOR_INSERT_DENIED="$(${DOCKER:-docker} exec -e PGPASSWORD=app_auditor_pw -i "$TARGET" \
-  psql -U app_auditor -d opscore_ownership -Atq -c "INSERT INTO audit.events (id, organization_id, payload) VALUES ('ev-x','org-a','x');" 2>&1 || true)"
+  psql -U app_auditor -d opscore_ownership -Atq -c "INSERT INTO ops.work_orders (id, organization_id, title) VALUES ('wo-x','org-a','x');" 2>&1 || true)"
 case "$AUDITOR_INSERT_DENIED" in
   *"permission denied"*) : ;;
   *) echo "auditor insert was not refused after restore: $AUDITOR_INSERT_DENIED" >&2; exit 1 ;;
