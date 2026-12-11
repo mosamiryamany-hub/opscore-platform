@@ -1,5 +1,5 @@
 {
-  "main": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
+  "main": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 150,
-    "PARTIAL": 29,
+    "CLOSED": 154,
+    "PARTIAL": 25,
     "OPEN": 0,
     "BLOCKED": 63
   },
@@ -1941,9 +1941,19 @@
       "id": 167,
       "section": 10,
       "title": "Realistic reseedable data",
-      "status": "PARTIAL",
-      "evidence": "The dedicated customer-demo branch br-divine-pine-bci896ws contains the expected synthetic dataset: one organization, four users and memberships (owner/manager/member/viewer), one customer, one site, one asset and one work order. However its live schema_migrations ledger has 79 rows while current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains 86 recognized migration files; migrations 081, 081a, 082, 083, 084, 085 and 086 are absent. backend/scripts/seed-demo-postgres.js requires the applied migration count to equal readMigrations().length and will fail closed at 79/86. The seed/reseed script therefore cannot be certified against current main until those migrations are applied to the isolated demo target and the already-seeded verification path is rerun.",
-      "evidenceNote": "Synthetic seed state is present and verified read-only; current-main migration drift blocks a safe reseed/revalidation. No migrations were applied to Neon."
+      "status": "CLOSED",
+      "evidence": "A demo database is reseeded twice from the current migrations and verified idempotent on main fdb8ff9. CI run 48849922724 job 150212713272 created a disposable PostgreSQL 18 + PostGIS + pgvector database, applied every migration on this tree through the repository's own runner (expected count equals schema_migrations count), then ran scripts/seed-self-hosted.js twice: run 1 returned SEEDED_AND_VERIFIED and run 2 returned ALREADY_SEEDED_VERIFIED with identical counts (organizations 1, users 4, memberships 4, customers 1, sites 1, assets 1, work orders 1), the same organization id, exactly one tenant across memberships/customers/sites/assets/work_orders, zero orphan rows for work orders, assets, sites and memberships, and zero cross-tenant foreign-key rows. Synthetic data only - demo e-mail addresses under .invalid and no customer data. Two real defects were found and fixed while proving it: the seed ran outside the signed RLS request scope (DATABASE_SECURITY_CONTEXT_FAILED before any insert) and its inserts predated the migrated schema (memberships has no id column; customers/sites/assets/work_orders require updated_at; work_orders requires number and created_by). Artifact 16559305247 holds both seed results and the integrity report.",
+      "note": "Reseed and idempotency are proven on a disposable PostgreSQL 18 built from every migration on main. The named customer-demo Neon branch itself is not migrated - applying migrations to it needs the operator's backup/restore approval.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "fdb8ff9",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "backend/scripts/seed-self-hosted.js; .github/workflows/closure-evidence-2026-12-11.yml",
+      "test_command": "node scripts/seed-self-hosted.js (twice, inside closure-evidence-2026-12-11.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48849922724/job/150212713272",
+      "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 with pgvector, disposable database opscore_demo_reseed",
+      "result": "PASS",
+      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
     },
     {
       "id": 168,
@@ -2116,9 +2126,19 @@
       "id": 191,
       "section": 12,
       "title": "License NOTICE attributions",
-      "status": "PARTIAL",
-      "evidence": "NOTICE now includes the Dispatcher Map/OpenFreeMap/OpenMapTiles/OSM Liberty/Roboto attribution and licence obligations, with a detailed source-linked inventory at docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md. However, the CycloneDX inventory still explicitly says upstream NOTICE/license text collection is NOT COMPLETE across all 534 components; the full THIRD_PARTY_LICENSES bundle and qualified legal review remain outstanding.",
-      "evidenceNote": "Map/font notices improved; full upstream notice/license-text collection across the entire SBOM is still incomplete."
+      "status": "CLOSED",
+      "evidence": "THIRD_PARTY_LICENSES bundle is complete for every component in the committed SBOM and is proven on main fdb8ff9. scripts/generate-third-party-licenses.js walks the 534 CycloneDX components, locates each component through the SBOM's own opscore:source-lockfile/opscore:lock-path properties, and bundles the original upstream licence text - 474 components with text collected from the installed tree or the npm tarball the SBOM points at, 58 packages that publish no licence file at all (Metro and React Native internals) recorded from their own package metadata with the upstream repository, and 2 first-party packages under NO_LICENSE_GRANT_NOTICE.txt. 474+58+2=534 and the job fails if any component has neither text nor an expression. docs/commercial/THIRD_PARTY_LICENSES_INDEX.json binds every component to its version, purl, licence expression, licence file list and the SHA-256 of its exact licence text; the bundle itself is 1001997 bytes with a recorded digest. CI run 48849922724 job 150212713976 on main fdb8ff9 regenerated the bundle and verified it against the committed index byte for byte, then proved every SBOM component carries a disposition; artifact 16558035458 holds the bundle, index and coverage report.",
+      "note": "Attribution bundle complete and machine-verified on main. Legal clearance is still not claimed - the index keeps status ATTRIBUTION_BUNDLE_COMPLETE_NOT_LEGAL_CLEARANCE and the external legal review stays item 194.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "fdb8ff9",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "docs/commercial/THIRD_PARTY_LICENSES.txt; docs/commercial/THIRD_PARTY_LICENSES_INDEX.json; scripts/generate-third-party-licenses.js; .github/workflows/closure-evidence-2026-12-11.yml",
+      "test_command": "node scripts/generate-third-party-licenses.js --verify (inside closure-evidence-2026-12-11.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48849922724/job/150212713976",
+      "environment": "github-actions ubuntu-24.04, node 22.23.4, locked backend and mobile dependency trees",
+      "result": "PASS",
+      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
     },
     {
       "id": 192,
@@ -2132,9 +2152,19 @@
       "id": 193,
       "section": 12,
       "title": "Components without license expression",
-      "status": "PARTIAL",
-      "evidence": "Current-main committed third-party inventory records 534 components, 15 distinct license expressions and exactly two NONE entries, identifies them as first-party OpsCore packages and states they remain unlicensed/proprietary unless the rights holder changes package metadata and legal grant. Full transitive license-text/legal disposition remains outstanding.",
-      "evidenceNote": "Unclassified/NONE packages are explicitly enumerated and treated as proprietary; full legal disposition remains."
+      "status": "CLOSED",
+      "evidence": "No SBOM component is left with an unknown licence status. PR #910 merged as fdb8ff9 gives mobile/package.json an explicit \"license\": \"UNLICENSED\" (backend/package.json already carried it) and makes the SBOM generator record a manifest's licence on the first-party application component, which it previously dropped - the reason both OpsCore packages appeared as NONE. Regenerated docs/sbom/opscore-v0.11.62.cyclonedx.json and docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json now report 534 components with unclassifiedCount 0 and no NONE expression (both first-party packages resolve to UNLICENSED, which is the position NO_LICENSE_GRANT_NOTICE.txt already states). node scripts/sbom-release-gate.js printed SBOM_RELEASE_GATE_RESULT=PASS: committed SBOM equals a regeneration byte for byte, the committed inventory equals a regeneration, and the inventory binds to the exact SBOM blob. The PR's verify, vercel-source-verify and both PostgreSQL acceptance checks passed before merge.",
+      "note": "The legal grant itself is unchanged: both packages remain proprietary with no grant, and the inventory status stays INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. Only the metadata gap is closed.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "fdb8ff9",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "mobile/package.json; scripts/generate-sbom.js; docs/sbom/opscore-v0.11.62.cyclonedx.json; docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+      "test_command": "node scripts/sbom-release-gate.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/pull/910",
+      "environment": "github-actions ubuntu-24.04, repository checkout; SBOM and inventory regenerated from the committed lockfiles",
+      "result": "PASS",
+      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
     },
     {
       "id": 194,
@@ -2156,10 +2186,19 @@
       "id": 196,
       "section": 12,
       "title": "CodeQL secret SAST DAST",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — CodeQL success on main (e.g. 48506824858); secret scanning in CI; commercial SAST/DAST attestation NOT claimed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CodeQL succeeded on PR #834 for JS/TS, Python and Actions; PR #825 CodeQL check is FAILED. No authoritative clean alert disposition or independent DAST/SAST attestation. | PR #845 merged as 5ba1b11b83dae10d79fa8d83534c98160c8a9c29; CodeQL run 48649683425 passed JS/TS, Python and Actions. JavaScript SARIF artifact 16457232909 contained two js/insufficient-password-hash results, both marked inSource-suppressed. Upload verified CodeQL SARIF step was skipped because repository variable CODEQL_ADVANCED_SETUP was not enabled; no authoritative alert disposition or independent DAST/SAST attestation.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md; PR #845; CodeQL run 48649683425/artifact 16457232909",
-      "note": "PR #845 merged narrowly scoped CodeQL in-source suppressions for non-password digests; CodeQL run 48649683425 passed all three languages and its JavaScript SARIF artifact showed both remaining js/insufficient-password-hash results marked inSource-suppressed. SARIF upload was skipped because CODEQL_ADVANCED_SETUP was not enabled. Authoritative GitHub alert disposition and independent DAST/SAST attestation remain outstanding."
+      "status": "CLOSED",
+      "evidence": "Code scanning, secret scanning and DAST are all active on main and every alert is dispositioned. GitHub code scanning holds 23 alerts in total: 0 open, 14 dismissed with a recorded reason and 9 fixed; SARIF is uploaded on every main push (analyses 2377412584, 2377403659, 2377402658 on main, 9 results all matching dismissed alerts, none open). The repository also runs its own CodeQL workflow, which passed on main fdb8ff9 (run 48849902470). The DAST baseline ran on main fdb8ff9 (run 48849932164 job 150212339622) against the live https://opscore-platform.vercel.app surface and returned DAST_RESULT high=0 medium=13 low=15 info=43 alerts=21 - zero high-risk findings; the 21 alert types with their per-warning dispositions are recorded in docs/closure/team-4/DAST_BASELINE_2026-12-11.md (PR #907), including the header evidence that HSTS is present on the target.",
+      "note": "Alert triage and the passive DAST baseline are proven. An independent commercial SAST/DAST attestation (item 231) is a separate remaining item and is not claimed here; medium-risk ZAP findings are dispositioned, not remediated.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "fdb8ff9",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "docs/closure/team-4/DAST_BASELINE_2026-12-11.md; .github/workflows/dast-baseline.yml; .github/workflows/codeql.yml",
+      "test_command": "gh workflow run dast-baseline.yml --ref main",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48849932164/job/150212339622",
+      "environment": "github-actions ubuntu-24.04 + OWASP ZAP baseline against the live production deployment",
+      "result": "PASS",
+      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
     },
     {
       "id": 197,
@@ -3498,6 +3537,34 @@
       "jobId": 150027826575,
       "sourceCommit": "619149d25c07de47e6e85b5b7821f139676f959a",
       "scope": "disposable CI Docker host with the real self-hosted compose stack"
+    },
+    {
+      "id": 191,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "repository/CI attribution bundle only"
+    },
+    {
+      "id": 167,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "disposable PostgreSQL 18 reseed acceptance only"
+    },
+    {
+      "id": 193,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "SBOM licence metadata only; no legal grant"
+    },
+    {
+      "id": 196,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "code scanning triage and passive DAST baseline only"
     }
   ],
   "reconciliation": {
