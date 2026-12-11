@@ -7,8 +7,13 @@ const reason = 'OPSC_T1_PG_URL not set: item 42 requires a real PostgreSQL 18 ac
 test('item42: ownership, pinned definers and HMAC key default-deny RLS stay enforced', { skip: URL ? false : reason }, async () => {
   const { Client } = require('pg');
   const c = new Client({ connectionString: URL });
+  let definerRoleActive = false;
   await c.connect();
   try {
+    // The verifier role owns the private schema; the database owner intentionally
+    // has no direct schema USAGE. Exercise the catalog contract as the real owner.
+    await c.query('SET ROLE opscore_auth_definer');
+    definerRoleActive = true;
     const o = await c.query(`select count(distinct pg_get_userbyid(relowner))::int as n,
         coalesce(string_agg(distinct pg_get_userbyid(relowner),','),'') as owners
       from pg_class where relnamespace='public'::regnamespace and relkind='r'`);
@@ -32,5 +37,8 @@ test('item42: ownership, pinned definers and HMAC key default-deny RLS stay enfo
     const leaked = await c.query(`select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname='opscore_security' and has_function_privilege('public', p.oid, 'EXECUTE')`);
     assert.equal(leaked.rows[0].n, 0, 'opscore_security function executable by PUBLIC');
-  } finally { await c.end(); }
+  } finally {
+    if (definerRoleActive) await c.query('RESET ROLE').catch(() => {});
+    await c.end();
+  }
 });

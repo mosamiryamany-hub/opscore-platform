@@ -31,10 +31,11 @@ BEGIN
 END
 $preflight$;
 
+-- Continue as the owner for both DDL and verification: the migration runner's
+-- login intentionally has no USAGE on this private schema.
 SET LOCAL ROLE opscore_auth_definer;
 ALTER TABLE opscore_security.context_hmac_keys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE opscore_security.context_hmac_keys FORCE ROW LEVEL SECURITY;
-RESET ROLE;
 
 DO $verify$
 DECLARE
@@ -69,4 +70,5 @@ BEGIN
 END
 $verify$;
 
+RESET ROLE;
 COMMIT;
