@@ -1,0 +1,286 @@
+name: Closure Evidence 2026-12-11
+
+# Acceptance evidence for the PARTIAL items that can be proven inside this
+# repository. Each job is bound to the commit it runs on and uploads the exact
+# artefact a reviewer needs, so a ledger row can cite a run instead of a promise.
+#
+#   191 — THIRD_PARTY_LICENSES bundle complete for every SBOM component
+#   167 — synthetic demo database reseeded twice on PostgreSQL 18 (idempotency)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/generate-third-party-licenses.js'
+      - 'docs/commercial/THIRD_PARTY_LICENSES*'
+      - 'backend/scripts/seed-self-hosted.js'
+      - '.github/workflows/closure-evidence-2026-12-11.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: closure-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  item-191-third-party-licenses:
+    name: Item 191 third-party licence bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            mobile/package-lock.json
+
+      - name: Install the locked dependency trees the SBOM was generated from
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          ( cd backend && npm ci --ignore-scripts --omit=peer )
+          ( cd mobile && npm ci --ignore-scripts )
+
+      - name: Regenerate and verify the licence bundle against the committed index
+        run: |
+          set -euo pipefail
+          node scripts/generate-third-party-licenses.js --verify | tee licence-bundle-verify.txt
+          grep -q '^THIRD_PARTY_LICENCES_VERIFY=PASS$' licence-bundle-verify.txt
+
+      - name: Prove every SBOM component has a recorded licence disposition
+        run: |
+          set -euo pipefail
+          node - <<'NODE' | tee licence-coverage.txt
+          const fs = require('node:fs');
+          const version = JSON.parse(fs.readFileSync('backend/package.json', 'utf8')).version;
+          const sbom = JSON.parse(fs.readFileSync(`docs/sbom/opscore-v${version}.cyclonedx.json`, 'utf8'));
+          const index = JSON.parse(fs.readFileSync('docs/commercial/THIRD_PARTY_LICENSES_INDEX.json', 'utf8'));
+          const bundled = new Set((index.components || []).map((c) => c.purl));
+          const metadata = new Set((index.metadataOnlyComponents || []).map((c) => c.purl));
+          const firstParty = new Set((index.firstParty || []).map((c) => c.purl));
+          const unresolved = [];
+          for (const component of sbom.components || []) {
+            const purl = String(component.purl);
+            const covered = bundled.has(purl) || metadata.has(purl) || firstParty.has(purl);
+            if (!covered) unresolved.push(purl);
+          }
+          const totals = {
+            sbomComponents: (sbom.components || []).length,
+            bundledText: bundled.size,
+            upstreamTextAbsent: metadata.size,
+            firstParty: firstParty.size,
+            unresolved: unresolved.length
+          };
+          console.log('LICENCE_COVERAGE=' + JSON.stringify(totals));
+          fs.writeFileSync('licence-coverage.json', JSON.stringify({ sourceCommit: process.env.GITHUB_SHA, totals, unresolved }, null, 2) + '\n');
+          if (unresolved.length) {
+            console.error('UNRESOLVED_COMPONENTS:' + unresolved.join(','));
+            process.exit(1);
+          }
+          if (totals.bundledText + totals.upstreamTextAbsent + totals.firstParty !== totals.sbomComponents) {
+            console.error('LICENCE_COVERAGE_MISMATCH');
+            process.exit(1);
+          }
+          console.log('LICENCE_COVERAGE_STATUS=COMPLETE');
+          NODE
+
+      - name: Upload licence evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: item-191-third-party-licenses
+          path: |
+            docs/commercial/THIRD_PARTY_LICENSES.txt
+            docs/commercial/THIRD_PARTY_LICENSES_INDEX.json
+            licence-bundle-verify.txt
+            licence-coverage.txt
+            licence-coverage.json
+          if-no-files-found: error
+
+  item-167-demo-reseed-idempotency:
+    name: Item 167 demo reseed idempotency
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 10s
+    env:
+      OPSC_PG_SSL_MODE: disable
+      DATABASE_ENGINE: postgres
+      NODE_ENV: development
+      DEMO_DATABASE: opscore_demo_reseed
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Install pgvector into the PostgreSQL 18 service
+        run: |
+          set -euo pipefail
+          cid="$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)"
+          test -n "${cid}"
+          docker exec -u root "${cid}" sh -ec '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-18-pgvector
+            rm -rf /var/lib/apt/lists/*
+          '
+          docker restart --time=60 "${cid}" >/dev/null
+          for attempt in $(seq 1 45); do
+            docker exec "${cid}" pg_isready -U postgres -d postgres >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec "${cid}" pg_isready -U postgres -d postgres
+
+      - name: Create the bootstrap owner role, demo database and extensions
+        run: |
+          set -euo pipefail
+          cid="$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)"
+          owner_password="$(openssl rand -hex 32)"
+          echo "::add-mask::${owner_password}"
+          echo "OPSC_CI_DEMO_OWNER_PASSWORD=${owner_password}" >> "$GITHUB_ENV"
+          cat <<SQL | docker exec -i -e PGPASSWORD=postgres "${cid}" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v db="${DEMO_DATABASE}"
+          DROP ROLE IF EXISTS neondb_owner;
+          CREATE ROLE neondb_owner LOGIN PASSWORD '${owner_password}'
+            NOSUPERUSER CREATEDB CREATEROLE INHERIT BYPASSRLS;
+          SELECT format('CREATE DATABASE %I OWNER neondb_owner', :'db') \gexec
+          SQL
+          docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 \
+            -c "CREATE EXTENSION IF NOT EXISTS pgcrypto" \
+            -c "CREATE EXTENSION IF NOT EXISTS postgis" \
+            -c "CREATE EXTENSION IF NOT EXISTS vector" \
+            -c "SELECT current_setting('server_version') AS postgres"
+
+      - name: Install backend package
+        working-directory: backend
+        run: npm ci --ignore-scripts --omit=peer
+
+      - name: Apply every migration on current main
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          export OPSC_MIGRATION_DATABASE_URL="postgresql://neondb_owner:${OPSC_CI_DEMO_OWNER_PASSWORD}@127.0.0.1:5432/${DEMO_DATABASE}"
+          export OPSC_MIGRATION_TARGET_CLASS=test
+          export OPSC_MIGRATION_EXPECTED_DATABASE="${DEMO_DATABASE}"
+          export OPSC_MIGRATION_CONFIRM_DATABASE="${DEMO_DATABASE}"
+          npm run db:migrate:postgres -- --apply 2>&1 | tee migration-apply.txt
+          expected="$(node -e "console.log(require('./scripts/apply-postgres-migrations').readMigrations().length)")"
+          applied="$(docker exec -e PGPASSWORD=postgres "$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)" psql -U postgres -d "${DEMO_DATABASE}" -AtXc 'SELECT count(*) FROM schema_migrations')"
+          echo "MIGRATIONS_EXPECTED=${expected}" | tee -a migration-apply.txt
+          echo "MIGRATIONS_APPLIED=${applied}" | tee -a migration-apply.txt
+          test "${expected}" = "${applied}"
+
+      - name: Seed run 1 (fresh database) and seed run 2 (idempotency)
+        working-directory: backend
+        env:
+          OPSC_SELFHOSTED_SEED_ALLOW: YES_I_CONFIRM_SEED
+          OPSC_BOOTSTRAP_DATABASE_URL: postgresql://neondb_owner:placeholder@127.0.0.1:5432/opscore_demo_reseed
+        run: |
+          set -euo pipefail
+          export OPSC_BOOTSTRAP_DATABASE_URL="postgresql://neondb_owner:${OPSC_CI_DEMO_OWNER_PASSWORD}@127.0.0.1:5432/${DEMO_DATABASE}"
+          for key in ADMIN DISPATCHER TECHNICIAN VIEWER; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::${value}"
+            export "OPSC_DEMO_PASSWORD_${key}=${value}"
+          done
+          mkdir -p ../evidence
+          OPSC_SEED_CREDENTIALS_FILE=../evidence/seed-credentials.json \
+          OPSC_SEED_RESULT_FILE=../evidence/seed-run-1.json \
+            node scripts/seed-self-hosted.js 2>&1 | tee ../evidence/seed-run-1.log
+          grep -q 'SELFHOSTED_SEED_STATUS=SEEDED_AND_VERIFIED' ../evidence/seed-run-1.log
+
+          OPSC_SEED_CREDENTIALS_FILE=../evidence/seed-credentials-run-2.json \
+          OPSC_SEED_RESULT_FILE=../evidence/seed-run-2.json \
+            node scripts/seed-self-hosted.js 2>&1 | tee ../evidence/seed-run-2.log
+          grep -q 'SELFHOSTED_SEED_STATUS=ALREADY_SEEDED_VERIFIED' ../evidence/seed-run-2.log
+
+      - name: Verify relational integrity and idempotent counts after both seeds
+        run: |
+          set -euo pipefail
+          cid="$(docker ps --filter 'ancestor=postgis/postgis:18-3.7' --format '{{.ID}}' | head -n1)"
+          {
+            echo "--- seeded row counts after run 1 and run 2 ---"
+            cat evidence/seed-run-1.json
+            cat evidence/seed-run-2.json
+          } > evidence/seed-idempotency-report.txt
+          node - <<'NODE' | tee -a evidence/seed-idempotency-report.txt
+          const fs = require('node:fs');
+          const one = JSON.parse(fs.readFileSync('evidence/seed-run-1.json', 'utf8'));
+          const two = JSON.parse(fs.readFileSync('evidence/seed-run-2.json', 'utf8'));
+          const same = JSON.stringify(one.counts) === JSON.stringify(two.counts);
+          console.log('SEED_RUN_1_STATUS=' + one.status);
+          console.log('SEED_RUN_2_STATUS=' + two.status);
+          console.log('COUNTS_AFTER_RUN_1=' + JSON.stringify(one.counts));
+          console.log('COUNTS_AFTER_RUN_2=' + JSON.stringify(two.counts));
+          console.log('COUNTS_IDENTICAL=' + same);
+          console.log('ORGANIZATION_ID_STABLE=' + (one.organizationId === two.organizationId));
+          if (!same || one.organizationId !== two.organizationId) process.exit(1);
+          NODE
+
+          docker exec -e PGPASSWORD=postgres "${cid}" psql -U postgres -d "${DEMO_DATABASE}" -v ON_ERROR_STOP=1 -AtX <<'SQL' | tee -a evidence/seed-idempotency-report.txt
+          SELECT 'migration_ledger_rows=' || count(*) FROM schema_migrations;
+          SELECT 'tenant_rows=' || count(DISTINCT organization_id) FROM work_orders;
+          SELECT 'orphan_work_orders=' || count(*) FROM work_orders w LEFT JOIN sites s ON s.id = w.site_id AND s.organization_id = w.organization_id WHERE s.id IS NULL;
+          SELECT 'orphan_assets=' || count(*) FROM assets a LEFT JOIN sites s ON s.id = a.site_id AND s.organization_id = a.organization_id WHERE s.id IS NULL;
+          SELECT 'orphan_sites=' || count(*) FROM sites st LEFT JOIN customers c ON c.id = st.customer_id AND c.organization_id = st.organization_id WHERE c.id IS NULL;
+          SELECT 'orphan_memberships=' || count(*) FROM memberships m LEFT JOIN organizations o ON o.id = m.organization_id AND o.id = m.organization_id WHERE o.id IS NULL;
+          SELECT 'cross_tenant_fk_rows=' || (
+            (SELECT count(*) FROM work_orders w JOIN sites s ON s.id = w.site_id WHERE s.organization_id <> w.organization_id) +
+            (SELECT count(*) FROM assets a JOIN sites s ON s.id = a.site_id WHERE s.organization_id <> a.organization_id) +
+            (SELECT count(*) FROM sites st JOIN customers c ON c.id = st.customer_id WHERE c.organization_id <> st.organization_id)
+          );
+          SQL
+
+          grep -q 'orphan_work_orders=0' evidence/seed-idempotency-report.txt
+          grep -q 'orphan_assets=0' evidence/seed-idempotency-report.txt
+          grep -q 'orphan_sites=0' evidence/seed-idempotency-report.txt
+          grep -q 'orphan_memberships=0' evidence/seed-idempotency-report.txt
+          grep -q 'cross_tenant_fk_rows=0' evidence/seed-idempotency-report.txt
+          grep -q 'tenant_rows=1' evidence/seed-idempotency-report.txt
+          echo "RESEED_IDEMPOTENCY=PASS" | tee -a evidence/seed-idempotency-report.txt
+
+      - name: Upload reseed evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: item-167-demo-reseed-idempotency
+          path: |
+            evidence/seed-run-1.json
+            evidence/seed-run-2.json
+            evidence/seed-run-1.log
+            evidence/seed-run-2.log
+            evidence/seed-idempotency-report.txt
+            backend/migration-apply.txt
+          if-no-files-found: warn
