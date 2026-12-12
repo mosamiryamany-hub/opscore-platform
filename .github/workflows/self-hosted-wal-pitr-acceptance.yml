@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "tests/self-hosted-wal-pitr-acceptance.sh"
+      - "tests/team1-concurrent-pg-dump-acceptance.sh"
       - ".github/workflows/self-hosted-wal-pitr-acceptance.yml"
       - "backend/scripts/self-hosted-wal-archive-config.js"
       - "backend/test/self_hosted_wal_archive_config.test.js"
