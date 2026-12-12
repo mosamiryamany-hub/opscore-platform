@@ -1,7 +1,7 @@
 'use strict';
 // Item 41 — index coverage and query-plan capture on a real PostgreSQL 18
 // acceptance database. Application-table plans are plain EXPLAIN; a separate
-// 20k-row temporary fixture exercises an actual indexed lookup.
+// 1M-row temporary fixture exercises an actual indexed lookup.
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -54,13 +54,13 @@ test('item41: every foreign key is indexed and representative-volume query plans
     }
 
     // The migrated acceptance database has no customer rows. Use a disposable
-    // temporary 20k-row fixture so the index-plan assertion is exercised on
+    // temporary 1,000,000-row fixture so the index-plan assertion is exercised on
     // representative cardinality rather than inferred from empty tables.
     await client.query('CREATE TEMP TABLE team1_item41_parent (id integer PRIMARY KEY)');
     await client.query('CREATE TEMP TABLE team1_item41_child (id integer PRIMARY KEY, parent_id integer NOT NULL REFERENCES team1_item41_parent(id), payload text NOT NULL)');
     await client.query('CREATE INDEX team1_item41_child_parent_idx ON team1_item41_child(parent_id)');
     await client.query('INSERT INTO team1_item41_parent SELECT generate_series(1, 1000)');
-    await client.query("INSERT INTO team1_item41_child SELECT n, ((n - 1) % 1000) + 1, repeat('x', 32) FROM generate_series(1, 20000) AS n");
+    await client.query("INSERT INTO team1_item41_child SELECT n, ((n - 1) % 1000) + 1, repeat('x', 32) FROM generate_series(1, 1000000) AS n");
     await client.query('ANALYZE team1_item41_parent');
     await client.query('ANALYZE team1_item41_child');
     const { rows } = await client.query('EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM team1_item41_child WHERE parent_id = $1', [7]);
@@ -68,8 +68,8 @@ test('item41: every foreign key is indexed and representative-volume query plans
     const nodes = planNodes(plan);
     assert.ok(nodes.includes('Index Scan') || nodes.includes('Index Only Scan') || nodes.includes('Bitmap Index Scan'),
       '20k-row selective FK lookup did not use an index: ' + JSON.stringify(nodes));
-    assert.equal(Number(plan['Actual Rows']), 20, 'fixture cardinality is not the expected 20 rows');
-    const representativeVolumePlan = { rows: 20000, predicateMatches: 20, rootNode: plan['Node Type'], nodes };
+    assert.equal(Number(plan['Actual Rows']), 1000, 'fixture cardinality is not the expected 1,000 rows');
+    const representativeVolumePlan = { rows: 1000000, predicateMatches: 1000, rootNode: plan['Node Type'], nodes };
 
     const outPath = process.env.OPSC_T1_EVIDENCE_PATH
       || path.join(process.env.RUNNER_TEMP || '/tmp', 'team1-item41-query-plans.json');
