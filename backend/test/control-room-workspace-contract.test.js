@@ -154,3 +154,17 @@ test('workflow command room reads tenant-scoped definitions and exposes only no-
   assert.match(server, /previewWorkflowTransition\(c, wfp\[1\], b\.toStatus\)/);
   assert.doesNotMatch(js, /mock|demo data|sample workflow/i);
 });
+
+test('decision simulation studio runs only server-side rollback scenarios and never substitutes synthetic outcomes', () => {
+  const html = read('web/decision-simulation-room.html');
+  const js = read('web/decision-simulation-room.js');
+  const server = read('src/server.js');
+  assert.match(js, /\/api\/v1\/autopilot\/simulations/);
+  assert.match(js, /body:\{scenario,rollback:true\}/);
+  assert.match(js, /credentials:'same-origin'/);
+  assert.match(js, /No fallback or synthetic outcome is shown/);
+  assert.match(html, /Rollback by default/);
+  assert.match(html, /Preview is not execution|transaction rollback/);
+  assert.match(server, /OPSCORE_ENABLE_SIMULATION_RUNTIME !== 'true'/);
+  assert.match(server, /store\.simulateOperationalScenario\(c,b\)/);
+});
