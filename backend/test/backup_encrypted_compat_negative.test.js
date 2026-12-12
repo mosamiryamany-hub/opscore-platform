@@ -79,7 +79,7 @@ test('item 57 — successful encryption leaves exactly the ciphertext and cleans
     const files = fs.readdirSync(dir).sort();
     assert.deepEqual(files, ['dump.aesgcm', 'dump.sql'], 'exactly input+ciphertext, no temp residue');
     assert.equal(mode(output), '600');
-    assert.equal(fs.statSync(output).size > MAGIC.length + 12 + 16, true);
+    assert.equal(fs.statSync(output).size > LEGACY_V1_MAGIC.length + 12 + 16, true);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
