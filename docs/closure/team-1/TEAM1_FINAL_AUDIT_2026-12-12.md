@@ -142,3 +142,13 @@ The same dedicated test step ran the item-41 numeric, FK-index and query-plan te
 - Items 72/73 require current WAL/PITR evidence; Production Neon PITR was not run by these CI jobs.
 - Item 75 remains externally blocked until the owner names and authorizes an alternate key custodian and a dual-control recovery exercise is recorded.
 - The authoritative 242-item ledger was not changed. PR #937 remains unmerged; no item is marked CLOSED by this branch report.
+
+
+## Final PR-head refresh — `99312fc65ff28bc03756a18d78ebcb51035abe8b`
+
+- The latest commit contains the evidence refresh above; GitHub Actions evaluated this exact PR head against base `8e64ebef8848aedcb958f9404bd4b5c172676e8b`.
+- Check-run summary: **19 success, 11 skipped, 0 failure, 0 pending**.
+- The branch compares to current `main` as **36 commits ahead, 0 behind**. Its 13 changed paths remain limited to the Team-1 database, backup, regression-test, workflow, and audit-report scope.
+- The skipped checks are reported as skipped by GitHub and are not counted as successful executions. Their skip status does not invalidate the successful dedicated PostgreSQL 18 and disaster-recovery jobs documented above, but any environment-gated production checks remain unproven.
+- PR #937 remains open and unmerged for integration-coordinator review. No direct merge was performed, and no authoritative ledger state was changed.
+- Remaining external evidence gates are unchanged: production migration approval/rollback and workload acceptance (41); current-main rebind after merge (53/54); current attachment/cross-snapshot evidence (59/60/67); physical host/power-loss test (64); authorized B2 readback plus Object Lock/WORM proof (68/69); external alert delivery (71); Production WAL/PITR proof (72/73); and owner-authorized alternate custodian plus dual-control recovery exercise (75).
