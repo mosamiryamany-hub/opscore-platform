@@ -1,0 +1,14 @@
+## item 57/58: custody of temp work dirs and output files
+work_dirs_before=0
+work_dirs_after_success=0
+tmp_files_after_success=0
+work_dirs_after_failure=0
+tmp_files_after_failure=0
+work_dirs_after_sigkill=1
+pgpass_files_visible_after_sigkill=1
+700 /home/user/lab/backups
+600 /home/user/lab/backups/opscore-2026-12-11T18-59-10-359Z-b26a85d9f5d5b226.pgdump.aesgcm
+600 /home/user/lab/backups/opscore-2026-12-11T18-59-20-182Z-16d56e435917a46a.pgdump.aesgcm
+600 /home/user/lab/backups/opscore-2026-12-11T18-59-20-537Z-c603c30e96bc66d0.pgdump.aesgcm
+600 /home/user/lab/backups/state.json
+700 /tmp/opscore-pg-backup-ojzNOT

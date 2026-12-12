@@ -1,0 +1,7 @@
+## item 70: retention policy deletes only expired snapshots
+before_files=not-a-snapshot.txt opscore-2026-10-31T00-00-00-000Z-expired0000000000.pgdump.aesgcm opscore-2026-12-10T00-00-00-000Z-recent00000000000.pgdump.aesgcm 
+run_status=PASS
+after_files=not-a-snapshot.txt opscore-2026-12-10T00-00-00-000Z-recent00000000000.pgdump.aesgcm opscore-2026-12-11T19-04-31-549Z-a218e08e367dedac.pgdump.aesgcm 
+expired_present=no
+recent_present=yes
+non_snapshot_file_untouched=yes

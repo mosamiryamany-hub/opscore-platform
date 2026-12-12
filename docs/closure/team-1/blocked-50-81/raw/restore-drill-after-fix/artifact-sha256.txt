@@ -1,0 +1,2 @@
+67192d7cba85039369c30689bc42934889c3f8c8d18c2225cfeb1445580ff47c  /home/user/lab/backups/opscore-2026-12-11T19-02-04-420Z-b50b4ccf5817179b.pgdump.aesgcm
+80e9c03bf41541db207a53fc796f9efbdfb25a256b9135f3c2e2d3890930fe38  /home/user/repos/opscore-platform/docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/restored.pgdump
