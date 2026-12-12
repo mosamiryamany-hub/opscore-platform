@@ -395,20 +395,23 @@ fi
 # throwaway container. No host filesystem, customer service, or production DB
 # is touched. Each failure must be bounded and the stack must recover intact.
 echo "[acceptance] item 89: isolated ENOSPC fault injection"
-FAULT_IMAGE="$(docker compose images -q db | head -n 1)"
-[ -n "$FAULT_IMAGE" ] || { echo "fault test image is unavailable" >&2; exit 1; }
-if ENOSPC_OUTPUT="$(docker run --rm --network none --tmpfs /fault:size=1m "$FAULT_IMAGE" sh -ec 'dd if=/dev/zero of=/fault/fill bs=64k count=64 status=none' 2>&1)"; then
-  echo "ENOSPC injection unexpectedly wrote beyond the 1 MiB tmpfs limit" >&2
-  exit 1
-else
-  ENOSPC_STATUS=$?
-  printf '%s\\n' "$ENOSPC_OUTPUT"
-  if [ "$ENOSPC_STATUS" -eq 0 ] || ! printf '%s' "$ENOSPC_OUTPUT" | grep -qi 'No space left on device'; then
-    echo "fault probe failed for a reason other than ENOSPC (exit=$ENOSPC_STATUS)" >&2
-    exit 1
-  fi
-  echo "[acceptance] ENOSPC observed in disposable 1 MiB tmpfs"
-fi
+FAULT_IMAGE="$(docker compose images -q app | head -n 1)"
+[ -n "$FAULT_IMAGE" ] || { echo "fault test app image is unavailable" >&2; exit 1; }
+docker run --rm --network none --tmpfs /fault:size=1m "$FAULT_IMAGE" node -e "
+const fs=require('node:fs');
+try {
+  fs.writeFileSync('/fault/fill', Buffer.alloc(4*1024*1024, 0x5a));
+  console.error('ENOSPC injection unexpectedly wrote beyond the 1 MiB tmpfs limit');
+  process.exit(1);
+} catch (error) {
+  if (error.code !== 'ENOSPC') {
+    console.error('fault probe failed for a reason other than ENOSPC:', error.code || error.message);
+    process.exit(2);
+  }
+  console.log('ENOSPC=' + error.code);
+}
+"
+echo "[acceptance] ENOSPC observed in disposable 1 MiB tmpfs"
 
 echo "[acceptance] item 89: isolated DNS failure"
 "${COMPOSE[@]}" exec -T app node -e "
