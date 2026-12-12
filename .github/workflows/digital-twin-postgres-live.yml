@@ -294,7 +294,9 @@ jobs:
             test/team1_item40_tenant_key_contract_realpg.test.js \
             test/team1_item41_query_plan_realpg.test.js \
             test/team1_item41_financial_numeric_realpg.test.js \
+            test/team1_item41_fk_index_coverage_realpg.test.js \
             test/migration-088-financial-amounts-contract.test.js \
+            test/migration-089-foreign-key-index-contract.test.js \
             test/team1_item42_ownership_contract_realpg.test.js
 
       - name: Team-1 database contract evidence (items 40, 41)
