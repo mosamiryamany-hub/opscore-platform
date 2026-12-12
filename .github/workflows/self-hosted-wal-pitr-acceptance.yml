@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "tests/self-hosted-wal-pitr-acceptance.sh"
+      - "tests/team1-concurrent-pg-dump-acceptance.sh"
       - ".github/workflows/self-hosted-wal-pitr-acceptance.yml"
       - "backend/scripts/self-hosted-wal-archive-config.js"
       - "backend/test/self_hosted_wal_archive_config.test.js"
@@ -33,6 +34,29 @@ jobs:
           docker compose version
       - name: Execute real WAL archive and timestamp recovery drill
         run: bash tests/self-hosted-wal-pitr-acceptance.sh
+      - name: Execute concurrent PostgreSQL pg_dump snapshot acceptance
+        run: bash tests/team1-concurrent-pg-dump-acceptance.sh
+      - name: Validate concurrent pg_dump snapshot evidence
+        run: |
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const result = JSON.parse(fs.readFileSync('TEAM1_CONCURRENT_PGDUMP_RESULT.json', 'utf8'));
+          assert.equal(result.status, 'PASS');
+          assert.equal(result.engine, 'PostgreSQL 18.7');
+          assert.equal(result.sourceRowsBefore, 60000);
+          assert.equal(result.sourceRowsAfterConcurrentCommit, 60300);
+          assert.equal(result.sourceAuditRowsAfterConcurrentCommit, 60300);
+          assert.equal(result.restoredSnapshotRows, 60000);
+          assert.equal(result.restoredSnapshotAuditRows, 60000);
+          assert.equal(result.concurrentWriterRows, 300);
+          assert.equal(result.restoredConcurrentRows, 0);
+          assert.equal(result.orphanWorkOrderRows, 0);
+          assert.equal(result.orphanAuditRows, 0);
+          assert.ok(result.dumpBytes > 0);
+          assert.match(result.dumpSha256, /^[a-f0-9]{64}$/);
+          console.log('TEAM1_CONCURRENT_PGDUMP_EVIDENCE_VALIDATED', JSON.stringify(result));
+          NODE
       - name: Validate WAL and point-in-time recovery evidence
         run: |
           node - <<'NODE'
@@ -56,6 +80,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: self-hosted-wal-pitr-${{ github.run_id }}
-          path: SELF_HOSTED_WAL_PITR_RESULT.json
+          name: self-hosted-wal-pitr-and-concurrent-pgdump-${{ github.run_id }}
+          path: |
+            SELF_HOSTED_WAL_PITR_RESULT.json
+            TEAM1_CONCURRENT_PGDUMP_RESULT.json
           if-no-files-found: warn
