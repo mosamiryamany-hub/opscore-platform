@@ -334,7 +334,7 @@ function calculateFirstResponseSla({ priority, createdAt, firstHumanResponseAt =
   const dueMs = startedAt + policyMinutes * 60000;
   const responseMs = firstHumanResponseAt ? Date.parse(String(firstHumanResponseAt)) : NaN;
   const observedMs = Number.isFinite(responseMs) ? responseMs : at;
-  if (Number.isFinite(responseMs) && responseMs < startedAt) return { state: 'unknown', policyMinutes, dueAt: new Date(dueMs).toISOString(), elapsedSeconds: null, remainingSeconds: null, firstHumanResponseAt };
+  if ((firstHumanResponseAt && !Number.isFinite(responseMs)) || (Number.isFinite(responseMs) && responseMs < startedAt)) return { state: 'unknown', policyMinutes, dueAt: new Date(dueMs).toISOString(), elapsedSeconds: null, remainingSeconds: null, firstHumanResponseAt };
   const elapsedSeconds = Math.max(0, Math.floor((observedMs - startedAt) / 1000));
   const state = Number.isFinite(responseMs) ? (responseMs <= dueMs ? 'met' : 'breached') : (at >= dueMs ? 'breached' : 'within_target');
   return {
