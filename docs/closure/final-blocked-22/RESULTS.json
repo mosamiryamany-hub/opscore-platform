@@ -1,0 +1,186 @@
+{
+  "mainSha": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+  "generatedAt": "2026-12-12T15:38:08Z",
+  "pass": 0,
+  "fail": 0,
+  "external_input_required": 22,
+  "closed_this_cycle": 0,
+  "items": [
+    {
+      "id": 50,
+      "title": "Genspark d71b1235 backup patch review",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Full 40-hex commit SHA or exact PR/branch URL of the Genspark patch; review diff against current main; apply only if still relevant.",
+      "measured": "git cat-file -t d71b1235 and GitHub API commits/d71b1235 → object not found (HTTP 422). No inventable patch.",
+      "owner_input": "Full Genspark commit SHA or PR URL from original delivery channel."
+    },
+    {
+      "id": 75,
+      "title": "Key custody/escrow",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Named key owner, emergency unlock dual-control path, witnessed recovery drill.",
+      "measured": "docs/ops/BACKUP_ENCRYPTION_KEY_CUSTODY.md + unit tests prove mechanism only (key never beside archive). Custody is organizational.",
+      "owner_input": "Name of key owner + emergency unlock assignee + authorization to run witnessed recovery drill."
+    },
+    {
+      "id": 84,
+      "title": "Host reboot persistence",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Reboot real Linux/VM; app+Postgres+Caddy return healthy without manual repair; data integrity check.",
+      "measured": "No durable host in auditor environment. CI disposable containers are not host reboot proof.",
+      "owner_input": "SSH access to durable Linux/VM running self-hosted stack."
+    },
+    {
+      "id": 97,
+      "title": "Image upgrade/rollback",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Upgrade app image on real host then roll back; schema and data verified.",
+      "measured": "Compose/image workflows exist; no durable host session available here.",
+      "owner_input": "Durable host with two image tags and operator window."
+    },
+    {
+      "id": 98,
+      "title": "Image digests pin to commit",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Running image digest matches build provenance, SBOM subject, and source commit SHA.",
+      "measured": "Release archive provenance gates exist in opscore-final-deployment-binding.yml; runtime host image digest not measured.",
+      "owner_input": "Access to production/self-hosted runtime to read image digest + authorized secure-release artifact for same commit."
+    },
+    {
+      "id": 99,
+      "title": "Run after non-critical external outage",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Disable non-critical external integration; core functions continue; restore integration.",
+      "measured": "Code paths for fail-soft external deps exist; live outage injection not executed.",
+      "owner_input": "Identify non-critical integration + authorization to disable it temporarily in a non-production or approved window."
+    },
+    {
+      "id": 100,
+      "title": "Portability matrix between hosts",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Same package on two distinct real hosts; comparative health and data checks.",
+      "measured": "Single-host CI only.",
+      "owner_input": "Two distinct Linux hosts (or VMs) with install rights."
+    },
+    {
+      "id": 179,
+      "title": "Alerts to real channel",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Send alert to approved real channel; delivery confirmation captured.",
+      "measured": "Alert plumbing may exist; no approved destination provided; will not invent webhook/email.",
+      "owner_input": "Approved webhook/email/Telegram/Slack destination + permission to send test alert."
+    },
+    {
+      "id": 205,
+      "title": "Neon preview acceptance final commit",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Neon Preview project inventory, migrations, HTTP/RLS on final main commit.",
+      "measured": "Neon API key present in owner history returns 400 org_id required. No org_id supplied this session.",
+      "owner_input": "Neon org_id + API key with preview scope (or confirm existing secrets in GitHub Environment production-neon)."
+    },
+    {
+      "id": 206,
+      "title": "Neon PITR if in hosted scope",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Point-in-time restore on actual Neon plan; data verification.",
+      "measured": "Self-hosted WAL PITR is separate (already CLOSED for self-hosted path). Neon-hosted PITR needs Neon project + plan support.",
+      "owner_input": "Neon project with PITR retention + org_id + restore authorization."
+    },
+    {
+      "id": 118,
+      "title": "Two devices two tenants sync",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Two physical devices, two identities, two orgs; sync verified.",
+      "measured": "No physical devices in environment.",
+      "owner_input": "Two Android/iOS devices + two test accounts/orgs."
+    },
+    {
+      "id": 119,
+      "title": "Network loss mid-send",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Cut network mid-send; restore; no loss/duplicate events.",
+      "measured": "Unit/contract coverage may exist; device-level mid-send not executed.",
+      "owner_input": "Device + ability to toggle airplane mode during instrumented send."
+    },
+    {
+      "id": 125,
+      "title": "A11y keyboard screen readers",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "TalkBack and VoiceOver on real devices; documented findings.",
+      "measured": "No device session.",
+      "owner_input": "Android with TalkBack + iOS with VoiceOver + test script sign-off."
+    },
+    {
+      "id": 126,
+      "title": "Android signed release artifact",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Commercial APK/AAB signed with owner keystore; signature verify.",
+      "measured": "Workflow mobile-android-commercial-release.yml requires ANDROID_RELEASE_KEYSTORE_BASE64 owner secret. Ephemeral test keystore is not commercial closure.",
+      "owner_input": "Owner Android release keystore in GitHub Environment secret + permission to run commercial release workflow."
+    },
+    {
+      "id": 127,
+      "title": "Android install upgrade real device",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Install signed build then upgrade from prior version on real Android device.",
+      "measured": "No adb/device.",
+      "owner_input": "Physical Android device + two signed builds (N-1 and N)."
+    },
+    {
+      "id": 128,
+      "title": "iOS signing plan real device",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Apple signing and install on real iOS device if in delivery scope.",
+      "measured": "No Apple credentials/device in this environment.",
+      "owner_input": "Apple Developer account, certificates/profiles, physical iOS device (or formal scope exclusion signed by owner)."
+    },
+    {
+      "id": 129,
+      "title": "Camera/location/storage permissions",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Grant/deny/revoke/re-grant camera and location on real devices.",
+      "measured": "No device session.",
+      "owner_input": "Physical device(s) for permission matrix."
+    },
+    {
+      "id": 130,
+      "title": "Slow device weak network",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Low-end device + weak network; measure performance/memory/sync.",
+      "measured": "No device/network throttle lab here.",
+      "owner_input": "Low-end device + network throttle tool + measurement sheet."
+    },
+    {
+      "id": 223,
+      "title": "Self-hosted fresh install acceptance",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "./install.sh on clean self-hosted host; migrations, privileges, HTTPS, health.",
+      "measured": "install.sh present; CI local-acceptance exists but auditor host has no Docker/durable buyer host. CI disposable ≠ buyer fresh install.",
+      "owner_input": "Clean Linux host with Docker 24+ and permission to run install.sh."
+    },
+    {
+      "id": 232,
+      "title": "Buyer env acceptance",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Formal acceptance in buyer environment with written confirmation from authorized buyer representative.",
+      "measured": "Cannot fabricate buyer signature.",
+      "owner_input": "Buyer environment access + authorized buyer signatory."
+    },
+    {
+      "id": 235,
+      "title": "Hardware min/recommended measured",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Measure CPU/RAM/Storage/Network min and recommended under representative load.",
+      "measured": "No representative load host session.",
+      "owner_input": "Instrumented host + approved load profile."
+    },
+    {
+      "id": 242,
+      "title": "Final independent review not CI-only",
+      "result": "EXTERNAL_INPUT_REQUIRED",
+      "acceptance": "Independent reviewer who did not implement the work; signed report.",
+      "measured": "Implementer cannot self-sign independent review.",
+      "owner_input": "Named independent reviewer + signed report delivery path."
+    }
+  ]
+}

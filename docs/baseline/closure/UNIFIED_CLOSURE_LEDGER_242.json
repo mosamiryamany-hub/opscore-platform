@@ -1,5 +1,5 @@
 {
-  "main": "27796f61d9563c629b1590499be94eb2568a4b46",
+  "main": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
   "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
@@ -554,7 +554,9 @@
         "reboundAt": "2026-12-12",
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidencePath": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md"
-      }
+      },
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_050.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 51,
@@ -1172,7 +1174,9 @@
         "reboundAt": "2026-12-12",
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidencePath": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md"
-      }
+      },
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_075.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 76,
@@ -1375,7 +1379,9 @@
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "REVALIDATED",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
-      "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention."
+      "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention.",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_084.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 85,
@@ -1632,7 +1638,9 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_097.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 98,
@@ -1649,7 +1657,9 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_098.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 99,
@@ -1666,7 +1676,9 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_099.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 100,
@@ -1683,7 +1695,9 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_100.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 101,
@@ -1885,13 +1899,14 @@
       "title": "Two devices two tenants sync",
       "status": "BLOCKED",
       "evidence": "Engineering half is complete and merged; the physical two-device run is not. PR #929 (main 7ab7b04) fixed a real defect and added tests: createLegacySyncScope joined user and organisation with a bare ':' so ('a:b','c') and ('a','b:c') produced the same scope key and two identities could share one offline queue - both components are percent-encoded now and legacySyncScopeMatches refuses to resume another identity's queue. mobile/scripts/sync-scope-isolation.test.mjs (7 tests, run by mobile npm run verify) proves organisation/user/server isolation, identity stability across repeated syncs, refusal to create an anonymous scope and cross-identity replay refusal. Server-side tenant isolation for the same paths is covered by the signed-context suite on every run.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_118.md — not CLOSED.",
       "note": "No two-device, two-organisation sync has been performed on real hardware, so this stays blocked and no PASS is claimed for it.",
       "remaining_gap": "two physical devices signed into two different organisations performing a sync against a real server, with the device and server logs attached",
       "tested_main_sha": "7ab7b04",
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
-      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 119,
@@ -1899,13 +1914,14 @@
       "title": "Network loss mid-send",
       "status": "BLOCKED",
       "evidence": "Engineering half is complete and merged; the physical interruption is not. PR #929 added backend/test/item119_offline_resend_idempotency.test.js (5 tests): a retried upload under the same key stores exactly one file and one row; the same key with different content is refused with IDEMPOTENCY_KEY_REUSED; a critical write with no key stores nothing; a replayed sync batch after reconnect applies each event once and writes no second audit row; final state equals a single send. These sit on top of the existing store-level and HTTP-level idempotency tests, and the route /api/v1/work-orders/:id/attachments is wired through idempotentWrite with the client key.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_119.md — not CLOSED.",
       "note": "The code path is proven. Cutting the network mid-send and reading the raw device logs needs a device.",
       "remaining_gap": "a live interruption on a physical device against a real server, with the device network log and the server request log for the same key",
       "tested_main_sha": "7ab7b04",
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
-      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 120,
@@ -1959,13 +1975,14 @@
       "title": "A11y keyboard screen readers",
       "status": "BLOCKED",
       "evidence": "Source-level accessibility is complete and merged in PR #916 (main 27b348f): every interactive element is classified (26 elements), all controls declare 48pt minimum width and height on both axes, A11Y-01..A11Y-05 pass, the 13 acceptance tests pass, and the mutation tests fail when a declared bound is lowered below 48pt - so a regression cannot slip through. Text alternatives and accessible names are exposed in the native acceptance matrix.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_125.md — not CLOSED.",
       "note": "TalkBack, VoiceOver and on-device touch-target measurement are the remaining criteria and need hardware.",
       "remaining_gap": "TalkBack on Android and VoiceOver on iOS with a documented focus order, plus measured touch targets on the two devices",
       "tested_main_sha": "7ab7b04",
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
-      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 126,
@@ -1973,13 +1990,14 @@
       "title": "Android signed release artifact",
       "status": "BLOCKED",
       "evidence": "The signing path is enforced in code and CI: .github/workflows/mobile-android-commercial-release.yml validates tag, source ancestry and versionCode, decodes the owner keystore only from secrets, pins the certificate fingerprint, builds and verifies with apksigner, and its candidate-validation job builds with an ephemeral test certificate marked truthBoundary 'Test-certificate evidence only; not a commercial signing or store-release artifact'. The debug certificate is rejected for the commercial path. No signed commercial artifact exists because the owner keystore has not been provided.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_126.md — not CLOSED.",
       "note": "Nothing here claims a signed release. The remaining input is the owner keystore and its signing settings.",
       "remaining_gap": "owner-controlled keystore and its fingerprint in the build environment, then one signed AAB/APK produced by the release workflow",
       "tested_main_sha": "7ab7b04",
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
-      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 127,
@@ -1987,13 +2005,14 @@
       "title": "Android install upgrade real device",
       "status": "BLOCKED",
       "evidence": "Install and upgrade testing depends on the artifact from item 126 and on a device, so it stays blocked. The harness exists: the preview APK job produces an installable artifact per commit, and the versionCode is validated monotonically in the commercial release workflow, which is the precondition for an upgrade test.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_127.md — not CLOSED.",
       "note": "No install or upgrade has been executed on hardware.",
       "remaining_gap": "a signed artifact (126), a previous valid release to upgrade from, and one physical Android device",
       "tested_main_sha": "7ab7b04",
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
-      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 128,
@@ -2001,7 +2020,8 @@
       "title": "iOS signing plan real device",
       "status": "BLOCKED",
       "evidence": "Apple signing and physical iOS acceptance absent; external dependency remains explicit.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_128.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 129,
@@ -2009,7 +2029,8 @@
       "title": "Camera/location/storage permissions",
       "status": "BLOCKED",
       "evidence": "Static permission declarations pass; real Android/iOS permission acceptance absent.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_129.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 130,
@@ -2017,7 +2038,8 @@
       "title": "Slow device weak network",
       "status": "BLOCKED",
       "evidence": "Measured low-end device and weak-network acceptance absent.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_130.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 131,
@@ -2421,7 +2443,9 @@
       "section": 11,
       "title": "Alerts to real channel",
       "status": "BLOCKED",
-      "evidence": "Prometheus/Alertmanager routing and verify-alert-delivery.js are present and validated in run 47580572274; a real destination URL plus operator confirmation of arrival is required. No genuine channel delivery evidence is present; do not count CI routing as external delivery."
+      "evidence": "Prometheus/Alertmanager routing and verify-alert-delivery.js are present and validated in run 47580572274; a real destination URL plus operator confirmation of arrival is required. No genuine channel delivery evidence is present; do not count CI routing as external delivery.",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_179.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 180,
@@ -2664,7 +2688,7 @@
       "title": "Neon preview acceptance final commit",
       "status": "BLOCKED",
       "evidence": "EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_205.md — not CLOSED.",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -2674,7 +2698,8 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires NEON_API_KEY and NEON_PROJECT_ID; PITR also needs tenantAccessorUsesVerifier fixed",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 206,
@@ -2682,7 +2707,7 @@
       "title": "Neon PITR if in hosted scope",
       "status": "BLOCKED",
       "evidence": "EXTERNAL: Neon PITR operational proof on buyer/hosted plan window",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_206.md — not CLOSED.",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -2692,7 +2717,8 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires NEON_API_KEY and NEON_PROJECT_ID; PITR also needs tenantAccessorUsesVerifier fixed",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 207,
@@ -2973,7 +2999,9 @@
       "remaining_gap": "CI stack startup is proven at this tip; only an operator-run fresh install on a real self-hosted host is outstanding",
       "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
       "reviewed_at": "2026-12-11T12:34:46Z",
-      "revalidation_status": "REVALIDATED"
+      "revalidation_status": "REVALIDATED",
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_223.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 224,
@@ -3078,7 +3106,8 @@
       "title": "Buyer env acceptance",
       "status": "BLOCKED",
       "evidence": "EXTERNAL: buyer environment acceptance",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_232.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 233,
@@ -3104,7 +3133,8 @@
       "title": "Hardware min/recommended measured",
       "status": "BLOCKED",
       "evidence": "EXTERNAL: hardware measurement",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_235.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     },
     {
       "id": 236,
@@ -3163,12 +3193,13 @@
       "title": "Final independent review not CI-only",
       "status": "BLOCKED",
       "evidence": "EXTERNAL: final independent human review not CI-only",
-      "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence"
+      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_242.md — not CLOSED.",
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
     }
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 27796f61d9563c629b1590499be94eb2568a4b46; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 191990f0205fe341dd145a60d64fbb98c0fa65d4; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3217,8 +3248,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 27796f61d9563c629b1590499be94eb2568a4b46; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T15:23:12.671Z",
+  "mainHeadNote": "Rebound to observed main 191990f0205fe341dd145a60d64fbb98c0fa65d4; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T15:38:08.082Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3603,8 +3634,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 27796f61d9563c629b1590499be94eb2568a4b46.",
-  "repositoryHeadAtMetadataRefresh": "27796f61d9563c629b1590499be94eb2568a4b46",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 191990f0205fe341dd145a60d64fbb98c0fa65d4.",
+  "repositoryHeadAtMetadataRefresh": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4234,19 +4265,10 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "27796f61d9563c629b1590499be94eb2568a4b46",
+  "mainHead": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
   "lastClosureBatch": {
-    "at": "2026-12-12T15:23:12Z",
-    "note": "partial25 evidence bind 53/54/55/65/72/73/79",
-    "items": [
-      53,
-      54,
-      55,
-      65,
-      72,
-      73,
-      79
-    ],
-    "mainSha": "27796f61d9563c629b1590499be94eb2568a4b46"
+    "at": "2026-12-12T15:38:08Z",
+    "note": "blocked-22 external input matrix; 0 closed",
+    "items": []
   }
 }
