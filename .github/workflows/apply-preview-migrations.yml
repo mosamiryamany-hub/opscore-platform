@@ -86,6 +86,24 @@ jobs:
           test "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }
           BRANCH_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"
           PRIMARY_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$PRIMARY_BRANCH_ID")"
+          # Neon auto-archives idle branches. Report the exact state and, only for an archived
+          # non-primary acceptance branch, start its own read_write endpoint and wait for "ready".
+          # Every identity and safety check below still runs and still fails closed.
+          neon_branch_state() { BRANCH_JSON="$1" python3 -c 'import json, os; print(str((json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}).get("current_state") or "unknown"))'; }
+          BRANCH_STATE="$(neon_branch_state "$BRANCH_JSON")"
+          echo "NEON_ACCEPTANCE_BRANCH_STATE=$BRANCH_STATE"
+          if [ "$BRANCH_STATE" = 'archived' ]; then
+            WAKE_ENDPOINT_ID="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 -c 'import json, os; m = [e for e in (json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or []) if e.get("branch_id") == os.environ["BRANCH_ID"] and e.get("type") == "read_write" and e.get("disabled") is not True]; print(m[0].get("id") if len(m) == 1 else "")')"
+            [[ "$WAKE_ENDPOINT_ID" =~ ^ep-[a-z0-9-]{6,80}$ ]] || { echo 'NEON_ACCEPTANCE_WAKE_ENDPOINT_NOT_UNIQUE' >&2; exit 1; }
+            curl -fsS -X POST -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/endpoints/$WAKE_ENDPOINT_ID/start" >/dev/null
+            for _ in $(seq 1 36); do
+              sleep 5
+              BRANCH_JSON="$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"
+              BRANCH_STATE="$(neon_branch_state "$BRANCH_JSON")"
+              [ "$BRANCH_STATE" = 'ready' ] && break
+            done
+            echo "NEON_ACCEPTANCE_BRANCH_STATE_AFTER_WAKE=$BRANCH_STATE"
+          fi
           BRANCH_JSON="$BRANCH_JSON" PRIMARY_JSON="$PRIMARY_JSON" PROJECT_ID="$PROJECT_ID" BRANCH_ID="$BRANCH_ID" PRIMARY_BRANCH_ID="$PRIMARY_BRANCH_ID" python3 - <<'PY'
           import json, os
           branch = json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}
