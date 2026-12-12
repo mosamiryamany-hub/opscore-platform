@@ -30,7 +30,12 @@ test('item41: every public foreign key has a valid leading-column B-tree index a
               AND idx.indpred IS NULL AND idx.indexprs IS NULL
               AND am.amname = 'btree'
               AND idx.indnkeyatts >= cardinality(con.conkey)
-              AND (idx.indkey::smallint[])[1:cardinality(con.conkey)] = con.conkey
+              AND ARRAY(
+              SELECT key.attnum
+                FROM unnest(idx.indkey::smallint[]) WITH ORDINALITY AS key(attnum, ordinality)
+               WHERE key.ordinality <= cardinality(con.conkey)
+               ORDER BY key.ordinality
+            ) = con.conkey
          )
        ORDER BY child.relname, con.conname
     `);
