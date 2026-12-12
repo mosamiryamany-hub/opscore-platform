@@ -2,6 +2,12 @@ name: Self-hosted Docker acceptance
 
 on:
   workflow_call:
+    inputs:
+      daemon_restart:
+        description: "Also exercise the Docker daemon restart recovery proxy (item 84)"
+        type: boolean
+        required: false
+        default: false
   pull_request:
     paths:
       - "install.sh"
@@ -32,6 +38,12 @@ on:
       - "tests/self-hosted-local-acceptance.sh"
       - ".github/workflows/self-hosted-local-acceptance.yml"
   workflow_dispatch:
+    inputs:
+      daemon_restart:
+        description: "Also exercise the Docker daemon restart recovery proxy (item 84)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -47,4 +59,6 @@ jobs:
           docker version
           docker compose version
       - name: Real local runtime acceptance
+        env:
+          OPSC_ACCEPTANCE_DAEMON_RESTART: ${{ inputs.daemon_restart && '1' || '0' }}
         run: bash tests/self-hosted-local-acceptance.sh

@@ -121,7 +121,13 @@ for (const m of manifests) {
     name: pkg.name,
     version: pkg.version,
     purl: rootRef,
-    properties: [{ name: 'opscore:source-manifest', value: path.relative(root, path.join(m.dir, 'package.json')) }]
+    properties: [{ name: 'opscore:source-manifest', value: path.relative(root, path.join(m.dir, 'package.json')) }],
+    // A first-party application must still state its licence position. Without
+    // this the inventory reports NONE for OpsCore's own packages, which reads as
+    // an unknown third-party obligation instead of "proprietary, no grant".
+    ...(typeof pkg.license === 'string' && pkg.license.trim()
+      ? { licenses: [{ license: { name: pkg.license.trim() } }] }
+      : {})
   });
 }
 

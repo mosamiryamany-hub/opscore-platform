@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "opscore.system-operations-scope.v1",
+  "policy": "Every backup, restore, maintenance, monitoring and administrative entry point in backend/scripts is declared here with its reach, the permission it needs and the identity that may run it. A declaration is verified against the code: a script that reaches tenant columns cannot be filed as tenant-agnostic, a tenant-scoped script must open a signed RLS context, and every declaration must carry an owner and a review date. An undeclared or expired entry fails scripts/system-operations-inventory.js --check.",
+  "updatedAt": "2026-12-11",
+  "operations": {
+    "backup-postgres-encrypted.js": {
+      "scope": "platform",
+      "permissionRequired": "database owner credential on the source database; operator-only CLI",
+      "reason": "Whole-database encrypted artifact: it reads every tenant's rows by design and must not filter by tenant, otherwise a restore would be partial. Runs from the operator host, never inside a tenant request.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "backup-scratch-qualification.js": {
+      "scope": "tenant-agnostic",
+      "permissionRequired": "local filesystem permissions only",
+      "reason": "Qualifies the scratch directory used during backup (permissions, reaper, cleanup). It opens no database connection and reads no tenant row.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "backup.js": {
+      "scope": "platform",
+      "permissionRequired": "file-system access to the SQLite database file; operator-only CLI",
+      "reason": "Self-hosted SQLite backup copies the whole database file, which contains every tenant. It is an operator artifact and never scoped to a single tenant.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "offhost-backup-s3.js": {
+      "scope": "platform",
+      "permissionRequired": "off-host object storage credentials held only by the backup job",
+      "reason": "Uploads a completed whole-database backup to off-host storage. The artifact is tenant-complete by definition; the credential is separate from the application runtime.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "ops-state.js": {
+      "scope": "tenant-agnostic",
+      "permissionRequired": "local state directory write access",
+      "reason": "Atomic merge of operator state facts (backup, worker, credential inventory). It carries no tenant payload and never reads tenant tables.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "ops_db_tls_probe_switch.js": {
+      "scope": "platform",
+      "permissionRequired": "production database credentials read-only probe plus a Vercel environment write",
+      "reason": "Reads the database endpoint TLS handshake and, only when it matches, rewrites the production runtime connection variable. Platform configuration, not tenant data.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "postgres-logical-restore-drill.js": {
+      "scope": "platform",
+      "permissionRequired": "disposable restore target and the backup artifact; operator-only CLI",
+      "reason": "Rehearses a logical restore into a disposable database, which necessarily materialises every tenant. It refuses a target that is not explicitly disposable.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "restore.js": {
+      "scope": "platform",
+      "permissionRequired": "database write access on the restore target plus exclusive process control; operator-only CLI",
+      "reason": "Restores a whole database artifact. It fails closed when any process still holds the target open, so it cannot run concurrently with tenant traffic.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "self-hosted-backup-alert.sh": {
+      "scope": "tenant-agnostic",
+      "permissionRequired": "local shell execution and the alert webhook secret",
+      "reason": "Reports backup freshness to the operator alert channel. It reads the state file only and transmits no tenant payload.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "self-hosted-backup-bundle.js": {
+      "scope": "platform",
+      "permissionRequired": "backup artifacts and bundle output directory",
+      "reason": "Builds the signed operator delivery bundle from a completed backup; the bundle is a whole-database artifact.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "self-hosted-backup-watchdog.sh": {
+      "scope": "tenant-agnostic",
+      "permissionRequired": "local shell execution and the operator state directory",
+      "reason": "Supervises the scheduled backup job and records its outcome. It executes no query and reads no tenant row.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "self-hosted-offhost-backup.js": {
+      "scope": "platform",
+      "permissionRequired": "off-host storage credentials and the backup artifact",
+      "reason": "Uploads the self-hosted whole-database backup off host with its own credential scope, separate from the runtime database credential.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "self-hosted-scheduled-backup.sh": {
+      "scope": "platform",
+      "permissionRequired": "container exec as the backup job inside the self-hosted stack",
+      "reason": "Scheduler entry point that runs the whole-database backup and records its result for the watchdog.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "self-hosted-wal-archive-config.js": {
+      "scope": "platform",
+      "permissionRequired": "postgresql.conf write on the self-hosted cluster",
+      "reason": "Emits continuous-archive settings for the cluster. It configures the platform, not a tenant, and touches no tenant row.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "sqlite-restore-core.js": {
+      "scope": "platform",
+      "permissionRequired": "library used by the restore CLI; inherits its target permissions",
+      "reason": "Core restore routine for a whole SQLite database file. It is a module, not an entry point, and carries no tenant filter by design.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "verify-backup.js": {
+      "scope": "tenant-agnostic",
+      "permissionRequired": "read access to the backup artifact and its manifest",
+      "reason": "Verifies hashes and the manifest of an existing artifact without restoring or querying tenant data.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    },
+    "verify-encrypted-postgres-backup-restore.js": {
+      "scope": "platform",
+      "permissionRequired": "backup artifact and a disposable verification target",
+      "reason": "Decrypts and restores an artifact into a disposable target to prove restorability; a whole-database operation by construction.",
+      "owner": "mosamiryamany-hub",
+      "reviewBy": "2027-03-31"
+    }
+  }
+}

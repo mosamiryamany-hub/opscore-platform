@@ -1,0 +1,203 @@
+name: OpsCore Team 3 mobile and deployment acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'docs/closure/team-3/**'
+      - 'scripts/verify-deployed-release.js'
+      - 'backend/test/verify-deployed-release.test.js'
+      - '.github/workflows/mobile-team3-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opscore-team3-mobile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-source-acceptance:
+    name: native source acceptance (permissions, accessibility, offline contracts)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies from the committed lockfile
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+      - name: Record the exact evidence identity
+        run: |
+          set -euo pipefail
+          mkdir -p team3-artifacts/native
+          git rev-parse HEAD | tee team3-artifacts/native/commit-sha.txt
+          printf 'workflow=%s\nrun_id=%s\nrun_attempt=%s\nref=%s\n' "$GITHUB_WORKFLOW" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > team3-artifacts/native/workflow-run.txt
+          node -e "const p=require('./mobile/package.json');console.log(JSON.stringify({name:p.name,version:p.version,node:process.version},null,2))" | tee team3-artifacts/native/build-identity.json
+      - name: Run the mobile source contract suite
+        working-directory: mobile
+        run: npm run verify 2>&1 | tee ../team3-artifacts/native/mobile-verify.log
+      - name: Test the acceptance tooling itself
+        working-directory: mobile
+        run: node --test scripts/audit-native-acceptance.test.mjs scripts/reproducible-bundle.test.mjs 2>&1 | tee ../team3-artifacts/native/tooling-tests.log
+      - name: Audit native permissions, accessibility and compatibility declarations
+        working-directory: mobile
+        run: node scripts/audit-native-acceptance.mjs --out ../team3-artifacts/native/native-acceptance.json
+      - name: State the evidence boundary
+        run: |
+          set -euo pipefail
+          node -e "
+          const report=require('./team3-artifacts/native/native-acceptance.json');
+          const device=report.checks.filter(c=>c.status==='DEVICE_REQUIRED').map(c=>c.id+': '+c.title);
+          console.log(JSON.stringify({scope:report.scope,summary:report.summary,deviceRequired:device},null,2));
+          if(report.summary.fail!==0) process.exit(1);
+          "
+      - name: Upload native source acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-team3-native-acceptance-${{ github.run_id }}
+          path: team3-artifacts/native/
+          if-no-files-found: error
+          retention-days: 30
+
+  reproducible-build:
+    name: reproducible install and byte-identical JS bundles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Record the exact build inputs
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          mkdir -p ../team3-artifacts/reproducible
+          node scripts/reproducible-bundle.mjs manifest --root . --out ../team3-artifacts/reproducible/build-inputs.json
+          git -C .. rev-parse HEAD | tee ../team3-artifacts/reproducible/commit-sha.txt
+      - name: Install the package graph three times from the same lockfile
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          mkdir -p ../team3-installs/one ../team3-installs/two
+          cp package.json package-lock.json ../team3-installs/one/
+          cp package.json package-lock.json ../team3-installs/two/
+          (cd ../team3-installs/one && npm ci --ignore-scripts --no-audit --no-fund > /dev/null)
+          (cd ../team3-installs/two && npm ci --ignore-scripts --no-audit --no-fund > /dev/null)
+          npm ci --ignore-scripts --no-audit --no-fund > /dev/null
+      - name: Compare the two clean installs file by file
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          node scripts/reproducible-bundle.mjs tree --dir ../team3-installs/one --out ../team3-artifacts/reproducible/install-one.json
+          node scripts/reproducible-bundle.mjs tree --dir ../team3-installs/two --out ../team3-artifacts/reproducible/install-two.json
+          node -e "
+          const one=require('../team3-artifacts/reproducible/install-one.json');
+          const two=require('../team3-artifacts/reproducible/install-two.json');
+          const identical=one.digest===two.digest&&one.fileCount===two.fileCount;
+          const report={schemaVersion:one.schemaVersion,kind:'install-determinism',identical,fileCount:one.fileCount,digestOne:one.digest,digestTwo:two.digest};
+          require('node:fs').writeFileSync('../team3-artifacts/reproducible/install-determinism.json',JSON.stringify(report,null,2));
+          console.log(JSON.stringify(report,null,2));
+          if(!identical) process.exit(1);
+          "
+      - name: Export each platform twice from a cleared cache and compare bytes
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          for platform in android ios web; do
+            npx --no-install expo export --platform "$platform" --no-bytecode --clear --output-dir "$RUNNER_TEMP/export-$platform-a" > "$RUNNER_TEMP/export-$platform-a.log" 2>&1
+            npx --no-install expo export --platform "$platform" --no-bytecode --clear --output-dir "$RUNNER_TEMP/export-$platform-b" > "$RUNNER_TEMP/export-$platform-b.log" 2>&1
+            node scripts/reproducible-bundle.mjs compare \
+              --a "$RUNNER_TEMP/export-$platform-a" \
+              --b "$RUNNER_TEMP/export-$platform-b" \
+              --label "$platform-no-bytecode" \
+              --require-identical \
+              --out "../team3-artifacts/reproducible/bundle-$platform.json"
+            cp "$RUNNER_TEMP/export-$platform-a.log" "../team3-artifacts/reproducible/export-$platform.log"
+          done
+      - name: Record the Hermes bytecode determinism boundary without claiming a pass
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npx --no-install expo export --platform android --clear --output-dir "$RUNNER_TEMP/export-hbc-a" > /dev/null 2>&1
+          npx --no-install expo export --platform android --clear --output-dir "$RUNNER_TEMP/export-hbc-b" > /dev/null 2>&1
+          node scripts/reproducible-bundle.mjs compare \
+            --a "$RUNNER_TEMP/export-hbc-a" \
+            --b "$RUNNER_TEMP/export-hbc-b" \
+            --label "android-hermes-bytecode" \
+            --out "../team3-artifacts/reproducible/bundle-android-hermes.json"
+          node -e "
+          const result=require('../team3-artifacts/reproducible/bundle-android-hermes.json');
+          const boundary={schemaVersion:result.schemaVersion,kind:'bytecode-boundary',label:result.label,byteIdentical:result.identical,changedFiles:result.counts.changed,statement:result.identical?'Hermes bytecode was byte-identical on this run':'Hermes .hbc output is not byte-identical between independent runs; reproducible-byte verification is claimed for the JS and asset exports, not for the bytecode image'};
+          require('node:fs').writeFileSync('../team3-artifacts/reproducible/bytecode-boundary.json',JSON.stringify(boundary,null,2));
+          console.log(JSON.stringify(boundary,null,2));
+          "
+      - name: Combine the reproducibility evidence
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          node scripts/reproducible-bundle.mjs combine \
+            --report build-inputs=../team3-artifacts/reproducible/build-inputs.json \
+            --report install-determinism=../team3-artifacts/reproducible/install-determinism.json \
+            --report bundle-android=../team3-artifacts/reproducible/bundle-android.json \
+            --report bundle-ios=../team3-artifacts/reproducible/bundle-ios.json \
+            --report bundle-web=../team3-artifacts/reproducible/bundle-web.json \
+            --report bytecode-boundary=../team3-artifacts/reproducible/bytecode-boundary.json \
+            --out ../team3-artifacts/reproducible/reproducible-build-report.json
+      - name: Upload reproducibility evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-team3-reproducible-build-${{ github.run_id }}
+          path: team3-artifacts/reproducible/
+          if-no-files-found: error
+          retention-days: 30
+
+  deployment-verification-tooling:
+    name: deployed release verification tooling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+      - name: Test the deployed-release verifier without touching the network
+        run: node --test backend/test/verify-deployed-release.test.js
+      - name: Record the deployed release identity for the merged commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node scripts/verify-deployed-release.js --out team3-artifacts/deployed-release.json
+          status=$?
+          set -e
+          cat team3-artifacts/deployed-release.json 2>/dev/null || true
+          if [ "$status" -ne 0 ]; then
+            echo "DEPLOYED_RELEASE_NOT_IN_SYNC exit=$status"
+          fi
+          exit 0
+      - name: Upload the deployed release evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-team3-deployed-release-${{ github.run_id }}
+          path: team3-artifacts/
+          if-no-files-found: warn
+          retention-days: 30

@@ -41,8 +41,8 @@ const S=StyleSheet.create({
  bioMark:{width:92,height:92,borderRadius:46,borderWidth:1,borderColor:'rgba(77,226,255,.32)',backgroundColor:'rgba(77,226,255,.07)',alignItems:'center',justifyContent:'center',marginTop:28,marginBottom:12},
  bioGlyph:{color:T.cyan,fontSize:45},bioDot:{position:'absolute',width:9,height:9,borderRadius:5,backgroundColor:T.green,top:17,right:18},
  error:{color:T.danger,fontSize:11,lineHeight:17,textAlign:'center',marginTop:10},
- button:{height:54,width:'100%',backgroundColor:T.cyan,borderRadius:14,marginTop:18,alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,flexDirection:'row'},
+ button:{minHeight:48,minWidth:48,height:54,width:'100%',backgroundColor:T.cyan,borderRadius:14,marginTop:18,alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,flexDirection:'row'},
  buttonText:{color:'#04101C',fontWeight:'900',fontSize:13},arrow:{color:'#04101C',fontSize:20,fontWeight:'900'},
- secondary:{padding:13,marginTop:9,minHeight:44,justifyContent:'center'},secondaryText:{color:T.muted,fontSize:11,fontWeight:'800'},
+ secondary:{minHeight:48,minWidth:48,padding:13,marginTop:9,justifyContent:'center'},secondaryText:{color:T.muted,fontSize:11,fontWeight:'800'},
  foot:{color:'#697990',fontSize:9,lineHeight:15,textAlign:'center',marginTop:12}
 });

@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "opscore.team1-query-plans.v1",
+  "generatedAt": "2026-12-11T16:50:00.862Z",
+  "sourceCommit": "6435a5caf92ffc9bb336f568d422a012e5f2cb55",
+  "pipelineId": "48829203503",
+  "catalogue": {
+    "tables": 139,
+    "indexes": 495,
+    "foreign_keys": 296,
+    "foreign_keys_validated": 296,
+    "unique_constraints": 63,
+    "check_constraints": 168,
+    "rls_policies": 286,
+    "rls_enabled_tables": 138,
+    "columns": 1290,
+    "server_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+    "functions": 986
+  },
+  "plans": [
+    {
+      "child": "activity_log",
+      "parent": "organizations",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from activity_log c join organizations p on p.id = c.organization_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "activity_log",
+      "parent": "users",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from activity_log c join users p on p.id = c.actor_user_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "agent_memories",
+      "parent": "organizations",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from agent_memories c join organizations p on p.id = c.organization_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "agent_memories",
+      "parent": "users",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from agent_memories c join users p on p.id = c.created_by where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_conversations",
+      "parent": "customers",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_conversations c join customers p on p.id = c.customer_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_conversations",
+      "parent": "organizations",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_conversations c join organizations p on p.id = c.organization_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_conversations",
+      "parent": "users",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_conversations c join users p on p.id = c.assigned_to where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_conversations",
+      "parent": "users",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_conversations c join users p on p.id = c.created_by where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_handoffs",
+      "parent": "ai_contact_conversations",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_handoffs c join ai_contact_conversations p on p.id = c.conversation_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_handoffs",
+      "parent": "organizations",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_handoffs c join organizations p on p.id = c.organization_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_handoffs",
+      "parent": "users",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_handoffs c join users p on p.id = c.assigned_to where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    },
+    {
+      "child": "ai_contact_messages",
+      "parent": "ai_contact_conversations",
+      "tenantColumn": "organization_id",
+      "sql": "select count(*) from ai_contact_messages c join ai_contact_conversations p on p.id = c.conversation_id where c.organization_id is not null",
+      "estimatedChildRows": -1,
+      "rootNode": "Aggregate",
+      "nodes": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Hash",
+        "Seq Scan"
+      ]
+    }
+  ]
+}

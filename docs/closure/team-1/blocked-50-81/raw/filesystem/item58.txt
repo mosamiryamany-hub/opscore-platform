@@ -1,0 +1,7 @@
+## item 58: permission modes of sensitive files
+700 user:user /home/user/lab/backups
+600 user:user /home/user/lab/backups/state.json
+600 user:user /home/user/lab/keys/backup.key
+      1 600 /home/user/lab/backups/opscore-2026-12-11T18-56-04-051Z-b8f5d4dea8db327c.pgdump.aesgcm
+      1 600 /home/user/lab/backups/opscore-2026-12-11T18-57-31-391Z-3b430f519fe9cf93.pgdump.aesgcm
+      1 600 /home/user/lab/backups/opscore-2026-12-11T18-57-44-429Z-3562a724bc78fe6d.pgdump.aesgcm

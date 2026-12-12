@@ -37,22 +37,27 @@ function main() {
   for (const k of REQUIRED) {
     if (!env[k] || String(env[k]).length < 16) failures.push('WEAK_OR_MISSING:' + k);
   }
-  // Hosted isolation — self-hosted must not require Vercel/Neon tokens
-  for (const hosted of ['VERCEL_TOKEN', 'VERCEL_ORG_ID', 'NEON_API_KEY', 'DATABASE_URL']) {
+  for (const hosted of ['VERCEL_TOKEN', 'VERCEL_ORG_ID', 'NEON_API_KEY']) {
     if (env[hosted] && String(env[hosted]).trim()) {
-      // DATABASE_URL may exist; prefer OPSC_* — warn as failure only for Vercel/Neon control-plane keys
-      if (hosted !== 'DATABASE_URL') failures.push('HOSTED_CONTROL_PLANE_SECRET_PRESENT:' + hosted);
+      failures.push('HOSTED_CONTROL_PLANE_SECRET_PRESENT:' + hosted);
     }
   }
   if (String(env.OPSC_MIGRATION_TARGET_CLASS || '') === 'production-neon') {
     failures.push('MIGRATION_TARGET_CLASS_MUST_NOT_BE_HOSTED_NEON');
+  }
+  const target = String(env.OPSC_MIGRATION_TARGET_CLASS || '').trim();
+  if (target && target !== 'self-hosted') {
+    failures.push('MIGRATION_TARGET_CLASS_MUST_BE_SELF_HOSTED_OR_EMPTY');
+  }
+  for (const key of ['OPSC_DATABASE_URL', 'OPSC_MIGRATION_DATABASE_URL', 'DATABASE_URL']) {
+    const v = String(env[key] || '');
+    if (/neon\.tech|vercel\.app/i.test(v)) failures.push('HOSTED_ENDPOINT_IN_' + key);
   }
   const needFiles = ['postgres-ca.crt', 'postgres-server.crt', 'postgres-server.key'];
   for (const f of needFiles) {
     const p = path.join(secretsDir, f);
     if (!fs.existsSync(p) || fs.statSync(p).size < 32) failures.push('TLS_MATERIAL_MISSING:' + f);
   }
-  // Distinct role passwords
   const roles = REQUIRED.map((k) => env[k]);
   if (new Set(roles).size !== roles.length) failures.push('ROLE_PASSWORDS_MUST_BE_DISTINCT');
 

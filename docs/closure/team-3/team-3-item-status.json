@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "opscore.team3-item-status.v1",
+  "note": "Team-3 local register only. It is NOT the authoritative closure ledger; docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json is owned elsewhere and is not modified by this branch.",
+  "capturedOn": "2026-12-11",
+  "branchHeadAtCapture": "8ccfabfe566ca0dc53d672b850ea7a1f23c50436",
+  "counts": {
+    "items": 17,
+    "partial": 7,
+    "blocked": 10,
+    "closedByThisWork": 0
+  },
+  "closedByThisWorkReason": "Every Team 3 item requires either physical devices with owner-held signing, a buyer environment, a buyer-held key, or a production deployment decision. Source-only work cannot close them, so none is reported closed.",
+  "items": [
+    {
+      "id": 118,
+      "title": "Two devices two tenants sync",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "Scope = server origin + user + organization; queue and mission cache are scope-keyed and refuse foreign ciphertext (section7-residual.test.mjs, #842).",
+      "missingInput": "Two physical devices signed in to two distinct real organizations, one sync run, isolation transcript.",
+      "blockedBy": "device-and-tenants",
+      "owner": "Mohamed Samir",
+      "nextStep": "Sign the Android build on the owner key, install on two devices, run the two-tenant sync script in mobile/docs/OFFLINE_SYNC_AND_EVIDENCE_UPLOAD.md and capture both device logs."
+    },
+    {
+      "id": 119,
+      "title": "Network loss mid-send",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "Transport failures are retry/backoff, never an auth gate; chunk replay is idempotent by stable upload id + chunk index (sync-access-policy.test.mjs, evidence-chunks.test.mjs).",
+      "missingInput": "Physical radio-level interruption in the middle of an upload plus raw device logs.",
+      "blockedBy": "device",
+      "owner": "Mohamed Samir",
+      "nextStep": "On a signed device, interrupt the network after one accepted chunk (airplane mode or a router rule), capture logcat/console, restart the app, and attach the log to the evidence package."
+    },
+    {
+      "id": 120,
+      "title": "Session expiry with offline queue",
+      "ledgerStatus": "PARTIAL",
+      "team3State": "PARTIAL",
+      "provenNow": "401 persists auth_required and stops replay; the gate clears only when /me returns the same user and organization; the encrypted queue is preserved (section7-residual.test.mjs, sync-access-policy.test.mjs).",
+      "missingInput": "Physical session-expiry recovery run on a device with queued work.",
+      "blockedBy": "device",
+      "owner": "Mohamed Samir",
+      "nextStep": "Expire the access token mid-upload on a signed device, confirm the queue survives a restart, re-authenticate as the same identity, and attach the log."
+    },
+    {
+      "id": 124,
+      "title": "No cross-tenant cache bleed",
+      "ledgerStatus": "PARTIAL",
+      "team3State": "PARTIAL",
+      "provenNow": "Cache and queue rows are keyed by server/user/organization with scope-bound AAD; a foreign scope cannot decrypt (section7-residual.test.mjs, merged #842).",
+      "missingInput": "Live two-tenant shared-cache proof on a deployed stack.",
+      "blockedBy": "device-and-tenants",
+      "owner": "Mohamed Samir",
+      "nextStep": "After items 118 and 120, run the same two-tenant script against the deployed stack and capture the cache reads per scope."
+    },
+    {
+      "id": 125,
+      "title": "A11y keyboard screen readers",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED (static half now enforced)",
+      "provenNow": "Static accessibility audit: 26/26 interactive elements have a role, an accessible name and a declared >=44pt target; dynamic type not disabled; failures announced as alerts (audit-native-acceptance.mjs, 16 PASS).",
+      "missingInput": "VoiceOver/TalkBack, keyboard navigation, focus order and touch usability measured on a device.",
+      "blockedBy": "device",
+      "owner": "Mohamed Samir",
+      "nextStep": "Run the recorded screen-reader/focus script on a signed Android and a signed iOS build and attach the screen recordings."
+    },
+    {
+      "id": 126,
+      "title": "Android signed release artifact",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "Signing wiring exists (gradle/android-commercial-signing.init.gradle, release-preflight, android-versioning); EAS production profile now emits an App Bundle.",
+      "missingInput": "Owner-held upload key/keystore and the signed AAB/APK produced with it.",
+      "blockedBy": "owner-signing",
+      "owner": "Mohamed Samir",
+      "nextStep": "Provide the keystore through the secret card and run the commercial release workflow, or build with EAS under the owner account; attach the signed artifact hash."
+    },
+    {
+      "id": 127,
+      "title": "Android install upgrade real device",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "VersionCode scheme and monotonic bump are tested (android-versioning.test.js).",
+      "missingInput": "Signed artifact plus physical install and in-place upgrade.",
+      "blockedBy": "device-and-signing",
+      "owner": "Mohamed Samir",
+      "nextStep": "Install the previous release, upgrade in place with the new signed build, and capture versionCode, data retention and launch logs."
+    },
+    {
+      "id": 128,
+      "title": "iOS signing plan real device",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "Bundle identifier, build number, usage descriptions and privacy manifest are declared and audited.",
+      "missingInput": "Apple certificate, team ID, provisioning profile and a physical device run.",
+      "blockedBy": "owner-signing",
+      "owner": "Mohamed Samir",
+      "nextStep": "Provide the Apple signing assets through the secret card (certificate/profile only; never the Apple ID password), then run the iOS build and device acceptance."
+    },
+    {
+      "id": 129,
+      "title": "Camera/location/storage permissions",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED (static half now enforced)",
+      "provenNow": "Only coarse/fine location and camera are declared; media, storage, overlay, audio and background location are blocked; cleartext is off; backup is off; four iOS usage strings and the privacy manifest are audited.",
+      "missingInput": "Real grant/deny/revoke behaviour for camera, location and photo library on both platforms.",
+      "blockedBy": "device",
+      "owner": "Mohamed Samir",
+      "nextStep": "Run the permission matrix on signed builds and capture the system prompt text and the app reaction for each denial and revocation."
+    },
+    {
+      "id": 130,
+      "title": "Slow device weak network",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "Backoff, bounded queue and bounded evidence flush are contract-tested; bundle exports are reproducible.",
+      "missingInput": "Measured low-end device runs under a throttled network profile.",
+      "blockedBy": "device",
+      "owner": "Mohamed Samir",
+      "nextStep": "Name the low-end device and the network profile, then record frame times, sync completion and memory during a full field workflow."
+    },
+    {
+      "id": 199,
+      "title": "Commit-build-artifact-deploy chain",
+      "ledgerStatus": "PARTIAL",
+      "team3State": "PARTIAL",
+      "provenNow": "Deployed identity is now measured against the branch head: production runs 1e39edc, main is 8ccfabf, ahead_by=204, and the site reports its own release proof as UNVERIFIED with 13 unverified gates (verify-deployed-release.js, 9 unit tests).",
+      "missingInput": "A production deployment of current main plus a verified archive attestation and Cosign signature bound to that exact commit.",
+      "blockedBy": "production-deploy",
+      "owner": "Mohamed Samir",
+      "nextStep": "Deploy main to the Vercel production project, then require node scripts/verify-deployed-release.js to exit 0 and re-read /api/verify/release until the attestation and signature gates flip."
+    },
+    {
+      "id": 221,
+      "title": "Full mobile/PWA tests",
+      "ledgerStatus": "PARTIAL",
+      "team3State": "PARTIAL",
+      "provenNow": "79/79 source contracts, 33/33 node tests, 26 interactive elements audited, reproducible install and byte-identical JS/asset bundles for android/ios/web, PWA cache contract suite in CI.",
+      "missingInput": "Physical Android/iOS device matrix, store build/install/upgrade and field-network acceptance.",
+      "blockedBy": "device",
+      "owner": "Mohamed Samir",
+      "nextStep": "Execute the device matrix on signed builds; the source suite is complete and gated in CI until then."
+    },
+    {
+      "id": 232,
+      "title": "Buyer env acceptance",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "Buyer checklist, residual disclosure and the tamper-tested evidence package verifier exist and are exercised by tests.",
+      "missingInput": "A real buyer environment and a buyer operator.",
+      "blockedBy": "buyer-env",
+      "owner": "Mohamed Samir (with the buyer)",
+      "nextStep": "Agree the buyer environment and operator window, then run docs/ops/BUYER_ACCEPTANCE_CHECKLIST.md bound to one commit and one run URL."
+    },
+    {
+      "id": 233,
+      "title": "Customer-perspective install upgrade restore",
+      "ledgerStatus": "PARTIAL",
+      "team3State": "PARTIAL",
+      "provenNow": "Self-hosted install/upgrade/restore scripts and CI acceptance exist on main; deployment drift is now measured instead of assumed.",
+      "missingInput": "Buyer-site operational run; production is 204 commits behind main, so there is no current-head deployment to run it against.",
+      "blockedBy": "production-deploy-and-buyer",
+      "owner": "Mohamed Samir",
+      "nextStep": "Deploy current main, then run the customer sequence (clean install, upgrade with data, restore) and bind each step to the deployment id."
+    },
+    {
+      "id": 234,
+      "title": "Core business flows E2E",
+      "ledgerStatus": "PARTIAL",
+      "team3State": "PARTIAL",
+      "provenNow": "CI E2E/contract checks pass on the source; the deployed commit is identified and drift is quantified.",
+      "missingInput": "Full customer/device business-flow acceptance on a current-head deployment.",
+      "blockedBy": "production-deploy-and-device",
+      "owner": "Mohamed Samir",
+      "nextStep": "After the production deploy and the signed builds, run create work order, upload evidence and map viewport on device and attach the session notes."
+    },
+    {
+      "id": 235,
+      "title": "Hardware min/recommended measured",
+      "ledgerStatus": "BLOCKED",
+      "team3State": "BLOCKED",
+      "provenNow": "Nothing measured; mobile/docs/OFFLINE_WRITE_POLICY.md already refuses to claim a storage quota before measurement.",
+      "missingInput": "Measured memory/storage/CPU profile on named devices.",
+      "blockedBy": "device",
+      "owner": "Mohamed Samir",
+      "nextStep": "Measure the named low-end and reference devices during a full workflow and write the minimum/recommended table with the measurements attached."
+    },
+    {
+      "id": 241,
+      "title": "Package received == tested package",
+      "ledgerStatus": "PARTIAL",
+      "team3State": "PARTIAL",
+      "provenNow": "Builder refuses unsigned packages, verifier rejects tampering, traversal, duplicates, schema and CI provenance mismatch (backend/test/verify_buyer_evidence_package.test.js passes with CI run identity).",
+      "missingInput": "Buyer-held HMAC key ID and a signed receipt from the buyer side.",
+      "blockedBy": "buyer-key",
+      "owner": "The buyer (key holder); Mohamed Samir arranges it",
+      "nextStep": "Buyer generates the HMAC key, shares only the key ID, and returns a signed receipt for the delivered package; then rebuild and re-verify the package in CI."
+    }
+  ]
+}

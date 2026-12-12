@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "opscore.container-vuln-exceptions.v1",
+  "policy": "A CRITICAL or HIGH finding fails the container scan unless its CVE is listed here with a written rationale, a named owner and an expiry date in the future. A HIGH with a published fix is never exceptable: the image must carry the fix. Exceptions are for findings the distribution has not fixed, are re-reviewed at expiry, and are removed as soon as a scan no longer reports the CVE.",
+  "updatedAt": "2026-12-11",
+  "exceptions": [
+    {
+      "cve": "CVE-2023-45853",
+      "images": [
+        "app",
+        "backup-tools"
+      ],
+      "package": "zlib1g",
+      "component": "Debian bookworm base layer (node:22.23.4-bookworm-slim)",
+      "reason": "Vendor-reported as a false positive for zlib itself: the flaw is in minizip, which is not built or shipped by the zlib1g Debian package. Debian tracks the issue as not affecting the packaged binary and ships no fixed version.",
+      "expires": "2027-03-31",
+      "owner": "mosamiryamany-hub"
+    },
+    {
+      "cve": "CVE-2025-69720",
+      "package": "ncurses-base, ncurses-bin, libtinfo6",
+      "component": "Debian bookworm base layer (node:22.23.4-bookworm-slim)",
+      "reason": "Trivy reports no fixed version in Debian 12 bookworm for ncurses 6.4-4 (FixedVersion null). The package is part of the base image and is not reachable from the application's HTTP surface; re-review at expiry or on base-image refresh.",
+      "images": [
+        "app",
+        "backup-tools"
+      ],
+      "expires": "2027-03-31",
+      "owner": "mosamiryamany-hub"
+    },
+    {
+      "cve": "CVE-2026-16742",
+      "package": "libsystemd0, libudev1",
+      "component": "Debian bookworm base layer (node:22.23.4-bookworm-slim)",
+      "reason": "No fixed version is published in Debian 12 bookworm for systemd 252.39 (FixedVersion null). The image runs no systemd as PID 1 and no unit files; the shared libraries are pulled in by base dependencies.",
+      "images": [
+        "app",
+        "backup-tools"
+      ],
+      "expires": "2027-03-31",
+      "owner": "mosamiryamany-hub"
+    },
+    {
+      "cve": "CVE-2026-41992",
+      "package": "gzip",
+      "component": "Debian bookworm base layer (node:22.23.4-bookworm-slim)",
+      "reason": "No fixed version is published in Debian 12 bookworm for gzip 1.12 (FixedVersion null). The application does not shell out to gzip; the binary is present only as a base-image utility.",
+      "images": [
+        "app",
+        "backup-tools"
+      ],
+      "expires": "2027-03-31",
+      "owner": "mosamiryamany-hub"
+    },
+    {
+      "cve": "CVE-2026-54369",
+      "package": "libacl1",
+      "component": "Debian bookworm base layer (node:22.23.4-bookworm-slim)",
+      "reason": "No fixed version is published in Debian 12 bookworm for libacl 2.3.1 (FixedVersion null). It is a base dependency of core utilities; the container runs as the non-root node user with no setuid surface.",
+      "images": [
+        "app",
+        "backup-tools"
+      ],
+      "expires": "2027-03-31",
+      "owner": "mosamiryamany-hub"
+    },
+    {
+      "cve": "CVE-2026-9538",
+      "package": "perl-base",
+      "component": "Debian bookworm base layer (node:22.23.4-bookworm-slim)",
+      "reason": "No fixed version is published in Debian 12 bookworm for perl-base 5.36.0 (FixedVersion null). Nothing in the image executes perl; it is a Debian base dependency.",
+      "images": [
+        "app",
+        "backup-tools"
+      ],
+      "expires": "2027-03-31",
+      "owner": "mosamiryamany-hub"
+    }
+  ]
+}

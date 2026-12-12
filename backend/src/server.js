@@ -100,6 +100,10 @@ function json(res, status, payload, headers = {}) {
   });
   res.end(JSON.stringify(payload));
 }
+function externalDispatcherMapAssetsEnabled() {
+  return String(process.env.OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS || '').trim().toLowerCase() === 'enabled';
+}
+
 function mapTileOrigin() {
   const origin = resolveMapTileOrigin(process.env.OPSCORE_MAP_TILE_ORIGIN || '');
   return origin ? ' ' + origin : '';
@@ -1377,13 +1381,35 @@ function sendFile(res, file, download) {
     headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + mapTileOrigin() + "; media-src 'self' blob:; connect-src 'self' https://api.openai.com";
   }
   if (path.basename(file) === 'dispatcher-map.html') {
-    headers['content-security-policy'] = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob: https://unpkg.com;";
+    // ADR-006: no third-party map origin is reachable unless the deployment turns
+    // external map assets on explicitly. The default document policy is same-origin
+    // only, and the page body is rewritten below to match.
+    headers['content-security-policy'] = externalDispatcherMapAssetsEnabled()
+      ? "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org https://assets.openfreemap.com; font-src 'self' data: https://tiles.openfreemap.org https://assets.openfreemap.com; connect-src 'self' https://tiles.openfreemap.org https://assets.openfreemap.com; worker-src 'self' blob: https://unpkg.com;"
+      : "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:;";
   }
+  // Item 196/197 (team 4): documents served by the app itself carry an explicit
+  // COEP. `credentialless` keeps the cross-origin map tiles on the dispatcher map
+  // loading while still isolating the document from credentialed subresources.
+  // The Vercel edge headers for the static frontend are a deployment-config
+  // change owned by team 2 (docs/closure/team-1/TEAM2_CHANGE_REQUESTS_2026-12-11.md).
+  headers['cross-origin-embedder-policy'] = 'credentialless';
+  headers['cross-origin-resource-policy'] = 'same-origin';
   if (config.nodeEnv === 'production')
     headers['strict-transport-security'] = 'max-age=31536000; includeSubDomains';
   if (download)
     headers['content-disposition'] = `attachment; filename="${ path.basename(file).replace(/[^\w.-]/g, '_') }"`;
   res.writeHead(200, headers);
+  if (path.basename(file) === 'dispatcher-map.html') {
+    // The page ships with external map assets disabled; only an explicit deployment
+    // opt-in flips the marker the client reads before importing MapLibre.
+    const html = fs.readFileSync(file, 'utf8').replace(
+      'data-external-assets="disabled"',
+      `data-external-assets="${externalDispatcherMapAssetsEnabled() ? 'enabled' : 'disabled'}"`
+    );
+    res.end(html);
+    return;
+  }
   fs.createReadStream(file).pipe(res);
 }
 
