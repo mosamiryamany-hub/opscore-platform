@@ -35,9 +35,9 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | Status | Count |
 |--------|------:|
 | CLOSED | 182 |
-| PARTIAL | 17 |
+| PARTIAL | 20 |
 | OPEN | 0 |
-| BLOCKED | 43 |
+| BLOCKED | 40 |
 | **Total** | **242** |
 
 **Closure progress (CLOSED only):** 182/242
@@ -152,10 +152,10 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 80 | 4 | BLOCKED | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment |
 | 81 | 4 | BLOCKED | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment |
 | 82 | 5 | PARTIAL | Clean machine install | Fresh disposable Compose stack and Caddy health acceptance passed on current main in run 48952237659; install.sh on a buyer host remains untested |
-| 83 | 5 | BLOCKED | install.sh to health on real host | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 83 | 5 | PARTIAL | install.sh to health on real host | ./install.sh and app health passed on a clean GitHub-hosted VM in run 48953205297; customer-host acceptance remains |
 | 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 85 | 5 | BLOCKED | Recreate app container keep files | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 86 | 5 | BLOCKED | Recreate DB container supported procedure | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 85 | 5 | PARTIAL | Recreate app container keep files | App container recreation preserved the file-volume marker in run 48953205297; customer-host reproduction remains |
+| 86 | 5 | PARTIAL | Recreate DB container supported procedure | PostgreSQL recreation preserved the named-volume row in run 48953205297; customer-host reproduction remains |
 | 87 | 5 | CLOSED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 88 | 5 | CLOSED | Internal TLS cert chain | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 89 | 5 | PARTIAL | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
