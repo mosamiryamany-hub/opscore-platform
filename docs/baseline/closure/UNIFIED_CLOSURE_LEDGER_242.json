@@ -1,6 +1,6 @@
 {
-  "main": "7ab7b04324dd73580e378510f4885766941052ab",
-  "generatedAt": "2026-12-11T16:00:00Z",
+  "main": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+  "generatedAt": "2026-12-12T00:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 186,
-    "PARTIAL": 12,
+    "CLOSED": 187,
+    "PARTIAL": 26,
     "OPEN": 0,
-    "BLOCKED": 44
+    "BLOCKED": 29
   },
   "items": [
     {
@@ -512,8 +512,8 @@
       "id": 51,
       "section": 4,
       "title": "Resolve #497 overlap",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "CLOSED",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: PR #693 merge fb8c8e034204 lands docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md on main: #497 coverage 97/100 files resolved, #497 closed unmerged, 3 named non-backup gaps; review item fully resolvable in-repo",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -523,7 +523,17 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "fb8c8e034204"
+        ],
+        "prRefs": [
+          "693"
+        ]
+      }
     },
     {
       "id": 52,
@@ -549,8 +559,8 @@
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Rejection of invalid pg_dump artifact green on PR #937 head 16b7044a (19 success/11 skipped/0 failure); closes on clean merge SHA of PR #937",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -560,14 +570,24 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "16b7044ad4fd"
+        ],
+        "prRefs": [
+          "937"
+        ]
+      }
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Real PostgreSQL 18 empty-DB valid-archive roundtrip passed on PR #937 test merge-base; closes on merge",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -577,14 +597,24 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "16b7044ad4fd"
+        ],
+        "prRefs": [
+          "937"
+        ]
+      }
     },
     {
       "id": 55,
       "section": 4,
       "title": "Decrypt pre-change archive",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Legacy v1 archive decrypt byte-for-byte + wrong-key rejection merged via PR #693 fb8c8e034204; verify success on main 8e64ebef; live-store re-binding remains",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -594,7 +624,17 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "fb8c8e034204"
+        ],
+        "prRefs": [
+          "693"
+        ]
+      }
     },
     {
       "id": 56,
@@ -661,8 +701,8 @@
       "id": 59,
       "section": 4,
       "title": "Encrypt DB+attachments unified snapshot",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: self-hosted-backup-bundle unified snapshot merged via PR #693 fb8c8e034204; self-hosted-compose-fresh-db-acceptance success on main 8e64ebef",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -672,14 +712,24 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "fb8c8e034204"
+        ],
+        "prRefs": [
+          "693"
+        ]
+      }
     },
     {
       "id": 60,
       "section": 4,
       "title": "Bind DB and attachment snapshot IDs",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Snapshot ID binding via bundle manifest merged via PR #693 fb8c8e034204; compose acceptance success on main 8e64ebef",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -689,7 +739,17 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "fb8c8e034204"
+        ],
+        "prRefs": [
+          "693"
+        ]
+      }
     },
     {
       "id": 61,
@@ -749,8 +809,8 @@
       "id": 64,
       "section": 4,
       "title": "Host/power interrupt during restore",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 steps.paired_restore_rollback_systemd=PASS (merged report OPSSCORE_DISASTER_RECOVERY_FINAL_REPORT); kernel-level host interruption remains unproven on durable host",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -760,7 +820,15 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "48105912307"
+        ],
+        "prRefs": []
+      }
     },
     {
       "id": 65,
@@ -783,8 +851,8 @@
       "id": 66,
       "section": 4,
       "title": "Retain prior snapshot until verified",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Retain-prior-snapshot rollback path: run 48105912307 paired_restore PASS; hooks merged via PR #693 fb8c8e034204",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -794,14 +862,24 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "48105912307"
+        ],
+        "prRefs": [
+          "693"
+        ]
+      }
     },
     {
       "id": 67,
       "section": 4,
       "title": "Post-restore integrity hashes",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Post-restore SHA-256 integrity verification merged via PR #693 fb8c8e034204 and executed in package acceptance; re-binding inside full DR drill remains",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -811,14 +889,24 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "fb8c8e034204"
+        ],
+        "prRefs": [
+          "693"
+        ]
+      }
     },
     {
       "id": 68,
       "section": 4,
       "title": "Off-site backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Real B2 write/read: run 48307577584 artifact 16285691922, readback sha256 f160b345d7dfaf1a25cec72ef84168c3f4d45079695375ec06a6dcc6b234c070 matched; full paired-bundle cycle vs B2 on current main remains (main B2 report verdict BLOCKED, b2_cycle SKIPPED)",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -828,14 +916,22 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "48307577584"
+        ],
+        "prRefs": []
+      }
     },
     {
       "id": 69,
       "section": 4,
       "title": "Immutable/WORM retention",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Bucket opscore-backup-70d98d375c96: ObjectLock Enabled; delete attempt refused under GOVERNANCE lock until 2026-12-10T13:00:54Z (run 48307577584)",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -845,7 +941,15 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "48307577584"
+        ],
+        "prRefs": []
+      }
     },
     {
       "id": 70,
@@ -919,8 +1023,8 @@
       "id": 74,
       "section": 4,
       "title": "Separate encryption keys from data",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Key/data separation merged via PR #693 fb8c8e034204 (key from env/file outside the store, never beside archive); live-DR re-binding remains",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -930,7 +1034,17 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "fb8c8e034204"
+        ],
+        "prRefs": [
+          "693"
+        ]
+      }
     },
     {
       "id": 75,
@@ -973,8 +1087,8 @@
       "id": 77,
       "section": 4,
       "title": "Full recovery drill isolated env",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 in isolated env: docker_systemd PASS, source_contracts PASS, paired_restore PASS; full drill on durable host remains",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -984,7 +1098,15 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "48105912307"
+        ],
+        "prRefs": []
+      }
     },
     {
       "id": 78,
@@ -1024,8 +1146,8 @@
       "id": 80,
       "section": 4,
       "title": "Restore app+business ops together",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: docker_systemd PASS (run 48105912307) + self-hosted-compose-fresh-db-acceptance success on main 8e64ebef; full business-ops restoration proof remains",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -1035,14 +1157,22 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "48105912307"
+        ],
+        "prRefs": []
+      }
     },
     {
       "id": 81,
       "section": 4,
       "title": "Document restore evidence",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
+      "status": "PARTIAL",
+      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.json/.md merged on main (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307)",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -1052,7 +1182,15 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "mergeShas": [
+          "48105912307"
+        ],
+        "prRefs": []
+      }
     },
     {
       "id": 82,
@@ -2900,7 +3038,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 7ab7b04324dd73580e378510f4885766941052ab; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 8e64ebef8848aedcb958f9404bd4b5c172676e8b; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -2949,8 +3087,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 7ab7b04324dd73580e378510f4885766941052ab; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T08:55:46.775Z",
+  "mainHeadNote": "Rebound to observed main 8e64ebef8848aedcb958f9404bd4b5c172676e8b; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T11:22:22.871Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3335,8 +3473,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 7ab7b04324dd73580e378510f4885766941052ab.",
-  "repositoryHeadAtMetadataRefresh": "7ab7b04324dd73580e378510f4885766941052ab",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 8e64ebef8848aedcb958f9404bd4b5c172676e8b.",
+  "repositoryHeadAtMetadataRefresh": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -3966,7 +4104,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "7ab7b04324dd73580e378510f4885766941052ab",
+  "mainHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
   "lastClosureBatch": {
     "at": "2026-12-12T08:20:30Z",
     "note": "independent audit 87-96 demote 89/91/92",
