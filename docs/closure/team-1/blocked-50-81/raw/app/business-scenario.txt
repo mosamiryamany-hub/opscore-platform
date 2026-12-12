@@ -1,0 +1,12 @@
+                ?column?                
+----------------------------------------
+ orders_for_tenant=1 amount_total=42500
+(1 row)
+
+       ?column?       
+----------------------
+ attachment_join_ok=1
+(1 row)
+
+total_orders_after_scenario=1280001
+fk_links_after_scenario=1921

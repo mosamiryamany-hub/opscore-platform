@@ -1,0 +1,8 @@
+Output format is unaligned.
+tenants|8|c12b3fc1121ff52417e01609adda7111
+app_users|320|5f244ae6a1b601881a720faa33546f04
+work_orders|1280000|1b7026945b495c9263e06d43f4992bee
+attachments|1920|46695247f842c34e76bbc6f6fe414e56
+audit_log|1376000|ebe086a74ed9f5515a2091536d43fa6c
+schema_objects|45
+fk_attachments_wo|1920

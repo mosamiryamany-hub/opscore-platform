@@ -1,0 +1,1 @@
+{"schemaVersion":"opscore.encrypted-postgres-backup.v1","status":"FAIL","code":"ENOSPC: no space left on device, write"}
