@@ -68,7 +68,8 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   // The canonical migration-owner contract requires these capabilities, but
   // must never grant SUPERUSER; runtime-role restrictions are checked separately.
   assert.match(previewApply, /CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE/);
-  assert.match(previewApply, /ALTER ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE/);
+  assert.match(previewApply, /ALTER ROLE neondb_owner WITH LOGIN BYPASSRLS CREATEDB CREATEROLE/);
+  assert.doesNotMatch(previewApply, /ALTER ROLE neondb_owner WITH LOGIN NOSUPERUSER/);
   assert.match(previewApply, /migration_role\.rolsuper IS NOT FALSE/);
   assert.match(previewApply, /migration_role\.rolbypassrls IS NOT TRUE/);
   assert.match(previewApply, /migration_role\.rolcreatedb IS NOT TRUE/);

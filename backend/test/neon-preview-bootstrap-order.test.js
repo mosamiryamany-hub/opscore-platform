@@ -41,7 +41,8 @@ test('Preview manual acceptance reconciles migration credentials before testing 
   assert.match(bootstrap, /\|\s*psql "\$PGURI"/);
   assert.match(bootstrap, /current_user <> 'opscore_owner'/);
   assert.match(bootstrap, /CREATE ROLE neondb_owner/);
-  assert.match(bootstrap, /ALTER ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE/);
+  assert.match(bootstrap, /ALTER ROLE neondb_owner WITH LOGIN BYPASSRLS CREATEDB CREATEROLE/);
+  assert.doesNotMatch(bootstrap, /ALTER ROLE neondb_owner WITH LOGIN NOSUPERUSER/);
   assert.match(bootstrap, /migration_role\.rolsuper IS NOT FALSE/);
   assert.match(bootstrap, /migration_role\.rolbypassrls IS NOT TRUE/);
   assert.match(bootstrap, /migration_role\.rolcreatedb IS NOT TRUE/);
