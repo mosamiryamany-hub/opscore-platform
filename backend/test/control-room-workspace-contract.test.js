@@ -168,3 +168,19 @@ test('decision simulation studio runs only server-side rollback scenarios and ne
   assert.match(server, /OPSCORE_ENABLE_SIMULATION_RUNTIME !== 'true'/);
   assert.match(server, /store\.simulateOperationalScenario\(c,b\)/);
 });
+
+test('workflow and decision studios expose an actual Arabic/English language switch with RTL direction', () => {
+  for (const [htmlPath, jsPath] of [
+    ['web/workflow-command-room.html','web/workflow-command-room.js'],
+    ['web/decision-simulation-room.html','web/decision-simulation-room.js']
+  ]) {
+    const html = read(htmlPath);
+    const js = read(jsPath);
+    assert.match(html, /data-dir-toggle/);
+    assert.match(html, /data-i18n=/);
+    assert.match(js, /setLanguage\('en'\)/);
+    assert.match(js, /lang==='ar'\?'rtl':'ltr'/);
+    assert.match(js, /ar:/);
+    assert.match(js, /document\.documentElement\.lang=lang/);
+  }
+});
