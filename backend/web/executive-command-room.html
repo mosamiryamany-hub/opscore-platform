@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#07111f">
+<meta name="description" content="OpsCore executive command room with authenticated, tenant-scoped operational, customer, asset, GIS and financial snapshots.">
+<title>OpsCore · Executive Command</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/command-fabric-v3.css"><link rel="stylesheet" href="/executive-command-room.css">
+<script defer src="/fabric-core.js"></script><script defer src="/executive-command-room.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><div class="field__aura field__aura--a"></div><div class="field__aura field__aura--b"></div><div class="field__aura field__aura--c"></div><div class="field__grid"></div></div>
+<div class="shell shell--wide exec-shell">
+<header class="topbar exec-topbar">
+<div class="brand"><div class="mark" aria-hidden="true"></div><div>OpsCore <small>Executive Command</small></div></div>
+<span class="spacer"></span><span class="pill mono" data-clock>--:--:-- UTC</span>
+<span id="execSession" class="badge">Checking session</span>
+<button id="execRefresh" class="btn btn--sm" type="button">Refresh intelligence</button>
+<button class="btn btn--sm btn--ghost" type="button" data-dir-toggle aria-label="Switch language direction">ع</button>
+<a class="btn btn--sm btn--ghost" href="/control-rooms.html">All rooms</a><a class="btn btn--sm btn--ghost" href="/">Home</a>
+</header>
+<main id="main">
+<section class="exec-hero">
+<div><div class="eyebrow">ENTERPRISE OPERATIONS FABRIC · EXECUTIVE VIEW</div><h1>One operating picture.<br><span>Evidence behind every signal.</span></h1>
+<p class="lede">A consolidated view of the authenticated organization’s current operational services. Each domain reports its own source, freshness and access result; unavailable services are never replaced with sample data.</p>
+<div class="exec-meta"><span id="execUpdated" class="mono muted">Not yet refreshed</span><span id="execScope" class="muted">Tenant scope unverified</span></div></div>
+<aside class="exec-posture"><div class="eyebrow">COMMAND POSTURE</div><h2 id="execPostureTitle">Awaiting source responses</h2><p id="execPostureText">No operational state is assumed before authenticated APIs respond.</p><div class="exec-posture-line"><span>Identity</span><strong id="execIdentity">Unverified</strong></div><div class="exec-posture-line"><span>Sources responding</span><strong id="execSources">0 / 5</strong></div><div class="exec-posture-line"><span>Refresh mode</span><strong>30 sec · visible tab</strong></div></aside>
+</section>
+<section class="exec-kpis" aria-label="Executive metrics">
+<article><span>Open work</span><strong id="kpiWork">—</strong><small id="kpiWorkNote">Dispatch service</small></article>
+<article><span>Human escalations</span><strong id="kpiHandoffs">—</strong><small id="kpiHandoffsNote">Contact Center queue</small></article>
+<article><span>Critical twin signals</span><strong id="kpiTwin">—</strong><small id="kpiTwinNote">Operational snapshot</small></article>
+<article><span>Financial margin</span><strong id="kpiMargin">—</strong><small id="kpiMarginNote">Persisted complete inputs only</small></article>
+</section>
+<section class="exec-grid">
+<article class="exec-panel exec-wide"><div class="exec-panel-head"><div><div class="eyebrow">DOMAIN CONTROL TOWER</div><h2>Service intelligence</h2><p>Five independent authenticated source checks; no synthetic aggregation.</p></div><span id="execHealth" class="badge">Not checked</span></div>
+<div id="execDomains" class="exec-domains" aria-live="polite"><p class="exec-empty">Waiting for authenticated source responses…</p></div></article>
+<article class="exec-panel"><div class="exec-panel-head"><div><div class="eyebrow">FINANCIAL PERFORMANCE</div><h2>Contribution view</h2></div><a href="/control-plane.html">Open finance</a></div>
+<div class="exec-finance"><div><span>Revenue</span><strong id="financeRevenue">—</strong></div><div><span>Cost</span><strong id="financeCost">—</strong></div><div><span>Margin</span><strong id="financeMargin">—</strong></div><div><span>Coverage</span><strong id="financeCoverage">—</strong></div></div><p id="financeNote" class="exec-note">Only persisted, financially complete work-order inputs are eligible. This is not statutory accounting.</p></article>
+<article class="exec-panel"><div class="exec-panel-head"><div><div class="eyebrow">ASSET & TWIN INTELLIGENCE</div><h2>Operational twin</h2></div><a href="/digital-twin-room.html">Open twin room</a></div>
+<div class="exec-twin"><div><span>Snapshot freshness</span><strong id="twinFreshness">Unknown</strong></div><div><span>Schema</span><strong id="twinSchema">—</strong></div><div><span>Active technicians</span><strong id="twinTechnicians">—</strong></div><div><span>Overdue work</span><strong id="twinOverdue">—</strong></div></div><p class="exec-note">Database snapshot age is not a live sensor connection. Source and observation boundaries remain explicit.</p></article>
+<article class="exec-panel"><div class="exec-panel-head"><div><div class="eyebrow">CUSTOMER OPERATIONS</div><h2>Contact Center queue</h2></div><a href="/contact-center-room.html">Open agent room</a></div>
+<div class="exec-contact"><div><span>Queued</span><strong id="contactQueued">—</strong></div><div><span>Claimed</span><strong id="contactClaimed">—</strong></div><div><span>High / urgent</span><strong id="contactPriority">—</strong></div></div><p class="exec-note">Queue counts reflect the tenant-scoped handoff API response, not carrier or messaging-provider delivery.</p></article>
+<article class="exec-panel"><div class="exec-panel-head"><div><div class="eyebrow">FIELD & GIS</div><h2>Dispatch readiness</h2></div><a href="/dispatcher-map.html">Open GIS map</a></div>
+<div class="exec-field"><div><span>Dispatch records</span><strong id="dispatchRecords">—</strong></div><div><span>Unassigned</span><strong id="dispatchUnassigned">—</strong></div><div><span>Source timestamp</span><strong id="dispatchTimestamp">—</strong></div></div><p class="exec-note">Stored field trails are not represented as continuous tracking or road-network ETA.</p></article>
+<article class="exec-panel exec-wide"><div class="exec-panel-head"><div><div class="eyebrow">SOURCE REGISTER</div><h2>Freshness, access and provenance</h2><p>Every domain remains independently inspectable.</p></div><span class="mono muted" id="execCycle">Cycle —</span></div>
+<div class="exec-table-wrap"><table class="exec-table"><thead><tr><th>Domain</th><th>Endpoint</th><th>Result</th><th>Records / signals</th><th>Observed</th></tr></thead><tbody id="execSourceRows"><tr><td colspan="5" class="exec-empty">No source checks yet.</td></tr></tbody></table></div></article>
+</section>
+</main>
+<footer class="footer"><span>OpsCore · Evidence-governed command fabric</span><span class="mono tiny"><a href="/control-rooms.html">rooms</a> · <a href="/api/health">health</a></span></footer>
+</div>
+</body></html>
