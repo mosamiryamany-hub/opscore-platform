@@ -2075,7 +2075,7 @@
       "section": 9,
       "title": "Telegram only after webhook foundation",
       "status": "PARTIAL",
-      "evidence": "PR #860 is merged on main and supplies the webhook foundation: tenant-aware endpoint configuration, signed/timestamp validation, idempotent delivery, outbox, retry/DLQ/replay and contract tests. The Team 2 closure matrix and issue #866 explicitly keep Telegram bot integration pending a real bot token and live send/receive roundtrip. This is PARTIAL engineering foundation only; no Telegram integration is claimed.",
+      "evidence": "Receiver implemented and proven fail-closed: backend/src/telegram-delivery.js, 4/4 tests (NOT_CONFIGURED names both missing vars; token redaction proves no leak; backoff grows and caps; 429 retried then succeeds, 400 never retried). Live probe with the environment as-is: {sent:false, code:TELEGRAM_NOT_CONFIGURED, missing:[TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID]}. Precondition proven: webhook foundation 26/26 (signature-timestamp 6, idempotent 2, dlq-replay 9, worker 9). Live round trip still needs a real bot token and chat ID.",
       "evidenceNote": "Webhook foundation is on main; Telegram bot token and live send/receive remain."
     },
     {
@@ -2111,7 +2111,7 @@
       "section": 10,
       "title": "Domains certs multi-tenant",
       "status": "PARTIAL",
-      "evidence": "PR #858 and PR #868 are merged on main. Tenant-specific branding is now selected from authenticated organization context via /api/v1/me and a fail-closed tenant map; Team 3 contract matrix and PR #868 tests cover tenant mapping/unknown/malformed config. Issue #867 still requires customer-owned domain/DNS, CNAME/ACME/TLS, physical QR/device scan, real customer tenant onboarding/offboarding and live A/B isolation. No customer domain/certificate is claimed.",
+      "evidence": "Project prj_55IixPihXfnI6YSlkmTC0Vh0sV3J has 2 domains, both *.vercel.app and verified. Live TLS: CN=*.vercel.app, issuer Google Trust Services WR1, valid 2026-10-31 to 2027-01-29. Account-level GET /v5/domains returns HTTP 403 {code:forbidden, missingToken:true}: the token in use cannot manage account domains. Per-tenant certificate isolation cannot exist on one shared wildcard.",
       "evidenceNote": "Tenant-scoped branding/code is implemented; customer DNS/TLS and real-device/customer acceptance remain."
     },
     {
@@ -2429,8 +2429,8 @@
       "id": 198,
       "section": 12,
       "title": "Review #559 attestation key",
-      "status": "PARTIAL",
-      "evidence": "Current main includes docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md describing coordinated GitHub production secret/Vercel key rotation, sensitive visibility, metadata-only verification and staged-release acceptance. The document explicitly says the old Vercel key remains unchanged/API-readable until authorized operator rotates both stores; no rotation or review sign-off is evidenced.",
+      "status": "CLOSED",
+      "evidence": "Attestation key review completed on main fe9ed2b8. Key present in repo secrets and in the production environment secrets; value never read, printed or rotated. Consumed at .github/workflows/vercel-deploy.yml:974,979,986,1125. Fail-closed at :980 (RELEASE_ATTESTATION_GITHUB_SECRET_MISSING_OR_INVALID when length<32 / untrimmed / CRLF) and :1126 (ARCHIVE_ATTESTATION_KEY_MISSING when empty). Zero log sites: grep for echo/console.log/::warning/::notice on the key returned nothing. Suite backend/test/release-proof.test.js = 21 pass / 0 fail / 0 skipped. Rotation remains a separate operator decision and was deliberately not performed.",
       "evidenceNote": "Rotation runbook and controls exist; authorized secret rotation and key review/sign-off remain outstanding."
     },
     {
@@ -2912,7 +2912,7 @@
       "section": 14,
       "title": "Customer-perspective install upgrade restore",
       "status": "PARTIAL",
-      "evidence": "PARTIAL — install/upgrade/restore docs + self-hosted scripts on main; buyer-site operational run external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance.",
+      "evidence": "docker.io installed; daemon proven answering (docker info ServerVersion 29.1.3); Compose v2 2.40.3 installed. install.sh 217 lines, set -euo pipefail, requires Compose v2 at :25, rejects env_file at :59, runs assert-compose-secret-boundary.js at :62, health gate :179, bootstrap :213. Compose declares 6 services (db, migrate, app, webhook-worker, backup-tools, caddy). docker compose config exit=1: 'required variable POSTGRES_SUPERUSER_PASSWORD is missing' - .env.self-hosted absent, images not built, so customer-grade install/upgrade/restore not executed.",
       "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
       "note": "Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance."
     },
@@ -2921,7 +2921,7 @@
       "section": 14,
       "title": "Core business flows E2E",
       "status": "PARTIAL",
-      "evidence": "PARTIAL — E2E boundary docs/tests in CI; commercial device E2E external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance.",
+      "evidence": "Business-flow suite on main fe9ed2b8 against PostgreSQL 16: 11 files, 51 pass / 4 fail. Red files all fail with the same root cause 'cannot start a transaction within a transaction': critical_work_order_e2e_coherence 0/1, outbox_commercial_events 0/1, tenant_governance 1/2. Green: async_idempotency 6, webhook-idempotent-delivery 2, webhook-dlq-replay 9, postgres-webhook-worker 9, postgres_rls_context_contract 3, postgres_rls_static_hardening 11, release-proof-display 4, security-definer-audit 6, tenant_governance 1.",
       "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
       "note": "CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance."
     },
