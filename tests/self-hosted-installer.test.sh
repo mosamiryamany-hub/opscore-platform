@@ -80,7 +80,7 @@ fi
 [ "$(stat -c '%a' "$TMP/backend/.env.self-hosted")" = "600" ]
 
 # Fresh generated secrets should pass the mocked install, and public TLS must not use -k.
-rm -f "$TMP/backend/.env.self-hosted"
+rm -f "$TMP/backend/.env.self-hosted" "$CURL_ARGS_LOG.hex-count"
 # The first run creates secrets, then must stop before Compose until the operator
 # explicitly confirms the self-hosted migration target.
 if (cd "$TMP" && ./install.sh) >"$TMP/migration-gate.log" 2>&1; then
