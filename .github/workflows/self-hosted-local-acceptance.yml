@@ -8,6 +8,11 @@ on:
         type: boolean
         required: false
         default: false
+      resilience:
+        description: "Also run the resilience drill: disk full, concurrent writes, hard interrupt, business op after restore, database outage (items 64-66, 79-80, 89)"
+        type: boolean
+        required: false
+        default: false
   pull_request:
     paths:
       - "install.sh"
@@ -44,6 +49,11 @@ on:
         type: boolean
         required: false
         default: false
+      resilience:
+        description: "Also run the resilience drill: disk full, concurrent writes, hard interrupt, business op after restore, database outage (items 64-66, 79-80, 89)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -61,4 +71,5 @@ jobs:
       - name: Real local runtime acceptance
         env:
           OPSC_ACCEPTANCE_DAEMON_RESTART: ${{ inputs.daemon_restart && '1' || '0' }}
+          OPSC_ACCEPTANCE_RESILIENCE: ${{ inputs.resilience && '1' || '0' }}
         run: bash tests/self-hosted-local-acceptance.sh

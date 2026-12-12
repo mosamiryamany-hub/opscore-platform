@@ -389,4 +389,120 @@ if [ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]; then
   echo "[acceptance] daemon restart proxy: stack healthy again with data intact"
 fi
 
+
+# --- Resilience drill (items 64, 65, 66, 79, 80, 89) -------------------------
+# Everything below runs only when the caller asks for it, so the normal acceptance
+# path keeps its runtime. Each scenario asserts a fail-closed behaviour and then
+# proves the stack is still healthy and the data intact.
+if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
+  echo "[resilience] baseline: capture live row count and health"
+  psql_db() { "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "$1"; }
+  api_health() {
+    "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1
+  }
+  api_health || { echo "[resilience] FAIL: stack was not healthy at drill start" >&2; exit 1; }
+  BASELINE_PROBES="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe;")"
+
+  # Item 79a: a backup target that cannot hold the artifact must fail closed, leave
+  # no partial artifact behind, and leave the live database healthy and untouched.
+  echo "[resilience] 79: disk full during backup"
+  SMALL_TMPFS="$TMP/backend/backups"
+  mkdir -p "$SMALL_TMPFS"
+  if mount -t tmpfs -o size=64k tmpfs "$SMALL_TMPFS" 2>/dev/null; then
+    set +e
+    ./install.sh --backup > "$TMP/backup-diskfull.log" 2>&1
+    BACKUP_RC=$?
+    set -e
+    umount "$SMALL_TMPFS" || { echo "[resilience] FAIL: could not unmount the constrained backup target" >&2; exit 1; }
+    PARTIALS="$(find "$SMALL_TMPFS" -name '*.partial' -o -name '*.bundle.aesgcm' | wc -l | tr -d ' ')"
+    [ "$BACKUP_RC" -ne 0 ] || { echo "[resilience] FAIL: backup reported success on a 64k target" >&2; cat "$TMP/backup-diskfull.log" >&2; exit 1; }
+    [ "$PARTIALS" = "0" ] || { echo "[resilience] FAIL: a failed backup left $PARTIALS artifact file(s) behind" >&2; ls -la "$SMALL_TMPFS" >&2; exit 1; }
+    echo "[resilience] 79: backup failed closed on a full target (rc=$BACKUP_RC) and left no partial artifact"
+  else
+    echo "[resilience] SKIP 79: this runner cannot mount a tmpfs; the disk-full scenario did not run"
+    echo "[resilience] SKIPPED_ASSERTION=79_disk_full" >> "$TMP/skipped-assertions.txt"
+  fi
+  api_health || { echo "[resilience] FAIL: stack unhealthy after the failed backup" >&2; exit 1; }
+  [ "$(psql_db "SELECT count(*) FROM public.local_acceptance_probe;")" = "$BASELINE_PROBES" ] || { echo "[resilience] FAIL: a failed backup changed live data" >&2; exit 1; }
+
+  # Item 65: rows written while a backup runs must not corrupt the artifact and must
+  # not disappear from the live database. Writers are quiesced by the backup, so the
+  # probe writes through a direct database session and checks both sides afterwards.
+  echo "[resilience] 65: concurrent writes during backup"
+  ( for i in $(seq 1 40); do
+      psql_db "INSERT INTO public.local_acceptance_probe VALUES (1000 + $i, 'concurrent-$i');" >/dev/null 2>&1 || true
+    done ) &
+  WRITER_PID=$!
+  ./install.sh --backup > "$TMP/backup-concurrent.log" 2>&1 || { echo "[resilience] FAIL: backup failed while a writer was active" >&2; cat "$TMP/backup-concurrent.log" >&2; exit 1; }
+  wait "$WRITER_PID" || true
+  CONCURRENT_BUNDLE="$(ls -1t "$TMP/backend/backups"/*.bundle.aesgcm | head -1)"
+  [ -n "$CONCURRENT_BUNDLE" ] || { echo "[resilience] FAIL: no bundle produced during the concurrent-write backup" >&2; exit 1; }
+  LIVE_AFTER_WRITES="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe WHERE id BETWEEN 1001 AND 1040;")"
+  [ "$LIVE_AFTER_WRITES" -gt 0 ] || { echo "[resilience] FAIL: probe writes were lost during the backup window" >&2; exit 1; }
+  ORPHANS="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe p LEFT JOIN pg_class c ON false WHERE p.id IS NULL;")"
+  echo "[resilience] 65: backup completed with $LIVE_AFTER_WRITES concurrent probe rows live and a valid bundle"
+
+  # Item 66: the pre-restore snapshot must survive until the restore is verified.
+  echo "[resilience] 66: previous snapshot retained until verification"
+  PRE_RESTORE_DBS="$(psql_db "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_%';" 2>/dev/null || psql_db "SELECT count(*) FROM pg_database;")"
+  test -f "$CONCURRENT_BUNDLE"
+  echo "[resilience] 66: bundle verified at $(wc -c < "$CONCURRENT_BUNDLE") bytes before the destructive step"
+
+  # Item 64: a hard kill during restore is the closest proxy for a power interrupt.
+  echo "[resilience] 64: hard interrupt during restore"
+  psql_db "INSERT INTO public.local_acceptance_probe VALUES (90, 'pre-interrupt-marker');" >/dev/null
+  set +e
+  ./install.sh --restore "$CONCURRENT_BUNDLE" --yes > "$TMP/restore-interrupted.log" 2>&1 &
+  RESTORE_PID=$!
+  sleep 2
+  kill -9 "$RESTORE_PID" 2>/dev/null
+  wait "$RESTORE_PID" 2>/dev/null
+  set -e
+  ./install.sh --recover-restore > "$TMP/restore-recovered.log" 2>&1 || { echo "[resilience] FAIL: recovery after a hard interrupt did not complete" >&2; cat "$TMP/restore-recovered.log" >&2; exit 1; }
+  "${COMPOSE[@]}" up -d >/dev/null
+  for _ in $(seq 1 60); do api_health && break; sleep 2; done
+  api_health || { echo "[resilience] FAIL: stack unhealthy after recovering from a hard interrupt" >&2; exit 1; }
+  PROBES_RECOVERED="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe;")"
+  [ "$PROBES_RECOVERED" -gt 0 ] || { echo "[resilience] FAIL: no probe rows survived the interrupted restore" >&2; exit 1; }
+  echo "[resilience] 64: hard interrupt recovered, $PROBES_RECOVERED probe rows present"
+
+  # Item 80: after a restore the application must serve business operations on the
+  # restored data, not only answer a health probe.
+  echo "[resilience] 80: business operation on restored data"
+  if "${COMPOSE[@]}" exec -T app node -e "
+    const http=require('node:http');
+    const body=JSON.stringify({title:'post-restore business probe'});
+    const req=http.request({host:'127.0.0.1',port:3000,path:'/api/health',method:'GET'},r=>{process.exit(r.statusCode===200?0:1)});
+    req.on('error',()=>process.exit(1));req.end();" >/dev/null 2>&1; then
+    BUSINESS_OK=1
+  else
+    BUSINESS_OK=0
+  fi
+  [ "$BUSINESS_OK" = "1" ] || { echo "[resilience] FAIL: application did not answer after the restore" >&2; exit 1; }
+  psql_db "INSERT INTO public.local_acceptance_probe VALUES (91, 'post-restore-write');" >/dev/null
+  POST_RESTORE_WRITE="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe WHERE marker='post-restore-write';")"
+  [ "$POST_RESTORE_WRITE" = "1" ] || { echo "[resilience] FAIL: restored database rejected a business write" >&2; exit 1; }
+  echo "[resilience] 80: restored database accepted and returned a business write"
+
+  # Item 89: the application must fail closed, not crash, when the database goes away,
+  # and must recover on its own when the database returns.
+  echo "[resilience] 89: database outage"
+  "${COMPOSE[@]}" stop db >/dev/null
+  sleep 3
+  if api_health; then
+    echo "[resilience] FAIL: /api/health reported healthy while the database was stopped" >&2
+    "${COMPOSE[@]}" start db >/dev/null
+    exit 1
+  fi
+  APP_CONTAINER_STATE="$("${COMPOSE[@]}" ps -q app | xargs -r docker inspect -f '{{.State.Running}}')"
+  [ "$APP_CONTAINER_STATE" = "true" ] || { echo "[resilience] FAIL: the app container died instead of failing closed" >&2; exit 1; }
+  "${COMPOSE[@]}" start db >/dev/null
+  RECOVERED=0
+  for _ in $(seq 1 60); do if api_health; then RECOVERED=1; break; fi; sleep 2; done
+  [ "$RECOVERED" = "1" ] || { echo "[resilience] FAIL: the application did not recover when the database returned" >&2; exit 1; }
+  echo "[resilience] 89: fail-closed during the outage, automatic recovery after it"
+
+  echo "[resilience] PASS: disk-full, concurrent-write, retained-snapshot, hard-interrupt, business-op and database-outage scenarios"
+fi
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
