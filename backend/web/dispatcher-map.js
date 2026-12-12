@@ -1,5 +1,6 @@
 import { toSpatialFeatureCollection } from './dispatcher-map-geojson.mjs';
 import { buildViewportQueries, mergeViewportFeatureRows } from './dispatcher-map-viewport.mjs';
+import { validateTechnicianTrailCollection } from './dispatcher-map-trails.mjs';
 let maplibregl = null;
 
 const $ = id => document.getElementById(id);
@@ -93,7 +94,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         loaded: Boolean(state.map?.loaded()),
         styleLoaded: Boolean(state.map?.isStyleLoaded()),
         sourceLoaded: Boolean(state.map?.isSourceLoaded('tenant-spatial-features')),
-        layers: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'].filter(id => Boolean(state.map?.getLayer(id))),
+        layers: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points', 'technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))),
         center: state.map?.getCenter()?.toArray() || null,
         zoom: state.map?.getZoom() ?? null
       };
@@ -394,39 +395,6 @@ async function refreshSpatialFeatures() {
   }
 }
 
-
-function validateTechnicianTrailCollection(payload) {
-  if (!payload || payload.type !== 'FeatureCollection' || !Array.isArray(payload.features)) {
-    throw new Error('TECHNICIAN_TRAIL_GEOJSON_INVALID');
-  }
-  const features = [];
-  for (const feature of payload.features.slice(0, 5000)) {
-    const geometry = feature?.geometry;
-    const coordinates = geometry?.coordinates;
-    if (!['Point', 'LineString'].includes(geometry?.type) || !Array.isArray(coordinates)) continue;
-    const validCoordinate = pair => Array.isArray(pair) && pair.length === 2
-      && Number.isFinite(Number(pair[0])) && Number.isFinite(Number(pair[1]))
-      && Number(pair[0]) >= -180 && Number(pair[0]) <= 180
-      && Number(pair[1]) >= -90 && Number(pair[1]) <= 90;
-    const valid = geometry.type === 'Point'
-      ? validCoordinate(coordinates)
-      : coordinates.length >= 2 && coordinates.every(validCoordinate);
-    if (!valid) continue;
-    const technicianId = safe(feature.properties?.technicianId).trim();
-    if (!technicianId) continue;
-    features.push({
-      type: 'Feature',
-      geometry: geometry.type === 'Point'
-        ? { type: 'Point', coordinates: [Number(coordinates[0]), Number(coordinates[1])] }
-        : { type: 'LineString', coordinates: coordinates.map(pair => [Number(pair[0]), Number(pair[1])]) },
-      properties: {
-        technicianId,
-        pointCount: Math.max(1, Math.min(5000, Number(feature.properties?.pointCount) || 1))
-      }
-    });
-  }
-  return { type: 'FeatureCollection', features };
-}
 
 async function refreshTechnicianTrails() {
   const toggle = $('showTechnicianTrails');
