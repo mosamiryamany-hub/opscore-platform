@@ -406,17 +406,20 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
   # Item 79a: a backup target that cannot hold the artifact must fail closed, leave
   # no partial artifact behind, and leave the live database healthy and untouched.
   echo "[resilience] 79: disk full during backup"
-  SMALL_TMPFS="$TMP/backend/backups"
+  SMALL_TMPFS="$TMP/backups"
   mkdir -p "$SMALL_TMPFS"
+  BUNDLES_BEFORE="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ')"
   if sudo mount -t tmpfs -o size=64k,mode=700 tmpfs "$SMALL_TMPFS" 2>/dev/null; then
     set +e
     ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-diskfull.log" 2>&1
     BACKUP_RC=$?
     set -e
     sudo umount "$SMALL_TMPFS" || { echo "[resilience] FAIL: could not unmount the constrained backup target" >&2; exit 1; }
-    PARTIALS="$(find "$SMALL_TMPFS" -name '*.partial' -o -name '*.bundle.aesgcm' | wc -l | tr -d ' ')"
+    PARTIALS="$(find "$SMALL_TMPFS" -name '*.partial' | wc -l | tr -d ' ')"
+    BUNDLES_AFTER="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ')"
     [ "$BACKUP_RC" -ne 0 ] || { echo "[resilience] FAIL: backup reported success on a 64k target" >&2; cat "$TMP/backup-diskfull.log" >&2; exit 1; }
-    [ "$PARTIALS" = "0" ] || { echo "[resilience] FAIL: a failed backup left $PARTIALS artifact file(s) behind" >&2; ls -la "$SMALL_TMPFS" >&2; exit 1; }
+    [ "$PARTIALS" = "0" ] || { echo "[resilience] FAIL: a failed backup left $PARTIALS partial artifact(s) behind" >&2; ls -la "$SMALL_TMPFS" >&2; exit 1; }
+    [ "$BUNDLES_AFTER" = "$BUNDLES_BEFORE" ] || { echo "[resilience] FAIL: a failed backup published a bundle ($BUNDLES_BEFORE -> $BUNDLES_AFTER)" >&2; exit 1; }
     echo "[resilience] 79: backup failed closed on a full target (rc=$BACKUP_RC) and left no partial artifact"
   else
     echo "[resilience] SKIP 79: this runner cannot mount a tmpfs; the disk-full scenario did not run"
