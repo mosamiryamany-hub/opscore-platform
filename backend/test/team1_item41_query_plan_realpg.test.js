@@ -38,7 +38,36 @@ test('item41: every foreign key has a covering index and tenant queries produce 
     assert.deepEqual(diff.newFindings.typeAnomalies || [], [],
       'new type anomalies: ' + JSON.stringify(diff.newFindings.typeAnomalies || []));
   }
+  assert.deepEqual(report.findings.foreignKeysWithoutCoveringIndex, [],
+    'item 41 requires complete public FK leading-index coverage: ' + JSON.stringify(report.findings.foreignKeysWithoutCoveringIndex));
+  assert.deepEqual(report.findings.typeAnomalies, [],
+    'item 41 financial/time type anomalies remain: ' + JSON.stringify(report.findings.typeAnomalies));
   console.log('ITEM41_UNCOVERED_FKS=' + report.findings.foreignKeysWithoutCoveringIndex.length);
+
+  // The freshly migrated schema has no customer data, so EXPLAIN on its
+  // application tables cannot certify a production access path. Exercise a
+  // deterministic 20k-row PostgreSQL fixture to prove the index-plan assertion
+  // itself is live and meaningful, without writing to application tables.
+  await client.connect();
+  let representativeVolumePlan;
+  try {
+    await client.query('CREATE TEMP TABLE team1_item41_parent (id integer PRIMARY KEY)');
+    await client.query('CREATE TEMP TABLE team1_item41_child (id integer PRIMARY KEY, parent_id integer NOT NULL REFERENCES team1_item41_parent(id), payload text NOT NULL)');
+    await client.query('CREATE INDEX team1_item41_child_parent_idx ON team1_item41_child(parent_id)');
+    await client.query('INSERT INTO team1_item41_parent SELECT generate_series(1, 1000)');
+    await client.query("INSERT INTO team1_item41_child SELECT n, ((n - 1) % 1000) + 1, repeat('x', 32) FROM generate_series(1, 20000) AS n");
+    await client.query('ANALYZE team1_item41_parent');
+    await client.query('ANALYZE team1_item41_child');
+    const { rows } = await client.query('EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM team1_item41_child WHERE parent_id = $1', [7]);
+    const plan = rows[0]['QUERY PLAN'][0].Plan;
+    const nodes = planNodes(plan);
+    assert.ok(nodes.includes('Index Scan') || nodes.includes('Index Only Scan') || nodes.includes('Bitmap Index Scan'),
+      '20k-row selective FK lookup did not use an index: ' + JSON.stringify(nodes));
+    assert.equal(Number(plan['Actual Rows']), 20, 'fixture cardinality is not the expected 20 rows');
+    representativeVolumePlan = { rows: 20000, predicateMatches: 20, rootNode: plan['Node Type'], nodes };
+  } finally {
+    await client.end();
+  }
 
   assert.ok(report.plans.length > 0, 'no tenant query plans were captured');
   for (const plan of report.plans) {
@@ -61,7 +90,8 @@ test('item41: every foreign key has a covering index and tenant queries produce 
     sourceCommit: process.env.GITHUB_SHA || null,
     pipelineId: process.env.GITHUB_RUN_ID || null,
     catalogue: report.catalogue,
-    plans: report.plans
+    plans: report.plans,
+    representativeVolumePlan
   }, null, 2) + '\n');
   assert.ok(fs.existsSync(outPath), 'query-plan evidence file was not written');
 });
