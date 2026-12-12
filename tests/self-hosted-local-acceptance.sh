@@ -515,7 +515,7 @@ FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELEC
 [ "$FAULT_DATA" = "1" ] || { echo "database marker missing after network recovery" >&2; exit 1; }
 echo "[acceptance] item 89: app network interruption recovered and database marker remained intact"
 
-echo "[acceptance] item 89: ENOSPC, DNS and DB-down injections recovered with data intact"
+echo "[acceptance] item 89: ENOSPC, DNS, network and DB-down injections recovered with data intact"
 
 # --- Item 91: bounded resource pressure in an isolated throwaway container ---
 # Verify cgroup-enforced CPU/memory/PID limits and exercise bounded CPU,
