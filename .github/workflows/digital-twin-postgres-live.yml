@@ -77,6 +77,19 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             backend/package-lock.json
+      - name: Install PostgreSQL 18 client tools on the runner
+        run: |
+          set -euo pipefail
+          sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \\
+            | sudo gpg --dearmor --yes -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" \\
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-18
+          pg_dump --version
+          pg_restore --version
+
       - name: Install pgvector into the PostgreSQL 18 service
         run: |
           set -euo pipefail
