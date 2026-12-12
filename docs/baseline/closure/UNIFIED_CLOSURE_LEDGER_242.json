@@ -1,5 +1,5 @@
 {
-  "main": "7ab7b04324dd73580e378510f4885766941052ab",
+  "main": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -71,9 +71,9 @@
   },
   "counts": {
     "CLOSED": 186,
-    "PARTIAL": 12,
+    "PARTIAL": 14,
     "OPEN": 0,
-    "BLOCKED": 44
+    "BLOCKED": 42
   },
   "items": [
     {
@@ -1007,18 +1007,19 @@
       "id": 79,
       "section": 4,
       "title": "Disk full/network/cert during backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
+      "status": "PARTIAL",
+      "evidence": "A backup that cannot finish writing now fails closed on the current branch. Resilience drill run 48962957110 (`closure/team-2-final-20261212`, base 8e64ebe): the backup is executed under a 64-block file-size limit so the write is cut part-way; it exits rc=1, leaves no .partial file and publishes no bundle, and the live database and stack health are unchanged afterwards. Scenario: tests/self-hosted-local-acceptance.sh (OPSC_ACCEPTANCE_RESILIENCE=1). Not proven yet: a network or certificate failure during an off-host upload.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; docs/closure/team-2/FINAL_RECOVERY_RESILIENCE_2026-12-12.md",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
+      "tested_main_sha": "8e64ebe",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref closure/team-2-final-20261212 -f resilience=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48962957110",
       "environment": "none",
       "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "remaining_gap": "a failing off-host upload (unreachable endpoint or untrusted certificate) that must fail closed under the same drill",
+      "reviewed_at": "2026-12-12T10:30:00Z",
+      "revalidation_status": "PARTIAL_MEASURED",
+      "note": "Partial by measurement: write-failure path proven; off-host network and certificate failure paths are not."
     },
     {
       "id": 80,
@@ -1096,8 +1097,8 @@
       "id": 84,
       "section": 5,
       "title": "Host reboot persistence",
-      "status": "BLOCKED",
-      "evidence": "Host reboot persistence cannot be executed on an ephemeral GitHub-hosted runner: the kernel cannot be rebooted. What is proven now, on main 7ab7b04 in run 48954356820: every long-lived service (app, db, caddy) declares a restart policy of unless-stopped, asserted from the running containers' HostConfig.RestartPolicy, and after a real docker daemon restart the stack came back healthy with its data intact ('daemon restart proxy: stack healthy again with data intact'). That exercises the mechanism a host reboot relies on, not the reboot itself.",
+      "status": "PARTIAL",
+      "evidence": "Software side complete; the kernel reboot is not claimed. On main 7ab7b04 (run 48954356820) every long-lived service declares unless-stopped, verified from the running containers' HostConfig.RestartPolicy, and a real Docker daemon restart recovered the stack healthy with its data. Item text treats a Docker restart as no substitute for a host reboot, so this stays open on one rebootable host.",
       "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
       "tested_main_sha": "7ab7b04",
@@ -1106,8 +1107,8 @@
       "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
       "result": "PASS",
       "remaining_gap": "one real host reboot (kernel restart) on an operator or buyer machine; the restart policies and the recovery path are already proven",
-      "reviewed_at": "2026-12-12T09:00:00Z",
-      "revalidation_status": "REVALIDATED",
+      "reviewed_at": "2026-12-12T10:30:00Z",
+      "revalidation_status": "PARTIAL_MEASURED",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
       "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention."
     },
@@ -1194,20 +1195,21 @@
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
       "status": "PARTIAL",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "evidence": "A database outage is now detected instead of being reported healthy. Product fix on branch closure/team-2-final-20261212: /api/health answered 200 with status 'degraded' when the database probe failed, so the container healthcheck, the reverse proxy and any uptime poll saw a healthy service; it now answers 503 with the same body shape (backend/src/server.js), pinned by backend/test/team2_item89_health_fail_closed.test.js. Drill run 48962957110: with the db container stopped, /api/health does not answer 200 and the app container stays running (fail closed, not crash); when the database returns, the app recovers on its own. Not proven yet: DNS and network interruption paths.",
+      "evidence_path": "backend/src/server.js; backend/test/team2_item89_health_fail_closed.test.js; tests/self-hosted-local-acceptance.sh",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
+      "tested_main_sha": "8e64ebe",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref closure/team-2-final-20261212 -f resilience=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48962957110",
       "environment": "none",
       "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "remaining_gap": "DNS failure and network interruption scenarios against a staging host",
+      "reviewed_at": "2026-12-12T10:30:00Z",
+      "revalidation_status": "PARTIAL_MEASURED",
       "evidenceNote": "AUDIT 2026-12-12: no ENOSPC/DNS/DB-down injection on main eb17768; recovery paths exist. PARTIAL until fault-injection evidence on disposable stack.",
       "closedAt": null,
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "note": "Partial by measurement: database-outage path proven end to end, and the health contract was corrected. DNS/network injection remains."
     },
     {
       "id": 90,
@@ -2900,7 +2902,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 7ab7b04324dd73580e378510f4885766941052ab; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 8e64ebef8848aedcb958f9404bd4b5c172676e8b; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -2949,8 +2951,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 7ab7b04324dd73580e378510f4885766941052ab; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T08:55:46.775Z",
+  "mainHeadNote": "Rebound to observed main 8e64ebef8848aedcb958f9404bd4b5c172676e8b; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T10:32:00.397Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3335,8 +3337,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 7ab7b04324dd73580e378510f4885766941052ab.",
-  "repositoryHeadAtMetadataRefresh": "7ab7b04324dd73580e378510f4885766941052ab",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 8e64ebef8848aedcb958f9404bd4b5c172676e8b.",
+  "repositoryHeadAtMetadataRefresh": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -3966,7 +3968,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "7ab7b04324dd73580e378510f4885766941052ab",
+  "mainHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
   "lastClosureBatch": {
     "at": "2026-12-12T08:20:30Z",
     "note": "independent audit 87-96 demote 89/91/92",
