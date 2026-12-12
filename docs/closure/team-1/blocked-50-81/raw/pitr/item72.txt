@@ -1,0 +1,15 @@
+## item 72/73: base backup + WAL replay to a target timestamp
+base_start_utc=2026-12-11T19:03:55Z
+basebackup_exit=0
+basebackup_size=670M
+recovery_target_utc=2026-12-11 19:03:57.760151
+rows_in_source=2
+wal_segments_archived=130
+pg_ctl_exit=0
+in_recovery=f
+/usr/lib/postgresql/18/bin/postgres "-D" "/home/user/lab/pg/pitr-recovery" "-p" "5434" "-k" "/home/user/lab/pg/sock"
+recovered_rows=1
+before_target_present=1
+after_target_present=0
+recovered_work_orders=1280300
+recovered_attachment_links=1920

@@ -14439,6 +14439,13 @@
     },
     {
       "bom-ref": "pkg:npm/opscore-mobile@0.1.17",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNLICENSED"
+          }
+        }
+      ],
       "name": "opscore-mobile",
       "properties": [
         {
@@ -14452,6 +14459,13 @@
     },
     {
       "bom-ref": "pkg:npm/opscore-starter@0.11.62",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNLICENSED"
+          }
+        }
+      ],
       "name": "opscore-starter",
       "properties": [
         {
@@ -21647,7 +21661,7 @@
         "value": "0.1.17"
       }
     ],
-    "timestamp": "2026-12-08T13:29:43.000Z",
+    "timestamp": "2026-12-12T08:49:41.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",

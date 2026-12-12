@@ -1,13 +1,13 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-12",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "dff58681a390a6d2e8d787eab673b46ff70dd14b",
+    "commit": "cadb8105d49aa213dee141590b8f708b57079e74",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "f8965b376f137f0b06d370a18b4f43590634c47d",
-    "committedSbomBlobSha": "f8965b376f137f0b06d370a18b4f43590634c47d",
-    "workingTreeBlobSha": "f8965b376f137f0b06d370a18b4f43590634c47d",
+    "gitBlobSha": "5dcc2fb145d7bf72952d1d3fd7629fa0ce19191f",
+    "committedSbomBlobSha": "5dcc2fb145d7bf72952d1d3fd7629fa0ce19191f",
+    "workingTreeBlobSha": "5dcc2fb145d7bf72952d1d3fd7629fa0ce19191f",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
@@ -29,11 +29,11 @@
       "ISC": 28,
       "MIT": 466,
       "MPL-2.0": 12,
-      "NONE": 2,
       "Python-2.0": 1,
-      "Unlicense": 2
+      "Unlicense": 2,
+      "UNLICENSED": 2
     },
-    "unclassifiedCount": 2
+    "unclassifiedCount": 0
   },
   "interpretations": {
     "NONE": "No license expression was supplied in the SBOM. The first-party packages opscore-starter and opscore-mobile must remain explicitly unlicensed/proprietary unless the rights holder changes package metadata and the legal grant.",
@@ -5271,15 +5271,27 @@
       "name": "opscore-mobile",
       "version": "0.1.17",
       "purl": "pkg:npm/opscore-mobile@0.1.17",
-      "licenses": [],
-      "licenseExpression": "NONE"
+      "licenses": [
+        {
+          "id": null,
+          "name": "UNLICENSED",
+          "url": null
+        }
+      ],
+      "licenseExpression": "UNLICENSED"
     },
     {
       "name": "opscore-starter",
       "version": "0.11.62",
       "purl": "pkg:npm/opscore-starter@0.11.62",
-      "licenses": [],
-      "licenseExpression": "NONE"
+      "licenses": [
+        {
+          "id": null,
+          "name": "UNLICENSED",
+          "url": null
+        }
+      ],
+      "licenseExpression": "UNLICENSED"
     },
     {
       "name": "ora",

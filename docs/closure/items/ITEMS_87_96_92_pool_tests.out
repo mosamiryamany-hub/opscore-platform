@@ -1,0 +1,14 @@
+✔ PgDatabase refuses tenant query methods without an active signed tenant client (2.409511ms)
+✔ legacy one-shot bridge refuses unscoped SQL and exposes only a metadata ping (0.42656ms)
+﹣ pool reuse: Tenant B never observes Tenant A GUC after release (0.786172ms) # OPSCORE_POOL_TEST_DATABASE_URL / DATABASE_URL not set — live PG required
+﹣ exception path: failed handler still clears tenant GUC before pool return (0.200554ms) # OPSCORE_POOL_TEST_DATABASE_URL / DATABASE_URL not set — live PG required
+﹣ rollback path: open transaction abort does not leave prior tenant readable (0.147402ms) # OPSCORE_POOL_TEST_DATABASE_URL / DATABASE_URL not set — live PG required
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 154.95522
+EXIT:0

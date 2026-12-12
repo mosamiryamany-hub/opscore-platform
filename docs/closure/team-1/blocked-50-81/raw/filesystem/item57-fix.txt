@@ -1,0 +1,11 @@
+## item 57: workspace custody after the orphan-sweep change
+work_dirs_before=0
+after_success=0
+sigterm_exit=1
+after_sigterm=0
+after_sigkill=1
+orphan_dir_mode=700
+orphan_pgpass_mode=600
+after_sweep_run=0
+orphan_swept=yes
+tmp_files_in_output=0

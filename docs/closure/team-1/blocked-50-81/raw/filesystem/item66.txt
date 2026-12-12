@@ -1,0 +1,7 @@
+## item 66: previous snapshot survives a failed new run
+previous_snapshot=opscore-2026-12-11T18-59-20-537Z-c603c30e96bc66d0.pgdump.aesgcm
+previous_sha256=76bc2c9e9c97b3c3e97a01385dc864b6254e6cb617a6a2c6e00f8c87bad46d81
+failed_run_status=PASS
+previous_still_present=yes
+previous_sha_unchanged=yes
+{"status":"PASS","output":"/home/user/repos/opscore-platform/docs/closure/team-1/blocked-50-81/harness/../raw/filesystem/item66-decrypt.dump","bytes":14961384,"mode":"600","durationMs":44}

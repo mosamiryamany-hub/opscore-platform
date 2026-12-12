@@ -1,0 +1,7 @@
+## item 76: key rotation still reads older archives
+key_id_v1=af426a5527716e84
+key_id_v2=f7212a177807af76
+v1_key_on_v1_archive -> PASS 
+v2_key_on_v2_archive -> PASS 
+v2_key_on_v1_archive -> FAIL Unsupported state or unable to authenticate data
+v1_key_on_v2_archive -> FAIL Unsupported state or unable to authenticate data

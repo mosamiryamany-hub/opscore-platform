@@ -19,6 +19,14 @@ const check = (name, ok, details = null) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(String(error)));
+    // ADR-006: with no explicit deployment opt-in the page must reach no
+    // third-party origin at all - not the library, its stylesheet, tiles, glyphs
+    // or sprites. Every request the document makes is recorded and checked.
+    const externalRequests = [];
+    page.on('request', request => {
+      const url = request.url();
+      if (!url.startsWith(baseURL) && !url.startsWith('data:') && !url.startsWith('blob:')) externalRequests.push(url);
+    });
     const response = await page.goto(baseURL + '/dispatcher-map.html', { waitUntil: 'networkidle' });
     check('dispatcher map route responds', Boolean(response && response.ok()), response && response.status());
     check('manifest link exists', await page.locator('link[rel="manifest"][href="/manifest.webmanifest"]').count() === 1);
@@ -29,7 +37,10 @@ const check = (name, ok, details = null) => {
     });
     check('manifest is parseable and has an app icon', manifest.ok && manifest.startUrl === '/' && manifest.iconCount > 0, manifest);
     check('manifest states the browser and mobile offline boundary', manifest.description.includes('public command-fabric shell') && manifest.description.includes('mobile app'), manifest.description);
-    check('MapLibre dependency is exact-version pinned', (await page.locator('link[href*="maplibre-gl@6.20.0"]').count()) === 1);
+    check('no third-party map library is referenced by the default document', (await page.locator('link[href*="maplibre-gl"], script[src*="maplibre-gl"]').count()) === 0);
+    check('dispatcher map is policy-disabled by default', (await page.locator('#dispatcherMap[data-external-assets="disabled"]').count()) === 1);
+    check('a policy-disabled map makes no third-party request', externalRequests.length === 0, externalRequests.slice(0, 10));
+    check('the page states that external map assets are off', /disabled|no external map assets/i.test(await page.locator('#mapProvider').innerText()), await page.locator('#mapProvider').innerText());
     check('map page describes last check-in semantics', (await page.locator('body').innerText()).includes('not continuous GPS tracking'));
     check('map list begins without fabricated pins', await page.locator('#pointCount').innerText() === '—' || await page.locator('#pointCount').innerText() === '0');
     check('no map markers are hardcoded in initial document', await page.locator('.maplibregl-marker').count() === 0);
