@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T11:22:22.871Z
-**Main pointer after closure-ledger rebind:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
-**Current-main pointer:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
+**Generated (UTC):** 2026-12-12T12:26:15.452Z
+**Main pointer after closure-ledger rebind:** 64896034787b65228904e93fcb862bae56788700
+**Current-main pointer:** 64896034787b65228904e93fcb862bae56788700
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 187 |
-| PARTIAL | 26 |
+| CLOSED | 195 |
+| PARTIAL | 18 |
 | OPEN | 0 |
 | BLOCKED | 29 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 187/242
+**Closure progress (CLOSED only):** 195/242
 
 ## Section summary
 
@@ -47,8 +47,8 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 9 | 14 | 0 | 9 |
-| 5 | 19 | 11 | 3 | 0 | 5 |
+| 4 | 32 | 16 | 7 | 0 | 9 |
+| 5 | 19 | 12 | 2 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
@@ -126,29 +126,29 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 56 | 4 | CLOSED | Wrong key/tamper/truncate/corrupt | Requires host with Docker + real backup media; not available in auditor environment |
 | 57 | 4 | CLOSED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environment |
 | 58 | 4 | CLOSED | 0600/0700 permissions | Requires host with Docker + real backup media; not available in auditor environment |
-| 59 | 4 | PARTIAL | Encrypt DB+attachments unified snapshot | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: self-hosted-backup-bundle unified snapshot merged via PR #693 fb8c8e034204; self-hosted-compose-fresh-db-acceptance success on main 8e64ebef |
-| 60 | 4 | PARTIAL | Bind DB and attachment snapshot IDs | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Snapshot ID binding via bundle manifest merged via PR #693 fb8c8e034204; compose acceptance success on main 8e64ebef |
+| 59 | 4 | CLOSED | Encrypt DB+attachments unified snapshot | Authenticated paired snapshot acceptance on current-main code: run 48972084966/job 150624981822 passed real Docker/Compose install, PostgreSQL dump plus attachment volume packing, authenticated bundle creation, staged restore and post-restore health. Bundle output reported fullBundleAuthenticated=true and a snapshot ID; restore completed with RESTORE_OK. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
+| 60 | 4 | CLOSED | Bind DB and attachment snapshot IDs | Snapshot binding is proven by item60 test in backend/test/self-hosted-backup-bundle.test.js: top-level, database and attachment manifest snapshot IDs match; mismatched IDs are rejected; legacy v1 bundles remain readable. The test passed in verify, and the real Compose bundle acceptance emitted the snapshot ID and restored the authenticated bundle. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 61 | 4 | CLOSED | Atomic restore protocol | CLOSED-IN-REPO — backup-restore-atomic.test.js pass; OpsCore Disaster Recovery Operational Acceptance success on main lineage (run 48494345826) \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 62 | 4 | CLOSED | Attachment swap failure rollback | CLOSED-IN-REPO — atomic restore/attachment failure paths covered by backup-restore-atomic + DR operational acceptance workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 63 | 4 | CLOSED | DB swap failure before attachments | CLOSED-IN-REPO — DB swap-before-attachments failure bounded diagnostics in backup-restore-atomic encrypted PG failure test + DR workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 64 | 4 | PARTIAL | Host/power interrupt during restore | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 steps.paired_restore_rollback_systemd=PASS (merged report OPSSCORE_DISASTER_RECOVERY_FINAL_REPORT); kernel-level host interruption remains unproven on durable host |
 | 65 | 4 | BLOCKED | Concurrent writes during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 66 | 4 | PARTIAL | Retain prior snapshot until verified | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Retain-prior-snapshot rollback path: run 48105912307 paired_restore PASS; hooks merged via PR #693 fb8c8e034204 |
-| 67 | 4 | PARTIAL | Post-restore integrity hashes | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Post-restore SHA-256 integrity verification merged via PR #693 fb8c8e034204 and executed in package acceptance; re-binding inside full DR drill remains |
+| 66 | 4 | CLOSED | Retain prior snapshot until verified | Prior-generation retention and rollback passed in run 48972084966/job 150624981822: failure-injection paths reported RESTORE_RECOVERY=PASS with the previous database and attachment generation active; run 48972084837/job 150624981153 also confirms wrong-key and checksum/authentication failures preserve the active pointer and prior generation. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
+| 67 | 4 | CLOSED | Post-restore integrity hashes | Post-restore integrity passed in run 48972084837/job 150624981153: database SHA-256 before and after restore matched (537cc5df1941917b6893be006596c0fa3272c3ee9db33d68692663da98c6f0be), and both attachment SHA-256 values matched before and after restore. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 68 | 4 | PARTIAL | Off-site backup | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Real B2 write/read: run 48307577584 artifact 16285691922, readback sha256 f160b345d7dfaf1a25cec72ef84168c3f4d45079695375ec06a6dcc6b234c070 matched; full paired-bundle cycle vs B2 on current main remains (main B2 report verdict BLOCKED, b2_cycle SKIPPED) |
 | 69 | 4 | PARTIAL | Immutable/WORM retention | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Bucket opscore-backup-70d98d375c96: ObjectLock Enabled; delete attempt refused under GOVERNANCE lock until 2026-12-10T13:00:54Z (run 48307577584) |
 | 70 | 4 | BLOCKED | Retention schedule | Requires host with Docker + real backup media; not available in auditor environment |
 | 71 | 4 | BLOCKED | Automated backup schedule+alerts | Requires host with Docker + real backup media; not available in auditor environment |
 | 72 | 4 | BLOCKED | WAL/PITR or equivalent | Requires host with Docker + real backup media; not available in auditor environment |
 | 73 | 4 | BLOCKED | PITR to point in time | Requires host with Docker + real backup media; not available in auditor environment |
-| 74 | 4 | PARTIAL | Separate encryption keys from data | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Key/data separation merged via PR #693 fb8c8e034204 (key from env/file outside the store, never beside archive); live-DR re-binding remains |
+| 74 | 4 | CLOSED | Separate encryption keys from data | Key/data separation is exercised in live isolated recovery: backup encryption key is supplied from environment/file outside the backup store; the authenticated pack/restore run 48972084966/job 150624981822 passed without placing key material beside the archive. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 75 | 4 | BLOCKED | Key custody/escrow | Requires host with Docker + real backup media; not available in auditor environment |
 | 76 | 4 | CLOSED | Key rotation keeps old archives | Requires host with Docker + real backup media; not available in auditor environment |
-| 77 | 4 | PARTIAL | Full recovery drill isolated env | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 in isolated env: docker_systemd PASS, source_contracts PASS, paired_restore PASS; full drill on durable host remains |
+| 77 | 4 | CLOSED | Full recovery drill isolated env | Full isolated recovery drill passed: run 48972084966/job 150624981822 proved real Compose install, PostgreSQL dump, attachment bundling, staged restore, app health gate and rollback recovery; run 48972084837/job 150624981153 proved real PostgreSQL dump/attachment hash matching, failure rollback, systemd checkpoint retention, watchdog alert and flock concurrency. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 78 | 4 | BLOCKED | Measure RPO/RTO | Requires host with Docker + real backup media; not available in auditor environment |
 | 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environment |
 | 80 | 4 | PARTIAL | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: docker_systemd PASS (run 48105912307) + self-hosted-compose-fresh-db-acceptance success on main 8e64ebef; full business-ops restoration proof remains |
-| 81 | 4 | PARTIAL | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.json/.md merged on main (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307) |
+| 81 | 4 | CLOSED | Document restore evidence | Current-main recovery evidence is documented in docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md, including exact workflow/job IDs, source-tree and blob binding, database/attachment SHA-256 values, rollback outcomes, health-gate results and explicit external-scope limitations. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 82 | 5 | CLOSED | Clean machine install | A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon. |
 | 83 | 5 | CLOSED | install.sh to health on real host | install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep. |
 | 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
@@ -159,7 +159,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 89 | 5 | PARTIAL | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 90 | 5 | CLOSED | Health checks restart policies | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 91 | 5 | PARTIAL | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 92 | 5 | PARTIAL | Pooling + RLS + txn context | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 92 | 5 | CLOSED | Pooling + RLS + txn context | Live PostgreSQL 18 acceptance passed run 48972084916/job 150624981848, including the step 'Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests'; Team-1 PostgreSQL 18 regression and tenant composite-FK gates also passed. Pool/RLS source and test blobs remain unchanged on current main 64896034787b65228904e93fcb862bae56788700. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 93 | 5 | CLOSED | Resource limits log rotation | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 94 | 5 | CLOSED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 95 | 5 | CLOSED | Separate hosted vs buyer self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
