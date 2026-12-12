@@ -443,10 +443,11 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
       psql_db "INSERT INTO public.local_acceptance_probe VALUES (1000 + $i, 'concurrent-$i');" >/dev/null 2>&1 || true
     done ) &
   WRITER_PID=$!
+  touch "$TMP/backup-concurrent.start"
   ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-concurrent.log" 2>&1 || { echo "[resilience] FAIL: backup failed while a writer was active" >&2; cat "$TMP/backup-concurrent.log" >&2; exit 1; }
   wait "$WRITER_PID" || true
-  CONCURRENT_BUNDLE="$(ls -1t "$TMP"/backups/*.bundle.aesgcm 2>/dev/null | head -1 || true)"
-  [ -n "$CONCURRENT_BUNDLE" ] || { echo "[resilience] FAIL: no bundle produced during the concurrent-write backup" >&2; exit 1; }
+  CONCURRENT_BUNDLE="$(find "$TMP" -maxdepth 2 -name '*.bundle.aesgcm' -newer "$TMP/backup-concurrent.start" -print 2>/dev/null | head -1 || true)"
+  [ -n "$CONCURRENT_BUNDLE" ] || { echo "[resilience] FAIL: no bundle produced during the concurrent-write backup" >&2; cat "$TMP/backup-concurrent.log" >&2; find "$TMP" -maxdepth 2 -name '*.bundle.aesgcm' >&2; exit 1; }
   LIVE_AFTER_WRITES="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe WHERE id BETWEEN 1001 AND 1040;")"
   [ "$LIVE_AFTER_WRITES" -gt 0 ] || { echo "[resilience] FAIL: probe writes were lost during the backup window" >&2; exit 1; }
   ORPHANS="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe p LEFT JOIN pg_class c ON false WHERE p.id IS NULL;")"
