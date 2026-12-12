@@ -1,8 +1,8 @@
 {
   "schemaVersion": "opscore.team3-item-status.v1",
   "note": "Team-3 local register only. It is NOT the authoritative closure ledger; docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json is owned elsewhere and is not modified by this branch.",
-  "capturedOn": "2026-12-11",
-  "branchHeadAtCapture": "8ccfabfe566ca0dc53d672b850ea7a1f23c50436",
+  "capturedOn": "2026-12-12",
+  "branchHeadAtCapture": "9cb347bd691bab900bf22351dbdf07db8698eaf7",
   "counts": {
     "items": 17,
     "partial": 7,
@@ -27,7 +27,7 @@
       "title": "Network loss mid-send",
       "ledgerStatus": "BLOCKED",
       "team3State": "BLOCKED",
-      "provenNow": "Transport failures are retry/backoff, never an auth gate; chunk replay is idempotent by stable upload id + chunk index (sync-access-policy.test.mjs, evidence-chunks.test.mjs).",
+      "provenNow": "Transport failures are retry/backoff, never an auth gate; chunk replay is idempotent by stable upload id + chunk index (sync-access-policy.test.mjs, evidence-chunks.test.mjs). Backend revalidation passes 5/5 item-119 tests in backend/test/item119_offline_resend_idempotency.test.js.",
       "missingInput": "Physical radio-level interruption in the middle of an upload plus raw device logs.",
       "blockedBy": "device",
       "owner": "Mohamed Samir",
@@ -38,7 +38,7 @@
       "title": "Session expiry with offline queue",
       "ledgerStatus": "PARTIAL",
       "team3State": "PARTIAL",
-      "provenNow": "401 persists auth_required and stops replay; the gate clears only when /me returns the same user and organization; the encrypted queue is preserved (section7-residual.test.mjs, sync-access-policy.test.mjs).",
+      "provenNow": "401 persists auth_required and stops replay; the gate clears only when /me returns the same user and organization; the encrypted queue is preserved (section7-residual.test.mjs, sync-access-policy.test.mjs). Backend revalidation passes 4/4 item-120 tests in backend/test/item120_session_offline_queue.test.js.",
       "missingInput": "Physical session-expiry recovery run on a device with queued work.",
       "blockedBy": "device",
       "owner": "Mohamed Samir",

@@ -18,6 +18,15 @@ says what the artifact cannot prove, which is why items 118, 119, 125–130 and 
 | Backgrounding locks the biometric session and network reconnect cannot replay while locked | `biometric-qr-ui.test.js` → "backgrounding locks biometric memory session and network reconnect cannot replay while locked" | same |
 | Offline write scope is bounded and explicit (no offline users, orgs, permissions, invites) | `section7-residual.test.mjs` → "offline-write policy is bounded and explicit"; `mobile/docs/OFFLINE_WRITE_POLICY.md` | same |
 
+The targeted backend revalidation also passes **9/9**: five item-119 tests cover stable-key replay, content mismatch rejection, key-required writes, replayed batches and reconnect equivalence; four item-120 tests cover expiry rejection, stale-authority flush blocking, same-session recovery and mobile queue hooks. Re-run with:
+
+```sh
+cd backend
+node --test test/item119_offline_resend_idempotency.test.js test/item120_session_offline_queue.test.js
+```
+
+These backend results strengthen the deterministic/source evidence; they do not replace the required physical-device runs below.
+
 Totals for the mobile source suite on this branch: **79/79** `verify-mobile.js` contracts, **33/33**
 `node --test` tests, 0 failures, 0 skips.
 
