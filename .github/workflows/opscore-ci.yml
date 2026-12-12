@@ -13,6 +13,7 @@ jobs:
   twin-postgres-acceptance:
     name: digital-twin-postgres-18-postgis-acceptance
     if: >
+      github.event_name == 'pull_request' ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     uses: ./.github/workflows/digital-twin-postgres-live.yml
