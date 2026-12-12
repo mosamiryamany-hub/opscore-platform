@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Disposable PostgreSQL 18 pg_dump snapshot consistency drill under concurrent writes.
 # No production database, credentials, or customer data are used.
+# Keep this path active on merge to rebind snapshot/WAL/PITR evidence to exact main.
 set -euo pipefail
 
 IMAGE="postgis/postgis:18-3.7@sha256:b657d1bae01b38faa865776fd57caf91b64b2a62d5ef38ba048aca081df21f3a"

@@ -80,6 +80,8 @@ set_env OPSC_MIGRATION_ALLOW_SELF_HOSTED 1
 set_env OPSC_MIGRATION_CONFIRM_HOST db
 set_env OPSC_MIGRATION_CONFIRM_DATABASE opscore
 set_env OPSC_TOKEN_FP_KEY "$(openssl rand -hex 32)"
+set_env OPSC_TENANT_CONTEXT_HMAC_KEY "$(openssl rand -hex 32)"
+set_env OPSC_TENANT_CONTEXT_KEY_ID "ci-self-hosted-acceptance"
 # Use isolated high ports: GitHub-hosted runners may already have 80/443 bound.
 set_env CADDY_HTTP_PORT 18080
 set_env CADDY_HTTPS_PORT 18443
@@ -388,5 +390,269 @@ if [ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]; then
   [ "$DAEMON_MARKER" = "1" ] || { echo "data was lost across the daemon restart" >&2; exit 1; }
   echo "[acceptance] daemon restart proxy: stack healthy again with data intact"
 fi
+
+
+# --- Item 89: isolated disk-full, DNS-failure and DB-down fault matrix ---
+# All fault injection is confined to this disposable Compose project and a
+# throwaway container. No host filesystem, customer service, or production DB
+# is touched. Each failure must be bounded and the stack must recover intact.
+echo "[acceptance] item 89: isolated ENOSPC fault injection"
+FAULT_IMAGE="$(docker compose images -q app | head -n 1)"
+[ -n "$FAULT_IMAGE" ] || { echo "fault test app image is unavailable" >&2; exit 1; }
+docker run --rm --network none --tmpfs /fault:size=1m "$FAULT_IMAGE" node -e "
+const fs=require('node:fs');
+try {
+  fs.writeFileSync('/fault/fill', Buffer.alloc(4*1024*1024, 0x5a));
+  console.error('ENOSPC injection unexpectedly wrote beyond the 1 MiB tmpfs limit');
+  process.exit(1);
+} catch (error) {
+  if (error.code !== 'ENOSPC') {
+    console.error('fault probe failed for a reason other than ENOSPC:', error.code || error.message);
+    process.exit(2);
+  }
+  console.log('ENOSPC=' + error.code);
+}
+"
+echo "[acceptance] ENOSPC observed in disposable 1 MiB tmpfs"
+
+echo "[acceptance] item 89: isolated DNS failure"
+"${COMPOSE[@]}" exec -T app node -e "
+const dns=require('node:dns').promises;
+dns.lookup('opscore-intentionally-absent.invalid').then(
+  ()=>{console.error('unexpected DNS resolution');process.exit(1)},
+  e=>{if(e.code!=='ENOTFOUND' && e.code!=='EAI_AGAIN'){console.error(e.code);process.exit(2)};console.log('DNS_FAILURE='+e.code)}
+)
+"
+
+echo "[acceptance] item 89: database-down failure detection and recovery"
+# Resolve the service address while Compose DNS is still available. Stopping a
+# Compose service can remove its DNS alias; probing the captured container IP
+# avoids mistaking that expected DNS removal for a database outage.
+DB_PROBE_IP="$("${COMPOSE[@]}" exec -T app node -e "
+  require('node:dns').lookup('db',{family:4},(error,address)=>{
+    if(error){console.error(error.code||error.message);process.exit(1)}
+    console.log(address)
+  })
+" | tr -d '\r')"
+[[ "$DB_PROBE_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "could not resolve database IPv4 before outage: $DB_PROBE_IP" >&2; exit 1; }
+"${COMPOSE[@]}" stop db >/dev/null
+# Refusal or bounded timeout proves the captured database endpoint is down;
+# successful TCP connect is a hard failure.
+if ! "${COMPOSE[@]}" exec -e DB_PROBE_IP="$DB_PROBE_IP" -T app node -e "
+  const net=require('node:net');
+  const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
+  let settled=false;
+  const finish=(code,message)=>{
+    if(settled) return;
+    settled=true;
+    console.log(message);
+    socket.destroy();
+    process.exit(code);
+  };
+  socket.setTimeout(3000);
+  socket.once('connect',()=>finish(1,'DB_UNEXPECTEDLY_REACHABLE'));
+  socket.once('timeout',()=>finish(0,'DB_UNAVAILABLE=TIMEOUT'));
+  socket.once('error',error=>{
+    const unavailable=['ECONNREFUSED','EHOSTUNREACH','ENETUNREACH','ETIMEDOUT'];
+    if(unavailable.includes(error.code)) finish(0,'DB_UNAVAILABLE='+error.code);
+    else finish(2,'DB_PROBE_ERROR='+(error.code||error.message));
+  });
+" ; then
+  echo "database remained reachable or the outage probe errored" >&2
+  exit 1
+fi
+"${COMPOSE[@]}" up -d db >/dev/null
+db_recovered=0
+for _ in $(seq 1 60); do
+  if "${COMPOSE[@]}" exec -T db pg_isready -U postgres -d "$DB" >/dev/null 2>&1; then db_recovered=1; break; fi
+  sleep 2
+done
+[ "$db_recovered" = "1" ] || { echo "database did not recover after injected outage" >&2; exit 1; }
+FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
+[ "$FAULT_DATA" = "1" ] || { echo "database integrity marker missing after outage recovery" >&2; exit 1; }
+echo "[acceptance] item 89: isolated app network disconnect and recovery"
+APP_CID="$("${COMPOSE[@]}" ps -q app)"
+APP_NETWORK="$(docker inspect "$APP_CID" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
+[ -n "$APP_CID" ] && [ -n "$APP_NETWORK" ] || { echo "app container/network identity unavailable" >&2; exit 1; }
+docker network disconnect "$APP_NETWORK" "$APP_CID"
+NETWORK_PROBE="$(docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
+  const net=require('node:net');
+  const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
+  let settled=false;
+  const finish=message=>{if(settled)return;settled=true;console.log(message);socket.destroy();process.exit(0)};
+  socket.setTimeout(2500);
+  socket.once('connect',()=>finish('NETWORK_OUTAGE_NOT_OBSERVED'));
+  socket.once('error',error=>finish('NETWORK_FAILURE='+String(error.code||'SOCKET_ERROR')));
+  socket.once('timeout',()=>finish('NETWORK_FAILURE=ETIMEDOUT'));
+")"
+case "$NETWORK_PROBE" in
+  NETWORK_FAILURE=*)
+    echo "[acceptance] observed isolated network failure: $NETWORK_PROBE"
+    ;;
+  NETWORK_OUTAGE_NOT_OBSERVED)
+    docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+    echo "app retained database connectivity during network disconnect" >&2
+    exit 1
+    ;;
+  *)
+    docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+    echo "network probe did not return an expected result: $NETWORK_PROBE" >&2
+    exit 1
+    ;;
+esac
+docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+network_recovered=0
+for _attempt in $(seq 1 30); do
+  if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
+    const net=require('node:net');const s=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
+    s.setTimeout(1500);s.once('connect',()=>{s.destroy();process.exit(0)});
+    s.once('error',()=>process.exit(1));s.once('timeout',()=>process.exit(1));
+  " >/dev/null 2>&1; then
+    network_recovered=1; break
+  fi
+  sleep 2
+done
+[ "$network_recovered" = "1" ] || { echo "app network did not recover after reconnect" >&2; exit 1; }
+FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
+[ "$FAULT_DATA" = "1" ] || { echo "database marker missing after network recovery" >&2; exit 1; }
+echo "[acceptance] item 89: app network interruption recovered and database marker remained intact"
+
+echo "[acceptance] item 89: ENOSPC, DNS, network and DB-down injections recovered with data intact"
+
+# --- Item 91: bounded resource pressure in an isolated throwaway container ---
+# Verify cgroup-enforced CPU/memory/PID limits and exercise bounded CPU,
+# memory and tmpfs writes. This is a disposable CI measurement, not a buyer
+# workload or production SLO certification; buyer percentiles and production limits remain open.
+echo "[acceptance] item 91: isolated cgroup resource limits"
+APP_IMAGE="$(docker compose images -q app | head -n 1)"
+[ -n "$APP_IMAGE" ] || { echo "app image is unavailable for resource acceptance" >&2; exit 1; }
+docker run --rm --network none --cpus=0.50 --memory=192m --memory-swap=192m --pids-limit=48 --tmpfs /pressure:size=8m "$APP_IMAGE" node -e "
+const fs=require('node:fs');
+const read=p=>fs.readFileSync(p,'utf8').trim();
+const cpu=read('/sys/fs/cgroup/cpu.max').split(/\s+/);
+const mem=Number(read('/sys/fs/cgroup/memory.max'));
+const pids=Number(read('/sys/fs/cgroup/pids.max'));
+if(cpu[0]==='max' || Number(cpu[0])/Number(cpu[1])>0.51) throw Error('CPU_LIMIT_NOT_ENFORCED:'+cpu.join('/'));
+if(!Number.isFinite(mem) || mem>201326592) throw Error('MEMORY_LIMIT_NOT_ENFORCED:'+mem);
+if(!Number.isFinite(pids) || pids>48) throw Error('PIDS_LIMIT_NOT_ENFORCED:'+pids);
+const start=process.hrtime.bigint();
+let n=0; for(let i=0;i<2e7;i++) n=(n+i)>>>0;
+const cpuMs=Number(process.hrtime.bigint()-start)/1e6;
+const buf=Buffer.alloc(4*1024*1024,0x5a);
+fs.writeFileSync('/pressure/probe.bin',buf);
+const stat=fs.statSync('/pressure/probe.bin');
+if(stat.size!==buf.length || n===-1) throw Error('RESOURCE_PROBE_INVALID');
+console.log(JSON.stringify({cpuQuota:cpu.join('/'),memoryLimitBytes:mem,pidsLimit:pids,cpuProbeMs:Math.round(cpuMs),memoryProbeBytes:buf.length,tmpfsProbeBytes:stat.size}));
+"
+echo "[acceptance] item 91: bounded PostgreSQL connection exhaustion and recovery"
+docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T app node -e "
+const {Client}=require('pg');
+(async()=>{
+  const config={connectionString:process.env.OPSC_DATABASE_URL,connectionTimeoutMillis:8000};
+  const probe=new Client(config);
+  await probe.connect();
+  const result=await probe.query('SHOW max_connections');
+  const maximum=Number(result.rows[0].max_connections);
+  await probe.end();
+  if(!Number.isInteger(maximum)||maximum<10||maximum>240) throw new Error('UNSUPPORTED_MAX_CONNECTIONS='+maximum);
+  const clients=Array.from({length:maximum+20},()=>new Client(config));
+  const connected=[];
+  const rejected=[];
+  const unexpected=[];
+  await Promise.all(clients.map(async client=>{
+    try { await client.connect(); connected.push(client); }
+    catch(error) {
+      if(error.code==='53300') rejected.push(error.code);
+      else unexpected.push(error.code||error.message);
+    }
+  }));
+  await Promise.allSettled(clients.map(client=>client.end()));
+  if(rejected.length<1) throw new Error('CONNECTION_LIMIT_NOT_ENFORCED: max='+maximum+' accepted='+connected.length);
+  if(unexpected.length) throw new Error('UNEXPECTED_CONNECTION_ERRORS='+unexpected.slice(0,5).join(','));
+  const recovery=new Client(config);
+  await recovery.connect();
+  await recovery.query('SELECT 1');
+  await recovery.end();
+  console.log(JSON.stringify({maxConnections:maximum,acceptedBeforeLimit:connected.length,rejectedAtLimit:rejected.length,recovery:'PASS'}));
+})().catch(error=>{console.error('CONNECTION_LIMIT_ACCEPTANCE_FAILED',error.code||error.message);process.exit(1)});
+"
+echo "[acceptance] item 91: PostgreSQL connection cap enforced and recovered"
+
+# --- Item 80: prove the restored application can complete a real business transaction ---
+# Bootstrap only this disposable acceptance database after restore, then exercise
+# customer/work-order creation through the authenticated HTTP API as the runtime role.
+echo "[acceptance] item 80: post-restore authenticated business transaction"
+USERS_BEFORE="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.users;")"
+[ "$USERS_BEFORE" = "0" ] || { echo "business acceptance requires a virgin restored identity store (users=$USERS_BEFORE)" >&2; exit 1; }
+BOOTSTRAP_DB_PASSWORD="$(openssl rand -hex 24)"
+BOOTSTRAP_OWNER_PASSWORD="$(openssl rand -hex 24)"
+BOOTSTRAP_OWNER_EMAIL="restore-acceptance-${GITHUB_RUN_ID:-local}@example.invalid"
+BOOTSTRAP_ORG_NAME="OpsCore Restore Acceptance ${GITHUB_RUN_ID:-local}"
+# This LOGIN grant exists only inside the disposable CI database. The role remains
+# non-superuser and BYPASSRLS, as required by the strict bootstrap policy.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v bootstrap_password="$BOOTSTRAP_DB_PASSWORD" <<'SQL'
+ALTER ROLE neondb_owner WITH LOGIN PASSWORD :'bootstrap_password';
+SQL
+BOOTSTRAP_URL="postgresql://neondb_owner:$BOOTSTRAP_DB_PASSWORD@db:5432/$DB?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
+"${COMPOSE[@]}" exec -T \
+  -e NODE_ENV=development \
+  -e OPSC_BOOTSTRAP_DATABASE_URL="$BOOTSTRAP_URL" \
+  -e OPSC_BOOTSTRAP_ORG_NAME="$BOOTSTRAP_ORG_NAME" \
+  -e OPSC_BOOTSTRAP_CEO_EMAIL="$BOOTSTRAP_OWNER_EMAIL" \
+  -e OPSC_BOOTSTRAP_CEO_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
+  app node scripts/bootstrap.js >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'ALTER ROLE neondb_owner WITH NOLOGIN;' >/dev/null
+"${COMPOSE[@]}" exec -T \
+  -e OPSC_ACCEPTANCE_OWNER_EMAIL="$BOOTSTRAP_OWNER_EMAIL" \
+  -e OPSC_ACCEPTANCE_OWNER_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
+  app node -e "
+(async()=>{
+  const base='http://127.0.0.1:3000';
+  const login=await fetch(base+'/api/v1/auth/login',{
+    method:'POST',
+    headers:{'content-type':'application/json',origin:base},
+    body:JSON.stringify({email:process.env.OPSC_ACCEPTANCE_OWNER_EMAIL,password:process.env.OPSC_ACCEPTANCE_OWNER_PASSWORD})
+  });
+  const loginData=await login.json().catch(()=>({}));
+  if(!login.ok) throw new Error('POST_RESTORE_LOGIN_FAILED:'+login.status+':'+JSON.stringify(loginData));
+  const cookie=String(login.headers.get('set-cookie')||'').split(';')[0];
+  if(!cookie.startsWith('__Host-opscore_session=')) throw new Error('POST_RESTORE_SESSION_COOKIE_MISSING');
+  async function request(path,body){
+    const response=await fetch(base+path,{
+      method:'POST',
+      headers:{'content-type':'application/json',cookie,origin:base},
+      body:JSON.stringify(body)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error('POST_RESTORE_API_FAILED:'+path+':'+response.status+':'+JSON.stringify(data));
+    return data;
+  }
+  const stamp=Date.now();
+  const customer=await request('/api/v1/customers',{
+    name:'Restore Acceptance Customer '+stamp,
+    email:'restore-'+stamp+'@example.invalid'
+  });
+  if(!customer.id) throw new Error('POST_RESTORE_CUSTOMER_ID_MISSING');
+  const workOrder=await request('/api/v1/work-orders',{
+    title:'Post-restore business transaction '+stamp,
+    customerId:customer.id,
+    description:'Created through authenticated OpsCore HTTP API after paired database and attachment restore.'
+  });
+  if(!workOrder.id) throw new Error('POST_RESTORE_WORK_ORDER_ID_MISSING');
+  const read=await fetch(base+'/api/v1/work-orders/'+encodeURIComponent(workOrder.id),{
+    headers:{cookie,accept:'application/json'}
+  });
+  const verified=await read.json().catch(()=>({}));
+  if(!read.ok || verified.id!==workOrder.id) throw new Error('POST_RESTORE_WORK_ORDER_READBACK_FAILED:'+read.status);
+  console.log('BUSINESS_RESTORE_ACCEPTANCE_PASS='+JSON.stringify({customerId:customer.id,workOrderId:workOrder.id,readback:true}));
+})().catch(error=>{console.error(error.stack||error);process.exit(1)});
+" || {
+  echo "[acceptance] authenticated post-restore business transaction failed; safe app diagnostics:" >&2
+  "${COMPOSE[@]}" logs --no-color --tail=200 app 2>&1 | grep -E 'postgres_tenant_session_bind_failed|SIGNED_SESSION_PRINCIPAL_REQUIRED|DATABASE_SECURITY_CONTEXT_FAILED|PG_SYNC_|BOOTSTRAP_' | tail -n 40 >&2 || true
+  exit 1
+}
+RESTORED_ATTACHMENT="$(${COMPOSE[@]} exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\\r')"
+[ "$RESTORED_ATTACHMENT" = "sentinel-before-recreate" ] || { echo "attachment changed during post-restore business transaction" >&2; exit 1; }
+echo "[acceptance] item 80: restored attachment remained readable and authenticated customer/work-order transaction passed"
 
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
