@@ -57,7 +57,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 11 | 18 | 17 | 0 | 0 | 1 |
 | 12 | 15 | 13 | 2 | 0 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
-| 14 | 23 | 15 | 4 | 0 | 4 |## Section summary
+| 14 | 23 | 15 | 4 | 0 | 4 |
 
 | Section | Items | CLOSED | PARTIAL | OPEN | BLOCKED |
 |--------:|------:|-------:|--------:|-----:|--------:|
