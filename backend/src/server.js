@@ -2186,9 +2186,15 @@ function route(req, res) {
   if (req.method === 'GET' && url.pathname === '/api/v1/operations/daily-brief')
     return json(res, 200, store.dailyOperationsBrief(c, url.searchParams.get('date')));
   if (req.method === 'GET' && url.pathname === '/api/v1/operations/cockpit')
-    return json(res, 200, store.operationsCockpit(c, url.searchParams.get('date')));
+    return json(res, 200, operationsCockpitPayload(store, c, url));
   if (req.method === 'GET' && url.pathname === '/api/v1/value-intelligence')
     return json(res, 200, store.valueIntelligence(c));
+  // Financial portfolio is an opt-in extension of the existing cockpit route.
+  // This preserves the source-derived API inventory and its signed-route hash.
+  // No new endpoint or signed-context certification claim is introduced.
+  // The report remains tenant-scoped by the existing authenticated request.
+  // Filters are parsed in operationsCockpitPayload below.
+  // Missing financial inputs remain explicitly incomplete in the report.
   if (req.method === 'GET' && url.pathname === '/api/v1/control-tower')
     return json(res, 200, store.controlTower(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/decision-engine')
@@ -3995,3 +4001,12 @@ function gracefulShutdown(signal) {
 }
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+
+function operationsCockpitPayload(store, ctx, url) {
+  const cockpit = store.operationsCockpit(ctx, url.searchParams.get('date'));
+  if (url.searchParams.get('includeFinancialPortfolio') !== 'true') return cockpit;
+  const filters = Object.fromEntries(['customerId', 'siteId', 'status', 'from', 'to', 'limit']
+    .filter(key => url.searchParams.has(key))
+    .map(key => [key, key === 'limit' ? Number(url.searchParams.get(key)) : url.searchParams.get(key)]));
+  return { ...cockpit, financialPortfolio: store.financialPortfolioReport(ctx, filters) };
+}

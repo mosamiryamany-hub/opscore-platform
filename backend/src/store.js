@@ -7286,6 +7286,8 @@ const {attach: attachFieldValueExtensions} = require('./field-value-extensions')
 attachFieldValueExtensions(Store);
 const {attach: attach2026Additions} = require('./enterprise-2026-additions');
 attach2026Additions(Store);
+const {install: installFinancialPortfolioReport} = require('./financial-portfolio-report');
+installFinancialPortfolioReport(Store);
 module.exports = {
   Store,
   MAX_ATTACHMENT_BYTES
