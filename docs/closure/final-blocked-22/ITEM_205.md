@@ -1,37 +1,39 @@
-# Item 205 — Neon preview acceptance final commit
+# Item 205 — Neon Preview acceptance and resource inventory
 
-- **Main SHA tested:** `e90accc6a09f112228ac1aab63cde02c80ff65a9`
-- **Result:** `EXTERNAL_INPUT_REQUIRED` (migrations + HTTP/RLS acceptance PASS on final main; resource inventory and owner acceptance still open)
-- **Measured at:** 2026-12-12T16:18:25Z
-- **Test environment:** GitHub-hosted runner ubuntu-24.04 (image 20261129.29.1) against Neon project `sweet-union-58466913`, isolated non-primary branch `br-muddy-pine-bbrexgxx`, database `opscore_acceptance`, TLS verify-full. Secrets: GitHub Environment `preview-acceptance` (stored 2026-12-04). No credential pasted in chat was used.
+- **Current main at this status update:** `5161ee05140038365dbfc0d8a3a39bd798cfaf5d`
+- **Neon Preview acceptance tested:** `e90accc6a09f112228ac1aab63cde02c80ff65a9`
+- **Result:** `PARTIAL — EXTERNAL_INPUT_REQUIRED`; not CLOSED.
+- **Evidence date:** 2026-12-12.
 
-## Acceptance criterion
-Neon Preview project inventory, migrations, HTTP/RLS on final main commit.
+## Verified acceptance evidence
 
-## Commands and results
-Workflow `apply-preview-migrations.yml`, `workflow_dispatch`, inputs `branch=br-muddy-pine-bbrexgxx database=opscore_acceptance`.
+PR [#969](https://github.com/mosamiryamany-hub/opscore-platform/pull/969) fixed the auto-archived isolated acceptance branch handling and merged as `e90accc6a09f112228ac1aab63cde02c80ff65a9`.
 
-| Run | Ref / SHA | Result | Key output |
-|-----|-----------|--------|------------|
-| [48994966998](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48994966998) | main `b8dc7a90e6ebe640e7c0ada605fca90eadd81c3f` | FAIL | `NEON_ACCEPTANCE_BRANCH_NOT_READY` at step 5 |
-| [48995191041](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48995191041) | branch `34795bcd4e175c41546d89ad3ca307e04a3c316a` | PASS | `NEON_ACCEPTANCE_BRANCH_STATE=archived` → `..._AFTER_WAKE=ready`; pending migrations applied; HTTP acceptance 3/3 |
-| [48996169728](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48996169728) | main `e90accc6a09f112228ac1aab63cde02c80ff65a9` | PASS | `NEON_ACCEPTANCE_BRANCH_STATE=ready`, `DRY_RUN_PASS`, `PREVIEW_MIGRATION_HASHES_057_065_070=PASS`, `PREVIEW_MIGRATION_APPLY=PASS`, `# tests 3 / # pass 3 / # fail 0`, `PREVIEW_ACCEPTANCE=PASS` |
+On that main commit, workflow run [48996169728](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48996169728) passed:
+- Neon isolated branch was ready.
+- Migration dry run and apply passed.
+- Migration hashes 057, 065, and 070 matched.
+- PostgreSQL HTTP/RLS acceptance passed 3/3.
 
-## Defect found and fixed
-Root cause of the first failure: Neon auto-archived the idle acceptance branch and the bind step required `current_state == ready` without reporting the state.
-Fix: PR [#969](https://github.com/mosamiryamany-hub/opscore-platform/pull/969), merged as `e90accc6a09f112228ac1aab63cde02c80ff65a9` after 16 successful / 7 skipped / 0 failed checks. Identity and safety checks unchanged.
+Raw logs and SHA-256 manifest are retained in `docs/closure/final-blocked-22/item-205/`; PR [#970](https://github.com/mosamiryamany-hub/opscore-platform/pull/970) merged the evidence documentation as `9b07728c392a0e12c5a757d6750384750ef291d2`.
 
-## Raw logs (SHA-256)
-- `dbe2964d32551ab2d4cda6ef9e8d09e3c8530e8801fe6cd15486bb9639bbc9f6`  `item-205/run-48994966998-main-b8dc7a90-FAIL.log.txt`
-- `a716f14df75ff00469d21cf4330ed2762fda97613b881ef4a82a807ee3f0e5b5`  `item-205/run-48995191041-branch-34795bcd-PASS.log.txt`
-- `b10561a2a74aa2331edc965971fefc9d027fed776bd72680b1dfc4d7696ab225`  `item-205/run-48996169728-main-e90accc6-PASS.log.txt`
+## Inventory completed
 
-## Still open (blocking closure)
-1. Full Neon resource inventory: read-only run [48996204805](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48996204805) (`ops-neon-hygiene`, mode `list`) is waiting for the owner's approval in the `admin-cleanup` environment. Note: that workflow inventories project `summer-leaf-18448271`, while acceptance runs on `sweet-union-58466913`; the owner must confirm which project is in delivery scope.
-2. Owner acceptance of this evidence.
+Read-only Neon hygiene run [48996204805](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48996204805) completed successfully on `e90accc6a09f112228ac1aab63cde02c80ff65a9`. Its log reports:
+- `branch_count 9`
+- `snapshot_count 1`
+- `list_only_done`
 
-## Independent review
-Not performed.
+The inventory targets Neon project `summer-leaf-18448271`. The migration/HTTP acceptance above targets a different Neon project, `sweet-union-58466913`. The owner must confirm which project is the contracted delivery scope and whether both belong to OpsCore.
 
-## Zero Illusion
-This item is **not** CLOSED. The ledger status stays BLOCKED until the inventory is captured and the owner accepts the evidence.
+## Additional failure observed
+
+In workflow run [48997720030](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48997720030), the PITR job passed (see item 206), but the separate Neon Preview migration job failed at the owner connection diagnostic for branch `br-broad-cell-bbvg9x3j`: PostgreSQL returned `password authentication failed for user 'neondb_owner'`. No password is reproduced here. The Vercel-stored owner connection credential for this branch must be corrected by the account owner and then retested.
+
+## Scope and closure decision
+
+The current main `5161ee0...` is six commits ahead of `9b07728...`; the compare reports changes only to the DR workflow, OpsCore CI workflow, and self-hosted Compose file. The Neon acceptance evidence remains useful, but the exact tested SHA is recorded above rather than misrepresented as a run on `5161ee0...`.
+
+**Still required:** owner confirmation of the Neon project(s) in scope, a successful corrected owner-connection acceptance for the second branch if it is in scope, and owner acceptance of the evidence. No credential pasted into chat was used. Independent review remains outstanding.
+
+**Zero Illusion:** do not mark item 205 CLOSED until the scope discrepancy and owner acceptance are resolved.
