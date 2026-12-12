@@ -32,7 +32,7 @@
       "blocked": 2
     },
     "historicalRevalidation": {
-      "status": "TEAM1_EVIDENCE_RECONCILED_WITH_CURRENT_HEAD_REVALIDATION_PENDING",
+      "status": "HISTORICAL_REVALIDATION_SUPERSEDED_BY_EXACT_MAIN_ACCEPTANCE",
       "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
       "revalidatedItemCount": 18,
       "revalidatedItemIds": [
@@ -97,7 +97,7 @@
         234,
         241
       ],
-      "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run.",
+      "warning": "Historical note only: at the time of the earlier reconciliation, items 53, 54, 72 and 73 were held PARTIAL pending a new main run and item 65 had only PR-head evidence. That pending condition was subsequently resolved by the item-specific acceptance runs on main 27796f61d9563c629b1590499be94eb2568a4b46; see current revalidation and the item rows.",
       "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf"
     },
     "warning": "Items 53, 54, 65, 72 and 73 passed their item-specific acceptance workflows on exact main SHA 27796f61d9563c629b1590499be94eb2568a4b46 and are CLOSED for their repository/CI acceptance scope. Item 72/73 evidence is isolated self-hosted PostgreSQL 18.7 WAL/PITR only; production Neon PITR and production RPO/RTO are not certified. Items 41,55,64,68,69,70,71,78,79,80 remain PARTIAL; items 50 and 75 remain BLOCKED. No buyer-host, external key custody, B2 paired-bundle/WORM, legal or independent-review closure is inferred."
