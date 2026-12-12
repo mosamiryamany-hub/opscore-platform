@@ -2,8 +2,8 @@
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
 **Generated (UTC):** 2026-12-12T14:43:18.716Z
-**Main pointer after closure-ledger rebind:** 137d59829fa96cdaa5e144c422e8ef3f80232141
-**Current-main pointer:** 137d59829fa96cdaa5e144c422e8ef3f80232141
+**Main pointer after closure-ledger rebind:** a93fae7d45cf747d17d3e8f4847e07ff091cfebf
+**Current-main pointer:** a93fae7d45cf747d17d3e8f4847e07ff091cfebf
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
