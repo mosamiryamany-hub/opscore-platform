@@ -3020,7 +3020,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown pointers synchronized to main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8; only Team 1 evidence items 41, 53, and 54 were refreshed in this update.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3069,8 +3069,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Ledger metadata and items 41, 53, and 54 were refreshed against main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8. Other ledger items have not all been revalidated at this exact head; do not interpret this note as a full 242-item revalidation.",
-  "updatedAt": "2026-12-12T13:07:56.414Z",
+  "mainHeadNote": "Evidence for Team 1 items 41, 53, and 54 refreshed against current main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8; all other item statuses and evidence were not fully revalidated at this head.",
+  "updatedAt": "2026-12-12T13:53:00.000Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3455,8 +3455,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9.",
-  "repositoryHeadAtMetadataRefresh": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8.",
+  "repositoryHeadAtMetadataRefresh": "857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4086,7 +4086,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+  "mainHead": "857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8",
   "lastClosureBatch": {
     "at": "2026-12-12T08:20:30Z",
     "note": "independent audit 87-96 demote 89/91/92",
