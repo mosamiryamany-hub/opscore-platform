@@ -250,7 +250,7 @@ jobs:
             END IF;
           END $$;
           SQL
-          python3 backend/scripts/render-preview-migration-role-password-sql.js "$RUNNER_TEMP/owner.uri" | psql "$PGURI" -v ON_ERROR_STOP=1 -q
+          node backend/scripts/render-preview-migration-role-password-sql.js "$RUNNER_TEMP/owner.uri" | psql "$PGURI" -v ON_ERROR_STOP=1 -q
           echo "NEON_PREVIEW_ROLE_PASSWORD_RECONCILIATION=PASS"
           psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
           GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner;

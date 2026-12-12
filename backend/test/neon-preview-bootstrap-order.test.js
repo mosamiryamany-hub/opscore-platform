@@ -36,7 +36,8 @@ test('Preview manual acceptance reconciles migration credentials before testing 
   const bootstrap = workflow.slice(bootstrapStart, diagnosisStart);
   assert.match(bootstrap, /if: github\.event_name == 'workflow_dispatch'/);
   assert.match(bootstrap, /OPSC_MIGRATION_DATABASE_URL|owner\.uri/);
-  assert.match(bootstrap, /render-preview-migration-role-password-sql\.js/);
+  assert.match(bootstrap, /node backend\/scripts\/render-preview-migration-role-password-sql\.js/);
+  assert.doesNotMatch(bootstrap, /python3 backend\/scripts\/render-preview-migration-role-password-sql\.js/);
   assert.match(bootstrap, /\|\s*psql "\$PGURI"/);
   assert.match(bootstrap, /current_user <> 'opscore_owner'/);
   assert.match(bootstrap, /CREATE ROLE neondb_owner/);
