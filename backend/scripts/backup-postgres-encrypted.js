@@ -304,4 +304,4 @@ async function ensureBackupDir(dir) {
   return { path: dir, mode: (final.mode & 0o777).toString(8) };
 }
 
-module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile, MAGIC, ensureBackupDir, sweepStaleWorkDirs };
+module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, run, assertNonEmptyRegularFile, encryptFile, decryptFile, MAGIC, ensureBackupDir, sweepStaleWorkDirs };
