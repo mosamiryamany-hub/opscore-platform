@@ -10,7 +10,7 @@ const start = '2026-12-12T10:00:00.000Z';
 const env = { OPSC_CONTACT_CENTER_FIRST_RESPONSE_SLA_MINUTES_JSON: JSON.stringify({ urgent: 2, high: 5 }) };
 
 test('first response query excludes human messages created before the current handoff', () => {
-  assert.equal((source.match(/m\\.created_at>=h\\.created_at/g) || []).length, 2);
+  assert.equal((source.match(/m\.created_at>=h\.created_at/g) || []).length, 2);
 });
 
 test('first response SLA is priority-aware and reports remaining time without inventing a response', () => {
