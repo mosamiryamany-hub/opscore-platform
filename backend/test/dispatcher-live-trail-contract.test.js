@@ -61,3 +61,16 @@ test('Digital Twin shows persisted foreground trail coverage without claiming se
   assert.match(js, /not a live sensor stream|not a continuous sensor stream/i);
   assert.doesNotMatch(js, /Math\.random|faker|mock|sample telemetry/i);
 });
+
+test('external telephony, road ETA and physical sensor connections are never overstated', () => {
+  const contactCenter = fs.readFileSync(path.join(backend, 'src', 'ai-contact-center.js'), 'utf8');
+  const contactRoom = fs.readFileSync(path.join(web, 'contact-center-room.html'), 'utf8');
+  const mapHtml = fs.readFileSync(path.join(web, 'dispatcher-map.html'), 'utf8');
+  const twinHtml = fs.readFileSync(path.join(web, 'digital-twin-room.html'), 'utf8');
+
+  assert.match(contactCenter, /pstnSipWhatsAppEmail:\s*'adapter_and_credentials_required_not_claimed_connected'/);
+  assert.match(contactRoom, /PSTN\/SIP transfer, WhatsApp\/email routing and call recording are not represented as active/i);
+  assert.match(mapHtml, /Road routing and ETA provider: NOT CONNECTED/i);
+  assert.match(twinHtml, /SCADA\/IoT ingestion/i);
+  assert.match(twinHtml, /sensor and telephony providers remain NOT CONNECTED/i);
+});
