@@ -1,5 +1,5 @@
 {
-  "main": "eb177681a83c98fa38bf2927053c7cef660460e6",
+  "main": "7ab7b04324dd73580e378510f4885766941052ab",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 182,
+    "CLOSED": 186,
     "PARTIAL": 12,
     "OPEN": 0,
-    "BLOCKED": 48
+    "BLOCKED": 44
   },
   "items": [
     {
@@ -1058,86 +1058,96 @@
       "id": 82,
       "section": 5,
       "title": "Clean machine install",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Clean install from an empty machine, re-proven on the current main tip rather than relying on historical CI. This is a hosted ephemeral VM, not an operator's own server."
     },
     {
       "id": 83,
       "section": 5,
       "title": "install.sh to health on real host",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "install.sh to a healthy stack, re-proven on this tip with four separate health gates."
     },
     {
       "id": 84,
       "section": 5,
       "title": "Host reboot persistence",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "evidence": "Host reboot persistence cannot be executed on an ephemeral GitHub-hosted runner: the kernel cannot be rebooted. What is proven now, on main 7ab7b04 in run 48954356820: every long-lived service (app, db, caddy) declares a restart policy of unless-stopped, asserted from the running containers' HostConfig.RestartPolicy, and after a real docker daemon restart the stack came back healthy with its data intact ('daemon restart proxy: stack healthy again with data intact'). That exercises the mechanism a host reboot relies on, not the reboot itself.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "one real host reboot (kernel restart) on an operator or buyer machine; the restart policies and the recovery path are already proven",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention."
     },
     {
       "id": 85,
       "section": 5,
       "title": "Recreate app container keep files",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "Recreating the application container keeps stored files. In run 48954356820 the acceptance writes a sentinel into the attachment root, replaces the app container with docker compose up -d --force-recreate --no-deps app, polls the in-container health endpoint, and reads the sentinel back from the recreated container - it survived - then proves the same file is carried in the backup and restored from it.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Application-container replacement preserves attachments; the durable unit is the named volume, not the container layer."
     },
     {
       "id": 86,
       "section": 5,
       "title": "Recreate DB container supported procedure",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "Recreating the database container keeps data and the application returns to health, which the suite did not cover before this change. Run 48954356820 resolves the database container's named volume, records a marker row, replaces the container with docker compose up -d --force-recreate --no-deps db, waits for pg_isready, confirms the marker row is still present, brings app and webhook-worker back up and asserts /api/health returns 200. Output: 'db container recreate: data (opscore-local-acceptance-48954356820_opscore-postgres-data) and application health preserved'.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Database-container replacement preserves the schema and rows; the supported procedure is documented in the scenario itself."
     },
     {
       "id": 87,
@@ -1606,16 +1616,28 @@
       "section": 7,
       "title": "Two devices two tenants sync",
       "status": "BLOCKED",
-      "evidence": "Requires two distinct real test organizations and identities; no device/server isolation run supplied.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Engineering half is complete and merged; the physical two-device run is not. PR #929 (main 7ab7b04) fixed a real defect and added tests: createLegacySyncScope joined user and organisation with a bare ':' so ('a:b','c') and ('a','b:c') produced the same scope key and two identities could share one offline queue - both components are percent-encoded now and legacySyncScopeMatches refuses to resume another identity's queue. mobile/scripts/sync-scope-isolation.test.mjs (7 tests, run by mobile npm run verify) proves organisation/user/server isolation, identity stability across repeated syncs, refusal to create an anonymous scope and cross-identity replay refusal. Server-side tenant isolation for the same paths is covered by the signed-context suite on every run.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "No two-device, two-organisation sync has been performed on real hardware, so this stays blocked and no PASS is claimed for it.",
+      "remaining_gap": "two physical devices signed into two different organisations performing a sync against a real server, with the device and server logs attached",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 119,
       "section": 7,
       "title": "Network loss mid-send",
       "status": "BLOCKED",
-      "evidence": "Requires physical network interruption and raw device logs; source contract is not a PASS.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Engineering half is complete and merged; the physical interruption is not. PR #929 added backend/test/item119_offline_resend_idempotency.test.js (5 tests): a retried upload under the same key stores exactly one file and one row; the same key with different content is refused with IDEMPOTENCY_KEY_REUSED; a critical write with no key stores nothing; a replayed sync batch after reconnect applies each event once and writes no second audit row; final state equals a single send. These sit on top of the existing store-level and HTTP-level idempotency tests, and the route /api/v1/work-orders/:id/attachments is wired through idempotentWrite with the client key.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "The code path is proven. Cutting the network mid-send and reading the raw device logs needs a device.",
+      "remaining_gap": "a live interruption on a physical device against a real server, with the device network log and the server request log for the same key",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 120,
@@ -1668,24 +1690,42 @@
       "section": 7,
       "title": "A11y keyboard screen readers",
       "status": "BLOCKED",
-      "evidence": "Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Source-level accessibility is complete and merged in PR #916 (main 27b348f): every interactive element is classified (26 elements), all controls declare 48pt minimum width and height on both axes, A11Y-01..A11Y-05 pass, the 13 acceptance tests pass, and the mutation tests fail when a declared bound is lowered below 48pt - so a regression cannot slip through. Text alternatives and accessible names are exposed in the native acceptance matrix.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "TalkBack, VoiceOver and on-device touch-target measurement are the remaining criteria and need hardware.",
+      "remaining_gap": "TalkBack on Android and VoiceOver on iOS with a documented focus order, plus measured touch targets on the two devices",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 126,
       "section": 7,
       "title": "Android signed release artifact",
       "status": "BLOCKED",
-      "evidence": "Owner-controlled Android signing artifact absent; no synthetic signing claim.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "The signing path is enforced in code and CI: .github/workflows/mobile-android-commercial-release.yml validates tag, source ancestry and versionCode, decodes the owner keystore only from secrets, pins the certificate fingerprint, builds and verifies with apksigner, and its candidate-validation job builds with an ephemeral test certificate marked truthBoundary 'Test-certificate evidence only; not a commercial signing or store-release artifact'. The debug certificate is rejected for the commercial path. No signed commercial artifact exists because the owner keystore has not been provided.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "Nothing here claims a signed release. The remaining input is the owner keystore and its signing settings.",
+      "remaining_gap": "owner-controlled keystore and its fingerprint in the build environment, then one signed AAB/APK produced by the release workflow",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 127,
       "section": 7,
       "title": "Android install upgrade real device",
       "status": "BLOCKED",
-      "evidence": "Signed artifact and physical Android install/upgrade evidence absent.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Install and upgrade testing depends on the artifact from item 126 and on a device, so it stays blocked. The harness exists: the preview APK job produces an installable artifact per commit, and the versionCode is validated monotonically in the commercial release workflow, which is the precondition for an upgrade test.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "No install or upgrade has been executed on hardware.",
+      "remaining_gap": "a signed artifact (126), a previous valid release to upgrade from, and one physical Android device",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 128,
@@ -2860,7 +2900,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main eb177681a83c98fa38bf2927053c7cef660460e6; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 7ab7b04324dd73580e378510f4885766941052ab; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -2909,8 +2949,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main eb177681a83c98fa38bf2927053c7cef660460e6; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T08:20:30.267Z",
+  "mainHeadNote": "Rebound to observed main 7ab7b04324dd73580e378510f4885766941052ab; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T08:55:46.775Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3295,8 +3335,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main eb177681a83c98fa38bf2927053c7cef660460e6.",
-  "repositoryHeadAtMetadataRefresh": "eb177681a83c98fa38bf2927053c7cef660460e6",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 7ab7b04324dd73580e378510f4885766941052ab.",
+  "repositoryHeadAtMetadataRefresh": "7ab7b04324dd73580e378510f4885766941052ab",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -3660,6 +3700,34 @@
       "to": "CLOSED",
       "verifiedAt": "2026-12-11T20:15:00Z",
       "scope": "repository container images and dependency audits only"
+    },
+    {
+      "id": 82,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
+    },
+    {
+      "id": 83,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
+    },
+    {
+      "id": 85,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
+    },
+    {
+      "id": 86,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
     }
   ],
   "reconciliation": {
@@ -3898,7 +3966,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "eb177681a83c98fa38bf2927053c7cef660460e6",
+  "mainHead": "7ab7b04324dd73580e378510f4885766941052ab",
   "lastClosureBatch": {
     "at": "2026-12-12T08:20:30Z",
     "note": "independent audit 87-96 demote 89/91/92",

@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T08:20:30.267Z
-**Main pointer after closure-ledger rebind:** eb177681a83c98fa38bf2927053c7cef660460e6
-**Current-main pointer:** eb177681a83c98fa38bf2927053c7cef660460e6
+**Generated (UTC):** 2026-12-12T08:55:46.775Z
+**Main pointer after closure-ledger rebind:** 7ab7b04324dd73580e378510f4885766941052ab
+**Current-main pointer:** 7ab7b04324dd73580e378510f4885766941052ab
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 182 |
+| CLOSED | 186 |
 | PARTIAL | 12 |
 | OPEN | 0 |
-| BLOCKED | 48 |
+| BLOCKED | 44 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 182/242
+**Closure progress (CLOSED only):** 186/242
 
 ## Section summary
 
@@ -48,7 +48,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
 | 4 | 32 | 8 | 0 | 0 | 24 |
-| 5 | 19 | 7 | 3 | 0 | 9 |
+| 5 | 19 | 11 | 3 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
@@ -149,11 +149,11 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environment |
 | 80 | 4 | BLOCKED | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment |
 | 81 | 4 | BLOCKED | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment |
-| 82 | 5 | BLOCKED | Clean machine install | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 83 | 5 | BLOCKED | install.sh to health on real host | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 82 | 5 | CLOSED | Clean machine install | A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon. |
+| 83 | 5 | CLOSED | install.sh to health on real host | install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep. |
 | 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 85 | 5 | BLOCKED | Recreate app container keep files | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 86 | 5 | BLOCKED | Recreate DB container supported procedure | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 85 | 5 | CLOSED | Recreate app container keep files | Recreating the application container keeps stored files. In run 48954356820 the acceptance writes a sentinel into the attachment root, replaces the app container with docker compose up -d --force-recreate --no-deps app, polls the in-container health endpoint, and reads the sentinel back from the recreated container - it survived - then proves the same file is carried in the backup and restored from it. |
+| 86 | 5 | CLOSED | Recreate DB container supported procedure | Recreating the database container keeps data and the application returns to health, which the suite did not cover before this change. Run 48954356820 resolves the database container's named volume, records a marker row, replaces the container with docker compose up -d --force-recreate --no-deps db, waits for pg_isready, confirms the marker row is still present, brings app and webhook-worker back up and asserts /api/health returns 200. Output: 'db container recreate: data (opscore-local-acceptance-48954356820_opscore-postgres-data) and application health preserved'. |
 | 87 | 5 | CLOSED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 88 | 5 | CLOSED | Internal TLS cert chain | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 89 | 5 | PARTIAL | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |

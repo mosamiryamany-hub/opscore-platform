@@ -1,9 +1,9 @@
 {
   "schemaVersion": "opscore.third-party-licences-index.v1",
-  "generatedAt": "2026-12-12T07:36:57.289Z",
+  "generatedAt": "2026-12-12T09:03:17.919Z",
   "source": {
     "sbom": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "sbomSha256": "cb5d70ff7888ad13e5f98288fd632bd722ffbca4a1e1c51961a8c5d53e485011",
+    "sbomSha256": "745dd9b4a3af4f294213967a62447bdee2f2d8a21b6237adca046e714484c216",
     "backendVersion": "0.11.62"
   },
   "totals": {
@@ -16,7 +16,7 @@
   "status": "ATTRIBUTION_BUNDLE_COMPLETE_NOT_LEGAL_CLEARANCE",
   "bundle": {
     "path": "docs/commercial/THIRD_PARTY_LICENSES.txt",
-    "sha256": "a22fd9ffe01b2d5d4ed0378e8e2493d1d3e3b046d103df5ddf9ad6f02e9b145b",
+    "sha256": "0aba2f1635622772fa77644a1be6e3efe1990944e18a7bcdfcdf00c50ab64379",
     "bytes": 1001997
   },
   "components": [
