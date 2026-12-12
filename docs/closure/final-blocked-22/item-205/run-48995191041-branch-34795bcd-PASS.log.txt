@@ -1,0 +1,1886 @@
+﻿2026-12-12T16:03:55.4961303Z Current runner version: '2.338.2'
+2026-12-12T16:03:55.4985573Z ##[group]Runner Image Provisioner
+2026-12-12T16:03:55.4986643Z Hosted Compute Agent
+2026-12-12T16:03:55.4987291Z Version: 20261111.635
+2026-12-12T16:03:55.4988216Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T16:03:55.4989101Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T16:03:55.4989853Z Worker ID: {51752f51-efa8-49ff-960c-fffcebf8f7ff}
+2026-12-12T16:03:55.4990725Z Region: northcentralus
+2026-12-12T16:03:55.4991351Z Cloud: Azure
+2026-12-12T16:03:55.4992019Z ##[endgroup]
+2026-12-12T16:03:55.4993515Z ##[group]Operating System
+2026-12-12T16:03:55.4994215Z Ubuntu
+2026-12-12T16:03:55.4994972Z 24.04.5
+2026-12-12T16:03:55.4995536Z LTS
+2026-12-12T16:03:55.4996150Z ##[endgroup]
+2026-12-12T16:03:55.4996752Z ##[group]Runner Image
+2026-12-12T16:03:55.4997495Z Image: ubuntu-24.04
+2026-12-12T16:03:55.4998305Z Version: 20261129.29.1
+2026-12-12T16:03:55.4999674Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-12T16:03:55.5001288Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-12T16:03:55.5002413Z ##[endgroup]
+2026-12-12T16:03:55.5003618Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T16:03:55.5005602Z Contents: read
+2026-12-12T16:03:55.5006317Z Metadata: read
+2026-12-12T16:03:55.5007064Z ##[endgroup]
+2026-12-12T16:03:55.5009387Z Secret source: Actions
+2026-12-12T16:03:55.5010505Z Cache mode: write
+2026-12-12T16:03:55.5011323Z Prepare workflow directory
+2026-12-12T16:03:55.5490086Z Prepare all required actions
+2026-12-12T16:03:55.5592149Z Getting action download info
+2026-12-12T16:03:55.8858292Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-12T16:03:56.0138182Z Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-12T16:03:56.4224896Z Complete job name: apply-preview-only
+2026-12-12T16:03:56.5240898Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-12T16:03:56.5242028Z with:
+2026-12-12T16:03:56.5242617Z   repository: mosamiryamany-hub/opscore-platform
+2026-12-12T16:03:56.5246738Z   token: ***
+2026-12-12T16:03:56.5247192Z   ssh-strict: true
+2026-12-12T16:03:56.5247658Z   ssh-user: git
+2026-12-12T16:03:56.5248414Z   persist-credentials: true
+2026-12-12T16:03:56.5248938Z   clean: true
+2026-12-12T16:03:56.5249419Z   sparse-checkout-cone-mode: true
+2026-12-12T16:03:56.5249956Z   fetch-depth: 1
+2026-12-12T16:03:56.5250411Z   fetch-tags: false
+2026-12-12T16:03:56.5250885Z   show-progress: true
+2026-12-12T16:03:56.5251357Z   lfs: false
+2026-12-12T16:03:56.5251788Z   submodules: false
+2026-12-12T16:03:56.5252267Z   set-safe-directory: true
+2026-12-12T16:03:56.5252799Z   allow-unsafe-pr-checkout: false
+2026-12-12T16:03:56.5253648Z ##[endgroup]
+2026-12-12T16:03:56.9341940Z Syncing repository: mosamiryamany-hub/opscore-platform
+2026-12-12T16:03:56.9345626Z ##[group]Getting Git version info
+2026-12-12T16:03:56.9347611Z Working directory is '/home/runner/work/opscore-platform/opscore-platform'
+2026-12-12T16:03:56.9349807Z [command]/usr/bin/git version
+2026-12-12T16:03:56.9448318Z git version 2.56.1
+2026-12-12T16:03:56.9479661Z ##[endgroup]
+2026-12-12T16:03:56.9495734Z Temporarily overriding HOME='/home/runner/work/_temp/1bac5048-feac-45d3-a8e6-ae4ca37baadf' before making global git config changes
+2026-12-12T16:03:56.9499559Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T16:03:56.9504594Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/opscore-platform/opscore-platform
+2026-12-12T16:03:56.9561394Z Deleting the contents of '/home/runner/work/opscore-platform/opscore-platform'
+2026-12-12T16:03:56.9573597Z ##[group]Determining repository object format
+2026-12-12T16:03:56.9576890Z ##[endgroup]
+2026-12-12T16:03:56.9579761Z ##[group]Initializing the repository
+2026-12-12T16:03:56.9583543Z [command]/usr/bin/git init /home/runner/work/opscore-platform/opscore-platform
+2026-12-12T16:03:56.9738710Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T16:03:56.9742735Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T16:03:56.9746236Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T16:03:56.9749448Z hint: call:
+2026-12-12T16:03:56.9751125Z hint:
+2026-12-12T16:03:56.9753031Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T16:03:56.9755517Z hint:
+2026-12-12T16:03:56.9758238Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T16:03:56.9762246Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T16:03:56.9765531Z hint:
+2026-12-12T16:03:56.9767338Z hint: 	git branch -m <name>
+2026-12-12T16:03:56.9769546Z hint:
+2026-12-12T16:03:56.9772324Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T16:03:56.9777054Z Initialized empty Git repository in /home/runner/work/opscore-platform/opscore-platform/.git/
+2026-12-12T16:03:56.9785432Z [command]/usr/bin/git remote add origin https://github.com/mosamiryamany-hub/opscore-platform
+2026-12-12T16:03:56.9834042Z ##[endgroup]
+2026-12-12T16:03:56.9836788Z ##[group]Disabling automatic garbage collection
+2026-12-12T16:03:56.9839775Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T16:03:56.9878410Z ##[endgroup]
+2026-12-12T16:03:56.9881762Z ##[group]Setting up auth
+2026-12-12T16:03:56.9883976Z Removing SSH command configuration
+2026-12-12T16:03:56.9891586Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T16:03:56.9934853Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T16:03:57.0349969Z Removing HTTP extra header
+2026-12-12T16:03:57.0356406Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T16:03:57.0407326Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T16:03:57.0643636Z Removing includeIf entries pointing to credentials config files
+2026-12-12T16:03:57.0655164Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T16:03:57.0705586Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T16:03:57.0948787Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T16:03:57.0997126Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path /home/runner/work/_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:03:57.1040356Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:03:57.1083765Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:03:57.1126001Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:03:57.1167614Z ##[endgroup]
+2026-12-12T16:03:57.1171992Z ##[group]Fetching the repository
+2026-12-12T16:03:57.1175781Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +34795bcd4e175c41546d89ad3ca307e04a3c316a:refs/remotes/origin/closure/final-blocked-22-single-team
+2026-12-12T16:03:57.8694350Z From https://github.com/mosamiryamany-hub/opscore-platform
+2026-12-12T16:03:57.8696164Z  * [new ref]         34795bcd4e175c41546d89ad3ca307e04a3c316a -> origin/closure/final-blocked-22-single-team
+2026-12-12T16:03:57.8704131Z [command]/usr/bin/git branch --list --remote origin/closure/final-blocked-22-single-team
+2026-12-12T16:03:57.8750277Z   origin/closure/final-blocked-22-single-team
+2026-12-12T16:03:57.8838535Z [command]/usr/bin/git rev-parse refs/remotes/origin/closure/final-blocked-22-single-team
+2026-12-12T16:03:57.8839562Z 34795bcd4e175c41546d89ad3ca307e04a3c316a
+2026-12-12T16:03:57.8841043Z ##[endgroup]
+2026-12-12T16:03:57.8841784Z ##[group]Determining the checkout info
+2026-12-12T16:03:57.8842491Z ##[endgroup]
+2026-12-12T16:03:57.8843052Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T16:03:57.8878638Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T16:03:57.8922636Z ##[group]Checking out the ref
+2026-12-12T16:03:57.8928939Z [command]/usr/bin/git checkout --progress --force -B closure/final-blocked-22-single-team refs/remotes/origin/closure/final-blocked-22-single-team
+2026-12-12T16:03:58.0155831Z Switched to a new branch 'closure/final-blocked-22-single-team'
+2026-12-12T16:03:58.0162066Z branch 'closure/final-blocked-22-single-team' set up to track 'origin/closure/final-blocked-22-single-team'.
+2026-12-12T16:03:58.0171173Z ##[endgroup]
+2026-12-12T16:03:58.0230628Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T16:03:58.0269040Z 34795bcd4e175c41546d89ad3ca307e04a3c316a
+2026-12-12T16:03:58.0575455Z ##[group]Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+2026-12-12T16:03:58.0576006Z with:
+2026-12-12T16:03:58.0576313Z   node-version: 22.23.4
+2026-12-12T16:03:58.0576638Z   cache: npm
+2026-12-12T16:03:58.0576993Z   cache-dependency-path: backend/package-lock.json
+2026-12-12T16:03:58.0577438Z   check-latest: false
+2026-12-12T16:03:58.0577783Z   allow-alpha: false
+2026-12-12T16:03:58.0580844Z   token: ***
+2026-12-12T16:03:58.0581171Z   package-manager-cache: true
+2026-12-12T16:03:58.0581528Z ##[endgroup]
+2026-12-12T16:03:58.1866535Z Attempting to download 22.23.4...
+2026-12-12T16:03:58.8986493Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-12T16:03:59.3693359Z Extracting ...
+2026-12-12T16:03:59.3840513Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/3b06f5aa-d807-4a7d-82c0-7ba778b45116 -f /home/runner/work/_temp/9f1c717e-2738-4c0f-87d5-7ac38416c92a
+2026-12-12T16:04:00.6581534Z Adding to the cache ...
+2026-12-12T16:04:02.4073849Z ##[group]Environment details
+2026-12-12T16:04:02.6816395Z node: v22.23.4
+2026-12-12T16:04:02.6816933Z npm: 10.9.9
+2026-12-12T16:04:02.6817345Z yarn: 1.22.22
+2026-12-12T16:04:02.6818426Z ##[endgroup]
+2026-12-12T16:04:02.6836380Z [command]/opt/hostedtoolcache/node/22.23.4/x64/bin/npm config get cache
+2026-12-12T16:04:02.7848647Z /home/runner/.npm
+2026-12-12T16:04:02.9193847Z Cache hit for: node-cache-Linux-x64-npm-e58569c71aac824449db4958cbd2833adaa2925a7b179be1117e47aacda09e9b
+2026-12-12T16:04:03.2817230Z Received 136790 of 136790 (100.0%), 0.7 MBs/sec
+2026-12-12T16:04:03.2818367Z Cache Size: ~0 MB (136790 B)
+2026-12-12T16:04:03.2842757Z [command]/usr/bin/tar -xf /home/runner/work/_temp/c3a90f1f-39ac-4e4b-9311-4f90815dfa3c/cache.tzst -P -C /home/runner/work/opscore-platform/opscore-platform --use-compress-program unzstd
+2026-12-12T16:04:03.2953316Z Cache restored successfully
+2026-12-12T16:04:03.2958144Z Cache restored from key: node-cache-Linux-x64-npm-e58569c71aac824449db4958cbd2833adaa2925a7b179be1117e47aacda09e9b
+2026-12-12T16:04:03.3140116Z ##[group]Run npm ci --omit=dev
+2026-12-12T16:04:03.3140470Z [36;1mnpm ci --omit=dev[0m
+2026-12-12T16:04:03.3190177Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:03.3190457Z ##[endgroup]
+2026-12-12T16:04:03.8041471Z 
+2026-12-12T16:04:03.8047382Z added 14 packages, and audited 15 packages in 427ms
+2026-12-12T16:04:03.8049920Z 
+2026-12-12T16:04:03.8050204Z found 0 vulnerabilities
+2026-12-12T16:04:03.8464897Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:03.8465319Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:03.8465621Z [36;1mPROJECT_ID='sweet-union-58466913'[0m
+2026-12-12T16:04:03.8466013Z [36;1mPRIMARY_BRANCH_ID='br-weathered-tree-bbha3dx4'[0m
+2026-12-12T16:04:03.8466363Z [36;1mBRANCH_ID="$INPUT_BRANCH"[0m
+2026-12-12T16:04:03.8466756Z [36;1mtest -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }[0m
+2026-12-12T16:04:03.8468272Z [36;1mENDPOINTS_JSON="$(curl -fsS --header "Authorization: ***" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"[0m
+2026-12-12T16:04:03.8469341Z [36;1m[[ "$BRANCH_ID" =~ ^br-[a-z0-9-]{8,80}$ ]] || { echo 'INVALID_NEON_ACCEPTANCE_BRANCH_ID' >&2; exit 1; }[0m
+2026-12-12T16:04:03.8470021Z [36;1mtest "$BRANCH_ID" != "$PRIMARY_BRANCH_ID" || { echo 'REFUSING_NEON_PRIMARY_BRANCH'; exit 1; }[0m
+2026-12-12T16:04:03.8470713Z [36;1mtest "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }[0m
+2026-12-12T16:04:03.8471707Z [36;1mBRANCH_JSON="$(curl -fsS -H "Authorization: ***" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"[0m
+2026-12-12T16:04:03.8472897Z [36;1mPRIMARY_JSON="$(curl -fsS -H "Authorization: ***" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$PRIMARY_BRANCH_ID")"[0m
+2026-12-12T16:04:03.8473802Z [36;1m# Neon auto-archives idle branches. Report the exact state and, only for an archived[0m
+2026-12-12T16:04:03.8474437Z [36;1m# non-primary acceptance branch, start its own read_write endpoint and wait for "ready".[0m
+2026-12-12T16:04:03.8475054Z [36;1m# Every identity and safety check below still runs and still fails closed.[0m
+2026-12-12T16:04:03.8475934Z [36;1mneon_branch_state() { BRANCH_JSON="$1" python3 -c 'import json, os; print(str((json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}).get("current_state") or "unknown"))'; }[0m
+2026-12-12T16:04:03.8476722Z [36;1mBRANCH_STATE="$(neon_branch_state "$BRANCH_JSON")"[0m
+2026-12-12T16:04:03.8477118Z [36;1mecho "NEON_ACCEPTANCE_BRANCH_STATE=$BRANCH_STATE"[0m
+2026-12-12T16:04:03.8477480Z [36;1mif [ "$BRANCH_STATE" = 'archived' ]; then[0m
+2026-12-12T16:04:03.8478981Z [36;1m  WAKE_ENDPOINT_ID="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 -c 'import json, os; m = [e for e in (json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or []) if e.get("branch_id") == os.environ["BRANCH_ID"] and e.get("type") == "read_write" and e.get("disabled") is not True]; print(m[0].get("id") if len(m) == 1 else "")')"[0m
+2026-12-12T16:04:03.8480485Z [36;1m  [[ "$WAKE_ENDPOINT_ID" =~ ^ep-[a-z0-9-]{6,80}$ ]] || { echo 'NEON_ACCEPTANCE_WAKE_ENDPOINT_NOT_UNIQUE' >&2; exit 1; }[0m
+2026-12-12T16:04:03.8481588Z [36;1m  curl -fsS -X POST -H "Authorization: ***" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/endpoints/$WAKE_ENDPOINT_ID/start" >/dev/null[0m
+2026-12-12T16:04:03.8482339Z [36;1m  for _ in $(seq 1 36); do[0m
+2026-12-12T16:04:03.8482612Z [36;1m    sleep 5[0m
+2026-12-12T16:04:03.8483351Z [36;1m    BRANCH_JSON="$(curl -fsS -H "Authorization: ***" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"[0m
+2026-12-12T16:04:03.8484117Z [36;1m    BRANCH_STATE="$(neon_branch_state "$BRANCH_JSON")"[0m
+2026-12-12T16:04:03.8484491Z [36;1m    [ "$BRANCH_STATE" = 'ready' ] && break[0m
+2026-12-12T16:04:03.8484780Z [36;1m  done[0m
+2026-12-12T16:04:03.8485083Z [36;1m  echo "NEON_ACCEPTANCE_BRANCH_STATE_AFTER_WAKE=$BRANCH_STATE"[0m
+2026-12-12T16:04:03.8485451Z [36;1mfi[0m
+2026-12-12T16:04:03.8486072Z [36;1mBRANCH_JSON="$BRANCH_JSON" PRIMARY_JSON="$PRIMARY_JSON" PROJECT_ID="$PROJECT_ID" BRANCH_ID="$BRANCH_ID" PRIMARY_BRANCH_ID="$PRIMARY_BRANCH_ID" python3 - <<'PY'[0m
+2026-12-12T16:04:03.8486971Z [36;1mimport json, os[0m
+2026-12-12T16:04:03.8487476Z [36;1mbranch = json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}[0m
+2026-12-12T16:04:03.8488290Z [36;1mprimary = json.loads(os.environ["PRIMARY_JSON"]).get("branch") or {}[0m
+2026-12-12T16:04:03.8488753Z [36;1mif branch.get("id") != os.environ["BRANCH_ID"]:[0m
+2026-12-12T16:04:03.8489193Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_BRANCH_IDENTITY_MISMATCH")[0m
+2026-12-12T16:04:03.8489651Z [36;1mif branch.get("project_id") != os.environ["PROJECT_ID"]:[0m
+2026-12-12T16:04:03.8490109Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_PROJECT_IDENTITY_MISMATCH")[0m
+2026-12-12T16:04:03.8490583Z [36;1mif branch.get("parent_id") != os.environ["PRIMARY_BRANCH_ID"]:[0m
+2026-12-12T16:04:03.8491032Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_PARENT_MISMATCH")[0m
+2026-12-12T16:04:03.8491478Z [36;1mif branch.get("primary") is True or branch.get("default") is True:[0m
+2026-12-12T16:04:03.8491962Z [36;1m    raise SystemExit("REFUSING_NEON_PRIMARY_OR_DEFAULT_BRANCH")[0m
+2026-12-12T16:04:03.8492361Z [36;1mif branch.get("protected") is True:[0m
+2026-12-12T16:04:03.8492717Z [36;1m    raise SystemExit("REFUSING_NEON_PROTECTED_BRANCH")[0m
+2026-12-12T16:04:03.8493094Z [36;1mif branch.get("current_state") != "ready":[0m
+2026-12-12T16:04:03.8493485Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_BRANCH_NOT_READY")[0m
+2026-12-12T16:04:03.8494308Z [36;1mif primary.get("id") != os.environ["PRIMARY_BRANCH_ID"] or primary.get("project_id") != os.environ["PROJECT_ID"] or primary.get("primary") is not True or primary.get("default") is not True:[0m
+2026-12-12T16:04:03.8495146Z [36;1m    raise SystemExit("NEON_PRIMARY_BRANCH_IDENTITY_MISMATCH")[0m
+2026-12-12T16:04:03.8495504Z [36;1mPY[0m
+2026-12-12T16:04:03.8495861Z [36;1mHOST="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 - <<'PY'[0m
+2026-12-12T16:04:03.8496311Z [36;1mimport json, os[0m
+2026-12-12T16:04:03.8496688Z [36;1mendpoints = json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or [][0m
+2026-12-12T16:04:03.8497453Z [36;1mmatches = [e for e in endpoints if e.get("branch_id") == os.environ["BRANCH_ID"] and e.get("type") == "read_write" and e.get("disabled") is not True][0m
+2026-12-12T16:04:03.8498273Z [36;1mif len(matches) != 1:[0m
+2026-12-12T16:04:03.8498655Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE")[0m
+2026-12-12T16:04:03.8499127Z [36;1mhost = str(matches[0].get("host") or "").strip().lower()[0m
+2026-12-12T16:04:03.8499544Z [36;1mif not host.startswith("ep-") or ".c-" not in host:[0m
+2026-12-12T16:04:03.8499965Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_ENDPOINT_HOST_INVALID")[0m
+2026-12-12T16:04:03.8500326Z [36;1mprint(host)[0m
+2026-12-12T16:04:03.8500540Z [36;1mPY[0m
+2026-12-12T16:04:03.8500728Z [36;1m)"[0m
+2026-12-12T16:04:03.8500983Z [36;1mecho "branch_id=$BRANCH_ID" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:04:03.8501398Z [36;1mBRANCH_NAME="$(BRANCH_JSON="$BRANCH_JSON" python3 - <<'PY'[0m
+2026-12-12T16:04:03.8501779Z [36;1mimport json, os[0m
+2026-12-12T16:04:03.8502163Z [36;1mbranch = json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}[0m
+2026-12-12T16:04:03.8502599Z [36;1mname = str(branch.get("name") or "").strip()[0m
+2026-12-12T16:04:03.8502905Z [36;1mif not name:[0m
+2026-12-12T16:04:03.8503218Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_BRANCH_NAME_MISSING")[0m
+2026-12-12T16:04:03.8503573Z [36;1mprint(name)[0m
+2026-12-12T16:04:03.8503795Z [36;1mPY[0m
+2026-12-12T16:04:03.8503981Z [36;1m)"[0m
+2026-12-12T16:04:03.8504241Z [36;1mecho "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:04:03.8504628Z [36;1mecho "database=$INPUT_DB" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:04:03.8504999Z [36;1mecho "project_id=$PROJECT_ID" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:04:03.8505362Z [36;1mecho "host=$HOST" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:04:03.8505896Z [36;1mecho "NEON_ACCEPTANCE_TARGET=PASS project=$PROJECT_ID branch=$BRANCH_ID database=$INPUT_DB host=$HOST"[0m
+2026-12-12T16:04:03.8549335Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:03.8549753Z env:
+2026-12-12T16:04:03.8550003Z   INPUT_BRANCH: br-muddy-pine-bbrexgxx
+2026-12-12T16:04:03.8550316Z   INPUT_DB: opscore_acceptance
+2026-12-12T16:04:03.8550796Z   NEON_API_KEY: ***
+2026-12-12T16:04:03.8551014Z ##[endgroup]
+2026-12-12T16:04:04.2061458Z NEON_ACCEPTANCE_BRANCH_STATE=archived
+2026-12-12T16:04:09.5318895Z NEON_ACCEPTANCE_BRANCH_STATE_AFTER_WAKE=ready
+2026-12-12T16:04:09.6000774Z NEON_ACCEPTANCE_TARGET=PASS project=sweet-union-58466913 branch=br-muddy-pine-bbrexgxx database=opscore_acceptance host=ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:09.6055841Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:09.6056229Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:09.6056623Z [36;1mtest -n "${VERCEL_TOKEN:-}" || { echo 'VERCEL_TOKEN_MISSING'; exit 1; }[0m
+2026-12-12T16:04:09.6057416Z [36;1mtest "$VERCEL_PROJECT_ID" = '***' || { echo 'UNAPPROVED_VERCEL_PROJECT'; exit 1; }[0m
+2026-12-12T16:04:09.6058152Z [36;1mpython3 - <<'PY'[0m
+2026-12-12T16:04:09.6058434Z [36;1mimport json,os,subprocess[0m
+2026-12-12T16:04:09.6058709Z [36;1menvs={[0m
+2026-12-12T16:04:09.6058999Z [36;1m  "OPSC_MIGRATION_DATABASE_URL":"5GThkgKPXdy2i7A5",[0m
+2026-12-12T16:04:09.6059439Z [36;1m  "OPSC_ACCEPTANCE_RUNTIME_DATABASE_URL":"XioB0RDQKWQQVbky",[0m
+2026-12-12T16:04:09.6059903Z [36;1m  "OPSC_PREVIEW_BOOTSTRAP_DATABASE_URL":"Bn8oAh1gG2SfFvZE"[0m
+2026-12-12T16:04:09.6060250Z [36;1m}[0m
+2026-12-12T16:04:09.6060472Z [36;1mfor key,env_id in envs.items():[0m
+2026-12-12T16:04:09.6061128Z [36;1m  url="https://api.vercel.com/v1/projects/"+os.environ["VERCEL_PROJECT_ID"]+"/env/"+env_id+"?teamId="+os.environ["VERCEL_TEAM_ID"][0m
+2026-12-12T16:04:09.6061767Z [36;1m  out=os.environ["RUNNER_TEMP"]+"/"+key+".json"[0m
+2026-12-12T16:04:09.6062109Z [36;1m  with open(out,"w") as f:[0m
+2026-12-12T16:04:09.6062785Z [36;1m    subprocess.run(["curl","-fsS","-H","Authorization: Bearer "+os.environ["VERCEL_TOKEN"],"-H","Accept: application/json",url],stdout=f,check=True)[0m
+2026-12-12T16:04:09.6063450Z [36;1m  item=json.load(open(out))[0m
+2026-12-12T16:04:09.6063752Z [36;1m  value=str(item.get("value") or "")[0m
+2026-12-12T16:04:09.6064104Z [36;1m  if not value.startswith("postgresql://"):[0m
+2026-12-12T16:04:09.6064540Z [36;1m    raise SystemExit("VERCEL_DEVELOPMENT_SECRET_NOT_DECRYPTED:"+key)[0m
+2026-12-12T16:04:09.6065036Z [36;1m  open(os.environ["RUNNER_TEMP"]+"/"+key+".uri","w").write(value)[0m
+2026-12-12T16:04:09.6065406Z [36;1mPY[0m
+2026-12-12T16:04:09.6065620Z [36;1mpython3 - <<'PY'[0m
+2026-12-12T16:04:09.6065872Z [36;1mimport os,sys[0m
+2026-12-12T16:04:09.6066241Z [36;1mfrom urllib.parse import urlsplit,urlunsplit,parse_qs[0m
+2026-12-12T16:04:09.6066635Z [36;1mroot=os.environ['RUNNER_TEMP']+'/'[0m
+2026-12-12T16:04:09.6067025Z [36;1mexpected_host=os.environ['EXPECTED_HOST'].strip().lower()[0m
+2026-12-12T16:04:09.6067481Z [36;1msource_host=os.environ['SOURCE_HOST'].strip().lower()[0m
+2026-12-12T16:04:09.6068016Z [36;1mexpected_db='opscore_acceptance'[0m
+2026-12-12T16:04:09.6068315Z [36;1mchecks=[[0m
+2026-12-12T16:04:09.6068631Z [36;1m  ('OPSC_MIGRATION_DATABASE_URL','neondb_owner','owner.uri'),[0m
+2026-12-12T16:04:09.6069136Z [36;1m  ('OPSC_ACCEPTANCE_RUNTIME_DATABASE_URL','opscore_runtime','runtime.uri'),[0m
+2026-12-12T16:04:09.6069683Z [36;1m  ('OPSC_PREVIEW_BOOTSTRAP_DATABASE_URL','opscore_owner','bootstrap.uri')[0m
+2026-12-12T16:04:09.6070073Z [36;1m][0m
+2026-12-12T16:04:09.6070408Z [36;1mif not expected_host.startswith('ep-') or '.c-' not in expected_host:[0m
+2026-12-12T16:04:09.6070898Z [36;1m  raise SystemExit('NEON_BRANCH_ENDPOINT_HOST_REQUIRED')[0m
+2026-12-12T16:04:09.6071283Z [36;1mfor key,role,target_name in checks:[0m
+2026-12-12T16:04:09.6071636Z [36;1m  value=open(root+key+'.uri').read().strip()[0m
+2026-12-12T16:04:09.6071976Z [36;1m  u=urlsplit(value)[0m
+2026-12-12T16:04:09.6072436Z [36;1m  q=parse_qs(u.query)[0m
+2026-12-12T16:04:09.6073267Z [36;1m  if u.scheme!='postgresql' or u.username!=role or u.hostname not in (source_host,expected_host) or u.path.lstrip('/')!=expected_db or q.get('sslmode')!=['verify-full'] or q.get('channel_binding')!=['require']:[0m
+2026-12-12T16:04:09.6074230Z [36;1m    raise SystemExit('VERCEL_NEON_CONNECTION_IDENTITY_MISMATCH:'+key)[0m
+2026-12-12T16:04:09.6074665Z [36;1m  userinfo=u.netloc.rsplit('@',1)[0][0m
+2026-12-12T16:04:09.6075156Z [36;1m  rebound=urlunsplit((u.scheme,userinfo+'@'+expected_host,u.path,u.query,u.fragment))[0m
+2026-12-12T16:04:09.6075643Z [36;1m  print('::add-mask::'+rebound)[0m
+2026-12-12T16:04:09.6075942Z [36;1m  target=root+target_name[0m
+2026-12-12T16:04:09.6076396Z [36;1m  open(target,'w').write(rebound)[0m
+2026-12-12T16:04:09.6076690Z [36;1mPY[0m
+2026-12-12T16:04:09.6077086Z [36;1mchmod 600 "$RUNNER_TEMP/owner.uri" "$RUNNER_TEMP/runtime.uri" "$RUNNER_TEMP/bootstrap.uri"[0m
+2026-12-12T16:04:09.6078093Z [36;1mecho 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'[0m
+2026-12-12T16:04:09.6122140Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:09.6122411Z env:
+2026-12-12T16:04:09.6122824Z   VERCEL_TOKEN: ***
+2026-12-12T16:04:09.6123134Z   VERCEL_PROJECT_ID: ***
+2026-12-12T16:04:09.6123426Z   VERCEL_TEAM_ID: team_GNfb9fwzFwm86So7YnL28l3u
+2026-12-12T16:04:09.6143493Z   EXPECTED_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:09.6144104Z   SOURCE_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:09.6144515Z ##[endgroup]
+2026-12-12T16:04:10.2026975Z NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full
+2026-12-12T16:04:10.2064619Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:10.2064977Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:10.2065287Z [36;1mfor f in owner runtime bootstrap; do[0m
+2026-12-12T16:04:10.2065642Z [36;1m  URI="$(cat "$RUNNER_TEMP/$f.uri")"[0m
+2026-12-12T16:04:10.2066157Z [36;1m  case "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac[0m
+2026-12-12T16:04:10.2066858Z [36;1m  MASKED_HOST="$(python3 -c "from urllib.parse import urlsplit;u=urlsplit('$URI');print(u.hostname)")"[0m
+2026-12-12T16:04:10.2067419Z [36;1m  echo "connection=$f host=$MASKED_HOST"[0m
+2026-12-12T16:04:10.2068243Z [36;1m  psql "$URI" -v ON_ERROR_STOP=1 -Atc "SELECT current_user, current_database(), inet_server_addr()::text;" | while IFS='|' read -r u db addr; do[0m
+2026-12-12T16:04:10.2069079Z [36;1m    echo "connection=$f current_user=$u database=$db endpoint=$MASKED_HOST server_addr=$addr"[0m
+2026-12-12T16:04:10.2069558Z [36;1m  done[0m
+2026-12-12T16:04:10.2069811Z [36;1mdone[0m
+2026-12-12T16:04:10.2070099Z [36;1mecho 'NEON_PREVIEW_CONNECTION_DIAGNOSTIC=PASS'[0m
+2026-12-12T16:04:10.2113007Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:10.2113296Z ##[endgroup]
+2026-12-12T16:04:10.2418963Z connection=owner host=ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:10.5463516Z connection=owner current_user=neondb_owner database=opscore_acceptance endpoint=ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech server_addr=169.254.254.254/32
+2026-12-12T16:04:10.5740371Z connection=runtime host=ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:10.7868473Z connection=runtime current_user=opscore_runtime database=opscore_acceptance endpoint=ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech server_addr=169.254.254.254/32
+2026-12-12T16:04:10.8136127Z connection=bootstrap host=ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:11.0073660Z connection=bootstrap current_user=opscore_owner database=opscore_acceptance endpoint=ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech server_addr=169.254.254.254/32
+2026-12-12T16:04:11.0090099Z NEON_PREVIEW_CONNECTION_DIAGNOSTIC=PASS
+2026-12-12T16:04:11.0139505Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:11.0140112Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:11.0140437Z [36;1mPGURI="$(cat "$RUNNER_TEMP/bootstrap.uri")"[0m
+2026-12-12T16:04:11.0140995Z [36;1mcase "$PGURI" in *"?"*) PGURI="$PGURI&sslrootcert=system";; *) PGURI="$PGURI?sslrootcert=system";; esac[0m
+2026-12-12T16:04:11.0141626Z [36;1mtest -n "$PGURI" || { echo "PREVIEW_BOOTSTRAP_URI_MISSING" >&2; exit 1; }[0m
+2026-12-12T16:04:11.0142093Z [36;1mpsql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'[0m
+2026-12-12T16:04:11.0142413Z [36;1mDO $$[0m
+2026-12-12T16:04:11.0142639Z [36;1mDECLARE[0m
+2026-12-12T16:04:11.0142884Z [36;1m  bootstrap_role record;[0m
+2026-12-12T16:04:11.0143163Z [36;1mBEGIN[0m
+2026-12-12T16:04:11.0143428Z [36;1m  IF current_user <> 'opscore_owner' THEN[0m
+2026-12-12T16:04:11.0143886Z [36;1m    RAISE EXCEPTION 'PREVIEW_BOOTSTRAP_LOGIN_ROLE_MUST_BE_OPSCORE_OWNER';[0m
+2026-12-12T16:04:11.0144323Z [36;1m  END IF;[0m
+2026-12-12T16:04:11.0144739Z [36;1m  SELECT rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole[0m
+2026-12-12T16:04:11.0145185Z [36;1m  INTO bootstrap_role[0m
+2026-12-12T16:04:11.0145473Z [36;1m  FROM pg_catalog.pg_roles[0m
+2026-12-12T16:04:11.0145776Z [36;1m  WHERE rolname = current_user;[0m
+2026-12-12T16:04:11.0146075Z [36;1m  IF NOT FOUND[0m
+2026-12-12T16:04:11.0146375Z [36;1m     OR bootstrap_role.rolcanlogin IS NOT TRUE[0m
+2026-12-12T16:04:11.0146780Z [36;1m     OR bootstrap_role.rolsuper IS NOT FALSE[0m
+2026-12-12T16:04:11.0147168Z [36;1m     OR bootstrap_role.rolbypassrls IS NOT TRUE[0m
+2026-12-12T16:04:11.0147546Z [36;1m     OR bootstrap_role.rolcreatedb IS NOT TRUE[0m
+2026-12-12T16:04:11.0148090Z [36;1m     OR bootstrap_role.rolcreaterole IS NOT TRUE THEN[0m
+2026-12-12T16:04:11.0148560Z [36;1m    RAISE EXCEPTION 'PREVIEW_BOOTSTRAP_ROLE_CAPABILITIES_INVALID';[0m
+2026-12-12T16:04:11.0148970Z [36;1m  END IF;[0m
+2026-12-12T16:04:11.0149200Z [36;1mEND $$;[0m
+2026-12-12T16:04:11.0149426Z [36;1mDO $$[0m
+2026-12-12T16:04:11.0149639Z [36;1mBEGIN[0m
+2026-12-12T16:04:11.0150058Z [36;1m  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'neondb_owner') THEN[0m
+2026-12-12T16:04:11.0150669Z [36;1m    -- Discover-or-create: fresh preview branches may not carry the[0m
+2026-12-12T16:04:11.0151188Z [36;1m    -- historical owner role; the admin bootstrap (opscore_owner,[0m
+2026-12-12T16:04:11.0151721Z [36;1m    -- CREATEROLE) creates it least-privileged instead of assuming it.[0m
+2026-12-12T16:04:11.0152339Z [36;1m    CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;[0m
+2026-12-12T16:04:11.0152815Z [36;1m  END IF;[0m
+2026-12-12T16:04:11.0153046Z [36;1mEND $$;[0m
+2026-12-12T16:04:11.0153374Z [36;1mGRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner;[0m
+2026-12-12T16:04:11.0153843Z [36;1mGRANT CREATE, USAGE ON SCHEMA public TO neondb_owner;[0m
+2026-12-12T16:04:11.0154337Z [36;1mGRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO neondb_owner;[0m
+2026-12-12T16:04:11.0154879Z [36;1mGRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO neondb_owner;[0m
+2026-12-12T16:04:11.0155302Z [36;1mDO $$[0m
+2026-12-12T16:04:11.0155523Z [36;1mDECLARE[0m
+2026-12-12T16:04:11.0155761Z [36;1m  migration_role record;[0m
+2026-12-12T16:04:11.0156030Z [36;1mBEGIN[0m
+2026-12-12T16:04:11.0156397Z [36;1m  SELECT rolcanlogin, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole[0m
+2026-12-12T16:04:11.0156838Z [36;1m  INTO migration_role[0m
+2026-12-12T16:04:11.0157122Z [36;1m  FROM pg_catalog.pg_roles[0m
+2026-12-12T16:04:11.0157430Z [36;1m  WHERE rolname = 'neondb_owner';[0m
+2026-12-12T16:04:11.0157728Z [36;1m  IF NOT FOUND[0m
+2026-12-12T16:04:11.0158266Z [36;1m     OR migration_role.rolcanlogin IS NOT TRUE[0m
+2026-12-12T16:04:11.0158640Z [36;1m     OR migration_role.rolsuper IS NOT FALSE[0m
+2026-12-12T16:04:11.0159010Z [36;1m     OR migration_role.rolbypassrls IS NOT TRUE[0m
+2026-12-12T16:04:11.0159557Z [36;1m     OR migration_role.rolcreatedb IS NOT TRUE[0m
+2026-12-12T16:04:11.0159959Z [36;1m     OR migration_role.rolcreaterole IS NOT TRUE[0m
+2026-12-12T16:04:11.0160509Z [36;1m     OR NOT has_schema_privilege('neondb_owner','public','CREATE')[0m
+2026-12-12T16:04:11.0160990Z [36;1m     OR NOT has_schema_privilege('neondb_owner','public','USAGE')[0m
+2026-12-12T16:04:11.0161503Z [36;1m     OR NOT has_database_privilege('neondb_owner',current_database(),'CREATE')[0m
+2026-12-12T16:04:11.0161937Z [36;1m     OR EXISTS ([0m
+2026-12-12T16:04:11.0162181Z [36;1m       SELECT 1[0m
+2026-12-12T16:04:11.0162453Z [36;1m       FROM pg_catalog.pg_class c[0m
+2026-12-12T16:04:11.0162842Z [36;1m       JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace[0m
+2026-12-12T16:04:11.0163235Z [36;1m       WHERE n.nspname='public'[0m
+2026-12-12T16:04:11.0163556Z [36;1m         AND c.relkind IN ('r','p')[0m
+2026-12-12T16:04:11.0163940Z [36;1m         AND NOT has_table_privilege('neondb_owner',c.oid,'SELECT')[0m
+2026-12-12T16:04:11.0164319Z [36;1m     )[0m
+2026-12-12T16:04:11.0164536Z [36;1m  THEN[0m
+2026-12-12T16:04:11.0164863Z [36;1m    RAISE EXCEPTION 'PREVIEW_MIGRATION_OWNER_PRIVILEGES_INVALID';[0m
+2026-12-12T16:04:11.0165247Z [36;1m  END IF;[0m
+2026-12-12T16:04:11.0165474Z [36;1mEND $$;[0m
+2026-12-12T16:04:11.0165691Z [36;1mSQL[0m
+2026-12-12T16:04:11.0165965Z [36;1mMIGRATION_URI="$(cat "$RUNNER_TEMP/owner.uri")"[0m
+2026-12-12T16:04:11.0166656Z [36;1mcase "$MIGRATION_URI" in *"?"*) MIGRATION_URI="$MIGRATION_URI&sslrootcert=system";; *) MIGRATION_URI="$MIGRATION_URI?sslrootcert=system";; esac[0m
+2026-12-12T16:04:11.0167379Z [36;1mpsql "$MIGRATION_URI" -v ON_ERROR_STOP=1 -q <<'SQL'[0m
+2026-12-12T16:04:11.0167744Z [36;1mDO $$[0m
+2026-12-12T16:04:11.0168085Z [36;1mDECLARE[0m
+2026-12-12T16:04:11.0168323Z [36;1m  migration_role record;[0m
+2026-12-12T16:04:11.0168588Z [36;1mBEGIN[0m
+2026-12-12T16:04:11.0168850Z [36;1m  IF current_user <> 'neondb_owner' THEN[0m
+2026-12-12T16:04:11.0169302Z [36;1m    RAISE EXCEPTION 'PREVIEW_MIGRATION_LOGIN_ROLE_MUST_BE_NEONDB_OWNER';[0m
+2026-12-12T16:04:11.0169722Z [36;1m  END IF;[0m
+2026-12-12T16:04:11.0170007Z [36;1m  SELECT rolcanlogin, rolsuper, rolbypassrls[0m
+2026-12-12T16:04:11.0170337Z [36;1m  INTO migration_role[0m
+2026-12-12T16:04:11.0170642Z [36;1m  FROM pg_catalog.pg_roles[0m
+2026-12-12T16:04:11.0170949Z [36;1m  WHERE rolname = current_user;[0m
+2026-12-12T16:04:11.0171246Z [36;1m  IF NOT FOUND[0m
+2026-12-12T16:04:11.0171541Z [36;1m     OR migration_role.rolcanlogin IS NOT TRUE[0m
+2026-12-12T16:04:11.0171913Z [36;1m     OR migration_role.rolsuper IS NOT FALSE[0m
+2026-12-12T16:04:11.0172283Z [36;1m     OR migration_role.rolbypassrls IS NOT TRUE[0m
+2026-12-12T16:04:11.0172716Z [36;1m     OR NOT has_schema_privilege(current_user,'public','CREATE')[0m
+2026-12-12T16:04:11.0173217Z [36;1m     OR NOT has_schema_privilege(current_user,'public','USAGE') THEN[0m
+2026-12-12T16:04:11.0173748Z [36;1m    RAISE EXCEPTION 'PREVIEW_MIGRATION_OWNER_PRIVILEGES_INVALID';[0m
+2026-12-12T16:04:11.0174145Z [36;1m  END IF;[0m
+2026-12-12T16:04:11.0174373Z [36;1mEND $$;[0m
+2026-12-12T16:04:11.0174595Z [36;1mSQL[0m
+2026-12-12T16:04:11.0174855Z [36;1mecho "NEON_MIGRATION_OWNER_ROLE=PASS"[0m
+2026-12-12T16:04:11.0175253Z [36;1mecho "PREVIEW_MIGRATION_BOOTSTRAP_PRIVILEGES=PASS"[0m
+2026-12-12T16:04:11.0216532Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:11.0216814Z ##[endgroup]
+2026-12-12T16:04:11.3490078Z WARNING:  no privileges were granted for "memberships"
+2026-12-12T16:04:11.3491059Z WARNING:  no privileges were granted for "invitations"
+2026-12-12T16:04:11.3491747Z WARNING:  no privileges were granted for "organizations"
+2026-12-12T16:04:11.3492441Z WARNING:  no privileges were granted for "schema_migrations"
+2026-12-12T16:04:11.3493090Z WARNING:  no privileges were granted for "sessions"
+2026-12-12T16:04:11.3493686Z WARNING:  no privileges were granted for "users"
+2026-12-12T16:04:11.3494320Z WARNING:  no privileges were granted for "customers"
+2026-12-12T16:04:11.3495139Z WARNING:  no privileges were granted for "sites"
+2026-12-12T16:04:11.3495659Z WARNING:  no privileges were granted for "assets"
+2026-12-12T16:04:11.3496357Z WARNING:  no privileges were granted for "asset_events"
+2026-12-12T16:04:11.3698489Z WARNING:  no privileges were granted for "comments"
+2026-12-12T16:04:11.3699697Z WARNING:  no privileges were granted for "activity_log"
+2026-12-12T16:04:11.3700851Z WARNING:  no privileges were granted for "locations"
+2026-12-12T16:04:11.3702032Z WARNING:  no privileges were granted for "notifications"
+2026-12-12T16:04:11.3703270Z WARNING:  no privileges were granted for "webhook_deliveries"
+2026-12-12T16:04:11.3704540Z WARNING:  no privileges were granted for "integration_outbox"
+2026-12-12T16:04:11.3705798Z WARNING:  no privileges were granted for "webhook_endpoints"
+2026-12-12T16:04:11.3707049Z WARNING:  no privileges were granted for "evidence_uploads"
+2026-12-12T16:04:11.3708646Z WARNING:  no privileges were granted for "evidence_upload_chunks"
+2026-12-12T16:04:11.3709897Z WARNING:  no privileges were granted for "entitlements"
+2026-12-12T16:04:11.3710791Z WARNING:  no privileges were granted for "pdf_signatures"
+2026-12-12T16:04:11.3711405Z WARNING:  no privileges were granted for "audit_log"
+2026-12-12T16:04:11.3711943Z WARNING:  no privileges were granted for "api_keys"
+2026-12-12T16:04:11.3712485Z WARNING:  no privileges were granted for "saved_views"
+2026-12-12T16:04:11.3713052Z WARNING:  no privileges were granted for "deleted_records"
+2026-12-12T16:04:11.3713629Z WARNING:  no privileges were granted for "stripe_billing"
+2026-12-12T16:04:11.3714234Z WARNING:  no privileges were granted for "password_reset_tokens"
+2026-12-12T16:04:11.3714864Z WARNING:  no privileges were granted for "custom_field_values"
+2026-12-12T16:04:11.3715452Z WARNING:  no privileges were granted for "custom_fields"
+2026-12-12T16:04:11.3716036Z WARNING:  no privileges were granted for "escalation_rules"
+2026-12-12T16:04:11.3716606Z WARNING:  no privileges were granted for "completion_policies"
+2026-12-12T16:04:11.3717139Z WARNING:  no privileges were granted for "workflow_versions"
+2026-12-12T16:04:11.3717682Z WARNING:  no privileges were granted for "completion_policy_versions"
+2026-12-12T16:04:11.3718553Z WARNING:  no privileges were granted for "workflow_definitions"
+2026-12-12T16:04:11.3719049Z WARNING:  no privileges were granted for "procedure_runs"
+2026-12-12T16:04:11.3719501Z WARNING:  no privileges were granted for "escalations"
+2026-12-12T16:04:11.3719974Z WARNING:  no privileges were granted for "procedure_definitions"
+2026-12-12T16:04:11.3720432Z WARNING:  no privileges were granted for "parts"
+2026-12-12T16:04:11.3720889Z WARNING:  no privileges were granted for "work_order_sla"
+2026-12-12T16:04:11.3721390Z WARNING:  no privileges were granted for "technician_skills"
+2026-12-12T16:04:11.3721894Z WARNING:  no privileges were granted for "sla_policies"
+2026-12-12T16:04:11.3722356Z WARNING:  no privileges were granted for "appointments"
+2026-12-12T16:04:11.3722857Z WARNING:  no privileges were granted for "technician_profiles"
+2026-12-12T16:04:11.3723349Z WARNING:  no privileges were granted for "inventory_stock"
+2026-12-12T16:04:11.3723809Z WARNING:  no privileges were granted for "org_units"
+2026-12-12T16:04:11.3724289Z WARNING:  no privileges were granted for "portal_access_tokens"
+2026-12-12T16:04:11.3724799Z WARNING:  no privileges were granted for "customer_signoffs"
+2026-12-12T16:04:11.3725298Z WARNING:  no privileges were granted for "inventory_locations"
+2026-12-12T16:04:11.3725769Z WARNING:  no privileges were granted for "sync_events"
+2026-12-12T16:04:11.3726230Z WARNING:  no privileges were granted for "login_throttle"
+2026-12-12T16:04:11.3726716Z WARNING:  no privileges were granted for "idempotency_records"
+2026-12-12T16:04:11.3727176Z WARNING:  no privileges were granted for "sync_blocks"
+2026-12-12T16:04:11.3727702Z WARNING:  no privileges were granted for "operational_financial_settings"
+2026-12-12T16:04:11.3728468Z WARNING:  no privileges were granted for "estimate_lines"
+2026-12-12T16:04:11.3729102Z WARNING:  no privileges were granted for "invoices"
+2026-12-12T16:04:11.3729659Z WARNING:  no privileges were granted for "estimates"
+2026-12-12T16:04:11.3730119Z WARNING:  no privileges were granted for "invoice_lines"
+2026-12-12T16:04:11.3730612Z WARNING:  no privileges were granted for "work_order_financials"
+2026-12-12T16:04:11.3731115Z WARNING:  no privileges were granted for "asset_warranties"
+2026-12-12T16:04:11.3731610Z WARNING:  no privileges were granted for "maintenance_plans"
+2026-12-12T16:04:11.3732097Z WARNING:  no privileges were granted for "maintenance_runs"
+2026-12-12T16:04:11.3732580Z WARNING:  no privileges were granted for "safety_checklists"
+2026-12-12T16:04:11.3733092Z WARNING:  no privileges were granted for "safety_acknowledgements"
+2026-12-12T16:04:11.3733594Z WARNING:  no privileges were granted for "inventory_ledger"
+2026-12-12T16:04:11.3734169Z WARNING:  no privileges were granted for "business_calendar_exceptions"
+2026-12-12T16:04:11.3734718Z WARNING:  no privileges were granted for "approval_requests"
+2026-12-12T16:04:11.3735208Z WARNING:  no privileges were granted for "business_calendars"
+2026-12-12T16:04:11.3735692Z WARNING:  no privileges were granted for "sync_conflicts"
+2026-12-12T16:04:11.3736147Z WARNING:  no privileges were granted for "closure_sheets"
+2026-12-12T16:04:11.3736643Z WARNING:  no privileges were granted for "first_time_right_checks"
+2026-12-12T16:04:11.3737130Z WARNING:  no privileges were granted for "time_entries"
+2026-12-12T16:04:11.3737608Z WARNING:  no privileges were granted for "operational_configs"
+2026-12-12T16:04:11.3738296Z WARNING:  no privileges were granted for "operational_event_receipts"
+2026-12-12T16:04:11.3738803Z WARNING:  no privileges were granted for "service_lines"
+2026-12-12T16:04:11.3739278Z WARNING:  no privileges were granted for "line_migration_jobs"
+2026-12-12T16:04:11.3739781Z WARNING:  no privileges were granted for "customer_service_lines"
+2026-12-12T16:04:11.3740289Z WARNING:  no privileges were granted for "operational_jobs"
+2026-12-12T16:04:11.3740765Z WARNING:  no privileges were granted for "agent_memories"
+2026-12-12T16:04:11.3741265Z WARNING:  no privileges were granted for "tenant_crypto_profiles"
+2026-12-12T16:04:11.3741760Z WARNING:  no privileges were granted for "invoice_payments"
+2026-12-12T16:04:11.3742275Z WARNING:  no privileges were granted for "operational_dependencies"
+2026-12-12T16:04:11.3742834Z WARNING:  no privileges were granted for "payment_reconciliation_runs"
+2026-12-12T16:04:11.3743367Z WARNING:  no privileges were granted for "signature_chain_events"
+2026-12-12T16:04:11.3743839Z WARNING:  no privileges were granted for "geofences"
+2026-12-12T16:04:11.3744319Z WARNING:  no privileges were granted for "parity_heartbeat_runs"
+2026-12-12T16:04:11.3744847Z WARNING:  no privileges were granted for "worker_guard_system_events"
+2026-12-12T16:04:11.3745371Z WARNING:  no privileges were granted for "gateway_circuit_events"
+2026-12-12T16:04:11.3745903Z WARNING:  no privileges were granted for "billing_provider_registry"
+2026-12-12T16:04:11.3746433Z WARNING:  no privileges were granted for "gateway_circuit_states"
+2026-12-12T16:04:11.3746962Z WARNING:  no privileges were granted for "technician_geofences"
+2026-12-12T16:04:11.3747483Z WARNING:  no privileges were granted for "signature_chain_seals"
+2026-12-12T16:04:11.3748090Z WARNING:  no privileges were granted for "firewall_rate_buckets"
+2026-12-12T16:04:11.3748595Z WARNING:  no privileges were granted for "privacy_purge_runs"
+2026-12-12T16:04:11.3749077Z WARNING:  no privileges were granted for "decision_replays"
+2026-12-12T16:04:11.3749596Z WARNING:  no privileges were granted for "operational_twin_snapshots"
+2026-12-12T16:04:11.3750165Z WARNING:  no privileges were granted for "operational_twin_chain_events"
+2026-12-12T16:04:11.3750691Z WARNING:  no privileges were granted for "capacity_plans"
+2026-12-12T16:04:11.3751195Z WARNING:  no privileges were granted for "authorization_decisions"
+2026-12-12T16:04:11.3751926Z WARNING:  no privileges were granted for "configuration_change_log"
+2026-12-12T16:04:11.3752455Z WARNING:  no privileges were granted for "operation_envelopes"
+2026-12-12T16:04:11.3753124Z WARNING:  no privileges were granted for "async_idempotency_reservations"
+2026-12-12T16:04:11.3753686Z WARNING:  no privileges were granted for "organization_governance"
+2026-12-12T16:04:11.3754205Z WARNING:  no privileges were granted for "asset_health_snapshots"
+2026-12-12T16:04:11.3754688Z WARNING:  no privileges were granted for "attachments"
+2026-12-12T16:04:11.3755190Z WARNING:  no privileges were granted for "ai_contact_conversations"
+2026-12-12T16:04:11.3755683Z WARNING:  no privileges were granted for "ai_agent_runs"
+2026-12-12T16:04:11.3756141Z WARNING:  no privileges were granted for "oidc_identities"
+2026-12-12T16:04:11.3756630Z WARNING:  no privileges were granted for "ai_contact_messages"
+2026-12-12T16:04:11.3757126Z WARNING:  no privileges were granted for "ai_contact_handoffs"
+2026-12-12T16:04:11.3757644Z WARNING:  no privileges were granted for "dynamic_geofence_events"
+2026-12-12T16:04:11.3758274Z WARNING:  no privileges were granted for "field_signoff_assurance"
+2026-12-12T16:04:11.3758802Z WARNING:  no privileges were granted for "field_signoff_challenges"
+2026-12-12T16:04:11.3759312Z WARNING:  no privileges were granted for "worker_guard_events"
+2026-12-12T16:04:11.3759811Z WARNING:  no privileges were granted for "workflow_transition_log"
+2026-12-12T16:04:11.3760281Z WARNING:  no privileges were granted for "contracts"
+2026-12-12T16:04:11.3760726Z WARNING:  no privileges were granted for "stripe_events"
+2026-12-12T16:04:11.3761182Z WARNING:  no privileges were granted for "tenant_domains"
+2026-12-12T16:04:11.3761659Z WARNING:  no privileges were granted for "unit_memberships"
+2026-12-12T16:04:11.3762134Z WARNING:  no privileges were granted for "usage_counters"
+2026-12-12T16:04:11.3762587Z WARNING:  no privileges were granted for "work_orders"
+2026-12-12T16:04:11.3763090Z WARNING:  no privileges were granted for "technician_location_trail"
+2026-12-12T16:04:11.3763602Z WARNING:  no privileges were granted for "incident_replays"
+2026-12-12T16:04:11.3764080Z WARNING:  no privileges were granted for "work_order_parts"
+2026-12-12T16:04:11.3764581Z WARNING:  no privileges were granted for "work_order_bulk_jobs"
+2026-12-12T16:04:11.3765109Z WARNING:  no privileges were granted for "opscore_knowledge_chunks"
+2026-12-12T16:04:11.3765611Z WARNING:  no privileges were granted for "decision_memory"
+2026-12-12T16:04:11.3766083Z WARNING:  no privileges were granted for "safe_mode_states"
+2026-12-12T16:04:11.3766565Z WARNING:  no privileges were granted for "autopilot_proposals"
+2026-12-12T16:04:11.3767099Z WARNING:  no privileges were granted for "deployment_release_evidence"
+2026-12-12T16:04:11.3767656Z WARNING:  no privileges were granted for "skill_certifications"
+2026-12-12T16:04:11.3768350Z WARNING:  no privileges were granted for "control_plane_runs"
+2026-12-12T16:04:11.3768837Z WARNING:  no privileges were granted for "rate_limit_buckets"
+2026-12-12T16:04:11.3769314Z WARNING:  no privileges were granted for "feature_flags"
+2026-12-12T16:04:11.3769770Z WARNING:  no privileges were granted for "scenario_runs"
+2026-12-12T16:04:11.3770257Z WARNING:  no privileges were granted for "attachment_legal_holds"
+2026-12-12T16:04:11.3770763Z WARNING:  no privileges were granted for "self_schedule_links"
+2026-12-12T16:04:11.3771247Z WARNING:  no privileges were granted for "spatial_features"
+2026-12-12T16:04:11.3771738Z WARNING:  no privileges were granted for "self_schedule_bookings"
+2026-12-12T16:04:11.6532962Z NEON_MIGRATION_OWNER_ROLE=PASS
+2026-12-12T16:04:11.6533407Z PREVIEW_MIGRATION_BOOTSTRAP_PRIVILEGES=PASS
+2026-12-12T16:04:11.6590395Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:11.6591055Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:11.6591788Z [36;1m# Membership was granted to opscore_owner with ADMIN OPTION; neondb_owner[0m
+2026-12-12T16:04:11.6592808Z [36;1m# is the migration executor and is not the membership grantor/admin.[0m
+2026-12-12T16:04:11.6593810Z [36;1m# Use the already pinned, verified Preview bootstrap identity for this[0m
+2026-12-12T16:04:11.6594853Z [36;1m# narrowly scoped role-membership repair.[0m
+2026-12-12T16:04:11.6595665Z [36;1mexport PGURI="$(cat "$RUNNER_TEMP/bootstrap.uri")"; case "$PGURI" in *"?"*) PGURI="$PGURI&sslrootcert=system";; *) PGURI="$PGURI?sslrootcert=system";; esac; export PGURI[0m
+2026-12-12T16:04:11.6596535Z [36;1m# opscore_app must not have members before 068 repair preflight. Preview[0m
+2026-12-12T16:04:11.6597106Z [36;1m# acceptance DBs can accumulate GRANT opscore_app TO <role> from older tests.[0m
+2026-12-12T16:04:11.6597738Z [36;1m# Revoke only membership *into* opscore_app; never touch production project.[0m
+2026-12-12T16:04:11.6598530Z [36;1mpsql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'[0m
+2026-12-12T16:04:11.6598866Z [36;1mDO $$[0m
+2026-12-12T16:04:11.6599090Z [36;1mDECLARE[0m
+2026-12-12T16:04:11.6599325Z [36;1m  member_name text;[0m
+2026-12-12T16:04:11.6599592Z [36;1m  revoked integer := 0;[0m
+2026-12-12T16:04:11.6599861Z [36;1mBEGIN[0m
+2026-12-12T16:04:11.6600238Z [36;1m  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opscore_app') THEN[0m
+2026-12-12T16:04:11.6600806Z [36;1m    RAISE NOTICE 'OPSC_APP_ROLE_ABSENT_NO_MEMBERSHIP_CLEANUP';[0m
+2026-12-12T16:04:11.6601199Z [36;1m    RETURN;[0m
+2026-12-12T16:04:11.6601431Z [36;1m  END IF;[0m
+2026-12-12T16:04:11.6601676Z [36;1m  FOR member_name IN[0m
+2026-12-12T16:04:11.6601949Z [36;1m    SELECT m.rolname[0m
+2026-12-12T16:04:11.6602228Z [36;1m    FROM pg_auth_members am[0m
+2026-12-12T16:04:11.6602642Z [36;1m    JOIN pg_roles r ON r.oid = am.roleid AND r.rolname = 'opscore_app'[0m
+2026-12-12T16:04:11.6603097Z [36;1m    JOIN pg_roles m ON m.oid = am.member[0m
+2026-12-12T16:04:11.6603426Z [36;1m  LOOP[0m
+2026-12-12T16:04:11.6603760Z [36;1m    EXECUTE format('REVOKE opscore_app FROM %I', member_name);[0m
+2026-12-12T16:04:11.6604166Z [36;1m    revoked := revoked + 1;[0m
+2026-12-12T16:04:11.6604441Z [36;1m  END LOOP;[0m
+2026-12-12T16:04:11.6604813Z [36;1m  RAISE NOTICE 'OPSC_APP_ROLE_INCOMING_MEMBERSHIPS_REVOKED=%', revoked;[0m
+2026-12-12T16:04:11.6605235Z [36;1mEND $$;[0m
+2026-12-12T16:04:11.6605456Z [36;1mSQL[0m
+2026-12-12T16:04:11.6606033Z [36;1mremaining="$(psql "$PGURI" -Atc "SELECT count(*) FROM pg_auth_members am JOIN pg_roles r ON r.oid=am.roleid AND r.rolname='opscore_app'")"[0m
+2026-12-12T16:04:11.6606768Z [36;1mecho "OPSC_APP_INCOMING_MEMBERSHIPS_REMAINING=${remaining}"[0m
+2026-12-12T16:04:11.6607250Z [36;1mif [ "${remaining}" = "0" ]; then[0m
+2026-12-12T16:04:11.6607728Z [36;1m  echo "PREVIEW_APP_ROLE_MEMBERSHIP_CLEANUP=PASS"[0m
+2026-12-12T16:04:11.6608580Z [36;1melse[0m
+2026-12-12T16:04:11.6609075Z [36;1m  echo "PREVIEW_APP_ROLE_MEMBERSHIP_CLEANUP=PARTIAL_UNREVOCABLE"[0m
+2026-12-12T16:04:11.6609584Z [36;1mfi[0m
+2026-12-12T16:04:11.6651799Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:11.6663928Z ##[endgroup]
+2026-12-12T16:04:11.9133436Z NOTICE:  OPSC_APP_ROLE_ABSENT_NO_MEMBERSHIP_CLEANUP
+2026-12-12T16:04:12.1506466Z OPSC_APP_INCOMING_MEMBERSHIPS_REMAINING=0
+2026-12-12T16:04:12.1507334Z PREVIEW_APP_ROLE_MEMBERSHIP_CLEANUP=PASS
+2026-12-12T16:04:12.1545335Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:12.1545738Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:12.1546950Z [36;1mexport OPSC_MIGRATION_DATABASE_URL="$(cat "$RUNNER_TEMP/owner.uri")"; case "$OPSC_MIGRATION_DATABASE_URL" in *"?"*) OPSC_MIGRATION_DATABASE_URL="$OPSC_MIGRATION_DATABASE_URL&sslrootcert=system";; *) OPSC_MIGRATION_DATABASE_URL="$OPSC_MIGRATION_DATABASE_URL?sslrootcert=system";; esac; export OPSC_MIGRATION_DATABASE_URL[0m
+2026-12-12T16:04:12.1548677Z [36;1mnode scripts/apply-postgres-migrations.js | tee "$RUNNER_TEMP/dry-run.json"[0m
+2026-12-12T16:04:12.1549176Z [36;1mpython3 - <<'PY'[0m
+2026-12-12T16:04:12.1549460Z [36;1mimport json,os,sys,re[0m
+2026-12-12T16:04:12.1549821Z [36;1mraw=open(os.environ["RUNNER_TEMP"]+"/dry-run.json").read()[0m
+2026-12-12T16:04:12.1550209Z [36;1mobj=None[0m
+2026-12-12T16:04:12.1550490Z [36;1mfor m in re.finditer(r"\{[\s\S]*\}", raw):[0m
+2026-12-12T16:04:12.1551045Z [36;1m  try: obj=json.loads(m.group(0))[0m
+2026-12-12T16:04:12.1551392Z [36;1m  except: pass[0m
+2026-12-12T16:04:12.1551646Z [36;1mif not obj:[0m
+2026-12-12T16:04:12.1551970Z [36;1m  print(raw[-2000:]); print("DRY_RUN_PARSE_FAIL"); sys.exit(1)[0m
+2026-12-12T16:04:12.1552396Z [36;1mprint("dry_status", obj.get("status"))[0m
+2026-12-12T16:04:12.1552743Z [36;1mpending=obj.get("pending") or [][0m
+2026-12-12T16:04:12.1553085Z [36;1mprint("pending_count", len(pending))[0m
+2026-12-12T16:04:12.1553491Z [36;1mfor p in pending: print(" pending", p.get("filename"))[0m
+2026-12-12T16:04:12.1553886Z [36;1midentity=obj.get("neonIdentity") or {}[0m
+2026-12-12T16:04:12.1554968Z [36;1mif identity.get("verified") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:[0m
+2026-12-12T16:04:12.1556154Z [36;1m  print("DRY_RUN_NEON_API_IDENTITY_NOT_VERIFIED"); sys.exit(1)[0m
+2026-12-12T16:04:12.1556600Z [36;1mif obj.get("status") != "DRY_RUN_PASS":[0m
+2026-12-12T16:04:12.1556991Z [36;1m  print(json.dumps(obj, indent=2)[:2500]); sys.exit(1)[0m
+2026-12-12T16:04:12.1557340Z [36;1mPY[0m
+2026-12-12T16:04:12.1598229Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:12.1598508Z env:
+2026-12-12T16:04:12.1598741Z   OPSC_MIGRATION_TARGET_CLASS: preview
+2026-12-12T16:04:12.1599101Z   OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner
+2026-12-12T16:04:12.1599878Z   NEON_API_KEY: ***
+2026-12-12T16:04:12.1600195Z   OPSC_MIGRATION_EXPECTED_DATABASE: opscore_acceptance
+2026-12-12T16:04:12.1600702Z   OPSC_MIGRATION_EXPECTED_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:12.1601230Z   OPSC_MIGRATION_EXPECTED_PROJECT_ID: sweet-union-58466913
+2026-12-12T16:04:12.1601648Z   OPSC_MIGRATION_EXPECTED_BRANCH_ID: br-muddy-pine-bbrexgxx
+2026-12-12T16:04:12.1601996Z ##[endgroup]
+2026-12-12T16:04:12.6519228Z {
+2026-12-12T16:04:12.6520055Z   "schemaVersion": "opscore.postgres-migration-runner.v1",
+2026-12-12T16:04:12.6520844Z   "generatedAt": "2026-12-12T16:04:12.651Z",
+2026-12-12T16:04:12.6521442Z   "status": "DRY_RUN_PASS",
+2026-12-12T16:04:12.6521921Z   "target": {
+2026-12-12T16:04:12.6522379Z     "database": "opscore_acceptance",
+2026-12-12T16:04:12.6522938Z     "role": "neondb_owner",
+2026-12-12T16:04:12.6523497Z     "targetClass": "preview-or-test"
+2026-12-12T16:04:12.6524028Z   },
+2026-12-12T16:04:12.6524417Z   "neonIdentity": {
+2026-12-12T16:04:12.6524858Z     "verified": true,
+2026-12-12T16:04:12.6525398Z     "endpointId": "ep-green-frog-bbyayuh5",
+2026-12-12T16:04:12.6526059Z     "projectId": "sweet-union-58466913",
+2026-12-12T16:04:12.6526757Z     "branchId": "br-muddy-pine-bbrexgxx",
+2026-12-12T16:04:12.6527522Z     "host": "ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech",
+2026-12-12T16:04:12.6528280Z     "endpointType": "read_write"
+2026-12-12T16:04:12.6528612Z   },
+2026-12-12T16:04:12.6528900Z   "serverVersion": "18.7 (1a43115)",
+2026-12-12T16:04:12.6529602Z   "legacy000TechnicianTrailEvidence": {
+2026-12-12T16:04:12.6529997Z     "verified": true,
+2026-12-12T16:04:12.6530427Z     "verifier": "canonical_000_technician_trail_forward_080_v1",
+2026-12-12T16:04:12.6531197Z     "canonicalLedgerSha256": "be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c",
+2026-12-12T16:04:12.6532122Z     "canonicalSourceSha256": "3dc66567c7749affd0746fd52f55571736329fba0e485c2ea76b1d1608a1701f",
+2026-12-12T16:04:12.6532875Z     "forwardMigration": "080_sync_events_technician_trail.sql",
+2026-12-12T16:04:12.6533992Z     "forwardSourceSha256": "2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442",
+2026-12-12T16:04:12.6535448Z     "forwardLedgerSha256": "2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442",
+2026-12-12T16:04:12.6536547Z     "reason": "forward-080-already-applied-and-catalog-matches",
+2026-12-12T16:04:12.6537404Z     "forwardMigrationState": "already-applied",
+2026-12-12T16:04:12.6540127Z     "constraintDefinition": "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'technician_trail'::text, 'signoff'::text, 'attachment'::text])))",
+2026-12-12T16:04:12.6542896Z     "note": "Only the pinned canonical 000 drift is reconciled after exact catalog proof. Migration 080 remains pending when absent; the historical 000 ledger row is never rewritten."
+2026-12-12T16:04:12.6544224Z   },
+2026-12-12T16:04:12.6544600Z   "legacy042Evidence": null,
+2026-12-12T16:04:12.6545141Z   "controlPlane053Evidence": null,
+2026-12-12T16:04:12.6545864Z   "legacyAppRoleOptionalEvidence": null,
+2026-12-12T16:04:12.6546478Z   "forwardRepair079Evidence": {
+2026-12-12T16:04:12.6546968Z     "available": true,
+2026-12-12T16:04:12.6547750Z     "sourceSha256": "09e707c41ef5b97fc2986b7c366fb926a768c10982ee94e6794462d9e176ed40",
+2026-12-12T16:04:12.6549177Z     "ledgerSha256": "09e707c41ef5b97fc2986b7c366fb926a768c10982ee94e6794462d9e176ed40",
+2026-12-12T16:04:12.6550082Z     "requiredForKnown071075078Drift": true
+2026-12-12T16:04:12.6550600Z   },
+2026-12-12T16:04:12.6551022Z   "appRolePreflight": {
+2026-12-12T16:04:12.6551568Z     "status": "PASS_WITH_ABSENT_LEGACY_ROLE",
+2026-12-12T16:04:12.6552120Z     "repairPending": false,
+2026-12-12T16:04:12.6552584Z     "roleExists": false,
+2026-12-12T16:04:12.6553162Z     "note": "OPSC_LEGACY_APP_ROLE_ABSENT_TREATED_AS_LOCKED"
+2026-12-12T16:04:12.6553750Z   },
+2026-12-12T16:04:12.6554159Z   "pending": [
+2026-12-12T16:04:12.6554569Z     {
+2026-12-12T16:04:12.6555196Z       "filename": "083_migration_ledger_portable_owner_and_create.sql",
+2026-12-12T16:04:12.6556263Z       "sha256": "46db1635d3ed10cda1161cc043fa55057b73ca4ba2bcf6984a9eaf6ccf633e15"
+2026-12-12T16:04:12.6557060Z     },
+2026-12-12T16:04:12.6557426Z     {
+2026-12-12T16:04:12.6558242Z       "filename": "084_transaction_only_signed_rls_context.sql",
+2026-12-12T16:04:12.6559271Z       "sha256": "a50d2378aeac5057aef962cebef03fe2f711b03253a7ea5924ccba0e62f2d199"
+2026-12-12T16:04:12.6560064Z     },
+2026-12-12T16:04:12.6560413Z     {
+2026-12-12T16:04:12.6560931Z       "filename": "085_foreign_key_covering_indexes.sql",
+2026-12-12T16:04:12.6561864Z       "sha256": "171932c86f562fdd71c136f91303e66d1a2ffd3a659e874013b6d9e83c36cf17"
+2026-12-12T16:04:12.6562607Z     },
+2026-12-12T16:04:12.6562953Z     {
+2026-12-12T16:04:12.6563454Z       "filename": "086_hmac_key_table_force_rls.sql",
+2026-12-12T16:04:12.6564376Z       "sha256": "0b7ee1e8e7ee3294da60535efed926ad996e9dfb2643ab7dba3d279b4b9be564"
+2026-12-12T16:04:12.6565140Z     },
+2026-12-12T16:04:12.6565483Z     {
+2026-12-12T16:04:12.6566123Z       "filename": "087_technician_location_trail_fk_covering_indexes.sql",
+2026-12-12T16:04:12.6567167Z       "sha256": "eaa3c336282eaecd4c5406373a330a4a49c9c0d2d0e310b4b3cef79a987b959e"
+2026-12-12T16:04:12.6568162Z     },
+2026-12-12T16:04:12.6568542Z     {
+2026-12-12T16:04:12.6569057Z       "filename": "088_financial_amounts_numeric.sql",
+2026-12-12T16:04:12.6570287Z       "sha256": "6295b842a087b7ec464591a3b82b3080add996e8dfbe93ced4265835465938f1"
+2026-12-12T16:04:12.6571094Z     },
+2026-12-12T16:04:12.6571473Z     {
+2026-12-12T16:04:12.6572096Z       "filename": "089_foreign_key_covering_indexes_complete.sql",
+2026-12-12T16:04:12.6573142Z       "sha256": "172d0c143012ff4f9e42aa05ecf8c988a25a07b2027f75ed1b310692fbd9e8b2"
+2026-12-12T16:04:12.6573956Z     }
+2026-12-12T16:04:12.6574229Z   ],
+2026-12-12T16:04:12.6574440Z   "skipped": [
+2026-12-12T16:04:12.6574674Z     {
+2026-12-12T16:04:12.6574947Z       "filename": "000_canonical_schema.sql",
+2026-12-12T16:04:12.6575419Z       "reason": "legacy-checksum-drift-catalog-equivalence-verified",
+2026-12-12T16:04:12.6575946Z       "verifier": "canonical_000_technician_trail_forward_080_v1",
+2026-12-12T16:04:12.6576532Z       "ledgerSha256": "be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c",
+2026-12-12T16:04:12.6577185Z       "sourceSha256": "3dc66567c7749affd0746fd52f55571736329fba0e485c2ea76b1d1608a1701f"
+2026-12-12T16:04:12.6578031Z     },
+2026-12-12T16:04:12.6578344Z     {
+2026-12-12T16:04:12.6578594Z       "filename": "001_initial.sql",
+2026-12-12T16:04:12.6578948Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6579255Z     },
+2026-12-12T16:04:12.6579453Z     {
+2026-12-12T16:04:12.6579707Z       "filename": "002_enterprise_value.sql",
+2026-12-12T16:04:12.6580067Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6580409Z     },
+2026-12-12T16:04:12.6580604Z     {
+2026-12-12T16:04:12.6580864Z       "filename": "003_advanced_enterprise.sql",
+2026-12-12T16:04:12.6581225Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6581512Z     },
+2026-12-12T16:04:12.6581710Z     {
+2026-12-12T16:04:12.6582001Z       "filename": "004_commercial_quotes_invoices.sql",
+2026-12-12T16:04:12.6582400Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6582697Z     },
+2026-12-12T16:04:12.6582894Z     {
+2026-12-12T16:04:12.6583164Z       "filename": "005_field_ai_time_conflicts.sql",
+2026-12-12T16:04:12.6583547Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6583847Z     },
+2026-12-12T16:04:12.6584061Z     {
+2026-12-12T16:04:12.6584316Z       "filename": "009_pdf_signatures.sql",
+2026-12-12T16:04:12.6584674Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6584967Z     },
+2026-12-12T16:04:12.6585162Z     {
+2026-12-12T16:04:12.6585456Z       "filename": "010_first_time_right_and_security.sql",
+2026-12-12T16:04:12.6585855Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6586150Z     },
+2026-12-12T16:04:12.6586347Z     {
+2026-12-12T16:04:12.6586688Z       "filename": "011_operational_queue_migration_reconciliation.sql",
+2026-12-12T16:04:12.6587125Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6587417Z     },
+2026-12-12T16:04:12.6587610Z     {
+2026-12-12T16:04:12.6588169Z       "filename": "012_general_operations_closure_and_worker.sql",
+2026-12-12T16:04:12.6588677Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6588985Z     },
+2026-12-12T16:04:12.6589179Z     {
+2026-12-12T16:04:12.6589441Z       "filename": "013_general_control.sql",
+2026-12-12T16:04:12.6589799Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6590095Z     },
+2026-12-12T16:04:12.6590289Z     {
+2026-12-12T16:04:12.6590570Z       "filename": "014_operational_resilience.sql",
+2026-12-12T16:04:12.6590946Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6591242Z     },
+2026-12-12T16:04:12.6591435Z     {
+2026-12-12T16:04:12.6591736Z       "filename": "015_gateway_purge_signature_billing.sql",
+2026-12-12T16:04:12.6592134Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6592430Z     },
+2026-12-12T16:04:12.6592647Z     {
+2026-12-12T16:04:12.6592932Z       "filename": "016_enterprise_value_additions.sql",
+2026-12-12T16:04:12.6593312Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6593605Z     },
+2026-12-12T16:04:12.6593799Z     {
+2026-12-12T16:04:12.6594095Z       "filename": "017_worker_guard_geofencing_signoff.sql",
+2026-12-12T16:04:12.6594644Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6594945Z     },
+2026-12-12T16:04:12.6595144Z     {
+2026-12-12T16:04:12.6595427Z       "filename": "018_finalize_enterprise_parity.sql",
+2026-12-12T16:04:12.6595807Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6596099Z     },
+2026-12-12T16:04:12.6596294Z     {
+2026-12-12T16:04:12.6596619Z       "filename": "019_worker_circuit_geofence_signoff_hardening.sql",
+2026-12-12T16:04:12.6597048Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6597340Z     },
+2026-12-12T16:04:12.6597528Z     {
+2026-12-12T16:04:12.6597810Z       "filename": "020_shared_runtime_security_state.sql",
+2026-12-12T16:04:12.6598355Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6598642Z     },
+2026-12-12T16:04:12.6598834Z     {
+2026-12-12T16:04:12.6599117Z       "filename": "021_platform_intelligence_layer.sql",
+2026-12-12T16:04:12.6599645Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6599963Z     },
+2026-12-12T16:04:12.6600163Z     {
+2026-12-12T16:04:12.6600432Z       "filename": "022_field_value_extensions.sql",
+2026-12-12T16:04:12.6600816Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6601117Z     },
+2026-12-12T16:04:12.6601315Z     {
+2026-12-12T16:04:12.6601587Z       "filename": "023_contextual_sync_and_rls.sql",
+2026-12-12T16:04:12.6601962Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6602248Z     },
+2026-12-12T16:04:12.6602443Z     {
+2026-12-12T16:04:12.6602776Z       "filename": "024_governance_envelopes_idempotency_config.sql",
+2026-12-12T16:04:12.6603215Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6603518Z     },
+2026-12-12T16:04:12.6603714Z     {
+2026-12-12T16:04:12.6603956Z       "filename": "025_gateway_scope.sql",
+2026-12-12T16:04:12.6604307Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6604608Z     },
+2026-12-12T16:04:12.6604808Z     {
+2026-12-12T16:04:12.6605119Z       "filename": "026_generalize_service_line_reference.sql",
+2026-12-12T16:04:12.6605526Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6605810Z     },
+2026-12-12T16:04:12.6606002Z     {
+2026-12-12T16:04:12.6606265Z       "filename": "027_2026_ai_and_operations.sql",
+2026-12-12T16:04:12.6606645Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6606938Z     },
+2026-12-12T16:04:12.6607137Z     {
+2026-12-12T16:04:12.6607421Z       "filename": "028_runtime_performance_hardening.sql",
+2026-12-12T16:04:12.6607812Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6608216Z     },
+2026-12-12T16:04:12.6608407Z     {
+2026-12-12T16:04:12.6608707Z       "filename": "029_oidc_and_field_signoff_challenges.sql",
+2026-12-12T16:04:12.6609105Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6609399Z     },
+2026-12-12T16:04:12.6609586Z     {
+2026-12-12T16:04:12.6609839Z       "filename": "030_ai_contact_center.sql",
+2026-12-12T16:04:12.6610204Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6610495Z     },
+2026-12-12T16:04:12.6610688Z     {
+2026-12-12T16:04:12.6610973Z       "filename": "031_digital_twin_chain_hardening.sql",
+2026-12-12T16:04:12.6611350Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6611641Z     },
+2026-12-12T16:04:12.6611832Z     {
+2026-12-12T16:04:12.6612112Z       "filename": "031b_sessions_organization_id.sql",
+2026-12-12T16:04:12.6612487Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6612776Z     },
+2026-12-12T16:04:12.6612964Z     {
+2026-12-12T16:04:12.6613224Z       "filename": "032_identity_plane_rls.sql",
+2026-12-12T16:04:12.6613585Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6613881Z     },
+2026-12-12T16:04:12.6614077Z     {
+2026-12-12T16:04:12.6614347Z       "filename": "033_sessions_rls_boundary.sql",
+2026-12-12T16:04:12.6614715Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6615008Z     },
+2026-12-12T16:04:12.6615207Z     {
+2026-12-12T16:04:12.6615623Z       "filename": "034_close_auth_mode_tenant_bypass.sql",
+2026-12-12T16:04:12.6616017Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6616312Z     },
+2026-12-12T16:04:12.6616504Z     {
+2026-12-12T16:04:12.6616769Z       "filename": "035_auth_plane_functions.sql",
+2026-12-12T16:04:12.6617137Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6617428Z     },
+2026-12-12T16:04:12.6617617Z     {
+2026-12-12T16:04:12.6618012Z       "filename": "036_identity_auth_access_mode_guard.sql",
+2026-12-12T16:04:12.6618405Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6618693Z     },
+2026-12-12T16:04:12.6618885Z     {
+2026-12-12T16:04:12.6619164Z       "filename": "037_permissive_tenant_policies.sql",
+2026-12-12T16:04:12.6619541Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6619829Z     },
+2026-12-12T16:04:12.6620023Z     {
+2026-12-12T16:04:12.6620293Z       "filename": "038_audit_log_hash_columns.sql",
+2026-12-12T16:04:12.6620799Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6621097Z     },
+2026-12-12T16:04:12.6621310Z     {
+2026-12-12T16:04:12.6621571Z       "filename": "039_performance_indexes.sql",
+2026-12-12T16:04:12.6621936Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6622225Z     },
+2026-12-12T16:04:12.6622417Z     {
+2026-12-12T16:04:12.6622674Z       "filename": "040_security_state_scope.sql",
+2026-12-12T16:04:12.6623034Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6623323Z     },
+2026-12-12T16:04:12.6623510Z     {
+2026-12-12T16:04:12.6623794Z       "filename": "041_access_mode_guc_hardening.sql",
+2026-12-12T16:04:12.6624172Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6624465Z     },
+2026-12-12T16:04:12.6624662Z     {
+2026-12-12T16:04:12.6624922Z       "filename": "042_control_plane_tables.sql",
+2026-12-12T16:04:12.6625405Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6625703Z     },
+2026-12-12T16:04:12.6625897Z     {
+2026-12-12T16:04:12.6626254Z       "filename": "043_work_order_context_privileged_definer.sql",
+2026-12-12T16:04:12.6626675Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6626970Z     },
+2026-12-12T16:04:12.6627160Z     {
+2026-12-12T16:04:12.6627406Z       "filename": "044_system_tables_rls.sql",
+2026-12-12T16:04:12.6627756Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6628158Z     },
+2026-12-12T16:04:12.6628372Z     {
+2026-12-12T16:04:12.6628697Z       "filename": "045_password_reset_token_definer_hardening.sql",
+2026-12-12T16:04:12.6629117Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6629402Z     },
+2026-12-12T16:04:12.6629595Z     {
+2026-12-12T16:04:12.6629998Z       "filename": "046_migration_ledger_access_lockdown.sql",
+2026-12-12T16:04:12.6630404Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6630698Z     },
+2026-12-12T16:04:12.6630896Z     {
+2026-12-12T16:04:12.6631188Z       "filename": "047_control_plane_runtime_privileges.sql",
+2026-12-12T16:04:12.6631594Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6631888Z     },
+2026-12-12T16:04:12.6632082Z     {
+2026-12-12T16:04:12.6632355Z       "filename": "048_system_table_app_grants.sql",
+2026-12-12T16:04:12.6632739Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6633035Z     },
+2026-12-12T16:04:12.6633228Z     {
+2026-12-12T16:04:12.6633506Z       "filename": "049_app_role_table_privileges.sql",
+2026-12-12T16:04:12.6633880Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6634167Z     },
+2026-12-12T16:04:12.6634363Z     {
+2026-12-12T16:04:12.6634631Z       "filename": "050_app_role_schema_create.sql",
+2026-12-12T16:04:12.6634994Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6635284Z     },
+2026-12-12T16:04:12.6635477Z     {
+2026-12-12T16:04:12.6635783Z       "filename": "051_revoke_runtime_role_ddl_privileges.sql",
+2026-12-12T16:04:12.6636188Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6636485Z     },
+2026-12-12T16:04:12.6636814Z     {
+2026-12-12T16:04:12.6637120Z       "filename": "052_runtime_policy_function_grants.sql",
+2026-12-12T16:04:12.6637514Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6637803Z     },
+2026-12-12T16:04:12.6638113Z     {
+2026-12-12T16:04:12.6638484Z       "filename": "053_control_plane_restrictive_tenant_guards.sql",
+2026-12-12T16:04:12.6638901Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6639194Z     },
+2026-12-12T16:04:12.6639385Z     {
+2026-12-12T16:04:12.6639673Z       "filename": "054_tenant_composite_foreign_keys.sql",
+2026-12-12T16:04:12.6640057Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6640351Z     },
+2026-12-12T16:04:12.6640543Z     {
+2026-12-12T16:04:12.6640820Z       "filename": "055_completion_policy_version.sql",
+2026-12-12T16:04:12.6641201Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6641495Z     },
+2026-12-12T16:04:12.6641870Z     {
+2026-12-12T16:04:12.6642197Z       "filename": "056_runtime_auth_definer_function_grants.sql",
+2026-12-12T16:04:12.6642618Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6642931Z     },
+2026-12-12T16:04:12.6643129Z     {
+2026-12-12T16:04:12.6643483Z       "filename": "057_read_only_runtime_migration_ledger_attestation.sql",
+2026-12-12T16:04:12.6643943Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6644251Z     },
+2026-12-12T16:04:12.6644451Z     {
+2026-12-12T16:04:12.6644773Z       "filename": "058_security_definer_search_path_hardening.sql",
+2026-12-12T16:04:12.6645207Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6645507Z     },
+2026-12-12T16:04:12.6645701Z     {
+2026-12-12T16:04:12.6646074Z       "filename": "059_runtime_system_table_policy_and_privilege_alignment.sql",
+2026-12-12T16:04:12.6646547Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6646838Z     },
+2026-12-12T16:04:12.6647037Z     {
+2026-12-12T16:04:12.6647352Z       "filename": "060_firewall_rate_bucket_expiry_index.sql",
+2026-12-12T16:04:12.6647753Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6648192Z     },
+2026-12-12T16:04:12.6648389Z     {
+2026-12-12T16:04:12.6648734Z       "filename": "061_operational_autopilot_tenant_persistence.sql",
+2026-12-12T16:04:12.6649164Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6649457Z     },
+2026-12-12T16:04:12.6649650Z     {
+2026-12-12T16:04:12.6649988Z       "filename": "062_autopilot_table_privilege_minimization.sql",
+2026-12-12T16:04:12.6650422Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6650716Z     },
+2026-12-12T16:04:12.6650915Z     {
+2026-12-12T16:04:12.6651214Z       "filename": "063_signed_tenant_context_verifier.sql",
+2026-12-12T16:04:12.6651617Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6651916Z     },
+2026-12-12T16:04:12.6652117Z     {
+2026-12-12T16:04:12.6652448Z       "filename": "064_signed_tenant_context_work_orders_routing.sql",
+2026-12-12T16:04:12.6652882Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6653181Z     },
+2026-12-12T16:04:12.6653378Z     {
+2026-12-12T16:04:12.6653718Z       "filename": "065_signed_tenant_context_evidence_upload_chunks.sql",
+2026-12-12T16:04:12.6654161Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6654457Z     },
+2026-12-12T16:04:12.6654648Z     {
+2026-12-12T16:04:12.6655020Z       "filename": "066_signed_tenant_context_verifier_search_path_hardening.sql",
+2026-12-12T16:04:12.6655491Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6655785Z     },
+2026-12-12T16:04:12.6655985Z     {
+2026-12-12T16:04:12.6656353Z       "filename": "067_signed_tenant_context_rls_policy_accessor_alignment.sql",
+2026-12-12T16:04:12.6656810Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6657105Z     },
+2026-12-12T16:04:12.6657302Z     {
+2026-12-12T16:04:12.6657618Z       "filename": "068_opscore_app_role_privilege_lockdown.sql",
+2026-12-12T16:04:12.6658260Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6658566Z     },
+2026-12-12T16:04:12.6658770Z     {
+2026-12-12T16:04:12.6659112Z       "filename": "069_technician_location_trail_tenant_persistence.sql",
+2026-12-12T16:04:12.6659554Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6659849Z     },
+2026-12-12T16:04:12.6660043Z     {
+2026-12-12T16:04:12.6660359Z       "filename": "070_evidence_upload_postgres_blob_storage.sql",
+2026-12-12T16:04:12.6660776Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6661064Z     },
+2026-12-12T16:04:12.6661259Z     {
+2026-12-12T16:04:12.6661569Z       "filename": "071_signed_rls_context_all_access_modes.sql",
+2026-12-12T16:04:12.6662043Z       "reason": "legacy-checksum-drift-forward-repair-verified",
+2026-12-12T16:04:12.6662456Z       "verifier": "forward_repair_079_v1",
+2026-12-12T16:04:12.6662962Z       "ledgerSha256": "46645f6b199e17f55ac46f63518b611c77171980ece6efed8b3ef9be7d4886f6",
+2026-12-12T16:04:12.6663745Z       "sourceSha256": "7bca595ec6df163425a09d79f0d29ff755235e9c99c8483c54af9f58937b476f"
+2026-12-12T16:04:12.6664178Z     },
+2026-12-12T16:04:12.6664375Z     {
+2026-12-12T16:04:12.6664679Z       "filename": "072_deployment_release_evidence_store.sql",
+2026-12-12T16:04:12.6665089Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6665388Z     },
+2026-12-12T16:04:12.6665583Z     {
+2026-12-12T16:04:12.6665858Z       "filename": "073_digital_twin_snapshot_rls.sql",
+2026-12-12T16:04:12.6666241Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6666541Z     },
+2026-12-12T16:04:12.6666741Z     {
+2026-12-12T16:04:12.6667065Z       "filename": "074_tenant_scoped_postgis_spatial_features.sql",
+2026-12-12T16:04:12.6667483Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6667774Z     },
+2026-12-12T16:04:12.6668077Z     {
+2026-12-12T16:04:12.6668383Z       "filename": "075_signed_rls_spatial_viewport_query.sql",
+2026-12-12T16:04:12.6669022Z       "reason": "legacy-checksum-drift-forward-repair-verified",
+2026-12-12T16:04:12.6669717Z       "verifier": "forward_repair_079_v1",
+2026-12-12T16:04:12.6670320Z       "ledgerSha256": "22d8290b3d028018b3ccccb7a8be2ea082ad01266c272eddfbf31871cde7e549",
+2026-12-12T16:04:12.6682186Z       "sourceSha256": "072050e50d9357f5626cf193aebad7468479098a2590f514cce9a58be80afe44"
+2026-12-12T16:04:12.6682949Z     },
+2026-12-12T16:04:12.6683175Z     {
+2026-12-12T16:04:12.6683531Z       "filename": "076_contact_center_crm_customer_link.sql",
+2026-12-12T16:04:12.6683973Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6684298Z     },
+2026-12-12T16:04:12.6684508Z     {
+2026-12-12T16:04:12.6684772Z       "filename": "077_webhook_retry_dlq.sql",
+2026-12-12T16:04:12.6685154Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6685464Z     },
+2026-12-12T16:04:12.6685663Z     {
+2026-12-12T16:04:12.6686037Z       "filename": "078_security_definer_execute_and_search_path_closure.sql",
+2026-12-12T16:04:12.6686596Z       "reason": "legacy-checksum-drift-forward-repair-verified",
+2026-12-12T16:04:12.6687032Z       "verifier": "forward_repair_079_v1",
+2026-12-12T16:04:12.6687542Z       "ledgerSha256": "a04e57b884d00a6814c9f472d2f3691b7c08644bfd18ab21421aaf9a3cd95b9b",
+2026-12-12T16:04:12.6688442Z       "sourceSha256": "3a6759b8ae06b178627e2a205a5e98fac03cd262fc113c772896b2c7627b7506"
+2026-12-12T16:04:12.6688882Z     },
+2026-12-12T16:04:12.6689087Z     {
+2026-12-12T16:04:12.6689424Z       "filename": "079_forward_repair_security_definer_closure.sql",
+2026-12-12T16:04:12.6689870Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6690174Z     },
+2026-12-12T16:04:12.6690375Z     {
+2026-12-12T16:04:12.6690666Z       "filename": "080_sync_events_technician_trail.sql",
+2026-12-12T16:04:12.6691065Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6691357Z     },
+2026-12-12T16:04:12.6691558Z     {
+2026-12-12T16:04:12.6691827Z       "filename": "081_attachment_legal_holds.sql",
+2026-12-12T16:04:12.6692207Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6692831Z     },
+2026-12-12T16:04:12.6693225Z     {
+2026-12-12T16:04:12.6693794Z       "filename": "081a_attachment_legal_holds_signed_rls.sql",
+2026-12-12T16:04:12.6694590Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6695173Z     },
+2026-12-12T16:04:12.6695531Z     {
+2026-12-12T16:04:12.6696155Z       "filename": "082_revoke_public_execute_on_app_functions.sql",
+2026-12-12T16:04:12.6696689Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:12.6697005Z     }
+2026-12-12T16:04:12.6697200Z   ],
+2026-12-12T16:04:12.6697703Z   "note": "No database changes were made. Apply requires --apply and exact OPSC_MIGRATION_CONFIRM_DATABASE."
+2026-12-12T16:04:12.6698478Z }
+2026-12-12T16:04:12.7143353Z dry_status DRY_RUN_PASS
+2026-12-12T16:04:12.7143732Z pending_count 7
+2026-12-12T16:04:12.7144192Z  pending 083_migration_ledger_portable_owner_and_create.sql
+2026-12-12T16:04:12.7144784Z  pending 084_transaction_only_signed_rls_context.sql
+2026-12-12T16:04:12.7145621Z  pending 085_foreign_key_covering_indexes.sql
+2026-12-12T16:04:12.7146082Z  pending 086_hmac_key_table_force_rls.sql
+2026-12-12T16:04:12.7146614Z  pending 087_technician_location_trail_fk_covering_indexes.sql
+2026-12-12T16:04:12.7147151Z  pending 088_financial_amounts_numeric.sql
+2026-12-12T16:04:12.7147639Z  pending 089_foreign_key_covering_indexes_complete.sql
+2026-12-12T16:04:12.7217156Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:12.7217529Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:12.7219064Z [36;1mexport OPSC_MIGRATION_DATABASE_URL="$(cat "$RUNNER_TEMP/owner.uri")"; case "$OPSC_MIGRATION_DATABASE_URL" in *"?"*) OPSC_MIGRATION_DATABASE_URL="$OPSC_MIGRATION_DATABASE_URL&sslrootcert=system";; *) OPSC_MIGRATION_DATABASE_URL="$OPSC_MIGRATION_DATABASE_URL?sslrootcert=system";; esac; export OPSC_MIGRATION_DATABASE_URL[0m
+2026-12-12T16:04:12.7220378Z [36;1munset OPSC_MIGRATION_ALLOW_PRODUCTION || true[0m
+2026-12-12T16:04:12.7220928Z [36;1mnode scripts/apply-postgres-migrations.js --apply | tee "$RUNNER_TEMP/apply.json"[0m
+2026-12-12T16:04:12.7221443Z [36;1mpython3 - <<'PY'[0m
+2026-12-12T16:04:12.7221718Z [36;1mimport json,os,sys,re[0m
+2026-12-12T16:04:12.7222078Z [36;1mraw=open(os.environ["RUNNER_TEMP"]+"/apply.json").read()[0m
+2026-12-12T16:04:12.7222450Z [36;1mobj=None[0m
+2026-12-12T16:04:12.7222764Z [36;1mfor m in re.finditer(r"\{[\s\S]*\}", raw):[0m
+2026-12-12T16:04:12.7223121Z [36;1m  try: obj=json.loads(m.group(0))[0m
+2026-12-12T16:04:12.7223447Z [36;1m  except: pass[0m
+2026-12-12T16:04:12.7223696Z [36;1mif not obj:[0m
+2026-12-12T16:04:12.7224028Z [36;1m  print(raw[-2500:]); print("APPLY_PARSE_FAIL"); sys.exit(1)[0m
+2026-12-12T16:04:12.7224761Z [36;1mprint(json.dumps({k:obj.get(k) for k in ("status","applied","target","neonIdentity","serverVersion")}, indent=2, default=str)[:4000])[0m
+2026-12-12T16:04:12.7225403Z [36;1midentity=obj.get("neonIdentity") or {}[0m
+2026-12-12T16:04:12.7226481Z [36;1mif identity.get("verified") is not True or identity.get("projectId") != os.environ["OPSC_MIGRATION_EXPECTED_PROJECT_ID"] or identity.get("branchId") != os.environ["OPSC_MIGRATION_EXPECTED_BRANCH_ID"] or identity.get("host") != os.environ["OPSC_MIGRATION_EXPECTED_HOST"]:[0m
+2026-12-12T16:04:12.7227649Z [36;1m  print("APPLY_NEON_API_IDENTITY_NOT_VERIFIED"); sys.exit(1)[0m
+2026-12-12T16:04:12.7228521Z [36;1mst=str(obj.get("status") or "")[0m
+2026-12-12T16:04:12.7228856Z [36;1mif st != "APPLIED_AND_VERIFIED":[0m
+2026-12-12T16:04:12.7229203Z [36;1m  print("APPLY_STATUS_NOT_VERIFIED:"+st)[0m
+2026-12-12T16:04:12.7229538Z [36;1m  sys.exit(1)[0m
+2026-12-12T16:04:12.7229788Z [36;1mPY[0m
+2026-12-12T16:04:12.7271080Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:12.7271363Z env:
+2026-12-12T16:04:12.7271657Z   OPSC_MIGRATION_TARGET_CLASS: preview
+2026-12-12T16:04:12.7272016Z   OPSC_MIGRATION_EXPECTED_OWNER_ROLE: neondb_owner
+2026-12-12T16:04:12.7272649Z   NEON_API_KEY: ***
+2026-12-12T16:04:12.7272957Z   OPSC_MIGRATION_EXPECTED_DATABASE: opscore_acceptance
+2026-12-12T16:04:12.7273505Z   OPSC_MIGRATION_EXPECTED_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:12.7274030Z   OPSC_MIGRATION_EXPECTED_PROJECT_ID: sweet-union-58466913
+2026-12-12T16:04:12.7274457Z   OPSC_MIGRATION_EXPECTED_BRANCH_ID: br-muddy-pine-bbrexgxx
+2026-12-12T16:04:12.7274864Z   OPSC_MIGRATION_CONFIRM_DATABASE: opscore_acceptance
+2026-12-12T16:04:12.7275350Z   OPSC_MIGRATION_CONFIRM_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech
+2026-12-12T16:04:12.7275865Z   OPSC_MIGRATION_CONFIRM_PROJECT_ID: sweet-union-58466913
+2026-12-12T16:04:12.7276294Z   OPSC_MIGRATION_CONFIRM_BRANCH_ID: br-muddy-pine-bbrexgxx
+2026-12-12T16:04:12.7276647Z ##[endgroup]
+2026-12-12T16:04:14.5177346Z {
+2026-12-12T16:04:14.5178488Z   "schemaVersion": "opscore.postgres-migration-runner.v1",
+2026-12-12T16:04:14.5179404Z   "generatedAt": "2026-12-12T16:04:14.517Z",
+2026-12-12T16:04:14.5180136Z   "status": "APPLIED_AND_VERIFIED",
+2026-12-12T16:04:14.5180734Z   "target": {
+2026-12-12T16:04:14.5181678Z     "database": "opscore_acceptance",
+2026-12-12T16:04:14.5182320Z     "role": "neondb_owner",
+2026-12-12T16:04:14.5182959Z     "targetClass": "preview-or-test"
+2026-12-12T16:04:14.5183535Z   },
+2026-12-12T16:04:14.5183979Z   "neonIdentity": {
+2026-12-12T16:04:14.5184483Z     "verified": true,
+2026-12-12T16:04:14.5185031Z     "endpointId": "ep-green-frog-bbyayuh5",
+2026-12-12T16:04:14.5186032Z     "projectId": "sweet-union-58466913",
+2026-12-12T16:04:14.5186794Z     "branchId": "br-muddy-pine-bbrexgxx",
+2026-12-12T16:04:14.5187668Z     "host": "ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech",
+2026-12-12T16:04:14.5188717Z     "endpointType": "read_write"
+2026-12-12T16:04:14.5189260Z   },
+2026-12-12T16:04:14.5189708Z   "serverVersion": "18.7 (1a43115)",
+2026-12-12T16:04:14.5190237Z   "legacy000TechnicianTrailEvidence": {
+2026-12-12T16:04:14.5190603Z     "verified": true,
+2026-12-12T16:04:14.5191013Z     "verifier": "canonical_000_technician_trail_forward_080_v1",
+2026-12-12T16:04:14.5191734Z     "canonicalLedgerSha256": "be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c",
+2026-12-12T16:04:14.5192593Z     "canonicalSourceSha256": "3dc66567c7749affd0746fd52f55571736329fba0e485c2ea76b1d1608a1701f",
+2026-12-12T16:04:14.5193285Z     "forwardMigration": "080_sync_events_technician_trail.sql",
+2026-12-12T16:04:14.5193981Z     "forwardSourceSha256": "2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442",
+2026-12-12T16:04:14.5195003Z     "forwardLedgerSha256": "2b0d254eb123cb51fd4996e036e0ca4d9684447cd53e2d99659953d98029f442",
+2026-12-12T16:04:14.5195763Z     "reason": "forward-080-already-applied-and-catalog-matches",
+2026-12-12T16:04:14.5196236Z     "forwardMigrationState": "already-applied",
+2026-12-12T16:04:14.5197322Z     "constraintDefinition": "CHECK ((operation = ANY (ARRAY['status_update'::text, 'comment'::text, 'appointment_on_my_way'::text, 'appointment_checkin'::text, 'technician_trail'::text, 'signoff'::text, 'attachment'::text])))",
+2026-12-12T16:04:14.5199494Z     "note": "Only the pinned canonical 000 drift is reconciled after exact catalog proof. Migration 080 remains pending when absent; the historical 000 ledger row is never rewritten."
+2026-12-12T16:04:14.5200266Z   },
+2026-12-12T16:04:14.5200497Z   "legacy042Evidence": null,
+2026-12-12T16:04:14.5200807Z   "controlPlane053Evidence": null,
+2026-12-12T16:04:14.5201162Z   "legacyAppRoleOptionalEvidence": null,
+2026-12-12T16:04:14.5201478Z   "applied": [
+2026-12-12T16:04:14.5201695Z     {
+2026-12-12T16:04:14.5202048Z       "filename": "083_migration_ledger_portable_owner_and_create.sql",
+2026-12-12T16:04:14.5202622Z       "sha256": "46db1635d3ed10cda1161cc043fa55057b73ca4ba2bcf6984a9eaf6ccf633e15"
+2026-12-12T16:04:14.5203048Z     },
+2026-12-12T16:04:14.5203245Z     {
+2026-12-12T16:04:14.5203561Z       "filename": "084_transaction_only_signed_rls_context.sql",
+2026-12-12T16:04:14.5204095Z       "sha256": "a50d2378aeac5057aef962cebef03fe2f711b03253a7ea5924ccba0e62f2d199"
+2026-12-12T16:04:14.5204517Z     },
+2026-12-12T16:04:14.5204713Z     {
+2026-12-12T16:04:14.5205001Z       "filename": "085_foreign_key_covering_indexes.sql",
+2026-12-12T16:04:14.5205497Z       "sha256": "171932c86f562fdd71c136f91303e66d1a2ffd3a659e874013b6d9e83c36cf17"
+2026-12-12T16:04:14.5205895Z     },
+2026-12-12T16:04:14.5206089Z     {
+2026-12-12T16:04:14.5206359Z       "filename": "086_hmac_key_table_force_rls.sql",
+2026-12-12T16:04:14.5206860Z       "sha256": "0b7ee1e8e7ee3294da60535efed926ad996e9dfb2643ab7dba3d279b4b9be564"
+2026-12-12T16:04:14.5207270Z     },
+2026-12-12T16:04:14.5207464Z     {
+2026-12-12T16:04:14.5207802Z       "filename": "087_technician_location_trail_fk_covering_indexes.sql",
+2026-12-12T16:04:14.5208607Z       "sha256": "eaa3c336282eaecd4c5406373a330a4a49c9c0d2d0e310b4b3cef79a987b959e"
+2026-12-12T16:04:14.5209019Z     },
+2026-12-12T16:04:14.5209209Z     {
+2026-12-12T16:04:14.5209516Z       "filename": "088_financial_amounts_numeric.sql",
+2026-12-12T16:04:14.5210009Z       "sha256": "6295b842a087b7ec464591a3b82b3080add996e8dfbe93ced4265835465938f1"
+2026-12-12T16:04:14.5210667Z     },
+2026-12-12T16:04:14.5210867Z     {
+2026-12-12T16:04:14.5211181Z       "filename": "089_foreign_key_covering_indexes_complete.sql",
+2026-12-12T16:04:14.5211722Z       "sha256": "172d0c143012ff4f9e42aa05ecf8c988a25a07b2027f75ed1b310692fbd9e8b2"
+2026-12-12T16:04:14.5212131Z     }
+2026-12-12T16:04:14.5212330Z   ],
+2026-12-12T16:04:14.5212671Z   "skipped": [
+2026-12-12T16:04:14.5212904Z     {
+2026-12-12T16:04:14.5213166Z       "filename": "000_canonical_schema.sql",
+2026-12-12T16:04:14.5213623Z       "reason": "legacy-checksum-drift-catalog-equivalence-verified",
+2026-12-12T16:04:14.5214135Z       "verifier": "canonical_000_technician_trail_forward_080_v1",
+2026-12-12T16:04:14.5214706Z       "ledgerSha256": "be710b3fefe78005a6fb613ed9cf236cf0b777f2e601ca968a99947bcc15cc6c",
+2026-12-12T16:04:14.5215354Z       "sourceSha256": "3dc66567c7749affd0746fd52f55571736329fba0e485c2ea76b1d1608a1701f"
+2026-12-12T16:04:14.5215786Z     },
+2026-12-12T16:04:14.5215991Z     {
+2026-12-12T16:04:14.5216229Z       "filename": "001_initial.sql",
+2026-12-12T16:04:14.5216562Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5216864Z     },
+2026-12-12T16:04:14.5217058Z     {
+2026-12-12T16:04:14.5217309Z       "filename": "002_enterprise_value.sql",
+2026-12-12T16:04:14.5217664Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5218080Z     },
+2026-12-12T16:04:14.5218279Z     {
+2026-12-12T16:04:14.5218542Z       "filename": "003_advanced_enterprise.sql",
+2026-12-12T16:04:14.5218905Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5219197Z     },
+2026-12-12T16:04:14.5219390Z     {
+2026-12-12T16:04:14.5219671Z       "filename": "004_commercial_quotes_invoices.sql",
+2026-12-12T16:04:14.5220048Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5220343Z     },
+2026-12-12T16:04:14.5220538Z     {
+2026-12-12T16:04:14.5220810Z       "filename": "005_field_ai_time_conflicts.sql",
+2026-12-12T16:04:14.5221183Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5221485Z     },
+2026-12-12T16:04:14.5221673Z     {
+2026-12-12T16:04:14.5221923Z       "filename": "009_pdf_signatures.sql",
+2026-12-12T16:04:14.5222278Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5222575Z     },
+2026-12-12T16:04:14.5222775Z     {
+2026-12-12T16:04:14.5223067Z       "filename": "010_first_time_right_and_security.sql",
+2026-12-12T16:04:14.5223460Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5223751Z     },
+2026-12-12T16:04:14.5223951Z     {
+2026-12-12T16:04:14.5224290Z       "filename": "011_operational_queue_migration_reconciliation.sql",
+2026-12-12T16:04:14.5224729Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5225031Z     },
+2026-12-12T16:04:14.5225222Z     {
+2026-12-12T16:04:14.5225528Z       "filename": "012_general_operations_closure_and_worker.sql",
+2026-12-12T16:04:14.5225945Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5226239Z     },
+2026-12-12T16:04:14.5226439Z     {
+2026-12-12T16:04:14.5226689Z       "filename": "013_general_control.sql",
+2026-12-12T16:04:14.5227038Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5227323Z     },
+2026-12-12T16:04:14.5227518Z     {
+2026-12-12T16:04:14.5227789Z       "filename": "014_operational_resilience.sql",
+2026-12-12T16:04:14.5228271Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5228566Z     },
+2026-12-12T16:04:14.5228759Z     {
+2026-12-12T16:04:14.5229051Z       "filename": "015_gateway_purge_signature_billing.sql",
+2026-12-12T16:04:14.5229443Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5229737Z     },
+2026-12-12T16:04:14.5229929Z     {
+2026-12-12T16:04:14.5230207Z       "filename": "016_enterprise_value_additions.sql",
+2026-12-12T16:04:14.5230584Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5230874Z     },
+2026-12-12T16:04:14.5231071Z     {
+2026-12-12T16:04:14.5231363Z       "filename": "017_worker_guard_geofencing_signoff.sql",
+2026-12-12T16:04:14.5231888Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5232180Z     },
+2026-12-12T16:04:14.5232374Z     {
+2026-12-12T16:04:14.5232648Z       "filename": "018_finalize_enterprise_parity.sql",
+2026-12-12T16:04:14.5233048Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5233341Z     },
+2026-12-12T16:04:14.5233539Z     {
+2026-12-12T16:04:14.5233980Z       "filename": "019_worker_circuit_geofence_signoff_hardening.sql",
+2026-12-12T16:04:14.5234420Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5234722Z     },
+2026-12-12T16:04:14.5234954Z     {
+2026-12-12T16:04:14.5235245Z       "filename": "020_shared_runtime_security_state.sql",
+2026-12-12T16:04:14.5235626Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5235917Z     },
+2026-12-12T16:04:14.5236109Z     {
+2026-12-12T16:04:14.5236390Z       "filename": "021_platform_intelligence_layer.sql",
+2026-12-12T16:04:14.5236768Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5237070Z     },
+2026-12-12T16:04:14.5237263Z     {
+2026-12-12T16:04:14.5237531Z       "filename": "022_field_value_extensions.sql",
+2026-12-12T16:04:14.5238002Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5238298Z     },
+2026-12-12T16:04:14.5238485Z     {
+2026-12-12T16:04:14.5238754Z       "filename": "023_contextual_sync_and_rls.sql",
+2026-12-12T16:04:14.5239124Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5239421Z     },
+2026-12-12T16:04:14.5239622Z     {
+2026-12-12T16:04:14.5239960Z       "filename": "024_governance_envelopes_idempotency_config.sql",
+2026-12-12T16:04:14.5240394Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5240697Z     },
+2026-12-12T16:04:14.5240893Z     {
+2026-12-12T16:04:14.5241142Z       "filename": "025_gateway_scope.sql",
+2026-12-12T16:04:14.5241491Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5241789Z     },
+2026-12-12T16:04:14.5241986Z     {
+2026-12-12T16:04:14.5242289Z       "filename": "026_generalize_service_line_reference.sql",
+2026-12-12T16:04:14.5242696Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5242994Z     },
+2026-12-12T16:04:14.5243187Z     {
+2026-12-12T16:04:14.5243450Z       "filename": "027_2026_ai_and_operations.sql",
+2026-12-12T16:04:14.5243824Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5244116Z     },
+2026-12-12T16:04:14.5244318Z     {
+2026-12-12T16:04:14.5244612Z       "filename": "028_runtime_performance_hardening.sql",
+2026-12-12T16:04:14.5245004Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5245298Z     },
+2026-12-12T16:04:14.5245497Z     {
+2026-12-12T16:04:14.5245800Z       "filename": "029_oidc_and_field_signoff_challenges.sql",
+2026-12-12T16:04:14.5246208Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5246531Z     },
+2026-12-12T16:04:14.5246741Z     {
+2026-12-12T16:04:14.5246991Z       "filename": "030_ai_contact_center.sql",
+2026-12-12T16:04:14.5247347Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5247644Z     },
+2026-12-12T16:04:14.5247926Z     {
+2026-12-12T16:04:14.5248215Z       "filename": "031_digital_twin_chain_hardening.sql",
+2026-12-12T16:04:14.5248605Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5248903Z     },
+2026-12-12T16:04:14.5249110Z     {
+2026-12-12T16:04:14.5249392Z       "filename": "031b_sessions_organization_id.sql",
+2026-12-12T16:04:14.5249774Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5250064Z     },
+2026-12-12T16:04:14.5250259Z     {
+2026-12-12T16:04:14.5250517Z       "filename": "032_identity_plane_rls.sql",
+2026-12-12T16:04:14.5250879Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5251170Z     },
+2026-12-12T16:04:14.5251362Z     {
+2026-12-12T16:04:14.5251622Z       "filename": "033_sessions_rls_boundary.sql",
+2026-12-12T16:04:14.5251988Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5252281Z     },
+2026-12-12T16:04:14.5252479Z     {
+2026-12-12T16:04:14.5252906Z       "filename": "034_close_auth_mode_tenant_bypass.sql",
+2026-12-12T16:04:14.5253297Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5253590Z     },
+2026-12-12T16:04:14.5253784Z     {
+2026-12-12T16:04:14.5254048Z       "filename": "035_auth_plane_functions.sql",
+2026-12-12T16:04:14.5254456Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5254755Z     },
+2026-12-12T16:04:14.5255062Z     {
+2026-12-12T16:04:14.5255359Z       "filename": "036_identity_auth_access_mode_guard.sql",
+2026-12-12T16:04:14.5255751Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5256044Z     },
+2026-12-12T16:04:14.5256235Z     {
+2026-12-12T16:04:14.5256517Z       "filename": "037_permissive_tenant_policies.sql",
+2026-12-12T16:04:14.5256896Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5257183Z     },
+2026-12-12T16:04:14.5257379Z     {
+2026-12-12T16:04:14.5257647Z       "filename": "038_audit_log_hash_columns.sql",
+2026-12-12T16:04:14.5258129Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5258423Z     },
+2026-12-12T16:04:14.5258613Z     {
+2026-12-12T16:04:14.5258869Z       "filename": "039_performance_indexes.sql",
+2026-12-12T16:04:14.5259235Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5259531Z     },
+2026-12-12T16:04:14.5259729Z     {
+2026-12-12T16:04:14.5259993Z       "filename": "040_security_state_scope.sql",
+2026-12-12T16:04:14.5260363Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5260654Z     },
+2026-12-12T16:04:14.5260851Z     {
+2026-12-12T16:04:14.5261126Z       "filename": "041_access_mode_guc_hardening.sql",
+2026-12-12T16:04:14.5261492Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5261781Z     },
+2026-12-12T16:04:14.5261976Z     {
+2026-12-12T16:04:14.5262226Z       "filename": "042_control_plane_tables.sql",
+2026-12-12T16:04:14.5262588Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5262879Z     },
+2026-12-12T16:04:14.5263070Z     {
+2026-12-12T16:04:14.5263394Z       "filename": "043_work_order_context_privileged_definer.sql",
+2026-12-12T16:04:14.5263810Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5264101Z     },
+2026-12-12T16:04:14.5264290Z     {
+2026-12-12T16:04:14.5264541Z       "filename": "044_system_tables_rls.sql",
+2026-12-12T16:04:14.5264896Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5265201Z     },
+2026-12-12T16:04:14.5265397Z     {
+2026-12-12T16:04:14.5265717Z       "filename": "045_password_reset_token_definer_hardening.sql",
+2026-12-12T16:04:14.5266131Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5266425Z     },
+2026-12-12T16:04:14.5266619Z     {
+2026-12-12T16:04:14.5266919Z       "filename": "046_migration_ledger_access_lockdown.sql",
+2026-12-12T16:04:14.5267316Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5267609Z     },
+2026-12-12T16:04:14.5267811Z     {
+2026-12-12T16:04:14.5268208Z       "filename": "047_control_plane_runtime_privileges.sql",
+2026-12-12T16:04:14.5268608Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5268900Z     },
+2026-12-12T16:04:14.5269096Z     {
+2026-12-12T16:04:14.5269368Z       "filename": "048_system_table_app_grants.sql",
+2026-12-12T16:04:14.5269737Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5270039Z     },
+2026-12-12T16:04:14.5270239Z     {
+2026-12-12T16:04:14.5270520Z       "filename": "049_app_role_table_privileges.sql",
+2026-12-12T16:04:14.5270897Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5271185Z     },
+2026-12-12T16:04:14.5271374Z     {
+2026-12-12T16:04:14.5271644Z       "filename": "050_app_role_schema_create.sql",
+2026-12-12T16:04:14.5272017Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5272312Z     },
+2026-12-12T16:04:14.5272504Z     {
+2026-12-12T16:04:14.5272813Z       "filename": "051_revoke_runtime_role_ddl_privileges.sql",
+2026-12-12T16:04:14.5273212Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5273637Z     },
+2026-12-12T16:04:14.5273833Z     {
+2026-12-12T16:04:14.5274127Z       "filename": "052_runtime_policy_function_grants.sql",
+2026-12-12T16:04:14.5274525Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5274818Z     },
+2026-12-12T16:04:14.5275006Z     {
+2026-12-12T16:04:14.5275334Z       "filename": "053_control_plane_restrictive_tenant_guards.sql",
+2026-12-12T16:04:14.5275874Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5276175Z     },
+2026-12-12T16:04:14.5276373Z     {
+2026-12-12T16:04:14.5276664Z       "filename": "054_tenant_composite_foreign_keys.sql",
+2026-12-12T16:04:14.5277050Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5277338Z     },
+2026-12-12T16:04:14.5277534Z     {
+2026-12-12T16:04:14.5277803Z       "filename": "055_completion_policy_version.sql",
+2026-12-12T16:04:14.5278279Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5278582Z     },
+2026-12-12T16:04:14.5278783Z     {
+2026-12-12T16:04:14.5279108Z       "filename": "056_runtime_auth_definer_function_grants.sql",
+2026-12-12T16:04:14.5279531Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5279831Z     },
+2026-12-12T16:04:14.5280023Z     {
+2026-12-12T16:04:14.5280370Z       "filename": "057_read_only_runtime_migration_ledger_attestation.sql",
+2026-12-12T16:04:14.5280825Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5281119Z     },
+2026-12-12T16:04:14.5281312Z     {
+2026-12-12T16:04:14.5281632Z       "filename": "058_security_definer_search_path_hardening.sql",
+2026-12-12T16:04:14.5282051Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5282342Z     },
+2026-12-12T16:04:14.5282536Z     {
+2026-12-12T16:04:14.5282896Z       "filename": "059_runtime_system_table_policy_and_privilege_alignment.sql",
+2026-12-12T16:04:14.5283358Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5283654Z     },
+2026-12-12T16:04:14.5283852Z     {
+2026-12-12T16:04:14.5284155Z       "filename": "060_firewall_rate_bucket_expiry_index.sql",
+2026-12-12T16:04:14.5284571Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5284865Z     },
+2026-12-12T16:04:14.5285054Z     {
+2026-12-12T16:04:14.5285385Z       "filename": "061_operational_autopilot_tenant_persistence.sql",
+2026-12-12T16:04:14.5285820Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5286114Z     },
+2026-12-12T16:04:14.5286317Z     {
+2026-12-12T16:04:14.5286642Z       "filename": "062_autopilot_table_privilege_minimization.sql",
+2026-12-12T16:04:14.5287057Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5287350Z     },
+2026-12-12T16:04:14.5287549Z     {
+2026-12-12T16:04:14.5287938Z       "filename": "063_signed_tenant_context_verifier.sql",
+2026-12-12T16:04:14.5288335Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5288635Z     },
+2026-12-12T16:04:14.5288823Z     {
+2026-12-12T16:04:14.5289154Z       "filename": "064_signed_tenant_context_work_orders_routing.sql",
+2026-12-12T16:04:14.5289587Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5289881Z     },
+2026-12-12T16:04:14.5290079Z     {
+2026-12-12T16:04:14.5290415Z       "filename": "065_signed_tenant_context_evidence_upload_chunks.sql",
+2026-12-12T16:04:14.5290926Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5291208Z     },
+2026-12-12T16:04:14.5291396Z     {
+2026-12-12T16:04:14.5291766Z       "filename": "066_signed_tenant_context_verifier_search_path_hardening.sql",
+2026-12-12T16:04:14.5292233Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5292526Z     },
+2026-12-12T16:04:14.5292720Z     {
+2026-12-12T16:04:14.5293080Z       "filename": "067_signed_tenant_context_rls_policy_accessor_alignment.sql",
+2026-12-12T16:04:14.5293537Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5293829Z     },
+2026-12-12T16:04:14.5294023Z     {
+2026-12-12T16:04:14.5294335Z       "filename": "068_opscore_app_role_privilege_lockdown.sql",
+2026-12-12T16:04:14.5294746Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5295171Z     },
+2026-12-12T16:04:14.5295368Z     {
+2026-12-12T16:04:14.5295709Z       "filename": "069_technician_location_trail_tenant_persistence.sql",
+2026-12-12T16:04:14.5296150Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5296443Z     },
+2026-12-12T16:04:14.5296640Z     {
+2026-12-12T16:04:14.5297067Z       "filename": "070_evidence_upload_postgres_blob_storage.sql",
+2026-12-12T16:04:14.5297488Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5297784Z     },
+2026-12-12T16:04:14.5298080Z     {
+2026-12-12T16:04:14.5298388Z       "filename": "071_signed_rls_context_all_access_modes.sql",
+2026-12-12T16:04:14.5298859Z       "reason": "legacy-checksum-drift-forward-repair-verified",
+2026-12-12T16:04:14.5299269Z       "verifier": "forward_repair_079_v1",
+2026-12-12T16:04:14.5299764Z       "ledgerSha256": "46645f6b199e17f55ac46f63518b611c77171980ece6efed8b3ef9be7d4886f6",
+2026-12-12T16:04:14.5300412Z       "sourceSha256": "7bca595ec6df163425a09d79f0d29ff755235e9c99c8483c54af9f58937b476f"
+2026-12-12T16:04:14.5300862Z     },
+2026-12-12T16:04:14.5301060Z     {
+2026-12-12T16:04:14.5301363Z       "filename": "072_deployment_release_evidence_store.sql",
+2026-12-12T16:04:14.5301767Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5302073Z     },
+2026-12-12T16:04:14.5302268Z     {
+2026-12-12T16:04:14.5302558Z       "filename": "073_digital_twin_snapshot_rls.sql",
+2026-12-12T16:04:14.5302941Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5303242Z     },
+2026-12-12T16:04:14.5303439Z     {
+2026-12-12T16:04:14.5303763Z       "filename": "074_tenant_scoped_postgis_spatial_features.sql",
+2026-12-12T16:04:14.5304187Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5304492Z     },
+2026-12-12T16:04:14.5304685Z     {
+2026-12-12T16:04:14.5304988Z       "filename": "075_signed_rls_spatial_viewport_query.sql",
+2026-12-12T16:04:14.5305459Z       "reason": "legacy-checksum-drift-forward-repair-verified",
+2026-12-12T16:04:14.5305881Z       "verifier": "forward_repair_079_v1",
+2026-12-12T16:04:14.5306386Z       "ledgerSha256": "22d8290b3d028018b3ccccb7a8be2ea082ad01266c272eddfbf31871cde7e549",
+2026-12-12T16:04:14.5307027Z       "sourceSha256": "072050e50d9357f5626cf193aebad7468479098a2590f514cce9a58be80afe44"
+2026-12-12T16:04:14.5307456Z     },
+2026-12-12T16:04:14.5307655Z     {
+2026-12-12T16:04:14.5308062Z       "filename": "076_contact_center_crm_customer_link.sql",
+2026-12-12T16:04:14.5308471Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5308769Z     },
+2026-12-12T16:04:14.5308959Z     {
+2026-12-12T16:04:14.5309213Z       "filename": "077_webhook_retry_dlq.sql",
+2026-12-12T16:04:14.5309573Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5309870Z     },
+2026-12-12T16:04:14.5310063Z     {
+2026-12-12T16:04:14.5310411Z       "filename": "078_security_definer_execute_and_search_path_closure.sql",
+2026-12-12T16:04:14.5310925Z       "reason": "legacy-checksum-drift-forward-repair-verified",
+2026-12-12T16:04:14.5311351Z       "verifier": "forward_repair_079_v1",
+2026-12-12T16:04:14.5311842Z       "ledgerSha256": "a04e57b884d00a6814c9f472d2f3691b7c08644bfd18ab21421aaf9a3cd95b9b",
+2026-12-12T16:04:14.5312477Z       "sourceSha256": "3a6759b8ae06b178627e2a205a5e98fac03cd262fc113c772896b2c7627b7506"
+2026-12-12T16:04:14.5312909Z     },
+2026-12-12T16:04:14.5313105Z     {
+2026-12-12T16:04:14.5313435Z       "filename": "079_forward_repair_security_definer_closure.sql",
+2026-12-12T16:04:14.5313872Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5314168Z     },
+2026-12-12T16:04:14.5314365Z     {
+2026-12-12T16:04:14.5314647Z       "filename": "080_sync_events_technician_trail.sql",
+2026-12-12T16:04:14.5315035Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5315326Z     },
+2026-12-12T16:04:14.5315522Z     {
+2026-12-12T16:04:14.5315785Z       "filename": "081_attachment_legal_holds.sql",
+2026-12-12T16:04:14.5316158Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5316583Z     },
+2026-12-12T16:04:14.5316778Z     {
+2026-12-12T16:04:14.5317111Z       "filename": "081a_attachment_legal_holds_signed_rls.sql",
+2026-12-12T16:04:14.5317518Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5317809Z     },
+2026-12-12T16:04:14.5318108Z     {
+2026-12-12T16:04:14.5318541Z       "filename": "082_revoke_public_execute_on_app_functions.sql",
+2026-12-12T16:04:14.5318964Z       "reason": "exact-ledger-checksum-match"
+2026-12-12T16:04:14.5319259Z     }
+2026-12-12T16:04:14.5319453Z   ],
+2026-12-12T16:04:14.5319672Z   "postconditions": {
+2026-12-12T16:04:14.5319970Z     "app_can_create_database_schema": false,
+2026-12-12T16:04:14.5320314Z     "app_can_create_public_objects": false,
+2026-12-12T16:04:14.5320649Z     "ledger_forced_rls": true,
+2026-12-12T16:04:14.5320927Z     "app_can_select": false,
+2026-12-12T16:04:14.5321194Z     "app_can_insert": false,
+2026-12-12T16:04:14.5321458Z     "app_can_update": false,
+2026-12-12T16:04:14.5321725Z     "app_can_delete": false,
+2026-12-12T16:04:14.5322013Z     "privileged_is_definer": true,
+2026-12-12T16:04:14.5322338Z     "reset_token_row_security_off": true,
+2026-12-12T16:04:14.5322668Z     "runtime_role_exists": true,
+2026-12-12T16:04:14.5322947Z     "runtime_login": true,
+2026-12-12T16:04:14.5323229Z     "runtime_superuser": false,
+2026-12-12T16:04:14.5323526Z     "runtime_bypassrls": false,
+2026-12-12T16:04:14.5323819Z     "runtime_create_role": false,
+2026-12-12T16:04:14.5324118Z     "runtime_create_db": false,
+2026-12-12T16:04:14.5324424Z     "runtime_database_create": false,
+2026-12-12T16:04:14.5324749Z     "runtime_schema_create": false,
+2026-12-12T16:04:14.5325069Z     "runtime_neon_superuser_member": false,
+2026-12-12T16:04:14.5325405Z     "runtime_neon_superuser_set": false,
+2026-12-12T16:04:14.5325729Z     "runtime_app_role_member": false,
+2026-12-12T16:04:14.5326062Z     "runtime_schema_migrations_access": false,
+2026-12-12T16:04:14.5326411Z     "runtime_privileged_execute": true,
+2026-12-12T16:04:14.5326760Z     "runtime_policy_function_gap_count": "0",
+2026-12-12T16:04:14.5327141Z     "runtime_control_plane_privilege_gap_count": "0",
+2026-12-12T16:04:14.5327555Z     "runtime_autopilot_table_privilege_gap_count": "0",
+2026-12-12T16:04:14.5328047Z     "runtime_privileged_membership_count": "0",
+2026-12-12T16:04:14.5328376Z     "app_role_exists": false,
+2026-12-12T16:04:14.5328646Z     "app_superuser": true,
+2026-12-12T16:04:14.5328908Z     "app_bypassrls": true,
+2026-12-12T16:04:14.5329169Z     "app_create_role": true,
+2026-12-12T16:04:14.5329434Z     "app_create_db": true,
+2026-12-12T16:04:14.5329702Z     "app_login": true,
+2026-12-12T16:04:14.5329952Z     "app_inherit": true,
+2026-12-12T16:04:14.5330244Z     "app_privileged_membership_count": "1",
+2026-12-12T16:04:14.5330610Z     "app_neon_superuser_membership_count": "0",
+2026-12-12T16:04:14.5330970Z     "app_incoming_membership_count": "1",
+2026-12-12T16:04:14.5331305Z     "control_plane_table_count": "3",
+2026-12-12T16:04:14.5331648Z     "control_plane_privilege_gap_count": "0",
+2026-12-12T16:04:14.5331987Z     "control_plane_policy_results": [
+2026-12-12T16:04:14.5332255Z       {
+2026-12-12T16:04:14.5332493Z         "table": "feature_flags",
+2026-12-12T16:04:14.5332771Z         "status": "PASS",
+2026-12-12T16:04:14.5333031Z         "rlsEnabled": true,
+2026-12-12T16:04:14.5333292Z         "forceRls": true,
+2026-12-12T16:04:14.5333584Z         "permissiveTenantPolicies": 1,
+2026-12-12T16:04:14.5333913Z         "restrictiveBoundaryGuards": 1
+2026-12-12T16:04:14.5334197Z       },
+2026-12-12T16:04:14.5334401Z       {
+2026-12-12T16:04:14.5334650Z         "table": "safe_mode_states",
+2026-12-12T16:04:14.5334932Z         "status": "PASS",
+2026-12-12T16:04:14.5335181Z         "rlsEnabled": true,
+2026-12-12T16:04:14.5335431Z         "forceRls": true,
+2026-12-12T16:04:14.5335720Z         "permissiveTenantPolicies": 1,
+2026-12-12T16:04:14.5336050Z         "restrictiveBoundaryGuards": 1
+2026-12-12T16:04:14.5336328Z       },
+2026-12-12T16:04:14.5336656Z       {
+2026-12-12T16:04:14.5336893Z         "table": "control_plane_runs",
+2026-12-12T16:04:14.5337168Z         "status": "PASS",
+2026-12-12T16:04:14.5337417Z         "rlsEnabled": true,
+2026-12-12T16:04:14.5337672Z         "forceRls": true,
+2026-12-12T16:04:14.5338060Z         "permissiveTenantPolicies": 1,
+2026-12-12T16:04:14.5338389Z         "restrictiveBoundaryGuards": 1
+2026-12-12T16:04:14.5338666Z       }
+2026-12-12T16:04:14.5338980Z     ],
+2026-12-12T16:04:14.5339264Z     "control_plane_restrictive_policy_gap_count": 0
+2026-12-12T16:04:14.5339582Z   },
+2026-12-12T16:04:14.5340982Z   "note": "Only the explicitly confirmed target database was changed. The sole allowed app-role residual is a dormant Neon-managed neon_superuser membership on a NOLOGIN/NOINHERIT/NOBYPASSRLS role with zero incoming memberships; removing that membership requires Neon role-admin authority. Production certification remains separate."
+2026-12-12T16:04:14.5342296Z }
+2026-12-12T16:04:14.5842763Z {
+2026-12-12T16:04:14.5843313Z   "status": "APPLIED_AND_VERIFIED",
+2026-12-12T16:04:14.5843700Z   "applied": [
+2026-12-12T16:04:14.5843962Z     {
+2026-12-12T16:04:14.5844392Z       "filename": "083_migration_ledger_portable_owner_and_create.sql",
+2026-12-12T16:04:14.5845092Z       "sha256": "46db1635d3ed10cda1161cc043fa55057b73ca4ba2bcf6984a9eaf6ccf633e15"
+2026-12-12T16:04:14.5845652Z     },
+2026-12-12T16:04:14.5845920Z     {
+2026-12-12T16:04:14.5846344Z       "filename": "084_transaction_only_signed_rls_context.sql",
+2026-12-12T16:04:14.5847064Z       "sha256": "a50d2378aeac5057aef962cebef03fe2f711b03253a7ea5924ccba0e62f2d199"
+2026-12-12T16:04:14.5847622Z     },
+2026-12-12T16:04:14.5848146Z     {
+2026-12-12T16:04:14.5848547Z       "filename": "085_foreign_key_covering_indexes.sql",
+2026-12-12T16:04:14.5849219Z       "sha256": "171932c86f562fdd71c136f91303e66d1a2ffd3a659e874013b6d9e83c36cf17"
+2026-12-12T16:04:14.5849763Z     },
+2026-12-12T16:04:14.5850018Z     {
+2026-12-12T16:04:14.5850372Z       "filename": "086_hmac_key_table_force_rls.sql",
+2026-12-12T16:04:14.5851041Z       "sha256": "0b7ee1e8e7ee3294da60535efed926ad996e9dfb2643ab7dba3d279b4b9be564"
+2026-12-12T16:04:14.5851592Z     },
+2026-12-12T16:04:14.5851847Z     {
+2026-12-12T16:04:14.5852296Z       "filename": "087_technician_location_trail_fk_covering_indexes.sql",
+2026-12-12T16:04:14.5853036Z       "sha256": "eaa3c336282eaecd4c5406373a330a4a49c9c0d2d0e310b4b3cef79a987b959e"
+2026-12-12T16:04:14.5853582Z     },
+2026-12-12T16:04:14.5853829Z     {
+2026-12-12T16:04:14.5854187Z       "filename": "088_financial_amounts_numeric.sql",
+2026-12-12T16:04:14.5854838Z       "sha256": "6295b842a087b7ec464591a3b82b3080add996e8dfbe93ced4265835465938f1"
+2026-12-12T16:04:14.5855395Z     },
+2026-12-12T16:04:14.5855646Z     {
+2026-12-12T16:04:14.5856036Z       "filename": "089_foreign_key_covering_indexes_complete.sql",
+2026-12-12T16:04:14.5856568Z       "sha256": "172d0c143012ff4f9e42aa05ecf8c988a25a07b2027f75ed1b310692fbd9e8b2"
+2026-12-12T16:04:14.5856977Z     }
+2026-12-12T16:04:14.5857171Z   ],
+2026-12-12T16:04:14.5857383Z   "target": {
+2026-12-12T16:04:14.5857653Z     "database": "opscore_acceptance",
+2026-12-12T16:04:14.5858069Z     "role": "neondb_owner",
+2026-12-12T16:04:14.5858372Z     "targetClass": "preview-or-test"
+2026-12-12T16:04:14.5858646Z   },
+2026-12-12T16:04:14.5858854Z   "neonIdentity": {
+2026-12-12T16:04:14.5871468Z     "verified": true,
+2026-12-12T16:04:14.5871957Z     "endpointId": "ep-green-frog-bbyayuh5",
+2026-12-12T16:04:14.5872368Z     "projectId": "sweet-union-58466913",
+2026-12-12T16:04:14.5872739Z     "branchId": "br-muddy-pine-bbrexgxx",
+2026-12-12T16:04:14.5873193Z     "host": "ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech",
+2026-12-12T16:04:14.5873631Z     "endpointType": "read_write"
+2026-12-12T16:04:14.5873902Z   },
+2026-12-12T16:04:14.5874146Z   "serverVersion": "18.7 (1a43115)"
+2026-12-12T16:04:14.5874423Z }
+2026-12-12T16:04:14.5916539Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:14.5916897Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:14.5917346Z [36;1msudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null[0m
+2026-12-12T16:04:14.5918687Z [36;1mURI="$(cat "$RUNNER_TEMP/owner.uri")"; case "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac; export URI[0m
+2026-12-12T16:04:14.5919319Z [36;1mfor migration in \[0m
+2026-12-12T16:04:14.5919675Z [36;1m  057_read_only_runtime_migration_ledger_attestation.sql \[0m
+2026-12-12T16:04:14.5920132Z [36;1m  065_signed_tenant_context_evidence_upload_chunks.sql \[0m
+2026-12-12T16:04:14.5920575Z [36;1m  070_evidence_upload_postgres_blob_storage.sql; do[0m
+2026-12-12T16:04:14.5921078Z [36;1m  expected="$(sha256sum "backend/sql/postgres/$migration" | awk '{print $1}')"[0m
+2026-12-12T16:04:14.5921897Z [36;1m  actual="$(psql "$URI" -v ON_ERROR_STOP=1 -AtXc "SELECT lower(sha256) FROM public.schema_migrations WHERE filename = '$migration'")"[0m
+2026-12-12T16:04:14.5922694Z [36;1m  test -n "$actual" || { echo "PREVIEW_MIGRATION_LEDGER_ENTRY_MISSING=$migration"; exit 1; }[0m
+2026-12-12T16:04:14.5923381Z [36;1m  test "$actual" = "$expected" || { echo "PREVIEW_MIGRATION_LEDGER_HASH_MISMATCH=$migration"; exit 1; }[0m
+2026-12-12T16:04:14.5923991Z [36;1m  echo "PREVIEW_MIGRATION_LEDGER_HASH_MATCH=PASS $migration"[0m
+2026-12-12T16:04:14.5924362Z [36;1mdone[0m
+2026-12-12T16:04:14.5924645Z [36;1mecho "PREVIEW_MIGRATION_HASHES_057_065_070=PASS"[0m
+2026-12-12T16:04:14.5965813Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:14.5966155Z ##[endgroup]
+2026-12-12T16:04:24.1057209Z 
+2026-12-12T16:04:24.1058099Z Running kernel seems to be up-to-date.
+2026-12-12T16:04:24.1058537Z 
+2026-12-12T16:04:24.1058754Z No services need to be restarted.
+2026-12-12T16:04:24.1059012Z 
+2026-12-12T16:04:24.1059216Z No containers need to be restarted.
+2026-12-12T16:04:24.1059469Z 
+2026-12-12T16:04:24.1059755Z No user sessions are running outdated binaries.
+2026-12-12T16:04:24.1060063Z 
+2026-12-12T16:04:24.1060466Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-12T16:04:25.3787284Z PREVIEW_MIGRATION_LEDGER_HASH_MATCH=PASS 057_read_only_runtime_migration_ledger_attestation.sql
+2026-12-12T16:04:25.5739445Z PREVIEW_MIGRATION_LEDGER_HASH_MATCH=PASS 065_signed_tenant_context_evidence_upload_chunks.sql
+2026-12-12T16:04:25.7860587Z PREVIEW_MIGRATION_LEDGER_HASH_MATCH=PASS 070_evidence_upload_postgres_blob_storage.sql
+2026-12-12T16:04:25.7861924Z PREVIEW_MIGRATION_HASHES_057_065_070=PASS
+2026-12-12T16:04:25.7916620Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:25.7916976Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:25.7917250Z [36;1mapply_outcome="success"[0m
+2026-12-12T16:04:25.7917533Z [36;1mledger_outcome="success"[0m
+2026-12-12T16:04:25.7918115Z [36;1mecho "PREVIEW_APPLY_OUTCOME=${apply_outcome}"[0m
+2026-12-12T16:04:25.7918551Z [36;1mecho "PREVIEW_LEDGER_VERIFY_OUTCOME=${ledger_outcome}"[0m
+2026-12-12T16:04:25.7919152Z [36;1mtest "$apply_outcome" = "success" || { echo "PREVIEW_MIGRATION_APPLY_NOT_PASS:$apply_outcome" >&2; exit 1; }[0m
+2026-12-12T16:04:25.7919935Z [36;1mtest "$ledger_outcome" = "success" || { echo "PREVIEW_MIGRATION_LEDGER_NOT_PASS:$ledger_outcome" >&2; exit 1; }[0m
+2026-12-12T16:04:25.7920505Z [36;1mecho "PREVIEW_MIGRATION_APPLY=PASS"[0m
+2026-12-12T16:04:25.7961716Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:25.7961995Z ##[endgroup]
+2026-12-12T16:04:25.8021056Z PREVIEW_APPLY_OUTCOME=success
+2026-12-12T16:04:25.8021722Z PREVIEW_LEDGER_VERIFY_OUTCOME=success
+2026-12-12T16:04:25.8022284Z PREVIEW_MIGRATION_APPLY=PASS
+2026-12-12T16:04:25.8051248Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:25.8051649Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:25.8051961Z [36;1mURI="$(cat "$RUNNER_TEMP/bootstrap.uri")"[0m
+2026-12-12T16:04:25.8052470Z [36;1mcase "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac[0m
+2026-12-12T16:04:25.8052921Z [36;1m[0m
+2026-12-12T16:04:25.8053272Z [36;1mKEY_ID="ci-acceptance-$(date -u +%Y%m%dT%H%M%SZ)-$(openssl rand -hex 4)"[0m
+2026-12-12T16:04:25.8053823Z [36;1mopenssl rand -hex 32 > "$RUNNER_TEMP/preview-acceptance-hmac.hex"[0m
+2026-12-12T16:04:25.8054505Z [36;1mchmod 600 "$RUNNER_TEMP/preview-acceptance-hmac.hex"[0m
+2026-12-12T16:04:25.8054978Z [36;1mKEY_HEX="$(cat "$RUNNER_TEMP/preview-acceptance-hmac.hex")"[0m
+2026-12-12T16:04:25.8055479Z [36;1mprintf '%s' "$KEY_ID" > "$RUNNER_TEMP/preview-acceptance-hmac.key-id"[0m
+2026-12-12T16:04:25.8055977Z [36;1mchmod 600 "$RUNNER_TEMP/preview-acceptance-hmac.key-id"[0m
+2026-12-12T16:04:25.8056371Z [36;1m[0m
+2026-12-12T16:04:25.8056665Z [36;1mKEY_ID="$KEY_ID" KEY_HEX="$KEY_HEX" python3 - <<'PY'[0m
+2026-12-12T16:04:25.8057031Z [36;1mimport json, os, pathlib, re[0m
+2026-12-12T16:04:25.8057338Z [36;1mkey_id = os.environ["KEY_ID"][0m
+2026-12-12T16:04:25.8057643Z [36;1mkey_hex = os.environ["KEY_HEX"][0m
+2026-12-12T16:04:25.8058326Z [36;1mif not re.fullmatch(r"ci-acceptance-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", key_id):[0m
+2026-12-12T16:04:25.8058822Z [36;1m    raise SystemExit("PREVIEW_HMAC_KEY_ID_INVALID")[0m
+2026-12-12T16:04:25.8059217Z [36;1mif not re.fullmatch(r"[0-9a-f]{64}", key_hex):[0m
+2026-12-12T16:04:25.8059629Z [36;1m    raise SystemExit("PREVIEW_HMAC_KEY_FORMAT_INVALID")[0m
+2026-12-12T16:04:25.8060143Z [36;1mkey_json = json.dumps({"key_id": key_id, "secret_hex": key_hex}, separators=(",", ":"))[0m
+2026-12-12T16:04:25.8060872Z [36;1mpathlib.Path(os.environ["RUNNER_TEMP"], "preview-acceptance-hmac.json").write_text(key_json, encoding="utf-8")[0m
+2026-12-12T16:04:25.8061437Z [36;1msql = f"""[0m
+2026-12-12T16:04:25.8061665Z [36;1mBEGIN;[0m
+2026-12-12T16:04:25.8061880Z [36;1mDO $target$[0m
+2026-12-12T16:04:25.8062107Z [36;1mBEGIN[0m
+2026-12-12T16:04:25.8062350Z [36;1m  IF current_user <> 'opscore_owner'[0m
+2026-12-12T16:04:25.8062723Z [36;1m     OR current_database() <> 'opscore_acceptance' THEN[0m
+2026-12-12T16:04:25.8063129Z [36;1m    RAISE EXCEPTION 'PREVIEW_HMAC_KEY_WRONG_TARGET';[0m
+2026-12-12T16:04:25.8063470Z [36;1m  END IF;[0m
+2026-12-12T16:04:25.8063694Z [36;1mEND[0m
+2026-12-12T16:04:25.8063911Z [36;1m$target$;[0m
+2026-12-12T16:04:25.8064197Z [36;1mINSERT INTO opscore_security.context_hmac_keys[0m
+2026-12-12T16:04:25.8064594Z [36;1m  (key_id, secret, enabled, not_before, not_after)[0m
+2026-12-12T16:04:25.8064930Z [36;1mVALUES[0m
+2026-12-12T16:04:25.8065197Z [36;1m  ('{key_id}', decode('{key_hex}', 'hex'), true,[0m
+2026-12-12T16:04:25.8065561Z [36;1m   clock_timestamp() - interval '1 minute',[0m
+2026-12-12T16:04:25.8065929Z [36;1m   clock_timestamp() + interval '30 minutes');[0m
+2026-12-12T16:04:25.8066250Z [36;1mCOMMIT;[0m
+2026-12-12T16:04:25.8066469Z [36;1m"""[0m
+2026-12-12T16:04:25.8066944Z [36;1mpathlib.Path(os.environ["RUNNER_TEMP"], "preview-acceptance-hmac.sql").write_text(sql, encoding="utf-8")[0m
+2026-12-12T16:04:25.8067480Z [36;1mPY[0m
+2026-12-12T16:04:25.8068195Z [36;1mchmod 600 "$RUNNER_TEMP/preview-acceptance-hmac.json" "$RUNNER_TEMP/preview-acceptance-hmac.sql"[0m
+2026-12-12T16:04:25.8068845Z [36;1mKEY_JSON="$(cat "$RUNNER_TEMP/preview-acceptance-hmac.json")"[0m
+2026-12-12T16:04:25.8069254Z [36;1mecho "::add-mask::$KEY_HEX"[0m
+2026-12-12T16:04:25.8069544Z [36;1mecho "::add-mask::$KEY_JSON"[0m
+2026-12-12T16:04:25.8069990Z [36;1mpsql "$URI" -v ON_ERROR_STOP=1 -q -f "$RUNNER_TEMP/preview-acceptance-hmac.sql"[0m
+2026-12-12T16:04:25.8070465Z [36;1mKEY_ID="$KEY_ID" python3 - <<'PY'[0m
+2026-12-12T16:04:25.8070783Z [36;1mimport os, pathlib, re[0m
+2026-12-12T16:04:25.8071076Z [36;1mkey_id = os.environ["KEY_ID"][0m
+2026-12-12T16:04:25.8071699Z [36;1mif not re.fullmatch(r"ci-acceptance-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", key_id):[0m
+2026-12-12T16:04:25.8072226Z [36;1m    raise SystemExit("PREVIEW_HMAC_KEY_ID_INVALID")[0m
+2026-12-12T16:04:25.8072558Z [36;1msql = ([0m
+2026-12-12T16:04:25.8072897Z [36;1m    "SELECT count(*)::int FROM opscore_security.context_hmac_keys "[0m
+2026-12-12T16:04:25.8073398Z [36;1m    f"WHERE key_id = '{key_id}' AND enabled AND octet_length(secret)=32 "[0m
+2026-12-12T16:04:25.8073916Z [36;1m    "AND not_before <= clock_timestamp() AND not_after > clock_timestamp();"[0m
+2026-12-12T16:04:25.8074436Z [36;1m)[0m
+2026-12-12T16:04:25.8074927Z [36;1mpathlib.Path(os.environ["RUNNER_TEMP"], "preview-acceptance-hmac-verify.sql").write_text(sql, encoding="utf-8")[0m
+2026-12-12T16:04:25.8075491Z [36;1mPY[0m
+2026-12-12T16:04:25.8075803Z [36;1mchmod 600 "$RUNNER_TEMP/preview-acceptance-hmac-verify.sql"[0m
+2026-12-12T16:04:25.8076557Z [36;1mpsql "$URI" -v ON_ERROR_STOP=1 -qAt -f "$RUNNER_TEMP/preview-acceptance-hmac-verify.sql" > "$RUNNER_TEMP/preview-acceptance-hmac-count"[0m
+2026-12-12T16:04:25.8077522Z [36;1mtest "$(cat "$RUNNER_TEMP/preview-acceptance-hmac-count")" = "1" || { echo "PREVIEW_HMAC_KEY_PERSISTENCE_NOT_VERIFIED" >&2; exit 1; }[0m
+2026-12-12T16:04:25.8078330Z [36;1m{[0m
+2026-12-12T16:04:25.8078623Z [36;1m  printf 'OPSC_TENANT_CONTEXT_KEY_JSON=%s\n' "$KEY_JSON"[0m
+2026-12-12T16:04:25.8079057Z [36;1m  printf 'OPSC_TENANT_CONTEXT_HMAC_KEY=%s\n' "$KEY_HEX"[0m
+2026-12-12T16:04:25.8079513Z [36;1m  printf 'OPSC_TENANT_CONTEXT_KEY_ID=%s\n' "$KEY_ID"[0m
+2026-12-12T16:04:25.8079869Z [36;1m} >> "$GITHUB_ENV"[0m
+2026-12-12T16:04:25.8080205Z [36;1mecho "PREVIEW_EPHEMERAL_TENANT_HMAC=PASS ttl_minutes=30"[0m
+2026-12-12T16:04:25.8116574Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:25.8116960Z ##[endgroup]
+2026-12-12T16:04:26.3758377Z PREVIEW_EPHEMERAL_TENANT_HMAC=PASS ttl_minutes=30
+2026-12-12T16:04:26.3797118Z ##[group]Run set -euo pipefail
+2026-12-12T16:04:26.3797472Z [36;1mset -euo pipefail[0m
+2026-12-12T16:04:26.3798136Z [36;1mexport OPSC_PG_ACCEPTANCE_URL="$(cat "$RUNNER_TEMP/runtime.uri")"[0m
+2026-12-12T16:04:26.3798716Z [36;1mexport OPSC_PG_ACCEPTANCE_CLEANUP_URL="$(cat "$RUNNER_TEMP/bootstrap.uri")"[0m
+2026-12-12T16:04:26.3799382Z [36;1mexport OPSC_PG_ACCEPTANCE_CLEANUP_HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'[0m
+2026-12-12T16:04:26.3799985Z [36;1mexport OPSC_PG_ACCEPTANCE_CLEANUP_ROLE='opscore_owner'[0m
+2026-12-12T16:04:26.3800542Z [36;1mexport OPSC_PG_ACCEPTANCE_HOST='ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech'[0m
+2026-12-12T16:04:26.3801082Z [36;1mexport OPSC_PG_ACCEPTANCE_STRICT='true'[0m
+2026-12-12T16:04:26.3801632Z [36;1mexport OPSC_PG_ACCEPTANCE_RESULT_FILE="${GITHUB_WORKSPACE}/POSTGRES_HTTP_ACCEPTANCE_RESULT.json"[0m
+2026-12-12T16:04:26.3802168Z [36;1mexport OPSC_WRITE_EVIDENCE='1'[0m
+2026-12-12T16:04:26.3802535Z [36;1mexport CI_COMMIT_SHA="${GITHUB_SHA}"[0m
+2026-12-12T16:04:26.3802886Z [36;1mexport CI_PIPELINE_ID="${GITHUB_RUN_ID}"[0m
+2026-12-12T16:04:26.3803329Z [36;1mnode --test test/postgres-commercial-acceptance-http.test.js[0m
+2026-12-12T16:04:26.3844879Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:04:26.3845163Z env:
+2026-12-12T16:04:26.3845934Z   OPSC_TENANT_CONTEXT_KEY_JSON: ***
+2026-12-12T16:04:26.3846432Z   OPSC_TENANT_CONTEXT_HMAC_KEY: ***
+2026-12-12T16:04:26.3846823Z   OPSC_TENANT_CONTEXT_KEY_ID: ci-acceptance-20261212T160425Z-8bd2c408
+2026-12-12T16:04:26.3847218Z ##[endgroup]
+2026-12-12T16:04:26.4316304Z TAP version 13
+2026-12-12T16:04:26.5035335Z # Subtest: waitForServer rejects a child that exited before readiness listeners were attached
+2026-12-12T16:04:26.5042656Z ok 1 - waitForServer rejects a child that exited before readiness listeners were attached
+2026-12-12T16:04:26.5043639Z   ---
+2026-12-12T16:04:26.5044443Z   duration_ms: 29.619989
+2026-12-12T16:04:26.5045396Z   type: 'test'
+2026-12-12T16:04:26.5045836Z   ...
+2026-12-12T16:04:26.6315471Z # Subtest: waitForServer bounds startup time when a child never announces readiness
+2026-12-12T16:04:26.6317438Z ok 2 - waitForServer bounds startup time when a child never announces readiness
+2026-12-12T16:04:26.6320014Z   ---
+2026-12-12T16:04:26.6320450Z   duration_ms: 104.009522
+2026-12-12T16:04:26.6320943Z   type: 'test'
+2026-12-12T16:04:26.6321349Z   ...
+2026-12-12T16:06:10.0974165Z # ACCEPTANCE_CLEANUP_POSTCHECK={"status":"PASS","remainingUsers":0,"remainingSyntheticThrottleRows":0}
+2026-12-12T16:06:10.1435825Z # Subtest: PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mode, recovery bundle
+2026-12-12T16:06:10.1438217Z ok 3 - PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mode, recovery bundle
+2026-12-12T16:06:10.1439285Z   ---
+2026-12-12T16:06:10.1439596Z   duration_ms: 103538.574417
+2026-12-12T16:06:10.1439950Z   type: 'test'
+2026-12-12T16:06:10.1440237Z   ...
+2026-12-12T16:06:10.1772570Z 1..3
+2026-12-12T16:06:10.1773019Z # tests 3
+2026-12-12T16:06:10.1787415Z # suites 0
+2026-12-12T16:06:10.1788137Z # pass 3
+2026-12-12T16:06:10.1788555Z # fail 0
+2026-12-12T16:06:10.1788953Z # cancelled 0
+2026-12-12T16:06:10.1789394Z # skipped 0
+2026-12-12T16:06:10.1789812Z # todo 0
+2026-12-12T16:06:10.1790286Z # duration_ms 103757.526611
+2026-12-12T16:06:10.1856356Z ##[group]Run set -euo pipefail
+2026-12-12T16:06:10.1856748Z [36;1mset -euo pipefail[0m
+2026-12-12T16:06:10.1857124Z [36;1mKEY_FILE="$RUNNER_TEMP/preview-acceptance-hmac.key-id"[0m
+2026-12-12T16:06:10.1857531Z [36;1mif [ ! -s "$KEY_FILE" ]; then[0m
+2026-12-12T16:06:10.1858181Z [36;1m  echo "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=NOT_REQUIRED"[0m
+2026-12-12T16:06:10.1858587Z [36;1m  exit 0[0m
+2026-12-12T16:06:10.1858814Z [36;1mfi[0m
+2026-12-12T16:06:10.1859047Z [36;1mKEY_ID="$(cat "$KEY_FILE")"[0m
+2026-12-12T16:06:10.1859581Z [36;1mcase "$KEY_ID" in ci-acceptance-????????T??????Z-????????) ;; *) echo "PREVIEW_HMAC_CLEANUP_ID_INVALID" >&2; exit 1;; esac[0m
+2026-12-12T16:06:10.1860157Z [36;1mURI="$(cat "$RUNNER_TEMP/bootstrap.uri")"[0m
+2026-12-12T16:06:10.1860660Z [36;1mcase "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac[0m
+2026-12-12T16:06:10.1861155Z [36;1mKEY_ID="$KEY_ID" python3 - <<'PY'[0m
+2026-12-12T16:06:10.1861506Z [36;1mimport os, pathlib, re[0m
+2026-12-12T16:06:10.1861801Z [36;1mkey_id = os.environ["KEY_ID"][0m
+2026-12-12T16:06:10.1862238Z [36;1mif not re.fullmatch(r"ci-acceptance-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", key_id):[0m
+2026-12-12T16:06:10.1862761Z [36;1m    raise SystemExit("PREVIEW_HMAC_CLEANUP_ID_INVALID")[0m
+2026-12-12T16:06:10.1863323Z [36;1mdelete_sql = f"DELETE FROM opscore_security.context_hmac_keys WHERE key_id = '{key_id}';"[0m
+2026-12-12T16:06:10.1864034Z [36;1mverify_sql = f"SELECT count(*)::int FROM opscore_security.context_hmac_keys WHERE key_id = '{key_id}';"[0m
+2026-12-12T16:06:10.1864618Z [36;1mroot = pathlib.Path(os.environ["RUNNER_TEMP"])[0m
+2026-12-12T16:06:10.1865172Z [36;1m(root / "preview-acceptance-hmac-delete.sql").write_text(delete_sql, encoding="utf-8")[0m
+2026-12-12T16:06:10.1865890Z [36;1m(root / "preview-acceptance-hmac-verify-cleanup.sql").write_text(verify_sql, encoding="utf-8")[0m
+2026-12-12T16:06:10.1866405Z [36;1mPY[0m
+2026-12-12T16:06:10.1866946Z [36;1mchmod 600 "$RUNNER_TEMP/preview-acceptance-hmac-delete.sql" "$RUNNER_TEMP/preview-acceptance-hmac-verify-cleanup.sql"[0m
+2026-12-12T16:06:10.1867737Z [36;1mpsql "$URI" -v ON_ERROR_STOP=1 -q -f "$RUNNER_TEMP/preview-acceptance-hmac-delete.sql"[0m
+2026-12-12T16:06:10.1869391Z [36;1mpsql "$URI" -v ON_ERROR_STOP=1 -qAt -f "$RUNNER_TEMP/preview-acceptance-hmac-verify-cleanup.sql" > "$RUNNER_TEMP/preview-acceptance-hmac-remaining"[0m
+2026-12-12T16:06:10.1870463Z [36;1mtest "$(cat "$RUNNER_TEMP/preview-acceptance-hmac-remaining")" = "0" || { echo "PREVIEW_HMAC_KEY_CLEANUP_NOT_VERIFIED" >&2; exit 1; }[0m
+2026-12-12T16:06:10.1872417Z [36;1mrm -f "$KEY_FILE" "$RUNNER_TEMP/preview-acceptance-hmac.hex" "$RUNNER_TEMP/preview-acceptance-hmac.json" "$RUNNER_TEMP/preview-acceptance-hmac.sql" "$RUNNER_TEMP/preview-acceptance-hmac-verify.sql" "$RUNNER_TEMP/preview-acceptance-hmac-delete.sql" "$RUNNER_TEMP/preview-acceptance-hmac-verify-cleanup.sql" "$RUNNER_TEMP/preview-acceptance-hmac-count" "$RUNNER_TEMP/preview-acceptance-hmac-remaining"[0m
+2026-12-12T16:06:10.1874115Z [36;1mecho "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS"[0m
+2026-12-12T16:06:10.1915351Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:06:10.1915641Z env:
+2026-12-12T16:06:10.1916439Z   OPSC_TENANT_CONTEXT_KEY_JSON: ***
+2026-12-12T16:06:10.1916951Z   OPSC_TENANT_CONTEXT_HMAC_KEY: ***
+2026-12-12T16:06:10.1917514Z   OPSC_TENANT_CONTEXT_KEY_ID: ci-acceptance-20261212T160425Z-8bd2c408
+2026-12-12T16:06:10.1918149Z ##[endgroup]
+2026-12-12T16:06:10.6727568Z PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS
+2026-12-12T16:06:10.6764939Z ##[group]Run set -euo pipefail
+2026-12-12T16:06:10.6765301Z [36;1mset -euo pipefail[0m
+2026-12-12T16:06:10.6765585Z [36;1mapply_outcome="success"[0m
+2026-12-12T16:06:10.6765881Z [36;1mledger_outcome="success"[0m
+2026-12-12T16:06:10.6766178Z [36;1mhttp_outcome="success"[0m
+2026-12-12T16:06:10.6766471Z [36;1mhmac_prepare_outcome="success"[0m
+2026-12-12T16:06:10.6766796Z [36;1mhmac_cleanup_outcome="success"[0m
+2026-12-12T16:06:10.6767148Z [36;1mecho "PREVIEW_APPLY_OUTCOME=${apply_outcome}"[0m
+2026-12-12T16:06:10.6767583Z [36;1mecho "PREVIEW_LEDGER_VERIFY_OUTCOME=${ledger_outcome}"[0m
+2026-12-12T16:06:10.6768265Z [36;1mecho "PREVIEW_HTTP_OUTCOME=${http_outcome}"[0m
+2026-12-12T16:06:10.6768700Z [36;1mecho "PREVIEW_HMAC_PREPARE_OUTCOME=${hmac_prepare_outcome}"[0m
+2026-12-12T16:06:10.6769192Z [36;1mecho "PREVIEW_HMAC_CLEANUP_OUTCOME=${hmac_cleanup_outcome}"[0m
+2026-12-12T16:06:10.6769894Z [36;1mtest "$hmac_prepare_outcome" = "success" || { echo "PREVIEW_HMAC_PREPARE_NOT_PASS:$hmac_prepare_outcome" >&2; exit 1; }[0m
+2026-12-12T16:06:10.6770733Z [36;1mtest "$hmac_cleanup_outcome" = "success" || { echo "PREVIEW_HMAC_CLEANUP_NOT_PASS:$hmac_cleanup_outcome" >&2; exit 1; }[0m
+2026-12-12T16:06:10.6771542Z [36;1mtest "$apply_outcome" = "success" || { echo "PREVIEW_MIGRATION_APPLY_NOT_PASS:$apply_outcome" >&2; exit 1; }[0m
+2026-12-12T16:06:10.6772314Z [36;1mtest "$ledger_outcome" = "success" || { echo "PREVIEW_MIGRATION_LEDGER_NOT_PASS:$ledger_outcome" >&2; exit 1; }[0m
+2026-12-12T16:06:10.6773086Z [36;1mtest "$http_outcome" = "success" || { echo "PREVIEW_HTTP_ACCEPTANCE_NOT_PASS:$http_outcome" >&2; exit 1; }[0m
+2026-12-12T16:06:10.6773638Z [36;1mecho "PREVIEW_ACCEPTANCE=PASS"[0m
+2026-12-12T16:06:10.6814952Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:06:10.6815248Z env:
+2026-12-12T16:06:10.6816013Z   OPSC_TENANT_CONTEXT_KEY_JSON: ***
+2026-12-12T16:06:10.6816519Z   OPSC_TENANT_CONTEXT_HMAC_KEY: ***
+2026-12-12T16:06:10.6816919Z   OPSC_TENANT_CONTEXT_KEY_ID: ci-acceptance-20261212T160425Z-8bd2c408
+2026-12-12T16:06:10.6817336Z ##[endgroup]
+2026-12-12T16:06:10.6877812Z PREVIEW_APPLY_OUTCOME=success
+2026-12-12T16:06:10.6878802Z PREVIEW_LEDGER_VERIFY_OUTCOME=success
+2026-12-12T16:06:10.6879470Z PREVIEW_HTTP_OUTCOME=success
+2026-12-12T16:06:10.6880082Z PREVIEW_HMAC_PREPARE_OUTCOME=success
+2026-12-12T16:06:10.6881067Z PREVIEW_HMAC_CLEANUP_OUTCOME=success
+2026-12-12T16:06:10.6881628Z PREVIEW_ACCEPTANCE=PASS
+2026-12-12T16:06:10.6982171Z Post job cleanup.
+2026-12-12T16:06:10.8154821Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-e58569c71aac824449db4958cbd2833adaa2925a7b179be1117e47aacda09e9b, not saving cache.
+2026-12-12T16:06:10.8314796Z Post job cleanup.
+2026-12-12T16:06:10.9270009Z [command]/usr/bin/git version
+2026-12-12T16:06:10.9334949Z git version 2.56.1
+2026-12-12T16:06:10.9398472Z Temporarily overriding HOME='/home/runner/work/_temp/5a04d68b-e06d-4260-abe8-e603e0eda4aa' before making global git config changes
+2026-12-12T16:06:10.9415289Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T16:06:10.9429481Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/opscore-platform/opscore-platform
+2026-12-12T16:06:10.9450841Z Removing SSH command configuration
+2026-12-12T16:06:10.9453583Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T16:06:10.9510125Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T16:06:10.9906594Z Removing HTTP extra header
+2026-12-12T16:06:10.9908747Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T16:06:10.9972628Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T16:06:11.0413328Z Removing includeIf entries pointing to credentials config files
+2026-12-12T16:06:11.0420483Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T16:06:11.0484053Z includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path
+2026-12-12T16:06:11.0499472Z includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path
+2026-12-12T16:06:11.0520625Z includeif.gitdir:/github/workspace/.git.path
+2026-12-12T16:06:11.0522264Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T16:06:11.0526102Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path
+2026-12-12T16:06:11.0548095Z /home/runner/work/_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:06:11.0559974Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b1a40ab4\-3f07\-4e1a\-a128\-0c7aaa6bcc6d\.config
+2026-12-12T16:06:11.0608924Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path
+2026-12-12T16:06:11.0646899Z /home/runner/work/_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:06:11.0658494Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b1a40ab4\-3f07\-4e1a\-a128\-0c7aaa6bcc6d\.config
+2026-12-12T16:06:11.0706610Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-12T16:06:11.0741765Z /github/runner_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:06:11.0751139Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b1a40ab4\-3f07\-4e1a\-a128\-0c7aaa6bcc6d\.config
+2026-12-12T16:06:11.0795870Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T16:06:11.0829918Z /github/runner_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config
+2026-12-12T16:06:11.0837705Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b1a40ab4\-3f07\-4e1a\-a128\-0c7aaa6bcc6d\.config
+2026-12-12T16:06:11.0883800Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T16:06:11.1120185Z Removing credentials config '/home/runner/work/_temp/git-credentials-b1a40ab4-3f07-4e1a-a128-0c7aaa6bcc6d.config'
+2026-12-12T16:06:11.1282614Z Cleaning up orphan processes

@@ -17,7 +17,7 @@
 | 99 | Run after non-critical external outage | EXTERNAL_INPUT_REQUIRED | Identify non-critical integration + authorization to disable it temporarily in a |
 | 100 | Portability matrix between hosts | EXTERNAL_INPUT_REQUIRED | Two distinct Linux hosts (or VMs) with install rights. |
 | 179 | Alerts to real channel | EXTERNAL_INPUT_REQUIRED | Approved webhook/email/Telegram/Slack destination + permission to send test aler |
-| 205 | Neon preview acceptance final commit | EXTERNAL_INPUT_REQUIRED | Neon org_id + API key with preview scope (or confirm existing secrets in GitHub  |
+| 205 | Neon preview acceptance final commit | EXTERNAL_INPUT_REQUIRED | Migrations + HTTP acceptance PASS on main e90accc6 (run 48996169728); owner must approve inventory run 48996204805 and accept evidence. |
 | 206 | Neon PITR if in hosted scope | EXTERNAL_INPUT_REQUIRED | Neon project with PITR retention + org_id + restore authorization. |
 | 118 | Two devices two tenants sync | EXTERNAL_INPUT_REQUIRED | Two Android/iOS devices + two test accounts/orgs. |
 | 119 | Network loss mid-send | EXTERNAL_INPUT_REQUIRED | Device + ability to toggle airplane mode during instrumented send. |
@@ -41,7 +41,7 @@
 - **#99:** Identify non-critical integration + authorization to disable it temporarily in a non-production or approved window.
 - **#100:** Two distinct Linux hosts (or VMs) with install rights.
 - **#179:** Approved webhook/email/Telegram/Slack destination + permission to send test alert.
-- **#205:** Neon org_id + API key with preview scope (or confirm existing secrets in GitHub Environment production-neon).
+- **#205:** Approve read-only inventory run 48996204805 in GitHub Actions, then accept this evidence in writing. (Item re-tested on main `e90accc6a09f112228ac1aab63cde02c80ff65a9`; see ITEM_205.md.)
 - **#206:** Neon project with PITR retention + org_id + restore authorization.
 - **#118:** Two Android/iOS devices + two test accounts/orgs.
 - **#119:** Device + ability to toggle airplane mode during instrumented send.
