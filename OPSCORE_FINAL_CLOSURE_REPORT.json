@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-11",
-  "mainHead": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
-  "status": "NOT_CLOSED",
+  "generatedAt": "2026-12-12T06:02:04Z",
+  "mainHead": "cecf08effcc4",
+  "status": "NOT_FULLY_CLOSED",
   "items_closed_in_this_change": 3,
   "counts": {
-    "CLOSED": 150,
-    "PARTIAL": 29,
+    "CLOSED": 162,
+    "PARTIAL": 22,
     "OPEN": 0,
-    "BLOCKED": 63
+    "BLOCKED": 58
   },
   "closedThisSession": [
     47,
