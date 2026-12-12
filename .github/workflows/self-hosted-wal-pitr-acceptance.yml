@@ -33,6 +33,25 @@ jobs:
           docker compose version
       - name: Execute real WAL archive and timestamp recovery drill
         run: bash tests/self-hosted-wal-pitr-acceptance.sh
+      - name: Validate WAL and point-in-time recovery evidence
+        run: |
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const result = JSON.parse(fs.readFileSync('SELF_HOSTED_WAL_PITR_RESULT.json', 'utf8'));
+          assert.equal(result.status, 'PASS');
+          assert.equal(result.engine, 'PostgreSQL');
+          assert.equal(result.walArchive, 'PASS');
+          assert.equal(result.baseBackup, 'PASS');
+          assert.equal(result.pointInTimeRecovery, 'PASS');
+          assert.ok(result.archivedBytes > 0, 'archived WAL segment must be non-empty');
+          assert.ok(result.restoredBeforeTargetMarker === 1, 'pre-target transaction must be recovered');
+          assert.ok(result.excludedAfterTargetMarker === 0, 'post-target transaction must be excluded');
+          assert.ok(result.simulatedRpoMilliseconds > 0, 'simulated recovery point gap must be measured');
+          assert.ok(result.restoreRtoMilliseconds > 0, 'restore duration must be measured');
+          assert.equal(result.productionRpoRto, 'NOT_CERTIFIED', 'CI measurements must not be mislabeled as production RPO/RTO');
+          console.log('WAL_PITR_EVIDENCE_VALIDATED', JSON.stringify(result));
+          NODE
       - name: Upload WAL PITR acceptance evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
