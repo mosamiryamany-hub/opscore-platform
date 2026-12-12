@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile } = require('../scripts/backup-postgres-encrypted');
+const { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, run, assertNonEmptyRegularFile, encryptFile, decryptFile } = require('../scripts/backup-postgres-encrypted');
 
 test('PostgreSQL backup URL parser rejects unsupported protocols and missing credentials', () => {
   assert.equal(parseDatabaseUrl('postgresql://backup:secret@db.example.test:5432/opscore').hostname, 'db.example.test');
@@ -119,6 +119,40 @@ test('backup honors verify-full and the CA path from the connection URL', () => 
     assert.throws(
       () => resolveBackupTls(new URL('postgresql://backup:secret@db.example.test/opscore'), { NODE_ENV: 'production', OPSC_PG_CA_CERT: path.join(dir, 'missing.crt') }),
       /BACKUP_POSTGRES_CA_FILE_UNREADABLE/
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('item 53 — a successful pg_dump exit without a valid output artifact is rejected', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-backup-pgdump-artifact-'));
+  const missing = path.join(dir, 'missing.dump');
+  const empty = path.join(dir, 'empty.dump');
+  const nonEmpty = path.join(dir, 'nonempty.dump');
+  try {
+    // Simulate pg_dump returning exit code 0 without creating --file output.
+    await run(process.execPath, ['-e', 'process.exit(0)'], process.env);
+    await assert.rejects(
+      () => assertNonEmptyRegularFile(missing, 'BACKUP_PLAINTEXT_EMPTY', 'BACKUP_PLAINTEXT_UNREADABLE'),
+      /BACKUP_PLAINTEXT_UNREADABLE/
+    );
+
+    // Exit 0 with a zero-byte file is also not a successful backup.
+    await run(process.execPath, ['-e', `require('node:fs').writeFileSync(${JSON.stringify(empty)}, Buffer.alloc(0))`], process.env);
+    await assert.rejects(
+      () => assertNonEmptyRegularFile(empty, 'BACKUP_PLAINTEXT_EMPTY', 'BACKUP_PLAINTEXT_UNREADABLE'),
+      /BACKUP_PLAINTEXT_EMPTY/
+    );
+
+    // A non-empty regular file passes the artifact-presence gate; production
+    // code then decrypts it and requires pg_restore --list before publication.
+    await run(process.execPath, ['-e', `require('node:fs').writeFileSync(${JSON.stringify(nonEmpty)}, 'not-a-valid-pg-archive')`], process.env);
+    const stat = await assertNonEmptyRegularFile(nonEmpty, 'BACKUP_PLAINTEXT_EMPTY', 'BACKUP_PLAINTEXT_UNREADABLE');
+    assert.ok(stat.size > 0);
+    await assert.rejects(
+      () => run(process.execPath, ['-e', 'process.exit(1)'], process.env),
+      /BACKUP_TOOL_FAILED/
     );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: B2 mismatched signing region fails before remote IO
+ok 1 - B2 mismatched signing region fails before remote IO
+  ---
+  duration_ms: 1.812378
+  type: 'test'
+  ...
+# Subtest: B2 derives the signing region from its endpoint if omitted
+ok 2 - B2 derives the signing region from its endpoint if omitted
+  ---
+  duration_ms: 0.357976
+  type: 'test'
+  ...
+# Subtest: B2 resolves auto to its actual endpoint region
+ok 3 - B2 resolves auto to its actual endpoint region
+  ---
+  duration_ms: 0.147352
+  type: 'test'
+  ...
+# Subtest: B2 keeps an explicitly matching signing region and locking policy
+ok 4 - B2 keeps an explicitly matching signing region and locking policy
+  ---
+  duration_ms: 0.211229
+  type: 'test'
+  ...
+# Subtest: B2 other valid regions are not hardcoded to this account
+ok 5 - B2 other valid regions are not hardcoded to this account
+  ---
+  duration_ms: 0.246575
+  type: 'test'
+  ...
+# Subtest: lookalike hosts cannot trigger B2 region inference
+ok 6 - lookalike hosts cannot trigger B2 region inference
+  ---
+  duration_ms: 0.176836
+  type: 'test'
+  ...
+# Subtest: non-B2 endpoint semantics remain unchanged
+ok 7 - non-B2 endpoint semantics remain unchanged
+  ---
+  duration_ms: 0.235545
+  type: 'test'
+  ...
+# Subtest: region resolution does not bypass mandatory retention controls
+ok 8 - region resolution does not bypass mandatory retention controls
+  ---
+  duration_ms: 0.240336
+  type: 'test'
+  ...
+# Subtest: remote object path uses UTC month partition at November/December boundary
+ok 9 - remote object path uses UTC month partition at November/December boundary
+  ---
+  duration_ms: 0.934471
+  type: 'test'
+  ...
+# Subtest: remote object path uses UTC year partition at December/January boundary
+ok 10 - remote object path uses UTC year partition at December/January boundary
+  ---
+  duration_ms: 0.197871
+  type: 'test'
+  ...
+# Subtest: remote object path is independent of runner local timezone
+ok 11 - remote object path is independent of runner local timezone
+  ---
+  duration_ms: 0.120135
+  type: 'test'
+  ...
+# Subtest: GCM tag tamper is rejected and no plaintext output is written
+ok 12 - GCM tag tamper is rejected and no plaintext output is written
+  ---
+  duration_ms: 14.701684
+  type: 'test'
+  ...
+# Subtest: truncated ciphertext fails closed with BACKUP_CIPHERTEXT_TRUNCATED
+ok 13 - truncated ciphertext fails closed with BACKUP_CIPHERTEXT_TRUNCATED
+  ---
+  duration_ms: 3.786108
+  type: 'test'
+  ...
+# Subtest: wrong decryption key is rejected by GCM authentication
+ok 14 - wrong decryption key is rejected by GCM authentication
+  ---
+  duration_ms: 6.340399
+  type: 'test'
+  ...
+# Subtest: interrupted upload rejects, never reports PASS, and leaves the artifact byte-identical
+ok 15 - interrupted upload rejects, never reports PASS, and leaves the artifact byte-identical
+  ---
+  duration_ms: 6.212153
+  type: 'test'
+  ...
+# Subtest: upload refuses PASS when remote metadata digest readback mismatches
+ok 16 - upload refuses PASS when remote metadata digest readback mismatches
+  ---
+  duration_ms: 3.737812
+  type: 'test'
+  ...
+# Subtest: expired Object Lock retention is rejected for remote restore
+ok 17 - expired Object Lock retention is rejected for remote restore
+  ---
+  duration_ms: 0.296731
+  type: 'test'
+  ...
+# Subtest: upload failure messages never contain configured credentials
+ok 18 - upload failure messages never contain configured credentials
+  ---
+  duration_ms: 3.197416
+  type: 'test'
+  ...
+# Subtest: remote object key rejects hidden and path-injection artifact basenames
+ok 19 - remote object key rejects hidden and path-injection artifact basenames
+  ---
+  duration_ms: 3.077115
+  type: 'test'
+  ...
+# Subtest: remote object prefix rejects traversal and empty path segments
+ok 20 - remote object prefix rejects traversal and empty path segments
+  ---
+  duration_ms: 0.659078
+  type: 'test'
+  ...
+# Subtest: backup schema is strictly allowlisted for PostgreSQL and paired self-hosted bundles
+ok 21 - backup schema is strictly allowlisted for PostgreSQL and paired self-hosted bundles
+  ---
+  duration_ms: 1.253004
+  type: 'test'
+  ...
+# Subtest: rclone minimum version is parsed and enforced
+ok 22 - rclone minimum version is parsed and enforced
+  ---
+  duration_ms: 0.966977
+  type: 'test'
+  ...
+# Subtest: test endpoint parser accepts only valid numeric loopback IPv4/IPv6 addresses
+ok 23 - test endpoint parser accepts only valid numeric loopback IPv4/IPv6 addresses
+  ---
+  duration_ms: 5.122136
+  type: 'test'
+  ...
+# Subtest: boolean configuration rejects ambiguous values instead of silently disabling controls
+ok 24 - boolean configuration rejects ambiguous values instead of silently disabling controls
+  ---
+  duration_ms: 0.490421
+  type: 'test'
+  ...
+# Subtest: bucket and prefix validation reject traversal and unsafe paths
+ok 25 - bucket and prefix validation reject traversal and unsafe paths
+  ---
+  duration_ms: 0.235481
+  type: 'test'
+  ...
+# Subtest: bucket and provider identity are explicit for real destinations
+ok 26 - bucket and provider identity are explicit for real destinations
+  ---
+  duration_ms: 0.182333
+  type: 'test'
+  ...
+# Subtest: production configuration fails closed without versioning and object-lock policy inputs
+ok 27 - production configuration fails closed without versioning and object-lock policy inputs
+  ---
+  duration_ms: 1.23667
+  type: 'test'
+  ...
+# Subtest: COMPLIANCE retention requires an explicit irreversible-retention acknowledgement
+ok 28 - COMPLIANCE retention requires an explicit irreversible-retention acknowledgement
+  ---
+  duration_ms: 0.298255
+  type: 'test'
+  ...
+# Subtest: local non-locking mode is restricted to explicit test runs on loopback
+ok 29 - local non-locking mode is restricted to explicit test runs on loopback
+  ---
+  duration_ms: 1.527065
+  type: 'test'
+  ...
+# Subtest: rclone config file contains no static access key or secret
+ok 30 - rclone config file contains no static access key or secret
+  ---
+  duration_ms: 0.559383
+  type: 'test'
+  ...
+# Subtest: remote restore requires an unexpired Object Lock deadline but not a fresh full retention period
+ok 31 - remote restore requires an unexpired Object Lock deadline but not a fresh full retention period
+  ---
+  duration_ms: 0.504078
+  type: 'test'
+  ...
+# Subtest: remote object path is partitioned by UTC year/month and safe basename
+ok 32 - remote object path is partitioned by UTC year/month and safe basename
+  ---
+  duration_ms: 0.32434
+  type: 'test'
+  ...
+# Subtest: remote stat parsing normalizes S3 metadata keys
+ok 33 - remote stat parsing normalizes S3 metadata keys
+  ---
+  duration_ms: 0.62441
+  type: 'test'
+  ...
+# Subtest: object-lock readback rejects wrong mode and insufficient retention
+ok 34 - object-lock readback rejects wrong mode and insufficient retention
+  ---
+  duration_ms: 0.2806
+  type: 'test'
+  ...
+# Subtest: external upload readback path follows injected UTC year/month instead of runner wall clock
+ok 35 - external upload readback path follows injected UTC year/month instead of runner wall clock
+  ---
+  duration_ms: 23.521027
+  type: 'test'
+  ...
+# Subtest: remote paired bundle download validates bucket, key prefix, metadata, digest and complete bytes
+ok 36 - remote paired bundle download validates bucket, key prefix, metadata, digest and complete bytes
+  ---
+  duration_ms: 8.617573
+  type: 'test'
+  ...
+# Subtest: remote paired bundle download rejects bucket and prefix escape attempts before rclone
+ok 37 - remote paired bundle download rejects bucket and prefix escape attempts before rclone
+  ---
+  duration_ms: 1.104281
+  type: 'test'
+  ...
+# Subtest: missing object-lock metadata prevents external backup success
+ok 38 - missing object-lock metadata prevents external backup success
+  ---
+  duration_ms: 3.589575
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 337.170765

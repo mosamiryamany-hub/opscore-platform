@@ -429,6 +429,17 @@ async function parsePlainBundle(plainFile, maximumBytes = DEFAULT_MAX_TOTAL_BYTE
         header.files.entries.length > MAX_ENTRIES) {
       fail('BACKUP_BUNDLE_MANIFEST_INVALID');
     }
+    const hasSnapshotBinding = header.snapshotId !== undefined ||
+      header.database.snapshotId !== undefined || header.files.snapshotId !== undefined;
+    if (hasSnapshotBinding) {
+      const snapshotId = header.snapshotId;
+      if (typeof snapshotId !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(snapshotId) ||
+          header.database.snapshotId !== snapshotId ||
+          header.files.snapshotId !== snapshotId) {
+        fail('BACKUP_BUNDLE_SNAPSHOT_ID_MISMATCH');
+      }
+    }
     const seen = new Set();
     let totalFilesBytes = 0;
     let fileEntryCount = 0;
@@ -642,12 +653,16 @@ async function pack(databaseInput, outputFile, env = process.env) {
     if (!Number.isSafeInteger(totalPayloadBytes) || totalPayloadBytes > maximumBytes) {
       fail('BACKUP_BUNDLE_SIZE_LIMIT_EXCEEDED');
     }
+    // One immutable identifier binds the DB dump and the attachment manifest
+    // to the same logical snapshot before either stream is encrypted.
+    const snapshotId = crypto.randomUUID();
     const header = {
       schemaVersion: 'opscore.self-hosted-backup-bundle.v1',
+      snapshotId,
       createdAt: new Date().toISOString(),
       encryption: 'AES-256-GCM',
-      database: { fileName: 'database.dump', bytes: database.bytes, sha256: database.sha256 },
-      files: { entries: fileSnapshot.entries, totalBytes: fileSnapshot.totalBytes }
+      database: { snapshotId, fileName: 'database.dump', bytes: database.bytes, sha256: database.sha256 },
+      files: { snapshotId, entries: fileSnapshot.entries, totalBytes: fileSnapshot.totalBytes }
     };
     const headerBytes = Buffer.from(JSON.stringify(header), 'utf8');
     if (headerBytes.length > MAX_MANIFEST_BYTES) fail('BACKUP_BUNDLE_MANIFEST_TOO_LARGE');
@@ -680,6 +695,7 @@ async function pack(databaseInput, outputFile, env = process.env) {
     process.stderr.write(JSON.stringify({
       status: 'PASS',
       schemaVersion: header.schemaVersion,
+      snapshotId: header.snapshotId,
       encryption: 'AES-256-GCM',
       databaseBytes: database.bytes,
       databaseSha256: database.sha256,
@@ -726,6 +742,7 @@ async function unpack(env = process.env) {
       status: 'PASS',
       phase: 'PREPARED',
       schemaVersion: parsed.header.schemaVersion,
+      snapshotId: parsed.header.snapshotId || null,
       bundleSha256: staged.bundleSha256,
       databaseBytes: parsed.header.database.bytes,
       databaseSha256: parsed.header.database.sha256,

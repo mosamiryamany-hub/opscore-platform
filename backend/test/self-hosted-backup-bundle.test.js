@@ -16,6 +16,8 @@ const {
   copyFileLimited,
   writeLimitedStream,
   decryptBundle,
+  parsePlainBundle,
+  PLAINTEXT_MAGIC,
   readKey
 } = require('../scripts/self-hosted-backup-bundle');
 
@@ -156,6 +158,57 @@ test('encrypted recovery bundle restores the database stream and atomically swit
     assert.equal(storage.readJournal(root), null);
     assert.ok(fs.existsSync(path.join(root, '.opscore', finalized.retainedGeneration, 'org-original', 'existing.txt')),
       'the previous generation remains available for rollback/retention review');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('item60 — database dump and attachment manifest share one authenticated snapshot id', async () => {
+  const root = makeRoot();
+  const secret = key();
+  try {
+    const active = path.join(root, '.opscore', 'active');
+    fs.mkdirSync(path.join(active, 'org-snapshot'), { recursive: true });
+    fs.writeFileSync(path.join(active, 'org-snapshot', 'attachment.txt'), 'same logical snapshot', { mode: 0o600 });
+
+    const packed = run('pack', Buffer.from('database snapshot payload'), root, secret);
+    assert.equal(packed.status, 0, packed.stderr.toString());
+
+    const encryptedFile = path.join(root, 'snapshot.bundle.aesgcm');
+    const plaintextFile = path.join(root, 'snapshot.bundle.plain');
+    fs.writeFileSync(encryptedFile, packed.stdout, { mode: 0o600 });
+    await decryptBundle(encryptedFile, plaintextFile, readKey(secret));
+    const parsed = await parsePlainBundle(plaintextFile);
+    const snapshotId = parsed.header.snapshotId;
+    assert.match(snapshotId, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+    assert.equal(parsed.header.database.snapshotId, snapshotId);
+    assert.equal(parsed.header.files.snapshotId, snapshotId);
+
+    const plainBytes = fs.readFileSync(plaintextFile);
+    const payload = plainBytes.subarray(parsed.dataOffset);
+    const mismatchedHeader = {
+      ...parsed.header,
+      files: { ...parsed.header.files, snapshotId: crypto.randomUUID() }
+    };
+    const headerBytes = Buffer.from(JSON.stringify(mismatchedHeader), 'utf8');
+    const headerLength = Buffer.alloc(4);
+    headerLength.writeUInt32BE(headerBytes.length, 0);
+    const mismatchedFile = path.join(root, 'mismatched-snapshot.bundle.plain');
+    fs.writeFileSync(mismatchedFile, Buffer.concat([PLAINTEXT_MAGIC, headerLength, headerBytes, payload]), { mode: 0o600 });
+    await assert.rejects(() => parsePlainBundle(mismatchedFile), /BACKUP_BUNDLE_SNAPSHOT_ID_MISMATCH/);
+
+    // Backward compatibility: pre-binding v1 bundles remain readable, but new
+    // bundles must carry a single shared snapshot id across both resources.
+    const legacyHeader = { ...parsed.header, database: { ...parsed.header.database }, files: { ...parsed.header.files } };
+    delete legacyHeader.snapshotId;
+    delete legacyHeader.database.snapshotId;
+    delete legacyHeader.files.snapshotId;
+    const legacyHeaderBytes = Buffer.from(JSON.stringify(legacyHeader), 'utf8');
+    const legacyLength = Buffer.alloc(4);
+    legacyLength.writeUInt32BE(legacyHeaderBytes.length, 0);
+    const legacyFile = path.join(root, 'legacy-v1.bundle.plain');
+    fs.writeFileSync(legacyFile, Buffer.concat([PLAINTEXT_MAGIC, legacyLength, legacyHeaderBytes, payload]), { mode: 0o600 });
+    await assert.doesNotReject(() => parsePlainBundle(legacyFile));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
