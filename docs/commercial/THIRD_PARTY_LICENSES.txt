@@ -2,7 +2,7 @@ OPSCORE — THIRD-PARTY LICENCES BUNDLE
 ========================================================================
 
 Source SBOM: docs/sbom/opscore-v0.11.62.cyclonedx.json
-SBOM digest (sha256): 0caecee0d50ef433733f0a822228833cb8e014923a40577d5b76d7548b37c4bc
+SBOM digest (sha256): cb5d70ff7888ad13e5f98288fd632bd722ffbca4a1e1c51961a8c5d53e485011
 Components in SBOM: 534
 Third-party texts bundled: 474
 Third-party components whose published package ships no licence file (metadata-dispositioned): 58
