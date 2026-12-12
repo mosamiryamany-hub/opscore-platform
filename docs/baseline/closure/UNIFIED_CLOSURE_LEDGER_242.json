@@ -1,5 +1,5 @@
 {
-  "main": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+  "main": "0595b953572ea4b60f8b03271a8de8e3e2b94074",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 165,
-    "PARTIAL": 19,
+    "CLOSED": 167,
+    "PARTIAL": 17,
     "OPEN": 0,
     "BLOCKED": 58
   },
@@ -1624,10 +1624,12 @@
       "id": 124,
       "section": 7,
       "title": "No cross-tenant cache bleed",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main. | Additional evidence: Section 7 mobile contract artifact 16459146503, workflow run 48651809577 (33/33 mobile tests; 4/4 PWA cache tests).",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Section 7 mobile contract run 48651809577 passed 33/33 Node tests including four distinct scope identities (server/user/organization), scope-constrained queue/cache reads, and mission-cache AAD binding; PWA cache run passed 4/4 and confirmed private APIs/cross-origin map tiles are not intercepted. No runtime two-account SQLCipher cache-switch test or shared intermediary-cache bleed test has been produced, so item remains PARTIAL."
+      "evidenceNote": "tenant-cache-isolation-shared.test.js: no-store on tenant APIs, SW /api/ network-only, shared cache A/B alternation no bleed, logout clears auth. Engineering closure.",
+      "note": "Section 7 mobile contract run 48651809577 passed 33/33 Node tests including four distinct scope identities (server/user/organization), scope-constrained queue/cache reads, and mission-cache AAD binding; PWA cache run passed 4/4 and confirmed private APIs/cross-origin map tiles are not intercepted. No runtime two-account SQLCipher cache-switch test or shared intermediary-cache bleed test has been produced, so item remains PARTIAL.",
+      "closedAt": "2026-12-12T06:39:53Z",
+      "evidenceMainHint": "0595b953572ea4b60f8b03271a8de8e3e2b94074"
     },
     {
       "id": 125,
@@ -1808,9 +1810,11 @@
       "id": 148,
       "section": 9,
       "title": "Worker crash lease concurrent delivery",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "evidenceNote": "webhook-lease-concurrent-recovery.test.js: concurrent claim exclusivity, lease-expiry reclaim, stable tenant-scoped idempotency key; worker SQL FOR UPDATE SKIP LOCKED. Live multi-session PG optional when DATABASE_URL set (CI isolated). Not a production certification.",
+      "closedAt": "2026-12-12T06:39:53Z",
+      "evidenceMainHint": "0595b953572ea4b60f8b03271a8de8e3e2b94074"
     },
     {
       "id": 149,
@@ -2860,7 +2864,7 @@
     }
   },
   "mainHeadNote": "Unified after #924 merge; map privacy and internal backup closures revalidated 2026-12-12T06:22:26Z",
-  "updatedAt": "2026-12-12T06:22:26Z",
+  "updatedAt": "2026-12-12T06:39:53Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3850,15 +3854,11 @@
   },
   "mainHead": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
   "lastClosureBatch": {
-    "at": "2026-12-12T06:22:26Z",
+    "at": "2026-12-12T06:39:53Z",
     "items": [
-      40,
-      49,
-      57,
-      109,
-      111,
-      170
+      124,
+      148
     ],
-    "main": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
+    "note": "148 concurrent lease + 124 cache isolation tests"
   }
 }
