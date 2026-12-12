@@ -52,7 +52,7 @@ SELECT g, (
   SELECT string_agg(md5(random()::text || g::text || s::text), '')
   FROM generate_series(1,32) AS s
 )
-FROM generate_series(1,60000) AS g;
+FROM generate_series(1,100000) AS g;
 INSERT INTO public.audit_log(id,work_order_id,action)
 SELECT id,id,'seed' FROM public.work_orders;
 ANALYZE public.work_orders;
@@ -60,7 +60,7 @@ ANALYZE public.audit_log;
 SQL
 
 SOURCE_BEFORE="$(psql_source -Atqc 'SELECT count(*) FROM public.work_orders')"
-[ "$SOURCE_BEFORE" = "60000" ] || { echo "TEAM1_CONCURRENT_SEED_COUNT_INVALID:$SOURCE_BEFORE" >&2; exit 1; }
+[ "$SOURCE_BEFORE" = "100000" ] || { echo "TEAM1_CONCURRENT_SEED_COUNT_INVALID:$SOURCE_BEFORE" >&2; exit 1; }
 
 echo "[team1-pgdump] start pg_dump and wait until it has acquired its catalog snapshot"
 docker exec -d -e "PGPASSWORD=$PASSWORD" "$CONTAINER" sh -c "rm -f '$TMP_DUMP' '$LOG' '$EXIT_FILE'; pg_dump -h 127.0.0.1 -U postgres -d opscore --format=custom --verbose --file='$TMP_DUMP' >'$LOG' 2>&1; echo \$? > '$EXIT_FILE'"
@@ -78,11 +78,13 @@ echo "[team1-pgdump] commit 300 paired work_order/audit_log rows after snapshot 
 psql_source <<'SQL'
 BEGIN;
 INSERT INTO public.work_orders(id,payload)
-SELECT g, 'concurrent-' || g::text FROM generate_series(60001,60300) AS g;
+SELECT g, 'concurrent-' || g::text FROM generate_series(100001,100300) AS g;
 INSERT INTO public.audit_log(id,work_order_id,action)
-SELECT g,g,'concurrent-transaction' FROM generate_series(60001,60300) AS g;
+SELECT g,g,'concurrent-transaction' FROM generate_series(100001,100300) AS g;
+SELECT pg_sleep(0.25);
 COMMIT;
 SQL
+docker exec "$CONTAINER" sh -c "test ! -f '$EXIT_FILE'" || { echo "TEAM1_PGDUMP_FINISHED_BEFORE_CONCURRENT_COMMIT" >&2; exit 1; }
 
 completed=0
 for _attempt in $(seq 1 600); do
@@ -101,15 +103,15 @@ RESTORED_ROWS="$(docker exec "$CONTAINER" psql -U postgres -d restore_target -At
 RESTORED_AUDIT="$(docker exec "$CONTAINER" psql -U postgres -d restore_target -Atqc 'SELECT count(*) FROM public.audit_log')"
 ORPHAN_WORK_ORDERS="$(docker exec "$CONTAINER" psql -U postgres -d restore_target -Atqc 'SELECT count(*) FROM public.work_orders w LEFT JOIN public.audit_log a ON a.work_order_id=w.id WHERE a.id IS NULL')"
 ORPHAN_AUDIT="$(docker exec "$CONTAINER" psql -U postgres -d restore_target -Atqc 'SELECT count(*) FROM public.audit_log a LEFT JOIN public.work_orders w ON w.id=a.work_order_id WHERE w.id IS NULL')"
-RESTORED_CONCURRENT="$(docker exec "$CONTAINER" psql -U postgres -d restore_target -Atqc 'SELECT count(*) FROM public.work_orders WHERE id > 60000')"
+RESTORED_CONCURRENT="$(docker exec "$CONTAINER" psql -U postgres -d restore_target -Atqc 'SELECT count(*) FROM public.work_orders WHERE id > 100000')"
 DUMP_BYTES="$(docker exec "$CONTAINER" stat -c %s "$TMP_DUMP")"
 DUMP_SHA="$(docker exec "$CONTAINER" sha256sum "$TMP_DUMP" | awk '{print $1}')"
 DURATION_MS=$(( $(date -u +%s%3N) - START_MS ))
 
-[ "$SOURCE_AFTER" = "60300" ] || { echo "TEAM1_SOURCE_AFTER_WRITE_COUNT_INVALID:$SOURCE_AFTER" >&2; exit 1; }
-[ "$SOURCE_AUDIT_AFTER" = "60300" ] || { echo "TEAM1_SOURCE_AUDIT_COUNT_INVALID:$SOURCE_AUDIT_AFTER" >&2; exit 1; }
-[ "$RESTORED_ROWS" = "60000" ] || { echo "TEAM1_RESTORED_SNAPSHOT_COUNT_INVALID:$RESTORED_ROWS" >&2; exit 1; }
-[ "$RESTORED_AUDIT" = "60000" ] || { echo "TEAM1_RESTORED_AUDIT_COUNT_INVALID:$RESTORED_AUDIT" >&2; exit 1; }
+[ "$SOURCE_AFTER" = "100300" ] || { echo "TEAM1_SOURCE_AFTER_WRITE_COUNT_INVALID:$SOURCE_AFTER" >&2; exit 1; }
+[ "$SOURCE_AUDIT_AFTER" = "100300" ] || { echo "TEAM1_SOURCE_AUDIT_COUNT_INVALID:$SOURCE_AUDIT_AFTER" >&2; exit 1; }
+[ "$RESTORED_ROWS" = "100000" ] || { echo "TEAM1_RESTORED_SNAPSHOT_COUNT_INVALID:$RESTORED_ROWS" >&2; exit 1; }
+[ "$RESTORED_AUDIT" = "100000" ] || { echo "TEAM1_RESTORED_AUDIT_COUNT_INVALID:$RESTORED_AUDIT" >&2; exit 1; }
 [ "$ORPHAN_WORK_ORDERS" = "0" ] || { echo "TEAM1_ORPHAN_WORK_ORDER_ROWS:$ORPHAN_WORK_ORDERS" >&2; exit 1; }
 [ "$ORPHAN_AUDIT" = "0" ] || { echo "TEAM1_ORPHAN_AUDIT_ROWS:$ORPHAN_AUDIT" >&2; exit 1; }
 [ "$RESTORED_CONCURRENT" = "0" ] || { echo "TEAM1_POST_SNAPSHOT_ROWS_LEAKED:$RESTORED_CONCURRENT" >&2; exit 1; }
