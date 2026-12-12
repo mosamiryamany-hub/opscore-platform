@@ -483,11 +483,11 @@ if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
   socket.once('error',error=>finish(0,'NETWORK_FAILURE='+String(error.code||'SOCKET_ERROR')));
   socket.once('timeout',()=>finish(0,'NETWORK_FAILURE=ETIMEDOUT'));
 "; then
-  :
-else
   docker network connect --alias app "$APP_NETWORK" "$APP_CID"
   echo "app retained database connectivity during network disconnect" >&2
   exit 1
+else
+  echo "[acceptance] network outage observed: app lost database route"
 fi
 docker network connect --alias app "$APP_NETWORK" "$APP_CID"
 network_recovered=0
@@ -518,7 +518,7 @@ APP_IMAGE="$(docker compose images -q app | head -n 1)"
 docker run --rm --network none --cpus=0.50 --memory=192m --memory-swap=192m --pids-limit=48 --tmpfs /pressure:size=8m "$APP_IMAGE" node -e "
 const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8').trim();
-const cpu=read('/sys/fs/cgroup/cpu.max').split(/\\s+/);
+const cpu=read('/sys/fs/cgroup/cpu.max').split(/\s+/);
 const mem=Number(read('/sys/fs/cgroup/memory.max'));
 const pids=Number(read('/sys/fs/cgroup/pids.max'));
 if(cpu[0]==='max' || Number(cpu[0])/Number(cpu[1])>0.51) throw Error('CPU_LIMIT_NOT_ENFORCED:'+cpu.join('/'));
