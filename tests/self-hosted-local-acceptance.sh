@@ -80,6 +80,8 @@ set_env OPSC_MIGRATION_ALLOW_SELF_HOSTED 1
 set_env OPSC_MIGRATION_CONFIRM_HOST db
 set_env OPSC_MIGRATION_CONFIRM_DATABASE opscore
 set_env OPSC_TOKEN_FP_KEY "$(openssl rand -hex 32)"
+set_env OPSC_TENANT_CONTEXT_HMAC_KEY "$(openssl rand -hex 32)"
+set_env OPSC_TENANT_CONTEXT_KEY_ID "ci-self-hosted-acceptance"
 # Use isolated high ports: GitHub-hosted runners may already have 80/443 bound.
 set_env CADDY_HTTP_PORT 18080
 set_env CADDY_HTTPS_PORT 18443
