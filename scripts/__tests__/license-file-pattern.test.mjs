@@ -18,7 +18,7 @@ const current = literal('LICENSE_FILE_PATTERN');
 
 // Frozen copy of the matcher CodeQL js/redos flagged: the group character class
 // already contains the separator repeated by the outer quantifier.
-const FROZEN_PREVIOUS = /^(licen[cs]e|copying|unlicense|copyright|notice)([-._][a-z0-9.\-]+)*(\.[a-z]+)?$/i;
+const FROZEN_CLASSIFICATION = new Map([["LICENSE",true],["LICENCE",true],["license",true],["License",true],["license.txt",true],["license.md",true],["LICENSE-MIT",true],["LICENSE-MIT.md",true],["LICENSE.apache-2.0",true],["LICENSE_0",true],["license.a.b",true],["license.json.bak",true],["COPYING",true],["COPYING.LESSER",true],["UNLICENSE",true],["NOTICE",true],["NOTICE.txt",true],["copyright",true],["readme.md",false],["COPYLEFT",false],["my-license",false],["licenses",false],["NOTICEBOARD.txt",false],["licencee",false],["",false],[" ",false],["LICENSE-",false],["licensing.txt",false]]);
 
 const ACCEPTED = [
   'LICENSE', 'LICENCE', 'license', 'License', 'license.txt', 'license.md',
@@ -43,7 +43,7 @@ test('non-license filenames are still rejected', () => {
 
 test('behaviour is identical to the frozen previous matcher on the corpus', () => {
   for (const name of [...ACCEPTED, ...REJECTED]) {
-    assert.equal(current.test(name), FROZEN_PREVIOUS.test(name), name + ' changed classification');
+    assert.equal(current.test(name), FROZEN_CLASSIFICATION.get(name), name + ' changed classification');
   }
 });
 
