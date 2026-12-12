@@ -99,3 +99,46 @@ The following workflow runs were created against this exact PR head:
 - Combined GIS and Contact Center PostgreSQL 18 Acceptance, run `48959967233`: queued.
 
 These are CI/disposable-environment results, not Production Neon PITR or production B2 evidence. No production certification is inferred. PR #937 remains open and unmerged; `main` remains `8e64ebef8848aedcb958f9404bd4b5c172676e8b`. The branch is 28 commits ahead, 0 behind. No authoritative ledger status was changed.
+
+
+## Fresh PR-head acceptance — 2026-12-12
+
+### Exact source binding
+
+- PR: #937 — `closure/team-1-final-20261212`
+- Tested PR head: `74a78fe487b2798488237181cc54de3c6821327b`
+- Base/main at test time: `8e64ebef8848aedcb958f9404bd4b5c172676e8b`
+- GitHub Actions tested merge ref: `2ca4f91e320642a2ee6d978ddf10b6f7e7a45ff7`; its two parents are exactly the base SHA and PR head above.
+- This is disposable GitHub-hosted PostgreSQL 18.7/Docker evidence. It is not Production Neon or production backup-media evidence.
+
+### Team-1 database and backup acceptance
+
+The following runs executed the dedicated step **Run Team-1 PostgreSQL 18 acceptance regression tests** successfully, followed by **Team-1 database contract evidence (items 40, 41)** and the real PostgreSQL logical dump/restore drill successfully:
+
+- Run `48961211419`, job `150590607526` — the dedicated Team-1 regression step, item-40/41 evidence step and logical dump/restore step succeeded. The job's later authenticated HTTP/Dispatcher Map browser step was still running at this audit refresh; do not treat the entire job as completed.
+- Run `48961211488`, job `150590607630` — completed SUCCESS.
+- Run `48961211404`, job `150590607292` — completed SUCCESS.
+- Run `48961211370`, job `150590606727` — completed SUCCESS.
+
+The Team-1 contract artifact from run `48961211419` is artifact `16611417333`, SHA-256 `1a19d6155c33b47536a242d614fd71a32dff11687deb4d07289385d4d57e7918`. Its report records PostgreSQL `18.7`, 139 tables, 296 foreign keys (all validated), 588 indexes, zero public foreign keys without a valid leading-column B-tree index, and zero financial type anomalies after migrations 088/089. The query-plan artifact records a 20,000-row fixture with 20 matching rows and a `Bitmap Index Scan`/indexed path. This is a disposable representative-volume fixture, not a production workload certification.
+
+The same dedicated test step ran the item-41 numeric, FK-index and query-plan tests; item-54 real empty-database `pg_dump`/restore test; migration 088/089 contract tests; and item-40/42 contracts. All passed in the runs listed above. The PostgreSQL client setup now explicitly prepends `/usr/lib/postgresql/18/bin` to `PATH`, and the real empty-database test verified PostgreSQL 18 `pg_dump` and `pg_restore`.
+
+### Encrypted backup / paired restore evidence
+
+- Disaster Recovery Operational Acceptance run `48961211387`: SUCCESS; artifact `16611815092`, SHA-256 `de3f650784f74a2dfe5cb806d40d9eb5dc5929577f3d8045a07943b7adea88f8`.
+- Its Node recovery suite reports 42/42 passed, 0 failed, 0 skipped, including item-53 rejection when a successful `pg_dump` exit produces no valid artifact; encrypted paired database/attachment recovery; rollback; wrong-key/tamper fail-closed; and bounded-stream/path protections.
+- Its Docker/systemd acceptance reports database dump plus attachment bundle creation, clean restore with matching database SHA-256 and attachment SHA-256 values, preservation of the active generation on wrong-key/tamper failures, and local schedule/watchdog/alert-hook acceptance.
+- This run does not perform authorized B2 upload/readback or production Object Lock; it does not prove production off-site retention, external alert delivery, or Production PITR.
+
+### Disposition and limits
+
+- Items 41 and 54 have successful dedicated engineering acceptance on the exact PR merge ref. Item 41 remains PARTIAL until production migration approval/rollback evidence and representative production workload/query-plan acceptance are supplied. Item 54 may be proposed for promotion only after the evidence is rerun/rebound to the post-merge main SHA.
+- Item 53 has a current-head regression test and successful operational acceptance; promotion likewise waits for post-merge main evidence rebind.
+- Paired-bundle unit and Docker recovery tests strengthen items 59/60/67, but the older 1,920-attachment, cross-snapshot and full-table fingerprint lab results are still historical-head evidence; do not promote those rows until their raw evidence is rerun or independently rebound.
+- Item 64 still lacks a physical host/power-loss drill; process termination is not equivalent.
+- Items 68/69 require an authorized current B2 readback and WORM/Object Lock proof. The current CI run does not access those external buckets.
+- Item 71's local systemd/watchdog hook does not itself prove delivery to the owner's durable external alert channel.
+- Items 72/73 require current WAL/PITR evidence; Production Neon PITR was not run by these CI jobs.
+- Item 75 remains externally blocked until the owner names and authorizes an alternate key custodian and a dual-control recovery exercise is recorded.
+- The authoritative 242-item ledger was not changed. PR #937 remains unmerged; no item is marked CLOSED by this branch report.
