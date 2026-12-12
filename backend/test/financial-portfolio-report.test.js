@@ -87,3 +87,11 @@ test('financial portfolio report is tenant scoped and validates filters', () => 
       /INVALID_FINANCIAL_REPORT_STATUS/);
   } finally { close(f); }
 });
+
+
+test('financial portfolio is opt-in on the existing authenticated operations cockpit route', () => {
+  const serverSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
+  assert.match(serverSource, /url\.pathname === '\/api\/v1\/operations\/cockpit'/);
+  assert.match(serverSource, /includeFinancialPortfolio/);
+  assert.doesNotMatch(serverSource, /url\.pathname === '\/api\/v1\/financial-portfolio'/);
+});
