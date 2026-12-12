@@ -59,22 +59,6 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 13 | 15 | 13 | 0 | 0 | 2 |
 | 14 | 23 | 15 | 4 | 0 | 4 |
 
-| Section | Items | CLOSED | PARTIAL | OPEN | BLOCKED |
-|--------:|------:|-------:|--------:|-----:|--------:|
-| 1 | 12 | 12 | 0 | 0 | 0 |
-| 2 | 23 | 23 | 0 | 0 | 0 |
-| 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 18 | 5 | 0 | 9 |
-| 5 | 19 | 12 | 2 | 0 | 5 |
-| 6 | 12 | 12 | 0 | 0 | 0 |
-| 7 | 19 | 11 | 0 | 0 | 8 |
-| 8 | 12 | 12 | 0 | 0 | 0 |
-| 9 | 16 | 15 | 1 | 0 | 0 |
-| 10 | 12 | 11 | 1 | 0 | 0 |
-| 11 | 18 | 17 | 0 | 0 | 1 |
-| 12 | 15 | 13 | 2 | 0 | 0 |
-| 13 | 15 | 13 | 0 | 0 | 2 |
-| 14 | 23 | 15 | 4 | 0 | 4 |
 ## Why the project is NOT commercially closed
 
 - The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
