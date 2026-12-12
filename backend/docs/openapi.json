@@ -12744,6 +12744,68 @@
         }
       }
     },
+    "/api/v1/webhook-deliveries/{deliveryId}/replay": {
+      "post": {
+        "summary": "Replay a dead-letter webhook delivery",
+        "description": "Owner/admin session only. Requires an authenticated signed PostgreSQL tenant session. Replay and immutable audit-chain append execute in the same transaction.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Delivery re-queued and audit event committed"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Delivery not found"
+          },
+          "409": {
+            "description": "Delivery is not dead-lettered or replay conflict"
+          },
+          "500": {
+            "description": "Replay and audit transaction failed"
+          }
+        },
+        "x-opscore-source": "src/server.js:POST /api/v1/webhook-deliveries/{deliveryId}/replay"
+      }
+    },
     "/api/v1/webhook-deliveries/health": {
       "get": {
         "summary": "Tenant webhook delivery health",
@@ -12771,269 +12833,6 @@
           }
         },
         "x-opscore-source": "src/server.js:GET /api/v1/webhook-deliveries/health"
-      }
-    },
-    "/api/v1/auth/oidc/callback": {
-      "get": {
-        "summary": "Source-derived route: GET /api/v1/auth/oidc/callback",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "x-opscore-source": "src/server.js:1715",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
-      }
-    },
-    "/api/v1/auth/oidc/config": {
-      "get": {
-        "summary": "Source-derived route: GET /api/v1/auth/oidc/config",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "x-opscore-source": "src/server.js:1768",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
-      }
-    },
-    "/api/v1/auth/oidc/start": {
-      "get": {
-        "summary": "Source-derived route: GET /api/v1/auth/oidc/start",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "x-opscore-source": "src/server.js:1670",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
-      }
-    },
-    "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-link": {
-      "post": {
-        "summary": "Source-derived route: POST /api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-link",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-opscore-source": "src/server.js:2073",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
-      }
-    },
-    "/api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-profile": {
-      "get": {
-        "summary": "Source-derived route: GET /api/v1/contact-center/conversations/([A-Za-z0-9_-]+)/customer-profile",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-opscore-source": "src/server.js:2069",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
-      }
-    },
-    "/api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign": {
-      "get": {
-        "summary": "Source-derived route: GET /api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-opscore-source": "src/server.js:2077",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
-      },
-      "post": {
-        "summary": "Source-derived route: POST /api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-opscore-source": "src/server.js:2077",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
-      }
-    },
-    "/api/v1/webhook-deliveries/{id}/replay": {
-      "post": {
-        "summary": "Source-derived route: POST /api/v1/webhook-deliveries/{id}/replay",
-        "responses": {
-          "200": {
-            "description": "Successful response"
-          },
-          "400": {
-            "description": "Invalid request"
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation failure"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-opscore-source": "src/server.js:3730",
-        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
     }
   },
