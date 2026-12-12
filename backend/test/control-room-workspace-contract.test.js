@@ -193,6 +193,7 @@ test('workflow registry and transition preview enforce organization boundaries a
   assert.ok(workflowStart >= 0 && workflowEnd > workflowStart);
   const workflowMethods = store.slice(workflowStart, workflowEnd);
   assert.match(workflowMethods, /WHERE organization_id=\?/);
+  assert.match(workflowMethods, /requireRole\\(ctx\\.role, 'read'\\)/);
   assert.match(workflowMethods, /WHERE id=\? AND organization_id=\?/);
   assert.match(workflowMethods, /_requireOwnerOrAdmin\(ctx\)/);
   assert.match(server, /requireScope\(c, 'admin'\)/);
