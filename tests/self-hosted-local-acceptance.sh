@@ -468,6 +468,44 @@ done
 [ "$db_recovered" = "1" ] || { echo "database did not recover after injected outage" >&2; exit 1; }
 FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
 [ "$FAULT_DATA" = "1" ] || { echo "database integrity marker missing after outage recovery" >&2; exit 1; }
+echo "[acceptance] item 89: isolated app network disconnect and recovery"
+APP_CID="$("${COMPOSE[@]}" ps -q app)"
+APP_NETWORK="$(docker inspect "$APP_CID" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
+[ -n "$APP_CID" ] && [ -n "$APP_NETWORK" ] || { echo "app container/network identity unavailable" >&2; exit 1; }
+docker network disconnect "$APP_NETWORK" "$APP_CID"
+if docker exec "$APP_CID" node -e "
+  const net=require('node:net');
+  const socket=net.createConnection({host:process.env.DB_PROBE_IP||'${DB_PROBE_IP}',port:5432});
+  let settled=false;
+  const finish=(code,message)=>{if(settled)return;settled=true;console.log(message);socket.destroy();process.exit(code)};
+  socket.setTimeout(2500);
+  socket.once('connect',()=>finish(1,'NETWORK_OUTAGE_NOT_OBSERVED'));
+  socket.once('error',error=>finish(0,'NETWORK_FAILURE='+String(error.code||'SOCKET_ERROR')));
+  socket.once('timeout',()=>finish(0,'NETWORK_FAILURE=ETIMEDOUT'));
+"; then
+  :
+else
+  docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+  echo "app retained database connectivity during network disconnect" >&2
+  exit 1
+fi
+docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+network_recovered=0
+for _attempt in $(seq 1 30); do
+  if docker exec "$APP_CID" node -e "
+    const net=require('node:net');const s=net.createConnection({host:'${DB_PROBE_IP}',port:5432});
+    s.setTimeout(1500);s.once('connect',()=>{s.destroy();process.exit(0)});
+    s.once('error',()=>process.exit(1));s.once('timeout',()=>process.exit(1));
+  " >/dev/null 2>&1; then
+    network_recovered=1; break
+  fi
+  sleep 2
+done
+[ "$network_recovered" = "1" ] || { echo "app network did not recover after reconnect" >&2; exit 1; }
+FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
+[ "$FAULT_DATA" = "1" ] || { echo "database marker missing after network recovery" >&2; exit 1; }
+echo "[acceptance] item 89: app network interruption recovered and database marker remained intact"
+
 echo "[acceptance] item 89: ENOSPC, DNS and DB-down injections recovered with data intact"
 
 # --- Item 91: bounded resource pressure in an isolated throwaway container ---
