@@ -67,6 +67,7 @@ test('guardrails block forbidden actions and causal graph is evidence-linked and
   db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(bUser,'b@fabric.test',hashPassword('another-long-secure-password'),'active',t);
   db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(bUser,bOrg,'owner',t);
   const cb={organizationId:bOrg,userId:bUser,role:'owner'};
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM operational_simulation_runs WHERE organization_id=?').get(bOrg).n,0,'another tenant must not see Org A simulation runs');
   const graph=store.buildCausalEvidenceGraph(ca,{incidentRef:'FAB-1'});
   assert.equal(graph.schemaVersion,'opscore.causal-evidence-graph.v1');
   assert.equal(graph.summary.signals>0,true);
