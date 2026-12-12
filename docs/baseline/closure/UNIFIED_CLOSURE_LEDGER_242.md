@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T11:22:22.871Z
-**Main pointer after closure-ledger rebind:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
-**Current-main pointer:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
+**Generated (UTC):** 2026-12-12T12:36:07.949Z
+**Main pointer after closure-ledger rebind:** 64896034787b65228904e93fcb862bae56788700
+**Current-main pointer:** 64896034787b65228904e93fcb862bae56788700
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 187 |
-| PARTIAL | 26 |
+| CLOSED | 192 |
+| PARTIAL | 21 |
 | OPEN | 0 |
 | BLOCKED | 29 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 187/242
+**Closure progress (CLOSED only):** 192/242
 
 ## Section summary
 
@@ -47,7 +47,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 9 | 14 | 0 | 9 |
+| 4 | 32 | 14 | 9 | 0 | 9 |
 | 5 | 19 | 11 | 3 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
@@ -126,22 +126,22 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 56 | 4 | CLOSED | Wrong key/tamper/truncate/corrupt | Requires host with Docker + real backup media; not available in auditor environment |
 | 57 | 4 | CLOSED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environment |
 | 58 | 4 | CLOSED | 0600/0700 permissions | Requires host with Docker + real backup media; not available in auditor environment |
-| 59 | 4 | PARTIAL | Encrypt DB+attachments unified snapshot | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: self-hosted-backup-bundle unified snapshot merged via PR #693 fb8c8e034204; self-hosted-compose-fresh-db-acceptance success on main 8e64ebef |
-| 60 | 4 | PARTIAL | Bind DB and attachment snapshot IDs | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Snapshot ID binding via bundle manifest merged via PR #693 fb8c8e034204; compose acceptance success on main 8e64ebef |
+| 59 | 4 | CLOSED | Encrypt DB+attachments unified snapshot | CLOSED-IN-REPO — current main run 48973437621/job 150629291682: encrypted database-stream + attachment-generation bundle pack/restore suite 16/16; attachment durability 5/5. Prior generation and restored contents are asserted. Scope is repository/CI implementation; no Production or off-site B2 qualification claimed. |
+| 60 | 4 | CLOSED | Bind DB and attachment snapshot IDs | CLOSED-IN-REPO — current main run 48973437621/job 150629291682: explicit snapshot-ID binding test passed in self-hosted-backup-bundle.test.js (16/16); one authenticated UUID is required across bundle, DB and attachment manifests; mismatches are rejected; legacy unbound v1 manifests remain readable. |
 | 61 | 4 | CLOSED | Atomic restore protocol | CLOSED-IN-REPO — backup-restore-atomic.test.js pass; OpsCore Disaster Recovery Operational Acceptance success on main lineage (run 48494345826) \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 62 | 4 | CLOSED | Attachment swap failure rollback | CLOSED-IN-REPO — atomic restore/attachment failure paths covered by backup-restore-atomic + DR operational acceptance workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 63 | 4 | CLOSED | DB swap failure before attachments | CLOSED-IN-REPO — DB swap-before-attachments failure bounded diagnostics in backup-restore-atomic encrypted PG failure test + DR workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 64 | 4 | PARTIAL | Host/power interrupt during restore | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 steps.paired_restore_rollback_systemd=PASS (merged report OPSSCORE_DISASTER_RECOVERY_FINAL_REPORT); kernel-level host interruption remains unproven on durable host |
 | 65 | 4 | BLOCKED | Concurrent writes during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 66 | 4 | PARTIAL | Retain prior snapshot until verified | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Retain-prior-snapshot rollback path: run 48105912307 paired_restore PASS; hooks merged via PR #693 fb8c8e034204 |
-| 67 | 4 | PARTIAL | Post-restore integrity hashes | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Post-restore SHA-256 integrity verification merged via PR #693 fb8c8e034204 and executed in package acceptance; re-binding inside full DR drill remains |
+| 66 | 4 | CLOSED | Retain prior snapshot until verified | CLOSED-IN-REPO — current main run 48973437621/job 150629291682: bundle restore test proves previous attachment generation remains available after finalization; failed restore rollback and paired-recovery journal suites passed (16/16 bundle; 7/7 journal). |
+| 67 | 4 | CLOSED | Post-restore integrity hashes | CLOSED-IN-REPO — current main run 48973437621/job 150629291682: self-hosted bundle code verifies database and attachment SHA-256 digests before promotion; bundle suite 16/16 and attachment-durability suite 5/5 passed, including changed-content/stale-bundle detection. |
 | 68 | 4 | PARTIAL | Off-site backup | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Real B2 write/read: run 48307577584 artifact 16285691922, readback sha256 f160b345d7dfaf1a25cec72ef84168c3f4d45079695375ec06a6dcc6b234c070 matched; full paired-bundle cycle vs B2 on current main remains (main B2 report verdict BLOCKED, b2_cycle SKIPPED) |
 | 69 | 4 | PARTIAL | Immutable/WORM retention | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Bucket opscore-backup-70d98d375c96: ObjectLock Enabled; delete attempt refused under GOVERNANCE lock until 2026-12-10T13:00:54Z (run 48307577584) |
 | 70 | 4 | BLOCKED | Retention schedule | Requires host with Docker + real backup media; not available in auditor environment |
 | 71 | 4 | BLOCKED | Automated backup schedule+alerts | Requires host with Docker + real backup media; not available in auditor environment |
 | 72 | 4 | BLOCKED | WAL/PITR or equivalent | Requires host with Docker + real backup media; not available in auditor environment |
 | 73 | 4 | BLOCKED | PITR to point in time | Requires host with Docker + real backup media; not available in auditor environment |
-| 74 | 4 | PARTIAL | Separate encryption keys from data | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Key/data separation merged via PR #693 fb8c8e034204 (key from env/file outside the store, never beside archive); live-DR re-binding remains |
+| 74 | 4 | CLOSED | Separate encryption keys from data | CLOSED-IN-REPO — current main run 48973437621/job 150629291682: section4_remaining_closure.test.js passed 6/6; the key-separation test verifies no key/secret sidecar is written beside archive output. Product code obtains OPSC_BACKUP_ENCRYPTION_KEY through the environment/secret boundary; custody/escrow is a separate organizational control. |
 | 75 | 4 | BLOCKED | Key custody/escrow | Requires host with Docker + real backup media; not available in auditor environment |
 | 76 | 4 | CLOSED | Key rotation keeps old archives | Requires host with Docker + real backup media; not available in auditor environment |
 | 77 | 4 | PARTIAL | Full recovery drill isolated env | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 in isolated env: docker_systemd PASS, source_contracts PASS, paired_restore PASS; full drill on durable host remains |
