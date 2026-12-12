@@ -65,6 +65,7 @@ jobs:
             printf 'OPSCORE_PUBLIC_HOST=localhost\n'
             printf 'CADDY_HTTP_PORT=18080\n'
             printf 'CADDY_HTTPS_PORT=18443\n'
+            printf 'OPSC_SOURCE_COMMIT=%s\n' "$GITHUB_SHA"
             printf 'OPSC_EXPECTED_INSTANCES=1\n'
             printf 'OPSC_PRODUCTION_HOLD=false\n'
             printf 'OPSC_MIGRATION_TARGET_CLASS=self-hosted\n'

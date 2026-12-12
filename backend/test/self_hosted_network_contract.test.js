@@ -18,6 +18,14 @@ test('self-hosted compose pins Caddy image by digest', () => {
   assert.match(yml, /caddy:2\.10\.2-alpine@sha256:[a-f0-9]{64}/);
 });
 
+test('self-hosted build images carry the exact source commit as OCI provenance', () => {
+  const yml = fs.readFileSync(path.join(__dirname, '../docker-compose.self-hosted.yml'), 'utf8');
+  const dockerfile = fs.readFileSync(path.join(__dirname, '../docker/Dockerfile'), 'utf8');
+  assert.match(dockerfile, /ARG OPSCORE_SOURCE_COMMIT=unknown/);
+  assert.match(dockerfile, /org\.opencontainers\.image\.revision/);
+  assert.equal((yml.match(/OPSCORE_SOURCE_COMMIT:\s*\$\{OPSC_SOURCE_COMMIT:-unknown\}/g) || []).length, 4);
+});
+
 test('self-hosted compose configures log rotation options', () => {
   const yml = fs.readFileSync(path.join(__dirname, '../docker-compose.self-hosted.yml'), 'utf8');
   assert.match(yml, /max-size:\s*"20m"/);

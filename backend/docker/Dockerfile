@@ -1,6 +1,12 @@
 FROM node:22.23.4-bookworm-slim AS runtime-base
 WORKDIR /app
 
+# CI passes the exact source commit. Local builds remain explicitly marked
+# unknown instead of silently looking production-bound.
+ARG OPSCORE_SOURCE_COMMIT=unknown
+LABEL org.opencontainers.image.revision="${OPSCORE_SOURCE_COMMIT}" \
+      org.opencontainers.image.source="https://github.com/mosamiryamany-hub/opscore-platform"
+
 # Security (team 4 finding, Trivy run 48795593276 and 48849927699): apply the Debian
 # fixes available in the current bookworm archive, then upgrade the bundled npm CLI
 # so the dependency install below uses a current one. npm itself is removed from the

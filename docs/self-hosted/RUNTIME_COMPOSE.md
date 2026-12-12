@@ -85,7 +85,7 @@ For a buyer-owned public hostname, set `OPSCORE_PUBLIC_HOST` to that hostname, p
 
 1. PostgreSQL 18 with PostGIS and pgvector, least-privilege roles, and verified TLS for app/migrator database connections. The login `opscore_migrator` is a dedicated migration identity that inherits from the non-login `neondb_owner` compatibility owner required by historical migration SQL; `opscore_runtime` is not a member.
 2. One-shot `migrate` service using `apply-postgres-migrations.js`
-3. Node app image from `docker/Dockerfile` with `/api/health` healthcheck
+3. Node app image from `docker/Dockerfile` with `/api/health` healthcheck. CI passes `OPSC_SOURCE_COMMIT=$GITHUB_SHA` into the build and embeds it as the OCI `org.opencontainers.image.revision` label; operators must set the same variable when building a release locally. The default `unknown` label is not production provenance.
 4. Caddy 2 reverse proxy (HTTP/HTTPS ports published)
 
 ## Explicitly not claimed by this compose file alone
