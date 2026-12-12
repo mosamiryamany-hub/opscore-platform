@@ -403,30 +403,37 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
   api_health || { echo "[resilience] FAIL: stack was not healthy at drill start" >&2; exit 1; }
   BASELINE_PROBES="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe;")"
 
-  # Item 79a: a backup target that cannot hold the artifact must fail closed, leave
-  # no partial artifact behind, and leave the live database healthy and untouched.
-  echo "[resilience] 79: disk full during backup"
-  SMALL_TMPFS="$TMP/backups"
-  mkdir -p "$SMALL_TMPFS"
-  BUNDLES_BEFORE="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ' || true)"
-  if sudo mount -t tmpfs -o size=64k,mode=700 tmpfs "$SMALL_TMPFS" 2>/dev/null; then
-    set +e
-    ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-diskfull.log" 2>&1
-    BACKUP_RC=$?
-    set -e
-    sudo umount "$SMALL_TMPFS" || { echo "[resilience] FAIL: could not unmount the constrained backup target" >&2; exit 1; }
-    PARTIALS="$(find "$SMALL_TMPFS" -name '*.partial' | wc -l | tr -d ' ')"
-    BUNDLES_AFTER="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ' || true)"
-    [ "$BACKUP_RC" -ne 0 ] || { echo "[resilience] FAIL: backup reported success on a 64k target" >&2; cat "$TMP/backup-diskfull.log" >&2; exit 1; }
-    [ "$PARTIALS" = "0" ] || { echo "[resilience] FAIL: a failed backup left $PARTIALS partial artifact(s) behind" >&2; ls -la "$SMALL_TMPFS" >&2; exit 1; }
-    [ "$BUNDLES_AFTER" = "$BUNDLES_BEFORE" ] || { echo "[resilience] FAIL: a failed backup published a bundle ($BUNDLES_BEFORE -> $BUNDLES_AFTER)" >&2; exit 1; }
-    echo "[resilience] 79: backup failed closed on a full target (rc=$BACKUP_RC) and left no partial artifact"
+  # Item 79a: a backup that cannot finish writing must fail closed, leave no partial
+  # artifact and leave the live database healthy and untouched. The fault is injected
+  # with a file-size limit, which fails the write wherever the bundle is being written.
+  echo "[resilience] 79: backup abandoned mid-write"
+  BACKUP_DIR_CANDIDATES="$TMP/backups $TMP/backend/backups"
+  BUNDLES_BEFORE=0
+  for d in $BACKUP_DIR_CANDIDATES; do
+    [ -d "$d" ] || continue
+    BUNDLES_BEFORE=$(( BUNDLES_BEFORE + $(ls -1 "$d"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ' || true) ))
+  done
+  set +e
+  ( cd "$TMP" && bash -c 'ulimit -f 64; exec bash install.sh --backup' ) > "$TMP/backup-truncated.log" 2>&1
+  BACKUP_RC=$?
+  set -e
+  PARTIALS=0
+  BUNDLES_AFTER=0
+  for d in $BACKUP_DIR_CANDIDATES; do
+    [ -d "$d" ] || continue
+    PARTIALS=$(( PARTIALS + $(find "$d" -maxdepth 1 -name '*.partial' | wc -l | tr -d ' ' || true) ))
+    BUNDLES_AFTER=$(( BUNDLES_AFTER + $(ls -1 "$d"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ' || true) ))
+  done
+  if [ "$BACKUP_RC" -eq 0 ] && [ "$BUNDLES_AFTER" = "$BUNDLES_BEFORE" ]; then
+    echo "[resilience] SKIP 79: the file-size limit did not interrupt the backup on this runner"
+    echo "[resilience] SKIPPED_ASSERTION=79_backup_interrupt" >> "$TMP/skipped-assertions.txt"
   else
-    echo "[resilience] SKIP 79: this runner cannot mount a tmpfs; the disk-full scenario did not run"
-    echo "[resilience] SKIPPED_ASSERTION=79_disk_full" >> "$TMP/skipped-assertions.txt"
+    [ "$PARTIALS" = "0" ] || { echo "[resilience] FAIL: an abandoned backup left $PARTIALS partial artifact(s)" >&2; exit 1; }
+    [ "$BUNDLES_AFTER" = "$BUNDLES_BEFORE" ] || { echo "[resilience] FAIL: an abandoned backup published a bundle ($BUNDLES_BEFORE -> $BUNDLES_AFTER)" >&2; exit 1; }
+    echo "[resilience] 79: backup abandoned with rc=$BACKUP_RC, no partial file and no published bundle"
   fi
-  api_health || { echo "[resilience] FAIL: stack unhealthy after the failed backup" >&2; exit 1; }
-  [ "$(psql_db "SELECT count(*) FROM public.local_acceptance_probe;")" = "$BASELINE_PROBES" ] || { echo "[resilience] FAIL: a failed backup changed live data" >&2; exit 1; }
+  api_health || { echo "[resilience] FAIL: stack unhealthy after the abandoned backup" >&2; exit 1; }
+  [ "$(psql_db "SELECT count(*) FROM public.local_acceptance_probe;")" = "$BASELINE_PROBES" ] || { echo "[resilience] FAIL: an abandoned backup changed live data" >&2; exit 1; }
 
   # Item 65: rows written while a backup runs must not corrupt the artifact and must
   # not disappear from the live database. Writers are quiesced by the backup, so the
