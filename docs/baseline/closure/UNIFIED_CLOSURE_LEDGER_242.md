@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T12:26:15.452Z
-**Main pointer after closure-ledger rebind:** 64896034787b65228904e93fcb862bae56788700
-**Current-main pointer:** 64896034787b65228904e93fcb862bae56788700
+**Generated (UTC):** 2026-12-12T13:07:56.414Z
+**Main pointer after closure-ledger rebind:** fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9
+**Current-main pointer:** fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 195 |
-| PARTIAL | 18 |
+| CLOSED | 197 |
+| PARTIAL | 16 |
 | OPEN | 0 |
 | BLOCKED | 29 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 195/242
+**Closure progress (CLOSED only):** 197/242
 
 ## Section summary
 
@@ -47,7 +47,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 16 | 7 | 0 | 9 |
+| 4 | 32 | 18 | 5 | 0 | 9 |
 | 5 | 19 | 12 | 2 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
@@ -120,8 +120,8 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 50 | 4 | BLOCKED | Genspark d71b1235 backup patch review | Requires host with Docker + real backup media; not available in auditor environment |
 | 51 | 4 | CLOSED | Resolve #497 overlap | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: PR #693 merge fb8c8e034204 lands docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md on main: #497 coverage 97/100 files resolved, #497 closed unmerged, 3 named non-backup gaps; review item fully resolvable in-repo |
 | 52 | 4 | CLOSED | Reject empty plaintext/ciphertext | Requires host with Docker + real backup media; not available in auditor environment |
-| 53 | 4 | PARTIAL | pg_dump success without valid file | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Rejection of invalid pg_dump artifact green on PR #937 head 16b7044a (19 success/11 skipped/0 failure); closes on clean merge SHA of PR #937 |
-| 54 | 4 | PARTIAL | Empty DB valid archive | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Real PostgreSQL 18 empty-DB valid-archive roundtrip passed on PR #937 test merge-base; closes on merge |
+| 53 | 4 | CLOSED | pg_dump success without valid file | CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. The test injects a pg_dump shim that exits 0 but writes invalid custom-archive bytes; the real PostgreSQL 18 pg_restore --list rejects the artifact; production backup path exits non-zero with BACKUP_TOOL_FAILED:pg_restore; no final encrypted archive and no temporary artifact are published. Log output: ITEM53_PASS. This closes the invalid-success-artifact acceptance scope only; B2/off-site/WORM/PITR remain separate ledger items. |
+| 54 | 4 | CLOSED | Empty DB valid archive | CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. PostgreSQL 18 created a genuinely empty database; pg_dump custom archive was 893 bytes; real pg_restore --list succeeded; pg_restore --exit-on-error restored it into a second database; post-restore catalog query confirmed zero user tables. Log output: ITEM54_PASS. This closes empty-database archive validity/roundtrip only; B2/off-site/WORM/PITR remain separate ledger items. |
 | 55 | 4 | PARTIAL | Decrypt pre-change archive | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Legacy v1 archive decrypt byte-for-byte + wrong-key rejection merged via PR #693 fb8c8e034204; verify success on main 8e64ebef; live-store re-binding remains |
 | 56 | 4 | CLOSED | Wrong key/tamper/truncate/corrupt | Requires host with Docker + real backup media; not available in auditor environment |
 | 57 | 4 | CLOSED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environment |
