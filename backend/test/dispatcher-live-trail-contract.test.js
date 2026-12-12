@@ -7,6 +7,30 @@ const path = require('node:path');
 const backend = path.join(__dirname, '..');
 const web = path.join(backend, 'web');
 
+test('technician trail GeoJSON validation accepts only safe tenant API geometry and properties', async () => {
+  const { validateTechnicianTrailCollection } = await import('../web/dispatcher-map-trails.mjs');
+  const valid = validateTechnicianTrailCollection({ type: 'FeatureCollection', features: [
+    { type: 'Feature', geometry: { type: 'LineString', coordinates: [[31.2, 30.0], [31.3, 30.1]] }, properties: { technicianId: 'tech-1', pointCount: 2, email: 'private@example.test' } },
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [31.4, 30.2] }, properties: { technicianId: 'tech-2', pointCount: 1, tenantId: 'secret' } }
+  ] });
+  assert.equal(valid.features.length, 2);
+  assert.deepEqual(valid.features[0].properties, { technicianId: 'tech-1', pointCount: 2 });
+  assert.equal(JSON.stringify(valid).includes('private@example.test'), false);
+  assert.equal(JSON.stringify(valid).includes('secret'), false);
+  for (const geometry of [
+    { type: 'Point', coordinates: [181, 0] },
+    { type: 'Point', coordinates: [0, 91] },
+    { type: 'Point', coordinates: ['31.2', 30] },
+    { type: 'LineString', coordinates: [[0, 0]] },
+    { type: 'LineString', coordinates: [[0, 0], [NaN, 2]] },
+    { type: 'Polygon', coordinates: [] }
+  ]) {
+    const out = validateTechnicianTrailCollection({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry, properties: { technicianId: 'tech' } }] });
+    assert.equal(out.features.length, 0);
+  }
+  assert.throws(() => validateTechnicianTrailCollection({ type: 'FeatureCollection', features: 'bad' }), /GEOJSON_INVALID/);
+});
+
 test('Dispatcher Map exposes an opt-in tenant-scoped technician trail layer', () => {
   const html = fs.readFileSync(path.join(web, 'dispatcher-map.html'), 'utf8');
   const js = fs.readFileSync(path.join(web, 'dispatcher-map.js'), 'utf8');
@@ -18,6 +42,7 @@ test('Dispatcher Map exposes an opt-in tenant-scoped technician trail layer', ()
   assert.match(js, /\/api\/v1\/technicians\/trail\.geojson/);
   assert.match(js, /technician-trails/);
   assert.match(js, /technician-trail-points/);
+  assert.match(js, /validateTechnicianTrailCollection/);
   assert.match(js, /LineString/);
   assert.match(js, /lastAppliedTrailSequence/);
   assert.match(server, /url\.pathname === '\/api\/v1\/technicians\/trail\.geojson'/);
@@ -31,7 +56,7 @@ test('Digital Twin shows persisted foreground trail coverage without claiming se
   assert.match(html, /fieldTrailCount/);
   assert.match(html, /Foreground technician GPS trail/i);
   assert.match(js, /\/api\/v1\/technicians\/trail\.geojson/);
-  assert.match(js, /recordedAt/);
+  assert.match(js, /pointCount/);
   assert.match(js, /foreground/i);
   assert.match(js, /not a live sensor stream|not a continuous sensor stream/i);
   assert.doesNotMatch(js, /Math\.random|faker|mock|sample telemetry/i);
