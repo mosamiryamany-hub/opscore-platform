@@ -473,9 +473,9 @@ APP_CID="$("${COMPOSE[@]}" ps -q app)"
 APP_NETWORK="$(docker inspect "$APP_CID" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
 [ -n "$APP_CID" ] && [ -n "$APP_NETWORK" ] || { echo "app container/network identity unavailable" >&2; exit 1; }
 docker network disconnect "$APP_NETWORK" "$APP_CID"
-if docker exec "$APP_CID" node -e "
+if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
   const net=require('node:net');
-  const socket=net.createConnection({host:process.env.DB_PROBE_IP||'${DB_PROBE_IP}',port:5432});
+  const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
   let settled=false;
   const finish=(code,message)=>{if(settled)return;settled=true;console.log(message);socket.destroy();process.exit(code)};
   socket.setTimeout(2500);
@@ -492,8 +492,8 @@ fi
 docker network connect --alias app "$APP_NETWORK" "$APP_CID"
 network_recovered=0
 for _attempt in $(seq 1 30); do
-  if docker exec "$APP_CID" node -e "
-    const net=require('node:net');const s=net.createConnection({host:'${DB_PROBE_IP}',port:5432});
+  if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
+    const net=require('node:net');const s=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
     s.setTimeout(1500);s.once('connect',()=>{s.destroy();process.exit(0)});
     s.once('error',()=>process.exit(1));s.once('timeout',()=>process.exit(1));
   " >/dev/null 2>&1; then
