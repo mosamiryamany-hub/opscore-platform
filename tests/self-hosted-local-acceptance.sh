@@ -533,7 +533,39 @@ const stat=fs.statSync('/pressure/probe.bin');
 if(stat.size!==buf.length || n===-1) throw Error('RESOURCE_PROBE_INVALID');
 console.log(JSON.stringify({cpuQuota:cpu.join('/'),memoryLimitBytes:mem,pidsLimit:pids,cpuProbeMs:Math.round(cpuMs),memoryProbeBytes:buf.length,tmpfsProbeBytes:stat.size}));
 "
-echo "[acceptance] item 91: bounded CPU/memory/disk probes passed; connection exhaustion not tested"
+echo "[acceptance] item 91: bounded PostgreSQL connection exhaustion and recovery"
+docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml exec -T app node -e "
+const {Client}=require('pg');
+(async()=>{
+  const config={connectionString:process.env.OPSC_DATABASE_URL,connectionTimeoutMillis:8000};
+  const probe=new Client(config);
+  await probe.connect();
+  const result=await probe.query('SHOW max_connections');
+  const maximum=Number(result.rows[0].max_connections);
+  await probe.end();
+  if(!Number.isInteger(maximum)||maximum<10||maximum>240) throw new Error('UNSUPPORTED_MAX_CONNECTIONS='+maximum);
+  const clients=Array.from({length:maximum+20},()=>new Client(config));
+  const connected=[];
+  const rejected=[];
+  const unexpected=[];
+  await Promise.all(clients.map(async client=>{
+    try { await client.connect(); connected.push(client); }
+    catch(error) {
+      if(error.code==='53300') rejected.push(error.code);
+      else unexpected.push(error.code||error.message);
+    }
+  }));
+  await Promise.allSettled(clients.map(client=>client.end()));
+  if(rejected.length<1) throw new Error('CONNECTION_LIMIT_NOT_ENFORCED: max='+maximum+' accepted='+connected.length);
+  if(unexpected.length) throw new Error('UNEXPECTED_CONNECTION_ERRORS='+unexpected.slice(0,5).join(','));
+  const recovery=new Client(config);
+  await recovery.connect();
+  await recovery.query('SELECT 1');
+  await recovery.end();
+  console.log(JSON.stringify({maxConnections:maximum,acceptedBeforeLimit:connected.length,rejectedAtLimit:rejected.length,recovery:'PASS'}));
+})().catch(error=>{console.error('CONNECTION_LIMIT_ACCEPTANCE_FAILED',error.code||error.message);process.exit(1)});
+"
+echo "[acceptance] item 91: PostgreSQL connection cap enforced and recovered"
 
 # --- Item 80: prove the restored application can complete a real business transaction ---
 # Bootstrap only this disposable acceptance database after restore, then exercise
