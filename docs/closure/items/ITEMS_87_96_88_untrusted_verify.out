@@ -1,0 +1,3 @@
+CN = db
+error 20 at 0 depth lookup: unable to get local issuer certificate
+error /tmp/opscore-items-87-96-evidence/tls-certs/postgres-server.crt: verification failed

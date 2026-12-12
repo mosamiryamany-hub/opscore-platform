@@ -1,0 +1,28 @@
+✔ item87: PostgreSQL is loopback-bound and only on opscore-internal network (1.776947ms)
+✔ item87: app and migrator reach db by service name, not public host (0.277638ms)
+✔ item88: PostgreSQL TLS enabled with verify-full for app/migrator/worker (0.401681ms)
+✔ item88: TLS material mounts are read-only and CA key is never mounted (2.801803ms)
+✔ item89: preflight and local acceptance cover restart/health recovery paths (0.581713ms)
+✔ item89: simulated resource exhaustion fails closed without silent success (0.326459ms)
+✔ item90: db and app declare healthchecks; restart policies are set (0.388237ms)
+✔ item91: compose declares CPU and memory limits for app workload (0.36586ms)
+✔ item92: pool poison isolation tests exist and PgDatabase refuses naked tenant queries (0.33383ms)
+✔ item93: json-file logging with max-size and max-file is applied (0.452519ms)
+✔ item94: self-hosted compose declares independence from hosted control plane (0.301585ms)
+✔ item94: preflight rejects Vercel/Neon control-plane secrets in self-hosted env (76.753226ms)
+✔ item95: buyer env example exists and is distinct from production hosted path (0.450747ms)
+✔ item95: role secrets are isolated across compose services (0.401437ms)
+✔ item96: preflight fails closed without secrets/TLS and passes with valid material (102.093006ms)
+✔ item96: preflight rejects Neon endpoint in connection URL when present (40.228357ms)
+✔ preflight fails closed without role secrets or TLS (44.663524ms)
+✔ preflight rejects hosted control-plane tokens in self-hosted env (31.152559ms)
+✔ preflight passes with distinct secrets and TLS material (45.410521ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 506.700146
+EXIT:0

@@ -1,0 +1,30 @@
+{
+  "mainSha": "eb177681a83c98fa38bf2927053c7cef660460e6",
+  "generatedAt": "2026-12-12T08:19:40.709035+00:00",
+  "environment": {
+    "node": "v24.15.0",
+    "openssl": true,
+    "docker": false,
+    "database_url": false
+  },
+  "compose": {
+    "pgBind": true,
+    "internalNetwork": true,
+    "sslOn": true,
+    "verifyFull": true,
+    "healthcheck": true,
+    "restart": true,
+    "cpuLimit": true,
+    "memLimit": true,
+    "logMaxSize": true,
+    "logMaxFile": true,
+    "noNeonToken": true
+  },
+  "ci": {
+    "opsCoreCiRunId": 48950698783,
+    "selfHostedComposeJobId": 150556939971,
+    "selfHostedComposeConclusion": "success",
+    "selfHostedComposeUrl": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48950698783",
+    "note": "Fresh disposable Docker Compose stack on ubuntu-24.04 after merge of #933 on main"
+  }
+}

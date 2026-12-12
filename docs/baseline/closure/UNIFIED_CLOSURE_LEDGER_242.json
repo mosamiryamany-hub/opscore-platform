@@ -1,5 +1,5 @@
 {
-  "main": "d5414127f5a1663cb4f55bc06b9296484f93d723",
+  "main": "eb177681a83c98fa38bf2927053c7cef660460e6",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 185,
-    "PARTIAL": 9,
+    "CLOSED": 182,
+    "PARTIAL": 12,
     "OPEN": 0,
     "BLOCKED": 48
   },
@@ -1155,9 +1155,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "compose: 127.0.0.1 PG bind + opscore-internal; items_87_96_self_hosted_runtime.test.js",
+      "evidenceNote": "AUDIT 2026-12-12 main eb17768: compose 127.0.0.1 bind + internal network; CI self-hosted-compose-fresh-db-acceptance job 150556939971 success (run 48950698783).",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 88,
@@ -1175,15 +1175,15 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "ssl=on + sslmode=verify-full + cert generator SAN DNS:db; CA key never mounted",
+      "evidenceNote": "AUDIT 2026-12-12: openssl verify OK vs generated CA; SAN DNS:db; untrusted verify fails; CI uses sslmode=verify-full. Evidence ITEMS_87_96_*.out",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 89,
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1195,9 +1195,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "local-acceptance recovery + fail-closed ENOSPC/ECONNREFUSED classification",
-      "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceNote": "AUDIT 2026-12-12: no ENOSPC/DNS/DB-down injection on main eb17768; recovery paths exist. PARTIAL until fault-injection evidence on disposable stack.",
+      "closedAt": null,
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 90,
@@ -1215,15 +1215,15 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "healthcheck pg_isready + restart unless-stopped + depends_on healthy",
+      "evidenceNote": "AUDIT 2026-12-12: healthcheck+restart in compose; CI job steps Build/start + Verify migration/roles/app success on run 48950698783.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 91,
       "section": 5,
       "title": "CPU/mem/disk/conn limits",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1235,15 +1235,15 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "cpus 2.0 / memory 1536M limits",
-      "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceNote": "AUDIT 2026-12-12: compose CPU/mem limits present and used by CI compose job 150556939971; no stress-to-limit measurement. PARTIAL.",
+      "closedAt": null,
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 92,
       "section": 5,
       "title": "Pooling + RLS + txn context",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1255,9 +1255,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "pool poison isolation + no-naked-pool contracts",
-      "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceNote": "AUDIT 2026-12-12: naked-pool refusals PASS; 3 live pool-poison tests SKIPPED without OPSCORE_POOL_TEST_DATABASE_URL. PARTIAL until live concurrent claim on PG18.",
+      "closedAt": null,
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 93,
@@ -1275,9 +1275,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "json-file logging max-size 20m max-file 5",
+      "evidenceNote": "AUDIT 2026-12-12: json-file max-size 20m max-file 5; applied under CI compose job 150556939971.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 94,
@@ -1295,9 +1295,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "preflight rejects Vercel/Neon secrets and neon.tech endpoints",
+      "evidenceNote": "AUDIT 2026-12-12: preflight rejects VERCEL/NEON secrets and neon.tech URLs (19 contract tests PASS); CI self-hosted env has no hosted tokens.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 95,
@@ -1315,9 +1315,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "env.self-hosted.example + role secret isolation",
+      "evidenceNote": "AUDIT 2026-12-12: env.self-hosted.example + role isolation tests; CI dedicated self-hosted env file.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 96,
@@ -1335,9 +1335,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "self-hosted-preflight fail-closed / PASS with valid material",
+      "evidenceNote": "AUDIT 2026-12-12: preflight FAIL/PASS matrix on main eb17768; see ITEMS_87_96_96_preflight_contracts.out",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 97,
@@ -2860,7 +2860,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main d5414127f5a1663cb4f55bc06b9296484f93d723; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main eb177681a83c98fa38bf2927053c7cef660460e6; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -2909,8 +2909,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main d5414127f5a1663cb4f55bc06b9296484f93d723; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T07:59:54.900Z",
+  "mainHeadNote": "Rebound to observed main eb177681a83c98fa38bf2927053c7cef660460e6; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T08:20:30.267Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3295,8 +3295,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main d5414127f5a1663cb4f55bc06b9296484f93d723.",
-  "repositoryHeadAtMetadataRefresh": "d5414127f5a1663cb4f55bc06b9296484f93d723",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main eb177681a83c98fa38bf2927053c7cef660460e6.",
+  "repositoryHeadAtMetadataRefresh": "eb177681a83c98fa38bf2927053c7cef660460e6",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -3898,13 +3898,14 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "d5414127f5a1663cb4f55bc06b9296484f93d723",
+  "mainHead": "eb177681a83c98fa38bf2927053c7cef660460e6",
   "lastClosureBatch": {
-    "at": "2026-12-12T06:58:14Z",
+    "at": "2026-12-12T08:20:30Z",
+    "note": "independent audit 87-96 demote 89/91/92",
     "items": [
-      164,
-      171,
-      241
+      89,
+      91,
+      92
     ]
   }
 }
