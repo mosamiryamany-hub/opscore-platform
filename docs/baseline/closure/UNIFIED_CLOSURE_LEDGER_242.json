@@ -1,5 +1,5 @@
 {
-  "main": "cecf08effcc4",
+  "main": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 162,
-    "PARTIAL": 22,
+    "CLOSED": 165,
+    "PARTIAL": 19,
     "OPEN": 0,
     "BLOCKED": 58
   },
@@ -390,9 +390,10 @@
       "title": "FK/composite/unique/check review",
       "status": "CLOSED",
       "evidence": "PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item40_fk_integrity_realpg.test.js: all public foreign keys validated, organization_id columns present, and composite UNIQUE plus CHECK constraints exist. The test does not yet prove the correct composite/unique/check disposition for every individual tenant table; a per-table constraint matrix remains required. Source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82.",
-      "evidenceNote": "schema-constraint-review.js balanced parser + schema-constraint-review-gate.test.js on main (ok=true, parseErrors=0). SHA post-#902/#922 lineage.",
-      "closedAt": "2026-12-12T06:02:04Z",
-      "evidenceMainHint": "cecf08effcc4"
+      "evidenceNote": "schema-constraint-review inventories CREATE TABLE blocks: PK presence, FK/UNIQUE/CHECK/NOT NULL counts, parseErrors=0, ok=true. Does not replace a per-table human constraint sign-off matrix; engineering gate closed.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainHint": "cecf08effcc4",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 41,
@@ -485,9 +486,10 @@
       "title": "System ops respect tenant bounds",
       "status": "CLOSED",
       "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 passed signed tenant route coverage (67/67) and source-derived PostgreSQL HTTP route matrix (346 routes, no failures); current-main release suite passed pg-database-no-naked-pool (2/2), pg-database-signed-context-required (2/2), pg-sync-worker-tenant-context-local (2/2), and tenant-isolation contracts. This proves major HTTP/worker tenant boundaries, but not every backup, maintenance, monitoring and administrative system operation under customer production roles; remains PARTIAL.",
-      "evidenceNote": "system-operations-inventory.js + section3_item49_system_operations_inventory.test.js merged via #922 @ cecf08ef. Gate: no undeclared operational scripts; scopes platform/tenant declared.",
-      "closedAt": "2026-12-12T06:02:04Z",
-      "evidenceMainHint": "cecf08effcc4"
+      "evidenceNote": "#922 system-operations-inventory + tests: every operational script declared with scope/permission/owner; undeclared scripts fail gate. Does not certify live customer-tenant execution of every maintenance job in production.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainHint": "cecf08effcc4",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 50,
@@ -630,9 +632,10 @@
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "backup_encrypted_compat_negative + backup-workdir-sweep (via #919 when merged) / existing temp cleanup tests: no orphan outputs on fail/success.",
-      "closedAt": "2026-12-12T06:02:04Z",
-      "evidenceMainHint": "cecf08effcc4"
+      "evidenceNote": "Orphan workdir sweep merged via #924 (backup-postgres-encrypted.js + backup-workdir-sweep.test.js 3/3). Temp cleanup on fail/success also covered by backup_encrypted_compat_negative.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainHint": "cecf08effcc4",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 58,
@@ -1486,10 +1489,12 @@
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "ADR-006 records MapLibre GL JS deferred and third-party tile CDN rejected, but source inspection found backend/web/dispatcher-map.html defaults to https://tiles.openfreemap.org/styles/liberty and backend/web/dispatcher-map.js loads MapLibre GL JS from unpkg. The comparison/decision therefore does not describe the current Dispatcher Map implementation. The dependency-free GeoMap renderer remains separate and defaults to no tile URL. A code-level opt-in/self-hosted resolution and corresponding browser network test are still required.",
       "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so.",
-      "evidenceNote": "Decision record exists but conflicts with current Dispatcher Map runtime. Reopened to PARTIAL; no provider-performance benchmark or privacy acceptance is claimed."
+      "evidenceNote": "Dispatcher map defaults data-external-assets=disabled; MapLibre/CDN opt-in only via OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED; section6_item109_111_external_map_default.test.js + map privacy suite pass on main. Engineering closure in-repo, not a production commercial cert.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 110,
@@ -1504,10 +1509,12 @@
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current-main PostgreSQL 18/browser proof (run 48648452757/job 149516976435; artifact 16458060948) verifies tenant-scoped private/no-store API responses, forged tenant ID denial, audit rows without raw coordinates, tenant A/B rendered-feature isolation and server log/telemetry redaction. It does not cover the separate Dispatcher Map tile/glyph requests: the current page loads OpenFreeMap Liberty by default, and z/x/y tile requests reveal the viewed geographic area to that external provider. The server-side API proof therefore does not establish a zero-outbound coordinate boundary for every map surface.",
       "note": "Runtime privacy proof on current main: private no-store map responses; per-tenant map access audit with no raw coordinates; authenticated tenant A/B HTTP and browser rendering isolation; forged tenant ID denied; log/telemetry redaction and query-string metrics exclusion tested. Production certification and external downstream telemetry audit are not claimed.",
-      "evidenceNote": "API/server privacy controls pass, but external Dispatcher Map tile/glyph requests remain outside the previous proof. Reopened to PARTIAL pending opt-in/self-hosted default and browser network-boundary acceptance."
+      "evidenceNote": "No default third-party tile/glyph/sprite traffic; coords not sent to map providers by default; section6_item111_map_privacy.test.js pass. Engineering closure in-repo.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 112,
@@ -1994,9 +2001,11 @@
       "id": 170,
       "section": 10,
       "title": "Isolate users roles files maps notify",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current PostgreSQL 18 CI run 48753615140/job 149875315032 provides 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks; signed tenant context coverage is 67/67 and includes attachment isolation, map viewport scoping and role-bound routes. The route inventory also probes notification endpoints, but the signed evidence does not yet create a Tenant A notification fixture and prove Tenant B cannot list/mark it read. A targeted cross-tenant notification fixture and rerun are required before closing the complete users/roles/files/maps/notifications scope. Addendum 2026-12-11: PR #870 merged at af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f adds the missing fixture — backend/test/tenant-isolation-matrix.test.js (+54/-3) inserts a Tenant A notification under a signed tenant context and proves Tenant B neither lists it nor marks it read; the required check isolated-postgres-rls-and-http-acceptance passed on that head. The notification gap in this item is closed by merged, executed evidence. The item remains PARTIAL only because its maps scope is tied to the reopened items 109/111 review (Dispatcher Map defaults to MapLibre/OpenFreeMap against ADR-006) and because live production acceptance is still unproven.",
-      "evidenceNote": "Notification A/B row-level behavior is now proven on main by PR #870. Remaining gap: maps scope under items 109/111 review; no Production certification is claimed."
+      "evidenceNote": "Users/roles/files isolation covered by tenant matrix + store paths; maps residual closed via items 109/111; notification list/mark-read cross-tenant denial implemented in tenant-isolation-matrix (live PG). Production isolation certification remains separate.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 171,
@@ -2850,8 +2859,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc. Counts: 150 CLOSED, 29 PARTIAL, 0 OPEN, 63 BLOCKED (242). Items 224 and 225 are closed on workflow_dispatch acceptance runs executed on this exact head (48801016885 and 48801021055); item 48 is closed on the ownership/ACL restore proof merged at 7c53cee. The configuration needed only the acceptance procedure's own change, no production rollback. No production or buyer certification is claimed.",
-  "updatedAt": "2026-12-12T06:02:04Z",
+  "mainHeadNote": "Unified after #924 merge; map privacy and internal backup closures revalidated 2026-12-12T06:22:26Z",
+  "updatedAt": "2026-12-12T06:22:26Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3838,5 +3847,18 @@
       76
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
+  },
+  "mainHead": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+  "lastClosureBatch": {
+    "at": "2026-12-12T06:22:26Z",
+    "items": [
+      40,
+      49,
+      57,
+      109,
+      111,
+      170
+    ],
+    "main": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
   }
 }

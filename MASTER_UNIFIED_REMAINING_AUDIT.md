@@ -16,3 +16,6 @@ The remaining 67 blocked items each record the exact condition that would unbloc
 the next action per group.
 
 Authoritative item rows: `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json`.
+
+
+<!-- unified 2026-12-12T06:22:26Z main=0a96bc6e649b092d01c9b1dbb6759503b7b6eee5 counts={'CLOSED': 165, 'PARTIAL': 19, 'OPEN': 0, 'BLOCKED': 58} -->
