@@ -559,54 +559,58 @@
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Rejection of invalid pg_dump artifact green on PR #937 head 16b7044a (19 success/11 skipped/0 failure); closes on clean merge SHA of PR #937",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. The test injects a pg_dump shim that exits 0 but writes invalid custom-archive bytes; the real PostgreSQL 18 pg_restore --list rejects the artifact; production backup path exits non-zero with BACKUP_TOOL_FAILED:pg_restore; no final encrypted archive and no temporary artifact are published. Log output: ITEM53_PASS. This closes the invalid-success-artifact acceptance scope only; B2/off-site/WORM/PITR remain separate ledger items.",
+      "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "tested_main_sha": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+      "test_command": "bash tests/backup-archive-acceptance.sh",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48977611457",
+      "environment": "GitHub Actions ubuntu-latest; Docker Engine 29.4.2; disposable PostgreSQL 18 container (postgres:18); synthetic data only",
+      "result": "PASS",
+      "remaining_gap": "None within item 53's stated invalid-pg_dump-artifact acceptance scope. Real B2/off-site/WORM/PITR qualification remains tracked separately (items 68-80).",
+      "reviewed_at": "2026-12-12T13:07:32.073Z",
+      "revalidation_status": "REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
-        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "testedHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
         "mergeShas": [
-          "16b7044ad4fd"
+          "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9"
         ],
         "prRefs": [
-          "937"
-        ]
+          "952"
+        ],
+        "workflowRun": 48977611457,
+        "jobId": 150642611384
       }
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Real PostgreSQL 18 empty-DB valid-archive roundtrip passed on PR #937 test merge-base; closes on merge",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. PostgreSQL 18 created a genuinely empty database; pg_dump custom archive was 893 bytes; real pg_restore --list succeeded; pg_restore --exit-on-error restored it into a second database; post-restore catalog query confirmed zero user tables. Log output: ITEM54_PASS. This closes empty-database archive validity/roundtrip only; B2/off-site/WORM/PITR remain separate ledger items.",
+      "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "tested_main_sha": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+      "test_command": "bash tests/backup-archive-acceptance.sh",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48977611457",
+      "environment": "GitHub Actions ubuntu-latest; Docker Engine 29.4.2; disposable PostgreSQL 18 container (postgres:18); synthetic data only",
+      "result": "PASS",
+      "remaining_gap": "None within item 54's stated empty-database archive acceptance scope. Real B2/off-site/WORM/PITR qualification remains tracked separately (items 68-80).",
+      "reviewed_at": "2026-12-12T13:07:32.073Z",
+      "revalidation_status": "REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
-        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+        "testedHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
         "mergeShas": [
-          "16b7044ad4fd"
+          "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9"
         ],
         "prRefs": [
-          "937"
-        ]
+          "952"
+        ],
+        "workflowRun": 48977611457,
+        "jobId": 150642611384
       }
     },
     {
