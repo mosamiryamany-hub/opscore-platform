@@ -65,10 +65,15 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /APPLY_STATUS_NOT_VERIFIED/);
   assert.doesNotMatch(previewApply, /PREVIEW_MIGRATION_APPLY=NOT_APPLICABLE_ROLE_MODEL/);
   assert.doesNotMatch(previewApply, /PREVIEW_ACCEPTANCE=PASS_WITH_ROLE_MODEL_LIMITATION/);
-  // Discover-or-create contract (run 48298624471): the bootstrap may create the
-  // migration role when absent, but only least-privileged — never elevated.
-  assert.doesNotMatch(previewApply, /ALTER ROLE neondb_owner/);
-  assert.match(previewApply, /CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE/);
+  // The canonical migration-owner contract requires these capabilities, but
+  // must never grant SUPERUSER; runtime-role restrictions are checked separately.
+  assert.match(previewApply, /CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE/);
+  assert.match(previewApply, /ALTER ROLE neondb_owner WITH LOGIN BYPASSRLS CREATEDB CREATEROLE/);
+  assert.doesNotMatch(previewApply, /ALTER ROLE neondb_owner WITH LOGIN NOSUPERUSER/);
+  assert.match(previewApply, /migration_role\.rolsuper IS NOT FALSE/);
+  assert.match(previewApply, /migration_role\.rolbypassrls IS NOT TRUE/);
+  assert.match(previewApply, /migration_role\.rolcreatedb IS NOT TRUE/);
+  assert.match(previewApply, /migration_role\.rolcreaterole IS NOT TRUE/);
   assert.doesNotMatch(previewApply, /OPSC_MIGRATION_PINNED_NEON_IDENTITY/);
   assert.doesNotMatch(previewApply, /DRY_RUN_NEON_PINNED_IDENTITY_MISMATCH|APPLY_NEON_PINNED_IDENTITY_MISMATCH/);
   assert.match(previewApply, /NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE/);
@@ -185,4 +190,3 @@ test('Preview HTTP acceptance signs with a short-lived isolated HMAC key and rev
   assert.match(finalize, /steps\.preview_hmac_prepare\.outcome/);
   assert.match(finalize, /steps\.preview_hmac_cleanup\.outcome/);
 });
-

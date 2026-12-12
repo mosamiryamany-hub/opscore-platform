@@ -21,6 +21,7 @@ on:
       - 'backend/sql/postgres/**'
       - 'backend/scripts/apply-postgres-migrations.js'
       - 'backend/scripts/validate-postgres-acceptance-target.js'
+      - 'backend/scripts/render-preview-migration-role-password-sql.js'
   pull_request:
     branches:
       - main
@@ -29,6 +30,7 @@ on:
       - 'backend/sql/postgres/**'
       - 'backend/scripts/apply-postgres-migrations.js'
       - 'backend/scripts/validate-postgres-acceptance-target.js'
+      - 'backend/scripts/render-preview-migration-role-password-sql.js'
   workflow_dispatch:
     inputs:
       branch:
@@ -210,21 +212,7 @@ jobs:
           chmod 600 "$RUNNER_TEMP/owner.uri" "$RUNNER_TEMP/runtime.uri" "$RUNNER_TEMP/bootstrap.uri"
           echo 'NEON_MIGRATION_BOOTSTRAP_AND_RUNTIME_CONNECTIONS=PASS roles=neondb_owner,opscore_owner,opscore_runtime TLS=verify-full'
 
-      - name: Diagnose the three migration connections (masked identity evidence)
-        run: |
-          set -euo pipefail
-          for f in owner runtime bootstrap; do
-            URI="$(cat "$RUNNER_TEMP/$f.uri")"
-            case "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac
-            MASKED_HOST="$(python3 -c "from urllib.parse import urlsplit;u=urlsplit('$URI');print(u.hostname)")"
-            echo "connection=$f host=$MASKED_HOST"
-            psql "$URI" -v ON_ERROR_STOP=1 -Atc "SELECT current_user, current_database(), inet_server_addr()::text;" | while IFS='|' read -r u db addr; do
-              echo "connection=$f current_user=$u database=$db endpoint=$MASKED_HOST server_addr=$addr"
-            done
-          done
-          echo 'NEON_PREVIEW_CONNECTION_DIAGNOSTIC=PASS'
-
-      - name: Bootstrap Neon Preview migration privileges from the dedicated admin connection
+      - name: Bootstrap Neon Preview migration privileges and reconcile role credentials from the dedicated admin connection
         if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
@@ -257,10 +245,20 @@ jobs:
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'neondb_owner') THEN
               -- Discover-or-create: fresh preview branches may not carry the
               -- historical owner role; the admin bootstrap (opscore_owner,
-              -- CREATEROLE) creates it least-privileged instead of assuming it.
-              CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+              -- CREATEROLE) creates it with the canonical migration-owner
+              -- capabilities; SUPERUSER remains explicitly prohibited.
+              CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE;
             END IF;
           END $$;
+          SQL
+          psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
+          -- PostgreSQL restricts changing the SUPERUSER option (even to false)
+          -- to a superuser. Keep existing roles' attribute fail-closed below.
+          ALTER ROLE neondb_owner WITH LOGIN BYPASSRLS CREATEDB CREATEROLE;
+          SQL
+          node backend/scripts/render-preview-migration-role-password-sql.js "$RUNNER_TEMP/owner.uri" | psql "$PGURI" -v ON_ERROR_STOP=1 -q
+          echo "NEON_PREVIEW_ROLE_PASSWORD_RECONCILIATION=PASS"
+          psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
           GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner;
           GRANT CREATE, USAGE ON SCHEMA public TO neondb_owner;
           GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO neondb_owner;
@@ -321,6 +319,21 @@ jobs:
           SQL
           echo "NEON_MIGRATION_OWNER_ROLE=PASS"
           echo "PREVIEW_MIGRATION_BOOTSTRAP_PRIVILEGES=PASS"
+
+
+      - name: Diagnose the three migration connections (masked identity evidence)
+        run: |
+          set -euo pipefail
+          for f in owner runtime bootstrap; do
+            URI="$(cat "$RUNNER_TEMP/$f.uri")"
+            case "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac
+            MASKED_HOST="$(CONNECTION_URI="$URI" python3 -c 'import os;from urllib.parse import urlsplit;print(urlsplit(os.environ["CONNECTION_URI"]).hostname)')"
+            echo "connection=$f host=$MASKED_HOST"
+            psql "$URI" -v ON_ERROR_STOP=1 -Atc "SELECT current_user, current_database(), inet_server_addr()::text;" | while IFS='|' read -r u db addr; do
+              echo "connection=$f current_user=$u database=$db endpoint=$MASKED_HOST server_addr=$addr"
+            done
+          done
+          echo 'NEON_PREVIEW_CONNECTION_DIAGNOSTIC=PASS'
 
       - name: Clear unintended opscore_app memberships on isolated Preview
         if: github.event_name == 'workflow_dispatch'
