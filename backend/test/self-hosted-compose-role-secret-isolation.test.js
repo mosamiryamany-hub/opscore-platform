@@ -43,6 +43,8 @@ test('self-hosted compose isolates DB roles: app never receives migrator or supe
   assert.equal(backupBlock.includes('OPSC_TOKEN_FP_KEY'), false, 'backup service must not receive the application token key');
   assert.equal(migrateBlock.includes('OPSC_TENANT_CONTEXT_HMAC_KEY'), false, 'migrator must not receive the tenant signing key');
   assert.equal(backupBlock.includes('OPSC_TENANT_CONTEXT_HMAC_KEY'), false, 'backup service must not receive the tenant signing key');
+  assert.equal(migrateBlock.includes('OPSC_TENANT_CONTEXT_KEY_JSON'), false, 'migrator must not receive the tenant signing key JSON');
+  assert.equal(backupBlock.includes('OPSC_TENANT_CONTEXT_KEY_JSON'), false, 'backup service must not receive the tenant signing key JSON');
   assert.equal(workerBlock.includes('opscore_migrator'), false);
   assert.equal(workerBlock.includes('OPSCORE_MIGRATOR_PASSWORD'), false);
   assert.equal(workerBlock.includes('POSTGRES_SUPERUSER_PASSWORD'), false);
