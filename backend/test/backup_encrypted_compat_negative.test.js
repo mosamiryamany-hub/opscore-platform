@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { encryptFile, decryptFile } = require('../scripts/backup-postgres-encrypted');
+const { encryptFile, decryptFile, ensureBackupDir, sweepStaleWorkDirs } = require('../scripts/backup-postgres-encrypted');
 const LEGACY_V1_MAGIC = Buffer.from('OPSCORE-BACKUP-AESGCM-V1\n', 'utf8');
 
 function tmpdir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-bk-compat-')); }
@@ -93,16 +93,62 @@ test('item 58 — symlinked input is rejected without following it and without c
     const link = path.join(dir, 'link.dump');
     fs.symlinkSync(real, link);
     const output = path.join(dir, 'out.aesgcm');
-    const result = await encryptFile(link, output, crypto.randomBytes(32)).then(() => null, e => e);
-    // If the module follows symlinks, it must still not weaken guarantees — but if it
-    // rejects, assert the rejection; either way the output must not pre-exist unencrypted.
-    if (result) {
-      assert.equal(fs.existsSync(output), false);
-    } else {
-      // accepted: ciphertext must be 0600 and the symlink untouched
-      assert.equal(mode(output), '600');
-      assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
-    }
+    await assert.rejects(
+      () => encryptFile(link, output, crypto.randomBytes(32)),
+      /BACKUP_PLAINTEXT_UNREADABLE/
+    );
+    assert.equal(fs.existsSync(output), false, 'symlink input must never create ciphertext');
+    assert.equal(fs.lstatSync(link).isSymbolicLink(), true, 'the symlink itself must remain untouched');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('item 58 — live backup output directory is a real owned directory with mode 0700', async () => {
+  const dir = tmpdir();
+  try {
+    const outputDir = path.join(dir, 'new', 'backups');
+    const created = await ensureBackupDir(outputDir);
+    assert.equal(created.mode, '700');
+    assert.equal(mode(outputDir), '700');
+
+    const permissive = path.join(dir, 'permissive');
+    fs.mkdirSync(permissive);
+    fs.chmodSync(permissive, 0o755);
+    const hardened = await ensureBackupDir(permissive);
+    assert.equal(hardened.mode, '700');
+    assert.equal(mode(permissive), '700');
+
+    const target = path.join(dir, 'target');
+    fs.mkdirSync(target);
+    fs.chmodSync(target, 0o755);
+    const link = path.join(dir, 'backup-link');
+    fs.symlinkSync(target, link, 'dir');
+    await assert.rejects(() => ensureBackupDir(link), /BACKUP_OUTPUT_DIR_INVALID/);
+    assert.equal(mode(target), '755', 'rejecting a symlink must not chmod its target');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('item 57 — stale owned backup workdirs are swept but fresh, foreign-name and symlink entries are preserved', async () => {
+  const dir = tmpdir();
+  try {
+    const stale = path.join(dir, 'opscore-pg-backup-stale');
+    const fresh = path.join(dir, 'opscore-pg-backup-fresh');
+    const unrelated = path.join(dir, 'other-workdir');
+    const target = path.join(dir, 'target');
+    const link = path.join(dir, 'opscore-pg-backup-link');
+    for (const item of [stale, fresh, unrelated, target]) fs.mkdirSync(item);
+    fs.symlinkSync(target, link, 'dir');
+    const old = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    const now = new Date();
+    await fs.promises.utimes(stale, old, old);
+    await fs.promises.utimes(fresh, now, now);
+
+    const removed = await sweepStaleWorkDirs(dir, 60 * 60 * 1000);
+    assert.deepEqual(removed, ['opscore-pg-backup-stale']);
+    assert.equal(fs.existsSync(stale), false);
+    assert.equal(fs.existsSync(fresh), true);
+    assert.equal(fs.existsSync(unrelated), true);
+    assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+    assert.equal(fs.existsSync(target), true);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
