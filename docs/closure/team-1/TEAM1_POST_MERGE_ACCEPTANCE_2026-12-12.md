@@ -29,6 +29,12 @@
 - During pg_dump, 300 paired work_order/audit_log transactions committed. Source work_orders rose 1,280,000 -> 1,280,300; restored snapshot contained 1,280,001 (one committed concurrent pair); orphan pairs in either direction = 0; attachment/work-order joins = 1,920; deterministic fingerprints matched across tenants, app_users, work_orders, attachments and audit_log.
 - The later current-main backup script change adds output-directory owner/mode preflight and module exports; the pg_dump snapshot invocation and encryption/verification path remain unchanged. Item 65 is therefore CLOSED within the tested concurrent-write snapshot-consistency scope; no production RPO/SLO claim is made.
 
+## Current B2 provider failure — items 68/69
+- Latest paired-B2 workflow_dispatch run `48971596528` on main `3961a98e248b28e7a7f07f9722a683e37bff2d4f` failed before upload at `rclone backend versioning`: HTTP 403 `InvalidAccessKeyId` (job `150623487724`). No current paired bundle was written and no Object Lock acceptance occurred on the designated bucket.
+- A separate credential-acceptance workflow run `48971595064` stopped at the intentional `reject-unconfirmed` gate because the exact confirmation input was absent; it did not test the credentials.
+- The scheduled production backup run `48980226748` also failed at the S3 upload endpoint with a closed connection. Do not treat historical B2 roundtrip/WORM tests as current paired-bundle proof.
+- Required recovery: rotate the Backblaze application key; update GitHub Actions secrets `OPSC_BACKUP_B2_APPLICATION_KEY_ID` and `OPSC_BACKUP_B2_APPLICATION_KEY`; never paste secret values into chat; then rerun the protected credential and paired-bundle workflows.
+
 ## Partial evidence strengthened
 - Item 70: raw retention harness removed only expired snapshots, retained recent snapshots and untouched non-snapshot files; run `48980524340`/job `150652061497` passed systemd timer, retention checkpoint and watchdog acceptance. Customer-host timer activation and B2 lifecycle remain.
 - Item 71: scheduler/watchdog/alert hook passed CI; independent confirmation of a durable customer-owned alert receiver remains absent. Keep PARTIAL.
