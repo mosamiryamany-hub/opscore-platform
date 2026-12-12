@@ -371,6 +371,8 @@ jobs:
           node --check backend/src/production-database-identity-route.js
           node --check scripts/verify-production-environment.js
           node --check scripts/performance-regression-gate.js
+      - name: Third-party license filename matcher regression tests
+        run: node --test scripts/__tests__/license-file-pattern.test.mjs
       - name: Unified closure ledger JSON/Markdown parity
         run: node --test backend/test/unified-closure-ledger-parity.test.js
       - name: Production deployment smoke contract tests
