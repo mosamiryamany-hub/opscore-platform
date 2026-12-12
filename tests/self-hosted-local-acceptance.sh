@@ -422,21 +422,34 @@ dns.lookup('opscore-intentionally-absent.invalid').then(
 )
 "
 
-echo "[acceptance] item 89: database-down refusal and recovery"
+echo "[acceptance] item 89: database-down failure detection and recovery"
 "${COMPOSE[@]}" stop db >/dev/null
-DB_DOWN=0
-for _ in $(seq 1 15); do
-  if "${COMPOSE[@]}" exec -T app node -e "
-    const net=require('node:net');
-    const s=net.createConnection({host:'db',port:5432});
-    s.setTimeout(1500);
-    s.on('connect',()=>{s.destroy();process.exit(1)});
-    s.on('error',e=>process.exit(e.code==='ECONNREFUSED'||e.code==='EHOSTUNREACH'?0:2));
-    s.on('timeout',()=>{s.destroy();process.exit(3)});
-  " >/dev/null 2>&1; then DB_DOWN=1; break; fi
-  sleep 1
-done
-[ "$DB_DOWN" = "1" ] || { echo "DB-down refusal was not observed" >&2; exit 1; }
+# A stopped Compose service may reject immediately or silently drop SYN packets
+# while its network endpoint is being removed. Both refusal and bounded timeout
+# prove the database is unreachable; a successful TCP connect is a hard failure.
+if ! "${COMPOSE[@]}" exec -T app node -e "
+  const net=require('node:net');
+  const socket=net.createConnection({host:'db',port:5432});
+  let settled=false;
+  const finish=(code,message)=>{
+    if(settled) return;
+    settled=true;
+    console.log(message);
+    socket.destroy();
+    process.exit(code);
+  };
+  socket.setTimeout(3000);
+  socket.once('connect',()=>finish(1,'DB_UNEXPECTEDLY_REACHABLE'));
+  socket.once('timeout',()=>finish(0,'DB_UNAVAILABLE=TIMEOUT'));
+  socket.once('error',error=>{
+    const unavailable=['ECONNREFUSED','EHOSTUNREACH','ENETUNREACH','ETIMEDOUT'];
+    if(unavailable.includes(error.code)) finish(0,'DB_UNAVAILABLE='+error.code);
+    else finish(2,'DB_PROBE_ERROR='+(error.code||error.message));
+  });
+" ; then
+  echo "database remained reachable or the outage probe errored" >&2
+  exit 1
+fi
 "${COMPOSE[@]}" up -d db >/dev/null
 db_recovered=0
 for _ in $(seq 1 60); do
