@@ -389,4 +389,112 @@ if [ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]; then
   echo "[acceptance] daemon restart proxy: stack healthy again with data intact"
 fi
 
+
+# --- Item 89: isolated disk-full, DNS-failure and DB-down fault matrix ---
+# All fault injection is confined to this disposable Compose project and a
+# throwaway container. No host filesystem, customer service, or production DB
+# is touched. Each failure must be bounded and the stack must recover intact.
+echo "[acceptance] item 89: isolated ENOSPC fault injection"
+FAULT_IMAGE="$(docker compose images -q app | head -n 1)"
+[ -n "$FAULT_IMAGE" ] || { echo "fault test app image is unavailable" >&2; exit 1; }
+docker run --rm --network none --tmpfs /fault:size=1m "$FAULT_IMAGE" node -e "
+const fs=require('node:fs');
+try {
+  fs.writeFileSync('/fault/fill', Buffer.alloc(4*1024*1024, 0x5a));
+  console.error('ENOSPC injection unexpectedly wrote beyond the 1 MiB tmpfs limit');
+  process.exit(1);
+} catch (error) {
+  if (error.code !== 'ENOSPC') {
+    console.error('fault probe failed for a reason other than ENOSPC:', error.code || error.message);
+    process.exit(2);
+  }
+  console.log('ENOSPC=' + error.code);
+}
+"
+echo "[acceptance] ENOSPC observed in disposable 1 MiB tmpfs"
+
+echo "[acceptance] item 89: isolated DNS failure"
+"${COMPOSE[@]}" exec -T app node -e "
+const dns=require('node:dns').promises;
+dns.lookup('opscore-intentionally-absent.invalid').then(
+  ()=>{console.error('unexpected DNS resolution');process.exit(1)},
+  e=>{if(e.code!=='ENOTFOUND' && e.code!=='EAI_AGAIN'){console.error(e.code);process.exit(2)};console.log('DNS_FAILURE='+e.code)}
+)
+"
+
+echo "[acceptance] item 89: database-down failure detection and recovery"
+# Resolve the service address while Compose DNS is still available. Stopping a
+# Compose service can remove its DNS alias; probing the captured container IP
+# avoids mistaking that expected DNS removal for a database outage.
+DB_PROBE_IP="$("${COMPOSE[@]}" exec -T app node -e "
+  require('node:dns').lookup('db',{family:4},(error,address)=>{
+    if(error){console.error(error.code||error.message);process.exit(1)}
+    console.log(address)
+  })
+" | tr -d '\r')"
+[[ "$DB_PROBE_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "could not resolve database IPv4 before outage: $DB_PROBE_IP" >&2; exit 1; }
+"${COMPOSE[@]}" stop db >/dev/null
+# Refusal or bounded timeout proves the captured database endpoint is down;
+# successful TCP connect is a hard failure.
+if ! "${COMPOSE[@]}" exec -e DB_PROBE_IP="$DB_PROBE_IP" -T app node -e "
+  const net=require('node:net');
+  const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
+  let settled=false;
+  const finish=(code,message)=>{
+    if(settled) return;
+    settled=true;
+    console.log(message);
+    socket.destroy();
+    process.exit(code);
+  };
+  socket.setTimeout(3000);
+  socket.once('connect',()=>finish(1,'DB_UNEXPECTEDLY_REACHABLE'));
+  socket.once('timeout',()=>finish(0,'DB_UNAVAILABLE=TIMEOUT'));
+  socket.once('error',error=>{
+    const unavailable=['ECONNREFUSED','EHOSTUNREACH','ENETUNREACH','ETIMEDOUT'];
+    if(unavailable.includes(error.code)) finish(0,'DB_UNAVAILABLE='+error.code);
+    else finish(2,'DB_PROBE_ERROR='+(error.code||error.message));
+  });
+" ; then
+  echo "database remained reachable or the outage probe errored" >&2
+  exit 1
+fi
+"${COMPOSE[@]}" up -d db >/dev/null
+db_recovered=0
+for _ in $(seq 1 60); do
+  if "${COMPOSE[@]}" exec -T db pg_isready -U postgres -d "$DB" >/dev/null 2>&1; then db_recovered=1; break; fi
+  sleep 2
+done
+[ "$db_recovered" = "1" ] || { echo "database did not recover after injected outage" >&2; exit 1; }
+FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
+[ "$FAULT_DATA" = "1" ] || { echo "database integrity marker missing after outage recovery" >&2; exit 1; }
+echo "[acceptance] item 89: ENOSPC, DNS and DB-down injections recovered with data intact"
+
+# --- Item 91: bounded resource pressure in an isolated throwaway container ---
+# Verify cgroup-enforced CPU/memory/PID limits and exercise bounded CPU,
+# memory and tmpfs writes. This is a disposable CI measurement, not a buyer
+# workload or production SLO certification. Connection-exhaustion remains open.
+echo "[acceptance] item 91: isolated cgroup resource limits"
+APP_IMAGE="$(docker compose images -q app | head -n 1)"
+[ -n "$APP_IMAGE" ] || { echo "app image is unavailable for resource acceptance" >&2; exit 1; }
+docker run --rm --network none --cpus=0.50 --memory=192m --memory-swap=192m --pids-limit=48 --tmpfs /pressure:size=8m "$APP_IMAGE" node -e "
+const fs=require('node:fs');
+const read=p=>fs.readFileSync(p,'utf8').trim();
+const cpu=read('/sys/fs/cgroup/cpu.max').split(/\\s+/);
+const mem=Number(read('/sys/fs/cgroup/memory.max'));
+const pids=Number(read('/sys/fs/cgroup/pids.max'));
+if(cpu[0]==='max' || Number(cpu[0])/Number(cpu[1])>0.51) throw Error('CPU_LIMIT_NOT_ENFORCED:'+cpu.join('/'));
+if(!Number.isFinite(mem) || mem>201326592) throw Error('MEMORY_LIMIT_NOT_ENFORCED:'+mem);
+if(!Number.isFinite(pids) || pids>48) throw Error('PIDS_LIMIT_NOT_ENFORCED:'+pids);
+const start=process.hrtime.bigint();
+let n=0; for(let i=0;i<2e7;i++) n=(n+i)>>>0;
+const cpuMs=Number(process.hrtime.bigint()-start)/1e6;
+const buf=Buffer.alloc(4*1024*1024,0x5a);
+fs.writeFileSync('/pressure/probe.bin',buf);
+const stat=fs.statSync('/pressure/probe.bin');
+if(stat.size!==buf.length || n===-1) throw Error('RESOURCE_PROBE_INVALID');
+console.log(JSON.stringify({cpuQuota:cpu.join('/'),memoryLimitBytes:mem,pidsLimit:pids,cpuProbeMs:Math.round(cpuMs),memoryProbeBytes:buf.length,tmpfsProbeBytes:stat.size}));
+"
+echo "[acceptance] item 91: bounded CPU/memory/disk probes passed; connection exhaustion not tested"
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
