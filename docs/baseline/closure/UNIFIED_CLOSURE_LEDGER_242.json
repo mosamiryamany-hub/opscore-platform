@@ -932,7 +932,7 @@
       "section": 4,
       "title": "Off-site backup",
       "status": "PARTIAL",
-      "evidence": "Historical real Backblaze B2 roundtrip uploaded a 14,973,291-byte encrypted database archive, downloaded it, and verified matching local/downloaded SHA-256 and SHA-1 plus B2 contentSha1. Raw item68.json SHA-256 f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953. This is real off-site single-archive proof, not the current paired database+attachments bundle acceptance or a current B2 recovery-site drill.",
+      "evidence": "Historical real Backblaze B2 roundtrip uploaded a 14,973,291-byte encrypted database archive, downloaded it, and verified matching local/downloaded SHA-256 and SHA-1 plus B2 contentSha1. Raw item68.json SHA-256 f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953. This is real off-site single-archive proof, not the current paired database+attachments bundle acceptance or a current B2 recovery-site drill. Latest live paired-B2 workflow_dispatch run 48971596528 on main 3961a98e248b28e7a7f07f9722a683e37bff2d4f failed before upload at `rclone backend versioning`: HTTP 403 `InvalidAccessKeyId`. Therefore the stored B2 application key ID/secret pair is not currently accepted by the provider; no current paired bundle was written.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item68.json; docs/closure/team-1/blocked-50-81/raw/offsite/item68.txt",
       "evidence_sha256": "f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953",
       "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
@@ -940,8 +940,8 @@
       "test_run_url": null,
       "environment": "none",
       "result": "PARTIAL_PASS",
-      "remaining_gap": "Execute the protected workflow_dispatch paired DB+attachments B2 upload/readback/restore with current repository secrets and capture provider metadata.",
-      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "remaining_gap": "Rotate the Backblaze application key, update GitHub Actions secrets OPSC_BACKUP_B2_APPLICATION_KEY_ID and OPSC_BACKUP_B2_APPLICATION_KEY without sharing values in chat, then rerun the protected paired-B2 workflow and verify upload/readback/restore.",
+      "reviewed_at": "2026-12-12T14:20:00.000Z",
       "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
@@ -953,7 +953,12 @@
         "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
         "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
-        "evidenceCommitIsAncestorOfCurrentMain": true
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "failedCurrentB2WorkflowRun": 48971596528,
+        "failedJobId": 150623487724,
+        "failureCode": "InvalidAccessKeyId",
+        "httpStatus": 403,
+        "workflowHead": "3961a98e248b28e7a7f07f9722a683e37bff2d4f"
       }
     },
     {
@@ -961,7 +966,7 @@
       "section": 4,
       "title": "Immutable/WORM retention",
       "status": "PARTIAL",
-      "evidence": "Historical Backblaze B2 test bucket `Ops-team1-worm-acceptance` reported File Lock enabled and COMPLIANCE retention; deletion of the retained version was rejected, an unretained control object deletion was allowed, and the retained original version remained after a same-name new version upload. Raw item69.json SHA-256 8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25. The production backup bucket's current default retention and paired-bundle WORM behavior are not proven by this test bucket.",
+      "evidence": "Historical Backblaze B2 test bucket `Ops-team1-worm-acceptance` reported File Lock enabled and COMPLIANCE retention; deletion of the retained version was rejected, an unretained control object deletion was allowed, and the retained original version remained after a same-name new version upload. Raw item69.json SHA-256 8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25. The production backup bucket's current default retention and paired-bundle WORM behavior are not proven by this test bucket. Latest live paired-B2 workflow_dispatch run 48971596528 failed at the initial B2 versioning read with HTTP 403 `InvalidAccessKeyId`; no paired object-lock acceptance was completed on the current designated backup bucket. The historical dedicated WORM test bucket does not substitute for the designated bucket.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item69.json; docs/closure/team-1/blocked-50-81/raw/offsite/item69.txt",
       "evidence_sha256": "8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25",
       "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
@@ -969,8 +974,8 @@
       "test_run_url": null,
       "environment": "none",
       "result": "PARTIAL_PASS",
-      "remaining_gap": "Run current paired-bundle B2 acceptance against the designated backup bucket and verify version-specific retention metadata/readback without altering existing bucket policy.",
-      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "remaining_gap": "Rotate/update the B2 application key pair; rerun paired-bundle acceptance against the designated bucket; verify File Lock, version-specific GOVERNANCE retention and readback. Do not disable Object Lock or grant governance-bypass/delete permissions.",
+      "reviewed_at": "2026-12-12T14:20:00.000Z",
       "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
@@ -982,7 +987,12 @@
         "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
         "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
-        "evidenceCommitIsAncestorOfCurrentMain": true
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "failedCurrentB2WorkflowRun": 48971596528,
+        "failedJobId": 150623487724,
+        "failureCode": "InvalidAccessKeyId",
+        "httpStatus": 403,
+        "workflowHead": "3961a98e248b28e7a7f07f9722a683e37bff2d4f"
       }
     },
     {
