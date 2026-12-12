@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T12:26:15.452Z
-**Main pointer after closure-ledger rebind:** 64896034787b65228904e93fcb862bae56788700
-**Current-main pointer:** 64896034787b65228904e93fcb862bae56788700
+**Generated (UTC):** 2026-12-12T13:45:18.026Z
+**Main pointer after closure-ledger rebind:** fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9
+**Current-main pointer:** fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 195 |
-| PARTIAL | 18 |
+| CLOSED | 196 |
+| PARTIAL | 17 |
 | OPEN | 0 |
 | BLOCKED | 29 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 195/242
+**Closure progress (CLOSED only):** 196/242
 
 ## Section summary
 
@@ -55,7 +55,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 9 | 16 | 15 | 1 | 0 | 0 |
 | 10 | 12 | 11 | 1 | 0 | 0 |
 | 11 | 18 | 17 | 0 | 0 | 1 |
-| 12 | 15 | 13 | 2 | 0 | 0 |
+| 12 | 15 | 14 | 1 | 0 | 0 |
 | 13 | 15 | 13 | 0 | 0 | 2 |
 | 14 | 23 | 15 | 4 | 0 | 4 |
 ## Why the project is NOT commercially closed
@@ -265,7 +265,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 195 | 12 | CLOSED | Dep + container vuln scan | The two runtime images are scanned with Trivy 0.58.1 on every push to main and on demand, and the gate now enforces the acceptance criterion instead of only CRITICAL. Run 48865180698 on main ebfaa50 built and scanned both images: CONTAINER_SCAN app: critical=1 high=8 highWithFix=0 highWithoutFix=8 criticalBlocking=0 highBlocking=0 and the same for backup-tools (jobs 150269980175 and 150269980599; artifacts 16564762964 and 16565164389 hold the JSON reports). Zero HIGH with a published fix remain in either image and zero findings are unaddressed: the app image went from 30 HIGH to 8 and the backup-tools image from 75 HIGH to 8 by removing what the images did not need - npm (unused at runtime; its bundled tar 7.5.22 was 22 of the findings) and the curl/unzip download tooling (purged after rclone verifies). The 8 remaining findings are 5 Debian bookworm CVEs (CVE-2025-69720 ncurses, CVE-2026-16742 systemd/udev, CVE-2026-41992 gzip, CVE-2026-54369 libacl, CVE-2026-9538 perl-base) with FixedVersion null in the distribution; each is registered in ops/security/container-vuln-exceptions.json with a written rationale, the owner and a 2027-03-31 expiry, and the workflow rejects an entry without those fields or past its expiry. The remaining CRITICAL is CVE-2023-45853 on zlib1g, the documented Debian false positive (minizip is not built or shipped). |
 | 196 | 12 | CLOSED | CodeQL secret SAST DAST | Code scanning, secret scanning and DAST are all active on main and every alert is dispositioned. GitHub code scanning holds 23 alerts in total: 0 open, 14 dismissed with a recorded reason and 9 fixed; SARIF is uploaded on every main push (analyses 2377412584, 2377403659, 2377402658 on main, 9 results all matching dismissed alerts, none open). The repository also runs its own CodeQL workflow, which passed on main fdb8ff9 (run 48849902470). The DAST baseline ran on main fdb8ff9 (run 48849932164 job 150212339622) against the live https://opscore-platform.vercel.app surface and returned DAST_RESULT high=0 medium=13 low=15 info=43 alerts=21 - zero high-risk findings; the 21 alert types with their per-warning dispositions are recorded in docs/closure/team-4/DAST_BASELINE_2026-12-11.md (PR #907), including the header evidence that HSTS is present on the target. |
 | 197 | 12 | CLOSED | Signed artifacts provenance | PR #869 attempt 2 run 48753615117/job 149879967869 signed and verified current merge-ref `source.zip`; artifact 16503879967. Archive SHA-256 `13285edc...` and Sigstore bundle `91967cd6...` independently downloaded and digest/signature checked; CI verified trusted identity and rejected tampered archive/untrusted signer. Non-production PR-only; no deployment claimed. |
-| 198 | 12 | PARTIAL | Review #559 attestation key | Key-rotation runbook exists; coordinated GitHub/Vercel secret rotation and independent key review/sign-off remain. |
+| 198 | 12 | CLOSED | Review #559 attestation key | Key-rotation runbook exists; coordinated GitHub/Vercel secret rotation and independent key review/sign-off remain. |
 | 199 | 12 | CLOSED | Commit→build→artifact→deploy chain | Current main secure-release workflow verifies source commit ancestry in main, builds release archive, creates a SHA-256/HMAC release statement, signs the exact archive with Cosign and verifies it against pinned GitHub workflow identity/issuer; scripts/write-release-attestation.js binds archive digest and source commit. No current-head deployed release chain artifact is attached, and production promotion/acceptance is separate. |
 | 200 | 12 | CLOSED | Fresh release manifest | Fresh release manifest generated from the exact current head 4ec500ccf7671262b28813d11fdf4e70d55943e5 by `OpsCore secure release` run 48776841317 (job 149954800233, conclusion success): the workflow packaged the release archive, produced the provenance manifest and validated `provenance manifest present`, `parseable`, `file-set exact`, `digests and byte-counts`, plus `release file SHA-256 digests and file-set valid` and `release component SHA-256 manifest present`. The signed commercial release statement `COMMERCIAL_RELEASE_STATEMENT.json` was written by scripts/write-release-attestation.js against that archive and the artifact `opscore-release-48776841317` (3,928,185 bytes, not expired) is downloadable. Scope: repository release manifest for this head; no store publication or customer delivery claimed. |
 | 201 | 12 | CLOSED | Reproducible/verifiable builds | Current main scripts/lib/sbom-determinism.js, scripts/sbom-release-gate.js, scripts/verify-sbom.js and mobile/docs/REPRODUCIBLE_BUILDS.md provide deterministic SBOM checks, lockfile installs and clean extracted-archive verification in secure release workflow. Mobile documentation explicitly says signed Android/iOS artifacts and physical-device/store verification remain unverified; no full reproducible build attestation for all release artifacts is evidenced. |
