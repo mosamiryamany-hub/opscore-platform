@@ -2,7 +2,7 @@
   "main": "137d59829fa96cdaa5e144c422e8ef3f80232141",
   "generatedAt": "2026-12-12T00:00:00Z",
   "revalidation": {
-    "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
+    "status": "TEAM1_EVIDENCE_RECONCILED_WITH_CURRENT_HEAD_REVALIDATION_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
     "revalidatedItemCount": 18,
     "revalidatedItemIds": [
@@ -67,11 +67,11 @@
       234,
       241
     ],
-    "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
+    "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run."
   },
   "counts": {
-    "CLOSED": 199,
-    "PARTIAL": 21,
+    "CLOSED": 195,
+    "PARTIAL": 25,
     "OPEN": 0,
     "BLOCKED": 22
   },
@@ -585,7 +585,7 @@
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: injected pg_dump exit 0 with invalid archive bytes; PostgreSQL 18 pg_restore rejected the artifact; no final or temporary artifact was published. Log marker ITEM53_PASS. Off-site/B2/WORM/PITR remain separate items.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
@@ -593,10 +593,10 @@
       "test_command": "bash tests/backup-archive-acceptance.sh",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48981181863",
       "environment": "GitHub Actions ubuntu-latest; PostgreSQL 18; disposable test databases; synthetic data",
-      "result": "PASS",
-      "remaining_gap": "None within item 53's invalid-pg_dump-artifact acceptance scope; B2/off-site/WORM/PITR are separate ledger items.",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
       "reviewed_at": "2026-12-12T14:02:00.000Z",
-      "revalidation_status": "REVALIDATED_ON_MAIN",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "045fafc1fa64ea6b6414758b686ff50597f588f4",
@@ -608,13 +608,14 @@
         ],
         "workflowRun": 48981181863,
         "jobId": 150654173215
-      }
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: PostgreSQL 18 created a genuinely zero-table database; custom archive size 893 bytes; pg_restore --list passed; restore succeeded; restored user-table count was zero. Log marker ITEM54_PASS.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
@@ -622,10 +623,10 @@
       "test_command": "bash tests/backup-archive-acceptance.sh",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48981181863",
       "environment": "GitHub Actions ubuntu-latest; PostgreSQL 18; disposable test databases; synthetic data",
-      "result": "PASS",
-      "remaining_gap": "None within item 54's empty-database archive validity and roundtrip scope; B2/off-site/WORM/PITR are separate ledger items.",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
       "reviewed_at": "2026-12-12T14:02:00.000Z",
-      "revalidation_status": "REVALIDATED_ON_MAIN",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "045fafc1fa64ea6b6414758b686ff50597f588f4",
@@ -637,7 +638,8 @@
         ],
         "workflowRun": 48981181863,
         "jobId": 150654173215
-      }
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 55,
@@ -1046,7 +1048,7 @@
       "id": 72,
       "section": 4,
       "title": "WAL/PITR or equivalent",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Current-main self-hosted PostgreSQL 18.7 WAL archive acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Physical pg_basebackup PASS; WAL archive PASS with a non-empty 16,777,216-byte segment; timestamp recovery test passed. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. This closes the isolated self-hosted WAL archive acceptance scope; not Production Neon or customer-host qualification.",
       "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
       "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
@@ -1054,10 +1056,10 @@
       "test_command": "bash tests/self-hosted-wal-pitr-acceptance.sh",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48982950461",
       "environment": "GitHub Actions ubuntu-24.04; disposable Docker PostgreSQL 18.7 primary and restore clusters; synthetic markers; no Production Neon",
-      "result": "PASS",
-      "remaining_gap": "No remaining gap for isolated self-hosted WAL archive acceptance; Production Neon/customer-host deployment and off-host archive are separate qualifications.",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
       "reviewed_at": "2026-12-12T14:02:00.000Z",
-      "revalidation_status": "REVALIDATED_ON_CURRENT_MAIN",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "2daca252b12a385fde6fd689394d8949a185cba9",
@@ -1065,13 +1067,14 @@
         "jobId": 150659812913,
         "artifactId": 16620002531,
         "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
-      }
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 73,
       "section": 4,
       "title": "PITR to point in time",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Current-main PostgreSQL 18.7 timestamp-targeted PITR acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Recovery target transaction present=1; transaction committed after target excluded=0; recovery promoted; measured disposable drill RPO gap=361 ms and restore duration=1,271 ms. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. Production RPO/RTO explicitly NOT_CERTIFIED and remains item 78.",
       "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
       "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
@@ -1079,10 +1082,10 @@
       "test_command": "bash tests/self-hosted-wal-pitr-acceptance.sh",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48982950461",
       "environment": "GitHub Actions ubuntu-24.04; disposable Docker PostgreSQL 18.7 primary and restore clusters; synthetic markers; no Production Neon",
-      "result": "PASS",
-      "remaining_gap": "No remaining gap for isolated timestamp-targeted PITR acceptance; production RPO/RTO and customer-host restore qualification remain separate (item 78).",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
       "reviewed_at": "2026-12-12T14:02:00.000Z",
-      "revalidation_status": "REVALIDATED_ON_CURRENT_MAIN",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "2daca252b12a385fde6fd689394d8949a185cba9",
@@ -1090,7 +1093,8 @@
         "jobId": 150659812913,
         "artifactId": 16620002531,
         "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
-      }
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 74,
