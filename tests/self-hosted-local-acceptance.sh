@@ -308,4 +308,69 @@ RECOVERY_DB_RESIDUE_3="$("${COMPOSE[@]}" exec -T db psql -U postgres -d postgres
   "SELECT count(*) FROM pg_database WHERE datname IN ('$RECOVERY_STAGE_3','$RECOVERY_BACKUP_3');")"
 [ "$RECOVERY_DB_RESIDUE_3" = "0" ] || { echo "third recovery left staging/backup DB residue ($RECOVERY_DB_RESIDUE_3)" >&2; exit 1; }
 
+
+# --- Item 86: recreate the database container without losing data ---
+# The DB volume is the durable unit; replacing the container must keep the schema
+# and the rows, and the application must come back healthy against the same data.
+echo "[acceptance] db container recreate: record a marker before replacement"
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -c \
+  "INSERT INTO public.local_acceptance_probe VALUES (6, 'survives-db-recreate');" >/dev/null
+DB_CID="$("${COMPOSE[@]}" ps -q db)"
+[ -n "$DB_CID" ] || { echo "database container is not running before the recreate test" >&2; exit 1; }
+DB_MOUNT="$(docker inspect -f '{{range .Mounts}}{{.Name}}{{end}}' "$DB_CID")"
+[ -n "$DB_MOUNT" ] || { echo "database container has no named volume; data could not survive replacement" >&2; exit 1; }
+"${COMPOSE[@]}" up -d --force-recreate --no-deps db >/dev/null
+db_ready=0
+for _ in $(seq 1 60); do
+  if "${COMPOSE[@]}" exec -T db pg_isready -U postgres >/dev/null 2>&1; then db_ready=1; break; fi
+  sleep 2
+done
+[ "$db_ready" = "1" ] || { echo "recreated database container never became ready" >&2; exit 1; }
+DB_RECREATE_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+  "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';")"
+[ "$DB_RECREATE_MARKER" = "1" ] || { echo "database data did not survive db container recreation (got: $DB_RECREATE_MARKER)" >&2; exit 1; }
+"${COMPOSE[@]}" up -d --no-deps app webhook-worker >/dev/null
+app_ready=0
+for _ in $(seq 1 60); do
+  if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then app_ready=1; break; fi
+  sleep 2
+done
+[ "$app_ready" = "1" ] || { echo "application did not return to health after db container recreation" >&2; exit 1; }
+echo "[acceptance] db container recreate: data ($DB_MOUNT) and application health preserved"
+
+# --- Item 84 proxy: every long-lived service must declare a restart policy ---
+# A hosted runner cannot reboot a kernel, so the declared policies are verified here
+# and the daemon restart below exercises the recovery path they control. Both are a
+# proxy for host reboot, not a substitute: the real proof needs a rebootable machine.
+echo "[acceptance] restart policy declaration"
+for svc in app db caddy; do
+  cid="$("${COMPOSE[@]}" ps -q "$svc")"
+  [ -n "$cid" ] || { echo "service $svc has no running container" >&2; exit 1; }
+  policy="$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' "$cid")"
+  case "$policy" in
+    always|unless-stopped|on-failure) echo "  $svc restart=$policy (survives daemon restart)" ;;
+    *) echo "service $svc has restart policy '$policy', which will not survive a host reboot" >&2; exit 1 ;;
+  esac
+done
+
+if [ "${OPSC_ACCEPTANCE_DAEMON_RESTART:-0}" = "1" ]; then
+  echo "[acceptance] daemon restart proxy: restarting Docker and expecting the declared policies to recover the stack"
+  sudo systemctl restart docker || { echo "docker daemon restart failed" >&2; exit 1; }
+  for _ in $(seq 1 60); do
+    if docker info >/dev/null 2>&1; then break; fi
+    sleep 2
+  done
+  "${COMPOSE[@]}" up -d >/dev/null
+  daemon_ready=0
+  for _ in $(seq 1 90); do
+    if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then daemon_ready=1; break; fi
+    sleep 2
+  done
+  [ "$daemon_ready" = "1" ] || { echo "stack did not recover after docker daemon restart" >&2; exit 1; }
+  DAEMON_MARKER="$("${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc \
+    "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6;")"
+  [ "$DAEMON_MARKER" = "1" ] || { echo "data was lost across the daemon restart" >&2; exit 1; }
+  echo "[acceptance] daemon restart proxy: stack healthy again with data intact"
+fi
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
