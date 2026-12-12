@@ -184,3 +184,25 @@ test('workflow and decision studios expose an actual Arabic/English language swi
     assert.match(js, /document\.documentElement\.lang=lang/);
   }
 });
+
+test('workflow registry and transition preview enforce organization boundaries and role checks', () => {
+  const store = read('src/store.js');
+  const server = read('src/server.js');
+  const workflowStart = store.indexOf('listWorkflows(ctx)');
+  const workflowEnd = store.indexOf('enqueueWebhookEvent(ctx', workflowStart);
+  assert.ok(workflowStart >= 0 && workflowEnd > workflowStart);
+  const workflowMethods = store.slice(workflowStart, workflowEnd);
+  assert.match(workflowMethods, /WHERE organization_id=\?/);
+  assert.match(workflowMethods, /WHERE id=\? AND organization_id=\?/);
+  assert.match(workflowMethods, /_requireOwnerOrAdmin\(ctx\)/);
+  assert.match(server, /requireScope\(c, 'admin'\)/);
+  assert.match(server, /previewWorkflowTransition\(c, wfp\[1\], b\.toStatus\)/);
+  assert.match(server, /if \(req\.method === 'GET' && !url\.pathname\.startsWith\('\/api\/'\)\)/);
+});
+
+test('simulation endpoint is disabled by default and requires authenticated write scope', () => {
+  const server = read('src/server.js');
+  assert.match(server, /OPSCORE_ENABLE_SIMULATION_RUNTIME !== 'true'/);
+  assert.match(server, /requireScope\(c,'write'\)/);
+  assert.match(server, /store\.simulateOperationalScenario\(c,b\)/);
+});
