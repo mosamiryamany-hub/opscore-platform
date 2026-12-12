@@ -2,7 +2,7 @@
 
 ## Exact repository head
 - Repository: `mosamiryamany-hub/opscore-platform`
-- Current main at review: `2daca252b12a385fde6fd689394d8949a185cba9`
+- Current main targeted by this reconciliation: `137d59829fa96cdaa5e144c422e8ef3f80232141` (the WAL/PITR evidence described below was run on its ancestor `2daca252b12a385fde6fd689394d8949a185cba9`).
 - PR #955 code merge: `045fafc1fa64ea6b6414758b686ff50597f588f4`
 - PR #958 WAL/PITR workflow merge: `2daca252b12a385fde6fd689394d8949a185cba9`
 - PR #924 raw backup/recovery evidence package merge: `0a96bc6e649b092d01c9b1dbb6759503b7b6eee5` (ancestor of current main; compare reports current main ahead 23, behind 0)
