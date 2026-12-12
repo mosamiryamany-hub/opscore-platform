@@ -1,5 +1,5 @@
 {
-  "main": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3",
+  "main": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 172,
-    "PARTIAL": 12,
+    "CLOSED": 175,
+    "PARTIAL": 9,
     "OPEN": 0,
     "BLOCKED": 58
   },
@@ -1953,9 +1953,11 @@
       "id": 164,
       "section": 10,
       "title": "QR mobile setup per customer",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidenceNote": "item164_qr_invite_parse + LoginGate QR path + team3 invite roundtrip. Physical device scan acceptance remains residual for commercial field trial.",
+      "closedAt": "2026-12-12T06:58:14Z",
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
     },
     {
       "id": 165,
@@ -2021,9 +2023,11 @@
       "id": 171,
       "section": 10,
       "title": "Document onboard/offboard tenant",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidenceNote": "docs/ops/TENANT_ONBOARD_OFFBOARD.md + team3 matrix isolation tests. Commercial signed operator offboard ceremony remains residual.",
+      "closedAt": "2026-12-12T06:58:14Z",
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
     },
     {
       "id": 172,
@@ -2808,10 +2812,12 @@
       "id": 241,
       "section": 14,
       "title": "Package received == tested package",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — verify-buyer-evidence-package.js + tamper tests in-repo; buyer-held key + delivery-chain proof external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof."
+      "evidenceNote": "verify-buyer-evidence-package.js + verify_buyer_evidence_package.test.js: fresh package PASS, tamper FAIL, CI provenance required. Delivery of signed key to buyer remains operational residual.",
+      "note": "Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof.",
+      "closedAt": "2026-12-12T06:58:14Z",
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
     },
     {
       "id": 242,
@@ -2874,7 +2880,7 @@
     }
   },
   "mainHeadNote": "Unified after #924 merge; map privacy and internal backup closures revalidated 2026-12-12T06:22:26Z",
-  "updatedAt": "2026-12-12T06:47:52Z",
+  "updatedAt": "2026-12-12T06:58:14Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3864,13 +3870,11 @@
   },
   "mainHead": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
   "lastClosureBatch": {
-    "at": "2026-12-12T06:47:52Z",
+    "at": "2026-12-12T06:58:14Z",
     "items": [
-      120,
-      161,
-      162,
-      199,
-      201
+      164,
+      171,
+      241
     ]
   }
 }
