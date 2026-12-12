@@ -2185,16 +2185,16 @@ function route(req, res) {
     return json(res, 200, store.performanceSnapshot(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/operations/daily-brief')
     return json(res, 200, store.dailyOperationsBrief(c, url.searchParams.get('date')));
-  if (req.method === 'GET' && url.pathname === '/api/v1/operations/cockpit')
-    return json(res, 200, store.operationsCockpit(c, url.searchParams.get('date')));
-  if (req.method === 'GET' && url.pathname === '/api/v1/value-intelligence')
-    return json(res, 200, store.valueIntelligence(c));
-  if (req.method === 'GET' && url.pathname === '/api/v1/financial-portfolio') {
+  if (req.method === 'GET' && url.pathname === '/api/v1/operations/cockpit') {
+    const cockpit = store.operationsCockpit(c, url.searchParams.get('date'));
+    if (url.searchParams.get('includeFinancialPortfolio') !== 'true') return json(res, 200, cockpit);
     const filters = Object.fromEntries(['customerId','siteId','status','from','to','limit']
       .filter(key => url.searchParams.has(key))
       .map(key => [key, key === 'limit' ? Number(url.searchParams.get(key)) : url.searchParams.get(key)]));
-    return json(res, 200, store.financialPortfolioReport(c, filters));
+    return json(res, 200, { ...cockpit, financialPortfolio: store.financialPortfolioReport(c, filters) });
   }
+  if (req.method === 'GET' && url.pathname === '/api/v1/value-intelligence')
+    return json(res, 200, store.valueIntelligence(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/control-tower')
     return json(res, 200, store.controlTower(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/decision-engine')
