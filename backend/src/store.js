@@ -5765,6 +5765,7 @@ class Store {
     };
   }
   listWorkflows(ctx) {
+    requireRole(ctx.role, 'read');
     return this.db.prepare('SELECT * FROM workflow_definitions WHERE organization_id=? ORDER BY created_at DESC').all(ctx.organizationId).map(r => ({
       ...r,
       statuses: JSON.parse(r.statuses_json),
