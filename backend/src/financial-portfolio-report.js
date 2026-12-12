@@ -11,7 +11,10 @@ function validDate(value, code, inclusiveEnd = false) {
   const raw = String(value);
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw new Error(code);
-  if (inclusiveEnd && /^\d{4}-\d{2}-\d{2}$/.test(raw)) date.setUTCHours(23, 59, 59, 999);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    if (date.toISOString().slice(0, 10) !== raw) throw new Error(code);
+    if (inclusiveEnd) date.setUTCHours(23, 59, 59, 999);
+  }
   return date.toISOString();
 }
 
