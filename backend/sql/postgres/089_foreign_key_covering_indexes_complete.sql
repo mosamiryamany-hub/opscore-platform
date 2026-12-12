@@ -39,7 +39,12 @@ BEGIN
          AND idx.indexprs IS NULL
          AND am.amname = 'btree'
          AND idx.indnkeyatts >= cardinality(fk.child_columns)
-         AND (idx.indkey::smallint[])[1:cardinality(fk.child_columns)] = fk.child_columns
+         AND ARRAY(
+           SELECT key.attnum
+             FROM unnest(idx.indkey::smallint[]) WITH ORDINALITY AS key(attnum, ordinality)
+            WHERE key.ordinality <= cardinality(fk.child_columns)
+            ORDER BY key.ordinality
+         ) = fk.child_columns
     ) INTO has_covering_index;
 
     IF NOT has_covering_index THEN
@@ -97,7 +102,12 @@ BEGIN
           AND idx.indexprs IS NULL
           AND am.amname = 'btree'
           AND idx.indnkeyatts >= cardinality(con.conkey)
-          AND (idx.indkey::smallint[])[1:cardinality(con.conkey)] = con.conkey
+          AND ARRAY(
+              SELECT key.attnum
+                FROM unnest(idx.indkey::smallint[]) WITH ORDINALITY AS key(attnum, ordinality)
+               WHERE key.ordinality <= cardinality(con.conkey)
+               ORDER BY key.ordinality
+            ) = con.conkey
      );
 
   IF uncovered_count <> 0 THEN
