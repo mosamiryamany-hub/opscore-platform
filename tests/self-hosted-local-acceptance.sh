@@ -535,4 +535,75 @@ console.log(JSON.stringify({cpuQuota:cpu.join('/'),memoryLimitBytes:mem,pidsLimi
 "
 echo "[acceptance] item 91: bounded CPU/memory/disk probes passed; connection exhaustion not tested"
 
+# --- Item 80: prove the restored application can complete a real business transaction ---
+# Bootstrap only this disposable acceptance database after restore, then exercise
+# customer/work-order creation through the authenticated HTTP API as the runtime role.
+echo "[acceptance] item 80: post-restore authenticated business transaction"
+USERS_BEFORE="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.users;")"
+[ "$USERS_BEFORE" = "0" ] || { echo "business acceptance requires a virgin restored identity store (users=$USERS_BEFORE)" >&2; exit 1; }
+BOOTSTRAP_DB_PASSWORD="$(openssl rand -hex 24)"
+BOOTSTRAP_OWNER_PASSWORD="$(openssl rand -hex 24)"
+BOOTSTRAP_OWNER_EMAIL="restore-acceptance-${GITHUB_RUN_ID:-local}@example.invalid"
+BOOTSTRAP_ORG_NAME="OpsCore Restore Acceptance ${GITHUB_RUN_ID:-local}"
+# This LOGIN grant exists only inside the disposable CI database. The role remains
+# non-superuser and BYPASSRLS, as required by the strict bootstrap policy.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v bootstrap_password="$BOOTSTRAP_DB_PASSWORD" <<'SQL'
+ALTER ROLE neondb_owner WITH LOGIN PASSWORD :'bootstrap_password';
+SQL
+BOOTSTRAP_URL="postgresql://neondb_owner:$BOOTSTRAP_DB_PASSWORD@db:5432/$DB?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
+"${COMPOSE[@]}" exec -T \
+  -e OPSC_BOOTSTRAP_DATABASE_URL="$BOOTSTRAP_URL" \
+  -e OPSC_BOOTSTRAP_ORG_NAME="$BOOTSTRAP_ORG_NAME" \
+  -e OPSC_BOOTSTRAP_CEO_EMAIL="$BOOTSTRAP_OWNER_EMAIL" \
+  -e OPSC_BOOTSTRAP_CEO_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
+  app node scripts/bootstrap.js >/dev/null
+"${COMPOSE[@]}" exec -T \
+  -e OPSC_ACCEPTANCE_OWNER_EMAIL="$BOOTSTRAP_OWNER_EMAIL" \
+  -e OPSC_ACCEPTANCE_OWNER_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
+  app node -e "
+(async()=>{
+  const base='http://127.0.0.1:3000';
+  const login=await fetch(base+'/api/v1/auth/login',{
+    method:'POST',
+    headers:{'content-type':'application/json',origin:base},
+    body:JSON.stringify({email:process.env.OPSC_ACCEPTANCE_OWNER_EMAIL,password:process.env.OPSC_ACCEPTANCE_OWNER_PASSWORD})
+  });
+  const loginData=await login.json().catch(()=>({}));
+  if(!login.ok) throw new Error('POST_RESTORE_LOGIN_FAILED:'+login.status+':'+JSON.stringify(loginData));
+  const cookie=String(login.headers.get('set-cookie')||'').split(';')[0];
+  if(!cookie.startsWith('__Host-opscore_session=')) throw new Error('POST_RESTORE_SESSION_COOKIE_MISSING');
+  async function request(path,body){
+    const response=await fetch(base+path,{
+      method:'POST',
+      headers:{'content-type':'application/json',cookie,origin:base},
+      body:JSON.stringify(body)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error('POST_RESTORE_API_FAILED:'+path+':'+response.status+':'+JSON.stringify(data));
+    return data;
+  }
+  const stamp=Date.now();
+  const customer=await request('/api/v1/customers',{
+    name:'Restore Acceptance Customer '+stamp,
+    email:'restore-'+stamp+'@example.invalid'
+  });
+  if(!customer.id) throw new Error('POST_RESTORE_CUSTOMER_ID_MISSING');
+  const workOrder=await request('/api/v1/work-orders',{
+    title:'Post-restore business transaction '+stamp,
+    customerId:customer.id,
+    description:'Created through authenticated OpsCore HTTP API after paired database and attachment restore.'
+  });
+  if(!workOrder.id) throw new Error('POST_RESTORE_WORK_ORDER_ID_MISSING');
+  const read=await fetch(base+'/api/v1/work-orders/'+encodeURIComponent(workOrder.id),{
+    headers:{cookie,accept:'application/json'}
+  });
+  const verified=await read.json().catch(()=>({}));
+  if(!read.ok || verified.id!==workOrder.id) throw new Error('POST_RESTORE_WORK_ORDER_READBACK_FAILED:'+read.status);
+  console.log('BUSINESS_RESTORE_ACCEPTANCE_PASS='+JSON.stringify({customerId:customer.id,workOrderId:workOrder.id,readback:true}));
+})().catch(error=>{console.error(error.stack||error);process.exit(1)});
+"
+RESTORED_ATTACHMENT="$(${COMPOSE[@]} exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\\r')"
+[ "$RESTORED_ATTACHMENT" = "sentinel-before-recreate" ] || { echo "attachment changed during post-restore business transaction" >&2; exit 1; }
+echo "[acceptance] item 80: restored attachment remained readable and authenticated customer/work-order transaction passed"
+
 echo "[acceptance] PASS: real Compose install, health, pg_dump verification, staged restore, retained rollback DB, and data recovery"
