@@ -44,7 +44,7 @@ test('REQ-01: notification adapters report not configured by default (fail-close
     assert.equal(st.email.configured, false);
     assert.equal(st.sms.configured, false);
     assert.equal(st.whatsapp.configured, false);
-    assert.match(st.note, /Buyer-environment/);
+    assert.match(st.note, /credentials-present means configuration only/i);
   } finally {
     for (const k of keys) {
       if (saved[k] === undefined) delete process.env[k];
