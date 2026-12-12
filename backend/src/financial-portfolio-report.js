@@ -11,23 +11,8 @@ function validDate(value, code, inclusiveEnd = false) {
   const raw = String(value);
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw new Error(code);
-  if (inclusiveEnd && /^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) {
-    date.setUTCHours(23, 59, 59, 999);
-  }
+  if (inclusiveEnd && /^\d{4}-\d{2}-\d{2}$/.test(raw)) date.setUTCHours(23, 59, 59, 999);
   return date.toISOString();
-}use strict';
-
-const { requireRole } = require('./rbac');
-
-function clean(value) {
-  return String(value ?? '').trim();
-}
-
-function validDate(value, code) {
-  if (value == null || value === '') return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) throw new Error(code);
-  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value))) {\n    if (code && value === filtersDateSentinel) return date.toISOString();\n  }\n  return date.toISOString();
 }
 
 function round(value) {
@@ -88,21 +73,15 @@ function install(Store) {
     if (!Number.isInteger(limit) || limit < 1 || limit > 2000)
       throw new Error('INVALID_FINANCIAL_REPORT_LIMIT');
 
-    const records = this.db.prepare(
-      `SELECT w.id,w.number,w.title,w.status,w.customer_id,c.name customer_name,
-              w.site_id,s.name site_name,w.created_at,w.updated_at
-       FROM work_orders w
-       LEFT JOIN customers c ON c.id=w.customer_id AND c.organization_id=w.organization_id
-       LEFT JOIN sites s ON s.id=w.site_id AND s.organization_id=w.organization_id
-       WHERE ${where.join(' AND ')}
-       ORDER BY w.created_at DESC,w.id
-       LIMIT ?`
-    ).all(...args, limit);
-
-    const rows = records.map(record => ({
-      ...record,
-      ...this.workOrderValue(ctx, record.id)
-    }));
+    const sql = 'SELECT w.id,w.number,w.title,w.status,w.customer_id,c.name customer_name,' +
+      ' w.site_id,s.name site_name,w.created_at,w.updated_at' +
+      ' FROM work_orders w' +
+      ' LEFT JOIN customers c ON c.id=w.customer_id AND c.organization_id=w.organization_id' +
+      ' LEFT JOIN sites s ON s.id=w.site_id AND s.organization_id=w.organization_id' +
+      ' WHERE ' + where.join(' AND ') +
+      ' ORDER BY w.created_at DESC,w.id LIMIT ?';
+    const records = this.db.prepare(sql).all(...args, limit);
+    const rows = records.map(record => ({ ...record, ...this.workOrderValue(ctx, record.id) }));
     const complete = rows.filter(row => row.complete);
     const incomplete = rows.length - complete.length;
     const revenue = complete.reduce((sum, row) => sum + row.revenue, 0);
