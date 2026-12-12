@@ -35,7 +35,8 @@ jobs:
         github.head_ref == 'fix/migration-071-078-forward-repair-20261203' ||
         github.head_ref == 'fix/demo-neon-workflow-explicit-mutation-20261203' ||
         github.head_ref == 'fix/execute-live-postgres-tenant-security-tests-20261203' ||
-        github.head_ref == 'fix/main-self-hosted-token-fp-ci-key-20261207'
+        github.head_ref == 'fix/main-self-hosted-token-fp-ci-key-20261207' ||
+        github.head_ref == 'closure/team1-main-reconciled-20261212'
       ))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -127,9 +128,8 @@ jobs:
           name: ws03-a7-security-definer-audit
           path: /tmp/a7.json
           if-no-files-found: ignore
-      - name: Build and start fresh self-hosted stack
-        working-directory: backend
-        run: docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml up --build -d
+      - name: Run the buyer-facing install.sh entrypoint on a clean GitHub-hosted VM
+        run: ./install.sh
       - name: Verify migration completion, least-privilege roles, extensions, and app through Caddy
         working-directory: backend
         shell: bash
@@ -263,6 +263,44 @@ jobs:
           echo "SELF_HOSTED_POSTGRES_WEBHOOK_WORKER_DLQ_SMOKE=PASS"
           cat /tmp/opscore-health.json
           ${compose[@]} ps --all
+      - name: Prove app container recreation preserves the buyer file volume
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
+          ${compose[@]} exec -T app sh -ec 'mkdir -p /var/lib/opscore/files/.ci-acceptance && printf "app-volume-survives-recreate\\n" > /var/lib/opscore/files/.ci-acceptance/marker'
+          ${compose[@]} up -d --force-recreate app
+          ready=0
+          for attempt in $(seq 1 36); do
+            if curl --insecure --fail --silent https://localhost:18443/api/health >/dev/null; then ready=1; break; fi
+            sleep 5
+          done
+          test "$ready" = "1"
+          ${compose[@]} exec -T app sh -ec 'test "$(cat /var/lib/opscore/files/.ci-acceptance/marker)" = "app-volume-survives-recreate"'
+          echo "SELF_HOSTED_APP_VOLUME_RECREATE=PASS"
+      - name: Prove PostgreSQL named-volume persistence across DB container recreation
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
+          ${compose[@]} exec -T db psql -U postgres -d opscore -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.opscore_ci_persistence_probe (id text PRIMARY KEY); INSERT INTO public.opscore_ci_persistence_probe(id) VALUES ('db-volume-survives-recreate') ON CONFLICT DO NOTHING;"
+          ${compose[@]} up -d --force-recreate db
+          ready=0
+          for attempt in $(seq 1 36); do
+            if ${compose[@]} exec -T db pg_isready -U postgres -d opscore >/dev/null 2>&1; then ready=1; break; fi
+            sleep 5
+          done
+          test "$ready" = "1"
+          ${compose[@]} exec -T db psql -U postgres -d opscore -v ON_ERROR_STOP=1 -Atc "SELECT id FROM public.opscore_ci_persistence_probe WHERE id='db-volume-survives-recreate'" | grep -Fxq "db-volume-survives-recreate"
+          ready=0
+          for attempt in $(seq 1 36); do
+            if curl --insecure --fail --silent https://localhost:18443/api/health >/dev/null; then ready=1; break; fi
+            sleep 5
+          done
+          test "$ready" = "1"
+          echo "SELF_HOSTED_DB_VOLUME_RECREATE=PASS"
       - name: Always collect self-hosted logs and destroy disposable volumes
         if: always()
         working-directory: backend
