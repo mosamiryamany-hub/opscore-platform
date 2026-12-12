@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T11:22:22.871Z
-**Main pointer after closure-ledger rebind:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
-**Current-main pointer:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
+**Generated (UTC):** 2026-12-12T12:40:07.030Z
+**Main pointer after closure-ledger rebind:** 64896034787b65228904e93fcb862bae56788700
+**Current-main pointer:** 64896034787b65228904e93fcb862bae56788700
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 187 |
-| PARTIAL | 26 |
+| CLOSED | 188 |
+| PARTIAL | 25 |
 | OPEN | 0 |
 | BLOCKED | 29 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 187/242
+**Closure progress (CLOSED only):** 188/242
 
 ## Section summary
 
@@ -47,7 +47,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 9 | 14 | 0 | 9 |
+| 4 | 32 | 10 | 13 | 0 | 9 |
 | 5 | 19 | 11 | 3 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
@@ -127,7 +127,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 57 | 4 | CLOSED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environment |
 | 58 | 4 | CLOSED | 0600/0700 permissions | Requires host with Docker + real backup media; not available in auditor environment |
 | 59 | 4 | PARTIAL | Encrypt DB+attachments unified snapshot | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: self-hosted-backup-bundle unified snapshot merged via PR #693 fb8c8e034204; self-hosted-compose-fresh-db-acceptance success on main 8e64ebef |
-| 60 | 4 | PARTIAL | Bind DB and attachment snapshot IDs | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: Snapshot ID binding via bundle manifest merged via PR #693 fb8c8e034204; compose acceptance success on main 8e64ebef |
+| 60 | 4 | CLOSED | Bind DB and attachment snapshot IDs | 2026-12-12 on current main 64896034787b65228904e93fcb862bae56788700: backend/test/self-hosted-backup-bundle.test.js contains a dedicated item60 acceptance test. It creates an encrypted paired database+attachment bundle, decrypts and parses the authenticated manifest, verifies one UUID snapshotId is identical at the bundle root, database and attachment manifest, rejects a deliberately mismatched attachment snapshotId with BACKUP_BUNDLE_SNAPSHOT_ID_MISMATCH, and confirms legacy v1 manifests without the new binding remain readable. Current-main OpsCore CI run 48973437621 (verify job 150629291682) completed SUCCESS; backend release regression log reports self-hosted-backup-bundle.test.js 16/16 passed, 0 failed, 0 skipped. |
 | 61 | 4 | CLOSED | Atomic restore protocol | CLOSED-IN-REPO — backup-restore-atomic.test.js pass; OpsCore Disaster Recovery Operational Acceptance success on main lineage (run 48494345826) \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 62 | 4 | CLOSED | Attachment swap failure rollback | CLOSED-IN-REPO — atomic restore/attachment failure paths covered by backup-restore-atomic + DR operational acceptance workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 63 | 4 | CLOSED | DB swap failure before attachments | CLOSED-IN-REPO — DB swap-before-attachments failure bounded diagnostics in backup-restore-atomic encrypted PG failure test + DR workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
