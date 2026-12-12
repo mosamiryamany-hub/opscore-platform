@@ -32,6 +32,22 @@ test('item41: all four financial amount columns are NUMERIC after migration 088'
     `);
     assert.equal(exact.rows[0].exact_decimal, true);
     assert.equal(exact.rows[0].preserved_precision, '1.234567890123456789');
+
+    // Exercise the actual float8 -> unscaled NUMERIC cast used by migration
+    // 088 against representative legacy values, including NULL and negatives.
+    await client.query('CREATE TEMP TABLE team1_item41_legacy_amounts (amount double precision)');
+    await client.query('INSERT INTO team1_item41_legacy_amounts(amount) VALUES ($1), ($2), (NULL), ($3)',
+      [0.1, 1.23456789, -42.125]);
+    await client.query('ALTER TABLE team1_item41_legacy_amounts ALTER COLUMN amount TYPE numeric USING amount::numeric');
+    const converted = await client.query('SELECT amount::text AS amount FROM team1_item41_legacy_amounts ORDER BY amount NULLS LAST');
+    assert.deepEqual(converted.rows.map(row => row.amount), ['-42.125', '0.1', '1.23456789', null]);
+
+    // The migration preflight's rejection predicate must identify non-finite
+    // legacy float values rather than silently converting them to NUMERIC.
+    await client.query('CREATE TEMP TABLE team1_item41_nonfinite (amount double precision)');
+    await client.query("INSERT INTO team1_item41_nonfinite VALUES ('NaN'::double precision), ('Infinity'::double precision)");
+    const nonFinite = await client.query("SELECT count(*)::int AS count FROM team1_item41_nonfinite WHERE amount::text IN ('NaN', 'Infinity', '-Infinity')");
+    assert.equal(nonFinite.rows[0].count, 2);
   } finally {
     await client.end();
   }
