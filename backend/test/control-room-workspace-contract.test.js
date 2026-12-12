@@ -106,3 +106,26 @@ test('Contact Center exposes explicit CRM, supervisor reassignment and employee 
   assert.match(css, /\[dir="rtl"\]/);
   assert.match(css, /@media\(max-width:700px\)/);
 });
+
+test('executive command room aggregates only authenticated tenant-scoped API responses', () => {
+  const html = read('web/executive-command-room.html');
+  const js = read('web/executive-command-room.js');
+  const navigation = read('web/control-rooms.html');
+  for (const id of ['execDomains','execSourceRows','kpiWork','kpiHandoffs','kpiTwin','kpiMargin','financeCoverage','twinFreshness']) {
+    assert.ok(html.includes('id="' + id + '"'), 'executive command control exists: ' + id);
+  }
+  for (const endpoint of [
+    '/api/v1/dispatch-board',
+    '/api/v1/contact-center/handoffs?status=open&limit=50',
+    '/api/v1/platform/twin',
+    '/api/v1/operations/cockpit?includeFinancialPortfolio=true',
+    '/api/v1/security-center'
+  ]) assert.ok(js.includes(endpoint), 'authenticated source exists: ' + endpoint);
+  assert.match(js, /credentials:'same-origin'/);
+  assert.match(js, /cache:'no-store'/);
+  assert.match(js, /Unavailable/);
+  assert.match(js, /no fallback data used/);
+  assert.match(js, /recent snapshot/);
+  assert.match(navigation, /executive-command-room\.html/);
+  assert.doesNotMatch(js, /mock|demo data|sample telemetry|Math\.random/i);
+});
