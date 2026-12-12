@@ -29,15 +29,103 @@ test('the mobile source tree passes every static native acceptance check', () =>
   assert.ok(report.summary.pass >= 15, `expected at least 15 passing source checks, got ${report.summary.pass}`);
   assert.ok(report.interactiveElementCount >= 20);
   assert.match(report.sourceDigest, /^[a-f0-9]{64}$/);
+  const touchTargets = report.checks.find(check => check.id === 'A11Y-03');
+  assert.equal(touchTargets.status, 'PASS');
+  assert.match(touchTargets.detail, /interactiveElements=26 declaredStylesChecked=20 minimumWidthAndHeight=48pt/);
+  assert.equal(report.interactiveElements.length, 26);
+  for (const element of report.interactiveElements) {
+    assert.ok(element.componentFile && element.sourceLine && element.elementType);
+    assert.ok(element.accessibilityRole);
+    assert.ok(element.accessibleName);
+    assert.notEqual(element.accessibleNameSource, 'missing');
+    assert.notEqual(element.sourceHeightStatus, 'MISSING_STYLE');
+    assert.equal(element.sourceWidthStatus, 'PASS_SOURCE_DECLARATION');
+    assert.equal(element.sourceHeightStatus, 'PASS_SOURCE_DECLARATION');
+    assert.equal(element.sourceGeometryStatus, 'MINIMUM_DECLARED_ON_BOTH_AXES');
+    assert.equal(element.renderedMeasurementStatus, 'DEVICE_REQUIRED');
+  }
 });
 
-test('device, signing, store and measured-performance acceptance is never reported as PASS', () => {
+test('the three previously unmeasured controls declare 48pt minimum width and height', () => {
+  const report = runAudit(root);
+  const expected = [
+    ['src/components/CommandDashboard.js', 'S.viewAllButton'],
+    ['src/components/NativeMapScreen.native.js', 'styles.dismissButton'],
+    ['src/components/NativeMapScreen.native.js', 'styles.back']
+  ];
+  for (const [componentFile, styleReference] of expected) {
+    const element = report.interactiveElements.find(row => row.componentFile === componentFile && row.styleReference === styleReference);
+    assert.ok(element, `missing matrix row for ${componentFile}:${styleReference}`);
+    assert.equal(element.declaredMinimumWidth, 48);
+    assert.equal(element.declaredMinimumHeight, 48);
+    assert.equal(element.sourceGeometryStatus, 'MINIMUM_DECLARED_ON_BOTH_AXES');
+  }
+});
+
+test('a declared width below 48pt fails A11Y-03', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48', 'viewAllButton:{minHeight:48,minWidth:24');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const touchTarget = report.checks.find(check => check.id === 'A11Y-03');
+    assert.equal(touchTarget.status, 'FAIL');
+    assert.match(touchTarget.detail, /undersizedWidth=.*viewAllButton=24<=minWidth/);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('a missing static width declaration fails A11Y-03', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48,justifyContent:\'center\',alignItems:\'center\',paddingHorizontal:8}', 'viewAllButton:{minHeight:48,justifyContent:\'center\',alignItems:\'center\'}');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const touchTarget = report.checks.find(check => check.id === 'A11Y-03');
+    assert.equal(touchTarget.status, 'FAIL');
+    assert.match(touchTarget.detail, /unknownWidth=.*viewAllButton=unknown_width/);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('padding-only width is insufficient and fails A11Y-03', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('viewAllButton:{minHeight:48,minWidth:48,', 'viewAllButton:{minHeight:48,');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const row = report.interactiveElements.find(element => element.styleReference === 'S.viewAllButton');
+    assert.ok(row);
+    assert.equal(row.declaredMinimumWidth, null);
+    assert.equal(row.sourceWidthStatus, 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED');
+    assert.equal(report.checks.find(check => check.id === 'A11Y-03').status, 'FAIL');
+    assert.equal(row.renderedMeasurementStatus, 'DEVICE_REQUIRED');
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('device, signing, store, rendered touch-target and measured-performance acceptance is never reported as PASS', () => {
   const report = runAudit(root);
   const deviceChecks = report.checks.filter(check => check.area === 'device');
   assert.ok(deviceChecks.length >= 4);
   for (const check of deviceChecks) assert.equal(check.status, 'DEVICE_REQUIRED', `${check.id} must stay DEVICE_REQUIRED`);
   const screenReader = report.checks.find(check => check.id === 'A11Y-06');
   assert.equal(screenReader.status, 'DEVICE_REQUIRED');
+  const renderedTargets = report.checks.find(check => check.id === 'A11Y-07');
+  assert.equal(renderedTargets.status, 'DEVICE_REQUIRED');
+  assert.match(renderedTargets.detail, /all 26 interactive elements/);
 });
 
 test('a widened permission set fails the audit instead of passing silently', () => {
@@ -83,13 +171,47 @@ test('an undersized declared touch target is caught', () => {
   try {
     const target = path.join(copy, 'src', 'components', 'MissionRoom.js');
     const source = fs.readFileSync(target, 'utf8');
-    const tampered = source.replace("filter:{minHeight:44", 'filter:{minHeight:24');
+    const tampered = source.replace(/(filter\s*:\s*\{[^}]*?minHeight\s*:\s*)48/, '$1' + '24');
     assert.notEqual(tampered, source);
     fs.writeFileSync(target, tampered);
     const report = runAudit(copy);
     const touchTarget = report.checks.find(check => check.id === 'A11Y-03');
     assert.equal(touchTarget.status, 'FAIL');
     assert.match(touchTarget.detail, /filter=24/);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('a styles.* reference is measured and an undersized map back target is caught', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'NativeMapScreen.native.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('back: {minHeight: 48', 'back: {minHeight: 24');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const touchTarget = report.checks.find(check => check.id === 'A11Y-03');
+    assert.equal(touchTarget.status, 'FAIL');
+    assert.match(touchTarget.detail, /NativeMapScreen\.native\.js:styles\.back=24<=minHeight/);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('an interactive element without a style declaration is not omitted from touch-target classification', () => {
+  const copy = tempCopy();
+  try {
+    const target = path.join(copy, 'src', 'components', 'CommandDashboard.js');
+    const source = fs.readFileSync(target, 'utf8');
+    const tampered = source.replace('onPress={onOpenMission} style={S.viewAllButton}', 'onPress={onOpenMission}');
+    assert.notEqual(tampered, source);
+    fs.writeFileSync(target, tampered);
+    const report = runAudit(copy);
+    const touchTarget = report.checks.find(check => check.id === 'A11Y-03');
+    assert.equal(touchTarget.status, 'FAIL');
+    assert.match(touchTarget.detail, /CommandDashboard\.js:TouchableOpacity@\d+=missing_style/);
   } finally {
     fs.rmSync(copy, { recursive: true, force: true });
   }

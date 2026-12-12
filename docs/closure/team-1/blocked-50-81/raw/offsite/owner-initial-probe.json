@@ -1,0 +1,10 @@
+{
+ "object": "Ops-team1-acceptance/probe-20261211T190904Z.txt",
+ "bucket": "opscore-backup-70d98d375c96",
+ "bucket_id": "5700bdd9885d3367a52c0916",
+ "sha256_up": "c0a08443b5d8dfad436ba0061ecb21f353bbe0ea8516efc1e640f6a57f6f726d",
+ "sha256_down": "c0a08443b5d8dfad436ba0061ecb21f353bbe0ea8516efc1e640f6a57f6f726d",
+ "bytes_up": 90,
+ "bytes_down": 90,
+ "match": true
+}

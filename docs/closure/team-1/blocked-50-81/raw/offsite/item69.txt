@@ -1,0 +1,19 @@
+## item 69: WORM / File Lock acceptance on a dedicated bucket
+bucket=Ops-team1-worm-acceptance (7740ada9884d6367a52c0916)
+bucket_created_by_this_run=False
+file_lock_enabled=True
+object=Ops-team1-worm/probe-20261211T191224Z.json
+retention_mode=RetentionMode.COMPLIANCE
+retain_until_ms=1797102747826
+retain_until_utc=2026-12-12T19:12:27.826000+00:00
+control_delete_without_retention=ALLOWED
+rejection_is_retention_not_permission=True
+attempt[delete retained version]=REJECTED code=access_denied
+attempt[delete retained version with bypass_governance]=REJECTED code=access_denied
+attempt[overwrite retained object name with new content]=ALLOWED code=None
+version[upload] size=17 retention=RetentionMode.NONE
+version[upload] size=102 retention=RetentionMode.COMPLIANCE
+original_retained_version_still_present=True
+bucket[Opscore].fileLockEnabled=False
+bucket[opscore-backup-70d98d375c96].fileLockEnabled=True
+status=PASS

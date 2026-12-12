@@ -147,6 +147,37 @@ async function decryptFile(input, output, key) {
     }
   } finally { await handle.close(); }
 }
+
+// Work-directory custody (Section 4 item 57): SIGKILL cannot run the finally
+// block, so a hard-killed run would leave a 0700 workspace holding a 0600
+// .pgpass. Each run therefore sweeps sibling workspaces it owns that are older
+// than the grace period, the same orphan policy self-hosted-backup-bundle.js
+// applies (WORKSPACE_ORPHAN_GRACE_MS), and a TERM/INT handler removes its own
+// workspace immediately.
+const WORK_PREFIX = 'opscore-pg-backup-';
+const WORK_ORPHAN_GRACE_MS = 60 * 60 * 1000;
+
+async function sweepStaleWorkDirs(tmpdir, graceMs = WORK_ORPHAN_GRACE_MS, keep = '') {
+  const removed = [];
+  let names;
+  try { names = await fs.promises.readdir(tmpdir); } catch { return removed; }
+  const now = Date.now();
+  for (const name of names) {
+    if (!name.startsWith(WORK_PREFIX)) continue;
+    const dir = path.join(tmpdir, name);
+    if (keep && path.resolve(dir) === path.resolve(keep)) continue;
+    try {
+      const stat = await fs.promises.lstat(dir);
+      if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
+      if (process.getuid && stat.uid !== process.getuid()) continue;
+      if (now - stat.mtimeMs < graceMs) continue;
+      await fs.promises.rm(dir, { recursive: true, force: true });
+      removed.push(name);
+    } catch { /* another run owns it or it vanished; leave it alone */ }
+  }
+  return removed;
+}
+
 async function main() {
   const startedAt = Date.now();
   const rawUrl = process.env.OPSC_BACKUP_DATABASE_URL || process.env.OPSC_DATABASE_URL;
@@ -157,7 +188,16 @@ async function main() {
   if (!Number.isInteger(retention) || retention < 1 || retention > 3650) throw new Error('BACKUP_RETENTION_INVALID');
   await fs.promises.mkdir(outputDir, { recursive: true, mode: 0o700 });
   await fs.promises.chmod(outputDir, 0o700);
-  const work = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'opscore-pg-backup-'));
+  const graceRaw = Number(process.env.OPSC_BACKUP_WORKDIR_GRACE_MS);
+  const graceMs = Number.isFinite(graceRaw) && graceRaw >= 0 ? graceRaw : WORK_ORPHAN_GRACE_MS;
+  await sweepStaleWorkDirs(os.tmpdir(), graceMs);
+  const work = await fs.promises.mkdtemp(path.join(os.tmpdir(), WORK_PREFIX));
+  const onSignal = signal => {
+    try { fs.rmSync(work, { recursive: true, force: true }); } catch { /* best effort */ }
+    process.stderr.write(JSON.stringify({ schemaVersion: 'opscore.encrypted-postgres-backup.v1', status: 'FAIL', code: 'BACKUP_INTERRUPTED:' + signal }) + '\n');
+    process.exit(1);
+  };
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => onSignal(signal));
   const dump = path.join(work, 'database.dump');
   const verified = path.join(work, 'verified.dump');
   const passFile = path.join(work, '.pgpass');
@@ -264,4 +304,4 @@ async function ensureBackupDir(dir) {
   return { path: dir, mode: (final.mode & 0o777).toString(8) };
 }
 
-module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile, MAGIC, ensureBackupDir };
+module.exports = { parseDatabaseUrl, readKey, pgPassEscape, resolveBackupTls, encryptFile, decryptFile, MAGIC, ensureBackupDir, sweepStaleWorkDirs };

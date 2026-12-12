@@ -1,0 +1,19 @@
+## item 65: concurrent writes during backup
+source_rows_before_backup=1280000
+source_rows_after_writes=1280300
+restored_rows=1280001
+restored_conc_rows=1
+orphan_pairs_wo_without_audit=0
+orphan_pairs_audit_without_wo=0
+fk_attachments_wo_restored=1920
+## item 65 cut-point proof
+restored_max_work_order_id=1280001
+tenants src_prefix=c12b3fc1121ff52417e01609adda7111 dst=c12b3fc1121ff52417e01609adda7111 match=yes
+app_users src_prefix=5f244ae6a1b601881a720faa33546f04 dst=5f244ae6a1b601881a720faa33546f04 match=yes
+work_orders src_prefix=c754afaf8ff44daca0441363f933e822 dst=c754afaf8ff44daca0441363f933e822 match=yes
+attachments src_prefix=46695247f842c34e76bbc6f6fe414e56 dst=46695247f842c34e76bbc6f6fe414e56 match=yes
+tenants rows_prefix= src=c12b3fc1121ff52417e01609adda7111 dst=c12b3fc1121ff52417e01609adda7111 match=yes
+app_users rows_prefix=320 src=5f244ae6a1b601881a720faa33546f04 dst=5f244ae6a1b601881a720faa33546f04 match=yes
+work_orders rows_prefix=1280001 src=c754afaf8ff44daca0441363f933e822 dst=c754afaf8ff44daca0441363f933e822 match=yes
+attachments rows_prefix=1920 src=46695247f842c34e76bbc6f6fe414e56 dst=46695247f842c34e76bbc6f6fe414e56 match=yes
+audit_log rows_prefix=1376001 src=9ac5d5f17e771e19e61cb67424c83d62 dst=9ac5d5f17e771e19e61cb67424c83d62 match=yes

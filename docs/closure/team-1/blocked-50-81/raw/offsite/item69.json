@@ -1,0 +1,107 @@
+{
+ "schemaVersion": "opscore.closure.team1.item69.worm.v1",
+ "generatedAtUtc": "2026-12-11T19:12:27.750274+00:00",
+ "bucket": "Ops-team1-worm-acceptance",
+ "bucketId": "7740ada9884d6367a52c0916",
+ "created": false,
+ "bucketType": "allPrivate",
+ "fileLockConfiguration": {
+  "isClientAuthorizedToRead": true,
+  "value": {
+   "defaultRetention": {
+    "mode": null,
+    "period": null
+   },
+   "isFileLockEnabled": true
+  }
+ },
+ "otherBucketsFileLock": [
+  {
+   "name": "Opscore",
+   "bucketId": "f7800d89880d3367a52c0916",
+   "fileLockConfiguration": {
+    "isClientAuthorizedToRead": true,
+    "value": {
+     "defaultRetention": {
+      "mode": null,
+      "period": null
+     },
+     "isFileLockEnabled": false
+    }
+   }
+  },
+  {
+   "name": "opscore-backup-70d98d375c96",
+   "bucketId": "5700bdd9885d3367a52c0916",
+   "fileLockConfiguration": {
+    "isClientAuthorizedToRead": true,
+    "value": {
+     "defaultRetention": {
+      "mode": null,
+      "period": null
+     },
+     "isFileLockEnabled": true
+    }
+   }
+  }
+ ],
+ "uploadSeconds": 0.461,
+ "object": "Ops-team1-worm/probe-20261211T191224Z.json",
+ "fileId": "4_z7740ada9884d6367a52c0916_f11057b703ba9e883_d20261211_m191228_c005_v0501055_t0021_u01797016348088",
+ "retentionMode": "RetentionMode.COMPLIANCE",
+ "retainUntilEpochMs": 1797102747826,
+ "retainUntilUtc": "2026-12-12T19:12:27.826000+00:00",
+ "retentionFromApi": {
+  "mode": "RetentionMode.COMPLIANCE",
+  "retainUntil": 1797102747826
+ },
+ "controlDelete": {
+  "case": "control delete without retention",
+  "outcome": "ALLOWED",
+  "seconds": 0.065
+ },
+ "attempts": [
+  {
+   "case": "delete retained version",
+   "outcome": "REJECTED",
+   "error": "Unauthorized",
+   "code": "access_denied",
+   "message": "Access Denied for application key with capabilities 'writeFileRetentions,writeFiles,readBucketReplications,writeBucketNotifications,writeBucketLogging,deleteKeys,writeBuckets,writeBucketLifecycleRules,writeBucketReplications,readBucketRetentions,listKeys,readFiles,deleteFiles,readFileLegalHolds,writ",
+   "seconds": 0.064
+  },
+  {
+   "case": "delete retained version with bypass_governance",
+   "outcome": "REJECTED",
+   "error": "Unauthorized",
+   "code": "access_denied",
+   "message": "Access Denied for application key with capabilities 'writeFileRetentions,writeFiles,readBucketReplications,writeBucketNotifications,writeBucketLogging,deleteKeys,writeBuckets,writeBucketLifecycleRules,writeBucketReplications,readBucketRetentions,listKeys,readFiles,deleteFiles,readFileLegalHolds,writ",
+   "seconds": 0.064
+  },
+  {
+   "case": "overwrite retained object name with new content",
+   "outcome": "ALLOWED",
+   "seconds": 0.218
+  }
+ ],
+ "versionsAfterAttempts": [
+  {
+   "fileId": "4_z7740ada9884d6367a52c0916_f11057b703ba9ea0c_d20261211_m191229_c005_v0501055_t0045_u01797016349058",
+   "action": "upload",
+   "size": 17,
+   "retentionMode": "RetentionMode.NONE",
+   "retainUntil": null
+  },
+  {
+   "fileId": "4_z7740ada9884d6367a52c0916_f11057b703ba9e883_d20261211_m191228_c005_v0501055_t0021_u01797016348088",
+   "action": "upload",
+   "size": 102,
+   "retentionMode": "RetentionMode.COMPLIANCE",
+   "retainUntil": 1797102747826
+  }
+ ],
+ "originalVersionStillPresent": true,
+ "deleteRejected": true,
+ "fileLockEnabled": true,
+ "rejectionIsRetentionNotPermission": true,
+ "status": "PASS"
+}
