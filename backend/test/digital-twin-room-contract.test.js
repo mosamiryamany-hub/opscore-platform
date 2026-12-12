@@ -35,4 +35,9 @@ test('digital twin room is wired to server-defined authenticated operational twi
   assert.match(html, /Evidence boundary/);
   assert.match(html, /does not claim a physical-world synchronized 3D twin/);
   assert.doesNotMatch(js, /Math\.random|faker|mock|demo data|sample telemetry/i);
+  assert.match(js, /function describeTwinFreshness/);
+  assert.ok(js.includes('const TWIN_FRESHNESS_MAX_AGE_MS=5*60*1000;'));
+  assert.match(js, /Stale database snapshot/);
+  assert.match(js, /Freshness unknown/);
+  assert.doesNotMatch(js, /Operational state received/);
 });
