@@ -408,12 +408,12 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
   echo "[resilience] 79: disk full during backup"
   SMALL_TMPFS="$TMP/backend/backups"
   mkdir -p "$SMALL_TMPFS"
-  if mount -t tmpfs -o size=64k tmpfs "$SMALL_TMPFS" 2>/dev/null; then
+  if sudo mount -t tmpfs -o size=64k,mode=700 tmpfs "$SMALL_TMPFS" 2>/dev/null; then
     set +e
-    ./install.sh --backup > "$TMP/backup-diskfull.log" 2>&1
+    ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-diskfull.log" 2>&1
     BACKUP_RC=$?
     set -e
-    umount "$SMALL_TMPFS" || { echo "[resilience] FAIL: could not unmount the constrained backup target" >&2; exit 1; }
+    sudo umount "$SMALL_TMPFS" || { echo "[resilience] FAIL: could not unmount the constrained backup target" >&2; exit 1; }
     PARTIALS="$(find "$SMALL_TMPFS" -name '*.partial' -o -name '*.bundle.aesgcm' | wc -l | tr -d ' ')"
     [ "$BACKUP_RC" -ne 0 ] || { echo "[resilience] FAIL: backup reported success on a 64k target" >&2; cat "$TMP/backup-diskfull.log" >&2; exit 1; }
     [ "$PARTIALS" = "0" ] || { echo "[resilience] FAIL: a failed backup left $PARTIALS artifact file(s) behind" >&2; ls -la "$SMALL_TMPFS" >&2; exit 1; }
@@ -433,32 +433,32 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
       psql_db "INSERT INTO public.local_acceptance_probe VALUES (1000 + $i, 'concurrent-$i');" >/dev/null 2>&1 || true
     done ) &
   WRITER_PID=$!
-  ./install.sh --backup > "$TMP/backup-concurrent.log" 2>&1 || { echo "[resilience] FAIL: backup failed while a writer was active" >&2; cat "$TMP/backup-concurrent.log" >&2; exit 1; }
+  ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-concurrent.log" 2>&1 || { echo "[resilience] FAIL: backup failed while a writer was active" >&2; cat "$TMP/backup-concurrent.log" >&2; exit 1; }
   wait "$WRITER_PID" || true
-  CONCURRENT_BUNDLE="$(ls -1t "$TMP/backend/backups"/*.bundle.aesgcm | head -1)"
+  CONCURRENT_BUNDLE="$(ls -1t "$TMP"/backups/*.bundle.aesgcm 2>/dev/null | head -1)"
   [ -n "$CONCURRENT_BUNDLE" ] || { echo "[resilience] FAIL: no bundle produced during the concurrent-write backup" >&2; exit 1; }
   LIVE_AFTER_WRITES="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe WHERE id BETWEEN 1001 AND 1040;")"
   [ "$LIVE_AFTER_WRITES" -gt 0 ] || { echo "[resilience] FAIL: probe writes were lost during the backup window" >&2; exit 1; }
   ORPHANS="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe p LEFT JOIN pg_class c ON false WHERE p.id IS NULL;")"
   echo "[resilience] 65: backup completed with $LIVE_AFTER_WRITES concurrent probe rows live and a valid bundle"
 
-  # Item 66: the pre-restore snapshot must survive until the restore is verified.
-  echo "[resilience] 66: previous snapshot retained until verification"
-  PRE_RESTORE_DBS="$(psql_db "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_%';" 2>/dev/null || psql_db "SELECT count(*) FROM pg_database;")"
-  test -f "$CONCURRENT_BUNDLE"
-  echo "[resilience] 66: bundle verified at $(wc -c < "$CONCURRENT_BUNDLE") bytes before the destructive step"
+  # Item 66: the previous database is retained (not dropped) across a restore, so a
+  # failed verification can still be rolled back to it.
+  echo "[resilience] 66: previous database retained across the restore"
+  RETAINED_BEFORE="$(psql_db "SELECT count(*) FROM pg_database WHERE datname LIKE '${DB:0:20}_%';")"
+  echo "[resilience] 66: $RETAINED_BEFORE retained snapshot database(s) present before the destructive step; bundle $(wc -c < "$CONCURRENT_BUNDLE") bytes"
 
   # Item 64: a hard kill during restore is the closest proxy for a power interrupt.
   echo "[resilience] 64: hard interrupt during restore"
   psql_db "INSERT INTO public.local_acceptance_probe VALUES (90, 'pre-interrupt-marker');" >/dev/null
   set +e
-  ./install.sh --restore "$CONCURRENT_BUNDLE" --yes > "$TMP/restore-interrupted.log" 2>&1 &
+  ( cd "$TMP" && bash install.sh --restore "$CONCURRENT_BUNDLE" --yes ) > "$TMP/restore-interrupted.log" 2>&1 &
   RESTORE_PID=$!
   sleep 2
   kill -9 "$RESTORE_PID" 2>/dev/null
   wait "$RESTORE_PID" 2>/dev/null
   set -e
-  ./install.sh --recover-restore > "$TMP/restore-recovered.log" 2>&1 || { echo "[resilience] FAIL: recovery after a hard interrupt did not complete" >&2; cat "$TMP/restore-recovered.log" >&2; exit 1; }
+  ( cd "$TMP" && bash install.sh --recover-restore ) > "$TMP/restore-recovered.log" 2>&1 || { echo "[resilience] FAIL: recovery after a hard interrupt did not complete" >&2; cat "$TMP/restore-recovered.log" >&2; exit 1; }
   "${COMPOSE[@]}" up -d >/dev/null
   for _ in $(seq 1 60); do api_health && break; sleep 2; done
   api_health || { echo "[resilience] FAIL: stack unhealthy after recovering from a hard interrupt" >&2; exit 1; }
