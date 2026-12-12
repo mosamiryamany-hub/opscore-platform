@@ -408,7 +408,7 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
   echo "[resilience] 79: disk full during backup"
   SMALL_TMPFS="$TMP/backups"
   mkdir -p "$SMALL_TMPFS"
-  BUNDLES_BEFORE="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ')"
+  BUNDLES_BEFORE="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ' || true)"
   if sudo mount -t tmpfs -o size=64k,mode=700 tmpfs "$SMALL_TMPFS" 2>/dev/null; then
     set +e
     ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-diskfull.log" 2>&1
@@ -416,7 +416,7 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
     set -e
     sudo umount "$SMALL_TMPFS" || { echo "[resilience] FAIL: could not unmount the constrained backup target" >&2; exit 1; }
     PARTIALS="$(find "$SMALL_TMPFS" -name '*.partial' | wc -l | tr -d ' ')"
-    BUNDLES_AFTER="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ')"
+    BUNDLES_AFTER="$(ls -1 "$SMALL_TMPFS"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ' || true)"
     [ "$BACKUP_RC" -ne 0 ] || { echo "[resilience] FAIL: backup reported success on a 64k target" >&2; cat "$TMP/backup-diskfull.log" >&2; exit 1; }
     [ "$PARTIALS" = "0" ] || { echo "[resilience] FAIL: a failed backup left $PARTIALS partial artifact(s) behind" >&2; ls -la "$SMALL_TMPFS" >&2; exit 1; }
     [ "$BUNDLES_AFTER" = "$BUNDLES_BEFORE" ] || { echo "[resilience] FAIL: a failed backup published a bundle ($BUNDLES_BEFORE -> $BUNDLES_AFTER)" >&2; exit 1; }
@@ -438,7 +438,7 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
   WRITER_PID=$!
   ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-concurrent.log" 2>&1 || { echo "[resilience] FAIL: backup failed while a writer was active" >&2; cat "$TMP/backup-concurrent.log" >&2; exit 1; }
   wait "$WRITER_PID" || true
-  CONCURRENT_BUNDLE="$(ls -1t "$TMP"/backups/*.bundle.aesgcm 2>/dev/null | head -1)"
+  CONCURRENT_BUNDLE="$(ls -1t "$TMP"/backups/*.bundle.aesgcm 2>/dev/null | head -1 || true)"
   [ -n "$CONCURRENT_BUNDLE" ] || { echo "[resilience] FAIL: no bundle produced during the concurrent-write backup" >&2; exit 1; }
   LIVE_AFTER_WRITES="$(psql_db "SELECT count(*) FROM public.local_acceptance_probe WHERE id BETWEEN 1001 AND 1040;")"
   [ "$LIVE_AFTER_WRITES" -gt 0 ] || { echo "[resilience] FAIL: probe writes were lost during the backup window" >&2; exit 1; }
