@@ -45,11 +45,11 @@ jobs:
           const result = JSON.parse(fs.readFileSync('TEAM1_CONCURRENT_PGDUMP_RESULT.json', 'utf8'));
           assert.equal(result.status, 'PASS');
           assert.equal(result.engine, 'PostgreSQL 18.7');
-          assert.equal(result.sourceRowsBefore, 60000);
-          assert.equal(result.sourceRowsAfterConcurrentCommit, 60300);
-          assert.equal(result.sourceAuditRowsAfterConcurrentCommit, 60300);
-          assert.equal(result.restoredSnapshotRows, 60000);
-          assert.equal(result.restoredSnapshotAuditRows, 60000);
+          assert.equal(result.sourceRowsBefore, 100000);
+          assert.equal(result.sourceRowsAfterConcurrentCommit, 100300);
+          assert.equal(result.sourceAuditRowsAfterConcurrentCommit, 100300);
+          assert.equal(result.restoredSnapshotRows, 100000);
+          assert.equal(result.restoredSnapshotAuditRows, 100000);
           assert.equal(result.concurrentWriterRows, 300);
           assert.equal(result.restoredConcurrentRows, 0);
           assert.equal(result.orphanWorkOrderRows, 0);
