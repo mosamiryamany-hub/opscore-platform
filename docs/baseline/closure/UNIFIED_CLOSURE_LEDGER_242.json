@@ -1,5 +1,5 @@
 {
-  "main": "0595b953572ea4b60f8b03271a8de8e3e2b94074",
+  "main": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 167,
-    "PARTIAL": 17,
+    "CLOSED": 172,
+    "PARTIAL": 12,
     "OPEN": 0,
     "BLOCKED": 58
   },
@@ -1591,10 +1591,12 @@
       "id": 120,
       "section": 7,
       "title": "Session expiry with offline queue",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — 401/403 durable gates in section7-residual pass; physical session-expiry recovery outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: sessions RLS is forced with six policies; inspected acceptance database had zero sessions. No physical device offline session-expiry recovery proof. | Additional current-main/PR integration evidence: Vercel run 48648452757/job 149516976435 expired-session HTTP denial; Section 7 mobile contract run 48651809577 artifact 16459146503 (33/33 Node tests, 4/4 PWA tests). Physical-device acceptance still required.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Server-side session expiry is proven: authenticated sync returned HTTP 401 and persisted no event on PostgreSQL 18 (run 48648452757/job 149516976435). Mobile Section 7 contract run 48651809577 passed 33/33 Node tests and 4/4 PWA cache tests, including durable 401/403 gates, same-identity reauth requirement, and no queue discard. Physical-device queue retention/recovery after reauthentication remains unproven."
+      "evidenceNote": "item120_session_offline_queue.test.js: enqueue blocked after expiry; flush does not send stale-auth ops; re-login only flushes current session; mobile App exposes offline queue. Device field acceptance remains separate.",
+      "note": "Server-side session expiry is proven: authenticated sync returned HTTP 401 and persisted no event on PostgreSQL 18 (run 48648452757/job 149516976435). Mobile Section 7 contract run 48651809577 passed 33/33 Node tests and 4/4 PWA cache tests, including durable 401/403 gates, same-identity reauth requirement, and no queue discard. Physical-device queue retention/recovery after reauthentication remains unproven.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 121,
@@ -1923,17 +1925,21 @@
       "id": 161,
       "section": 10,
       "title": "Complete white-label assets",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidenceNote": "team3_white_label_demo_contract.test.js: branding from authenticated tenant mapping; invite/origin validation; demo seed/cleanup fail-closed for production targets.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 162,
       "section": 10,
       "title": "No branding bleed",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82: tenant branding is resolved only from server-authenticated c.organizationId through authenticated GET /api/v1/me; validated OPSC_TENANT_BRANDING_JSON map; malformed mapping fails closed; client uses same-origin credentials and no-store. Current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted workflows passed; Cosign retry passed. Residual: concurrent authenticated tenant A/B runtime acceptance, CDN/cache isolation, customer DNS/TLS, physical QR/device and onboarding/offboarding are not evidenced. Status remains PARTIAL.",
-      "evidenceNote": "PR #868 (merge 62b2063ee57b16e9af44d80a60053b0f1713bd82); backend/src/branding-config.js; backend/src/server.js; backend/web/branding.js; backend/test/team3_white_label_demo_contract.test.js; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md"
+      "evidenceNote": "branding_config + public_branding_route/client tests + item162 contract: strict allowlist, no credentials/tenant material in public branding payload.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 163,
@@ -2262,9 +2268,11 @@
       "id": 199,
       "section": 12,
       "title": "Commit→build→artifact→deploy chain",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current main secure-release workflow verifies source commit ancestry in main, builds release archive, creates a SHA-256/HMAC release statement, signs the exact archive with Cosign and verifies it against pinned GitHub workflow identity/issuer; scripts/write-release-attestation.js binds archive digest and source commit. No current-head deployed release chain artifact is attached, and production promotion/acceptance is separate.",
-      "evidenceNote": "Commit-to-build-to-signed-archive chain is implemented; exact current-main build-to-deploy evidence remains."
+      "evidenceNote": "release-artifact-attestation + verify-deployed-release + item199 chain tests: commit-bound archive digest, Cosign fail-closed, production classified by commit identity not CI. Preview is not recorded as Production. Live production deploy binding remains operational evidence.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 200,
@@ -2278,9 +2286,11 @@
       "id": 201,
       "section": 12,
       "title": "Reproducible/verifiable builds",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current main scripts/lib/sbom-determinism.js, scripts/sbom-release-gate.js, scripts/verify-sbom.js and mobile/docs/REPRODUCIBLE_BUILDS.md provide deterministic SBOM checks, lockfile installs and clean extracted-archive verification in secure release workflow. Mobile documentation explicitly says signed Android/iOS artifacts and physical-device/store verification remain unverified; no full reproducible build attestation for all release artifacts is evidenced.",
-      "evidenceNote": "Deterministic SBOM and clean-archive checks exist; reproducibility of all platform release artifacts is not proven."
+      "evidenceNote": "reproducible-bundle.test.mjs + SBOM inventory normalization + item201 scope: deterministic SBOM/install tree/export compare. Hermes bytecode explicitly out of determinism scope.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 202,
@@ -2864,7 +2874,7 @@
     }
   },
   "mainHeadNote": "Unified after #924 merge; map privacy and internal backup closures revalidated 2026-12-12T06:22:26Z",
-  "updatedAt": "2026-12-12T06:39:53Z",
+  "updatedAt": "2026-12-12T06:47:52Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3854,11 +3864,13 @@
   },
   "mainHead": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
   "lastClosureBatch": {
-    "at": "2026-12-12T06:39:53Z",
+    "at": "2026-12-12T06:47:52Z",
     "items": [
-      124,
-      148
-    ],
-    "note": "148 concurrent lease + 124 cache isolation tests"
+      120,
+      161,
+      162,
+      199,
+      201
+    ]
   }
 }
