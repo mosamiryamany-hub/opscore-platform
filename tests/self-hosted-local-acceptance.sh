@@ -414,7 +414,7 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
     BUNDLES_BEFORE=$(( BUNDLES_BEFORE + $(ls -1 "$d"/*.bundle.aesgcm 2>/dev/null | wc -l | tr -d ' ' || true) ))
   done
   set +e
-  ( cd "$TMP" && bash -c 'ulimit -f 64; exec bash install.sh --backup' ) > "$TMP/backup-truncated.log" 2>&1
+  ( cd "$TMP/backend" && bash -c 'ulimit -f 64; exec bash ../install.sh --backup' ) > "$TMP/backup-truncated.log" 2>&1
   BACKUP_RC=$?
   set -e
   PARTIALS=0
@@ -444,7 +444,7 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
     done ) &
   WRITER_PID=$!
   touch "$TMP/backup-concurrent.start"
-  ( cd "$TMP" && bash install.sh --backup ) > "$TMP/backup-concurrent.log" 2>&1 || { echo "[resilience] FAIL: backup failed while a writer was active" >&2; cat "$TMP/backup-concurrent.log" >&2; exit 1; }
+  ( cd "$TMP/backend" && bash ../install.sh --backup ) > "$TMP/backup-concurrent.log" 2>&1 || { echo "[resilience] FAIL: backup failed while a writer was active" >&2; cat "$TMP/backup-concurrent.log" >&2; exit 1; }
   wait "$WRITER_PID" || true
   CONCURRENT_BUNDLE="$(find "$TMP" -maxdepth 2 -name '*.bundle.aesgcm' -newer "$TMP/backup-concurrent.start" -print 2>/dev/null | head -1 || true)"
   [ -n "$CONCURRENT_BUNDLE" ] || { echo "[resilience] FAIL: no bundle produced during the concurrent-write backup" >&2; cat "$TMP/backup-concurrent.log" >&2; find "$TMP" -maxdepth 2 -name '*.bundle.aesgcm' >&2; exit 1; }
@@ -463,13 +463,13 @@ if [ "${OPSC_ACCEPTANCE_RESILIENCE:-0}" = "1" ]; then
   echo "[resilience] 64: hard interrupt during restore"
   psql_db "INSERT INTO public.local_acceptance_probe VALUES (90, 'pre-interrupt-marker');" >/dev/null
   set +e
-  ( cd "$TMP" && bash install.sh --restore "$CONCURRENT_BUNDLE" --yes ) > "$TMP/restore-interrupted.log" 2>&1 &
+  ( cd "$TMP/backend" && bash ../install.sh --restore "$CONCURRENT_BUNDLE" --yes ) > "$TMP/restore-interrupted.log" 2>&1 &
   RESTORE_PID=$!
   sleep 2
   kill -9 "$RESTORE_PID" 2>/dev/null
   wait "$RESTORE_PID" 2>/dev/null
   set -e
-  ( cd "$TMP" && bash install.sh --recover-restore ) > "$TMP/restore-recovered.log" 2>&1 || { echo "[resilience] FAIL: recovery after a hard interrupt did not complete" >&2; cat "$TMP/restore-recovered.log" >&2; exit 1; }
+  ( cd "$TMP/backend" && bash ../install.sh --recover-restore ) > "$TMP/restore-recovered.log" 2>&1 || { echo "[resilience] FAIL: recovery after a hard interrupt did not complete" >&2; cat "$TMP/restore-recovered.log" >&2; exit 1; }
   "${COMPOSE[@]}" up -d >/dev/null
   for _ in $(seq 1 60); do api_health && break; sleep 2; done
   api_health || { echo "[resilience] FAIL: stack unhealthy after recovering from a hard interrupt" >&2; exit 1; }
