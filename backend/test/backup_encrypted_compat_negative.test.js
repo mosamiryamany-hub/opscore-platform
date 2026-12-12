@@ -10,7 +10,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { encryptFile, decryptFile, MAGIC } = require('../scripts/backup-postgres-encrypted');
+const { encryptFile, decryptFile } = require('../scripts/backup-postgres-encrypted');
+const LEGACY_V1_MAGIC = Buffer.from('OPSCORE-BACKUP-AESGCM-V1\\n', 'utf8');
 
 function tmpdir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-bk-compat-')); }
 function mode(p) { return (fs.statSync(p).mode & 0o777).toString(8); }
@@ -23,7 +24,7 @@ function writeLegacyV1Archive(file, plaintext, key) {
   const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
   const body = Buffer.concat([cipher.update(plaintext), cipher.final()]);
   const tag = cipher.getAuthTag();
-  fs.writeFileSync(file, Buffer.concat([MAGIC, nonce, body, tag]), { mode: 0o600 });
+  fs.writeFileSync(file, Buffer.concat([LEGACY_V1_MAGIC, nonce, body, tag]), { mode: 0o600 });
 }
 
 test('item 55/76 — a legacy v1 archive decrypts byte-for-byte after key rotation', async () => {
