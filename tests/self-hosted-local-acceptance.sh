@@ -473,23 +473,31 @@ APP_CID="$("${COMPOSE[@]}" ps -q app)"
 APP_NETWORK="$(docker inspect "$APP_CID" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
 [ -n "$APP_CID" ] && [ -n "$APP_NETWORK" ] || { echo "app container/network identity unavailable" >&2; exit 1; }
 docker network disconnect "$APP_NETWORK" "$APP_CID"
-if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
+NETWORK_PROBE="$(docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
   const net=require('node:net');
   const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
   let settled=false;
-  const finish=(code,message)=>{if(settled)return;settled=true;console.log(message);socket.destroy();process.exit(code)};
+  const finish=message=>{if(settled)return;settled=true;console.log(message);socket.destroy();process.exit(0)};
   socket.setTimeout(2500);
-  socket.once('connect',()=>finish(1,'NETWORK_OUTAGE_NOT_OBSERVED'));
-  socket.once('error',error=>finish(0,'NETWORK_FAILURE='+String(error.code||'SOCKET_ERROR')));
-  socket.once('timeout',()=>finish(0,'NETWORK_FAILURE=ETIMEDOUT'));
-"; then
-  docker network connect --alias app "$APP_NETWORK" "$APP_CID"
-  echo "app retained database connectivity during network disconnect" >&2
-  exit 1
-else
-  echo "[acceptance] network outage observed: app lost database route"
-fi
-docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+  socket.once('connect',()=>finish('NETWORK_OUTAGE_NOT_OBSERVED'));
+  socket.once('error',error=>finish('NETWORK_FAILURE='+String(error.code||'SOCKET_ERROR')));
+  socket.once('timeout',()=>finish('NETWORK_FAILURE=ETIMEDOUT'));
+")"
+case "$NETWORK_PROBE" in
+  NETWORK_FAILURE=*)
+    echo "[acceptance] observed isolated network failure: $NETWORK_PROBE"
+    ;;
+  NETWORK_OUTAGE_NOT_OBSERVED)
+    docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+    echo "app retained database connectivity during network disconnect" >&2
+    exit 1
+    ;;
+  *)
+    docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+    echo "network probe did not return an expected result: $NETWORK_PROBE" >&2
+    exit 1
+    ;;
+esacdocker network connect --alias app "$APP_NETWORK" "$APP_CID"
 network_recovered=0
 for _attempt in $(seq 1 30); do
   if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
