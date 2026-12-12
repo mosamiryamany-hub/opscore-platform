@@ -1,13 +1,15 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T08:20:30.267Z
-**Main pointer after closure-ledger rebind:** eb177681a83c98fa38bf2927053c7cef660460e6
-**Current-main pointer:** eb177681a83c98fa38bf2927053c7cef660460e6
+**Generated (UTC):** 2026-12-12T08:17:00Z
+**Main pointer after closure-ledger rebind:** a23b1f561cfca990308b358ec8003c45dab2c131
+**Current-main pointer:** a23b1f561cfca990308b358ec8003c45dab2c131
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
+
+> **Post-#916/#934 evidence refresh (2026-12-12T08:17:00Z):** current main is a23b1f561cfca990308b358ec8003c45dab2c131. PR #916 merged at 27b348f5485043721195c6fbbb6aff503aa4f85e; native source accessibility, mobile source contracts, and ephemeral Android release-build validation passed in their recorded runs. Current-main OpsCore CI run 48952237659 passed both verify and self-hosted Compose fresh-stack acceptance; Vercel deploy run 48952237674 was still pending at audit time. Items 82, 118, 119, 125 and 126 move from BLOCKED to PARTIAL for newly evidenced repository/CI work only. Items 83–86 and 127 remain BLOCKED pending install.sh on a real host, reboot/container-recreation acceptance, owner-controlled signing and physical install/upgrade. No device, buyer-host or commercial-signing acceptance is claimed. Counts: 182 CLOSED / 17 PARTIAL / 0 OPEN / 43 BLOCKED.
 
 > **Reconciliation (`reconcile-after-pr898`, 2026-12-11T16:00:00Z`):** main is `b594822352f3e7825727cfc9efa7a1b2fe891fdc`. PR #898 merged a ledger copy that predated the item 48 closure, so item 48 is restored to CLOSED here. Items 224 and 225 keep CLOSED and their evidence is re-pointed at acceptance runs executed on this exact head: self-hosted-local-acceptance run 48801016885 and disaster-recovery-operational-acceptance run 48801021055. Counts are now 150 CLOSED / 29 PARTIAL / 0 OPEN / 63 BLOCKED. No production, buyer or independent-audit certification is claimed.
 
@@ -33,9 +35,9 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | Status | Count |
 |--------|------:|
 | CLOSED | 182 |
-| PARTIAL | 12 |
+| PARTIAL | 17 |
 | OPEN | 0 |
-| BLOCKED | 48 |
+| BLOCKED | 43 |
 | **Total** | **242** |
 
 **Closure progress (CLOSED only):** 182/242
@@ -48,9 +50,9 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
 | 4 | 32 | 8 | 0 | 0 | 24 |
-| 5 | 19 | 7 | 3 | 0 | 9 |
+| 5 | 19 | 7 | 4 | 0 | 8 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
-| 7 | 19 | 11 | 0 | 0 | 8 |
+| 7 | 19 | 11 | 4 | 0 | 4 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
 | 9 | 16 | 15 | 1 | 0 | 0 |
 | 10 | 12 | 11 | 1 | 0 | 0 |
@@ -149,7 +151,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environment |
 | 80 | 4 | BLOCKED | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment |
 | 81 | 4 | BLOCKED | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment |
-| 82 | 5 | BLOCKED | Clean machine install | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 82 | 5 | PARTIAL | Clean machine install | Fresh disposable Compose stack and Caddy health acceptance passed on current main in run 48952237659; install.sh on a buyer host remains untested |
 | 83 | 5 | BLOCKED | install.sh to health on real host | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 85 | 5 | BLOCKED | Recreate app container keep files | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
@@ -185,15 +187,15 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 115 | 7 | CLOSED | Base URL SecureStore protection | SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 116 | 7 | CLOSED | Offline queue replay conflicts | Live authenticated PostgreSQL 18 HTTP test on current main: initial event applied; exact replay duplicate; altered payload returns `SYNC_IDEMPOTENCY_CONFLICT`; cross-tenant target returns isolated `NOT_FOUND`; conflict queues tenant-scoped. Run 48648452757/job 149516976435. Device queue recovery is separate item 120. |
 | 117 | 7 | CLOSED | Idempotency on resend | Live authenticated PostgreSQL 18 HTTP test on current main: exact resend does not reapply and returns `duplicate`; altered payload under same event ID is rejected; cross-tenant reuse is isolated. Run 48648452757/job 149516976435. See `ITEMS_111_116_117_RUNTIME_EVIDENCE_2026-12-10.md`. |
-| 118 | 7 | BLOCKED | Two devices two tenants sync | Requires two distinct real test organizations and identities; no device/server isolation run supplied. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 119 | 7 | BLOCKED | Network loss mid-send | Requires physical network interruption and raw device logs; source contract is not a PASS. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 118 | 7 | PARTIAL | Two devices two tenants sync | Mobile source/policy CI passed (run 48870272120); two physical devices and two real organizations/server logs remain required |
+| 119 | 7 | PARTIAL | Network loss mid-send | Mobile source/idempotency contracts passed (run 48870272120); physical network interruption and server replay logs remain required |
 | 120 | 7 | CLOSED | Session expiry with offline queue | PARTIAL — 401/403 durable gates in section7-residual pass; physical session-expiry recovery outstanding \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z \| live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: sessions RLS is forced with six policies; inspected acceptance database had zero sessions. No physical device offline session-expiry recovery proof. \| Additional current-main/PR integration evidence: Vercel run 48648452757/job 149516976435 expired-session HTTP denial; Section 7 mobile contract run 48651809577 artifact 16459146503 (33/33 Node tests, 4/4 PWA tests). Physical-device acceptance still required. |
 | 121 | 7 | CLOSED | Encrypt local sensitive cache | SQLCipher fail-closed and encrypted scoped cache/queue contracts pass source verification; physical key-loss drill remains separate. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 122 | 7 | CLOSED | Offline write limits product decision | CLOSED — mobile/docs/OFFLINE_WRITE_POLICY.md + section7-residual.test.mjs offline-write policy bounded; product decision recorded (PWA read-only offline; native owns scoped mutations) \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 123 | 7 | CLOSED | PWA SW cache invalidation | Deterministic v2 service-worker upgrade test passes and deletes only prior OpsCore caches. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 124 | 7 | CLOSED | No cross-tenant cache bleed | PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z \| live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main. \| Additional evidence: Section 7 mobile contract artifact 16459146503, workflow run 48651809577 (33/33 mobile tests; 4/4 PWA cache tests). |
-| 125 | 7 | BLOCKED | A11y keyboard screen readers | Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
-| 126 | 7 | BLOCKED | Android signed release artifact | Owner-controlled Android signing artifact absent; no synthetic signing claim. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
+| 125 | 7 | PARTIAL | A11y keyboard screen readers | 26-element 48pt source audit and negative tests passed (run 48870272092); TalkBack/VoiceOver/focus/device measurements remain required |
+| 126 | 7 | PARTIAL | Android signed release artifact | Candidate release build with ephemeral test certificate passed (run 48870272070); commercial-release skipped and owner signing remains required |
 | 127 | 7 | BLOCKED | Android install upgrade real device | Signed artifact and physical Android install/upgrade evidence absent. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 128 | 7 | BLOCKED | iOS signing plan real device | Apple signing and physical iOS acceptance absent; external dependency remains explicit. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
 | 129 | 7 | BLOCKED | Camera/location/storage permissions | Static permission declarations pass; real Android/iOS permission acceptance absent. — Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed. |
