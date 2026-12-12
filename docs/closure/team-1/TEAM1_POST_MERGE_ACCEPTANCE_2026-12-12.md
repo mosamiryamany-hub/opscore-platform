@@ -23,7 +23,7 @@
 - Item 54: genuine zero-table PostgreSQL database; 893-byte custom archive; pg_restore --list and restore succeeded; restored user-table count zero (`ITEM54_PASS`).
 
 ## Concurrent-write consistency: item 65
-- Raw evidence package merged by PR #924 at `0a96bc6e649b092d01c9b1dbb6759503b7b6eee5`, an ancestor of current main.
+- Lab report records its source main baseline as `fdb8ff95adac5268d5c5dedc1091943f1edffd6e`; the raw evidence package was committed later by PR #924 at `0a96bc6e649b092d01c9b1dbb6759503b7b6eee5`, an ancestor of current main. The lab run was local (no GitHub Actions run ID), not executed on the current main commit.
 - Unchanged current-main harness blobs: `50-faults.sh` = `2c0b847c8213201e6e9d18efe031ab10ad271ec3`; `55-cutpoint.sh` = `dd3eba70b7e622d820b3dd560a2a2f044a7a36df`.
 - Raw `item65.txt` SHA-256: `dda2f26dfbd519267f78c2d26d1d7efb0759a8249ff1e63d093591b80dec39e0`.
 - During pg_dump, 300 paired work_order/audit_log transactions committed. Source work_orders rose 1,280,000 -> 1,280,300; restored snapshot contained 1,280,001 (one committed concurrent pair); orphan pairs in either direction = 0; attachment/work-order joins = 1,920; deterministic fingerprints matched across tenants, app_users, work_orders, attachments and audit_log.
