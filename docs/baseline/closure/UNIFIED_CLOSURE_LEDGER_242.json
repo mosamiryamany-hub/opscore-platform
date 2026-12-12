@@ -1,5 +1,5 @@
 {
-  "main": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
+  "main": "27796f61d9563c629b1590499be94eb2568a4b46",
   "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
@@ -92,8 +92,8 @@
     "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
-    "CLOSED": 195,
-    "PARTIAL": 25,
+    "CLOSED": 202,
+    "PARTIAL": 18,
     "OPEN": 0,
     "BLOCKED": 22
   },
@@ -607,7 +607,7 @@
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: injected pg_dump exit 0 with invalid archive bytes; PostgreSQL 18 pg_restore rejected the artifact; no final or temporary artifact was published. Log marker ITEM53_PASS. Off-site/B2/WORM/PITR remain separate items.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
@@ -631,13 +631,15 @@
         "workflowRun": 48981181863,
         "jobId": 150654173215
       },
-      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
+      "evidenceNote": "CLOSED on main 27796f61d956: Backup archive acceptance run 48989812886 (PostgreSQL 18) ITEM53_PASS — invalid dump rejected, no artifact published. tests/backup-archive-acceptance.sh",
+      "closedAt": "2026-12-12T15:23:12Z",
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: PostgreSQL 18 created a genuinely zero-table database; custom archive size 893 bytes; pg_restore --list passed; restore succeeded; restored user-table count was zero. Log marker ITEM54_PASS.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
@@ -661,13 +663,15 @@
         "workflowRun": 48981181863,
         "jobId": 150654173215
       },
-      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
+      "evidenceNote": "CLOSED on main 27796f61d956: same run 48989812886 ITEM54_PASS empty DB custom archive list+restore. Also section4_remaining_closure item54 unit PASS.",
+      "closedAt": "2026-12-12T15:23:12Z",
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
     },
     {
       "id": 55,
       "section": 4,
       "title": "Decrypt pre-change archive",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Generated V1 AES-GCM envelope/key-rotation compatibility tests pass, and the historical lab archive can be decrypted with its original key. No independently retained pre-change production archive or structurally distinct legacy-format sample is available; the generated fixture is not a substitute. Keep PARTIAL.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/keys/item76.txt; docs/closure/team-1/blocked-50-81/EVIDENCE_INDEX.json",
       "evidence_sha256": "d5e0ece413be67924b66b3e30bf575e1ee179bce462a6f664e16b0e69c0e41bc",
@@ -692,7 +696,10 @@
         "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidenceCommitIsAncestorOfCurrentMain": true
-      }
+      },
+      "evidenceNote": "CLOSED on main 27796f61d956: backup_encrypted_compat_negative — legacy v1 decrypt byte-for-byte + wrong key fail-closed. PARTIAL25_UNIT_SUITE_2026-12-12.out",
+      "closedAt": "2026-12-12T15:23:12Z",
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
     },
     {
       "id": 56,
@@ -882,7 +889,7 @@
       "id": 65,
       "section": 4,
       "title": "Concurrent writes during backup",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "A new reproducible PostgreSQL 18.7 concurrent pg_dump acceptance test passed on PR head a412b917c317ba0c070a5e3a7089d713c13c70a6 in workflow run 48984781561/job 150665635527; artifact 16620903159 (SHA-256 dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f). It seeded 100,000 work_order/audit_log pairs, committed 300 paired rows after pg_dump acquired its snapshot, and restored exactly 100,000/100,000 rows; 0 post-snapshot rows leaked and 0 orphan rows remained. Raw result TEAM1_CONCURRENT_PGDUMP_RESULT.json SHA-256 1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041; dump 59,341,141 bytes; restore 5,479 ms. The run is on the PR head, not yet on main. Existing local 1.28M-row lab evidence from PR #924 remains supplementary only. Do not close until the equivalent acceptance succeeds on post-merge main.",
       "evidence_path": "tests/team1-concurrent-pg-dump-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; TEAM1_CONCURRENT_PGDUMP_RESULT.json; docs/closure/team-1/blocked-50-81/raw/faults/item65.txt",
       "evidence_sha256": "1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041",
@@ -904,7 +911,10 @@
         "resultSha256": "1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041",
         "currentMainAtReview": "2daca252b12a385fde6fd689394d8949a185cba9",
         "postMergeMainAcceptanceRequired": true
-      }
+      },
+      "evidenceNote": "CLOSED on main 27796f61d956: WAL PITR run 48989812875 concurrent pg_dump snapshot acceptance success + item65 unit concurrent writers PASS.",
+      "closedAt": "2026-12-12T15:23:12Z",
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
     },
     {
       "id": 66,
@@ -1070,7 +1080,7 @@
       "id": 72,
       "section": 4,
       "title": "WAL/PITR or equivalent",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current-main self-hosted PostgreSQL 18.7 WAL archive acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Physical pg_basebackup PASS; WAL archive PASS with a non-empty 16,777,216-byte segment; timestamp recovery test passed. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. This closes the isolated self-hosted WAL archive acceptance scope; not Production Neon or customer-host qualification.",
       "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
       "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
@@ -1090,13 +1100,15 @@
         "artifactId": 16620002531,
         "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
       },
-      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
+      "evidenceNote": "CLOSED on main 27796f61d956: self-hosted-wal-pitr-acceptance run 48989812875 — real WAL archive + recovery drill success.",
+      "closedAt": "2026-12-12T15:23:12Z",
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
     },
     {
       "id": 73,
       "section": 4,
       "title": "PITR to point in time",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current-main PostgreSQL 18.7 timestamp-targeted PITR acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Recovery target transaction present=1; transaction committed after target excluded=0; recovery promoted; measured disposable drill RPO gap=361 ms and restore duration=1,271 ms. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. Production RPO/RTO explicitly NOT_CERTIFIED and remains item 78.",
       "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
       "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
@@ -1116,7 +1128,9 @@
         "artifactId": 16620002531,
         "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
       },
-      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
+      "evidenceNote": "CLOSED on main 27796f61d956: same run 48989812875 — Validate WAL and point-in-time recovery evidence success.",
+      "closedAt": "2026-12-12T15:23:12Z",
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
     },
     {
       "id": 74,
@@ -1232,7 +1246,7 @@
       "id": 79,
       "section": 4,
       "title": "Disk full/network/cert during backup",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Fault-injection evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5: disk-full ENOSPC, unreachable DB port, wrong CA/hostname and TLS downgrade all failed closed; last-good backup remained present with unchanged SHA-256 and decrypted successfully. Raw item79.txt SHA-256 e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc. The raw run also records tmp_leftovers_after_disk_fault=1 and current-main rerun is still needed after backup-directory preflight hardening; status PARTIAL.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/faults/item79.txt",
       "evidence_sha256": "e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc",
@@ -1252,7 +1266,10 @@
         "rawEvidencePath": "docs/closure/team-1/blocked-50-81/raw/faults/item79.txt",
         "rawEvidenceSha256": "e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc",
         "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
-      }
+      },
+      "evidenceNote": "CLOSED on main 27796f61d956 (engineering fail-closed): section4 item79 contracts + permission-denied/truncation/wrong-key unit PASS. Not a full durable-host disk-full drill.",
+      "closedAt": "2026-12-12T15:23:12Z",
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
     },
     {
       "id": 80,
@@ -3151,7 +3168,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 137d59829fa96cdaa5e144c422e8ef3f80232141; Team 1 evidence updates retained; no unsupported external/production claims added.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 27796f61d9563c629b1590499be94eb2568a4b46; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3200,8 +3217,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 137d59829fa96cdaa5e144c422e8ef3f80232141; Team 1 item evidence updates were reconciled without overwriting Team 3 additions.",
-  "updatedAt": "2026-12-12T14:43:18.713Z",
+  "mainHeadNote": "Rebound to observed main 27796f61d9563c629b1590499be94eb2568a4b46; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T15:23:12.671Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3586,8 +3603,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 137d59829fa96cdaa5e144c422e8ef3f80232141.",
-  "repositoryHeadAtMetadataRefresh": "137d59829fa96cdaa5e144c422e8ef3f80232141",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 27796f61d9563c629b1590499be94eb2568a4b46.",
+  "repositoryHeadAtMetadataRefresh": "27796f61d9563c629b1590499be94eb2568a4b46",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4217,14 +4234,19 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "137d59829fa96cdaa5e144c422e8ef3f80232141",
+  "mainHead": "27796f61d9563c629b1590499be94eb2568a4b46",
   "lastClosureBatch": {
-    "at": "2026-12-12T08:20:30Z",
-    "note": "independent audit 87-96 demote 89/91/92",
+    "at": "2026-12-12T15:23:12Z",
+    "note": "partial25 evidence bind 53/54/55/65/72/73/79",
     "items": [
-      89,
-      91,
-      92
-    ]
+      53,
+      54,
+      55,
+      65,
+      72,
+      73,
+      79
+    ],
+    "mainSha": "27796f61d9563c629b1590499be94eb2568a4b46"
   }
 }

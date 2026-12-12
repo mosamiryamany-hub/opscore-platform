@@ -1,0 +1,33 @@
+✔ item 55/76 — a legacy v1 archive decrypts byte-for-byte after key rotation (14.561412ms)
+✔ item 76 — decrypting a legacy archive with the WRONG (rotated-in) key fails with no output (6.025075ms)
+✔ item 57 — failed encryption leaves no output file and no temp residue in the target dir (3.123956ms)
+✔ item 57 — successful encryption leaves exactly the ciphertext and cleans intermediates (5.02563ms)
+✔ item 58 — symlinked input is rejected without following it and without creating output (1.35718ms)
+✔ item 58 — live backup output directory is a real owned directory with mode 0700 (2.234617ms)
+✔ item 57 — stale owned backup workdirs are swept but fresh, foreign-name and symlink entries are preserved (2.204286ms)
+✔ item 58 — ciphertext output refuses to overwrite via wx flag and stays 0600 (2.934346ms)
+✔ PostgreSQL backup URL parser rejects unsupported protocols and missing credentials (1.721097ms)
+✔ backup encryption key must decode to exactly 32 bytes (0.54441ms)
+✔ empty or unreadable plaintext cannot become a successful encrypted backup (14.745858ms)
+✔ a valid AES-GCM envelope with zero ciphertext payload is rejected as truncated (12.789418ms)
+✔ AES-256-GCM backup round-trip succeeds and tampering is rejected (15.022541ms)
+✔ pgpass values escape delimiters and reject line breaks (0.894063ms)
+✔ backup honors verify-full and the CA path from the connection URL (1.3509ms)
+✔ item 53 — a successful pg_dump exit without a valid output artifact is rejected (121.988229ms)
+✔ item79 contracts: encrypted backup path rejects wrong key and truncated archive (0.98908ms)
+✔ item89 contracts: self-hosted preflight / network docs and tests exist (0.472993ms)
+✔ item50: abbreviated SHA d71b1235 is not resolvable in this repository history (5.820839ms)
+✔ item54: empty logical dump (zero tables) encrypts, decrypts, and is rejected when truncated after encrypt (23.074624ms)
+✔ item64: SIGKILL during decrypt leaves no complete plaintext (566.349981ms)
+✔ item65: concurrent writers during encrypt do not corrupt sealed ciphertext round-trip of the frozen snapshot bytes (10.647801ms)
+✔ item79: permission-denied on output path fails closed (3.162107ms)
+✔ item75: key material must not be written beside archive outputs (4.345932ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1054.695869
+EXIT:0
