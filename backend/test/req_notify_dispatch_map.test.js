@@ -53,6 +53,62 @@ test('REQ-01: notification adapters report not configured by default (fail-close
   }
 });
 
+test('REQ-01: provider readiness requires a supported selected provider and its complete configuration', () => {
+  const credentialsWithoutProvider = providerStatus({
+    OPSC_NOTIFY_EMAIL_API_KEY: 'configured-secret',
+    OPSC_NOTIFY_EMAIL_FROM: 'ops@example.test',
+    OPSC_NOTIFY_SMS_ACCOUNT_SID: 'AC-test',
+    OPSC_NOTIFY_SMS_AUTH_TOKEN: 'configured-secret',
+    OPSC_NOTIFY_SMS_FROM: '+15550000000'
+  });
+  assert.equal(credentialsWithoutProvider.email.configured, false);
+  assert.equal(credentialsWithoutProvider.sms.configured, false);
+
+  const unsupported = providerStatus({
+    OPSC_NOTIFY_EMAIL_PROVIDER: 'unknown',
+    OPSC_NOTIFY_EMAIL_API_KEY: 'configured-secret',
+    OPSC_NOTIFY_EMAIL_FROM: 'ops@example.test'
+  });
+  assert.equal(unsupported.email.configured, false);
+  assert.equal(unsupported.email.readiness, 'provider_unsupported');
+
+  const sendgrid = providerStatus({
+    OPSC_NOTIFY_EMAIL_PROVIDER: 'sendgrid',
+    OPSC_NOTIFY_EMAIL_API_KEY: 'configured-secret',
+    OPSC_NOTIFY_EMAIL_FROM: 'ops@example.test'
+  });
+  assert.equal(sendgrid.email.configured, true);
+  assert.equal(sendgrid.email.readiness, 'credentials_present_connectivity_unverified');
+
+  const incompleteMailgun = providerStatus({
+    OPSC_NOTIFY_EMAIL_PROVIDER: 'mailgun',
+    OPSC_NOTIFY_EMAIL_API_KEY: 'configured-secret',
+    OPSC_NOTIFY_EMAIL_FROM: 'ops@example.test'
+  });
+  assert.equal(incompleteMailgun.email.configured, false);
+  assert.equal(incompleteMailgun.email.readiness, 'credentials_missing');
+
+  const completeMailgun = providerStatus({
+    OPSC_NOTIFY_EMAIL_PROVIDER: 'mailgun',
+    OPSC_NOTIFY_EMAIL_API_KEY: 'configured-secret',
+    OPSC_NOTIFY_EMAIL_FROM: 'ops@example.test',
+    OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN: 'mg.example.test'
+  });
+  assert.equal(completeMailgun.email.configured, true);
+
+  const twilio = providerStatus({
+    OPSC_NOTIFY_SMS_PROVIDER: 'twilio',
+    OPSC_NOTIFY_SMS_ACCOUNT_SID: 'AC-test',
+    OPSC_NOTIFY_SMS_AUTH_TOKEN: 'configured-secret',
+    OPSC_NOTIFY_SMS_FROM: '+15550000000',
+    OPSC_NOTIFY_WHATSAPP_PROVIDER: 'twilio',
+    OPSC_NOTIFY_WHATSAPP_FROM: 'whatsapp:+15550000000'
+  });
+  assert.equal(twilio.sms.configured, true);
+  assert.equal(twilio.whatsapp.configured, true);
+  assert.match(twilio.note, /connectivity.*end-to-end delivery/i);
+});
+
 test('REQ-01: deliverNotificationExternal fails closed without credentials', async () => {
   const f = fixture(), s = new Store(f.db, { sessionTtlHours: 24 });
   try {
