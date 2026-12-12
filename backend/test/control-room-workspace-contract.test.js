@@ -136,3 +136,21 @@ test('executive command room aggregates only authenticated tenant-scoped API res
   assert.match(navigation, /executive-command-room\.html/);
   assert.doesNotMatch(js, /mock|demo data|sample telemetry|Math\.random/i);
 });
+
+test('workflow command room reads tenant-scoped definitions and exposes only no-write transition previews', () => {
+  const html = read('web/workflow-command-room.html');
+  const js = read('web/workflow-command-room.js');
+  const server = read('src/server.js');
+  assert.match(js, /\/api\/v1\/workflows/);
+  assert.match(js, /\/versions/);
+  assert.match(js, /workflow-transition-preview/);
+  assert.match(js, /credentials:'same-origin'/);
+  assert.match(js, /cache:'no-store'/);
+  assert.match(js, /The work order was not changed/);
+  assert.match(html, /Preview is not execution/);
+  assert.match(html, /id="wfPreviewForm"/);
+  assert.match(server, /store\.listWorkflows\(c\)/);
+  assert.match(server, /store\.listWorkflowVersions\(c, wfv\[1\]\)/);
+  assert.match(server, /previewWorkflowTransition\(c, wfp\[1\], b\.toStatus\)/);
+  assert.doesNotMatch(js, /mock|demo data|sample workflow/i);
+});
