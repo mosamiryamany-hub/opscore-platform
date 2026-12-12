@@ -22,3 +22,5 @@
 .data-boundary p{font-size:12px;margin:6px 0 0}
 @media(max-width:900px){.dispatcher-layout{grid-template-columns:1fr}.dispatcher-map{height:55vh;min-height:320px}.point-list{max-height:360px}}
 @media(max-width:520px){.dispatcher-map-head,.dispatcher-side-head{align-items:flex-start;flex-direction:column}.dispatcher-map{height:52vh;min-height:280px}.map-provider{white-space:normal}.map-provider-group{justify-content:flex-start}}
+
+.trail-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);white-space:nowrap}.trail-toggle input{width:16px;height:16px;accent-color:var(--cy)}.map-provider-note{margin:0;padding:8px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-3)}

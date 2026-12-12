@@ -1,5 +1,6 @@
 import { toSpatialFeatureCollection } from './dispatcher-map-geojson.mjs';
 import { buildViewportQueries, mergeViewportFeatureRows } from './dispatcher-map-viewport.mjs';
+import { validateTechnicianTrailCollection } from './dispatcher-map-trails.mjs';
 let maplibregl = null;
 
 const $ = id => document.getElementById(id);
@@ -11,7 +12,7 @@ if (directionToggle) directionToggle.addEventListener('click', () => {
   directionToggle.textContent = rtl ? 'EN' : 'ع';
   directionToggle.setAttribute('aria-label', rtl ? 'Switch to English left-to-right layout' : 'Switch to Arabic right-to-left layout');
 });
-const state = { map: null, sourceReady: false, spatialSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0 };
+const state = { map: null, sourceReady: false, spatialSourceReady: false, trailSourceReady: false, points: [], spatialFeatures: { type: 'FeatureCollection', features: [] }, technicianTrails: { type: 'FeatureCollection', features: [] }, viewportTimer: null, viewportSequence: 0, viewportRequestCount: 0, lastAppliedViewportSequence: 0, trailSequence: 0, lastAppliedTrailSequence: 0 };
 const safe = value => String(value ?? '');
 const formatDate = value => value ? new Date(value).toLocaleString() : '—';
 
@@ -76,6 +77,14 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         .filter(feature => feature.source === 'tenant-spatial-features' && layers.has(feature.layer?.id))
         .map(feature => String(feature.properties?.featureId ?? feature.id ?? '')).filter(Boolean).sort();
     },
+    technicianTrailFeatureIds() { return state.technicianTrails.features.map(f => String(f.properties?.technicianId || '')).filter(Boolean).sort(); },
+    renderedTechnicianTrailFeatureIds() {
+      if (!state.map || !state.trailSourceReady) return [];
+      return state.map.queryRenderedFeatures().filter(feature => feature.source === 'technician-trails' && ['technician-trails','technician-trail-points'].includes(feature.layer?.id)).map(feature => String(feature.properties?.technicianId || '')).filter(Boolean).sort();
+    },
+    trailSequence() { return state.trailSequence; },
+    lastAppliedTrailSequence() { return state.lastAppliedTrailSequence; },
+    refreshTechnicianTrailsNow() { return refreshTechnicianTrails(); },
     viewportSequence() { return state.viewportSequence; },
     viewportRequestCount() { return state.viewportRequestCount; },
     lastAppliedViewportSequence() { return state.lastAppliedViewportSequence; },
@@ -90,6 +99,7 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         styleLoaded: Boolean(state.map?.isStyleLoaded()),
         sourceLoaded: Boolean(state.map?.isSourceLoaded('tenant-spatial-features')),
         layers: ['tenant-spatial-polygons', 'tenant-spatial-lines', 'tenant-spatial-points'].filter(id => Boolean(state.map?.getLayer(id))),
+        trailLayers: ['technician-trails', 'technician-trail-points'].filter(id => Boolean(state.map?.getLayer(id))),
         center: state.map?.getCenter()?.toArray() || null,
         zoom: state.map?.getZoom() ?? null
       };
@@ -262,6 +272,9 @@ async function ensureMap() {
         'circle-opacity': 0.92
       }
     });
+    state.map.addSource('technician-trails', { type: 'geojson', data: state.technicianTrails });
+    state.map.addLayer({ id: 'technician-trails', type: 'line', source: 'technician-trails', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#f6b94b', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2, 14, 4], 'line-opacity': 0.9 } });
+    state.map.addLayer({ id: 'technician-trail-points', type: 'circle', source: 'technician-trails', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 5, 'circle-color': '#f6b94b', 'circle-stroke-color': '#1b160b', 'circle-stroke-width': 1.5 } });
     state.map.addSource('tenant-spatial-features', {
       type: 'geojson',
       data: state.spatialFeatures
@@ -294,6 +307,9 @@ async function ensureMap() {
     });
     state.sourceReady = true;
     state.spatialSourceReady = true;
+    state.trailSourceReady = true;
+    const trailToggle = $('showTechnicianTrails');
+    if (trailToggle) trailToggle.disabled = false;
     state.map.on('click', 'technician-checkins', event => {
       const feature = event.features?.[0];
       if (!feature) return;
@@ -306,6 +322,7 @@ async function ensureMap() {
     state.map.on('mouseleave', 'technician-checkins', () => { state.map.getCanvas().style.cursor = ''; });
     updateMapPoints();
     refreshSpatialFeatures();
+    if ($('showTechnicianTrails')?.checked) refreshTechnicianTrails();
   });
   state.map.on('error', event => {
     if (event?.error) message('Map style or tile service is unavailable. Recorded data remains protected; retry or switch the configured style provider.', 'warning');
@@ -383,6 +400,50 @@ async function refreshSpatialFeatures() {
   }
 }
 
+
+async function refreshTechnicianTrails() {
+  const toggle = $('showTechnicianTrails');
+  const count = $('trailFeatureCount');
+  if (!toggle?.checked) {
+    state.trailSequence++;
+    state.technicianTrails = { type: 'FeatureCollection', features: [] };
+    const source = state.map?.getSource('technician-trails');
+    if (source) source.setData(state.technicianTrails);
+    if (count) count.textContent = 'Trail layer off';
+    return;
+  }
+  if (!state.map || !state.trailSourceReady) {
+    if (count) count.textContent = 'Map renderer unavailable';
+    message('Foreground trail records are stored, but this deployment has no enabled map renderer.', 'warning');
+    return;
+  }
+  const sequence = ++state.trailSequence;
+  if (count) count.textContent = 'Loading GPS trails…';
+  try {
+    const payload = await request('/api/v1/technicians/trail.geojson?limit=5000');
+    if (sequence !== state.trailSequence || !toggle.checked) return;
+    state.lastAppliedTrailSequence = sequence;
+    state.technicianTrails = validateTechnicianTrailCollection(payload);
+    state.map.getSource('technician-trails').setData(state.technicianTrails);
+    const featureCount = state.technicianTrails.features.length;
+    const pointCount = state.technicianTrails.features.reduce((sum, feature) => sum + Number(feature.properties.pointCount || 1), 0);
+    if (count) count.textContent = featureCount + ' technician paths · ' + pointCount + ' points';
+    message(featureCount
+      ? 'Showing persisted foreground GPS trails returned by the tenant-scoped API. This is not background tracking or road routing.'
+      : 'No authorized foreground GPS trail points are currently available. No sample paths are displayed.');
+  } catch (error) {
+    if (sequence !== state.trailSequence) return;
+    state.technicianTrails = { type: 'FeatureCollection', features: [] };
+    state.map.getSource('technician-trails')?.setData(state.technicianTrails);
+    if (count) count.textContent = 'GPS trail unavailable';
+    message(error.status === 401
+      ? 'Sign in to view technician GPS trails.'
+      : error.status === 403
+        ? 'Your role is not authorized to view these GPS trails.'
+        : 'The tenant-scoped GPS trail request failed. No fallback or sample route is displayed.', 'warning');
+  }
+}
+
 function scheduleSpatialRefresh() {
   if (state.viewportTimer) clearTimeout(state.viewportTimer);
   state.viewportTimer = setTimeout(() => { refreshSpatialFeatures(); }, 250);
@@ -403,6 +464,7 @@ async function refresh() {
       await ensureMap();
       updateMapPoints();
       await refreshSpatialFeatures();
+      if ($('showTechnicianTrails')?.checked) await refreshTechnicianTrails();
     } catch (_) {
       message('Map renderer or tile provider is unavailable. The authenticated record list remains available; no substitute map or pins are shown.', 'warning');
     }
@@ -422,4 +484,5 @@ async function refresh() {
 }
 
 $('refreshMap').addEventListener('click', refresh);
+$('showTechnicianTrails')?.addEventListener('change', refreshTechnicianTrails);
 refresh();
