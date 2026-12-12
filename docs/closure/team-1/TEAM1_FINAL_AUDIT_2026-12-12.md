@@ -85,3 +85,17 @@
 - Migration 089 and the stricter item-41 live tests are now in the current PR head. Their PostgreSQL 18 acceptance run is still in progress; no zero-gap claim is made until its final job and artifact are inspected.
 - Item 53 regression coverage is added on this branch; its current CI result is pending.
 - No item status in the authoritative 242-item ledger has been changed.
+
+
+## Current-head evidence refresh — `dea977e15736023d420520e1fa94e6df5d93e046`
+
+The following workflow runs were created against this exact PR head:
+
+- Disaster Recovery Operational Acceptance, run `48959967232`: **success**. Job `operational-acceptance` reports 42 Node tests passed, 0 failed; real Docker/Compose named-volume recreation; database plus attachment bundle; clean restore matching the database fixture and every attachment SHA-256; wrong-key and checksum/authentication failures preserve the active pointer and prior generation; systemd retention/watchdog/alert/flock acceptance. Artifact `16611240196`, uploaded digest `5255d776589af40b637b7892aebf8bd09216689689221857e7664ec9197295b0`. The test deliberately induces a stale-backup watchdog failure and verifies alert delivery; that expected injected failure is followed by `DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS`.
+- Closure Security and Observability Gates, run `48959967123`: success.
+- CodeQL, run `48959967321`: Python and Actions analyses succeeded; JavaScript/TypeScript analysis was still running at this audit refresh.
+- S3-S5 PostgreSQL 18 and Self-hosted Closure Acceptance, run `48959967330`: migration inventory and local-runtime jobs were running; PostgreSQL 18 job had not started at this refresh.
+- OpsCore CI, run `48959967160`: verify job was running.
+- Combined GIS and Contact Center PostgreSQL 18 Acceptance, run `48959967233`: queued.
+
+These are CI/disposable-environment results, not Production Neon PITR or production B2 evidence. No production certification is inferred. PR #937 remains open and unmerged; `main` remains `8e64ebef8848aedcb958f9404bd4b5c172676e8b`. The branch is 28 commits ahead, 0 behind. No authoritative ledger status was changed.
