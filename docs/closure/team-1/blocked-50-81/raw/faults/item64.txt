@@ -1,0 +1,11 @@
+## item 64: interruption mid-restore and retry
+interrupted_restore_kill=9
+tables_after_interruption=6
+rows_after_interruption=0
+fingerprint_after_interruption=4a70fb2e5aa17b9a078854bf250674cc
+source_fingerprint=a2711e40161d31fdf100398da2be3091
+retry_fingerprint=364a0e6e1b264b2041709e0774b46616
+## item 64 retry equivalence
+retry_fingerprint_of_same_archive=364a0e6e1b264b2041709e0774b46616
+second_independent_restore_fingerprint=364a0e6e1b264b2041709e0774b46616
+retry_equals_second_restore=yes

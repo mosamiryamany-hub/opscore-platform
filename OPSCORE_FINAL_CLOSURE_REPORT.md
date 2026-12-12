@@ -31,3 +31,6 @@ Items 222 and 226 closed on the digital-twin PostGIS acceptance job 149971791466
 
 The other 62 blocked items are untouched and each records the exact external
 dependency that keeps it blocked.
+
+
+<!-- unified 2026-12-12T06:22:26Z main=0a96bc6e649b092d01c9b1dbb6759503b7b6eee5 counts={'CLOSED': 165, 'PARTIAL': 19, 'OPEN': 0, 'BLOCKED': 58} -->

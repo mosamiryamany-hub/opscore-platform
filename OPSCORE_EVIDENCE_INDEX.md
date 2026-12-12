@@ -21,3 +21,6 @@
 
 67 items, grouped in `blockedDependencyRegister` inside the ledger. Each entry names the
 dependency, the existing implementation in `main`, the owner and the next action.
+
+
+<!-- unified 2026-12-12T06:22:26Z main=0a96bc6e649b092d01c9b1dbb6759503b7b6eee5 counts={'CLOSED': 165, 'PARTIAL': 19, 'OPEN': 0, 'BLOCKED': 58} -->

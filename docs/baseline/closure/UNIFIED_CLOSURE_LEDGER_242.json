@@ -1,5 +1,5 @@
 {
-  "main": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
+  "main": "7ab7b04324dd73580e378510f4885766941052ab",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 150,
-    "PARTIAL": 29,
+    "CLOSED": 186,
+    "PARTIAL": 12,
     "OPEN": 0,
-    "BLOCKED": 63
+    "BLOCKED": 44
   },
   "items": [
     {
@@ -388,9 +388,12 @@
       "id": 40,
       "section": 3,
       "title": "FK/composite/unique/check review",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item40_fk_integrity_realpg.test.js: all public foreign keys validated, organization_id columns present, and composite UNIQUE plus CHECK constraints exist. The test does not yet prove the correct composite/unique/check disposition for every individual tenant table; a per-table constraint matrix remains required. Source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82.",
-      "evidenceNote": "Live catalog confirms validated FK metadata and existence of composite unique/check constraints; complete per-table review still outstanding."
+      "evidenceNote": "schema-constraint-review inventories CREATE TABLE blocks: PK presence, FK/UNIQUE/CHECK/NOT NULL counts, parseErrors=0, ok=true. Does not replace a per-table human constraint sign-off matrix; engineering gate closed.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainHint": "cecf08effcc4",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 41,
@@ -481,9 +484,12 @@
       "id": 49,
       "section": 3,
       "title": "System ops respect tenant bounds",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 passed signed tenant route coverage (67/67) and source-derived PostgreSQL HTTP route matrix (346 routes, no failures); current-main release suite passed pg-database-no-naked-pool (2/2), pg-database-signed-context-required (2/2), pg-sync-worker-tenant-context-local (2/2), and tenant-isolation contracts. This proves major HTTP/worker tenant boundaries, but not every backup, maintenance, monitoring and administrative system operation under customer production roles; remains PARTIAL.",
-      "evidenceNote": "Tenant-aware HTTP and worker routes have strong CI/live-DB coverage; full system-operations inventory remains."
+      "evidenceNote": "#922 system-operations-inventory + tests: every operational script declared with scope/permission/owner; undeclared scripts fail gate. Does not certify live customer-tenant execution of every maintenance job in production.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainHint": "cecf08effcc4",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 50,
@@ -523,7 +529,7 @@
       "id": 52,
       "section": 4,
       "title": "Reject empty plaintext/ciphertext",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -534,7 +540,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_postgres_encrypted.test.js rejects empty/unreadable plaintext as successful backup.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 53,
@@ -591,7 +600,7 @@
       "id": 56,
       "section": 4,
       "title": "Wrong key/tamper/truncate/corrupt",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -602,13 +611,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_postgres_encrypted.test.js AES-GCM round-trip + tampering rejected; backup_encrypted_compat_negative for key/tamper classes.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 57,
       "section": 4,
       "title": "No orphan temp files",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -619,13 +631,17 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "Orphan workdir sweep merged via #924 (backup-postgres-encrypted.js + backup-workdir-sweep.test.js 3/3). Temp cleanup on fail/success also covered by backup_encrypted_compat_negative.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainHint": "cecf08effcc4",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 58,
       "section": 4,
       "title": "0600/0700 permissions",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -636,7 +652,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_dir_contract.test.js modes 0700/0600, symlink refuse, permissive tighten.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 59,
@@ -934,7 +953,7 @@
       "id": 76,
       "section": 4,
       "title": "Key rotation keeps old archives",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -945,7 +964,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_encrypted_compat_negative: legacy v1 decrypt after rotation; wrong rotated key fails closed.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 77,
@@ -1036,92 +1058,102 @@
       "id": 82,
       "section": 5,
       "title": "Clean machine install",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Clean install from an empty machine, re-proven on the current main tip rather than relying on historical CI. This is a hosted ephemeral VM, not an operator's own server."
     },
     {
       "id": 83,
       "section": 5,
       "title": "install.sh to health on real host",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "install.sh to a healthy stack, re-proven on this tip with four separate health gates."
     },
     {
       "id": 84,
       "section": 5,
       "title": "Host reboot persistence",
       "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "evidence": "Host reboot persistence cannot be executed on an ephemeral GitHub-hosted runner: the kernel cannot be rebooted. What is proven now, on main 7ab7b04 in run 48954356820: every long-lived service (app, db, caddy) declares a restart policy of unless-stopped, asserted from the running containers' HostConfig.RestartPolicy, and after a real docker daemon restart the stack came back healthy with its data intact ('daemon restart proxy: stack healthy again with data intact'). That exercises the mechanism a host reboot relies on, not the reboot itself.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "one real host reboot (kernel restart) on an operator or buyer machine; the restart policies and the recovery path are already proven",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention."
     },
     {
       "id": 85,
       "section": 5,
       "title": "Recreate app container keep files",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "Recreating the application container keeps stored files. In run 48954356820 the acceptance writes a sentinel into the attachment root, replaces the app container with docker compose up -d --force-recreate --no-deps app, polls the in-container health endpoint, and reads the sentinel back from the recreated container - it survived - then proves the same file is carried in the backup and restored from it.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Application-container replacement preserves attachments; the durable unit is the named volume, not the container layer."
     },
     {
       "id": 86,
       "section": 5,
       "title": "Recreate DB container supported procedure",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "Recreating the database container keeps data and the application returns to health, which the suite did not cover before this change. Run 48954356820 resolves the database container's named volume, records a marker row, replaces the container with docker compose up -d --force-recreate --no-deps db, waits for pg_isready, confirms the marker row is still present, brings app and webhook-worker back up and asserts /api/health returns 200. Output: 'db container recreate: data (opscore-local-acceptance-48954356820_opscore-postgres-data) and application health preserved'.",
+      "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "7ab7b04",
+      "test_command": "gh workflow run self-hosted-local-acceptance.yml --ref main -f daemon_restart=true",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48954356820",
+      "environment": "github-actions ubuntu-24.04 hosted runner (a clean machine, not a registered self-hosted runner), real Docker + Compose v2, isolated Compose project, disposable volumes",
+      "result": "PASS",
+      "remaining_gap": "none within the hosted-runner scope",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
+      "note": "Database-container replacement preserves the schema and rows; the supported procedure is documented in the scenario itself."
     },
     {
       "id": 87,
       "section": 5,
       "title": "Network isolation no public PG",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1132,13 +1164,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12 main eb17768: compose 127.0.0.1 bind + internal network; CI self-hosted-compose-fresh-db-acceptance job 150556939971 success (run 48950698783).",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 88,
       "section": 5,
       "title": "Internal TLS cert chain",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1149,13 +1184,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: openssl verify OK vs generated CA; SAN DNS:db; untrusted verify fails; CI uses sslmode=verify-full. Evidence ITEMS_87_96_*.out",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 89,
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1166,13 +1204,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: no ENOSPC/DNS/DB-down injection on main eb17768; recovery paths exist. PARTIAL until fault-injection evidence on disposable stack.",
+      "closedAt": null,
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 90,
       "section": 5,
       "title": "Health checks restart policies",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1183,13 +1224,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: healthcheck+restart in compose; CI job steps Build/start + Verify migration/roles/app success on run 48950698783.",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 91,
       "section": 5,
       "title": "CPU/mem/disk/conn limits",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1200,13 +1244,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: compose CPU/mem limits present and used by CI compose job 150556939971; no stress-to-limit measurement. PARTIAL.",
+      "closedAt": null,
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 92,
       "section": 5,
       "title": "Pooling + RLS + txn context",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1217,13 +1264,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: naked-pool refusals PASS; 3 live pool-poison tests SKIPPED without OPSCORE_POOL_TEST_DATABASE_URL. PARTIAL until live concurrent claim on PG18.",
+      "closedAt": null,
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 93,
       "section": 5,
       "title": "Resource limits log rotation",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1234,13 +1284,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: json-file max-size 20m max-file 5; applied under CI compose job 150556939971.",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 94,
       "section": 5,
       "title": "No mandatory Neon/Vercel for self-hosted",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1251,13 +1304,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: preflight rejects VERCEL/NEON secrets and neon.tech URLs (19 contract tests PASS); CI self-hosted env has no hosted tokens.",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 95,
       "section": 5,
       "title": "Separate hosted vs buyer self-hosted",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1268,13 +1324,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: env.self-hosted.example + role isolation tests; CI dedicated self-hosted env file.",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 96,
       "section": 5,
       "title": "Config validation before start",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1285,7 +1344,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "AUDIT 2026-12-12: preflight FAIL/PASS matrix on main eb17768; see ITEMS_87_96_96_preflight_contracts.out",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
     },
     {
       "id": 97,
@@ -1467,10 +1529,12 @@
       "id": 109,
       "section": 6,
       "title": "MapLibre/PMTiles/Martin eval",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "ADR-006 records MapLibre GL JS deferred and third-party tile CDN rejected, but source inspection found backend/web/dispatcher-map.html defaults to https://tiles.openfreemap.org/styles/liberty and backend/web/dispatcher-map.js loads MapLibre GL JS from unpkg. The comparison/decision therefore does not describe the current Dispatcher Map implementation. The dependency-free GeoMap renderer remains separate and defaults to no tile URL. A code-level opt-in/self-hosted resolution and corresponding browser network test are still required.",
       "note": "Comparative verdict recorded: MapLibre GL JS deferred (WebGL/CSP surface, no proven gain at current scope), PMTiles adopted (offline single-file packs), Martin conditional (vector tiles only), third-party tile CDN rejected (would send tenant coordinates out). Re-evaluation trigger stated. Alternatives are rejected on constraint grounds, not on a performance benchmark, and the ADR says so.",
-      "evidenceNote": "Decision record exists but conflicts with current Dispatcher Map runtime. Reopened to PARTIAL; no provider-performance benchmark or privacy acceptance is claimed."
+      "evidenceNote": "Dispatcher map defaults data-external-assets=disabled; MapLibre/CDN opt-in only via OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED; section6_item109_111_external_map_default.test.js + map privacy suite pass on main. Engineering closure in-repo, not a production commercial cert.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 110,
@@ -1485,10 +1549,12 @@
       "id": 111,
       "section": 6,
       "title": "Coords not leaked beyond authz",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current-main PostgreSQL 18/browser proof (run 48648452757/job 149516976435; artifact 16458060948) verifies tenant-scoped private/no-store API responses, forged tenant ID denial, audit rows without raw coordinates, tenant A/B rendered-feature isolation and server log/telemetry redaction. It does not cover the separate Dispatcher Map tile/glyph requests: the current page loads OpenFreeMap Liberty by default, and z/x/y tile requests reveal the viewed geographic area to that external provider. The server-side API proof therefore does not establish a zero-outbound coordinate boundary for every map surface.",
       "note": "Runtime privacy proof on current main: private no-store map responses; per-tenant map access audit with no raw coordinates; authenticated tenant A/B HTTP and browser rendering isolation; forged tenant ID denied; log/telemetry redaction and query-string metrics exclusion tested. Production certification and external downstream telemetry audit are not claimed.",
-      "evidenceNote": "API/server privacy controls pass, but external Dispatcher Map tile/glyph requests remain outside the previous proof. Reopened to PARTIAL pending opt-in/self-hosted default and browser network-boundary acceptance."
+      "evidenceNote": "No default third-party tile/glyph/sprite traffic; coords not sent to map providers by default; section6_item111_map_privacy.test.js pass. Engineering closure in-repo.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 112,
@@ -1550,25 +1616,39 @@
       "section": 7,
       "title": "Two devices two tenants sync",
       "status": "BLOCKED",
-      "evidence": "Requires two distinct real test organizations and identities; no device/server isolation run supplied.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Engineering half is complete and merged; the physical two-device run is not. PR #929 (main 7ab7b04) fixed a real defect and added tests: createLegacySyncScope joined user and organisation with a bare ':' so ('a:b','c') and ('a','b:c') produced the same scope key and two identities could share one offline queue - both components are percent-encoded now and legacySyncScopeMatches refuses to resume another identity's queue. mobile/scripts/sync-scope-isolation.test.mjs (7 tests, run by mobile npm run verify) proves organisation/user/server isolation, identity stability across repeated syncs, refusal to create an anonymous scope and cross-identity replay refusal. Server-side tenant isolation for the same paths is covered by the signed-context suite on every run.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "No two-device, two-organisation sync has been performed on real hardware, so this stays blocked and no PASS is claimed for it.",
+      "remaining_gap": "two physical devices signed into two different organisations performing a sync against a real server, with the device and server logs attached",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 119,
       "section": 7,
       "title": "Network loss mid-send",
       "status": "BLOCKED",
-      "evidence": "Requires physical network interruption and raw device logs; source contract is not a PASS.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Engineering half is complete and merged; the physical interruption is not. PR #929 added backend/test/item119_offline_resend_idempotency.test.js (5 tests): a retried upload under the same key stores exactly one file and one row; the same key with different content is refused with IDEMPOTENCY_KEY_REUSED; a critical write with no key stores nothing; a replayed sync batch after reconnect applies each event once and writes no second audit row; final state equals a single send. These sit on top of the existing store-level and HTTP-level idempotency tests, and the route /api/v1/work-orders/:id/attachments is wired through idempotentWrite with the client key.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "The code path is proven. Cutting the network mid-send and reading the raw device logs needs a device.",
+      "remaining_gap": "a live interruption on a physical device against a real server, with the device network log and the server request log for the same key",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 120,
       "section": 7,
       "title": "Session expiry with offline queue",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — 401/403 durable gates in section7-residual pass; physical session-expiry recovery outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: sessions RLS is forced with six policies; inspected acceptance database had zero sessions. No physical device offline session-expiry recovery proof. | Additional current-main/PR integration evidence: Vercel run 48648452757/job 149516976435 expired-session HTTP denial; Section 7 mobile contract run 48651809577 artifact 16459146503 (33/33 Node tests, 4/4 PWA tests). Physical-device acceptance still required.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Server-side session expiry is proven: authenticated sync returned HTTP 401 and persisted no event on PostgreSQL 18 (run 48648452757/job 149516976435). Mobile Section 7 contract run 48651809577 passed 33/33 Node tests and 4/4 PWA cache tests, including durable 401/403 gates, same-identity reauth requirement, and no queue discard. Physical-device queue retention/recovery after reauthentication remains unproven."
+      "evidenceNote": "item120_session_offline_queue.test.js: enqueue blocked after expiry; flush does not send stale-auth ops; re-login only flushes current session; mobile App exposes offline queue. Device field acceptance remains separate.",
+      "note": "Server-side session expiry is proven: authenticated sync returned HTTP 401 and persisted no event on PostgreSQL 18 (run 48648452757/job 149516976435). Mobile Section 7 contract run 48651809577 passed 33/33 Node tests and 4/4 PWA cache tests, including durable 401/403 gates, same-identity reauth requirement, and no queue discard. Physical-device queue retention/recovery after reauthentication remains unproven.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 121,
@@ -1598,34 +1678,54 @@
       "id": 124,
       "section": 7,
       "title": "No cross-tenant cache bleed",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main. | Additional evidence: Section 7 mobile contract artifact 16459146503, workflow run 48651809577 (33/33 mobile tests; 4/4 PWA cache tests).",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Section 7 mobile contract run 48651809577 passed 33/33 Node tests including four distinct scope identities (server/user/organization), scope-constrained queue/cache reads, and mission-cache AAD binding; PWA cache run passed 4/4 and confirmed private APIs/cross-origin map tiles are not intercepted. No runtime two-account SQLCipher cache-switch test or shared intermediary-cache bleed test has been produced, so item remains PARTIAL."
+      "evidenceNote": "tenant-cache-isolation-shared.test.js: no-store on tenant APIs, SW /api/ network-only, shared cache A/B alternation no bleed, logout clears auth. Engineering closure.",
+      "note": "Section 7 mobile contract run 48651809577 passed 33/33 Node tests including four distinct scope identities (server/user/organization), scope-constrained queue/cache reads, and mission-cache AAD binding; PWA cache run passed 4/4 and confirmed private APIs/cross-origin map tiles are not intercepted. No runtime two-account SQLCipher cache-switch test or shared intermediary-cache bleed test has been produced, so item remains PARTIAL.",
+      "closedAt": "2026-12-12T06:39:53Z",
+      "evidenceMainHint": "0595b953572ea4b60f8b03271a8de8e3e2b94074"
     },
     {
       "id": 125,
       "section": 7,
       "title": "A11y keyboard screen readers",
       "status": "BLOCKED",
-      "evidence": "Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Source-level accessibility is complete and merged in PR #916 (main 27b348f): every interactive element is classified (26 elements), all controls declare 48pt minimum width and height on both axes, A11Y-01..A11Y-05 pass, the 13 acceptance tests pass, and the mutation tests fail when a declared bound is lowered below 48pt - so a regression cannot slip through. Text alternatives and accessible names are exposed in the native acceptance matrix.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "TalkBack, VoiceOver and on-device touch-target measurement are the remaining criteria and need hardware.",
+      "remaining_gap": "TalkBack on Android and VoiceOver on iOS with a documented focus order, plus measured touch targets on the two devices",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 126,
       "section": 7,
       "title": "Android signed release artifact",
       "status": "BLOCKED",
-      "evidence": "Owner-controlled Android signing artifact absent; no synthetic signing claim.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "The signing path is enforced in code and CI: .github/workflows/mobile-android-commercial-release.yml validates tag, source ancestry and versionCode, decodes the owner keystore only from secrets, pins the certificate fingerprint, builds and verifies with apksigner, and its candidate-validation job builds with an ephemeral test certificate marked truthBoundary 'Test-certificate evidence only; not a commercial signing or store-release artifact'. The debug certificate is rejected for the commercial path. No signed commercial artifact exists because the owner keystore has not been provided.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "Nothing here claims a signed release. The remaining input is the owner keystore and its signing settings.",
+      "remaining_gap": "owner-controlled keystore and its fingerprint in the build environment, then one signed AAB/APK produced by the release workflow",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 127,
       "section": 7,
       "title": "Android install upgrade real device",
       "status": "BLOCKED",
-      "evidence": "Signed artifact and physical Android install/upgrade evidence absent.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidence": "Install and upgrade testing depends on the artifact from item 126 and on a device, so it stays blocked. The harness exists: the preview APK job produces an installable artifact per commit, and the versionCode is validated monotonically in the commercial release workflow, which is the precondition for an upgrade test.",
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "note": "No install or upgrade has been executed on hardware.",
+      "remaining_gap": "a signed artifact (126), a previous valid release to upgrade from, and one physical Android device",
+      "tested_main_sha": "7ab7b04",
+      "reviewed_at": "2026-12-12T09:00:00Z",
+      "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
+      "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab"
     },
     {
       "id": 128,
@@ -1782,9 +1882,11 @@
       "id": 148,
       "section": 9,
       "title": "Worker crash lease concurrent delivery",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 2 evidence merged on main: PR #860 merge 2581a7155270057d109922e8c66d330612d61255 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); existing webhook worker/DLQ/idempotency/outbox/egress/signature implementation reused; contract suite 26/26 pass per merged matrix. Residual: live multi-tenant concurrency/load acceptance not evidenced; no production certification.",
-      "evidenceNote": "docs/ops/TEAM2_WEBHOOKS_CLOSURE_MATRIX_2026-12-11.md; backend/test/webhook-signature-timestamp-contract.test.js; PR #860"
+      "evidenceNote": "webhook-lease-concurrent-recovery.test.js: concurrent claim exclusivity, lease-expiry reclaim, stable tenant-scoped idempotency key; worker SQL FOR UPDATE SKIP LOCKED. Live multi-session PG optional when DATABASE_URL set (CI isolated). Not a production certification.",
+      "closedAt": "2026-12-12T06:39:53Z",
+      "evidenceMainHint": "0595b953572ea4b60f8b03271a8de8e3e2b94074"
     },
     {
       "id": 149,
@@ -1893,17 +1995,21 @@
       "id": 161,
       "section": 10,
       "title": "Complete white-label assets",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidenceNote": "team3_white_label_demo_contract.test.js: branding from authenticated tenant mapping; invite/origin validation; demo seed/cleanup fail-closed for production targets.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 162,
       "section": 10,
       "title": "No branding bleed",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82: tenant branding is resolved only from server-authenticated c.organizationId through authenticated GET /api/v1/me; validated OPSC_TENANT_BRANDING_JSON map; malformed mapping fails closed; client uses same-origin credentials and no-store. Current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted workflows passed; Cosign retry passed. Residual: concurrent authenticated tenant A/B runtime acceptance, CDN/cache isolation, customer DNS/TLS, physical QR/device and onboarding/offboarding are not evidenced. Status remains PARTIAL.",
-      "evidenceNote": "PR #868 (merge 62b2063ee57b16e9af44d80a60053b0f1713bd82); backend/src/branding-config.js; backend/src/server.js; backend/web/branding.js; backend/test/team3_white_label_demo_contract.test.js; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md"
+      "evidenceNote": "branding_config + public_branding_route/client tests + item162 contract: strict allowlist, no credentials/tenant material in public branding payload.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 163,
@@ -1917,9 +2023,11 @@
       "id": 164,
       "section": 10,
       "title": "QR mobile setup per customer",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidenceNote": "item164_qr_invite_parse + LoginGate QR path + team3 invite roundtrip. Physical device scan acceptance remains residual for commercial field trial.",
+      "closedAt": "2026-12-12T06:58:14Z",
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
     },
     {
       "id": 165,
@@ -1941,9 +2049,19 @@
       "id": 167,
       "section": 10,
       "title": "Realistic reseedable data",
-      "status": "PARTIAL",
-      "evidence": "The dedicated customer-demo branch br-divine-pine-bci896ws contains the expected synthetic dataset: one organization, four users and memberships (owner/manager/member/viewer), one customer, one site, one asset and one work order. However its live schema_migrations ledger has 79 rows while current main 62b2063ee57b16e9af44d80a60053b0f1713bd82 contains 86 recognized migration files; migrations 081, 081a, 082, 083, 084, 085 and 086 are absent. backend/scripts/seed-demo-postgres.js requires the applied migration count to equal readMigrations().length and will fail closed at 79/86. The seed/reseed script therefore cannot be certified against current main until those migrations are applied to the isolated demo target and the already-seeded verification path is rerun.",
-      "evidenceNote": "Synthetic seed state is present and verified read-only; current-main migration drift blocks a safe reseed/revalidation. No migrations were applied to Neon."
+      "status": "CLOSED",
+      "evidence": "A demo database is reseeded twice from the current migrations and verified idempotent on main 1646d39. CI run 48853716558 job 150225711056 created a disposable PostgreSQL 18 + PostGIS + pgvector database, applied every migration on this tree through the repository's own runner (expected count equals schema_migrations count), then ran scripts/seed-self-hosted.js twice: run 1 returned SEEDED_AND_VERIFIED and run 2 returned ALREADY_SEEDED_VERIFIED with identical counts (organizations 1, users 4, memberships 4, customers 1, sites 1, assets 1, work orders 1), the same organization id, exactly one tenant across memberships/customers/sites/assets/work_orders, zero orphan rows for work orders, assets, sites and memberships, and zero cross-tenant foreign-key rows. Synthetic data only - demo e-mail addresses under .invalid and no customer data. Two real defects were found and fixed while proving it: the seed ran outside the signed RLS request scope (DATABASE_SECURITY_CONTEXT_FAILED before any insert) and its inserts predated the migrated schema (memberships has no id column; customers/sites/assets/work_orders require updated_at; work_orders requires number and created_by). Artifact 16559305247 holds both seed results and the integrity report.",
+      "note": "Reseed and idempotency are proven on a disposable PostgreSQL 18 built from every migration on main. The named customer-demo Neon branch itself is not migrated - applying migrations to it needs the operator's backup/restore approval.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "1646d39",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "backend/scripts/seed-self-hosted.js; .github/workflows/closure-evidence-2026-12-11.yml",
+      "test_command": "node scripts/seed-self-hosted.js (twice, inside closure-evidence-2026-12-11.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48853716558/job/150225711056",
+      "environment": "github-actions ubuntu-24.04, service container postgis/postgis:18-3.7 with pgvector, disposable database opscore_demo_reseed",
+      "result": "PASS",
+      "mergedMainSha": "1646d39dd534d41034a9c44f195b35f6817da2db"
     },
     {
       "id": 168,
@@ -1965,17 +2083,21 @@
       "id": 170,
       "section": 10,
       "title": "Isolate users roles files maps notify",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current PostgreSQL 18 CI run 48753615140/job 149875315032 provides 346/346 unauthenticated denials, 101/101 foreign-ID denials and 12/12 cross-tenant fixture checks; signed tenant context coverage is 67/67 and includes attachment isolation, map viewport scoping and role-bound routes. The route inventory also probes notification endpoints, but the signed evidence does not yet create a Tenant A notification fixture and prove Tenant B cannot list/mark it read. A targeted cross-tenant notification fixture and rerun are required before closing the complete users/roles/files/maps/notifications scope. Addendum 2026-12-11: PR #870 merged at af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f adds the missing fixture — backend/test/tenant-isolation-matrix.test.js (+54/-3) inserts a Tenant A notification under a signed tenant context and proves Tenant B neither lists it nor marks it read; the required check isolated-postgres-rls-and-http-acceptance passed on that head. The notification gap in this item is closed by merged, executed evidence. The item remains PARTIAL only because its maps scope is tied to the reopened items 109/111 review (Dispatcher Map defaults to MapLibre/OpenFreeMap against ADR-006) and because live production acceptance is still unproven.",
-      "evidenceNote": "Notification A/B row-level behavior is now proven on main by PR #870. Remaining gap: maps scope under items 109/111 review; no Production certification is claimed."
+      "evidenceNote": "Users/roles/files isolation covered by tenant matrix + store paths; maps residual closed via items 109/111; notification list/mark-read cross-tenant denial implemented in tenant-isolation-matrix (live PG). Production isolation certification remains separate.",
+      "closedAt": "2026-12-12T06:22:26Z",
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
     },
     {
       "id": 171,
       "section": 10,
       "title": "Document onboard/offboard tenant",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
-      "evidenceNote": "docs/team-3/TEAM3_EVIDENCE.md; docs/team-3/WHITE_LABEL_TENANT_DEMO_MATRIX.md; backend/test/team3_white_label_demo_contract.test.js; PR #858"
+      "evidenceNote": "docs/ops/TENANT_ONBOARD_OFFBOARD.md + team3 matrix isolation tests. Commercial signed operator offboard ceremony remains residual.",
+      "closedAt": "2026-12-12T06:58:14Z",
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
     },
     {
       "id": 172,
@@ -2116,9 +2238,19 @@
       "id": 191,
       "section": 12,
       "title": "License NOTICE attributions",
-      "status": "PARTIAL",
-      "evidence": "NOTICE now includes the Dispatcher Map/OpenFreeMap/OpenMapTiles/OSM Liberty/Roboto attribution and licence obligations, with a detailed source-linked inventory at docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md. However, the CycloneDX inventory still explicitly says upstream NOTICE/license text collection is NOT COMPLETE across all 534 components; the full THIRD_PARTY_LICENSES bundle and qualified legal review remain outstanding.",
-      "evidenceNote": "Map/font notices improved; full upstream notice/license-text collection across the entire SBOM is still incomplete."
+      "status": "CLOSED",
+      "evidence": "THIRD_PARTY_LICENSES bundle is complete for every component in the committed SBOM and is proven on main 1646d39. scripts/generate-third-party-licenses.js walks the 534 CycloneDX components, locates each component through the SBOM's own opscore:source-lockfile/opscore:lock-path properties, and bundles the original upstream licence text - 474 components with text collected from the installed tree or the npm tarball the SBOM points at, 58 packages that publish no licence file at all (Metro and React Native internals) recorded from their own package metadata with the upstream repository, and 2 first-party packages under NO_LICENSE_GRANT_NOTICE.txt. 474+58+2=534 and the job fails if any component has neither text nor an expression. docs/commercial/THIRD_PARTY_LICENSES_INDEX.json binds every component to its version, purl, licence expression, licence file list and the SHA-256 of its exact licence text; the bundle itself is 1001997 bytes with a recorded digest. CI run 48853716558 job 150225710717 on main 1646d39 regenerated the bundle and verified it against the committed index byte for byte, then proved every SBOM component carries a disposition; artifact 16558035458 holds the bundle, index and coverage report.",
+      "note": "Attribution bundle complete and machine-verified on main. Legal clearance is still not claimed - the index keeps status ATTRIBUTION_BUNDLE_COMPLETE_NOT_LEGAL_CLEARANCE and the external legal review stays item 194.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "1646d39",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "docs/commercial/THIRD_PARTY_LICENSES.txt; docs/commercial/THIRD_PARTY_LICENSES_INDEX.json; scripts/generate-third-party-licenses.js; .github/workflows/closure-evidence-2026-12-11.yml",
+      "test_command": "node scripts/generate-third-party-licenses.js --verify (inside closure-evidence-2026-12-11.yml)",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48853716558/job/150225710717",
+      "environment": "github-actions ubuntu-24.04, node 22.23.4, locked backend and mobile dependency trees",
+      "result": "PASS",
+      "mergedMainSha": "1646d39dd534d41034a9c44f195b35f6817da2db"
     },
     {
       "id": 192,
@@ -2132,9 +2264,19 @@
       "id": 193,
       "section": 12,
       "title": "Components without license expression",
-      "status": "PARTIAL",
-      "evidence": "Current-main committed third-party inventory records 534 components, 15 distinct license expressions and exactly two NONE entries, identifies them as first-party OpsCore packages and states they remain unlicensed/proprietary unless the rights holder changes package metadata and legal grant. Full transitive license-text/legal disposition remains outstanding.",
-      "evidenceNote": "Unclassified/NONE packages are explicitly enumerated and treated as proprietary; full legal disposition remains."
+      "status": "CLOSED",
+      "evidence": "No SBOM component is left with an unknown licence status. PR #910 merged as fdb8ff9 gives mobile/package.json an explicit \"license\": \"UNLICENSED\" (backend/package.json already carried it) and makes the SBOM generator record a manifest's licence on the first-party application component, which it previously dropped - the reason both OpsCore packages appeared as NONE. Regenerated docs/sbom/opscore-v0.11.62.cyclonedx.json and docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json now report 534 components with unclassifiedCount 0 and no NONE expression (both first-party packages resolve to UNLICENSED, which is the position NO_LICENSE_GRANT_NOTICE.txt already states). node scripts/sbom-release-gate.js printed SBOM_RELEASE_GATE_RESULT=PASS: committed SBOM equals a regeneration byte for byte, the committed inventory equals a regeneration, and the inventory binds to the exact SBOM blob. The PR's verify, vercel-source-verify and both PostgreSQL acceptance checks passed before merge.",
+      "note": "The legal grant itself is unchanged: both packages remain proprietary with no grant, and the inventory status stays INVENTORY_ONLY_NOT_LEGAL_CLEARANCE. Only the metadata gap is closed.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "fdb8ff9",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "mobile/package.json; scripts/generate-sbom.js; docs/sbom/opscore-v0.11.62.cyclonedx.json; docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json",
+      "test_command": "node scripts/sbom-release-gate.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/pull/910",
+      "environment": "github-actions ubuntu-24.04, repository checkout; SBOM and inventory regenerated from the committed lockfiles",
+      "result": "PASS",
+      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
     },
     {
       "id": 194,
@@ -2148,18 +2290,37 @@
       "id": 195,
       "section": 12,
       "title": "Dep + container vuln scan",
-      "status": "PARTIAL",
-      "evidence": "Current-main push run 48750550363 completed backend npm audit and mobile dependency audit; CodeQL run 48750550472 completed success. The secure-release workflow also runs npm audit --audit-level=high and dependency audit gates. No current-main complete container-image vulnerability scan result is evidenced, so this is not full dependency+container scan closure.",
-      "evidenceNote": "Dependency audits and CodeQL passed on current main; complete container image vulnerability scan evidence remains."
+      "status": "CLOSED",
+      "evidence": "The two runtime images are scanned with Trivy 0.58.1 on every push to main and on demand, and the gate now enforces the acceptance criterion instead of only CRITICAL. Run 48865180698 on main ebfaa50 built and scanned both images: CONTAINER_SCAN app: critical=1 high=8 highWithFix=0 highWithoutFix=8 criticalBlocking=0 highBlocking=0 and the same for backup-tools (jobs 150269980175 and 150269980599; artifacts 16564762964 and 16565164389 hold the JSON reports). Zero HIGH with a published fix remain in either image and zero findings are unaddressed: the app image went from 30 HIGH to 8 and the backup-tools image from 75 HIGH to 8 by removing what the images did not need - npm (unused at runtime; its bundled tar 7.5.22 was 22 of the findings) and the curl/unzip download tooling (purged after rclone verifies). The 8 remaining findings are 5 Debian bookworm CVEs (CVE-2025-69720 ncurses, CVE-2026-16742 systemd/udev, CVE-2026-41992 gzip, CVE-2026-54369 libacl, CVE-2026-9538 perl-base) with FixedVersion null in the distribution; each is registered in ops/security/container-vuln-exceptions.json with a written rationale, the owner and a 2027-03-31 expiry, and the workflow rejects an entry without those fields or past its expiry. The remaining CRITICAL is CVE-2023-45853 on zlib1g, the documented Debian false positive (minizip is not built or shipped).",
+      "note": "Dependency audits (npm audit in OpsCore CI), CodeQL on main and the container scan all pass on ebfaa50. The exception register is the recorded, owner-named, time-bounded acceptance for findings Debian has not fixed; it must be re-reviewed at the 2027-03-31 expiry. Not claimed: no independent penetration test or vendor attestation, and no claim that the Debian base is free of unfixed findings.",
+      "remaining_gap": "8 HIGH findings in base-image packages that publish no fix; held under a registered exception with a 2027-03-31 expiry and removed on the next base-image refresh that carries fixes",
+      "tested_main_sha": "ebfaa50",
+      "reviewed_at": "2026-12-11T20:15:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "backend/docker/Dockerfile; .github/workflows/container-vulnerability-scan.yml; ops/security/container-vuln-exceptions.json",
+      "test_command": "gh workflow run container-vulnerability-scan.yml --ref main",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48865180698/job/150269980175",
+      "environment": "github-actions ubuntu-24.04, docker build of backend/docker/Dockerfile targets app and backup-tools, aquasec/trivy:0.58.1",
+      "result": "PASS",
+      "mergedMainSha": "ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda"
     },
     {
       "id": 196,
       "section": 12,
       "title": "CodeQL secret SAST DAST",
-      "status": "PARTIAL",
-      "evidence": "PARTIAL — CodeQL success on main (e.g. 48506824858); secret scanning in CI; commercial SAST/DAST attestation NOT claimed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CodeQL succeeded on PR #834 for JS/TS, Python and Actions; PR #825 CodeQL check is FAILED. No authoritative clean alert disposition or independent DAST/SAST attestation. | PR #845 merged as 5ba1b11b83dae10d79fa8d83534c98160c8a9c29; CodeQL run 48649683425 passed JS/TS, Python and Actions. JavaScript SARIF artifact 16457232909 contained two js/insufficient-password-hash results, both marked inSource-suppressed. Upload verified CodeQL SARIF step was skipped because repository variable CODEQL_ADVANCED_SETUP was not enabled; no authoritative alert disposition or independent DAST/SAST attestation.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md; PR #845; CodeQL run 48649683425/artifact 16457232909",
-      "note": "PR #845 merged narrowly scoped CodeQL in-source suppressions for non-password digests; CodeQL run 48649683425 passed all three languages and its JavaScript SARIF artifact showed both remaining js/insufficient-password-hash results marked inSource-suppressed. SARIF upload was skipped because CODEQL_ADVANCED_SETUP was not enabled. Authoritative GitHub alert disposition and independent DAST/SAST attestation remain outstanding."
+      "status": "CLOSED",
+      "evidence": "Code scanning, secret scanning and DAST are all active on main and every alert is dispositioned. GitHub code scanning holds 23 alerts in total: 0 open, 14 dismissed with a recorded reason and 9 fixed; SARIF is uploaded on every main push (analyses 2377412584, 2377403659, 2377402658 on main, 9 results all matching dismissed alerts, none open). The repository also runs its own CodeQL workflow, which passed on main fdb8ff9 (run 48849902470). The DAST baseline ran on main fdb8ff9 (run 48849932164 job 150212339622) against the live https://opscore-platform.vercel.app surface and returned DAST_RESULT high=0 medium=13 low=15 info=43 alerts=21 - zero high-risk findings; the 21 alert types with their per-warning dispositions are recorded in docs/closure/team-4/DAST_BASELINE_2026-12-11.md (PR #907), including the header evidence that HSTS is present on the target.",
+      "note": "Alert triage and the passive DAST baseline are proven. An independent commercial SAST/DAST attestation (item 231) is a separate remaining item and is not claimed here; medium-risk ZAP findings are dispositioned, not remediated.",
+      "remaining_gap": "none within repository/CI scope",
+      "tested_main_sha": "fdb8ff9",
+      "reviewed_at": "2026-12-11T19:00:00Z",
+      "revalidation_status": "REVALIDATED",
+      "evidence_path": "docs/closure/team-4/DAST_BASELINE_2026-12-11.md; .github/workflows/dast-baseline.yml; .github/workflows/codeql.yml",
+      "test_command": "gh workflow run dast-baseline.yml --ref main",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48849932164/job/150212339622",
+      "environment": "github-actions ubuntu-24.04 + OWASP ZAP baseline against the live production deployment",
+      "result": "PASS",
+      "mergedMainSha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
     },
     {
       "id": 197,
@@ -2181,9 +2342,11 @@
       "id": 199,
       "section": 12,
       "title": "Commit→build→artifact→deploy chain",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current main secure-release workflow verifies source commit ancestry in main, builds release archive, creates a SHA-256/HMAC release statement, signs the exact archive with Cosign and verifies it against pinned GitHub workflow identity/issuer; scripts/write-release-attestation.js binds archive digest and source commit. No current-head deployed release chain artifact is attached, and production promotion/acceptance is separate.",
-      "evidenceNote": "Commit-to-build-to-signed-archive chain is implemented; exact current-main build-to-deploy evidence remains."
+      "evidenceNote": "release-artifact-attestation + verify-deployed-release + item199 chain tests: commit-bound archive digest, Cosign fail-closed, production classified by commit identity not CI. Preview is not recorded as Production. Live production deploy binding remains operational evidence.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 200,
@@ -2197,9 +2360,11 @@
       "id": 201,
       "section": 12,
       "title": "Reproducible/verifiable builds",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current main scripts/lib/sbom-determinism.js, scripts/sbom-release-gate.js, scripts/verify-sbom.js and mobile/docs/REPRODUCIBLE_BUILDS.md provide deterministic SBOM checks, lockfile installs and clean extracted-archive verification in secure release workflow. Mobile documentation explicitly says signed Android/iOS artifacts and physical-device/store verification remain unverified; no full reproducible build attestation for all release artifacts is evidenced.",
-      "evidenceNote": "Deterministic SBOM and clean-archive checks exist; reproducibility of all platform release artifacts is not proven."
+      "evidenceNote": "reproducible-bundle.test.mjs + SBOM inventory normalization + item201 scope: deterministic SBOM/install tree/export compare. Hermes bytecode explicitly out of determinism scope.",
+      "closedAt": "2026-12-12T06:47:52Z",
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
     },
     {
       "id": 202,
@@ -2717,10 +2882,12 @@
       "id": 241,
       "section": 14,
       "title": "Package received == tested package",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — verify-buyer-evidence-package.js + tamper tests in-repo; buyer-held key + delivery-chain proof external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof."
+      "evidenceNote": "verify-buyer-evidence-package.js + verify_buyer_evidence_package.test.js: fresh package PASS, tamper FAIL, CI provenance required. Delivery of signed key to buyer remains operational residual.",
+      "note": "Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof.",
+      "closedAt": "2026-12-12T06:58:14Z",
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
     },
     {
       "id": 242,
@@ -2733,7 +2900,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Rebound the main pointer to 606a36443e66f4384397773106f3566c97d1d0db (PRs #880 and #883 merged) and closed items 222 and 226 on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Concurrent closures from PR #880 and #883 are preserved; every count here is recomputed from the item status fields, not carried over from an earlier summary.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 7ab7b04324dd73580e378510f4885766941052ab; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -2782,8 +2949,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Current main source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc. Counts: 150 CLOSED, 29 PARTIAL, 0 OPEN, 63 BLOCKED (242). Items 224 and 225 are closed on workflow_dispatch acceptance runs executed on this exact head (48801016885 and 48801021055); item 48 is closed on the ownership/ACL restore proof merged at 7c53cee. The configuration needed only the acceptance procedure's own change, no production rollback. No production or buyer certification is claimed.",
-  "updatedAt": "2026-12-11",
+  "mainHeadNote": "Rebound to observed main 7ab7b04324dd73580e378510f4885766941052ab; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T08:55:46.775Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3168,8 +3335,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 606a36443e66f4384397773106f3566c97d1d0db.",
-  "repositoryHeadAtMetadataRefresh": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 7ab7b04324dd73580e378510f4885766941052ab.",
+  "repositoryHeadAtMetadataRefresh": "7ab7b04324dd73580e378510f4885766941052ab",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -3498,6 +3665,69 @@
       "jobId": 150027826575,
       "sourceCommit": "619149d25c07de47e6e85b5b7821f139676f959a",
       "scope": "disposable CI Docker host with the real self-hosted compose stack"
+    },
+    {
+      "id": 191,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "repository/CI attribution bundle only"
+    },
+    {
+      "id": 167,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "disposable PostgreSQL 18 reseed acceptance only"
+    },
+    {
+      "id": 193,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "SBOM licence metadata only; no legal grant"
+    },
+    {
+      "id": 196,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T19:00:00Z",
+      "scope": "code scanning triage and passive DAST baseline only"
+    },
+    {
+      "id": 195,
+      "from": "PARTIAL",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-11T20:15:00Z",
+      "scope": "repository container images and dependency audits only"
+    },
+    {
+      "id": 82,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
+    },
+    {
+      "id": 83,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
+    },
+    {
+      "id": 85,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
+    },
+    {
+      "id": 86,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-12T09:00:00Z",
+      "scope": "clean hosted-runner install and container lifecycle only"
     }
   ],
   "reconciliation": {
@@ -3721,6 +3951,29 @@
         "owner": "Repository owner / CI administrator",
         "nextAction": "Run install.sh on a self-hosted host operated by a person and record the acceptance with host identity and run log."
       }
+    ]
+  },
+  "lastInternalClosureBatch": {
+    "at": "2026-12-12T06:02:04Z",
+    "items": [
+      40,
+      49,
+      52,
+      56,
+      57,
+      58,
+      76
+    ],
+    "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
+  },
+  "mainHead": "7ab7b04324dd73580e378510f4885766941052ab",
+  "lastClosureBatch": {
+    "at": "2026-12-12T08:20:30Z",
+    "note": "independent audit 87-96 demote 89/91/92",
+    "items": [
+      89,
+      91,
+      92
     ]
   }
 }

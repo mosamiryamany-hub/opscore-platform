@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const SCHEMA_VERSION = 'opscore.mobile-native-acceptance-audit.v1';
-const MIN_TOUCH_TARGET = 44;
+const MIN_TOUCH_TARGET = 48;
 const INTERACTIVE_TAGS = ['TouchableOpacity', 'Pressable'];
 
 function sha256(text) {
@@ -141,11 +141,11 @@ function findStyleBlock(source, styleKey) {
   return null;
 }
 
-function styleKeyOf(attributes) {
-  const direct = /style=\{S\.([A-Za-z0-9_]+)\}/.exec(attributes);
-  if (direct) return direct[1];
-  const array = /style=\{\[\s*S\.([A-Za-z0-9_]+)/.exec(attributes);
-  return array ? array[1] : null;
+function styleReferenceOf(attributes) {
+  const direct = /\bstyle\s*=\s*\{\s*(S|styles)\.([A-Za-z0-9_]+)/.exec(attributes);
+  if (direct) return { namespace: direct[1], key: direct[2] };
+  const array = /\bstyle\s*=\s*\{\s*\[\s*(S|styles)\.([A-Za-z0-9_]+)/.exec(attributes);
+  return array ? { namespace: array[1], key: array[2] } : null;
 }
 
 function measureDeclaredTargetHeight(styleBlock) {
@@ -164,6 +164,74 @@ function measureDeclaredTargetHeight(styleBlock) {
   const vertical = values.paddingVertical || values.padding;
   if (vertical) return { height: vertical * 2, basis: vertical === values.padding ? 'padding' : 'paddingVertical', excludesContent: true };
   return null;
+}
+
+function measureDeclaredTargetWidth(styleBlock) {
+  if (!styleBlock) return null;
+  const values = {};
+  for (const [name, raw] of Object.entries({
+    minWidth: /minWidth\s*:\s*(\d+)/.exec(styleBlock),
+    width: /(?:^|[,\{\s])width\s*:\s*(\d+)/.exec(styleBlock),
+    paddingHorizontal: /paddingHorizontal\s*:\s*(\d+)/.exec(styleBlock),
+    padding: /(?:^|[,\{\s])padding\s*:\s*(\d+)/.exec(styleBlock)
+  })) {
+    if (raw) values[name] = Number(raw[1]);
+  }
+  if (values.minWidth) return { width: values.minWidth, basis: 'minWidth' };
+  if (values.width) return { width: values.width, basis: 'width' };
+  const horizontal = values.paddingHorizontal || values.padding;
+  if (horizontal) return { width: horizontal * 2, basis: horizontal === values.padding ? 'padding' : 'paddingHorizontal', excludesContent: true };
+  return null;
+}
+
+function buildInteractiveElementMatrix(interactive, sources) {
+  return interactive.map((element, index) => {
+    const styleReference = styleReferenceOf(element.attributes);
+    const styleKey = styleReference ? `${styleReference.namespace}.${styleReference.key}` : null;
+    const styleBlock = styleReference ? findStyleBlock(sources[element.file] || '', styleReference.key) : null;
+    const height = measureDeclaredTargetHeight(styleBlock);
+    const width = measureDeclaredTargetWidth(styleBlock);
+    const role = /\baccessibilityRole\s*=\s*(["'])(.*?)\1/.exec(element.attributes)?.[2] || null;
+    const literalLabel = /\baccessibilityLabel\s*=\s*(["'])(.*?)\1/.exec(element.attributes)?.[2] || null;
+    const hasLabelAttribute = /\baccessibilityLabel\s*=/.test(element.attributes);
+    const visibleText = [...element.children.matchAll(/>([^<>{}]*)[<]/g)]
+      .map(match => match[1].trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ');
+    const accessibleNameSource = literalLabel ? 'literal accessibilityLabel'
+      : hasLabelAttribute ? 'dynamic accessibilityLabel'
+        : hasTextContent(element.children) ? 'visible text child' : 'missing';
+    const accessibleName = literalLabel || (hasLabelAttribute ? 'dynamic accessibilityLabel expression'
+      : visibleText || (hasTextContent(element.children) ? 'visible text or expression child' : 'missing'));
+    const heightStatus = !styleReference || !styleBlock ? 'MISSING_STYLE'
+      : !height ? 'HEIGHT_NOT_STATICALLY_DECLARED'
+        : height.height < MIN_TOUCH_TARGET ? 'BELOW_MINIMUM' : 'PASS_SOURCE_DECLARATION';
+    const widthStatus = !width ? 'WIDTH_NOT_STATICALLY_DECLARED'
+      : width.excludesContent
+        ? width.width < MIN_TOUCH_TARGET ? 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED' : 'PADDING_LOWER_BOUND_AT_LEAST_MINIMUM'
+        : width.width < MIN_TOUCH_TARGET ? 'DECLARED_BELOW_MINIMUM' : 'PASS_SOURCE_DECLARATION';
+    const sourceLine = element.line || (sources[element.file].slice(0, element.start).match(/\n/g) || []).length + 1;
+    return {
+      index: index + 1,
+      componentFile: element.file,
+      sourceLine,
+      elementType: element.tagName,
+      accessibilityRole: role,
+      accessibleName,
+      accessibleNameSource,
+      styleReference: styleKey,
+      declaredMinimumWidth: width && !width.excludesContent ? width.width : null,
+      sourceWidthLowerBound: width?.width ?? null,
+      declaredWidthBasis: width?.basis ?? null,
+      sourceWidthStatus: widthStatus,
+      declaredMinimumHeight: height?.height ?? null,
+      declaredHeightBasis: height?.basis ?? null,
+      sourceHeightStatus: heightStatus,
+      sourceGeometryStatus: widthStatus === 'PASS_SOURCE_DECLARATION' && heightStatus === 'PASS_SOURCE_DECLARATION'
+        ? 'MINIMUM_DECLARED_ON_BOTH_AXES' : 'PARTIAL_SOURCE_DECLARATION',
+      renderedWidthDp: null,
+      renderedHeightDp: null,
+      renderedMeasurementStatus: 'DEVICE_REQUIRED'
+    };
+  });
 }
 
 function check(id, area, title, evaluate) {
@@ -270,6 +338,8 @@ export function runAudit(root) {
       for (const element of findElements(source, tagName)) interactive.push({ file, tagName, ...element });
     }
   }
+  interactive.sort((a, b) => a.file.localeCompare(b.file) || a.start - b.start);
+  const interactiveMatrix = buildInteractiveElementMatrix(interactive, sources);
 
   checks.push(check('A11Y-01', 'accessibility', 'Every interactive element declares an accessibility role', () => {
     const missing = interactive.filter(element => !/accessibilityRole\s*=/.test(element.attributes));
@@ -285,30 +355,29 @@ export function runAudit(root) {
       : fail(`${unnamed.length}/${interactive.length} without label or text child: ${unnamed.slice(0, 6).map(element => `${element.file}:${element.tagName}@${element.start}`).join(' ')}`);
   }));
 
-  checks.push(check('A11Y-03', 'accessibility', `Declared touch targets are at least ${MIN_TOUCH_TARGET}pt`, () => {
-    const measured = new Map();
-    for (const element of interactive) {
-      const styleKey = styleKeyOf(element.attributes);
-      if (!styleKey || measured.has(`${element.file}:${styleKey}`)) continue;
-      const block = findStyleBlock(sources[element.file] || '', styleKey);
-      const target = measureDeclaredTargetHeight(block);
-      measured.set(`${element.file}:${styleKey}`, target);
+  checks.push(check('A11Y-03', 'accessibility', `Source-declared horizontal and vertical touch targets are at least ${MIN_TOUCH_TARGET}pt`, () => {
+    const undersizedHeight = interactiveMatrix
+      .filter(element => element.sourceHeightStatus === 'BELOW_MINIMUM')
+      .map(element => `${element.componentFile}:${element.styleReference}=${element.declaredMinimumHeight}<=${element.declaredHeightBasis}`);
+    const unknownHeight = interactiveMatrix
+      .filter(element => element.sourceHeightStatus === 'HEIGHT_NOT_STATICALLY_DECLARED')
+      .map(element => `${element.componentFile}:${element.styleReference}=unknown_height`);
+    const undersizedWidth = interactiveMatrix
+      .filter(element => ['DECLARED_BELOW_MINIMUM', 'PADDING_LOWER_BOUND_BELOW_MINIMUM_CONTENT_EXCLUDED'].includes(element.sourceWidthStatus))
+      .map(element => `${element.componentFile}:${element.styleReference}=${element.sourceWidthLowerBound}<=${element.declaredWidthBasis || 'unknown_width'}`);
+    const unknownWidth = interactiveMatrix
+      .filter(element => element.sourceWidthStatus === 'WIDTH_NOT_STATICALLY_DECLARED')
+      .map(element => `${element.componentFile}:${element.styleReference}=unknown_width`);
+    const unclassified = interactiveMatrix
+      .filter(element => element.sourceHeightStatus === 'MISSING_STYLE' || !element.styleReference)
+      .map(element => `${element.componentFile}:${element.elementType}@${element.sourceLine}=missing_style`);
+    const incompleteMatrix = interactiveMatrix.length !== interactive.length
+      ? [`matrix_rows=${interactiveMatrix.length} interactive_elements=${interactive.length}`] : [];
+    if (undersizedHeight.length || unknownHeight.length || undersizedWidth.length || unknownWidth.length || unclassified.length || incompleteMatrix.length) {
+      return fail(`undersizedHeight=${undersizedHeight.join(' ') || 'none'} unknownHeight=${unknownHeight.join(' ') || 'none'} undersizedWidth=${undersizedWidth.join(' ') || 'none'} unknownWidth=${unknownWidth.join(' ') || 'none'} unclassified=${unclassified.join(' ') || 'none'} matrix=${incompleteMatrix.join(' ') || 'complete'}`);
     }
-    const undersized = [];
-    const unknown = [];
-    for (const [key, target] of measured) {
-      if (!target) { unknown.push(key); continue; }
-      if (target.excludesContent) {
-        if (target.height >= MIN_TOUCH_TARGET) continue;
-        undersized.push(`${key}=padding-only ${target.basis}*2=${target.height}`);
-        continue;
-      }
-      if (target.height < MIN_TOUCH_TARGET) undersized.push(`${key}=${target.height}<=${target.basis}`);
-    }
-    if (undersized.length) return fail(`undersized=${undersized.join(' ')} unknown=${unknown.join(' ') || 'none'}`);
-    return unknown.length
-      ? deviceRequired(`declaredTargetsChecked=${measured.size - unknown.length} undeclared=${unknown.join(' ')}`)
-      : pass(`declaredTargetsChecked=${measured.size}`);
+    const declaredStyles = new Set(interactiveMatrix.map(element => `${element.componentFile}:${element.styleReference}`));
+    return pass(`interactiveElements=${interactiveMatrix.length} declaredStylesChecked=${declaredStyles.size} minimumWidthAndHeight=${MIN_TOUCH_TARGET}pt`);
   }));
 
   checks.push(check('A11Y-04', 'accessibility', 'Dynamic type scaling is not disabled', () => {
@@ -325,6 +394,9 @@ export function runAudit(root) {
 
   checks.push(check('A11Y-06', 'accessibility', 'Screen reader speech, focus order and keyboard navigation on device', () =>
     deviceRequired('requires VoiceOver/TalkBack, hardware or emulator keyboard, and recorded focus order on a real build')));
+
+  checks.push(check('A11Y-07', 'accessibility', 'Rendered touch target width and height measured on device', () =>
+    deviceRequired(`requires rendered width and height measurements for all ${interactive.length} interactive elements on target hardware`)));
 
   checks.push(check('COMPAT-01', 'compatibility', 'Expo SDK, React Native and React versions agree with the lockfile', () => {
     const locked = version => lockfile.packages?.[`node_modules/${version}`]?.version;
@@ -378,6 +450,7 @@ export function runAudit(root) {
     package: { name: packageJson.name, version: packageJson.version },
     sourceDigest: sha256(Object.entries(sources).map(([file, source]) => `${file} ${sha256(source)}`).sort().join('\n')),
     interactiveElementCount: interactive.length,
+    interactiveElements: interactiveMatrix,
     minimumTouchTarget: MIN_TOUCH_TARGET,
     summary,
     checks

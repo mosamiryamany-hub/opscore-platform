@@ -122,7 +122,7 @@ export default function NativeMapScreen({onBack}) {
       </Map>
       <View style={styles.overlay} pointerEvents="box-none">
         <View style={styles.status}><Text style={styles.statusText}>{status}</Text><Text style={styles.attribution}>© OpenStreetMap contributors · OpenFreeMap</Text></View>
-        {selected ? <View style={styles.selected}><Text style={styles.selectedTitle}>Selected GIS feature</Text><Text style={styles.selectedText}>{selected.entityType} · {selected.entityId || selected.id || 'No operational record id'}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss selected GIS feature" onPress={() => setSelected(null)}><Text style={styles.dismiss}>Dismiss</Text></TouchableOpacity></View> : null}
+        {selected ? <View style={styles.selected}><Text style={styles.selectedTitle}>Selected GIS feature</Text><Text style={styles.selectedText}>{selected.entityType} · {selected.entityId || selected.id || 'No operational record id'}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Dismiss selected GIS feature" style={styles.dismissButton} onPress={() => setSelected(null)}><Text style={styles.dismiss}>Dismiss</Text></TouchableOpacity></View> : null}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.back} onPress={onBack}><Text style={styles.backText}>Back</Text></TouchableOpacity>
       </View>
     </View>
@@ -139,7 +139,8 @@ const styles = StyleSheet.create({
   selected: {alignSelf: 'stretch', backgroundColor: '#0B1324F2', borderRadius: 12, padding: 12, marginTop: 8},
   selectedTitle: {color: '#4DE2FF', fontWeight: '900'},
   selectedText: {color: '#F0F6FC', marginTop: 4},
-  dismiss: {color: '#4DE2FF', fontWeight: '800', marginTop: 8},
-  back: {alignSelf: 'flex-start', marginTop: 'auto', backgroundColor: '#0B1324F2', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 11},
+  dismissButton: {minHeight: 48, minWidth: 48, alignSelf: 'flex-end', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, marginTop: 8},
+  dismiss: {color: '#4DE2FF', fontWeight: '800'},
+  back: {minHeight: 48, minWidth: 48, alignSelf: 'flex-start', marginTop: 'auto', backgroundColor: '#0B1324F2', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 11, justifyContent: 'center', alignItems: 'center'},
   backText: {color: '#F0F6FC', fontWeight: '900'}
 });

@@ -1,0 +1,5 @@
+## item 68: off-host credential probe (no B2 credentials issued to this agent)
+offhost_cli_help_exit=1
+probe_exit=1
+{"status":"FAIL","code":"OFFHOST_ARTIFACT_PATH_REQUIRED"}
+

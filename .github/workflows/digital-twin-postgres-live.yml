@@ -466,6 +466,10 @@ jobs:
           OPSC_PG_ACCEPTANCE_STRICT: 'true'
           OPSC_WRITE_EVIDENCE: '1'
           OPSC_MAP_BROWSER_E2E: 'true'
+          # This isolated CI run is the explicit deployment opt-in that lets the
+          # browser test load real tiles and assert rendered geometry. Every other
+          # deployment keeps external map assets disabled (ADR-006).
+          OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS: 'ENABLED'
           OPSC_POSTGIS_SCALE_BENCHMARK: 'true'
           OPSC_MAP_BROWSER_ARTIFACT_DIR: ${{ runner.temp }}/dispatcher-map-postgres-browser-e2e
           OPSC_PG_ACCEPTANCE_RESULT_FILE: ${{ github.workspace }}/POSTGRES_HTTP_ACCEPTANCE_RESULT.json

@@ -1,0 +1,4 @@
+subject=CN = db
+issuer=CN = OpsCore Self-Hosted PostgreSQL CA
+X509v3 Subject Alternative Name: 
+    DNS:db
