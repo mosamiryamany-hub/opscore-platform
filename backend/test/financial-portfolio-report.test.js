@@ -51,6 +51,9 @@ test('financial portfolio report aggregates only complete persisted tenant finan
     assert.equal(report.bySite[0].name, 'Plant A');
     assert.equal(report.provenance.externalCostsIncluded, false);
     assert.equal(report.provenance.forecastIncluded, false);
+    const today = new Date().toISOString().slice(0, 10);
+    const sameDay = store.financialPortfolioReport(ctx, { from: today, to: today });
+    assert.equal(sameDay.coverage.workOrders, 2, 'date-only end filter includes the full UTC day');
     assert.match(report.note, /not a statutory accounting ledger/);
   } finally { close(f); }
 });
