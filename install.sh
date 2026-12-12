@@ -54,6 +54,17 @@ validate_env() {
   TOKEN_FP_KEY="$(env_value OPSC_TOKEN_FP_KEY)"
   [[ "$TOKEN_FP_KEY" =~ ^[a-fA-F0-9]{64}$ ]] || fail "OPSC_TOKEN_FP_KEY must be exactly 64 hexadecimal characters (32 random bytes)"
 
+  # PostgreSQL RLS session assertions are HMAC-signed. Refuse to start a
+  # self-hosted app with a missing/placeholder tenant-context key or key ID.
+  # This key is intentionally distinct from the token-fingerprint key.
+  local TENANT_CONTEXT_KEY TENANT_CONTEXT_KEY_ID
+  TENANT_CONTEXT_KEY="$(env_value OPSC_TENANT_CONTEXT_HMAC_KEY)"
+  [[ "$TENANT_CONTEXT_KEY" =~ ^[a-fA-F0-9]{64}$ ]] || fail "OPSC_TENANT_CONTEXT_HMAC_KEY must be exactly 64 hexadecimal characters (32 random bytes)"
+  [ "$TENANT_CONTEXT_KEY" != "$TOKEN_FP_KEY" ] || fail "OPSC_TENANT_CONTEXT_HMAC_KEY must be distinct from OPSC_TOKEN_FP_KEY"
+  TENANT_CONTEXT_KEY_ID="$(env_value OPSC_TENANT_CONTEXT_KEY_ID)"
+  [ -n "$TENANT_CONTEXT_KEY_ID" ] || fail "OPSC_TENANT_CONTEXT_KEY_ID is required"
+  [ "${#TENANT_CONTEXT_KEY_ID}" -le 64 ] || fail "OPSC_TENANT_CONTEXT_KEY_ID must be at most 64 characters"
+
   # A1 guard: the secrets file is Compose interpolation input ONLY. If any service
   # regains `env_file:`, every role password reaches every service again.
   if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
