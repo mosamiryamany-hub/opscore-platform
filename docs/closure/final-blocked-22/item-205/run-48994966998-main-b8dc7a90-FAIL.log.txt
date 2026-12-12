@@ -1,0 +1,285 @@
+﻿2026-12-12T16:01:43.4066843Z Current runner version: '2.338.2'
+2026-12-12T16:01:43.4091721Z ##[group]Runner Image Provisioner
+2026-12-12T16:01:43.4092672Z Hosted Compute Agent
+2026-12-12T16:01:43.4093302Z Version: 20261111.635
+2026-12-12T16:01:43.4093923Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T16:01:43.4094732Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T16:01:43.4095428Z Worker ID: {76bfc59a-fded-460e-b44b-ea2923768c5d}
+2026-12-12T16:01:43.4096203Z Region: us-east-1
+2026-12-12T16:01:43.4096776Z Cloud: AWS
+2026-12-12T16:01:43.4097335Z ##[endgroup]
+2026-12-12T16:01:43.4098669Z ##[group]Operating System
+2026-12-12T16:01:43.4099301Z Ubuntu
+2026-12-12T16:01:43.4099923Z 24.04.5
+2026-12-12T16:01:43.4100709Z LTS
+2026-12-12T16:01:43.4101235Z ##[endgroup]
+2026-12-12T16:01:43.4101851Z ##[group]Runner Image
+2026-12-12T16:01:43.4102518Z Image: ubuntu-24.04
+2026-12-12T16:01:43.4103165Z Version: 20261129.29.1
+2026-12-12T16:01:43.4104468Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-12T16:01:43.4106043Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-12T16:01:43.4107038Z ##[endgroup]
+2026-12-12T16:01:43.4108213Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T16:01:43.4110641Z Contents: read
+2026-12-12T16:01:43.4111291Z Metadata: read
+2026-12-12T16:01:43.4111887Z ##[endgroup]
+2026-12-12T16:01:43.4113835Z Secret source: Actions
+2026-12-12T16:01:43.4114751Z Cache mode: write
+2026-12-12T16:01:43.4115676Z Prepare workflow directory
+2026-12-12T16:01:43.4438303Z Prepare all required actions
+2026-12-12T16:01:43.4512422Z Getting action download info
+2026-12-12T16:01:43.6765895Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-12T16:01:45.5091132Z Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-12T16:01:45.7413012Z Complete job name: apply-preview-only
+2026-12-12T16:01:45.8099096Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-12T16:01:45.8099984Z with:
+2026-12-12T16:01:45.8100767Z   repository: mosamiryamany-hub/opscore-platform
+2026-12-12T16:01:45.8104276Z   token: ***
+2026-12-12T16:01:45.8104745Z   ssh-strict: true
+2026-12-12T16:01:45.8105186Z   ssh-user: git
+2026-12-12T16:01:45.8105629Z   persist-credentials: true
+2026-12-12T16:01:45.8106094Z   clean: true
+2026-12-12T16:01:45.8106590Z   sparse-checkout-cone-mode: true
+2026-12-12T16:01:45.8107091Z   fetch-depth: 1
+2026-12-12T16:01:45.8107579Z   fetch-tags: false
+2026-12-12T16:01:45.8108043Z   show-progress: true
+2026-12-12T16:01:45.8108536Z   lfs: false
+2026-12-12T16:01:45.8108987Z   submodules: false
+2026-12-12T16:01:45.8109428Z   set-safe-directory: true
+2026-12-12T16:01:45.8109956Z   allow-unsafe-pr-checkout: false
+2026-12-12T16:01:45.8110795Z ##[endgroup]
+2026-12-12T16:01:49.1381885Z Syncing repository: mosamiryamany-hub/opscore-platform
+2026-12-12T16:01:49.1383460Z ##[group]Getting Git version info
+2026-12-12T16:01:49.1383915Z Working directory is '/home/runner/work/opscore-platform/opscore-platform'
+2026-12-12T16:01:49.1384631Z [command]/usr/bin/git version
+2026-12-12T16:01:49.4534362Z git version 2.56.1
+2026-12-12T16:01:49.4549072Z ##[endgroup]
+2026-12-12T16:01:49.4557491Z Temporarily overriding HOME='/home/runner/work/_temp/cf91bc70-ad50-4e2a-9435-b16db6d08c1c' before making global git config changes
+2026-12-12T16:01:49.4558484Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T16:01:49.4561618Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/opscore-platform/opscore-platform
+2026-12-12T16:01:49.5056333Z Deleting the contents of '/home/runner/work/opscore-platform/opscore-platform'
+2026-12-12T16:01:49.5058314Z ##[group]Determining repository object format
+2026-12-12T16:01:49.5059440Z ##[endgroup]
+2026-12-12T16:01:49.5059885Z ##[group]Initializing the repository
+2026-12-12T16:01:49.5063338Z [command]/usr/bin/git init /home/runner/work/opscore-platform/opscore-platform
+2026-12-12T16:01:49.6159332Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T16:01:49.6160256Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T16:01:49.6160807Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T16:01:49.6161184Z hint: call:
+2026-12-12T16:01:49.6161425Z hint:
+2026-12-12T16:01:49.6161750Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T16:01:49.6162091Z hint:
+2026-12-12T16:01:49.6162482Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T16:01:49.6162981Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T16:01:49.6163329Z hint:
+2026-12-12T16:01:49.6163563Z hint: 	git branch -m <name>
+2026-12-12T16:01:49.6163855Z hint:
+2026-12-12T16:01:49.6164257Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T16:01:49.6177469Z Initialized empty Git repository in /home/runner/work/opscore-platform/opscore-platform/.git/
+2026-12-12T16:01:49.6186608Z [command]/usr/bin/git remote add origin https://github.com/mosamiryamany-hub/opscore-platform
+2026-12-12T16:01:49.6232788Z ##[endgroup]
+2026-12-12T16:01:49.6233326Z ##[group]Disabling automatic garbage collection
+2026-12-12T16:01:49.6235140Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T16:01:49.6259517Z ##[endgroup]
+2026-12-12T16:01:49.6259954Z ##[group]Setting up auth
+2026-12-12T16:01:49.6260450Z Removing SSH command configuration
+2026-12-12T16:01:49.6264061Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T16:01:49.6292995Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T16:01:50.0805960Z Removing HTTP extra header
+2026-12-12T16:01:50.0811911Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T16:01:50.0839271Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T16:01:50.0985575Z Removing includeIf entries pointing to credentials config files
+2026-12-12T16:01:50.0990528Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T16:01:50.1015816Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T16:01:50.1166408Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T16:01:50.1194385Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path /home/runner/work/_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:50.1216561Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:50.1241334Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:50.1264405Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:50.1284563Z ##[endgroup]
+2026-12-12T16:01:50.1285238Z ##[group]Fetching the repository
+2026-12-12T16:01:50.1289811Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b8dc7a90e6ebe640e7c0ada605fca90eadd81c3f:refs/remotes/origin/main
+2026-12-12T16:01:50.7883109Z From https://github.com/mosamiryamany-hub/opscore-platform
+2026-12-12T16:01:50.7884587Z  * [new ref]         b8dc7a90e6ebe640e7c0ada605fca90eadd81c3f -> origin/main
+2026-12-12T16:01:50.7891113Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-12T16:01:50.7926925Z   origin/main
+2026-12-12T16:01:50.7932356Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-12T16:01:50.7951735Z b8dc7a90e6ebe640e7c0ada605fca90eadd81c3f
+2026-12-12T16:01:50.7953953Z ##[endgroup]
+2026-12-12T16:01:50.7954570Z ##[group]Determining the checkout info
+2026-12-12T16:01:50.7955114Z ##[endgroup]
+2026-12-12T16:01:50.7957420Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T16:01:50.8012911Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T16:01:50.8035036Z ##[group]Checking out the ref
+2026-12-12T16:01:50.8037686Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-12T16:01:50.8834494Z Switched to a new branch 'main'
+2026-12-12T16:01:50.8841217Z branch 'main' set up to track 'origin/main'.
+2026-12-12T16:01:50.8847160Z ##[endgroup]
+2026-12-12T16:01:50.8899502Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T16:01:50.8919985Z b8dc7a90e6ebe640e7c0ada605fca90eadd81c3f
+2026-12-12T16:01:50.9131566Z ##[group]Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+2026-12-12T16:01:50.9131935Z with:
+2026-12-12T16:01:50.9132197Z   node-version: 22.23.4
+2026-12-12T16:01:50.9132466Z   cache: npm
+2026-12-12T16:01:50.9132760Z   cache-dependency-path: backend/package-lock.json
+2026-12-12T16:01:50.9133083Z   check-latest: false
+2026-12-12T16:01:50.9133325Z   allow-alpha: false
+2026-12-12T16:01:50.9135215Z   token: ***
+2026-12-12T16:01:50.9135488Z   package-manager-cache: true
+2026-12-12T16:01:50.9135748Z ##[endgroup]
+2026-12-12T16:01:51.1099007Z Attempting to download 22.23.4...
+2026-12-12T16:01:51.7174202Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-12T16:01:52.2916010Z Extracting ...
+2026-12-12T16:01:52.3044756Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/828a1b33-30f7-405c-959e-75dc70442278 -f /home/runner/work/_temp/8b941a38-87e9-43fc-8269-96d508f3dbe1
+2026-12-12T16:01:53.3208598Z Adding to the cache ...
+2026-12-12T16:01:54.2944506Z ##[group]Environment details
+2026-12-12T16:01:54.9536201Z node: v22.23.4
+2026-12-12T16:01:54.9536551Z npm: 10.9.9
+2026-12-12T16:01:54.9536748Z yarn: 1.22.22
+2026-12-12T16:01:54.9537427Z ##[endgroup]
+2026-12-12T16:01:54.9549051Z [command]/opt/hostedtoolcache/node/22.23.4/x64/bin/npm config get cache
+2026-12-12T16:01:55.0230607Z /home/runner/.npm
+2026-12-12T16:01:55.0785695Z Cache hit for: node-cache-Linux-x64-npm-e58569c71aac824449db4958cbd2833adaa2925a7b179be1117e47aacda09e9b
+2026-12-12T16:01:55.2392032Z Received 136790 of 136790 (100.0%), 2.3 MBs/sec
+2026-12-12T16:01:55.2392484Z Cache Size: ~0 MB (136790 B)
+2026-12-12T16:01:55.2409614Z [command]/usr/bin/tar -xf /home/runner/work/_temp/c5e8e82c-244e-4fb0-8c48-892305cf3b36/cache.tzst -P -C /home/runner/work/opscore-platform/opscore-platform --use-compress-program unzstd
+2026-12-12T16:01:55.2469531Z Cache restored successfully
+2026-12-12T16:01:55.2473647Z Cache restored from key: node-cache-Linux-x64-npm-e58569c71aac824449db4958cbd2833adaa2925a7b179be1117e47aacda09e9b
+2026-12-12T16:01:55.2592986Z ##[group]Run npm ci --omit=dev
+2026-12-12T16:01:55.2593350Z [36;1mnpm ci --omit=dev[0m
+2026-12-12T16:01:55.9432543Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:01:55.9432954Z ##[endgroup]
+2026-12-12T16:01:56.3427197Z 
+2026-12-12T16:01:56.3435496Z added 14 packages, and audited 15 packages in 356ms
+2026-12-12T16:01:56.3436206Z 
+2026-12-12T16:01:56.3436438Z found 0 vulnerabilities
+2026-12-12T16:01:56.3626161Z ##[group]Run set -euo pipefail
+2026-12-12T16:01:56.3626635Z [36;1mset -euo pipefail[0m
+2026-12-12T16:01:56.3627027Z [36;1mPROJECT_ID='sweet-union-58466913'[0m
+2026-12-12T16:01:56.3627383Z [36;1mPRIMARY_BRANCH_ID='br-weathered-tree-bbha3dx4'[0m
+2026-12-12T16:01:56.3627708Z [36;1mBRANCH_ID="$INPUT_BRANCH"[0m
+2026-12-12T16:01:56.3628175Z [36;1mtest -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }[0m
+2026-12-12T16:01:56.3629000Z [36;1mENDPOINTS_JSON="$(curl -fsS --header "Authorization: ***" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"[0m
+2026-12-12T16:01:56.3629754Z [36;1m[[ "$BRANCH_ID" =~ ^br-[a-z0-9-]{8,80}$ ]] || { echo 'INVALID_NEON_ACCEPTANCE_BRANCH_ID' >&2; exit 1; }[0m
+2026-12-12T16:01:56.3630716Z [36;1mtest "$BRANCH_ID" != "$PRIMARY_BRANCH_ID" || { echo 'REFUSING_NEON_PRIMARY_BRANCH'; exit 1; }[0m
+2026-12-12T16:01:56.3631379Z [36;1mtest "$INPUT_DB" = 'opscore_acceptance' || { echo 'EXACT_ACCEPTANCE_DATABASE_REQUIRED'; exit 1; }[0m
+2026-12-12T16:01:56.3632137Z [36;1mBRANCH_JSON="$(curl -fsS -H "Authorization: ***" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$BRANCH_ID")"[0m
+2026-12-12T16:01:56.3633030Z [36;1mPRIMARY_JSON="$(curl -fsS -H "Authorization: ***" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/$PROJECT_ID/branches/$PRIMARY_BRANCH_ID")"[0m
+2026-12-12T16:01:56.3633828Z [36;1mBRANCH_JSON="$BRANCH_JSON" PRIMARY_JSON="$PRIMARY_JSON" PROJECT_ID="$PROJECT_ID" BRANCH_ID="$BRANCH_ID" PRIMARY_BRANCH_ID="$PRIMARY_BRANCH_ID" python3 - <<'PY'[0m
+2026-12-12T16:01:56.3634490Z [36;1mimport json, os[0m
+2026-12-12T16:01:56.3634819Z [36;1mbranch = json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}[0m
+2026-12-12T16:01:56.3635294Z [36;1mprimary = json.loads(os.environ["PRIMARY_JSON"]).get("branch") or {}[0m
+2026-12-12T16:01:56.3635674Z [36;1mif branch.get("id") != os.environ["BRANCH_ID"]:[0m
+2026-12-12T16:01:56.3636112Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_BRANCH_IDENTITY_MISMATCH")[0m
+2026-12-12T16:01:56.3636506Z [36;1mif branch.get("project_id") != os.environ["PROJECT_ID"]:[0m
+2026-12-12T16:01:56.3636882Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_PROJECT_IDENTITY_MISMATCH")[0m
+2026-12-12T16:01:56.3637324Z [36;1mif branch.get("parent_id") != os.environ["PRIMARY_BRANCH_ID"]:[0m
+2026-12-12T16:01:56.3637703Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_PARENT_MISMATCH")[0m
+2026-12-12T16:01:56.3638137Z [36;1mif branch.get("primary") is True or branch.get("default") is True:[0m
+2026-12-12T16:01:56.3638533Z [36;1m    raise SystemExit("REFUSING_NEON_PRIMARY_OR_DEFAULT_BRANCH")[0m
+2026-12-12T16:01:56.3638916Z [36;1mif branch.get("protected") is True:[0m
+2026-12-12T16:01:56.3639243Z [36;1m    raise SystemExit("REFUSING_NEON_PROTECTED_BRANCH")[0m
+2026-12-12T16:01:56.3639603Z [36;1mif branch.get("current_state") != "ready":[0m
+2026-12-12T16:01:56.3639971Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_BRANCH_NOT_READY")[0m
+2026-12-12T16:01:56.3641030Z [36;1mif primary.get("id") != os.environ["PRIMARY_BRANCH_ID"] or primary.get("project_id") != os.environ["PROJECT_ID"] or primary.get("primary") is not True or primary.get("default") is not True:[0m
+2026-12-12T16:01:56.3641832Z [36;1m    raise SystemExit("NEON_PRIMARY_BRANCH_IDENTITY_MISMATCH")[0m
+2026-12-12T16:01:56.3642178Z [36;1mPY[0m
+2026-12-12T16:01:56.3642620Z [36;1mHOST="$(ENDPOINTS_JSON="$ENDPOINTS_JSON" BRANCH_ID="$BRANCH_ID" python3 - <<'PY'[0m
+2026-12-12T16:01:56.3643010Z [36;1mimport json, os[0m
+2026-12-12T16:01:56.3643353Z [36;1mendpoints = json.loads(os.environ["ENDPOINTS_JSON"]).get("endpoints") or [][0m
+2026-12-12T16:01:56.3643989Z [36;1mmatches = [e for e in endpoints if e.get("branch_id") == os.environ["BRANCH_ID"] and e.get("type") == "read_write" and e.get("disabled") is not True][0m
+2026-12-12T16:01:56.3644474Z [36;1mif len(matches) != 1:[0m
+2026-12-12T16:01:56.3645046Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE")[0m
+2026-12-12T16:01:56.3645447Z [36;1mhost = str(matches[0].get("host") or "").strip().lower()[0m
+2026-12-12T16:01:56.3645900Z [36;1mif not host.startswith("ep-") or ".c-" not in host:[0m
+2026-12-12T16:01:56.3646288Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_ENDPOINT_HOST_INVALID")[0m
+2026-12-12T16:01:56.3646642Z [36;1mprint(host)[0m
+2026-12-12T16:01:56.3646868Z [36;1mPY[0m
+2026-12-12T16:01:56.3647066Z [36;1m)"[0m
+2026-12-12T16:01:56.3647371Z [36;1mecho "branch_id=$BRANCH_ID" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:01:56.3647747Z [36;1mBRANCH_NAME="$(BRANCH_JSON="$BRANCH_JSON" python3 - <<'PY'[0m
+2026-12-12T16:01:56.3648106Z [36;1mimport json, os[0m
+2026-12-12T16:01:56.3648415Z [36;1mbranch = json.loads(os.environ["BRANCH_JSON"]).get("branch") or {}[0m
+2026-12-12T16:01:56.3648813Z [36;1mname = str(branch.get("name") or "").strip()[0m
+2026-12-12T16:01:56.3649113Z [36;1mif not name:[0m
+2026-12-12T16:01:56.3649435Z [36;1m    raise SystemExit("NEON_ACCEPTANCE_BRANCH_NAME_MISSING")[0m
+2026-12-12T16:01:56.3649753Z [36;1mprint(name)[0m
+2026-12-12T16:01:56.3649989Z [36;1mPY[0m
+2026-12-12T16:01:56.3650743Z [36;1m)"[0m
+2026-12-12T16:01:56.3651024Z [36;1mecho "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:01:56.3651401Z [36;1mecho "database=$INPUT_DB" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:01:56.3651731Z [36;1mecho "project_id=$PROJECT_ID" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:01:56.3652074Z [36;1mecho "host=$HOST" >> "$GITHUB_OUTPUT"[0m
+2026-12-12T16:01:56.3652536Z [36;1mecho "NEON_ACCEPTANCE_TARGET=PASS project=$PROJECT_ID branch=$BRANCH_ID database=$INPUT_DB host=$HOST"[0m
+2026-12-12T16:01:56.3682020Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:01:56.3682303Z env:
+2026-12-12T16:01:56.3682642Z   INPUT_BRANCH: br-muddy-pine-bbrexgxx
+2026-12-12T16:01:56.3682934Z   INPUT_DB: opscore_acceptance
+2026-12-12T16:01:56.3683460Z   NEON_API_KEY: ***
+2026-12-12T16:01:56.3683825Z ##[endgroup]
+2026-12-12T16:01:56.7306019Z NEON_ACCEPTANCE_BRANCH_NOT_READY
+2026-12-12T16:01:56.7343420Z ##[error]Process completed with exit code 1.
+2026-12-12T16:01:56.7428446Z ##[group]Run set -euo pipefail
+2026-12-12T16:01:56.7428861Z [36;1mset -euo pipefail[0m
+2026-12-12T16:01:56.7429176Z [36;1mKEY_FILE="$RUNNER_TEMP/preview-acceptance-hmac.key-id"[0m
+2026-12-12T16:01:56.7429799Z [36;1mif [ ! -s "$KEY_FILE" ]; then[0m
+2026-12-12T16:01:56.7430330Z [36;1m  echo "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=NOT_REQUIRED"[0m
+2026-12-12T16:01:56.7430709Z [36;1m  exit 0[0m
+2026-12-12T16:01:56.7430934Z [36;1mfi[0m
+2026-12-12T16:01:56.7431193Z [36;1mKEY_ID="$(cat "$KEY_FILE")"[0m
+2026-12-12T16:01:56.7431625Z [36;1mcase "$KEY_ID" in ci-acceptance-????????T??????Z-????????) ;; *) echo "PREVIEW_HMAC_CLEANUP_ID_INVALID" >&2; exit 1;; esac[0m
+2026-12-12T16:01:56.7432125Z [36;1mURI="$(cat "$RUNNER_TEMP/bootstrap.uri")"[0m
+2026-12-12T16:01:56.7432568Z [36;1mcase "$URI" in *"?"*) URI="$URI&sslrootcert=system";; *) URI="$URI?sslrootcert=system";; esac[0m
+2026-12-12T16:01:56.7432989Z [36;1mKEY_ID="$KEY_ID" python3 - <<'PY'[0m
+2026-12-12T16:01:56.7433396Z [36;1mimport os, pathlib, re[0m
+2026-12-12T16:01:56.7433686Z [36;1mkey_id = os.environ["KEY_ID"][0m
+2026-12-12T16:01:56.7434077Z [36;1mif not re.fullmatch(r"ci-acceptance-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", key_id):[0m
+2026-12-12T16:01:56.7434514Z [36;1m    raise SystemExit("PREVIEW_HMAC_CLEANUP_ID_INVALID")[0m
+2026-12-12T16:01:56.7434991Z [36;1mdelete_sql = f"DELETE FROM opscore_security.context_hmac_keys WHERE key_id = '{key_id}';"[0m
+2026-12-12T16:01:56.7435523Z [36;1mverify_sql = f"SELECT count(*)::int FROM opscore_security.context_hmac_keys WHERE key_id = '{key_id}';"[0m
+2026-12-12T16:01:56.7436025Z [36;1mroot = pathlib.Path(os.environ["RUNNER_TEMP"])[0m
+2026-12-12T16:01:56.7436468Z [36;1m(root / "preview-acceptance-hmac-delete.sql").write_text(delete_sql, encoding="utf-8")[0m
+2026-12-12T16:01:56.7437037Z [36;1m(root / "preview-acceptance-hmac-verify-cleanup.sql").write_text(verify_sql, encoding="utf-8")[0m
+2026-12-12T16:01:56.7437468Z [36;1mPY[0m
+2026-12-12T16:01:56.7437945Z [36;1mchmod 600 "$RUNNER_TEMP/preview-acceptance-hmac-delete.sql" "$RUNNER_TEMP/preview-acceptance-hmac-verify-cleanup.sql"[0m
+2026-12-12T16:01:56.7438637Z [36;1mpsql "$URI" -v ON_ERROR_STOP=1 -q -f "$RUNNER_TEMP/preview-acceptance-hmac-delete.sql"[0m
+2026-12-12T16:01:56.7439328Z [36;1mpsql "$URI" -v ON_ERROR_STOP=1 -qAt -f "$RUNNER_TEMP/preview-acceptance-hmac-verify-cleanup.sql" > "$RUNNER_TEMP/preview-acceptance-hmac-remaining"[0m
+2026-12-12T16:01:56.7440216Z [36;1mtest "$(cat "$RUNNER_TEMP/preview-acceptance-hmac-remaining")" = "0" || { echo "PREVIEW_HMAC_KEY_CLEANUP_NOT_VERIFIED" >&2; exit 1; }[0m
+2026-12-12T16:01:56.7441711Z [36;1mrm -f "$KEY_FILE" "$RUNNER_TEMP/preview-acceptance-hmac.hex" "$RUNNER_TEMP/preview-acceptance-hmac.json" "$RUNNER_TEMP/preview-acceptance-hmac.sql" "$RUNNER_TEMP/preview-acceptance-hmac-verify.sql" "$RUNNER_TEMP/preview-acceptance-hmac-delete.sql" "$RUNNER_TEMP/preview-acceptance-hmac-verify-cleanup.sql" "$RUNNER_TEMP/preview-acceptance-hmac-count" "$RUNNER_TEMP/preview-acceptance-hmac-remaining"[0m
+2026-12-12T16:01:56.7442997Z [36;1mecho "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS"[0m
+2026-12-12T16:01:56.7471500Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:01:56.7471915Z ##[endgroup]
+2026-12-12T16:01:56.7519164Z PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=NOT_REQUIRED
+2026-12-12T16:01:56.7620645Z Post job cleanup.
+2026-12-12T16:01:56.8297551Z [command]/usr/bin/git version
+2026-12-12T16:01:56.8331274Z git version 2.56.1
+2026-12-12T16:01:56.8355822Z Temporarily overriding HOME='/home/runner/work/_temp/09b4f45b-c470-4a57-814d-9361c4e06f0c' before making global git config changes
+2026-12-12T16:01:56.8359794Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T16:01:56.8360802Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/opscore-platform/opscore-platform
+2026-12-12T16:01:56.8385679Z Removing SSH command configuration
+2026-12-12T16:01:56.8390818Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T16:01:56.8415838Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T16:01:56.8575159Z Removing HTTP extra header
+2026-12-12T16:01:56.8578224Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T16:01:56.8623222Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T16:01:56.8761058Z Removing includeIf entries pointing to credentials config files
+2026-12-12T16:01:56.8766454Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T16:01:56.8788325Z includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path
+2026-12-12T16:01:56.8789213Z includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path
+2026-12-12T16:01:56.8789889Z includeif.gitdir:/github/workspace/.git.path
+2026-12-12T16:01:56.8790662Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T16:01:56.8795117Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path
+2026-12-12T16:01:56.8812510Z /home/runner/work/_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:56.8821947Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b826eb60\-56e3\-4cf4\-8795\-970054f4026c\.config
+2026-12-12T16:01:56.8847954Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path
+2026-12-12T16:01:56.8866873Z /home/runner/work/_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:56.8902003Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/opscore-platform/opscore-platform/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b826eb60\-56e3\-4cf4\-8795\-970054f4026c\.config
+2026-12-12T16:01:56.8915527Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-12T16:01:56.8931258Z /github/runner_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:56.8937108Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b826eb60\-56e3\-4cf4\-8795\-970054f4026c\.config
+2026-12-12T16:01:56.8958728Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T16:01:56.8975518Z /github/runner_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config
+2026-12-12T16:01:56.8993352Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b826eb60\-56e3\-4cf4\-8795\-970054f4026c\.config
+2026-12-12T16:01:56.9012351Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T16:01:56.9174955Z Removing credentials config '/home/runner/work/_temp/git-credentials-b826eb60-56e3-4cf4-8795-970054f4026c.config'
+2026-12-12T16:01:56.9283801Z Cleaning up orphan processes
