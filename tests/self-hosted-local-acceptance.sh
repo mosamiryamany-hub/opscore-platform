@@ -497,7 +497,8 @@ case "$NETWORK_PROBE" in
     echo "network probe did not return an expected result: $NETWORK_PROBE" >&2
     exit 1
     ;;
-esacdocker network connect --alias app "$APP_NETWORK" "$APP_CID"
+esac
+docker network connect --alias app "$APP_NETWORK" "$APP_CID"
 network_recovered=0
 for _attempt in $(seq 1 30); do
   if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
