@@ -2,14 +2,14 @@
 
 ## Exact repository head
 - Repository: `mosamiryamany-hub/opscore-platform`
-- Current main targeted by this reconciliation: `137d59829fa96cdaa5e144c422e8ef3f80232141` (the WAL/PITR evidence described below was run on its ancestor `2daca252b12a385fde6fd689394d8949a185cba9`).
+- Current main targeted by this reconciliation: `a93fae7d45cf747d17d3e8f4847e07ff091cfebf` (the WAL/PITR evidence described below was run on its ancestor `2daca252b12a385fde6fd689394d8949a185cba9`).
 - PR #955 code merge: `045fafc1fa64ea6b6414758b686ff50597f588f4`
 - PR #958 WAL/PITR workflow merge: `2daca252b12a385fde6fd689394d8949a185cba9`
 - PR #924 raw backup/recovery evidence package merge: `0a96bc6e649b092d01c9b1dbb6759503b7b6eee5` (ancestor of current main; compare reports current main ahead 23, behind 0)
 - This is a Team-1-only evidence reconciliation, not a full 242-item revalidation.
 
 ## Historical WAL/PITR proof: items 72 and 73 (PARTIAL pending current-head rerun)
-- Workflow run: `48982950461`; job: `150659812913`; result SUCCESS on ancestor main `2daca252b12a385fde6fd689394d8949a185cba9`; the reconciliation target is now `137d59829fa96cdaa5e144c422e8ef3f80232141`.
+- Workflow run: `48982950461`; job: `150659812913`; result SUCCESS on ancestor main `2daca252b12a385fde6fd689394d8949a185cba9`; the reconciliation target is now `a93fae7d45cf747d17d3e8f4847e07ff091cfebf`.
 - Artifact: `16620002531`, SHA-256 `c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95`.
 - PostgreSQL primary and restore: 18.7.
 - Physical base backup PASS; WAL archive PASS; archived segment `000000010000000000000005`, 16,777,216 bytes.
