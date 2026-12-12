@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Real PostgreSQL 18 acceptance for ledger items 53 and 54.
+# Keep this path active on merge so archive proof is rebound to the resulting exact main SHA.
 # Item 53: pg_dump returning exit 0 with invalid bytes must never publish an archive.
 # Item 54: a genuine empty-database custom archive must list and restore successfully.
 set -euo pipefail
