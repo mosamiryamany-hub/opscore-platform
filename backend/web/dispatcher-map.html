@@ -40,13 +40,14 @@
       <div class="dispatcher-map-panel">
         <div class="dispatcher-map-head">
           <div><span class="eyebrow">GEOGRAPHIC VIEW</span><h2>Recorded positions &amp; GIS features</h2></div>
-          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span></div>
+          <div class="map-provider-group"><span class="map-provider" id="mapProvider">No external map assets</span><span class="badge" id="spatialFeatureCount">GIS layer not queried</span><label class="trail-toggle"><input id="showTechnicianTrails" type="checkbox" disabled> Show foreground GPS trails</label><span class="badge" id="trailFeatureCount">Trail layer off</span></div>
         </div>
         <!-- External map assets are a deployment decision, not a default. The server sets
              data-external-assets="enabled" only when OPSC_DISPATCHER_MAP_EXTERNAL_ASSETS=ENABLED;
              otherwise the page renders records without any third-party request (ADR-006). -->
         <div id="dispatcherMap" class="dispatcher-map" data-external-assets="disabled" data-style-url="https://tiles.openfreemap.org/styles/liberty" role="region" aria-label="Map of recorded technician check-ins"></div>
         <p class="map-attribution" id="mapAttribution" hidden>© OpenStreetMap contributors · OpenFreeMap</p>
+        <p class="map-provider-note">Road routing and ETA provider: NOT CONNECTED · configure and acceptance-test a real routing service before dispatch ETA is displayed.</p>
         <p id="mapMessage" class="map-message" role="status" aria-live="polite">Verifying your session…</p>
       </div>
       <aside class="dispatcher-side">
