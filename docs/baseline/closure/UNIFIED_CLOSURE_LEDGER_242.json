@@ -1,6 +1,6 @@
 {
   "main": "2daca252b12a385fde6fd689394d8949a185cba9",
-  "generatedAt": "2026-12-12T14:02:00.000Z",
+  "generatedAt": "2026-12-12T14:20:46.000Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -67,11 +67,11 @@
       234,
       241
     ],
-    "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
+    "warning": "The 17 Team 1 ledger IDs were reviewed individually. Items 53/54 were rebound to merged-main evidence; 72/73 were closed on exact current-main WAL/PITR evidence; item 65 remains PARTIAL because its new concurrent pg_dump test passed on the PR head but still requires a post-merge main run. Items 41,55,64,65,68,69,70,71,78,79,80 remain PARTIAL; 50 and 75 remain BLOCKED. This is not a full 242-item revalidation."
   },
   "counts": {
-    "CLOSED": 200,
-    "PARTIAL": 20,
+    "CLOSED": 199,
+    "PARTIAL": 21,
     "OPEN": 0,
     "BLOCKED": 22
   },
@@ -858,33 +858,28 @@
       "id": 65,
       "section": 4,
       "title": "Concurrent writes during backup",
-      "status": "CLOSED",
-      "evidence": "Real PostgreSQL concurrent-write snapshot acceptance, raw evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5, an ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9. During pg_dump, 300 paired work_order/audit_log transactions committed; source work_orders rose from 1,280,000 to 1,280,300 while the restored snapshot contained 1,280,001 rows (one committed concurrent pair). Orphan work_order/audit pairs = 0 in both directions; attachment/work-order joins = 1,920; deterministic fingerprints for tenants, app_users, work_orders, attachments and audit_log matched the source cut-point. Harness 50-faults.sh and 55-cutpoint.sh are unchanged on current main; subsequent backup script change adds output-directory owner/mode preflight and exports only, leaving the pg_dump snapshot path unchanged. Raw item65.txt SHA-256 dda2f26dfbd519267f78c2d26d1d7efb0759a8249ff1e63d093591b80dec39e0.",
-      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/faults/item65.txt; docs/closure/team-1/blocked-50-81/harness/50-faults.sh; docs/closure/team-1/blocked-50-81/harness/55-cutpoint.sh",
-      "evidence_sha256": "dda2f26dfbd519267f78c2d26d1d7efb0759a8249ff1e63d093591b80dec39e0",
-      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
-      "test_command": "bash harness/50-faults.sh && bash harness/55-cutpoint.sh",
-      "test_run_url": null,
-      "environment": "Isolated local PostgreSQL 18.7 source/restore clusters; 1.28M baseline work_orders; concurrent writer; no production database",
-      "result": "PASS",
-      "remaining_gap": "None within concurrent pg_dump snapshot consistency and paired-row atomicity scope; does not claim a production workload RPO/SLO.",
-      "reviewed_at": "2026-12-12T14:02:00.000Z",
-      "revalidation_status": "REVALIDATED_ANCESTOR_EVIDENCE_CURRENT_MAIN_CODE_PATH_UNCHANGED",
+      "status": "PARTIAL",
+      "evidence": "A new reproducible PostgreSQL 18.7 concurrent pg_dump acceptance test passed on PR head a412b917c317ba0c070a5e3a7089d713c13c70a6 in workflow run 48984781561/job 150665635527; artifact 16620903159 (SHA-256 dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f). It seeded 100,000 work_order/audit_log pairs, committed 300 paired rows after pg_dump acquired its snapshot, and restored exactly 100,000/100,000 rows; 0 post-snapshot rows leaked and 0 orphan rows remained. Raw result TEAM1_CONCURRENT_PGDUMP_RESULT.json SHA-256 1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041; dump 59,341,141 bytes; restore 5,479 ms. The run is on the PR head, not yet on main. Existing local 1.28M-row lab evidence from PR #924 remains supplementary only. Do not close until the equivalent acceptance succeeds on post-merge main.",
+      "evidence_path": "tests/team1-concurrent-pg-dump-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; TEAM1_CONCURRENT_PGDUMP_RESULT.json; docs/closure/team-1/blocked-50-81/raw/faults/item65.txt",
+      "evidence_sha256": "1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041",
+      "tested_main_sha": null,
+      "test_command": "bash tests/team1-concurrent-pg-dump-acceptance.sh",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48984781561",
+      "environment": "GitHub Actions disposable PostgreSQL 18.7 container; 100,000 seeded work_order/audit_log pairs; 300 concurrent paired writes; no production data",
+      "result": "PASS_ON_PR_HEAD",
+      "remaining_gap": "Rerun the same acceptance on post-merge main and bind the result to the resulting main SHA before CLOSED.",
+      "reviewed_at": "2026-12-12T14:20:46.000Z",
+      "revalidation_status": "PARTIAL_PR_HEAD_PASS_MAIN_ACCEPTANCE_PENDING",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
-        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
-        "evidenceCommitIsAncestorOfCurrentMain": true,
-        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
-        "prRefs": [
-          "924"
-        ],
-        "rawEvidencePath": "docs/closure/team-1/blocked-50-81/raw/faults/item65.txt",
-        "rawEvidenceSha256": "dda2f26dfbd519267f78c2d26d1d7efb0759a8249ff1e63d093591b80dec39e0",
-        "harnessBlobShas": {
-          "faults": "2c0b847c8213201e6e9d18efe031ab10ad271ec3",
-          "cutpoint": "dd3eba70b7e622d820b3dd560a2a2f044a7a36df"
-        },
-        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
+        "testedHead": "a412b917c317ba0c070a5e3a7089d713c13c70a6",
+        "workflowRun": 48984781561,
+        "jobId": 150665635527,
+        "artifactId": 16620903159,
+        "artifactSha256": "dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f",
+        "resultSha256": "1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041",
+        "currentMainAtReview": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "postMergeMainAcceptanceRequired": true
       }
     },
     {
