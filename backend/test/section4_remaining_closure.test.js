@@ -65,6 +65,9 @@ test('item64: SIGKILL during decrypt leaves no complete plaintext', async () => 
      const k=Buffer.from(${JSON.stringify(k.toString('base64'))},'base64');
      decryptFile(${JSON.stringify(enc)}, ${JSON.stringify(out)}, k).then(()=>process.exit(0),()=>process.exit(1));`
   ], { stdio: 'ignore' });
+  const childClosed = new Promise((resolve) => {
+    child.once('close', (code, signal) => resolve({ code, signal }));
+  });
   let observedInFlightOutput = false;
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline && child.exitCode === null && child.signalCode === null) {
@@ -76,9 +79,9 @@ test('item64: SIGKILL during decrypt leaves no complete plaintext', async () => 
     await new Promise((r) => setTimeout(r, 2));
   }
   if (!observedInFlightOutput && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
-  await new Promise((resolve) => child.once('close', resolve));
+  const closed = await childClosed;
   assert.equal(observedInFlightOutput, true, 'decrypt output must be observed before completion');
-  assert.equal(child.signalCode, 'SIGKILL', 'decrypt process must be killed while output is incomplete');
+  assert.equal(closed.signal, 'SIGKILL', 'decrypt process must be killed while output is incomplete');
   assert.ok(fs.existsSync(out), 'in-flight output should have existed at kill time');
   assert.ok(fs.statSync(out).size < fs.statSync(input).size, 'killed decrypt must not leave a complete plaintext');
   fs.rmSync(dir, { recursive: true, force: true });
