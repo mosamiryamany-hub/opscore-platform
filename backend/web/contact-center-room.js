@@ -239,6 +239,13 @@
       top.append(identity,priority);
       const meta = makeNode('div','ccr-queue-meta');
       [item.channel,item.languageCode,item.status,item.assignedTo ? 'Assigned' : 'Unassigned'].filter(Boolean).forEach(v => meta.appendChild(makeNode('span','',v)));
+      const sla = item.firstResponseSla;
+      if (sla && ['within_target','met','breached','unknown'].includes(sla.state)) {
+        const labels = { within_target: 'First response: within SLA', met: 'First response: met', breached: 'First response: breached', unknown: 'First response: unknown' };
+        const pill = makeNode('span','ccr-sla ccr-sla--' + sla.state,labels[sla.state]);
+        pill.title = Number.isFinite(Number(sla.policyMinutes)) ? 'Target: ' + sla.policyMinutes + ' minute(s)' : 'SLA target unavailable';
+        meta.appendChild(pill);
+      }
       const action = makeNode('button','btn btn--sm ' + (item.status === 'queued' ? 'btn--primary' : 'btn--ghost'),item.status === 'queued' ? 'Claim & inspect' : 'Open assignment');
       action.type = 'button';
       action.disabled = state.busy;

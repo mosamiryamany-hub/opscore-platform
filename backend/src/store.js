@@ -5765,6 +5765,7 @@ class Store {
     };
   }
   listWorkflows(ctx) {
+    requireRole(ctx.role, 'read');
     return this.db.prepare('SELECT * FROM workflow_definitions WHERE organization_id=? ORDER BY created_at DESC').all(ctx.organizationId).map(r => ({
       ...r,
       statuses: JSON.parse(r.statuses_json),
@@ -7286,6 +7287,8 @@ const {attach: attachFieldValueExtensions} = require('./field-value-extensions')
 attachFieldValueExtensions(Store);
 const {attach: attach2026Additions} = require('./enterprise-2026-additions');
 attach2026Additions(Store);
+const {install: installFinancialPortfolioReport} = require('./financial-portfolio-report');
+installFinancialPortfolioReport(Store);
 module.exports = {
   Store,
   MAX_ATTACHMENT_BYTES
