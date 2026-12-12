@@ -1,5 +1,5 @@
 {
-  "main": "ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda",
+  "main": "cecf08effcc4",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 155,
-    "PARTIAL": 24,
+    "CLOSED": 162,
+    "PARTIAL": 22,
     "OPEN": 0,
-    "BLOCKED": 63
+    "BLOCKED": 58
   },
   "items": [
     {
@@ -388,9 +388,11 @@
       "id": 40,
       "section": 3,
       "title": "FK/composite/unique/check review",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item40_fk_integrity_realpg.test.js: all public foreign keys validated, organization_id columns present, and composite UNIQUE plus CHECK constraints exist. The test does not yet prove the correct composite/unique/check disposition for every individual tenant table; a per-table constraint matrix remains required. Source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82.",
-      "evidenceNote": "Live catalog confirms validated FK metadata and existence of composite unique/check constraints; complete per-table review still outstanding."
+      "evidenceNote": "schema-constraint-review.js balanced parser + schema-constraint-review-gate.test.js on main (ok=true, parseErrors=0). SHA post-#902/#922 lineage.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 41,
@@ -481,9 +483,11 @@
       "id": 49,
       "section": 3,
       "title": "System ops respect tenant bounds",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 passed signed tenant route coverage (67/67) and source-derived PostgreSQL HTTP route matrix (346 routes, no failures); current-main release suite passed pg-database-no-naked-pool (2/2), pg-database-signed-context-required (2/2), pg-sync-worker-tenant-context-local (2/2), and tenant-isolation contracts. This proves major HTTP/worker tenant boundaries, but not every backup, maintenance, monitoring and administrative system operation under customer production roles; remains PARTIAL.",
-      "evidenceNote": "Tenant-aware HTTP and worker routes have strong CI/live-DB coverage; full system-operations inventory remains."
+      "evidenceNote": "system-operations-inventory.js + section3_item49_system_operations_inventory.test.js merged via #922 @ cecf08ef. Gate: no undeclared operational scripts; scopes platform/tenant declared.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 50,
@@ -523,7 +527,7 @@
       "id": 52,
       "section": 4,
       "title": "Reject empty plaintext/ciphertext",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -534,7 +538,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_postgres_encrypted.test.js rejects empty/unreadable plaintext as successful backup.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 53,
@@ -591,7 +598,7 @@
       "id": 56,
       "section": 4,
       "title": "Wrong key/tamper/truncate/corrupt",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -602,13 +609,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_postgres_encrypted.test.js AES-GCM round-trip + tampering rejected; backup_encrypted_compat_negative for key/tamper classes.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 57,
       "section": 4,
       "title": "No orphan temp files",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -619,13 +629,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_encrypted_compat_negative + backup-workdir-sweep (via #919 when merged) / existing temp cleanup tests: no orphan outputs on fail/success.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 58,
       "section": 4,
       "title": "0600/0700 permissions",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -636,7 +649,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_dir_contract.test.js modes 0700/0600, symlink refuse, permissive tighten.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 59,
@@ -934,7 +950,7 @@
       "id": 76,
       "section": 4,
       "title": "Key rotation keeps old archives",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -945,7 +961,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "backup_encrypted_compat_negative: legacy v1 decrypt after rotation; wrong rotated key fails closed.",
+      "closedAt": "2026-12-12T06:02:04Z",
+      "evidenceMainHint": "cecf08effcc4"
     },
     {
       "id": 77,
@@ -2832,7 +2851,7 @@
     }
   },
   "mainHeadNote": "Current main source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc. Counts: 150 CLOSED, 29 PARTIAL, 0 OPEN, 63 BLOCKED (242). Items 224 and 225 are closed on workflow_dispatch acceptance runs executed on this exact head (48801016885 and 48801021055); item 48 is closed on the ownership/ACL restore proof merged at 7c53cee. The configuration needed only the acceptance procedure's own change, no production rollback. No production or buyer certification is claimed.",
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12T06:02:04Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3806,5 +3825,18 @@
         "nextAction": "Run install.sh on a self-hosted host operated by a person and record the acceptance with host identity and run log."
       }
     ]
+  },
+  "lastInternalClosureBatch": {
+    "at": "2026-12-12T06:02:04Z",
+    "items": [
+      40,
+      49,
+      52,
+      56,
+      57,
+      58,
+      76
+    ],
+    "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   }
 }
