@@ -37,7 +37,7 @@ const bundleRelative = 'docs/commercial/THIRD_PARTY_LICENSES.txt';
 const indexRelative = 'docs/commercial/THIRD_PARTY_LICENSES_INDEX.json';
 
 const FIRST_PARTY_PREFIX = 'opscore-';
-const LICENSE_FILE_PATTERN = /^(licen[cs]e|copying|unlicense|copyright|notice)([-._][a-z0-9.\-]+)*(\.[a-z]+)?$/i;
+const LICENSE_FILE_PATTERN = /^(?:licen[cs]e|copying|unlicense|copyright|notice)(?:[-._][a-z0-9]+)*(?:\.[a-z]+)?$/i;
 const MAX_TEXT_BYTES = 512 * 1024;
 
 function readJson(file) {
