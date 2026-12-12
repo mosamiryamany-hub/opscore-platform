@@ -60,7 +60,7 @@ p.recordTechnicianTrailPoint=function(ctx,d={}){
   const mem=this.db.prepare('SELECT 1 FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,technicianId);
   if(!mem) throw new Error('TECHNICIAN_NOT_FOUND');
   const recordedAtInput=clean(d.recordedAt||d.recorded_at||now());
-  if(!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(recordedAtInput)||!Number.isFinite(Date.parse(recordedAtInput))) throw new Error('TRAIL_TIMESTAMP_INVALID');
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(recordedAtInput)||!Number.isFinite(Date.parse(recordedAtInput))) throw new Error('TRAIL_TIMESTAMP_INVALID');
   const recordedAt=new Date(recordedAtInput).toISOString();
   const appointmentId=clean(d.appointmentId||'')||null;
   const workOrderId=clean(d.workOrderId||'')||null;
