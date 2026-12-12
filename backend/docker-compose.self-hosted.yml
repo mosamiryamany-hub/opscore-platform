@@ -40,7 +40,7 @@ services:
       - ./.secrets/postgres-server.crt:/run/secrets/postgres-server.crt:ro
       - ./.secrets/postgres-server.key:/run/secrets/postgres-server.key:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d $${POSTGRES_DB:-opscore}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d ${POSTGRES_DB:-opscore}"]
       interval: 10s
       timeout: 5s
       retries: 10
