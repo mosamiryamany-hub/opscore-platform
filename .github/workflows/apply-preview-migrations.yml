@@ -245,10 +245,14 @@ jobs:
             IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'neondb_owner') THEN
               -- Discover-or-create: fresh preview branches may not carry the
               -- historical owner role; the admin bootstrap (opscore_owner,
-              -- CREATEROLE) creates it least-privileged instead of assuming it.
-              CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+              -- CREATEROLE) creates it with the canonical migration-owner
+              -- capabilities; SUPERUSER remains explicitly prohibited.
+              CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE;
             END IF;
           END $$;
+          SQL
+          psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
+          ALTER ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE;
           SQL
           node backend/scripts/render-preview-migration-role-password-sql.js "$RUNNER_TEMP/owner.uri" | psql "$PGURI" -v ON_ERROR_STOP=1 -q
           echo "NEON_PREVIEW_ROLE_PASSWORD_RECONCILIATION=PASS"
