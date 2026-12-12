@@ -1,0 +1,10 @@
+PASS: all scheduler, alert, installer and restore-hook shell syntax
+PASS: systemd persistence, watchdog, failure notification and restore RTO contracts
+PASS: systemd timer calendar and unit verification
+PASS: symlinked state directory is rejected without changing target permissions
+PASS: scheduled runner records a confirmed off-host artifact and first checkpoint
+PASS: malformed and symlinked previous checkpoints fail closed without losing the last recovery record
+PASS: watchdog accepts fresh state and rejects a checkpoint 27 hours old
+PASS: local-only, failed, symlinked and path-traversal artifacts never overwrite the last valid checkpoint
+PASS: alert notifier keeps webhook token out of curl arguments/logs and removes its mode-0600 config
+SELF_HOSTED_BACKUP_SCHEDULE_ACCEPTANCE=PASS

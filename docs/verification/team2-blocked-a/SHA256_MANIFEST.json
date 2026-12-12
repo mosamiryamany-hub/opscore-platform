@@ -1,0 +1,42 @@
+[
+  {
+    "file": "b2-readonly-evidence.json",
+    "bytes": 828,
+    "sha256": "94a00ee816c281fee2a721ac7ef504589c939e753e34d9fb69a6fa053eb6e031"
+  },
+  {
+    "file": "b2-region-after.log",
+    "bytes": 7914,
+    "sha256": "b8050a8f870bf70d5ec5d5274a69869a069c28c3554dee490c0437f22f866c24"
+  },
+  {
+    "file": "b2-region-before.log",
+    "bytes": 4603,
+    "sha256": "c3604d0a84bf1c0c9f50287b6a06aa037f1c5337a4aa9ef196ee5d8e69ce8277"
+  },
+  {
+    "file": "execution-report.json",
+    "bytes": 12179,
+    "sha256": "c270c62e5ee2daecd8771721adc9b453074293ccfe6ac22f09a330bd902660ed"
+  },
+  {
+    "file": "main-run-48971598050-operational-acceptance.log",
+    "bytes": 1542,
+    "sha256": "ac80e8d9507fe9a71e514340da671a5b2f14dd5738df64a1dff3a260904738b8"
+  },
+  {
+    "file": "main-run-48971598050-restore-attachment-contract.log",
+    "bytes": 52,
+    "sha256": "b15711daa3e016faa113dfebacc0f4dbf9626968f77da61670a37a829e22c192"
+  },
+  {
+    "file": "main-run-48971598050-scheduler-contract.log",
+    "bytes": 793,
+    "sha256": "106fb47907070679d5b83eeaf4fc339cfbdac1aaa2421a4955d013cbcad0478e"
+  },
+  {
+    "file": "npm-test-full.log",
+    "bytes": 39858,
+    "sha256": "ff796e13e560061dd9e4954f51887f30edc08bee0eb518ec2e92870a25d6ae22"
+  }
+]
