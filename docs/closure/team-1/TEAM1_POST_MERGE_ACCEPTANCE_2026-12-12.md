@@ -8,17 +8,17 @@
 - PR #924 raw backup/recovery evidence package merge: `0a96bc6e649b092d01c9b1dbb6759503b7b6eee5` (ancestor of current main; compare reports current main ahead 23, behind 0)
 - This is a Team-1-only evidence reconciliation, not a full 242-item revalidation.
 
-## New current-main proof: items 72 and 73
-- Workflow run: `48982950461`; job: `150659812913`; result SUCCESS on exact main `2daca252b12a385fde6fd689394d8949a185cba9`.
+## Historical WAL/PITR proof: items 72 and 73 (PARTIAL pending current-head rerun)
+- Workflow run: `48982950461`; job: `150659812913`; result SUCCESS on ancestor main `2daca252b12a385fde6fd689394d8949a185cba9`; the reconciliation target is now `137d59829fa96cdaa5e144c422e8ef3f80232141`.
 - Artifact: `16620002531`, SHA-256 `c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95`.
 - PostgreSQL primary and restore: 18.7.
 - Physical base backup PASS; WAL archive PASS; archived segment `000000010000000000000005`, 16,777,216 bytes.
 - Timestamp-targeted recovery PASS: pre-target marker recovered (1); post-target marker excluded (0); recovery promoted.
 - Disposable drill metrics: simulated RPO gap 361 ms; restore RTO 1,271 ms.
-- The artifact explicitly says `productionRpoRto=NOT_CERTIFIED`. Therefore this closes the repository's self-hosted WAL/PITR acceptance items 72/73, not Production Neon PITR or production RPO/RTO item 78.
+- The artifact explicitly says `productionRpoRto=NOT_CERTIFIED`. Therefore items 72/73 remain PARTIAL until the acceptance is rerun and bound to the exact resulting current main SHA; this does not establish Production Neon PITR or production RPO/RTO item 78.
 
-## Rebound archive proof: items 53 and 54
-- Main push workflow run `48981181863`, job `150654173215`, SUCCESS on code-bearing main `045fafc1fa64ea6b6414758b686ff50597f588f4`, an ancestor of current main.
+## Historical archive proof: items 53 and 54 (PARTIAL pending current-head rerun)
+- Main push workflow run `48981181863`, job `150654173215`, SUCCESS on ancestor main `045fafc1fa64ea6b6414758b686ff50597f588f4`; these items remain PARTIAL until rerun on the exact resulting current main SHA.
 - Item 53: injected pg_dump exit 0 with invalid archive bytes; real PostgreSQL 18 pg_restore rejected them; no final or temporary artifact published (`ITEM53_PASS`).
 - Item 54: genuine zero-table PostgreSQL database; 893-byte custom archive; pg_restore --list and restore succeeded; restored user-table count zero (`ITEM54_PASS`).
 
@@ -44,7 +44,7 @@
 - Items 50 and 75 remain BLOCKED: unresolved Genspark source SHA/PR and human-appointed alternate key custodian/dual-control exercise.
 
 ## Team 1 status after this reconciliation
-- CLOSED: 53, 54, 72, 73.
-- PARTIAL: 41, 55, 64, 65, 68, 69, 70, 71, 78, 79, 80.
+- CLOSED: none promoted in this reconciliation.
+- PARTIAL: 41, 53, 54, 55, 64, 65, 68, 69, 70, 71, 72, 73, 78, 79, 80.
 - BLOCKED: 50, 75.
-- This scope contains 17 ledger IDs. Item 65 is held PARTIAL pending post-merge main acceptance. Ledger totals: 199 CLOSED / 21 PARTIAL / 0 OPEN / 22 BLOCKED.
+- This scope contains 17 ledger IDs. Item 65 is held PARTIAL pending post-merge main acceptance. Ledger totals: 195 CLOSED / 25 PARTIAL / 0 OPEN / 22 BLOCKED.
