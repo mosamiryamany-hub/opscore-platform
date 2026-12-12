@@ -423,13 +423,22 @@ dns.lookup('opscore-intentionally-absent.invalid').then(
 "
 
 echo "[acceptance] item 89: database-down failure detection and recovery"
+# Resolve the service address while Compose DNS is still available. Stopping a
+# Compose service can remove its DNS alias; probing the captured container IP
+# avoids mistaking that expected DNS removal for a database outage.
+DB_PROBE_IP="$("${COMPOSE[@]}" exec -T app node -e "
+  require('node:dns').lookup('db',{family:4},(error,address)=>{
+    if(error){console.error(error.code||error.message);process.exit(1)}
+    console.log(address)
+  })
+" | tr -d '\r')"
+[[ "$DB_PROBE_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "could not resolve database IPv4 before outage: $DB_PROBE_IP" >&2; exit 1; }
 "${COMPOSE[@]}" stop db >/dev/null
-# A stopped Compose service may reject immediately or silently drop SYN packets
-# while its network endpoint is being removed. Both refusal and bounded timeout
-# prove the database is unreachable; a successful TCP connect is a hard failure.
-if ! "${COMPOSE[@]}" exec -T app node -e "
+# Refusal or bounded timeout proves the captured database endpoint is down;
+# successful TCP connect is a hard failure.
+if ! DB_PROBE_IP="$DB_PROBE_IP" "${COMPOSE[@]}" exec -T app node -e "
   const net=require('node:net');
-  const socket=net.createConnection({host:'db',port:5432});
+  const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
   let settled=false;
   const finish=(code,message)=>{
     if(settled) return;
