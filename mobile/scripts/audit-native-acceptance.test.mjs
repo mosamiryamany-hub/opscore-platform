@@ -171,7 +171,7 @@ test('an undersized declared touch target is caught', () => {
   try {
     const target = path.join(copy, 'src', 'components', 'MissionRoom.js');
     const source = fs.readFileSync(target, 'utf8');
-    const tampered = source.replace("filter:{minHeight:44", 'filter:{minHeight:24');
+    const tampered = source.replace(/(filter\s*:\s*\{[^}]*?minHeight\s*:\s*)48/, '$1' + '24');
     assert.notEqual(tampered, source);
     fs.writeFileSync(target, tampered);
     const report = runAudit(copy);
