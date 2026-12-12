@@ -6,11 +6,28 @@ function clean(value) {
   return String(value ?? '').trim();
 }
 
+function validDate(value, code, inclusiveEnd = false) {
+  if (value == null || value === '') return null;
+  const raw = String(value);
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new Error(code);
+  if (inclusiveEnd && /^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) {
+    date.setUTCHours(23, 59, 59, 999);
+  }
+  return date.toISOString();
+}use strict';
+
+const { requireRole } = require('./rbac');
+
+function clean(value) {
+  return String(value ?? '').trim();
+}
+
 function validDate(value, code) {
   if (value == null || value === '') return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw new Error(code);
-  return date.toISOString();
+  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value))) {\n    if (code && value === filtersDateSentinel) return date.toISOString();\n  }\n  return date.toISOString();
 }
 
 function round(value) {
@@ -52,7 +69,7 @@ function install(Store) {
   Store.prototype.financialPortfolioReport = function (ctx, filters = {}) {
     requireRole(ctx.role, 'read');
     const from = validDate(filters.from, 'INVALID_FINANCIAL_REPORT_DATE');
-    const to = validDate(filters.to, 'INVALID_FINANCIAL_REPORT_DATE');
+    const to = validDate(filters.to, 'INVALID_FINANCIAL_REPORT_DATE', true);
     if (from && to && from > to) throw new Error('INVALID_FINANCIAL_REPORT_RANGE');
 
     const where = ['w.organization_id=?'];
