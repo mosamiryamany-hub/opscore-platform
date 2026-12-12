@@ -169,3 +169,22 @@ The same dedicated test step ran the item-41 numeric, FK-index and query-plan te
 - The representative-volume query plan used a Bitmap Heap Scan and Bitmap Index Scan for 20,000 rows with 20 predicate matches. Other low-volume plans may use sequential scans; do not generalize this to all workloads.
 - The real empty-database test is now executed evidence, not only a historical lab result. The legacy-v1 fixture is a fixed independent test vector, but it is still not a retained production archive; item 55's historical-archive compatibility scope remains bounded.
 - These results improve evidence for items 41, 53, 54 and backup-encryption regression coverage. They do **not** authorize ledger-state changes, establish Production Neon/PITR, Production deployment, physical host/power-loss recovery, B2 Object Lock/WORM, external alert delivery, or named dual-custodian recovery. Eleven skipped checks remain skipped, not passes.
+
+
+## Latest PR-head acceptance — `9ac9069f61e26d1506c0e1c5984054d7ebe19fee`
+
+- Current base/main: `8e64ebef8848aedcb958f9404bd4b5c172676e8b`.
+- GitHub merge ref used by the current evidence is `26978c60c4c3268fa294e3c48e6721f3ba7bc9af`, with parents exactly main `8e64ebef…` and PR head `9ac9069f…`.
+- Final CI on this code head: **19 SUCCESS / 11 SKIPPED / 0 FAILURE / 0 PENDING**. The skipped checks are not passes.
+- The live backup path now calls `ensureBackupDir(outputDir)` before creating backup material; it rejects symlink/non-directory/foreign-owner paths and enforces `0700`. Symlink input is rejected deterministically. Tests also exercise stale workdir cleanup while preserving fresh, unrelated and symlink entries.
+- Current release regression output:
+  - `backup_encrypted_compat_negative.test.js`: **8/8 PASS**.
+  - `backup_dir_contract.test.js`: **3/3 PASS**.
+  - `backup_postgres_encrypted.test.js`: **8/8 PASS**.
+  - Team-1 PostgreSQL 18 live group: **13/13 PASS**, including four financial NUMERIC columns, FK index coverage, representative query plan and real zero-table `pg_dump`/`pg_restore` archive.
+  - Mobile identity-scope tests in the same current-head verification: item118 **40/40 PASS**; item119 offline resend idempotency **5/5 PASS**.
+- Docker local-runtime acceptance job `150606199494` completed **SUCCESS** (6/6 steps). It built a fresh Compose install, passed health, created an authenticated AES-256-GCM paired DB+attachment bundle (DB 857,202 bytes; one attachment 24 bytes; bundle SHA-256 `1abfc6294fe71b5f11ccf6cf275ccd295e93957cf5fe8bd7ea22188f7cfa04e1`), staged restore, retained the prior DB/attachment generation, exercised recovery rollback, recreated the DB container without losing data, and removed disposable containers/volumes/networks.
+- The paired-bundle output explicitly records `offHostBackup=NOT_CONFIGURED` and `LOCAL_PAIRED_BUNDLE_ONLY`; this does not close B2/off-host/Object Lock items 68/69.
+- Current authenticated Dispatcher Map/PostGIS artifact is bound to merge ref `26978c60…`: browser E2E PASS at six viewports (320–1920px), RTL desktop/mobile, tenant A/B isolation, forged organization ID rejected with 403, debounce/out-of-order response handling, no page errors. The 40k/250k/1M persisted-row benchmark used GiST and 100 samples per stage; at 1M rows P50 118.933ms / P95 124.344ms / P99 128.175ms. Artifact still states `productionCertification=false`.
+- Eleven checks remain skipped: deploy, Neon Preview and Production PITR probes, apply-preview-only, and self-hosted-compose-fresh-db acceptance. No Production Neon/PITR, customer-host reboot/power-loss, B2 Object Lock/WORM, external alert-channel delivery, buyer acceptance or dual-custodian key recovery is claimed.
+- PR #937 remains open/unmerged and clean/mergeable, awaiting integration-owner review. No ledger row or status was changed by this team branch.
