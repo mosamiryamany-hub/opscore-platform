@@ -1,74 +1,95 @@
 {
   "main": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
-  "generatedAt": "2026-12-12T00:00:00Z",
+  "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
-    "status": "TEAM1_EVIDENCE_RECONCILED_WITH_CURRENT_HEAD_REVALIDATION_PENDING",
+    "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
-    "revalidatedItemCount": 18,
-    "revalidatedItemIds": [
-      13,
-      16,
-      17,
-      19,
-      20,
-      21,
-      22,
-      24,
-      25,
-      27,
-      28,
-      61,
-      62,
-      63,
-      122,
-      154,
-      155,
-      204
-    ],
+    "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
+    "verifiedAt": "2026-12-12T14:57:26.491Z",
     "promotedItemCount": 0,
-    "verifiedAt": "2026-12-10T15:30:00Z",
-    "evidence": {
-      "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
-      "evidenceCommitIsAncestorOfCurrentMain": true,
-      "currentMain": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
-      "currentMainWorkflowRuns": [
-        {
-          "id": 48595320690,
-          "name": "OpsCore CI",
-          "conclusion": "success"
-        },
-        {
-          "id": 48595320954,
-          "name": "OpsCore Closure Security and Observability Gates",
-          "conclusion": "success"
-        },
-        {
-          "id": 48595320677,
-          "name": "CodeQL",
-          "conclusion": "success"
-        },
-        {
-          "id": 48595320759,
-          "name": "vercel-deploy",
-          "conclusion": "success"
-        }
-      ]
-    },
-    "excludedPartialIds": [
-      111,
-      116,
-      117,
-      120,
-      124,
-      189,
-      196,
-      231,
-      233,
-      234,
-      241
+    "promotedItemIds": [],
+    "heldPartialItemIds": [
+      53,
+      54,
+      65,
+      72,
+      73
     ],
-    "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run.",
-    "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf"
+    "team1Scope": {
+      "closed": 0,
+      "partial": 15,
+      "blocked": 2
+    },
+    "historicalRevalidation": {
+      "status": "TEAM1_EVIDENCE_RECONCILED_WITH_CURRENT_HEAD_REVALIDATION_PENDING",
+      "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+      "revalidatedItemCount": 18,
+      "revalidatedItemIds": [
+        13,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        24,
+        25,
+        27,
+        28,
+        61,
+        62,
+        63,
+        122,
+        154,
+        155,
+        204
+      ],
+      "promotedItemCount": 0,
+      "verifiedAt": "2026-12-10T15:30:00Z",
+      "evidence": {
+        "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "currentMain": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
+        "currentMainWorkflowRuns": [
+          {
+            "id": 48595320690,
+            "name": "OpsCore CI",
+            "conclusion": "success"
+          },
+          {
+            "id": 48595320954,
+            "name": "OpsCore Closure Security and Observability Gates",
+            "conclusion": "success"
+          },
+          {
+            "id": 48595320677,
+            "name": "CodeQL",
+            "conclusion": "success"
+          },
+          {
+            "id": 48595320759,
+            "name": "vercel-deploy",
+            "conclusion": "success"
+          }
+        ]
+      },
+      "excludedPartialIds": [
+        111,
+        116,
+        117,
+        120,
+        124,
+        189,
+        196,
+        231,
+        233,
+        234,
+        241
+      ],
+      "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run.",
+      "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf"
+    },
+    "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
     "CLOSED": 195,
