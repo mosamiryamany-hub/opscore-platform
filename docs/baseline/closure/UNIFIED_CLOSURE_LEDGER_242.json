@@ -1,5 +1,5 @@
 {
-  "main": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+  "main": "64896034787b65228904e93fcb862bae56788700",
   "generatedAt": "2026-12-12T00:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,8 +70,8 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 187,
-    "PARTIAL": 26,
+    "CLOSED": 191,
+    "PARTIAL": 22,
     "OPEN": 0,
     "BLOCKED": 29
   },
@@ -728,28 +728,30 @@
       "id": 60,
       "section": 4,
       "title": "Bind DB and attachment snapshot IDs",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Snapshot ID binding via bundle manifest merged via PR #693 fb8c8e034204; compose acceptance success on main 8e64ebef",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "IN-REPO: backend/scripts/self-hosted-backup-bundle.js creates one snapshotId and enforces exact equality across the top-level, database, and attachment manifest; backend/test/self-hosted-backup-bundle.test.js item60 verifies matching IDs, mismatch rejection, and legacy compatibility. Current-main CI run 48973437621 on 64896034787b65228904e93fcb862bae56788700 passed this test file 16/16.",
+      "evidence_path": "backend/test/self-hosted-backup-bundle.test.js",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "tested_main_sha": "64896034787b65228904e93fcb862bae56788700",
+      "test_command": "CI verify job: backend/test/self-hosted-backup-bundle.test.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48973437621",
+      "environment": "GitHub-hosted CI; isolated self-hosted backup-bundle tests",
+      "result": "PASS 16/16",
+      "remaining_gap": "No in-repo gap for snapshot ID binding. Full off-site B2 paired-backup cycle remains tracked separately by item 68.",
+      "reviewed_at": "2026-12-12T12:36:12.295Z",
+      "revalidation_status": "REVALIDATED",
       "evidenceRef": {
-        "reboundAt": "2026-12-12",
-        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
-        "mergeShas": [
-          "fb8c8e034204"
-        ],
+        "reboundAt": "2026-12-12T12:36:12.295Z",
+        "testedHead": "64896034787b65228904e93fcb862bae56788700",
+        "runId": 48973437621,
         "prRefs": [
-          "693"
+          945
         ]
-      }
+      },
+      "evidenceNote": "CLOSED-IN-REPO only. No claim that the complete off-site B2 restore cycle is certified; that remains item 68.",
+      "note": "Authenticated snapshot identity binding and mismatch rejection are implemented and passed on current main.",
+      "closedAt": "2026-12-12T12:36:12.295Z",
+      "evidenceMainHint": "64896034787b65228904e93fcb862bae56788700"
     },
     {
       "id": 61,
@@ -851,55 +853,59 @@
       "id": 66,
       "section": 4,
       "title": "Retain prior snapshot until verified",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Retain-prior-snapshot rollback path: run 48105912307 paired_restore PASS; hooks merged via PR #693 fb8c8e034204",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "IN-REPO: backend/scripts/self-hosted-backup-bundle.js retains the previous generation through restore finalization; backend/test/self-hosted-backup-bundle.test.js verifies the retained generation and rollback after failed restore without changing active files. Current-main CI run 48973437621 passed the test file 16/16.",
+      "evidence_path": "backend/test/self-hosted-backup-bundle.test.js",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "tested_main_sha": "64896034787b65228904e93fcb862bae56788700",
+      "test_command": "CI verify job: backend/test/self-hosted-backup-bundle.test.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48973437621",
+      "environment": "GitHub-hosted CI; isolated self-hosted backup-bundle tests",
+      "result": "PASS 16/16",
+      "remaining_gap": "No in-repo gap for previous-generation retention and rollback. Kernel/host interruption remains tracked separately by item 64.",
+      "reviewed_at": "2026-12-12T12:36:12.295Z",
+      "revalidation_status": "REVALIDATED",
       "evidenceRef": {
-        "reboundAt": "2026-12-12",
-        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
-        "mergeShas": [
-          "48105912307"
-        ],
+        "reboundAt": "2026-12-12T12:36:12.295Z",
+        "testedHead": "64896034787b65228904e93fcb862bae56788700",
+        "runId": 48973437621,
         "prRefs": [
-          "693"
+          945
         ]
-      }
+      },
+      "evidenceNote": "CLOSED-IN-REPO only. Host/power interruption remains separate and is not claimed closed (item 64).",
+      "note": "Previous generation retention and rollback behavior are tested on current main; this does not certify host-level power-loss recovery.",
+      "closedAt": "2026-12-12T12:36:12.295Z",
+      "evidenceMainHint": "64896034787b65228904e93fcb862bae56788700"
     },
     {
       "id": 67,
       "section": 4,
       "title": "Post-restore integrity hashes",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Post-restore SHA-256 integrity verification merged via PR #693 fb8c8e034204 and executed in package acceptance; re-binding inside full DR drill remains",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "IN-REPO: backend/scripts/self-hosted-backup-bundle.js calculates and validates SHA-256 and byte counts for the database archive and every attachment during pack/restore; backend/test/self-hosted-backup-bundle.test.js verifies round-trip output and fail-closed behavior for wrong keys and modified ciphertext. Current-main CI run 48973437621 passed the test file 16/16.",
+      "evidence_path": "backend/scripts/self-hosted-backup-bundle.js; backend/test/self-hosted-backup-bundle.test.js",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "tested_main_sha": "64896034787b65228904e93fcb862bae56788700",
+      "test_command": "CI verify job: backend/test/self-hosted-backup-bundle.test.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48973437621",
+      "environment": "GitHub-hosted CI; isolated self-hosted backup-bundle tests",
+      "result": "PASS 16/16",
+      "remaining_gap": "No in-repo gap for SHA-256 verification. Full paired B2 recovery and operational DR remain tracked by items 68 and 77.",
+      "reviewed_at": "2026-12-12T12:36:12.295Z",
+      "revalidation_status": "REVALIDATED",
       "evidenceRef": {
-        "reboundAt": "2026-12-12",
-        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
-        "mergeShas": [
-          "fb8c8e034204"
-        ],
+        "reboundAt": "2026-12-12T12:36:12.295Z",
+        "testedHead": "64896034787b65228904e93fcb862bae56788700",
+        "runId": 48973437621,
         "prRefs": [
-          "693"
+          945
         ]
-      }
+      },
+      "evidenceNote": "CLOSED-IN-REPO only. This closes the integrity-hash implementation and regression tests, not a full off-site B2 disaster-recovery drill.",
+      "note": "Database and attachment digest verification is implemented and regression-tested on current main.",
+      "closedAt": "2026-12-12T12:36:12.295Z",
+      "evidenceMainHint": "64896034787b65228904e93fcb862bae56788700"
     },
     {
       "id": 68,
@@ -1023,28 +1029,30 @@
       "id": 74,
       "section": 4,
       "title": "Separate encryption keys from data",
-      "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Key/data separation merged via PR #693 fb8c8e034204 (key from env/file outside the store, never beside archive); live-DR re-binding remains",
-      "evidence_path": null,
+      "status": "CLOSED",
+      "evidence": "IN-REPO: backup encryption reads key material separately from archive output; backend/test/section4_remaining_closure.test.js verifies no key/secret sidecar is written beside archive outputs and confirms the custody guide exists. Current-main CI run 48973437621 passed section4_remaining_closure.test.js 6/6.",
+      "evidence_path": "backend/test/section4_remaining_closure.test.js; docs/ops/BACKUP_ENCRYPTION_KEY_CUSTODY.md",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "tested_main_sha": "64896034787b65228904e93fcb862bae56788700",
+      "test_command": "CI verify job: backend/test/section4_remaining_closure.test.js",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48973437621",
+      "environment": "GitHub-hosted CI; isolated backup encryption tests",
+      "result": "PASS 6/6",
+      "remaining_gap": "No in-repo gap for separation of key material from archive data. External escrow/custodian recovery remains tracked separately by item 75.",
+      "reviewed_at": "2026-12-12T12:36:12.295Z",
+      "revalidation_status": "REVALIDATED",
       "evidenceRef": {
-        "reboundAt": "2026-12-12",
-        "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
-        "mergeShas": [
-          "fb8c8e034204"
-        ],
+        "reboundAt": "2026-12-12T12:36:12.295Z",
+        "testedHead": "64896034787b65228904e93fcb862bae56788700",
+        "runId": 48973437621,
         "prRefs": [
-          "693"
+          945
         ]
-      }
+      },
+      "evidenceNote": "CLOSED-IN-REPO only. External key escrow/custodian recovery remains a separate requirement (item 75).",
+      "note": "Key/data separation behavior and repository custody guidance are implemented and regression-tested; no claim of external escrow or custodian recovery.",
+      "closedAt": "2026-12-12T12:36:12.295Z",
+      "evidenceMainHint": "64896034787b65228904e93fcb862bae56788700"
     },
     {
       "id": 75,
@@ -3038,7 +3046,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 8e64ebef8848aedcb958f9404bd4b5c172676e8b; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 64896034787b65228904e93fcb862bae56788700; statuses changed only for items 60, 66, 67, and 74 with current-main CI evidence.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3087,8 +3095,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 8e64ebef8848aedcb958f9404bd4b5c172676e8b; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T11:22:22.871Z",
+  "mainHeadNote": "Rebound to observed main 64896034787b65228904e93fcb862bae56788700; four in-repo partial items were closed from current-main evidence.",
+  "updatedAt": "2026-12-12T12:36:12.295Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3473,8 +3481,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 8e64ebef8848aedcb958f9404bd4b5c172676e8b.",
-  "repositoryHeadAtMetadataRefresh": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 64896034787b65228904e93fcb862bae56788700.",
+  "repositoryHeadAtMetadataRefresh": "64896034787b65228904e93fcb862bae56788700",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4104,7 +4112,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+  "mainHead": "64896034787b65228904e93fcb862bae56788700",
   "lastClosureBatch": {
     "at": "2026-12-12T08:20:30Z",
     "note": "independent audit 87-96 demote 89/91/92",
