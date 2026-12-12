@@ -189,14 +189,16 @@ The same dedicated test step ran the item-41 numeric, FK-index and query-plan te
 - Eleven checks remain skipped: deploy, Neon Preview and Production PITR probes, apply-preview-only, and self-hosted-compose-fresh-db acceptance. No Production Neon/PITR, customer-host reboot/power-loss, B2 Object Lock/WORM, external alert-channel delivery, buyer acceptance or dual-custodian key recovery is claimed.
 - PR #937 remains open/unmerged and clean/mergeable, awaiting integration-owner review. No ledger row or status was changed by this team branch.
 
-## Current-main reconciliation — 2026-12-12 12:13 UTC
+## Current-main reconciliation — 2026-12-12 after PR #945
 
-This addendum supersedes the historical branch/pointer statements above.
+This addendum supersedes historical branch and pointer statements above.
 
-- Current main after merge of PR #943: `7a468ac2674bc151e8d631b949503e2e3bb0545d`.
-- PR #943 merged at that exact SHA. It rebased the snapshotId binding and deterministic item-64 SIGKILL test onto current main. Required checks `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance` passed; the full digital-twin PostgreSQL 18 acceptance also completed successfully.
-- PRs #937, #938, #942 and #944 were closed as superseded; no code from their stale bases was merged directly.
-- The 13-file Team-1 change set for items 41, 53 and 54 was re-created from the current main in PR #946. Its branch is 13 commits ahead and 0 behind the current main base. CI is running; no merge or item-status promotion is claimed yet.
-- The earlier PR #937 run artifacts and the historical SHA references above remain historical evidence only. They do not prove current-main closure.
-- The authoritative 242-item ledger has not been edited by this PR. Its latest observed counts remain 187 CLOSED / 26 PARTIAL / 0 OPEN / 29 BLOCKED until a separate evidence-backed ledger PR is merged.
-- The isolated paired-offhost acceptance on PR #943 explicitly reported `LOCAL_S3_PROTOCOL_ONLY`, `externalProviderAcceptance=false`, `objectLock=NOT_TESTED_LOCAL_PROTOCOL_ONLY`, and `productionRpoCertification=false`. It is not Backblaze B2 or WORM proof.
+- Current main: `64896034787b65228904e93fcb862bae56788700`.
+- PR #943 merged at `7a468ac2674bc151e8d631b949503e2e3bb0545d`; its tested head and merge commit have identical Git tree `5acd68d203edbc62b6adef7c1e012a9594d93525`.
+- PR #945 merged the Team-2 B2 endpoint-region guard and evidence package. Its read-only B2 report (source SHA `3961a98e248b28e7a7f07f9722a683e37bff2d4f`) confirms bucket versioning enabled, Object Lock enabled, and three listed objects. The probe was explicitly `READ_ONLY_NO_OBJECT_WRITES_OR_DELETIONS`; no upload, overwrite, delete, retention mutation, or off-host restore was performed. The earlier write acceptance run failed before upload on the wrong-region endpoint. Therefore items 68 and 69 remain PARTIAL; the new report does not prove a successful B2 write/readback or per-object WORM retention.
+- The Team-1 13-file change set for items 41, 53 and 54 is now rebased directly onto this current main in PR #947. Its branch is 13 commits ahead and 0 behind. PR #946 was closed as superseded because it was behind after PR #945 merged.
+- PRs #937, #938, #942 and #944 remain closed as superseded; PR #943 is merged.
+- PR #947 has not yet merged. No ledger item is promoted by this audit checkpoint.
+- Earlier PR #937 and #944 run artifacts remain historical evidence only. The current PR #947 must pass its own required checks and PostgreSQL 18 acceptance before any ledger promotion.
+- The authoritative 242-item ledger has not been edited by this PR. The last verified ledger counts remain 187 CLOSED / 26 PARTIAL / 0 OPEN / 29 BLOCKED until a separate evidence-backed ledger PR is merged.
+- The isolated paired-offhost acceptance on PR #943 reported `LOCAL_S3_PROTOCOL_ONLY`, `externalProviderAcceptance=false`, `objectLock=NOT_TESTED_LOCAL_PROTOCOL_ONLY`, and `productionRpoCertification=false`. It is not Backblaze B2 or WORM proof.
