@@ -79,6 +79,8 @@ test('financial portfolio report is tenant scoped and validates filters', () => 
     assert.equal(report.totals.revenue, null);
     assert.throws(() => store.financialPortfolioReport(a, { from: 'not-a-date' }),
       /INVALID_FINANCIAL_REPORT_DATE/);
+    assert.throws(() => store.financialPortfolioReport(a, { from: '2026-02-30' }),
+      /INVALID_FINANCIAL_REPORT_DATE/);
     assert.throws(() => store.financialPortfolioReport(a, { from: '2026-12-02', to: '2026-12-01' }),
       /INVALID_FINANCIAL_REPORT_RANGE/);
     assert.throws(() => store.financialPortfolioReport(a, { limit: 2001 }),
