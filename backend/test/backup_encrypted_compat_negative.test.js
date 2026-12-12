@@ -10,20 +10,25 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { encryptFile, decryptFile, MAGIC } = require('../scripts/backup-postgres-encrypted');
+const { encryptFile, decryptFile, ensureBackupDir, sweepStaleWorkDirs } = require('../scripts/backup-postgres-encrypted');
+const LEGACY_V1_MAGIC = Buffer.from('OPSCORE-BACKUP-AESGCM-V1\n', 'utf8');
 
 function tmpdir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-bk-compat-')); }
 function mode(p) { return (fs.statSync(p).mode & 0o777).toString(8); }
 
-// Hand-writes a v1 archive exactly as the on-disk format defines it
-// (MAGIC + 12B nonce + GCM ciphertext + 16B tag) WITHOUT using the current
-// writer — simulating an archive produced by an older code version.
-function writeLegacyV1Archive(file, plaintext, key) {
-  const nonce = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce);
-  const body = Buffer.concat([cipher.update(plaintext), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  fs.writeFileSync(file, Buffer.concat([MAGIC, nonce, body, tag]), { mode: 0o600 });
+// Fixed, precomputed v1 fixture. Its bytes are independent of the current
+// encryptFile() implementation and follow the archived format:
+// MAGIC + 12-byte nonce + AES-256-GCM ciphertext + 16-byte tag.
+// Test-only key/nonce/plaintext; never use these values outside this fixture.
+const LEGACY_V1_TEST_KEY = Buffer.from(
+  '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f',
+  'hex'
+);
+const LEGACY_V1_FIXTURE_BASE64 =
+  'T1BTQ09SRS1CQUNLVVAtQUVTR0NNLVYxCgABAgMEBQYHCAkKC2ov9nS1lqF0/yS3596OEQ7iuqdQhRYvXF8IieF4ByDBYH3ekMrLUcox5SuoqNNpeqIcQPlyv8f6VvleMCPpy9CC9PCYJivFEE7j99aI9w==';
+
+function writeLegacyV1Fixture(file) {
+  fs.writeFileSync(file, Buffer.from(LEGACY_V1_FIXTURE_BASE64, 'base64'), { mode: 0o600 });
 }
 
 test('item 55/76 — a legacy v1 archive decrypts byte-for-byte after key rotation', async () => {
@@ -32,13 +37,12 @@ test('item 55/76 — a legacy v1 archive decrypts byte-for-byte after key rotati
     const archive = path.join(dir, 'legacy-2026-06-01.aesgcm');
     const restored = path.join(dir, 'restored.sql');
     const plaintext = Buffer.from('-- opscore logical dump golden sample\nCREATE TABLE t(id int);\n');
-    const oldKey = crypto.randomBytes(32);
-    writeLegacyV1Archive(archive, plaintext, oldKey);
-    // "rotation": the current key is different; the archive must still decrypt
-    // with the key that produced it (oldKey), proving old archives stay readable.
-    const currentKey = crypto.randomBytes(32);
-    assert.notEqual(oldKey.toString('hex'), currentKey.toString('hex'));
-    await decryptFile(archive, restored, oldKey);
+    writeLegacyV1Fixture(archive);
+    // The fixture's fixed historical-format test key is independent of the
+    // current writer. A different current key must not replace the old key.
+    const currentKey = Buffer.alloc(32, 0xa5);
+    assert.notEqual(LEGACY_V1_TEST_KEY.toString('hex'), currentKey.toString('hex'));
+    await decryptFile(archive, restored, LEGACY_V1_TEST_KEY);
     assert.equal(fs.readFileSync(restored).equals(plaintext), true);
     assert.equal(mode(restored), '600', 'restored file must be 0600');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -49,9 +53,8 @@ test('item 76 — decrypting a legacy archive with the WRONG (rotated-in) key fa
   try {
     const archive = path.join(dir, 'legacy.aesgcm');
     const restored = path.join(dir, 'restored.sql');
-    const oldKey = crypto.randomBytes(32);
-    writeLegacyV1Archive(archive, Buffer.from('secret dump body'), oldKey);
-    await assert.rejects(() => decryptFile(archive, restored, crypto.randomBytes(32)));
+    writeLegacyV1Fixture(archive);
+    await assert.rejects(() => decryptFile(archive, restored, Buffer.alloc(32, 0xa5)));
     assert.equal(fs.existsSync(restored), false, 'no partial plaintext after wrong-key failure');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
@@ -78,7 +81,7 @@ test('item 57 — successful encryption leaves exactly the ciphertext and cleans
     const files = fs.readdirSync(dir).sort();
     assert.deepEqual(files, ['dump.aesgcm', 'dump.sql'], 'exactly input+ciphertext, no temp residue');
     assert.equal(mode(output), '600');
-    assert.equal(fs.statSync(output).size > MAGIC.length + 12 + 16, true);
+    assert.equal(fs.statSync(output).size > LEGACY_V1_MAGIC.length + 12 + 16, true);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -90,16 +93,62 @@ test('item 58 — symlinked input is rejected without following it and without c
     const link = path.join(dir, 'link.dump');
     fs.symlinkSync(real, link);
     const output = path.join(dir, 'out.aesgcm');
-    const result = await encryptFile(link, output, crypto.randomBytes(32)).then(() => null, e => e);
-    // If the module follows symlinks, it must still not weaken guarantees — but if it
-    // rejects, assert the rejection; either way the output must not pre-exist unencrypted.
-    if (result) {
-      assert.equal(fs.existsSync(output), false);
-    } else {
-      // accepted: ciphertext must be 0600 and the symlink untouched
-      assert.equal(mode(output), '600');
-      assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
-    }
+    await assert.rejects(
+      () => encryptFile(link, output, crypto.randomBytes(32)),
+      /BACKUP_PLAINTEXT_UNREADABLE/
+    );
+    assert.equal(fs.existsSync(output), false, 'symlink input must never create ciphertext');
+    assert.equal(fs.lstatSync(link).isSymbolicLink(), true, 'the symlink itself must remain untouched');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('item 58 — live backup output directory is a real owned directory with mode 0700', async () => {
+  const dir = tmpdir();
+  try {
+    const outputDir = path.join(dir, 'new', 'backups');
+    const created = await ensureBackupDir(outputDir);
+    assert.equal(created.mode, '700');
+    assert.equal(mode(outputDir), '700');
+
+    const permissive = path.join(dir, 'permissive');
+    fs.mkdirSync(permissive);
+    fs.chmodSync(permissive, 0o755);
+    const hardened = await ensureBackupDir(permissive);
+    assert.equal(hardened.mode, '700');
+    assert.equal(mode(permissive), '700');
+
+    const target = path.join(dir, 'target');
+    fs.mkdirSync(target);
+    fs.chmodSync(target, 0o755);
+    const link = path.join(dir, 'backup-link');
+    fs.symlinkSync(target, link, 'dir');
+    await assert.rejects(() => ensureBackupDir(link), /BACKUP_OUTPUT_DIR_INVALID/);
+    assert.equal(mode(target), '755', 'rejecting a symlink must not chmod its target');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('item 57 — stale owned backup workdirs are swept but fresh, foreign-name and symlink entries are preserved', async () => {
+  const dir = tmpdir();
+  try {
+    const stale = path.join(dir, 'opscore-pg-backup-stale');
+    const fresh = path.join(dir, 'opscore-pg-backup-fresh');
+    const unrelated = path.join(dir, 'other-workdir');
+    const target = path.join(dir, 'target');
+    const link = path.join(dir, 'opscore-pg-backup-link');
+    for (const item of [stale, fresh, unrelated, target]) fs.mkdirSync(item);
+    fs.symlinkSync(target, link, 'dir');
+    const old = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    const now = new Date();
+    await fs.promises.utimes(stale, old, old);
+    await fs.promises.utimes(fresh, now, now);
+
+    const removed = await sweepStaleWorkDirs(dir, 60 * 60 * 1000);
+    assert.deepEqual(removed, ['opscore-pg-backup-stale']);
+    assert.equal(fs.existsSync(stale), false);
+    assert.equal(fs.existsSync(fresh), true);
+    assert.equal(fs.existsSync(unrelated), true);
+    assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+    assert.equal(fs.existsSync(target), true);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
