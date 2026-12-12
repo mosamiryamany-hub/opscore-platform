@@ -1,4 +1,4 @@
-# Team 1 final audit — 2026-12-12
+# Team 1 final audit — 2026-12-12 (historical checkpoints; see current-main reconciliation at end)
 
 ## Baseline and scope
 
@@ -80,7 +80,7 @@
 
 ### Current branch validation state
 
-- PR #937 is open for coordinator review; it is not merged.
+- Historical checkpoint only: PR #937 was later closed as superseded; no merge is claimed for that PR.
 - Migration 088 has already been applied successfully in a disposable PostgreSQL 18 acceptance run. The run 48958694195 artifact reports `typeAnomalies=[]`; its old query collector still reported 93 uncovered FK indexes before migration 089 was added.
 - Migration 089 and the stricter item-41 live tests are now in the current PR head. Their PostgreSQL 18 acceptance run is still in progress; no zero-gap claim is made until its final job and artifact are inspected.
 - Item 53 regression coverage is added on this branch; its current CI result is pending.
@@ -188,3 +188,15 @@ The same dedicated test step ran the item-41 numeric, FK-index and query-plan te
 - Current authenticated Dispatcher Map/PostGIS artifact is bound to merge ref `26978c60…`: browser E2E PASS at six viewports (320–1920px), RTL desktop/mobile, tenant A/B isolation, forged organization ID rejected with 403, debounce/out-of-order response handling, no page errors. The 40k/250k/1M persisted-row benchmark used GiST and 100 samples per stage; at 1M rows P50 118.933ms / P95 124.344ms / P99 128.175ms. Artifact still states `productionCertification=false`.
 - Eleven checks remain skipped: deploy, Neon Preview and Production PITR probes, apply-preview-only, and self-hosted-compose-fresh-db acceptance. No Production Neon/PITR, customer-host reboot/power-loss, B2 Object Lock/WORM, external alert-channel delivery, buyer acceptance or dual-custodian key recovery is claimed.
 - PR #937 remains open/unmerged and clean/mergeable, awaiting integration-owner review. No ledger row or status was changed by this team branch.
+
+## Current-main reconciliation — 2026-12-12 12:13 UTC
+
+This addendum supersedes the historical branch/pointer statements above.
+
+- Current main after merge of PR #943: `7a468ac2674bc151e8d631b949503e2e3bb0545d`.
+- PR #943 merged at that exact SHA. It rebased the snapshotId binding and deterministic item-64 SIGKILL test onto current main. Required checks `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance` passed; the full digital-twin PostgreSQL 18 acceptance also completed successfully.
+- PRs #937, #938, #942 and #944 were closed as superseded; no code from their stale bases was merged directly.
+- The 13-file Team-1 change set for items 41, 53 and 54 was re-created from the current main in PR #946. Its branch is 13 commits ahead and 0 behind the current main base. CI is running; no merge or item-status promotion is claimed yet.
+- The earlier PR #937 run artifacts and the historical SHA references above remain historical evidence only. They do not prove current-main closure.
+- The authoritative 242-item ledger has not been edited by this PR. Its latest observed counts remain 187 CLOSED / 26 PARTIAL / 0 OPEN / 29 BLOCKED until a separate evidence-backed ledger PR is merged.
+- The isolated paired-offhost acceptance on PR #943 explicitly reported `LOCAL_S3_PROTOCOL_ONLY`, `externalProviderAcceptance=false`, `objectLock=NOT_TESTED_LOCAL_PROTOCOL_ONLY`, and `productionRpoCertification=false`. It is not Backblaze B2 or WORM proof.
