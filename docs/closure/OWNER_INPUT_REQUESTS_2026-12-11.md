@@ -1,24 +1,41 @@
-# Owner input requests — 2026-12-11
+# Owner input requests — current PARTIAL items only
 
-Every remaining PARTIAL item that cannot be closed from the repository alone, with
-the exact input each one needs, why, and what is already prepared on our side.
-Prepared by the closure run; nothing here is a claim that the input was received.
+**Date:** 2026-12-12  
+**Main reference:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b  
+**Source of status:** docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json
 
-| Item | What is needed | Why it cannot be done from the repository | Prepared on our side |
-|---|---|---|---|
-| 199, 162, 234 | One production deployment from current `main` (Vercel) | The deploy job requires `AUTHORIZE_PRODUCTION_RELEASE` + `I_AUTHORIZE_PRODUCTION_DEPLOYMENT` and a Vercel credential that this agent does not hold | Release pipeline green, signed artifact + manifest produced (run 48776841317), acceptance evidence bound to the candidate head |
-| 163 | The customer domains and the DNS records you want pointed at OpsCore, plus the TLS decision (per-domain or wildcard) | DNS zone control is with you; the platform cannot create records in your registrar | Multi-tenant host routing and certificate handling already in the codebase; only the live records are missing |
-| 164 | The physical QR labels/devices intended for customers (or approval to generate printable sheets only) | A device-level QR test needs the actual printed/scanned label | QR rendering and per-customer payload generation exist; the visual/print spec is what we would set with you |
-| 159 | A Telegram Bot token, the bot username, and the public webhook base URL | Bot creation is tied to your Telegram account | Receiver-side signature/timestamp/replay verification is now implemented and tested (item 157); the inbound HTTP wiring lands with the token |
-| 194 | A lawyer's written review of the map/font/OSM licence obligations | Licence clearance is a legal opinion, not an engineering check | Source-linked inventory `docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md`, corrected NOTICE, and the OpenFreeMap terms recorded |
-| 231 | An independent external security review (firm or reviewer of your choice) and its signed report | An independent audit cannot be self-issued | In-repo red-team evidence, CodeQL + secret scanning clean, complete alert disposition, container scan with dated exceptions |
-| 233, 241 | A buyer-side environment and the buyer-held key/material used to verify the delivered package | "Received equals tested" needs a second party | Verification scripts, tamper tests, signed release archive and Sigstore bundle |
-| 221 | Physical Android and iOS devices on a field-like network | Device-matrix and store-install results cannot be simulated | Mobile contract suites green; device-only flows (biometrics, encrypted queue, store install) are the residual |
-| 198 | A decision on the `#559` attestation key: rotate now or keep the current key, and who signs off | Key custody belongs to you | Migration runbook in `docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md` |
-| 148 | A window for a production-like concurrent worker/load test | Real concurrency needs a live target and your go-ahead on traffic | Lease/`SKIP LOCKED`, backoff and DLQ behaviour are implemented and unit-tested |
+This document lists only PARTIAL items whose remaining acceptance depends on an owner, buyer, legal reviewer or independent party. It is not a request to change ledger statuses, and none of the inputs below is represented as received.
 
-## Values that never belong in chat
+## 1. Current PARTIAL owner-input items
 
-For 199/162/234 the Vercel credential is requested through the secure-input card in
-the conversation. If a Telegram bot token (159) or any other credential is needed,
-it is requested the same way — never pasted into the chat.
+| Item | Exact input needed | Why external input is required | Already prepared |
+|---:|---|---|---|
+| 159 | Telegram bot token, bot username and public webhook base URL, supplied through the approved secret manager | Bot identity and token are controlled by the account owner; no token may be generated or guessed by the implementation team | Receiver-side signature/timestamp/replay checks and webhook foundation contracts are implemented and tested. Live inbound/outbound roundtrip remains unproven. |
+| 163 | Customer-owned domain names, intended DNS records/CNAME targets, and TLS choice (per-domain or wildcard) | DNS zone control and domain authorization belong to the customer/owner | Multi-tenant host routing and certificate handling exist in the repository; live DNS issuance/renewal and HTTPS acceptance remain outstanding. |
+| 194 | Written legal review by qualified counsel covering map/tile/font/OSM and other bundled third-party license obligations, including commercial distribution/resale/sublicensing | SBOM and license inventory are technical inventories, not legal grants or legal opinions | Source-linked inventory docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md, corrected notices and recorded provider terms. |
+| 198 | Written owner decision on the #559 attestation key: rotate or retain; identify the authorized approver and rotation window | Key custody and production signing authority belong to the owner | docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md documents coordinated GitHub/Vercel rotation, metadata-only verification and staged acceptance. No secret is requested in chat. |
+| 221 | Physical Android and iOS devices (or an explicit supported-platform decision) and a field-like throttled network | Store install/upgrade, biometrics, permissions, encrypted queue and field-network recovery cannot be established by Node/PWA CI alone | Mobile source/contract suites and PWA checks pass; device-only acceptance matrix and release preflight are prepared. |
+| 231 | Independent external security reviewer/firm and a signed review report with scope, findings, severity, remediation and residual risk | An implementation agent or project contributor cannot certify its own work as independent review | In-repo red-team evidence, CodeQL/dependency scans and exception register are prepared; these do not replace independent review. |
+| 233 | Buyer-controlled environment, named buyer operator, buyer-held verification material/key and agreed installation/upgrade/restore scenario | Receipt and acceptance must be demonstrated by the recipient in the target environment | Verification scripts, signed package/provenance and tamper tests are available; buyer-side execution and signed acceptance remain outstanding. |
+| 234 | Buyer-approved core business scenarios, representative non-production data, test identities/roles and an authorized acceptance window | End-to-end workflows must be accepted in the buyer's actual operating context; repository fixtures alone cannot define customer success criteria | Core workflow/API/browser contracts and test harnesses exist; customer-specific scenarios and buyer acceptance remain outstanding. |
+
+## 2. Do not request inputs for items already CLOSED
+
+The prior version included IDs that are CLOSED on the referenced main and must not be requested as open work: **148, 162, 164, 199 and 241**. They have been removed from this list.
+
+Items **41, 89, 91 and 92** are current PARTIAL but are engineering/revalidation work, not owner-input requests:
+- 41 is assigned to Team 1 and tracked in PR #937; Production migration/rollback approval and representative Production workload remain separate gates.
+- 89/91/92 are in the Team 4 evidence-revalidation scope proposed by PR #931, after that assignment is approved/merged.
+
+The current PARTIAL set is exactly: **41, 89, 91, 92, 159, 163, 194, 198, 221, 231, 233, 234**.
+
+## 3. Secure handling
+
+- Never paste tokens, private keys, keystores, passwords, buyer data or signing material into chat, GitHub comments or repository files.
+- Provide credentials only through the configured secret manager/secure-input process and only after confirming the environment and least-privilege scope.
+- Do not treat a request as fulfilled until the owner input is actually received, the corresponding acceptance is executed, and raw evidence is retained.
+- Do not change any ledger state from this document.
+
+## 4. Exit criteria
+
+Each owner-input row closes only when the exact external input is supplied, the required live acceptance is executed, the evidence is bound to the relevant current-main commit, and the independent/authorized signatory (where required) confirms the result. Until then the item remains PARTIAL; this document itself is not closure evidence.
