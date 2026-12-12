@@ -1063,7 +1063,16 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           });
           const pageB = await contextB.newPage();
           const pageBErrors = [];
+          const pageBConsoleErrors = [];
+          const pageBRequestFailures = [];
           pageB.on('pageerror', error => pageBErrors.push(error.message));
+          pageB.on('console', entry => {
+            if (entry.type() === 'error') pageBConsoleErrors.push(entry.text());
+          });
+          pageB.on('requestfailed', request => pageBRequestFailures.push({
+            url: request.url(),
+            error: request.failure()?.errorText || 'unknown'
+          }));
           await contextB.addCookies([{
             name: '__Host-opscore_session',
             value: ownerBCookie.slice(ownerBCookie.indexOf('=') + 1),
@@ -1074,11 +1083,41 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
           }]);
           const pageBResponse = await pageB.goto(browserBase + '/dispatcher-map.html?e2e=1', { waitUntil: 'domcontentloaded' });
           assert.equal(pageBResponse.status(), 200);
-          await pageB.waitForFunction(() => {
-            const ready = window.__opscoreDispatcherMapE2E?.mapReadiness();
-            return Boolean(ready?.styleLoaded && ready?.sourceLoaded
-              && ready.layers.includes('tenant-spatial-points'));
-          }, null, { timeout: 30000 });
+          try {
+            await pageB.waitForFunction(() => {
+              const ready = window.__opscoreDispatcherMapE2E?.mapReadiness();
+              return Boolean(ready?.styleLoaded && ready?.sourceLoaded
+                && ready.layers.includes('tenant-spatial-points'));
+            }, null, { timeout: 30000 });
+          } catch (readinessError) {
+            const readinessDiagnostics = await pageB.evaluate(() => ({
+              probePresent: Boolean(window.__opscoreDispatcherMapE2E),
+              readiness: window.__opscoreDispatcherMapE2E?.mapReadiness() || null,
+              authState: document.querySelector('#authState')?.textContent || null,
+              dataState: document.querySelector('#dataState')?.textContent || null,
+              mapMessage: document.querySelector('#mapMessage')?.textContent || null,
+              provider: document.querySelector('#mapProvider')?.textContent || null,
+              featureCount: document.querySelector('#spatialFeatureCount')?.textContent || null
+            })).catch(() => null);
+            fs.writeFileSync(path.join(browserOutputDir, 'tenant-b-map-readiness-diagnostics.json'),
+              JSON.stringify({
+                error: readinessError.message,
+                diagnostics: readinessDiagnostics,
+                pageErrors: pageBErrors,
+                consoleErrors: pageBConsoleErrors,
+                requestFailures: pageBRequestFailures
+              }, null, 2) + '\\n');
+            await pageB.screenshot({
+              path: path.join(browserOutputDir, 'tenant-b-map-readiness-timeout.png'),
+              fullPage: true
+            }).catch(() => {});
+            throw new Error('TENANT_B_MAP_READINESS_TIMEOUT: ' + JSON.stringify({
+              diagnostics: readinessDiagnostics,
+              pageErrors: pageBErrors,
+              consoleErrors: pageBConsoleErrors,
+              requestFailures: pageBRequestFailures
+            }));
+          }
           await pageB.evaluate(() => window.__opscoreDispatcherMapE2E.focusTenantFeature(31.25, 30.05));
           await pageB.waitForFunction(expected => {
             const probe = window.__opscoreDispatcherMapE2E;
