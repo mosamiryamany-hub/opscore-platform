@@ -1,6 +1,6 @@
 {
-  "main": "eb177681a83c98fa38bf2927053c7cef660460e6",
-  "generatedAt": "2026-12-11T16:00:00Z",
+  "main": "a23b1f561cfca990308b358ec8003c45dab2c131",
+  "generatedAt": "2026-12-12T08:17:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -71,9 +71,9 @@
   },
   "counts": {
     "CLOSED": 182,
-    "PARTIAL": 12,
+    "PARTIAL": 17,
     "OPEN": 0,
-    "BLOCKED": 48
+    "BLOCKED": 43
   },
   "items": [
     {
@@ -1058,18 +1058,18 @@
       "id": 82,
       "section": 5,
       "title": "Clean machine install",
-      "status": "BLOCKED",
-      "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
-      "evidence_path": null,
+      "status": "PARTIAL",
+      "evidence": "Current main a23b1f561cfca990308b358ec8003c45dab2c131: GitHub-hosted ubuntu-24.04 Docker/Compose fresh-stack acceptance passed in OpsCore CI run 48952237659, job self-hosted-compose-fresh-db-acceptance. The workflow generated an isolated self-hosted env, generated DB certificates, built and started the stack, verified migrations/least-privilege roles/extensions and app health through Caddy, then collected logs and destroyed disposable volumes. This proves a fresh disposable Compose acceptance path, not execution of install.sh on a buyer host.",
+      "evidence_path": ".github/workflows/opscore-ci.yml#self-hosted-compose-acceptance",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "tested_main_sha": "a23b1f561cfca990308b358ec8003c45dab2c131",
+      "test_command": "GitHub Actions run 48952237659 / self-hosted-compose-fresh-db-acceptance: docker compose config; docker compose up --build -d; migration/role/extension verification; HTTPS /api/health through Caddy",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48952237659",
+      "environment": "GitHub-hosted ubuntu-24.04 runner; disposable Docker Compose PostgreSQL 18 self-hosted stack",
+      "result": "PARTIAL_PASS — fresh Compose stack and Caddy health acceptance passed on current main",
+      "remaining_gap": "Execute ./install.sh on a clean supported customer/self-hosted host; do not infer reboot persistence or app/DB container recreation from fresh-stack CI.",
+      "reviewed_at": "2026-12-12T08:17:00Z",
+      "revalidation_status": "PARTIAL_REVALIDATED_ON_CURRENT_MAIN"
     },
     {
       "id": 83,
@@ -1605,17 +1605,17 @@
       "id": 118,
       "section": 7,
       "title": "Two devices two tenants sync",
-      "status": "BLOCKED",
-      "evidence": "Requires two distinct real test organizations and identities; no device/server isolation run supplied.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Mobile source/contract acceptance is now green: Section 7 workflow run 48870272120 passed native mobile source and policy contracts on PR #916 head e9ddfa3b06b1548a0048ff40684be437945abc7e; PR #916 merged as 27b348f5485043721195c6fbbb6aff503aa4f85e and is included in current main a23b1f561cfca990308b358ec8003c45dab2c131. This is source/CI evidence only; no two-physical-device/two-organization server roundtrip is claimed.",
+      "evidenceNote": "Source/CI: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48870272120; PR #916 merged at 27b348f5485043721195c6fbbb6aff503aa4f85e; current main a23b1f561cfca990308b358ec8003c45dab2c131. Remaining: two real devices, two distinct authorized organizations/identities, live server logs and cross-tenant denial evidence."
     },
     {
       "id": 119,
       "section": 7,
       "title": "Network loss mid-send",
-      "status": "BLOCKED",
-      "evidence": "Requires physical network interruption and raw device logs; source contract is not a PASS.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Mobile source/contract acceptance is green on PR #916 candidate and current-main mobile verification passed in OpsCore CI run 48952237659. This supports the offline queue/idempotency source boundary only; no physical network interruption, resend/reconnect trace, or server-side duplicate proof from a real device is claimed.",
+      "evidenceNote": "Source/CI: Section 7 workflow run 48870272120 and current-main OpsCore CI run 48952237659; PR #916 merge 27b348f5485043721195c6fbbb6aff503aa4f85e. Remaining: real device network interruption/reconnect, same-key/same-payload and same-key/different-payload tests, server logs and persisted-data reconciliation."
     },
     {
       "id": 120,
@@ -1667,17 +1667,17 @@
       "id": 125,
       "section": 7,
       "title": "A11y keyboard screen readers",
-      "status": "BLOCKED",
-      "evidence": "Native screen-reader, focus, keyboard and touch-target acceptance requires physical devices.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Native accessibility source acceptance passed on PR #916 head: 26 interactive elements audited, 48pt width/height declarations enforced, negative tests for undersized/missing declarations passed; Team 3 acceptance run 48870272092 succeeded and PR #916 merged at 27b348f5485043721195c6fbbb6aff503aa4f85e. Rendered measurements, TalkBack, VoiceOver, focus order and physical-device keyboard acceptance remain unverified.",
+      "evidenceNote": "Source acceptance run 48870272092; PR #916 merge 27b348f5485043721195c6fbbb6aff503aa4f85e; current main a23b1f561cfca990308b358ec8003c45dab2c131. Remaining: physical Android/iOS device measurements, TalkBack, VoiceOver, keyboard and focus-order evidence."
     },
     {
       "id": 126,
       "section": 7,
       "title": "Android signed release artifact",
-      "status": "BLOCKED",
-      "evidence": "Owner-controlled Android signing artifact absent; no synthetic signing claim.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "status": "PARTIAL",
+      "evidence": "Android candidate validation run 48870272070 succeeded: locked dependencies, source/version/config checks, native project generation, release-variant builds with a one-run ephemeral test certificate, and evidence upload all passed. The commercial-release job was SKIPPED; this is not an owner-controlled signed release artifact.",
+      "evidenceNote": "Candidate validation run 48870272070; commercial-release job SKIPPED. PR #916 merged at 27b348f5485043721195c6fbbb6aff503aa4f85e. Remaining: owner-controlled production keystore/signing configuration, reproducible signed artifact, signature/certificate verification and artifact provenance."
     },
     {
       "id": 127,
