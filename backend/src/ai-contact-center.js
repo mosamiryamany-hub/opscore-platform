@@ -309,13 +309,47 @@ function createHandoff(db, ctx, conversationId, reasonCode, detail = '', request
   }
   return { id: handoffId, status: 'queued', reasonCode, priority: safePriority, duplicate: false };
 }
+const DEFAULT_FIRST_RESPONSE_SLA_MINUTES = Object.freeze({ urgent: 5, high: 15, normal: 60, low: 240 });
+function firstResponseSlaPolicy(env = process.env) {
+  const raw = String(env.OPSC_CONTACT_CENTER_FIRST_RESPONSE_SLA_MINUTES_JSON || '').trim();
+  if (!raw) return { ...DEFAULT_FIRST_RESPONSE_SLA_MINUTES };
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch { throw error('CONTACT_CENTER_SLA_POLICY_INVALID', 503); }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw error('CONTACT_CENTER_SLA_POLICY_INVALID', 503);
+  const policy = { ...DEFAULT_FIRST_RESPONSE_SLA_MINUTES };
+  for (const [priority, minutes] of Object.entries(parsed)) {
+    if (!Object.prototype.hasOwnProperty.call(policy, priority) || !Number.isInteger(minutes) || minutes < 1 || minutes > 10080) {
+      throw error('CONTACT_CENTER_SLA_POLICY_INVALID', 503);
+    }
+    policy[priority] = minutes;
+  }
+  return policy;
+}
+function calculateFirstResponseSla({ priority, createdAt, firstHumanResponseAt = null }, env = process.env, at = Date.now()) {
+  const policy = firstResponseSlaPolicy(env);
+  const normalizedPriority = Object.prototype.hasOwnProperty.call(policy, priority) ? priority : 'normal';
+  const startedAt = Date.parse(String(createdAt || ''));
+  if (!Number.isFinite(startedAt)) return { state: 'unknown', policyMinutes: policy[normalizedPriority], dueAt: null, elapsedSeconds: null, remainingSeconds: null, firstHumanResponseAt: firstHumanResponseAt || null };
+  const policyMinutes = policy[normalizedPriority];
+  const dueMs = startedAt + policyMinutes * 60000;
+  const responseMs = firstHumanResponseAt ? Date.parse(String(firstHumanResponseAt)) : NaN;
+  const observedMs = Number.isFinite(responseMs) ? responseMs : at;
+  if (Number.isFinite(responseMs) && responseMs < startedAt) return { state: 'unknown', policyMinutes, dueAt: new Date(dueMs).toISOString(), elapsedSeconds: null, remainingSeconds: null, firstHumanResponseAt };
+  const elapsedSeconds = Math.max(0, Math.floor((observedMs - startedAt) / 1000));
+  const state = Number.isFinite(responseMs) ? (responseMs <= dueMs ? 'met' : 'breached') : (at >= dueMs ? 'breached' : 'within_target');
+  return {
+    state, policyMinutes, dueAt: new Date(dueMs).toISOString(), elapsedSeconds,
+    remainingSeconds: Number.isFinite(responseMs) ? 0 : Math.max(0, Math.ceil((dueMs - at) / 1000)),
+    firstHumanResponseAt: firstHumanResponseAt || null
+  };
+}
 function listHandoffs(db, ctx, {status: filterStatus = 'open', limit = 50} = {}) {
   assertTenant(ctx);
   const n = Math.max(1, Math.min(100, Number(limit) || 50));
   const rows = filterStatus === 'all'
-    ? db.prepare('SELECT h.*, c.channel, c.language_code, c.customer_id, c.created_at AS conversation_created_at FROM ai_contact_handoffs h JOIN ai_contact_conversations c ON c.id=h.conversation_id AND c.organization_id=h.organization_id WHERE h.organization_id = ? ORDER BY CASE h.priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END, h.created_at LIMIT ?').all(ctx.organizationId, n)
-    : db.prepare(`SELECT h.*, c.channel, c.language_code, c.customer_id, c.created_at AS conversation_created_at FROM ai_contact_handoffs h JOIN ai_contact_conversations c ON c.id=h.conversation_id AND c.organization_id=h.organization_id WHERE h.organization_id = ? AND h.status IN ('queued','claimed') ORDER BY CASE h.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END, h.created_at LIMIT ?`).all(ctx.organizationId, n);
-  return rows.map(r => ({ id:r.id, conversationId:r.conversation_id, reasonCode:r.reason_code, reasonDetail:r.reason_detail, priority:r.priority, status:r.status, requestedBy:r.requested_by, assignedTo:r.assigned_to, createdAt:r.created_at, claimedAt:r.claimed_at, channel:r.channel, languageCode:r.language_code, customerId:r.customer_id || null }));
+    ? db.prepare('SELECT h.*, c.channel, c.language_code, c.customer_id, c.created_at AS conversation_created_at, (SELECT MIN(m.created_at) FROM ai_contact_messages m WHERE m.organization_id=h.organization_id AND m.conversation_id=h.conversation_id AND m.actor_type='human') AS first_human_response_at FROM ai_contact_handoffs h JOIN ai_contact_conversations c ON c.id=h.conversation_id AND c.organization_id=h.organization_id WHERE h.organization_id = ? ORDER BY CASE h.priority WHEN \'urgent\' THEN 0 WHEN \'high\' THEN 1 WHEN \'normal\' THEN 2 ELSE 3 END, h.created_at LIMIT ?').all(ctx.organizationId, n)
+    : db.prepare(`SELECT h.*, c.channel, c.language_code, c.customer_id, c.created_at AS conversation_created_at, (SELECT MIN(m.created_at) FROM ai_contact_messages m WHERE m.organization_id=h.organization_id AND m.conversation_id=h.conversation_id AND m.actor_type='human') AS first_human_response_at FROM ai_contact_handoffs h JOIN ai_contact_conversations c ON c.id=h.conversation_id AND c.organization_id=h.organization_id WHERE h.organization_id = ? AND h.status IN ('queued','claimed') ORDER BY CASE h.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END, h.created_at LIMIT ?`).all(ctx.organizationId, n);
+  return rows.map(r => ({ id:r.id, conversationId:r.conversation_id, reasonCode:r.reason_code, reasonDetail:r.reason_detail, priority:r.priority, status:r.status, requestedBy:r.requested_by, assignedTo:r.assigned_to, createdAt:r.created_at, claimedAt:r.claimed_at, channel:r.channel, languageCode:r.language_code, customerId:r.customer_id || null, firstHumanResponseAt:r.first_human_response_at || null, firstResponseSla:calculateFirstResponseSla({ priority:r.priority, createdAt:r.created_at, firstHumanResponseAt:r.first_human_response_at || null }) }));
 }
 function policyDecision(message, ai, env = process.env) {
   const reasons = [];
@@ -682,6 +716,6 @@ module.exports = {
   processTextMessage, recordVoiceTranscript, getConversation, getMessages, createHandoff, listHandoffs,
   claimHandoff, resolveHandoff, postHumanReply, eraseConversation, createRealtimeClientSecret,
   listCrmCustomers, getConversationCustomer, linkConversationCustomer, listEligibleAgents, reassignHandoff,
-  keyFromEnv, encryptContent, decryptContent, storeMessage, isHumanRequested, policyDecision, redactForModel,
+  keyFromEnv, encryptContent, decryptContent, storeMessage, isHumanRequested, policyDecision, redactForModel, firstResponseSlaPolicy, calculateFirstResponseSla,
   MAX_MESSAGE_CHARS
 };
