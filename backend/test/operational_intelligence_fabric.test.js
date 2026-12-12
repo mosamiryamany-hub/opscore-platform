@@ -16,8 +16,11 @@ test('operational intelligence fabric detects every deterministic fault scenario
   const c=ctx(boot);
   for(const scenario of ['outbox-backlog','worker-degradation','geofence-anomalies','runtime-failure','capacity-pressure','dependency-outage','cascading-worker-failure']){
     const before=store.detectOperationalFabric(c);
+    const persistedBefore=db.prepare('SELECT COUNT(*) n FROM operational_simulation_runs WHERE organization_id=?').get(c.organizationId).n;
     const r=store.simulateOperationalScenario(c,{scenario});
     assert.equal(r.rollback,true);
+    assert.match(r.resultSha256,/^[a-f0-9]{64}$/);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM operational_simulation_runs WHERE organization_id=?').get(c.organizationId).n,persistedBefore,'rollback simulation must not persist a run');
     if(scenario==='cascading-worker-failure'){
       assert.equal(r.detected,true);
       assert.equal(r.after.detected.workerDegradation,true);
@@ -49,6 +52,12 @@ test('guardrails block forbidden actions and causal graph is evidence-linked and
   assert.equal(store.evaluateAutopilotPolicy(ca,'requeue_stale_worker_jobs',{change:1}).allowed,false);
   const sim=store.simulateOperationalScenario(ca,{scenario:'cascading-worker-failure',rollback:false});
   assert.equal(sim.detected,true);
+  assert.equal(sim.rollback,false);
+  assert.match(sim.resultSha256,/^[a-f0-9]{64}$/);
+  const persistedSimulation=db.prepare('SELECT organization_id,mode,result_sha256 FROM operational_simulation_runs WHERE organization_id=?').get(ca.organizationId);
+  assert.equal(persistedSimulation.organization_id,ca.organizationId);
+  assert.equal(persistedSimulation.mode,'apply');
+  assert.equal(persistedSimulation.result_sha256,sim.resultSha256);
   const proposals=store.generateAutopilotProposals(ca,{incidentRef:'FAB-1'});
   assert.equal(proposals.proposals.some(p=>p.actionType==='requeue_stale_worker_jobs'),false);
   assert.ok(proposals.blocked.some(x=>x.actionType==='requeue_stale_worker_jobs'));
@@ -58,6 +67,7 @@ test('guardrails block forbidden actions and causal graph is evidence-linked and
   db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(bUser,'b@fabric.test',hashPassword('another-long-secure-password'),'active',t);
   db.prepare('INSERT INTO memberships VALUES (?,?,?,?)').run(bUser,bOrg,'owner',t);
   const cb={organizationId:bOrg,userId:bUser,role:'owner'};
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM operational_simulation_runs WHERE organization_id=?').get(bOrg).n,0,'another tenant must not see Org A simulation runs');
   const graph=store.buildCausalEvidenceGraph(ca,{incidentRef:'FAB-1'});
   assert.equal(graph.schemaVersion,'opscore.causal-evidence-graph.v1');
   assert.equal(graph.summary.signals>0,true);

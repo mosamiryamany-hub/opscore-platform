@@ -351,3 +351,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:
   .ccr-decision-card{grid-template-columns:28px minmax(0,1fr)}
   .ccr-decision-glyph{grid-column:2}
 }
+
+
+/* First-human-response SLA is computed from persisted handoff and human-message timestamps. */
+.ccr-sla{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:999px;padding:3px 8px;font-size:.72rem;font-weight:700;line-height:1.3}.ccr-sla--within_target{color:var(--success,#16794b)}.ccr-sla--met{color:var(--success,#16794b)}.ccr-sla--breached{color:var(--danger,#b42318)}.ccr-sla--unknown{color:var(--muted,#667085)}

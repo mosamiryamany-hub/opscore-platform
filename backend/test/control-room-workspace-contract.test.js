@@ -106,3 +106,104 @@ test('Contact Center exposes explicit CRM, supervisor reassignment and employee 
   assert.match(css, /\[dir="rtl"\]/);
   assert.match(css, /@media\(max-width:700px\)/);
 });
+
+test('executive command room aggregates only authenticated tenant-scoped API responses', () => {
+  const html = read('web/executive-command-room.html');
+  const js = read('web/executive-command-room.js');
+  const navigation = read('web/control-rooms.html');
+  for (const id of ['execDomains','execSourceRows','kpiWork','kpiHandoffs','kpiTwin','kpiMargin','financeCoverage','twinFreshness']) {
+    assert.ok(html.includes('id="' + id + '"'), 'executive command control exists: ' + id);
+  }
+  for (const endpoint of [
+    '/api/v1/dispatch-board',
+    '/api/v1/contact-center/handoffs?status=open&limit=50',
+    '/api/v1/platform/twin',
+    '/api/v1/operations/cockpit?includeFinancialPortfolio=true',
+    '/api/v1/security-center',
+    '/api/v1/workflows',
+    '/api/v1/autopilot/evidence-center?limit=100',
+    '/api/v1/autopilot/evidence-integrity?limit=50',
+    '/api/v1/autopilot/safety-contract?limit=100',
+    '/api/v1/autopilot/guardrails',
+    '/api/v1/organization/governance',
+    '/api/v1/governance/domain-isolation'
+  ]) assert.ok(js.includes(endpoint), 'authenticated source exists: ' + endpoint);
+  assert.match(js, /credentials:'same-origin'/);
+  assert.match(js, /cache:'no-store'/);
+  assert.match(js, /Unavailable/);
+  assert.match(js, /no fallback data used/);
+  assert.match(js, /recent snapshot/);
+  assert.match(navigation, /executive-command-room\.html/);
+  assert.doesNotMatch(js, /mock|demo data|sample telemetry|Math\.random/i);
+});
+
+test('workflow command room reads tenant-scoped definitions and exposes only no-write transition previews', () => {
+  const html = read('web/workflow-command-room.html');
+  const js = read('web/workflow-command-room.js');
+  const server = read('src/server.js');
+  assert.match(js, /\/api\/v1\/workflows/);
+  assert.match(js, /\/versions/);
+  assert.match(js, /workflow-transition-preview/);
+  assert.match(js, /credentials:'same-origin'/);
+  assert.match(js, /cache:'no-store'/);
+  assert.match(js, /The work order was not changed/);
+  assert.match(html, /Preview is not execution/);
+  assert.match(html, /id="wfPreviewForm"/);
+  assert.match(server, /store\.listWorkflows\(c\)/);
+  assert.match(server, /store\.listWorkflowVersions\(c, wfv\[1\]\)/);
+  assert.match(server, /previewWorkflowTransition\(c, wfp\[1\], b\.toStatus\)/);
+  assert.doesNotMatch(js, /mock|demo data|sample workflow/i);
+});
+
+test('decision simulation studio runs only server-side rollback scenarios and never substitutes synthetic outcomes', () => {
+  const html = read('web/decision-simulation-room.html');
+  const js = read('web/decision-simulation-room.js');
+  const server = read('src/server.js');
+  assert.match(js, /\/api\/v1\/autopilot\/simulations/);
+  assert.match(js, /body:\{scenario,rollback:true\}/);
+  assert.match(js, /credentials:'same-origin'/);
+  assert.match(js, /No fallback or synthetic outcome is shown/);
+  assert.match(html, /Rollback by default/);
+  assert.match(html, /Preview is not execution|transaction rollback/);
+  assert.match(server, /OPSCORE_ENABLE_SIMULATION_RUNTIME !== 'true'/);
+  assert.match(server, /store\.simulateOperationalScenario\(c,b\)/);
+});
+
+test('workflow and decision studios expose an actual Arabic/English language switch with RTL direction', () => {
+  for (const [htmlPath, jsPath] of [
+    ['web/workflow-command-room.html','web/workflow-command-room.js'],
+    ['web/decision-simulation-room.html','web/decision-simulation-room.js']
+  ]) {
+    const html = read(htmlPath);
+    const js = read(jsPath);
+    assert.match(html, /data-dir-toggle/);
+    assert.match(html, /data-i18n=/);
+    assert.match(js, /setLanguage\('en'\)/);
+    assert.match(js, /lang==='ar'\?'rtl':'ltr'/);
+    assert.match(js, /ar:/);
+    assert.match(js, /document\.documentElement\.lang=lang/);
+  }
+});
+
+test('workflow registry and transition preview enforce organization boundaries and role checks', () => {
+  const store = read('src/store.js');
+  const server = read('src/server.js');
+  const workflowStart = store.indexOf('listWorkflows(ctx)');
+  const workflowEnd = store.indexOf('enqueueWebhookEvent(ctx', workflowStart);
+  assert.ok(workflowStart >= 0 && workflowEnd > workflowStart);
+  const workflowMethods = store.slice(workflowStart, workflowEnd);
+  assert.match(workflowMethods, /WHERE organization_id=\?/);
+  assert.match(workflowMethods, /requireRole\(ctx\.role, 'read'\)/);
+  assert.match(workflowMethods, /WHERE id=\? AND organization_id=\?/);
+  assert.match(workflowMethods, /_requireOwnerOrAdmin\(ctx\)/);
+  assert.match(server, /requireScope\(c, 'admin'\)/);
+  assert.match(server, /previewWorkflowTransition\(c, wfp\[1\], b\.toStatus\)/);
+  assert.match(server, /if \(req\.method === 'GET' && !url\.pathname\.startsWith\('\/api\/'\)\)/);
+});
+
+test('simulation endpoint is disabled by default and requires authenticated write scope', () => {
+  const server = read('src/server.js');
+  assert.match(server, /OPSCORE_ENABLE_SIMULATION_RUNTIME !== 'true'/);
+  assert.match(server, /requireScope\(c,'write'\)/);
+  assert.match(server, /store\.simulateOperationalScenario\(c,b\)/);
+});
