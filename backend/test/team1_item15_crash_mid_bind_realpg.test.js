@@ -26,11 +26,21 @@ test('item15: backend terminated mid-bind leaves no row and no tenant state', { 
 
     // node-postgres emits an asynchronous error when an idle backend is terminated.
     // Register before pg_terminate_backend so it cannot become an uncaught event.
+    let firstTerminationError;
+    let resolveTermination;
     const termination = new Promise((resolve, reject) => {
+      resolveTermination = resolve;
       const timer = setTimeout(() => reject(new Error('backend termination error event not observed')), 5000);
-      victim.once('error', err => {
-        clearTimeout(timer);
-        resolve(err);
+      // Keep a persistent listener: node-postgres may emit more than one socket/client
+      // error while the backend is being torn down. A once-listener leaves later
+      // asynchronous errors unhandled and turns this expected fault into an
+      // uncaughtException in node:test.
+      victim.on('error', err => {
+        if (!firstTerminationError) {
+          firstTerminationError = err;
+          clearTimeout(timer);
+          resolveTermination(err);
+        }
       });
     });
     const r = await ctl.query('select pg_terminate_backend($1) as ok', [pid]);
