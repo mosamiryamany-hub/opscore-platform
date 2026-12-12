@@ -1,52 +1,66 @@
-# Controlled reassignment — BLOCKED items 87–96
+# تكليف إعادة التحقق — بنود Self-Hosted 87–96 إلى Team 4
 
-Date: 2026-12-12  
-Source ledger: `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json`  
-Target base: current `main` at assignment-branch creation  
-Supersedes: the Team 2 ownership allocation for items 87–96 in PR #912, only after this change is merged.
+**التاريخ:** 2026-12-12  
+**مرجع main عند إعداد التكليف:** `8e64ebef8848aedcb958f9404bd4b5c172676e8b`  
+**مصدر الحالات:** `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json`  
+**الغرض:** إعادة إثبات الأدلة القديمة على main الحالي، وليس إعادة تخصيص 10 بنود BLOCKED.
 
-## Decision
+## 1. تصحيح الحالة والنطاق
 
-Reassign items **87–96** from Team 2 to **Team 4 — Self-hosted Runtime Hardening** as a dedicated, non-overlapping work package.
+البنود 87–96 ليست BLOCKED في ledger الحالي. حالات الصفوف هي:
 
-This is an ownership change only. It does **not** change any ledger status, does not claim implementation or acceptance, and does not close any item. Until this PR is merged, the original Team 2 allocation in #912 remains authoritative. After merge, Team 4 owns these ten items and Team 2 retains 82–86 and 97–100, plus 179, 205 and 206.
-
-Team 4's existing container-hardening work is the nearest established technical ownership for Docker/runtime security. This package extends that work into host/runtime acceptance; it does not authorize Team 4 to edit files explicitly owned by another team without coordination.
-
-## Exclusive item ownership and acceptance criteria
-
-| ID | Requirement | Required reproducible evidence |
+| البند | الحالة الحالية | عنوان البند |
 |---:|---|---|
-| 87 | Network isolation; PostgreSQL must not be publicly reachable | Fresh self-hosted deployment; external connection probe fails; internal application DB connectivity succeeds; firewall/network configuration and raw logs retained |
-| 88 | Internal TLS certificate chain | Fresh host with generated/installed internal CA; valid chain succeeds; expired, untrusted and wrong-host certificates fail closed; raw client output retained |
-| 89 | Disk-full, DNS, network and database outage handling | Separate fault injections; bounded recovery; health/readiness and logs captured; no silent data loss or unsafe fallback |
-| 90 | Health checks and restart policies | Verify each long-lived service health check and restart policy; kill/recreate services; demonstrate recovery and persistent data |
-| 91 | CPU, memory, disk and connection limits | Enforced limits on a real self-hosted stack; saturation tests; measured behavior and resource snapshots retained |
-| 92 | Pooling, RLS and transaction context | Concurrent multi-tenant tests through the actual pool; prove tenant context is transaction-scoped and cannot leak across reused connections |
-| 93 | Resource limits and log rotation | Exercise configured limits and rotation; prove bounded disk use, retained diagnostic evidence and no secret leakage |
-| 94 | No mandatory Neon/Vercel dependency for self-hosted mode | Clean-machine deployment with Neon/Vercel credentials and network dependencies absent; application reaches healthy state using documented self-hosted services |
-| 95 | Separate hosted and buyer self-hosted configurations | Explicit configuration profiles and validation; prove hosted-only settings cannot silently become required in buyer self-hosted mode |
-| 96 | Validate configuration before startup | Missing, malformed, insecure and contradictory configuration cases fail before service readiness with actionable errors; valid configuration passes |
+| 87 | CLOSED | Network isolation no public PG |
+| 88 | CLOSED | Internal TLS cert chain |
+| 89 | PARTIAL | Disk full/DNS/network/DB down |
+| 90 | CLOSED | Health checks restart policies |
+| 91 | PARTIAL | CPU/mem/disk/conn limits |
+| 92 | PARTIAL | Pooling + RLS + txn context |
+| 93 | CLOSED | Resource limits log rotation |
+| 94 | CLOSED | No mandatory Neon/Vercel for self-hosted |
+| 95 | CLOSED | Separate hosted vs buyer self-hosted |
+| 96 | CLOSED | Config validation before start |
 
-## Work rules
+**المجموع: 7 CLOSED و3 PARTIAL و0 OPEN و0 BLOCKED.**
 
-1. Create a dedicated branch: `closure/team4-selfhosted-runtime-87-96-20261212`.
-2. Do not modify the central closure ledger or its Markdown projection in this work package.
-3. Inspect and reuse existing code/tests before implementing; do not duplicate existing acceptance harnesses.
-4. Separate source-level tests from real-host acceptance. A CI runner result is not buyer-host acceptance.
-5. Keep secrets, private keys and customer data out of Git. Use redacted manifests and SHA-256 evidence indexes.
-6. Do not run destructive tests against production or shared environments.
-7. Rebase/port onto current `main` before final evidence capture. Every evidence manifest must name the exact tested commit.
-8. Team 4 must report each item as implemented / internally verified / externally blocked separately. No ledger promotion is implied by this reassignment.
+وجد التدقيق أن evidence في صفوف البنود العشرة ما زال يذكر أن Docker لم يكن متاحًا وأن قبول CI السابق تاريخي ولم يُعد تشغيله على الرأس الحالي. كما أن تقرير Section 5 المؤرخ 2026-12-05 يعلن CLOSED على نطاق أوسع من الأدلة التي يثبتها. لذلك لا تُعامل الحالة CLOSED كدليل بديل، ولا يُفترض أن البنود العشرة كلها محجوبة.
 
-## Boundary with existing work
+## 2. قرار الملكية
 
-- Team 1 retains backup/recovery ownership for 50–60 and 64–81.
-- Team 2 retains 82–86 and 97–100, 179, 205 and 206.
-- Team 3 retains 118, 119, 125–130, 223, 232, 235 and 242.
-- Team 4's existing security/container hardening scope remains intact; this addendum adds only 87–96.
-- PR #929 continues to own its explicitly declared changes for 82–86 and 118–119. No ownership is transferred by inference from that PR.
+بعد دمج هذا التكليف، يتولى **Team 4 — Self-Hosted Runtime Revalidation** إعادة التحقق من الأدلة للبنود 87–96 فقط، مع عدم تعديل حالات ledger.
 
-## Merge gate
+- لا ينقل هذا التكليف أي بند BLOCKED؛ لا يوجد BLOCKED بين 87–96 حاليًا.
+- Team 2 يحتفظ ببنود BLOCKED الفعلية المخصصة له في أمر الـ44 بندًا: 84 و97–100 و179 و205 و206.
+- Team 4 لا يبدأ العمل قبل دمج هذا التكليف واعتماد المنسق له.
+- لا يملك Team 4 تعديل ملفات/فروع الفرق الأخرى أو ملفات ledger المركزية.
+- إذا اكتُشف عيب برمجي، يُفتح PR منفصل يحدد الملفات المملوكة ويخضع لمراجعة التكامل؛ لا يُخفى الإصلاح داخل تقرير الأدلة.
 
-Merge this reassignment only after the coordinator confirms Team 4 accepts the additional scope and that its branch/work plan is distinct from the existing Team 4 security work. Until then, #912 remains the governing assignment and items 87–96 remain assigned to Team 2.
+## 3. معايير إعادة التحقق
+
+| البند | المطلوب على main الحالي | الدليل الإلزامي |
+|---:|---|---|
+| 87 | إثبات أن PostgreSQL غير مكشوف للعامة وأن اتصال التطبيق الداخلي يعمل | فحص منافذ من خارج المضيف وداخله، إعدادات bind/network، وسجلات خام مرتبطة بالـSHA |
+| 88 | اختبار سلسلة TLS الداخلية ورفض الشهادة المنتهية/غير الموثوقة/الخاطئة الاسم | عميل PostgreSQL فعلي مع verify-full، CA chain، وحالات نجاح وفشل موثقة |
+| 89 | حقن disk-full وDNS/network/DB outage كل حالة منفصلة | قياسات health/readiness، سلوك retry/recovery، سجلات عدم فقد بيانات، ونتيجة PASS/FAIL لكل fault |
+| 90 | فحص health checks وسياسات restart لكل خدمة طويلة العمر | إعدادات الحاويات الفعلية، kill/recreate، وعودة الخدمة والبيانات |
+| 91 | إثبات حدود CPU/memory/disk/connections مفروضة فعليًا | إعدادات runtime المطبقة، saturation tests، قياسات الموارد، وسلوك fail-safe |
+| 92 | اختبار pool فعلي متعدد المستأجرين مع RLS وسياق معاملة موقع | تزامن tenant A/B على اتصالات معاد استخدامها؛ إثبات عدم تسرب السياق بعد commit/rollback/release |
+| 93 | اختبار log rotation وحدود الحجم والاحتفاظ | تدوير فعلي للسجلات، حد القرص، وعدم تسرب الأسرار أو البيانات الحساسة |
+| 94 | تشغيل self-hosted دون اعتماد إلزامي على Neon/Vercel | بيئة نظيفة بلا مفاتيح hosted control-plane؛ إثبات readiness والوظائف الأساسية |
+| 95 | اختبار الفصل بين hosted وbuyer self-hosted profiles | مصفوفة إعدادات لكل profile، مع إثبات أن إعدادات hosted لا تصبح متطلبات خفية للـself-hosted |
+| 96 | preflight قبل startup | حالات ناقصة/خاطئة/غير آمنة/متناقضة تفشل قبل readiness؛ إعداد صالح يمر |
+
+## 4. ضوابط العمل والأدلة
+
+1. فرع Team 4 مستقل ومنشأ من أحدث main بعد دمج التكليف.
+2. أعد تشغيل الاختبارات على الرأس الحالي؛ لا تستخدم run قديمًا كدليل current-head.
+3. لكل بند: الأمر، البيئة، التاريخ، SHA، workflow/run/job أو host identity، النتيجة الخام، وhashes للملفات.
+4. فرّق بين source contract وCI runner وhost acceptance؛ لا تصف CI بأنه buyer-host acceptance.
+5. لا تختبر على Production ولا تكشف أسرارًا. استخدم بيئة معزولة ومصرحًا بها.
+6. أخرج تقريرًا يبين لكل بند: **revalidated PASS / FAIL / evidence gap**. لا تغيّر ledger status؛ ارفع توصية مسببّة للمنسق.
+7. أي بند CLOSED لا يعاد إغلاقه إداريًا؛ المطلوب إعادة إثباته أو تسجيل تناقضه ليحسمه منسق الإغلاق.
+
+## 5. شرط إنهاء التكليف
+
+لا يُعتبر هذا التكليف منتهيًا بدمج PR أو نجاح CI فقط. ينتهي عندما تكون البنود العشرة كلها مرتبطة بأدلة حالية قابلة لإعادة الإنتاج، ويُحسم كل تناقض في evidence، ويصدر منسق الإغلاق قرارًا منفصلًا بشأن أي تغيير محتمل للحالة.
