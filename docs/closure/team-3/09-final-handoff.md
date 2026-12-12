@@ -7,7 +7,7 @@
 
 ## Current engineering result
 
-The existing source contracts pass on this branch. `cd mobile && npm run verify` passes 40/40 tests and all `verify-mobile.js` contracts. The focused release, accessibility, permission, QR, sync and reproducibility tests pass 67/67. These results cover source and deterministic tooling only.
+The existing source contracts pass on this branch. `cd mobile && npm run verify` passes 45/45 tests and all `verify-mobile.js` contracts. The focused release, accessibility, permission, QR, sync, reproducibility and device-evidence tests pass 72/72. These results cover source and deterministic tooling only.
 
 The new device packet validator adds a hard boundary for future evidence. It requires physical-device metadata and artifact hashes for every priority item. It rejects Debug builds, test certificates, missing commercial signing evidence, incomplete logs and invalid performance measurements.
 
@@ -20,7 +20,6 @@ Items 118, 119, 125, 126, 127, 128, 129 and 130 remain `BLOCKED` or `PARTIAL` un
 ```sh
 cd mobile
 npm run verify
-node --test scripts/validate-device-acceptance.test.mjs
 node scripts/validate-device-acceptance.mjs --input ../device-acceptance.json --out ../device-acceptance-result.json
 ```
 
