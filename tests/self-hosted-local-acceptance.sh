@@ -511,7 +511,7 @@ echo "[acceptance] item 89: ENOSPC, DNS and DB-down injections recovered with da
 # --- Item 91: bounded resource pressure in an isolated throwaway container ---
 # Verify cgroup-enforced CPU/memory/PID limits and exercise bounded CPU,
 # memory and tmpfs writes. This is a disposable CI measurement, not a buyer
-# workload or production SLO certification. Connection-exhaustion remains open.
+# workload or production SLO certification; buyer percentiles and production limits remain open.
 echo "[acceptance] item 91: isolated cgroup resource limits"
 APP_IMAGE="$(docker compose images -q app | head -n 1)"
 [ -n "$APP_IMAGE" ] || { echo "app image is unavailable for resource acceptance" >&2; exit 1; }
@@ -584,11 +584,13 @@ ALTER ROLE neondb_owner WITH LOGIN PASSWORD :'bootstrap_password';
 SQL
 BOOTSTRAP_URL="postgresql://neondb_owner:$BOOTSTRAP_DB_PASSWORD@db:5432/$DB?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.crt"
 "${COMPOSE[@]}" exec -T \
+  -e NODE_ENV=development \
   -e OPSC_BOOTSTRAP_DATABASE_URL="$BOOTSTRAP_URL" \
   -e OPSC_BOOTSTRAP_ORG_NAME="$BOOTSTRAP_ORG_NAME" \
   -e OPSC_BOOTSTRAP_CEO_EMAIL="$BOOTSTRAP_OWNER_EMAIL" \
   -e OPSC_BOOTSTRAP_CEO_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
   app node scripts/bootstrap.js >/dev/null
+"${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'ALTER ROLE neondb_owner WITH NOLOGIN;' >/dev/null
 "${COMPOSE[@]}" exec -T \
   -e OPSC_ACCEPTANCE_OWNER_EMAIL="$BOOTSTRAP_OWNER_EMAIL" \
   -e OPSC_ACCEPTANCE_OWNER_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
