@@ -97,6 +97,23 @@ fi
 
 cd "$TMP/backend"
 COMPOSE=(docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml)
+# This is a disposable acceptance project, never a Production deployment. Open
+# only its isolated app traffic gate so the post-restore authenticated business
+# transaction can be exercised; the repository/operator template remains held.
+set_env OPSC_PRODUCTION_HOLD false
+"${COMPOSE[@]}" up -d --no-deps --force-recreate app
+for attempt in $(seq 1 30); do
+  if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then
+    echo "[acceptance] disposable app restarted with traffic gate open for authenticated restore verification"
+    break
+  fi
+  if [ "$attempt" -eq 30 ]; then
+    echo "[acceptance] disposable app did not become healthy after the isolated hold override" >&2
+    "${COMPOSE[@]}" logs --no-color --tail=120 app >&2 || true
+    exit 1
+  fi
+  sleep 2
+done
 DB="$(sed -n 's/^POSTGRES_DB=//p' .env.self-hosted | tail -n 1)"
 DB="${DB:-opscore}"
 
