@@ -2880,7 +2880,7 @@
     }
   },
   "mainHeadNote": "Rebound to observed main 27b348f5485043721195c6fbbb6aff503aa4f85e; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T07:30:54.409Z",
+  "updatedAt": "2026-12-12T07:43:41.858Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",

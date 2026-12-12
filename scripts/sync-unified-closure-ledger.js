@@ -32,7 +32,7 @@ function parseItemRows(lines) {
 }
 
 function replaceCell(value) {
-  return String(value ?? '').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
+  return String(value ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
 }
 
 function sectionCounts(items) {
