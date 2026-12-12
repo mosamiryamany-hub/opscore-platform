@@ -517,17 +517,22 @@
       "section": 4,
       "title": "Genspark d71b1235 backup patch review",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
+      "evidence": "GitHub REST lookup for abbreviated Genspark identifier `d71b1235` returns HTTP 422: `No commit found for SHA: d71b1235`. Repository commit/PR/code search finds no resolvable source patch. This does not establish what the external patch contained. Closure requires its full 40-hex commit SHA or exact PR/branch URL; no implementation was guessed or copied.",
+      "evidence_path": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md",
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "BLOCKED_EXTERNAL_INPUT",
+      "remaining_gap": "Owner must supply the full commit SHA or PR/branch URL for the Genspark d71b1235 patch.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "BLOCKED_TRACEABILITY_OR_HUMAN_APPROVAL",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidencePath": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md"
+      }
     },
     {
       "id": 51,
@@ -639,17 +644,17 @@
       "section": 4,
       "title": "Decrypt pre-change archive",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Legacy v1 archive decrypt byte-for-byte + wrong-key rejection merged via PR #693 fb8c8e034204; verify success on main 8e64ebef; live-store re-binding remains",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Generated V1 AES-GCM envelope/key-rotation compatibility tests pass, and the historical lab archive can be decrypted with its original key. No independently retained pre-change production archive or structurally distinct legacy-format sample is available; the generated fixture is not a substitute. Keep PARTIAL.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/keys/item76.txt; docs/closure/team-1/blocked-50-81/EVIDENCE_INDEX.json",
+      "evidence_sha256": "d5e0ece413be67924b66b3e30bf575e1ee179bce462a6f664e16b0e69c0e41bc",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Supply an independently retained pre-change archive and prove decryption/restore against the current format reader.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
@@ -658,7 +663,11 @@
         ],
         "prRefs": [
           "693"
-        ]
+        ],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
@@ -821,24 +830,28 @@
       "section": 4,
       "title": "Host/power interrupt during restore",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 steps.paired_restore_rollback_systemd=PASS (merged report OPSSCORE_DISASTER_RECOVERY_FINAL_REPORT); kernel-level host interruption remains unproven on durable host",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical isolated restore fault drill sent SIGKILL to the restore process; the interrupted target was left incomplete and a retry from the same archive matched an independent second restore fingerprint. Raw item64.txt SHA-256 e8525153bb5bc4c8537381807327813f8196444d0c70c229dc0009d0dffc4869. This proves process interruption/retry, not physical host loss or power interruption.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/faults/item64.txt",
+      "evidence_sha256": "e8525153bb5bc4c8537381807327813f8196444d0c70c229dc0009d0dffc4869",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Run a controlled host/VM power-loss or host termination drill during restore and verify restart/recovery on the designated host.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48105912307"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
@@ -919,24 +932,28 @@
       "section": 4,
       "title": "Off-site backup",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Real B2 write/read: run 48307577584 artifact 16285691922, readback sha256 f160b345d7dfaf1a25cec72ef84168c3f4d45079695375ec06a6dcc6b234c070 matched; full paired-bundle cycle vs B2 on current main remains (main B2 report verdict BLOCKED, b2_cycle SKIPPED)",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical real Backblaze B2 roundtrip uploaded a 14,973,291-byte encrypted database archive, downloaded it, and verified matching local/downloaded SHA-256 and SHA-1 plus B2 contentSha1. Raw item68.json SHA-256 f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953. This is real off-site single-archive proof, not the current paired database+attachments bundle acceptance or a current B2 recovery-site drill.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item68.json; docs/closure/team-1/blocked-50-81/raw/offsite/item68.txt",
+      "evidence_sha256": "f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Execute the protected workflow_dispatch paired DB+attachments B2 upload/readback/restore with current repository secrets and capture provider metadata.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48307577584"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
@@ -944,24 +961,28 @@
       "section": 4,
       "title": "Immutable/WORM retention",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Bucket opscore-backup-70d98d375c96: ObjectLock Enabled; delete attempt refused under GOVERNANCE lock until 2026-12-10T13:00:54Z (run 48307577584)",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical Backblaze B2 test bucket `Ops-team1-worm-acceptance` reported File Lock enabled and COMPLIANCE retention; deletion of the retained version was rejected, an unretained control object deletion was allowed, and the retained original version remained after a same-name new version upload. Raw item69.json SHA-256 8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25. The production backup bucket's current default retention and paired-bundle WORM behavior are not proven by this test bucket.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item69.json; docs/closure/team-1/blocked-50-81/raw/offsite/item69.txt",
+      "evidence_sha256": "8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Run current paired-bundle B2 acceptance against the designated backup bucket and verify version-specific retention metadata/readback without altering existing bucket policy.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48307577584"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
@@ -1091,17 +1112,22 @@
       "section": 4,
       "title": "Key custody/escrow",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
+      "evidence": "A complete key-custody and escrow procedure exists, but the alternate custodian field remains blank. Closure requires a named person or institutional role, written authorization for independent recovery, dual-control approval, and one witnessed recovery exercise. These human appointments and approvals cannot be inferred or assigned by automation.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md",
+      "evidence_sha256": "216e3a060af6ce77a8c64147d4f9bc9582f6d9c8240735915239cb71c6aa9a99",
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "BLOCKED_EXTERNAL_INPUT",
+      "remaining_gap": "Name and authorize an alternate custodian and record one dual-control recovery exercise.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "BLOCKED_TRACEABILITY_OR_HUMAN_APPROVAL",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidencePath": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md"
+      }
     },
     {
       "id": 76,
@@ -1202,24 +1228,28 @@
       "section": 4,
       "title": "Restore app+business ops together",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: docker_systemd PASS (run 48105912307) + self-hosted-compose-fresh-db-acceptance success on main 8e64ebef; full business-ops restoration proof remains",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical restore drill restored database and attachments, started the application against the restored database, and completed a business transaction: one tenant work order amount 42,500 with attachment join valid; total orders 1,280,001 and attachment links 1,921. Raw business-scenario SHA-256 9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743. This is strong lab proof, but the paired-bundle restore implementation changed after the lab baseline and the full workflow has not been rerun on current main.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/app/business-scenario.txt; docs/closure/team-1/blocked-50-81/raw/app/health.json",
+      "evidence_sha256": "9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Repeat full application plus business-process restore acceptance on current main with paired bundle and current application image.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48105912307"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
