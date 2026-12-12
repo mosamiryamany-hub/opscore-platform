@@ -63,7 +63,7 @@ SOURCE_BEFORE="$(psql_source -Atqc 'SELECT count(*) FROM public.work_orders')"
 [ "$SOURCE_BEFORE" = "60000" ] || { echo "TEAM1_CONCURRENT_SEED_COUNT_INVALID:$SOURCE_BEFORE" >&2; exit 1; }
 
 echo "[team1-pgdump] start pg_dump and wait until it has acquired its catalog snapshot"
-docker exec "$CONTAINER" sh -c "rm -f '$TMP_DUMP' '$LOG' '$EXIT_FILE'; (pg_dump -h 127.0.0.1 -U postgres -d opscore --format=custom --verbose --file='$TMP_DUMP' 2>'$LOG'; echo \$? > '$EXIT_FILE') >/dev/null 2>&1 &"
+docker exec -d -e "PGPASSWORD=$PASSWORD" "$CONTAINER" sh -c "rm -f '$TMP_DUMP' '$LOG' '$EXIT_FILE'; pg_dump -h 127.0.0.1 -U postgres -d opscore --format=custom --verbose --file='$TMP_DUMP' >'$LOG' 2>&1; echo \$? > '$EXIT_FILE'"
 snapshot_seen=0
 for _attempt in $(seq 1 600); do
   if docker exec "$CONTAINER" sh -c "grep -q 'reading extensions' '$LOG' 2>/dev/null"; then snapshot_seen=1; break; fi
@@ -71,7 +71,7 @@ for _attempt in $(seq 1 600); do
   sleep 0.02
 done
 [ "$snapshot_seen" = "1" ] || { docker exec "$CONTAINER" sh -c "cat '$LOG' 2>/dev/null || true" >&2; echo "TEAM1_PGDUMP_SNAPSHOT_NOT_OBSERVED" >&2; exit 1; }
-docker exec "$CONTAINER" pgrep -x pg_dump >/dev/null || { echo "TEAM1_PGDUMP_FINISHED_BEFORE_CONCURRENT_WRITER" >&2; exit 1; }
+docker exec "$CONTAINER" sh -c "test ! -f '$EXIT_FILE'" || { echo "TEAM1_PGDUMP_FINISHED_BEFORE_CONCURRENT_WRITER" >&2; exit 1; }
 
 START_MS="$(date -u +%s%3N)"
 echo "[team1-pgdump] commit 300 paired work_order/audit_log rows after snapshot acquisition"
