@@ -75,8 +75,15 @@
       "title": "Neon preview acceptance final commit",
       "result": "EXTERNAL_INPUT_REQUIRED",
       "acceptance": "Neon Preview project inventory, migrations, HTTP/RLS on final main commit.",
-      "measured": "Neon API key present in owner history returns 400 org_id required. No org_id supplied this session.",
-      "owner_input": "Neon org_id + API key with preview scope (or confirm existing secrets in GitHub Environment production-neon)."
+      "measured": "Stored GitHub Environment secrets (preview-acceptance) work; no new key needed. Run 48994966998 on main b8dc7a90 FAILED: NEON_ACCEPTANCE_BRANCH_NOT_READY (branch auto-archived). Fixed in PR #969 (squash e90accc6). Run 48996169728 on final main e90accc6: 17/17 steps success - identity bind, migrations dry-run+apply, ledger hashes 057/065/070, PostgreSQL HTTP commercial acceptance 3/3, PREVIEW_ACCEPTANCE=PASS. Full Neon resource inventory NOT yet captured: read-only run 48996204805 waits for owner approval (admin-cleanup environment).",
+      "owner_input": "Approve read-only inventory run 48996204805 in GitHub Actions, then accept this evidence in writing.",
+      "testedSha": "e90accc6a09f112228ac1aab63cde02c80ff65a9",
+      "runs": [
+        48994966998,
+        48995191041,
+        48996169728
+      ],
+      "fix": "PR #969 / e90accc6a09f112228ac1aab63cde02c80ff65a9"
     },
     {
       "id": 206,
