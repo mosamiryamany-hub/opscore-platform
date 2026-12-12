@@ -11,6 +11,10 @@ The existing source contracts pass on this branch. `cd mobile && npm run verify`
 
 The new device packet validator adds a hard boundary for future evidence. It requires physical-device metadata and artifact hashes for every priority item. It rejects Debug builds, test certificates, missing commercial signing evidence, incomplete logs and invalid performance measurements.
 
+## Hosted verification
+
+The same branch head passed both hosted workflows: [Team 3 mobile and deployment acceptance, run 48960613694](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48960613694) and [Section 7 Mobile Residual Acceptance, run 48960618504](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48960618504). The runs cover source contracts, native static audits, reproducible install/export checks and deterministic PWA checks. They explicitly preserve the device/signing truth boundary and therefore do not turn physical-device or commercial-signing items into PASS.
+
 ## Remaining truth boundary
 
 Items 118, 119, 125, 126, 127, 128, 129 and 130 remain `BLOCKED` or `PARTIAL` until the corresponding signed artifacts, devices, logs and measurements exist. No source test is promoted to a physical-device result. No test certificate is promoted to a commercial artifact.
