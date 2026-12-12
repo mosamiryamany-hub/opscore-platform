@@ -50,32 +50,42 @@ test('item54: empty logical dump (zero tables) encrypts, decrypts, and is reject
   assert.equal(fs.existsSync(path.join(dir, 'nope.dump')), false);
 });
 
-test('item64: SIGKILL during decrypt leaves no exclusive partial plaintext', async () => {
+test('item64: SIGKILL during decrypt leaves no complete plaintext', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-s4-kill-'));
   const input = path.join(dir, 'big.dump');
-  // ~8MB to keep decrypt running long enough to kill on typical CI
-  fs.writeFileSync(input, crypto.randomBytes(8 * 1024 * 1024), { mode: 0o600 });
+  // Observe the output while decrypt is in flight; a fixed sleep races fast CI.
+  fs.writeFileSync(input, crypto.randomBytes(64 * 1024 * 1024), { mode: 0o600 });
   const enc = path.join(dir, 'big.enc');
   const k = key32();
   await encryptFile(input, enc, k);
   const out = path.join(dir, 'partial.dump');
   const child = spawn(process.execPath, [
     '-e',
-    `const {decryptFile,readKey}=require(${JSON.stringify(path.join(__dirname, '../scripts/backup-postgres-encrypted'))});
+    `const {decryptFile}=require(${JSON.stringify(path.join(__dirname, '../scripts/backup-postgres-encrypted'))});
      const k=Buffer.from(${JSON.stringify(k.toString('base64'))},'base64');
-     decryptFile(${JSON.stringify(enc)}, ${JSON.stringify(out)}, k).then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});`
+     decryptFile(${JSON.stringify(enc)}, ${JSON.stringify(out)}, k).then(()=>process.exit(0),()=>process.exit(1));`
   ], { stdio: 'ignore' });
-  // Give decrypt a head start then kill
-  await new Promise((r) => setTimeout(r, 30));
-  child.kill('SIGKILL');
-  await new Promise((r) => child.once('close', r));
-  // Either no file, or if create happened, exclusive write path should not leave a successful complete file matching input
-  if (fs.existsSync(out)) {
-    const sz = fs.statSync(out).size;
-    assert.notEqual(sz, fs.statSync(input).size, 'killed decrypt must not report complete equal-sized plaintext');
+  const childClosed = new Promise((resolve) => {
+    child.once('close', (code, signal) => resolve({ code, signal }));
+  });
+  let observedInFlightOutput = false;
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline && child.exitCode === null && child.signalCode === null) {
+    if (fs.existsSync(out) && fs.statSync(out).size < fs.statSync(input).size) {
+      observedInFlightOutput = true;
+      child.kill('SIGKILL');
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 2));
   }
+  if (!observedInFlightOutput && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  const closed = await childClosed;
+  assert.equal(observedInFlightOutput, true, 'decrypt output must be observed before completion');
+  assert.equal(closed.signal, 'SIGKILL', 'decrypt process must be killed while output is incomplete');
+  assert.ok(fs.existsSync(out), 'in-flight output should have existed at kill time');
+  assert.ok(fs.statSync(out).size < fs.statSync(input).size, 'killed decrypt must not leave a complete plaintext');
+  fs.rmSync(dir, { recursive: true, force: true });
 });
-
 test('item65: concurrent writers during encrypt do not corrupt sealed ciphertext round-trip of the frozen snapshot bytes', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-s4-conc-'));
   const snapshot = path.join(dir, 'snapshot.dump');
