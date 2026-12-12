@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T08:55:46.775Z
-**Main pointer after closure-ledger rebind:** 7ab7b04324dd73580e378510f4885766941052ab
-**Current-main pointer:** 7ab7b04324dd73580e378510f4885766941052ab
+**Generated (UTC):** 2026-12-12T11:28:25.824Z
+**Main pointer after closure-ledger rebind:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
+**Current-main pointer:** 8e64ebef8848aedcb958f9404bd4b5c172676e8b
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 186 |
-| PARTIAL | 12 |
+| CLOSED | 187 |
+| PARTIAL | 26 |
 | OPEN | 0 |
-| BLOCKED | 44 |
+| BLOCKED | 29 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 186/242
+**Closure progress (CLOSED only):** 187/242
 
 ## Section summary
 
@@ -47,7 +47,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 8 | 0 | 0 | 24 |
+| 4 | 32 | 9 | 14 | 0 | 9 |
 | 5 | 19 | 11 | 3 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
@@ -118,37 +118,37 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 48 | 3 | CLOSED | Backup restore preserves RLS/ACL | Ownership and ACL are preserved and proven. backend/scripts/backup-postgres-encrypted.js gained OPSC_BACKUP_ACL_MODE; the default 'strip' keeps the previous behaviour and 'preserve' omits --no-owner and --no-acl so the archive carries ownership and grants, and the emitted JSON records the mode. backend/test/postgres-restore-owner-acl.test.js proves the preserving path on PostgreSQL 18: it builds a schema owned by a dedicated role with a reader role, a REVOKE from PUBLIC, a sequence, a function and a forced RLS policy, captures the catalogue, dumps with the preserve flag contract, drops the schema, restores the archive, and then requires equality of schema, relation and function owners, table and sequence ACLs, function ACL, RLS flags and the policy definition. It also asserts that no PUBLIC privilege appeared, that the reader grant gained no write bit, and that the reader role still sees only its own tenant through the restored policy. Run: job 150030905373 (run 48798788599) on PR head 63cb047, whose tree 29f535e is byte-identical to merged main commit 7c53cee. |
 | 49 | 3 | CLOSED | System ops respect tenant bounds | PostgreSQL 18 acceptance run 48750702319/job 149865441764 passed signed tenant route coverage (67/67) and source-derived PostgreSQL HTTP route matrix (346 routes, no failures); current-main release suite passed pg-database-no-naked-pool (2/2), pg-database-signed-context-required (2/2), pg-sync-worker-tenant-context-local (2/2), and tenant-isolation contracts. This proves major HTTP/worker tenant boundaries, but not every backup, maintenance, monitoring and administrative system operation under customer production roles; remains PARTIAL. |
 | 50 | 4 | BLOCKED | Genspark d71b1235 backup patch review | Requires host with Docker + real backup media; not available in auditor environment |
-| 51 | 4 | BLOCKED | Resolve #497 overlap | Requires host with Docker + real backup media; not available in auditor environment |
+| 51 | 4 | CLOSED | Resolve #497 overlap | PR #693 merged into main (merge commit fb8c8e034204): docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md resolves #497 overlap — 97/100 files already on main, PR #497 closed unmerged with 3 named non-backup gaps. Review decision fully resolvable inside GitHub on main. |
 | 52 | 4 | CLOSED | Reject empty plaintext/ciphertext | Requires host with Docker + real backup media; not available in auditor environment |
-| 53 | 4 | BLOCKED | pg_dump success without valid file | Requires host with Docker + real backup media; not available in auditor environment |
-| 54 | 4 | BLOCKED | Empty DB valid archive | Requires host with Docker + real backup media; not available in auditor environment |
-| 55 | 4 | BLOCKED | Decrypt pre-change archive | Requires host with Docker + real backup media; not available in auditor environment |
+| 53 | 4 | PARTIAL | pg_dump success without valid file | Empty/invalid pg_dump rejection tests pass on PR #937 head 16b7044ad4fd (19 success / 11 skipped / 0 failure); PR open, not merged. Closes on merge SHA after checks complete. |
+| 54 | 4 | PARTIAL | Empty DB valid archive | Empty-DB valid-archive roundtrip passed on real disposable PostgreSQL 18 via PR #937 test merge reference; PR open, not merged. |
+| 55 | 4 | PARTIAL | Decrypt pre-change archive | Legacy v1 archive decrypt byte-for-byte + wrong-key rejection with no partial plaintext: merged via PR #693 (fb8c8e034204); verify check success on main 8e64ebef. Executed decrypt against a real off-host archive still pending. |
 | 56 | 4 | CLOSED | Wrong key/tamper/truncate/corrupt | Requires host with Docker + real backup media; not available in auditor environment |
 | 57 | 4 | CLOSED | No orphan temp files | Requires host with Docker + real backup media; not available in auditor environment |
 | 58 | 4 | CLOSED | 0600/0700 permissions | Requires host with Docker + real backup media; not available in auditor environment |
-| 59 | 4 | BLOCKED | Encrypt DB+attachments unified snapshot | Requires host with Docker + real backup media; not available in auditor environment |
-| 60 | 4 | BLOCKED | Bind DB and attachment snapshot IDs | Requires host with Docker + real backup media; not available in auditor environment |
+| 59 | 4 | PARTIAL | Encrypt DB+attachments unified snapshot | Unified DB+attachment bundle (self-hosted-backup-bundle.js with manifest) merged via PR #693; self-hosted-compose-fresh-db-acceptance = success on main 8e64ebef check-runs. |
+| 60 | 4 | PARTIAL | Bind DB and attachment snapshot IDs | Single Snapshot ID + manifest binding DB and attachment fingerprints merged via PR #693; compose acceptance success on main 8e64ebef. |
 | 61 | 4 | CLOSED | Atomic restore protocol | CLOSED-IN-REPO — backup-restore-atomic.test.js pass; OpsCore Disaster Recovery Operational Acceptance success on main lineage (run 48494345826) \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 62 | 4 | CLOSED | Attachment swap failure rollback | CLOSED-IN-REPO — atomic restore/attachment failure paths covered by backup-restore-atomic + DR operational acceptance workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 63 | 4 | CLOSED | DB swap failure before attachments | CLOSED-IN-REPO — DB swap-before-attachments failure bounded diagnostics in backup-restore-atomic encrypted PG failure test + DR workflow \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
-| 64 | 4 | BLOCKED | Host/power interrupt during restore | Requires host with Docker + real backup media; not available in auditor environment |
+| 64 | 4 | PARTIAL | Host/power interrupt during restore | Run 48105912307 (merged report OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.json on main): paired_restore_rollback_systemd=PASS. Kernel/host-level interruption not executable on ephemeral runner. |
 | 65 | 4 | BLOCKED | Concurrent writes during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 66 | 4 | BLOCKED | Retain prior snapshot until verified | Requires host with Docker + real backup media; not available in auditor environment |
-| 67 | 4 | BLOCKED | Post-restore integrity hashes | Requires host with Docker + real backup media; not available in auditor environment |
-| 68 | 4 | BLOCKED | Off-site backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 69 | 4 | BLOCKED | Immutable/WORM retention | Requires host with Docker + real backup media; not available in auditor environment |
+| 66 | 4 | PARTIAL | Retain prior snapshot until verified | Prior-snapshot retention until verified restore: rollback path PASS in run 48105912307; retention hook code merged via PR #693. |
+| 67 | 4 | PARTIAL | Post-restore integrity hashes | Post-restore SHA-256 verification merged via PR #693 and executed in package acceptance; full re-verification inside complete DR drill pending. |
+| 68 | 4 | PARTIAL | Off-site backup | Real B2 write/read/verify: run 48307577584 success, artifact 16285691922, bucket opscore-backup-70d98d375c96, PUT OK, readback sha256 f160b345d7dfaf1a25cec72ef84168c3f4d45079695375ec06a6dcc6b234c070 matched. Full paired-bundle cycle against B2 on main not yet executed (OPSCORE_BACKUP_B2_FINAL_REPORT.json on main = BLOCKED, b2_cycle SKIPPED). |
+| 69 | 4 | PARTIAL | Immutable/WORM retention | Object Lock WORM probe: run 48307577584 — ObjectLock Enabled, delete rejected under GOVERNANCE lock until 2026-12-10T13:00:54Z. Long-retention WORM policy execution pending. |
 | 70 | 4 | BLOCKED | Retention schedule | Requires host with Docker + real backup media; not available in auditor environment |
 | 71 | 4 | BLOCKED | Automated backup schedule+alerts | Requires host with Docker + real backup media; not available in auditor environment |
 | 72 | 4 | BLOCKED | WAL/PITR or equivalent | Requires host with Docker + real backup media; not available in auditor environment |
 | 73 | 4 | BLOCKED | PITR to point in time | Requires host with Docker + real backup media; not available in auditor environment |
-| 74 | 4 | BLOCKED | Separate encryption keys from data | Requires host with Docker + real backup media; not available in auditor environment |
+| 74 | 4 | PARTIAL | Separate encryption keys from data | Key/data separation merged via PR #693 (key from env/external file, never beside archive); re-binding to executed DR cycle pending. |
 | 75 | 4 | BLOCKED | Key custody/escrow | Requires host with Docker + real backup media; not available in auditor environment |
 | 76 | 4 | CLOSED | Key rotation keeps old archives | Requires host with Docker + real backup media; not available in auditor environment |
-| 77 | 4 | BLOCKED | Full recovery drill isolated env | Requires host with Docker + real backup media; not available in auditor environment |
+| 77 | 4 | PARTIAL | Full recovery drill isolated env | Run 48105912307: docker_systemd=PASS, source_contracts=PASS, paired_restore_rollback_systemd=PASS in isolated env; full app+data+ops drill on real host pending. |
 | 78 | 4 | BLOCKED | Measure RPO/RTO | Requires host with Docker + real backup media; not available in auditor environment |
 | 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environment |
-| 80 | 4 | BLOCKED | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment |
-| 81 | 4 | BLOCKED | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment |
+| 80 | 4 | PARTIAL | Restore app+business ops together | docker_systemd=PASS + self-hosted compose acceptance success on main 8e64ebef; full business-ops verification after restore pending. |
+| 81 | 4 | PARTIAL | Document restore evidence | OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.json/md merged on main + artifact opscore-disaster-recovery-acceptance-48105912307; final consolidated evidence log pending DR completion. |
 | 82 | 5 | CLOSED | Clean machine install | A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon. |
 | 83 | 5 | CLOSED | install.sh to health on real host | install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep. |
 | 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
