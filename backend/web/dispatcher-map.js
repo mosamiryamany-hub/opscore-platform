@@ -78,6 +78,10 @@ if (new URLSearchParams(window.location.search).get('e2e') === '1') {
         .map(feature => String(feature.properties?.featureId ?? feature.id ?? '')).filter(Boolean).sort();
     },
     technicianTrailFeatureIds() { return state.technicianTrails.features.map(f => String(f.properties?.technicianId || '')).filter(Boolean).sort(); },
+    renderedTechnicianTrailFeatureIds() {
+      if (!state.map || !state.trailSourceReady) return [];
+      return state.map.queryRenderedFeatures().filter(feature => feature.source === 'technician-trails' && ['technician-trails','technician-trail-points'].includes(feature.layer?.id)).map(feature => String(feature.properties?.technicianId || '')).filter(Boolean).sort();
+    },
     trailSequence() { return state.trailSequence; },
     lastAppliedTrailSequence() { return state.lastAppliedTrailSequence; },
     refreshTechnicianTrailsNow() { return refreshTechnicianTrails(); },
@@ -459,6 +463,7 @@ async function refresh() {
       await ensureMap();
       updateMapPoints();
       await refreshSpatialFeatures();
+      if ($('showTechnicianTrails')?.checked) await refreshTechnicianTrails();
     } catch (_) {
       message('Map renderer or tile provider is unavailable. The authenticated record list remains available; no substitute map or pins are shown.', 'warning');
     }
