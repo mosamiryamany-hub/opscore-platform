@@ -644,7 +644,11 @@ BOOTSTRAP_URL="postgresql://neondb_owner:$BOOTSTRAP_DB_PASSWORD@db:5432/$DB?sslm
   if(!read.ok || verified.id!==workOrder.id) throw new Error('POST_RESTORE_WORK_ORDER_READBACK_FAILED:'+read.status);
   console.log('BUSINESS_RESTORE_ACCEPTANCE_PASS='+JSON.stringify({customerId:customer.id,workOrderId:workOrder.id,readback:true}));
 })().catch(error=>{console.error(error.stack||error);process.exit(1)});
-"
+" || {
+  echo "[acceptance] authenticated post-restore business transaction failed; safe app diagnostics:" >&2
+  "${COMPOSE[@]}" logs --no-color --tail=200 app 2>&1 | grep -E 'postgres_tenant_session_bind_failed|SIGNED_SESSION_PRINCIPAL_REQUIRED|DATABASE_SECURITY_CONTEXT_FAILED|PG_SYNC_|BOOTSTRAP_' | tail -n 40 >&2 || true
+  exit 1
+}
 RESTORED_ATTACHMENT="$(${COMPOSE[@]} exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\\r')"
 [ "$RESTORED_ATTACHMENT" = "sentinel-before-recreate" ] || { echo "attachment changed during post-restore business transaction" >&2; exit 1; }
 echo "[acceptance] item 80: restored attachment remained readable and authenticated customer/work-order transaction passed"
