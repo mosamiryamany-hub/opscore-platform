@@ -42,4 +42,5 @@ test('invalid tenant-independent SLA policy fails closed', () => {
 test('missing or inconsistent timestamps do not produce a fabricated SLA status', () => {
   assert.equal(calculateFirstResponseSla({ priority: 'normal', createdAt: 'not-a-date' }, env).state, 'unknown');
   assert.equal(calculateFirstResponseSla({ priority: 'normal', createdAt: start, firstHumanResponseAt: '2026-12-12T09:59:00.000Z' }, env).state, 'unknown');
+  assert.equal(calculateFirstResponseSla({ priority: 'normal', createdAt: start, firstHumanResponseAt: 'not-a-date' }, env).state, 'unknown');
 });
