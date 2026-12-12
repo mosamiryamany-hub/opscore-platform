@@ -1,0 +1,19 @@
+DR_ACCEPTANCE_PASS real Docker daemon and compose named volume contract
+DR_ACCEPTANCE_PASS attachment hashes and files survive named-volume container recreation
+CREATE DATABASE
+CREATE TABLE
+INSERT 0 2
+UPDATE 2
+DR_ACCEPTANCE_DB_SHA256_BEFORE 537cc5df1941917b6893be006596c0fa3272c3ee9db33d68692663da98c6f0be  /tmp/opscore-dr-acceptance.9XxG0k/db-before.txt
+DR_ACCEPTANCE_ATTACHMENT_SHA256_BEFORE
+0ef567934ea75c69b1ef2246baddd7a4d22831908e9634f8500e288b07912697  /var/lib/opscore/files/.opscore/active/invoices/a.txt
+eb181dde80bc3887fc4e8842ec483526f18210f26d7157d235afa754fab5d6bd  /var/lib/opscore/files/.opscore/active/invoices/b.txt
+DR_ACCEPTANCE_PASS real PostgreSQL dump and attachment volume packed into authenticated bundle
+DR_ACCEPTANCE_ATTACHMENT_SHA256_AFTER
+0ef567934ea75c69b1ef2246baddd7a4d22831908e9634f8500e288b07912697  /tmp/opscore-dr-acceptance.9XxG0k/restore-root/.opscore/active/invoices/a.txt
+eb181dde80bc3887fc4e8842ec483526f18210f26d7157d235afa754fab5d6bd  /tmp/opscore-dr-acceptance.9XxG0k/restore-root/.opscore/active/invoices/b.txt
+DR_ACCEPTANCE_DB_SHA256_AFTER 537cc5df1941917b6893be006596c0fa3272c3ee9db33d68692663da98c6f0be  /tmp/opscore-dr-acceptance.9XxG0k/db-after.txt
+DR_ACCEPTANCE_PASS clean restore matches database fixture and every attachment SHA-256
+DR_ACCEPTANCE_PASS wrong-key and checksum/authentication failures preserve active pointer and prior generation
+DR_ACCEPTANCE_PASS real systemd service, checkpoint retention, watchdog alert and flock concurrency
+DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS

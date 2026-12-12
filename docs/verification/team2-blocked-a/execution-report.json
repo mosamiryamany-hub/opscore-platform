@@ -1,0 +1,282 @@
+{
+  "schemaVersion": "opscore.team2.execution.v1",
+  "observedAt": "2026-12-12T12:11:08.328704+00:00",
+  "baseMainSha": "3961a98e248b28e7a7f07f9722a683e37bff2d4f",
+  "branch": "closure/team-2-blocked-a-20261212",
+  "assignedItems": [
+    50,
+    65,
+    70,
+    71,
+    72,
+    73,
+    75,
+    78,
+    79,
+    84,
+    97,
+    98,
+    99,
+    100,
+    179
+  ],
+  "assignedItemCount": 15,
+  "items": [
+    {
+      "id": 50,
+      "title": "Genspark d71b1235 backup patch review",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Authorized external encrypted backup/readback/restore or an adequately scoped recovery drill; read-only bucket checks are not sufficient."
+    },
+    {
+      "id": 65,
+      "title": "Concurrent writes during backup",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Measure actual writes overlapping the backup snapshot and validate restored consistency."
+    },
+    {
+      "id": 70,
+      "title": "Retention schedule",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Configuration enabled; per-version retention and lock enforcement plus schedule need evidence. No object write, overwrite, or deletion was attempted in this follow-up."
+    },
+    {
+      "id": 71,
+      "title": "Automated backup schedule+alerts",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Scheduled execution plus real external alert delivery and operator receipt confirmation."
+    },
+    {
+      "id": 72,
+      "title": "WAL/PITR or equivalent",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "WAL archival and time-target recovery in the required external scope; local CI is not hosted PITR."
+    },
+    {
+      "id": 73,
+      "title": "PITR to point in time",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Production-scope PITR into an isolated restore target under an operational plan; do not restore over live data."
+    },
+    {
+      "id": 75,
+      "title": "Key custody/escrow",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Named independent custodian, recovery authorization and key-retrieval evidence; possession of a key is not escrow."
+    },
+    {
+      "id": 78,
+      "title": "Measure RPO/RTO",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Measured verified recovery-point age and complete service recovery timeline, dataset and scope. No validated RPO/RTO claimed."
+    },
+    {
+      "id": 79,
+      "title": "Disk full/network/cert during backup",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [
+        "b2-readonly-evidence.json"
+      ],
+      "remainingRequirement": "Operational CI covers limited rollback, wrong key and attachment/database hashes; additional disk/network/certificate coverage and external scope remain."
+    },
+    {
+      "id": 84,
+      "title": "Host reboot persistence",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "one real host reboot (kernel restart) on an operator or buyer machine; the restart policies and the recovery path are already proven",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [],
+      "remainingRequirement": "Actual persistent-host kernel reboot with post-reboot checks."
+    },
+    {
+      "id": 97,
+      "title": "Image upgrade/rollback",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires a real host or a registered self-hosted runner (currently 0)",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [],
+      "remainingRequirement": "Upgrade/rollback on an authorized persistent host or registered persistent runner."
+    },
+    {
+      "id": 98,
+      "title": "Image digests pin to commit",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires a real host or a registered self-hosted runner (currently 0)",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [],
+      "remainingRequirement": "Running image digest-to-commit proof on target persistent host."
+    },
+    {
+      "id": 99,
+      "title": "Run after non-critical external outage",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires a real host or a registered self-hosted runner (currently 0)",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [],
+      "remainingRequirement": "Restore service after a real non-critical dependency outage on the target host."
+    },
+    {
+      "id": 100,
+      "title": "Portability matrix between hosts",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": "requires a real host or a registered self-hosted runner (currently 0)",
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [],
+      "remainingRequirement": "Measured portability between two authorized persistent hosts."
+    },
+    {
+      "id": 179,
+      "title": "Alerts to real channel",
+      "previousStatus": "BLOCKED",
+      "proposedStatus": "BLOCKED",
+      "originalRemainingGap": null,
+      "closureDecision": "NOT_CLOSED_NO_LEDGER_CHANGE",
+      "newEvidence": [],
+      "remainingRequirement": "Real alert destination and operator confirmation; do not invent a receipt."
+    }
+  ],
+  "status": "IMPLEMENTED_ON_BRANCH_NOT_CLOSED_ON_MAIN",
+  "closedItems": [],
+  "rootCause": {
+    "previousEndpoint": "https://s3.us-west-004.backblazeb2.com",
+    "authoritativeEndpoint": "https://s3.us-east-005.backblazeb2.com",
+    "correctedSecretNames": [
+      "OPSC_BACKUP_B2_S3_ENDPOINT_URL",
+      "OPSC_BACKUP_B2_REGION"
+    ],
+    "secretUpdateHttpStatus": 204,
+    "earlierClaimThatReplacementKeyWasRequired": "RETRACTED: incorrect endpoint and unsupported handwritten signing probe were not valid proof of insufficient S3 permissions.",
+    "earlierClaimThatBucketWasEmpty": "RETRACTED: correct-region SDK listing returned existing objects; no existing objects were modified."
+  },
+  "implementation": {
+    "file": "backend/scripts/offhost-backup-s3.js",
+    "behavior": "For actual B2 hostname only, derive missing/auto region and reject explicit mismatch before remote operations. Cannot establish account ownership or correct account region without authoritative account response."
+  },
+  "tests": [
+    {
+      "command": "node --test backend/test/offhost_b2_region.test.js",
+      "phase": "BEFORE_FIX",
+      "exitCode": 1,
+      "tests": 8,
+      "passed": 4,
+      "failed": 4,
+      "log": "b2-region-before.log"
+    },
+    {
+      "command": "node --test backend/test/offhost_b2_region.test.js backend/test/offhost_backup_s3.test.js backend/test/offhost_backup_integrity_negative.test.js backend/test/offhost_backup_object_key_safety.test.js backend/test/offhost_backup_date_partition.test.js",
+      "phase": "AFTER_FIX",
+      "exitCode": 0,
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "log": "b2-region-after.log"
+    },
+    {
+      "command": "npm ci --ignore-scripts --no-audit --no-fund",
+      "cwd": "backend",
+      "exitCode": 0
+    },
+    {
+      "command": "npm test",
+      "cwd": "backend",
+      "exitCode": 1,
+      "tests": 1660,
+      "passed": 1624,
+      "failed": 5,
+      "skipped": 31,
+      "passedFiles": 316,
+      "failedFiles": 2,
+      "log": "npm-test-full.log",
+      "failures": [
+        "team5_workflow_permissions_matrix.test.js: Ruby executable not available to YAML parser (four failed assertions); no source change made to this team5 file.",
+        "verify_buyer_evidence_package.test.js: GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT absent in local environment (one failed assertion); no fabricated CI identity supplied."
+      ]
+    }
+  ],
+  "verifiedMainRuns": [
+    {
+      "id": 48971598050,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48971598050",
+      "sha": "3961a98e248b28e7a7f07f9722a683e37bff2d4f",
+      "conclusion": "success",
+      "scope": "Docker synthetic PostgreSQL + attachments, systemd and limited rollback. External B2 step was not authorized and not executed; not proof of production recovery."
+    },
+    {
+      "id": 48971596528,
+      "url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48971596528",
+      "sha": "3961a98e248b28e7a7f07f9722a683e37bff2d4f",
+      "conclusion": "failure",
+      "scope": "Real paired B2 acceptance failed at GetBucketVersioning with wrong-region InvalidAccessKeyId before upload."
+    }
+  ],
+  "prohibitedOperationsNotPerformedThisFollowup": [
+    "No production migration or restore",
+    "No B2 object put/delete/overwrite/retention modification",
+    "No protection bypass",
+    "No ledger status edits",
+    "No other team source edits"
+  ],
+  "limitations": [
+    "New code has not yet passed PR CI or been merged.",
+    "Earlier ad-hoc local PostgreSQL drill attempts failed; they establish no recovery measurements or injection PASS.",
+    "Old unpublished verify-b2-object-lock.js, measure-rpo-rto.js and drill workflow are not included, not integrated and not approved for deployment.",
+    "Explicit B2 write authorization literals and operational production restore authorization remain distinct from general delegation."
+  ]
+}
