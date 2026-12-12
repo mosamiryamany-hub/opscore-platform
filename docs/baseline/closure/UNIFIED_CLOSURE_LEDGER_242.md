@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T07:59:54.900Z
-**Main pointer after closure-ledger rebind:** d5414127f5a1663cb4f55bc06b9296484f93d723
-**Current-main pointer:** d5414127f5a1663cb4f55bc06b9296484f93d723
+**Generated (UTC):** 2026-12-12T08:20:30.267Z
+**Main pointer after closure-ledger rebind:** eb177681a83c98fa38bf2927053c7cef660460e6
+**Current-main pointer:** eb177681a83c98fa38bf2927053c7cef660460e6
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 185 |
-| PARTIAL | 9 |
+| CLOSED | 182 |
+| PARTIAL | 12 |
 | OPEN | 0 |
 | BLOCKED | 48 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 185/242
+**Closure progress (CLOSED only):** 182/242
 
 ## Section summary
 
@@ -48,7 +48,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
 | 4 | 32 | 8 | 0 | 0 | 24 |
-| 5 | 19 | 10 | 0 | 0 | 9 |
+| 5 | 19 | 7 | 3 | 0 | 9 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
@@ -156,10 +156,10 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 86 | 5 | BLOCKED | Recreate DB container supported procedure | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 87 | 5 | CLOSED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 88 | 5 | CLOSED | Internal TLS cert chain | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 89 | 5 | CLOSED | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 89 | 5 | PARTIAL | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 90 | 5 | CLOSED | Health checks restart policies | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 91 | 5 | CLOSED | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 92 | 5 | CLOSED | Pooling + RLS + txn context | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 91 | 5 | PARTIAL | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 92 | 5 | PARTIAL | Pooling + RLS + txn context | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 93 | 5 | CLOSED | Resource limits log rotation | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 94 | 5 | CLOSED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 95 | 5 | CLOSED | Separate hosted vs buyer self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
