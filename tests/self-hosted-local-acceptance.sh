@@ -436,7 +436,7 @@ DB_PROBE_IP="$("${COMPOSE[@]}" exec -T app node -e "
 "${COMPOSE[@]}" stop db >/dev/null
 # Refusal or bounded timeout proves the captured database endpoint is down;
 # successful TCP connect is a hard failure.
-if ! DB_PROBE_IP="$DB_PROBE_IP" "${COMPOSE[@]}" exec -T app node -e "
+if ! "${COMPOSE[@]}" exec -e DB_PROBE_IP="$DB_PROBE_IP" -T app node -e "
   const net=require('node:net');
   const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
   let settled=false;
