@@ -40,7 +40,12 @@ test('item41: all four financial amount columns are NUMERIC after migration 088'
       [0.1, 1.23456789, -42.125]);
     await client.query('ALTER TABLE team1_item41_legacy_amounts ALTER COLUMN amount TYPE numeric USING amount::numeric');
     const converted = await client.query('SELECT amount::text AS amount FROM team1_item41_legacy_amounts ORDER BY amount NULLS LAST');
-    assert.deepEqual(converted.rows.map(row => row.amount), ['-42.125', '0.1', '1.23456789', null]);
+    const convertedValues = converted.rows.map(row => row.amount).sort((a, b) => {
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return Number(a) - Number(b);
+    });
+    assert.deepEqual(convertedValues, ['-42.125', '0.1', '1.23456789', null]);
 
     // The migration preflight's rejection predicate must identify non-finite
     // legacy float values rather than silently converting them to NUMERIC.
