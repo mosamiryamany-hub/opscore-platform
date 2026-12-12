@@ -8,7 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
-const URL = process.env.OPSC_T1_PG_URL;
+const DATABASE_URL = process.env.OPSC_T1_PG_URL;
 const reason = 'OPSC_T1_PG_URL not set: item 54 requires an isolated PostgreSQL 18 acceptance database';
 
 function run(command, args, options = {}) {
@@ -17,9 +17,9 @@ function run(command, args, options = {}) {
   return result;
 }
 
-test('item54: real pg_dump of a zero-table database is a valid restorable archive', { skip: URL ? false : reason }, async () => {
+test('item54: real pg_dump of a zero-table database is a valid restorable archive', { skip: DATABASE_URL ? false : reason }, async () => {
   const { Client } = require('pg');
-  const base = new URL(URL);
+  const base = new URL(DATABASE_URL);
   assert.ok(['127.0.0.1', 'localhost', '::1'].includes(base.hostname),
     'refuse to create/drop databases unless the acceptance host is loopback');
   assert.equal(base.pathname.replace(/^\//, ''), 'opscore_http_acceptance',
@@ -28,11 +28,11 @@ test('item54: real pg_dump of a zero-table database is a valid restorable archiv
   const suffix = process.pid.toString(36) + crypto.randomBytes(4).toString('hex');
   const sourceName = 'opscore_item54_empty_' + suffix;
   const targetName = 'opscore_item54_restore_' + suffix;
-  const admin = new URL(URL);
+  const admin = new URL(DATABASE_URL);
   admin.pathname = '/postgres';
-  const sourceUrl = new URL(URL);
+  const sourceUrl = new URL(DATABASE_URL);
   sourceUrl.pathname = '/' + sourceName;
-  const targetUrl = new URL(URL);
+  const targetUrl = new URL(DATABASE_URL);
   targetUrl.pathname = '/' + targetName;
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-item54-empty-db-'));
   fs.chmodSync(directory, 0o700);
@@ -72,19 +72,6 @@ test('item54: real pg_dump of a zero-table database is a valid restorable archiv
     ], { env: { ...process.env, PGSSLMODE: 'disable' } });
     assert.equal(restored.status, 0, 'pg_restore failed: ' + restored.stderr);
 
-    const counts = await client.query(
-      `SELECT current_database() AS database_name,
-              count(*) FILTER (WHERE c.relkind IN ('r', 'p'))::int AS user_tables
-         FROM pg_catalog.pg_class c
-         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-        WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
-          AND n.nspname NOT LIKE 'pg_toast%'`
-    );
-    // Query each database explicitly; source and restored target must both be empty.
-    const sourceCount = await client.query(
-      `SELECT count(*)::int AS count FROM ${sourceName}.pg_catalog.pg_class`
-    ).catch(() => null);
-    assert.ok(sourceCount === null || sourceCount.rows.length === 1);
     const verifySource = new Client({ connectionString: sourceUrl.toString() });
     const verifyTarget = new Client({ connectionString: targetUrl.toString() });
     await verifySource.connect();
@@ -100,7 +87,6 @@ test('item54: real pg_dump of a zero-table database is a valid restorable archiv
       await verifySource.end();
       await verifyTarget.end();
     }
-    assert.ok(counts.rows.length === 1);
   } finally {
     await client.query(`DROP DATABASE IF EXISTS "${targetName}" WITH (FORCE)`).catch(() => {});
     await client.query(`DROP DATABASE IF EXISTS "${sourceName}" WITH (FORCE)`).catch(() => {});
