@@ -1,79 +1,101 @@
 {
-  "main": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
-  "generatedAt": "2026-12-12T00:00:00Z",
+  "main": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
+  "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
-    "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
+    "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
-    "revalidatedItemCount": 18,
-    "revalidatedItemIds": [
-      13,
-      16,
-      17,
-      19,
-      20,
-      21,
-      22,
-      24,
-      25,
-      27,
-      28,
-      61,
-      62,
-      63,
-      122,
-      154,
-      155,
-      204
-    ],
+    "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
+    "verifiedAt": "2026-12-12T14:57:26.491Z",
     "promotedItemCount": 0,
-    "verifiedAt": "2026-12-10T15:30:00Z",
-    "evidence": {
-      "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
-      "evidenceCommitIsAncestorOfCurrentMain": true,
-      "currentMain": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
-      "currentMainWorkflowRuns": [
-        {
-          "id": 48595320690,
-          "name": "OpsCore CI",
-          "conclusion": "success"
-        },
-        {
-          "id": 48595320954,
-          "name": "OpsCore Closure Security and Observability Gates",
-          "conclusion": "success"
-        },
-        {
-          "id": 48595320677,
-          "name": "CodeQL",
-          "conclusion": "success"
-        },
-        {
-          "id": 48595320759,
-          "name": "vercel-deploy",
-          "conclusion": "success"
-        }
-      ]
-    },
-    "excludedPartialIds": [
-      111,
-      116,
-      117,
-      120,
-      124,
-      189,
-      196,
-      231,
-      233,
-      234,
-      241
+    "promotedItemIds": [],
+    "heldPartialItemIds": [
+      53,
+      54,
+      65,
+      72,
+      73
     ],
-    "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
+    "team1Scope": {
+      "closed": 0,
+      "partial": 15,
+      "blocked": 2
+    },
+    "historicalRevalidation": {
+      "status": "TEAM1_EVIDENCE_RECONCILED_WITH_CURRENT_HEAD_REVALIDATION_PENDING",
+      "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
+      "revalidatedItemCount": 18,
+      "revalidatedItemIds": [
+        13,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        24,
+        25,
+        27,
+        28,
+        61,
+        62,
+        63,
+        122,
+        154,
+        155,
+        204
+      ],
+      "promotedItemCount": 0,
+      "verifiedAt": "2026-12-10T15:30:00Z",
+      "evidence": {
+        "evidenceCommit": "99f0b6e4e50e37c94249e29b4b1c75a6ba848888",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "currentMain": "272ec40dc95b2138c6abe1df27a73d0f1426ae4b",
+        "currentMainWorkflowRuns": [
+          {
+            "id": 48595320690,
+            "name": "OpsCore CI",
+            "conclusion": "success"
+          },
+          {
+            "id": 48595320954,
+            "name": "OpsCore Closure Security and Observability Gates",
+            "conclusion": "success"
+          },
+          {
+            "id": 48595320677,
+            "name": "CodeQL",
+            "conclusion": "success"
+          },
+          {
+            "id": 48595320759,
+            "name": "vercel-deploy",
+            "conclusion": "success"
+          }
+        ]
+      },
+      "excludedPartialIds": [
+        111,
+        116,
+        117,
+        120,
+        124,
+        189,
+        196,
+        231,
+        233,
+        234,
+        241
+      ],
+      "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run.",
+      "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf"
+    },
+    "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
-    "CLOSED": 197,
-    "PARTIAL": 16,
+    "CLOSED": 195,
+    "PARTIAL": 25,
     "OPEN": 0,
-    "BLOCKED": 29
+    "BLOCKED": 22
   },
   "items": [
     {
@@ -400,8 +422,29 @@
       "section": 3,
       "title": "Types/indexes/query plans",
       "status": "PARTIAL",
-      "evidence": "Measured on the production primary (summer-leaf-18448271 / br-proud-salad-bcshhdap / opscore_acceptance) after the upgrade and after adding migration 087_technician_location_trail_fk_covering_indexes: the catalog now reports 0 foreign keys in schema public without a covering index (304 FKs total) and 86 `ix_%` indexes; migration 085 covered 84 gaps and 087 covered the remaining two composite tenant FKs on technician_location_trail (appointment_id, organization_id) and (work_order_id, organization_id). The types and indexes half of this item is therefore complete on production. Query-plan acceptance is NOT claimed: the production tables carry no representative load, so an EXPLAIN-based plan certification would be meaningless today, and no production load test has been run. That is the only remaining gap.",
-      "evidenceNote": "CI acceptance applied migration 085 on disposable PostgreSQL 18; the production-named project's primary branch has not applied it. No production index-coverage claim."
+      "evidence": "PostgreSQL 18.7 acceptance run 48980524334/job 150652061331 on PR head 7ab4be232dc3854aae81f132ed87152ee1c157eb: migrations 088/089 passed; all four financial amount columns verified NUMERIC; zero public foreign keys lacked covering indexes; 1,000,000-row representative fixture used Bitmap Heap Scan + Bitmap Index Scan (1,000 matches). Artifact 16619512062 SHA-256 e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90. Implementation merged via PR #955 at 045fafc1fa64ea6b6414758b686ff50597f588f4, ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9. Production workload/query-plan certification remains unproven; status stays PARTIAL.",
+      "evidenceNote": "Bounded PostgreSQL 18.7 acceptance and representative 1M-row query-plan fixture passed on PR head; implementation merged to main. Does not establish production workload plan/SLO.",
+      "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48980524334",
+      "environment": "GitHub Actions disposable PostgreSQL 18.7 acceptance environment; synthetic 1,000,000-row fixture",
+      "result": "PASS_WITH_PRODUCTION_GAP",
+      "remaining_gap": "Production workload/query-plan certification on representative customer-like data and approved load profile.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "7ab4be232dc3854aae81f132ed87152ee1c157eb",
+        "mergeShas": [
+          "045fafc1fa64ea6b6414758b686ff50597f588f4"
+        ],
+        "prRefs": [
+          "955"
+        ],
+        "workflowRun": 48980524334,
+        "jobId": 150652061331,
+        "artifactId": 16619512062,
+        "artifactSha256": "e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90"
+      }
     },
     {
       "id": 42,
@@ -496,17 +539,22 @@
       "section": 4,
       "title": "Genspark d71b1235 backup patch review",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
+      "evidence": "GitHub REST lookup for abbreviated Genspark identifier `d71b1235` returns HTTP 422: `No commit found for SHA: d71b1235`. Repository commit/PR/code search finds no resolvable source patch. This does not establish what the external patch contained. Closure requires its full 40-hex commit SHA or exact PR/branch URL; no implementation was guessed or copied.",
+      "evidence_path": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md",
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "BLOCKED_EXTERNAL_INPUT",
+      "remaining_gap": "Owner must supply the full commit SHA or PR/branch URL for the Genspark d71b1235 patch.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "BLOCKED_TRACEABILITY_OR_HUMAN_APPROVAL",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidencePath": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md"
+      }
     },
     {
       "id": 51,
@@ -559,76 +607,78 @@
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "CLOSED",
-      "evidence": "CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. The test injects a pg_dump shim that exits 0 but writes invalid custom-archive bytes; the real PostgreSQL 18 pg_restore --list rejects the artifact; production backup path exits non-zero with BACKUP_TOOL_FAILED:pg_restore; no final encrypted archive and no temporary artifact are published. Log output: ITEM53_PASS. This closes the invalid-success-artifact acceptance scope only; B2/off-site/WORM/PITR remain separate ledger items.",
+      "status": "PARTIAL",
+      "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: injected pg_dump exit 0 with invalid archive bytes; PostgreSQL 18 pg_restore rejected the artifact; no final or temporary artifact was published. Log marker ITEM53_PASS. Off-site/B2/WORM/PITR remain separate items.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
-      "tested_main_sha": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+      "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
       "test_command": "bash tests/backup-archive-acceptance.sh",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48977611457",
-      "environment": "GitHub Actions ubuntu-latest; Docker Engine 29.4.2; disposable PostgreSQL 18 container (postgres:18); synthetic data only",
-      "result": "PASS",
-      "remaining_gap": "None within item 53's stated invalid-pg_dump-artifact acceptance scope. Real B2/off-site/WORM/PITR qualification remains tracked separately (items 68-80).",
-      "reviewed_at": "2026-12-12T13:07:32.073Z",
-      "revalidation_status": "REVALIDATED",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48981181863",
+      "environment": "GitHub Actions ubuntu-latest; PostgreSQL 18; disposable test databases; synthetic data",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
-        "testedHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+        "testedHead": "045fafc1fa64ea6b6414758b686ff50597f588f4",
         "mergeShas": [
-          "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9"
+          "045fafc1fa64ea6b6414758b686ff50597f588f4"
         ],
         "prRefs": [
-          "952"
+          "955"
         ],
-        "workflowRun": 48977611457,
-        "jobId": 150642611384
-      }
+        "workflowRun": 48981181863,
+        "jobId": 150654173215
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "CLOSED",
-      "evidence": "CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. PostgreSQL 18 created a genuinely empty database; pg_dump custom archive was 893 bytes; real pg_restore --list succeeded; pg_restore --exit-on-error restored it into a second database; post-restore catalog query confirmed zero user tables. Log output: ITEM54_PASS. This closes empty-database archive validity/roundtrip only; B2/off-site/WORM/PITR remain separate ledger items.",
+      "status": "PARTIAL",
+      "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: PostgreSQL 18 created a genuinely zero-table database; custom archive size 893 bytes; pg_restore --list passed; restore succeeded; restored user-table count was zero. Log marker ITEM54_PASS.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
-      "tested_main_sha": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+      "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
       "test_command": "bash tests/backup-archive-acceptance.sh",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48977611457",
-      "environment": "GitHub Actions ubuntu-latest; Docker Engine 29.4.2; disposable PostgreSQL 18 container (postgres:18); synthetic data only",
-      "result": "PASS",
-      "remaining_gap": "None within item 54's stated empty-database archive acceptance scope. Real B2/off-site/WORM/PITR qualification remains tracked separately (items 68-80).",
-      "reviewed_at": "2026-12-12T13:07:32.073Z",
-      "revalidation_status": "REVALIDATED",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48981181863",
+      "environment": "GitHub Actions ubuntu-latest; PostgreSQL 18; disposable test databases; synthetic data",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
-        "testedHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+        "testedHead": "045fafc1fa64ea6b6414758b686ff50597f588f4",
         "mergeShas": [
-          "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9"
+          "045fafc1fa64ea6b6414758b686ff50597f588f4"
         ],
         "prRefs": [
-          "952"
+          "955"
         ],
-        "workflowRun": 48977611457,
-        "jobId": 150642611384
-      }
+        "workflowRun": 48981181863,
+        "jobId": 150654173215
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 55,
       "section": 4,
       "title": "Decrypt pre-change archive",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Legacy v1 archive decrypt byte-for-byte + wrong-key rejection merged via PR #693 fb8c8e034204; verify success on main 8e64ebef; live-store re-binding remains",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Generated V1 AES-GCM envelope/key-rotation compatibility tests pass, and the historical lab archive can be decrypted with its original key. No independently retained pre-change production archive or structurally distinct legacy-format sample is available; the generated fixture is not a substitute. Keep PARTIAL.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/keys/item76.txt; docs/closure/team-1/blocked-50-81/EVIDENCE_INDEX.json",
+      "evidence_sha256": "d5e0ece413be67924b66b3e30bf575e1ee179bce462a6f664e16b0e69c0e41bc",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Supply an independently retained pre-change archive and prove decryption/restore against the current format reader.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
@@ -637,7 +687,11 @@
         ],
         "prRefs": [
           "693"
-        ]
+        ],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
@@ -800,42 +854,57 @@
       "section": 4,
       "title": "Host/power interrupt during restore",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Run 48105912307 steps.paired_restore_rollback_systemd=PASS (merged report OPSSCORE_DISASTER_RECOVERY_FINAL_REPORT); kernel-level host interruption remains unproven on durable host",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical isolated restore fault drill sent SIGKILL to the restore process; the interrupted target was left incomplete and a retry from the same archive matched an independent second restore fingerprint. Raw item64.txt SHA-256 e8525153bb5bc4c8537381807327813f8196444d0c70c229dc0009d0dffc4869. This proves process interruption/retry, not physical host loss or power interruption.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/faults/item64.txt",
+      "evidence_sha256": "e8525153bb5bc4c8537381807327813f8196444d0c70c229dc0009d0dffc4869",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Run a controlled host/VM power-loss or host termination drill during restore and verify restart/recovery on the designated host.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48105912307"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
       "id": 65,
       "section": 4,
       "title": "Concurrent writes during backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "status": "PARTIAL",
+      "evidence": "A new reproducible PostgreSQL 18.7 concurrent pg_dump acceptance test passed on PR head a412b917c317ba0c070a5e3a7089d713c13c70a6 in workflow run 48984781561/job 150665635527; artifact 16620903159 (SHA-256 dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f). It seeded 100,000 work_order/audit_log pairs, committed 300 paired rows after pg_dump acquired its snapshot, and restored exactly 100,000/100,000 rows; 0 post-snapshot rows leaked and 0 orphan rows remained. Raw result TEAM1_CONCURRENT_PGDUMP_RESULT.json SHA-256 1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041; dump 59,341,141 bytes; restore 5,479 ms. The run is on the PR head, not yet on main. Existing local 1.28M-row lab evidence from PR #924 remains supplementary only. Do not close until the equivalent acceptance succeeds on post-merge main.",
+      "evidence_path": "tests/team1-concurrent-pg-dump-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; TEAM1_CONCURRENT_PGDUMP_RESULT.json; docs/closure/team-1/blocked-50-81/raw/faults/item65.txt",
+      "evidence_sha256": "1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041",
+      "tested_main_sha": null,
+      "test_command": "bash tests/team1-concurrent-pg-dump-acceptance.sh",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48984781561",
+      "environment": "GitHub Actions disposable PostgreSQL 18.7 container; 100,000 seeded work_order/audit_log pairs; 300 concurrent paired writes; no production data",
+      "result": "PASS_ON_PR_HEAD",
+      "remaining_gap": "Rerun the same acceptance on post-merge main and bind the result to the resulting main SHA before CLOSED.",
+      "reviewed_at": "2026-12-12T14:20:46.000Z",
+      "revalidation_status": "PARTIAL_PR_HEAD_PASS_MAIN_ACCEPTANCE_PENDING",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "a412b917c317ba0c070a5e3a7089d713c13c70a6",
+        "workflowRun": 48984781561,
+        "jobId": 150665635527,
+        "artifactId": 16620903159,
+        "artifactSha256": "dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f",
+        "resultSha256": "1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041",
+        "currentMainAtReview": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "postMergeMainAcceptanceRequired": true
+      }
     },
     {
       "id": 66,
@@ -882,24 +951,33 @@
       "section": 4,
       "title": "Off-site backup",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Real B2 write/read: run 48307577584 artifact 16285691922, readback sha256 f160b345d7dfaf1a25cec72ef84168c3f4d45079695375ec06a6dcc6b234c070 matched; full paired-bundle cycle vs B2 on current main remains (main B2 report verdict BLOCKED, b2_cycle SKIPPED)",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical real Backblaze B2 roundtrip uploaded a 14,973,291-byte encrypted database archive, downloaded it, and verified matching local/downloaded SHA-256 and SHA-1 plus B2 contentSha1. Raw item68.json SHA-256 f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953. This is real off-site single-archive proof, not the current paired database+attachments bundle acceptance or a current B2 recovery-site drill. Latest live paired-B2 workflow_dispatch run 48971596528 on main 3961a98e248b28e7a7f07f9722a683e37bff2d4f failed before upload at `rclone backend versioning`: HTTP 403 `InvalidAccessKeyId`. Therefore the stored B2 application key ID/secret pair is not currently accepted by the provider; no current paired bundle was written.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item68.json; docs/closure/team-1/blocked-50-81/raw/offsite/item68.txt",
+      "evidence_sha256": "f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Rotate the Backblaze application key, update GitHub Actions secrets OPSC_BACKUP_B2_APPLICATION_KEY_ID and OPSC_BACKUP_B2_APPLICATION_KEY without sharing values in chat, then rerun the protected paired-B2 workflow and verify upload/readback/restore.",
+      "reviewed_at": "2026-12-12T14:20:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48307577584"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "failedCurrentB2WorkflowRun": 48971596528,
+        "failedJobId": 150623487724,
+        "failureCode": "InvalidAccessKeyId",
+        "httpStatus": 403,
+        "workflowHead": "3961a98e248b28e7a7f07f9722a683e37bff2d4f"
       }
     },
     {
@@ -907,93 +985,138 @@
       "section": 4,
       "title": "Immutable/WORM retention",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: Bucket opscore-backup-70d98d375c96: ObjectLock Enabled; delete attempt refused under GOVERNANCE lock until 2026-12-10T13:00:54Z (run 48307577584)",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical Backblaze B2 test bucket `Ops-team1-worm-acceptance` reported File Lock enabled and COMPLIANCE retention; deletion of the retained version was rejected, an unretained control object deletion was allowed, and the retained original version remained after a same-name new version upload. Raw item69.json SHA-256 8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25. The production backup bucket's current default retention and paired-bundle WORM behavior are not proven by this test bucket. Latest live paired-B2 workflow_dispatch run 48971596528 failed at the initial B2 versioning read with HTTP 403 `InvalidAccessKeyId`; no paired object-lock acceptance was completed on the current designated backup bucket. The historical dedicated WORM test bucket does not substitute for the designated bucket.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item69.json; docs/closure/team-1/blocked-50-81/raw/offsite/item69.txt",
+      "evidence_sha256": "8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Rotate/update the B2 application key pair; rerun paired-bundle acceptance against the designated bucket; verify File Lock, version-specific GOVERNANCE retention and readback. Do not disable Object Lock or grant governance-bypass/delete permissions.",
+      "reviewed_at": "2026-12-12T14:20:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48307577584"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "failedCurrentB2WorkflowRun": 48971596528,
+        "failedJobId": 150623487724,
+        "failureCode": "InvalidAccessKeyId",
+        "httpStatus": 403,
+        "workflowHead": "3961a98e248b28e7a7f07f9722a683e37bff2d4f"
       }
     },
     {
       "id": 70,
       "section": 4,
       "title": "Retention schedule",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "status": "PARTIAL",
+      "evidence": "Retention-policy harness evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5 (ancestor of current main): expired snapshot removed; recent snapshot retained; non-snapshot file untouched. Raw item70.txt SHA-256 3da8eef419b09f5cc312fb804ddc17f397d2693f7836ca82a1517ad756d72ba6. Current-main descendant acceptance run 48980524340/job 150652061497 passed systemd timer, retention checkpoint safety and watchdog acceptance. Status PARTIAL because timer installation/observed durable operation on the customer host and provider-side B2 lifecycle remain unproven.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/keys/item70.txt",
+      "evidence_sha256": "3da8eef419b09f5cc312fb804ddc17f397d2693f7836ca82a1517ad756d72ba6",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Retention expiry policy and CI timer contract pass; customer-host scheduling and provider lifecycle remain.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "workflowRun": 48980524340,
+        "jobId": 150652061497,
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
+      }
     },
     {
       "id": 71,
       "section": 4,
       "title": "Automated backup schedule+alerts",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
+      "status": "PARTIAL",
+      "evidence": "Current-main descendant Disaster Recovery Operational Acceptance run 48980524340/job 150652061497 passed systemd schedule, flock, watchdog and alert-hook acceptance. Historical Team-1 lab report records an owner-chat delivery, but EVIDENCE_INDEX still classifies independent live alert-channel confirmation as EXTERNAL-BLOCKED; no durable customer-owned HTTPS receiver receipt is attached. Status PARTIAL.",
+      "evidence_path": "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md; docs/closure/team-1/blocked-50-81/EVIDENCE_INDEX.json",
       "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Scheduler and alert implementation are tested; customer-owned alert endpoint and independently confirmed delivery are missing.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "workflowRun": 48980524340,
+        "jobId": 150652061497,
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
+      }
     },
     {
       "id": 72,
       "section": 4,
       "title": "WAL/PITR or equivalent",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "status": "PARTIAL",
+      "evidence": "Current-main self-hosted PostgreSQL 18.7 WAL archive acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Physical pg_basebackup PASS; WAL archive PASS with a non-empty 16,777,216-byte segment; timestamp recovery test passed. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. This closes the isolated self-hosted WAL archive acceptance scope; not Production Neon or customer-host qualification.",
+      "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
+      "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
+      "tested_main_sha": "2daca252b12a385fde6fd689394d8949a185cba9",
+      "test_command": "bash tests/self-hosted-wal-pitr-acceptance.sh",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48982950461",
+      "environment": "GitHub Actions ubuntu-24.04; disposable Docker PostgreSQL 18.7 primary and restore clusters; synthetic markers; no Production Neon",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "workflowRun": 48982950461,
+        "jobId": 150659812913,
+        "artifactId": 16620002531,
+        "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 73,
       "section": 4,
       "title": "PITR to point in time",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "status": "PARTIAL",
+      "evidence": "Current-main PostgreSQL 18.7 timestamp-targeted PITR acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Recovery target transaction present=1; transaction committed after target excluded=0; recovery promoted; measured disposable drill RPO gap=361 ms and restore duration=1,271 ms. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. Production RPO/RTO explicitly NOT_CERTIFIED and remains item 78.",
+      "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
+      "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
+      "tested_main_sha": "2daca252b12a385fde6fd689394d8949a185cba9",
+      "test_command": "bash tests/self-hosted-wal-pitr-acceptance.sh",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48982950461",
+      "environment": "GitHub Actions ubuntu-24.04; disposable Docker PostgreSQL 18.7 primary and restore clusters; synthetic markers; no Production Neon",
+      "result": "PASS_ON_ANCESTOR_MAIN_PENDING_CURRENT_HEAD_REVALIDATION",
+      "remaining_gap": "Re-run the item-specific acceptance workflow on the exact current main head after the reconciliation is merged; bind the passing run and artifact to that resulting main SHA before restoring CLOSED.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "workflowRun": 48982950461,
+        "jobId": 150659812913,
+        "artifactId": 16620002531,
+        "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
+      },
+      "evidenceNote": "Historical acceptance passed on an ancestor main SHA; exact-current-main revalidation is still required, so this item remains PARTIAL."
     },
     {
       "id": 74,
@@ -1020,17 +1143,22 @@
       "section": 4,
       "title": "Key custody/escrow",
       "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
+      "evidence": "A complete key-custody and escrow procedure exists, but the alternate custodian field remains blank. Closure requires a named person or institutional role, written authorization for independent recovery, dual-control approval, and one witnessed recovery exercise. These human appointments and approvals cannot be inferred or assigned by automation.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md",
+      "evidence_sha256": "216e3a060af6ce77a8c64147d4f9bc9582f6d9c8240735915239cb71c6aa9a99",
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "BLOCKED_EXTERNAL_INPUT",
+      "remaining_gap": "Name and authorize an alternate custodian and record one dual-control recovery exercise.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "BLOCKED_TRACEABILITY_OR_HUMAN_APPROVAL",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidencePath": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md"
+      }
     },
     {
       "id": 76,
@@ -1076,59 +1204,83 @@
       "id": 78,
       "section": 4,
       "title": "Measure RPO/RTO",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
+      "status": "PARTIAL",
+      "evidence": "Measured lab recovery evidence: 623 MB database, encrypted archive 14,961,437 bytes, full backup/decrypt/recreate/pg_restore/fingerprint RTO 26.326 seconds; snapshot RPO at the cut-point was 0, while a daily 02:40 schedule permits up to 24 hours plus backup duration. Raw timings.json SHA-256 7bbcdef21e844e7d4ed370908f182af662a7b9bb2ee1cc45abce4a0250fb778e. Current-main WAL/PITR drill separately measured simulated gap 361 ms and restore 1,271 ms, explicitly not production. Status PARTIAL because the owner has not approved target RPO/RTO and no representative production workload drill exists.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/restore-drill/timings.json; docs/closure/team-1/blocked-50-81/raw/paired/rto-bundle.json",
+      "evidence_sha256": "7bbcdef21e844e7d4ed370908f182af662a7b9bb2ee1cc45abce4a0250fb778e",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+      "test_command": "bash docs/closure/team-1/blocked-50-81/harness/20-backup-restore.sh; bash tests/self-hosted-wal-pitr-acceptance.sh",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48982950461",
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Measured disposable/lab timings exist; approved targets and production-scale certification remain missing.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "workflowRun": 48982950461,
+        "jobId": 150659812913,
+        "artifactId": 16620002531,
+        "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
+      }
     },
     {
       "id": 79,
       "section": 4,
       "title": "Disk full/network/cert during backup",
-      "status": "BLOCKED",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "status": "PARTIAL",
+      "evidence": "Fault-injection evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5: disk-full ENOSPC, unreachable DB port, wrong CA/hostname and TLS downgrade all failed closed; last-good backup remained present with unchanged SHA-256 and decrypted successfully. Raw item79.txt SHA-256 e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc. The raw run also records tmp_leftovers_after_disk_fault=1 and current-main rerun is still needed after backup-directory preflight hardening; status PARTIAL.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/faults/item79.txt",
+      "evidence_sha256": "e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Failure modes fail closed and last-good copy survives; one temporary workspace remained and current-main rerun is outstanding.",
+      "reviewed_at": "2026-12-12T14:02:00.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "evidenceCommitIsAncestorOfCurrentMain": true,
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "rawEvidencePath": "docs/closure/team-1/blocked-50-81/raw/faults/item79.txt",
+        "rawEvidenceSha256": "e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc",
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
+      }
     },
     {
       "id": 80,
       "section": 4,
       "title": "Restore app+business ops together",
       "status": "PARTIAL",
-      "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: docker_systemd PASS (run 48105912307) + self-hosted-compose-fresh-db-acceptance success on main 8e64ebef; full business-ops restoration proof remains",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
+      "evidence": "Historical restore drill restored database and attachments, started the application against the restored database, and completed a business transaction: one tenant work order amount 42,500 with attachment join valid; total orders 1,280,001 and attachment links 1,921. Raw business-scenario SHA-256 9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743. This is strong lab proof, but the paired-bundle restore implementation changed after the lab baseline and the full workflow has not been rerun on current main.",
+      "evidence_path": "docs/closure/team-1/blocked-50-81/raw/app/business-scenario.txt; docs/closure/team-1/blocked-50-81/raw/app/health.json",
+      "evidence_sha256": "9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743",
+      "tested_main_sha": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
       "test_command": null,
       "test_run_url": null,
       "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires an authorized B2 cycle (identity, versioning, object lock, retention, readback, off-host restore) or an RPO/RTO drill",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
+      "result": "PARTIAL_PASS",
+      "remaining_gap": "Repeat full application plus business-process restore acceptance on current main with paired bundle and current application image.",
+      "reviewed_at": "2026-12-12T14:08:30.000Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
         "mergeShas": [
           "48105912307"
         ],
-        "prRefs": []
+        "prRefs": [],
+        "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e",
+        "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+        "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
+        "evidenceCommitIsAncestorOfCurrentMain": true
       }
     },
     {
@@ -2999,7 +3151,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 137d59829fa96cdaa5e144c422e8ef3f80232141; Team 1 evidence updates retained; no unsupported external/production claims added.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3048,8 +3200,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T13:07:56.414Z",
+  "mainHeadNote": "Rebound to observed main 137d59829fa96cdaa5e144c422e8ef3f80232141; Team 1 item evidence updates were reconciled without overwriting Team 3 additions.",
+  "updatedAt": "2026-12-12T14:43:18.713Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3434,8 +3586,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9.",
-  "repositoryHeadAtMetadataRefresh": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 137d59829fa96cdaa5e144c422e8ef3f80232141.",
+  "repositoryHeadAtMetadataRefresh": "137d59829fa96cdaa5e144c422e8ef3f80232141",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4065,7 +4217,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+  "mainHead": "137d59829fa96cdaa5e144c422e8ef3f80232141",
   "lastClosureBatch": {
     "at": "2026-12-12T08:20:30Z",
     "note": "independent audit 87-96 demote 89/91/92",

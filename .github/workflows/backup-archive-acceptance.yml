@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/backup-archive-acceptance.yml"
       - "tests/backup-archive-acceptance.sh"
+      - "tests/team1-concurrent-pg-dump-acceptance.sh"
       - "backend/scripts/backup-postgres-encrypted.js"
   push:
     branches: [main]
