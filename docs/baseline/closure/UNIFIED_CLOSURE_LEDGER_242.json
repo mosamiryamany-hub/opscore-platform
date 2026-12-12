@@ -1,5 +1,5 @@
 {
-  "main": "137d59829fa96cdaa5e144c422e8ef3f80232141",
+  "main": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
   "generatedAt": "2026-12-12T00:00:00Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_WITH_CURRENT_HEAD_REVALIDATION_PENDING",
@@ -67,7 +67,8 @@
       234,
       241
     ],
-    "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run."
+    "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run.",
+    "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf"
   },
   "counts": {
     "CLOSED": 195,
