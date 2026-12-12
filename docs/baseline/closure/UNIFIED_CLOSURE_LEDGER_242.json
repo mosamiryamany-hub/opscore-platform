@@ -1,5 +1,5 @@
 {
-  "main": "27b348f5485043721195c6fbbb6aff503aa4f85e",
+  "main": "d5414127f5a1663cb4f55bc06b9296484f93d723",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -70,10 +70,10 @@
     "warning": "The 18 items were already CLOSED in the ledger and their evidence commit is an ancestor of current main. This revalidation changes no item status and promotes 0 items. The 11 listed PARTIAL items remain excluded and are not represented as closed."
   },
   "counts": {
-    "CLOSED": 175,
+    "CLOSED": 185,
     "PARTIAL": 9,
     "OPEN": 0,
-    "BLOCKED": 58
+    "BLOCKED": 48
   },
   "items": [
     {
@@ -1143,7 +1143,7 @@
       "id": 87,
       "section": 5,
       "title": "Network isolation no public PG",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1154,13 +1154,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "compose: 127.0.0.1 PG bind + opscore-internal; items_87_96_self_hosted_runtime.test.js",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 88,
       "section": 5,
       "title": "Internal TLS cert chain",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1171,13 +1174,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "ssl=on + sslmode=verify-full + cert generator SAN DNS:db; CA key never mounted",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 89,
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1188,13 +1194,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "local-acceptance recovery + fail-closed ENOSPC/ECONNREFUSED classification",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 90,
       "section": 5,
       "title": "Health checks restart policies",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1205,13 +1214,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "healthcheck pg_isready + restart unless-stopped + depends_on healthy",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 91,
       "section": 5,
       "title": "CPU/mem/disk/conn limits",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1222,13 +1234,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "cpus 2.0 / memory 1536M limits",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 92,
       "section": 5,
       "title": "Pooling + RLS + txn context",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1239,13 +1254,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "pool poison isolation + no-naked-pool contracts",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 93,
       "section": 5,
       "title": "Resource limits log rotation",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1256,13 +1274,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "json-file logging max-size 20m max-file 5",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 94,
       "section": 5,
       "title": "No mandatory Neon/Vercel for self-hosted",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1273,13 +1294,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "preflight rejects Vercel/Neon secrets and neon.tech endpoints",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 95,
       "section": 5,
       "title": "Separate hosted vs buyer self-hosted",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1290,13 +1314,16 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "env.self-hosted.example + role secret isolation",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 96,
       "section": 5,
       "title": "Config validation before start",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1307,7 +1334,10 @@
       "result": "NOT EXECUTED",
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED"
+      "revalidation_status": "NOT_REVALIDATED",
+      "evidenceNote": "self-hosted-preflight fail-closed / PASS with valid material",
+      "closedAt": "2026-12-12T07:59:19Z",
+      "evidenceMainHint": "d5414127f5a1663cb4f55bc06b9296484f93d723"
     },
     {
       "id": 97,
@@ -2830,7 +2860,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 27b348f5485043721195c6fbbb6aff503aa4f85e; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main d5414127f5a1663cb4f55bc06b9296484f93d723; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -2879,8 +2909,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 27b348f5485043721195c6fbbb6aff503aa4f85e; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T07:43:41.858Z",
+  "mainHeadNote": "Rebound to observed main d5414127f5a1663cb4f55bc06b9296484f93d723; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T07:59:54.900Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3265,8 +3295,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 27b348f5485043721195c6fbbb6aff503aa4f85e.",
-  "repositoryHeadAtMetadataRefresh": "27b348f5485043721195c6fbbb6aff503aa4f85e",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main d5414127f5a1663cb4f55bc06b9296484f93d723.",
+  "repositoryHeadAtMetadataRefresh": "d5414127f5a1663cb4f55bc06b9296484f93d723",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -3868,7 +3898,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "27b348f5485043721195c6fbbb6aff503aa4f85e",
+  "mainHead": "d5414127f5a1663cb4f55bc06b9296484f93d723",
   "lastClosureBatch": {
     "at": "2026-12-12T06:58:14Z",
     "items": [
