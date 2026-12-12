@@ -1,9 +1,9 @@
-# OpsCore Unified Closure Ledger (242)
+| 73 | 4 | CLOSED | PITR to point in time | Exact main 27796f61d9563c629b1590499be94eb2568a4b46: run 48989812875/job 150681522968; pre-target transaction recovered=1, post-target transaction excluded=0, recovery promoted; simulated RPO gap=413 ms, restore RTO=1,414 ms. Artifact 16622449814. Lab measurements only; production RPO/RTO NOT_CERTIFIED (item 78 remains PARTIAL). |
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T14:57:26.491Z
-**Main pointer after closure-ledger rebind:** a93fae7d45cf747d17d3e8f4847e07ff091cfebf
-**Current-main pointer:** a93fae7d45cf747d17d3e8f4847e07ff091cfebf
+**Generated (UTC):** 2026-12-12T15:15:47.886Z
+**Main pointer after closure-ledger rebind:** 27796f61d9563c629b1590499be94eb2568a4b46
+**Current-main pointer:** 27796f61d9563c629b1590499be94eb2568a4b46
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -28,17 +28,19 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 > **Historical provenance:** Team 3 PR #858 and Team 2 PR #860 are included in the inherited baseline history. The section-specific evidence and remaining customer, device, production, legal and independent-review gaps are recorded in the item register below. The historical baseline counts are intentionally not repeated here; the current ledger totals are shown in the scoreboard.
 
+> **Post-#960 Team 1 exact-main acceptance (2026-12-12T15:15:47.886Z):** PR #960 merged at 27796f61d9563c629b1590499be94eb2568a4b46. On that exact main SHA, run 48989812886/job 150681523004 passed PostgreSQL 18 invalid-archive rejection (item 53) and genuine empty-database archive/restore (item 54); run 48989812875/job 150681522968 passed PostgreSQL 18.7 concurrent pg_dump snapshot acceptance (item 65) and WAL/PITR timestamp recovery (items 72/73). These five items are CLOSED for their defined repository/CI acceptance scope. The WAL drill measured simulated RPO 413 ms and restore RTO 1,414 ms; it explicitly reports productionRpoRto=NOT_CERTIFIED. Item 78 remains PARTIAL. Counts: 200 CLOSED / 20 PARTIAL / 0 OPEN / 22 BLOCKED. No B2 paired-bundle/WORM, customer-host, production Neon, buyer, legal or independent-review closure is inferred.
+
 ## Scoreboard
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 195 |
-| PARTIAL | 25 |
+| CLOSED | 200 |
+| PARTIAL | 20 |
 | OPEN | 0 |
 | BLOCKED | 22 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 195/242
+**Closure progress (CLOSED only):** 200/242
 
 ## Section summary
 
@@ -47,7 +49,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 16 | 14 | 0 | 2 |
+| 4 | 32 | 21 | 9 | 0 | 2 |
 | 5 | 19 | 12 | 2 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
