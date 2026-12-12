@@ -186,8 +186,8 @@ async function main() {
   const outputDir = path.resolve(process.env.OPSC_BACKUP_DIR || './data/backups');
   const retention = Number(process.env.OPSC_BACKUP_RETENTION_DAYS || 30);
   if (!Number.isInteger(retention) || retention < 1 || retention > 3650) throw new Error('BACKUP_RETENTION_INVALID');
-  await fs.promises.mkdir(outputDir, { recursive: true, mode: 0o700 });
-  await fs.promises.chmod(outputDir, 0o700);
+  // Enforce directory type, owner and 0700 mode before creating any backup material.
+  await ensureBackupDir(outputDir);
   const graceRaw = Number(process.env.OPSC_BACKUP_WORKDIR_GRACE_MS);
   const graceMs = Number.isFinite(graceRaw) && graceRaw >= 0 ? graceRaw : WORK_ORPHAN_GRACE_MS;
   await sweepStaleWorkDirs(os.tmpdir(), graceMs);
