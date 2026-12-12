@@ -35,7 +35,7 @@ jobs:
         github.head_ref == 'fix/migration-071-078-forward-repair-20261203' ||
         github.head_ref == 'fix/demo-neon-workflow-explicit-mutation-20261203' ||
         github.head_ref == 'fix/execute-live-postgres-tenant-security-tests-20261203' ||
-        github.head_ref == 'fix/main-self-hosted-token-fp-ci-key-20261207',
+        github.head_ref == 'fix/main-self-hosted-token-fp-ci-key-20261207' ||
         github.head_ref == 'chore/rebind-mobile-selfhosted-ledger-20261212'
       ))
     runs-on: ubuntu-24.04
