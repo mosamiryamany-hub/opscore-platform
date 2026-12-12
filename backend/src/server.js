@@ -2189,6 +2189,12 @@ function route(req, res) {
     return json(res, 200, store.operationsCockpit(c, url.searchParams.get('date')));
   if (req.method === 'GET' && url.pathname === '/api/v1/value-intelligence')
     return json(res, 200, store.valueIntelligence(c));
+  if (req.method === 'GET' && url.pathname === '/api/v1/financial-portfolio') {
+    const filters = Object.fromEntries(['customerId','siteId','status','from','to','limit']
+      .filter(key => url.searchParams.has(key))
+      .map(key => [key, key === 'limit' ? Number(url.searchParams.get(key)) : url.searchParams.get(key)]));
+    return json(res, 200, store.financialPortfolioReport(c, filters));
+  }
   if (req.method === 'GET' && url.pathname === '/api/v1/control-tower')
     return json(res, 200, store.controlTower(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/decision-engine')
