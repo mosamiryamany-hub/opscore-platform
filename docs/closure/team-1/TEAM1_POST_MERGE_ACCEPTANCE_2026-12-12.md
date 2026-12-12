@@ -23,11 +23,11 @@
 - Item 54: genuine zero-table PostgreSQL database; 893-byte custom archive; pg_restore --list and restore succeeded; restored user-table count zero (`ITEM54_PASS`).
 
 ## Concurrent-write consistency: item 65
-- Lab report records its source main baseline as `fdb8ff95adac5268d5c5dedc1091943f1edffd6e`; the raw evidence package was committed later by PR #924 at `0a96bc6e649b092d01c9b1dbb6759503b7b6eee5`, an ancestor of current main. The lab run was local (no GitHub Actions run ID), not executed on the current main commit.
-- Unchanged current-main harness blobs: `50-faults.sh` = `2c0b847c8213201e6e9d18efe031ab10ad271ec3`; `55-cutpoint.sh` = `dd3eba70b7e622d820b3dd560a2a2f044a7a36df`.
-- Raw `item65.txt` SHA-256: `dda2f26dfbd519267f78c2d26d1d7efb0759a8249ff1e63d093591b80dec39e0`.
-- During pg_dump, 300 paired work_order/audit_log transactions committed. Source work_orders rose 1,280,000 -> 1,280,300; restored snapshot contained 1,280,001 (one committed concurrent pair); orphan pairs in either direction = 0; attachment/work-order joins = 1,920; deterministic fingerprints matched across tenants, app_users, work_orders, attachments and audit_log.
-- The later current-main backup script change adds output-directory owner/mode preflight and module exports; the pg_dump snapshot invocation and encryption/verification path remain unchanged. Item 65 is therefore CLOSED within the tested concurrent-write snapshot-consistency scope; no production RPO/SLO claim is made.
+- PR-head workflow run: `48984781561`; job: `150665635527`; commit `a412b917c317ba0c070a5e3a7089d713c13c70a6`; result SUCCESS.
+- Artifact: `16620903159`, SHA-256 `dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f`; result file SHA-256 `1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041`.
+- Disposable PostgreSQL 18.7 test seeded 100,000 work_order/audit_log pairs; 300 paired writes committed after pg_dump acquired its snapshot. Restored snapshot contained exactly 100,000 work orders and 100,000 audit rows; 0 concurrent rows leaked; 0 orphan work-order/audit rows. Dump size 59,341,141 bytes; restore duration 5,479 ms.
+- This acceptance is on the PR head, not main. Item 65 remains PARTIAL until the same workflow passes on post-merge main and the run is bound to the resulting main SHA.
+- The earlier local 1.28M-row lab report from PR #924 remains supplementary historical evidence only.
 
 ## Current B2 provider failure — items 68/69
 - Latest paired-B2 workflow_dispatch run `48971596528` on main `3961a98e248b28e7a7f07f9722a683e37bff2d4f` failed before upload at `rclone backend versioning`: HTTP 403 `InvalidAccessKeyId` (job `150623487724`). No current paired bundle was written and no Object Lock acceptance occurred on the designated bucket.
@@ -44,7 +44,7 @@
 - Items 50 and 75 remain BLOCKED: unresolved Genspark source SHA/PR and human-appointed alternate key custodian/dual-control exercise.
 
 ## Team 1 status after this reconciliation
-- CLOSED: 53, 54, 65, 72, 73.
-- PARTIAL: 41, 55, 64, 68, 69, 70, 71, 78, 79, 80.
+- CLOSED: 53, 54, 72, 73.
+- PARTIAL: 41, 55, 64, 65, 68, 69, 70, 71, 78, 79, 80.
 - BLOCKED: 50, 75.
-- This scope contains 17 ledger IDs, although the earlier task description called it 16. Counts above are from the explicit ID list.
+- This scope contains 17 ledger IDs. Item 65 is held PARTIAL pending post-merge main acceptance. Ledger totals: 199 CLOSED / 21 PARTIAL / 0 OPEN / 22 BLOCKED.
