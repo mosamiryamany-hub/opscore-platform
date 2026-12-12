@@ -119,7 +119,14 @@ test('executive command room aggregates only authenticated tenant-scoped API res
     '/api/v1/contact-center/handoffs?status=open&limit=50',
     '/api/v1/platform/twin',
     '/api/v1/operations/cockpit?includeFinancialPortfolio=true',
-    '/api/v1/security-center'
+    '/api/v1/security-center',
+    '/api/v1/workflows',
+    '/api/v1/autopilot/evidence-center?limit=100',
+    '/api/v1/autopilot/evidence-integrity?limit=50',
+    '/api/v1/autopilot/safety-contract?limit=100',
+    '/api/v1/autopilot/guardrails',
+    '/api/v1/organization/governance',
+    '/api/v1/governance/domain-isolation'
   ]) assert.ok(js.includes(endpoint), 'authenticated source exists: ' + endpoint);
   assert.match(js, /credentials:'same-origin'/);
   assert.match(js, /cache:'no-store'/);
