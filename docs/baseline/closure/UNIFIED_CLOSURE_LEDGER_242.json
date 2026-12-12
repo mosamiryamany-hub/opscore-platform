@@ -1,5 +1,5 @@
 {
-  "main": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0",
+  "main": "27b348f5485043721195c6fbbb6aff503aa4f85e",
   "generatedAt": "2026-12-11T16:00:00Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
@@ -2830,7 +2830,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Rebound the main pointer to 606a36443e66f4384397773106f3566c97d1d0db (PRs #880 and #883 merged) and closed items 222 and 226 on the digital-twin PostGIS acceptance job 149971791466 (run 48781781664) for commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Concurrent closures from PR #880 and #883 are preserved; every count here is recomputed from the item status fields, not carried over from an earlier summary.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 27b348f5485043721195c6fbbb6aff503aa4f85e; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -2879,8 +2879,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Unified after #924 merge; map privacy and internal backup closures revalidated 2026-12-12T06:22:26Z",
-  "updatedAt": "2026-12-12T06:58:14Z",
+  "mainHeadNote": "Rebound to observed main 27b348f5485043721195c6fbbb6aff503aa4f85e; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-12T07:30:54.409Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3265,8 +3265,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 606a36443e66f4384397773106f3566c97d1d0db.",
-  "repositoryHeadAtMetadataRefresh": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 27b348f5485043721195c6fbbb6aff503aa4f85e.",
+  "repositoryHeadAtMetadataRefresh": "27b348f5485043721195c6fbbb6aff503aa4f85e",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -3868,7 +3868,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+  "mainHead": "27b348f5485043721195c6fbbb6aff503aa4f85e",
   "lastClosureBatch": {
     "at": "2026-12-12T06:58:14Z",
     "items": [
