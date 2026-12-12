@@ -29,7 +29,7 @@ docker run -d --name "$CONTAINER" -e "POSTGRES_PASSWORD=$PASSWORD" -e POSTGRES_D
 
 ready=0
 for _attempt in $(seq 1 60); do
-  if docker exec "$CONTAINER" pg_isready -U postgres -d opscore >/dev/null 2>&1; then ready=1; break; fi
+  if docker exec "$CONTAINER" pg_isready -h 127.0.0.1 -U postgres -d opscore >/dev/null 2>&1; then ready=1; break; fi
   sleep 1
 done
 [ "$ready" = "1" ] || { docker logs "$CONTAINER" >&2; echo "TEAM1_CONCURRENT_POSTGRES_NOT_READY" >&2; exit 1; }
