@@ -1,6 +1,15 @@
 name: OpsCore Disaster Recovery Operational Acceptance
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'deploy/systemd/**'
+      - 'tests/**'
+      - 'docs/ops/**'
+      - 'backend/docker-compose.self-hosted.yml'
+      - '.github/workflows/disaster-recovery-operational-acceptance.yml'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
