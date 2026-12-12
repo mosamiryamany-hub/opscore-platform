@@ -18,6 +18,22 @@ cleanup() {
       docker compose --env-file .env.self-hosted -f docker-compose.self-hosted.yml down -v --remove-orphans
     ) || cleanup_status=1
   fi
+  # Container replacement inside the run (app/db recreate scenarios) can leave
+  # compose unable to remove a recreated service in one pass. Remove anything still
+  # carrying this run's project label, then assert the project left nothing behind.
+  for resource in containers volumes networks; do
+    case "$resource" in
+      containers) leftover="$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT")" ;;
+      volumes) leftover="$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
+      networks) leftover="$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ;;
+    esac
+    [ -z "$leftover" ] && continue
+    case "$resource" in
+      containers) docker rm -f $leftover >/dev/null 2>&1 || true ;;
+      volumes) docker volume rm $leftover >/dev/null 2>&1 || true ;;
+      networks) docker network rm $leftover >/dev/null 2>&1 || true ;;
+    esac
+  done
   for resource in containers volumes networks; do
     case "$resource" in
       containers) residual="$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT")" ;;
