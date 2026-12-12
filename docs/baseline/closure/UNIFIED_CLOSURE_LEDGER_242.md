@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T12:36:12.295Z
+**Generated (UTC):** 2026-12-12T12:38:16.268Z
 **Main pointer after closure-ledger rebind:** 64896034787b65228904e93fcb862bae56788700
 **Current-main pointer:** 64896034787b65228904e93fcb862bae56788700
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 191 |
-| PARTIAL | 22 |
+| CLOSED | 192 |
+| PARTIAL | 21 |
 | OPEN | 0 |
 | BLOCKED | 29 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 191/242
+**Closure progress (CLOSED only):** 192/242
 
 ## Section summary
 
@@ -47,7 +47,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 13 | 10 | 0 | 9 |
+| 4 | 32 | 14 | 9 | 0 | 9 |
 | 5 | 19 | 11 | 3 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
@@ -148,7 +148,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 78 | 4 | BLOCKED | Measure RPO/RTO | Requires host with Docker + real backup media; not available in auditor environment |
 | 79 | 4 | BLOCKED | Disk full/network/cert during backup | Requires host with Docker + real backup media; not available in auditor environment |
 | 80 | 4 | PARTIAL | Restore app+business ops together | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: docker_systemd PASS (run 48105912307) + self-hosted-compose-fresh-db-acceptance success on main 8e64ebef; full business-ops restoration proof remains |
-| 81 | 4 | PARTIAL | Document restore evidence | Requires host with Docker + real backup media; not available in auditor environment \| 2026-12-12 rebinding on main 8e64ebef8848: OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.json/.md merged on main (run 48105912307, artifact opscore-disaster-recovery-acceptance-48105912307) |
+| 81 | 4 | CLOSED | Document restore evidence | IN-REPO: docs/baseline/closure/sections-4-5-13/OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.json and .md are present on current main and document run 48105912307, environment, PASS/SKIPPED steps, restore/rollback results, artifacts, and explicit non-claims. Current-main verify run 48973437621 passed after the report remained in the tree. |
 | 82 | 5 | CLOSED | Clean machine install | A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon. |
 | 83 | 5 | CLOSED | install.sh to health on real host | install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep. |
 | 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
