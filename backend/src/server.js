@@ -1528,7 +1528,10 @@ function route(req, res) {
           errorCode: safeDatabaseErrorCode(e),
           route: '/api/health'
         });
-        return json(res, 200, { ...payload, ok: false, status: 'degraded' });
+        // 503, not 200: a degraded instance must not look healthy to the container
+        // healthcheck, the reverse proxy or an uptime poll. The body shape is
+        // unchanged so existing clients still read `ok` and `status`.
+        return json(res, 503, { ...payload, ok: false, status: 'degraded' });
       }
     }
     return json(res, 200, payload);
