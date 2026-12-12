@@ -249,28 +249,53 @@ async function sendWhatsApp({ to, body }, cfg = {}) {
   throw err;
 }
 
-function providerStatus() {
+function providerStatus(source = process.env) {
+  const read = (name, fallback = '') => {
+    const value = source[name];
+    return value == null || String(value).trim() === '' ? fallback : String(value).trim();
+  };
+  const emailProvider = read('OPSC_NOTIFY_EMAIL_PROVIDER', 'none').toLowerCase();
+  const emailApiKey = read('OPSC_NOTIFY_EMAIL_API_KEY');
+  const emailFrom = read('OPSC_NOTIFY_EMAIL_FROM');
+  const mailgunDomain = read('OPSC_NOTIFY_EMAIL_MAILGUN_DOMAIN');
+  const emailSupported = ['sendgrid', 'mailgun'].includes(emailProvider);
+  const emailCredentials = Boolean(emailApiKey && emailFrom && (emailProvider !== 'mailgun' || mailgunDomain));
+
+  const smsProvider = read('OPSC_NOTIFY_SMS_PROVIDER', 'none').toLowerCase();
+  const smsConfigured = smsProvider === 'twilio' &&
+    Boolean(read('OPSC_NOTIFY_SMS_ACCOUNT_SID') && read('OPSC_NOTIFY_SMS_AUTH_TOKEN') && read('OPSC_NOTIFY_SMS_FROM'));
+
+  const whatsappProvider = read('OPSC_NOTIFY_WHATSAPP_PROVIDER', 'none').toLowerCase();
+  const whatsappSid = read('OPSC_NOTIFY_SMS_ACCOUNT_SID') || read('OPSC_NOTIFY_WHATSAPP_ACCOUNT_SID');
+  const whatsappToken = read('OPSC_NOTIFY_SMS_AUTH_TOKEN') || read('OPSC_NOTIFY_WHATSAPP_AUTH_TOKEN');
+  const whatsappConfigured = whatsappProvider === 'twilio' &&
+    Boolean(whatsappSid && whatsappToken && read('OPSC_NOTIFY_WHATSAPP_FROM'));
+
+  const emailConfigured = emailSupported && emailCredentials;
   return {
-    schemaVersion: 'opscore.notification-adapters.v1',
+    schemaVersion: 'opscore.notification-adapters.v2',
     email: {
-      provider: env('OPSC_NOTIFY_EMAIL_PROVIDER', 'none'),
-      configured: Boolean(env('OPSC_NOTIFY_EMAIL_API_KEY') && env('OPSC_NOTIFY_EMAIL_FROM'))
+      provider: emailProvider,
+      configured: emailConfigured,
+      readiness: emailConfigured ? 'credentials_present_connectivity_unverified' :
+        emailProvider === 'none' ? 'not_configured' :
+          !emailSupported ? 'provider_unsupported' : 'credentials_missing'
     },
     sms: {
-      provider: env('OPSC_NOTIFY_SMS_PROVIDER', 'none'),
-      configured: Boolean(
-        env('OPSC_NOTIFY_SMS_ACCOUNT_SID') && env('OPSC_NOTIFY_SMS_AUTH_TOKEN') && env('OPSC_NOTIFY_SMS_FROM')
-      )
+      provider: smsProvider,
+      configured: smsConfigured,
+      readiness: smsConfigured ? 'credentials_present_connectivity_unverified' :
+        smsProvider === 'none' ? 'not_configured' :
+          smsProvider !== 'twilio' ? 'provider_unsupported' : 'credentials_missing'
     },
     whatsapp: {
-      provider: env('OPSC_NOTIFY_WHATSAPP_PROVIDER', 'none'),
-      configured: Boolean(
-        (env('OPSC_NOTIFY_SMS_ACCOUNT_SID') || env('OPSC_NOTIFY_WHATSAPP_ACCOUNT_SID')) &&
-          (env('OPSC_NOTIFY_SMS_AUTH_TOKEN') || env('OPSC_NOTIFY_WHATSAPP_AUTH_TOKEN')) &&
-          env('OPSC_NOTIFY_WHATSAPP_FROM')
-      )
+      provider: whatsappProvider,
+      configured: whatsappConfigured,
+      readiness: whatsappConfigured ? 'credentials_present_connectivity_unverified' :
+        whatsappProvider === 'none' ? 'not_configured' :
+          whatsappProvider !== 'twilio' ? 'provider_unsupported' : 'credentials_missing'
     },
-    note: 'Buyer-environment dependency. No delivery is claimed until credentials are present and provider accepts the message.'
+    note: 'Credentials-present means configuration only. Connectivity, sender approval, webhook verification and end-to-end delivery require separate live acceptance; no delivery is claimed here.'
   };
 }
 
