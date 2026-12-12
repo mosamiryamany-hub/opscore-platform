@@ -42,6 +42,14 @@ test('geofence persistence, evaluation and assignment remain isolated by organiz
     assert.equal(store.evaluateGeofences(ownerA, { longitude:31.25, latitude:30.05 }).insideAny, true);
     assert.equal(store.evaluateGeofences(ownerA, { longitude:31.5, latitude:30.5 }).insideAny, false);
 
+    const assigned = store.assignTechnicianToGeofence(ownerA, {
+      geofenceId: fence.id, technicianId: ownerA.userId
+    });
+    assert.equal(assigned.length, 1);
+    assert.equal(assigned[0].id, fence.id);
+    assert.equal(assigned[0].geometry.type, 'Polygon');
+    assert.deepEqual(store.listTechnicianGeofences(ownerA, ownerA.userId).map(row => row.id), [fence.id]);
+
     assert.deepEqual(store.listGeofences(ownerB), []);
     const foreignEvaluation = store.evaluateGeofences(ownerB, { longitude:31.25, latitude:30.05 });
     assert.equal(foreignEvaluation.organizationId, ownerB.organizationId);
