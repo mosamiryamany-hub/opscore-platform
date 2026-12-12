@@ -1,0 +1,572 @@
+
+> opscore-starter@0.11.62 test
+> node scripts/release-test-runner.js
+
+PASS admin-route-rbac-matrix.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS adapter-contract.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS a7-ci-gate-wiring.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS api_inventory_contract.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS api-security-contract.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS ai_contact_center.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS apply-postgres-migrations-target.test.js tests=30 pass=30 fail=0 skipped=0 todo=0 cancelled=0
+PASS audit_provenance.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS api-route-acceptance.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS audit-chain-order.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS advanced_enterprise.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup_dir_contract.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup_encrypted_compat_negative.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup_postgres_encrypted.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup-attachment-durability.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup-clock-boundaries.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup-integrity-and-limits.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup-paired-recovery-journal.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup-workdir-sweep.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS bootstrap-security-policy.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS branding_config.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS autopilot_governance.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS async_idempotency.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS buyer_demo_hardening.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS ci-release-hardening.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS buyer_evidence_package.test.js tests=13 pass=13 fail=0 skipped=0 todo=0 cancelled=0
+PASS closure-gates.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS codeql-nonpassword-hash-suppressions.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS codeql-password-hash-disposition.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS backup-restore-atomic.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS cleanup_hardening.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS commercial-and-browser-policy.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS commercial-acceptance-http.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS config-database-url-priority.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS commercial.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS contact_center_i18n.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS contact-center-workbench.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS control-plane-migration.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS control-room-workspace-contract.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS credential-expiry-inventory.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS buyer_value_pack.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS csrf-protection.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS critical_work_order_e2e_coherence.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS database-security-proof.test.js tests=16 pass=16 fail=0 skipped=0 todo=0 cancelled=0
+PASS db-open-engine.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS combined_hardening_0_11_61.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS deep_hardening_contract.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS demo_artifact_policy.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS demo-neon-write-gates.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS deploy-workflow-safety.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS deployment_runtime_contract.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS deployment-proof.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS deployment-release-evidence-store.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS demo_closeout_path.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS digital-twin-core.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS digital_twin_seal.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS digital-twin-room-contract.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS dispatcher-map-geojson.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS dispatcher-map-viewport-bounds.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS domain-event-contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS enterprise_value_additions_1152.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS deep-hardening-20260917.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS environment-example-truth.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS evidence_upload_resilience_20260919.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS evidence-outbox-observability.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS enterprise_2026_additions.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS enterprise_value_additions.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS fault_regressions_20261021.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS final_deep_audit_20260919.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS firewall-rate-limit-postgres.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS firewall-rate-limit.test.js tests=11 pass=11 fail=0 skipped=0 todo=0 cancelled=0
+PASS field-value-extensions.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS full-migration-ledger-gate.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS frontend-http-smoke.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS general_control_1150.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS generate-production-acceptance-v1.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS geomap.test.js tests=13 pass=13 fail=0 skipped=0 todo=0 cancelled=0
+PASS general_operations_hardening_1149.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS hardening_regressions_1161.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS high_value_2026_requested.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS hardening_1154.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS http-request-latency-histogram.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS high_value_security_1146.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS integrity-authorization.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS item120_session_offline_queue.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS item162_branding_isolation_contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS item164_qr_invite_parse.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS item171_onboard_offboard_doc.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS item199_commit_build_deploy_chain.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS item201_reproducible_build_scope.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS item241_package_verifier_contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS items_87_96_self_hosted_runtime.test.js tests=16 pass=16 fail=0 skipped=0 todo=0 cancelled=0
+PASS keycloak-login-contract.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS known-secret-redactor.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS live_production_gate.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS item119_offline_resend_idempotency.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS field_contract_hardening.test.js tests=17 pass=17 fail=0 skipped=0 todo=0 cancelled=0
+PASS map-tile-security.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS migration_chain_self_sufficiency.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS migration-082-public-execute-contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS migration-084-transaction-only-contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS migration-sequence-integrity.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS migration-app-role-absent-semantics.test.js tests=10 pass=10 fail=0 skipped=0 todo=0 cancelled=0
+PASS mobile_version_consistency.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS local_control_plane.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS mobile-verification-gate.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS mutation-route-policy.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS neon-maintenance-workflow-guards.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS neon-native-pitr-evidence.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS mobile-field-checkin.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS contact_center_i18n_completion.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS offhost_b2_region.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS offhost_backup_date_partition.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS offhost_backup_integrity_negative.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS offhost_backup_object_key_safety.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS offhost_backup_s3.test.js tests=18 pass=18 fail=0 skipped=0 todo=0 cancelled=0
+PASS offhost_download_sha256_production.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS oidc_verifier_1161.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS operation-envelope.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS next_security_ops_1153.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS mobile-gps-trail-sync.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS operational_intelligence_fabric_http.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS operational_intelligence_fabric.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS operational_loop_http.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS operational_resilience_1151.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS operational-worker-runtime-guard.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS ops-db-tls-probe-switch.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS ops-state-files.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS opscore_tracing.test.js tests=10 pass=10 fail=0 skipped=0 todo=0 cancelled=0
+PASS osrm-https-production.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS next_value_2026.test.js tests=10 pass=10 fail=0 skipped=0 todo=0 cancelled=0
+PASS outbox_commercial_events.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS permissions-policy-gps.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS pg-database-no-naked-pool.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS password-hash-algorithm.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS pg-database-signed-context-required.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS pg-sync-worker-tenant-context-local.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS operational_loop.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS pg-database-sync.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS platform-release-proof.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres_optional_peer_contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres_rls_context_contract.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS outbox-atomicity.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres_rls_static_hardening.test.js tests=11 pass=11 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres_rowid_compat.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-acceptance-cleanup-safety.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS portal-http.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-commercial-acceptance-http.test.js tests=3 pass=2 fail=0 skipped=1 todo=0 cancelled=0
+PASS postgres-definer-proconfig-live.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS postgres-control-plane-rls.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-env-ca-file.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-large-data-deadlock.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS postgres-live-security-regression-workflow.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-auth-helper-fail-closed.test.js tests=15 pass=15 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-logical-restore-drill.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-pg-database-tenant-exception-live.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS postgres-migration-plan.test.js tests=14 pass=14 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-release-hardening.test.js tests=11 pass=11 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-restore-owner-acl.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS postgres-runtime-policy-grants.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-ssl-system-root.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-tenant-composite-fk.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-tenant-pool-poison-isolation.test.js tests=3 pass=0 fail=0 skipped=3 todo=0 cancelled=0
+PASS postgres-tenant-rls-live-isolation.test.js tests=2 pass=0 fail=0 skipped=2 todo=0 cancelled=0
+PASS postgres-webhook-worker.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS postgres-ssl-policy.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS pre_infrastructure_contract_inventory.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS pre_infrastructure_final_evidence_gate.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS preview-hmac-rotation-workflow.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS pre_infrastructure_gate.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS preview-migration-workflow-guard.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS privilege-review-gate.test.js tests=4 pass=3 fail=0 skipped=1 todo=0 cancelled=0
+PASS production-acceptance-staged-migrations.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-api-route-acceptance-policy.test.js tests=14 pass=14 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-candidate-environment.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-candidate-plan-preflight.test.js tests=10 pass=10 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-commercial-closeout-runbook-consistency.test.js tests=10 pass=10 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-database-identity-preflight.test.js tests=13 pass=13 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-deployment-identity.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-database-identity-route.test.js tests=17 pass=17 fail=0 skipped=0 todo=0 cancelled=0
+PASS platform_intelligence_layer.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-environment-preflight.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-hold.test.js tests=16 pass=16 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-migration-068-readonly-workflow.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-migration-parity.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-native-pitr-release-gate.test.js tests=11 pass=11 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-recovery-point-collector.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-primary-restore-proof.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-safety-gate.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-tenant-hmac-rotation-workflow.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-session-isolation-collector.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-signed-context-activation-workflow.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS provenance_files.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS public_branding_client.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS public_branding_route.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS red-team-tenant-boundary.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS red-team-route-contracts.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS release_candidate_contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS release_hardening_2026.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS release_hardening_1160.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS release_runner_version_gate.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS release_test_runner_reporting.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS release-artifact-attestation.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS release-attestation-workflow.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS release-audit-status.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS release-documentation-consistency.test.js tests=20 pass=20 fail=0 skipped=0 todo=0 cancelled=0
+PASS release-proof-display.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS release-proof-ui.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS release-proof.test.js tests=21 pass=21 fail=0 skipped=0 todo=0 cancelled=0
+PASS recovery_portability.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS request-vercel-trusted-oidc.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS req_pdf_signoff.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS runtime_performance_hardening.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS s3-s5-acceptance-workflow-contract.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS safe_runtime_features.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS production-deployment-smoke.test.js tests=18 pass=18 fail=0 skipped=0 todo=0 cancelled=0
+PASS scheduled-postgres-backup-workflow.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS req_notify_dispatch_map.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS section2-item17-session-guc-scope.test.js tests=5 pass=3 fail=0 skipped=2 todo=0 cancelled=0
+PASS schema-constraint-review-gate.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS section2-item19-pool-als-inventory-gate.test.js tests=5 pass=4 fail=0 skipped=1 todo=0 cancelled=0
+PASS section2-item21-rls-catalog-live.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS section2-item26-function-execute-gate.test.js tests=2 pass=0 fail=0 skipped=2 todo=0 cancelled=0
+PASS section2-item22-role-privileges-live.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS section2-item33-workflow-permissions-gate.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS section4_fault_injection_contracts.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS section3_item49_system_operations_inventory.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS section6_item109_111_external_map_default.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS section8_item138_legal_hold_rls_contract.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS section6_item111_map_privacy.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS section4_remaining_closure.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS section8_storage_closure.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS robustness_hardening.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS sector_neutral_contract.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS security_1161.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS security_cross_tenant.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS security_deep_pass.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS security_hardening.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS section8_storage_operational.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS security-definer-audit.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS security-definer-proconfig-contract.test.js tests=11 pass=11 fail=0 skipped=0 todo=0 cancelled=0
+PASS security-ssrf-negative.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS security_regression_1155.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS self_hosted_network_contract.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS self_hosted_preflight.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS security_fixes_2026.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS self_hosted_wal_archive_config.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-bundle-attachment-presence.test.js tests=13 pass=13 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-compose-resolved-secret-boundary.test.js tests=6 pass=5 fail=0 skipped=1 todo=0 cancelled=0
+PASS self-hosted-compose-role-secret-isolation.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-compose-token-fp-key-workflow.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-local-acceptance-token-fp-key.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-backup-bundle.test.js tests=15 pass=15 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-migrator-role-contract.test.js tests=7 pass=7 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-offhost-backup.test.js tests=8 pass=8 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-release-collector.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS self-hosted-release-proof.test.js tests=16 pass=16 fail=0 skipped=0 todo=0 cancelled=0
+PASS server-route-coherence.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS session-token-parse.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS service-worker-cache-policy.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-context-migration-branch-workflow.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-rls-session-context.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-ci-route-coverage.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-candidate-collector.test.js tests=17 pass=17 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-policy-accessor.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-policy.test.js tests=24 pass=24 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-production-coverage-builder.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-search-path.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-production-coverage-finalizer.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS signed-tenant-context-transaction-only.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS stage2-force-rls-migration-contract.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS stage2-secret-leak-guards.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS stage2-signed-context-negatives.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS stage2-tenant-isolation-inventory.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS team1_item14_pool_poison_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS team1_item15_crash_mid_bind_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS team1_item26_public_execute_catalog_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS team1_item29_hmac_key_lifecycle_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS team1_item40_fk_integrity_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS team1_item40_tenant_key_contract_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS team1_item41_query_plan_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS security.test.js tests=13 pass=13 fail=0 skipped=0 todo=0 cancelled=0
+PASS team1_item42_ownership_contract_realpg.test.js tests=1 pass=0 fail=0 skipped=1 todo=0 cancelled=0
+PASS team1_security_headers_contract.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS team1_item49_system_ops_scope_gate.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS security_scopes.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS team5_governance_contracts.test.js tests=10 pass=10 fail=0 skipped=0 todo=0 cancelled=0
+PASS team5_live_evidence_contract.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+FAIL team5_workflow_permissions_matrix.test.js tests=6 pass=2 fail=4 skipped=0 todo=0 cancelled=0
+TAP version 13
+# Subtest: item216 semantic matrix parses every workflow and resolves job-level permission inheritance
+not ok 1 - item216 semantic matrix parses every workflow and resolves job-level permission inheritance
+  ---
+  duration_ms: 7.614843
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:34:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    YAML parse failed for /home/user/t2/repo/.github/workflows/a7-security-definer.yml: undefined
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    parseYaml (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:21:10)
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:38:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: item216 inheritance semantics: job without permissions inherits workflow map; job map replaces it
+not ok 2 - item216 inheritance semantics: job without permissions inherits workflow map; job map replaces it
+  ---
+  duration_ms: 6.151066
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+--- TAP FAILURE ---
+  ...
+# Subtest: item216 inheritance semantics: job without permissions inherits workflow map; job map replaces it
+not ok 2 - item216 inheritance semantics: job without permissions inherits workflow map; job map replaces it
+  ---
+  duration_ms: 6.151066
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:58:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: team5 live evidence workflow uses only supported GITHUB_TOKEN permissions and records blocked admin reads
+not ok 3 - team5 live evidence workflow uses only supported GITHUB_TOKEN permissions and records blocked admin reads
+  ---
+  duration_ms: 2.217514
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    YAML parse failed for /home/user/t2/repo/.github/workflows/team5-live-platform-evidence.yml: undefined
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+--- TAP FAILURE ---
+  ...
+# Subtest: team5 live evidence workflow uses only supported GITHUB_TOKEN permissions and records blocked admin reads
+not ok 3 - team5 live evidence workflow uses only supported GITHUB_TOKEN permissions and records blocked admin reads
+  ---
+  duration_ms: 2.217514
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    YAML parse failed for /home/user/t2/repo/.github/workflows/team5-live-platform-evidence.yml: undefined
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    parseYaml (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:21:10)
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:64:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: buyer evidence signing uses the same stable key id default in every step
+not ok 4 - buyer evidence signing uses the same stable key id default in every step
+  ---
+  duration_ms: 1.04589
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    YAML parse failed for /home/user/t2/repo/.github/workflows/team5-live-platform-evidence.yml: undefined
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+--- TAP FAILURE ---
+  ...
+# Subtest: buyer evidence signing uses the same stable key id default in every step
+not ok 4 - buyer evidence signing uses the same stable key id default in every step
+  ---
+  duration_ms: 1.04589
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    YAML parse failed for /home/user/t2/repo/.github/workflows/team5-live-platform-evidence.yml: undefined
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    parseYaml (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:21:10)
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:72:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: item217: production mutation workflows pin their protected GitHub environments
+ok 5 - item217: production mutation workflows pin their protected GitHub environments
+  ---
+  duration_ms: 4.606515
+  type: 'test'
+  ...
+# Subtest: item214: preview migration workflow cannot use production-neon environment
+ok 6 - item214: preview migration workflow cannot use production-neon environment
+  ---
+  duration_ms: 0.26723
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 2
+PASS tenant-cache-isolation-shared.test.js tests=4 pass=4 fail=0 skipped=0 todo=0 cancelled=0
+PASS tenant-isolation-matrix.test.js tests=2 pass=1 fail=0 skipped=1 todo=0 cancelled=0
+PASS team3_white_label_demo_contract.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS ui-browser-accessibility-policy.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS unified-closure-ledger-parity.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS v05.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS tenant_governance.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS v04.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS stripe-billing.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS v05plus.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS v07.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS v112.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+PASS value_roadmap_a.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS v08.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS vercel-deploy-hold-gate.test.js tests=12 pass=12 fail=0 skipped=0 todo=0 cancelled=0
+PASS vercel-git-deployment-policy.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+FAIL verify_buyer_evidence_package.test.js tests=1 pass=0 fail=1 skipped=0 todo=0 cancelled=0
+TAP version 13
+# Subtest: item241: independent verifier PASSes a freshly built package and fails on tamper
+not ok 1 - item241: independent verifier PASSes a freshly built package and fails on tamper
+  ---
+  duration_ms: 52.580293
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/verify_buyer_evidence_package.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT are required
+    
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/verify_buyer_evidence_package.test.js:19:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.020582
+
+
+PASS verify-deployed-release.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS webhook-dlq-alerts.test.js tests=5 pass=5 fail=0 skipped=0 todo=0 cancelled=0
+PASS webhook-dlq-replay.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS webhook-idempotent-delivery.test.js tests=2 pass=2 fail=0 skipped=0 todo=0 cancelled=0
+PASS webhook-lease-concurrent-recovery.test.js tests=7 pass=6 fail=0 skipped=1 todo=0 cancelled=0
+PASS v11.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS webhook-receiver-replay.test.js tests=9 pass=9 fail=0 skipped=0 todo=0 cancelled=0
+PASS webhook-signature-timestamp-contract.test.js tests=6 pass=6 fail=0 skipped=0 todo=0 cancelled=0
+PASS value_roadmap_b.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS value_features_2026_additions.test.js tests=10 pass=10 fail=0 skipped=0 todo=0 cancelled=0
+PASS resource_limits.test.js tests=3 pass=3 fail=0 skipped=0 todo=0 cancelled=0
+PASS provenance_generation.test.js tests=1 pass=1 fail=0 skipped=0 todo=0 cancelled=0
+{
+  "schemaVersion": "opscore.release-test-runner.v2",
+  "release": "0.11.62",
+  "files": 318,
+  "passedFiles": 316,
+  "failedFiles": 2,
+  "totalTests": 1660,
+  "passedTests": 1624,
+  "failedTests": 5,
+  "skippedTests": 31,
+  "todoTests": 0,
+  "unaccountedTests": 0,
+  "testAccountingValid": true,
+  "skippedFiles": 26,
+  "todoFiles": 0,
+  "runtimeMinimumSatisfied": true,
+  "runtimeEngineRangeSatisfied": true,
+  "status": "FAIL",
+  "perFileTimeoutMs": 60000,
+  "concurrency": 4,
+  "nodeVersion": "22.23.4",
+  "declaredNodeEngine": ">=22.23.4 <23",
+  "openHandleFiles": [],
+  "failedCases": [
+    {
+      "file": "team5_workflow_permissions_matrix.test.js",
+      "tail": "    parseYaml (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:21:10)\n    TestContext.<anonymous> (/home/user/t2/repo/backend/test/team5_workflow_permissions_matrix.test.js:72:18)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: item217: production mutation workflows pin their protected GitHub environments\nok 5 - item217: production mutation workflows pin their protected GitHub environments\n  ---\n  duration_ms: 4.606515\n  type: 'test'\n  ...\n# Subtest: item214: preview migration workflow cannot use production-neon environment\nok 6 - item214: preview migration workflow cannot use production-neon environment\n  ---\n  duration_ms: 0.26723\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 2\n# fail 4\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 187.289393"
+    },
+    {
+      "file": "verify_buyer_evidence_package.test.js",
+      "tail": "  type: 'test'\n  location: '/home/user/t2/repo/backend/test/verify_buyer_evidence_package.test.js:11:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT are required\n    \n    \n    2 !== 0\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 0\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/home/user/t2/repo/backend/test/verify_buyer_evidence_package.test.js:19:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 128.020582"
+    }
+  ]
+}

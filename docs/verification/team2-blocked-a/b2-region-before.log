@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: B2 mismatched signing region fails before remote IO
+not ok 1 - B2 mismatched signing region fails before remote IO
+  ---
+  duration_ms: 1.796798
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/offhost_b2_region.test.js:18:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/offhost_b2_region.test.js:19:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: B2 derives the signing region from its endpoint if omitted
+not ok 2 - B2 derives the signing region from its endpoint if omitted
+  ---
+  duration_ms: 0.721813
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/offhost_b2_region.test.js:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'auto'
+    - 'us-east-005'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'us-east-005'
+  actual: 'auto'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/offhost_b2_region.test.js:23:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: B2 resolves auto to its actual endpoint region
+not ok 3 - B2 resolves auto to its actual endpoint region
+  ---
+  duration_ms: 0.274497
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/offhost_b2_region.test.js:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'auto'
+    - 'us-east-005'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'us-east-005'
+  actual: 'auto'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/offhost_b2_region.test.js:26:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B2 keeps an explicitly matching signing region and locking policy
+ok 4 - B2 keeps an explicitly matching signing region and locking policy
+  ---
+  duration_ms: 0.281127
+  type: 'test'
+  ...
+# Subtest: B2 other valid regions are not hardcoded to this account
+not ok 5 - B2 other valid regions are not hardcoded to this account
+  ---
+  duration_ms: 0.230568
+  type: 'test'
+  location: '/home/user/t2/repo/backend/test/offhost_b2_region.test.js:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'auto'
+    - 'eu-central-003'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'eu-central-003'
+  actual: 'auto'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/t2/repo/backend/test/offhost_b2_region.test.js:36:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: lookalike hosts cannot trigger B2 region inference
+ok 6 - lookalike hosts cannot trigger B2 region inference
+  ---
+  duration_ms: 0.182704
+  type: 'test'
+  ...
+# Subtest: non-B2 endpoint semantics remain unchanged
+ok 7 - non-B2 endpoint semantics remain unchanged
+  ---
+  duration_ms: 0.393126
+  type: 'test'
+  ...
+# Subtest: region resolution does not bypass mandatory retention controls
+ok 8 - region resolution does not bypass mandatory retention controls
+  ---
+  duration_ms: 0.411034
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 4
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68.48438

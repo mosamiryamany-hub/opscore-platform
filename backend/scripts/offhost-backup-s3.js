@@ -148,8 +148,18 @@ function validateConfig(env = process.env) {
   }
 
   const prefix = validatePrefix(env.OPSC_OFFHOST_S3_PREFIX || 'opscore');
-  const region = String(env.OPSC_OFFHOST_S3_REGION || (provider === 'AWS' ? 'us-east-1' : 'auto'));
+  let region = String(env.OPSC_OFFHOST_S3_REGION || (provider === 'AWS' ? 'us-east-1' : 'auto'));
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(region)) fail('OFFHOST_REGION_INVALID');
+  // B2 signs against the region in its account-specific S3 endpoint. A
+  // mismatched region must fail before credentials or objects reach a remote.
+  // This validates internal consistency, not account ownership: obtain the
+  // endpoint from b2_authorize_account.storageApi.s3ApiUrl, never guess it.
+  const b2Host = endpoint && new URL(endpoint).hostname.match(/^s3\.([a-z0-9-]+)\.backblazeb2\.com$/i);
+  if (b2Host) {
+    const endpointRegion = b2Host[1].toLowerCase();
+    if (region === 'auto') region = endpointRegion;
+    else if (region !== endpointRegion) fail('OFFHOST_B2_ENDPOINT_REGION_MISMATCH');
+  }
   const forcePathStyle = parseBoolean(env.OPSC_OFFHOST_S3_FORCE_PATH_STYLE, provider !== 'AWS', 'OFFHOST_PATH_STYLE_BOOLEAN_INVALID');
   const setAfterUpload = parseBoolean(env.OPSC_OFFHOST_S3_SET_OBJECT_LOCK_AFTER_UPLOAD, false, 'OFFHOST_LOCK_UPLOAD_BOOLEAN_INVALID');
   if (testMode && objectLockMode) fail('OFFHOST_TEST_MODE_CANNOT_SET_OBJECT_LOCK');

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "opscore.team2.b2-readonly.v1",
+  "observedAt": "2026-12-12T12:07:34.452106+00:00",
+  "sourceSha": "3961a98e248b28e7a7f07f9722a683e37bff2d4f",
+  "endpoint": "https://s3.us-east-005.backblazeb2.com",
+  "region": "us-east-005",
+  "scope": "READ_ONLY_NO_OBJECT_WRITES_OR_DELETIONS",
+  "checks": {
+    "versioning": {
+      "httpStatus": 200,
+      "requestId": "dd238c821576c470",
+      "response": {
+        "Status": "Enabled"
+      }
+    },
+    "objectLock": {
+      "httpStatus": 200,
+      "requestId": "032633d56fd1dd99",
+      "response": {
+        "ObjectLockConfiguration": {
+          "ObjectLockEnabled": "Enabled"
+        }
+      }
+    },
+    "listObjects": {
+      "httpStatus": 200,
+      "requestId": "fcee15e363e53a21",
+      "keyCountObserved": 3,
+      "objectNamesOmitted": true
+    }
+  }
+}
