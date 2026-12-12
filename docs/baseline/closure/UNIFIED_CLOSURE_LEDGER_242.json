@@ -1,6 +1,6 @@
 {
-  "main": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
-  "generatedAt": "2026-12-12T00:00:00Z",
+  "main": "857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8",
+  "generatedAt": "2026-12-12T13:42:38Z",
   "revalidation": {
     "status": "REVALIDATED_EXISTING_CLOSED_ITEMS_ON_CURRENT_MAIN",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -400,8 +400,29 @@
       "section": 3,
       "title": "Types/indexes/query plans",
       "status": "PARTIAL",
-      "evidence": "Measured on the production primary (summer-leaf-18448271 / br-proud-salad-bcshhdap / opscore_acceptance) after the upgrade and after adding migration 087_technician_location_trail_fk_covering_indexes: the catalog now reports 0 foreign keys in schema public without a covering index (304 FKs total) and 86 `ix_%` indexes; migration 085 covered 84 gaps and 087 covered the remaining two composite tenant FKs on technician_location_trail (appointment_id, organization_id) and (work_order_id, organization_id). The types and indexes half of this item is therefore complete on production. Query-plan acceptance is NOT claimed: the production tables carry no representative load, so an EXPLAIN-based plan certification would be meaningless today, and no production load test has been run. That is the only remaining gap.",
-      "evidenceNote": "CI acceptance applied migration 085 on disposable PostgreSQL 18; the production-named project's primary branch has not applied it. No production index-coverage claim."
+      "evidence": "PostgreSQL 18.7 acceptance workflow run 48980524334 (PR head 7ab4be232dc3854aae81f132ed87152ee1c157eb), job 150652061331, passed migrations 088/089; all four financial amount columns verified NUMERIC; zero public foreign keys lacked covering indexes; 1,000,000-row representative fixture produced Bitmap Heap Scan + Bitmap Index Scan (1,000 matches). Artifact 16619512062 SHA-256 e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90. The tested implementation was merged by PR #955 at 045fafc1fa64ea6b6414758b686ff50597f588f4, an ancestor of current main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8. Production workload/query-plan certification is still absent; status remains PARTIAL.",
+      "evidenceNote": "Bounded PostgreSQL 18.7 acceptance and representative 1M-row query-plan fixture passed on PR head; implementation merged to main. Does not establish production workload plan/SLO.",
+      "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48980524334",
+      "environment": "GitHub Actions disposable PostgreSQL 18.7 acceptance environment; synthetic 1,000,000-row fixture",
+      "result": "PASS_WITH_PRODUCTION_GAP",
+      "remaining_gap": "Production workload/query-plan certification on representative customer-like data and approved load profile.",
+      "reviewed_at": "2026-12-12T13:42:38Z",
+      "revalidation_status": "PARTIAL_REVALIDATED",
+      "evidenceRef": {
+        "reboundAt": "2026-12-12",
+        "testedHead": "7ab4be232dc3854aae81f132ed87152ee1c157eb",
+        "mergeShas": [
+          "045fafc1fa64ea6b6414758b686ff50597f588f4"
+        ],
+        "prRefs": [
+          "955"
+        ],
+        "workflowRun": 48980524334,
+        "jobId": 150652061331,
+        "artifactId": 16619512062,
+        "artifactSha256": "e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90"
+      }
     },
     {
       "id": 42,
@@ -560,28 +581,28 @@
       "section": 4,
       "title": "pg_dump success without valid file",
       "status": "CLOSED",
-      "evidence": "CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. The test injects a pg_dump shim that exits 0 but writes invalid custom-archive bytes; the real PostgreSQL 18 pg_restore --list rejects the artifact; production backup path exits non-zero with BACKUP_TOOL_FAILED:pg_restore; no final encrypted archive and no temporary artifact are published. Log output: ITEM53_PASS. This closes the invalid-success-artifact acceptance scope only; B2/off-site/WORM/PITR remain separate ledger items.",
+      "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8). Current-main push workflow run 48981181863, job 150654173215, completed SUCCESS. PostgreSQL 18 injected pg_dump exit 0 with invalid custom-archive bytes; real pg_restore rejected the artifact; no final or temporary artifact was published. Log marker ITEM53_PASS. This closes only invalid-success-artifact rejection; off-site/B2/WORM/PITR remain separate.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
-      "tested_main_sha": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+      "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
       "test_command": "bash tests/backup-archive-acceptance.sh",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48977611457",
-      "environment": "GitHub Actions ubuntu-latest; Docker Engine 29.4.2; disposable PostgreSQL 18 container (postgres:18); synthetic data only",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48981181863",
+      "environment": "GitHub Actions ubuntu-latest; PostgreSQL 18; disposable test databases; synthetic data",
       "result": "PASS",
-      "remaining_gap": "None within item 53's stated invalid-pg_dump-artifact acceptance scope. Real B2/off-site/WORM/PITR qualification remains tracked separately (items 68-80).",
-      "reviewed_at": "2026-12-12T13:07:32.073Z",
-      "revalidation_status": "REVALIDATED",
+      "remaining_gap": "None within item 53's invalid-pg_dump-artifact acceptance scope; B2/off-site/WORM/PITR are separate ledger items.",
+      "reviewed_at": "2026-12-12T13:42:38Z",
+      "revalidation_status": "REVALIDATED_ON_MAIN",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
-        "testedHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+        "testedHead": "045fafc1fa64ea6b6414758b686ff50597f588f4",
         "mergeShas": [
-          "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9"
+          "045fafc1fa64ea6b6414758b686ff50597f588f4"
         ],
         "prRefs": [
-          "952"
+          "955"
         ],
-        "workflowRun": 48977611457,
-        "jobId": 150642611384
+        "workflowRun": 48981181863,
+        "jobId": 150654173215
       }
     },
     {
@@ -589,28 +610,28 @@
       "section": 4,
       "title": "Empty DB valid archive",
       "status": "CLOSED",
-      "evidence": "CLOSED — Reproduced on post-merge main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. PR #952 merged as fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9. Current-main push workflow run 48977611457, job 150642611384, completed SUCCESS. Command: bash tests/backup-archive-acceptance.sh. PostgreSQL 18 created a genuinely empty database; pg_dump custom archive was 893 bytes; real pg_restore --list succeeded; pg_restore --exit-on-error restored it into a second database; post-restore catalog query confirmed zero user tables. Log output: ITEM54_PASS. This closes empty-database archive validity/roundtrip only; B2/off-site/WORM/PITR remain separate ledger items.",
+      "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8). Current-main push workflow run 48981181863, job 150654173215, completed SUCCESS. PostgreSQL 18 created a genuinely zero-table database; custom archive size 893 bytes; pg_restore --list passed; restore succeeded; restored user-table count was zero. Log marker ITEM54_PASS.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
-      "tested_main_sha": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+      "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
       "test_command": "bash tests/backup-archive-acceptance.sh",
-      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48977611457",
-      "environment": "GitHub Actions ubuntu-latest; Docker Engine 29.4.2; disposable PostgreSQL 18 container (postgres:18); synthetic data only",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48981181863",
+      "environment": "GitHub Actions ubuntu-latest; PostgreSQL 18; disposable test databases; synthetic data",
       "result": "PASS",
-      "remaining_gap": "None within item 54's stated empty-database archive acceptance scope. Real B2/off-site/WORM/PITR qualification remains tracked separately (items 68-80).",
-      "reviewed_at": "2026-12-12T13:07:32.073Z",
-      "revalidation_status": "REVALIDATED",
+      "remaining_gap": "None within item 54's empty-database archive validity and roundtrip scope; B2/off-site/WORM/PITR are separate ledger items.",
+      "reviewed_at": "2026-12-12T13:42:38Z",
+      "revalidation_status": "REVALIDATED_ON_MAIN",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
-        "testedHead": "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9",
+        "testedHead": "045fafc1fa64ea6b6414758b686ff50597f588f4",
         "mergeShas": [
-          "fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9"
+          "045fafc1fa64ea6b6414758b686ff50597f588f4"
         ],
         "prRefs": [
-          "952"
+          "955"
         ],
-        "workflowRun": 48977611457,
-        "jobId": 150642611384
+        "workflowRun": 48981181863,
+        "jobId": 150654173215
       }
     },
     {
@@ -3048,7 +3069,7 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9; no item status was changed by this projection synchronization.",
+  "mainHeadNote": "Ledger metadata and items 41, 53, and 54 were refreshed against main 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8. Other ledger items have not all been revalidated at this exact head; do not interpret this note as a full 242-item revalidation.",
   "updatedAt": "2026-12-12T13:07:56.414Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
