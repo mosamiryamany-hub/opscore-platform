@@ -92,3 +92,17 @@ Acceptance requires reproducible tests with correlation IDs, source timestamps, 
 - Never claim a provider integration is complete from credentials or configuration alone.
 - Do not close or discard source work until every required change is present in the consolidated branch.
 - This blueprint defines the target and acceptance gates; it does not itself certify implementation completeness.
+
+## Implementation increments in the consolidated branch
+
+The following concrete implementation increments have been added to this branch and are still subject to the PR's full acceptance gates:
+
+- Executive Command Room: source-by-source visibility for twelve operational domains, with independent availability and explicit missing/denied/stale boundaries.
+- Workflow Command Room: tenant-scoped workflow definition registry, status/transition inspection, immutable version history and owner/admin-gated no-write work-order transition preview.
+- Decision Simulation Studio: seven server-defined operational scenarios; rollback requested by default; detector state, timing and SHA-256 result digest surfaced without fabricated fallback output.
+- Arabic/English and RTL/LTR switching added to the new workflow and simulation rooms.
+- Workflow contract tests assert organization-scoped queries and role boundaries. Simulation tests assert rollback leaves no persisted run, apply mode persists a digest-bearing run, and another organization cannot read that run.
+
+### Evidence boundary for these increments
+
+These are code and test additions on the consolidated feature branch. They are not a claim that the PR checks have passed, that the new browser pages have been accepted on a deployed environment, or that a customer/production environment has been qualified. The GitHub Actions runs associated with the current PR head must complete before release status is reconsidered.
