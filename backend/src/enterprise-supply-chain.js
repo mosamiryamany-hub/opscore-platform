@@ -86,7 +86,7 @@ class EnterpriseSupplyChain {
     return this._atomic(()=>{
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
       if(!order) throw new Error('ORDER_NOT_FOUND');
-      const lines=this.db.prepare('SELECT * FROM sc_customer_order_lines WHERE order_id=? AND organization_id=? ORDER BY id').all(orderId,ctx.organizationId);
+      const lines=this.db.prepare('SELECT item_id, SUM(quantity) quantity FROM sc_customer_order_lines WHERE order_id=? AND organization_id=? GROUP BY item_id ORDER BY item_id').all(orderId,ctx.organizationId);
       const reservations=[];
       for(const line of lines) {
         const active=this.db.prepare("SELECT COALESCE(SUM(quantity),0) quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND item_id=? AND status='active'").get(ctx.organizationId,orderId,line.item_id);
@@ -109,7 +109,7 @@ class EnterpriseSupplyChain {
           const aggregateAvailable=Number(slot.on_hand)-Number(slot.reserved);
           const available=Math.min(aggregateAvailable,Number(slot.lotAvailable));
           const take=Math.min(available,remaining);
-          if(take>0) { reservations.push(this._reserveBalance(ctx,orderId,line.id,line.item_id,slot,take,slot.lotId)); remaining-=take; }
+          if(take>0) { reservations.push(this._reserveBalance(ctx,orderId,'item:'+line.item_id,line.item_id,slot,take,slot.lotId)); remaining-=take; }
         }
         if(remaining>0) throw new Error('INSUFFICIENT_STOCK_FOR_ORDER');
       }
@@ -258,7 +258,7 @@ class EnterpriseSupplyChain {
     });
   }
   listReservations(ctx,orderId=null) {
-    const params=[ctx.organizationId],filter=orderId?' AND reference_id=?':'';
+    const params=[ctx.organizationId],filter=orderId?" AND reference_type='customer_order' AND reference_id= ?":'';
     if(orderId) params.push(orderId);
     return this.db.prepare("SELECT r.*,i.sku,i.name item_name,w.warehouse_code,w.name warehouse_name,l.lot_code,l.serial_number FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id LEFT JOIN sc_item_lots l ON l.id=r.lot_id AND l.organization_id=r.organization_id WHERE r.organization_id=?"+filter+" ORDER BY r.created_at DESC,r.id LIMIT 250").all(...params);
   }
@@ -414,7 +414,8 @@ class EnterpriseSupplyChain {
         const updated=this.db.prepare("UPDATE sc_shipments SET shipment_status='delivered',delivered_at=?,updated_at=? WHERE order_id=? AND organization_id=? AND shipment_status='in_transit'").run(t,t,orderId,ctx.organizationId);
         if(updated.changes!==1) throw new Error('SHIPMENT_NOT_IN_TRANSIT');
       }
-      this.db.prepare('UPDATE sc_customer_orders SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(target,t,orderId,ctx.organizationId);
+      const stateChange=this.db.prepare('UPDATE sc_customer_orders SET status=?,updated_at=? WHERE id=? AND organization_id=? AND status=?').run(target,t,orderId,ctx.organizationId,order.status);
+      if(stateChange.changes!==1) throw new Error('ORDER_STATE_CHANGED');
       this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
         .run(makeId('ordevt'),ctx.organizationId,orderId,'status_changed',order.status,target,'staff',ctx.userId,String(d.note||'').slice(0,500),json(shipmentMetadata||{}),t);
       return this.orderDetails(ctx,orderId);
