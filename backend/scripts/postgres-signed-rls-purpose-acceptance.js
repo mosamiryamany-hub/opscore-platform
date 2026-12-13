@@ -229,7 +229,13 @@ async function main() {
       await owner.query('DELETE FROM public.memberships WHERE user_id=$1 AND organization_id=$2', [userA, tenantA]);
       await owner.query('DELETE FROM public.users WHERE id=$1', [userA]);
       await owner.query('DELETE FROM public.organization_governance WHERE organization_id=$1', [tenantA]);
+      // The 091 ledger immutability trigger blocks the organizational cascade
+      // delete of synthetic fixture rows. This disposable-database teardown is
+      // the one sanctioned owner-level path past the trigger; the trigger is
+      // disabled for this statement and re-enabled immediately after.
+      await owner.query("ALTER TABLE public.sc_inventory_ledger DISABLE TRIGGER opscore_inventory_ledger_no_mutation");
       await owner.query('DELETE FROM public.organizations WHERE id=$1', [tenantA]);
+      await owner.query("ALTER TABLE public.sc_inventory_ledger ENABLE TRIGGER opscore_inventory_ledger_no_mutation");
       if (createdTable) await owner.query('DROP TABLE IF EXISTS public.' + table);
       result.cleanup = 'PASS';
     } catch (error) {

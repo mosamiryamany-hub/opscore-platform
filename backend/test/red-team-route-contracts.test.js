@@ -16,7 +16,7 @@ test('red-team audit verifies bounded idempotency contracts for reviewed multi-l
     staleSemanticReviewEntries: report.staleSemanticReviewEntries
   }, null, 2));
   assert.equal(report.checks.unwrappedMutationRoutes, 0);
-  assert.equal(report.checks.reviewedMutationRouteContracts, 5);
+  assert.equal(report.checks.reviewedMutationRouteContracts, 6);
   assert.equal(report.checks.unverifiedMutationRouteContracts, 0);
   assert.deepEqual(
     report.reviewedMutationContracts.map(contract => contract.id),
@@ -25,6 +25,7 @@ test('red-team audit verifies bounded idempotency contracts for reviewed multi-l
       'customer_service_line_assignment',
       'geofence_create',
       'geofence_technician_assignment',
+      'supply_marketplace_mutations',
       'geofence_dynamic_event'
     ]
   );

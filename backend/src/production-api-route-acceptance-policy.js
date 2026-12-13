@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 358;
+const EXPECTED_ROUTE_COUNT = 394;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -118,6 +118,59 @@ const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
   }),
   'GET /api/v1/portal/work-orders/{id}': Object.freeze({
     id: 'portal-work-order-read-without-token',
+    body: null,
+    statusCodes: [401],
+    responseCodes: ['PORTAL_TOKEN_INVALID'],
+    bodyAssertion: null
+  }),
+  // Marketplace / portal catalog & orders / OIDC SSO routes introduced with the
+  // global supply-chain PR. Each probe is the anonymous-boundary probe for THIS
+  // route only; OIDC handlers fail closed with AUTH_MODE_OIDC_REQUIRED when the
+  // identity provider gate is not 'oidc' (the acceptance-runtime default).
+  'GET /api/v1/auth/oidc/callback': Object.freeze({
+    id: 'oidc-callback-without-state',
+    body: null,
+    statusCodes: [400, 401, 403],
+    responseCodes: ['AUTH_MODE_OIDC_REQUIRED', 'OIDC_CALLBACK_INVALID', 'OIDC_STATE_COOKIE_MISSING', 'OIDC_SERVER_CONFIGURATION_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/auth/oidc/config': Object.freeze({
+    id: 'oidc-config-disabled-or-safe',
+    body: null,
+    statusCodes: [200, 400, 401, 403],
+    responseCodes: ['OIDC_SERVER_CONFIGURATION_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/auth/oidc/start': Object.freeze({
+    id: 'oidc-start-without-config',
+    body: null,
+    statusCodes: [400, 401, 403],
+    responseCodes: ['AUTH_MODE_OIDC_REQUIRED', 'OIDC_PROVIDER_UNSUPPORTED', 'OIDC_SERVER_CONFIGURATION_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/catalog': Object.freeze({
+    id: 'portal-catalog-without-token',
+    body: null,
+    statusCodes: [401],
+    responseCodes: ['PORTAL_TOKEN_INVALID'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/orders': Object.freeze({
+    id: 'portal-orders-without-token',
+    body: null,
+    statusCodes: [401],
+    responseCodes: ['PORTAL_TOKEN_INVALID'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/portal/orders': Object.freeze({
+    id: 'portal-order-create-without-token',
+    body: {},
+    statusCodes: [401],
+    responseCodes: ['PORTAL_TOKEN_INVALID'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/portal/orders/{id}': Object.freeze({
+    id: 'portal-order-read-without-token',
     body: null,
     statusCodes: [401],
     responseCodes: ['PORTAL_TOKEN_INVALID'],
@@ -269,7 +322,7 @@ function buildRouteProbePlan(inventory) {
       contract
     };
   });
-  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 13) {
+  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 20) {
     throw new Error('API_ROUTE_ACCEPTANCE_INVENTORY_NOT_EXACT');
   }
   return plan;

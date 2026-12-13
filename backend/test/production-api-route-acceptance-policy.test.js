@@ -90,9 +90,9 @@ function passingEvidence() {
     databaseName: 'opscore_acceptance',
     databaseBranchId: 'br-proud-salad-bcshhdap',
     inventorySha256: crypto.createHash('sha256').update(inventoryBytes).digest('hex'),
-    testedRoutes: 358,
-    inventoryRouteCount: 358,
-    passed: 358,
+    testedRoutes: 394,
+    inventoryRouteCount: 394,
+    passed: 394,
     failed: 0,
     unknownRouteProbe: {
       path: policy.buildUnknownRoutePath(COMMIT),
@@ -106,9 +106,9 @@ function passingEvidence() {
 
 test('source-derived Production route plan is exact, unique, and safe for all scoped writes', () => {
   const plan = policy.buildRouteProbePlan(inventory);
-  assert.equal(plan.length, 358);
-  assert.equal(new Set(plan.map(row => row.key)).size, 358);
-  assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 13);
+  assert.equal(plan.length, 394);
+  assert.equal(new Set(plan.map(row => row.key)).size, 394);
+  assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 20);
   const bootstrap = plan.find(row => row.key === 'POST /api/v1/auth/bootstrap');
   assert.ok(bootstrap);
   assert.equal(bootstrap.contract.body, null, 'production bootstrap is never given a payload');
@@ -135,8 +135,8 @@ test('all regex and parameter routes materialize to deterministic safe paths', (
 });
 
 test('route plan fails closed on inventory count drift and duplicate entries', () => {
-  assert.throws(() => policy.buildRouteProbePlan({ routeCount: 357, routes: inventory.routes.slice(0, 357) }), /COUNT_MISMATCH/);
-  const duplicate = { routeCount: 358, routes: inventory.routes.slice(0, 357).concat(inventory.routes[0]) };
+  assert.throws(() => policy.buildRouteProbePlan({ routeCount: 393, routes: inventory.routes.slice(0, 393) }), /COUNT_MISMATCH/);
+  const duplicate = { routeCount: 394, routes: inventory.routes.slice(0, 393).concat(inventory.routes[0]) };
   assert.throws(() => policy.buildRouteProbePlan(duplicate), /DUPLICATE_INVENTORY_ROUTE/);
 });
 
@@ -245,7 +245,7 @@ test('scoped write probes require their exact no-token guard rather than arbitra
   assert.equal(policy.evaluateRouteObservation(route, { ...good, responseCode: 'NOT_FOUND' }, UNKNOWN).ok, false);
 });
 
-test('full evidence accepts exactly 358 real route result records and exact flow inventory', () => {
+test('full evidence accepts exactly 394 real route result records and exact flow inventory', () => {
   const evidence = passingEvidence();
   const result = policy.validateProductionApiRouteAcceptanceEvidence(
     evidence, inventory, inventoryBytes, NOW
@@ -260,7 +260,7 @@ test('full evidence rejects missing, duplicate, stale, and changed-inventory rou
   const missing = { ...evidence, routes: evidence.routes.slice(1) };
   assert.equal(policy.validateProductionApiRouteAcceptanceEvidence(missing, inventory, inventoryBytes, NOW).valid, false);
 
-  const duplicate = { ...evidence, routes: evidence.routes.slice(0, 357).concat(evidence.routes[0]) };
+  const duplicate = { ...evidence, routes: evidence.routes.slice(0, 393).concat(evidence.routes[0]) };
   assert.equal(policy.validateProductionApiRouteAcceptanceEvidence(duplicate, inventory, inventoryBytes, NOW).valid, false);
 
   const staleRows = evidence.routes.map(row => ({ ...row, testedAt: '2026-11-20T00:00:00.000Z' }));

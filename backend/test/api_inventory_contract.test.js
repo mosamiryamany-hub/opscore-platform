@@ -47,6 +47,27 @@ test('source-derived API inventory and OpenAPI include all known regex-backed op
     assert.ok(openapi.paths[pathName]?.[method.toLowerCase()], 'OpenAPI CRM/supervisor operation: ' + route);
     assert.deepEqual(openapi.paths[pathName][method.toLowerCase()].security, [{ bearerAuth: [] }]);
   }
+  const supplyContracts = [
+    ['GET','/api/v1/supply/warehouses','required','read'],
+    ['POST','/api/v1/supply/stock/transfer','required','write'],
+    ['GET','/api/v1/supply/purchase-orders/{id}','required','read'],
+    ['POST','/api/v1/marketplace/orders/{id}/transition','required','write'],
+    ['GET','/api/v1/marketplace/orders/{id}','required','read'],
+    ['POST','/api/v1/portal/access','required','write'],
+    ['GET','/api/v1/portal/catalog','public/scoped',null],
+    ['POST','/api/v1/portal/orders','public/scoped',null],
+    ['GET','/api/v1/portal/orders/{id}','public/scoped',null]
+  ];
+  for (const [method,route,auth,scope] of supplyContracts) {
+    const entry=inventory.routes.find(r=>r.method===method&&r.route===route);
+    assert.ok(entry,'missing supply-chain route '+method+' '+route);
+    assert.equal(entry.auth,auth,'auth classification for '+route);
+    assert.equal(entry.scope,scope,'scope classification for '+route);
+    const operation=openapi.paths[route]?.[method.toLowerCase()];
+    assert.ok(operation,'OpenAPI operation missing for '+route);
+    if(auth==='required') assert.deepEqual(operation.security,[{bearerAuth:[]}]);
+    else assert.equal(operation.security,undefined,'customer portal uses scoped one-time cookie access');
+  }
   const metrics = inventory.routes.find(r => r.method === 'GET' && r.route === '/metrics');
   assert.equal(metrics?.auth, 'required', 'metrics remains protected by its bearer token');
   assert.deepEqual(openapi.paths['/metrics']?.get?.security, [{ bearerAuth: [] }]);

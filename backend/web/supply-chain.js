@@ -1,0 +1,76 @@
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],salesOrders:[],customers:[]};
+ function msg(t,kind=''){const el=$('message');el.textContent=t||'';el.className='sc-message '+kind;}
+ async function api(path,options={}){
+  const headers={...(options.body?{'content-type':'application/json'}:{}),...(options.headers||{})};
+  if(options.method&&options.method!=='GET'&&!headers['Idempotency-Key'])headers['Idempotency-Key']=crypto.randomUUID();
+  const r=await fetch(path,{...options,headers,credentials:'same-origin',cache:'no-store'}),d=await r.json().catch(()=>null);
+  if(!r.ok){const e=new Error(d?.error?.code||d?.error?.message||'REQUEST_FAILED');e.status=r.status;throw e;}return d;
+ }
+ const formData=(form)=>Object.fromEntries(new FormData(form).entries());
+ const num=(v)=>v===''||v==null?undefined:Number(v);
+ const select=(id,rows,placeholder,labelFn)=>{const el=$(id),old=el.value;el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(labelFn(x))+'</option>').join('');if(rows.some(x=>x.id===old))el.value=old;};
+ async function load(){
+  msg('Refreshing tenant-scoped supply data…');
+  const [warehouses,bins,items,suppliers,stock,orders,salesOrders,customers]=await Promise.all([
+   api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders'),api('/api/v1/marketplace/orders'),api('/api/v1/customers')
+  ]);
+  Object.assign(state,{warehouses,bins,items,suppliers,stock,orders,salesOrders,customers});
+  select('transferItem',items,'Choose item',x=>x.sku+' · '+x.name);select('stockItem',items,'Choose item',x=>x.sku+' · '+x.name);select('offerItem',items,'Choose item',x=>x.sku+' · '+x.name);select('poItem',items,'Choose item',x=>x.sku+' · '+x.name);
+  select('stockWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('transferFromWarehouse',warehouses,'Source warehouse',x=>x.warehouse_code+' · '+x.name);select('transferToWarehouse',warehouses,'Destination warehouse',x=>x.warehouse_code+' · '+x.name);select('binWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('receiptWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);
+  select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
+  select('portalCustomer',customers,'Choose customer',x=>x.name+' · '+(x.email||x.id));
+  select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
+  render();
+  msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
+ }
+ function render(){
+  $('metrics').innerHTML=[['Warehouses',state.warehouses.length],['Catalog items',state.items.length],['Suppliers',state.suppliers.length],['Tracked stock lines',state.stock.length],['Open purchase orders',state.orders.filter(x=>!['received','cancelled'].includes(x.status)).length]].map(([k,v])=>'<div class="sc-metric"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  $('stockCount').textContent=state.stock.length+' lines';$('itemCount').textContent=state.items.length+' items';
+  $('stockRows').innerHTML=state.stock.length?state.stock.map(x=>'<tr><td><b>'+esc(x.sku)+'</b><small>'+esc(x.item_name)+'</small></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.warehouse_code)+' / '+esc(x.bin_code||'—')+'</td><td>'+Number(x.on_hand)+'</td><td>'+Number(x.reserved)+'</td><td><b>'+Math.max(0,Number(x.on_hand)-Number(x.reserved))+'</b></td></tr>').join(''):'<tr><td colspan="6">No stock recorded.</td></tr>';
+  $('itemRows').innerHTML=state.items.map(x=>'<tr><td>'+esc(x.sku)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.item_type)+'</td><td>'+(x.published?'Yes':'No')+'</td><td>'+money(x.list_price,x.currency)+'</td></tr>').join('')||'<tr><td colspan="6">No catalog items.</td></tr>';
+  $('warehouseCards').innerHTML=state.warehouses.map(x=>'<article class="sc-mini-card"><span>'+esc(x.warehouse_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.sector_code)+' · '+esc(x.country_code)+' · '+esc(x.timezone)+'</p><strong>'+Number(x.bin_count||0)+' bins · '+Number(x.stock_units||0)+' units</strong></article>').join('')||'<p class="muted">No warehouses registered.</p>';
+  $('supplierCards').innerHTML=state.suppliers.map(x=>'<article class="sc-mini-card"><span>'+esc(x.supplier_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.country_code)+' · '+esc(x.email||'No email')+'</p><strong>'+Number(x.offered_items||0)+' active offers</strong></article>').join('')||'<p class="muted">No suppliers registered.</p>';
+  $('purchaseOrders').innerHTML=state.orders.map(x=>'<article class="sc-po"><div><b>'+esc(x.po_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.supplier_name)+' · '+money(x.subtotal,x.currency)+' · '+Number(x.line_count)+' lines</p><div class="sc-po-actions">'+(['draft','submitted'].includes(x.status)&&['owner','admin'].includes(state.identity?.role)?'<button data-approve-po="'+esc(x.id)+'" class="btn btn--sm">Approve</button>':'')+'</div></article>').join('')||'<p class="muted">No purchase orders.</p>';
+  const allowedNext={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:['shipped'],shipped:['delivered'],delivered:[],cancelled:[]};
+  $('salesOrders').innerHTML=state.salesOrders.map(o=>{const next=allowedNext[o.status]||[];return '<article class="sc-po sc-sales-order"><div><b>'+esc(o.order_number)+'</b><span class="sc-status">'+esc(o.status)+'</span></div><p>'+esc(o.customer_name)+' · '+money(o.total,o.currency)+' · '+Number(o.line_count)+' lines · '+new Date(o.created_at).toLocaleString()+'</p>'+(next.length?'<form class="sc-order-transition" data-order-transition data-order-id="'+esc(o.id)+'"><label>Next status<select name="targetStatus">'+next.map(x=>'<option value="'+x+'">'+x.replaceAll('_',' ')+'</option>').join('')+'</select></label><div class="sc-shipment-fields"><input name="carrier" maxlength="100" placeholder="Carrier (required for dispatch)"><input name="trackingNumber" maxlength="120" placeholder="Tracking number"><input name="trackingUrl" type="url" placeholder="https://carrier.example/track"><input name="note" maxlength="500" placeholder="Customer-visible status note"></div><button class="btn btn--sm btn--primary" type="submit">Apply status</button></form>':'<p class="sc-note">This order is closed.</p>')+'</article>'}).join('')||'<p class="muted">No customer sales orders yet.</p>';
+
+ }
+ function money(v,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'USD'}).format(Number(v||0))}catch{return Number(v||0).toFixed(2)+' '+(c||'USD')}}
+ async function submit(form,path,build=(v)=>v,success='Saved successfully.'){
+  const b=form.querySelector('button[type=submit]');b.disabled=true;
+  try{await api(path,{method:'POST',body:JSON.stringify(build(formData(form)))});form.reset();msg(success,'success');await load();}
+  catch(e){msg(e.message,'error');}finally{b.disabled=false;}
+ }
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await api('/api/v1/auth/login',{method:'POST',body:JSON.stringify(formData(e.target))});await establish();}catch(err){$('loginMessage').textContent=err.message;}finally{b.disabled=false;}});
+ async function establish(){try{state.identity=await api('/api/v1/me');$('identity').textContent=(state.identity.organization?.name||'Organization')+' · '+(state.identity.role||'member');$('loginPanel').hidden=true;$('appPanel').hidden=false;await load();}catch(e){$('loginPanel').hidden=false;$('appPanel').hidden=true;if(e.status!==401)$('loginMessage').textContent=e.message;}}
+ $('itemForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/items',v=>({...v,listPrice:Number(v.listPrice||0),reorderPoint:Number(v.reorderPoint||0),published:e.target.elements.published.checked}), 'Catalog item created.')});
+ $('warehouseForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/warehouses',v=>v,'Warehouse registered.')});
+ $('binForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/bins',v=>({...v,capacityUnits:num(v.capacityUnits)}),'Storage bin created.')});
+ $('supplierForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/suppliers',v=>v,'Supplier registered.')});
+ $('offerForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/supplier-offers',v=>({...v,unitPrice:Number(v.unitPrice),leadDays:Number(v.leadDays||0),minimumOrderQty:Number(v.minimumOrderQty||1)}),'Supplier offer published.')});
+ $('stockForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/stock/adjust',v=>({...v,quantityDelta:Number(v.quantityDelta)}),'Stock movement posted.')});
+ $('transferForm').addEventListener('submit',e=>{e.preventDefault();if(e.target.elements.fromWarehouseId.value===e.target.elements.toWarehouseId.value){msg('Choose two different warehouse locations.','error');return;}submit(e.target,'/api/v1/supply/stock/transfer',v=>({...v,quantity:Number(v.quantity)}),'Stock transferred and both ledger sides posted.');});
+ $('poForm').addEventListener('submit',e=>{e.preventDefault();submit(e.target,'/api/v1/supply/purchase-orders',v=>({...v,lines:[{itemId:v.itemId,quantity:Number(v.quantity),unitCost:Number(v.unitCost)}]}),'Draft purchase order created.')});
+ $('receiptPo').addEventListener('change',async e=>{const id=e.target.value;select('receiptLine',[],'Loading order lines',()=>{});if(!id)return;try{const d=await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(id));select('receiptLine',d.lines.filter(x=>Number(x.quantity_received)<Number(x.quantity_ordered)),'Choose order line',x=>x.sku+' · '+x.item_name+' · remaining '+(Number(x.quantity_ordered)-Number(x.quantity_received)));}catch(err){msg(err.message,'error')}});
+ $('receiptWarehouse').addEventListener('change',e=>{const bins=state.bins.filter(x=>x.warehouse_id===e.target.value);select('receiptBin',bins,'Unassigned bin',x=>x.bin_code+' · '+x.zone)});
+ $('receiptForm').addEventListener('submit',async e=>{e.preventDefault();const v=formData(e.target),button=e.target.querySelector('button');button.disabled=true;try{await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(v.poId)+'/receive',{method:'POST',body:JSON.stringify({warehouseId:v.warehouseId,lines:[{poLineId:v.poLineId,quantity:Number(v.quantity),binId:v.binId||null,lotCode:v.lotCode||null,serialNumber:v.serialNumber||null}]})});e.target.reset();msg('Goods receipt posted and stock ledger updated.','success');await load();}catch(err){msg(err.message,'error')}finally{button.disabled=false;}});
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-approve-po]');if(!b)return;b.disabled=true;try{await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(b.dataset.approvePo)+'/approve',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()}});msg('Purchase order approved.','success');await load();}catch(err){msg(err.message,'error');b.disabled=false;}});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sc-section').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab)}));
+
+ $('refreshSales').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
+ document.addEventListener('submit',async e=>{
+  const form=e.target.closest('[data-order-transition]');if(!form)return;
+  e.preventDefault();const button=form.querySelector('button[type=submit]'),v=formData(form);button.disabled=true;
+  if(v.targetStatus==='shipped'&&(!v.carrier.trim()||!v.trackingNumber.trim())){msg('Carrier and tracking number are required before dispatch.','error');button.disabled=false;return;}
+  try{await api('/api/v1/marketplace/orders/'+encodeURIComponent(form.dataset.orderId)+'/transition',{method:'POST',body:JSON.stringify(v)});msg('Sales order status and timeline updated.','success');await load();}
+  catch(err){msg(err.message,'error');button.disabled=false;}
+ });
+ $('portalInviteForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;const result=$('portalInviteResult');result.textContent='Generating one-time invitation…';try{const v=formData(e.target),invite=await api('/api/v1/portal/access',{method:'POST',body:JSON.stringify({customerId:v.customerId,ttlHours:Number(v.ttlHours)})});const href=location.origin+'/portal.html?token='+encodeURIComponent(invite.token);result.innerHTML='<strong>Invitation created · expires '+esc(new Date(invite.expiresAt).toLocaleString())+'</strong><p><a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Open customer portal invitation</a></p><button type="button" class="btn btn--sm" data-copy-portal="'+esc(href)+'">Copy invitation link</button><p class="sc-note">This one-time link is shown only now. Share it securely with the selected customer.</p>';}catch(err){result.textContent=err.message;}finally{button.disabled=false;}});
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-portal]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copyPortal);b.textContent='Copied';}catch{b.textContent='Copy unavailable — select the link above';}});
+ $('refresh').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
+ $('logout').addEventListener('click',async()=>{try{await api('/api/v1/auth/logout',{method:'POST'})}finally{location.reload()}});
+ establish();
+})();
