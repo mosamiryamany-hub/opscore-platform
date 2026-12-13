@@ -51,7 +51,7 @@ test('work order tools pass authenticated tenant context into existing store met
 
 test('dispatch MCP tool is advisory and cannot mutate assignment', async () => {
   const f = fixture();
-  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'dispatch_candidates', arguments: { workOrderId: 'wo-a' } } }, f.authorize);
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'build_field_dispatch_plan', arguments: { workOrderId: 'wo-a' } } }, f.authorize);
   assert.equal(out.result.structuredContent.recommendedCandidate.technicianId, 'tech-a');
   assert.equal(out.result.structuredContent.governance.automaticExecution, false);
   assert.deepEqual(f.calls.map(x => x[0]), ['getWorkOrder', 'dispatchCandidates', 'listWorkOrderParts']);
