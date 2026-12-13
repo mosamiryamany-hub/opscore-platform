@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { status, sendWhatsAppTemplate, sendEmail, startSipCall } = require('../src/contact-center-channel-adapters');
+const { status: contactCenterStatus } = require('../src/ai-contact-center');
 
 function approval() { return { approved: true, approvalRef: 'approval-1', consentRef: 'consent-1', idempotencyKey: 'idem-1' }; }
 function callbacks() {
@@ -85,4 +86,13 @@ test('Twilio SIP adapter enforces SIP and TwiML host allowlists', async () => {
 test('provider identifiers and recipient values are validated before network activity', async () => {
   const env = { OPSC_WHATSAPP_ACCESS_TOKEN: 'token', OPSC_WHATSAPP_PHONE_NUMBER_ID: 'not-a-number', OPSC_WHATSAPP_GRAPH_VERSION: 'v22.0' };
   await assert.rejects(() => sendWhatsAppTemplate({ to: '+201001234567', templateName: 'ok', languageCode: 'en', approval: approval() }, env, callbacks()), /WHATSAPP_PROVIDER_NOT_CONFIGURED/);
+});
+
+test('contact center capability status exposes adapter readiness without claiming connectivity', () => {
+  const out = contactCenterStatus({});
+  assert.equal(out.channels.pstnSipWhatsAppEmail, 'adapters_implemented_credentials_required');
+  assert.equal(out.channels.whatsapp.adapterImplemented, true);
+  assert.equal(out.channels.email.adapterImplemented, true);
+  assert.equal(out.channels.sip.adapterImplemented, true);
+  assert.equal(out.externalDeliveryVerified, false);
 });
