@@ -52,6 +52,12 @@ function boot() {
   return db;
 }
 
+test('PostgreSQL 091 protects the append-only ledger against UPDATE, DELETE and TRUNCATE', () => {
+  const pg = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '091_supply_chain_ledger_reservations_serials.sql'), 'utf8');
+  assert.match(pg, /BEFORE UPDATE OR DELETE OR TRUNCATE ON public\\.sc_inventory_ledger/);
+  assert.match(pg, /OPSC_INVENTORY_LEDGER_IMMUTABLE/);
+});
+
 test('091 applies after 090 and creates the three new tables', () => {
   const db = boot();
   const names = db.all("SELECT name FROM sqlite_master WHERE type='table'").map((r) => r.name);
