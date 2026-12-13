@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.transaction-scope-review.v2",
   "scope": "pre-infrastructure-static-semantic-review-sha-bound-with-line-drift-tolerance",
-  "reviewedFindingCount": 29,
+  "reviewedFindingCount": 30,
   "entries": [
     {
       "file": "backend/src/operational-enhancements.js",
@@ -188,6 +188,13 @@
       "sha256": "2b4b34ba1a7144c689293339497c22e0d074c38f7ce1b02c4e5e835479c9baa2",
       "reason": "Authentication-time password rehash is intentionally system-scoped in the async login path: the user row is selected by globally unique user id after a successful credential check and before issuing a session; no tenant-owned resource is being mutated.",
       "updatedDuringAudit": "2026-09-18 v0.11.61 async login migration; semantic scope matches the existing synchronous login rehash review."
+    },
+    {
+      "file": "backend/src/owner-approval-login.js",
+      "line": 258,
+      "sha256": "56e229853ee754799965712151c6e85f3583006dd04167c83197fbb88d521d6a",
+      "reason": "Platform-level login approval ledger: the row is addressed by its random primary key lar_<32 hex> generated in createRequest(), and the UPDATE is additionally guarded by status='approved' AND consumed_at IS NULL to make consumption exactly-once. The table carries no tenant column by design (an approval authorizes an identity, not a tenant resource), so an organization_id predicate would be incorrect rather than missing.",
+      "updatedDuringAudit": "2026-12-13: added with the introducing commit of the #997 owner-approval gate; semantic scope unchanged."
     }
   ],
   "notes": [
