@@ -99,7 +99,7 @@ test('contact center capability status exposes adapter readiness without claimin
 
 test('email subject rejects CR, LF and NUL before provider activity', async () => {
   const env = { OPSC_EMAIL_PROVIDER: 'resend', OPSC_RESEND_API_KEY: 're_test_key', OPSC_EMAIL_FROM: 'ops@example.com' };
-  for (const subject of ['first\rsecond', 'first\\nsecond', 'first\\0second']) {
+  for (const subject of ['first\rsecond', 'first\nsecond', 'first\\0second']) {
     await assert.rejects(
       () => sendEmail({ to: 'customer@example.com', subject, text: 'approved message', approval: approval() }, env, callbacks()),
       /EMAIL_MESSAGE_INVALID/
