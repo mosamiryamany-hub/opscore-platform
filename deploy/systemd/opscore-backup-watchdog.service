@@ -2,7 +2,7 @@
 Description=OpsCore backup freshness and missed-run watchdog
 After=network-online.target
 Wants=network-online.target
-OnFailure=opscore-backup-alert@%n.service
+OnFailure=opscore-backup-alert@%p.service
 
 [Service]
 Type=oneshot
