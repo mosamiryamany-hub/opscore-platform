@@ -132,7 +132,7 @@ END;
 $fn$;
 
 CREATE TRIGGER opscore_inventory_ledger_no_mutation
- BEFORE UPDATE OR DELETE ON public.sc_inventory_ledger
+ BEFORE UPDATE OR DELETE OR TRUNCATE ON public.sc_inventory_ledger
  FOR EACH STATEMENT EXECUTE FUNCTION public.opscore_inventory_ledger_immutable();
 
 -- Covering indexes for every foreign key this migration adds to public.users(id):
