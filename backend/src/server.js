@@ -3046,7 +3046,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/suppliers') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_create',b,()=>supplyApi.createSupplier(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/supplier-offers') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_offer',b,()=>supplyApi.addSupplierOffer(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/purchase-orders') { read(); return json(res,200,supplyApi.listPurchaseOrders(c)); }
-      const poDetails=url.pathname.match(/^\\/api\\/v1\\/supply\\/purchase-orders\\/([^/]+)$/);
+      const poDetails=url.pathname.match(/^\/api\/v1\/supply\/purchase-orders\/([^/]+)$/);
       if (req.method==='GET' && poDetails) { read(); return json(res,200,supplyApi.purchaseOrderDetails(c,decodeURIComponent(poDetails[1]))); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/purchase-orders') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_create',b,()=>supplyApi.createPurchaseOrder(c,b)))).catch(e=>fail(res,e)); }
       const approve=url.pathname.match(/^\/api\/v1\/supply\/purchase-orders\/([^/]+)\/approve$/);
