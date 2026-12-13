@@ -10,6 +10,7 @@ const TOOLS = Object.freeze([
   { name: 'dispatch_candidates', description: 'Get existing tenant-scoped dispatch candidates for a work order. Does not assign or notify anyone.', inputSchema: { type: 'object', additionalProperties: false, properties: { workOrderId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workOrderId'] } },
   { name: 'build_field_dispatch_plan', description: 'Compose a tenant-scoped field dispatch recommendation from existing skill, appointment, distance and recorded parts evidence. No assignment, route execution or notification occurs.', inputSchema: { type: 'object', additionalProperties: false, properties: { workOrderId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workOrderId'] } },
   { name: 'asset_health', description: 'Read deterministic asset health from tenant-scoped operational history.', inputSchema: { type: 'object', additionalProperties: false, properties: { assetId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['assetId'] } },
+  { name: 'predictive_maintenance_assessment', description: 'Return an explainable 180-day asset-history assessment. It is not a calibrated failure model and does not create maintenance tickets.', inputSchema: { type: 'object', additionalProperties: false, properties: { assetId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['assetId'] } },
   { name: 'generate_autopilot_proposals', description: 'Generate explainable operational proposals for the authenticated tenant. Proposals require human approval; this tool never executes mutations.', inputSchema: { type: 'object', additionalProperties: false, properties: { incidentRef: { type: 'string', maxLength: 120 } } } }
 ]);
 
@@ -30,6 +31,7 @@ function validateArguments(name, args) {
     dispatch_candidates: ['workOrderId'],
     build_field_dispatch_plan: ['workOrderId'],
     asset_health: ['assetId'],
+    predictive_maintenance_assessment: ['assetId'],
     generate_autopilot_proposals: ['incidentRef']
   }[name];
   if (!allowed || Object.keys(args).some(key => !allowed.includes(key))) throw new Error('INVALID_TOOL_ARGUMENTS');
@@ -42,7 +44,7 @@ function validateArguments(name, args) {
   }
   if ('limit' in args) boundedLimit(args.limit);
   if (['get_work_order', 'dispatch_candidates'].includes(name) && (typeof args.workOrderId !== 'string' || !args.workOrderId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
-  if (name === 'asset_health' && (typeof args.assetId !== 'string' || !args.assetId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
+  if (['asset_health', 'predictive_maintenance_assessment'].includes(name) && (typeof args.assetId !== 'string' || !args.assetId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
 }
 function toolResult(value) {
   return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError: false };
@@ -100,6 +102,10 @@ async function handleMcpMessage(store, ctx, message, authorize) {
       case 'asset_health':
         authorize('read');
         value = store.evaluateAssetHealth(ctx, String(args.assetId || ''));
+        break;
+      case 'predictive_maintenance_assessment':
+        authorize('read');
+        value = await require('./predictive-maintenance').buildPredictiveMaintenanceAssessment(store, ctx, args.assetId);
         break;
       case 'generate_autopilot_proposals':
         authorize('write');
