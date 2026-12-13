@@ -56,6 +56,7 @@ async function handleMcpMessage(store, ctx, message, authorize) {
     return rpcError(id, -32600, 'Invalid Request');
   }
   const params = object(message.params) ? message.params : {};
+  if (!Object.hasOwn(message, 'id') && !message.method.startsWith('notifications/')) return null;
   if (message.method === 'notifications/initialized' || message.method === 'notifications/cancelled') return null;
   if (message.method === 'ping') return rpcResult(id, {});
   if (message.method === 'initialize') {
