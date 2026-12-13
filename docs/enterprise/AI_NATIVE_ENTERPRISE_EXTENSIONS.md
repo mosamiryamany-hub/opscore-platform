@@ -6,7 +6,7 @@ This note describes the additions in PR #993 and deliberately separates code pre
 
 - Endpoint: authenticated `POST /api/mcp` using JSON-RPC and MCP protocol version `2025-03-26`.
 - Authentication and tenant identity are resolved by the existing `requireCtx` path. Tool scope checks use the existing OpsCore read/write authorization.
-- Tools reuse existing store methods for work orders, asset health and dispatch candidates. The dispatch planner composes those same tenant-scoped methods; it does not duplicate their data model.
+- Tools reuse existing store methods for work orders, asset health, dispatch candidates, Digital Twin overview/chain verification, invoice listing, subscription status, dispatcher GIS map and geofences. The dispatch planner composes those same tenant-scoped methods; it does not duplicate their data model. Invoice/subscription tools require admin scope; the dispatcher map also enforces the existing manager/owner/admin role.
 - Autopilot proposal generation is exposed as a write-scoped tool, but proposal execution, assignment changes, payment operations and external notifications are not exposed.
 - This is a stateless POST implementation. OAuth onboarding, GET/SSE subscriptions, external MCP client acceptance and formal protocol conformance tests remain outstanding.
 
