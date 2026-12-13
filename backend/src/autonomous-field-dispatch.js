@@ -25,7 +25,7 @@ function buildFieldDispatchPlan(store, ctx, workOrderId, options = {}) {
     technicianId: candidate.user_id || candidate.technicianId || null,
     skills: Array.isArray(candidate.skills) ? candidate.skills.map(x => x.skill).filter(Boolean) : [],
     distanceKm: Number.isFinite(candidate.distanceKm) ? candidate.distanceKm : null,
-    activeAppointments: Number.isFinite(Number(candidate.activeAppointments)) ? Number(candidate.activeAppointments) : null,
+    activeAppointments: candidate.activeAppointments == null ? null : (Number.isFinite(Number(candidate.activeAppointments)) ? Number(candidate.activeAppointments) : null),
     rankingBasis: ['existing tenant-scoped skill filter', 'persisted appointment conflict count', 'straight-line distance when coordinates exist']
   }));
   const assigned = Boolean(workOrder.assigned_to);
