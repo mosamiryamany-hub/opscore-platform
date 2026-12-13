@@ -86,7 +86,7 @@ async function verifyHybridComplianceReceipt(envelope, options = {}) {
     const bytes = Buffer.from(canonical(payload));
     const classicalRecord = envelope.signatures.find(x => x.algorithm === 'Ed25519');
     const pqRecord = envelope.signatures.find(x => x.algorithm === options.pqAlgorithm);
-    if (!classicalRecord || !pqRecord || typeof options.ed25519PublicKey === 'undefined' || typeof options.pqVerify !== 'function' || (options.pqKeyId && pqRecord.keyId !== options.pqKeyId) || (options.ed25519KeyId && classicalRecord.keyId !== options.ed25519KeyId)) return { valid: false, reason: 'RECEIPT_VERIFIER_REQUIRED' };
+    if (!classicalRecord || !pqRecord || typeof options.ed25519PublicKey === 'undefined' || typeof options.pqVerify !== 'function' || typeof options.pqKeyId !== 'string' || !options.pqKeyId.trim() || typeof options.ed25519KeyId !== 'string' || !options.ed25519KeyId.trim() || pqRecord.keyId !== options.pqKeyId || classicalRecord.keyId !== options.ed25519KeyId) return { valid: false, reason: 'RECEIPT_VERIFIER_REQUIRED' };
     const publicKey = crypto.createPublicKey(options.ed25519PublicKey);
     if (publicKey.asymmetricKeyType !== 'ed25519') return { valid: false, reason: 'RECEIPT_CLASSICAL_KEY_TYPE_INVALID' };
     const classicalBytes = Buffer.from(String(classicalRecord.signature || ''), 'base64');
