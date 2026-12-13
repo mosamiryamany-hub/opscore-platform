@@ -8,7 +8,8 @@ const HASH_RE = /^[a-f0-9]{64}$/;
 function canonicalValue(value, state, depth) {
   state.nodes++;
   if (state.nodes > 10000 || depth > 32) throw new Error('RECEIPT_VALUE_LIMIT_EXCEEDED');
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+  if (typeof value === 'string') { state.bytes += Buffer.byteLength(value, 'utf8'); if (state.bytes > 65536) throw new Error('RECEIPT_VALUE_BYTE_LIMIT_EXCEEDED'); return JSON.stringify(value); }
+  if (value === null || typeof value === 'boolean') return JSON.stringify(value);
   if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
   if (!value || typeof value !== 'object') throw new Error('RECEIPT_VALUE_NOT_CANONICAL_JSON');
   const array = Array.isArray(value);
@@ -33,6 +34,9 @@ function canonicalValue(value, state, depth) {
     for (const key of keys.sort()) {
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new Error('RECEIPT_OBJECT_ACCESSOR_OR_HIDDEN');
+      if (key.length > 256) throw new Error('RECEIPT_VALUE_KEY_LIMIT_EXCEEDED');
+      state.bytes += Buffer.byteLength(key, 'utf8');
+      if (state.bytes > 65536) throw new Error('RECEIPT_VALUE_BYTE_LIMIT_EXCEEDED');
       out.push(JSON.stringify(key) + ':' + canonicalValue(descriptor.value, state, depth + 1));
     }
     return '{' + out.join(',') + '}';
@@ -41,7 +45,7 @@ function canonicalValue(value, state, depth) {
   }
 }
 function canonical(value) {
-  return canonicalValue(value, { active: new Set(), nodes: 0 }, 0);
+  return canonicalValue(value, { active: new Set(), nodes: 0, bytes: 0 }, 0);
 }
 function sha256(value) { return crypto.createHash('sha256').update(value).digest('hex'); }
 function keyOf(input, type) {
