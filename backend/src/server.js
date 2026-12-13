@@ -3513,6 +3513,24 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }
     return json(res, 200, store.listAssets(c));
   }
+  const pm = url.pathname.match(/^\/api\/v1\/assets\/([^/]+)\/predictive-maintenance$/);
+  if (pm && req.method === 'GET') {
+    const c = requireCtx(req, res);
+    if (!c) return;
+    try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
+    return (async () => {
+      const options = {};
+      if (signedSessionAutobindEnabled(process.env, signedContextProductionReadiness) && c.sessionId) {
+        const { getPool } = require('./postgres-runtime');
+        const { search } = require('./postgres-knowledge');
+        const principal = { sessionId: c.sessionId, userId: c.userId, tenantId: c.organizationId };
+        options.searchKnowledge = query => search(getPool(config), { organizationId: c.organizationId, query, limit: 6, principal });
+      }
+      const { buildPredictiveMaintenanceAssessment } = require('./predictive-maintenance');
+      const out = await buildPredictiveMaintenanceAssessment(store, c, decodeURIComponent(pm[1]), options);
+      return json(res, 200, out, { 'cache-control': 'no-store' });
+    })().catch(e => fail(res, e));
+  }
   const ai = url.pathname.match(/^\/api\/v1\/assets\/([^/]+)\/intelligence$/);
   if (ai && req.method === 'GET')
     return json(res, 200, store.getAssetIntelligence(c, ai[1]));
