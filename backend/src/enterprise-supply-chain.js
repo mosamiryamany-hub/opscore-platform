@@ -29,6 +29,10 @@ class EnterpriseSupplyChain {
       .run(id,ctx.organizationId,d.warehouseId,text(d.code,60).toUpperCase(),d.zone?text(d.zone,80):null,d.capacityUnits==null?null:Math.floor(nonnegative(d.capacityUnits)),t);
     return this.db.prepare('SELECT * FROM sc_bins WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
+  listBins(ctx,warehouseId=null) {
+    if(warehouseId) this._warehouse(ctx,warehouseId);
+    return this.db.prepare('SELECT b.*,w.warehouse_code,w.name warehouse_name FROM sc_bins b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=?'+(warehouseId?' AND b.warehouse_id=?':'')+' ORDER BY w.name,b.bin_code').all(...(warehouseId?[ctx.organizationId,warehouseId]:[ctx.organizationId]));
+  }
   createItem(ctx,d) {
     const t=stamp(),id=makeId('item'),types=['equipment','material','spare_part','consumable','service','digital'];
     const type=String(d.itemType||'material'); if(!types.includes(type)) throw new Error('INVALID_ITEM_TYPE');
