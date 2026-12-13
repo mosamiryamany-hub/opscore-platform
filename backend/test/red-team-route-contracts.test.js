@@ -10,7 +10,11 @@ test('red-team audit verifies bounded idempotency contracts for reviewed multi-l
   const run = spawnSync(process.execPath, [script], { cwd: repo, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr || run.stdout);
   const report = JSON.parse(run.stdout);
-  assert.equal(report.decision, 'PASS');
+  assert.equal(report.decision, 'PASS', JSON.stringify({
+    checks: report.checks,
+    findings: report.findings,
+    staleSemanticReviewEntries: report.staleSemanticReviewEntries
+  }, null, 2));
   assert.equal(report.checks.unwrappedMutationRoutes, 0);
   assert.equal(report.checks.reviewedMutationRouteContracts, 5);
   assert.equal(report.checks.unverifiedMutationRouteContracts, 0);
