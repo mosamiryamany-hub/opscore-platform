@@ -78,16 +78,19 @@ async function verifyHybridComplianceReceipt(envelope, options = {}) {
   try {
     if (!envelope?.payload || !Array.isArray(envelope.signatures) || envelope.signatures.length !== 2) return { valid: false, reason: 'RECEIPT_ENVELOPE_INVALID' };
     const payload = envelope.payload;
-    if (payload.schemaVersion !== SCHEMA || !HASH_RE.test(String(payload.eventHash || '')) || payload.signatureSuite !== 'Ed25519+' + options.pqAlgorithm || !PQ_ALGORITHMS.has(options.pqAlgorithm)) return { valid: false, reason: 'RECEIPT_PAYLOAD_INVALID' };
+    if (payload.schemaVersion !== SCHEMA || !HASH_RE.test(String(payload.eventHash || '')) || !HASH_RE.test(String(payload.organizationRefSha256 || '')) || !HASH_RE.test(String(payload.subjectRefSha256 || '')) || !Array.isArray(payload.claims) || payload.claims.length < 1 || payload.claims.length > 64 || payload.signatureSuite !== 'Ed25519+' + options.pqAlgorithm || !PQ_ALGORITHMS.has(options.pqAlgorithm)) return { valid: false, reason: 'RECEIPT_PAYLOAD_INVALID' };
     if (canonical(payload) !== canonical(JSON.parse(canonical(payload)))) return { valid: false, reason: 'RECEIPT_CANONICALIZATION_FAILED' };
     const bytes = Buffer.from(canonical(payload));
     const classicalRecord = envelope.signatures.find(x => x.algorithm === 'Ed25519');
     const pqRecord = envelope.signatures.find(x => x.algorithm === options.pqAlgorithm);
-    if (!classicalRecord || !pqRecord || typeof options.ed25519PublicKey === 'undefined' || typeof options.pqVerify !== 'function') return { valid: false, reason: 'RECEIPT_VERIFIER_REQUIRED' };
+    if (!classicalRecord || !pqRecord || typeof options.ed25519PublicKey === 'undefined' || typeof options.pqVerify !== 'function' || (options.pqKeyId && pqRecord.keyId !== options.pqKeyId) || (options.ed25519KeyId && classicalRecord.keyId !== options.ed25519KeyId)) return { valid: false, reason: 'RECEIPT_VERIFIER_REQUIRED' };
     const publicKey = crypto.createPublicKey(options.ed25519PublicKey);
     if (publicKey.asymmetricKeyType !== 'ed25519') return { valid: false, reason: 'RECEIPT_CLASSICAL_KEY_TYPE_INVALID' };
-    const classicalValid = crypto.verify(null, bytes, publicKey, Buffer.from(classicalRecord.signature, 'base64'));
-    const pqValid = await options.pqVerify(bytes, Buffer.from(pqRecord.signature, 'base64'), { algorithm: options.pqAlgorithm, keyId: pqRecord.keyId });
+    const classicalBytes = Buffer.from(String(classicalRecord.signature || ''), 'base64');
+    const pqBytes = Buffer.from(String(pqRecord.signature || ''), 'base64');
+    if (!classicalBytes.length || classicalBytes.toString('base64') !== classicalRecord.signature || !pqBytes.length || pqBytes.toString('base64') !== pqRecord.signature) return { valid: false, reason: 'RECEIPT_SIGNATURE_ENCODING_INVALID' };
+    const classicalValid = crypto.verify(null, bytes, publicKey, classicalBytes);
+    const pqValid = await options.pqVerify(bytes, pqBytes, { algorithm: options.pqAlgorithm, keyId: pqRecord.keyId });
     return { valid: classicalValid && pqValid === true, classicalValid, postQuantumValid: pqValid === true, reason: classicalValid && pqValid === true ? null : 'RECEIPT_SIGNATURE_INVALID', zeroKnowledgeProof: false };
   } catch (error) {
     return { valid: false, reason: String(error?.message || 'RECEIPT_VERIFY_FAILED').slice(0, 120) };
