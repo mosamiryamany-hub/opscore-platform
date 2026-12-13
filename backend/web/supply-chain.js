@@ -21,7 +21,8 @@
   select('stockItem',items,'Choose item',x=>x.sku+' · '+x.name);select('offerItem',items,'Choose item',x=>x.sku+' · '+x.name);select('poItem',items,'Choose item',x=>x.sku+' · '+x.name);
   select('stockWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('binWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('receiptWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);
   select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
-  select('portalCustomer',customers,'Choose customer',x=>x.name+' · '+(x.email||x.id));\n  select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
+  select('portalCustomer',customers,'Choose customer',x=>x.name+' · '+(x.email||x.id));
+  select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
   render();
   msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
  }
