@@ -447,13 +447,27 @@ test('RLS live: supply-chain lots, reservations and immutable ledger are FORCE-R
     } finally { immutableAdmin.release(); }
   } finally {
     const admin=await adminPool.connect();
+    let ledgerTriggerDisabled=false;
     try {
+      // Fixture teardown only: deleting the disposable tenant organizations
+      // cascades through sc_inventory_ledger.lot_id. The production immutability
+      // trigger correctly rejects that FK-driven UPDATE, so temporarily disable
+      // it under the privileged fixture role and restore it before releasing the
+      // connection. This never runs in application/runtime code or production DBs.
+      await admin.query('ALTER TABLE public.sc_inventory_ledger DISABLE TRIGGER opscore_inventory_ledger_no_mutation');
+      ledgerTriggerDisabled=true;
       await admin.query('DELETE FROM public.organizations WHERE id=ANY($1::text[])',[[a.org,b.org]]);
       await admin.query('DELETE FROM public.users WHERE id=ANY($1::text[])',[[a.user,b.user]]);
     } finally {
-      admin.release();
-      await adminPool.end();
-      await runtimePool.end();
+      try {
+        if(ledgerTriggerDisabled) {
+          await admin.query('ALTER TABLE public.sc_inventory_ledger ENABLE TRIGGER opscore_inventory_ledger_no_mutation');
+        }
+      } finally {
+        admin.release();
+        await adminPool.end();
+        await runtimePool.end();
+      }
     }
   }
 });
