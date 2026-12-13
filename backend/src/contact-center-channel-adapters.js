@@ -6,7 +6,7 @@ const E164_RE = /^\+[1-9]\d{7,14}$/;
 
 function status(env = process.env) {
   const graphVersion = String(env.OPSC_WHATSAPP_GRAPH_VERSION || '');
-  const whatsapp = Boolean(env.OPSC_WHATSAPP_ACCESS_TOKEN && env.OPSC_WHATSAPP_PHONE_NUMBER_ID && /^v\d+\.\d+$/.test(graphVersion));
+  const whatsapp = Boolean(env.OPSC_WHATSAPP_ACCESS_TOKEN && /^\d{5,30}$/.test(String(env.OPSC_WHATSAPP_PHONE_NUMBER_ID || '')) && /^v\d+\.\d+$/.test(graphVersion));
   const email = String(env.OPSC_EMAIL_PROVIDER || '').toLowerCase() === 'resend' && Boolean(env.OPSC_RESEND_API_KEY) && EMAIL_RE.test(String(env.OPSC_EMAIL_FROM || ''));
   const sip = String(env.OPSC_SIP_PROVIDER || '').toLowerCase() === 'twilio'
     && /^AC[0-9a-fA-F]{32}$/.test(String(env.OPSC_TWILIO_ACCOUNT_SID || ''))
