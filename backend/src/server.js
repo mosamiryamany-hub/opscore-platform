@@ -1792,10 +1792,14 @@ function route(req, res) {
       const loginLimit = loginRateLimit(req);
       res.setHeader('x-login-rate-remaining', String(loginLimit.remaining));
     } catch (e) {
+      console.error('auth.login.rate_limit_failed', { code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120) });
       return fail(res, e);
     }
     let authMode;
-    try { authMode = authProviderGate(); } catch (e) { return fail(res,e); }
+    try { authMode = authProviderGate(); } catch (e) {
+      console.error('auth.login.provider_gate_failed', { code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120) });
+      return fail(res,e);
+    }
     if (authMode === 'oidc') return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code:'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
     return body(req).then(async b => runWithRequest(async () => {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
