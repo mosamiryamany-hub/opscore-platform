@@ -5,14 +5,43 @@ const SCHEMA = 'opscore.cryptographic-compliance-receipt.v1';
 const PQ_ALGORITHMS = new Set(['ML-DSA-65', 'ML-DSA-87']);
 const HASH_RE = /^[a-f0-9]{64}$/;
 
-function canonical(value) {
+function canonicalValue(value, state, depth) {
+  state.nodes++;
+  if (state.nodes > 10000 || depth > 32) throw new Error('RECEIPT_VALUE_LIMIT_EXCEEDED');
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
   if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
-  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
-  if (value && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
-    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+  if (!value || typeof value !== 'object') throw new Error('RECEIPT_VALUE_NOT_CANONICAL_JSON');
+  const array = Array.isArray(value);
+  const proto = Object.getPrototypeOf(value);
+  if (array ? proto !== Array.prototype : (proto !== Object.prototype && proto !== null)) throw new Error('RECEIPT_VALUE_NOT_PLAIN_JSON');
+  if (state.active.has(value)) throw new Error('RECEIPT_VALUE_CIRCULAR');
+  state.active.add(value);
+  try {
+    const keys = Reflect.ownKeys(value);
+    if (keys.some(key => typeof key === 'symbol') || keys.length > 1000) throw new Error('RECEIPT_VALUE_KEYS_INVALID');
+    if (array) {
+      if (keys.some(key => key !== 'length' && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= value.length))) throw new Error('RECEIPT_ARRAY_PROPERTIES_INVALID');
+      const out = [];
+      for (let i = 0; i < value.length; i++) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
+        if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new Error('RECEIPT_ARRAY_ACCESSOR_OR_HOLE');
+        out.push(canonicalValue(descriptor.value, state, depth + 1));
+      }
+      return '[' + out.join(',') + ']';
+    }
+    const out = [];
+    for (const key of keys.sort()) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new Error('RECEIPT_OBJECT_ACCESSOR_OR_HIDDEN');
+      out.push(JSON.stringify(key) + ':' + canonicalValue(descriptor.value, state, depth + 1));
+    }
+    return '{' + out.join(',') + '}';
+  } finally {
+    state.active.delete(value);
   }
-  throw new Error('RECEIPT_VALUE_NOT_CANONICAL_JSON');
+}
+function canonical(value) {
+  return canonicalValue(value, { active: new Set(), nodes: 0 }, 0);
 }
 function sha256(value) { return crypto.createHash('sha256').update(value).digest('hex'); }
 function keyOf(input, type) {
