@@ -523,7 +523,7 @@ docker network connect --alias app "$APP_NETWORK" "$APP_CID"
 # earlier in this acceptance run, so using an IP captured before that lifecycle
 # boundary can produce a false recovery failure even when the current endpoint is
 # healthy. Also assert that app and db are attached to the same Compose network.
-DB_CID_AFTER_RECONNECT=""${COMPOSE[@]}"" ps -q db)"
+DB_CID_AFTER_RECONNECT="$("${COMPOSE[@]}" ps -q db)"
 [ -n "$DB_CID_AFTER_RECONNECT" ] || { echo "database container is missing after network reconnect" >&2; exit 1; }
 DB_NETWORK_AFTER_RECONNECT="$(docker inspect "$DB_CID_AFTER_RECONNECT" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
 DB_RECONNECTED_IP="$(docker inspect "$DB_CID_AFTER_RECONNECT" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')"
