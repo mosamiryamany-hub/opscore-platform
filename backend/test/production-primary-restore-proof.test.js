@@ -40,6 +40,8 @@ test('proof runner calls Neon Restore Snapshot endpoint and explicitly prevents 
 });
 
 test('proof runner checks database identity, migration baseline, RLS and runtime role boundary', () => {
+  assert.ok(runner.includes("ILIKE '%opscore_security.verified_rls_context%'"));
+  assert.ok(!runner.includes("LIKE '%verified_tenant_context%'"));
   for (const fragment of [
     'current_database()', 'current_user', 'server_version',
     'schema_migrations', '068_opscore_app_role_privilege_lockdown.sql',
