@@ -47,7 +47,7 @@ RESTORE_BODY="$(sed -n '/^restore() (/,$p' "$HOOKS")"
 unpack_line="$(grep -n 'self-hosted-backup-bundle.js unpack' <<< "$RESTORE_BODY" | cut -d: -f1)"
 db_swap_line="$(grep -n 'ALTER DATABASE.*RENAME TO.*BACKUP_DB' <<< "$RESTORE_BODY" | cut -d: -f1)"
 file_switch_line="$(grep -n 'self-hosted-storage-layout.js switch' <<< "$RESTORE_BODY" | cut -d: -f1)"
-health_line="$(grep -n 'health_gate' <<< "$RESTORE_BODY" | head -n1 | cut -d: -f1)"
+health_line="$(grep -nE 'ready_gate|health_gate' <<< "$RESTORE_BODY" | head -n1 | cut -d: -f1)"
 finalize_line="$(grep -n 'self-hosted-storage-layout.js finalize' <<< "$RESTORE_BODY" | cut -d: -f1)"
 success_line="$(grep -n 'log "RESTORE_OK' <<< "$RESTORE_BODY" | cut -d: -f1)"
 for value in "$unpack_line" "$db_swap_line" "$file_switch_line" "$health_line" "$finalize_line" "$success_line"; do
@@ -96,5 +96,6 @@ verify_line="$(grep -n 'self-hosted-backup-bundle.js attachments-verify' <<< "$R
 [ "$verify_line" -lt "$file_switch_line" ] || fail "file generation switched before staged attachments were verified"
 
 node -e "require(process.argv[1]).verifyStagedAttachments" "$BUNDLE" || fail "verifyStagedAttachments is not exported"
+bash "$ROOT/tests/self-hosted-tenant-context-key-provisioning.test.sh" || fail "item 80 tenant-context key provisioning regression failed"
 
 echo "PASS self-hosted encrypted paired recovery contract"
