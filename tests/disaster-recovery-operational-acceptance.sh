@@ -260,7 +260,7 @@ sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-watchdog.service" /etc
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-watchdog.timer" /etc/systemd/system/opscore-backup-watchdog.timer
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-alert@.service" /etc/systemd/system/opscore-backup-alert@.service
 sudo systemctl daemon-reload
-sudo systemd-analyze verify opscore-backup.service opscore-backup.timer opscore-backup-watchdog.service opscore-backup-watchdog.timer opscore-backup-alert.service
+sudo systemd-analyze verify opscore-backup.service opscore-backup.timer opscore-backup-watchdog.service opscore-backup-watchdog.timer opscore-backup-alert@.service
 if ! sudo systemctl start opscore-backup.service; then
   sudo systemctl status --no-pager --full opscore-backup.service >&2 || true
   sudo journalctl --no-pager -u opscore-backup.service -n 80 >&2 || true
