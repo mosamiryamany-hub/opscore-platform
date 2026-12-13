@@ -206,3 +206,31 @@ test('order acceptance fails closed when aggregate available stock is insufficie
     assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'submitted');
   } finally { f.db.close(); }
 });
+
+
+test('tracked inventory reserves and consumes multiple lots sharing one aggregate balance',()=>{
+  const f=fixture();
+  try {
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-MULTILOT',name:'Multi Lot Warehouse'});
+    const item=f.supply.createItem(f.ctx,{sku:'MULTILOT-01',name:'Lot Tracked Material',itemType:'material',published:true,listPrice:12,trackLot:true});
+    f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:5,lotCode:'LOT-A',reason:'First lot receipt'});
+    f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:3,lotCode:'LOT-B',reason:'Second lot receipt'});
+    const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+    const session=f.store.exchangePortalAccess(access.token);
+    const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:6}]});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+    const active=f.supply.listReservations(f.ctx,order.id).filter(x=>x.status==='active');
+    assert.equal(active.length,2,'separate lots in one stock balance require separate reservation rows');
+    assert.deepEqual(active.map(x=>x.lot_code).sort(),['LOT-A','LOT-B']);
+    assert.equal(active.reduce((sum,row)=>sum+Number(row.quantity),0),6);
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'MULTI-LOT-01'});
+    const consumed=f.supply.listReservations(f.ctx,order.id).filter(x=>x.status==='consumed');
+    assert.equal(consumed.length,2);
+    assert.equal(f.db.prepare("SELECT COUNT(DISTINCT lot_id) n FROM sc_inventory_ledger WHERE organization_id=? AND reference_id=? AND entry_type='consumption'").get('org-a',order.id).n,2);
+    const balance=f.supply.listStock(f.ctx)[0];
+    assert.equal(Number(balance.on_hand),2);
+    assert.equal(Number(balance.reserved),0);
+  } finally { f.db.close(); }
+});
