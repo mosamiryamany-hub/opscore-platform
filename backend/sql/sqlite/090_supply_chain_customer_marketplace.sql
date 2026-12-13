@@ -127,3 +127,10 @@ CREATE INDEX IF NOT EXISTS idx_sc_shipments_tracking ON sc_shipments(organizatio
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON sc_stock_balances(organization_id,item_id,warehouse_id,COALESCE(bin_id,''));
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON sc_stock_balances(organization_id,item_id,warehouse_id,COALESCE(bin_id,''));
+
+CREATE TRIGGER IF NOT EXISTS trg_sc_stock_movements_no_update BEFORE UPDATE ON sc_stock_movements BEGIN SELECT RAISE(ABORT,'IMMUTABLE_STOCK_LEDGER'); END;
+CREATE TRIGGER IF NOT EXISTS trg_sc_stock_movements_no_delete BEFORE DELETE ON sc_stock_movements BEGIN SELECT RAISE(ABORT,'IMMUTABLE_STOCK_LEDGER'); END;
+CREATE TRIGGER IF NOT EXISTS trg_sc_stock_transfers_no_update BEFORE UPDATE ON sc_stock_transfers BEGIN SELECT RAISE(ABORT,'IMMUTABLE_STOCK_TRANSFER'); END;
+CREATE TRIGGER IF NOT EXISTS trg_sc_stock_transfers_no_delete BEFORE DELETE ON sc_stock_transfers BEGIN SELECT RAISE(ABORT,'IMMUTABLE_STOCK_TRANSFER'); END;
+CREATE TRIGGER IF NOT EXISTS trg_sc_customer_order_events_no_update BEFORE UPDATE ON sc_customer_order_events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_ORDER_TIMELINE'); END;
+CREATE TRIGGER IF NOT EXISTS trg_sc_customer_order_events_no_delete BEFORE DELETE ON sc_customer_order_events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_ORDER_TIMELINE'); END;
