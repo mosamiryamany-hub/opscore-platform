@@ -1823,10 +1823,14 @@ function route(req, res) {
       const loginLimit = loginRateLimit(req);
       res.setHeader('x-login-rate-remaining', String(loginLimit.remaining));
     } catch (e) {
+      console.error('auth.login.rate_limit_failed', { code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120) });
       return fail(res, e);
     }
     let authMode;
-    try { authMode = authProviderGate(); } catch (e) { return fail(res,e); }
+    try { authMode = authProviderGate(); } catch (e) {
+      console.error('auth.login.provider_gate_failed', { code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120) });
+      return fail(res,e);
+    }
     if (authMode === 'oidc') return fail(res, Object.assign(new Error('OIDC_LOCAL_LOGIN_FORBIDDEN'), { code:'OIDC_LOCAL_LOGIN_FORBIDDEN' }));
     return body(req).then(async b => runWithRequest(async () => {
       if (store.db && typeof store.db.setSession === 'function') store.db.setSession({ tenantId: '', userId: '', accessMode: 'auth' });
@@ -1847,7 +1851,15 @@ function route(req, res) {
         ...out,
         token: undefined
       }, { 'set-cookie': `__Host-opscore_session=${ encodeURIComponent(out.token) }; HttpOnly; Path=/; SameSite=Strict; Secure` });
-    }, req, res)).catch(e => fail(res, e));
+    }, req, res)).catch(e => {
+      // Emit only a stable error code and correlation ID; never log credentials,
+      // request bodies, password hashes, tokens, or provider exception details.
+      console.error('auth.login.failed', {
+        code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120),
+        correlationId
+      });
+      return fail(res, e);
+    });
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/logout') {
     const raw = sessionTokenFromRequest(req);
@@ -4020,8 +4032,20 @@ const server = http.createServer({ maxHeaderSize: config.httpMaxHeaders * 1024 }
   try {
     const r = route(req, res);
     if (r?.catch)
-      r.catch(e => fail(res, e));
+      r.catch(e => {
+        console.error('http.request.failed', {
+          method: String(req.method || 'UNKNOWN').slice(0, 12),
+          path: String((req.url || '').split('?')[0]).slice(0, 160),
+          code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120)
+        });
+        fail(res, e);
+      });
   } catch (e) {
+    console.error('http.request.failed', {
+      method: String(req.method || 'UNKNOWN').slice(0, 12),
+      path: String((req.url || '').split('?')[0]).slice(0, 160),
+      code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120)
+    });
     fail(res, e);
   }
 }, req, res));

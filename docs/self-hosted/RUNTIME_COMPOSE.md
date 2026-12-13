@@ -60,7 +60,9 @@ cd backend
 cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
 # Edit every placeholder secret before starting. Do not commit this file.
 # OPSC_TOKEN_FP_KEY must be 64 hex characters; generate it with: openssl rand -hex 32.
-# Keep the same value on every app replica and in the protected offline .env.self-hosted copy.
+# OPSC_TENANT_CONTEXT_HMAC_KEY must be a separate 64-hex key; the installer generates it.
+# Preserve both keys across app replicas and protected offline recovery copies; never reuse one for the other.
+# OPSC_TENANT_CONTEXT_KEY_ID is a non-secret identifier shared by every app replica.
 # The template keeps OPSC_PRODUCTION_HOLD=true; set it to false only after your
 # operator preflight (TLS, credentials, admin access, backups, and monitoring) passes.
 # Before first migration, explicitly set OPSC_MIGRATION_ALLOW_SELF_HOSTED=1,

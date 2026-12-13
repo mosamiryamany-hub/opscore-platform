@@ -95,6 +95,17 @@ validate_env() {
   TOKEN_FP_KEY="$(env_value OPSC_TOKEN_FP_KEY)"
   [[ "$TOKEN_FP_KEY" =~ ^[a-fA-F0-9]{64}$ ]] || fail "OPSC_TOKEN_FP_KEY must be exactly 64 hexadecimal characters (32 random bytes)"
 
+  # PostgreSQL RLS session assertions are HMAC-signed. Refuse to start a
+  # self-hosted app with a missing/placeholder tenant-context key or key ID.
+  # This key is intentionally distinct from the token-fingerprint key.
+  local TENANT_CONTEXT_KEY TENANT_CONTEXT_KEY_ID
+  TENANT_CONTEXT_KEY="$(env_value OPSC_TENANT_CONTEXT_HMAC_KEY)"
+  [[ "$TENANT_CONTEXT_KEY" =~ ^[a-fA-F0-9]{64}$ ]] || fail "OPSC_TENANT_CONTEXT_HMAC_KEY must be exactly 64 hexadecimal characters (32 random bytes)"
+  [ "$TENANT_CONTEXT_KEY" != "$TOKEN_FP_KEY" ] || fail "OPSC_TENANT_CONTEXT_HMAC_KEY must be distinct from OPSC_TOKEN_FP_KEY"
+  TENANT_CONTEXT_KEY_ID="$(env_value OPSC_TENANT_CONTEXT_KEY_ID)"
+  [ -n "$TENANT_CONTEXT_KEY_ID" ] || fail "OPSC_TENANT_CONTEXT_KEY_ID is required"
+  [ "${#TENANT_CONTEXT_KEY_ID}" -le 64 ] || fail "OPSC_TENANT_CONTEXT_KEY_ID must be at most 64 characters"
+
   # A1 guard: the secrets file is Compose interpolation input ONLY. If any service
   # regains `env_file:`, every role password reaches every service again.
   if grep -qE "^[[:space:]]*env_file:" docker-compose.self-hosted.yml; then
@@ -132,10 +143,11 @@ write_env() {
   umask 077
   if [ ! -f .env.self-hosted ]; then
     cp ../docs/self-hosted/env.self-hosted.example .env.self-hosted
-    local SUPER RUNTIME MIGRATOR WORKER BACKUP_KEY TOKEN_FP_KEY
+    local SUPER RUNTIME MIGRATOR WORKER BACKUP_KEY TOKEN_FP_KEY TENANT_CONTEXT_KEY
     SUPER="$(gen_secret)"; RUNTIME="$(gen_secret)"; MIGRATOR="$(gen_secret)"; WORKER="$(gen_secret)"
     BACKUP_KEY="$(openssl rand -base64 32 | tr -d '\n')"
     TOKEN_FP_KEY="$(openssl rand -hex 32)"
+    TENANT_CONTEXT_KEY="$(openssl rand -hex 32)"
     sed -i \
       -e "s/^POSTGRES_SUPERUSER_PASSWORD=.*/POSTGRES_SUPERUSER_PASSWORD=${SUPER}/" \
       -e "s/^OPSCORE_RUNTIME_PASSWORD=.*/OPSCORE_RUNTIME_PASSWORD=${RUNTIME}/" \
@@ -143,6 +155,8 @@ write_env() {
       -e "s/^OPSCORE_WORKER_PASSWORD=.*/OPSCORE_WORKER_PASSWORD=${WORKER}/" \
       -e "s|^OPSC_BACKUP_ENCRYPTION_KEY=.*|OPSC_BACKUP_ENCRYPTION_KEY=${BACKUP_KEY}|" \
       -e "s|^OPSC_TOKEN_FP_KEY=.*|OPSC_TOKEN_FP_KEY=${TOKEN_FP_KEY}|" \
+      -e "s|^OPSC_TENANT_CONTEXT_HMAC_KEY=.*|OPSC_TENANT_CONTEXT_HMAC_KEY=${TENANT_CONTEXT_KEY}|" \
+      -e "s|^OPSC_TENANT_CONTEXT_KEY_ID=.*|OPSC_TENANT_CONTEXT_KEY_ID=self-hosted-1|" \
       .env.self-hosted
     log "generated .env.self-hosted with fresh secrets (0600). Back this file up offline."
     cat > .env.app <<'APPENV'
@@ -156,7 +170,7 @@ APPENV
     log "generated .env.app with non-secret application settings (0600)."
   else
     log ".env.self-hosted exists; preserving configured secrets"
-    local EXISTING_BACKUP_KEY EXISTING_TOKEN_FP_KEY TOKEN_FP_KEY
+    local EXISTING_BACKUP_KEY EXISTING_TOKEN_FP_KEY EXISTING_TENANT_CONTEXT_KEY EXISTING_TENANT_CONTEXT_KEY_ID
     EXISTING_BACKUP_KEY="$(env_value OPSC_BACKUP_ENCRYPTION_KEY)"
     if [ -z "$EXISTING_BACKUP_KEY" ] || [ "$EXISTING_BACKUP_KEY" = "change-me-generate-32-byte-base64-key" ]; then
       BACKUP_KEY="$(openssl rand -base64 32 | tr -d '\n')"
@@ -167,6 +181,8 @@ APPENV
       fi
       chmod 600 .env.self-hosted
       log "generated a dedicated AES-256-GCM backup key; store .env.self-hosted in separate secure offline storage"
+    fi
+
     EXISTING_TOKEN_FP_KEY="$(env_value OPSC_TOKEN_FP_KEY)"
     if [ -z "$EXISTING_TOKEN_FP_KEY" ] || [ "$EXISTING_TOKEN_FP_KEY" = "change-me-generate-32-byte-hex-key" ]; then
       TOKEN_FP_KEY="$(openssl rand -hex 32)"
@@ -178,6 +194,24 @@ APPENV
       chmod 600 .env.self-hosted
       log "generated an independent 256-bit opaque-token fingerprint key; preserve it across all app replicas and offline recovery copies"
     fi
+
+    EXISTING_TENANT_CONTEXT_KEY="$(env_value OPSC_TENANT_CONTEXT_HMAC_KEY)"
+    if [ -z "$EXISTING_TENANT_CONTEXT_KEY" ] || [ "$EXISTING_TENANT_CONTEXT_KEY" = "change-me-generate-32-byte-hex-key" ]; then
+      TENANT_CONTEXT_KEY="$(openssl rand -hex 32)"
+      if grep -q '^OPSC_TENANT_CONTEXT_HMAC_KEY=' .env.self-hosted; then
+        sed -i "s|^OPSC_TENANT_CONTEXT_HMAC_KEY=.*|OPSC_TENANT_CONTEXT_HMAC_KEY=${TENANT_CONTEXT_KEY}|" .env.self-hosted
+      else
+        printf '\nOPSC_TENANT_CONTEXT_HMAC_KEY=%s\n' "$TENANT_CONTEXT_KEY" >> .env.self-hosted
+      fi
+      chmod 600 .env.self-hosted
+      log "generated an independent 256-bit signed-tenant-context key; preserve it across app replicas and offline recovery copies"
+    fi
+
+    EXISTING_TENANT_CONTEXT_KEY_ID="$(env_value OPSC_TENANT_CONTEXT_KEY_ID)"
+    if [ -z "$EXISTING_TENANT_CONTEXT_KEY_ID" ]; then
+      printf '\nOPSC_TENANT_CONTEXT_KEY_ID=self-hosted-1\n' >> .env.self-hosted
+      chmod 600 .env.self-hosted
+      log "generated the signed-tenant-context key ID"
     fi
   fi
   ensure_tenant_context_key
