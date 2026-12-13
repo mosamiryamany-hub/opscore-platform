@@ -87,7 +87,17 @@ function findLavenderFeaturePixels(png) {
     for (let x = 0; x < image.width; x += 1) {
       const offset = (y * image.width + x) * 4;
       const [red, green, blue, alpha] = image.data.subarray(offset, offset + 4);
-      if (red >= 100 && red <= 220 && green >= 80 && green <= 200 && blue >= 220 && alpha === 255) {
+      // WebGL canvas screenshots can expose premultiplied RGB channels while
+      // Playwright serializes the PNG as opaque RGBA. The configured #b69cff
+      // point color therefore scales all three channels by the same factor.
+      // Match its chromatic ratios (182:156:255) over a bounded visible range
+      // instead of requiring an unpremultiplied blue channel >= 220.
+      const redGreenRatio = green > 0 ? red / green : 0;
+      const blueGreenRatio = green > 0 ? blue / green : 0;
+      const lavenderHue = red >= 60 && green >= 50 && blue >= 100
+        && redGreenRatio >= 1.08 && redGreenRatio <= 1.25
+        && blueGreenRatio >= 1.45 && blueGreenRatio <= 1.80;
+      if (lavenderHue && alpha === 255) {
         count += 1;
         minX = Math.min(minX, x);
         minY = Math.min(minY, y);
