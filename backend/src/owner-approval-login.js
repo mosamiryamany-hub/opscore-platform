@@ -242,21 +242,27 @@ function consume(options) {
     throw new ApprovalError('APPROVAL_TOKEN_ALREADY_USED', 409);
   }
 
+  // Keep the approval exclusive while issuing a session. If issuance or
+  // persistence of its fingerprint fails, restore the approval for a safe retry.
+  // Any session row created before a downstream failure is unreachable because
+  // its random bearer token is never returned to the caller.
+  const restoreApproval = () => {
+    const restored = db.prepare(`UPDATE login_approval_requests
+      SET status='approved', consumed_at=NULL, consumed_session_hash=NULL
+      WHERE id=? AND status='consumed' AND consumed_at IS NOT NULL`).run(row.id).changes;
+    if (restored !== 1) throw new ApprovalError('APPROVAL_RECOVERY_FAILED', 500);
+  };
   let session;
   try {
     session = issueSession({ requestId: row.id, provider: claims.provider, email: claims.email });
+    if (!session || typeof session.token !== 'string' || !session.token) throw new Error('EMPTY_SESSION');
+    db.prepare("UPDATE login_approval_requests SET consumed_session_hash=? WHERE id=? AND status='consumed'")
+      .run(sha256(session.token), row.id);
   } catch (error) {
-    // Session creation failed after consuming: record it, surface the failure, and
-    // never hand the caller a token.
+    restoreApproval();
     emit(sink, { action: 'login_approval.session_issue_failed', requestId: row.id, code: error && error.message });
     throw new ApprovalError('APPROVAL_SESSION_ISSUE_FAILED', 500);
   }
-  if (!session || typeof session.token !== 'string' || !session.token) {
-    emit(sink, { action: 'login_approval.session_issue_failed', requestId: row.id, code: 'EMPTY_SESSION' });
-    throw new ApprovalError('APPROVAL_SESSION_ISSUE_FAILED', 500);
-  }
-  db.prepare('UPDATE login_approval_requests SET consumed_session_hash=? WHERE id=?')
-    .run(sha256(session.token), row.id);
   emit(sink, {
     action: 'login_approval.consumed',
     requestId: row.id,
