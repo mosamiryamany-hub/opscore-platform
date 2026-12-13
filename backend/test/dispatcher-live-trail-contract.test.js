@@ -68,7 +68,7 @@ test('external telephony, road ETA and physical sensor connections are never ove
   const mapHtml = fs.readFileSync(path.join(web, 'dispatcher-map.html'), 'utf8');
   const twinHtml = fs.readFileSync(path.join(web, 'digital-twin-room.html'), 'utf8');
 
-  assert.match(contactCenter, /pstnSipWhatsAppEmail:\s*'(?:adapters_implemented_credentials_required|partially_configured_not_live_tested|configured_not_live_tested)'/);
+  assert.match(contactCenter, /pstnSipWhatsAppEmail:\s*externalChannelsConfigured === 3 \? 'configured_not_live_tested' : externalChannelsConfigured > 0 \? 'partially_configured_not_live_tested' : 'adapters_implemented_credentials_required'/);
   assert.match(contactRoom, /PSTN\/SIP transfer, WhatsApp\/email routing and call recording are not represented as active/i);
   assert.match(mapHtml, /Road routing and ETA provider: NOT CONNECTED/i);
   assert.match(twinHtml, /SCADA\/IoT ingestion/i);
