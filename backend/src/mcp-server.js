@@ -1,5 +1,24 @@
 'use strict';
 
+/** Per-tenant sliding window rate limit for MCP tool calls (in-process). */
+const __mcpWindows = new Map();
+function enforceMcpRateLimit(tenantKey, limit = 60, windowMs = 60_000) {
+  const key = String(tenantKey || 'unknown');
+  const now = Date.now();
+  let w = __mcpWindows.get(key);
+  if (!w || now - w.start >= windowMs) w = { start: now, count: 0 };
+  w.count += 1;
+  __mcpWindows.set(key, w);
+  if (w.count > limit) {
+    const err = new Error('MCP_RATE_LIMIT_EXCEEDED');
+    err.code = 'MCP_RATE_LIMIT_EXCEEDED';
+    err.retryAfterMs = windowMs - (now - w.start);
+    throw err;
+  }
+  return { remaining: Math.max(0, limit - w.count), limit };
+}
+
+
 const SERVER_INFO = Object.freeze({ name: 'opscore-enterprise-mcp', version: '1.0.0' });
 const PROTOCOL_VERSION = '2025-03-26';
 const MAX_LIMIT = 100;
@@ -160,4 +179,4 @@ async function handleMcpMessage(store, ctx, message, authorize, options = {}) {
   }
 }
 
-module.exports = { SERVER_INFO, PROTOCOL_VERSION, TOOLS, handleMcpMessage };
+module.exports = { enforceMcpRateLimit,  SERVER_INFO, PROTOCOL_VERSION, TOOLS, handleMcpMessage };
