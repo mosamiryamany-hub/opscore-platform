@@ -39,7 +39,7 @@ test('approved purchase order receipt posts stock and immutable movement evidenc
   try {
     const wh=f.supply.createWarehouse(f.ctx,{code:'WH-01',name:'Main Warehouse'});
     const bin=f.supply.createBin(f.ctx,{warehouseId:wh.id,code:'RACK-01'});
-    const item=f.supply.createItem(f.ctx,{sku:'STEEL-01',name:'Steel Sheet',itemType:'material',listPrice:45,published:true});
+    const item=f.supply.createItem(f.ctx,{sku:'STEEL-01',name:'Steel Sheet',itemType:'material',listPrice:45,published:true,trackLot:true});
     const supplier=f.supply.createSupplier(f.ctx,{code:'SUP-02',name:'Steel Supplier'});
     const po=f.supply.createPurchaseOrder(f.ctx,{supplierId:supplier.id,currency:'USD',lines:[{itemId:item.id,quantity:10,unitCost:32}]});
     assert.equal(po.status,'draft');
@@ -50,6 +50,7 @@ test('approved purchase order receipt posts stock and immutable movement evidenc
     assert.equal(f.supply.listStock(f.ctx)[0].on_hand,6);
     assert.equal(f.supply.listPurchaseOrders(f.ctx)[0].status,'partially_received');
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_stock_movements WHERE organization_id=?').get('org-a').n,1);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND entry_type='receipt'").get('org-a').n,1);
     assert.throws(()=>f.supply.receivePurchaseOrder(f.ctx,po.id,{warehouseId:wh.id,lines:[{poLineId:line.id,quantity:5}]}),/RECEIPT_EXCEEDS_ORDER/);
   } finally { f.db.close(); }
 });
@@ -62,6 +63,7 @@ test('stock adjustment is fail-closed and cannot create a negative balance',()=>
     assert.throws(()=>f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:-1,reason:'cycle count'}),/INSUFFICIENT_STOCK/);
     const balance=f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:12,reason:'opening balance'});
     assert.equal(balance.on_hand,12);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND entry_type='adjustment'").get('org-a').n,1);
     assert.throws(()=>f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:-13,reason:'bad adjustment'}),/INSUFFICIENT_STOCK/);
     assert.equal(f.supply.listStock(f.ctx)[0].on_hand,12);
   } finally { f.db.close(); }
@@ -80,6 +82,7 @@ test('inter-warehouse transfer moves both balances atomically with paired ledger
     assert.equal(transfer.transfer.quantity,4);
     const movements=f.db.prepare("SELECT movement_type,quantity_delta,reference_id FROM sc_stock_movements WHERE organization_id=? AND reference_id=? ORDER BY movement_type").all('org-a',transfer.transfer.id);
     assert.equal(movements.length,2);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND reference_id=? AND entry_type IN ('transfer_in','transfer_out')").get('org-a',transfer.transfer.id).n,2);
     assert.deepEqual(movements.map(x=>x.movement_type),['transfer_in','transfer_out']);
     assert.equal(movements[0].reference_id,movements[1].reference_id);
     assert.throws(()=>f.supply.transferStock(f.ctx,{itemId:item.id,fromWarehouseId:source.id,toWarehouseId:target.id,quantity:7,reason:'Overdraw'}),/INSUFFICIENT_STOCK/);
@@ -114,11 +117,15 @@ test('customer order timeline validates transitions and keeps shipment detail cu
   const f=fixture();
   try {
     const item=f.supply.createItem(f.ctx,{sku:'SHIP-01',name:'Control Valve',itemType:'equipment',currency:'USD',listPrice:300,published:true});
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-SHIP',name:'Shipping Warehouse'});
+    f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:2,reason:'Order fulfillment stock'});
     const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
     const session=f.store.exchangePortalAccess(access.token);
     const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'TRACK-1'}),/INVALID_ORDER_TRANSITION/);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='active'").get('org-a',order.id).n,1);
+    assert.equal(f.supply.listStock(f.ctx)[0].available_quantity,undefined);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL'}),/INVALID_INPUT/);
@@ -131,6 +138,9 @@ test('customer order timeline validates transitions and keeps shipment detail cu
     assert.equal(detail.lines.length,1);
     assert.equal(Object.hasOwn(detail.lines[0],'supplier_id'),false);
     assert.equal(detail.events.length,6);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='consumed'").get('org-a',order.id).n,1);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND reference_id=? AND entry_type='consumption'").get('org-a',order.id).n,1);
+    assert.equal(Number(f.supply.listStock(f.ctx)[0].on_hand),0);
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'}),/INVALID_ORDER_TRANSITION/);
     assert.throws(()=>f.supply.portalOrderDetails('invalid-token',order.id),/PORTAL_TOKEN_INVALID/);
   } finally { f.db.close(); }
@@ -155,5 +165,44 @@ test('catalog and inventory queries remain isolated by organization',()=>{
     assert.equal(f.supply.listItems({organizationId:'org-b'}).length,0);
     assert.equal(f.supply.marketplaceCatalog({organizationId:'org-b'}).length,0);
     assert.equal(f.supply.listStock({organizationId:'org-b'}).length,0);
+  } finally { f.db.close(); }
+});
+
+
+test('cancelled customer orders release stock reservations without consuming inventory',()=>{
+  const f=fixture();
+  try {
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-CANCEL',name:'Cancellation Warehouse'});
+    const item=f.supply.createItem(f.ctx,{sku:'CANCEL-01',name:'Returnable Stock',itemType:'material',published:true,listPrice:10});
+    f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:5,reason:'Opening stock'});
+    const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+    const session=f.store.exchangePortalAccess(access.token);
+    const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:3}]});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+    assert.equal(Number(f.supply.listStock(f.ctx)[0].reserved),3);
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'cancelled'});
+    const balance=f.supply.listStock(f.ctx)[0];
+    assert.equal(Number(balance.on_hand),5);
+    assert.equal(Number(balance.reserved),0);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='released'").get('org-a',order.id).n,1);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND reference_id=? AND entry_type='release'").get('org-a',order.id).n,1);
+  } finally { f.db.close(); }
+});
+
+
+test('order acceptance fails closed when aggregate available stock is insufficient',()=>{
+  const f=fixture();
+  try {
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-SHORT',name:'Shortage Warehouse'});
+    const item=f.supply.createItem(f.ctx,{sku:'SHORT-01',name:'Scarce Stock',itemType:'material',published:true,listPrice:10});
+    f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:1,reason:'Opening stock'});
+    const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+    const session=f.store.exchangePortalAccess(access.token);
+    const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+    assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'}),/INSUFFICIENT_STOCK_FOR_ORDER/);
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=?').get('org-a',order.id).n,0);
+    assert.equal(Number(f.supply.listStock(f.ctx)[0].reserved),0);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND entry_type='reservation'").get('org-a').n,0);
+    assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'submitted');
   } finally { f.db.close(); }
 });
