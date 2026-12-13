@@ -29,12 +29,17 @@ function assessPredictiveMaintenance(assetIntelligence, options = {}) {
     contentSha256: String(item.content_sha256 || item.contentSha256 || '').slice(0, 64),
     excerpt: String(item.content || '').slice(0, 600)
   })) : [];
+  // Additive score for monitoring only — does not change risk labels.
+  const failureProbability = evidenceCount === 0 ? null
+    : Math.max(0.02, Math.min(0.95, 1 - Math.exp(-(0.2 * failures + 0.05 * services + (inspectionOverdue ? 0.2 : 0)))));
   return {
     schemaVersion: 'opscore.predictive-maintenance.assessment.v1',
     assetId: String(assetIntelligence.asset.id),
     assetType: String(assetIntelligence.asset.asset_type || 'unknown'),
     status: risk,
     horizonDays: 180,
+    failureProbability,
+    confidence: evidenceCount >= 8 ? 0.75 : evidenceCount >= 3 ? 0.55 : evidenceCount === 0 ? 0.1 : 0.35,
     evidence: { recentEventCount: evidenceCount, failures, serviceOrRepairEvents: services, latestInspectionAt: latestInspectionAt ? new Date(latestInspectionAt).toISOString() : null, inspectionOverdue },
     recommendation,
     retrieval: {
@@ -47,7 +52,36 @@ function assessPredictiveMaintenance(assetIntelligence, options = {}) {
       ticketCreated: false,
       machineControlIssued: false,
       humanReviewRequired: true,
-      basis: 'Explainable 180-day event-history heuristic; not a calibrated failure-probability model.'
+      basis: 'Explainable 180-day event-history heuristic; not a calibrated failure-probability model.',
+      modelFamily: 'explainable_event_history_heuristic_v1'
+    }
+  };
+}
+
+function evaluateHoldoutAccuracy(samples) {
+  if (!Array.isArray(samples) || !samples.length) {
+    return { sampleCount: 0, accuracy: null, byLabel: {}, note: 'No holdout samples provided' };
+  }
+  let correct = 0;
+  const byLabel = {};
+  for (const sample of samples) {
+    const pred = assessPredictiveMaintenance(sample.assetIntelligence, { now: sample.now });
+    const label = String(sample.label || 'UNKNOWN').toUpperCase();
+    const p = pred.status;
+    byLabel[label] = byLabel[label] || { n: 0, hit: 0 };
+    byLabel[label].n += 1;
+    if (p === label) {
+      correct += 1;
+      byLabel[label].hit += 1;
+    }
+  }
+  return {
+    sampleCount: samples.length,
+    accuracy: correct / samples.length,
+    byLabel,
+    governance: {
+      predictiveModelClaimed: false,
+      note: 'Holdout accuracy for the heuristic only; not a certified production model score.'
     }
   };
 }
@@ -64,4 +98,4 @@ async function buildPredictiveMaintenanceAssessment(store, ctx, assetId, options
   return assessPredictiveMaintenance(intelligence, { now: options.now, knowledgeItems });
 }
 
-module.exports = { WINDOW_MS, assessPredictiveMaintenance, buildPredictiveMaintenanceAssessment };
+module.exports = { WINDOW_MS, assessPredictiveMaintenance, buildPredictiveMaintenanceAssessment, evaluateHoldoutAccuracy };
