@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.sc_item_lots (
  CHECK(lot_code IS NOT NULL OR serial_number IS NOT NULL),
  UNIQUE(organization_id,id),
  FOREIGN KEY (organization_id,item_id) REFERENCES public.sc_items(organization_id, id) ON DELETE RESTRICT,
- FOREIGN KEY (organization_id,supplier_id) REFERENCES public.sc_suppliers(organization_id, id) ON DELETE SET NULL
+ FOREIGN KEY (organization_id,supplier_id) REFERENCES public.sc_suppliers(organization_id, id) ON DELETE SET NULL (supplier_id)
 );
 CREATE INDEX IF NOT EXISTS idx_fk_sc_item_lots_item_id ON public.sc_item_lots(organization_id,item_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_item_lots_supplier_id ON public.sc_item_lots(organization_id,supplier_id);
