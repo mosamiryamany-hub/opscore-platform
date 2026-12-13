@@ -37,3 +37,18 @@ The current main `5161ee0...` is six commits ahead of `9b07728...`; the compare 
 **Still required:** owner confirmation of the Neon project(s) in scope, a successful corrected owner-connection acceptance for the second branch if it is in scope, and owner acceptance of the evidence. No credential pasted into chat was used. Independent review remains outstanding.
 
 **Zero Illusion:** do not mark item 205 CLOSED until the scope discrepancy and owner acceptance are resolved.
+
+## Direct Neon revalidation — 2026-12-13
+
+- Project: `sweet-union-58466913` (`opscore-acceptance`, Free plan); database: `opscore_acceptance`.
+- Target branch: `br-muddy-pine-bbrexgxx` (`acceptance-clean-security-2026-11-22`), state `ready`, parent `br-weathered-tree-bbha3dx4`, `primary=false`, `default=false`, `protected=false`.
+- The branch read-write endpoint host is `ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech`, matching the `SOURCE_HOST` pinned in `apply-preview-migrations.yml`.
+- Read-only database checks on this branch observed PostgreSQL `18.7`, **89 applied migrations** through `089_foreign_key_covering_indexes_complete.sql`, **139 public base tables**, **285 RLS policies**, **138 FORCE RLS tables**, and extensions `pgcrypto=1.4`, `postgis=3.6.4`, `vector=0.8.7`.
+- Migration ledger hashes observed: `087` = `eaa3c336282eaecd4c5406373a330a4a49c9c0d2d0e310b4b3cef79a987b959e`; `088` = `6295b842a087b7ec464591a3b82b3080add996e8dfbe93ced4265835465938f1`; `089` = `172d0c143012ff4f9e42aa05ecf8c988a25a07b2027f75ed1b310692fbd9e8b2`.
+- A read-only login as `opscore_runtime` succeeded and reported `rolsuper=false`, `rolbypassrls=false`, `rolcreatedb=false`, `rolcreaterole=false`.
+
+## Corrective workflow change prepared
+
+The wrapper workflow previously passed the stale branch `br-broad-cell-bbvg9x3j` explicitly. PR [#1006](https://github.com/mosamiryamany-hub/opscore-platform/pull/1006) changes only that input to the verified isolated target `br-muddy-pine-bbrexgxx`, preserving the branch identity and safety checks. No Production database or credential was changed.
+
+**Still required:** merge/review PR #1006, dispatch the Preview acceptance on exact current `main`, pass the complete migration + HTTP/RLS workflow on that branch, and obtain owner confirmation of the contracted project scope. The current main workflow run [49104265673](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49104265673) skipped Neon Preview because the job is manual/branch gated. This revalidation is not a CLOSED promotion.
