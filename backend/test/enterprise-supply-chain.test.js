@@ -109,7 +109,7 @@ test('customer order timeline validates transitions and keeps shipment detail cu
     assert.equal(detail.shipment.tracking_number,'DHL-TRACK-01');
     assert.equal(detail.lines.length,1);
     assert.equal(Object.hasOwn(detail.lines[0],'supplier_id'),false);
-    assert.equal(detail.events.length,5);
+    assert.equal(detail.events.length,6);
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'}),/INVALID_ORDER_TRANSITION/);
     assert.throws(()=>f.supply.portalOrderDetails('invalid-token',order.id),/PORTAL_TOKEN_INVALID/);
   } finally { f.db.close(); }
