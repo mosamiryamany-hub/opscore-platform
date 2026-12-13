@@ -3983,8 +3983,20 @@ const server = http.createServer({ maxHeaderSize: config.httpMaxHeaders * 1024 }
   try {
     const r = route(req, res);
     if (r?.catch)
-      r.catch(e => fail(res, e));
+      r.catch(e => {
+        console.error('http.request.failed', {
+          method: String(req.method || 'UNKNOWN').slice(0, 12),
+          path: String((req.url || '').split('?')[0]).slice(0, 160),
+          code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120)
+        });
+        fail(res, e);
+      });
   } catch (e) {
+    console.error('http.request.failed', {
+      method: String(req.method || 'UNKNOWN').slice(0, 12),
+      path: String((req.url || '').split('?')[0]).slice(0, 160),
+      code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120)
+    });
     fail(res, e);
   }
 }, req, res));
