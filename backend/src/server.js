@@ -1639,7 +1639,14 @@ function route(req, res) {
     try {
       const { handleMcpMessage } = require('./mcp-server');
       return body(req).then(async message => {
-        const response = await handleMcpMessage(store, c, message, scope => requireScope(c, scope));
+        const mcpOptions = {};
+        if (signedSessionAutobindEnabled(process.env, signedContextProductionReadiness) && c.sessionId) {
+          const { getPool } = require('./postgres-runtime');
+          const { search } = require('./postgres-knowledge');
+          const principal = { sessionId: c.sessionId, userId: c.userId, tenantId: c.organizationId };
+          mcpOptions.searchKnowledge = query => search(getPool(config), { organizationId: c.organizationId, query, limit: 6, principal });
+        }
+        const response = await handleMcpMessage(store, c, message, scope => requireScope(c, scope), mcpOptions);
         if (response === null) {
           res.writeHead(202, { 'cache-control': 'no-store', 'mcp-protocol-version': '2025-03-26' });
           return res.end();
