@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const channelAdapters = require('./contact-center-channel-adapters');
 const { languages, getLanguage, summary: languageSummary } = require('./contact-center-languages');
 const { audit } = require('./audit');
 
@@ -155,6 +156,8 @@ function status(env = process.env) {
   const textModel = String(env.OPENAI_CONTACT_CENTER_MODEL || env.OPENAI_MODEL || '').trim();
   const realtimeModel = String(env.OPENAI_REALTIME_MODEL || '').trim();
   const enabled = featureEnabled(env);
+  const adapterStatus = channelAdapters.status(env);
+  const externalChannelsConfigured = [adapterStatus.whatsapp.configured, adapterStatus.email.configured, adapterStatus.sip.configured].filter(Boolean).length;
   return {
     schemaVersion: 'opscore.ai-contact-center-status.v1',
     enabled,
@@ -170,9 +173,13 @@ function status(env = process.env) {
     channels: {
       webChat: 'implemented_but_provider_and_encryption_configuration_required',
       browserRealtimeVoice: 'implemented_but_provider_and_encryption_configuration_required',
-      pstnSipWhatsAppEmail: 'adapter_and_credentials_required_not_claimed_connected'
+      pstnSipWhatsAppEmail: externalChannelsConfigured === 3 ? 'configured_not_live_tested' : externalChannelsConfigured > 0 ? 'partially_configured_not_live_tested' : 'adapters_implemented_credentials_required',
+      whatsapp: adapterStatus.whatsapp,
+      email: adapterStatus.email,
+      sip: adapterStatus.sip
     },
-    note: 'No language is production-qualified yet. Do not advertise language quality or PSTN telephony until each provider/dialect test suite passes.'
+    externalDeliveryVerified: false,
+    note: 'Adapters require persisted approval and consent verification callbacks plus provider credentials. Configuration is not proof of live delivery. No language is production-qualified until each provider/dialect test suite passes.'
   };
 }
 function clampConfidence(env = process.env) {

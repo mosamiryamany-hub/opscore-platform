@@ -1633,6 +1633,37 @@ function route(req, res) {
     }
   }
 
+  if (url.pathname === '/api/mcp' && req.method === 'POST') {
+    const c = requireCtx(req, res);
+    if (!c) return;
+    try {
+      const { handleMcpMessage } = require('./mcp-server');
+      return body(req).then(async message => {
+        const mcpOptions = {};
+        if (signedSessionAutobindEnabled(process.env, signedContextProductionReadiness) && c.sessionId) {
+          const { getPool } = require('./postgres-runtime');
+          const { search } = require('./postgres-knowledge');
+          const principal = { sessionId: c.sessionId, userId: c.userId, tenantId: c.organizationId };
+          mcpOptions.searchKnowledge = query => search(getPool(config), { organizationId: c.organizationId, query, limit: 6, principal });
+        }
+        const response = await handleMcpMessage(store, c, message, scope => requireScope(c, scope), mcpOptions);
+        if (response === null) {
+          res.writeHead(202, { 'cache-control': 'no-store', 'mcp-protocol-version': '2025-03-26' });
+          return res.end();
+        }
+        return json(res, 200, response, {
+          'cache-control': 'no-store',
+          'mcp-protocol-version': '2025-03-26'
+        });
+      }).catch(e => fail(res, e));
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
+  if (url.pathname === '/api/mcp' && req.method !== 'POST') {
+    return json(res, 405, { error: { code: 'METHOD_NOT_ALLOWED' } }, { allow: 'POST', 'cache-control': 'no-store' });
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/v1/infrastructure/postgres/status') {
     const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'admin');}catch(e){return fail(res,e);} return postgresStatus(config).then(out=>json(res,200,out));
   }
@@ -3488,6 +3519,24 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       return runSignedWorkOrdersRead(req, res, c, () => store.listAssets(c));
     }
     return json(res, 200, store.listAssets(c));
+  }
+  const pm = url.pathname.match(/^\/api\/v1\/assets\/([^/]+)\/predictive-maintenance$/);
+  if (pm && req.method === 'GET') {
+    const c = requireCtx(req, res);
+    if (!c) return;
+    try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
+    return (async () => {
+      const options = {};
+      if (signedSessionAutobindEnabled(process.env, signedContextProductionReadiness) && c.sessionId) {
+        const { getPool } = require('./postgres-runtime');
+        const { search } = require('./postgres-knowledge');
+        const principal = { sessionId: c.sessionId, userId: c.userId, tenantId: c.organizationId };
+        options.searchKnowledge = query => search(getPool(config), { organizationId: c.organizationId, query, limit: 6, principal });
+      }
+      const { buildPredictiveMaintenanceAssessment } = require('./predictive-maintenance');
+      const out = await buildPredictiveMaintenanceAssessment(store, c, decodeURIComponent(pm[1]), options);
+      return json(res, 200, out, { 'cache-control': 'no-store' });
+    })().catch(e => fail(res, e));
   }
   const ai = url.pathname.match(/^\/api\/v1\/assets\/([^/]+)\/intelligence$/);
   if (ai && req.method === 'GET')
