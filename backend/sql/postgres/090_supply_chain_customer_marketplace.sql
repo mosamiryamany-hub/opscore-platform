@@ -186,7 +186,7 @@ CREATE TABLE IF NOT EXISTS public.sc_customer_order_lines (
  UNIQUE(organization_id,id),
  FOREIGN KEY (organization_id,order_id) REFERENCES public.sc_customer_orders(organization_id, id) ON DELETE CASCADE,
  FOREIGN KEY (organization_id,item_id) REFERENCES public.sc_items(organization_id, id) ON DELETE RESTRICT,
- FOREIGN KEY (organization_id,supplier_id) REFERENCES public.sc_suppliers(organization_id, id) ON DELETE SET NULL
+ FOREIGN KEY (organization_id,supplier_id) REFERENCES public.sc_suppliers(organization_id, id) ON DELETE SET NULL (supplier_id)
 );
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_order_lines_order_id ON public.sc_customer_order_lines(organization_id,order_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_customer_order_lines_item_id ON public.sc_customer_order_lines(organization_id,item_id);
