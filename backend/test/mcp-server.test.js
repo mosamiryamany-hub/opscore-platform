@@ -8,8 +8,9 @@ function fixture() {
   const tenant = { organizationId: 'tenant-a', userId: 'user-a', role: 'admin' };
   const store = {
     listWorkOrders(ctx, filters) { calls.push(['listWorkOrders', ctx.organizationId, filters]); return [{ id: 'wo-a' }]; },
-    getWorkOrder(ctx, id) { calls.push(['getWorkOrder', ctx.organizationId, id]); return { id, organizationId: ctx.organizationId }; },
-    dispatchCandidates(ctx, id) { calls.push(['dispatchCandidates', ctx.organizationId, id]); return [{ technicianId: 'tech-a' }]; },
+    getWorkOrder(ctx, id) { calls.push(['getWorkOrder', ctx.organizationId, id]); return { id, organizationId: ctx.organizationId, status: 'open', assigned_to: null }; },
+    dispatchCandidates(ctx, id) { calls.push(['dispatchCandidates', ctx.organizationId, id]); return [{ user_id: 'tech-a', skills: [{ skill: 'hvac' }], distanceKm: 4.2, activeAppointments: 1 }]; },
+    listWorkOrderParts(ctx, id) { calls.push(['listWorkOrderParts', ctx.organizationId, id]); return [{ status: 'reserved' }]; },
     evaluateAssetHealth(ctx, id) { calls.push(['evaluateAssetHealth', ctx.organizationId, id]); return { status: 'unknown', assetId: id }; },
     generateAutopilotProposals(ctx, input) { calls.push(['generateAutopilotProposals', ctx.organizationId, input]); return { automaticExecution: false, approvalRequired: true, proposals: [] }; }
   };
@@ -29,7 +30,7 @@ test('MCP initialize negotiates protocol and advertises only governed tools', as
 test('tools/list requires read scope and exposes schemas', async () => {
   const f = fixture();
   const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 2, method: 'tools/list' }, f.authorize);
-  assert.equal(out.result.tools.length, 5);
+  assert.equal(out.result.tools.length, 6);
   assert.deepEqual(f.authorized, ['read']);
 });
 
@@ -75,3 +76,18 @@ test('unknown methods return JSON-RPC method-not-found and notifications have no
   const notification = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', method: 'notifications/initialized' }, f.authorize);
   assert.equal(notification, null);
 });
+
+
+test('field dispatch plan composes existing tenant evidence without dispatch side effects', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 41, method: 'tools/call', params: { name: 'build_field_dispatch_plan', arguments: { workOrderId: 'wo-a' } } }, f.authorize);
+  const plan = out.result.structuredContent;
+  assert.equal(plan.status, 'CANDIDATES_AVAILABLE');
+  assert.equal(plan.recommendedCandidate.technicianId, 'tech-a');
+  assert.equal(plan.inventoryReadiness.technicianFieldStock, 'NOT_LINKED_TO_TECHNICIAN_IDENTITY');
+  assert.equal(plan.governance.automaticExecution, false);
+  assert.equal(plan.governance.appointmentChanged, false);
+  assert.equal(plan.governance.externalNotificationSent, false);
+  assert.deepEqual(f.calls.map(x => x[0]), ['getWorkOrder', 'dispatchCandidates', 'listWorkOrderParts']);
+});
+
