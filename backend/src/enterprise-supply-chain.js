@@ -92,6 +92,12 @@ class EnterpriseSupplyChain {
   listPurchaseOrders(ctx) {
     return this.db.prepare('SELECT p.*,s.name supplier_name,(SELECT COUNT(*) FROM sc_purchase_order_lines l WHERE l.purchase_order_id=p.id AND l.organization_id=p.organization_id) line_count FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? ORDER BY p.created_at DESC LIMIT 200').all(ctx.organizationId);
   }
+  purchaseOrderDetails(ctx,poId) {
+    const purchaseOrder=this.db.prepare('SELECT p.*,s.name supplier_name,s.supplier_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
+    if(!purchaseOrder) throw new Error('PURCHASE_ORDER_NOT_FOUND');
+    const lines=this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.purchase_order_id=? AND l.organization_id=? ORDER BY i.sku').all(poId,ctx.organizationId);
+    return {purchaseOrder,lines};
+  }
   approvePurchaseOrder(ctx,poId) {
     if(!['owner','admin'].includes(ctx.role)) throw new Error('FORBIDDEN');
     const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
