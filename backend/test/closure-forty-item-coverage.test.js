@@ -10,7 +10,7 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const exists = (file) => fs.existsSync(path.join(ROOT, file));
 
 /*
- * Maps all 40 non-CLOSED ledger items to their executable repository test,
+ * Maps all non-CLOSED ledger items to their executable repository test,
  * workflow, harness, or explicit external/human acceptance record.
  * This is a coverage and anti-overclaim contract, not a status promotion.
  */
@@ -24,10 +24,7 @@ const ITEMS = [
   { id: 71, title: 'scheduled backup alert delivery', files: ['backend/test/evidence-outbox-observability.test.js', '.github/workflows/opscore-observability-gate.yml'], mode: 'routing-test-plus-real-channel-receipt-gap' },
   { id: 75, title: 'key custody and escrow', files: ['docs/closure/final-blocked-22/ITEM_075.md', 'docs/ops/BACKUP_ENCRYPTION_KEY_CUSTODY.md'], mode: 'human-custodian-approval-required', marker: /alternate custodian|dual.control|recovery exercise/i },
   { id: 78, title: 'RPO/RTO measurement and PITR', files: ['backend/test/neon-native-pitr-evidence.test.js', 'tests/self-hosted-wal-pitr-acceptance.sh'], mode: 'lab-measurement-plus-owner-production-targets' },
-  { id: 80, title: 'paired database, attachments and business restore', files: ['backend/test/backup-paired-recovery-journal.test.js', 'tests/self-hosted-local-acceptance.sh'], mode: 'current-main-restore-acceptance' },
   { id: 84, title: 'host reboot persistence', files: ['docs/closure/final-blocked-22/ITEM_084.md', 'backend/test/items_87_96_self_hosted_runtime.test.js'], mode: 'daemon-restart-proxy-plus-real-host-reboot-gap' },
-  { id: 89, title: 'ENOSPC, DNS, network and database outage recovery', files: ['backend/test/section4_fault_injection_contracts.test.js', 'tests/self-hosted-local-acceptance.sh'], mode: 'disposable-compose-fault-injection' },
-  { id: 91, title: 'CPU, memory, PID, disk and connection limits', files: ['backend/test/resource_limits.test.js', 'tests/self-hosted-local-acceptance.sh'], mode: 'resource-contract-plus-load-certification-gap' },
   { id: 97, title: 'image upgrade and rollback', files: ['docs/closure/final-blocked-22/ITEM_097.md', 'backend/test/items_87_96_self_hosted_runtime.test.js'], mode: 'compose-contract-plus-host-execution-gap' },
   { id: 98, title: 'image digest pinning to source commit', files: ['docs/closure/final-blocked-22/ITEM_098.md', 'backend/test/items_87_96_self_hosted_runtime.test.js'], mode: 'image-provenance-contract-plus-registry-gap' },
   { id: 99, title: 'operation after non-critical external outage', files: ['docs/closure/final-blocked-22/ITEM_099.md', 'backend/test/items_87_96_self_hosted_runtime.test.js'], mode: 'resilience-contract-plus-host-execution-gap' },
@@ -57,9 +54,9 @@ const ITEMS = [
   { id: 242, title: 'final independent review', files: ['docs/closure/final-blocked-22/ITEM_242.md', 'docs/commercial/BUYER_FINAL_VERIFICATION.md'], mode: 'evidence-index-test-boundary-plus-independent-human-signoff', marker: /independent.*review|independent reviewer/i },
 ];
 
-test('coverage matrix contains exactly the 40 currently outstanding ledger items', () => {
-  assert.equal(ITEMS.length, 40);
-  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 40);
+test('coverage matrix contains exactly the currently outstanding ledger items', () => {
+  assert.equal(ITEMS.length, 37);
+  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 37);
   const ledger = JSON.parse(read('docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json'));
   const outstanding = ledger.items.filter((item) => item.status !== 'CLOSED').map((item) => item.id).sort((a, b) => a - b);
   assert.deepEqual(ITEMS.map((item) => item.id).sort((a, b) => a - b), outstanding);
