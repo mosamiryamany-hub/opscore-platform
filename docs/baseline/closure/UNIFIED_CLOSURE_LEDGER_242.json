@@ -1,6 +1,6 @@
 {
-  "main": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
-  "generatedAt": "2026-12-12T14:57:26.491Z",
+  "main": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
+  "generatedAt": "2026-12-13T20:04:23.757Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -3265,7 +3265,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 21a8e793fe00c9e58b2670caffe13e0c4328fadc; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4; all item statuses and evidence rows remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3314,8 +3314,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 21a8e793fe00c9e58b2670caffe13e0c4328fadc; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-13T17:39:01.395Z",
+  "mainHeadNote": "Rebound to observed main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4; no item status or evidence row was changed by this projection synchronization.",
+  "updatedAt": "2026-12-13T20:04:23.757Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3700,8 +3700,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 21a8e793fe00c9e58b2670caffe13e0c4328fadc.",
-  "repositoryHeadAtMetadataRefresh": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4.",
+  "repositoryHeadAtMetadataRefresh": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4331,7 +4331,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
+  "mainHead": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
   "lastClosureBatch": {
     "at": "2026-12-13T17:39:01Z",
     "note": "human residual alternatives: genspark supersession, key custody, buyer kit, review dossier",
