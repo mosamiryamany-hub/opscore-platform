@@ -90,4 +90,21 @@ BEGIN
   GRANT SELECT, INSERT, UPDATE ON TABLE public.sc_stock_reservations TO opscore_runtime;
  END IF;
 END $grants$;
+
+-- Ledger immutability (measured defect this round): privilege-based immunity
+-- (REVOKE UPDATE/DELETE) is lost if any later GRANT re-adds it. The trigger
+-- makes the append-only ledger tamper-proof even for the table owner.
+CREATE OR REPLACE FUNCTION public.opscore_inventory_ledger_immutable()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $fn$
+BEGIN
+  RAISE EXCEPTION 'OPSC_INVENTORY_LEDGER_IMMUTABLE';
+END;
+$fn$;
+
+CREATE TRIGGER opscore_inventory_ledger_no_mutation
+ BEFORE UPDATE OR DELETE ON public.sc_inventory_ledger
+ FOR EACH STATEMENT EXECUTE FUNCTION public.opscore_inventory_ledger_immutable();
+
 COMMIT;

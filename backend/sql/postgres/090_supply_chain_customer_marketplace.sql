@@ -150,5 +150,5 @@ BEGIN
   END IF;
  END LOOP;
 END $rls$;
-COMMIT;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON public.sc_stock_balances(organization_id,item_id,warehouse_id,COALESCE(bin_id,''));
+COMMIT;
