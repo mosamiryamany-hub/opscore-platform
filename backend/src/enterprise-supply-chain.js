@@ -89,10 +89,11 @@ class EnterpriseSupplyChain {
       const lines=this.db.prepare('SELECT item_id, SUM(quantity) quantity FROM sc_customer_order_lines WHERE order_id=? AND organization_id=? GROUP BY item_id ORDER BY item_id').all(orderId,ctx.organizationId);
       const reservations=[];
       for(const line of lines) {
+        const item=this._item(ctx,line.item_id);
+        if(['service','digital'].includes(item.item_type)) continue;
         const active=this.db.prepare("SELECT COALESCE(SUM(quantity),0) quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND item_id=? AND status='active'").get(ctx.organizationId,orderId,line.item_id);
         let remaining=Math.max(0,Number(line.quantity)-Number(active.quantity||0));
         if(remaining<=0) continue;
-        const item=this._item(ctx,line.item_id);
         let slots;
         if(item.track_lot||item.track_serial) {
           const identities=this.db.prepare('SELECT DISTINCT lot_id,warehouse_id,bin_id FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND lot_id IS NOT NULL ORDER BY warehouse_id,bin_id,lot_id').all(ctx.organizationId,line.item_id);
@@ -204,7 +205,7 @@ class EnterpriseSupplyChain {
       const item=this._item(ctx,d.itemId), warehouse=this._warehouse(ctx,d.warehouseId), bin=this._bin(ctx,d.binId,warehouse.id);
       const delta=Number(d.quantityDelta); if(!Number.isFinite(delta)||delta===0) throw new Error('INVALID_QUANTITY');
       const lot=this._resolveLot(ctx,item,{...d,quantity:Math.abs(delta),requireExisting:delta<0});
-      if(item.track_lot&&!lot) throw new Error('LOT_TRACKING_REQUIRED');
+      if(item.track_lot&&(!lot||!lot.lot_code)) throw new Error('LOT_TRACKING_REQUIRED');
       if(item.track_serial&&(!lot||!lot.serial_number||Math.abs(delta)!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
       if(delta>0&&item.track_serial&&lot&&this._lotPhysicalOnHand(ctx,item.id,lot.id)>0) throw new Error('SERIAL_ALREADY_IN_STOCK');
       if(delta<0&&lot&&this._lotAvailable(ctx,item.id,lot.id,warehouse.id,bin?.id||null)<Math.abs(delta)) throw new Error('INSUFFICIENT_LOT_STOCK');
@@ -232,7 +233,7 @@ class EnterpriseSupplyChain {
       if(fromWarehouse.id===toWarehouse.id&&(fromBin?.id||null)===(toBin?.id||null)) throw new Error('TRANSFER_DESTINATION_MUST_DIFFER');
       const qty=positive(d.quantity),t=stamp();
       const lot=(d.lotId||d.lotCode||d.serialNumber)?this._resolveLot(ctx,item,{...d,quantity:qty,requireExisting:true}):null;
-      if(item.track_lot&&!lot) throw new Error('LOT_TRACKING_REQUIRED');
+      if(item.track_lot&&(!lot||!lot.lot_code)) throw new Error('LOT_TRACKING_REQUIRED');
       if(item.track_serial&&(!lot||!lot.serial_number||qty!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
       const slot=(warehouseId,binId)=>this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,item.id,warehouseId,binId||null,binId||null);
       const source=slot(fromWarehouse.id,fromBin?.id||null);
@@ -314,7 +315,7 @@ class EnterpriseSupplyChain {
         const qty=positive(line.quantity); if(qty>Number(poLine.quantity_ordered)-Number(poLine.quantity_received)) throw new Error('RECEIPT_EXCEEDS_ORDER');
         const bin=this._bin(ctx,line.binId,warehouse.id),item=this._item(ctx,poLine.item_id);
         const lot=this._resolveLot(ctx,item,{...line,quantity:qty,supplierId:po.supplier_id,unitCost:poLine.unit_cost,currency:po.currency});
-        if(item.track_lot&&!lot) throw new Error('LOT_TRACKING_REQUIRED');
+        if(item.track_lot&&(!lot||!lot.lot_code)) throw new Error('LOT_TRACKING_REQUIRED');
         if(item.track_serial&&(!lot||!lot.serial_number||qty!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
         if(item.track_serial&&lot&&this._lotPhysicalOnHand(ctx,item.id,lot.id)>0) throw new Error('SERIAL_ALREADY_IN_STOCK');
         const received=this.db.prepare('UPDATE sc_purchase_order_lines SET quantity_received=quantity_received+? WHERE id=? AND organization_id=? AND quantity_received+?<=quantity_ordered').run(qty,poLine.id,ctx.organizationId,qty);
