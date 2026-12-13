@@ -101,3 +101,11 @@ test('predictive maintenance MCP tool is explicit about heuristic limits', async
   assert.equal(out.result.structuredContent.governance.ticketCreated, false);
   assert.deepEqual(f.calls[0], ['getAssetIntelligence', 'tenant-a', 'asset-a']);
 });
+
+test('JSON-RPC notifications cannot trigger operational proposal creation', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', method: 'tools/call', params: { name: 'generate_autopilot_proposals', arguments: {} } }, f.authorize);
+  assert.equal(out, null);
+  assert.equal(f.calls.length, 0);
+  assert.deepEqual(f.authorized, []);
+});
