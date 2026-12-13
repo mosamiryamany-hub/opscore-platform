@@ -54,7 +54,7 @@ function boot() {
 
 test('PostgreSQL 091 protects the append-only ledger against UPDATE, DELETE and TRUNCATE', () => {
   const pg = fs.readFileSync(path.join(__dirname, '..', 'sql', 'postgres', '091_supply_chain_ledger_reservations_serials.sql'), 'utf8');
-  assert.match(pg, /BEFORE UPDATE OR DELETE OR TRUNCATE ON public\\.sc_inventory_ledger/);
+  assert.match(pg, /BEFORE UPDATE OR DELETE OR TRUNCATE ON public\.sc_inventory_ledger/);
   assert.match(pg, /OPSC_INVENTORY_LEDGER_IMMUTABLE/);
 });
 
