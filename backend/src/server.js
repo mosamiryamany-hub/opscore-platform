@@ -3032,7 +3032,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     const supplyApi = new EnterpriseSupplyChain(store);
     const read = () => requireScope(c,'read');
     const write = () => requireScope(c,'write');
-    const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,req.headers['idempotency-key'] || req.headers['x-idempotency-key'],b,fn).payload;
+    const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
       if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { read(); return json(res,200,supplyApi.listWarehouses(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
