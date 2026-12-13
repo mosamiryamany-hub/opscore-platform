@@ -1816,7 +1816,15 @@ function route(req, res) {
         ...out,
         token: undefined
       }, { 'set-cookie': `__Host-opscore_session=${ encodeURIComponent(out.token) }; HttpOnly; Path=/; SameSite=Strict; Secure` });
-    }, req, res)).catch(e => fail(res, e));
+    }, req, res)).catch(e => {
+      // Emit only a stable error code and correlation ID; never log credentials,
+      // request bodies, password hashes, tokens, or provider exception details.
+      console.error('auth.login.failed', {
+        code: String(e?.message || 'UNKNOWN').split(':')[0].slice(0, 120),
+        correlationId
+      });
+      return fail(res, e);
+    });
   }
   if (req.method === 'POST' && url.pathname === '/api/v1/auth/logout') {
     const raw = sessionTokenFromRequest(req);
