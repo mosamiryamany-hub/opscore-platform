@@ -96,5 +96,6 @@ verify_line="$(grep -n 'self-hosted-backup-bundle.js attachments-verify' <<< "$R
 [ "$verify_line" -lt "$file_switch_line" ] || fail "file generation switched before staged attachments were verified"
 
 node -e "require(process.argv[1]).verifyStagedAttachments" "$BUNDLE" || fail "verifyStagedAttachments is not exported"
+bash "$ROOT/tests/self-hosted-tenant-context-key-provisioning.test.sh" || fail "item 80 tenant-context key provisioning regression failed"
 
 echo "PASS self-hosted encrypted paired recovery contract"
