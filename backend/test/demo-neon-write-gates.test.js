@@ -10,7 +10,7 @@ const WORKFLOW_PATH = path.resolve(
   '../../.github/workflows/opscore-customer-demo-neon-migrations.yml'
 );
 const WORKFLOW = fs.readFileSync(WORKFLOW_PATH, 'utf8');
-const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-divine-pine-bci896ws opscore_demo';
+const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-still-firefly-bcf423rm opscore_demo';
 
 function stepBlock(name) {
   const marker = `      - name: ${name}\n`;
@@ -20,7 +20,7 @@ function stepBlock(name) {
   return WORKFLOW.slice(start, next === -1 ? WORKFLOW.length : next);
 }
 
-test('push-triggered Demo qualification remains read-only', () => {
+test('Demo migration writes remain dispatch-only and target the authorized isolated branch', () => {
   assert.match(WORKFLOW, /workflow_dispatch:\s*\n\s+inputs:\s*\n\s+confirmation:/);
   assert.match(WORKFLOW, /if: github\.ref == 'refs\/heads\/main'/);
 
@@ -61,5 +61,5 @@ test('push-triggered Demo qualification remains read-only', () => {
   );
 
   const evidence = stepBlock('Upload exact-run Demo migration evidence');
-  assert.match(evidence, /^\s+if: always\(\)\s*$/m, 'read-only push runs must still retain dry-run evidence');
+  assert.match(evidence, /^\s+if: always\(\)\s*$/m, 'dry-run evidence must be retained for every eligible event');
 });
