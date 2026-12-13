@@ -123,10 +123,16 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $fn$
 BEGIN
-  -- Permit tenant/organization cascades initiated by the parent FK action;
-  -- direct UPDATE/DELETE against ledger rows remains rejected.
-  IF TG_OP = 'DELETE' AND pg_catalog.pg_trigger_depth() > 1 THEN
-    RETURN OLD;
+  -- Permit nested referential actions initiated by parent FK cascades. In
+  -- particular, deleting a lot applies ON DELETE SET NULL to ledger.lot_id,
+  -- which is a nested UPDATE. Direct UPDATE/DELETE/TRUNCATE statements still
+  -- run at trigger depth 1 and remain rejected.
+  IF pg_catalog.pg_trigger_depth() > 1 THEN
+    IF TG_OP = 'DELETE' THEN
+      RETURN OLD;
+    ELSIF TG_OP = 'UPDATE' THEN
+      RETURN NEW;
+    END IF;
   END IF;
   RAISE EXCEPTION 'OPSC_INVENTORY_LEDGER_IMMUTABLE';
 END;
