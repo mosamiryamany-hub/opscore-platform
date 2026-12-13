@@ -341,7 +341,7 @@ def verify_signed_context_catalog(uri):
         AND p.proconfig @> ARRAY['search_path=pg_catalog, opscore_security, pg_temp']
         FROM pg_catalog.pg_proc p
         WHERE p.oid = 'opscore_security.verified_tenant_context()'::pg_catalog.regprocedure), false)::text || '|' ||
-      COALESCE((SELECT pg_catalog.pg_get_functiondef(p.oid) LIKE '%verified_tenant_context%'
+      COALESCE((SELECT pg_catalog.pg_get_functiondef(p.oid) ILIKE '%opscore_security.verified_rls_context%'
         FROM pg_catalog.pg_proc p
         WHERE p.oid = 'public.opscore_current_tenant()'::pg_catalog.regprocedure), false)::text || '|' ||
       EXISTS(SELECT 1 FROM pg_catalog.pg_roles r
