@@ -415,6 +415,14 @@ test('RLS live: supply-chain lots, reservations and immutable ledger are FORCE-R
       }
       const update=await client.query("UPDATE public.sc_stock_reservations SET status='released' WHERE id=$1 RETURNING id",[a.reservation]);
       assert.equal(update.rowCount,0,'Tenant B must not mutate Tenant A reservations');
+      await client.query('SAVEPOINT cross_tenant_insert');
+      let insertFailure=null;
+      try {
+        await client.query('INSERT INTO public.sc_item_lots(id,organization_id,item_id,lot_code) VALUES($1,$2,$3,$4)',[a.lot+'-attack',a.org,a.item,'CROSS-TENANT']);
+      } catch(error) { insertFailure=error; }
+      assert.match(String(insertFailure&&insertFailure.message||''),/row-level security/i,'Tenant B must not create a Tenant A lot even when all referenced IDs are otherwise valid');
+      await client.query('ROLLBACK TO SAVEPOINT cross_tenant_insert');
+      await client.query('RELEASE SAVEPOINT cross_tenant_insert');
     });
 
     const immutableAdmin=await adminPool.connect();
