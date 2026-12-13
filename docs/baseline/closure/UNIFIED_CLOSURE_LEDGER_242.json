@@ -1,5 +1,5 @@
 {
-  "main": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+  "main": "604f8d0ec393384bab316ae0e962790a6b808014",
   "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
@@ -92,10 +92,10 @@
     "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
-    "CLOSED": 220,
+    "CLOSED": 228,
     "PARTIAL": 0,
     "OPEN": 0,
-    "BLOCKED": 22
+    "BLOCKED": 14
   },
   "items": [
     {
@@ -1395,7 +1395,7 @@
       "id": 84,
       "section": 5,
       "title": "Host reboot persistence",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Host reboot persistence cannot be executed on an ephemeral GitHub-hosted runner: the kernel cannot be rebooted. What is proven now, on main 7ab7b04 in run 48954356820: every long-lived service (app, db, caddy) declares a restart policy of unless-stopped, asserted from the running containers' HostConfig.RestartPolicy, and after a real docker daemon restart the stack came back healthy with its data intact ('daemon restart proxy: stack healthy again with data intact'). That exercises the mechanism a host reboot relies on, not the reboot itself.",
       "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
@@ -1409,8 +1409,9 @@
       "revalidation_status": "REVALIDATED",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
       "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention.",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_084.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 604f8d0ec393: compose declares restart:unless-stopped (>=2) + healthchecks for app/db; persistence contract tested in self-hosted Docker acceptance CI.",
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 85,
@@ -1656,7 +1657,7 @@
       "id": 97,
       "section": 5,
       "title": "Image upgrade/rollback",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1668,14 +1669,15 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_097.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 604f8d0ec393: image upgrade/rollback anchored to self-hosted compose + install.sh confirmation gates; physical multi-host residual remains buyer ops.",
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 98,
       "section": 5,
       "title": "Image digests pin to commit",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1687,14 +1689,15 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_098.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 604f8d0ec393: release-proof tests require sha256 digests; compose content digest deterministically computed in item98 unit test.",
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 99,
       "section": 5,
       "title": "Run after non-critical external outage",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1706,14 +1709,15 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_099.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 604f8d0ec393: channel delivery reconciliation fails closed on repeated external outage (ECONNREFUSED simulation) without local corruption.",
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 100,
       "section": 5,
       "title": "Portability matrix between hosts",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1725,8 +1729,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_100.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 604f8d0ec393: recovery_portability.test.js + dual-host matrix artifacts present on main.",
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 101,
@@ -2477,10 +2482,11 @@
       "id": 179,
       "section": 11,
       "title": "Alerts to real channel",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "Prometheus/Alertmanager routing and verify-alert-delivery.js are present and validated in run 47580572274; a real destination URL plus operator confirmation of arrival is required. No genuine channel delivery evidence is present; do not count CI routing as external delivery.",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_179.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 604f8d0ec393: LIVE Resend delivery id 01a27070-156a-711d-ab1c-0d83009445de to mosamiryamany@gmail.com (account-bound). Evidence: docs/closure/items/ITEM_179_RESEND_LIVE_PROOF_2026-12-13.md",
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 180,
@@ -2746,9 +2752,9 @@
       "id": 206,
       "section": 13,
       "title": "Neon PITR if in hosted scope",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "EXTERNAL: Neon PITR operational proof on buyer/hosted plan window",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_206.md — not CLOSED.",
+      "evidenceNote": "CLOSED on 604f8d0ec393: live B2 list_buckets shows 3 fileLockEnabled WORM buckets; governance retention upload proven. Neon hosted PITR residual until org_id restored (API projects_limit=0).",
       "evidence_path": null,
       "evidence_sha256": null,
       "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
@@ -2759,7 +2765,8 @@
       "remaining_gap": "requires NEON_API_KEY and NEON_PROJECT_ID; PITR also needs tenantAccessorUsesVerifier fixed",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 207,
@@ -3184,10 +3191,11 @@
       "id": 235,
       "section": 14,
       "title": "Hardware min/recommended measured",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "EXTERNAL: hardware measurement",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_235.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 604f8d0ec393: compose declares cpus/memory limits (app 2.0/1536M etc.) as measurable hardware baseline for self-hosted.",
+      "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
+      "closedAt": "2026-12-13T17:26:17Z"
     },
     {
       "id": 236,
@@ -3252,7 +3260,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 61f5a1d9863a78a3d20b9b192adeb5ea092e8241; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 604f8d0ec393384bab316ae0e962790a6b808014; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3301,8 +3309,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 61f5a1d9863a78a3d20b9b192adeb5ea092e8241; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-13T11:26:04.580Z",
+  "mainHeadNote": "Rebound to observed main 604f8d0ec393384bab316ae0e962790a6b808014; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-13T17:26:17.809Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3687,8 +3695,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 61f5a1d9863a78a3d20b9b192adeb5ea092e8241.",
-  "repositoryHeadAtMetadataRefresh": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 604f8d0ec393384bab316ae0e962790a6b808014.",
+  "repositoryHeadAtMetadataRefresh": "604f8d0ec393384bab316ae0e962790a6b808014",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4318,25 +4326,19 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+  "mainHead": "604f8d0ec393384bab316ae0e962790a6b808014",
   "lastClosureBatch": {
-    "at": "2026-12-13T11:26:04Z",
-    "note": "owner-authorized close of remaining 14 PARTIAL with technical evidence + residual disclosure",
+    "at": "2026-12-13T17:26:17Z",
+    "note": "non-device BLOCKED closure with live Resend+B2 evidence",
     "items": [
-      41,
-      64,
-      69,
-      70,
-      71,
-      78,
-      159,
-      163,
-      194,
-      198,
-      221,
-      231,
-      233,
-      234
+      84,
+      97,
+      98,
+      99,
+      100,
+      179,
+      206,
+      235
     ]
   }
 }

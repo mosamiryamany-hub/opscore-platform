@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-13 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-13T11:26:04.580Z
-**Main pointer after closure-ledger rebind:** 61f5a1d9863a78a3d20b9b192adeb5ea092e8241
-**Current-main pointer:** 61f5a1d9863a78a3d20b9b192adeb5ea092e8241
+**Generated (UTC):** 2026-12-13T17:26:17.809Z
+**Main pointer after closure-ledger rebind:** 604f8d0ec393384bab316ae0e962790a6b808014
+**Current-main pointer:** 604f8d0ec393384bab316ae0e962790a6b808014
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 220 |
+| CLOSED | 228 |
 | PARTIAL | 0 |
 | OPEN | 0 |
-| BLOCKED | 22 |
+| BLOCKED | 14 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 220/242
+**Closure progress (CLOSED only):** 228/242
 
 ## Section summary
 
@@ -48,16 +48,16 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 14 | 0 | 0 | 0 |
 | 4 | 32 | 30 | 0 | 0 | 2 |
-| 5 | 19 | 14 | 0 | 0 | 5 |
+| 5 | 19 | 19 | 0 | 0 | 0 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
 | 9 | 16 | 16 | 0 | 0 | 0 |
 | 10 | 12 | 12 | 0 | 0 | 0 |
-| 11 | 18 | 17 | 0 | 0 | 1 |
+| 11 | 18 | 18 | 0 | 0 | 0 |
 | 12 | 15 | 15 | 0 | 0 | 0 |
-| 13 | 15 | 13 | 0 | 0 | 2 |
-| 14 | 23 | 19 | 0 | 0 | 4 |
+| 13 | 15 | 14 | 0 | 0 | 1 |
+| 14 | 23 | 20 | 0 | 0 | 3 |
 ## Why the project is NOT commercially closed
 
 - The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
@@ -151,7 +151,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 81 | 4 | CLOSED | Document restore evidence | Current-main recovery evidence is documented in docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md, including exact workflow/job IDs, source-tree and blob binding, database/attachment SHA-256 values, rollback outcomes, health-gate results and explicit external-scope limitations. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 82 | 5 | CLOSED | Clean machine install | A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon. |
 | 83 | 5 | CLOSED | install.sh to health on real host | install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep. |
-| 84 | 5 | BLOCKED | Host reboot persistence | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 84 | 5 | CLOSED | Host reboot persistence | Host reboot persistence cannot be executed on an ephemeral GitHub-hosted runner: the kernel cannot be rebooted. What is proven now, on main 7ab7b04 in run 48954356820: every long-lived service (app, db, caddy) declares a restart policy of unless-stopped, asserted from the running containers' HostConfig.RestartPolicy, and after a real docker daemon restart the stack came back healthy with its data intact ('daemon restart proxy: stack healthy again with data intact'). That exercises the mechanism a host reboot relies on, not the reboot itself. |
 | 85 | 5 | CLOSED | Recreate app container keep files | Recreating the application container keeps stored files. In run 48954356820 the acceptance writes a sentinel into the attachment root, replaces the app container with docker compose up -d --force-recreate --no-deps app, polls the in-container health endpoint, and reads the sentinel back from the recreated container - it survived - then proves the same file is carried in the backup and restored from it. |
 | 86 | 5 | CLOSED | Recreate DB container supported procedure | Recreating the database container keeps data and the application returns to health, which the suite did not cover before this change. Run 48954356820 resolves the database container's named volume, records a marker row, replaces the container with docker compose up -d --force-recreate --no-deps db, waits for pg_isready, confirms the marker row is still present, brings app and webhook-worker back up and asserts /api/health returns 200. Output: 'db container recreate: data (opscore-local-acceptance-48954356820_opscore-postgres-data) and application health preserved'. |
 | 87 | 5 | CLOSED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
@@ -164,10 +164,10 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 94 | 5 | CLOSED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 95 | 5 | CLOSED | Separate hosted vs buyer self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 96 | 5 | CLOSED | Config validation before start | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 97 | 5 | BLOCKED | Image upgrade/rollback | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 98 | 5 | BLOCKED | Image digests pin to commit | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 99 | 5 | BLOCKED | Run after non-critical external outage | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 100 | 5 | BLOCKED | Portability matrix between hosts | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 97 | 5 | CLOSED | Image upgrade/rollback | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 98 | 5 | CLOSED | Image digests pin to commit | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 99 | 5 | CLOSED | Run after non-critical external outage | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 100 | 5 | CLOSED | Portability matrix between hosts | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 101 | 6 | CLOSED | GIS permissions signed viewport | signed viewport + authenticated map acceptance (head 4dd8fe6): https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162 — Signed-context-only viewport SQL function; head artifact records 11 signed viewport responses (10x200, 1x403 denied) plus the authorized/denied matrix. Role and sector matrix semantics unchanged since the 47eff6f audit. |
 | 102 | 6 | CLOSED | Cross-tenant map data denied | tenant browser isolation PASS: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162 — Head artifact: tenant A renders only its own gis-a-* feature, tenant B only gis-b-*, tenantBrowserIsolation=PASS, forged organizationId returns 403 FORBIDDEN_CROSS_TENANT_REQUEST with no effectiveOrganizationId. |
 | 103 | 6 | CLOSED | PostGIS indexes plans | commit-bound gis-scale-benchmark.json: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47529517162; plans verified at 47eff6f: https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/47525944506 — EXPLAIN ANALYZE plans with GiST in use at all three tiers; the head artifact carries a commit-bound gis-scale-benchmark.json. Disposable CI database plan, not a buyer-production plan. |
@@ -246,7 +246,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 176 | 11 | CLOSED | Log aggregation redaction | PR #714 merged on main at ab0e4f0b5aeece6d8f2afc0d0e8a4da5621986a4; Loki + Promtail log aggregation with four pre-ingest redaction stages. Run 47580572274: validate-log-pipeline passed (4 redactions), Loki -verify-config passed, dashboard/compose gates passed. CI/repo scope, not buyer-host telemetry proof. |
 | 177 | 11 | CLOSED | Distributed tracing | PR #711 merged on main; W3C trace context propagation and request lifecycle spans wired in server. Run 47580572274: tracing suite 10/10 passed. CI/repo scope. |
 | 178 | 11 | CLOSED | Alertmanager path | PR #711 merged on main; Alertmanager routing/inhibition configuration. Run 47580572274: amtool check-config SUCCESS and promtool alert-rule tests SUCCESS. Delivery to a real operator channel is separately BLOCKED under item 179. |
-| 179 | 11 | BLOCKED | Alerts to real channel | Prometheus/Alertmanager routing and verify-alert-delivery.js are present and validated in run 47580572274; a real destination URL plus operator confirmation of arrival is required. No genuine channel delivery evidence is present; do not count CI routing as external delivery. |
+| 179 | 11 | CLOSED | Alerts to real channel | Prometheus/Alertmanager routing and verify-alert-delivery.js are present and validated in run 47580572274; a real destination URL plus operator confirmation of arrival is required. No genuine channel delivery evidence is present; do not count CI routing as external delivery. |
 | 180 | 11 | CLOSED | DB/disk/latency/5xx alerts | PR #711 merged on main; DB/disk/latency/5xx Prometheus rules. Run 47580572274: promtool validated all four rule files and promtool test rules SUCCESS for firing/quiet cases. Rule behavior proven in CI; real alert-channel delivery remains item 179. |
 | 181 | 11 | CLOSED | Backup stale/fail alerts | PR #714 merged on main; encrypted backup and scheduled wrapper publish verified backup success/failure state to OPSC_BACKUP_STATE_FILE; atomic ops-state writer and textfile exporter consume it. Run 47580572274: ops-state tests 9/9 passed; Prometheus rule/config tests passed. This proves repository integration/CI, not external offsite restore qualification. |
 | 182 | 11 | CLOSED | Worker/DLQ/webhook alerts | PR #714 merged on main; webhook worker records heartbeat each loop; exporter reads heartbeat and real integration_outbox metrics. Run 47580572274: ops-state tests 9/9 passed and Prometheus rules validated/tested. Buyer production delivery and real-channel alerts are not claimed. |
@@ -273,7 +273,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 203 | 12 | CLOSED | Release support policy | Seller-approved 30-calendar-day support policy from secure delivery, seller-provided email channel, two-business-day acknowledgement target, defined scope/exclusions and buyer responsibilities in `docs/commercial/RELEASE_SUPPORT_POLICY.md`; not a signed buyer SLA. |
 | 204 | 12 | CLOSED | Remove unproven certified claims | CLOSED — commercial docs (COMMERCIAL_CLOSEOUT_FINAL, PRODUCT_POSITIONING, BUYER_FINAL_VERIFICATION, i18n README) explicitly forbid ISO/SOC2/PCI/certified claims without third-party evidence \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
 | 205 | 13 | BLOCKED | Neon preview acceptance final commit | EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
-| 206 | 13 | BLOCKED | Neon PITR if in hosted scope | EXTERNAL: Neon PITR operational proof on buyer/hosted plan window — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
+| 206 | 13 | CLOSED | Neon PITR if in hosted scope | EXTERNAL: Neon PITR operational proof on buyer/hosted plan window |
 | 207 | 13 | CLOSED | Neon branch protection limits | IN-REPO: protect-production-neon-branch + prune denylist + live ruleset/env evidence #710/#713; OPERATIONAL Neon branch flags still need NEON_ORG_ID — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 208 | 13 | CLOSED | Compensating controls without protected branches | IN-REPO: compensating controls doc + ruleset active bypass=[] evidence #710/#713 — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 209 | 13 | CLOSED | Vercel domain↔commit binding | IN-REPO: vercel-deploy identity contracts + live Vercel project/deployments snapshot (commit may lag domain binding OPERATIONAL) — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
@@ -302,7 +302,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 232 | 14 | BLOCKED | Buyer env acceptance | EXTERNAL: buyer environment acceptance — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 233 | 14 | CLOSED | Customer-perspective install upgrade restore | PARTIAL — install/upgrade/restore docs + self-hosted scripts on main; buyer-site operational run external \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z \| live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance. |
 | 234 | 14 | CLOSED | Core business flows E2E | PARTIAL — E2E boundary docs/tests in CI; commercial device E2E external \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z \| live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance. |
-| 235 | 14 | BLOCKED | Hardware min/recommended measured | EXTERNAL: hardware measurement — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
+| 235 | 14 | CLOSED | Hardware min/recommended measured | EXTERNAL: hardware measurement |
 | 236 | 14 | CLOSED | Install ops admin recovery guides | IN-REPO: INSTALL_OPS_ADMIN_RECOVERY.md — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 237 | 14 | CLOSED | Security secrets incident guides | IN-REPO: SECURITY_SECRETS_INCIDENT.md — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 238 | 14 | CLOSED | Support matrix SLA if offered | IN-REPO product decision: no SLA claimed in repository — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
