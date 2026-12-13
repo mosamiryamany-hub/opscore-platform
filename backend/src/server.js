@@ -3045,6 +3045,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/stock') { requireScope(c,'read'); return json(res,200,supplyApi.listStock(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/stock/adjust') { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('supply_stock_adjust',b,()=>supplyApi.adjustStock(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/stock/transfer') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_stock_transfer',b,()=>supplyApi.transferStock(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/suppliers') { requireScope(c,'read'); return json(res,200,supplyApi.listSuppliers(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/suppliers') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_create',b,()=>supplyApi.createSupplier(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/supplier-offers') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_offer',b,()=>supplyApi.addSupplierOffer(c,b)))).catch(e=>fail(res,e)); }
