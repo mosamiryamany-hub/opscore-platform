@@ -58,6 +58,7 @@ function validateArguments(name, args) {
   }
   if ('limit' in args) boundedLimit(args.limit);
   if (name === 'list_invoices' && args.status !== undefined && !['draft', 'issued', 'partially_paid', 'paid', 'void', 'overdue'].includes(args.status)) throw new Error('INVALID_TOOL_ARGUMENTS');
+  if (name === 'list_contact_center_handoffs' && args.status !== undefined && !['open', 'all'].includes(args.status)) throw new Error('INVALID_TOOL_ARGUMENTS');
   if (['get_work_order', 'dispatch_candidates'].includes(name) && (typeof args.workOrderId !== 'string' || !args.workOrderId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
   if (['asset_health', 'predictive_maintenance_assessment'].includes(name) && (typeof args.assetId !== 'string' || !args.assetId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
 }
