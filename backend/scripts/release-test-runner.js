@@ -163,7 +163,10 @@ function runFile(file) {
       const ok = !summary.fail && !summary.cancelled && (
         (!timedOut && code === 0) || completedWithOpenHandles
       );
-      const tail = output.split(/\r?\n/).filter(Boolean).slice(-30).join('\n');
+      const outputLines = output.split(/\r?\n/).filter(Boolean);
+      const tail = outputLines.length > 45
+        ? [...outputLines.slice(0, 15), '... omitted middle diagnostics ...', ...outputLines.slice(-30)].join('\n')
+        : outputLines.join('\n');
       const diagnostics = tapFailureDiagnostics(output);
       try { fs.rmSync(releaseRepo, { recursive: true, force: true }); } catch {}
       resolve({ file, ok, timedOut, completedWithOpenHandles, code, signal, ...summary, cases, junitContent, tail, diagnostics });
