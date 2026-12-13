@@ -1,5 +1,11 @@
 
 BEGIN;
+DO $preflight$
+BEGIN
+ IF pg_catalog.to_regprocedure('public.opscore_current_tenant()') IS NULL THEN
+  RAISE EXCEPTION 'OPSC_SUPPLY_TENANT_CONTEXT_REQUIRED';
+ END IF;
+END $preflight$;
 CREATE TABLE IF NOT EXISTS public.sc_warehouses (
  id text PRIMARY KEY, organization_id text NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
  warehouse_code text NOT NULL, name text NOT NULL, sector_code text NOT NULL DEFAULT 'general',
@@ -136,7 +142,11 @@ BEGIN
   EXECUTE format('CREATE POLICY opscore_tenant_boundary_guard ON public.%I AS RESTRICTIVE USING (organization_id::text = public.opscore_current_tenant()) WITH CHECK (organization_id::text = public.opscore_current_tenant())',t);
   EXECUTE format('REVOKE ALL PRIVILEGES ON TABLE public.%I FROM PUBLIC',t);
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN
-   EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.%I TO opscore_runtime',t);
+   IF t IN ('sc_stock_movements','sc_stock_transfers','sc_customer_order_events') THEN
+    EXECUTE format('GRANT SELECT, INSERT ON TABLE public.%I TO opscore_runtime',t);
+   ELSE
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.%I TO opscore_runtime',t);
+   END IF;
   END IF;
  END LOOP;
 END $rls$;
