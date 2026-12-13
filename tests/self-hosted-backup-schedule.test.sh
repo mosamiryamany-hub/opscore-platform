@@ -18,7 +18,7 @@ for file in "$RUNNER" "$WATCHDOG" "$ALERT" "$INSTALLER" "$HOOKS"; do
 done
 pass "all scheduler, alert, installer and restore-hook shell syntax"
 
-grep -q 'OnFailure=opscore-backup-alert@%n.service' "$SYSTEMD/opscore-backup.service" || fail "backup service has no failure notifier"
+grep -q 'OnFailure=opscore-backup-alert@%p.service' "$SYSTEMD/opscore-backup.service" || fail "backup service has no failure notifier"
 grep -q 'Persistent=true' "$SYSTEMD/opscore-backup.timer" || fail "backup timer is not persistent"
 grep -q 'OnCalendar=hourly' "$SYSTEMD/opscore-backup-watchdog.timer" || fail "watchdog does not run hourly"
 grep -q 'OnFailure=opscore-backup-alert@%n.service' "$SYSTEMD/opscore-backup-watchdog.service" || fail "watchdog has no failure notifier"
