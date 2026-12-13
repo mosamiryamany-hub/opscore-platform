@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[]};
+ const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],customers:[]};
  function msg(t,kind=''){const el=$('message');el.textContent=t||'';el.className='sc-message '+kind;}
  async function api(path,options={}){
   const headers={...(options.body?{'content-type':'application/json'}:{}),...(options.headers||{})};
@@ -14,14 +14,14 @@
  const select=(id,rows,placeholder,labelFn)=>{const el=$(id),old=el.value;el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(labelFn(x))+'</option>').join('');if(rows.some(x=>x.id===old))el.value=old;};
  async function load(){
   msg('Refreshing tenant-scoped supply data…');
-  const [warehouses,bins,items,suppliers,stock,orders]=await Promise.all([
+  const [warehouses,bins,items,suppliers,stock,orders,customers]=await Promise.all([
    api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders')
   ]);
-  Object.assign(state,{warehouses,bins,items,suppliers,stock,orders});
+  Object.assign(state,{warehouses,bins,items,suppliers,stock,orders,customers});
   select('stockItem',items,'Choose item',x=>x.sku+' · '+x.name);select('offerItem',items,'Choose item',x=>x.sku+' · '+x.name);select('poItem',items,'Choose item',x=>x.sku+' · '+x.name);
   select('stockWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('binWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('receiptWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);
   select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
-  select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
+  select('portalCustomer',customers,'Choose customer',x=>x.name+' · '+(x.email||x.id));\n  select('receiptPo',orders.filter(x=>['approved','partially_received'].includes(x.status)),'Choose approved PO',x=>x.po_number+' · '+x.status);
   render();
   msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
  }
@@ -54,6 +54,9 @@
  $('receiptForm').addEventListener('submit',async e=>{e.preventDefault();const v=formData(e.target),button=e.target.querySelector('button');button.disabled=true;try{await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(v.poId)+'/receive',{method:'POST',body:JSON.stringify({warehouseId:v.warehouseId,lines:[{poLineId:v.poLineId,quantity:Number(v.quantity),binId:v.binId||null,lotCode:v.lotCode||null,serialNumber:v.serialNumber||null}]})});e.target.reset();msg('Goods receipt posted and stock ledger updated.','success');await load();}catch(err){msg(err.message,'error')}finally{button.disabled=false;}});
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-approve-po]');if(!b)return;b.disabled=true;try{await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(b.dataset.approvePo)+'/approve',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()}});msg('Purchase order approved.','success');await load();}catch(err){msg(err.message,'error');b.disabled=false;}});
  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sc-section').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab)}));
+
+ $('portalInviteForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;const result=$('portalInviteResult');result.textContent='Generating one-time invitation…';try{const v=formData(e.target),invite=await api('/api/v1/portal/access',{method:'POST',body:JSON.stringify({customerId:v.customerId,ttlHours:Number(v.ttlHours)})});const href=location.origin+'/portal.html?token='+encodeURIComponent(invite.token);result.innerHTML='<strong>Invitation created · expires '+esc(new Date(invite.expiresAt).toLocaleString())+'</strong><p><a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Open customer portal invitation</a></p><button type="button" class="btn btn--sm" data-copy-portal="'+esc(href)+'">Copy invitation link</button><p class="sc-note">This one-time link is shown only now. Share it securely with the selected customer.</p>';}catch(err){result.textContent=err.message;}finally{button.disabled=false;}});
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-portal]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copyPortal);b.textContent='Copied';}catch{b.textContent='Copy unavailable — select the link above';}});
  $('refresh').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
  $('logout').addEventListener('click',async()=>{try{await api('/api/v1/auth/logout',{method:'POST'})}finally{location.reload()}});
  establish();
