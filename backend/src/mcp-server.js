@@ -39,6 +39,8 @@ function validateArguments(name, args) {
     if (key in args && (typeof args[key] !== 'string' || args[key].length > 40)) throw new Error('INVALID_TOOL_ARGUMENTS');
   }
   if ('limit' in args) boundedLimit(args.limit);
+  if (['get_work_order', 'dispatch_candidates'].includes(name) && (typeof args.workOrderId !== 'string' || !args.workOrderId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
+  if (name === 'asset_health' && (typeof args.assetId !== 'string' || !args.assetId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
 }
 function toolResult(value) {
   return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError: false };
