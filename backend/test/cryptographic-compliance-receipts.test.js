@@ -22,7 +22,7 @@ test('hybrid receipt requires an explicit post-quantum signer and verifier adapt
     pqKeyId: 'test-pq',
     pqSign: async bytes => crypto.createHash('sha512').update(bytes).digest()
   });
-  const verified = await verifyHybridComplianceReceipt(envelope, {
+  const verified = await verifyHybridComplianceReceipt(envelope.receipt, {
     ed25519PublicKey: publicKey,
     pqAlgorithm: 'ML-DSA-65',
     pqVerify: async (bytes, signature) => crypto.timingSafeEqual(signature, crypto.createHash('sha512').update(bytes).digest())
@@ -31,8 +31,10 @@ test('hybrid receipt requires an explicit post-quantum signer and verifier adapt
   assert.equal(verified.classicalValid, true);
   assert.equal(verified.postQuantumValid, true);
   assert.equal(verified.zeroKnowledgeProof, false);
-  assert.equal(envelope.payload.organizationRefSha256.length, 64);
-  assert.equal(Object.hasOwn(envelope.payload, 'organizationRef'), false);
+  assert.equal(envelope.receipt.payload.organizationRefSha256.length, 64);
+  assert.equal(Object.hasOwn(envelope.receipt.payload, 'organizationRef'), false);
+  assert.equal(Object.hasOwn(envelope.receipt, 'disclosures'), false);
+  assert.equal(envelope.disclosurePackage[0].value, true);
 });
 
 test('hybrid receipt verification fails closed when the PQ verifier is absent or signature is tampered', async () => {
@@ -42,9 +44,9 @@ test('hybrid receipt verification fails closed when the PQ verifier is absent or
     ed25519PrivateKey: privateKey, pqAlgorithm: 'ML-DSA-87', pqKeyId: 'pq-test',
     pqSign: async bytes => crypto.createHash('sha256').update(bytes).digest()
   });
-  const missing = await verifyHybridComplianceReceipt(envelope, { ed25519PublicKey: publicKey, pqAlgorithm: 'ML-DSA-87' });
+  const missing = await verifyHybridComplianceReceipt(envelope.receipt, { ed25519PublicKey: publicKey, pqAlgorithm: 'ML-DSA-87' });
   assert.equal(missing.valid, false);
-  const tampered = { ...envelope, signatures: envelope.signatures.map(x => x.algorithm === 'ML-DSA-87' ? { ...x, signature: Buffer.from('bad').toString('base64') } : x) };
+  const tampered = { ...envelope.receipt, signatures: envelope.receipt.signatures.map(x => x.algorithm === 'ML-DSA-87' ? { ...x, signature: Buffer.from('bad').toString('base64') } : x) };
   const invalid = await verifyHybridComplianceReceipt(tampered, {
     ed25519PublicKey: publicKey, pqAlgorithm: 'ML-DSA-87',
     pqVerify: async () => false
