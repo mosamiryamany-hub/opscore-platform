@@ -1,0 +1,53 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { createClaimCommitments, verifyClaimDisclosure, createHybridComplianceReceipt, verifyHybridComplianceReceipt } = require('../src/cryptographic-compliance-receipts');
+
+test('selective disclosure commitments verify disclosed claims without publishing values in receipt payload', () => {
+  const { commitments, disclosures } = createClaimCommitments([{ name: 'work_order_completed', value: true }, { name: 'evidence_count', value: 4 }]);
+  assert.equal(verifyClaimDisclosure(commitments[0], disclosures[0]), true);
+  assert.equal(verifyClaimDisclosure(commitments[0], { ...disclosures[0], value: false }), false);
+  assert.equal(JSON.stringify(commitments).includes('true'), false);
+});
+
+test('hybrid receipt requires an explicit post-quantum signer and verifier adapter', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const eventHash = 'a'.repeat(64);
+  await assert.rejects(() => createHybridComplianceReceipt({ organizationRef: 'tenant-a', subjectRef: 'wo-a', eventHash, claims: [{ name: 'completed', value: true }] }, { ed25519PrivateKey: privateKey }), /RECEIPT_PQ_ALGORITHM_REQUIRED/);
+  const envelope = await createHybridComplianceReceipt({ organizationRef: 'tenant-a', subjectRef: 'wo-a', eventHash, claims: [{ name: 'completed', value: true }] }, {
+    ed25519PrivateKey: privateKey,
+    ed25519KeyId: 'test-ed25519',
+    pqAlgorithm: 'ML-DSA-65',
+    pqKeyId: 'test-pq',
+    pqSign: async bytes => crypto.createHash('sha512').update(bytes).digest()
+  });
+  const verified = await verifyHybridComplianceReceipt(envelope, {
+    ed25519PublicKey: publicKey,
+    pqAlgorithm: 'ML-DSA-65',
+    pqVerify: async (bytes, signature) => crypto.timingSafeEqual(signature, crypto.createHash('sha512').update(bytes).digest())
+  });
+  assert.equal(verified.valid, true);
+  assert.equal(verified.classicalValid, true);
+  assert.equal(verified.postQuantumValid, true);
+  assert.equal(verified.zeroKnowledgeProof, false);
+  assert.equal(envelope.payload.organizationRefSha256.length, 64);
+  assert.equal(Object.hasOwn(envelope.payload, 'organizationRef'), false);
+});
+
+test('hybrid receipt verification fails closed when the PQ verifier is absent or signature is tampered', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const input = { organizationRef: 'tenant-a', subjectRef: 'wo-a', eventHash: 'b'.repeat(64), claims: [{ name: 'approved', value: true }] };
+  const envelope = await createHybridComplianceReceipt(input, {
+    ed25519PrivateKey: privateKey, pqAlgorithm: 'ML-DSA-87', pqKeyId: 'pq-test',
+    pqSign: async bytes => crypto.createHash('sha256').update(bytes).digest()
+  });
+  const missing = await verifyHybridComplianceReceipt(envelope, { ed25519PublicKey: publicKey, pqAlgorithm: 'ML-DSA-87' });
+  assert.equal(missing.valid, false);
+  const tampered = { ...envelope, signatures: envelope.signatures.map(x => x.algorithm === 'ML-DSA-87' ? { ...x, signature: Buffer.from('bad').toString('base64') } : x) };
+  const invalid = await verifyHybridComplianceReceipt(tampered, {
+    ed25519PublicKey: publicKey, pqAlgorithm: 'ML-DSA-87',
+    pqVerify: async () => false
+  });
+  assert.equal(invalid.valid, false);
+});
