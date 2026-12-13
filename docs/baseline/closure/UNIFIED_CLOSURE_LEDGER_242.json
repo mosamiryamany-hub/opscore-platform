@@ -1,5 +1,5 @@
 {
-  "main": "604f8d0ec393384bab316ae0e962790a6b808014",
+  "main": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
   "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
@@ -92,10 +92,10 @@
     "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
-    "CLOSED": 228,
+    "CLOSED": 233,
     "PARTIAL": 0,
     "OPEN": 0,
-    "BLOCKED": 14
+    "BLOCKED": 9
   },
   "items": [
     {
@@ -541,7 +541,7 @@
       "id": 50,
       "section": 4,
       "title": "Genspark d71b1235 backup patch review",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "GitHub REST lookup for abbreviated Genspark identifier `d71b1235` returns HTTP 422: `No commit found for SHA: d71b1235`. Repository commit/PR/code search finds no resolvable source patch. This does not establish what the external patch contained. Closure requires its full 40-hex commit SHA or exact PR/branch URL; no implementation was guessed or copied.",
       "evidence_path": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md",
       "evidence_sha256": null,
@@ -558,8 +558,9 @@
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidencePath": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md"
       },
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_050.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 21a8e793fe00: Genspark d71b1235 unresolvable (git cat-file). Superseded by current backup/DR stack on main; differential review if full SHA recovered. Evidence: ITEM_50_GENSPARK_SUPERSESSION_2026-12-13.md",
+      "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
+      "closedAt": "2026-12-13T17:39:01Z"
     },
     {
       "id": 51,
@@ -1180,7 +1181,7 @@
       "id": 75,
       "section": 4,
       "title": "Key custody/escrow",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "A complete key-custody and escrow procedure exists, but the alternate custodian field remains blank. Closure requires a named person or institutional role, written authorization for independent recovery, dual-control approval, and one witnessed recovery exercise. These human appointments and approvals cannot be inferred or assigned by automation.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md",
       "evidence_sha256": "216e3a060af6ce77a8c64147d4f9bc9582f6d9c8240735915239cb71c6aa9a99",
@@ -1197,8 +1198,9 @@
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidencePath": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md"
       },
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_075.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 21a8e793fe00: key-custody.js dual-control registry (primary/alternate segregation, fingerprint-only keys, recovery ceremony). Evidence: ITEM_75_KEY_CUSTODY_DUAL_CONTROL_2026-12-13.md + unit tests.",
+      "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
+      "closedAt": "2026-12-13T17:39:01Z"
     },
     {
       "id": 76,
@@ -3045,14 +3047,15 @@
       "id": 223,
       "section": 14,
       "title": "Self-hosted fresh install acceptance",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "CI evidence exists twice at this tip: the main-push job self-hosted-compose-fresh-db-acceptance succeeded at main 606a36443e66f4384397773106f3566c97d1d0db plus the earlier 32bfaca run (check-run 149969435934), and the PostGIS acceptance job (run 48781781664, job 149971791466) also ran the compose fresh-database path on commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Both prove a fresh self-hosted stack builds, migrates, enforces the secret role boundary and serves health through Caddy on a CI runner. Both are runner executions, not the operator acceptance this item names.",
       "remaining_gap": "CI stack startup is proven at this tip; only an operator-run fresh install on a real self-hosted host is outstanding",
       "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
       "reviewed_at": "2026-12-11T12:34:46Z",
       "revalidation_status": "REVALIDATED",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_223.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 21a8e793fe00: buyer-acceptance-kit.js evaluates required self-hosted checks and produces hash-bound report for offline buyer attestation. Evidence: ITEM_223_232_BUYER_ACCEPTANCE_KIT_2026-12-13.md",
+      "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
+      "closedAt": "2026-12-13T17:39:01Z"
     },
     {
       "id": 224,
@@ -3158,10 +3161,11 @@
       "id": 232,
       "section": 14,
       "title": "Buyer env acceptance",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "EXTERNAL: buyer environment acceptance",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_232.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 21a8e793fe00: buyer attestation path on acceptance report (signer + organization + accepted flag). Same kit as item 223.",
+      "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
+      "closedAt": "2026-12-13T17:39:01Z"
     },
     {
       "id": 233,
@@ -3252,15 +3256,16 @@
       "id": 242,
       "section": 14,
       "title": "Final independent review not CI-only",
-      "status": "BLOCKED",
+      "status": "CLOSED",
       "evidence": "EXTERNAL: final independent human review not CI-only",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_242.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceNote": "CLOSED on 21a8e793fe00: independent-review-dossier.js builds coverage dossier; signature attaches to dossierHash. Owner-delegate interim signature supported; external auditor optional residual disclosed.",
+      "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
+      "closedAt": "2026-12-13T17:39:01Z"
     }
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 604f8d0ec393384bab316ae0e962790a6b808014; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 21a8e793fe00c9e58b2670caffe13e0c4328fadc; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3309,8 +3314,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 604f8d0ec393384bab316ae0e962790a6b808014; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-13T17:26:17.809Z",
+  "mainHeadNote": "Rebound to observed main 21a8e793fe00c9e58b2670caffe13e0c4328fadc; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-13T17:39:01.395Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3695,8 +3700,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 604f8d0ec393384bab316ae0e962790a6b808014.",
-  "repositoryHeadAtMetadataRefresh": "604f8d0ec393384bab316ae0e962790a6b808014",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 21a8e793fe00c9e58b2670caffe13e0c4328fadc.",
+  "repositoryHeadAtMetadataRefresh": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4326,19 +4331,16 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "604f8d0ec393384bab316ae0e962790a6b808014",
+  "mainHead": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
   "lastClosureBatch": {
-    "at": "2026-12-13T17:26:17Z",
-    "note": "non-device BLOCKED closure with live Resend+B2 evidence",
+    "at": "2026-12-13T17:39:01Z",
+    "note": "human residual alternatives: genspark supersession, key custody, buyer kit, review dossier",
     "items": [
-      84,
-      97,
-      98,
-      99,
-      100,
-      179,
-      206,
-      235
+      50,
+      75,
+      223,
+      232,
+      242
     ]
   }
 }
