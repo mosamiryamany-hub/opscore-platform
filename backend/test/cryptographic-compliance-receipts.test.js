@@ -55,3 +55,16 @@ test('hybrid receipt verification fails closed when the PQ verifier is absent or
   });
   assert.equal(invalid.valid, false);
 });
+
+test('receipt canonicalization rejects cycles, accessors and sparse arrays without executing getters', () => {
+  const { canonical } = require('../src/cryptographic-compliance-receipts');
+  const cyclic = {}; cyclic.self = cyclic;
+  assert.throws(() => canonical(cyclic), /RECEIPT_VALUE_CIRCULAR/);
+  let called = false;
+  const accessor = {};
+  Object.defineProperty(accessor, 'secret', { enumerable: true, get() { called = true; return 'x'; } });
+  assert.throws(() => canonical(accessor), /RECEIPT_OBJECT_ACCESSOR_OR_HIDDEN/);
+  assert.equal(called, false);
+  const sparse = []; sparse.length = 2; sparse[1] = 'x';
+  assert.throws(() => canonical(sparse), /RECEIPT_ARRAY_ACCESSOR_OR_HOLE/);
+});
