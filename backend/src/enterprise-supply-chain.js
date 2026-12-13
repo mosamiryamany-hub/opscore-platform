@@ -69,7 +69,7 @@ class EnterpriseSupplyChain {
   }
 
   _reserveBalance(ctx,orderId,lineId,itemId,balance,quantity,lotId=null) {
-    const qty=positive(quantity),key='order:'+orderId+':line:'+lineId+':balance:'+balance.id;
+    const qty=positive(quantity),key='order:'+orderId+':line:'+lineId+':balance:'+balance.id+':lot:'+(lotId||'aggregate');
     const prior=this.db.prepare('SELECT * FROM sc_stock_reservations WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId,key);
     if(prior) return prior;
     const changed=this.db.prepare('UPDATE sc_stock_balances SET reserved=reserved+?,updated_at=? WHERE id=? AND organization_id=? AND on_hand-reserved>=?').run(qty,stamp(),balance.id,ctx.organizationId,qty);
