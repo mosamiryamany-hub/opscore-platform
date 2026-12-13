@@ -518,18 +518,50 @@ case "$NETWORK_PROBE" in
     ;;
 esac
 docker network connect --alias app "$APP_NETWORK" "$APP_CID"
+
+# Re-read both endpoints after reconnect. The DB container was force-recreated
+# earlier in this acceptance run, so using an IP captured before that lifecycle
+# boundary can produce a false recovery failure even when the current endpoint is
+# healthy. Also assert that app and db are attached to the same Compose network.
+DB_CID_AFTER_RECONNECT="$("${COMPOSE[@]}" ps -q db)"
+[ -n "$DB_CID_AFTER_RECONNECT" ] || { echo "database container is missing after network reconnect" >&2; exit 1; }
+DB_NETWORK_AFTER_RECONNECT="$(docker inspect "$DB_CID_AFTER_RECONNECT" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
+DB_RECONNECTED_IP="$(docker inspect "$DB_CID_AFTER_RECONNECT" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')"
+APP_NETWORK_AFTER_RECONNECT="$(docker inspect "$APP_CID" --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}}={{$net.IPAddress}} {{end}}')"
+echo "[acceptance] app network after reconnect: $APP_NETWORK_AFTER_RECONNECT"
+echo "[acceptance] database network/IP after reconnect: $DB_NETWORK_AFTER_RECONNECT / $DB_RECONNECTED_IP"
+[ "$DB_NETWORK_AFTER_RECONNECT" = "$APP_NETWORK" ] || {
+  echo "app and database are no longer attached to the same network" >&2
+  exit 1
+}
+[[ "$DB_RECONNECTED_IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || {
+  echo "database has no valid IPv4 address after network reconnect: $DB_RECONNECTED_IP" >&2
+  exit 1
+}
+
 network_recovered=0
+last_network_probe="not-run"
 for _attempt in $(seq 1 30); do
-  if docker exec -e DB_PROBE_IP="$DB_PROBE_IP" "$APP_CID" node -e "
-    const net=require('node:net');const s=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
-    s.setTimeout(1500);s.once('connect',()=>{s.destroy();process.exit(0)});
-    s.once('error',()=>process.exit(1));s.once('timeout',()=>process.exit(1));
-  " >/dev/null 2>&1; then
-    network_recovered=1; break
+  if last_network_probe="$(docker exec -e DB_PROBE_IP="$DB_RECONNECTED_IP" "$APP_CID" node -e "
+    const net=require('node:net');
+    const socket=net.createConnection({host:process.env.DB_PROBE_IP,port:5432});
+    let settled=false;
+    const finish=(code,message)=>{if(settled)return;settled=true;console.log(message);socket.destroy();process.exit(code)};
+    socket.setTimeout(1500);
+    socket.once('connect',()=>finish(0,'NETWORK_RECOVERY=CONNECTED'));
+    socket.once('error',error=>finish(1,'NETWORK_RECOVERY_FAILURE='+(error.code||error.message)));
+    socket.once('timeout',()=>finish(1,'NETWORK_RECOVERY_FAILURE=ETIMEDOUT'));
+  " 2>&1)"; then
+    network_recovered=1
+    echo "[acceptance] $last_network_probe"
+    break
   fi
   sleep 2
 done
-[ "$network_recovered" = "1" ] || { echo "app network did not recover after reconnect" >&2; exit 1; }
+[ "$network_recovered" = "1" ] || {
+  echo "app network did not recover after reconnect; last probe: $last_network_probe" >&2
+  exit 1
+}
 FAULT_DATA="$( "${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.local_acceptance_probe WHERE id=6 AND marker='survives-db-recreate';" )"
 [ "$FAULT_DATA" = "1" ] || { echo "database marker missing after network recovery" >&2; exit 1; }
 echo "[acceptance] item 89: app network interruption recovered and database marker remained intact"
