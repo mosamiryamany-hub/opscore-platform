@@ -80,7 +80,7 @@ async function sendEmail(input, env = process.env, callbacks = {}) {
   const from = String(env.OPSC_EMAIL_FROM || '');
   const subject = String(input?.subject || '');
   const textBody = String(input?.text || '');
-  if (!EMAIL_RE.test(to) || !EMAIL_RE.test(from) || !subject.trim() || subject.length > 200 || !textBody.trim() || textBody.length > 20000) throw new Error('EMAIL_MESSAGE_INVALID');
+  if (!EMAIL_RE.test(to) || !EMAIL_RE.test(from) || !subject.trim() || subject.length > 200 || /[\\r\\n\\0]/.test(subject) || !textBody.trim() || textBody.length > 20000) throw new Error('EMAIL_MESSAGE_INVALID');
   const evidence = await authorizeAndAudit('email', to, input.approval, callbacks);
   const fetchImpl = callbacks.fetch || fetch;
   const response = await fetchImpl('https://api.resend.com/emails', {
@@ -98,7 +98,7 @@ async function startSipCall(input, env = process.env, callbacks = {}) {
   const cfg = status(env).sip;
   if (!cfg.configured) throw new Error('SIP_PROVIDER_NOT_CONFIGURED');
   const to = String(input?.to || '');
-  const match = /^sip:([^@;\s]+)@([^;\s]+)$/i.exec(to);
+  const match = /^sip:([A-Za-z0-9_.+-]{1,128})@([A-Za-z0-9.-]{1,253})$/i.exec(to);
   if (!match) throw new Error('SIP_DESTINATION_INVALID');
   const allowedDomains = String(env.OPSC_SIP_DOMAIN_ALLOWLIST || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
   if (!allowedDomains.length || !allowedDomains.includes(match[2].toLowerCase())) throw new Error('SIP_DESTINATION_DOMAIN_NOT_ALLOWED');
