@@ -214,7 +214,7 @@ class EnterpriseSupplyChain {
       const t=stamp(),balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,item.id,warehouse.id,bin?.id||null,bin?.id||null);
       if(!balance && delta<0) throw new Error('INSUFFICIENT_STOCK');
       if(balance) {
-        const r=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=? AND on_hand+?>=reserved').run(delta,t,balance.id,delta);
+        const r=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=? AND organization_id=? AND on_hand+?>=reserved').run(delta,t,balance.id,ctx.organizationId,delta);
         if(r.changes!==1) throw new Error('INSUFFICIENT_STOCK');
       } else {
         this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,item.id,warehouse.id,bin?.id||null,delta,t);
@@ -244,11 +244,11 @@ class EnterpriseSupplyChain {
       const transferId=makeId('xfer');
       this.db.prepare('INSERT INTO sc_stock_transfers (id,organization_id,item_id,from_warehouse_id,from_bin_id,to_warehouse_id,to_bin_id,quantity,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
         .run(transferId,ctx.organizationId,item.id,fromWarehouse.id,fromBin?.id||null,toWarehouse.id,toBin?.id||null,qty,text(d.reason,500),ctx.userId,t);
-      const debited=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand-?,updated_at=? WHERE id=? AND on_hand-?>=reserved').run(qty,t,source.id,qty);
+      const debited=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand-?,updated_at=? WHERE id=? AND organization_id=? AND on_hand-?>=reserved').run(qty,t,source.id,ctx.organizationId,qty);
       if(debited.changes!==1) throw new Error('INSUFFICIENT_STOCK');
       const sourceAfter=slot(fromWarehouse.id,fromBin?.id||null);
       const target=slot(toWarehouse.id,toBin?.id||null);
-      if(target) this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=?').run(qty,t,target.id);
+      if(target) this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=? AND organization_id=?').run(qty,t,target.id,ctx.organizationId);
       else this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,item.id,toWarehouse.id,toBin?.id||null,qty,t);
       const targetAfter=slot(toWarehouse.id,toBin?.id||null);
       const movementSql='INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
@@ -324,7 +324,7 @@ class EnterpriseSupplyChain {
         if(received.changes!==1) throw new Error('RECEIPT_EXCEEDS_ORDER');
         this.db.prepare('INSERT INTO sc_goods_receipt_lines (id,organization_id,receipt_id,po_line_id,item_id,bin_id,quantity,lot_code,serial_number,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('grl'),ctx.organizationId,receiptId,poLine.id,poLine.item_id,bin?.id||null,qty,lot?.lot_code||null,lot?.serial_number||null,t);
         const bal=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
-        if(bal)this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=?').run(qty,t,bal.id);
+        if(bal)this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=? AND organization_id=?').run(qty,t,bal.id,ctx.organizationId);
         else this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,qty,t);
         const updated=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
         const movementId=makeId('mov');
