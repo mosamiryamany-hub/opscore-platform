@@ -1,0 +1,163 @@
+'use strict';
+
+const crypto = require('node:crypto');
+
+function makeId(prefix) { return prefix + '_' + crypto.randomBytes(12).toString('hex'); }
+function stamp() { return new Date().toISOString(); }
+function text(v, max=200) { const s=String(v ?? '').trim(); if(!s || s.length>max) throw new Error('INVALID_INPUT'); return s; }
+function positive(v, field='INVALID_QUANTITY') { const n=Number(v); if(!Number.isFinite(n)||n<=0) throw new Error(field); return n; }
+function nonnegative(v, field='INVALID_AMOUNT') { const n=Number(v); if(!Number.isFinite(n)||n<0) throw new Error(field); return n; }
+function json(v, fallback={}) { return JSON.stringify(v && typeof v==='object' && !Array.isArray(v) ? v : fallback); }
+
+class EnterpriseSupplyChain {
+  constructor(store) { if(!store?.db) throw new Error('DATABASE_REQUIRED'); this.store=store; this.db=store.db; }
+
+  _warehouse(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_warehouses WHERE id=? AND organization_id=? AND status='active'").get(id,ctx.organizationId); if(!r) throw new Error('WAREHOUSE_NOT_FOUND'); return r; }
+  _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1").get(id,ctx.organizationId); if(!r) throw new Error('ITEM_NOT_FOUND'); return r; }
+  _bin(ctx,id,warehouseId) { if(!id) return null; const r=this.db.prepare("SELECT * FROM sc_bins WHERE id=? AND organization_id=? AND warehouse_id=? AND status='active'").get(id,ctx.organizationId,warehouseId); if(!r) throw new Error('BIN_NOT_FOUND'); return r; }
+
+  createWarehouse(ctx,d) {
+    const t=stamp(), id=makeId('wh');
+    this.db.prepare("INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,sector_code,country_code,timezone,address_json,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+      .run(id,ctx.organizationId,text(d.code,40).toUpperCase(),text(d.name),String(d.sectorCode||'general').toLowerCase(),String(d.countryCode||'EG').toUpperCase(),String(d.timezone||'UTC'),json(d.address), 'active',ctx.userId,t,t);
+    return this.db.prepare('SELECT * FROM sc_warehouses WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+  }
+  listWarehouses(ctx) { return this.db.prepare('SELECT w.*, (SELECT COUNT(*) FROM sc_bins b WHERE b.warehouse_id=w.id AND b.organization_id=w.organization_id) bin_count, (SELECT COALESCE(SUM(s.on_hand),0) FROM sc_stock_balances s WHERE s.warehouse_id=w.id AND s.organization_id=w.organization_id) stock_units FROM sc_warehouses w WHERE w.organization_id=? ORDER BY w.name').all(ctx.organizationId); }
+  createBin(ctx,d) {
+    this._warehouse(ctx,d.warehouseId); const t=stamp(),id=makeId('bin');
+    this.db.prepare("INSERT INTO sc_bins (id,organization_id,warehouse_id,bin_code,zone,capacity_units,status,created_at) VALUES (?,?,?,?,?,?,'active',?)")
+      .run(id,ctx.organizationId,d.warehouseId,text(d.code,60).toUpperCase(),d.zone?text(d.zone,80):null,d.capacityUnits==null?null:Math.floor(nonnegative(d.capacityUnits)),t);
+    return this.db.prepare('SELECT * FROM sc_bins WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+  }
+  createItem(ctx,d) {
+    const t=stamp(),id=makeId('item'),types=['equipment','material','spare_part','consumable','service','digital'];
+    const type=String(d.itemType||'material'); if(!types.includes(type)) throw new Error('INVALID_ITEM_TYPE');
+    this.db.prepare("INSERT INTO sc_items (id,organization_id,sku,name,description,sector_code,category_code,item_type,unit_code,currency,list_price,reorder_point,track_lot,track_serial,attributes_json,published,active,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .run(id,ctx.organizationId,text(d.sku,80).toUpperCase(),text(d.name),String(d.description||'').slice(0,4000),String(d.sectorCode||'general').toLowerCase(),String(d.categoryCode||'general').toLowerCase(),type,String(d.unitCode||'unit').toLowerCase(),String(d.currency||'USD').toUpperCase(),nonnegative(d.listPrice??0),nonnegative(d.reorderPoint??0),d.trackLot?1:0,d.trackSerial?1:0,json(d.attributes),d.published?1:0,1,ctx.userId,t,t);
+    return this.db.prepare('SELECT * FROM sc_items WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+  }
+  listItems(ctx,filters={}) {
+    const params=[ctx.organizationId], where=['i.organization_id=?','i.active=1'];
+    if(filters.sectorCode){where.push('i.sector_code=?');params.push(String(filters.sectorCode).toLowerCase());}
+    if(filters.itemType){where.push('i.item_type=?');params.push(filters.itemType);}
+    if(filters.publishedOnly) where.push('i.published=1');
+    return this.db.prepare(`SELECT i.*,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 250`).all(...params);
+  }
+  createSupplier(ctx,d) {
+    const t=stamp(),id=makeId('sup');
+    this.db.prepare("INSERT INTO sc_suppliers (id,organization_id,supplier_code,name,email,phone,country_code,tax_reference,status,metadata_json,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,'active',?,?,?,?)")
+      .run(id,ctx.organizationId,text(d.code,60).toUpperCase(),text(d.name),d.email?String(d.email).toLowerCase():null,d.phone?String(d.phone):null,String(d.countryCode||'EG').toUpperCase(),d.taxReference?String(d.taxReference):null,json(d.metadata),ctx.userId,t,t);
+    return this.db.prepare('SELECT * FROM sc_suppliers WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+  }
+  listSuppliers(ctx) { return this.db.prepare("SELECT s.*,COUNT(si.id) AS offered_items FROM sc_suppliers s LEFT JOIN sc_supplier_items si ON si.supplier_id=s.id AND si.organization_id=s.organization_id AND si.active=1 WHERE s.organization_id=? GROUP BY s.id ORDER BY s.name").all(ctx.organizationId); }
+  addSupplierOffer(ctx,d) {
+    const supplier=this.db.prepare("SELECT id FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
+    if(!supplier) throw new Error('SUPPLIER_NOT_FOUND'); this._item(ctx,d.itemId);
+    const t=stamp(),id=makeId('offer');
+    this.db.prepare("INSERT INTO sc_supplier_items (id,organization_id,supplier_id,item_id,supplier_sku,unit_price,currency,lead_days,minimum_order_qty,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,1,?,?)")
+      .run(id,ctx.organizationId,d.supplierId,d.itemId,d.supplierSku?text(d.supplierSku,80):null,nonnegative(d.unitPrice),String(d.currency||'USD').toUpperCase(),Math.floor(nonnegative(d.leadDays??0)),positive(d.minimumOrderQty??1),t,t);
+    return this.db.prepare('SELECT * FROM sc_supplier_items WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+  }
+  adjustStock(ctx,d) {
+    const item=this._item(ctx,d.itemId), warehouse=this._warehouse(ctx,d.warehouseId), bin=this._bin(ctx,d.binId,warehouse.id);
+    const delta=Number(d.quantityDelta); if(!Number.isFinite(delta)||delta===0) throw new Error('INVALID_QUANTITY');
+    const t=stamp(), balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,item.id,warehouse.id,bin?.id||null,bin?.id||null);
+    if(!balance && delta<0) throw new Error('INSUFFICIENT_STOCK');
+    if(balance) {
+      const r=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=? AND on_hand+?>=reserved').run(delta,t,balance.id,delta);
+      if(r.changes!==1) throw new Error('INSUFFICIENT_STOCK');
+    } else {
+      this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,item.id,warehouse.id,bin?.id||null,delta,t);
+    }
+    const after=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,item.id,warehouse.id,bin?.id||null,bin?.id||null);
+    this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(makeId('mov'),ctx.organizationId,item.id,warehouse.id,bin?.id||null,'adjustment',delta,after.on_hand,d.lotCode||null,d.serialNumber||null,'manual',null,d.unitCost==null?null:nonnegative(d.unitCost),d.currency||null,text(d.reason,500),ctx.userId,t);
+    return after;
+  }
+  listStock(ctx) {
+    return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId);
+  }
+  createPurchaseOrder(ctx,d) {
+    const supplier=this.db.prepare("SELECT id FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
+    if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
+    if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_ORDER_LINES');
+    const currency=String(d.currency||'USD').toUpperCase(),t=stamp(),id=makeId('po'),number=text(d.poNumber||('PO-'+Date.now()),60).toUpperCase();
+    let subtotal=0; const prepared=[];
+    for(const line of d.lines){this._item(ctx,line.itemId);const qty=positive(line.quantity),cost=nonnegative(line.unitCost);subtotal+=qty*cost;prepared.push({itemId:line.itemId,qty,cost});}
+    this.db.prepare("INSERT INTO sc_purchase_orders (id,organization_id,po_number,supplier_id,status,currency,expected_delivery_at,notes,subtotal,created_by,approved_by,created_at,updated_at) VALUES (?,?,?,?,'draft',?,?,?,?,?,NULL,?,?)")
+      .run(id,ctx.organizationId,number,d.supplierId,currency,d.expectedDeliveryAt||null,String(d.notes||'').slice(0,4000),subtotal,ctx.userId,t,t);
+    for(const line of prepared)this.db.prepare('INSERT INTO sc_purchase_order_lines (id,organization_id,purchase_order_id,item_id,quantity_ordered,quantity_received,unit_cost,currency,created_at) VALUES (?,?,?,?,?,0,?,?,?)').run(makeId('pol'),ctx.organizationId,id,line.itemId,line.qty,line.cost,currency,t);
+    return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+  }
+  listPurchaseOrders(ctx) {
+    return this.db.prepare('SELECT p.*,s.name supplier_name,(SELECT COUNT(*) FROM sc_purchase_order_lines l WHERE l.purchase_order_id=p.id AND l.organization_id=p.organization_id) line_count FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? ORDER BY p.created_at DESC LIMIT 200').all(ctx.organizationId);
+  }
+  approvePurchaseOrder(ctx,poId) {
+    if(!['owner','admin'].includes(ctx.role)) throw new Error('FORBIDDEN');
+    const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
+    if(!po||!['draft','submitted'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_APPROVABLE');
+    this.db.prepare("UPDATE sc_purchase_orders SET status='approved',approved_by=?,updated_at=? WHERE id=? AND organization_id=?").run(ctx.userId,stamp(),poId,ctx.organizationId);
+    return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
+  }
+  receivePurchaseOrder(ctx,poId,d) {
+    const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
+    if(!po||!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
+    const warehouse=this._warehouse(ctx,d.warehouseId);
+    if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_RECEIPT_LINES');
+    const t=stamp(),receiptId=makeId('grn'),receiptNo=text(d.receiptNumber||('GRN-'+Date.now()),60).toUpperCase();
+    this.db.prepare("INSERT INTO sc_goods_receipts (id,organization_id,receipt_number,purchase_order_id,warehouse_id,status,received_by,created_at) VALUES (?,?,?,?,?,'posted',?,?)").run(receiptId,ctx.organizationId,receiptNo,poId,warehouse.id,ctx.userId,t);
+    for(const line of d.lines){
+      const poLine=this.db.prepare('SELECT * FROM sc_purchase_order_lines WHERE id=? AND purchase_order_id=? AND organization_id=?').get(line.poLineId,poId,ctx.organizationId);
+      if(!poLine) throw new Error('PURCHASE_ORDER_LINE_NOT_FOUND');
+      const qty=positive(line.quantity); if(qty>poLine.quantity_ordered-poLine.quantity_received) throw new Error('RECEIPT_EXCEEDS_ORDER');
+      const bin=this._bin(ctx,line.binId,warehouse.id);
+      this.db.prepare('UPDATE sc_purchase_order_lines SET quantity_received=quantity_received+? WHERE id=? AND organization_id=?').run(qty,poLine.id,ctx.organizationId);
+      this.db.prepare('INSERT INTO sc_goods_receipt_lines (id,organization_id,receipt_id,po_line_id,item_id,bin_id,quantity,lot_code,serial_number,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('grl'),ctx.organizationId,receiptId,poLine.id,poLine.item_id,bin?.id||null,qty,line.lotCode||null,line.serialNumber||null,t);
+      const bal=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
+      if(bal)this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=?').run(qty,t,bal.id);
+      else this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,qty,t);
+      const updated=this.db.prepare('SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
+      this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(makeId('mov'),ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,'receipt',qty,updated.on_hand,line.lotCode||null,line.serialNumber||null,'purchase_order',poId,poLine.unit_cost,po.currency,'Purchase order goods receipt',ctx.userId,t);
+    }
+    const pending=this.db.prepare('SELECT COUNT(*) n FROM sc_purchase_order_lines WHERE purchase_order_id=? AND organization_id=? AND quantity_received<quantity_ordered').get(poId,ctx.organizationId).n;
+    this.db.prepare('UPDATE sc_purchase_orders SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(pending?'partially_received':'received',t,poId,ctx.organizationId);
+    return this.db.prepare('SELECT * FROM sc_goods_receipts WHERE id=? AND organization_id=?').get(receiptId,ctx.organizationId);
+  }
+  marketplaceCatalog(ctx,filters={}) {
+    const params=[ctx.organizationId],where=['i.organization_id=?','i.active=1','i.published=1'];
+    if(filters.sectorCode){where.push('i.sector_code=?');params.push(String(filters.sectorCode).toLowerCase());}
+    if(filters.categoryCode){where.push('i.category_code=?');params.push(String(filters.categoryCode).toLowerCase());}
+    if(filters.search){where.push('(LOWER(i.name) LIKE ? OR LOWER(i.sku) LIKE ?)');const q='%'+String(filters.search).toLowerCase().slice(0,80)+'%';params.push(q,q);}
+    return this.db.prepare(`SELECT i.id,i.sku,i.name,i.description,i.sector_code,i.category_code,i.item_type,i.unit_code,i.currency,i.list_price,i.attributes_json,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity,(SELECT MIN(si.unit_price) FROM sc_supplier_items si WHERE si.organization_id=i.organization_id AND si.item_id=i.id AND si.active=1) best_supplier_price FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 200`).all(...params);
+  }
+  createOrder(ctx,d,source='marketplace',customerId=null) {
+    const cid=customerId||d.customerId; if(!cid||!this.db.prepare('SELECT id FROM customers WHERE id=? AND organization_id=? AND status=\'active\'').get(cid,ctx.organizationId)) throw new Error('CUSTOMER_NOT_FOUND');
+    if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>50) throw new Error('INVALID_ORDER_LINES');
+    const currency=String(d.currency||'USD').toUpperCase(),prepared=[];let subtotal=0;
+    for(const line of d.lines){
+      const item=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND published=1").get(line.itemId,ctx.organizationId);
+      if(!item) throw new Error('MARKETPLACE_ITEM_UNAVAILABLE');
+      const qty=positive(line.quantity);let offer=null;
+      if(line.supplierId) offer=this.db.prepare('SELECT * FROM sc_supplier_items WHERE organization_id=? AND item_id=? AND supplier_id=? AND active=1').get(ctx.organizationId,item.id,line.supplierId);
+      else offer=this.db.prepare('SELECT * FROM sc_supplier_items WHERE organization_id=? AND item_id=? AND active=1 ORDER BY unit_price ASC LIMIT 1').get(ctx.organizationId,item.id);
+      if(line.supplierId&&!offer) throw new Error('SUPPLIER_OFFER_UNAVAILABLE');
+      const price=offer?Number(offer.unit_price):Number(item.list_price);if(offer&&qty<Number(offer.minimum_order_qty)) throw new Error('MINIMUM_ORDER_QUANTITY');
+      subtotal+=qty*price;prepared.push({item,qty,price,supplierId:offer?.supplier_id||null,currency:offer?.currency||item.currency});
+    }
+    const tax=nonnegative(d.tax??0),total=subtotal+tax,t=stamp(),id=makeId('ord'),number=text(d.orderNumber||('SO-'+Date.now()),60).toUpperCase();
+    this.db.prepare('INSERT INTO sc_customer_orders (id,organization_id,order_number,customer_id,source,status,currency,subtotal,tax,total,requested_delivery_at,shipping_address_json,notes,created_by,created_at,updated_at) VALUES (?,?,?,?,?,\'submitted\',?,?,?,?,?,?,?,?,?,?)')
+      .run(id,ctx.organizationId,number,cid,source,currency,subtotal,tax,total,d.requestedDeliveryAt||null,json(d.shippingAddress),String(d.notes||'').slice(0,2000),ctx.userId||null,t,t);
+    for(const line of prepared)this.db.prepare('INSERT INTO sc_customer_order_lines (id,organization_id,order_id,item_id,supplier_id,quantity,unit_price,line_total,currency,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('ol'),ctx.organizationId,id,line.item.id,line.supplierId,line.qty,line.price,line.qty*line.price,line.currency,t);
+    return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+  }
+  listOrders(ctx,customerId=null) {
+    const params=[ctx.organizationId],filter=customerId?' AND o.customer_id=?':'';
+    if(customerId)params.push(customerId);
+    return this.db.prepare(`SELECT o.*,c.name customer_name,(SELECT COUNT(*) FROM sc_customer_order_lines l WHERE l.order_id=o.id AND l.organization_id=o.organization_id) line_count FROM sc_customer_orders o JOIN customers c ON c.id=o.customer_id AND c.organization_id=o.organization_id WHERE o.organization_id=?${filter} ORDER BY o.created_at DESC LIMIT 200`).all(...params);
+  }
+  portalCatalog(raw,filters={}) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.marketplaceCatalog({organizationId:p.organizationId},filters); }
+  createPortalOrder(raw,d) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.createOrder({organizationId:p.organizationId,userId:null},d,'customer_portal',p.customerId); }
+  portalOrders(raw) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.listOrders({organizationId:p.organizationId},p.customerId); }
+}
+
+module.exports={EnterpriseSupplyChain};
