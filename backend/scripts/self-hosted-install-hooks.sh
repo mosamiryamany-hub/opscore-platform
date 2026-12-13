@@ -1,6 +1,55 @@
 #!/usr/bin/env bash
 # Loaded by install.sh after compose(), fail(), log(), validate_env() and health_gate().
 
+tenant_context_signing_values() {
+  local JSON_CONFIG
+  JSON_CONFIG="$(env_value OPSC_TENANT_CONTEXT_KEY_JSON)"
+  if [ -n "$JSON_CONFIG" ]; then
+    printf '%s' "$JSON_CONFIG" | node -e '
+      let input = "";
+      process.stdin.setEncoding("utf8");
+      process.stdin.on("data", chunk => { input += chunk; });
+      process.stdin.on("end", () => {
+        try {
+          const value = JSON.parse(input);
+          const key = String(value && value.secret_hex || "");
+          const kid = String(value && value.key_id || "");
+          if (!/^[a-fA-F0-9]{64}$/.test(key) || !/^[A-Za-z0-9._-]{1,64}$/.test(kid)) process.exit(1);
+          process.stdout.write(key + "\t" + kid + "\n");
+        } catch { process.exit(1); }
+      });
+    '
+  else
+    printf '%s\t%s\n' "$(env_value OPSC_TENANT_CONTEXT_HMAC_KEY)" "$(env_value OPSC_TENANT_CONTEXT_KEY_ID)"
+  fi
+}
+
+provision_tenant_context_key() {
+  local VALUES KEY KID DBNAME
+  VALUES="$(tenant_context_signing_values)" || {
+    printf '[install:FAIL] TENANT_CONTEXT_SIGNING_CONFIG_INVALID\n' >&2
+    return 1
+  }
+  IFS=$'\t' read -r KEY KID <<< "$VALUES"
+  DBNAME="$(env_value POSTGRES_DB)"
+  [ -n "$DBNAME" ] || DBNAME=opscore
+  [[ "$KEY" =~ ^[a-fA-F0-9]{64}$ ]] || { printf '[install:FAIL] TENANT_CONTEXT_KEY_INVALID\n' >&2; return 1; }
+  [[ "$KID" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || { printf '[install:FAIL] TENANT_CONTEXT_KEY_ID_INVALID\n' >&2; return 1; }
+  [[ "$DBNAME" =~ ^[A-Za-z0-9_]{1,63}$ ]] || { printf '[install:FAIL] POSTGRES_DB_INVALID\n' >&2; return 1; }
+  # Secret material is sent to psql on stdin only; never place it in argv or logs.
+  if ! printf "INSERT INTO opscore_security.context_hmac_keys(key_id,secret,enabled,not_before,not_after) VALUES ('%s', decode('%s','hex'), true, now() - interval '1 minute', NULL) ON CONFLICT (key_id) DO UPDATE SET secret = EXCLUDED.secret, enabled = true, not_before = EXCLUDED.not_before, not_after = NULL;\n" "$KID" "$KEY" \
+      | compose exec -T db psql -q -X -v ON_ERROR_STOP=1 -U postgres -d "$DBNAME" >/dev/null; then
+    printf '[install:FAIL] TENANT_CONTEXT_KEY_PROVISION_FAILED\n' >&2
+    return 1
+  fi
+  log "TENANT_CONTEXT_KEY_PROVISIONED key_id=$KID"
+}
+
+ready_gate() {
+  provision_tenant_context_key || return 1
+  health_gate
+}
+
 maintenance_lock() {
   local LOCK_FILE="/run/lock/opscore-maintenance.lock"
   mkdir -p "$(dirname "$LOCK_FILE")"
@@ -22,7 +71,7 @@ start_prior_writers() {
   local APP_STATE="$1" WORKER_STATE="$2"
   if [ "$APP_STATE" = "1" ]; then
     compose start app >/dev/null || return 1
-    if ! health_gate; then
+    if ! ready_gate; then
       compose stop app >/dev/null 2>&1 || true
       return 1
     fi
@@ -131,7 +180,7 @@ backup() (
 restore_prior_services() {
   local APP_STATE="$1" WORKER_STATE="$2"
   compose start app >/dev/null || return 1
-  if ! health_gate; then
+  if ! ready_gate; then
     compose stop app >/dev/null 2>&1 || true
     return 1
   fi
@@ -180,7 +229,7 @@ recover_restore() (
     # SWITCHED is the durable paired-resource selection point. Preserve it because
     # the candidate pair may already have served successful requests.
     if ! compose start app; then fail "RESTORE_RECOVERY_SWITCHED_APP_START_FAILED; journal and both generations retained"; fi
-    if ! health_gate; then
+    if ! ready_gate; then
       compose stop app >/dev/null 2>&1 || true
       fail "RESTORE_RECOVERY_SWITCHED_HEALTH_FAILED; candidate and previous resources remain retained"
     fi
@@ -364,7 +413,7 @@ restore() (
 
   compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js switch >/dev/null
   compose start app
-  health_gate
+  ready_gate
   compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js assert-ready >/dev/null
   compose run --rm --no-deps -T backup-tools node scripts/self-hosted-storage-layout.js finalize >/dev/null
 

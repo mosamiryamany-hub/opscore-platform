@@ -101,7 +101,9 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'GET /api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign',
     'POST /api/v1/contact-center/handoffs/([A-Za-z0-9_-]+)/reassign',
     'POST /api/v1/webhook-deliveries/{id}/replay',
-    'GET /api/v1/webhook-deliveries/health'
+    'GET /api/v1/webhook-deliveries/health',
+    // Reviewed PR #993 route: authenticated tenant context + read scope, with optional signed-session pgvector retrieval.
+    'GET /api/v1/assets/{id}/predictive-maintenance'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],

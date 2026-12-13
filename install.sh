@@ -32,6 +32,47 @@ env_value() {
   sed -n "s/^${KEY}=//p" .env.self-hosted | tail -n 1
 }
 
+ensure_tenant_context_key() {
+  local JSON_CONFIG KEY KID
+  JSON_CONFIG="$(env_value OPSC_TENANT_CONTEXT_KEY_JSON)"
+  if [ -n "$JSON_CONFIG" ]; then
+    printf '%s' "$JSON_CONFIG" | node -e '
+      let input = "";
+      process.stdin.setEncoding("utf8");
+      process.stdin.on("data", chunk => { input += chunk; });
+      process.stdin.on("end", () => {
+        try {
+          const value = JSON.parse(input);
+          const key = String(value && value.secret_hex || "");
+          const kid = String(value && value.key_id || "");
+          if (!/^[a-fA-F0-9]{64}$/.test(key) || !/^[A-Za-z0-9._-]{1,64}$/.test(kid)) process.exit(1);
+        } catch { process.exit(1); }
+      });
+    ' || fail "OPSC_TENANT_CONTEXT_KEY_JSON is invalid"
+    return 0
+  fi
+  KEY="$(env_value OPSC_TENANT_CONTEXT_HMAC_KEY)"
+  KID="$(env_value OPSC_TENANT_CONTEXT_KEY_ID)"
+  if [ -z "$KEY" ] && [ -z "$KID" ]; then
+    KEY="$(openssl rand -hex 32)"
+    KID="self-hosted-$(openssl rand -hex 8)"
+    if grep -q '^OPSC_TENANT_CONTEXT_HMAC_KEY=' .env.self-hosted; then
+      sed -i "s|^OPSC_TENANT_CONTEXT_HMAC_KEY=.*|OPSC_TENANT_CONTEXT_HMAC_KEY=$KEY|" .env.self-hosted
+    else
+      printf '\nOPSC_TENANT_CONTEXT_HMAC_KEY=%s\n' "$KEY" >> .env.self-hosted
+    fi
+    if grep -q '^OPSC_TENANT_CONTEXT_KEY_ID=' .env.self-hosted; then
+      sed -i "s|^OPSC_TENANT_CONTEXT_KEY_ID=.*|OPSC_TENANT_CONTEXT_KEY_ID=$KID|" .env.self-hosted
+    else
+      printf '\nOPSC_TENANT_CONTEXT_KEY_ID=%s\n' "$KID" >> .env.self-hosted
+    fi
+    chmod 600 .env.self-hosted
+    log "generated stable self-hosted tenant-context signing key; preserve .env.self-hosted offline"
+  elif [[ ! "$KEY" =~ ^[a-fA-F0-9]{64}$ ]] || [[ ! "$KID" =~ ^[A-Za-z0-9._-]{1,64}$ ]]; then
+    fail "OPSC_TENANT_CONTEXT_HMAC_KEY and OPSC_TENANT_CONTEXT_KEY_ID must both be valid; refusing partial signing configuration"
+  fi
+}
+
 validate_env() {
   [ -f .env.self-hosted ] || fail ".env.self-hosted is missing; run ./install.sh first"
   chmod 600 .env.self-hosted
@@ -173,6 +214,7 @@ APPENV
       log "generated the signed-tenant-context key ID"
     fi
   fi
+  ensure_tenant_context_key
   validate_env
 }
 
@@ -240,7 +282,7 @@ case "${1:-install}" in
     fi
     log "B2 stack up in $(( $(date +%s) - B2_START ))s"
     B3_START=$(date +%s)
-    health_gate
+    ready_gate
     log "B3 health gate OK in $(( $(date +%s) - B3_START ))s"
     log "TOTAL $(( $(date +%s) - START_TS ))s"
     log "next: create your organization (real data, no demo rows):"
