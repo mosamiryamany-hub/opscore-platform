@@ -598,6 +598,22 @@ echo "[acceptance] item 91: PostgreSQL connection cap enforced and recovered"
 # --- Item 80: prove the restored application can complete a real business transaction ---
 # Bootstrap only this disposable acceptance database after restore, then exercise
 # customer/work-order creation through the authenticated HTTP API as the runtime role.
+# The preceding item-89 fault drill deliberately terminated PostgreSQL. Recreate
+# the disposable app after database recovery so no pre-fault pooled client or
+# request session can leak into the independent post-restore authentication test.
+echo "[acceptance] restart disposable app after PostgreSQL fault recovery"
+"${COMPOSE[@]}" up -d --no-deps --force-recreate app >/dev/null
+app_restarted_healthy=0
+for attempt in $(seq 1 30); do
+  if "${COMPOSE[@]}" exec -T app node -e "require('node:http').get('http://127.0.0.1:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" >/dev/null 2>&1; then
+    app_restarted_healthy=1
+    break
+  fi
+  sleep 2
+done
+[ "$app_restarted_healthy" -eq 1 ] || { echo "POST_RESTORE_APP_RESTART_FAILED" >&2; "${COMPOSE[@]}" logs --no-color --tail=120 app >&2 || true; exit 1; }
+echo "[acceptance] post-fault app restart and health gate passed"
+
 echo "[acceptance] item 80: post-restore authenticated business transaction"
 USERS_BEFORE="$(${COMPOSE[@]} exec -T db psql -U postgres -d "$DB" -Atqc "SELECT count(*) FROM public.users;")"
 [ "$USERS_BEFORE" = "0" ] || { echo "business acceptance requires a virgin restored identity store (users=$USERS_BEFORE)" >&2; exit 1; }
