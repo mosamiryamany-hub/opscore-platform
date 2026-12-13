@@ -97,4 +97,21 @@ CREATE INDEX IF NOT EXISTS idx_sc_movements_org_item_time ON sc_stock_movements(
 CREATE INDEX IF NOT EXISTS idx_sc_po_org_status ON sc_purchase_orders(organization_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_orders_org_customer ON sc_customer_orders(organization_id,customer_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_items_catalog ON sc_items(organization_id,published,active,sector_code,category_code);
+CREATE TABLE IF NOT EXISTS sc_customer_order_events (
+ id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ order_id TEXT NOT NULL REFERENCES sc_customer_orders(id) ON DELETE CASCADE,
+ event_type TEXT NOT NULL, from_status TEXT, to_status TEXT, actor_type TEXT NOT NULL CHECK(actor_type IN ('staff','customer','system')),
+ actor_user_id TEXT REFERENCES users(id) ON DELETE SET NULL, note TEXT NOT NULL DEFAULT '',
+ metadata_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sc_shipments (
+ id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ order_id TEXT NOT NULL REFERENCES sc_customer_orders(id) ON DELETE CASCADE,
+ carrier TEXT NOT NULL, tracking_number TEXT NOT NULL, tracking_url TEXT,
+ shipment_status TEXT NOT NULL CHECK(shipment_status IN ('in_transit','delivered','exception')),
+ shipped_at TEXT NOT NULL, delivered_at TEXT, created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(organization_id,order_id));
+CREATE INDEX IF NOT EXISTS idx_sc_order_events_timeline ON sc_customer_order_events(organization_id,order_id,created_at);
+CREATE INDEX IF NOT EXISTS idx_sc_shipments_tracking ON sc_shipments(organization_id,tracking_number);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON sc_stock_balances(organization_id,item_id,warehouse_id,COALESCE(bin_id,''));
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON sc_stock_balances(organization_id,item_id,warehouse_id,COALESCE(bin_id,''));
