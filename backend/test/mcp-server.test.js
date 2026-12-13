@@ -99,10 +99,14 @@ test('field dispatch plan composes existing tenant evidence without dispatch sid
 });
 
 
-test('predictive maintenance MCP tool is explicit about heuristic limits', async () => {
+test('predictive maintenance MCP tool uses optional tenant-scoped knowledge retrieval without claiming a trained model', async () => {
   const f = fixture();
-  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 42, method: 'tools/call', params: { name: 'predictive_maintenance_assessment', arguments: { assetId: 'asset-a' } } }, f.authorize);
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 42, method: 'tools/call', params: { name: 'predictive_maintenance_assessment', arguments: { assetId: 'asset-a' } } }, f.authorize, {
+    searchKnowledge: async query => ({ items: [{ source_type: 'procedure', source_id: 'proc-a', similarity: 0.91, content_sha256: 'a'.repeat(64), content: 'Inspect pump seal and bearing.' }] })
+  });
   assert.equal(out.result.structuredContent.status, 'UNKNOWN');
+  assert.equal(out.result.structuredContent.retrieval.mode, 'tenant_scoped_pgvector_retrieval');
+  assert.equal(out.result.structuredContent.retrieval.items[0].sourceId, 'proc-a');
   assert.equal(out.result.structuredContent.governance.predictiveModelClaimed, false);
   assert.equal(out.result.structuredContent.governance.ticketCreated, false);
   assert.deepEqual(f.calls[0], ['getAssetIntelligence', 'tenant-a', 'asset-a']);
