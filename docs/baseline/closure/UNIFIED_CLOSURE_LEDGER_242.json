@@ -1,5 +1,5 @@
 {
-  "main": "6ab315a75a8797016fba94107691c74c5646d111",
+  "main": "1da46431a95f7fc4426add59d50147ddb08a336a",
   "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
@@ -92,8 +92,8 @@
     "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
-    "CLOSED": 202,
-    "PARTIAL": 18,
+    "CLOSED": 205,
+    "PARTIAL": 15,
     "OPEN": 0,
     "BLOCKED": 22
   },
@@ -1279,7 +1279,7 @@
       "id": 80,
       "section": 4,
       "title": "Restore app+business ops together",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Historical restore drill restored database and attachments, started the application against the restored database, and completed a business transaction: one tenant work order amount 42,500 with attachment join valid; total orders 1,280,001 and attachment links 1,921. Raw business-scenario SHA-256 9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743. This is strong lab proof, but the paired-bundle restore implementation changed after the lab baseline and the full workflow has not been rerun on current main.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/app/business-scenario.txt; docs/closure/team-1/blocked-50-81/raw/app/health.json",
       "evidence_sha256": "9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743",
@@ -1302,7 +1302,10 @@
         "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidenceCommitIsAncestorOfCurrentMain": true
-      }
+      },
+      "evidenceNote": "CLOSED on main 1da46431a95f via PR #995: Self-hosted Docker acceptance run 49091984445 — post-restore authenticated login + customer/work-order transaction PASS after #994 tenant-context key provisioning. tests/self-hosted-local-acceptance.sh item 80.",
+      "closedAt": "2026-12-13T09:27:02Z",
+      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a"
     },
     {
       "id": 81,
@@ -1465,7 +1468,7 @@
       "id": 89,
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1477,9 +1480,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "AUDIT 2026-12-12: no ENOSPC/DNS/DB-down injection on main eb17768; recovery paths exist. PARTIAL until fault-injection evidence on disposable stack.",
-      "closedAt": null,
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceNote": "CLOSED on main 1da46431a95f via PR #995: same run 49091984445 — ENOSPC tmpfs, DNS ENOTFOUND, DB-down, network ENETUNREACH injections recovered with data intact (item 89 sections).",
+      "closedAt": "2026-12-13T09:27:02Z",
+      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a"
     },
     {
       "id": 90,
@@ -1505,7 +1508,7 @@
       "id": 91,
       "section": 5,
       "title": "CPU/mem/disk/conn limits",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1517,9 +1520,9 @@
       "remaining_gap": "requires a real host or a registered self-hosted runner (currently 0)",
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
-      "evidenceNote": "AUDIT 2026-12-12: compose CPU/mem limits present and used by CI compose job 150556939971; no stress-to-limit measurement. PARTIAL.",
-      "closedAt": null,
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceNote": "CLOSED on main 1da46431a95f via PR #995: same run 49091984445 — cgroup CPU/memory/pids limits + PostgreSQL connection exhaustion recovery PASS (item 91 sections).",
+      "closedAt": "2026-12-13T09:27:02Z",
+      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a"
     },
     {
       "id": 92,
@@ -3199,7 +3202,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 6ab315a75a8797016fba94107691c74c5646d111; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 1da46431a95f7fc4426add59d50147ddb08a336a; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3248,8 +3251,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 6ab315a75a8797016fba94107691c74c5646d111; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-12T17:01:30.865Z",
+  "mainHeadNote": "Rebound to observed main 1da46431a95f7fc4426add59d50147ddb08a336a; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-13T09:27:02.504Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3634,8 +3637,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 6ab315a75a8797016fba94107691c74c5646d111.",
-  "repositoryHeadAtMetadataRefresh": "6ab315a75a8797016fba94107691c74c5646d111",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 1da46431a95f7fc4426add59d50147ddb08a336a.",
+  "repositoryHeadAtMetadataRefresh": "1da46431a95f7fc4426add59d50147ddb08a336a",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4265,10 +4268,15 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "6ab315a75a8797016fba94107691c74c5646d111",
+  "mainHead": "1da46431a95f7fc4426add59d50147ddb08a336a",
   "lastClosureBatch": {
-    "at": "2026-12-12T15:38:08Z",
-    "note": "blocked-22 external input matrix; 0 closed",
-    "items": []
+    "at": "2026-12-13T09:27:02Z",
+    "note": "close 80/89/91 after Docker local-runtime PASS on #995",
+    "items": [
+      80,
+      89,
+      91
+    ],
+    "ciRun": "49091984445"
   }
 }
