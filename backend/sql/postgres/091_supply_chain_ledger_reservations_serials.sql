@@ -114,9 +114,10 @@ BEGIN
  END IF;
 END $grants$;
 
--- Ledger immutability (measured defect this round): privilege-based immunity
--- (REVOKE UPDATE/DELETE) is lost if any later GRANT re-adds it. The trigger
--- makes the append-only ledger tamper-proof even for the table owner.
+-- Ledger immutability: privilege revocation protects the runtime role,
+-- while this trigger rejects ordinary UPDATE/DELETE/TRUNCATE statements even
+-- when issued by the table owner. A privileged owner can still alter or disable
+-- schema objects; this is not a claim of protection against malicious DDL.
 CREATE OR REPLACE FUNCTION public.opscore_inventory_ledger_immutable()
 RETURNS trigger
 LANGUAGE plpgsql
