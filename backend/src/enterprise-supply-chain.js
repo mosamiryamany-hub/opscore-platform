@@ -395,7 +395,9 @@ class EnterpriseSupplyChain {
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
       if(!order) throw new Error('ORDER_NOT_FOUND');
       const target=String(d.targetStatus||'');
-      const allowed={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:['shipped'],shipped:['delivered'],delivered:[],cancelled:[]};
+      const lines=this.db.prepare('SELECT DISTINCT i.item_type FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=?').all(orderId,ctx.organizationId);
+      const requiresShipment=lines.some(line=>!['service','digital'].includes(line.item_type));
+      const allowed={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:requiresShipment?['shipped']:['delivered'],shipped:['delivered'],delivered:[],cancelled:[]};
       if(!allowed[order.status]?.includes(target)) throw new Error('INVALID_ORDER_TRANSITION');
       if(target==='accepted') this.reserveOrder(ctx,orderId);
       if(target==='cancelled') this.releaseOrderReservations(ctx,orderId);
@@ -411,7 +413,7 @@ class EnterpriseSupplyChain {
           .run(makeId('ship'),ctx.organizationId,orderId,carrier,trackingNumber,trackingUrl,t,ctx.userId,t,t);
         shipmentMetadata={carrier,trackingNumber};
       }
-      if(target==='delivered') {
+      if(target==='delivered'&&requiresShipment) {
         const updated=this.db.prepare("UPDATE sc_shipments SET shipment_status='delivered',delivered_at=?,updated_at=? WHERE order_id=? AND organization_id=? AND shipment_status='in_transit'").run(t,t,orderId,ctx.organizationId);
         if(updated.changes!==1) throw new Error('SHIPMENT_NOT_IN_TRANSIT');
       }
