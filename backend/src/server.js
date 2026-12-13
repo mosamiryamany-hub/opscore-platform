@@ -3036,6 +3036,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     try {
       if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { read(); return json(res,200,supplyApi.listWarehouses(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/bins') { read(); return json(res,200,supplyApi.listBins(c,url.searchParams.get('warehouseId'))); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/bins') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_bin_create',b,()=>supplyApi.createBin(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/items') { read(); return json(res,200,supplyApi.listItems(c,{sectorCode:url.searchParams.get('sector'),itemType:url.searchParams.get('type')})); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
