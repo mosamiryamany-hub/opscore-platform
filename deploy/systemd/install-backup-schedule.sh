@@ -64,4 +64,4 @@ printf '[opscore-backup-schedule-install] verify the endpoint and perform the fi
 printf '  systemctl start opscore-backup.service\n'
 printf '  systemctl status opscore-backup.service\n'
 printf '  systemctl enable --now opscore-backup.timer opscore-backup-watchdog.timer\n'
-printf '[opscore-backup-schedule-install] review logs with: journalctl -u opscore-backup.service -u opscore-backup-watchdog.service -u 'opscore-backup-alert@*'\n'
+printf "%s\n" "[opscore-backup-schedule-install] review logs with: journalctl -u opscore-backup.service -u opscore-backup-watchdog.service -u 'opscore-backup-alert@*'"
