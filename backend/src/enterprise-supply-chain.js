@@ -261,28 +261,35 @@ class EnterpriseSupplyChain {
     return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
   }
   receivePurchaseOrder(ctx,poId,d) {
-    const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
-    if(!po||!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
-    const warehouse=this._warehouse(ctx,d.warehouseId);
-    if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_RECEIPT_LINES');
-    const t=stamp(),receiptId=makeId('grn'),receiptNo=text(d.receiptNumber||('GRN-'+Date.now()),60).toUpperCase();
-    this.db.prepare("INSERT INTO sc_goods_receipts (id,organization_id,receipt_number,purchase_order_id,warehouse_id,status,received_by,created_at) VALUES (?,?,?,?,?,'posted',?,?)").run(receiptId,ctx.organizationId,receiptNo,poId,warehouse.id,ctx.userId,t);
-    for(const line of d.lines){
-      const poLine=this.db.prepare('SELECT * FROM sc_purchase_order_lines WHERE id=? AND purchase_order_id=? AND organization_id=?').get(line.poLineId,poId,ctx.organizationId);
-      if(!poLine) throw new Error('PURCHASE_ORDER_LINE_NOT_FOUND');
-      const qty=positive(line.quantity); if(qty>poLine.quantity_ordered-poLine.quantity_received) throw new Error('RECEIPT_EXCEEDS_ORDER');
-      const bin=this._bin(ctx,line.binId,warehouse.id);
-      this.db.prepare('UPDATE sc_purchase_order_lines SET quantity_received=quantity_received+? WHERE id=? AND organization_id=?').run(qty,poLine.id,ctx.organizationId);
-      this.db.prepare('INSERT INTO sc_goods_receipt_lines (id,organization_id,receipt_id,po_line_id,item_id,bin_id,quantity,lot_code,serial_number,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('grl'),ctx.organizationId,receiptId,poLine.id,poLine.item_id,bin?.id||null,qty,line.lotCode||null,line.serialNumber||null,t);
-      const bal=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
-      if(bal)this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=?').run(qty,t,bal.id);
-      else this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,qty,t);
-      const updated=this.db.prepare('SELECT on_hand FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
-      this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(makeId('mov'),ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,'receipt',qty,updated.on_hand,line.lotCode||null,line.serialNumber||null,'purchase_order',poId,poLine.unit_cost,po.currency,'Purchase order goods receipt',ctx.userId,t);
-    }
-    const pending=this.db.prepare('SELECT COUNT(*) n FROM sc_purchase_order_lines WHERE purchase_order_id=? AND organization_id=? AND quantity_received<quantity_ordered').get(poId,ctx.organizationId).n;
-    this.db.prepare('UPDATE sc_purchase_orders SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(pending?'partially_received':'received',t,poId,ctx.organizationId);
-    return this.db.prepare('SELECT * FROM sc_goods_receipts WHERE id=? AND organization_id=?').get(receiptId,ctx.organizationId);
+    return this._atomic(()=>{
+      const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
+      if(!po||!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
+      const warehouse=this._warehouse(ctx,d.warehouseId);
+      if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_RECEIPT_LINES');
+      const t=stamp(),receiptId=makeId('grn'),receiptNo=text(d.receiptNumber||('GRN-'+Date.now()),60).toUpperCase();
+      this.db.prepare("INSERT INTO sc_goods_receipts (id,organization_id,receipt_number,purchase_order_id,warehouse_id,status,received_by,created_at) VALUES (?,?,?,?,?,'posted',?,?)").run(receiptId,ctx.organizationId,receiptNo,poId,warehouse.id,ctx.userId,t);
+      for(const line of d.lines){
+        const poLine=this.db.prepare('SELECT * FROM sc_purchase_order_lines WHERE id=? AND purchase_order_id=? AND organization_id=?').get(line.poLineId,poId,ctx.organizationId);
+        if(!poLine) throw new Error('PURCHASE_ORDER_LINE_NOT_FOUND');
+        const qty=positive(line.quantity); if(qty>Number(poLine.quantity_ordered)-Number(poLine.quantity_received)) throw new Error('RECEIPT_EXCEEDS_ORDER');
+        const bin=this._bin(ctx,line.binId,warehouse.id),item=this._item(ctx,poLine.item_id);
+        const lot=this._resolveLot(ctx,item,{...line,quantity:qty,supplierId:po.supplier_id,unitCost:poLine.unit_cost,currency:po.currency});
+        if(item.track_lot&&!lot) throw new Error('LOT_TRACKING_REQUIRED');
+        if(item.track_serial&&(!lot||!lot.serial_number||qty!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
+        this.db.prepare('UPDATE sc_purchase_order_lines SET quantity_received=quantity_received+? WHERE id=? AND organization_id=? AND quantity_received+?<=quantity_ordered').run(qty,poLine.id,ctx.organizationId,qty);
+        this.db.prepare('INSERT INTO sc_goods_receipt_lines (id,organization_id,receipt_id,po_line_id,item_id,bin_id,quantity,lot_code,serial_number,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('grl'),ctx.organizationId,receiptId,poLine.id,poLine.item_id,bin?.id||null,qty,lot?.lot_code||null,lot?.serial_number||null,t);
+        const bal=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
+        if(bal)this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=?').run(qty,t,bal.id);
+        else this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,qty,t);
+        const updated=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
+        const movementId=makeId('mov');
+        this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(movementId,ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,'receipt',qty,updated.on_hand,lot?.lot_code||null,lot?.serial_number||null,'purchase_order',poId,poLine.unit_cost,po.currency,'Purchase order goods receipt',ctx.userId,t);
+        this._appendLedger(ctx,{itemId:poLine.item_id,warehouseId:warehouse.id,binId:bin?.id||null,lotId:lot?.id||null,entryType:'receipt',quantityDelta:qty,balanceAfter:Number(updated.on_hand),referenceType:'purchase_order',referenceId:poId,idempotencyKey:'movement:'+movementId,payload:{movementId,receiptId,poLineId:poLine.id}});
+      }
+      const pending=this.db.prepare('SELECT COUNT(*) n FROM sc_purchase_order_lines WHERE purchase_order_id=? AND organization_id=? AND quantity_received<quantity_ordered').get(poId,ctx.organizationId).n;
+      this.db.prepare('UPDATE sc_purchase_orders SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(pending?'partially_received':'received',t,poId,ctx.organizationId);
+      return this.db.prepare('SELECT * FROM sc_goods_receipts WHERE id=? AND organization_id=?').get(receiptId,ctx.organizationId);
+    });
   }
   marketplaceCatalog(ctx,filters={}) {
     const params=[ctx.organizationId],where=['i.organization_id=?','i.active=1','i.published=1'];
@@ -341,40 +348,35 @@ class EnterpriseSupplyChain {
   }
   transitionOrder(ctx,orderId,d) {
     requireRole(ctx.role,'write');
-    const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
-    if(!order) throw new Error('ORDER_NOT_FOUND');
-    const target=String(d.targetStatus||'');
-    const allowed={
-      submitted:['accepted','cancelled'],
-      accepted:['processing','cancelled'],
-      processing:['ready_to_ship','cancelled'],
-      ready_to_ship:['shipped'],
-      shipped:['delivered'],
-      delivered:[],
-      cancelled:[]
-    };
-    if(!allowed[order.status]?.includes(target)) throw new Error('INVALID_ORDER_TRANSITION');
-    const t=stamp();
-    let shipmentMetadata=null;
-    if(target==='shipped') {
-      const carrier=text(d.carrier,100),trackingNumber=text(d.trackingNumber,120);
-      let trackingUrl=null;
-      if(d.trackingUrl) {
-        try { const u=new URL(String(d.trackingUrl)); if(u.protocol!=='https:'||u.username||u.password) throw new Error(); trackingUrl=u.toString(); }
-        catch { throw new Error('INVALID_TRACKING_URL'); }
+    return this._atomic(()=>{
+      const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+      if(!order) throw new Error('ORDER_NOT_FOUND');
+      const target=String(d.targetStatus||'');
+      const allowed={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:['shipped'],shipped:['delivered'],delivered:[],cancelled:[]};
+      if(!allowed[order.status]?.includes(target)) throw new Error('INVALID_ORDER_TRANSITION');
+      if(target==='accepted') this.reserveOrder(ctx,orderId);
+      if(target==='cancelled') this.releaseOrderReservations(ctx,orderId);
+      if(target==='shipped') this.consumeOrderReservations(ctx,orderId);
+      const t=stamp(); let shipmentMetadata=null;
+      if(target==='shipped') {
+        const carrier=text(d.carrier,100),trackingNumber=text(d.trackingNumber,120); let trackingUrl=null;
+        if(d.trackingUrl) {
+          try { const u=new URL(String(d.trackingUrl)); if(u.protocol!=='https:'||u.username||u.password) throw new Error(); trackingUrl=u.toString(); }
+          catch { throw new Error('INVALID_TRACKING_URL'); }
+        }
+        this.db.prepare('INSERT INTO sc_shipments (id,organization_id,order_id,carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,\'in_transit\',?,NULL,?,?,?)')
+          .run(makeId('ship'),ctx.organizationId,orderId,carrier,trackingNumber,trackingUrl,t,ctx.userId,t,t);
+        shipmentMetadata={carrier,trackingNumber};
       }
-      this.db.prepare('INSERT INTO sc_shipments (id,organization_id,order_id,carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,\'in_transit\',?,NULL,?,?,?)')
-        .run(makeId('ship'),ctx.organizationId,orderId,carrier,trackingNumber,trackingUrl,t,ctx.userId,t,t);
-      shipmentMetadata={carrier,trackingNumber};
-    }
-    if(target==='delivered') {
-      const updated=this.db.prepare("UPDATE sc_shipments SET shipment_status='delivered',delivered_at=?,updated_at=? WHERE order_id=? AND organization_id=? AND shipment_status='in_transit'").run(t,t,orderId,ctx.organizationId);
-      if(updated.changes!==1) throw new Error('SHIPMENT_NOT_IN_TRANSIT');
-    }
-    this.db.prepare('UPDATE sc_customer_orders SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(target,t,orderId,ctx.organizationId);
-    this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-      .run(makeId('ordevt'),ctx.organizationId,orderId,'status_changed',order.status,target,'staff',ctx.userId,String(d.note||'').slice(0,500),json(shipmentMetadata||{}),t);
-    return this.orderDetails(ctx,orderId);
+      if(target==='delivered') {
+        const updated=this.db.prepare("UPDATE sc_shipments SET shipment_status='delivered',delivered_at=?,updated_at=? WHERE order_id=? AND organization_id=? AND shipment_status='in_transit'").run(t,t,orderId,ctx.organizationId);
+        if(updated.changes!==1) throw new Error('SHIPMENT_NOT_IN_TRANSIT');
+      }
+      this.db.prepare('UPDATE sc_customer_orders SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(target,t,orderId,ctx.organizationId);
+      this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(makeId('ordevt'),ctx.organizationId,orderId,'status_changed',order.status,target,'staff',ctx.userId,String(d.note||'').slice(0,500),json(shipmentMetadata||{}),t);
+      return this.orderDetails(ctx,orderId);
+    });
   }
   portalOrderDetails(raw,orderId) {
     const p=this.store.portalContext(raw);
