@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS sc_item_lots (
  supplier_id TEXT, unit_cost REAL CHECK(unit_cost IS NULL OR unit_cost>=0), currency TEXT,
  metadata_json TEXT NOT NULL DEFAULT '{}',
  created_at TEXT NOT NULL DEFAULT (datetime('now')),
- CHECK(lot_code IS NOT NULL OR serial_number IS NOT NULL)
+ CHECK(lot_code IS NOT NULL OR serial_number IS NOT NULL),
+ UNIQUE(organization_id,id)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_item_lots_identity
  ON sc_item_lots(organization_id,item_id,COALESCE(lot_code,''),COALESCE(serial_number,''));
@@ -22,7 +23,8 @@ CREATE TABLE IF NOT EXISTS sc_stock_reservations (
  idempotency_key TEXT NOT NULL,
  actor_user_id TEXT NOT NULL,
  created_at TEXT NOT NULL DEFAULT (datetime('now')), released_at TEXT,
- UNIQUE(organization_id,idempotency_key)
+ UNIQUE(organization_id,idempotency_key),
+ UNIQUE(organization_id,id)
 );
 
 CREATE TABLE IF NOT EXISTS sc_inventory_ledger (
@@ -37,7 +39,8 @@ CREATE TABLE IF NOT EXISTS sc_inventory_ledger (
  actor_user_id TEXT,
  payload_json TEXT NOT NULL DEFAULT '{}',
  created_at TEXT NOT NULL DEFAULT (datetime('now')),
- UNIQUE(organization_id,idempotency_key,entry_type)
+ UNIQUE(organization_id,idempotency_key,entry_type),
+ UNIQUE(organization_id,id)
 );
 CREATE INDEX IF NOT EXISTS idx_sc_ledger_org_time ON sc_inventory_ledger(organization_id,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_reservations_ref ON sc_stock_reservations(organization_id,reference_type,reference_id,status);
@@ -49,3 +52,6 @@ BEGIN SELECT RAISE(ABORT,'SC_LEDGER_APPEND_ONLY'); END;
 CREATE TRIGGER IF NOT EXISTS trg_sc_ledger_no_delete
 BEFORE DELETE ON sc_inventory_ledger
 BEGIN SELECT RAISE(ABORT,'SC_LEDGER_APPEND_ONLY'); END;
+-- Covering indexes for every foreign key this migration adds to users(id).
+CREATE INDEX IF NOT EXISTS idx_fk_sc_stock_reservations_actor_user_id ON sc_stock_reservations(actor_user_id);
+CREATE INDEX IF NOT EXISTS idx_fk_sc_inventory_ledger_actor_user_id ON sc_inventory_ledger(actor_user_id);
