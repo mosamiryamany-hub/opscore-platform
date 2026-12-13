@@ -25,12 +25,12 @@ log() { :; }; fail() { exit 9; }; health_gate() { echo HEALTH >> "$TMP/argv"; }
 source "$HOOKS"
 ready_gate
 SH
-K="$KEY" I="self-hosted-1" J="" bash "$TMP/run.sh" || fail "valid split key not provisioned"
+K="$KEY" I="self-hosted-1" J="" HOOKS="$HOOKS" TMP="$TMP" bash "$TMP/run.sh" || fail "valid split key not provisioned"
 grep -q "VALUES ('self-hosted-1', decode('$KEY','hex')" "$TMP/stdin" || fail "SQL did not carry configured key"
 ! grep -q "$KEY" "$TMP/argv" || fail "key material leaked into process arguments"
 grep -q HEALTH "$TMP/argv" || fail "health gate not run after provisioning"
-J="{\"secret_hex\":\"$KEY\",\"key_id\":\"json-key-1\"}" K="" I="" bash "$TMP/run.sh" || fail "valid JSON key not provisioned"
+J="{\"secret_hex\":\"$KEY\",\"key_id\":\"json-key-1\"}" K="" I="" HOOKS="$HOOKS" TMP="$TMP" bash "$TMP/run.sh" || fail "valid JSON key not provisioned"
 grep -q "VALUES ('json-key-1', decode('$KEY','hex')" "$TMP/stdin" || fail "JSON key was not used"
-if K="not-hex" I="self-hosted-1" J="" bash "$TMP/run.sh" 2>/dev/null; then fail "invalid key accepted"; fi
-if K="$KEY" I="x'; DROP TABLE users; --" J="" bash "$TMP/run.sh" 2>/dev/null; then fail "unsafe key id accepted"; fi
+if K="not-hex" I="self-hosted-1" J="" HOOKS="$HOOKS" TMP="$TMP" bash "$TMP/run.sh" 2>/dev/null; then fail "invalid key accepted"; fi
+if K="$KEY" I="x'; DROP TABLE users; --" J="" HOOKS="$HOOKS" TMP="$TMP" bash "$TMP/run.sh" 2>/dev/null; then fail "unsafe key id accepted"; fi
 echo "PASS: self-hosted tenant-context key provisioning"
