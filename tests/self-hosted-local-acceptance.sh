@@ -635,6 +635,12 @@ BOOTSTRAP_URL="postgresql://neondb_owner:$BOOTSTRAP_DB_PASSWORD@db:5432/$DB?sslm
   -e OPSC_BOOTSTRAP_CEO_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
   app node scripts/bootstrap.js >/dev/null
 "${COMPOSE[@]}" exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'ALTER ROLE neondb_owner WITH NOLOGIN;' >/dev/null
+# Safe identity diagnostics: no password or hash material is emitted.
+"${COMPOSE[@]}" exec -T db psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -v owner_email="$BOOTSTRAP_OWNER_EMAIL" <<'SQL'
+SELECT 'RESTORE_IDENTITY_ROWS=' || count(*) FROM public.users WHERE email = :'owner_email' AND status = 'active';
+SELECT 'RESTORE_LOGIN_CANDIDATE=' || coalesce((SELECT status || ':' || email FROM public.opscore_resolve_login_candidate(:'owner_email')), 'NONE');
+SELECT 'RESTORE_MEMBERSHIP_ROWS=' || count(*) FROM public.memberships WHERE user_id = (SELECT id FROM public.users WHERE email = :'owner_email');
+SQL
 "${COMPOSE[@]}" exec -T \
   -e OPSC_ACCEPTANCE_OWNER_EMAIL="$BOOTSTRAP_OWNER_EMAIL" \
   -e OPSC_ACCEPTANCE_OWNER_PASSWORD="$BOOTSTRAP_OWNER_PASSWORD" \
