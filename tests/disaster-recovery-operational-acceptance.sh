@@ -11,8 +11,8 @@ cleanup() {
   set +e
   docker rm -f "$PG_RESTORE" "$PG" "${VOL}-helper" >/dev/null 2>&1 || true
   docker volume rm "$VOL" "${VOL}-restored" >/dev/null 2>&1 || true
-  sudo systemctl stop opscore-backup.timer opscore-backup-watchdog.timer opscore-backup.service opscore-backup-watchdog.service >/dev/null 2>&1 || true
-  sudo rm -f /etc/systemd/system/opscore-backup.service /etc/systemd/system/opscore-backup.timer /etc/systemd/system/opscore-backup-watchdog.service /etc/systemd/system/opscore-backup-watchdog.timer /etc/systemd/system/opscore-backup-alert.service /etc/opscore/backup-schedule.env
+  sudo systemctl stop opscore-backup.timer opscore-backup-watchdog.timer opscore-backup.service opscore-backup-watchdog.service opscore-backup-alert@opscore-backup.service opscore-backup-alert@opscore-backup-watchdog.service >/dev/null 2>&1 || true
+  sudo rm -f /etc/systemd/system/opscore-backup.service /etc/systemd/system/opscore-backup.timer /etc/systemd/system/opscore-backup-watchdog.service /etc/systemd/system/opscore-backup-watchdog.timer /etc/systemd/system/opscore-backup-alert@.service /etc/opscore/backup-schedule.env
   sudo systemctl daemon-reload >/dev/null 2>&1 || true
   sudo rm -rf "$TMP" >/dev/null 2>&1 || rm -rf "$TMP"
 }
@@ -258,7 +258,7 @@ sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup.service" /etc/systemd/
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup.timer" /etc/systemd/system/opscore-backup.timer
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-watchdog.service" /etc/systemd/system/opscore-backup-watchdog.service
 sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-watchdog.timer" /etc/systemd/system/opscore-backup-watchdog.timer
-sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-alert.service" /etc/systemd/system/opscore-backup-alert.service
+sudo install -m 0644 "$ROOT/deploy/systemd/opscore-backup-alert@.service" /etc/systemd/system/opscore-backup-alert@.service
 sudo systemctl daemon-reload
 sudo systemd-analyze verify opscore-backup.service opscore-backup.timer opscore-backup-watchdog.service opscore-backup-watchdog.timer opscore-backup-alert.service
 if ! sudo systemctl start opscore-backup.service; then
@@ -281,8 +281,8 @@ if sudo systemctl start opscore-backup-watchdog.service; then fail "stale watchd
 sudo systemctl status --no-pager --full opscore-backup-watchdog.service >&2 || true
 sudo journalctl --no-pager -u opscore-backup-watchdog.service -n 80 >&2 || true
 sleep 2
-sudo systemctl status --no-pager --full opscore-backup-alert.service >&2 || true
-sudo journalctl --no-pager -u opscore-backup-alert.service -n 80 >&2 || true
+sudo systemctl status --no-pager --full opscore-backup-alert@opscore-backup-watchdog.service >&2 || true
+sudo journalctl --no-pager -u opscore-backup-alert@opscore-backup-watchdog.service -n 80 >&2 || true
 sudo grep -q ALERT_DELIVERED /var/lib/opscore-backup/opscore-dr-alert.marker || fail "watchdog did not trigger the alert service"
 # flock must prevent concurrent executions of the scheduler runner.
 sudo cp "$SYSTEMD_ROOT/install.sh" "$SYSTEMD_ROOT/install.sh.fail"
