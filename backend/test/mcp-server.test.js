@@ -122,14 +122,26 @@ test('MCP exposes digital twin, billing and GIS through existing tenant-scoped s
   assert.equal(twin.result.structuredContent.schemaVersion, 'opscore.operational-twin.v2');
   assert.deepEqual(f.calls[0], ['platformTwin', 'tenant-a', { persist: false }]);
 
-  const invoices = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 52, method: 'tools/call', params: { name: 'list_invoices', arguments: { status: 'paid' } } }, f.authorize);
-  assert.equal(invoices.result.structuredContent[0].id, 'inv-a');
-  assert.deepEqual(f.authorized, ['read', 'admin']);
-  assert.deepEqual(f.calls[1], ['listInvoices', 'tenant-a', 'paid']);
+  const chain = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 52, method: 'tools/call', params: { name: 'verify_digital_twin_chain', arguments: {} } }, f.authorize);
+  assert.equal(chain.result.structuredContent.valid, true);
+  assert.deepEqual(f.calls[1], ['verifyPlatformTwinChain', 'tenant-a']);
 
-  const gis = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 53, method: 'tools/call', params: { name: 'list_geofences', arguments: {} } }, f.authorize);
+  const invoices = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 53, method: 'tools/call', params: { name: 'list_invoices', arguments: { status: 'paid' } } }, f.authorize);
+  assert.equal(invoices.result.structuredContent[0].id, 'inv-a');
+  assert.deepEqual(f.calls[2], ['listInvoices', 'tenant-a', 'paid']);
+
+  const billing = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 54, method: 'tools/call', params: { name: 'get_billing_status', arguments: {} } }, f.authorize);
+  assert.equal(billing.result.structuredContent.status, 'active');
+  assert.deepEqual(f.calls[3], ['stripeBilling', 'tenant-a']);
+
+  const map = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 55, method: 'tools/call', params: { name: 'get_gis_dispatch_map', arguments: {} } }, f.authorize);
+  assert.deepEqual(map.result.structuredContent.points, []);
+  assert.deepEqual(f.calls[4], ['dispatcherMap', 'tenant-a']);
+
+  const gis = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 56, method: 'tools/call', params: { name: 'list_geofences', arguments: {} } }, f.authorize);
   assert.equal(gis.result.structuredContent[0].id, 'geo-a');
-  assert.deepEqual(f.calls[2], ['listGeofences', 'tenant-a']);
+  assert.deepEqual(f.calls[5], ['listGeofences', 'tenant-a']);
+  assert.deepEqual(f.authorized, ['read', 'read', 'admin', 'admin', 'read', 'read']);
 });
 
 test('MCP rejects unsupported invoice status before touching billing data', async () => {
