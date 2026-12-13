@@ -8,6 +8,7 @@ const TOOLS = Object.freeze([
   { name: 'list_work_orders', description: 'List work orders visible to the authenticated tenant. Read-only.', inputSchema: { type: 'object', additionalProperties: false, properties: { limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT }, status: { type: 'string', maxLength: 40 }, priority: { type: 'string', maxLength: 40 } } } },
   { name: 'get_work_order', description: 'Read one work order within the authenticated tenant. Read-only.', inputSchema: { type: 'object', additionalProperties: false, properties: { workOrderId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workOrderId'] } },
   { name: 'dispatch_candidates', description: 'Get existing tenant-scoped dispatch candidates for a work order. Does not assign or notify anyone.', inputSchema: { type: 'object', additionalProperties: false, properties: { workOrderId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workOrderId'] } },
+  { name: 'build_field_dispatch_plan', description: 'Compose a tenant-scoped field dispatch recommendation from existing skill, appointment, distance and recorded parts evidence. No assignment, route execution or notification occurs.', inputSchema: { type: 'object', additionalProperties: false, properties: { workOrderId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workOrderId'] } },
   { name: 'asset_health', description: 'Read deterministic asset health from tenant-scoped operational history.', inputSchema: { type: 'object', additionalProperties: false, properties: { assetId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['assetId'] } },
   { name: 'generate_autopilot_proposals', description: 'Generate explainable operational proposals for the authenticated tenant. Proposals require human approval; this tool never executes mutations.', inputSchema: { type: 'object', additionalProperties: false, properties: { incidentRef: { type: 'string', maxLength: 120 } } } }
 ]);
@@ -27,6 +28,7 @@ function validateArguments(name, args) {
     list_work_orders: ['limit', 'status', 'priority'],
     get_work_order: ['workOrderId'],
     dispatch_candidates: ['workOrderId'],
+    build_field_dispatch_plan: ['workOrderId'],
     asset_health: ['assetId'],
     generate_autopilot_proposals: ['incidentRef']
   }[name];
@@ -90,6 +92,10 @@ async function handleMcpMessage(store, ctx, message, authorize) {
       case 'dispatch_candidates':
         authorize('read');
         value = store.dispatchCandidates(ctx, String(args.workOrderId || ''));
+        break;
+      case 'build_field_dispatch_plan':
+        authorize('read');
+        value = require('./autonomous-field-dispatch').buildFieldDispatchPlan(store, ctx, args.workOrderId);
         break;
       case 'asset_health':
         authorize('read');
