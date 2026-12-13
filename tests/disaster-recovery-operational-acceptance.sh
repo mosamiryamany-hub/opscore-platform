@@ -277,10 +277,10 @@ checkpoint_after="$(sudo sha256sum /var/lib/opscore-backup/last-success.env | aw
 [ "$checkpoint_before" = "$checkpoint_after" ] || fail "failed systemd backup changed successful checkpoint"
 # Prove the backup service's own OnFailure instance delivered its distinct event
 # before the watchdog path runs; a shared marker alone would mask wrong routing.
-sudo grep -q 'SYSTEMD_FAILURE_opscore-backup' /var/lib/opscore-backup/opscore-dr-alert.marker || {
-  sudo journalctl --no-pager -u opscore-backup-alert@opscore-backup.service -n 80 >&2 || true
-  fail "backup service failure did not invoke its own templated alert instance"
-}
+backup_alert_journal="$(sudo journalctl --no-pager -u opscore-backup-alert@opscore-backup.service -n 80)"
+printf '%s\n' "$backup_alert_journal" >&2
+grep -q 'event=SYSTEMD_FAILURE_opscore-backup ' <<< "$backup_alert_journal" || fail "backup service failure did not invoke its own templated alert instance"
+grep -q 'ALERT_DELIVERY_PASS' <<< "$backup_alert_journal" || fail "backup service alert instance did not complete delivery"
 sudo systemctl status --no-pager --full opscore-backup-alert@opscore-backup.service >&2 || true
 pass "backup service failure invokes the matching alert@opscore-backup instance"
 # Make watchdog stale; OnFailure must invoke the real alert unit using the test curl endpoint.
@@ -291,10 +291,10 @@ sudo journalctl --no-pager -u opscore-backup-watchdog.service -n 80 >&2 || true
 sleep 2
 sudo systemctl status --no-pager --full opscore-backup-alert@opscore-backup-watchdog.service >&2 || true
 sudo journalctl --no-pager -u opscore-backup-alert@opscore-backup-watchdog.service -n 80 >&2 || true
-sudo grep -q 'SYSTEMD_FAILURE_opscore-backup-watchdog' /var/lib/opscore-backup/opscore-dr-alert.marker || {
-  sudo journalctl --no-pager -u opscore-backup-alert@opscore-backup-watchdog.service -n 80 >&2 || true
-  fail "watchdog did not trigger its matching templated alert instance"
-}
+watchdog_alert_journal="$(sudo journalctl --no-pager -u opscore-backup-alert@opscore-backup-watchdog.service -n 80)"
+printf '%s\n' "$watchdog_alert_journal" >&2
+grep -q 'event=SYSTEMD_FAILURE_opscore-backup-watchdog ' <<< "$watchdog_alert_journal" || fail "watchdog did not trigger its matching templated alert instance"
+grep -q 'ALERT_DELIVERY_PASS' <<< "$watchdog_alert_journal" || fail "watchdog alert instance did not complete delivery"
 pass "watchdog failure invokes the matching alert@opscore-backup-watchdog instance"
 # flock must prevent concurrent executions of the scheduler runner.
 sudo cp "$SYSTEMD_ROOT/install.sh" "$SYSTEMD_ROOT/install.sh.fail"
