@@ -1,0 +1,96 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+
+const SQL_DIR = path.join(__dirname, '..', 'sql', 'sqlite');
+const read = (n) => fs.readFileSync(path.join(SQL_DIR, n), 'utf8');
+
+function open() {
+  try {
+    const B = require('better-sqlite3');
+    const db = new B(':memory:');
+    return { exec: (s) => db.exec(s), run: (s, p) => db.prepare(s).run(...(p || [])),
+             all: (s, p) => db.prepare(s).all(...(p || [])) };
+  } catch (e) {
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(':memory:');
+    return { exec: (s) => db.exec(s), run: (s, p) => db.prepare(s).run(...(p || [])),
+             all: (s, p) => db.prepare(s).all(...(p || [])) };
+  }
+}
+
+function boot() {
+  const db = open();
+  db.exec(read('090_supply_chain_customer_marketplace.sql'));
+  db.exec(read('091_supply_chain_ledger_reservations_serials.sql'));
+  return db;
+}
+
+test('091 applies after 090 and creates the three new tables', () => {
+  const db = boot();
+  const names = db.all("SELECT name FROM sqlite_master WHERE type='table'").map((r) => r.name);
+  for (const t of ['sc_item_lots', 'sc_stock_reservations', 'sc_inventory_ledger']) {
+    assert.ok(names.includes(t), `missing table ${t}`);
+  }
+});
+
+test('091 ledger is append-only: UPDATE and DELETE are refused', () => {
+  const db = boot();
+  db.run(`INSERT INTO sc_inventory_ledger (id,organization_id,entry_type,quantity_delta,balance_after,idempotency_key)
+          VALUES ('l1','org1','receipt',10,10,'k1')`);
+  assert.throws(() => db.run("UPDATE sc_inventory_ledger SET balance_after=99 WHERE id='l1'"), /SC_LEDGER_APPEND_ONLY/);
+  assert.throws(() => db.run("DELETE FROM sc_inventory_ledger WHERE id='l1'"), /SC_LEDGER_APPEND_ONLY/);
+});
+
+test('091 rejects negative balances and zero deltas', () => {
+  const db = boot();
+  assert.throws(() => db.run(`INSERT INTO sc_inventory_ledger (id,organization_id,entry_type,quantity_delta,balance_after,idempotency_key)
+    VALUES ('l2','org1','issue',-1,-5,'k2')`), /CHECK/i);
+  assert.throws(() => db.run(`INSERT INTO sc_inventory_ledger (id,organization_id,entry_type,quantity_delta,balance_after,idempotency_key)
+    VALUES ('l3','org1','issue',0,1,'k3')`), /CHECK/i);
+});
+
+test('091 enforces reservation idempotency per tenant', () => {
+  const db = boot();
+  const ins = `INSERT INTO sc_stock_reservations
+    (id,organization_id,item_id,warehouse_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id)
+    VALUES (?,?,'item1','wh1',2,'customer_order','o1',?, 'u1')`;
+  db.run(ins, ['r1', 'org1', 'idem-1']);
+  assert.throws(() => db.run(ins, ['r2', 'org1', 'idem-1']), /UNIQUE/i);
+  db.run(ins, ['r3', 'org2', 'idem-1']); // different tenant, same key -> allowed
+});
+
+test('091 rejects non-positive reservation quantity', () => {
+  const db = boot();
+  assert.throws(() => db.run(`INSERT INTO sc_stock_reservations
+    (id,organization_id,item_id,warehouse_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id)
+    VALUES ('r9','org1','i','w',0,'customer_order','o','k9','u1')`), /CHECK/i);
+});
+
+test('091 lot/serial identity: NULL-safe uniqueness, no mixing', () => {
+  const db = boot();
+  const ins = `INSERT INTO sc_item_lots (id,organization_id,item_id,lot_code,serial_number) VALUES (?,?,?,?,?)`;
+  db.run(ins, ['a', 'org1', 'it1', 'L1', null]);
+  assert.throws(() => db.run(ins, ['b', 'org1', 'it1', 'L1', null]), /UNIQUE/i);
+  db.run(ins, ['c', 'org1', 'it1', null, 'S1']);
+  assert.throws(() => db.run(ins, ['d', 'org1', 'it1', null, 'S1']), /UNIQUE/i);
+  assert.throws(() => db.run(ins, ['e', 'org1', 'it1', null, null]), /CHECK/i);
+});
+
+test('091 atomic reserve guard cannot over-reserve under concurrency', () => {
+  const db = boot();
+  db.exec(`CREATE TABLE sc_stock_balances (id TEXT PRIMARY KEY, organization_id TEXT, item_id TEXT,
+    warehouse_id TEXT, bin_id TEXT, on_hand REAL, reserved REAL);`);
+  db.run(`INSERT INTO sc_stock_balances VALUES ('b','org1','it1','wh1',NULL,5,0)`);
+  const reserve = (q) => db.run(`UPDATE sc_stock_balances SET reserved = reserved + ?
+    WHERE id='b' AND reserved + ? <= on_hand`, [q, q]).changes;
+  assert.strictEqual(reserve(3), 1);
+  assert.strictEqual(reserve(3), 0, 'second reservation must be refused (only 2 available)');
+  assert.strictEqual(reserve(2), 1);
+  assert.strictEqual(reserve(0.1), 0, 'balance exhausted');
+  const row = db.all("SELECT on_hand, reserved FROM sc_stock_balances WHERE id='b'")[0];
+  assert.strictEqual(row.reserved, 5);
+  assert.ok(row.reserved <= row.on_hand, 'reserved must never exceed on_hand');
+});

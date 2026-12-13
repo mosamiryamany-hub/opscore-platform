@@ -1,0 +1,51 @@
+CREATE TABLE IF NOT EXISTS sc_item_lots (
+ id TEXT PRIMARY KEY,
+ organization_id TEXT NOT NULL,
+ item_id TEXT NOT NULL,
+ lot_code TEXT, serial_number TEXT,
+ expiry_date TEXT, warranty_until TEXT,
+ supplier_id TEXT, unit_cost REAL CHECK(unit_cost IS NULL OR unit_cost>=0), currency TEXT,
+ metadata_json TEXT NOT NULL DEFAULT '{}',
+ created_at TEXT NOT NULL DEFAULT (datetime('now')),
+ CHECK(lot_code IS NOT NULL OR serial_number IS NOT NULL)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_item_lots_identity
+ ON sc_item_lots(organization_id,item_id,COALESCE(lot_code,''),COALESCE(serial_number,''));
+
+CREATE TABLE IF NOT EXISTS sc_stock_reservations (
+ id TEXT PRIMARY KEY,
+ organization_id TEXT NOT NULL,
+ item_id TEXT NOT NULL, warehouse_id TEXT NOT NULL, bin_id TEXT, lot_id TEXT,
+ quantity REAL NOT NULL CHECK(quantity>0),
+ status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','released','consumed')),
+ reference_type TEXT NOT NULL, reference_id TEXT NOT NULL,
+ idempotency_key TEXT NOT NULL,
+ actor_user_id TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (datetime('now')), released_at TEXT,
+ UNIQUE(organization_id,idempotency_key)
+);
+
+CREATE TABLE IF NOT EXISTS sc_inventory_ledger (
+ id TEXT PRIMARY KEY,
+ organization_id TEXT NOT NULL,
+ item_id TEXT, warehouse_id TEXT, bin_id TEXT, lot_id TEXT,
+ entry_type TEXT NOT NULL CHECK(entry_type IN ('receipt','issue','adjustment','transfer_in','transfer_out','reservation','release','consumption')),
+ quantity_delta REAL NOT NULL CHECK(quantity_delta<>0),
+ balance_after REAL NOT NULL CHECK(balance_after>=0),
+ reference_type TEXT, reference_id TEXT,
+ idempotency_key TEXT NOT NULL,
+ actor_user_id TEXT,
+ payload_json TEXT NOT NULL DEFAULT '{}',
+ created_at TEXT NOT NULL DEFAULT (datetime('now')),
+ UNIQUE(organization_id,idempotency_key,entry_type)
+);
+CREATE INDEX IF NOT EXISTS idx_sc_ledger_org_time ON sc_inventory_ledger(organization_id,created_at);
+CREATE INDEX IF NOT EXISTS idx_sc_reservations_ref ON sc_stock_reservations(organization_id,reference_type,reference_id,status);
+
+CREATE TRIGGER IF NOT EXISTS trg_sc_ledger_no_update
+BEFORE UPDATE ON sc_inventory_ledger
+BEGIN SELECT RAISE(ABORT,'SC_LEDGER_APPEND_ONLY'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_sc_ledger_no_delete
+BEFORE DELETE ON sc_inventory_ledger
+BEGIN SELECT RAISE(ABORT,'SC_LEDGER_APPEND_ONLY'); END;
