@@ -57,7 +57,13 @@ class EnterpriseSupplyChain {
     return this.db.prepare('SELECT * FROM sc_item_lots WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
 
-  _reserveBalance(ctx,orderId,lineId,itemId,balance,quantity) {
+  _lotAvailable(ctx,itemId,lotId,warehouseId,binId) {
+    const physical=this.db.prepare("SELECT COALESCE(SUM(quantity_delta),0) quantity FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND lot_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?) AND entry_type IN ('receipt','adjustment','transfer_in','transfer_out','consumption')").get(ctx.organizationId,itemId,lotId,warehouseId,binId||null,binId||null);
+    const reserved=this.db.prepare("SELECT COALESCE(SUM(quantity),0) quantity FROM sc_stock_reservations WHERE organization_id=? AND item_id=? AND lot_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?) AND status='active'").get(ctx.organizationId,itemId,lotId,warehouseId,binId||null,binId||null);
+    return Number(physical?.quantity||0)-Number(reserved?.quantity||0);
+  }
+
+  _reserveBalance(ctx,orderId,lineId,itemId,balance,quantity,lotId=null) {
     const qty=positive(quantity),key='order:'+orderId+':line:'+lineId+':balance:'+balance.id;
     const prior=this.db.prepare('SELECT * FROM sc_stock_reservations WHERE organization_id=? AND idempotency_key=?').get(ctx.organizationId,key);
     if(prior) return prior;
@@ -65,9 +71,9 @@ class EnterpriseSupplyChain {
     if(changed.changes!==1) throw new Error('INSUFFICIENT_STOCK_FOR_ORDER');
     const after=this.db.prepare('SELECT * FROM sc_stock_balances WHERE id=? AND organization_id=?').get(balance.id,ctx.organizationId);
     const id=makeId('res'),t=stamp();
-    this.db.prepare("INSERT INTO sc_stock_reservations (id,organization_id,item_id,warehouse_id,bin_id,lot_id,quantity,status,reference_type,reference_id,idempotency_key,actor_user_id,created_at,released_at) VALUES (?,?,?,?,?,NULL,?,'active','customer_order',?,?,?, ?,NULL)")
-      .run(id,ctx.organizationId,itemId,balance.warehouse_id,balance.bin_id||null,qty,orderId,key,ctx.userId,t);
-    this._appendLedger(ctx,{itemId,warehouseId:balance.warehouse_id,binId:balance.bin_id||null,entryType:'reservation',quantityDelta:-qty,balanceAfter:Number(after.on_hand)-Number(after.reserved),referenceType:'customer_order',referenceId:orderId,idempotencyKey:key,payload:{reservationId:id,lineId}});
+    this.db.prepare("INSERT INTO sc_stock_reservations (id,organization_id,item_id,warehouse_id,bin_id,lot_id,quantity,status,reference_type,reference_id,idempotency_key,actor_user_id,created_at,released_at) VALUES (?,?,?,?,?,?,?,'active','customer_order',?,?,?, ?,NULL)")
+      .run(id,ctx.organizationId,itemId,balance.warehouse_id,balance.bin_id||null,lotId,qty,orderId,key,ctx.userId,t);
+    this._appendLedger(ctx,{itemId,warehouseId:balance.warehouse_id,binId:balance.bin_id||null,lotId,entryType:'reservation',quantityDelta:-qty,balanceAfter:Number(after.on_hand)-Number(after.reserved),referenceType:'customer_order',referenceId:orderId,idempotencyKey:key,payload:{reservationId:id,lineId}});
     return this.db.prepare('SELECT * FROM sc_stock_reservations WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
 
@@ -81,11 +87,24 @@ class EnterpriseSupplyChain {
         const active=this.db.prepare("SELECT COALESCE(SUM(quantity),0) quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND item_id=? AND status='active'").get(ctx.organizationId,orderId,line.item_id);
         let remaining=Math.max(0,Number(line.quantity)-Number(active.quantity||0));
         if(remaining<=0) continue;
-        const slots=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND on_hand>reserved ORDER BY warehouse_id,bin_id,id').all(ctx.organizationId,line.item_id);
+        const item=this._item(ctx,line.item_id);
+        let slots;
+        if(item.track_lot||item.track_serial) {
+          const identities=this.db.prepare('SELECT DISTINCT lot_id,warehouse_id,bin_id FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND lot_id IS NOT NULL ORDER BY warehouse_id,bin_id,lot_id').all(ctx.organizationId,line.item_id);
+          slots=identities.map(identity=>{
+            const balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,line.item_id,identity.warehouse_id,identity.bin_id||null,identity.bin_id||null);
+            return balance?{...balance,lotId:identity.lot_id,lotAvailable:this._lotAvailable(ctx,line.item_id,identity.lot_id,identity.warehouse_id,identity.bin_id)}:null;
+          }).filter(slot=>slot&&slot.lotAvailable>0);
+        } else {
+          slots=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND on_hand>reserved ORDER BY warehouse_id,bin_id,id').all(ctx.organizationId,line.item_id)
+            .map(slot=>({...slot,lotId:null,lotAvailable:Number(slot.on_hand)-Number(slot.reserved)}));
+        }
         for(const slot of slots) {
           if(remaining<=0) break;
-          const available=Number(slot.on_hand)-Number(slot.reserved),take=Math.min(available,remaining);
-          if(take>0) { reservations.push(this._reserveBalance(ctx,orderId,line.id,line.item_id,slot,take)); remaining-=take; }
+          const aggregateAvailable=Number(slot.on_hand)-Number(slot.reserved);
+          const available=Math.min(aggregateAvailable,Number(slot.lotAvailable));
+          const take=Math.min(available,remaining);
+          if(take>0) { reservations.push(this._reserveBalance(ctx,orderId,line.id,line.item_id,slot,take,slot.lotId)); remaining-=take; }
         }
         if(remaining>0) throw new Error('INSUFFICIENT_STOCK_FOR_ORDER');
       }
@@ -101,7 +120,7 @@ class EnterpriseSupplyChain {
         if(changed.changes!==1) throw new Error('RESERVATION_BALANCE_INVARIANT_FAILED');
         this.db.prepare("UPDATE sc_stock_reservations SET status='released',released_at=? WHERE id=? AND organization_id=? AND status='active'").run(stamp(),row.id,ctx.organizationId);
         const balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,row.item_id,row.warehouse_id,row.bin_id||null,row.bin_id||null);
-        this._appendLedger(ctx,{itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,entryType:'release',quantityDelta:Number(row.quantity),balanceAfter:Number(balance.on_hand)-Number(balance.reserved),referenceType:'customer_order',referenceId:orderId,idempotencyKey:'release:'+row.id,payload:{reservationId:row.id}});
+        this._appendLedger(ctx,{itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,lotId:row.lot_id,entryType:'release',quantityDelta:Number(row.quantity),balanceAfter:Number(balance.on_hand)-Number(balance.reserved),referenceType:'customer_order',referenceId:orderId,idempotencyKey:'release:'+row.id,payload:{reservationId:row.id}});
       }
       return rows.length;
     });
@@ -111,13 +130,14 @@ class EnterpriseSupplyChain {
     return this._atomic(()=>{
       const rows=this.db.prepare("SELECT * FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all(ctx.organizationId,orderId);
       for(const row of rows) {
+        const lot=this.db.prepare('SELECT lot_code,serial_number FROM sc_item_lots WHERE id=? AND organization_id=?').get(row.lot_id,ctx.organizationId);
         const changed=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand-?,reserved=reserved-?,updated_at=? WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?) AND on_hand>=? AND reserved>=?').run(row.quantity,row.quantity,stamp(),ctx.organizationId,row.item_id,row.warehouse_id,row.bin_id||null,row.bin_id||null,row.quantity,row.quantity);
         if(changed.changes!==1) throw new Error('RESERVATION_CONSUMPTION_INVARIANT_FAILED');
         this.db.prepare("UPDATE sc_stock_reservations SET status='consumed',released_at=? WHERE id=? AND organization_id=? AND status='active'").run(stamp(),row.id,ctx.organizationId);
         const balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,row.item_id,row.warehouse_id,row.bin_id||null,row.bin_id||null);
-        this._appendLedger(ctx,{itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,entryType:'consumption',quantityDelta:-Number(row.quantity),balanceAfter:Number(balance.on_hand),referenceType:'customer_order',referenceId:orderId,idempotencyKey:'consume:'+row.id,payload:{reservationId:row.id}});
+        this._appendLedger(ctx,{itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,lotId:row.lot_id,entryType:'consumption',quantityDelta:-Number(row.quantity),balanceAfter:Number(balance.on_hand),referenceType:'customer_order',referenceId:orderId,idempotencyKey:'consume:'+row.id,payload:{reservationId:row.id}});
         this.db.prepare('INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-          .run(makeId('mov'),ctx.organizationId,row.item_id,row.warehouse_id,row.bin_id||null,'issue',-Number(row.quantity),balance.on_hand,null,null,'customer_order',orderId,null,null,'Customer order fulfillment',ctx.userId,stamp());
+          .run(makeId('mov'),ctx.organizationId,row.item_id,row.warehouse_id,row.bin_id||null,'issue',-Number(row.quantity),balance.on_hand,lot?.lot_code||null,lot?.serial_number||null,'customer_order',orderId,null,null,'Customer order fulfillment',ctx.userId,stamp());
       }
       return rows.length;
     });
@@ -180,7 +200,8 @@ class EnterpriseSupplyChain {
       const delta=Number(d.quantityDelta); if(!Number.isFinite(delta)||delta===0) throw new Error('INVALID_QUANTITY');
       const lot=this._resolveLot(ctx,item,{...d,quantity:Math.abs(delta),requireExisting:delta<0});
       if(item.track_lot&&!lot) throw new Error('LOT_TRACKING_REQUIRED');
-      if(item.track_serial&&!lot) throw new Error('SERIAL_TRACKING_REQUIRED');
+      if(item.track_serial&&(!lot||!lot.serial_number||Math.abs(delta)!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
+      if(delta<0&&lot&&this._lotAvailable(ctx,item.id,lot.id,warehouse.id,bin?.id||null)<Math.abs(delta)) throw new Error('INSUFFICIENT_LOT_STOCK');
       const t=stamp(),balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,item.id,warehouse.id,bin?.id||null,bin?.id||null);
       if(!balance && delta<0) throw new Error('INSUFFICIENT_STOCK');
       if(balance) {
@@ -210,6 +231,7 @@ class EnterpriseSupplyChain {
       const slot=(warehouseId,binId)=>this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,item.id,warehouseId,binId||null,binId||null);
       const source=slot(fromWarehouse.id,fromBin?.id||null);
       if(!source||Number(source.on_hand)-Number(source.reserved)<qty) throw new Error('INSUFFICIENT_STOCK');
+      if(lot&&this._lotAvailable(ctx,item.id,lot.id,fromWarehouse.id,fromBin?.id||null)<qty) throw new Error('INSUFFICIENT_LOT_STOCK');
       const transferId=makeId('xfer');
       this.db.prepare('INSERT INTO sc_stock_transfers (id,organization_id,item_id,from_warehouse_id,from_bin_id,to_warehouse_id,to_bin_id,quantity,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
         .run(transferId,ctx.organizationId,item.id,fromWarehouse.id,fromBin?.id||null,toWarehouse.id,toBin?.id||null,qty,text(d.reason,500),ctx.userId,t);
@@ -276,7 +298,8 @@ class EnterpriseSupplyChain {
         const lot=this._resolveLot(ctx,item,{...line,quantity:qty,supplierId:po.supplier_id,unitCost:poLine.unit_cost,currency:po.currency});
         if(item.track_lot&&!lot) throw new Error('LOT_TRACKING_REQUIRED');
         if(item.track_serial&&(!lot||!lot.serial_number||qty!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
-        this.db.prepare('UPDATE sc_purchase_order_lines SET quantity_received=quantity_received+? WHERE id=? AND organization_id=? AND quantity_received+?<=quantity_ordered').run(qty,poLine.id,ctx.organizationId,qty);
+        const received=this.db.prepare('UPDATE sc_purchase_order_lines SET quantity_received=quantity_received+? WHERE id=? AND organization_id=? AND quantity_received+?<=quantity_ordered').run(qty,poLine.id,ctx.organizationId,qty);
+        if(received.changes!==1) throw new Error('RECEIPT_EXCEEDS_ORDER');
         this.db.prepare('INSERT INTO sc_goods_receipt_lines (id,organization_id,receipt_id,po_line_id,item_id,bin_id,quantity,lot_code,serial_number,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('grl'),ctx.organizationId,receiptId,poLine.id,poLine.item_id,bin?.id||null,qty,lot?.lot_code||null,lot?.serial_number||null,t);
         const bal=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,poLine.item_id,warehouse.id,bin?.id||null,bin?.id||null);
         if(bal)this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=?').run(qty,t,bal.id);
