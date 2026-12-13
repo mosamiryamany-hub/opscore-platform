@@ -13,6 +13,12 @@ function fixture() {
     listWorkOrderParts(ctx, id) { calls.push(['listWorkOrderParts', ctx.organizationId, id]); return [{ status: 'reserved' }]; },
     evaluateAssetHealth(ctx, id) { calls.push(['evaluateAssetHealth', ctx.organizationId, id]); return { status: 'unknown', assetId: id }; },
     getAssetIntelligence(ctx, id) { calls.push(['getAssetIntelligence', ctx.organizationId, id]); return { asset: { id, asset_type: 'pump' }, events: [] }; },
+    platformTwin(ctx, opts) { calls.push(['platformTwin', ctx.organizationId, opts]); return { schemaVersion: 'opscore.operational-twin.v2', counts: {} }; },
+    verifyPlatformTwinChain(ctx) { calls.push(['verifyPlatformTwinChain', ctx.organizationId]); return { valid: true, count: 2 }; },
+    listInvoices(ctx, status) { calls.push(['listInvoices', ctx.organizationId, status]); return [{ id: 'inv-a' }]; },
+    stripeBilling(ctx) { calls.push(['stripeBilling', ctx.organizationId]); return { status: 'active' }; },
+    dispatcherMap(ctx) { calls.push(['dispatcherMap', ctx.organizationId]); return { points: [] }; },
+    listGeofences(ctx) { calls.push(['listGeofences', ctx.organizationId]); return [{ id: 'geo-a' }]; },
     generateAutopilotProposals(ctx, input) { calls.push(['generateAutopilotProposals', ctx.organizationId, input]); return { automaticExecution: false, approvalRequired: true, proposals: [] }; }
   };
   const authorized = [];
@@ -31,7 +37,7 @@ test('MCP initialize negotiates protocol and advertises only governed tools', as
 test('tools/list requires read scope and exposes schemas', async () => {
   const f = fixture();
   const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 2, method: 'tools/list' }, f.authorize);
-  assert.equal(out.result.tools.length, 7);
+  assert.equal(out.result.tools.length, 13);
   assert.deepEqual(f.authorized, ['read']);
 });
 
@@ -108,4 +114,27 @@ test('JSON-RPC notifications cannot trigger operational proposal creation', asyn
   assert.equal(out, null);
   assert.equal(f.calls.length, 0);
   assert.deepEqual(f.authorized, []);
+});
+
+test('MCP exposes digital twin, billing and GIS through existing tenant-scoped services', async () => {
+  const f = fixture();
+  const twin = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 51, method: 'tools/call', params: { name: 'get_digital_twin_overview', arguments: {} } }, f.authorize);
+  assert.equal(twin.result.structuredContent.schemaVersion, 'opscore.operational-twin.v2');
+  assert.deepEqual(f.calls[0], ['platformTwin', 'tenant-a', { persist: false }]);
+
+  const invoices = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 52, method: 'tools/call', params: { name: 'list_invoices', arguments: { status: 'paid' } } }, f.authorize);
+  assert.equal(invoices.result.structuredContent[0].id, 'inv-a');
+  assert.deepEqual(f.authorized, ['read', 'admin']);
+  assert.deepEqual(f.calls[1], ['listInvoices', 'tenant-a', 'paid']);
+
+  const gis = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 53, method: 'tools/call', params: { name: 'list_geofences', arguments: {} } }, f.authorize);
+  assert.equal(gis.result.structuredContent[0].id, 'geo-a');
+  assert.deepEqual(f.calls[2], ['listGeofences', 'tenant-a']);
+});
+
+test('MCP rejects unsupported invoice status before touching billing data', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 54, method: 'tools/call', params: { name: 'list_invoices', arguments: { status: 'refunded' } } }, f.authorize);
+  assert.equal(out.result.isError, true);
+  assert.equal(f.calls.length, 0);
 });
