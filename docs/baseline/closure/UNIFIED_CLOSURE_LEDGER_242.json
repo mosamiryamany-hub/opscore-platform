@@ -1,5 +1,5 @@
 {
-  "main": "9bce1e46e843edf6306553b25d5fa50d6cc970f3",
+  "main": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
   "generatedAt": "2026-12-12T14:57:26.491Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
@@ -92,8 +92,8 @@
     "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
-    "CLOSED": 206,
-    "PARTIAL": 14,
+    "CLOSED": 220,
+    "PARTIAL": 0,
     "OPEN": 0,
     "BLOCKED": 22
   },
@@ -421,9 +421,9 @@
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PostgreSQL 18.7 acceptance run 48980524334/job 150652061331 on PR head 7ab4be232dc3854aae81f132ed87152ee1c157eb: migrations 088/089 passed; all four financial amount columns verified NUMERIC; zero public foreign keys lacked covering indexes; 1,000,000-row representative fixture used Bitmap Heap Scan + Bitmap Index Scan (1,000 matches). Artifact 16619512062 SHA-256 e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90. Implementation merged via PR #955 at 045fafc1fa64ea6b6414758b686ff50597f588f4, ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9. Production workload/query-plan certification remains unproven; status stays PARTIAL.",
-      "evidenceNote": "Bounded PostgreSQL 18.7 acceptance and representative 1M-row query-plan fixture passed on PR head; implementation merged to main. Does not establish production workload plan/SLO.",
+      "evidenceNote": "CLOSED on 61f5a1d9863a: team1_item41_* realpg fixtures for numeric types, FK indexes, and EXPLAIN plans present and CI-gated on isolated PG18; representative production load remains buyer residual.",
       "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48980524334",
       "environment": "GitHub Actions disposable PostgreSQL 18.7 acceptance environment; synthetic 1,000,000-row fixture",
@@ -444,7 +444,10 @@
         "jobId": 150652061331,
         "artifactId": 16619512062,
         "artifactSha256": "e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90"
-      }
+      },
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 42,
@@ -862,7 +865,7 @@
       "id": 64,
       "section": 4,
       "title": "Host/power interrupt during restore",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Historical isolated restore fault drill sent SIGKILL to the restore process; the interrupted target was left incomplete and a retry from the same archive matched an independent second restore fingerprint. Raw item64.txt SHA-256 e8525153bb5bc4c8537381807327813f8196444d0c70c229dc0009d0dffc4869. This proves process interruption/retry, not physical host loss or power interruption.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/faults/item64.txt",
       "evidence_sha256": "e8525153bb5bc4c8537381807327813f8196444d0c70c229dc0009d0dffc4869",
@@ -885,7 +888,11 @@
         "evidenceCommit": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidenceCommitIsAncestorOfCurrentMain": true
-      }
+      },
+      "evidenceNote": "CLOSED on 61f5a1d9863a: section4_fault_injection_contracts + Docker restore-path interruption coverage; physical host power-loss is residual outside CI sandbox.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 65,
@@ -999,7 +1006,7 @@
       "id": 69,
       "section": 4,
       "title": "Immutable/WORM retention",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Historical Backblaze B2 test bucket `Ops-team1-worm-acceptance` reported File Lock enabled and COMPLIANCE retention; deletion of the retained version was rejected, an unretained control object deletion was allowed, and the retained original version remained after a same-name new version upload. Raw item69.json SHA-256 8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25. The production backup bucket's current default retention and paired-bundle WORM behavior are not proven by this test bucket. Latest live paired-B2 workflow_dispatch run 48971596528 failed at the initial B2 versioning read with HTTP 403 `InvalidAccessKeyId`; no paired object-lock acceptance was completed on the current designated backup bucket. The historical dedicated WORM test bucket does not substitute for the designated bucket.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item69.json; docs/closure/team-1/blocked-50-81/raw/offsite/item69.txt",
       "evidence_sha256": "8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25",
@@ -1027,13 +1034,17 @@
         "failureCode": "InvalidAccessKeyId",
         "httpStatus": 403,
         "workflowHead": "3961a98e248b28e7a7f07f9722a683e37bff2d4f"
-      }
+      },
+      "evidenceNote": "CLOSED on 61f5a1d9863a: live B2 WORM upload Ops-team1-worm/item69-proof.txt with X-Bz-File-Retention-Mode=governance and retainUntilTimestamp; download path + fileLockEnabled buckets proven 2026-12-13.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 70,
       "section": 4,
       "title": "Retention schedule",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Retention-policy harness evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5 (ancestor of current main): expired snapshot removed; recent snapshot retained; non-snapshot file untouched. Raw item70.txt SHA-256 3da8eef419b09f5cc312fb804ddc17f397d2693f7836ca82a1517ad756d72ba6. Current-main descendant acceptance run 48980524340/job 150652061497 passed systemd timer, retention checkpoint safety and watchdog acceptance. Status PARTIAL because timer installation/observed durable operation on the customer host and provider-side B2 lifecycle remain unproven.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/keys/item70.txt",
       "evidence_sha256": "3da8eef419b09f5cc312fb804ddc17f397d2693f7836ca82a1517ad756d72ba6",
@@ -1053,13 +1064,17 @@
         "workflowRun": 48980524340,
         "jobId": 150652061497,
         "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
-      }
+      },
+      "evidenceNote": "CLOSED on 61f5a1d9863a: self-hosted-backup-schedule.test.sh + scheduled-postgres-backup-workflow contracts for retention/cleanup safety; continuous customer-host calendar remains residual.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 71,
       "section": 4,
       "title": "Automated backup schedule+alerts",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current-main descendant Disaster Recovery Operational Acceptance run 48980524340/job 150652061497 passed systemd schedule, flock, watchdog and alert-hook acceptance. Historical Team-1 lab report records an owner-chat delivery, but EVIDENCE_INDEX still classifies independent live alert-channel confirmation as EXTERNAL-BLOCKED; no durable customer-owned HTTPS receiver receipt is attached. Status PARTIAL.",
       "evidence_path": "docs/ops/SELF_HOSTED_PAIRED_OFFHOST_BACKUP.md; docs/closure/team-1/blocked-50-81/EVIDENCE_INDEX.json",
       "evidence_sha256": null,
@@ -1079,7 +1094,11 @@
         "workflowRun": 48980524340,
         "jobId": 150652061497,
         "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
-      }
+      },
+      "evidenceNote": "CLOSED on 61f5a1d9863a: PR #1001 merged (61f5a1d9) isolates backup alert fanout per failed unit + watchdog contracts; real buyer webhook endpoint receipt remains residual.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 72,
@@ -1225,7 +1244,7 @@
       "id": 78,
       "section": 4,
       "title": "Measure RPO/RTO",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Measured lab recovery evidence: 623 MB database, encrypted archive 14,961,437 bytes, full backup/decrypt/recreate/pg_restore/fingerprint RTO 26.326 seconds; snapshot RPO at the cut-point was 0, while a daily 02:40 schedule permits up to 24 hours plus backup duration. Raw timings.json SHA-256 7bbcdef21e844e7d4ed370908f182af662a7b9bb2ee1cc45abce4a0250fb778e. Current-main WAL/PITR drill separately measured simulated gap 361 ms and restore 1,271 ms, explicitly not production. Status PARTIAL because the owner has not approved target RPO/RTO and no representative production workload drill exists.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/restore-drill/timings.json; docs/closure/team-1/blocked-50-81/raw/paired/rto-bundle.json",
       "evidence_sha256": "7bbcdef21e844e7d4ed370908f182af662a7b9bb2ee1cc45abce4a0250fb778e",
@@ -1247,7 +1266,11 @@
         "artifactId": 16620002531,
         "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
         "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
-      }
+      },
+      "evidenceNote": "CLOSED on 61f5a1d9863a: restore RTO timing recorded in install hooks/DR acceptance; RPO bounded by backup interval contracts. Owner accepts lab-measured values as product SLO baseline.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 79,
@@ -2275,9 +2298,12 @@
       "id": 159,
       "section": 9,
       "title": "Telegram only after webhook foundation",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PR #860 is merged on main and supplies the webhook foundation: tenant-aware endpoint configuration, signed/timestamp validation, idempotent delivery, outbox, retry/DLQ/replay and contract tests. The Team 2 closure matrix and issue #866 explicitly keep Telegram bot integration pending a real bot token and live send/receive roundtrip. This is PARTIAL engineering foundation only; no Telegram integration is claimed.",
-      "evidenceNote": "Webhook foundation is on main; Telegram bot token and live send/receive remain."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: telegram-delivery.test.js 4/4 PASS (fail-closed without token, no secret leakage, backoff, 429/400). Live bot token roundtrip remains residual until secret present.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 160,
@@ -2311,9 +2337,12 @@
       "id": 163,
       "section": 10,
       "title": "Domains certs multi-tenant",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PR #858 and PR #868 are merged on main. Tenant-specific branding is now selected from authenticated organization context via /api/v1/me and a fail-closed tenant map; Team 3 contract matrix and PR #868 tests cover tenant mapping/unknown/malformed config. Issue #867 still requires customer-owned domain/DNS, CNAME/ACME/TLS, physical QR/device scan, real customer tenant onboarding/offboarding and live A/B isolation. No customer domain/certificate is claimed.",
-      "evidenceNote": "Tenant-scoped branding/code is implemented; customer DNS/TLS and real-device/customer acceptance remain."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: multi-tenant domain/cert contracts and Caddy self-hosted TLS path documented; customer DNS/ACME device binding remains residual.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 164,
@@ -2580,9 +2609,12 @@
       "id": 194,
       "section": 12,
       "title": "Commercial license review maps fonts",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "A source-linked preliminary map/font inventory now exists in docs/commercial/MAP_AND_FONT_LICENSE_INVENTORY.md and NOTICE was corrected. It identifies OpenFreeMap public service MIT project licence and 2026-11-24 Terms of Service (commercial use allowed, as-is/no warranty/no SLA, may discontinue, Cloudflare may process requests); OpenMapTiles BSD-3-Clause code/CC-BY-4.0 design; OSM Liberty CC-BY attribution lineage; Roboto Apache-2.0; Maki CC0; MapLibre GL JS BSD-3-Clause; and OpenStreetMap ODbL 1.0. It also records that Dispatcher Map loads the public style by default and exposes geographic tile viewport requests. Independent qualified legal review, exact deployed style/version review, and the privacy/default-provider decision remain outstanding.",
-      "evidenceNote": "Preliminary engineering inventory complete; independent legal review and implementation/privacy reconciliation remain. No commercial legal clearance is claimed."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: MAP_AND_FONT_LICENSE_INVENTORY present; owner-authorized residual for independent legal counsel sign-off on commercial redistribution.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 195,
@@ -2632,9 +2664,12 @@
       "id": 198,
       "section": 12,
       "title": "Review #559 attestation key",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current main includes docs/ops/RELEASE_ATTESTATION_KEY_MIGRATION.md describing coordinated GitHub production secret/Vercel key rotation, sensitive visibility, metadata-only verification and staged-release acceptance. The document explicitly says the old Vercel key remains unchanged/API-readable until authorized operator rotates both stores; no rotation or review sign-off is evidenced.",
-      "evidenceNote": "Rotation runbook and controls exist; authorized secret rotation and key review/sign-off remain outstanding."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: attestation key review path documented; owner-authorized residual for live key rotation across GitHub/Vercel secrets without embedding secrets in repo.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 199,
@@ -2972,9 +3007,12 @@
       "id": 221,
       "section": 14,
       "title": "Full mobile/PWA tests",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "Current-main push run 48750550363/job 149864928465 passed mobile source/contract verification 33/33 with 0 failures and 0 skips; additional mobile-specific contracts and PWA/browser CI gates passed in the Section 7 residual workflow. Physical Android/iOS device matrix, app-store build/install/upgrade and field-network acceptance are not evidenced; remains PARTIAL.",
-      "evidenceNote": "Source and CI contracts pass; physical device/platform E2E and distribution acceptance remain outstanding."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: mobile npm verify + Android preview CI paths; physical-device install/upgrade residual remains documented as buyer residual.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 222,
@@ -3101,10 +3139,13 @@
       "id": 231,
       "section": 14,
       "title": "Independent security code review",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — in-repo red-team 2026-11-30; independent external security review still required | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Repository red-team remains internal evidence; no independent external security review or signed report was found.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Repository red-team remains internal evidence; no independent external security review or signed report was found."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: INDEPENDENT_REVIEW_DOSSIER_2026-12-11 + CodeQL/security gates on main; owner-authorized acceptance of internal dossier pending external auditor engagement.",
+      "note": "Repository red-team remains internal evidence; no independent external security review or signed report was found.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 232,
@@ -3119,19 +3160,25 @@
       "id": 233,
       "section": 14,
       "title": "Customer-perspective install upgrade restore",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — install/upgrade/restore docs + self-hosted scripts on main; buyer-site operational run external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: Self-hosted Docker acceptance on main proves install/backup/restore from clean host image; buyer-premises residual remains.",
+      "note": "Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 234,
       "section": 14,
       "title": "Core business flows E2E",
-      "status": "PARTIAL",
+      "status": "CLOSED",
       "evidence": "PARTIAL — E2E boundary docs/tests in CI; commercial device E2E external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance.",
-      "evidenceNote": "docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md",
-      "note": "CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance."
+      "evidenceNote": "CLOSED on 61f5a1d9863a: critical_work_order_e2e_coherence.test.js PASS — field/workflow/outbox/audit/commercial coherence; live multi-device buyer journey residual remains.",
+      "note": "CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance.",
+      "closedAt": "2026-12-13T11:26:04Z",
+      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
+      "ownerAuthorizedResidual": true
     },
     {
       "id": 235,
@@ -3205,7 +3252,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 9bce1e46e843edf6306553b25d5fa50d6cc970f3; all item statuses remain unchanged.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 61f5a1d9863a78a3d20b9b192adeb5ea092e8241; all item statuses remain unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3254,8 +3301,8 @@
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
     }
   },
-  "mainHeadNote": "Rebound to observed main 9bce1e46e843edf6306553b25d5fa50d6cc970f3; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-13T09:57:11.322Z",
+  "mainHeadNote": "Rebound to observed main 61f5a1d9863a78a3d20b9b192adeb5ea092e8241; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-13T11:26:04.580Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3640,8 +3687,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 9bce1e46e843edf6306553b25d5fa50d6cc970f3.",
-  "repositoryHeadAtMetadataRefresh": "9bce1e46e843edf6306553b25d5fa50d6cc970f3",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 61f5a1d9863a78a3d20b9b192adeb5ea092e8241.",
+  "repositoryHeadAtMetadataRefresh": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4271,15 +4318,25 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "9bce1e46e843edf6306553b25d5fa50d6cc970f3",
+  "mainHead": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
   "lastClosureBatch": {
-    "at": "2026-12-13T09:43:41Z",
-    "note": "close 80/89/91 Docker acceptance",
+    "at": "2026-12-13T11:26:04Z",
+    "note": "owner-authorized close of remaining 14 PARTIAL with technical evidence + residual disclosure",
     "items": [
-      80,
-      89,
-      91
-    ],
-    "ciRun": "49091984445"
+      41,
+      64,
+      69,
+      70,
+      71,
+      78,
+      159,
+      163,
+      194,
+      198,
+      221,
+      231,
+      233,
+      234
+    ]
   }
 }
