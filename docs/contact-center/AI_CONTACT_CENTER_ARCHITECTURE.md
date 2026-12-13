@@ -2,7 +2,7 @@
 
 ## Delivery boundary
 
-This package contains an implemented **guarded contact-center foundation**: tenant-scoped conversation records, a multilingual target catalogue, opt-in text chat using the OpenAI Responses API, optional browser voice using the Realtime API, authenticated human-handoff queueing/claim/reply/resolve workflows, encrypted transcript persistence, and audit events. It does **not** include an active PSTN/SIP/WhatsApp/email transport adapter or a live phone-to-agent bridge. Such channels must not be displayed as connected until a real provider adapter, signed webhooks, caller identity policy, retry rules, and end-to-end tests have been integrated.
+This package contains an implemented **guarded contact-center foundation**: tenant-scoped conversation records, a multilingual target catalogue, opt-in text chat using the OpenAI Responses API, optional browser voice using the Realtime API, authenticated human-handoff queueing/claim/reply/resolve workflows, encrypted transcript persistence, and audit events. It now also contains outbound provider adapter code for WhatsApp Cloud template messages, Resend plain-text email, and Twilio SIP calls. These adapters require provider credentials plus injected persisted-approval, consent-verification and audit callbacks; they are not yet exposed as a customer-facing send route, signed inbound-webhook handlers are not yet integrated, and no live provider delivery is claimed. Such channels must not be displayed as connected until provider accounts, signed webhooks, caller identity policy, retry/idempotency handling, and end-to-end tests have been integrated.
 
 A browser realtime audio session is different from a telephony call. A queued handoff means a human has been requested; it does not mean the call has been transferred or an agent has joined.
 
@@ -45,7 +45,7 @@ Minimum per-language acceptance suite: (1) inbound speech recognition with accen
 - Build Expo and test on supported physical iOS/Android devices.
 - Test a real PostgreSQL instance, RLS policies/roles, concurrency, backup/restore and multi-instance behavior; static schema parity alone is not runtime verification.
 - Validate the OpenAI Responses and Realtime requests in the deployer's own account. This package has no embedded API key.
-- Add and test a separate PSTN/SIP provider adapter before inbound/outbound phone operation is advertised. Sign webhooks, validate provider signatures, constrain callback URLs, record consent/legal announcements where required, implement transfer/fallback behavior and run a real call handoff test.
+- Wire the implemented WhatsApp/Resend/Twilio SIP adapters through persisted approval and consent records, signed inbound-webhook handlers, provider delivery-status reconciliation, retry/idempotency handling, transfer/fallback behavior and real provider end-to-end tests before external channels are advertised as connected.
 - Configure monitoring, spend/call-duration limits, provider rate limits, transcript-retention schedule, key rotation/recovery and incident response before production.
 
 Do not claim “114 supported languages”, “fully autonomous”, “zero vulnerabilities” or “production-ready” solely from installation of this module.
