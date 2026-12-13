@@ -35,6 +35,7 @@ const TOOLS = Object.freeze([
   { name: 'get_billing_status', description: 'Read the tenant subscription and billing configuration. Requires admin scope.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
   { name: 'get_gis_dispatch_map', description: 'Read the tenant dispatcher map from persisted field check-ins. Manager/owner/admin role is required by the existing store method.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
   { name: 'list_geofences', description: 'List geofences belonging to the authenticated tenant. Read-only.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
+  { name: 'list_contact_center_handoffs', description: 'Read a bounded tenant-scoped contact-center handoff queue. Returns operational metadata only; it never exposes transcript text or customer profile data.', inputSchema: { type: 'object', additionalProperties: false, properties: { status: { type: 'string', enum: ['open', 'all'] }, limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT } } } },
   { name: 'predictive_maintenance_assessment', description: 'Return an explainable 180-day asset-history assessment. It is not a calibrated failure model and does not create maintenance tickets.', inputSchema: { type: 'object', additionalProperties: false, properties: { assetId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['assetId'] } },
   { name: 'generate_autopilot_proposals', description: 'Generate explainable operational proposals for the authenticated tenant. Proposals require human approval; this tool never executes mutations.', inputSchema: { type: 'object', additionalProperties: false, properties: { incidentRef: { type: 'string', maxLength: 120 } } } }
 ]);
@@ -62,6 +63,7 @@ function validateArguments(name, args) {
     get_billing_status: [],
     get_gis_dispatch_map: [],
     list_geofences: [],
+    list_contact_center_handoffs: ['status', 'limit'],
     predictive_maintenance_assessment: ['assetId'],
     generate_autopilot_proposals: ['incidentRef']
   }[name];
@@ -75,6 +77,7 @@ function validateArguments(name, args) {
   }
   if ('limit' in args) boundedLimit(args.limit);
   if (name === 'list_invoices' && args.status !== undefined && !['draft', 'issued', 'partially_paid', 'paid', 'void', 'overdue'].includes(args.status)) throw new Error('INVALID_TOOL_ARGUMENTS');
+  if (name === 'list_contact_center_handoffs' && args.status !== undefined && !['open', 'all'].includes(args.status)) throw new Error('INVALID_TOOL_ARGUMENTS');
   if (['get_work_order', 'dispatch_candidates'].includes(name) && (typeof args.workOrderId !== 'string' || !args.workOrderId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
   if (['asset_health', 'predictive_maintenance_assessment'].includes(name) && (typeof args.assetId !== 'string' || !args.assetId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
 }
@@ -156,6 +159,34 @@ async function handleMcpMessage(store, ctx, message, authorize, options = {}) {
         authorize('read');
         value = store.listGeofences(ctx);
         break;
+      case 'list_contact_center_handoffs': {
+        authorize('read');
+        const db = options.db || store.db;
+        if (!db) throw new Error('CONTACT_CENTER_DATABASE_REQUIRED');
+        const contactCenter = options.contactCenter || require('./ai-contact-center');
+        const rows = contactCenter.listHandoffs(db, ctx, {
+          status: args.status || 'open',
+          limit: boundedLimit(args.limit, 50)
+        });
+        value = {
+          schemaVersion: 'opscore.mcp.contact-center-handoffs.v1',
+          items: rows.map(row => ({
+            id: row.id,
+            conversationId: row.conversationId,
+            reasonCode: row.reasonCode,
+            priority: row.priority,
+            status: row.status,
+            assignedTo: row.assignedTo || null,
+            createdAt: row.createdAt,
+            claimedAt: row.claimedAt || null,
+            channel: row.channel,
+            languageCode: row.languageCode,
+            firstHumanResponseAt: row.firstHumanResponseAt || null,
+            firstResponseSla: row.firstResponseSla
+          }))
+        };
+        break;
+      }
       case 'asset_health':
         authorize('read');
         value = store.evaluateAssetHealth(ctx, String(args.assetId || ''));
