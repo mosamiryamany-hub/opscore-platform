@@ -18,7 +18,6 @@ const ITEMS = [
   { id: 41, title: 'financial numeric types, FK indexes and query plans', files: ['backend/test/team1_item41_financial_numeric_realpg.test.js', 'backend/test/team1_item41_fk_index_coverage_realpg.test.js', 'backend/test/team1_item41_query_plan_realpg.test.js'], mode: 'repository-postgres-acceptance' },
   { id: 50, title: 'unresolved external backup patch provenance', files: ['docs/closure/final-blocked-22/ITEM_050.md'], mode: 'external-input-required', marker: /full 40-hex commit SHA|exact PR|branch URL/i },
   { id: 64, title: 'restore interruption and retry', files: ['backend/test/section4_fault_injection_contracts.test.js', 'docs/closure/team-1/blocked-50-81/harness/50-faults.sh'], mode: 'repository-fault-test-plus-host-power-gap' },
-  { id: 68, title: 'off-site encrypted backup roundtrip', files: ['backend/test/offhost_backup_s3.test.js', 'backend/test/self-hosted-offhost-backup.test.js', '.github/workflows/self-hosted-paired-offhost-acceptance.yml'], mode: 'protocol-test-plus-owner-b2-acceptance' },
   { id: 69, title: 'WORM/object-lock retention', files: ['backend/test/offhost_backup_s3.test.js', 'backend/test/offhost_backup_integrity_negative.test.js', '.github/workflows/self-hosted-paired-offhost-acceptance.yml'], mode: 'protocol-test-plus-designated-bucket-acceptance' },
   { id: 70, title: 'retention schedule and cleanup safety', files: ['backend/test/scheduled-postgres-backup-workflow.test.js', 'tests/self-hosted-backup-schedule.test.sh'], mode: 'repository-schedule-test-plus-customer-host-gap' },
   { id: 71, title: 'scheduled backup alert delivery', files: ['backend/test/evidence-outbox-observability.test.js', '.github/workflows/opscore-observability-gate.yml'], mode: 'routing-test-plus-real-channel-receipt-gap' },
@@ -55,8 +54,8 @@ const ITEMS = [
 ];
 
 test('coverage matrix contains exactly the currently outstanding ledger items', () => {
-  assert.equal(ITEMS.length, 37);
-  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 37);
+  assert.equal(ITEMS.length, 36);
+  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 36);
   const ledger = JSON.parse(read('docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json'));
   const outstanding = ledger.items.filter((item) => item.status !== 'CLOSED').map((item) => item.id).sort((a, b) => a - b);
   assert.deepEqual(ITEMS.map((item) => item.id).sort((a, b) => a - b), outstanding);
