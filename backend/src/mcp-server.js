@@ -140,6 +140,34 @@ async function handleMcpMessage(store, ctx, message, authorize, options = {}) {
         authorize('read');
         value = store.listGeofences(ctx);
         break;
+      case 'list_contact_center_handoffs': {
+        authorize('read');
+        const db = options.db || store.db;
+        if (!db) throw new Error('CONTACT_CENTER_DATABASE_REQUIRED');
+        const contactCenter = options.contactCenter || require('./ai-contact-center');
+        const rows = contactCenter.listHandoffs(db, ctx, {
+          status: args.status || 'open',
+          limit: boundedLimit(args.limit, 50)
+        });
+        value = {
+          schemaVersion: 'opscore.mcp.contact-center-handoffs.v1',
+          items: rows.map(row => ({
+            id: row.id,
+            conversationId: row.conversationId,
+            reasonCode: row.reasonCode,
+            priority: row.priority,
+            status: row.status,
+            assignedTo: row.assignedTo || null,
+            createdAt: row.createdAt,
+            claimedAt: row.claimedAt || null,
+            channel: row.channel,
+            languageCode: row.languageCode,
+            firstHumanResponseAt: row.firstHumanResponseAt || null,
+            firstResponseSla: row.firstResponseSla
+          }))
+        };
+        break;
+      }
       case 'asset_health':
         authorize('read');
         value = store.evaluateAssetHealth(ctx, String(args.assetId || ''));
