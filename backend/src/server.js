@@ -1633,6 +1633,30 @@ function route(req, res) {
     }
   }
 
+  if (url.pathname === '/api/mcp' && req.method === 'POST') {
+    const c = requireCtx(req, res);
+    if (!c) return;
+    try {
+      const { handleMcpMessage } = require('./mcp-server');
+      return body(req).then(async message => {
+        const response = await handleMcpMessage(store, c, message, scope => requireScope(c, scope));
+        if (response === null) {
+          res.writeHead(202, { 'cache-control': 'no-store', 'mcp-protocol-version': '2025-03-26' });
+          return res.end();
+        }
+        return json(res, 200, response, {
+          'cache-control': 'no-store',
+          'mcp-protocol-version': '2025-03-26'
+        });
+      }).catch(e => fail(res, e));
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
+  if (url.pathname === '/api/mcp' && req.method !== 'POST') {
+    return json(res, 405, { error: { code: 'METHOD_NOT_ALLOWED' } }, { allow: 'POST', 'cache-control': 'no-store' });
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/v1/infrastructure/postgres/status') {
     const c=requireCtx(req,res); if(!c)return; try{requireScope(c,'admin');}catch(e){return fail(res,e);} return postgresStatus(config).then(out=>json(res,200,out));
   }
