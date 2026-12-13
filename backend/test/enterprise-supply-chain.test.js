@@ -1,0 +1,97 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { openDb } = require('../src/db');
+const { Store } = require('../src/store');
+const { EnterpriseSupplyChain } = require('../src/enterprise-supply-chain');
+
+function fixture() {
+  const db = openDb(':memory:');
+  const now = new Date().toISOString();
+  db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-a','Sector Group',now);
+  db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-a','owner@example.test','not-a-login-hash','active',now);
+  db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-a','org-a','owner',now);
+  db.prepare('INSERT INTO customers (id,organization_id,name,email,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)').run('customer-a','org-a','Buyer A','buyer@example.test','active',now,now);
+  const store = new Store(db,{storageProvider:'local'});
+  const supply = new EnterpriseSupplyChain(store);
+  return {db,store,supply,ctx:{organizationId:'org-a',userId:'user-a',role:'owner',source:'api'}};
+}
+
+test('enterprise supply chain provisions warehouse, bin, catalog item and vendor offer',()=>{
+  const f=fixture();
+  try {
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-EG-01',name:'Cairo Central',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'});
+    const bin=f.supply.createBin(f.ctx,{warehouseId:wh.id,code:'A-01-01',zone:'A',capacityUnits:500});
+    const item=f.supply.createItem(f.ctx,{sku:'PUMP-001',name:'Industrial Pump',itemType:'equipment',sectorCode:'industrial',categoryCode:'pumps',currency:'USD',listPrice:1250,reorderPoint:3,published:true,trackSerial:true,attributes:{voltage:'400V'}});
+    const supplier=f.supply.createSupplier(f.ctx,{code:'SUP-001',name:'Global Equipment Ltd',countryCode:'DE'});
+    const offer=f.supply.addSupplierOffer(f.ctx,{supplierId:supplier.id,itemId:item.id,unitPrice:1100,currency:'USD',leadDays:14,minimumOrderQty:1});
+    assert.equal(wh.warehouse_code,'WH-EG-01');
+    assert.equal(bin.bin_code,'A-01-01');
+    assert.equal(item.item_type,'equipment');
+    assert.equal(offer.supplier_id,supplier.id);
+    assert.equal(f.supply.marketplaceCatalog(f.ctx,{sectorCode:'industrial'}).length,1);
+  } finally { f.db.close(); }
+});
+
+test('approved purchase order receipt posts stock and immutable movement evidence',()=>{
+  const f=fixture();
+  try {
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-01',name:'Main Warehouse'});
+    const bin=f.supply.createBin(f.ctx,{warehouseId:wh.id,code:'RACK-01'});
+    const item=f.supply.createItem(f.ctx,{sku:'STEEL-01',name:'Steel Sheet',itemType:'material',listPrice:45,published:true});
+    const supplier=f.supply.createSupplier(f.ctx,{code:'SUP-02',name:'Steel Supplier'});
+    const po=f.supply.createPurchaseOrder(f.ctx,{supplierId:supplier.id,currency:'USD',lines:[{itemId:item.id,quantity:10,unitCost:32}]});
+    assert.equal(po.status,'draft');
+    assert.equal(f.supply.approvePurchaseOrder(f.ctx,po.id).status,'approved');
+    const line=f.db.prepare('SELECT * FROM sc_purchase_order_lines WHERE purchase_order_id=?').get(po.id);
+    const receipt=f.supply.receivePurchaseOrder(f.ctx,po.id,{warehouseId:wh.id,receiptNumber:'GRN-TEST-01',lines:[{poLineId:line.id,quantity:6,binId:bin.id,lotCode:'LOT-2026-01'}]});
+    assert.equal(receipt.status,'posted');
+    assert.equal(f.supply.listStock(f.ctx)[0].on_hand,6);
+    assert.equal(f.supply.listPurchaseOrders(f.ctx)[0].status,'partially_received');
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_stock_movements WHERE organization_id=?').get('org-a').n,1);
+    assert.throws(()=>f.supply.receivePurchaseOrder(f.ctx,po.id,{warehouseId:wh.id,lines:[{poLineId:line.id,quantity:5}]}),/RECEIPT_EXCEEDS_ORDER/);
+  } finally { f.db.close(); }
+});
+
+test('stock adjustment is fail-closed and cannot create a negative balance',()=>{
+  const f=fixture();
+  try {
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-02',name:'Secondary'});
+    const item=f.supply.createItem(f.ctx,{sku:'BOLT-01',name:'Bolt',itemType:'consumable'});
+    assert.throws(()=>f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:-1,reason:'cycle count'}),/INSUFFICIENT_STOCK/);
+    const balance=f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:12,reason:'opening balance'});
+    assert.equal(balance.on_hand,12);
+    assert.throws(()=>f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:wh.id,quantityDelta:-13,reason:'bad adjustment'}),/INSUFFICIENT_STOCK/);
+    assert.equal(f.supply.listStock(f.ctx)[0].on_hand,12);
+  } finally { f.db.close(); }
+});
+
+test('customer portal can browse published products and submit orders only for its own customer',()=>{
+  const f=fixture();
+  try {
+    const item=f.supply.createItem(f.ctx,{sku:'FILTER-01',name:'Air Filter',itemType:'spare_part',listPrice:25,published:true});
+    const supplier=f.supply.createSupplier(f.ctx,{code:'SUP-03',name:'Parts Co'});
+    f.supply.addSupplierOffer(f.ctx,{supplierId:supplier.id,itemId:item.id,unitPrice:22,currency:'USD'});
+    const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+    const session=f.store.exchangePortalAccess(access.token);
+    assert.equal(f.supply.portalCatalog(session.token).length,1);
+    const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+    assert.equal(order.customer_id,'customer-a');
+    assert.equal(order.source,'customer_portal');
+    assert.equal(order.total,44);
+    assert.equal(f.supply.portalOrders(session.token).length,1);
+    assert.throws(()=>f.supply.portalCatalog('invalid-token'),/PORTAL_TOKEN_INVALID/);
+  } finally { f.db.close(); }
+});
+
+test('catalog and inventory queries remain isolated by organization',()=>{
+  const f=fixture();
+  try {
+    f.supply.createItem(f.ctx,{sku:'ORG-A-ITEM',name:'Tenant A Item',itemType:'material',published:true});
+    f.db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-b','Other Tenant',new Date().toISOString());
+    assert.equal(f.supply.listItems({organizationId:'org-b'}).length,0);
+    assert.equal(f.supply.marketplaceCatalog({organizationId:'org-b'}).length,0);
+    assert.equal(f.supply.listStock({organizationId:'org-b'}).length,0);
+  } finally { f.db.close(); }
+});
