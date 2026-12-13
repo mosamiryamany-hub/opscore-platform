@@ -154,7 +154,7 @@ test('failed session issuance is recorded and never returns a token', () => {
   const { db, audit, events } = fixture();
   const { token } = appr.createRequest({ db, identity: ident(), origin: 'web', audit });
   appr.decide({ db, token, decision: 'approve', decidedBy: 'owner', audit });
-  const { id } = appr.viewRequest({ db, token });
+  const { requestId: id } = appr.viewRequest({ db, token });
   assert.throws(
     () => appr.consume({ db, token, identity: ident(), issueSession: () => { throw new Error('db down'); }, audit }),
     (e) => e.code === 'APPROVAL_SESSION_ISSUE_FAILED'
