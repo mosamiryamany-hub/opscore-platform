@@ -3,7 +3,6 @@ const crypto = require('node:crypto');
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const E164_RE = /^\+[1-9]\d{7,14}$/;
-const ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
 function status(env = process.env) {
   const graphVersion = String(env.OPSC_WHATSAPP_GRAPH_VERSION || '');
@@ -20,15 +19,11 @@ function status(env = process.env) {
   };
 }
 function hash(value) { return crypto.createHash('sha256').update(String(value), 'utf8').digest('hex'); }
-function safeId(value, name) {
-  const v = String(value || '');
-  if (!ID_RE.test(v)) throw new Error(name + '_INVALID');
-  return v;
-}
 async function authorizeAndAudit(channel, destination, approval, callbacks) {
   if (!approval || approval.approved !== true || typeof approval.approvalRef !== 'string' || !approval.approvalRef.trim()
       || typeof approval.consentRef !== 'string' || !approval.consentRef.trim()
-      || typeof approval.idempotencyKey !== 'string' || !approval.idempotencyKey.trim()) throw new Error('CHANNEL_APPROVAL_AND_CONSENT_REQUIRED');
+      || typeof approval.idempotencyKey !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(approval.idempotencyKey)
+      || approval.approvalRef.length > 128 || approval.consentRef.length > 128) throw new Error('CHANNEL_APPROVAL_AND_CONSENT_REQUIRED');
   if (typeof callbacks?.authorize !== 'function' || typeof callbacks?.audit !== 'function') throw new Error('CHANNEL_GOVERNANCE_ADAPTERS_REQUIRED');
   const evidence = {
     channel,
