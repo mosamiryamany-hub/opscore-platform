@@ -22,6 +22,24 @@ function boundedLimit(value, fallback = 25) {
   if (!Number.isInteger(n) || n < 1 || n > MAX_LIMIT) throw new Error('INVALID_LIMIT');
   return n;
 }
+function validateArguments(name, args) {
+  const allowed = {
+    list_work_orders: ['limit', 'status', 'priority'],
+    get_work_order: ['workOrderId'],
+    dispatch_candidates: ['workOrderId'],
+    asset_health: ['assetId'],
+    generate_autopilot_proposals: ['incidentRef']
+  }[name];
+  if (!allowed || Object.keys(args).some(key => !allowed.includes(key))) throw new Error('INVALID_TOOL_ARGUMENTS');
+  for (const key of ['workOrderId', 'assetId']) {
+    if (key in args && (typeof args[key] !== 'string' || !args[key].trim() || args[key].length > 128)) throw new Error('INVALID_TOOL_ARGUMENTS');
+  }
+  if ('incidentRef' in args && (typeof args.incidentRef !== 'string' || args.incidentRef.length > 120)) throw new Error('INVALID_TOOL_ARGUMENTS');
+  for (const key of ['status', 'priority']) {
+    if (key in args && (typeof args[key] !== 'string' || args[key].length > 40)) throw new Error('INVALID_TOOL_ARGUMENTS');
+  }
+  if ('limit' in args) boundedLimit(args.limit);
+}
 function toolResult(value) {
   return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError: false };
 }
@@ -54,6 +72,7 @@ async function handleMcpMessage(store, ctx, message, authorize) {
   const definition = TOOLS.find(tool => tool.name === name);
   if (!definition) return rpcError(id, -32602, 'Unknown tool');
   try {
+    validateArguments(name, args);
     let value;
     switch (name) {
       case 'list_work_orders': {
