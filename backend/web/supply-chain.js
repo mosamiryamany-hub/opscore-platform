@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],customers:[]};
+ const state={identity:null,warehouses:[],bins:[],items:[],suppliers:[],stock:[],orders:[],salesOrders:[],customers:[]};
  function msg(t,kind=''){const el=$('message');el.textContent=t||'';el.className='sc-message '+kind;}
  async function api(path,options={}){
   const headers={...(options.body?{'content-type':'application/json'}:{}),...(options.headers||{})};
@@ -14,10 +14,10 @@
  const select=(id,rows,placeholder,labelFn)=>{const el=$(id),old=el.value;el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(labelFn(x))+'</option>').join('');if(rows.some(x=>x.id===old))el.value=old;};
  async function load(){
   msg('Refreshing tenant-scoped supply data…');
-  const [warehouses,bins,items,suppliers,stock,orders,customers]=await Promise.all([
-   api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders'),api('/api/v1/customers')
+  const [warehouses,bins,items,suppliers,stock,orders,salesOrders,customers]=await Promise.all([
+   api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders'),api('/api/v1/marketplace/orders'),api('/api/v1/customers')
   ]);
-  Object.assign(state,{warehouses,bins,items,suppliers,stock,orders,customers});
+  Object.assign(state,{warehouses,bins,items,suppliers,stock,orders,salesOrders,customers});
   select('stockItem',items,'Choose item',x=>x.sku+' · '+x.name);select('offerItem',items,'Choose item',x=>x.sku+' · '+x.name);select('poItem',items,'Choose item',x=>x.sku+' · '+x.name);
   select('stockWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('binWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);select('receiptWarehouse',warehouses,'Choose warehouse',x=>x.warehouse_code+' · '+x.name);
   select('offerSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);select('poSupplier',suppliers,'Choose supplier',x=>x.supplier_code+' · '+x.name);
@@ -34,6 +34,9 @@
   $('warehouseCards').innerHTML=state.warehouses.map(x=>'<article class="sc-mini-card"><span>'+esc(x.warehouse_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.sector_code)+' · '+esc(x.country_code)+' · '+esc(x.timezone)+'</p><strong>'+Number(x.bin_count||0)+' bins · '+Number(x.stock_units||0)+' units</strong></article>').join('')||'<p class="muted">No warehouses registered.</p>';
   $('supplierCards').innerHTML=state.suppliers.map(x=>'<article class="sc-mini-card"><span>'+esc(x.supplier_code)+'</span><h3>'+esc(x.name)+'</h3><p>'+esc(x.country_code)+' · '+esc(x.email||'No email')+'</p><strong>'+Number(x.offered_items||0)+' active offers</strong></article>').join('')||'<p class="muted">No suppliers registered.</p>';
   $('purchaseOrders').innerHTML=state.orders.map(x=>'<article class="sc-po"><div><b>'+esc(x.po_number)+'</b><span class="sc-status">'+esc(x.status)+'</span></div><p>'+esc(x.supplier_name)+' · '+money(x.subtotal,x.currency)+' · '+Number(x.line_count)+' lines</p><div class="sc-po-actions">'+(['draft','submitted'].includes(x.status)&&['owner','admin'].includes(state.identity?.role)?'<button data-approve-po="'+esc(x.id)+'" class="btn btn--sm">Approve</button>':'')+'</div></article>').join('')||'<p class="muted">No purchase orders.</p>';
+  const allowedNext={submitted:['accepted','cancelled'],accepted:['processing','cancelled'],processing:['ready_to_ship','cancelled'],ready_to_ship:['shipped'],shipped:['delivered'],delivered:[],cancelled:[]};
+  $('salesOrders').innerHTML=state.salesOrders.map(o=>{const next=allowedNext[o.status]||[];return '<article class="sc-po sc-sales-order"><div><b>'+esc(o.order_number)+'</b><span class="sc-status">'+esc(o.status)+'</span></div><p>'+esc(o.customer_name)+' · '+money(o.total,o.currency)+' · '+Number(o.line_count)+' lines · '+new Date(o.created_at).toLocaleString()+'</p>'+(next.length?'<form class="sc-order-transition" data-order-transition data-order-id="'+esc(o.id)+'"><label>Next status<select name="targetStatus">'+next.map(x=>'<option value="'+x+'">'+x.replaceAll('_',' ')+'</option>').join('')+'</select></label><div class="sc-shipment-fields"><input name="carrier" maxlength="100" placeholder="Carrier (required for dispatch)"><input name="trackingNumber" maxlength="120" placeholder="Tracking number"><input name="trackingUrl" type="url" placeholder="https://carrier.example/track"><input name="note" maxlength="500" placeholder="Customer-visible status note"></div><button class="btn btn--sm btn--primary" type="submit">Apply status</button></form>':'<p class="sc-note">This order is closed.</p>')+'</article>'}).join('')||'<p class="muted">No customer sales orders yet.</p>';
+
  }
  function money(v,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'USD'}).format(Number(v||0))}catch{return Number(v||0).toFixed(2)+' '+(c||'USD')}}
  async function submit(form,path,build=(v)=>v,success='Saved successfully.'){
@@ -56,6 +59,14 @@
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-approve-po]');if(!b)return;b.disabled=true;try{await api('/api/v1/supply/purchase-orders/'+encodeURIComponent(b.dataset.approvePo)+'/approve',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()}});msg('Purchase order approved.','success');await load();}catch(err){msg(err.message,'error');b.disabled=false;}});
  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sc-section').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab)}));
 
+ $('refreshSales').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
+ document.addEventListener('submit',async e=>{
+  const form=e.target.closest('[data-order-transition]');if(!form)return;
+  e.preventDefault();const button=form.querySelector('button[type=submit]'),v=formData(form);button.disabled=true;
+  if(v.targetStatus==='shipped'&&(!v.carrier.trim()||!v.trackingNumber.trim())){msg('Carrier and tracking number are required before dispatch.','error');button.disabled=false;return;}
+  try{await api('/api/v1/marketplace/orders/'+encodeURIComponent(form.dataset.orderId)+'/transition',{method:'POST',body:JSON.stringify(v)});msg('Sales order status and timeline updated.','success');await load();}
+  catch(err){msg(err.message,'error');button.disabled=false;}
+ });
  $('portalInviteForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;const result=$('portalInviteResult');result.textContent='Generating one-time invitation…';try{const v=formData(e.target),invite=await api('/api/v1/portal/access',{method:'POST',body:JSON.stringify({customerId:v.customerId,ttlHours:Number(v.ttlHours)})});const href=location.origin+'/portal.html?token='+encodeURIComponent(invite.token);result.innerHTML='<strong>Invitation created · expires '+esc(new Date(invite.expiresAt).toLocaleString())+'</strong><p><a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Open customer portal invitation</a></p><button type="button" class="btn btn--sm" data-copy-portal="'+esc(href)+'">Copy invitation link</button><p class="sc-note">This one-time link is shown only now. Share it securely with the selected customer.</p>';}catch(err){result.textContent=err.message;}finally{button.disabled=false;}});
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-portal]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copyPortal);b.textContent='Copied';}catch{b.textContent='Copy unavailable — select the link above';}});
  $('refresh').addEventListener('click',()=>load().catch(e=>msg(e.message,'error')));
