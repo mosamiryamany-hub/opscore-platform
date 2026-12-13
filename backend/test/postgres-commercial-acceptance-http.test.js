@@ -588,6 +588,61 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
       assert.notEqual(x.data.organization.id, orgAId);
       record('session-tenant-binding-across-two-tenants', `tenant B session resolved to ${orgBId}, distinct from tenant A ${orgAId}`);
 
+      // Exercise the MCP wire protocol over real authenticated HTTP sessions and
+      // the isolated PostgreSQL runtime. This is intentionally not a mocked store:
+      // both tenants issue independent client requests against the same server.
+      const mcpInitialize = await request('/api/mcp', {
+        method: 'POST',
+        body: JSON.stringify({
+          jsonrpc: '2.0', id: 'mcp-init-a', method: 'initialize',
+          params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'opscore-postgres-acceptance-client', version: '1.0.0' } }
+        })
+      }, ownerACookie);
+      assert.equal(mcpInitialize.response.status, 200, JSON.stringify(mcpInitialize.data));
+      assert.equal(mcpInitialize.data.result.protocolVersion, '2025-03-26');
+      assert.equal(mcpInitialize.data.result.serverInfo.name, 'opscore-enterprise-mcp');
+
+      const mcpInitialized = await request('/api/mcp', {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })
+      }, ownerACookie);
+      assert.equal(mcpInitialized.response.status, 202);
+
+      const mcpToolsA = await request('/api/mcp', {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 'mcp-tools-a', method: 'tools/list' })
+      }, ownerACookie);
+      assert.equal(mcpToolsA.response.status, 200, JSON.stringify(mcpToolsA.data));
+      assert.ok(mcpToolsA.data.result.tools.some(tool => tool.name === 'list_work_orders'));
+      assert.ok(mcpToolsA.data.result.tools.some(tool => tool.name === 'predictive_maintenance_assessment'));
+
+      const mcpWorkOrdersA = await request('/api/mcp', {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 'mcp-list-a', method: 'tools/call', params: { name: 'list_work_orders', arguments: { limit: 100 } } })
+      }, ownerACookie);
+      assert.equal(mcpWorkOrdersA.response.status, 200, JSON.stringify(mcpWorkOrdersA.data));
+      const mcpRowsA = mcpWorkOrdersA.data.result?.structuredContent;
+      assert.ok(Array.isArray(mcpRowsA), 'MCP list_work_orders must return a structured array');
+      assert.ok(mcpRowsA.some(row => row.id === workOrderAId), 'tenant A MCP client must see its own work order');
+
+      const mcpWorkOrdersB = await request('/api/mcp', {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 'mcp-list-b', method: 'tools/call', params: { name: 'list_work_orders', arguments: { limit: 100 } } })
+      }, ownerBCookie);
+      assert.equal(mcpWorkOrdersB.response.status, 200, JSON.stringify(mcpWorkOrdersB.data));
+      const mcpRowsB = mcpWorkOrdersB.data.result?.structuredContent;
+      assert.ok(Array.isArray(mcpRowsB), 'tenant B MCP list_work_orders must return a structured array');
+      assert.equal(mcpRowsB.some(row => row.id === workOrderAId), false, 'tenant B MCP client must not see tenant A work order');
+
+      const mcpForeignRead = await request('/api/mcp', {
+        method: 'POST',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 'mcp-foreign-read-b', method: 'tools/call', params: { name: 'get_work_order', arguments: { workOrderId: workOrderAId } } })
+      }, ownerBCookie);
+      assert.equal(mcpForeignRead.response.status, 200, JSON.stringify(mcpForeignRead.data));
+      assert.equal(JSON.stringify(mcpForeignRead.data).includes(workOrderAId), false, 'foreign work-order identifier/data must not be disclosed to tenant B');
+      record('mcp-http-client-protocol-and-postgres-tenant-isolation',
+        'Independent HTTP client completed initialize/initialized/tools-list/tools-call against PostgreSQL; tenant A read its own work order, tenant B could neither list nor fetch tenant A work-order data.');
+
       // Exercise the mobile offline sync endpoint over authenticated HTTP against
       // real PostgreSQL. Replays must be idempotent; conflicting reuse must be
       // recorded as a governed conflict; tenant B must not observe tenant A data.
