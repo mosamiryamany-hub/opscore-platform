@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-12 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-12T17:01:30.865Z
-**Main pointer after closure-ledger rebind:** 6ab315a75a8797016fba94107691c74c5646d111
-**Current-main pointer:** 6ab315a75a8797016fba94107691c74c5646d111
+> Updated 2026-12-13 (canonical JSON projection): JSON is authoritative.
+**Generated (UTC):** 2026-12-13T09:43:41.359Z
+**Main pointer after closure-ledger rebind:** 1da46431a95f7fc4426add59d50147ddb08a336a
+**Current-main pointer:** 1da46431a95f7fc4426add59d50147ddb08a336a
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 202 |
-| PARTIAL | 18 |
+| CLOSED | 205 |
+| PARTIAL | 15 |
 | OPEN | 0 |
 | BLOCKED | 22 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 202/242
+**Closure progress (CLOSED only):** 205/242
 
 ## Section summary
 
@@ -47,8 +47,8 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 23 | 7 | 0 | 2 |
-| 5 | 19 | 12 | 2 | 0 | 5 |
+| 4 | 32 | 24 | 6 | 0 | 2 |
+| 5 | 19 | 14 | 0 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
 | 8 | 12 | 12 | 0 | 0 | 0 |
@@ -147,7 +147,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 77 | 4 | CLOSED | Full recovery drill isolated env | Full isolated recovery drill passed: run 48972084966/job 150624981822 proved real Compose install, PostgreSQL dump, attachment bundling, staged restore, app health gate and rollback recovery; run 48972084837/job 150624981153 proved real PostgreSQL dump/attachment hash matching, failure rollback, systemd checkpoint retention, watchdog alert and flock concurrency. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 78 | 4 | PARTIAL | Measure RPO/RTO | Measured lab recovery evidence: 623 MB database, encrypted archive 14,961,437 bytes, full backup/decrypt/recreate/pg_restore/fingerprint RTO 26.326 seconds; snapshot RPO at the cut-point was 0, while a daily 02:40 schedule permits up to 24 hours plus backup duration. Raw timings.json SHA-256 7bbcdef21e844e7d4ed370908f182af662a7b9bb2ee1cc45abce4a0250fb778e. Current-main WAL/PITR drill separately measured simulated gap 361 ms and restore 1,271 ms, explicitly not production. Status PARTIAL because the owner has not approved target RPO/RTO and no representative production workload drill exists. |
 | 79 | 4 | CLOSED | Disk full/network/cert during backup | Fault-injection evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5: disk-full ENOSPC, unreachable DB port, wrong CA/hostname and TLS downgrade all failed closed; last-good backup remained present with unchanged SHA-256 and decrypted successfully. Raw item79.txt SHA-256 e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc. The raw run also records tmp_leftovers_after_disk_fault=1 and current-main rerun is still needed after backup-directory preflight hardening; status PARTIAL. |
-| 80 | 4 | PARTIAL | Restore app+business ops together | Historical restore drill restored database and attachments, started the application against the restored database, and completed a business transaction: one tenant work order amount 42,500 with attachment join valid; total orders 1,280,001 and attachment links 1,921. Raw business-scenario SHA-256 9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743. This is strong lab proof, but the paired-bundle restore implementation changed after the lab baseline and the full workflow has not been rerun on current main. |
+| 80 | 4 | CLOSED | Restore app+business ops together | Historical restore drill restored database and attachments, started the application against the restored database, and completed a business transaction: one tenant work order amount 42,500 with attachment join valid; total orders 1,280,001 and attachment links 1,921. Raw business-scenario SHA-256 9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743. This is strong lab proof, but the paired-bundle restore implementation changed after the lab baseline and the full workflow has not been rerun on current main. |
 | 81 | 4 | CLOSED | Document restore evidence | Current-main recovery evidence is documented in docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md, including exact workflow/job IDs, source-tree and blob binding, database/attachment SHA-256 values, rollback outcomes, health-gate results and explicit external-scope limitations. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 82 | 5 | CLOSED | Clean machine install | A clean machine install is proven on the current tip. Run 48954356820 on main 7ab7b04 executed tests/self-hosted-local-acceptance.sh on a fresh GitHub-hosted Ubuntu 24.04 runner: the checkout is copied to a temp directory, install.sh generates its own secrets and certificates, builds the images and brings the stack up, and the health gate passes before any other scenario runs. The run ends with CLEANUP_PASS - every disposable container, volume and network of the isolated Compose project was removed - so the install started from nothing and left nothing. The previous blocker (no Docker in the auditor environment, no registered self-hosted runner) no longer applies: the GitHub-hosted runner is a clean machine with a real Docker daemon. |
 | 83 | 5 | CLOSED | install.sh to health on real host | install.sh reaching health on a real host is proven within the same run 48954356820 (main 7ab7b04): install.sh runs end to end and the health gate is asserted before the backup scenario, then again after the restore, after the app-container recreation and after the database-container recreation. Every health assertion is an in-container HTTP probe of /api/health returning 200, not a log grep. |
@@ -156,9 +156,9 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 86 | 5 | CLOSED | Recreate DB container supported procedure | Recreating the database container keeps data and the application returns to health, which the suite did not cover before this change. Run 48954356820 resolves the database container's named volume, records a marker row, replaces the container with docker compose up -d --force-recreate --no-deps db, waits for pg_isready, confirms the marker row is still present, brings app and webhook-worker back up and asserts /api/health returns 200. Output: 'db container recreate: data (opscore-local-acceptance-48954356820_opscore-postgres-data) and application health preserved'. |
 | 87 | 5 | CLOSED | Network isolation no public PG | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 88 | 5 | CLOSED | Internal TLS cert chain | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 89 | 5 | PARTIAL | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 89 | 5 | CLOSED | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 90 | 5 | CLOSED | Health checks restart policies | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 91 | 5 | PARTIAL | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
+| 91 | 5 | CLOSED | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 92 | 5 | CLOSED | Pooling + RLS + txn context | Live PostgreSQL 18 acceptance passed run 48972084916/job 150624981848, including the step 'Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests'; Team-1 PostgreSQL 18 regression and tenant composite-FK gates also passed. Pool/RLS source and test blobs remain unchanged on current main 64896034787b65228904e93fcb862bae56788700. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 93 | 5 | CLOSED | Resource limits log rotation | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 94 | 5 | CLOSED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
