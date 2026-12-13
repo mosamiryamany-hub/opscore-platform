@@ -447,6 +447,14 @@ test('PostgreSQL HTTP commercial acceptance: sessions, tenant isolation, Safe Mo
     assert.equal(x.response.status, 401);
     x = await request('/api/v1/control-plane/recovery-bundle');
     assert.equal(x.response.status, 401);
+
+    x = await request('/api/mcp', {
+      method: 'POST',
+      body: JSON.stringify({ jsonrpc: '2.0', id: 'mcp-anonymous', method: 'tools/list' })
+    });
+    assert.equal(x.response.status, 401, 'MCP must reject anonymous tool discovery');
+    x = await request('/api/mcp');
+    assert.equal(x.response.status, 405, 'MCP must reject unsupported HTTP methods');
     record('anonymous-control-plane-denied', 'HTTP 401 for /api/v1/control-plane and recovery bundle without a session');
 
     // First tenant through the normal HTTP bootstrap path.
