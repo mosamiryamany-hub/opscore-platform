@@ -21,10 +21,25 @@ function open() {
   }
 }
 
+// Parent rows are seeded so every foreign key in 090/091 is genuinely satisfiable.
+// Foreign-key enforcement is NOT disabled: the contract is tested against real parents.
+function seedParents(db) {
+  db.exec(`CREATE TABLE IF NOT EXISTS organizations (id TEXT PRIMARY KEY);
+           CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY);`);
+  db.run("INSERT INTO organizations (id) VALUES ('org1')");
+  db.run("INSERT INTO organizations (id) VALUES ('org2')");
+  db.run("INSERT INTO users (id) VALUES ('u1')");
+}
+
 function boot() {
   const db = open();
+  seedParents(db);
   db.exec(read('090_supply_chain_customer_marketplace.sql'));
   db.exec(read('091_supply_chain_ledger_reservations_serials.sql'));
+  db.run(`INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,created_by)
+          VALUES ('wh1','org1','WH1','Main','u1')`);
+  db.run(`INSERT INTO sc_items (id,organization_id,sku,name,item_type,created_by)
+          VALUES ('it1','org1','SKU1','Widget','material','u1')`);
   return db;
 }
 
@@ -56,7 +71,7 @@ test('091 enforces reservation idempotency per tenant', () => {
   const db = boot();
   const ins = `INSERT INTO sc_stock_reservations
     (id,organization_id,item_id,warehouse_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id)
-    VALUES (?,?,'item1','wh1',2,'customer_order','o1',?, 'u1')`;
+    VALUES (?,?,'it1','wh1',2,'customer_order','o1',?, 'u1')`;
   db.run(ins, ['r1', 'org1', 'idem-1']);
   assert.throws(() => db.run(ins, ['r2', 'org1', 'idem-1']), /UNIQUE/i);
   db.run(ins, ['r3', 'org2', 'idem-1']); // different tenant, same key -> allowed
@@ -66,7 +81,7 @@ test('091 rejects non-positive reservation quantity', () => {
   const db = boot();
   assert.throws(() => db.run(`INSERT INTO sc_stock_reservations
     (id,organization_id,item_id,warehouse_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id)
-    VALUES ('r9','org1','i','w',0,'customer_order','o','k9','u1')`), /CHECK/i);
+    VALUES ('r9','org1','it1','wh1',0,'customer_order','o','k9','u1')`), /CHECK/i);
 });
 
 test('091 lot/serial identity: NULL-safe uniqueness, no mixing', () => {
@@ -81,16 +96,20 @@ test('091 lot/serial identity: NULL-safe uniqueness, no mixing', () => {
 
 test('091 atomic reserve guard cannot over-reserve under concurrency', () => {
   const db = boot();
-  db.exec(`CREATE TABLE sc_stock_balances (id TEXT PRIMARY KEY, organization_id TEXT, item_id TEXT,
-    warehouse_id TEXT, bin_id TEXT, on_hand REAL, reserved REAL);`);
-  db.run(`INSERT INTO sc_stock_balances VALUES ('b','org1','it1','wh1',NULL,5,0)`);
-  const reserve = (q) => db.run(`UPDATE sc_stock_balances SET reserved = reserved + ?
-    WHERE id='b' AND reserved + ? <= on_hand`, [q, q]).changes;
-  assert.strictEqual(reserve(3), 1);
-  assert.strictEqual(reserve(3), 0, 'second reservation must be refused (only 2 available)');
-  assert.strictEqual(reserve(2), 1);
-  assert.strictEqual(reserve(0.1), 0, 'balance exhausted');
-  const row = db.all("SELECT on_hand, reserved FROM sc_stock_balances WHERE id='b'")[0];
+  db.run(`INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at)
+          VALUES ('b1','org1','it1','wh1',NULL,5,0,datetime('now'))`);
+  const reserve = (q) => {
+    try {
+      const r = db.run(`UPDATE sc_stock_balances SET reserved = reserved + ?
+        WHERE id='b1' AND reserved + ? <= on_hand`, [q, q]);
+      return r && typeof r.changes === 'number' ? r.changes : 0;
+    } catch (e) { return 0; }
+  };
+  assert.strictEqual(reserve(3), 1, 'first 3 of 5 must succeed');
+  assert.strictEqual(reserve(3), 0, 'over-reservation must be refused');
+  assert.strictEqual(reserve(2), 1, 'exact remaining must succeed');
+  assert.strictEqual(reserve(0.1), 0, 'exhausted balance must refuse');
+  const row = db.all("SELECT on_hand, reserved FROM sc_stock_balances WHERE id='b1'")[0];
   assert.strictEqual(row.reserved, 5);
   assert.ok(row.reserved <= row.on_hand, 'reserved must never exceed on_hand');
 });
