@@ -22,7 +22,10 @@ function stepBlock(name) {
 
 test('Demo migration writes remain dispatch-only and target the authorized isolated branch', () => {
   assert.match(WORKFLOW, /workflow_dispatch:\s*\n\s+inputs:\s*\n\s+confirmation:/);
-  assert.match(WORKFLOW, /if: github\.ref == 'refs\/heads\/main'/);
+  assert.ok(
+    WORKFLOW.includes("if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))"),
+    'workflow dispatch and push must be restricted to main; pull requests remain read-only'
+  );
 
   const dryRun = stepBlock('Verify migration plan and run dry-run');
   assert.doesNotMatch(dryRun, /^\s+if:/m, 'push and dispatch must both retain the read-only dry-run');
