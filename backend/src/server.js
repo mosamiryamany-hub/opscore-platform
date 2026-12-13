@@ -3,6 +3,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const {Store} = require('./store');
+const {EnterpriseSupplyChain} = require('./enterprise-supply-chain');
 const { resolveMapTileOrigin } = require('./map-tile-security');
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
@@ -1910,6 +1911,17 @@ function route(req, res) {
       return fail(res, e);
     }
   }
+  const supply = new EnterpriseSupplyChain(store);
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/catalog') {
+    try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
+    catch (e) { return fail(res,e); }
+  }
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/orders') {
+    try { return json(res, 200, supply.portalOrders(portalToken)); } catch(e) { return fail(res,e); }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/v1/portal/orders') {
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b))).catch(e => fail(res,e));
+  }
   const portalWo = url.pathname.match(/^\/api\/v1\/portal\/work-orders\/([^/]+)$/);
   if (portalWo && req.method === 'GET')
     return json(res, 200, store.portalWorkOrder(portalToken, portalWo[1]));
@@ -3015,6 +3027,34 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       return fail(res, e);
     }
     return body(req).then(b => json(res, 200, store.routePlan(c, b))).catch(e => fail(res, e));
+  }
+  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/')) {
+    const supplyApi = new EnterpriseSupplyChain(store);
+    const read = () => requireScope(c,'read');
+    const write = () => requireScope(c,'write');
+    const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,req.headers['idempotency-key'] || req.headers['x-idempotency-key'],b,fn).payload;
+    try {
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { read(); return json(res,200,supplyApi.listWarehouses(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/bins') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_bin_create',b,()=>supplyApi.createBin(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/items') { read(); return json(res,200,supplyApi.listItems(c,{sectorCode:url.searchParams.get('sector'),itemType:url.searchParams.get('type')})); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/stock') { read(); return json(res,200,supplyApi.listStock(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/stock/adjust') { write(); return body(req).then(b=>json(res,200,writeOnce('supply_stock_adjust',b,()=>supplyApi.adjustStock(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/suppliers') { read(); return json(res,200,supplyApi.listSuppliers(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/suppliers') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_create',b,()=>supplyApi.createSupplier(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/supplier-offers') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_offer',b,()=>supplyApi.addSupplierOffer(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/purchase-orders') { read(); return json(res,200,supplyApi.listPurchaseOrders(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/purchase-orders') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_create',b,()=>supplyApi.createPurchaseOrder(c,b)))).catch(e=>fail(res,e)); }
+      const approve=url.pathname.match(/^\\/api\\/v1\\/supply\\/purchase-orders\\/([^/]+)\\/approve$/);
+      if (req.method==='POST' && approve) { write(); return json(res,200,writeOnce('supply_purchase_order_approve',{id:approve[1]},()=>supplyApi.approvePurchaseOrder(c,decodeURIComponent(approve[1])))); }
+      const receive=url.pathname.match(/^\\/api\\/v1\\/supply\\/purchase-orders\\/([^/]+)\\/receive$/);
+      if (req.method==='POST' && receive) { write(); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_receive',{id:receive[1],...b},()=>supplyApi.receivePurchaseOrder(c,decodeURIComponent(receive[1]),b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/marketplace/catalog') { read(); return json(res,200,supplyApi.marketplaceCatalog(c,{sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
+      if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { read(); return json(res,200,supplyApi.listOrders(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/marketplace/orders') { write(); return body(req).then(b=>json(res,201,writeOnce('marketplace_order_create',b,()=>supplyApi.createOrder(c,b,'marketplace')))).catch(e=>fail(res,e)); }
+      return json(res,404,{error:{code:'NOT_FOUND'}});
+    } catch(e) { return fail(res,e); }
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/inventory')
     return json(res, 200, store.listInventory(c));
