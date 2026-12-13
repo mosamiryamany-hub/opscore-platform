@@ -168,7 +168,7 @@ test('failed session issuance is recorded and never returns a token', () => {
     (e) => e.code === 'APPROVAL_SESSION_ISSUE_FAILED'
   );
   assert.equal(db.prepare('SELECT status,consumed_at,consumed_session_hash FROM login_approval_requests WHERE id=?').get(id).status, 'approved',
-    'failed issuance restores the owner's approval for retry');
+    "failed issuance restores the owner's approval for retry");
   assert.equal(db.prepare('SELECT consumed_at FROM login_approval_requests WHERE id=?').get(id).consumed_at, null);
   const retry = appr.consume({ db, token, identity: ident(), issueSession: makeSessionFactory({ n: 0 }), audit });
   assert.equal(retry.session.token.startsWith('st_'), true, 'same approved identity can retry successfully');
