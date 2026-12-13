@@ -3855,9 +3855,20 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
   const webhookReplay = url.pathname.match(/^\/api\/v1\/webhook-deliveries\/([^/]+)\/replay$/);
   if (req.method === 'POST' && webhookReplay) {
     try {
-      try { requireScope(c, 'admin'); } catch (scopeError) { return fail(res, scopeError); }
       // Session-only principal resolution keeps API-key authentication out of the
       // replay/audit dataflow entirely, rather than relying on a downstream deny check.
+      // Member/plain-session denials are recorded as admin-scope authorization
+      // decisions (fail-closed, audited) before the engine check, without going
+      // through requireScope so API-key principals never enter this dataflow.
+      try {
+        store.recordAuthorizationDecision(c, {
+          action: 'api_scope:admin',
+          resourceType: 'api',
+          resourceId: 'admin',
+          decision: 'deny',
+          reasonCode: 'SESSION_ROLE_FORBIDDEN'
+        });
+      } catch (auditError) { return fail(res, new Error('AUTHZ_EVIDENCE_REQUIRED')); }
       const dlqSession = signedSessionCtx(req);
       if (!dlqSession || store.db?.engine !== 'postgres') {
         throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
