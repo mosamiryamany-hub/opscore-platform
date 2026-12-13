@@ -1,55 +1,98 @@
 {
   "schemaVersion": "opscore.red-team-transaction-audit.v2",
   "scope": "pre-infrastructure-static-independent",
-  "generatedAt": "2026-12-11T13:58:49.306Z",
+  "generatedAt": "2026-12-13T17:55:14.672Z",
   "checks": {
-    "sourceFiles": 87,
-    "mutationRoutes": 33,
+    "sourceFiles": 100,
+    "mutationRoutes": 45,
     "unwrappedMutationRoutes": 0,
-    "reviewedMutationRouteContracts": 5,
+    "reviewedMutationRouteContracts": 6,
     "unverifiedMutationRouteContracts": 0,
-    "semanticallyReviewedScopeFindings": 29,
+    "semanticallyReviewedScopeFindings": 34,
     "staleSemanticReviewEntries": 0
   },
   "reviewedMutationContracts": [
     {
       "id": "portal_self_schedule_booking",
       "verified": true,
-      "startLine": 1826,
-      "endLine": 1837,
+      "startLine": 1896,
+      "endLine": 1907,
       "missing": []
     },
     {
       "id": "customer_service_line_assignment",
       "verified": true,
-      "startLine": 3551,
-      "endLine": 3561,
+      "startLine": 3695,
+      "endLine": 3705,
       "missing": []
     },
     {
       "id": "geofence_create",
       "verified": true,
-      "startLine": 3575,
-      "endLine": 3583,
+      "startLine": 3719,
+      "endLine": 3727,
       "missing": []
     },
     {
       "id": "geofence_technician_assignment",
       "verified": true,
-      "startLine": 3583,
-      "endLine": 3593,
+      "startLine": 3727,
+      "endLine": 3737,
+      "missing": []
+    },
+    {
+      "id": "supply_marketplace_mutations",
+      "verified": true,
+      "startLine": 3036,
+      "endLine": 3070,
       "missing": []
     },
     {
       "id": "geofence_dynamic_event",
       "verified": true,
-      "startLine": 3607,
-      "endLine": 3615,
+      "startLine": 3751,
+      "endLine": 3759,
       "missing": []
     }
   ],
   "findings": [],
   "semanticallyReviewed": [
+    {
+      "code": "UNSCOPED_UPDATE",
+      "file": "backend/src/enterprise-supply-chain.js",
+      "originalLine": 72,
+      "currentLine": 72,
+      "sha256": "aaf137480e063c9a306d6aa9696c77a8f0845c465eda2aeda90c49ba3fa17a40",
+      "classification": "ACCEPTED_SEMANTIC_SCOPE",
+      "reason": "Stock adjust: balance row is resolved through an organization_id-scoped SELECT before the UPDATE; the UPDATE guard (on_hand+delta>=reserved, changes!==1 raises INSUFFICIENT_STOCK) plus RLS+FORCE RLS on sc_stock_balances (migration 092) bounds the write to the caller tenant."
+    },
+    {
+      "code": "UNSCOPED_UPDATE",
+      "file": "backend/src/enterprise-supply-chain.js",
+      "originalLine": 94,
+      "currentLine": 94,
+      "sha256": "c314ee41901e4013745b7acbcdde75aa9472f128ac841eb6037fecf203156b42",
+      "classification": "ACCEPTED_SEMANTIC_SCOPE",
+      "reason": "Stock transfer debit: source slot resolved tenant-scoped via organization_id predicates; UPDATE guarded by on_hand-qty>=reserved with changes!==1 raising INSUFFICIENT_STOCK; sc_stock_balances carries RLS+FORCE RLS from migration 092."
+    },
+    {
+      "code": "UNSCOPED_UPDATE",
+      "file": "backend/src/enterprise-supply-chain.js",
+      "originalLine": 98,
+      "currentLine": 98,
+      "sha256": "413b42fb512ec81637f18692dfdca49a52d020b60539ae219a32690def2dbfba",
+      "classification": "ACCEPTED_SEMANTIC_SCOPE",
+      "reason": "Stock transfer credit: target slot resolved tenant-scoped inside the same signed-tenant transaction; UPDATE touches only the caller-tenant row previously resolved through organization_id predicates."
+    },
+    {
+      "code": "UNSCOPED_UPDATE",
+      "file": "backend/src/enterprise-supply-chain.js",
+      "originalLine": 152,
+      "currentLine": 152,
+      "sha256": "e6393bd1974734013601d2666ba29b7dbb4607ff20a444de07a710706c660c58",
+      "classification": "ACCEPTED_SEMANTIC_SCOPE",
+      "reason": "Supply balance credit: balance row resolved with organization_id predicates before the id-keyed UPDATE; no cross-tenant write is reachable under sc_stock_balances RLS+FORCE RLS (migration 092)."
+    },
     {
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/operational-enhancements.js",
@@ -76,6 +119,15 @@
       "sha256": "723762c7c33207c15afe64c530a2ac89118147731709f5f36c94a7fa2d581bf4",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "System worker failure handling: caller operates on an already claimed operational job; status predicate prevents changing non-processing jobs."
+    },
+    {
+      "code": "UNSCOPED_UPDATE",
+      "file": "backend/src/owner-approval-login.js",
+      "originalLine": 258,
+      "currentLine": 258,
+      "sha256": "56e229853ee754799965712151c6e85f3583006dd04167c83197fbb88d521d6a",
+      "classification": "ACCEPTED_SEMANTIC_SCOPE",
+      "reason": "Platform-level login approval ledger: the row is addressed by its random primary key lar_<32 hex> generated in createRequest(), and the UPDATE is additionally guarded by status='approved' AND consumed_at IS NULL to make consumption exactly-once. The table carries no tenant column by design (an approval authorizes an identity, not a tenant resource), so an organization_id predicate would be incorrect rather than missing."
     },
     {
       "code": "UNSCOPED_UPDATE",
@@ -297,7 +349,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 4886,
-      "currentLine": 6028,
+      "currentLine": 6029,
       "sha256": "49258d897bef8e33c0cc88b0d060b8dfa7c1095530f3dab78849de80252d1100",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Procedure run is loaded through tenant-scoped procedure/run validation before state advancement; run id is globally unique."
@@ -306,7 +358,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 5133,
-      "currentLine": 6279,
+      "currentLine": 6280,
       "sha256": "f378e92eaa07a47188ee6deab29b3e2dd65f0e59d835387fe86b7ec03a332987",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Maintenance plan is loaded through tenant-scoped maintenance validation before advancing due state; plan id is globally unique."

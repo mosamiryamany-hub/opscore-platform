@@ -1,0 +1,133 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+async function waitForServer(child) {
+  return new Promise((resolve,reject)=>{
+    let output='';
+    const timeout=setTimeout(()=>{cleanup();child.kill('SIGTERM');reject(new Error('server startup timed out: '+output));},15000);
+    const cleanup=()=>{clearTimeout(timeout);child.stdout.off('data',onData);child.off('error',onError);child.off('exit',onExit);};
+    const onData=chunk=>{output+=chunk.toString();const match=output.match(/OpsCore Starter: http:\/\/[^:]+:(\d+)/);if(match){cleanup();resolve(Number(match[1]));}};
+    const onError=error=>{cleanup();reject(error);};
+    const onExit=code=>{cleanup();reject(new Error('server exited '+code+': '+output));};
+    child.stdout.on('data',onData);child.once('error',onError);child.once('exit',onExit);
+  });
+}
+function cookieFrom(header) { return String(header||'').split(';')[0]; }
+
+test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifecycle work end-to-end',async()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-supply-http-'));
+  const db=path.join(dir,'supply.sqlite');
+  const port=32000+Math.floor(Math.random()*10000);
+  const child=spawn(process.execPath,['src/server.js'],{
+    cwd:path.resolve(__dirname,'..'),
+    env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',SQLITE_PATH:db,OPSC_REPOSITORY_PATH:path.join(dir,'files')},
+    stdio:['ignore','pipe','pipe']
+  });
+  let base='';
+  try {
+    const assignedPort=await waitForServer(child);
+    base='http://127.0.0.1:'+assignedPort;
+    const call=async(pathname,options={})=>{
+      const method=options.method||'GET';
+      const headers={origin:base,...(options.body?{'content-type':'application/json'}:{}),...(options.cookie?{cookie:options.cookie}:{}),...(method!=='GET'?{'idempotency-key':crypto.randomUUID()}:{}),...(options.headers||{})};
+      const response=await fetch(base+pathname,{method,headers,...(options.body?{body:JSON.stringify(options.body)}:{})});
+      return {response,data:await response.json().catch(()=>null)};
+    };
+
+    let x=await call('/api/v1/auth/bootstrap',{method:'POST',body:{orgName:'Supply HTTP E2E',email:'owner@supply.test',password:'Strong-pass-2026'}});
+    assert.equal(x.response.status,201);
+    x=await call('/api/v1/auth/login',{method:'POST',body:{email:'owner@supply.test',password:'Strong-pass-2026'}});
+    assert.equal(x.response.status,200);
+    const staffCookie=cookieFrom(x.response.headers.get('set-cookie'));
+    assert.match(staffCookie,/^__Host-opscore_session=/);
+
+    x=await call('/api/v1/customers',{method:'POST',cookie:staffCookie,body:{name:'Buyer E2E',email:'buyer@supply.test'}});
+    assert.equal(x.response.status,201);
+    const customer=x.data;
+
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-CENTRAL',name:'Central Warehouse',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'}});
+    assert.equal(x.response.status,201);
+    const central=x.data;
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-REGIONAL',name:'Regional Warehouse',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'}});
+    assert.equal(x.response.status,201);
+    const regional=x.data;
+
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'PUMP-E2E',name:'Industrial Pump',itemType:'equipment',sectorCode:'industrial',categoryCode:'pumps',unitCode:'unit',currency:'USD',listPrice:100,reorderPoint:2,published:true}});
+    assert.equal(x.response.status,201);
+    const item=x.data;
+
+    x=await call('/api/v1/supply/suppliers',{method:'POST',cookie:staffCookie,body:{code:'SUP-E2E',name:'Supplier E2E',countryCode:'DE'}});
+    assert.equal(x.response.status,201);
+    const supplier=x.data;
+    x=await call('/api/v1/supply/supplier-offers',{method:'POST',cookie:staffCookie,body:{supplierId:supplier.id,itemId:item.id,unitPrice:65,currency:'USD',leadDays:10,minimumOrderQty:1}});
+    assert.equal(x.response.status,201);
+
+    x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:central.id,quantityDelta:20,reason:'Opening balance'}});
+    assert.equal(x.response.status,200);
+    x=await call('/api/v1/supply/stock/transfer',{method:'POST',cookie:staffCookie,body:{itemId:item.id,fromWarehouseId:central.id,toWarehouseId:regional.id,quantity:5,reason:'Regional replenishment'}});
+    assert.equal(x.response.status,201);
+    assert.equal(x.data.sourceBalance.on_hand,15);
+    assert.equal(x.data.destinationBalance.on_hand,5);
+
+    x=await call('/api/v1/portal/access',{method:'POST',cookie:staffCookie,body:{customerId:customer.id,ttlHours:24}});
+    assert.equal(x.response.status,201);
+    const invite=x.data;
+    x=await call('/api/v1/portal/exchange',{method:'POST',body:{token:invite.token}});
+    assert.equal(x.response.status,200);
+    const portalCookie=cookieFrom(x.response.headers.get('set-cookie'));
+    assert.match(portalCookie,/^__opscore_portal=/);
+    assert.match(x.response.headers.get('set-cookie'),/HttpOnly/);
+
+    x=await call('/api/v1/portal/catalog',{cookie:portalCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.length,1);
+    assert.equal(Object.hasOwn(x.data[0],'best_supplier_price'),false);
+    assert.equal(Object.hasOwn(x.data[0],'attributes_json'),false);
+
+    x=await call('/api/v1/portal/orders',{method:'POST',cookie:portalCookie,body:{currency:'USD',lines:[{itemId:item.id,quantity:3}],notes:'Deliver to receiving desk'}});
+    assert.equal(x.response.status,201);
+    const order=x.data;
+    assert.equal(order.total,300,'retail price is charged, supplier acquisition price is never exposed');
+
+    x=await call('/api/v1/portal/orders/'+encodeURIComponent(order.id),{cookie:portalCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.lines.length,1);
+    assert.equal(Object.hasOwn(x.data.lines[0],'supplier_id'),false);
+    assert.equal(x.data.events[0].to_status,'submitted');
+
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'accepted'}});
+    assert.equal(x.response.status,200);
+    for(const targetStatus of ['processing','ready_to_ship']){
+      x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus}});
+      assert.equal(x.response.status,200);
+    }
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'shipped',carrier:'DHL',trackingNumber:'DHL-E2E-001',trackingUrl:'https://tracking.example.test/DHL-E2E-001'}});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.shipment.shipment_status,'in_transit');
+    x=await call('/api/v1/marketplace/orders/'+encodeURIComponent(order.id)+'/transition',{method:'POST',cookie:staffCookie,body:{targetStatus:'delivered'}});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.shipment.shipment_status,'delivered');
+
+    x=await call('/api/v1/portal/orders/'+encodeURIComponent(order.id),{cookie:portalCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.order.status,'delivered');
+    assert.equal(x.data.shipment.tracking_number,'DHL-E2E-001');
+    assert.equal(x.data.events.length,6);
+
+    x=await call('/api/v1/portal/catalog');
+    assert.equal(x.response.status,401,'customer catalog is not anonymously accessible');
+    x=await call('/api/v1/marketplace/orders');
+    assert.equal(x.response.status,401,'back-office marketplace data is not anonymously accessible');
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);});
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+});

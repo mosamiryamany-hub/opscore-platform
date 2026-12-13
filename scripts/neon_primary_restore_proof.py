@@ -336,12 +336,16 @@ def table_data_inventory(uri):
 def verify_signed_context_catalog(uri):
     sql = """
     SELECT
-      COALESCE((SELECT p.prosecdef
-        AND pg_catalog.pg_get_userbyid(p.proowner) = 'opscore_auth_definer'
-        AND p.proconfig @> ARRAY['search_path=pg_catalog, opscore_security, pg_temp']
+      COALESCE((SELECT count(*) = 2 AND bool_and(
+          p.prosecdef
+          AND pg_catalog.pg_get_userbyid(p.proowner) = 'opscore_auth_definer'
+          AND p.proconfig @> ARRAY['search_path=pg_catalog, opscore_security, pg_temp'])
         FROM pg_catalog.pg_proc p
-        WHERE p.oid = 'opscore_security.verified_tenant_context()'::pg_catalog.regprocedure), false)::text || '|' ||
-      COALESCE((SELECT pg_catalog.pg_get_functiondef(p.oid) LIKE '%verified_tenant_context%'
+        WHERE p.oid IN (
+          'opscore_security.verified_tenant_context()'::pg_catalog.regprocedure,
+          'opscore_security.verified_rls_context()'::pg_catalog.regprocedure
+        )), false)::text || '|' ||
+      COALESCE((SELECT pg_catalog.pg_get_functiondef(p.oid) ILIKE '%opscore_security.verified_rls_context%'
         FROM pg_catalog.pg_proc p
         WHERE p.oid = 'public.opscore_current_tenant()'::pg_catalog.regprocedure), false)::text || '|' ||
       EXISTS(SELECT 1 FROM pg_catalog.pg_roles r

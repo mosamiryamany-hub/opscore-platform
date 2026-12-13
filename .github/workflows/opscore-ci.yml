@@ -43,6 +43,7 @@ jobs:
         || github.head_ref == 'closure/team1-dr-current-main-acceptance-v2-20261212'
         || github.head_ref == 'feat/opscore-enterprise-complete-20261212'
         || github.head_ref == 'feat/enterprise-mcp-governed-tools-20261213'
+        || github.head_ref == 'replay/supply-chain-main-20261214'
       ))
     runs-on: ubuntu-24.04
     timeout-minutes: 35

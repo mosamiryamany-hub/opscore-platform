@@ -3,6 +3,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const {Store} = require('./store');
+const {EnterpriseSupplyChain} = require('./enterprise-supply-chain');
 const { resolveMapTileOrigin } = require('./map-tile-security');
 const { csrfCookieOriginDenial } = require('./csrf-protection');
 const config = require('./config');
@@ -172,6 +173,8 @@ function fail(res, err) {
       404,
       'NOT_FOUND'
     ],
+    ORDER_NOT_FOUND: [404, 'NOT_FOUND'],
+    PURCHASE_ORDER_NOT_FOUND: [404, 'NOT_FOUND'],
     BOOTSTRAP_FAILED: [400, 'BOOTSTRAP_FAILED'],
     BOOTSTRAP_NOT_PERSISTED: [500, 'BOOTSTRAP_NOT_PERSISTED'],
     ALREADY_BOOTSTRAPPED: [
@@ -904,7 +907,13 @@ function fail(res, err) {
     INVALID_CUSTOMER: [422,'INVALID_CUSTOMER'],
     INVALID_ASSIGNEE: [422,'INVALID_ASSIGNEE'],
     INVALID_OPERATIONAL_JOB: [422,'INVALID_OPERATIONAL_JOB'],
-    CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED: [403,'CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED']
+    CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED: [403,'CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED'],
+    // Admin DLQ surface denies member/plain sessions with 403 FORBIDDEN (RBAC
+    // decision), not 400: the denial is an authorization decision and must be
+    // classified and audited as one (admin-route-rbac-matrix contract).
+    WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED: [403,'FORBIDDEN'],
+    WEBHOOK_DLQ_ADMIN_REQUIRED: [403,'FORBIDDEN'],
+    SESSION_ROLE_FORBIDDEN: [403,'FORBIDDEN']
   };
   const raw = String(err?.message || 'BAD_REQUEST');
   const codeKey = raw.split(':')[0];
@@ -1909,6 +1918,22 @@ function route(req, res) {
     } catch (e) {
       return fail(res, e);
     }
+  }
+  const supply = new EnterpriseSupplyChain(store);
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/catalog') {
+    try { return json(res, 200, supply.portalCatalog(portalToken, {sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
+    catch (e) { return fail(res,e); }
+  }
+  if (req.method === 'GET' && url.pathname === '/api/v1/portal/orders') {
+    try { return json(res, 200, supply.portalOrders(portalToken)); } catch(e) { return fail(res,e); }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/v1/portal/orders') {
+    return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b))).catch(e => fail(res,e));
+  }
+  const portalOrder = url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)$/);
+  if (req.method === 'GET' && portalOrder) {
+    try { return json(res,200,supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))); }
+    catch(e) { return fail(res,e); }
   }
   const portalWo = url.pathname.match(/^\/api\/v1\/portal\/work-orders\/([^/]+)$/);
   if (portalWo && req.method === 'GET')
@@ -3016,6 +3041,42 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }
     return body(req).then(b => json(res, 200, store.routePlan(c, b))).catch(e => fail(res, e));
   }
+  if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/')) {
+    const supplyApi = new EnterpriseSupplyChain(store);
+    const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
+    try {
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'read'); return json(res,200,supplyApi.listWarehouses(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'read'); return json(res,200,supplyApi.listBins(c,url.searchParams.get('warehouseId'))); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_bin_create',b,()=>supplyApi.createBin(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/items') { requireScope(c,'read'); return json(res,200,supplyApi.listItems(c,{sectorCode:url.searchParams.get('sector'),itemType:url.searchParams.get('type')})); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/items') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_item_create',b,()=>supplyApi.createItem(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/stock') { requireScope(c,'read'); return json(res,200,supplyApi.listStock(c)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/ledger') { requireScope(c,'read'); return json(res,200,supplyApi.listInventoryLedger(c,{itemId:url.searchParams.get('itemId'),orderId:url.searchParams.get('orderId'),limit:url.searchParams.get('limit')})); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/stock/reservations') { requireScope(c,'read'); return json(res,200,supplyApi.listReservations(c,url.searchParams.get('orderId'))); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/stock/adjust') { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('supply_stock_adjust',b,()=>supplyApi.adjustStock(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/stock/transfer') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_stock_transfer',b,()=>supplyApi.transferStock(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/suppliers') { requireScope(c,'read'); return json(res,200,supplyApi.listSuppliers(c)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/suppliers') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_create',b,()=>supplyApi.createSupplier(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/supplier-offers') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_offer',b,()=>supplyApi.addSupplierOffer(c,b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/supply/purchase-orders') { requireScope(c,'read'); return json(res,200,supplyApi.listPurchaseOrders(c)); }
+      const poDetails=url.pathname.match(/^\/api\/v1\/supply\/purchase-orders\/([^/]+)$/);
+      if (req.method==='GET' && poDetails) { requireScope(c,'read'); return json(res,200,supplyApi.purchaseOrderDetails(c,decodeURIComponent(poDetails[1]))); }
+      if (req.method==='POST' && url.pathname==='/api/v1/supply/purchase-orders') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_create',b,()=>supplyApi.createPurchaseOrder(c,b)))).catch(e=>fail(res,e)); }
+      const approve=url.pathname.match(/^\/api\/v1\/supply\/purchase-orders\/([^/]+)\/approve$/);
+      if (req.method==='POST' && approve) { requireScope(c,'write'); return json(res,200,writeOnce('supply_purchase_order_approve',{id:approve[1]},()=>supplyApi.approvePurchaseOrder(c,decodeURIComponent(approve[1])))); }
+      const receive=url.pathname.match(/^\/api\/v1\/supply\/purchase-orders\/([^/]+)\/receive$/);
+      if (req.method==='POST' && receive) { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_receive',{id:receive[1],...b},()=>supplyApi.receivePurchaseOrder(c,decodeURIComponent(receive[1]),b)))).catch(e=>fail(res,e)); }
+      if (req.method==='GET' && url.pathname==='/api/v1/marketplace/catalog') { requireScope(c,'read'); return json(res,200,supplyApi.marketplaceCatalog(c,{sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
+      if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'read'); return json(res,200,supplyApi.listOrders(c)); }
+      const marketplaceOrder=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)$/);
+      if (req.method==='GET' && marketplaceOrder) { requireScope(c,'read'); return json(res,200,supplyApi.orderDetails(c,decodeURIComponent(marketplaceOrder[1]))); }
+      const marketplaceTransition=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/transition$/);
+      if (req.method==='POST' && marketplaceTransition) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('marketplace_order_transition',{orderId:marketplaceTransition[1],...b},()=>supplyApi.transitionOrder(c,decodeURIComponent(marketplaceTransition[1]),b)))).catch(e=>fail(res,e)); }
+      if (req.method==='POST' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('marketplace_order_create',b,()=>supplyApi.createOrder(c,b,'marketplace')))).catch(e=>fail(res,e)); }
+      return json(res,404,{error:{code:'NOT_FOUND'}});
+    } catch(e) { return fail(res,e); }
+  }
   if (req.method === 'GET' && url.pathname === '/api/v1/inventory')
     return json(res, 200, store.listInventory(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/inventory/ledger') {
@@ -3754,6 +3815,7 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
     return json(res, 200, store.webhookDeliveries(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries/health') {
     try {
+      try { requireScope(c, 'admin'); } catch (scopeError) { return fail(res, scopeError); }
       const dlqSession = signedSessionCtx(req);
       if (!dlqSession || store.db?.engine !== 'postgres') {
         throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
@@ -3799,6 +3861,18 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
     try {
       // Session-only principal resolution keeps API-key authentication out of the
       // replay/audit dataflow entirely, rather than relying on a downstream deny check.
+      // Member/plain-session denials are recorded as admin-scope authorization
+      // decisions (fail-closed, audited) before the engine check, without going
+      // through requireScope so API-key principals never enter this dataflow.
+      try {
+        store.recordAuthorizationDecision(c, {
+          action: 'api_scope:admin',
+          resourceType: 'api',
+          resourceId: 'admin',
+          decision: 'deny',
+          reasonCode: 'SESSION_ROLE_FORBIDDEN'
+        });
+      } catch (auditError) { return fail(res, new Error('AUTHZ_EVIDENCE_REQUIRED')); }
       const dlqSession = signedSessionCtx(req);
       if (!dlqSession || store.db?.engine !== 'postgres') {
         throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');

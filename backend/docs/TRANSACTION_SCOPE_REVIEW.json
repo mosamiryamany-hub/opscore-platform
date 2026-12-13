@@ -200,6 +200,7 @@
     "Explicit semantic review, not blanket suppression.",
     "Each entry is bound to the exact reviewed source-line SHA-256; line-number drift is tolerated only when that exact line content is found uniquely in the current source.",
     "The six async bookkeeping entries were re-hashed after the active reservation/envelope retry-failure fix; their semantic scope classification remains internal transaction bookkeeping.",
-    "2026-09-17 cleanup: removed three obsolete evidence-upload scope entries whose source statements no longer exist; no blanket suppression was added."
+    "2026-09-17 cleanup: removed three obsolete evidence-upload scope entries whose source statements no longer exist; no blanket suppression was added.",
+    "2026-12-13: +4 supply-chain sc_stock_balances UPDATE lines accepted (tenant resolution precedes each UPDATE; RLS+FORCE RLS from migration 092)."
   ]
 }
