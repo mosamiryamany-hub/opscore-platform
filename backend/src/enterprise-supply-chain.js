@@ -138,7 +138,7 @@ class EnterpriseSupplyChain {
     if(filters.sectorCode){where.push('i.sector_code=?');params.push(String(filters.sectorCode).toLowerCase());}
     if(filters.categoryCode){where.push('i.category_code=?');params.push(String(filters.categoryCode).toLowerCase());}
     if(filters.search){where.push('(LOWER(i.name) LIKE ? OR LOWER(i.sku) LIKE ?)');const q='%'+String(filters.search).toLowerCase().slice(0,80)+'%';params.push(q,q);}
-    return this.db.prepare(`SELECT i.id,i.sku,i.name,i.description,i.sector_code,i.category_code,i.item_type,i.unit_code,i.currency,i.list_price,i.attributes_json,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity,(SELECT MIN(si.unit_price) FROM sc_supplier_items si WHERE si.organization_id=i.organization_id AND si.item_id=i.id AND si.active=1) best_supplier_price FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 200`).all(...params);
+    return this.db.prepare(`SELECT i.id,i.sku,i.name,i.description,i.sector_code,i.category_code,i.item_type,i.unit_code,i.currency,i.list_price,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 200`).all(...params);
   }
   createOrder(ctx,d,source='marketplace',customerId=null) {
     const cid=customerId||d.customerId; if(!cid||!this.db.prepare('SELECT id FROM customers WHERE id=? AND organization_id=? AND status=\'active\'').get(cid,ctx.organizationId)) throw new Error('CUSTOMER_NOT_FOUND');
@@ -147,14 +147,20 @@ class EnterpriseSupplyChain {
     for(const line of d.lines){
       const item=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND published=1").get(line.itemId,ctx.organizationId);
       if(!item) throw new Error('MARKETPLACE_ITEM_UNAVAILABLE');
-      const qty=positive(line.quantity);let offer=null;
-      if(line.supplierId) offer=this.db.prepare('SELECT * FROM sc_supplier_items WHERE organization_id=? AND item_id=? AND supplier_id=? AND active=1').get(ctx.organizationId,item.id,line.supplierId);
-      else offer=this.db.prepare('SELECT * FROM sc_supplier_items WHERE organization_id=? AND item_id=? AND active=1 ORDER BY unit_price ASC LIMIT 1').get(ctx.organizationId,item.id);
-      if(line.supplierId&&!offer) throw new Error('SUPPLIER_OFFER_UNAVAILABLE');
-      const price=offer?Number(offer.unit_price):Number(item.list_price);if(offer&&qty<Number(offer.minimum_order_qty)) throw new Error('MINIMUM_ORDER_QUANTITY');
-      subtotal+=qty*price;prepared.push({item,qty,price,supplierId:offer?.supplier_id||null,currency:offer?.currency||item.currency});
+      const qty=positive(line.quantity);
+      if(source!=='admin' && line.supplierId) throw new Error('SUPPLIER_SELECTION_NOT_ALLOWED');
+      let supplierId=null, price=Number(item.list_price);
+      if(source==='admin' && line.supplierId) {
+        const offer=this.db.prepare('SELECT * FROM sc_supplier_items WHERE organization_id=? AND item_id=? AND supplier_id=? AND active=1').get(ctx.organizationId,item.id,line.supplierId);
+        if(!offer) throw new Error('SUPPLIER_OFFER_UNAVAILABLE');
+        supplierId=offer.supplier_id;
+        price=Number(offer.unit_price);
+        if(qty<Number(offer.minimum_order_qty)) throw new Error('MINIMUM_ORDER_QUANTITY');
+      }
+      if(String(item.currency).toUpperCase()!==currency) throw new Error('ORDER_CURRENCY_MISMATCH');
+      subtotal+=qty*price;prepared.push({item,qty,price,supplierId,currency:item.currency});
     }
-    const tax=nonnegative(d.tax??0),total=subtotal+tax,t=stamp(),id=makeId('ord'),number=text(d.orderNumber||('SO-'+Date.now()),60).toUpperCase();
+    const tax=source==='admin'?nonnegative(d.tax??0):0,total=subtotal+tax,t=stamp(),id=makeId('ord'),number=text(d.orderNumber||('SO-'+Date.now()),60).toUpperCase();
     this.db.prepare('INSERT INTO sc_customer_orders (id,organization_id,order_number,customer_id,source,status,currency,subtotal,tax,total,requested_delivery_at,shipping_address_json,notes,created_by,created_at,updated_at) VALUES (?,?,?,?,?,\'submitted\',?,?,?,?,?,?,?,?,?,?)')
       .run(id,ctx.organizationId,number,cid,source,currency,subtotal,tax,total,d.requestedDeliveryAt||null,json(d.shippingAddress),String(d.notes||'').slice(0,2000),ctx.userId||null,t,t);
     for(const line of prepared)this.db.prepare('INSERT INTO sc_customer_order_lines (id,organization_id,order_id,item_id,supplier_id,quantity,unit_price,line_total,currency,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('ol'),ctx.organizationId,id,line.item.id,line.supplierId,line.qty,line.price,line.qty*line.price,line.currency,t);
