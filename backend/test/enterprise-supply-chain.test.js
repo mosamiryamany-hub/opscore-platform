@@ -125,7 +125,7 @@ test('customer order timeline validates transitions and keeps shipment detail cu
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'TRACK-1'}),/INVALID_ORDER_TRANSITION/);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
     assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=? AND status='active'").get('org-a',order.id).n,1);
-    assert.equal(f.supply.listStock(f.ctx)[0].available_quantity,undefined);
+    assert.equal(Number(f.supply.listStock(f.ctx)[0].reserved),2);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
     assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL'}),/INVALID_INPUT/);
