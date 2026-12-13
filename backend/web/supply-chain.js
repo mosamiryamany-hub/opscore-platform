@@ -15,7 +15,7 @@
  async function load(){
   msg('Refreshing tenant-scoped supply data…');
   const [warehouses,bins,items,suppliers,stock,orders,customers]=await Promise.all([
-   api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders')
+   api('/api/v1/supply/warehouses'),api('/api/v1/supply/bins'),api('/api/v1/supply/items'),api('/api/v1/supply/suppliers'),api('/api/v1/supply/stock'),api('/api/v1/supply/purchase-orders'),api('/api/v1/customers')
   ]);
   Object.assign(state,{warehouses,bins,items,suppliers,stock,orders,customers});
   select('stockItem',items,'Choose item',x=>x.sku+' · '+x.name);select('offerItem',items,'Choose item',x=>x.sku+' · '+x.name);select('poItem',items,'Choose item',x=>x.sku+' · '+x.name);
