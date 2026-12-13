@@ -14131,6 +14131,76 @@
         "x-opscore-source": "src/server.js:3041",
         "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
       }
+    },
+    "/api/v1/supply/stock/ledger": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/supply/stock/ledger",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3055",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
+    },
+    "/api/v1/supply/stock/reservations": {
+      "get": {
+        "summary": "Source-derived route: GET /api/v1/supply/stock/reservations",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-opscore-source": "src/server.js:3056",
+        "x-opscore-schema-note": "Request/response schemas are omitted here when they are not statically derived from the server branch. No payload shape is inferred."
+      }
     }
   },
   "servers": [
