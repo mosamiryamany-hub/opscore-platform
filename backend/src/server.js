@@ -905,7 +905,13 @@ function fail(res, err) {
     INVALID_CUSTOMER: [422,'INVALID_CUSTOMER'],
     INVALID_ASSIGNEE: [422,'INVALID_ASSIGNEE'],
     INVALID_OPERATIONAL_JOB: [422,'INVALID_OPERATIONAL_JOB'],
-    CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED: [403,'CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED']
+    CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED: [403,'CONTACT_CENTER_HUMAN_ASSIGNMENT_REQUIRED'],
+    // Admin DLQ surface denies member/plain sessions with 403 FORBIDDEN (RBAC
+    // decision), not 400: the denial is an authorization decision and must be
+    // classified and audited as one (admin-route-rbac-matrix contract).
+    WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED: [403,'FORBIDDEN'],
+    WEBHOOK_DLQ_ADMIN_REQUIRED: [403,'FORBIDDEN'],
+    SESSION_ROLE_FORBIDDEN: [403,'FORBIDDEN']
   };
   const raw = String(err?.message || 'BAD_REQUEST');
   const codeKey = raw.split(':')[0];
