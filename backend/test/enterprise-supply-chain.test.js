@@ -79,9 +79,24 @@ test('customer portal can browse published products and submit orders only for i
     const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
     assert.equal(order.customer_id,'customer-a');
     assert.equal(order.source,'customer_portal');
-    assert.equal(order.total,44);
+    assert.equal(order.total,50, 'customer pricing must use the published retail price, never supplier cost');
+    const catalogRow=f.supply.portalCatalog(session.token)[0];
+    assert.equal(Object.hasOwn(catalogRow,'best_supplier_price'),false);
+    assert.equal(Object.hasOwn(catalogRow,'attributes_json'),false);
+    assert.throws(()=>f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:1,supplierId:supplier.id}]}),/SUPPLIER_SELECTION_NOT_ALLOWED/);
     assert.equal(f.supply.portalOrders(session.token).length,1);
     assert.throws(()=>f.supply.portalCatalog('invalid-token'),/PORTAL_TOKEN_INVALID/);
+  } finally { f.db.close(); }
+});
+
+test('customer order rejects mixed currencies instead of silently mispricing items',()=>{
+  const f=fixture();
+  try {
+    const usd=f.supply.createItem(f.ctx,{sku:'USD-01',name:'USD Item',itemType:'material',currency:'USD',listPrice:10,published:true});
+    const eur=f.supply.createItem(f.ctx,{sku:'EUR-01',name:'EUR Item',itemType:'material',currency:'EUR',listPrice:10,published:true});
+    const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+    const session=f.store.exchangePortalAccess(access.token);
+    assert.throws(()=>f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:usd.id,quantity:1},{itemId:eur.id,quantity:1}]}),/ORDER_CURRENCY_MISMATCH/);
   } finally { f.db.close(); }
 });
 
