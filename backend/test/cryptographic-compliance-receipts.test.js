@@ -29,7 +29,7 @@ test('hybrid receipt requires an explicit post-quantum signer and verifier adapt
     pqAlgorithm: 'ML-DSA-65',
     pqVerify: async (bytes, signature) => crypto.timingSafeEqual(signature, crypto.createHash('sha512').update(bytes).digest())
   });
-  assert.equal(verified.valid, true);
+  assert.equal(verified.valid, true, JSON.stringify(verified));
   assert.equal(verified.classicalValid, true);
   assert.equal(verified.postQuantumValid, true);
   assert.equal(verified.zeroKnowledgeProof, false);
