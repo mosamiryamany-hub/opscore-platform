@@ -1,0 +1,12 @@
+[Unit]
+Description=OpsCore backup failure alert for %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/opscore/backup-schedule.env
+ExecStart=/bin/bash -ec 'cd "$OPSCORE_ROOT" && exec ./backend/scripts/self-hosted-backup-alert.sh SYSTEMD_FAILURE_%i'
+StandardOutput=journal
+StandardError=journal

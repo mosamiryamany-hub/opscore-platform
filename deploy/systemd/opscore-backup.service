@@ -4,7 +4,7 @@ Documentation=https://github.com/mosamiryamany-hub/opscore-platform/blob/main/do
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target
-OnFailure=opscore-backup-alert.service
+OnFailure=opscore-backup-alert@%p.service
 
 [Service]
 Type=oneshot
