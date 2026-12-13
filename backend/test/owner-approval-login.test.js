@@ -9,9 +9,9 @@ try {
   ({ openDb } = require('../src/db'));
   appr = require('../src/owner-approval-login');
 } catch (error) {
-  const detail = error && (error.stack || error.message) || String(error);
+  const detail = `${error && error.name || 'Error'}: ${error && error.message || String(error)}`;
   process.stderr.write(`OWNER_APPROVAL_TEST_BOOTSTRAP_ERROR: ${detail}\n`);
-  throw error;
+  throw new Error(`OWNER_APPROVAL_TEST_BOOTSTRAP_FAILED: ${detail}`);
 }
 
 function fixture() {
