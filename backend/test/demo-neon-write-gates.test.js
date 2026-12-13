@@ -10,7 +10,7 @@ const WORKFLOW_PATH = path.resolve(
   '../../.github/workflows/opscore-customer-demo-neon-migrations.yml'
 );
 const WORKFLOW = fs.readFileSync(WORKFLOW_PATH, 'utf8');
-const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-divine-pine-bci896ws opscore_demo';
+const DEMO_CONFIRMATION = 'APPLY_DEMO_WRITES br-still-firefly-bcf423rm opscore_demo';
 
 function stepBlock(name) {
   const marker = `      - name: ${name}\n`;
