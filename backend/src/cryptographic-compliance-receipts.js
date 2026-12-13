@@ -21,7 +21,7 @@ function canonicalValue(value, state, depth) {
     const keys = Reflect.ownKeys(value);
     if (keys.some(key => typeof key === 'symbol') || keys.length > 1000) throw new Error('RECEIPT_VALUE_KEYS_INVALID');
     if (array) {
-      if (keys.some(key => key !== 'length' && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= value.length))) throw new Error('RECEIPT_ARRAY_PROPERTIES_INVALID');
+      if (keys.some(key => key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length))) throw new Error('RECEIPT_ARRAY_PROPERTIES_INVALID');
       const out = [];
       for (let i = 0; i < value.length; i++) {
         const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
