@@ -416,6 +416,27 @@ test('RLS live: supply-chain lots, reservations and immutable ledger are FORCE-R
       const update=await client.query("UPDATE public.sc_stock_reservations SET status='released' WHERE id=$1 RETURNING id",[a.reservation]);
       assert.equal(update.rowCount,0,'Tenant B must not mutate Tenant A reservations');
     });
+
+    const immutableAdmin=await adminPool.connect();
+    try {
+      await immutableAdmin.query('BEGIN');
+      const mutations=[
+        ['UPDATE','UPDATE public.sc_inventory_ledger SET payload_json=\'{}\' WHERE id=$1',[a.ledger]],
+        ['DELETE','DELETE FROM public.sc_inventory_ledger WHERE id=$1',[a.ledger]],
+        ['TRUNCATE','TRUNCATE public.sc_inventory_ledger',[]]
+      ];
+      for(let index=0;index<mutations.length;index++) {
+        const [operation,sql,params]=mutations[index],savepoint='ledger_immutable_'+index;
+        await immutableAdmin.query('SAVEPOINT '+savepoint);
+        let failure=null;
+        try { await immutableAdmin.query(sql,params); }
+        catch(error) { failure=error; }
+        assert.match(String(failure&&failure.message||''),/OPSC_INVENTORY_LEDGER_IMMUTABLE/,operation+' must be rejected even for the table owner');
+        await immutableAdmin.query('ROLLBACK TO SAVEPOINT '+savepoint);
+        await immutableAdmin.query('RELEASE SAVEPOINT '+savepoint);
+      }
+      await immutableAdmin.query('ROLLBACK');
+    } finally { immutableAdmin.release(); }
   } finally {
     const admin=await adminPool.connect();
     try {
