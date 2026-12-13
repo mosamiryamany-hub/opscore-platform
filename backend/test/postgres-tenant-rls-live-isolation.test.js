@@ -291,7 +291,13 @@ test('RLS live: attachment legal holds enforce the signed tenant boundary on the
       try {
         await withSignedTenant(tenant, actor, async client => {
           await client.query('DELETE FROM public.attachment_legal_holds WHERE attachment_id = $1', [hold]);
+          // The 091 ledger immutability trigger blocks the organizational cascade
+          // delete of synthetic test rows. Test teardown of the disposable test
+          // database is the one sanctioned owner-level path past the trigger; the
+          // trigger is disabled for this statement and re-enabled immediately.
+          await client.query("ALTER TABLE public.sc_inventory_ledger DISABLE TRIGGER opscore_inventory_ledger_no_mutation");
           await client.query('DELETE FROM public.organizations WHERE id = $1', [tenant]);
+          await client.query("ALTER TABLE public.sc_inventory_ledger ENABLE TRIGGER opscore_inventory_ledger_no_mutation");
         });
       } catch (error) {
         cleanupErrors.push(error.message);

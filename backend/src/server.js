@@ -3811,6 +3811,7 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
     return json(res, 200, store.webhookDeliveries(c));
   if (req.method === 'GET' && url.pathname === '/api/v1/webhook-deliveries/health') {
     try {
+      try { requireScope(c, 'admin'); } catch (scopeError) { return fail(res, scopeError); }
       const dlqSession = signedSessionCtx(req);
       if (!dlqSession || store.db?.engine !== 'postgres') {
         throw new Error('WEBHOOK_DLQ_SIGNED_SESSION_REQUIRED');
@@ -3854,6 +3855,7 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
   const webhookReplay = url.pathname.match(/^\/api\/v1\/webhook-deliveries\/([^/]+)\/replay$/);
   if (req.method === 'POST' && webhookReplay) {
     try {
+      try { requireScope(c, 'admin'); } catch (scopeError) { return fail(res, scopeError); }
       // Session-only principal resolution keeps API-key authentication out of the
       // replay/audit dataflow entirely, rather than relying on a downstream deny check.
       const dlqSession = signedSessionCtx(req);
