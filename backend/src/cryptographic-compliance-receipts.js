@@ -66,12 +66,15 @@ async function createHybridComplianceReceipt(input, options = {}) {
   const pq = await options.pqSign(bytes, { algorithm, keyId: options.pqKeyId });
   if (!(Buffer.isBuffer(pq) || pq instanceof Uint8Array) || !pq.length) throw new Error('RECEIPT_PQ_SIGNATURE_INVALID');
   return {
-    payload,
-    signatures: [
-      { algorithm: 'Ed25519', keyId: String(options.ed25519KeyId || 'ed25519-default'), signature: classical.toString('base64') },
-      { algorithm, keyId: options.pqKeyId, signature: Buffer.from(pq).toString('base64') }
-    ],
-    disclosures
+    receipt: {
+      payload,
+      signatures: [
+        { algorithm: 'Ed25519', keyId: String(options.ed25519KeyId || 'ed25519-default'), signature: classical.toString('base64') },
+        { algorithm, keyId: options.pqKeyId, signature: Buffer.from(pq).toString('base64') }
+      ]
+    },
+    // Keep plaintext claim values outside the shareable receipt envelope.
+    disclosurePackage: disclosures
   };
 }
 async function verifyHybridComplianceReceipt(envelope, options = {}) {
