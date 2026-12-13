@@ -3046,9 +3046,9 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && url.pathname==='/api/v1/supply/supplier-offers') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_supplier_offer',b,()=>supplyApi.addSupplierOffer(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/purchase-orders') { read(); return json(res,200,supplyApi.listPurchaseOrders(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/purchase-orders') { write(); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_create',b,()=>supplyApi.createPurchaseOrder(c,b)))).catch(e=>fail(res,e)); }
-      const approve=url.pathname.match(/^\\/api\\/v1\\/supply\\/purchase-orders\\/([^/]+)\\/approve$/);
+      const approve=url.pathname.match(/^\/api\/v1\/supply\/purchase-orders\/([^/]+)\/approve$/);
       if (req.method==='POST' && approve) { write(); return json(res,200,writeOnce('supply_purchase_order_approve',{id:approve[1]},()=>supplyApi.approvePurchaseOrder(c,decodeURIComponent(approve[1])))); }
-      const receive=url.pathname.match(/^\\/api\\/v1\\/supply\\/purchase-orders\\/([^/]+)\\/receive$/);
+      const receive=url.pathname.match(/^\/api\/v1\/supply\/purchase-orders\/([^/]+)\/receive$/);
       if (req.method==='POST' && receive) { write(); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_receive',{id:receive[1],...b},()=>supplyApi.receivePurchaseOrder(c,decodeURIComponent(receive[1]),b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/catalog') { read(); return json(res,200,supplyApi.marketplaceCatalog(c,{sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { read(); return json(res,200,supplyApi.listOrders(c)); }
