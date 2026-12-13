@@ -1,0 +1,77 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { handleMcpMessage, TOOLS, PROTOCOL_VERSION } = require('../src/mcp-server');
+
+function fixture() {
+  const calls = [];
+  const tenant = { organizationId: 'tenant-a', userId: 'user-a', role: 'admin' };
+  const store = {
+    listWorkOrders(ctx, filters) { calls.push(['listWorkOrders', ctx.organizationId, filters]); return [{ id: 'wo-a' }]; },
+    getWorkOrder(ctx, id) { calls.push(['getWorkOrder', ctx.organizationId, id]); return { id, organizationId: ctx.organizationId }; },
+    dispatchCandidates(ctx, id) { calls.push(['dispatchCandidates', ctx.organizationId, id]); return [{ technicianId: 'tech-a' }]; },
+    evaluateAssetHealth(ctx, id) { calls.push(['evaluateAssetHealth', ctx.organizationId, id]); return { status: 'unknown', assetId: id }; },
+    generateAutopilotProposals(ctx, input) { calls.push(['generateAutopilotProposals', ctx.organizationId, input]); return { automaticExecution: false, approvalRequired: true, proposals: [] }; }
+  };
+  const authorized = [];
+  return { calls, tenant, store, authorized, authorize: scope => { authorized.push(scope); } };
+}
+
+test('MCP initialize negotiates protocol and advertises only governed tools', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL_VERSION } }, f.authorize);
+  assert.equal(out.result.protocolVersion, PROTOCOL_VERSION);
+  assert.equal(out.result.capabilities.tools.listChanged, false);
+  assert.equal(out.result.serverInfo.name, 'opscore-enterprise-mcp');
+  assert.equal(TOOLS.some(x => /delete|payment|execute|send_notification/i.test(x.name)), false);
+});
+
+test('tools/list requires read scope and exposes schemas', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 2, method: 'tools/list' }, f.authorize);
+  assert.equal(out.result.tools.length, 5);
+  assert.deepEqual(f.authorized, ['read']);
+});
+
+test('work order tools pass authenticated tenant context into existing store methods', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_work_order', arguments: { workOrderId: 'wo-a' } } }, f.authorize);
+  assert.equal(out.result.structuredContent.organizationId, 'tenant-a');
+  assert.deepEqual(f.calls[0], ['getWorkOrder', 'tenant-a', 'wo-a']);
+  assert.deepEqual(f.authorized, ['read']);
+});
+
+test('dispatch MCP tool is advisory and cannot mutate assignment', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'dispatch_candidates', arguments: { workOrderId: 'wo-a' } } }, f.authorize);
+  assert.equal(out.result.structuredContent[0].technicianId, 'tech-a');
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0][0], 'dispatchCandidates');
+});
+
+test('autopilot proposal generation requires write scope and remains approval-gated', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'generate_autopilot_proposals', arguments: {} } }, f.authorize);
+  assert.equal(out.result.structuredContent.automaticExecution, false);
+  assert.equal(out.result.structuredContent.approvalRequired, true);
+  assert.deepEqual(f.authorized, ['write']);
+});
+
+test('invalid, unknown and cross-schema tool arguments fail closed', async () => {
+  const f = fixture();
+  const unknown = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'run_shell', arguments: {} } }, f.authorize);
+  assert.equal(unknown.error.code, -32602);
+  const invalid = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'get_work_order', arguments: { workOrderId: 'wo-a', organizationId: 'tenant-b' } } }, f.authorize);
+  assert.equal(invalid.result.isError, true);
+  assert.equal(f.calls.length, 0);
+  const malformed = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '1.0', id: 8, method: 'tools/list' }, f.authorize);
+  assert.equal(malformed.error.code, -32600);
+});
+
+test('unknown methods return JSON-RPC method-not-found and notifications have no response', async () => {
+  const f = fixture();
+  const missing = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 9, method: 'resources/list' }, f.authorize);
+  assert.equal(missing.error.code, -32601);
+  const notification = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', method: 'notifications/initialized' }, f.authorize);
+  assert.equal(notification, null);
+});
