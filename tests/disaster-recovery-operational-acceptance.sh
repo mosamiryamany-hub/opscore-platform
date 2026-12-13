@@ -275,14 +275,22 @@ sudo chmod 755 "$SYSTEMD_ROOT/install.sh"
 if sudo systemctl start opscore-backup.service; then fail "systemd backup failure unexpectedly succeeded"; fi
 checkpoint_after="$(sudo sha256sum /var/lib/opscore-backup/last-success.env | awk '{print $1}')"
 [ "$checkpoint_before" = "$checkpoint_after" ] || fail "failed systemd backup changed successful checkpoint"
-# Prove the backup service's own OnFailure instance delivered its distinct event
-# before the watchdog path runs; a shared marker alone would mask wrong routing.
+# Prove the backup service's own OnFailure instance delivered its distinct event.
+# OnFailure is asynchronous relative to the failed unit, so wait for the fake
+# HTTPS receiver marker before inspecting the alert unit's final journal/result.
+for _ in $(seq 1 20); do
+  if sudo test -s /var/lib/opscore-backup/opscore-dr-alert.marker && sudo grep -q 'SYSTEMD_FAILURE_opscore-backup' /var/lib/opscore-backup/opscore-dr-alert.marker; then break; fi
+  sleep 0.5
+done
+sudo test -s /var/lib/opscore-backup/opscore-dr-alert.marker || fail "backup alert never reached the fake HTTPS receiver"
+grep -q 'SYSTEMD_FAILURE_opscore-backup' <(sudo cat /var/lib/opscore-backup/opscore-dr-alert.marker) || fail "backup receiver marker has the wrong failed-unit identity"
 backup_alert_journal="$(sudo journalctl --no-pager -u opscore-backup-alert@opscore-backup.service -n 80)"
 printf '%s\n' "$backup_alert_journal" >&2
 grep -q 'event=SYSTEMD_FAILURE_opscore-backup ' <<< "$backup_alert_journal" || fail "backup service failure did not invoke its own templated alert instance"
 grep -q 'ALERT_DELIVERY_PASS' <<< "$backup_alert_journal" || fail "backup service alert instance did not complete delivery"
-sudo systemctl status --no-pager --full opscore-backup-alert@opscore-backup.service >&2 || true
-pass "backup service failure invokes the matching alert@opscore-backup instance"
+backup_alert_result="$(sudo systemctl show -p Result --value opscore-backup-alert@opscore-backup.service)"
+[ "$backup_alert_result" = success ] || fail "backup alert unit result was $backup_alert_result, expected success"
+pass "backup service failure invokes the matching alert@opscore-backup instance and fake HTTPS receiver"
 # Make watchdog stale; OnFailure must invoke the real alert unit using the test curl endpoint.
 sudo sed -i 's/^last_success_epoch=.*/last_success_epoch=1/' /var/lib/opscore-backup/last-success.env
 if sudo systemctl start opscore-backup-watchdog.service; then fail "stale watchdog unexpectedly succeeded"; fi
