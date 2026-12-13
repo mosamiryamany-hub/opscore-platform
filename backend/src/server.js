@@ -1922,7 +1922,7 @@ function route(req, res) {
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/orders') {
     return body(req).then(b => json(res,201,supply.createPortalOrder(portalToken,b))).catch(e => fail(res,e));
   }
-  const portalOrder = url.pathname.match(/^\\/api\\/v1\\/portal\\/orders\\/([^/]+)$/);
+  const portalOrder = url.pathname.match(/^\/api\/v1\/portal\/orders\/([^/]+)$/);
   if (req.method === 'GET' && portalOrder) {
     try { return json(res,200,supply.portalOrderDetails(portalToken,decodeURIComponent(portalOrder[1]))); }
     catch(e) { return fail(res,e); }
@@ -3058,9 +3058,9 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method==='POST' && receive) { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_purchase_order_receive',{id:receive[1],...b},()=>supplyApi.receivePurchaseOrder(c,decodeURIComponent(receive[1]),b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/catalog') { requireScope(c,'read'); return json(res,200,supplyApi.marketplaceCatalog(c,{sectorCode:url.searchParams.get('sector'),categoryCode:url.searchParams.get('category'),search:url.searchParams.get('q')})); }
       if (req.method==='GET' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'read'); return json(res,200,supplyApi.listOrders(c)); }
-      const marketplaceOrder=url.pathname.match(/^\\/api\\/v1\\/marketplace\\/orders\\/([^/]+)$/);
+      const marketplaceOrder=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)$/);
       if (req.method==='GET' && marketplaceOrder) { requireScope(c,'read'); return json(res,200,supplyApi.orderDetails(c,decodeURIComponent(marketplaceOrder[1]))); }
-      const marketplaceTransition=url.pathname.match(/^\\/api\\/v1\\/marketplace\\/orders\\/([^/]+)\\/transition$/);
+      const marketplaceTransition=url.pathname.match(/^\/api\/v1\/marketplace\/orders\/([^/]+)\/transition$/);
       if (req.method==='POST' && marketplaceTransition) { requireScope(c,'write'); return body(req).then(b=>json(res,200,writeOnce('marketplace_order_transition',{orderId:marketplaceTransition[1],...b},()=>supplyApi.transitionOrder(c,decodeURIComponent(marketplaceTransition[1]),b)))).catch(e=>fail(res,e)); }
       if (req.method==='POST' && url.pathname==='/api/v1/marketplace/orders') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('marketplace_order_create',b,()=>supplyApi.createOrder(c,b,'marketplace')))).catch(e=>fail(res,e)); }
       return json(res,404,{error:{code:'NOT_FOUND'}});
