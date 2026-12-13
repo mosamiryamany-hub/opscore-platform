@@ -3,8 +3,16 @@
 // Behavioral: real sqlite schema via openDb()/ensureSchema(), real crypto, injected transport.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { openDb } = require('../src/db');
-const appr = require('../src/owner-approval-login');
+let openDb;
+let appr;
+try {
+  ({ openDb } = require('../src/db'));
+  appr = require('../src/owner-approval-login');
+} catch (error) {
+  const detail = error && (error.stack || error.message) || String(error);
+  process.stderr.write(`OWNER_APPROVAL_TEST_BOOTSTRAP_ERROR: ${detail}\n`);
+  throw error;
+}
 
 function fixture() {
   const db = openDb(':memory:');
