@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS public.sc_items (
  item_type text NOT NULL CHECK(item_type IN ('equipment','material','spare_part','consumable','service','digital')),
  unit_code text NOT NULL DEFAULT 'unit', currency text NOT NULL DEFAULT 'USD',
  list_price numeric(20,6) NOT NULL DEFAULT 0 CHECK(list_price>=0), reorder_point numeric(20,6) NOT NULL DEFAULT 0 CHECK(reorder_point>=0),
- track_lot boolean NOT NULL DEFAULT false, track_serial boolean NOT NULL DEFAULT false, attributes_json text NOT NULL DEFAULT '{}',
- published boolean NOT NULL DEFAULT false, active boolean NOT NULL DEFAULT true,
+ track_lot smallint NOT NULL DEFAULT 0 CHECK(track_lot IN (0,1)), track_serial smallint NOT NULL DEFAULT 0 CHECK(track_serial IN (0,1)), attributes_json text NOT NULL DEFAULT '{}',
+ published smallint NOT NULL DEFAULT 0 CHECK(published IN (0,1)), active smallint NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
  created_by text NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT, created_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE(organization_id,sku));
 CREATE TABLE IF NOT EXISTS public.sc_suppliers (
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS public.sc_supplier_items (
  supplier_id text NOT NULL REFERENCES public.sc_suppliers(id) ON DELETE CASCADE, item_id text NOT NULL REFERENCES public.sc_items(id) ON DELETE CASCADE,
  supplier_sku text, unit_price numeric(20,6) NOT NULL CHECK(unit_price>=0), currency text NOT NULL DEFAULT 'USD',
  lead_days integer NOT NULL DEFAULT 0 CHECK(lead_days>=0), minimum_order_qty numeric(20,6) NOT NULL DEFAULT 1 CHECK(minimum_order_qty>0),
- active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+ active smallint NOT NULL DEFAULT 1 CHECK(active IN (0,1)), created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE(organization_id,supplier_id,item_id));
 CREATE TABLE IF NOT EXISTS public.sc_stock_balances (
  id text PRIMARY KEY, organization_id text NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
