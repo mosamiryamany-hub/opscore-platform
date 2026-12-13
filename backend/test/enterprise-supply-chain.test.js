@@ -234,3 +234,21 @@ test('tracked inventory reserves and consumes multiple lots sharing one aggregat
     assert.equal(Number(balance.reserved),0);
   } finally { f.db.close(); }
 });
+
+
+test('service and digital marketplace items do not require physical stock reservations',()=>{
+  const f=fixture();
+  try {
+    const service=f.supply.createItem(f.ctx,{sku:'SERVICE-01',name:'Remote Configuration',itemType:'service',published:true,listPrice:80});
+    const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+    const session=f.store.exchangePortalAccess(access.token);
+    const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:service.id,quantity:1}]});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=?').get('org-a',order.id).n,0);
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'Internal',trackingNumber:'SERVICE-DONE-01'});
+    assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'shipped');
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND reference_id=? AND entry_type IN (\'reservation\',\'consumption\')').get('org-a',order.id).n,0);
+  } finally { f.db.close(); }
+});
