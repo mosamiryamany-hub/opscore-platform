@@ -10,6 +10,12 @@ const TOOLS = Object.freeze([
   { name: 'dispatch_candidates', description: 'Get existing tenant-scoped dispatch candidates for a work order. Does not assign or notify anyone.', inputSchema: { type: 'object', additionalProperties: false, properties: { workOrderId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workOrderId'] } },
   { name: 'build_field_dispatch_plan', description: 'Compose a tenant-scoped field dispatch recommendation from existing skill, appointment, distance and recorded parts evidence. No assignment, route execution or notification occurs.', inputSchema: { type: 'object', additionalProperties: false, properties: { workOrderId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['workOrderId'] } },
   { name: 'asset_health', description: 'Read deterministic asset health from tenant-scoped operational history.', inputSchema: { type: 'object', additionalProperties: false, properties: { assetId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['assetId'] } },
+  { name: 'get_digital_twin_overview', description: 'Read the authenticated tenant digital-twin operational overview without persisting a new snapshot.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
+  { name: 'verify_digital_twin_chain', description: 'Verify the authenticated tenant digital-twin snapshot hash chain. Read-only.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
+  { name: 'list_invoices', description: 'List tenant invoices. Requires admin scope because invoice data is financially sensitive.', inputSchema: { type: 'object', additionalProperties: false, properties: { status: { type: 'string', enum: ['draft', 'issued', 'partially_paid', 'paid', 'void', 'overdue'] } } } },
+  { name: 'get_billing_status', description: 'Read the tenant subscription and billing configuration. Requires admin scope.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
+  { name: 'get_gis_dispatch_map', description: 'Read the tenant dispatcher map from persisted field check-ins. Manager/owner/admin role is required by the existing store method.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
+  { name: 'list_geofences', description: 'List geofences belonging to the authenticated tenant. Read-only.', inputSchema: { type: 'object', additionalProperties: false, properties: {} } },
   { name: 'predictive_maintenance_assessment', description: 'Return an explainable 180-day asset-history assessment. It is not a calibrated failure model and does not create maintenance tickets.', inputSchema: { type: 'object', additionalProperties: false, properties: { assetId: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['assetId'] } },
   { name: 'generate_autopilot_proposals', description: 'Generate explainable operational proposals for the authenticated tenant. Proposals require human approval; this tool never executes mutations.', inputSchema: { type: 'object', additionalProperties: false, properties: { incidentRef: { type: 'string', maxLength: 120 } } } }
 ]);
@@ -31,6 +37,12 @@ function validateArguments(name, args) {
     dispatch_candidates: ['workOrderId'],
     build_field_dispatch_plan: ['workOrderId'],
     asset_health: ['assetId'],
+    get_digital_twin_overview: [],
+    verify_digital_twin_chain: [],
+    list_invoices: ['status'],
+    get_billing_status: [],
+    get_gis_dispatch_map: [],
+    list_geofences: [],
     predictive_maintenance_assessment: ['assetId'],
     generate_autopilot_proposals: ['incidentRef']
   }[name];
@@ -43,6 +55,7 @@ function validateArguments(name, args) {
     if (key in args && (typeof args[key] !== 'string' || args[key].length > 40)) throw new Error('INVALID_TOOL_ARGUMENTS');
   }
   if ('limit' in args) boundedLimit(args.limit);
+  if (name === 'list_invoices' && args.status !== undefined && !['draft', 'issued', 'partially_paid', 'paid', 'void', 'overdue'].includes(args.status)) throw new Error('INVALID_TOOL_ARGUMENTS');
   if (['get_work_order', 'dispatch_candidates'].includes(name) && (typeof args.workOrderId !== 'string' || !args.workOrderId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
   if (['asset_health', 'predictive_maintenance_assessment'].includes(name) && (typeof args.assetId !== 'string' || !args.assetId.trim())) throw new Error('INVALID_TOOL_ARGUMENTS');
 }
@@ -99,6 +112,30 @@ async function handleMcpMessage(store, ctx, message, authorize) {
       case 'build_field_dispatch_plan':
         authorize('read');
         value = require('./autonomous-field-dispatch').buildFieldDispatchPlan(store, ctx, args.workOrderId);
+        break;
+      case 'get_digital_twin_overview':
+        authorize('read');
+        value = store.platformTwin(ctx, { persist: false });
+        break;
+      case 'verify_digital_twin_chain':
+        authorize('read');
+        value = store.verifyPlatformTwinChain(ctx);
+        break;
+      case 'list_invoices':
+        authorize('admin');
+        value = store.listInvoices(ctx, args.status || null).slice(0, 100);
+        break;
+      case 'get_billing_status':
+        authorize('admin');
+        value = store.stripeBilling(ctx);
+        break;
+      case 'get_gis_dispatch_map':
+        authorize('read');
+        value = store.dispatcherMap(ctx);
+        break;
+      case 'list_geofences':
+        authorize('read');
+        value = store.listGeofences(ctx);
         break;
       case 'asset_health':
         authorize('read');
