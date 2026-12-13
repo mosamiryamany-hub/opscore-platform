@@ -78,7 +78,7 @@ class EnterpriseSupplyChain {
     const id=makeId('res'),t=stamp();
     this.db.prepare("INSERT INTO sc_stock_reservations (id,organization_id,item_id,warehouse_id,bin_id,lot_id,quantity,status,reference_type,reference_id,idempotency_key,actor_user_id,created_at,released_at) VALUES (?,?,?,?,?,?,?,'active','customer_order',?,?,?, ?,NULL)")
       .run(id,ctx.organizationId,itemId,balance.warehouse_id,balance.bin_id||null,lotId,qty,orderId,key,ctx.userId,t);
-    this._appendLedger(ctx,{itemId,warehouseId:balance.warehouse_id,binId:balance.bin_id||null,lotId,entryType:'reservation',quantityDelta:-qty,balanceAfter:Number(after.on_hand)-Number(after.reserved),referenceType:'customer_order',referenceId:orderId,idempotencyKey:key,payload:{reservationId:id,lineId}});
+    this._appendLedger(ctx,{itemId,warehouseId:balance.warehouse_id,binId:balance.bin_id||null,lotId,entryType:'reservation',quantityDelta:-qty,balanceAfter:Number(after.on_hand),referenceType:'customer_order',referenceId:orderId,idempotencyKey:key,payload:{reservationId:id,lineId}});
     return this.db.prepare('SELECT * FROM sc_stock_reservations WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
 
@@ -125,7 +125,7 @@ class EnterpriseSupplyChain {
         if(changed.changes!==1) throw new Error('RESERVATION_BALANCE_INVARIANT_FAILED');
         this.db.prepare("UPDATE sc_stock_reservations SET status='released',released_at=? WHERE id=? AND organization_id=? AND status='active'").run(stamp(),row.id,ctx.organizationId);
         const balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,row.item_id,row.warehouse_id,row.bin_id||null,row.bin_id||null);
-        this._appendLedger(ctx,{itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,lotId:row.lot_id,entryType:'release',quantityDelta:Number(row.quantity),balanceAfter:Number(balance.on_hand)-Number(balance.reserved),referenceType:'customer_order',referenceId:orderId,idempotencyKey:'release:'+row.id,payload:{reservationId:row.id}});
+        this._appendLedger(ctx,{itemId:row.item_id,warehouseId:row.warehouse_id,binId:row.bin_id,lotId:row.lot_id,entryType:'release',quantityDelta:Number(row.quantity),balanceAfter:Number(balance.on_hand),referenceType:'customer_order',referenceId:orderId,idempotencyKey:'release:'+row.id,payload:{reservationId:row.id}});
       }
       return rows.length;
     });
