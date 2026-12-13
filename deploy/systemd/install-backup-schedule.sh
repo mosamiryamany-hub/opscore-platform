@@ -51,7 +51,7 @@ for UNIT in \
   opscore-backup.timer \
   opscore-backup-watchdog.service \
   opscore-backup-watchdog.timer \
-  opscore-backup-alert.service; do
+  opscore-backup-alert@.service; do
   install -o root -g root -m 0644 "$SCRIPT_DIR/$UNIT" "$UNIT_DIR/$UNIT"
 done
 install -d -o root -g root -m 0700 /var/lib/opscore-backup
@@ -64,4 +64,4 @@ printf '[opscore-backup-schedule-install] verify the endpoint and perform the fi
 printf '  systemctl start opscore-backup.service\n'
 printf '  systemctl status opscore-backup.service\n'
 printf '  systemctl enable --now opscore-backup.timer opscore-backup-watchdog.timer\n'
-printf '[opscore-backup-schedule-install] review logs with: journalctl -u opscore-backup.service -u opscore-backup-watchdog.service -u opscore-backup-alert.service\n'
+printf '[opscore-backup-schedule-install] review logs with: journalctl -u opscore-backup.service -u opscore-backup-watchdog.service -u 'opscore-backup-alert@*'\n'
