@@ -11,6 +11,7 @@ function open() {
   try {
     const B = require('better-sqlite3');
     const db = new B(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
     return { exec: (s) => db.exec(s), run: (s, p) => db.prepare(s).run(...(p || [])),
              all: (s, p) => db.prepare(s).all(...(p || [])) };
   } catch (e) {
@@ -25,10 +26,12 @@ function open() {
 // Foreign-key enforcement is NOT disabled: the contract is tested against real parents.
 function seedParents(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS organizations (id TEXT PRIMARY KEY);
-           CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY);`);
+           CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY);
+           CREATE TABLE IF NOT EXISTS customers (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, UNIQUE(organization_id,id));`);
   db.run("INSERT INTO organizations (id) VALUES ('org1')");
   db.run("INSERT INTO organizations (id) VALUES ('org2')");
   db.run("INSERT INTO users (id) VALUES ('u1')");
+  db.run("INSERT INTO customers (id,organization_id) VALUES ('c1','org1'),('c2','org2')");
 }
 
 function boot() {
@@ -39,8 +42,12 @@ function boot() {
   const ts = "2026-12-13T00:00:00.000Z";
   db.run(`INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,created_by,created_at,updated_at)
           VALUES ('wh1','org1','WH1','Main','u1',?,?)`, [ts, ts]);
+  db.run(`INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,created_by,created_at,updated_at)
+          VALUES ('wh2','org2','WH2','Second','u1',?,?)`, [ts, ts]);
   db.run(`INSERT INTO sc_items (id,organization_id,sku,name,item_type,created_by,created_at,updated_at)
           VALUES ('it1','org1','SKU1','Widget','material','u1',?,?)`, [ts, ts]);
+  db.run(`INSERT INTO sc_items (id,organization_id,sku,name,item_type,created_by,created_at,updated_at)
+          VALUES ('it2','org2','SKU2','Widget 2','material','u1',?,?)`, [ts, ts]);
   return db;
 }
 
@@ -72,10 +79,10 @@ test('091 enforces reservation idempotency per tenant', () => {
   const db = boot();
   const ins = `INSERT INTO sc_stock_reservations
     (id,organization_id,item_id,warehouse_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id)
-    VALUES (?,?,'it1','wh1',2,'customer_order','o1',?, 'u1')`;
-  db.run(ins, ['r1', 'org1', 'idem-1']);
-  assert.throws(() => db.run(ins, ['r2', 'org1', 'idem-1']), /UNIQUE/i);
-  db.run(ins, ['r3', 'org2', 'idem-1']); // different tenant, same key -> allowed
+    VALUES (?,?,?, ?,2,'customer_order','o1',?, 'u1')`;
+  db.run(ins, ['r1', 'org1', 'it1', 'wh1', 'idem-1']);
+  assert.throws(() => db.run(ins, ['r2', 'org1', 'it1', 'wh1', 'idem-1']), /UNIQUE/i);
+  db.run(ins, ['r3', 'org2', 'it2', 'wh2', 'idem-1']); // different tenant, same key -> allowed
 });
 
 test('091 rejects non-positive reservation quantity', () => {
