@@ -44,6 +44,7 @@ function validateArguments(name, args) {
     get_billing_status: [],
     get_gis_dispatch_map: [],
     list_geofences: [],
+    list_contact_center_handoffs: ['status', 'limit'],
     predictive_maintenance_assessment: ['assetId'],
     generate_autopilot_proposals: ['incidentRef']
   }[name];
