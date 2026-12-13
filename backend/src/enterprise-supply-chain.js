@@ -79,6 +79,30 @@ class EnterpriseSupplyChain {
       .run(makeId('mov'),ctx.organizationId,item.id,warehouse.id,bin?.id||null,'adjustment',delta,after.on_hand,d.lotCode||null,d.serialNumber||null,'manual',null,d.unitCost==null?null:nonnegative(d.unitCost),d.currency||null,text(d.reason,500),ctx.userId,t);
     return after;
   }
+  transferStock(ctx,d) {
+    requireRole(ctx.role,'write');
+    const item=this._item(ctx,d.itemId),fromWarehouse=this._warehouse(ctx,d.fromWarehouseId),toWarehouse=this._warehouse(ctx,d.toWarehouseId);
+    const fromBin=this._bin(ctx,d.fromBinId,fromWarehouse.id),toBin=this._bin(ctx,d.toBinId,toWarehouse.id);
+    if(fromWarehouse.id===toWarehouse.id&&(fromBin?.id||null)===(toBin?.id||null)) throw new Error('TRANSFER_DESTINATION_MUST_DIFFER');
+    const qty=positive(d.quantity),t=stamp();
+    const slot=(warehouseId,binId)=>this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,item.id,warehouseId,binId||null,binId||null);
+    const source=slot(fromWarehouse.id,fromBin?.id||null);
+    if(!source||Number(source.on_hand)-Number(source.reserved)<qty) throw new Error('INSUFFICIENT_STOCK');
+    const transferId=makeId('xfer');
+    this.db.prepare('INSERT INTO sc_stock_transfers (id,organization_id,item_id,from_warehouse_id,from_bin_id,to_warehouse_id,to_bin_id,quantity,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run(transferId,ctx.organizationId,item.id,fromWarehouse.id,fromBin?.id||null,toWarehouse.id,toBin?.id||null,qty,text(d.reason,500),ctx.userId,t);
+    const debited=this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand-?,updated_at=? WHERE id=? AND on_hand-?>=reserved').run(qty,t,source.id,qty);
+    if(debited.changes!==1) throw new Error('INSUFFICIENT_STOCK');
+    const sourceAfter=slot(fromWarehouse.id,fromBin?.id||null);
+    const target=slot(toWarehouse.id,toBin?.id||null);
+    if(target) this.db.prepare('UPDATE sc_stock_balances SET on_hand=on_hand+?,updated_at=? WHERE id=?').run(qty,t,target.id);
+    else this.db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,0,?)').run(makeId('bal'),ctx.organizationId,item.id,toWarehouse.id,toBin?.id||null,qty,t);
+    const targetAfter=slot(toWarehouse.id,toBin?.id||null);
+    const movementSql='INSERT INTO sc_stock_movements (id,organization_id,item_id,warehouse_id,bin_id,movement_type,quantity_delta,balance_after,lot_code,serial_number,reference_type,reference_id,unit_cost,currency,reason,actor_user_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+    this.db.prepare(movementSql).run(makeId('mov'),ctx.organizationId,item.id,fromWarehouse.id,fromBin?.id||null,'transfer_out',-qty,sourceAfter.on_hand,d.lotCode||null,d.serialNumber||null,'stock_transfer',transferId,null,item.currency,text(d.reason,500),ctx.userId,t);
+    this.db.prepare(movementSql).run(makeId('mov'),ctx.organizationId,item.id,toWarehouse.id,toBin?.id||null,'transfer_in',qty,targetAfter.on_hand,d.lotCode||null,d.serialNumber||null,'stock_transfer',transferId,null,item.currency,text(d.reason,500),ctx.userId,t);
+    return {transfer:this.db.prepare('SELECT * FROM sc_stock_transfers WHERE id=? AND organization_id=?').get(transferId,ctx.organizationId),sourceBalance:sourceAfter,destinationBalance:targetAfter};
+  }
   listStock(ctx) {
     return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId);
   }
