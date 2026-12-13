@@ -5447,7 +5447,13 @@ async function main() {
       process.exitCode = 1;
     }
     try { await owner.query('DELETE FROM public.users WHERE id = ANY($1::text[])', [synthetic.userIds]); } catch (_) {}
+    // The 091 ledger immutability trigger blocks the organizational cascade
+    // delete of synthetic fixture rows. Teardown of the disposable fixture
+    // database is the one sanctioned owner-level path past the trigger; the
+    // trigger is disabled for this statement pair and re-enabled immediately.
+    try { await owner.query("ALTER TABLE public.sc_inventory_ledger DISABLE TRIGGER opscore_inventory_ledger_no_mutation"); } catch (_) {}
     try { await owner.query('DELETE FROM public.organizations WHERE id = ANY($1::text[])', [synthetic.tenantIds]); } catch (_) {}
+    try { await owner.query("ALTER TABLE public.sc_inventory_ledger ENABLE TRIGGER opscore_inventory_ledger_no_mutation"); } catch (_) {}
     if (!candidateMode) {
       try { await owner.query('DELETE FROM opscore_security.context_hmac_keys WHERE key_id=$1', [synthetic.keyId]); } catch (_) {}
       try { await owner.query('DROP TABLE IF EXISTS opscore_security.context_probe_rows'); } catch (_) {}

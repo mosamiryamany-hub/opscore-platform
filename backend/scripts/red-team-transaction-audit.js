@@ -105,6 +105,12 @@ const mutationRouteContracts = [
     required:['runSignedRouteWrite','store.idempotentWrite','idempotencyKey(req)']
   },
   {
+    id:'supply_marketplace_mutations',
+    start:"if (url.pathname.startsWith('/api/v1/supply/') || url.pathname.startsWith('/api/v1/marketplace/')) {",
+    end:"  if (req.method === 'GET' && url.pathname === '/api/v1/inventory')",
+    required:['idempotencyKey(req)','store.idempotentWrite']
+  },
+  {
     id:'geofence_dynamic_event',
     start:"if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-events'){",
     end:"if(req.method==='POST'&&url.pathname==='/api/v1/geofences/dynamic-evaluate')",
