@@ -30,8 +30,8 @@ case "$*" in
 {"services":{
  "db":{"environment":{"POSTGRES_SUPERUSER_PASSWORD":"x","OPSCORE_RUNTIME_PASSWORD":"x","OPSCORE_MIGRATOR_PASSWORD":"x","OPSCORE_WORKER_PASSWORD":"x"}},
  "migrate":{"environment":{"OPSC_MIGRATION_DATABASE_URL":"postgresql://opscore_migrator@db:5432/opscore"}},
- "app":{"environment":{"OPSC_DATABASE_URL":"postgresql://opscore_runtime@db:5432/opscore","OPSC_TOKEN_FP_KEY":"token-fingerprint-secret-fixture"}},
- "webhook-worker":{"environment":{"DATABASE_URL":"postgresql://opscore_worker@db:5432/opscore","OPSC_TOKEN_FP_KEY":"token-fingerprint-secret-fixture"}},
+ "app":{"environment":{"OPSC_DATABASE_URL":"postgresql://opscore_runtime@db:5432/opscore","OPSC_TOKEN_FP_KEY":"token-fingerprint-secret-fixture","OPSC_TENANT_CONTEXT_HMAC_KEY":"tenant-context-secret-fixture","OPSC_TENANT_CONTEXT_KEY_ID":"self-hosted-1"}},
+ "webhook-worker":{"environment":{"DATABASE_URL":"postgresql://opscore_worker@db:5432/opscore","OPSC_TOKEN_FP_KEY":"token-fingerprint-secret-fixture","OPSC_TENANT_CONTEXT_HMAC_KEY":"tenant-context-secret-fixture","OPSC_TENANT_CONTEXT_KEY_ID":"self-hosted-1"}},
  "backup-tools":{"environment":{"OPSC_BACKUP_ENCRYPTION_KEY":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
  "caddy":{"environment":{"OPSCORE_PUBLIC_HOST":"localhost"}}}}
 JSON
@@ -52,7 +52,12 @@ case "$*" in
     printf '%s' '0123456789abcdef0123456789abcdef'
     ;;
   *"rand -hex 32"*)
-    printf '%s' '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+    if [ -f "${CURL_ARGS_LOG}.hex-count" ]; then
+      printf '%s' 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210'
+    else
+      : > "${CURL_ARGS_LOG}.hex-count"
+      printf '%s' '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+    fi
     ;;
   *"-base64"*)
     printf '%s' 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
@@ -75,7 +80,7 @@ fi
 [ "$(stat -c '%a' "$TMP/backend/.env.self-hosted")" = "600" ]
 
 # Fresh generated secrets should pass the mocked install, and public TLS must not use -k.
-rm -f "$TMP/backend/.env.self-hosted"
+rm -f "$TMP/backend/.env.self-hosted" "$CURL_ARGS_LOG.hex-count"
 # The first run creates secrets, then must stop before Compose until the operator
 # explicitly confirms the self-hosted migration target.
 if (cd "$TMP" && ./install.sh) >"$TMP/migration-gate.log" 2>&1; then
@@ -83,6 +88,13 @@ if (cd "$TMP" && ./install.sh) >"$TMP/migration-gate.log" 2>&1; then
   exit 1
 fi
 grep -q "OPSC_MIGRATION_ALLOW_SELF_HOSTED=1" "$TMP/migration-gate.log"
+TOKEN_FP_KEY="$(sed -n 's/^OPSC_TOKEN_FP_KEY=//p' "$TMP/backend/.env.self-hosted")"
+TENANT_CONTEXT_KEY="$(sed -n 's/^OPSC_TENANT_CONTEXT_HMAC_KEY=//p' "$TMP/backend/.env.self-hosted")"
+TENANT_CONTEXT_KEY_ID="$(sed -n 's/^OPSC_TENANT_CONTEXT_KEY_ID=//p' "$TMP/backend/.env.self-hosted")"
+[[ "$TOKEN_FP_KEY" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "FAIL: installer did not generate token fingerprint key" >&2; exit 1; }
+[[ "$TENANT_CONTEXT_KEY" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "FAIL: installer did not generate signed tenant context key" >&2; exit 1; }
+[ "$TENANT_CONTEXT_KEY" != "$TOKEN_FP_KEY" ] || { echo "FAIL: installer reused token fingerprint key for tenant context" >&2; exit 1; }
+[ "$TENANT_CONTEXT_KEY_ID" = "self-hosted-1" ] || { echo "FAIL: installer did not set tenant context key ID" >&2; exit 1; }
 sed -i \
   -e "s/^OPSC_MIGRATION_ALLOW_SELF_HOSTED=.*/OPSC_MIGRATION_ALLOW_SELF_HOSTED=1/" \
   -e "s/^OPSC_MIGRATION_CONFIRM_HOST=.*/OPSC_MIGRATION_CONFIRM_HOST=db/" \

@@ -33,6 +33,7 @@
 const readline = require('node:readline');
 const { openDatabase } = require('../src/db-open');
 const { Store } = require('../src/store');
+const { runWithRequest } = require('../src/pg-database-sync');
 const config = require('../src/config');
 const { resolveBootstrapConfig, assertBootstrapDatabaseRole } = require('../src/bootstrap-policy');
 
@@ -191,13 +192,17 @@ async function main() {
       store.pg = opened.engine === 'postgres' ? db : null;
       store.databaseEngineResolved = opened.engine;
       store.postgresRuntimeWired = opened.postgresRuntimeWired;
-      const result = store.bootstrap({
+      // PostgreSQL signed RLS context is transaction-scoped and requires an
+      // explicit request scope, including for the one-time bootstrap operation.
+      // Keep this aligned with seed-self-hosted.js; without it the restored
+      // database rejects bootstrap with DATABASE_SECURITY_CONTEXT_FAILED.
+      const result = runWithRequest(() => store.bootstrap({
         orgName: input.orgName,
         email: input.email,
         password: input.password,
         operatingRegions: regions,
         organizationalStructure: structure
-      });
+      }));
 
       console.log('');
       console.log('══════════════════════════════════════════════════════════════');
