@@ -43,6 +43,18 @@ CREATE TABLE IF NOT EXISTS public.sc_stock_balances (
  bin_id text REFERENCES public.sc_bins(id) ON DELETE RESTRICT, on_hand numeric(20,6) NOT NULL DEFAULT 0 CHECK(on_hand>=0),
  reserved numeric(20,6) NOT NULL DEFAULT 0 CHECK(reserved>=0 AND reserved<=on_hand), updated_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE(organization_id,item_id,warehouse_id,bin_id));
+CREATE TABLE IF NOT EXISTS public.sc_stock_transfers (
+ id text PRIMARY KEY, organization_id text NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+ item_id text NOT NULL REFERENCES public.sc_items(id) ON DELETE RESTRICT,
+ from_warehouse_id text NOT NULL REFERENCES public.sc_warehouses(id) ON DELETE RESTRICT,
+ from_bin_id text REFERENCES public.sc_bins(id) ON DELETE RESTRICT,
+ to_warehouse_id text NOT NULL REFERENCES public.sc_warehouses(id) ON DELETE RESTRICT,
+ to_bin_id text REFERENCES public.sc_bins(id) ON DELETE RESTRICT,
+ quantity numeric(20,6) NOT NULL CHECK(quantity>0), reason text NOT NULL,
+ actor_user_id text NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT, created_at timestamptz NOT NULL DEFAULT now(),
+ CHECK(from_warehouse_id<>to_warehouse_id OR COALESCE(from_bin_id,'')<>COALESCE(to_bin_id,''))
+);
+CREATE INDEX IF NOT EXISTS idx_sc_stock_transfers_item_time ON public.sc_stock_transfers(organization_id,item_id,created_at);
 CREATE TABLE IF NOT EXISTS public.sc_stock_movements (
  id text PRIMARY KEY, organization_id text NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
  item_id text NOT NULL REFERENCES public.sc_items(id) ON DELETE RESTRICT, warehouse_id text NOT NULL REFERENCES public.sc_warehouses(id) ON DELETE RESTRICT,
@@ -116,7 +128,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON public.sc_stock_ba
 DO $rls$
 DECLARE t text;
 BEGIN
- FOREACH t IN ARRAY ARRAY['sc_warehouses','sc_bins','sc_items','sc_suppliers','sc_supplier_items','sc_stock_balances','sc_stock_movements','sc_purchase_orders','sc_purchase_order_lines','sc_goods_receipts','sc_goods_receipt_lines','sc_customer_orders','sc_customer_order_lines','sc_customer_order_events','sc_shipments']
+ FOREACH t IN ARRAY ARRAY['sc_warehouses','sc_bins','sc_items','sc_suppliers','sc_supplier_items','sc_stock_balances','sc_stock_transfers','sc_stock_movements','sc_purchase_orders','sc_purchase_order_lines','sc_goods_receipts','sc_goods_receipt_lines','sc_customer_orders','sc_customer_order_lines','sc_customer_order_events','sc_shipments']
  LOOP
   EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t);
   EXECUTE format('ALTER TABLE public.%I FORCE ROW LEVEL SECURITY',t);
