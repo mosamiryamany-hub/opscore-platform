@@ -44,6 +44,18 @@ CREATE TABLE IF NOT EXISTS sc_stock_balances (
  bin_id TEXT REFERENCES sc_bins(id) ON DELETE RESTRICT, on_hand REAL NOT NULL DEFAULT 0 CHECK(on_hand>=0),
  reserved REAL NOT NULL DEFAULT 0 CHECK(reserved>=0 AND reserved<=on_hand), updated_at TEXT NOT NULL,
  UNIQUE(organization_id,item_id,warehouse_id,bin_id));
+CREATE TABLE IF NOT EXISTS sc_stock_transfers (
+ id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES sc_items(id) ON DELETE RESTRICT,
+ from_warehouse_id TEXT NOT NULL REFERENCES sc_warehouses(id) ON DELETE RESTRICT,
+ from_bin_id TEXT REFERENCES sc_bins(id) ON DELETE RESTRICT,
+ to_warehouse_id TEXT NOT NULL REFERENCES sc_warehouses(id) ON DELETE RESTRICT,
+ to_bin_id TEXT REFERENCES sc_bins(id) ON DELETE RESTRICT,
+ quantity REAL NOT NULL CHECK(quantity>0), reason TEXT NOT NULL,
+ actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, created_at TEXT NOT NULL,
+ CHECK(from_warehouse_id<>to_warehouse_id OR COALESCE(from_bin_id,'')<>COALESCE(to_bin_id,''))
+);
+CREATE INDEX IF NOT EXISTS idx_sc_stock_transfers_item_time ON sc_stock_transfers(organization_id,item_id,created_at);
 CREATE TABLE IF NOT EXISTS sc_stock_movements (
  id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
  item_id TEXT NOT NULL REFERENCES sc_items(id) ON DELETE RESTRICT,
