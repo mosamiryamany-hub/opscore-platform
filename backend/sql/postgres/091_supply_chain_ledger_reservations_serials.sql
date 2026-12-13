@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS public.sc_stock_reservations (
  FOREIGN KEY (organization_id,item_id) REFERENCES public.sc_items(organization_id, id) ON DELETE RESTRICT,
  FOREIGN KEY (organization_id,warehouse_id) REFERENCES public.sc_warehouses(organization_id, id) ON DELETE RESTRICT,
  FOREIGN KEY (organization_id,bin_id) REFERENCES public.sc_bins(organization_id, id) ON DELETE RESTRICT,
- FOREIGN KEY (organization_id,lot_id) REFERENCES public.sc_item_lots(organization_id, id) ON DELETE SET NULL
+ FOREIGN KEY (organization_id,lot_id) REFERENCES public.sc_item_lots(organization_id, id) ON DELETE SET NULL (lot_id)
 );
 CREATE INDEX IF NOT EXISTS idx_fk_sc_stock_reservations_item_id ON public.sc_stock_reservations(organization_id,item_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_stock_reservations_warehouse_id ON public.sc_stock_reservations(organization_id,warehouse_id);
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS public.sc_inventory_ledger (
  FOREIGN KEY (organization_id,item_id) REFERENCES public.sc_items(organization_id, id) ON DELETE RESTRICT,
  FOREIGN KEY (organization_id,warehouse_id) REFERENCES public.sc_warehouses(organization_id, id) ON DELETE RESTRICT,
  FOREIGN KEY (organization_id,bin_id) REFERENCES public.sc_bins(organization_id, id) ON DELETE RESTRICT,
- FOREIGN KEY (organization_id,lot_id) REFERENCES public.sc_item_lots(organization_id, id) ON DELETE SET NULL
+ FOREIGN KEY (organization_id,lot_id) REFERENCES public.sc_item_lots(organization_id, id) ON DELETE SET NULL (lot_id)
 );
 CREATE INDEX IF NOT EXISTS idx_fk_sc_inventory_ledger_item_id ON public.sc_inventory_ledger(organization_id,item_id);
 CREATE INDEX IF NOT EXISTS idx_fk_sc_inventory_ledger_warehouse_id ON public.sc_inventory_ledger(organization_id,warehouse_id);
