@@ -37,3 +37,14 @@ The current main `5161ee0...` is six commits ahead of `9b07728...`; the compare 
 **Still required:** owner confirmation of the Neon project(s) in scope, a successful corrected owner-connection acceptance for the second branch if it is in scope, and owner acceptance of the evidence. No credential pasted into chat was used. Independent review remains outstanding.
 
 **Zero Illusion:** do not mark item 205 CLOSED until the scope discrepancy and owner acceptance are resolved.
+
+
+## Current Neon Preview target revalidation — 2026-12-13 (read-only)
+
+- Neon project: `sweet-union-58466913` (`opscore-acceptance`); database: `opscore_acceptance`.
+- Target branch: `br-muddy-pine-bbrexgxx` (`acceptance-clean-security-2026-11-22`), `ready`, child of `br-weathered-tree-bbha3dx4`, non-primary, non-default, and unprotected.
+- Active read-write endpoint host: `ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech`; it matches `SOURCE_HOST` pinned in `apply-preview-migrations.yml`.
+- Read-only SQL on the target branch confirms PostgreSQL `18.7`, **89 applied migrations** through `089_foreign_key_covering_indexes_complete.sql`, **139 public base tables**, **285 RLS policies**, and **138 public FORCE-RLS tables**; extensions are `pgcrypto 1.4`, `postgis 3.6.4`, and `vector 0.8.7`.
+- No migration, seed, credential, production branch, or application data was changed during this revalidation.
+
+**Still required:** merge/review the corrected workflow PR, run the Preview acceptance workflow from the exact resulting `main` head, pass migration + HTTP/RLS acceptance, and obtain owner acceptance of project scope. This evidence is read-only and does not close item 205.
