@@ -97,3 +97,4 @@ CREATE INDEX IF NOT EXISTS idx_sc_movements_org_item_time ON sc_stock_movements(
 CREATE INDEX IF NOT EXISTS idx_sc_po_org_status ON sc_purchase_orders(organization_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_orders_org_customer ON sc_customer_orders(organization_id,customer_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_items_catalog ON sc_items(organization_id,published,active,sector_code,category_code);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON sc_stock_balances(organization_id,item_id,warehouse_id,COALESCE(bin_id,''));
