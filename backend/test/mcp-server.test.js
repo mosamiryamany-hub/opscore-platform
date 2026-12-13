@@ -12,6 +12,7 @@ function fixture() {
     dispatchCandidates(ctx, id) { calls.push(['dispatchCandidates', ctx.organizationId, id]); return [{ user_id: 'tech-a', skills: [{ skill: 'hvac' }], distanceKm: 4.2, activeAppointments: 1 }]; },
     listWorkOrderParts(ctx, id) { calls.push(['listWorkOrderParts', ctx.organizationId, id]); return [{ status: 'reserved' }]; },
     evaluateAssetHealth(ctx, id) { calls.push(['evaluateAssetHealth', ctx.organizationId, id]); return { status: 'unknown', assetId: id }; },
+    getAssetIntelligence(ctx, id) { calls.push(['getAssetIntelligence', ctx.organizationId, id]); return { asset: { id, asset_type: 'pump' }, events: [] }; },
     generateAutopilotProposals(ctx, input) { calls.push(['generateAutopilotProposals', ctx.organizationId, input]); return { automaticExecution: false, approvalRequired: true, proposals: [] }; }
   };
   const authorized = [];
@@ -30,7 +31,7 @@ test('MCP initialize negotiates protocol and advertises only governed tools', as
 test('tools/list requires read scope and exposes schemas', async () => {
   const f = fixture();
   const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 2, method: 'tools/list' }, f.authorize);
-  assert.equal(out.result.tools.length, 6);
+  assert.equal(out.result.tools.length, 7);
   assert.deepEqual(f.authorized, ['read']);
 });
 
@@ -91,3 +92,12 @@ test('field dispatch plan composes existing tenant evidence without dispatch sid
   assert.deepEqual(f.calls.map(x => x[0]), ['getWorkOrder', 'dispatchCandidates', 'listWorkOrderParts']);
 });
 
+
+test('predictive maintenance MCP tool is explicit about heuristic limits', async () => {
+  const f = fixture();
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 42, method: 'tools/call', params: { name: 'predictive_maintenance_assessment', arguments: { assetId: 'asset-a' } } }, f.authorize);
+  assert.equal(out.result.structuredContent.status, 'UNKNOWN');
+  assert.equal(out.result.structuredContent.governance.predictiveModelClaimed, false);
+  assert.equal(out.result.structuredContent.governance.ticketCreated, false);
+  assert.deepEqual(f.calls[0], ['getAssetIntelligence', 'tenant-a', 'asset-a']);
+});
