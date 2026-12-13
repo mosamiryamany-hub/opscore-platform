@@ -1,6 +1,6 @@
 'use strict';
 
-function buildFieldDispatchPlan(store, ctx, workOrderId, options = {}) {
+function buildFieldDispatchPlan(store, ctx, workOrderId) {
   if (!ctx || !ctx.organizationId || !ctx.userId) throw new Error('AUTHENTICATED_TENANT_REQUIRED');
   const id = String(workOrderId || '').trim();
   if (!id || id.length > 128) throw new Error('WORK_ORDER_ID_INVALID');
