@@ -687,7 +687,7 @@ SQL
 })().catch(error=>{console.error(error.stack||error);process.exit(1)});
 " || {
   echo "[acceptance] authenticated post-restore business transaction failed; safe app diagnostics:" >&2
-  "${COMPOSE[@]}" logs --no-color --tail=200 app 2>&1 | grep -E 'postgres_tenant_session_bind_failed|SIGNED_SESSION_PRINCIPAL_REQUIRED|DATABASE_SECURITY_CONTEXT_FAILED|PG_SYNC_|BOOTSTRAP_' | tail -n 40 >&2 || true
+  "${COMPOSE[@]}" logs --no-color --tail=200 app 2>&1 | grep -E 'auth\\.login\\.failed|postgres_tenant_session_bind_failed|SIGNED_SESSION_PRINCIPAL_REQUIRED|DATABASE_SECURITY_CONTEXT_FAILED|PG_SYNC_|BOOTSTRAP_' | tail -n 40 >&2 || true
   exit 1
 }
 RESTORED_ATTACHMENT="$(${COMPOSE[@]} exec -T app sh -c 'cat /var/lib/opscore/files/.opscore/active/local-acceptance-attachment.txt' | tr -d '\\r')"
