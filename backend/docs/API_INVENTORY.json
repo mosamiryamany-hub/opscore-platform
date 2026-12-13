@@ -1,5 +1,5 @@
 {
-  "routeCount": 394,
+  "routeCount": 396,
   "routePatternInventory": "source-derived.v3",
   "routes": [
     {
@@ -2273,6 +2273,20 @@
       "auth": "required",
       "scope": "write",
       "sourceLine": 3047
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/supply/stock/ledger",
+      "auth": "required",
+      "scope": "read",
+      "sourceLine": 3055
+    },
+    {
+      "method": "GET",
+      "route": "/api/v1/supply/stock/reservations",
+      "auth": "required",
+      "scope": "read",
+      "sourceLine": 3056
     },
     {
       "method": "POST",
