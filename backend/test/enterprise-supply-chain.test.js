@@ -67,6 +67,27 @@ test('stock adjustment is fail-closed and cannot create a negative balance',()=>
   } finally { f.db.close(); }
 });
 
+test('inter-warehouse transfer moves both balances atomically with paired ledger entries',()=>{
+  const f=fixture();
+  try {
+    const source=f.supply.createWarehouse(f.ctx,{code:'WH-SRC',name:'Source Warehouse'});
+    const target=f.supply.createWarehouse(f.ctx,{code:'WH-DST',name:'Destination Warehouse'});
+    const item=f.supply.createItem(f.ctx,{sku:'MOVE-01',name:'Transferable Stock',itemType:'material'});
+    f.supply.adjustStock(f.ctx,{itemId:item.id,warehouseId:source.id,quantityDelta:10,reason:'Opening balance'});
+    const transfer=f.supply.transferStock(f.ctx,{itemId:item.id,fromWarehouseId:source.id,toWarehouseId:target.id,quantity:4,reason:'Rebalance regional stock'});
+    assert.equal(transfer.sourceBalance.on_hand,6);
+    assert.equal(transfer.destinationBalance.on_hand,4);
+    assert.equal(transfer.transfer.quantity,4);
+    const movements=f.db.prepare("SELECT movement_type,quantity_delta,reference_id FROM sc_stock_movements WHERE organization_id=? AND reference_id=? ORDER BY movement_type").all('org-a',transfer.transfer.id);
+    assert.equal(movements.length,2);
+    assert.deepEqual(movements.map(x=>x.movement_type),['transfer_in','transfer_out']);
+    assert.equal(movements[0].reference_id,movements[1].reference_id);
+    assert.throws(()=>f.supply.transferStock(f.ctx,{itemId:item.id,fromWarehouseId:source.id,toWarehouseId:target.id,quantity:7,reason:'Overdraw'}),/INSUFFICIENT_STOCK/);
+    assert.equal(f.supply.listStock(f.ctx).reduce((n,x)=>n+Number(x.on_hand),0),10);
+    assert.throws(()=>f.supply.transferStock(f.ctx,{itemId:item.id,fromWarehouseId:source.id,toWarehouseId:source.id,quantity:1,reason:'Same slot'}),/TRANSFER_DESTINATION_MUST_DIFFER/);
+  } finally { f.db.close(); }
+});
+
 test('customer portal can browse published products and submit orders only for its own customer',()=>{
   const f=fixture();
   try {
