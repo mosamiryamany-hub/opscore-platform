@@ -9,7 +9,12 @@ function status(env = process.env) {
   const whatsapp = Boolean(env.OPSC_WHATSAPP_ACCESS_TOKEN && env.OPSC_WHATSAPP_PHONE_NUMBER_ID && /^v\d+\.\d+$/.test(graphVersion));
   const email = String(env.OPSC_EMAIL_PROVIDER || '').toLowerCase() === 'resend' && Boolean(env.OPSC_RESEND_API_KEY && env.OPSC_EMAIL_FROM);
   const sip = String(env.OPSC_SIP_PROVIDER || '').toLowerCase() === 'twilio'
-    && Boolean(env.OPSC_TWILIO_ACCOUNT_SID && env.OPSC_TWILIO_AUTH_TOKEN && env.OPSC_TWILIO_FROM_NUMBER && env.OPSC_TWILIO_SIP_TWIML_URL);
+    && /^AC[0-9a-fA-F]{32}$/.test(String(env.OPSC_TWILIO_ACCOUNT_SID || ''))
+    && String(env.OPSC_TWILIO_AUTH_TOKEN || '').length >= 16
+    && E164_RE.test(String(env.OPSC_TWILIO_FROM_NUMBER || ''))
+    && Boolean(env.OPSC_TWILIO_SIP_TWIML_URL)
+    && Boolean(String(env.OPSC_TWILIO_TWIML_HOST_ALLOWLIST || '').trim())
+    && Boolean(String(env.OPSC_SIP_DOMAIN_ALLOWLIST || '').trim());
   return {
     schemaVersion: 'opscore.contact-center-channel-adapters.v1',
     whatsapp: { provider: 'meta-whatsapp-cloud', adapterImplemented: true, configured: whatsapp, status: whatsapp ? 'CONFIGURED_NOT_LIVE_TESTED' : 'CREDENTIALS_REQUIRED' },
