@@ -95,10 +95,28 @@ CREATE INDEX IF NOT EXISTS idx_sc_movements_org_item_time ON public.sc_stock_mov
 CREATE INDEX IF NOT EXISTS idx_sc_po_org_status ON public.sc_purchase_orders(organization_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_orders_org_customer ON public.sc_customer_orders(organization_id,customer_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_sc_items_catalog ON public.sc_items(organization_id,published,active,sector_code,category_code);
+CREATE TABLE IF NOT EXISTS public.sc_customer_order_events (
+ id text PRIMARY KEY, organization_id text NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+ order_id text NOT NULL REFERENCES public.sc_customer_orders(id) ON DELETE CASCADE,
+ event_type text NOT NULL, from_status text, to_status text, actor_type text NOT NULL CHECK(actor_type IN ('staff','customer','system')),
+ actor_user_id text REFERENCES public.users(id) ON DELETE SET NULL, note text NOT NULL DEFAULT '',
+ metadata_json text NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS public.sc_shipments (
+ id text PRIMARY KEY, organization_id text NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+ order_id text NOT NULL REFERENCES public.sc_customer_orders(id) ON DELETE CASCADE,
+ carrier text NOT NULL, tracking_number text NOT NULL, tracking_url text,
+ shipment_status text NOT NULL CHECK(shipment_status IN ('in_transit','delivered','exception')),
+ shipped_at timestamptz NOT NULL DEFAULT now(), delivered_at timestamptz,
+ created_by text NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT,
+ created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE(organization_id,order_id));
+CREATE INDEX IF NOT EXISTS idx_sc_order_events_timeline ON public.sc_customer_order_events(organization_id,order_id,created_at);
+CREATE INDEX IF NOT EXISTS idx_sc_shipments_tracking ON public.sc_shipments(organization_id,tracking_number);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sc_stock_balance_slot ON public.sc_stock_balances(organization_id,item_id,warehouse_id,COALESCE(bin_id,''));
+
 DO $rls$
 DECLARE t text;
 BEGIN
- FOREACH t IN ARRAY ARRAY['sc_warehouses','sc_bins','sc_items','sc_suppliers','sc_supplier_items','sc_stock_balances','sc_stock_movements','sc_purchase_orders','sc_purchase_order_lines','sc_goods_receipts','sc_goods_receipt_lines','sc_customer_orders','sc_customer_order_lines']
+ FOREACH t IN ARRAY ARRAY['sc_warehouses','sc_bins','sc_items','sc_suppliers','sc_supplier_items','sc_stock_balances','sc_stock_movements','sc_purchase_orders','sc_purchase_order_lines','sc_goods_receipts','sc_goods_receipt_lines','sc_customer_orders','sc_customer_order_lines','sc_customer_order_events','sc_shipments']
  LOOP
   EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t);
   EXECUTE format('ALTER TABLE public.%I FORCE ROW LEVEL SECURITY',t);
