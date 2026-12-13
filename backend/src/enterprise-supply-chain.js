@@ -47,10 +47,10 @@ class EnterpriseSupplyChain {
     if(!d.lotCode&&!d.serialNumber) return null;
     if(d.lotCode&&!item.track_lot) throw new Error('ITEM_LOT_TRACKING_DISABLED');
     if(d.serialNumber&&!item.track_serial) throw new Error('ITEM_SERIAL_TRACKING_DISABLED');
-    if(d.requireExisting) throw new Error('LOT_NOT_FOUND');
     if(d.serialNumber&&Number(d.quantity||1)!==1) throw new Error('SERIAL_QUANTITY_MUST_BE_ONE');
     const lot=this.db.prepare('SELECT * FROM sc_item_lots WHERE organization_id=? AND item_id=? AND COALESCE(lot_code,\'\')=? AND COALESCE(serial_number,\'\')=?').get(ctx.organizationId,item.id,String(d.lotCode||''),String(d.serialNumber||''));
     if(lot) return lot;
+    if(d.requireExisting) throw new Error('LOT_NOT_FOUND');
     const id=makeId('lot'),t=stamp();
     this.db.prepare('INSERT INTO sc_item_lots (id,organization_id,item_id,lot_code,serial_number,expiry_date,warranty_until,supplier_id,unit_cost,currency,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
       .run(id,ctx.organizationId,item.id,d.lotCode||null,d.serialNumber||null,d.expiryDate||null,d.warrantyUntil||null,d.supplierId||null,d.unitCost==null?null:nonnegative(d.unitCost),d.currency||item.currency,json(d.metadata),t);
