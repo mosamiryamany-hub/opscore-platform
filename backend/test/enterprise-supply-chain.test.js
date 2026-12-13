@@ -247,8 +247,9 @@ test('service and digital marketplace items do not require physical stock reserv
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_stock_reservations WHERE organization_id=? AND reference_id=?').get('org-a',order.id).n,0);
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
     f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
-    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'Internal',trackingNumber:'SERVICE-DONE-01'});
-    assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'shipped');
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'delivered'});
+    assert.equal(f.supply.orderDetails(f.ctx,order.id).order.status,'delivered');
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_shipments WHERE organization_id=? AND order_id=?').get('org-a',order.id).n,0);
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND reference_id=? AND entry_type IN (\'reservation\',\'consumption\')').get('org-a',order.id).n,0);
   } finally { f.db.close(); }
 });
