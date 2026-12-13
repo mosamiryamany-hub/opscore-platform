@@ -37,7 +37,7 @@ test('MCP initialize negotiates protocol and advertises only governed tools', as
 test('tools/list requires read scope and exposes schemas', async () => {
   const f = fixture();
   const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 2, method: 'tools/list' }, f.authorize);
-  assert.equal(out.result.tools.length, 13);
+  assert.equal(out.result.tools.length, 14);
   assert.deepEqual(f.authorized, ['read']);
 });
 
@@ -146,6 +146,36 @@ test('MCP exposes digital twin, billing and GIS through existing tenant-scoped s
   assert.equal(gis.result.structuredContent[0].id, 'geo-a');
   assert.deepEqual(f.calls[5], ['listGeofences', 'tenant-a']);
   assert.deepEqual(f.authorized, ['read', 'read', 'admin', 'admin', 'read', 'read']);
+});
+
+test('MCP contact-center queue is tenant-scoped, bounded and excludes customer/transcript data', async () => {
+  const f = fixture();
+  let call;
+  const contactCenter = {
+    listHandoffs(db, ctx, filters) {
+      call = { db, organizationId: ctx.organizationId, filters };
+      return [{ id: 'handoff-a', conversationId: 'conversation-a', reasonCode: 'low_confidence', reasonDetail: 'private detail', priority: 'high', status: 'queued', assignedTo: null, createdAt: '2026-12-13T12:00:00.000Z', claimedAt: null, channel: 'web', languageCode: 'ar', customerId: 'customer-private', firstHumanResponseAt: null, firstResponseSla: { status: 'pending' }, transcript: 'must never be exposed' }];
+    }
+  };
+  const db = { marker: 'tenant-db' };
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 57, method: 'tools/call', params: { name: 'list_contact_center_handoffs', arguments: { status: 'all', limit: 7 } } }, f.authorize, { db, contactCenter });
+  assert.equal(out.result.structuredContent.schemaVersion, 'opscore.mcp.contact-center-handoffs.v1');
+  assert.deepEqual(call, { db, organizationId: 'tenant-a', filters: { status: 'all', limit: 7 } });
+  const item = out.result.structuredContent.items[0];
+  assert.equal(item.id, 'handoff-a');
+  assert.equal(item.reasonDetail, undefined);
+  assert.equal(item.customerId, undefined);
+  assert.equal(item.transcript, undefined);
+  assert.deepEqual(f.authorized, ['read']);
+});
+
+test('MCP contact-center queue rejects unsupported filters before reading data', async () => {
+  const f = fixture();
+  let touched = false;
+  const out = await handleMcpMessage(f.store, f.tenant, { jsonrpc: '2.0', id: 58, method: 'tools/call', params: { name: 'list_contact_center_handoffs', arguments: { status: 'deleted' } } }, f.authorize, { db: {}, contactCenter: { listHandoffs() { touched = true; return []; } } });
+  assert.equal(out.result.isError, true);
+  assert.equal(touched, false);
+  assert.deepEqual(f.authorized, []);
 });
 
 test('MCP rejects unsupported invoice status before touching billing data', async () => {
