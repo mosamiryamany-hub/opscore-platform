@@ -36,10 +36,11 @@ function boot() {
   seedParents(db);
   db.exec(read('090_supply_chain_customer_marketplace.sql'));
   db.exec(read('091_supply_chain_ledger_reservations_serials.sql'));
-  db.run(`INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,created_by)
-          VALUES ('wh1','org1','WH1','Main','u1')`);
-  db.run(`INSERT INTO sc_items (id,organization_id,sku,name,item_type,created_by)
-          VALUES ('it1','org1','SKU1','Widget','material','u1')`);
+  const ts = "2026-12-13T00:00:00.000Z";
+  db.run(`INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,created_by,created_at,updated_at)
+          VALUES ('wh1','org1','WH1','Main','u1',?,?)`, [ts, ts]);
+  db.run(`INSERT INTO sc_items (id,organization_id,sku,name,item_type,created_by,created_at,updated_at)
+          VALUES ('it1','org1','SKU1','Widget','material','u1',?,?)`, [ts, ts]);
   return db;
 }
 
