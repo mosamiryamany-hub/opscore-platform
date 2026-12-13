@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { requireRole } = require('./rbac');
 
 function makeId(prefix) { return prefix + '_' + crypto.randomBytes(12).toString('hex'); }
 function stamp() { return new Date().toISOString(); }
