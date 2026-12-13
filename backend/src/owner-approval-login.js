@@ -256,8 +256,9 @@ function consume(options) {
   try {
     session = issueSession({ requestId: row.id, provider: claims.provider, email: claims.email });
     if (!session || typeof session.token !== 'string' || !session.token) throw new Error('EMPTY_SESSION');
-    db.prepare("UPDATE login_approval_requests SET consumed_session_hash=? WHERE id=? AND status='consumed'")
+    const fingerprintWrite = db.prepare("UPDATE login_approval_requests SET consumed_session_hash=? WHERE id=? AND status='consumed'")
       .run(sha256(session.token), row.id);
+    if (fingerprintWrite.changes !== 1) throw new Error('APPROVAL_SESSION_FINGERPRINT_WRITE_FAILED');
   } catch (error) {
     restoreApproval();
     emit(sink, { action: 'login_approval.session_issue_failed', requestId: row.id, code: error && error.message });
