@@ -56,7 +56,16 @@ ensure_tenant_context_key() {
   if [ -z "$KEY" ] && [ -z "$KID" ]; then
     KEY="$(openssl rand -hex 32)"
     KID="self-hosted-$(openssl rand -hex 8)"
-    printf '\nOPSC_TENANT_CONTEXT_HMAC_KEY=%s\nOPSC_TENANT_CONTEXT_KEY_ID=%s\n' "$KEY" "$KID" >> .env.self-hosted
+    if grep -q '^OPSC_TENANT_CONTEXT_HMAC_KEY=' .env.self-hosted; then
+      sed -i "s|^OPSC_TENANT_CONTEXT_HMAC_KEY=.*|OPSC_TENANT_CONTEXT_HMAC_KEY=$KEY|" .env.self-hosted
+    else
+      printf '\nOPSC_TENANT_CONTEXT_HMAC_KEY=%s\n' "$KEY" >> .env.self-hosted
+    fi
+    if grep -q '^OPSC_TENANT_CONTEXT_KEY_ID=' .env.self-hosted; then
+      sed -i "s|^OPSC_TENANT_CONTEXT_KEY_ID=.*|OPSC_TENANT_CONTEXT_KEY_ID=$KID|" .env.self-hosted
+    else
+      printf '\nOPSC_TENANT_CONTEXT_KEY_ID=%s\n' "$KID" >> .env.self-hosted
+    fi
     chmod 600 .env.self-hosted
     log "generated stable self-hosted tenant-context signing key; preserve .env.self-hosted offline"
   elif [[ ! "$KEY" =~ ^[a-fA-F0-9]{64}$ ]] || [[ ! "$KID" =~ ^[A-Za-z0-9._-]{1,64}$ ]]; then
