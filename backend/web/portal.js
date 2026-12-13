@@ -34,8 +34,20 @@ function renderCart(){
 }
 async function loadOrders(){
  const root=document.getElementById('portalOrders');if(!root)return;
- try{const orders=await api('/api/v1/portal/orders');root.innerHTML=orders.length?orders.map(o=>'<article class="order-card"><div><strong>'+esc(o.order_number)+'</strong><span class="order-status">'+esc(o.status)+'</span></div><p>'+esc(o.line_count)+' line items · '+new Date(o.created_at).toLocaleString()+'</p><strong>'+money(o.total,o.currency)+'</strong></article>').join(''):'<p class="empty">No marketplace orders yet.</p>'}catch(e){root.textContent=e.message}
+ try{const orders=await api('/api/v1/portal/orders');root.innerHTML=orders.length?orders.map(o=>'<article class="order-card"><div><strong>'+esc(o.order_number)+'</strong><span class="order-status">'+esc(o.status)+'</span></div><p>'+esc(o.line_count)+' line items · '+new Date(o.created_at).toLocaleString()+'</p><strong>'+money(o.total,o.currency)+'</strong><button type="button" class="btn btn--sm" data-view-order="'+esc(o.id)+'">View order & tracking</button></article>').join(''):'<p class="empty">No marketplace orders yet.</p>'}catch(e){root.textContent=e.message}
 }
+async function viewPortalOrder(id){
+ const root=document.getElementById('portalOrderDetails');root.textContent='Loading order details…';
+ try{
+  const d=await api('/api/v1/portal/orders/'+encodeURIComponent(id)),o=d.order;
+  const lines=d.lines.map(x=>'<div class="order-line"><span>'+esc(x.sku)+' · '+esc(x.item_name)+' × '+Number(x.quantity)+'</span><strong>'+money(x.line_total,x.currency)+'</strong></div>').join('');
+  const events=d.events.map(x=>'<li><strong>'+esc(String(x.to_status||x.event_type).replaceAll('_',' '))+'</strong><time>'+new Date(x.created_at).toLocaleString()+'</time></li>').join('');
+  const shipment=d.shipment?'<div class="shipment-panel"><b>'+esc(d.shipment.carrier)+' · '+esc(d.shipment.tracking_number)+'</b><span>'+esc(d.shipment.shipment_status.replaceAll('_',' '))+'</span>'+(d.shipment.tracking_url?'<a href="'+esc(d.shipment.tracking_url)+'" target="_blank" rel="noopener noreferrer">Track shipment</a>':'')+'</div>':'<p class="muted">Shipment details will appear here once the order is dispatched.</p>';
+  root.innerHTML='<article class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">ORDER DETAIL</p><h3>'+esc(o.order_number)+' · '+esc(o.status)+'</h3></div><strong>'+money(o.total,o.currency)+'</strong></div><div class="order-lines">'+lines+'</div><h4>Delivery & tracking</h4>'+shipment+'<h4>Order timeline</h4><ol class="order-timeline">'+events+'</ol></article>';
+  root.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(e){root.textContent=e.message;}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view-order]');if(b)viewPortalOrder(b.dataset.viewOrder);});
 async function loadPortalStats(){
  try{const [overview,orders]=await Promise.all([api('/api/v1/portal/overview'),api('/api/v1/portal/orders')]);const root=document.getElementById('portalStats');root.innerHTML='<div><span>Active work orders</span><strong>'+overview.workOrders.length+'</strong></div><div><span>Appointments</span><strong>'+overview.appointments.length+'</strong></div><div><span>Marketplace orders</span><strong>'+orders.length+'</strong></div>'}catch{}
 }
