@@ -63,7 +63,7 @@ function toolResult(value) {
   return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError: false };
 }
 
-async function handleMcpMessage(store, ctx, message, authorize) {
+async function handleMcpMessage(store, ctx, message, authorize, options = {}) {
   const id = object(message) ? message.id : null;
   if (!object(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
     return rpcError(id, -32600, 'Invalid Request');
@@ -143,7 +143,7 @@ async function handleMcpMessage(store, ctx, message, authorize) {
         break;
       case 'predictive_maintenance_assessment':
         authorize('read');
-        value = await require('./predictive-maintenance').buildPredictiveMaintenanceAssessment(store, ctx, args.assetId);
+        value = await require('./predictive-maintenance').buildPredictiveMaintenanceAssessment(store, ctx, args.assetId, options);
         break;
       case 'generate_autopilot_proposals':
         authorize('write');
