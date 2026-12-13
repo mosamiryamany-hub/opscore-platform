@@ -89,6 +89,32 @@ test('customer portal can browse published products and submit orders only for i
   } finally { f.db.close(); }
 });
 
+test('customer order timeline validates transitions and keeps shipment detail customer-scoped',()=>{
+  const f=fixture();
+  try {
+    const item=f.supply.createItem(f.ctx,{sku:'SHIP-01',name:'Control Valve',itemType:'equipment',currency:'USD',listPrice:300,published:true});
+    const access=f.store.createPortalAccess(f.ctx,{customerId:'customer-a',ttlHours:1});
+    const session=f.store.exchangePortalAccess(access.token);
+    const order=f.supply.createPortalOrder(session.token,{currency:'USD',lines:[{itemId:item.id,quantity:2}]});
+    assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'TRACK-1'}),/INVALID_ORDER_TRANSITION/);
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'accepted'});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'ready_to_ship'});
+    assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL'}),/INVALID_INPUT/);
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'shipped',carrier:'DHL',trackingNumber:'DHL-TRACK-01',trackingUrl:'https://track.example.test/DHL-TRACK-01'});
+    f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'delivered'});
+    const detail=f.supply.portalOrderDetails(session.token,order.id);
+    assert.equal(detail.order.status,'delivered');
+    assert.equal(detail.shipment.shipment_status,'delivered');
+    assert.equal(detail.shipment.tracking_number,'DHL-TRACK-01');
+    assert.equal(detail.lines.length,1);
+    assert.equal(Object.hasOwn(detail.lines[0],'supplier_id'),false);
+    assert.equal(detail.events.length,5);
+    assert.throws(()=>f.supply.transitionOrder(f.ctx,order.id,{targetStatus:'processing'}),/INVALID_ORDER_TRANSITION/);
+    assert.throws(()=>f.supply.portalOrderDetails('invalid-token',order.id),/PORTAL_TOKEN_INVALID/);
+  } finally { f.db.close(); }
+});
+
 test('customer order rejects mixed currencies instead of silently mispricing items',()=>{
   const f=fixture();
   try {
