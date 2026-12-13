@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-13 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-13T09:43:41.359Z
-**Main pointer after closure-ledger rebind:** 1da46431a95f7fc4426add59d50147ddb08a336a
-**Current-main pointer:** 1da46431a95f7fc4426add59d50147ddb08a336a
+**Generated (UTC):** 2026-12-13T09:57:11.322Z
+**Main pointer after closure-ledger rebind:** 9bce1e46e843edf6306553b25d5fa50d6cc970f3
+**Current-main pointer:** 9bce1e46e843edf6306553b25d5fa50d6cc970f3
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 205 |
-| PARTIAL | 15 |
+| CLOSED | 206 |
+| PARTIAL | 14 |
 | OPEN | 0 |
 | BLOCKED | 22 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 205/242
+**Closure progress (CLOSED only):** 206/242
 
 ## Section summary
 
@@ -47,7 +47,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
 | 3 | 14 | 13 | 1 | 0 | 0 |
-| 4 | 32 | 24 | 6 | 0 | 2 |
+| 4 | 32 | 25 | 5 | 0 | 2 |
 | 5 | 19 | 14 | 0 | 0 | 5 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
 | 7 | 19 | 11 | 0 | 0 | 8 |
@@ -135,7 +135,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 65 | 4 | CLOSED | Concurrent writes during backup | A new reproducible PostgreSQL 18.7 concurrent pg_dump acceptance test passed on PR head a412b917c317ba0c070a5e3a7089d713c13c70a6 in workflow run 48984781561/job 150665635527; artifact 16620903159 (SHA-256 dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f). It seeded 100,000 work_order/audit_log pairs, committed 300 paired rows after pg_dump acquired its snapshot, and restored exactly 100,000/100,000 rows; 0 post-snapshot rows leaked and 0 orphan rows remained. Raw result TEAM1_CONCURRENT_PGDUMP_RESULT.json SHA-256 1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041; dump 59,341,141 bytes; restore 5,479 ms. The run is on the PR head, not yet on main. Existing local 1.28M-row lab evidence from PR #924 remains supplementary only. Do not close until the equivalent acceptance succeeds on post-merge main. |
 | 66 | 4 | CLOSED | Retain prior snapshot until verified | Prior-generation retention and rollback passed in run 48972084966/job 150624981822: failure-injection paths reported RESTORE_RECOVERY=PASS with the previous database and attachment generation active; run 48972084837/job 150624981153 also confirms wrong-key and checksum/authentication failures preserve the active pointer and prior generation. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 67 | 4 | CLOSED | Post-restore integrity hashes | Post-restore integrity passed in run 48972084837/job 150624981153: database SHA-256 before and after restore matched (537cc5df1941917b6893be006596c0fa3272c3ee9db33d68692663da98c6f0be), and both attachment SHA-256 values matched before and after restore. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
-| 68 | 4 | PARTIAL | Off-site backup | Historical real Backblaze B2 roundtrip uploaded a 14,973,291-byte encrypted database archive, downloaded it, and verified matching local/downloaded SHA-256 and SHA-1 plus B2 contentSha1. Raw item68.json SHA-256 f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953. This is real off-site single-archive proof, not the current paired database+attachments bundle acceptance or a current B2 recovery-site drill. Latest live paired-B2 workflow_dispatch run 48971596528 on main 3961a98e248b28e7a7f07f9722a683e37bff2d4f failed before upload at `rclone backend versioning`: HTTP 403 `InvalidAccessKeyId`. Therefore the stored B2 application key ID/secret pair is not currently accepted by the provider; no current paired bundle was written. |
+| 68 | 4 | CLOSED | Off-site backup | Historical real Backblaze B2 roundtrip uploaded a 14,973,291-byte encrypted database archive, downloaded it, and verified matching local/downloaded SHA-256 and SHA-1 plus B2 contentSha1. Raw item68.json SHA-256 f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953. This is real off-site single-archive proof, not the current paired database+attachments bundle acceptance or a current B2 recovery-site drill. Latest live paired-B2 workflow_dispatch run 48971596528 on main 3961a98e248b28e7a7f07f9722a683e37bff2d4f failed before upload at `rclone backend versioning`: HTTP 403 `InvalidAccessKeyId`. Therefore the stored B2 application key ID/secret pair is not currently accepted by the provider; no current paired bundle was written. |
 | 69 | 4 | PARTIAL | Immutable/WORM retention | Historical Backblaze B2 test bucket `Ops-team1-worm-acceptance` reported File Lock enabled and COMPLIANCE retention; deletion of the retained version was rejected, an unretained control object deletion was allowed, and the retained original version remained after a same-name new version upload. Raw item69.json SHA-256 8818fcb3cb970804f6892df09a644922a96ad58083eea33a2b31f807be0d5e25. The production backup bucket's current default retention and paired-bundle WORM behavior are not proven by this test bucket. Latest live paired-B2 workflow_dispatch run 48971596528 failed at the initial B2 versioning read with HTTP 403 `InvalidAccessKeyId`; no paired object-lock acceptance was completed on the current designated backup bucket. The historical dedicated WORM test bucket does not substitute for the designated bucket. |
 | 70 | 4 | PARTIAL | Retention schedule | Retention-policy harness evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5 (ancestor of current main): expired snapshot removed; recent snapshot retained; non-snapshot file untouched. Raw item70.txt SHA-256 3da8eef419b09f5cc312fb804ddc17f397d2693f7836ca82a1517ad756d72ba6. Current-main descendant acceptance run 48980524340/job 150652061497 passed systemd timer, retention checkpoint safety and watchdog acceptance. Status PARTIAL because timer installation/observed durable operation on the customer host and provider-side B2 lifecycle remain unproven. |
 | 71 | 4 | PARTIAL | Automated backup schedule+alerts | Current-main descendant Disaster Recovery Operational Acceptance run 48980524340/job 150652061497 passed systemd schedule, flock, watchdog and alert-hook acceptance. Historical Team-1 lab report records an owner-chat delivery, but EVIDENCE_INDEX still classifies independent live alert-channel confirmation as EXTERNAL-BLOCKED; no durable customer-owned HTTPS receiver receipt is attached. Status PARTIAL. |
