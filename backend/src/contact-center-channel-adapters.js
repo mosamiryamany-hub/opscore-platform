@@ -58,7 +58,7 @@ async function sendWhatsAppTemplate(input, env = process.env, callbacks = {}) {
   const languageCode = String(input?.languageCode || '');
   if (!/^[a-z0-9_]{1,128}$/i.test(templateName) || !/^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(languageCode)) throw new Error('WHATSAPP_TEMPLATE_INVALID');
   const components = input.components === undefined ? [] : input.components;
-  if (!Array.isArray(components) || components.length > 10) throw new Error('WHATSAPP_COMPONENTS_INVALID');
+  if (!Array.isArray(components) || components.length > 10 || components.some(x => !x || typeof x !== 'object' || Array.isArray(x)) || Buffer.byteLength(JSON.stringify(components), 'utf8') > 16000) throw new Error('WHATSAPP_COMPONENTS_INVALID');
   const evidence = await authorizeAndAudit('whatsapp', to, input.approval, callbacks);
   const url = 'https://graph.facebook.com/' + env.OPSC_WHATSAPP_GRAPH_VERSION + '/' + env.OPSC_WHATSAPP_PHONE_NUMBER_ID + '/messages';
   const fetchImpl = callbacks.fetch || fetch;
@@ -104,11 +104,13 @@ async function startSipCall(input, env = process.env, callbacks = {}) {
   if (!allowedDomains.length || !allowedDomains.includes(match[2].toLowerCase())) throw new Error('SIP_DESTINATION_DOMAIN_NOT_ALLOWED');
   const twimlUrl = new URL(env.OPSC_TWILIO_SIP_TWIML_URL);
   const allowedTwimlHosts = String(env.OPSC_TWILIO_TWIML_HOST_ALLOWLIST || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
-  if (twimlUrl.protocol !== 'https:' || !allowedTwimlHosts.includes(twimlUrl.hostname.toLowerCase())) throw new Error('SIP_TWIML_URL_NOT_ALLOWLISTED');
+  if (twimlUrl.protocol !== 'https:' || twimlUrl.username || twimlUrl.password || twimlUrl.hash || !allowedTwimlHosts.includes(twimlUrl.hostname.toLowerCase())) throw new Error('SIP_TWIML_URL_NOT_ALLOWLISTED');
   if (!E164_RE.test(String(env.OPSC_TWILIO_FROM_NUMBER || ''))) throw new Error('SIP_CALLER_ID_INVALID');
   const evidence = await authorizeAndAudit('sip', to, input.approval, callbacks);
-  const sid = safeId(env.OPSC_TWILIO_ACCOUNT_SID, 'TWILIO_ACCOUNT_SID');
+  const sid = String(env.OPSC_TWILIO_ACCOUNT_SID || '');
+  if (!/^AC[0-9a-fA-F]{32}$/.test(sid)) throw new Error('TWILIO_ACCOUNT_SID_INVALID');
   const token = String(env.OPSC_TWILIO_AUTH_TOKEN || '');
+  if (token.length < 16 || token.length > 256) throw new Error('TWILIO_AUTH_TOKEN_INVALID');
   const auth = Buffer.from(sid + ':' + token).toString('base64');
   const form = new URLSearchParams({ To: to, From: env.OPSC_TWILIO_FROM_NUMBER, Url: twimlUrl.toString(), Method: 'POST' });
   const fetchImpl = callbacks.fetch || fetch;
