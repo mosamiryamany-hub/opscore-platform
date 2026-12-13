@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
+const { openDb } = require('../src/db');
 
 const SQL_DIR = path.join(__dirname, '..', 'sql', 'sqlite');
 const read = (n) => fs.readFileSync(path.join(SQL_DIR, n), 'utf8');
@@ -120,4 +121,20 @@ test('091 atomic reserve guard cannot over-reserve under concurrency', () => {
   const row = db.all("SELECT on_hand, reserved FROM sc_stock_balances WHERE id='b1'")[0];
   assert.strictEqual(row.reserved, 5);
   assert.ok(row.reserved <= row.on_hand, 'reserved must never exceed on_hand');
+});
+
+
+test('runtime SQLite open applies migrations 091 and 092 instead of leaving them as inert SQL files', () => {
+  const db = openDb(':memory:');
+  try {
+    const version = db.prepare('PRAGMA user_version').get().user_version;
+    assert.equal(version, 32);
+    for (const table of ['sc_item_lots', 'sc_stock_reservations', 'sc_inventory_ledger']) {
+      const found = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
+      assert.ok(found, 'runtime migration must create ' + table);
+    }
+    const triggers = db.prepare("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='sc_inventory_ledger'").all().map(x => x.name);
+    assert.deepEqual(triggers.sort(), ['trg_sc_ledger_no_delete','trg_sc_ledger_no_update']);
+    assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_sc_ledger_item_time'").get());
+  } finally { db.close(); }
 });
