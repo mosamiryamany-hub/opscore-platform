@@ -164,12 +164,71 @@ class EnterpriseSupplyChain {
     this.db.prepare('INSERT INTO sc_customer_orders (id,organization_id,order_number,customer_id,source,status,currency,subtotal,tax,total,requested_delivery_at,shipping_address_json,notes,created_by,created_at,updated_at) VALUES (?,?,?,?,?,\'submitted\',?,?,?,?,?,?,?,?,?,?)')
       .run(id,ctx.organizationId,number,cid,source,currency,subtotal,tax,total,d.requestedDeliveryAt||null,json(d.shippingAddress),String(d.notes||'').slice(0,2000),ctx.userId||null,t,t);
     for(const line of prepared)this.db.prepare('INSERT INTO sc_customer_order_lines (id,organization_id,order_id,item_id,supplier_id,quantity,unit_price,line_total,currency,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(makeId('ol'),ctx.organizationId,id,line.item.id,line.supplierId,line.qty,line.price,line.qty*line.price,line.currency,t);
+    this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run(makeId('ordevt'),ctx.organizationId,id,'order_submitted',null,'submitted',source==='customer_portal'?'customer':'staff',ctx.userId||null,'Order submitted',json({source}),t);
     return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
   listOrders(ctx,customerId=null) {
     const params=[ctx.organizationId],filter=customerId?' AND o.customer_id=?':'';
     if(customerId)params.push(customerId);
     return this.db.prepare(`SELECT o.*,c.name customer_name,(SELECT COUNT(*) FROM sc_customer_order_lines l WHERE l.order_id=o.id AND l.organization_id=o.organization_id) line_count FROM sc_customer_orders o JOIN customers c ON c.id=o.customer_id AND c.organization_id=o.organization_id WHERE o.organization_id=?${filter} ORDER BY o.created_at DESC LIMIT 200`).all(...params);
+  }
+  orderDetails(ctx,orderId,customerId=null) {
+    const args=[orderId,ctx.organizationId];
+    let ownerFilter='';
+    if(customerId){ownerFilter=' AND o.customer_id=?';args.push(customerId);}
+    const order=this.db.prepare('SELECT o.*,c.name customer_name FROM sc_customer_orders o JOIN customers c ON c.id=o.customer_id AND c.organization_id=o.organization_id WHERE o.id=? AND o.organization_id=?'+ownerFilter).get(...args);
+    if(!order) throw new Error('ORDER_NOT_FOUND');
+    const lines=customerId
+      ? this.db.prepare('SELECT l.id,l.item_id,l.quantity,l.unit_price,l.line_total,l.currency,i.sku,i.name item_name,i.item_type,i.unit_code FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId)
+      : this.db.prepare('SELECT l.*,i.sku,i.name item_name,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
+    const shipment=this.db.prepare('SELECT carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at FROM sc_shipments WHERE order_id=? AND organization_id=?').get(orderId,ctx.organizationId)||null;
+    const events=customerId
+      ? this.db.prepare('SELECT event_type,from_status,to_status,created_at FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId)
+      : this.db.prepare('SELECT * FROM sc_customer_order_events WHERE order_id=? AND organization_id=? ORDER BY created_at').all(orderId,ctx.organizationId);
+    return {order,lines,shipment,events};
+  }
+  transitionOrder(ctx,orderId,d) {
+    requireRole(ctx.role,'write');
+    const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
+    if(!order) throw new Error('ORDER_NOT_FOUND');
+    const target=String(d.targetStatus||'');
+    const allowed={
+      submitted:['accepted','cancelled'],
+      accepted:['processing','cancelled'],
+      processing:['ready_to_ship','cancelled'],
+      ready_to_ship:['shipped'],
+      shipped:['delivered'],
+      delivered:[],
+      cancelled:[]
+    };
+    if(!allowed[order.status]?.includes(target)) throw new Error('INVALID_ORDER_TRANSITION');
+    const t=stamp();
+    let shipmentMetadata=null;
+    if(target==='shipped') {
+      const carrier=text(d.carrier,100),trackingNumber=text(d.trackingNumber,120);
+      let trackingUrl=null;
+      if(d.trackingUrl) {
+        try { const u=new URL(String(d.trackingUrl)); if(u.protocol!=='https:'||u.username||u.password) throw new Error(); trackingUrl=u.toString(); }
+        catch { throw new Error('INVALID_TRACKING_URL'); }
+      }
+      this.db.prepare('INSERT INTO sc_shipments (id,organization_id,order_id,carrier,tracking_number,tracking_url,shipment_status,shipped_at,delivered_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,\'in_transit\',?,NULL,?,?,?)')
+        .run(makeId('ship'),ctx.organizationId,orderId,carrier,trackingNumber,trackingUrl,t,ctx.userId,t,t);
+      shipmentMetadata={carrier,trackingNumber};
+    }
+    if(target==='delivered') {
+      const updated=this.db.prepare("UPDATE sc_shipments SET shipment_status='delivered',delivered_at=?,updated_at=? WHERE order_id=? AND organization_id=? AND shipment_status='in_transit'").run(t,t,orderId,ctx.organizationId);
+      if(updated.changes!==1) throw new Error('SHIPMENT_NOT_IN_TRANSIT');
+    }
+    this.db.prepare('UPDATE sc_customer_orders SET status=?,updated_at=? WHERE id=? AND organization_id=?').run(target,t,orderId,ctx.organizationId);
+    this.db.prepare('INSERT INTO sc_customer_order_events (id,organization_id,order_id,event_type,from_status,to_status,actor_type,actor_user_id,note,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run(makeId('ordevt'),ctx.organizationId,orderId,'status_changed',order.status,target,'staff',ctx.userId,String(d.note||'').slice(0,500),json(shipmentMetadata||{}),t);
+    return this.orderDetails(ctx,orderId);
+  }
+  portalOrderDetails(raw,orderId) {
+    const p=this.store.portalContext(raw);
+    if(!p) throw new Error('PORTAL_TOKEN_INVALID');
+    return this.orderDetails({organizationId:p.organizationId},orderId,p.customerId);
   }
   portalCatalog(raw,filters={}) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.marketplaceCatalog({organizationId:p.organizationId},filters); }
   createPortalOrder(raw,d) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.createOrder({organizationId:p.organizationId,userId:null},d,'customer_portal',p.customerId); }
