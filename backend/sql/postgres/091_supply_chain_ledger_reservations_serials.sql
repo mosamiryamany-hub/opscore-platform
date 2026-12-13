@@ -122,6 +122,11 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $fn$
 BEGIN
+  -- Permit tenant/organization cascades initiated by the parent FK action;
+  -- direct UPDATE/DELETE against ledger rows remains rejected.
+  IF TG_OP = 'DELETE' AND pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN OLD;
+  END IF;
   RAISE EXCEPTION 'OPSC_INVENTORY_LEDGER_IMMUTABLE';
 END;
 $fn$;
