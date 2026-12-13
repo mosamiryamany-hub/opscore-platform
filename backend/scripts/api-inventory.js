@@ -18,12 +18,14 @@ function classifyAuth(route) {
       route === '/api/verify/database' ||
       route === '/api/verify/database-security' ||
       route === '/api/verify/deployment') return 'public';
+  if (route === '/api/v1/portal/access') return 'required';
   if (route.startsWith('/api/v1/auth/') || route === '/api/v1/portal/overview' || route.startsWith('/api/v1/portal/')) return 'public/scoped';
   return 'required';
 }
-function normalizeRegex(raw) {
+function normalizeRegex(raw, variableName = '') {
   let r = raw.replaceAll('\\/', '/').replaceAll('\\.', '.');
-  r = r.replace(/\(\[\^\/\]\+\)/g, '{id}');
+  const parameterName = variableName === 'webhookReplay' ? 'deliveryId' : 'id';
+  r = r.replace(/\(\[\^\/\]\+\)/g, `{${parameterName}}`);
   r = r.replace(/\(\d\+\)/g, '{index}');
   r = r.replace(/\([^()]+\|[^()]+\)/g, '{param}');
   return '/' + r.replace(/^\//, '');
@@ -52,8 +54,9 @@ for (let i=0;i<lines.length;i++) {
   const block=blockFrom(i,30);
   const methods=[...block.matchAll(METHOD)].map(x=>x[1]);
   const scopes=[...block.matchAll(SCOPE)].map(x=>x[1]);
+  const normalizedRoute = normalizeRegex(match[2], match[1]);
   for (const method of [...new Set(methods)]) {
-    routes.push({method,route:normalizeRegex(match[2]),auth:classifyAuth(normalizeRegex(match[2])),scope:scopes[0]||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1,patternVariable:match[1]});
+    routes.push({method,route:normalizedRoute,auth:classifyAuth(normalizedRoute),scope:scopes[0]||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1,patternVariable:match[1]});
   }
 }
 const seen=new Set();
