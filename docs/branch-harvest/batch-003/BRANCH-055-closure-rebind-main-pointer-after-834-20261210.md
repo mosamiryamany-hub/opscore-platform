@@ -7,7 +7,7 @@
 - Compare: 6 ahead / 182 behind; 6 commits ahead; diverged.
 - Changed paths: ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md; UNIFIED_CLOSURE_LEDGER_242.json/.md
 - Initial classification: CONFLICT
-- Review status: INITIAL_TRIAGE_ONLY — not a deletion authorization and not a feature acceptance.
+- Review status: SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING — not a deletion authorization and not a feature acceptance.
 
 ## Value and evidence assessment
 
@@ -28,7 +28,7 @@ Evidence note may have item-10 operational observations; ledger pointer/status e
 3. Inspect PR state, reviews, checks, workflow runs and artifact provenance.
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
-6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+6. Replace SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING only when every check above has a recorded result.
 
 
 ## Addendum — PR lifecycle and current disposition
