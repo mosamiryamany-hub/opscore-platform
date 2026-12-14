@@ -97,3 +97,19 @@ test('financial portfolio is opt-in on the existing authenticated operations coc
   assert.match(serverSource, /includeFinancialPortfolio/);
   assert.doesNotMatch(serverSource, /url\.pathname === '\/api\/v1\/financial-portfolio'/);
 });
+
+
+test('financial portfolio truncation is true only when an extra matching row exists', () => {
+  const f = fixture(), store = new Store(f.db, { sessionTtlHours: 24 });
+  try {
+    const ctx = owner(store, 'limit@example.com');
+    store.createWorkOrder(ctx, { title: 'First row' });
+    store.createWorkOrder(ctx, { title: 'Second row' });
+    const exact = store.financialPortfolioReport(ctx, { limit: 2 });
+    assert.equal(exact.rows.length, 2);
+    assert.equal(exact.coverage.truncatedAtLimit, false);
+    const truncated = store.financialPortfolioReport(ctx, { limit: 1 });
+    assert.equal(truncated.rows.length, 1);
+    assert.equal(truncated.coverage.truncatedAtLimit, true);
+  } finally { close(f); }
+});
