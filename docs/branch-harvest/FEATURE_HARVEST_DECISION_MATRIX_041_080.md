@@ -69,7 +69,7 @@ This is a feature-harvest classification, not a project-closure or production-ac
 1. **077 health status:** unique behavior worth a narrow runtime test. Need live HTTP integration tests for healthy and failed DB probe, response status/body, and container healthcheck. The current source-regex test is insufficient. Main's larger resilience harness remains stronger; do not transplant branch harness.
 2. **080 device packet validator:** unique source/tooling concept, but demonstrably false-accepting. Require strict build/source linkage, parseable offset-aware timestamps, log/artifact existence and content hashes, cryptographic signature verification, explicit required booleans, units and policy thresholds, plus adversarial negative tests. It cannot certify real device acceptance today.
 3. **072 backup/DR evidence:** retain the independently hash-verified CI artifacts and their provenance. They do not prove off-site/WORM or host power-loss acceptance, and the item-71 evidence inventory conflict must remain visible.
-4. **079 mobile evidence:** 25 separate workflow artifacts were ZIP-integrity checked and SHA-256 matched to GitHub digest metadata. This does not verify the separate raw evidence ZIP; its declared SHA-256 remains unverified, as do its 15 manifest entries.
+4. **079 mobile evidence:** 25 separate workflow artifacts were ZIP-integrity checked and SHA-256 matched to GitHub digest metadata. This does not verify the separate raw evidence ZIP; its declared SHA-256 has now been recomputed from the retrieved 26,324-byte archive and matches exactly; all 15/15 manifest-listed files were individually re-hashed and matched.
 
 ## Final harvest status
 
@@ -84,7 +84,7 @@ This is a feature-harvest classification, not a project-closure or production-ac
 
 1. Complete external dependency/consumer checks for every deletion candidate, especially 047/056/057 and other superseded refs.
 2. Reconcile 072 evidence inventory and external off-site/WORM proof boundary.
-3. Materialize and verify 079 raw ZIP bytes and all 15 manifest entries; if bytes cannot be obtained, keep the gate explicitly open.
+3. Raw ZIP 079 SHA-256 and all 15 manifest-listed file hashes are now verified against the exact branch head; retain the archive and manifest as verified provenance evidence.
 4. Design and run exact-head runtime route tests for 077 if the execution environment permits; otherwise record blocked, not passed.
 5. Harden and adversarially test 080 in an isolated review; do not modify main.
 6. Obtain an actual independent review record; CI success is not independent human review.
