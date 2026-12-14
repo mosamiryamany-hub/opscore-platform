@@ -54,3 +54,16 @@ Compare reports 3 commits ahead of main. The merge commit's side branch contains
 2. `e267b5475e727ff22f5be310877a738c1ae7ee89` — update Team 3 blocked mobile acceptance evidence
 3. `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718` — merge current main into Team 3 mobile buyer evidence (merge commit; parents e267b5475e727ff22f5be310877a738c1ae7ee89 and 8e64ebef8848aedcb958f9404bd4b5c172676e8b)
 The side branch was separately compared to main; merge-base `3305e01a31c0c540c467b7c54e0cdff347e71c4e`, ahead count 2. This accounts for all 3 unique commits.
+
+
+## Second-pass evidence and provenance review
+The acceptance narrative explicitly classifies all 12 targeted items as EXTERNAL-BLOCKED; it states the static/source-only scope and does not claim device, signing, store, measured performance or buyer acceptance. Its test snapshot is tied to main `3305e01a31c0c540c467b7c54e0cdff347e71c4e`, not the current harvest baseline `7124c7992e77a95e8ee3d20df51f1be61e7bd766`. It records 33/33 Node tests, 79/79 source checks, Android source tests 16/16, static audit 16 PASS / 0 FAIL / 5 DEVICE_REQUIRED and 26 interactive elements. Critical limitation: A11Y-03 checked 17 unique styles only; 3 touch elements were not measured, including two with no style on the touch element and one style the parser did not recognize. Thus the report itself does not prove 44pt compliance for all 26 elements.
+The environment inventory records adb, emulator, sdkmanager, apksigner, xcodebuild and fastlane as NOT_INSTALLED. This corroborates why device acceptance is absent.
+The evidence SHA manifest lists 15 text/log/json/matrix artifacts; the ZIP has a separate expected SHA-256 file (`f066ce4ef8c76b6988e26de7ba75b6f67495cda0ca89f149a55dc277a547808e`). The binary ZIP bytes were not downloaded and rehashed in this pass, so the expected ZIP checksum is recorded but not independently verified. The manifest entries likewise have not yet been recomputed against downloaded bytes.
+PR #914 has zero submitted reviews and zero inline review threads. Five PR-event runs exist; artifact inspection found:
+- Run 48965366500: CodeQL SARIF artifacts, expiry 2027-03-12.
+- Run 48965366581: PostgreSQL restore/owner ACL, dispatcher map E2E (3.33 MB), signed tenant PG18 coverage, deadlock and DB contract artifacts; most expire 2026-12-26, DB contract/secret canary 2027-01-11.
+- Run 48965366501: Cosign acceptance (4.28 MB), dispatcher map E2E (2.89 MB), PostgreSQL restore/deadlock, signed tenant PG18 and DB contract artifacts; most expire 2026-12-26, DB contract/mobile audit 2027-01-11.
+- Run 48965366439: no artifacts.
+- Run 48965366456: reproducible build (2.29 MB) and native acceptance (8.8 KB), expiry 2027-01-11.
+Artifacts are currently listed unexpired, but the short-lived 2026-12-26 artifacts require preservation before expiry. PR green checks are not physical device/buyer acceptance.
