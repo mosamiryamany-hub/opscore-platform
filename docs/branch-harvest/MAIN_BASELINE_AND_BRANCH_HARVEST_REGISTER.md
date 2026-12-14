@@ -587,7 +587,7 @@ After committing §11.16, a fresh compare of main against docs/branch-harvest-ma
 | 061 | team1-final-evidence-rebind | 443222f1e6d2301d69c0a7462e8fec3d326f84b2 | 2daca252b12a385fde6fd689394d8949a185cba9 | 22 / 96 | 5 | #959 closed unmerged; 7/7 success | MAIN_STRONGER / historical evidence |
 | 062 | team1-ledger-json-rebind | eef2e16c63d29d0c337a640d50010bbcbe5a6c86 | 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8 | 4 / 97 | 2 | #957 closed unmerged; 5/5 success | DUPLICATE / ledger-only |
 | 063 | team1-main-evidence-reconciled-27796 | 91e878791ebe1aed7d53e214a70405e69ae919ed | 27796f61d9563c629b1590499be94eb2568a4b46 | 5 / 77 | 3 | #961 closed unmerged; 5/5 success | HOLD_FOR_EVIDENCE / ledger and status |
-| 064 | team1-main-rebased | 7ab4be232dc3854aae81f132ed87152ee1c157eb | fa5fcf79ebd69af4a79c6d0ab948255c2934977e | 19 / 99 | 13 | #955 merged; #958 merged; 10/11 success/skipped | ALREADY_IN_MAIN |
+| 064 | team1-main-rebased | 7ab4be232dc3854aae81f132ed87152ee1c157eb | fa5fcf79ebd69af4a79c6d0ab948255c2934977e | 19 / 99 | 13 | #955 merged; #958 merged; 10/11 success/skipped | CORE MIGRATIONS IN MAIN / TEST SWEEP OPEN |
 | 065 | team1-partial-items-main | 4cdaa42d4c7943265219693edc7219bb0ccbbbef | 3961a98e248b28e7a7f07f9722a683e37bff2d4f | 13 / 106 | 13 | #944 closed unmerged; 9 success / 1 skipped | DUPLICATE / main contains core migrations |
 | 066 | team1-partial-items-rebased-20261212b | e444c088f779d419973cfce7d8f8718b95cfbb6e | 64896034787b65228904e93fcb862bae56788700 | 14 / 102 | 13 | #947 closed unmerged; 9 success / 1 skipped | DUPLICATE / superseded rebase |
 | 067 | team1-partial-items-rebased | 7a9cfbb21c656243e7b60fdea8b7373a09d96ea3 | 7a468ac2674bc151e8d631b949503e2e3bb0545d | 15 / 105 | 13 | #946/#947 closed unmerged; 9 success / 1 skipped | DUPLICATE / superseded rebase |
@@ -595,7 +595,7 @@ After committing §11.16, a fresh compare of main against docs/branch-harvest-ma
 | 069 | team1-snapshot-id-binding | dcebb15855d67ee1cbf0248bbcb51ec1a409f7e2 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 2 / 109 | 2 | #938 closed unmerged; 7 success / 1 failure | DUPLICATE / both blobs identical to main |
 | 070 | team1-wal-pitr-assertions | ef1e2169af05d9d64bf7a647359bfb615643518f | 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8 | 1 / 97 | 1 | #958 merged; 5/5 success | MAIN_STRONGER / merged history |
 | 071 | team-1-blocked-50-75 | f07d3b3656345e8dffc69e9e3c88cdac575d66dc | 27796f61d9563c629b1590499be94eb2568a4b46 | 1 / 77 | 1 | no matching PR or PR-event run | HOLD_FOR_EVIDENCE / document only |
-| 072 | team-1-blocked-backup-recovery | 08cc0d1d16d4438bacd83674d599526846069c75 | a9824016ca0dba913f85521b5ee2e0565b9c5154 | 7 / 123 | 109 | #919 closed unmerged; 7/7 success | main contains evidence; main backup code canonical |
+| 072 | team-1-blocked-backup-recovery | 08cc0d1d16d4438bacd83674d599526846069c75 | a9824016ca0dba913f85521b5ee2e0565b9c5154 | 7 / 123 | 109 | #919 closed unmerged; 7/7 success | HOLD_FOR_EVIDENCE / selective main blob confirmation |
 | 073 | team-1-dast-disposition | a830a6be026fd880402b7c57dae9eab9fb6faa29 | 6d062e336b42e618da21be700d1719780217f099 | 1 / 132 | 3 | #907 merged; 4/4 success | ALREADY_IN_MAIN |
 | 074 | team-1-database-recovery | e970d74feff198f1af42318459b93396e7a146c4 | f2007b93bf7e4b3c6a455df7546e2782c2714646 | 5 / 133 | 19 | #906/#902 merged; 9/9 success | ALREADY_IN_MAIN |
 | 075 | team-1-final | 16b7044ad4fd76e162104c5532d5d077265cb094 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 42 / 109 | 13 | #937 closed unmerged; 9 success / 1 skipped | DUPLICATE / superseded rebase |
@@ -626,7 +626,7 @@ After committing §11.16, a fresh compare of main against docs/branch-harvest-ma
 
 - **Potential code extraction candidates:** 077 (health endpoint HTTP 503 fail-closed behavior + focused test); 080 (device-acceptance packet validator + tests).
 - **Evidence to preserve/review:** 072 raw backup/recovery evidence (even though core index and test are already on main); 079 raw mobile buyer/device evidence package; 061 post-merge acceptance note only if it adds provenance not present in main.
-- **Already integrated / no extra code:** 064, 069, 070, 073, 074, 078.
+- **Already integrated / no extra code:** 069, 070, 073, 074, 078. For 064, migrations 088/089 are confirmed byte-identical to main; remaining tests/workflow blobs still need final sweep.
 - **Likely redundant / history-only:** 062, 063, 065, 066, 067, 068, 071, 075, 076. This is not branch-deletion authorization.
 
 #### Explicit completion gaps
@@ -650,3 +650,8 @@ A fresh remote compare after creating the 20 Batch 004 report files confirms: ma
 ### 11.20 Documentation branch head after Batch 004 verification note — 2026-12-14
 
 After committing §11.19, the live comparison `main...docs/branch-harvest-main-baseline-20261214` returned merge-base `7124c7992e77a95e8ee3d20df51f1be61e7bd766`, 172 commits ahead / 0 behind. This supersedes the 171-ahead pre-§11.19 snapshot. Batch 004 report count remains 20 in the remote compare inventory. The main head remains unchanged at `7124c7992e77a95e8ee3d20df51f1be61e7bd766`.
+
+
+### 11.21 Precision correction — Batch 004 evidence and migration scope
+
+The preliminary table is deliberately narrowed after reviewing the scope of direct blob checks: for branch 072, only EVIDENCE_INDEX.json and backup-workdir-sweep.test.js were confirmed byte-identical to main; the other evidence/harness/raw-result files are not yet individually checksum-verified, so the branch disposition remains HOLD_FOR_EVIDENCE rather than claiming the entire package is on main. For branch 064, only migrations 088/089 were directly confirmed byte-identical to main; remaining test/workflow blobs remain an open sweep. This correction does not change any product or ledger state.
