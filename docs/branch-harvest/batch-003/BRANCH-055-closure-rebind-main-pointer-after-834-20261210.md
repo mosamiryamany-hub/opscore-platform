@@ -37,3 +37,7 @@ Evidence note may have item-10 operational observations; ledger pointer/status e
 - PR / merge evidence: PR #835 merged 2026-12-10 (merge commit bffbd486ea5cbcfb809cb3d20a1206b5ba108906). The branch is a historical main-pointer rebind plus evidence note; no product implementation delta. Ledger modifications are outside this harvest scope.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## Evidence-note review
+The standalone item-10 note is a historical read-only inspection tied to main `5a74138c...` and Neon/Vercel observations from 2026-12-10. It carefully distinguishes the `opscore_acceptance` database from production customer data and avoids treating empty operational tables or a `live=false` Vercel project as proof of successful production behavior. The note is not a product implementation and is not current-main proof. Preserve only as dated audit provenance if needed; do not reuse its old environment observations as current state.
