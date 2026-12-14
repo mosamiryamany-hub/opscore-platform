@@ -45,8 +45,8 @@ Zero Illusion — no closure without evidence, no approval without real executio
 ### Verified progress
 
 - The SBOM release gate now passes on PR #1032 head `3328b87b7ed1cdd9862450961984f46a71eb3e25`; the regenerated SBOM and committed bytes match, and the license inventory binds to the resulting SBOM blob `7f1a2aca838ae4467473ca93f31f09f8da889840`.
-- The iOS archive is not yet accepted. A prior head failed with concrete Swift 6.2 errors in `LocationModule`, `LocationModuleNext`, `PositionUpdatesSource` and `PositionWatcher`. The existing Expo Network patch also contains `@unchecked Sendable` declarations and must not be treated as an acceptable concurrency fix.
-- #1047 isolates purchase-order creation atomicity and has passed the recorded OpsCore CI, PostgreSQL 18/PostGIS acceptance, Vercel source verification, CodeQL and DR acceptance jobs. Independent review is still absent.
+- The refreshed head's iOS unsigned archive has now FAILED with the same ten Swift 6.2 diagnostics: non-Sendable `self` captures in `LocationModule` and `LocationModuleNext`, non-Sendable `stop` capture in `PositionUpdatesSource`, and unsafe global mutable state in `PositionWatcher`. The existing Expo Network patch also contains two `@unchecked Sendable` helper classes and is not an acceptable concurrency fix. Android Preview remains in progress; Android Commercial Release candidate validation passed but its actual `commercial-release` job was SKIPPED.
+- #1047 isolates purchase-order creation atomicity and has passed OpsCore CI, real PostgreSQL 18/PostGIS acceptance, Vercel source verification, Vercel contract verification, CodeQL, DR acceptance and Docker backup/restore. The self-hosted Compose job and Neon Preview/PITR sub-jobs were skipped. Independent review is still absent.
 - #1048 was closed without merge after CI proved the proposed one-backslash change broke the exact 67-route proof matrix. Main's two-backslash JavaScript source literal is correct; no mainline change was made.
 - #1039 has been SHA-audited across all 43 changed files against current main: 28 are already byte-identical to main and 15 contain actual differences. No whole-PR merge is authorized.
 
@@ -125,3 +125,20 @@ Baseline for this comparison: main `c8ac94786b8b4d94bb814f976a42c14ba0d0146b`; s
 - The SQLite composite-FK improvement remains a documented candidate only; it needs a forward migration beyond schema version 32 before it is safe for existing installations.
 - The Demo target refresh, red-team contract update, and all 28 byte-identical files are already represented in current main.
 - No part of #1039 is authorized for bulk merge.
+
+
+### Independent review gate
+
+Current `.github/CODEOWNERS` assigns every path, including deployment-critical paths, only to `@mosamiryamany-hub`. GitHub review listings for #1045 and #1047 contain no reviews. Therefore an independent review cannot be manufactured by self-approval; both PRs remain unmerged pending a genuinely independent reviewer/owner assignment.
+
+### Latest Mobile result on #1032 head `3328b87b7ed1cdd9862450961984f46a71eb3e25`
+
+- SBOM release gate: SUCCESS.
+- Vercel source verification: SUCCESS.
+- Vercel contract verification and PostgreSQL acceptance: SUCCESS on this recorded head.
+- iOS unsigned archive: FAILED with the ten exact Swift concurrency diagnostics listed above.
+- Android Preview: IN_PROGRESS at the latest run snapshot.
+- Android commercial candidate validation: SUCCESS, but the actual `commercial-release` job was SKIPPED.
+- Section 7, CodeQL, Team 3 source acceptance and security/observability gates: SUCCESS.
+
+The Android result is not a signed commercial artifact, and the iOS archive failure blocks Mobile acceptance. Keep #1032 open.
