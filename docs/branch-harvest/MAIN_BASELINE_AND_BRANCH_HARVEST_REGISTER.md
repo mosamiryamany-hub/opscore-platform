@@ -823,3 +823,12 @@ The current-main ledger JSON was read without modification. Its authoritative `i
 - Recursive tree verification on that documentation head found exactly 20 report files under `docs/branch-harvest/batch-004/`.
 
 This entry itself is an additional documentation commit; a post-commit live recheck is still required for the final documentation head and ahead count. Main and all 20 task branch refs remain read-only.
+
+
+### 11.27 Batch 004 evidence follow-up — raw mobile archive verified; item 71 contradiction confirmed — 2026-12-14
+
+**Branch 079 raw archive verification is now complete.** Retrieved `team3-raw-evidence.zip` from exact branch `closure/team-3-blocked-mobile-buyer-20261211` head `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718`; decoded size 26,324 bytes. Recomputed SHA-256 `f066ce4ef8c76b6988e26de7ba75b6f67495cda0ca89f149a55dc277a547808e` matches the adjacent checksum file exactly. All 15 entries in `evidence-sha256.txt` were fetched from the same branch and re-hashed; 15/15 matched. Updated the Branch 079 report and the consolidated decision matrix. This verifies archive integrity/provenance only, not physical device acceptance or buyer sign-off.
+
+**Branch 072 item 71 discrepancy was directly confirmed.** The exact branch `closure/team-1-blocked-backup-recovery-20261211` has an `EVIDENCE_INDEX.json` status of `27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (71, 75)`. Its acceptance report executive summary claims item 71 was closed by cron and two owner-channel alerts, while its detailed item table still labels item 71 EXTERNAL-BLOCKED. The evidence index has no dedicated raw item-71 evidence entry; the included B2 harness `95-offsite-b2.py` covers items 68–70, not scheduler/alert delivery. Therefore item 71 remains EXTERNAL-BLOCKED for harvest purposes until item-specific scheduler and alert-delivery evidence reconciles the contradiction. Item 75 remains blocked because the alternate custodian and delegation are blank. No ledger state was changed.
+
+The decision matrix was updated to reflect both findings. Batch 004 remains IN_PROGRESS. No main, PR, product branch, or closure-ledger mutation was performed.
