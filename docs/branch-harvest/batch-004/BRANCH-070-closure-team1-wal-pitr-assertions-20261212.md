@@ -28,3 +28,9 @@ One changed path: self-hosted WAL/PITR acceptance workflow. Its branch blob is o
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit enumeration
+One commit after merge-base:
+- ef1e2169af05d9d64bf7a647359bfb615643518f — assert real PostgreSQL WAL PITR evidence fields
+Single parent; ahead count 1. Main workflow is larger and stronger.
