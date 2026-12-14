@@ -433,3 +433,14 @@ The compare endpoint reported the following exact ahead counts. The commit API p
 
 **Inventory scope note:** this is the branch-ahead commit set relative to the current-main comparison (66 commits total), not the entire ancestry of each branch. Full reachable history contains shared ancestor commits and is not duplicated here. The complete aggregate changed-path inventory is captured by the 20 compare results and individual reports. All 20 branch refs still match their recorded head SHAs. A fresh main read still returns 7124c7992e77a95e8ee3d20df51f1be61e7bd766.
 
+
+
+### 11.11 Cross-audit provenance check and live-head correction
+
+- Current main contains docs/architecture/BRANCH_HEAD_COMMIT_PROVENANCE.md, a broader 259-branch inventory. Its embedded snapshot says main 2947c2fcefd222c966e23ebada4ba2846a713f0f; this is a historical snapshot, not the live ref observed in this audit.
+- GitHub compare confirms current main 7124c7992e77a95e8ee3d20df51f1be61e7bd766 is exactly 8 commits ahead of 2947c2f..., 0 behind, with merge-base equal to 2947c2f.... Therefore the embedded inventory is an ancestor snapshot, not a conflicting live branch pointer.
+- The provenance inventory lists all 20 Batch 003 branch heads with AUDIT_PENDING. Its rules explicitly require exact-main comparison and feature-by-feature disposition; this batch's detailed reports now supply a separate, more specific review for these 20 heads. Do not edit the main-side provenance file under this harvest authorization.
+- GitHub code search for the 7 ledger-only / deletion-candidate branch names returned the provenance inventory as a matching reference; no workflow-file hit was returned in those searches. This is not a complete dependency proof because the provenance document itself deliberately retains the branch names.
+- Documentation branch final live head: fa1d6f0c58f49775a9f7a0400f675571ee910402. Live main at final verification: 7124c7992e77a95e8ee3d20df51f1be61e7bd766.
+- No main writes, ledger edits, feature transplants, branch deletions, or PR merges were performed during this harvest.
+
