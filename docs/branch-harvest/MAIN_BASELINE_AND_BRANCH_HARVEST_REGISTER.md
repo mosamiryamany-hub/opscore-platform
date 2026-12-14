@@ -1,0 +1,148 @@
+# OpsCore Enterprise — Main Baseline & Branch Harvest Register
+
+**Purpose:** Preserve the exact repository state inherited from `main` and maintain an auditable, branch-by-branch comparison record before repository cleanup.
+
+## 1. Baseline identity
+
+- Repository: `mosamiryamany-hub/opscore-platform`
+- Default/reference branch: `main`
+- Documentation branch: `docs/branch-harvest-main-baseline-20261214`
+- Baseline rule: this branch was created directly from `main`. Its parent commit is therefore the authoritative snapshot of the complete tracked repository tree at branch creation.
+- Baseline commit: resolve from the first commit on this documentation branch / GitHub branch history and record the full SHA here before publishing any baseline-dependent conclusions.
+- Baseline tree: the Git tree at that parent commit is the complete machine-readable inventory of all tracked paths, file contents, executable bits, symlinks and subtrees. Do not substitute a hand-written feature list for this tree.
+- This documentation branch is a preservation/audit workspace. It is not a replacement for `main`, and nothing here is considered shipped or closed until independently integrated into `main`.
+
+## 2. What is preserved from main
+
+Because the branch starts at `main`, it preserves the complete Git snapshot of `main` at creation, not merely a selected documentation subset. This includes, without limitation:
+- application source code and user interfaces;
+- backend services, APIs, workers, scripts and configuration;
+- database schemas, SQL migrations and seed/reference data tracked in Git;
+- web, Android, iOS and shared/mobile source;
+- tests, fixtures, mocks and test utilities;
+- CI workflows, build/release/deployment automation;
+- security, authorization, tenant-isolation and policy code;
+- infrastructure, operational tooling and backup/restore assets;
+- documentation, closure evidence, baseline records and project metadata;
+- all other tracked files and directories present in the baseline tree.
+
+**Important scope limit:** Git does not preserve untracked files, ignored local files, secrets stored outside the repository, external database state, deployed artifacts, or remote service state. Those must be recorded separately when relevant; never imply that the branch snapshot contains them.
+
+## 3. Evidence hierarchy and decision rules
+
+Every candidate branch must be compared against the same recorded `main` SHA for that batch. If `main` moves during the batch, record both the starting and ending SHA and restart/rebase the comparison against the new head where required.
+
+Classify each branch and each material feature separately:
+
+| Classification | Meaning | Required evidence |
+|---|---|---|
+| `UNIQUE_COMPLETE` | Complete feature absent from main | Full diff, implementation path, tests, migration/runtime dependencies, security and operational review |
+| `UNIQUE_PARTIAL` | Unique feature exists but is incomplete | Exact present/missing components, failing or absent tests, blockers and completion steps |
+| `PARTIAL_ON_MAIN` | Main contains part of the capability | File/function-level mapping of present vs missing behavior |
+| `MAIN_STRONGER` | Main implements the same capability more completely or safely | Direct code/test comparison proving stronger behavior; identify any branch-only value |
+| `DUPLICATE` | No material unique change remains | Diff/patch and file comparison plus dependency/evidence checks |
+| `INCOMPLETE` | Work is unfinished or unverifiable | Exact gaps, failed checks, missing runtime/device/production evidence |
+| `CONFLICT` | Branch change conflicts with main architecture or current policy | Conflict paths and technical rationale |
+| `HOLD_FOR_EVIDENCE` | Cannot safely decide | Missing source, CI, PR, deployment, migration or ownership evidence |
+
+Do not classify a whole branch based on one matching file. A feature may be split across SQL, service, API, UI, tests, workflows and documentation. Record each layer independently.
+
+## 4. Required inspection record for every branch
+
+For each branch, record:
+
+1. Branch name, current head SHA, commit date, author/committer where relevant, and upstream/fork status.
+2. Base/merge-base against the batch's `main` SHA; ahead/behind counts; complete commit list.
+3. Changed paths and per-file status/additions/deletions; rename detection; deleted files; generated/vendor files.
+4. Patch-level comparison and equivalent changes already present on main (including cherry-picks, squash merges and equivalent implementations).
+5. Feature inventory by domain and user-visible behavior.
+6. Backend/API/service, frontend/UI, database/migration, mobile/native, infrastructure and configuration coverage.
+7. Tests added/changed, exact commands, CI run IDs, jobs, results, logs and known gaps.
+8. Security: authn/authz, tenant boundaries, signed context, secrets, data exposure, input validation and abuse cases.
+9. Data safety: migration ordering/idempotency/rollback, backup/restore, retention and compatibility.
+10. Runtime evidence: preview/staging/production/device evidence, environment and commit association. Mark unavailable evidence explicitly.
+11. PRs/issues/reviews/comments/release references and whether any open automation or deployment still depends on the branch.
+12. Documentation/evidence assets and whether their claims are reproducible from the recorded commit.
+13. Exact comparison against main: present, absent, weaker, stronger, equivalent, or not verifiable.
+14. Recommended action: preserve for merge, cherry-pick selectively, port/reimplement, close PR, retain as evidence, or eligible for deletion.
+15. Reviewer, inspection date, evidence links and confidence.
+
+## 5. Branch deletion gate — mandatory
+
+A branch is **not eligible for deletion** until all are true:
+- its full commit/file diff has been inspected against the recorded main baseline;
+- every potentially unique feature has been mapped to main or explicitly rejected with rationale;
+- required tests and runtime evidence have been assessed;
+- no open PR, workflow, deployment, release, rollback, audit or external process depends on it;
+- no evidence-only or recovery purpose would be lost;
+- any useful unique work has been integrated and verified on main, or deliberately archived with a durable reference;
+- branch head SHA, comparison SHA, decision, reviewer and deletion rationale are recorded here.
+
+A closed PR does not prove its branch is disposable. A branch with no PR is not automatically disposable. Similar names, old timestamps, patch-id matches, or a file existing on main are not sufficient deletion evidence. Never delete `main`, protected release/recovery refs, or a branch whose purpose is unresolved.
+
+## 6. Batch 1 — first 20 branches
+
+The following is the ordered worklist supplied for the first inspection batch. Listing is not evidence that inspection or deletion has occurred.
+
+| # | Branch | Status |
+|---:|---|---|
+| 1 | `acceptance/restore-ownership-48-20261211` | PENDING |
+| 2 | `acceptance/revalidate-docker-224-225-20261211` | PENDING |
+| 3 | `audit/blocked-acceptance-20261211-r2` | PENDING |
+| 4 | `audit/blocked-acceptance-20261211` | PENDING |
+| 5 | `audit/ledger-integrity-final-projection-20261214` | PENDING |
+| 6 | `audit/ledger-integrity-reclassification-97648d8-20261214` | PENDING |
+| 7 | `audit/ledger-integrity-reconciliation-final-20261214` | PENDING |
+| 8 | `audit/unified-enterprise-baseline-20261214` | PENDING |
+| 9 | `chore/closure-gates-38-40-229-20261210` | PENDING |
+| 10 | `chore/closure-ledger-main-rebind-3adf6cf-20261214` | PENDING |
+| 11 | `chore/closure-ledger-post-848-pointer-20261210` | PENDING |
+| 12 | `chore/internal-cleanup-gaps` | PENDING |
+| 13 | `chore/ledger-main-pointer-rebind-20261213` | PENDING |
+| 14 | `chore/ledger-main-pointer-rebind-b1d2c2a` | PENDING |
+| 15 | `chore/ledger-rebind-048d5ffe` | PENDING |
+| 16 | `chore/ledger-rebind-after-813-20261210` | PENDING |
+| 17 | `chore/main-hygiene-deep-clean-20261214` | PENDING |
+| 18 | `chore/map-csp-contract-main-followup-20261114` | PENDING |
+| 19 | `chore/rebind-ledger-main-after-831-20261210` | PENDING |
+| 20 | `chore/rebind-mobile-selfhosted-ledger-20261212` | PENDING |
+
+For each row, add a dedicated report under `docs/branch-harvest/batch-001/` named with a stable ordinal and sanitized branch slug. Do not overwrite prior reports; append dated addenda when new evidence appears.
+
+## 7. Previously observed partial comparisons — not final verdicts
+
+These are leads from earlier spot checks only. They must be revalidated against the baseline SHA and expanded to all changed files before decisions:
+
+- Global Supply: `backend/sql/postgres/090_supply_chain_customer_marketplace.sql` and `backend/web/supply-chain.html` were previously observed matching main; `091...`, `enterprise-supply-chain.js` and service tests differed. Do not call the full feature duplicate or complete without full layer-by-layer review.
+- Enterprise Complete: `backend/web/executive-command-room.html`, `backend/web/decision-simulation-room.html` and `backend/test/contact-center-first-response-sla.test.js` were previously observed matching main; `backend/src/financial-portfolio-report.js` differed.
+- Buyer Delivery: `backend/scripts/backup-postgres-encrypted.js` and `backend/src/branding-config.js` were previously observed matching main; this does not prove delivery tracking, proof-of-delivery, notification or permission flows are complete.
+- i18n/pricing: detailed file-level comparison remains outstanding.
+- Signed Tenant Context: main has related security architecture; exact branch-only changes and post-fix CI evidence remain to be reviewed.
+
+These leads do not describe the first 20 branches unless a direct branch identity/path match is established.
+
+## 8. Batch summary — fill only from verified reports
+
+- Batch main start SHA: PENDING
+- Batch main end SHA: PENDING
+- Branches inspected: 0 / 20
+- Unique complete features: PENDING
+- Unique partial features: PENDING
+- Features partially present on main: PENDING
+- Main-stronger comparisons: PENDING
+- Exact duplicates: PENDING
+- Incomplete/conflicting branches: PENDING
+- Hold-for-evidence branches: PENDING
+- Branches approved for deletion: 0 (none until evidence gate passes)
+- Branches actually deleted: 0
+- Batch disposition: `BATCH_1_NOT_STARTED`
+
+## 9. Integrity rules
+
+- Do not edit `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json` as part of branch harvesting.
+- Do not change closure states or rebind ledger pointers through this audit.
+- Do not treat this register as product/runtime evidence.
+- Preserve exact SHAs and immutable URLs for every source.
+- Separate verified facts, historical observations, hypotheses and recommendations.
+- Any deletion decision must cite the report that satisfies every deletion gate.
+- Final closure is based on evidence present on `main` at a specific SHA, not on this documentation branch.
