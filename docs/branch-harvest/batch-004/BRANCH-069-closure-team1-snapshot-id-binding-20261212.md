@@ -36,3 +36,10 @@ All 2 commits from merge-base to head were returned:
 - 3d6110a04edf0ccdd506d89f2376fdf84af8d011 — bind database and attachment manifest to snapshot ID
 - dcebb15855d67ee1cbf0248bbcb51ec1a409f7e2 — verify shared snapshot ID binding and legacy compatibility
 Both are single-parent commits; ahead count 2. Both changed file blobs were independently confirmed byte-identical to main.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 2; merge-base was located in branch history. Commits ordered oldest to newest; no merge commits present in this chain.
+
+1. `3d6110a04edf0ccdd506d89f2376fdf84af8d011`
+2. `dcebb15855d67ee1cbf0248bbcb51ec1a409f7e2`
