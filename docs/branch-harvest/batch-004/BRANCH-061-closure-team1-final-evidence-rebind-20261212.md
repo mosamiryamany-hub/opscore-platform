@@ -60,3 +60,30 @@ The branch head to merge-base ancestry query found the merge-base and returned 2
 - `443222f1e6d2301d69c0a7462e8fec3d326f84b2` — fix(closure): regenerate ledger section summary from canonical statuses
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 22; merge-base was located in the branch history. The following commit SHAs are ordered oldest to newest and include every commit returned by the branch commits API before the merge-base. No merge commits were present in this chain.
+
+1. `37f4a6db0d805d15f4edc92b908d7d97ed4f0728`
+2. `c0ccd65278c077e407d38457964ceef54120493b`
+3. `395fc6c49ae82480e089b873a255ffededa1e0a4`
+4. `ad4715aed1057ed9cb9118bacb584e60ac6474fd`
+5. `467ced9826816e7785e41d1033a4073575b8e554`
+6. `a3c2768d57b13d12bd9ca68fb82a0c0728058939`
+7. `f40d9f8a8b11e4e1b127787a59171a6cf38cdff6`
+8. `5205a5db33b7639fddad6427b7f2b32302f7713b`
+9. `fc99b82573f23e5dedfe48f65e6cf7f83078b0ad`
+10. `a7b9cb4cdfcc2984f6727d770601087eb19d33e6`
+11. `db17627a7fcce0792ba3048b855a9f9d83aa9ecf`
+12. `3b201a1fd1fecb3e1fd011fc455b4c3dd84555e6`
+13. `451af215a87372703915afe15949dbeffff2f5c1`
+14. `b98d74ddb2c680caf2e348063795e3aa1d87f6dc`
+15. `797002fc5f356ef0063aa4b9d5be2d34f92f5962`
+16. `e328a42b4a91e184b30ae54c2e1da3dbedb4c7d3`
+17. `366410dfd4490af45dc66d73e0ae156ff0ddba35`
+18. `a412b917c317ba0c070a5e3a7089d713c13c70a6`
+19. `98e281f2f1e070dff897a0c54fec4dad07d7ad99`
+20. `bcc0562c30631bcc791387de7e93d3ed5d8021ea`
+21. `262ae59884cbb569b61e5e0492d28f8ef657a3b3`
+22. `443222f1e6d2301d69c0a7462e8fec3d326f84b2`
