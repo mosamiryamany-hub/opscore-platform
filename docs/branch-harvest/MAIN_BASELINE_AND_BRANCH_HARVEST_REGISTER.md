@@ -339,3 +339,15 @@ Branches 044–051 and 055–057 include edits to `docs/baseline/closure/UNIFIED
 - Resolve branch 060's claimed main SHA chronology.
 - Re-read main SHA at the end and rerun comparisons if it changes.
 - Do not delete branches until independent dependency sweep and explicit deletion authorization.
+
+
+### 11.5 Exact blob findings — targeted recheck
+
+A second pass fetched the actual file contents/blob SHAs from both branch and main, correcting the earlier assumption that every listed changed path was unique:
+
+- Branch 041's offline resend test, mobile sync-scope isolation test, mobile sync-scope implementation, and self-hosted acceptance workflow are **exact blob matches** on main. They are already present; they are not branch-unique harvest value. Only the self-hosted acceptance shell script differs (branch blob `21c909d4...` vs main `f964d909...`) and remains a candidate for diff review.
+- Branch 042's `tests/backup-archive-acceptance.sh` and `tests/team1-concurrent-pg-dump-acceptance.sh` are exact blob matches on main. Only its self-hosted acceptance shell script is different (branch blob `ec6d3c05...` vs main `f964d909...`).
+- Branch 043's only changed path is a different variant of that same self-hosted acceptance shell script (branch blob `2d7d9e4b...` vs main `f964d909...`). Branch 042 and 043 are competing variants and must be diffed against each other, not treated as two independent features.
+- Branch 053's `backend/test/closure-ledger-evidence-scope.test.js` is genuinely branch-only in this snapshot (blob `64f359ce...`; absent from main). It is an audit-contract test that reads the protected ledger and pins specific historical evidence references; it is not a product feature and may become stale as the ledger changes.
+
+Consequently, the headline implementation candidates from 041 and the archive/concurrent-dump scripts from 042 should be marked `PARTIAL_ON_MAIN` or `DUPLICATE` at file level, not `UNIQUE_COMPLETE`. The remaining shell-script variants and branch 053's audit test require separate quality/provenance review. No deletion decision follows from this finding alone.
