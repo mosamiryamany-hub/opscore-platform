@@ -975,3 +975,27 @@ The available commit-fetch response returned full SHA, commit message and diff, 
 ### Batch 013 — complete ahead-commit inventory addendum
 
 The full `ahead_by` commit list (including merge commits) was fetched for all 14 exact branch heads and recorded in `docs/branch-harvest/batch-013/BATCH_013_COMMIT_INVENTORY.md`. Counts: 245=3, 246=7, 247=2, 248=3, 249=1, 250=7, 251=1, 252=2, 253=1, 254=1, 255=1, 256=1, 257=28, 258=1. These match the GitHub compare ahead counts. This completes the ahead-commit inventory; it does not complete the external dependency/deletion gate.
+
+
+### Batch 013 — second-pass current-main integration reconciliation
+
+This addendum supersedes the first-pass classification counts above. Direct current-main tree/blob checks and current-main audit documents produced these corrections:
+
+- **Branch 246**: all 124 relevant paths exist on current main; 120/124 blobs are byte-identical. The two changed files are stronger/current on main: the root acceptance snapshot is explicitly marked SUPERSEDED, and the backup script uses `ensureBackupDir` plus additional exported test helpers. Classify `MAIN_STRONGER / INTEGRATED WITH EVIDENCE GAPS`, not UNIQUE_PARTIAL. Evidence caveats remain: 8 SHA256SUMS binary payload paths are absent from both branch and main trees; index mainSha is stale; item 69's Unauthorized/access_denied capability error does not prove retention denial; item 71 remains externally blocked; item 75 has no alternate custodian.
+- **Branch 252**: both added paths are on current main. The archive harness is identical except for a main-only rebind comment; main's workflow also triggers on the concurrent-dump acceptance script. Main run #48989812886 succeeded and current-main evidence records items 53/54 closed. Classify `MAIN_STRONGER / INTEGRATED`.
+- **Branch 253**: current-main `docs/closure/team-3/01-prior-mobile-implementation-audit.md` explicitly says superseded by PR #842. Classify `MAIN_STRONGER / SUPERSEDED`.
+- **Branch 254**: the same main audit says replay-conflict coverage landed through Section 7; main's shared HTTP acceptance test is newer. Classify `MAIN_STRONGER / SUPERSEDED`.
+- **Branch 255**: both changed file blobs are byte-identical to current main. Classify `MAIN_STRONGER / INTEGRATED`.
+- **Branch 251**: direct test-source comparison identifies a narrow branch-only diagnostic improvement (tenant-B console/request/readiness timeout artifacts). Main has stronger overall browser E2E, forged-tenant API check and pixel detection. Retain as `UNIQUE_PARTIAL` diagnostic-only candidate; no browser execution evidence was verified.
+- **Branch 245**: direct source comparison confirms exact three-host allowlist and push-only event policy, while main accepts a constrained subdomain set and push/workflow_dispatch. Keep as a security-hardening candidate pending official runner-host inventory and manual-dispatch compatibility review.
+
+**Corrected Batch 013 classification totals:**
+- UNIQUE_PARTIAL: 2 (245, 251)
+- MAIN_STRONGER: 8 (246, 247, 248, 252, 253, 254, 255, 256)
+- DOCS_ONLY: 1 (249)
+- HISTORICAL_ONLY: 1 (250)
+- INCOMPLETE: 1 (257)
+- CONFLICT: 1 (258)
+- UNIQUE_COMPLETE: 0
+
+This second pass is still not a full external dependency audit or deletion authorization. No branches are approved for deletion. No main/product branch, PR state, deployment, or closure ledger was changed.
