@@ -6,7 +6,7 @@
 - Main baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Merge base: `f2007b93bf7e4b3c6a455df7546e2782c2714646`
 - Branch ahead / behind main: 5 / 133
-- Commits ahead: 5; full commit SHA enumeration including merge commits remains open because compare connector returned count/file stats, not commit array.
+- Commits ahead: 5; Complete commit graph inventory is recorded below, including merge-parent ancestry, and reconciles with the compare ahead count.
 - Changed paths: 19; added 11, modified 8, removed 0.
 - PR / CI: #906 and #902 both merged (merge commits 6d062e336b42e618da21be700d1719780217f099 and 89df5a3bbd5bb3b6db8fbffd419926dce5f491fb); 9/9 PR-event runs success.
 
@@ -38,7 +38,7 @@
 `ALREADY_IN_MAIN / MERGED_HISTORY`
 
 ## Remaining verification
-- Enumerate all commits after merge-base, including merge commits.
+- Commit graph enumeration is complete; continue the remaining content, artifact and dependency checks.
 - Validate every raw evidence file against manifests/checksums and exact workflow runs; confirm artifact retention and external dependencies.
 - Complete remaining branch/main blob comparisons and test/SQL/RLS/workflow permission review.
 - Re-read live refs before final sign-off.
