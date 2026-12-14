@@ -37,3 +37,7 @@ Only protected ledger artifacts changed; no independent code/test/doc evidence f
 - PR / merge evidence: PR #950 was closed unmerged. The compare listing shows only protected ledger JSON/Markdown changes and no source, tests, workflows or standalone evidence artifact. No merge/extract recommendation.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. Despite green generic checks, the branch delta is protected ledger JSON/Markdown only; PR #950 was closed unmerged.
