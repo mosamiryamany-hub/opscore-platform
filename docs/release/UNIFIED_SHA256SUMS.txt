@@ -1,0 +1,14 @@
+# OpsCore unified release checksums
+# Status: INCOMPLETE — no final commercial APK/AAB or iOS Archive has been accepted.
+# The digests below are GitHub Actions artifact ZIP digests, NOT internal APK/AAB/IPA hashes.
+# Candidate source SHA: 2947c2fcefd222c966e23ebada4ba2846a713f0f
+
+2fc3d49faaee83980fe8aad1e7670da5966897e9ade0bebbf594e40a03222686  github-artifact-16735954994-opscore-android-ci-test.zip
+98730e6612c36a2012d81a6d95bd20ffb1115798f800e98871d7c8e03400f13f  github-artifact-16734234120-opscore-mobile-android-preview.zip
+
+# NOT VERIFIED:
+# - Internal APK SHA-256
+# - Internal AAB SHA-256
+# - iOS .xcarchive / .ipa SHA-256
+# - Web deployment artifact digest for exact candidate SHA
+# These must be computed from the final, verified release artifacts before certification.
