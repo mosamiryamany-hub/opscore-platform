@@ -28,3 +28,9 @@ One added closure assignment/status document only. No implementation, tests, mig
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit enumeration
+One commit after merge-base:
+- f07d3b3656345e8dffc69e9e3c88cdac575d66dc — record blocked items 50 and 75 execution gates
+Single parent; ahead count 1. Documentation-only.
