@@ -276,16 +276,18 @@ class EnterpriseSupplyChain {
     return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId);
   }
   createPurchaseOrder(ctx,d) {
-    const supplier=this.db.prepare("SELECT id FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
-    if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
-    if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_ORDER_LINES');
-    const currency=String(d.currency||'USD').toUpperCase(),t=stamp(),id=makeId('po'),number=text(d.poNumber||('PO-'+Date.now()),60).toUpperCase();
-    let subtotal=0; const prepared=[];
-    for(const line of d.lines){this._item(ctx,line.itemId);const qty=positive(line.quantity),cost=nonnegative(line.unitCost);subtotal+=qty*cost;prepared.push({itemId:line.itemId,qty,cost});}
-    this.db.prepare("INSERT INTO sc_purchase_orders (id,organization_id,po_number,supplier_id,status,currency,expected_delivery_at,notes,subtotal,created_by,approved_by,created_at,updated_at) VALUES (?,?,?,?,'draft',?,?,?,?,?,NULL,?,?)")
-      .run(id,ctx.organizationId,number,d.supplierId,currency,d.expectedDeliveryAt||null,String(d.notes||'').slice(0,4000),subtotal,ctx.userId,t,t);
-    for(const line of prepared)this.db.prepare('INSERT INTO sc_purchase_order_lines (id,organization_id,purchase_order_id,item_id,quantity_ordered,quantity_received,unit_cost,currency,created_at) VALUES (?,?,?,?,?,0,?,?,?)').run(makeId('pol'),ctx.organizationId,id,line.itemId,line.qty,line.cost,currency,t);
-    return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+    return this._atomic(() => {
+      const supplier=this.db.prepare("SELECT id FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
+      if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
+      if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_ORDER_LINES');
+      const currency=String(d.currency||'USD').toUpperCase(),t=stamp(),id=makeId('po'),number=text(d.poNumber||('PO-'+Date.now()),60).toUpperCase();
+      let subtotal=0; const prepared=[];
+      for(const line of d.lines){this._item(ctx,line.itemId);const qty=positive(line.quantity),cost=nonnegative(line.unitCost);subtotal+=qty*cost;prepared.push({itemId:line.itemId,qty,cost});}
+      this.db.prepare("INSERT INTO sc_purchase_orders (id,organization_id,po_number,supplier_id,status,currency,expected_delivery_at,notes,subtotal,created_by,approved_by,created_at,updated_at) VALUES (?,?,?,?,'draft',?,?,?,?,?,NULL,?,?)")
+        .run(id,ctx.organizationId,number,d.supplierId,currency,d.expectedDeliveryAt||null,String(d.notes||'').slice(0,4000),subtotal,ctx.userId,t,t);
+      for(const line of prepared)this.db.prepare('INSERT INTO sc_purchase_order_lines (id,organization_id,purchase_order_id,item_id,quantity_ordered,quantity_received,unit_cost,currency,created_at) VALUES (?,?,?,?,?,0,?,?,?)').run(makeId('pol'),ctx.organizationId,id,line.itemId,line.qty,line.cost,currency,t);
+      return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
+    });
   }
   listPurchaseOrders(ctx) {
     return this.db.prepare('SELECT p.*,s.name supplier_name,(SELECT COUNT(*) FROM sc_purchase_order_lines l WHERE l.purchase_order_id=p.id AND l.organization_id=p.organization_id) line_count FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? ORDER BY p.created_at DESC LIMIT 200').all(ctx.organizationId);
