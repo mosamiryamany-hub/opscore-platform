@@ -55,3 +55,18 @@ The health fix is a real unique code change on this branch and must be extracted
 ## Second-pass code/test review
 The branch's `backend/test/team2_item89_health_fail_closed.test.js` does not start the backend or issue an HTTP request. It reads `backend/src/server.js` as text and asserts regexes over the health-route block; it also regex-checks the Dockerfile and readiness test. This is useful source-contract coverage but not a runtime health endpoint acceptance test. Before extraction, add a route-level HTTP test with a failing database probe, assert status 503 and JSON body, assert healthy status 200, and run container healthcheck behavior. The branch server.js itself is older than main; transplant only the narrowly reviewed 503 branch, not the entire file.
 The exact branch head returned zero PR-event and zero push-event workflow runs. The test's own comments describe the operational rationale (container healthcheck/reverse proxy/uptime monitor can misclassify 200 degraded as healthy), but that rationale still needs runtime validation.
+
+
+## Commit SHA inventory — branch API history (complete first-parent chain)
+Compare ahead count equals the number of commits listed; merge-base was located and no merge commits were present in this chain.
+
+1. `9ab59b21b7c455734d7e80a99aecee77e0620c1e`
+2. `d768cab58d4d0189d21c5fc93e3c33baddcd9e84`
+3. `a2717c7a7bd8168bb3cf37f2a005b194ea4bcded`
+4. `57429e6a002b4ccade4f75f997660e942cb05329`
+5. `7a9ca5cb98c9677aee6c718154ff0c9782cff280`
+6. `cdea0f9daa3bd9374ec4462321d838184602d980`
+7. `58303c0a31eacfc71c588c171555b1893d4627ff`
+8. `c0df1f1f297c4cd38ceb855756006c1d86265058`
+9. `8a5a21877a5f913c404e75dde65b020bc821498f`
+10. `ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7`
