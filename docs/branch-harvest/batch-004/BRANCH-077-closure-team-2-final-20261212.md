@@ -96,3 +96,8 @@ The 503 health endpoint change remains a separate `UNIQUE_PARTIAL` candidate: it
 ## Direct blob comparison against current main
 
 All 7 merge-base changed paths have distinct branch blobs relative to main: workflow, server.js, new item-89 test, protected ledger JSON/Markdown, resilience note and self-hosted acceptance script. The ledger changes are unauthorized and must not be applied. The workflow/test/shell/code deltas are assessed individually in the second-pass section above; the two documentation files are historical. No exact-head workflow run exists for this head.
+
+
+## Second-pass test semantics — 2026-12-14
+
+Inspected exact branch source `backend/test/team2_item89_health_fail_closed.test.js` and `backend/src/server.js` at branch head `ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7`. The test reads source files and asserts regex/text fragments for the health route, Docker HEALTHCHECK and readiness helper. It does not launch the HTTP server, inject a database ping failure, issue an HTTP request, or assert a socket-level 503/200 response. It is therefore a source-structure test, not a runtime route integration test. The 503 behavior remains a credible narrow candidate, but it is not runtime-verified here. Required before extraction: isolate DB probe injection, start the actual app, test healthy and failing DB states over HTTP, assert status/body/cache headers and container health behavior, then obtain independent review. No code was changed.
