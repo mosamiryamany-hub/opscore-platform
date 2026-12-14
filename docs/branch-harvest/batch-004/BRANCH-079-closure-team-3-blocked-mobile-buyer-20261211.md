@@ -86,3 +86,23 @@ Merge-base: `8e64ebef8848aedcb958f9404bd4b5c172676e8b`. The two side-parent comm
 
 ## Second-pass archive preservation and provenance gate — 2026-12-14
 The three unique commits are fully enumerated in the merge-aware inventory above. The audit package remains useful historical evidence, but no binary archive rehash was completed in this pass: the recorded expected ZIP SHA-256 is f066ce4ef8c76b6988e26de7ba75b6f67495cda0ca89f149a55dc277a547808e; the ZIP bytes and 15 manifest entries still require independent recomputation. Evidence claims remain explicitly EXTERNAL-BLOCKED for the targeted items; the environment inventory says device tooling was unavailable, and A11Y-03 did not measure every touch target. Preserve the package and near-expiry artifacts; do not promote its CI results into buyer/device acceptance. No binary artifact was altered or deleted.
+
+
+## Verified PR merge-ref acceptance artifact and checksum inspection — second pass
+
+PR #914 is closed unmerged (not merged), Draft at closure, head `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718`; it has 5 issue comments, 0 submitted review objects and no independent review. The final comment records 18 SUCCESS / 6 SKIPPED / 0 FAILURE / 0 PENDING for the PR head; skips include deploy, Neon Preview/PITR and self-hosted Compose. This is CI on the PR merge ref, not buyer/device acceptance.
+
+Run `48965366456` ran on merge commit `ed55c04e8fc64b35856f718676b1cd96d42fa412` (main parent `8e64ebef8848aedcb958f9404bd4b5c172676e8b`, PR head parent `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718`). The native source acceptance artifact is ID `16612339750`, 8,765 bytes, created 2026-12-12, expires 2027-01-11; downloaded ZIP SHA-256 verified locally as `763708b48b0a7002b93db73d3266b34cd93ed9c26747d26eee6b92cfb235b2f2`. Its embedded `commit-sha.txt` and `workflow-run.txt` match the merge ref and run. The reproducible-build artifact is ID `16613395703`, 2,292,574 bytes, expires 2027-01-11; downloaded ZIP SHA-256 verified as `0e1bc5632b756ad2e1d77ab5f965de35b4f6339dc3051a37a0510f9513868e99`.
+
+Native artifact content confirms `SOURCE_CONTRACT_ONLY`: 16 PASS / 0 FAIL / 6 DEVICE_REQUIRED. `A11Y-03` passes source-declared minWidth and minHeight of at least 48pt for all 26 interactive elements across 20 style declarations. The tooling log has 18/18 tests passing, including negative tests for width below 48pt, missing width, padding-only width, unclassified style prefixes and elements without style declarations. This supersedes the older source audit limitation described earlier in this report: the newer merge-ref tooling covers those three formerly unmeasured controls at source level. It does **not** establish rendered dimensions; `A11Y-07` remains DEVICE_REQUIRED for all 26 elements, and `A11Y-06` remains DEVICE_REQUIRED for screen-reader/focus/keyboard acceptance.
+
+The reproducible-build artifact establishes:
+- two clean installs byte-identical across 25,078 files (digest `589d865056387b617b8d158c69375ce7d6fc11b0d97bfc07486e6cc5e2c1e053`);
+- Android JS/assets export byte-identical across 6 files (digest `08c49d5d64d4415c106519515a28a3bc6e47b9dc83af05d2ad2fb2b8896fe0c7`);
+- iOS JS/assets export byte-identical across 6 files (digest `229caddecf1cc64a87d03804f400b570b180328f6c1adf51a47e996d82c96696`);
+- Web JS/assets export byte-identical across 7 files (digest `d3ba6527d9fe17200536d093c5551bf83947120ae08116d51c66733bc9d4ce5f`);
+- Android Hermes bytecode is **not** byte-identical: one `.hbc` file differs by one byte (2,044,502 vs 2,044,503 bytes). The artifact explicitly excludes Hermes bytecode from the reproducibility claim.
+
+The branch ZIP `team3-raw-evidence.zip` declares SHA-256 `f066ce4ef8c76b6988e26de7ba75b6f67495cda0ca89f149a55dc277a547808e`; the repository-file ZIP was retrieved as base64 but its bytes could not be independently materialized and rehashed in this pass. The separate native/reproducibility workflow artifacts above were downloaded and independently hashed. The 15 text/log/JSON manifest entries have not all been recomputed against raw downloaded files.
+
+**Revised evidence classification:** preserve the package as historical source and buyer-audit provenance; use the newer run only for the exact merge ref stated above. All 12 ledger targets remain EXTERNAL-BLOCKED; no device, commercial signing, store, purchaser or host acceptance was performed. This branch is not a code extraction candidate.
