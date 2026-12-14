@@ -7,7 +7,7 @@
 - Compare: 8 ahead / 111 behind; 8 commits ahead; diverged.
 - Changed paths: .github/workflows/self-hosted-local-acceptance.yml; backend/test/item119_offline_resend_idempotency.test.js; mobile/scripts/sync-scope-isolation.test.mjs; mobile/src/sync-scope.js; tests/self-hosted-local-acceptance.sh; license/SBOM metadata
 - Initial classification: HOLD_FOR_EVIDENCE
-- Review status: INITIAL_TRIAGE_ONLY — not a deletion authorization and not a feature acceptance.
+- Review status: SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING — not a deletion authorization and not a feature acceptance.
 
 ## Value and evidence assessment
 
@@ -28,7 +28,7 @@ Strong candidate value: offline resend idempotency contract; mobile sync scope i
 3. Inspect PR state, reviews, checks, workflow runs and artifact provenance.
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
-6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+6. Replace SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING only when every check above has a recorded result.
  
 
 ## Addendum — exact blob comparison against current main
