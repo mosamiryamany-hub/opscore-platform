@@ -14,7 +14,7 @@
 | 254 | Signed RLS session, PostgreSQL HTTP acceptance, mobile offline queue | Replay-conflict coverage landed through Section 7; main harness newer | No port; retain only provenance; check branch consumers before deletion |
 | 255 | Release artifact writer, CI identity variables, signature and legal release policy | Both branch paths have identical blobs on current main | No port; historical only; keep production certification boundary |
 | 256 | Signed tenant context, route manifest, PostgreSQL HTTP gate | Branch gate predates main manifest-driven validation | Do not port old script; search for historical workflow references |
-| 257 | Neon project/branch secrets, target validation, GIS schema, release runner | CI failure and stale Neon identifiers | Do not reuse credentials/identifiers; inspect every workflow consumer before cleanup |
+| 257 | Neon project/branch secrets, target validation, GIS schema, release runner | CI failure and stale Neon identifiers; narrow pooler rejection absent on main; test also includes removed matrix_test database | Do not run legacy scripts; retain pooler guard/test idea only; adapt to current allowlist and prove direct-URI workflow contract before any port |
 | 258 | Closure ledger JSON/MD, evidence index, exception register, release signoff, audit scripts | Scope conflict: closure ledger modification prohibited | No port/rebind/status edit; reconcile merged PR #882 only through current main authority |
 
 ## Dependency audit status
