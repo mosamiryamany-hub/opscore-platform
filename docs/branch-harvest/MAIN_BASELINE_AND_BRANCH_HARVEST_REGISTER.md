@@ -769,3 +769,40 @@ The second-pass shell/workflow diff found a second unique branch delta: optional
 ### 11.26 Consolidated feature-harvest decision matrix — 2026-12-14
 
 Created `docs/branch-harvest/FEATURE_HARVEST_DECISION_MATRIX_041_080.md` on this documentation branch. It consolidates all 40 per-branch reports (Batch 003: 041–060; Batch 004: 061–080) into a feature-first disposition: already in main/main stronger, unique partial candidates, evidence-only, historical/docs-only, and no-product-value candidates. The combined conclusion is that no unique complete product feature is currently approved for as-is extraction. The only substantive code candidates are branch 077's narrow HTTP 503 health behavior (runtime integration test still required) and branch 080's device packet validator (known adversarial false-acceptance; redesign required). Branch 072 and 079 are evidence-preservation cases with explicit proof boundaries. Batch 003's 047/056/057 remain conditional deletion candidates only after external dependency checks. This matrix does not authorize extraction, merge, deletion, ledger edits, or main changes. Both batches remain IN_PROGRESS pending the gates enumerated in the matrix.
+
+
+### 11.26 Batch 004 — direct blob comparison of branch-side changed paths against current main
+
+A second comparison pass used the recursive Git tree at each exact branch head and at main SHA `7124c7992e77a95e8ee3d20df51f1be61e7bd766`. For every path returned by `compare(main, branch)`, the branch blob SHA was compared directly with the main blob SHA. This avoids confusing “changed since merge-base” with “still different from main.”
+
+| Branch | Merge-base changed paths | Blobs still different from main | Actual result |
+|---|---:|---:|---|
+| 061 | 5 | 4 | WAL workflow identical; ledger/report differ; concurrent pg_dump script differs only by main-only comment. No feature. |
+| 062 | 2 | 2 | Ledger JSON/MD only. |
+| 063 | 3 | 3 | Ledger JSON/MD + historical acceptance note. |
+| 064 | 13 | 1 | Only older Digital Twin Neon workflow differs; migrations 088/089 and tests identical. |
+| 065 | 13 | 3 | Older Digital Twin workflow, weaker 20k query-plan test (main 1M), old audit note. |
+| 066 | 13 | 1 | Older Digital Twin workflow only. |
+| 067 | 13 | 2 | Older workflow + old audit note. |
+| 068 | 5 | 1 | Older Digital Twin workflow only. |
+| 069 | 2 | 0 | Both blobs byte-identical to main. |
+| 070 | 1 | 1 | Older WAL workflow; main additionally runs/validates concurrent pg_dump snapshot evidence. |
+| 071 | 1 | 1 | Status note only. |
+| 072 | 109 | 2 | 107/109 paths already byte-identical to main; only root acceptance report and backup script differ. Main report is marked SUPERSEDED; main backup script has stronger directory ownership/symlink checks. |
+| 073 | 3 | 0 | All paths byte-identical to main. |
+| 074 | 19 | 7 | All seven are older/weaker variants: DAST counter bug, old Neon workflow, old API inventory, old server.js, 20k query plan, missing predictive-maintenance route test, old recovery note. |
+| 075 | 13 | 10 | Old workflow, 20k query plan, old audit note, and SQL/test blobs with trailing-blank-line-only differences; main is stronger. |
+| 076 | 1 | 1 | Status note only. |
+| 077 | 7 | 7 | Health route/server, optional resilience workflow/harness, new source test, ledger changes and status docs. Feature findings are separately assessed in §11.22/§11.25. |
+| 078 | 3 | 0 | All paths byte-identical to main. |
+| 079 | 18 | 18 | All 18 buyer/device audit package files are branch-only and absent from main; preserve the historical package. |
+| 080 | 7 | 7 | Two docs, item-status JSON, mobile package script and unique validator/test files. |
+
+**Corrections made to per-branch reports:**
+- Branch 075 migrations 088/089 and their tests are not byte-identical by blob SHA; line-level content is the same apart from trailing blank-line/EOF formatting. Its query-plan fixture is materially weaker than main's 1M-row test.
+- Branch 072's full 107/109 main-equality result is now recorded; the remaining evidence issue is stale/conflicting provenance, not missing files from main.
+- Branch 079's full 18/18 branch-only evidence package is explicitly recorded; it is not present on main.
+- Branch 074's main-side DAST/API/server/query-plan improvements are now called out, preventing the false impression that all 19 paths were already identical.
+- Branch 064–068 and 070 workflow variants are identified as older than current main.
+
+**Resulting feature map:** no branch 061–076 contains a product feature that should be transplanted as-is. Branch 077 contains two partial design candidates (health readiness semantics and optional resilience scenarios) but current main's operational harness is stronger in several critical areas. Branch 079 is unique historical buyer/device evidence, not product implementation. Branch 080 contains a unique validator candidate, but the adversarial false-acceptance case blocks certification use. The only candidates for a later engineering extraction/hardening task remain 077's narrow health semantics (after liveness/readiness decision) and 080's validator (after provenance/signature/performance hardening).
