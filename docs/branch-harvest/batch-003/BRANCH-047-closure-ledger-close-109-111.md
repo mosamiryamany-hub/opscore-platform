@@ -29,3 +29,11 @@ Single changed file is protected ledger JSON; no implementation, tests, or indep
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `NO_PRODUCT_VALUE_OBSERVED / DELETION_CANDIDATE_AFTER_DEPENDENCY_SWEEP`
+- PR / merge evidence: Only changed path observed is protected ledger JSON; no independent code, tests, workflow or evidence document. No associated PR was returned for the branch head. Confirm no external artifacts/dependent refs before deletion authorization.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
