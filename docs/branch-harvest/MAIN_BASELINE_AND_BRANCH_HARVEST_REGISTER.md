@@ -97,13 +97,13 @@ The following is the ordered worklist supplied for the first inspection batch. L
 | 9 | `chore/closure-gates-38-40-229-20261210` | INSPECTED — gates 38/229 exact on main; schema parser stronger on main; PR #824/#826 superseded by merged #833; deletion candidate; report [009](batch-001/009-chore-closure-gates-38-40-229-20261210.md) |
 | 10 | `chore/closure-ledger-main-rebind-3adf6cf-20261214` | INSPECTED — PR #1019 merged; historical metadata-only pointer change superseded by later main ledger; no product diff; deletion candidate; report [010](batch-001/010-chore-closure-ledger-main-rebind-3adf6cf-20261214.md) |
 | 11 | `chore/closure-ledger-post-848-pointer-20261210` | INSPECTED — PR #850 merged; 99/7/64/72 historical pointer snapshot superseded by main 234/8; report [011](batch-001/011-chore-closure-ledger-post-848-pointer-20261210.md) |
-| 12 | `chore/internal-cleanup-gaps` | PENDING |
+| 12 | `chore/internal-cleanup-gaps` | INSPECTED — UNIQUE_PARTIAL i18n native-review JSON (89 keys, no reviewer, Arabic pending); map CSP work merged via #96; mobile/release config stale; HOLD; report [012](batch-001/012-chore-internal-cleanup-gaps.md) |
 | 13 | `chore/ledger-main-pointer-rebind-20261213` | INSPECTED — PR #1003 closed unmerged, superseded by #1013; historical 206/14/22 pointer; report [013](batch-001/013-chore-ledger-main-pointer-rebind-20261213.md) |
 | 14 | `chore/ledger-main-pointer-rebind-b1d2c2a` | INSPECTED — PR #1013 merged; historical 233/9 pointer superseded by #1031/current main; report [014](batch-001/014-chore-ledger-main-pointer-rebind-b1d2c2a.md) |
 | 15 | `chore/ledger-rebind-048d5ffe` | INSPECTED — PR #1031 merged; JSON and Markdown blobs exactly identical to current main; DUPLICATE; report [015](batch-001/015-chore-ledger-rebind-048d5ffe.md) |
 | 16 | `chore/ledger-rebind-after-813-20261210` | INSPECTED — PR #814 merged; 77/26/64/75 historical metadata-only snapshot; report [016](batch-001/016-chore-ledger-rebind-after-813-20261210.md) |
-| 17 | `chore/main-hygiene-deep-clean-20261214` | PENDING |
-| 18 | `chore/map-csp-contract-main-followup-20261114` | PENDING |
+| 17 | `chore/main-hygiene-deep-clean-20261214` | INSPECTED — PR #1034 merged; hygiene docs/verifier identical on main; some removed patch/raw files reappeared in current main; deletion candidate with file-retention caveat; report [017](batch-001/017-chore-main-hygiene-deep-clean-20261214.md) |
+| 18 | `chore/map-csp-contract-main-followup-20261114` | INSPECTED — PR #93 superseded by merged #96; CSP test and map defaults present on main; DUPLICATE; report [018](batch-001/018-chore-map-csp-contract-main-followup-20261114.md) |
 | 19 | `chore/rebind-ledger-main-after-831-20261210` | INSPECTED — PR #832 merged; 95/11/64/72 historical metadata-only snapshot; report [019](batch-001/019-chore-rebind-ledger-main-after-831-20261210.md) |
 | 20 | `chore/rebind-mobile-selfhosted-ledger-20261212` | INSPECTED — PR #935 closed unmerged; buyer install + app/DB volume recreation checks present on main; ledger stale; PR #960 merged; report [020](batch-001/020-chore-rebind-mobile-selfhosted-ledger-20261212.md) |
 
@@ -125,17 +125,17 @@ These leads do not describe the first 20 branches unless a direct branch identit
 
 - Batch main start SHA: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Batch main end SHA (last verified snapshot): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Branches inspected: 17 / 20
+- Branches inspected: 20 / 20
 - Unique complete features: PENDING
-- Unique partial features: 2 (branch 001 cross-cluster role/database restore acceptance; branch 005 ledger-integrity audit/test candidate)
+- Unique partial features: 3 (branch 001 cross-cluster role/database restore acceptance; branch 005 ledger-integrity audit/test candidate; branch 012 native i18n review workflow)
 - Features partially present on main: PENDING
-- Main-stronger comparisons: 10 (001, 008, 009, 010, 011, 013, 014, 016, 019, 020)
-- Exact duplicates: 7 branch-level candidates (002, 003, 004, 006, 007, 009, 015; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
+- Main-stronger comparisons: 12 (001, 008, 009, 010, 011, 012, 013, 014, 016, 017, 019, 020)
+- Exact duplicates: 8 branch-level candidates (002, 003, 004, 006, 007, 009, 015, 018; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
 - Incomplete/conflicting branches: PENDING
 - Hold-for-evidence branches: 2 (001, 005); branches 006/007 superseded; deletion candidates 002/003/004/006/007 pending final dependency sweep
 - Branches approved for deletion: 0 (none until evidence gate passes)
 - Branches actually deleted: 0
-- Batch disposition: `BATCH_1_IN_PROGRESS` (2/20 individually reported)
+- Batch disposition: `BATCH_1_INSPECTED_PENDING_FINAL_DEPENDENCY_SWEEP` (20/20 reports created; no branch deletion executed)
 
 ## 9. Integrity rules
 
