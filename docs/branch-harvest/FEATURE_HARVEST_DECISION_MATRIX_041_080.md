@@ -54,7 +54,7 @@ This is a feature-harvest classification, not a project-closure or production-ac
 | 069 | ALREADY_IN_MAIN | Snapshot bundle implementation and test byte-identical to main | No extraction |
 | 070 | MAIN_STRONGER / MERGED_HISTORY | Main WAL/PITR workflow is larger and stronger | No extraction |
 | 071 | HOLD_FOR_EVIDENCE | Dated blocked-status note only | Archive only if audit provenance requires |
-| 072 | EVIDENCE_ONLY / HOLD_FOR_EXTERNAL_PROOF | Valuable DR/backup operational artifacts; no proven off-site/WORM or host power-loss acceptance; item-71 inventory discrepancy remains | Preserve evidence; do not claim external acceptance |
+| 072 | EVIDENCE_ONLY / HOLD_FOR_EXTERNAL_PROOF | Valuable DR/backup operational artifacts; B2 round-trip/WORM artifacts exist for items 68–70, but item 71 is internally contradictory (executive summary says closed while item table and EVIDENCE_INDEX mark EXTERNAL-BLOCKED); item 75 lacks alternate custodian; host power-loss acceptance remains unproven | Preserve evidence; do not claim external acceptance |
 | 073 | ALREADY_IN_MAIN | DAST disposition document byte-identical to main | No extraction |
 | 074 | ALREADY_IN_MAIN | DB collector and PG18 baseline byte-identical to main; disposable DB review is not production migration proof | No extraction |
 | 075 | DUPLICATE / SUPERSEDED_REBASE | Rebased duplicate | No extraction |
@@ -83,7 +83,7 @@ This is a feature-harvest classification, not a project-closure or production-ac
 ## Remaining closeout work (documentation-only phase)
 
 1. Complete external dependency/consumer checks for every deletion candidate, especially 047/056/057 and other superseded refs.
-2. Reconcile 072 evidence inventory and external off-site/WORM proof boundary.
+2. Keep item 71 externally blocked in the harvest assessment until the contradictory summary/table/index are reconciled with item-specific scheduler and alert-delivery evidence; item 75 remains blocked pending a named alternate custodian. The B2 harness is scoped to items 68–70.
 3. Raw ZIP 079 SHA-256 and all 15 manifest-listed file hashes are now verified against the exact branch head; retain the archive and manifest as verified provenance evidence.
 4. Design and run exact-head runtime route tests for 077 if the execution environment permits; otherwise record blocked, not passed.
 5. Harden and adversarially test 080 in an isolated review; do not modify main.
