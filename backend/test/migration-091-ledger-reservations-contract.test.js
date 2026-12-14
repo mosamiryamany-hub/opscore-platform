@@ -18,6 +18,7 @@ function open() {
   } catch (e) {
     const { DatabaseSync } = require('node:sqlite');
     const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
     return { exec: (s) => db.exec(s), run: (s, p) => db.prepare(s).run(...(p || [])),
              all: (s, p) => db.prepare(s).all(...(p || [])) };
   }
@@ -49,6 +50,11 @@ function boot() {
           VALUES ('it1','org1','SKU1','Widget','material','u1',?,?)`, [ts, ts]);
   db.run(`INSERT INTO sc_items (id,organization_id,sku,name,item_type,created_by,created_at,updated_at)
           VALUES ('it2','org2','SKU2','Widget 2','material','u1',?,?)`, [ts, ts]);
+  db.run(`INSERT INTO sc_bins (id,organization_id,warehouse_id,bin_code,created_at)
+          VALUES ('bin1','org1','wh1','A-01',?),('bin2','org2','wh2','B-01',?)`, [ts,ts]);
+  db.run(`INSERT INTO sc_suppliers (id,organization_id,supplier_code,name,created_by,created_at,updated_at)
+          VALUES ('sup1','org1','SUP1','Supplier One','u1',?,?),
+                 ('sup2','org2','SUP2','Supplier Two','u1',?,?)`, [ts,ts,ts,ts]);
   return db;
 }
 
@@ -64,6 +70,43 @@ test('091 applies after 090 and creates the three new tables', () => {
   for (const t of ['sc_item_lots', 'sc_stock_reservations', 'sc_inventory_ledger']) {
     assert.ok(names.includes(t), `missing table ${t}`);
   }
+});
+
+
+test('091 rejects cross-tenant and orphan references in lots, reservations and ledger rows', () => {
+  const db = boot();
+
+  assert.throws(() => db.run(
+    `INSERT INTO sc_item_lots (id,organization_id,item_id,supplier_id,lot_code)
+     VALUES ('bad-lot-item','org1','it2','sup1','LOT-X')`
+  ), /FOREIGN KEY/i, 'a lot must reference an item in its own organization');
+
+  assert.throws(() => db.run(
+    `INSERT INTO sc_item_lots (id,organization_id,item_id,supplier_id,lot_code)
+     VALUES ('bad-lot-supplier','org1','it1','sup2','LOT-Y')`
+  ), /FOREIGN KEY/i, 'a lot must reference a supplier in its own organization');
+
+  const reservation = (id, item, warehouse, bin) => db.run(
+    `INSERT INTO sc_stock_reservations
+     (id,organization_id,item_id,warehouse_id,bin_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id)
+     VALUES (?, 'org1', ?, ?, ?, 1, 'order', 'o1', ?, 'u1')`,
+    [id,item,warehouse,bin,id]
+  );
+  assert.throws(() => reservation('bad-res-item','it2','wh1',null), /FOREIGN KEY/i);
+  assert.throws(() => reservation('bad-res-warehouse','it1','wh2',null), /FOREIGN KEY/i);
+  assert.throws(() => reservation('bad-res-bin','it1','wh1','bin2'), /FOREIGN KEY/i);
+
+  assert.throws(() => db.run(
+    `INSERT INTO sc_inventory_ledger
+     (id,organization_id,item_id,warehouse_id,entry_type,quantity_delta,balance_after,idempotency_key)
+     VALUES ('bad-ledger-item','org1','it2','wh1','receipt',1,1,'bad-ledger-item')`
+  ), /FOREIGN KEY/i, 'ledger rows must reference an item in their own organization');
+
+  assert.throws(() => db.run(
+    `INSERT INTO sc_inventory_ledger
+     (id,organization_id,warehouse_id,entry_type,quantity_delta,balance_after,idempotency_key)
+     VALUES ('bad-ledger-warehouse','org1','wh2','receipt',1,1,'bad-ledger-warehouse')`
+  ), /FOREIGN KEY/i, 'ledger rows must reference a warehouse in their own organization');
 });
 
 test('091 ledger is append-only: UPDATE and DELETE are refused', () => {
