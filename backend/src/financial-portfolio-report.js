@@ -83,8 +83,10 @@ function install(Store) {
       ' LEFT JOIN sites s ON s.id=w.site_id AND s.organization_id=w.organization_id' +
       ' WHERE ' + where.join(' AND ') +
       ' ORDER BY w.created_at DESC,w.id LIMIT ?';
-    const records = this.db.prepare(sql).all(...args, limit);
-    const rows = records.map(record => ({ ...record, ...this.workOrderValue(ctx, record.id) }));
+    // Fetch one extra row so the report can distinguish an exact-limit result from truncation.
+    const records = this.db.prepare(sql).all(...args, limit + 1);
+    const truncatedAtLimit = records.length > limit;
+    const rows = records.slice(0, limit).map(record => ({ ...record, ...this.workOrderValue(ctx, record.id) }));
     const complete = rows.filter(row => row.complete);
     const incomplete = rows.length - complete.length;
     const revenue = complete.reduce((sum, row) => sum + row.revenue, 0);
@@ -102,7 +104,7 @@ function install(Store) {
         financiallyComplete: complete.length,
         incomplete,
         completenessPercent: rows.length ? round(complete.length / rows.length * 100) : 0,
-        truncatedAtLimit: rows.length === limit
+        truncatedAtLimit
       },
       totals: {
         revenue: complete.length ? round(revenue) : null,
