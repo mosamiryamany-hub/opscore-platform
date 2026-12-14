@@ -74,3 +74,17 @@ Complete reachable commits unique to this branch relative to merge-base (5 total
 4. `b7c1c5fb192412d89a4434479af8ff85317eb2d9`
 5. `e970d74feff198f1af42318459b93396e7a146c4` — merge commit, parents: `b7c1c5fb192412d89a4434479af8ff85317eb2d9` and `f2007b93bf7e4b3c6a455df7546e2782c2714646`.
 Merge-base: `0e2367b69afe1944ccf7d51d8f8873be59236e97`. The four parent-chain commits were separately enumerated from b7c1c5fb to that merge-base; this reconciles compare ahead=5.
+
+
+## Direct blob comparison against current main — second pass
+
+Seven of the 19 merge-base changed paths have different blobs from current main; all seven are older/weaker branch variants:
+- `.github/workflows/dast-baseline.yml`: branch summary adds `a.count` without numeric coercion; main fixes ZAP's string count, validates integer totals and prevents the earlier concatenation defect.
+- `.github/workflows/digital-twin-postgres-live.yml`: older Neon Preview target and fewer PR-head guards than main.
+- `backend/scripts/api-inventory.js`: branch omits required-auth classification for `/api/v1/portal/access` and does not normalize the webhook replay variable to `deliveryId`; main does.
+- `backend/src/server.js`: branch lacks current main's enterprise supply-chain route integration, default-off third-party map assets/CSP, additional authorization error contracts and MCP server endpoint. Main is materially newer.
+- `backend/test/team1_item41_query_plan_realpg.test.js`: branch uses the 20k-row query-plan fixture; main uses 1M rows and stricter all-FK/type anomaly assertions.
+- `backend/test/team1_item49_system_ops_scope_gate.test.js`: branch omits the predictive-maintenance tenant-scoped route present in main.
+- Team 1 recovery note: main version adds the DAST run/counter-fix reconciliation; branch note is stale.
+
+The other 12 paths, including the Team 1 PG18 evidence collector and baseline previously checked, match main. Verdict: `MAIN_STRONGER / MERGED_HISTORY`; no feature extraction from this branch.
