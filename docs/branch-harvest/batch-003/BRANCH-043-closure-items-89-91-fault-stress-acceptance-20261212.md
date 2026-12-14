@@ -46,3 +46,14 @@ The only changed path is `tests/self-hosted-local-acceptance.sh` (branch blob `2
 
 ## PR-head workflow evidence snapshot
 7 PR-event workflow runs observed; all 7 completed SUCCESS (Self-hosted Docker, OpsCore CI, S3-S5 acceptance, Security, DR, CodeQL, Vercel). Despite successful historical CI, the script is a shorter competing variant and current main contains stronger post-restore transaction and resource/connection checks.
+
+
+
+## Live revalidation supplement — 2026-12-14
+
+- Live ref verification: branch head `8ab530439e2278b506ff58d3279a66443edd8285` matches the recorded SHA. Compared with main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`: merge-base `7c9e9b6d78dac86b156a3a98e83ffea93cfa3f97`; branch ahead 6 / behind 46.
+- Complete compare file inventory: only `tests/self-hosted-local-acceptance.sh` (branch blob `2d7d9e4b733aebe4cd4d29c9802e7d5cbc808322`, 501 lines; main blob `f964d9096c6582aa3c5661c9617e3b3854375537`, 730 lines). This branch-specific version adds ENOSPC/DNS/DB-down injection and cgroup pressure probes but explicitly says connection exhaustion remains untested. It is still missing the later authenticated post-restore customer/work-order path in main. Treat as competing/older acceptance script, not a net improvement.
+- Exact-head runs: 7/7 success. Green CI does not make this script superior to main or establish an untested connection-exhaustion scenario.
+- PR #984 was closed unmerged and explicitly superseded by #985. Formal review endpoint returned no submitted review.
+- Branch name remains in main provenance inventory as `AUDIT_PENDING`; external dependencies have not been proven absent.
+- Disposition remains `MAIN_STRONGER / SUPERSEDED`; no extraction or deletion authorization.
