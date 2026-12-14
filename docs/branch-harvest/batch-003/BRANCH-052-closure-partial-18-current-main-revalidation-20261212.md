@@ -37,3 +37,7 @@ One standalone evidence/status document; no code/test changes. Determine whether
 - PR / merge evidence: PR #965 merged 2026-12-12 (merge commit 6665846a61c7ba6e0bd2395a4a1e71e2488597d1). The branch is a historical current-main revalidation note, not an implementation branch.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+4 PR-event workflow runs observed; all 4 completed SUCCESS. The revalidation report is byte-identical to current main; it is not a unique branch asset.
