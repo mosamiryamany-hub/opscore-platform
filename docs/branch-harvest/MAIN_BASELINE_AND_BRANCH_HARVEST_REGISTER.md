@@ -46,3 +46,20 @@ Batch 005 documentation remains reachable at the harvest base commit above. Batc
 - Reports: `docs/branch-harvest/batch-008/`
 - Unique runtime features off main: **0**
 - FULLY_ON_MAIN: 2 · MAIN_STRONGER: 14 · PARTIALLY_ON_MAIN: 2 · DUPLICATE: 1 · NEEDS_RUNTIME_VALIDATION: 1
+
+
+## Batch 007 (branches 121–140)
+
+- Status: **BATCH_7_COMPLETE** (20/20 branches, per published Batch 007 executive report).
+- Reports: `docs/branch-harvest/batch-007/`.
+- The directory is present on `harvest`; the historical source archive remains preserved at `archive/harvest-batch-007-docs` (SHA `2444d4cab265093bddb82ebba93b454f5fb3de1e`). No archive replacement or rewrite was performed.
+
+## Batch 009 (branches 161–180)
+
+- Status: **BATCH_9_PARTIAL**.
+- Main baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766` (same at final recheck).
+- Reports: `docs/branch-harvest/batch-009/`.
+- 20/20 inventory rows identified; 20/20 live full SHAs resolved and matched the inventory prefixes; 20/20 compare results reference the same main head.
+- 19 distinct branch tip SHAs; branches 178 and 180 are the same full SHA.
+- Confirmed feature themes: Alertmanager verifier hardening (branch 163, runtime validation required); Neon preview workflow input (168, partial/dependency review); license regression test (169, test-only and CI failure); PITR sequential clone handling (178/180 duplicate; main stronger). No `BRANCH_COMPLETE_MAIN_INCOMPLETE` feature proven.
+- Cross-branch patch-id/unique-commit deduplication and local test execution remain outstanding; see Batch 009 executive report.
