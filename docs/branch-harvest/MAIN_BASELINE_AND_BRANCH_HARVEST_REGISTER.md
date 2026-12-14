@@ -515,3 +515,57 @@ This addendum records a read-only verification performed while continuing Batch 
 - No branch head was deleted or moved; no PR was merged; no product file, `main`, or `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json` was modified by this verification. Only this documentation-branch register addendum is being recorded.
 
 **Current disposition:** `BATCH_3_IN_PROGRESS`. Report presence is verified at 20/20; final dependency/artifact sweep and independent final review remain open. No deletion is authorized.
+
+
+### 11.16 Batch 003 consolidated disposition and count correction — 2026-12-14
+
+Purpose: consolidated comparison register for Batch 003 branches 041–060 against preserved main baseline 7124c7992e77a95e8ee3d20df51f1be61e7bd766. Inventory and decision-preparation only; no merge, cherry-pick, ledger edit, branch deletion, or main change is authorized.
+
+Correction to §11.15: the documentation branch comparison was 142 commits ahead before the §11.15 register update was committed; after that update the observed comparison was 143 ahead / 0 behind. The earlier figure was a pre-update snapshot, not the final count. The baseline/merge-base remained 7124c7992e77a95e8ee3d20df51f1be61e7bd766 in the recorded check. Always re-read live refs before future decisions.
+
+#### Consolidated branch-by-branch disposition
+
+| Branch | Observed head | Merge base | Branch ahead / behind main | Material delta / evidence finding | Consolidated disposition |
+|---|---|---|---:|---|---|
+| 041 | 99e6a51ff9929742ed45828c7bba534ebcbe4bae | a23b1f561cfca990308b358ec8003c45dab2c131 | 8 / 111 | Main already contains mobile sync implementation/test and self-hosted workflow; branch shell acceptance script is older and shorter; license/SBOM files are historical provenance. | MAIN_STRONGER / ALREADY_MERGED |
+| 042 | 5dc70dd689885cc248c72579254505cb8505a6ef | bde3caae2a25900bf86ce2bedf858932e605d5e5 | 6 / 45 | Branch-only self-hosted acceptance script is older/narrower than main; two other script changes match main. Two exact-head CI runs failed bootstrap because DB role is not allowed. | MAIN_STRONGER / SUPERSEDED |
+| 043 | 8ab530439e2278b506ff58d3279a66443edd8285 | 7c9e9b6d78dac86b156a3a98e83ffea93cfa3f97 | 6 / 46 | Fault-injection self-hosted script adds ENOSPC/DNS/DB-down/cgroup probes but lacks connection-exhaustion test and is missing main's authenticated post-restore transaction path. | MAIN_STRONGER / SUPERSEDED |
+| 044 | a27357b57f950022ab8ec21d90ca1b44eb814db2 | fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9 | 3 / 100 | Only protected closure ledger JSON/Markdown changed; PR #953 merged; no implementation/test/workflow delta. | MERGED_HISTORY / NO_PRODUCT_VALUE |
+| 045 | 58778e9273417ae69511b55d3b6bb0a370a2eb46 | 7ab7b04324dd73580e378510f4885766941052ab | 2 / 110 | Ledger plus license/SBOM inventory files; report records generated inventory artifacts already on main; PR #936 merged; no product implementation/test delta. | MERGED_HISTORY / NO_PRODUCT_VALUE |
+| 046 | 19325b24be28ea94974f9fb863c7463b28036ec9 | 1da46431a95f7fc4426add59d50147ddb08a336a | 5 / 26 | Protected ledger plus dated evidence note and license inventory; evidence note differs from main but main is canonical; two exact-head acceptance runs failed release-regression gates; PR #996 closed unmerged. | HOLD_FOR_EVIDENCE / SUPERSEDED_LEDGER_ATTEMPT |
+| 047 | b4244d3c61b7939e9ac6f103c06619b2d829ff73 | a9824016ca0dba913f85521b5ee2e0565b9c5154 | 1 / 123 | Only protected ledger JSON; no independent implementation, tests, workflow, or evidence artifact; PR lookup returned none; 5/5 PR-event runs success (generic checks only). | NO_PRODUCT_VALUE / DELETION_CANDIDATE_AFTER_DEPENDENCY_SWEEP |
+| 048 | 3b5160c2072a4bd247e5e5b9603072a8156cd502 | fdb8ff95adac5268d5c5dedc1091943f1edffd6e | 3 / 129 | Ledger plus dated evidence-status note and license/SBOM metadata; current main note is newer with later counts/evidence; PR #911 merged; 5/5 runs success. | MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE |
+| 049 | 71e3776c8c40d4fa89745cb27fc75751339720ca | ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda | 1 / 126 | Only protected ledger JSON; no scanner code/test/workflow delta; PR #917 and status PR #918 merged; 5/5 runs success. | MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE |
+| 050 | 4b7bbe7439ff30fd34715bc0a2214c113ccfb460 | 64896034787b65228904e93fcb862bae56788700 | 3 / 102 | Historical evidence note plus protected ledger JSON/Markdown; note is byte-identical to main; PR #948 merged; 5/5 runs success. | MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE |
+| 051 | 0699e5eb5e01f9aeb9f0fd263f9115b826543e6d | 1646d39dd534d41034a9c44f195b35f6817da2db | 1 / 128 | Only protected ledger JSON rebind; PR #913 merged; no product delta; 5/5 runs success. | MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE |
+| 052 | a49419e5647e055ec0c39cbc8079b9df49fe2a5e | 191990f0205fe341dd145a60d64fbb98c0fa65d4 | 1 / 76 | Standalone historical current-main revalidation note only; note byte-identical to main; PR #965 merged; 4/4 runs success. | MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE |
+| 053 | cc032e6d54ea01ead90767e3c2c4f36ad1181e91 | 64f0d58e0935968a362d03f6ad3438969048343e | 3 / 176 | Unique 42-line audit-scope test is snapshot-coupled to historical SHA/run/counts and fails a brittle exact-text assertion on later main; paired ledger changes protected. Two CI failures recorded. | DO_NOT_TRANSPLANT_AS_IS / AUDIT-INVARIANT IDEA ONLY |
+| 054 | 7e020afbc876d3a87ac160b776a0c796eba77a47 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 3 / 109 | One date-bound team reassignment/revalidation document; no source/tests/workflows; 4/4 runs success; document is not acceptance evidence. | HOLD_FOR_EVIDENCE / LOW_PRODUCT_VALUE |
+| 055 | 8e699e91817c5bb146be67baa8164c590071a67c | 5a74138c7637252bf7611a05dda978a5954d3a8b | 6 / 182 | Historical item-10 read-only note plus protected ledger; note tied to old Neon/Vercel observations and is not current state; PR #835 merged; 5/5 runs success. | MERGED_HISTORY / HISTORICAL_AUDIT_ONLY |
+| 056 | 69cfc744be144f6dcf1b265d31501ac3eb7a56f2 | 64896034787b65228904e93fcb862bae56788700 | 4 / 102 | Only protected ledger JSON/Markdown; no independent code/test/workflow/evidence asset; PR #950 closed unmerged; 5/5 runs success. | NO_PRODUCT_VALUE / DELETION_CANDIDATE_AFTER_DEPENDENCY_SWEEP |
+| 057 | 54efff6d8a295ecc9630bdfb37b6126c666d14a3 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 3 / 109 | Protected ledger plus third-party license inventory; inventory blob is byte-identical to main; no source/test delta; no PR-event runs returned. | NO_PRODUCT_VALUE / DELETION_CANDIDATE_AFTER_DEPENDENCY_SWEEP |
+| 058 | 6c01fad70fc4b0e924b5067f2ee1fd5040bed9c1 | 66fe4ddf7c667af623dab4e0aa28bb1b655fe898 | 1 / 125 | Older evidence-status note only; PR #918 merged; current main has newer version; 4/4 runs success. | MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE |
+| 059 | 00eb99782cb6a2218ce0997aeeec79f34823f4c8 | 6665846a61c7ba6e0bd2395a4a1e71e2488597d1 | 4 / 75 | DR and CI workflow-only delta is weaker than current main; PR #967 superseded by #968, which merged; 5/5 runs success. | MAIN_STRONGER / SUPERSEDED |
+| 060 | 2990c9b0e9454982e3916fb258215dfbdffa85f6 | 045fafc1fa64ea6b6414758b686ff50597f588f4 | 2 / 98 | Historical Team 1 evidence note tied to ancestor SHA 045fafc1 and PR #955; PR #956 merged ledger rebind; 4/4 runs success. Useful for audit traceability, not current-head acceptance. | MERGED_HISTORY / HISTORICAL_EVIDENCE_ONLY |
+
+#### Portfolio-level result
+
+- All 20 branch heads were reported matching the originally recorded SHAs at the live-ref verification checkpoint; the comparisons above use batch baseline main SHA 7124c799. Re-read main immediately before any future integration/deletion decision.
+- 20/20 individual report paths exist on the documentation branch. This is report-presence verification, not proof that every external dependency/artifact has been exhausted.
+- Clear product-feature harvest candidates from this batch: NONE IDENTIFIED. Branches 041–043 are weaker/superseded acceptance-script variants; 053 contains a brittle historical audit test, not a safe transplant; 059 is weaker automation. No branch shows a unique completed product feature that should be copied to main as-is.
+- Audit/evidence material worth preserving selectively: 053's invariant-testing idea (redesign required); 054's dated reassignment rationale if still needed; 055's historical item-10 environment snapshot; 060's Team 1 post-merge evidence note; 046's dated note only if provenance is still needed. These are audit records, not product implementation.
+- Strongest deletion candidates for a later, separately authorized cleanup: 047, 056, and 057; then other superseded/merged-history refs after confirming PR closure, branch dependencies, workflow filters, external deployments, artifacts, and provenance inventory updates. No branch is deleted by this register.
+- PR review endpoint returned zero submitted review objects for the 19 PRs inspected in the prior sweep; green CI must not be described as independent human review.
+- Exact-head CI is mixed: 041 11/11 success; 042 7/9 success and 2 bootstrap failures; 043 7/7 success; 044–051 mostly 5/5 success where reported; 052 4/4 success; 053 5/7 success with 2 failures; 054 4/4 success; 055–056 reported 5/5 where applicable; 057 no PR-event run data; 058 4/4 success; 059 5/5 success; 060 4/4 success. These historical PR-event snapshots are not production/buyer acceptance.
+- Artifact retention: some 041 S3/S5 artifacts expire 2026-12-26; DR artifacts expire 2027-01-11. Download/retain any required audit artifacts before expiry; artifact presence is not proof of successful business acceptance.
+- Main provenance inventory contains the branch-name references. Repository text search found no additional indexed references beyond that inventory, but external dependencies, local clones, binary/unindexed refs and remote systems cannot be ruled out from repository search alone.
+
+#### Decision gates before declaring Batch 003 fully complete
+
+1. Independently re-read live main and all 20 refs immediately before final sign-off; rerun comparisons for any moved head.
+2. Finish external dependency review (deployments, scheduled workflows, branch filters, downstream repos, local clones, external systems) for every proposed deletion candidate.
+3. Preserve/download expiring artifacts needed for long-term evidence; verify checksums and bind each artifact to its exact run/head.
+4. Have a second reviewer validate the consolidated classifications and proposed retention/deletion shortlist.
+5. Update the main provenance inventory only in a separate authorized cleanup phase; no edits to it in this harvest authorization.
+
+Batch state: BATCH_3_IN_PROGRESS — CONSOLIDATED INVENTORY RECORDED; EXTERNAL DEPENDENCY / ARTIFACT RETENTION / INDEPENDENT REVIEW GATES OPEN. This is intentionally not BATCH_3_COMPLETE. The inventory supports preparing the next closeout plan, but branch deletion or product integration remains a separately approved execution phase.
