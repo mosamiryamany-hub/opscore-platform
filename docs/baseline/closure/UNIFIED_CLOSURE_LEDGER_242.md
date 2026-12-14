@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-13 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-13T20:04:23.757Z
-**Main pointer after closure-ledger rebind:** 3adf6cfb529da8fbd6020a1ba4030c60b1b69a7c
-**Current-main pointer:** 3adf6cfb529da8fbd6020a1ba4030c60b1b69a7c
+> Updated 2026-12-14 (canonical JSON projection): JSON is authoritative.
+**Generated (UTC):** 2026-12-14T07:40:43.999Z
+**Main pointer after closure-ledger rebind:** 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d
+**Current-main pointer:** 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -32,13 +32,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 233 |
+| CLOSED | 234 |
 | PARTIAL | 0 |
 | OPEN | 0 |
-| BLOCKED | 9 |
+| BLOCKED | 8 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 233/242
+**Closure progress (CLOSED only):** 234/242
 
 ## Section summary
 
@@ -56,7 +56,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 10 | 12 | 12 | 0 | 0 | 0 |
 | 11 | 18 | 18 | 0 | 0 | 0 |
 | 12 | 15 | 15 | 0 | 0 | 0 |
-| 13 | 15 | 14 | 0 | 0 | 1 |
+| 13 | 15 | 15 | 0 | 0 | 0 |
 | 14 | 23 | 23 | 0 | 0 | 0 |
 ## Why the project is NOT commercially closed
 
@@ -272,7 +272,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 202 | 12 | CLOSED | Download package verify signatures | Package download and signature verification executed on the exact current head 4ec500ccf7671262b28813d11fdf4e70d55943e5 by `OpsCore secure release` run 48776841317: the archive was signed with keyless Cosign, `cosign verify-blob` verified it against the pinned workload identity/issuer with the Sigstore bundle, a tampered copy was rejected, and `COSIGN_KEYLESS_SIGNATURE_VERIFICATION=PASS` was printed; the artifact `opscore-release-48776841317` (3,928,185 bytes) is downloadable and the Sigstore bundle is attached to it. Scope: repository-side package + signature verification including tamper rejection; a buyer-held-key receipt remains item 241. |
 | 203 | 12 | CLOSED | Release support policy | Seller-approved 30-calendar-day support policy from secure delivery, seller-provided email channel, two-business-day acknowledgement target, defined scope/exclusions and buyer responsibilities in `docs/commercial/RELEASE_SUPPORT_POLICY.md`; not a signed buyer SLA. |
 | 204 | 12 | CLOSED | Remove unproven certified claims | CLOSED — commercial docs (COMMERCIAL_CLOSEOUT_FINAL, PRODUCT_POSITIONING, BUYER_FINAL_VERIFICATION, i18n README) explicitly forbid ISO/SOC2/PCI/certified claims without third-party evidence \| main@99f0b6e4e50e \| verified=2026-12-10T13:11:51Z — close/items-29-evidence-20261210 |
-| 205 | 13 | BLOCKED | Neon preview acceptance final commit | EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
+| 205 | 13 | CLOSED | Neon preview acceptance final commit | CLOSED on exact post-merge main commit 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d. Workflow run 49236343712 passed on main: isolated Neon Preview PostgreSQL 18.7, migration dry-run/apply, exact hashes 057/065/070, and 33/33 HTTP acceptance checks. Runtime role opscore_runtime is non-superuser with no RLS bypass. Tenant A/B HTTP/RLS isolation, mobile offline-sync replay/idempotency/conflict handling, PostGIS viewport tenant isolation and 1,000-feature cap, Digital Twin snapshot/hash-chain/concurrent writer acceptance, exact-target cleanup and ephemeral HMAC revocation all passed. |
 | 206 | 13 | CLOSED | Neon PITR if in hosted scope | EXTERNAL: Neon PITR operational proof on buyer/hosted plan window |
 | 207 | 13 | CLOSED | Neon branch protection limits | IN-REPO: protect-production-neon-branch + prune denylist + live ruleset/env evidence #710/#713; OPERATIONAL Neon branch flags still need NEON_ORG_ID — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
 | 208 | 13 | CLOSED | Compensating controls without protected branches | IN-REPO: compensating controls doc + ruleset active bypass=[] evidence #710/#713 — Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence |
