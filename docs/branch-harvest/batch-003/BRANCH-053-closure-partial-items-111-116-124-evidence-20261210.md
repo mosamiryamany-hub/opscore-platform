@@ -29,3 +29,8 @@ Potentially unique 42-line evidence-scope test. It must be examined independentl
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — exact blob comparison against current main
+
+The added file `backend/test/closure-ledger-evidence-scope.test.js` has blob `64f359ce4f4f1956a064926efb08c5abb0ec3de2` on this branch and is absent from the current main tree (GitHub contents lookup returned 404). It is an independent audit-contract test, not an application feature. It checks ledger status counts/projection, evidence references for items 111/116/124, and that seven other items remain PARTIAL. Because it reads the protected ledger and hard-codes historical evidence SHA/run IDs, its long-term value depends on whether that audit contract is still valid after current main evolves. Preserve as an audit-test candidate for review; do not transplant its paired ledger changes.
