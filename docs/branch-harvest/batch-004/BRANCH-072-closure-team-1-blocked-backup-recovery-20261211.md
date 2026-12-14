@@ -186,3 +186,30 @@ The merge-base is `a9824016ca0dba913f85521b5ee2e0565b9c5154`. The 5 side-parent 
 
 ## Second-pass merge-aware commit inventory and evidence caveat — 2026-12-14
 Live branch head re-read: `08cc0d1d16d4438bacd83674d599526846069c75`; main remains `7124c7992e77a95e8ee3d20df51f1be61e7bd766`. The compare ahead count is seven. Merge-aware union now enumerates all seven unique commits: `cffe48d6e4d895ed3e72b452bf07ed93048a30d9`, `c40005ca2229cf1860388bb62d06357ce8ecbacb`, `9279bc0d9f7441c6a27b5deeebe69607000a445e`, `56c02bdb2f424d54cf028bba194377f7383a0adc`, `e17a4210f9f4e97727b192af03f71072e5f3b175`, merge `03c10f329cbee3aabe1a8339e7509f49eeb53a9a`, and head `08cc0d1d16d4438bacd83674d599526846069c75`. The side-parent five commits plus two first-parent commits reconcile to seven. Existing evidence caveat remains: index records 27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (71,75), while an earlier report claimed 28 PASS / 1 EXTERNAL-BLOCKED; item 64 is process-kill, not host power loss. Raw artifact checksums, expiry, provenance, external dependencies and item 71 discrepancy remain unresolved. Main's backup implementation is stronger and canonical; no transplant.
+
+
+## Second-pass conflict and code-delta review
+
+PR #919 is closed unmerged and explicitly superseded by clean port #924. Its four review comments identify a material contradiction that prevents treating the evidence report as acceptance:
+- `TEAM1_BLOCKED_BACKUP_RECOVERY_ACCEPTANCE.md` claims 28 PASS / 1 EXTERNAL-BLOCKED and marks item 71 PASS.
+- `EVIDENCE_INDEX.json` claims 27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (items 71 and 75), and its `mainSha` is `fdb8ff95adac5268d5c5dedc1091943f1edffd6e`.
+- PR #919's review notes explicitly require reconciling the index/report from raw artifacts, regenerating hashes and binding evidence to the exact current main. They also explicitly reject treating process SIGKILL as host-loss evidence for item 64, and restrict item 55 to old-key readability within the current envelope, not pre-V1 format compatibility.
+- Item 75 remains blocked pending a named alternate key custodian and authorization. Item 71's alert channel is not independently confirmed live in the evidence index.
+- The PR review says all 7 workflows succeeded, but self-hosted fresh DB, Neon Preview and Production Neon PITR were skipped. Green CI does not resolve these evidence conflicts.
+
+**Conclusion:** this branch's 106 evidence/harness/raw-result files are valuable audit material but are not a clean, current-main acceptance packet. Preserve as historical evidence; do not promote the aggregate PASS count or claim items 64/71/75 closed from this branch.
+
+### Exact backup script delta against current main
+
+Branch blob: `032134a02ac11550a3f5b162eb79248325f2927e`; main blob: `ab6fb7aeb747a163a088f04e7ea1a58b28b3af5f`; both are 308 lines. The direct content comparison found the functional differences:
+- At main's output-directory setup, main calls `ensureBackupDir(outputDir)`; branch bypasses it with direct `mkdir({recursive:true,mode:0700})` and `chmod(0700)`. The helper rejects symlinks, non-directories, owner mismatch and verifies final 0700 permissions. The branch therefore regresses path/ownership validation even though the helper remains defined.
+- Main exports `run` and `assertNonEmptyRegularFile` in addition to the branch exports; branch omits these exports. Main's `main()` also begins with elapsed-time tracking and uses the stronger directory gate before creating backup material.
+- Main still includes `sweepStaleWorkDirs`; the branch's helper export does not compensate for bypassing the output-directory gate.
+
+**Feature classification:** backup code delta is `MAIN_STRONGER`; do not transplant branch code. The branch-only evidence package is `HOLD_FOR_EVIDENCE` because of stale binding and the report/index contradiction. This is not an implementation to extract.
+
+### Exact-head PR and artifact status
+
+PR #919 was closed unmerged; 7/7 PR-event workflows were successful, but artifact listing for runs 48939384965 and 48939384929 returned no artifacts. The review notes record the other external acceptance jobs as skipped. No current production/Neon acceptance or host power-loss proof is established by this PR.
+
+Status remains `HOLD_FOR_EVIDENCE — HISTORICAL PACKAGE WITH MATERIAL REPORT/INDEX CONFLICT; MAIN BACKUP IMPLEMENTATION STRONGER`.
