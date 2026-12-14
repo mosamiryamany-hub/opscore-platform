@@ -7,7 +7,7 @@ on:
         description: Exact non-default Neon acceptance branch ID; single reusable-workflow default
         required: false
         type: string
-        default: "br-muddy-pine-bbrexgxx"
+        default: "br-late-tooth-bct8gj8h"
       database:
         description: Exact isolated application database
         required: false
@@ -52,7 +52,7 @@ jobs:
   apply-preview-only:
     environment: preview-acceptance
     # This PR's Neon mutation gate stays disabled until security PR #766 is resolved.
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'replay/neon-preview-final-20261214'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -73,13 +73,13 @@ jobs:
       - name: Bind exact isolated Neon acceptance branch
         id: neon
         env:
-          INPUT_BRANCH: ${{ inputs.branch || github.event.inputs.branch || 'br-muddy-pine-bbrexgxx' }}
+          INPUT_BRANCH: ${{ inputs.branch || github.event.inputs.branch || 'br-late-tooth-bct8gj8h' }}
           INPUT_DB: ${{ inputs.database || github.event.inputs.database || 'opscore_acceptance' }}
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: |
           set -euo pipefail
-          PROJECT_ID='sweet-union-58466913'
-          PRIMARY_BRANCH_ID='br-weathered-tree-bbha3dx4'
+          PROJECT_ID='summer-leaf-18448271'
+          PRIMARY_BRANCH_ID='br-proud-salad-bcshhdap'
           BRANCH_ID="$INPUT_BRANCH"
           test -n "$NEON_API_KEY" || { echo 'NEON_API_KEY_REQUIRED'; exit 1; }
           ENDPOINTS_JSON="$(curl -fsS --header "Authorization: Bearer ${NEON_API_KEY}" --header 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${PROJECT_ID}/endpoints?limit=100")"
