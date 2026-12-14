@@ -136,3 +136,11 @@
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+Merge-base found. First-parent commits returned: 2; compare ahead count: 7. Oldest to newest:
+- `03c10f329cbee3aabe1a8339e7509f49eeb53a9a` — merge(main): sync closure/team-1-blocked-backup-recovery-20261211 with main a982401 preserving 109 branch paths [merge commit]
+- `08cc0d1d16d4438bacd83674d599526846069c75` — docs(team-1): align backup acceptance with EVIDENCE_INDEX honesty
+
+First-parent list differs from compare ahead count because a merge commit brings side-parent ancestry. The compare ahead count remains authoritative for total unique commits; secondary-parent SHAs are not yet fully enumerated.
