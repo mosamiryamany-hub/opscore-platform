@@ -29,3 +29,8 @@ Adds 108 lines to self-hosted acceptance; described change passes DB endpoint in
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — exact blob comparison against current main
+
+The only changed path is `tests/self-hosted-local-acceptance.sh` (branch blob `2d7d9e4b733aebe4cd4d29c9802e7d5cbc808322`; main blob `f964d9096c6582aa3c5661c9617e3b3854375537`). This is distinct from branch 042's version (blob `ec6d3c05d1a214ad00f9bee3b89be4fc4263ebf2`). It is therefore a competing test-script variant, not automatically additive. A three-way diff (main vs 042 vs 043) and test-run provenance are required. No exact-head run is claimed.
