@@ -79,3 +79,8 @@ Compare ahead count: 14; merge-base was located in branch history. Commits order
 12. `c21c63987fc7b94489a2a9777cc1784e0634bc4d`
 13. `471c8af6fd46eab9e5653d3c0dcac92f9f16db36`
 14. `e444c088f779d419973cfce7d8f8718b95cfbb6e`
+
+
+## Direct blob comparison against current main
+
+Of the 13 merge-base changed paths, only `.github/workflows/digital-twin-postgres-live.yml` differs from main. It is the older Neon Preview target/workflow variant; all SQL, test and evidence paths in this branch are already identical to main. Classification: `DUPLICATE / MAIN_STRONGER`; no extraction.
