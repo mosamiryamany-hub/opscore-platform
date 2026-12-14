@@ -29,3 +29,11 @@ Workflow-only delta wires DR operational acceptance and CI self-hosted acceptanc
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MAIN_STRONGER / SUPERSEDED`
+- PR / merge evidence: PR #967 was closed unmerged and explicitly superseded by PR #968. PR #968 merged 2026-12-12 at merge commit 5161ee05140038365dbfc0d8a3a39bd798cfaf5d. Current-main DR workflow is broader; branch CI workflow omits current-main push/dispatch gates and a license filename regression test.
+- Branch deletion: NOT AUTHORIZED. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- No changes to main or the protected closure ledger are authorized by this audit.
