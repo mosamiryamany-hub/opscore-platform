@@ -43,3 +43,8 @@ First-parent count matches compare ahead count.
 Compare ahead count: 1; merge-base was located. Commits ordered oldest to newest; no merge commits present in this chain.
 
 1. `a830a6be026fd880402b7c57dae9eab9fb6faa29`
+
+
+## Direct blob comparison against current main
+
+All 3 paths returned by merge-base comparison are byte-identical to current main. PR #907 is merged. No branch-only code, workflow, test or evidence remains.
