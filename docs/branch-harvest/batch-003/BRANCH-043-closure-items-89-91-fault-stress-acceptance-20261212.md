@@ -34,3 +34,11 @@ Adds 108 lines to self-hosted acceptance; described change passes DB endpoint in
 ## Addendum — exact blob comparison against current main
 
 The only changed path is `tests/self-hosted-local-acceptance.sh` (branch blob `2d7d9e4b733aebe4cd4d29c9802e7d5cbc808322`; main blob `f964d9096c6582aa3c5661c9617e3b3854375537`). This is distinct from branch 042's version (blob `ec6d3c05d1a214ad00f9bee3b89be4fc4263ebf2`). It is therefore a competing test-script variant, not automatically additive. A three-way diff (main vs 042 vs 043) and test-run provenance are required. No exact-head run is claimed.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MAIN_STRONGER / SUPERSEDED`
+- PR / merge evidence: PR #984 was closed unmerged and explicitly superseded by #985. The branch script is a shorter variant than current main and omits the authenticated post-restore business transaction and expanded connection/resource acceptance. Its network check is less diagnostic than main's reconnect verification. Do not extract this variant.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
