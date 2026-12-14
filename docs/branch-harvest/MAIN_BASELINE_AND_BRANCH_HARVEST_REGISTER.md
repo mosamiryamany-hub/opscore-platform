@@ -955,3 +955,18 @@ The available commit-fetch response returned full SHA, commit message and diff, 
 
 - Central feature matrix for these 30 branches: `docs/branch-harvest/BATCH_011_012_FEATURE_PARITY_MATRIX.md`.
 - Batch reports: `docs/branch-harvest/batch-011/` and `docs/branch-harvest/batch-012-part1/`.
+
+
+## Batch 013 — branches 245–258 (2026-12-14)
+
+- Scope corrected from the original 258-entry inventory: 245–258 = 14 real branch refs. Entry 232 is `main` and was excluded from Batch 013; no 259/260 entries exist in that inventory.
+- Main comparison baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`.
+- Live branch refs: 14/14 names resolved and 14/14 head SHAs matched the original inventory.
+- Individual reports: 14/14 under `docs/branch-harvest/batch-013/` (245 and 246 were already present and were retained; 247–258 added in this pass).
+- Classification: 6 UNIQUE_PARTIAL (245,246,252,253,254,255); 4 MAIN_STRONGER (247,248,251,256); 1 DOCS_ONLY (249); 1 HISTORICAL_ONLY (250); 1 INCOMPLETE (257); 1 CONFLICT (258); 0 UNIQUE_COMPLETE.
+- Batch feature matrix: `docs/branch-harvest/BATCH_013_FEATURE_PARITY_MATRIX.md`.
+- CI/test inventory: `docs/branch-harvest/batch-013/BATCH_013_TESTS_AND_CI_STATUS.md`.
+- Dependency/risk register: `docs/branch-harvest/batch-013/BATCH_013_DEPENDENCY_AND_RISK_REGISTER.md`.
+- Executive report: `docs/branch-harvest/batch-013/BATCH_013_EXECUTIVE_REPORT.md`.
+- No branch passed the deletion gate. Full external dependency sweep, direct blob review of all changed paths, and independent review of partial candidates remain open.
+- No main/product branch, PR state, deployment, or closure ledger was modified. This batch is an inventory/first-pass comparison, not merge, deletion, product closure, or release approval.
