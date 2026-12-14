@@ -37,3 +37,7 @@ Evidence narrative may contain reusable item-level provenance, but paired ledger
 - PR / merge evidence: PR #948 merged 2026-12-12 (merge commit 12068522a746a410c4ea2c91bfba9ae149e03af3). The evidence note/ledger changes are historical current-main closure documentation. No product implementation or test delta was observed.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. The standalone current-main evidence note is already byte-identical to current main; ledger-only changes remain outside scope.
