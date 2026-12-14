@@ -58,6 +58,30 @@ test('financial portfolio report aggregates only complete persisted tenant finan
   } finally { close(f); }
 });
 
+
+test('financial portfolio truncation is true only when an extra work order exists', () => {
+  const f = fixture(), store = new Store(f.db, { sessionTtlHours: 24 });
+  try {
+    const ctx = owner(store);
+    store.createWorkOrder(ctx, { title: 'First work order' });
+    store.createWorkOrder(ctx, { title: 'Second work order' });
+
+    const exactLimit = store.financialPortfolioReport(ctx, { limit: 2 });
+    assert.equal(exactLimit.coverage.workOrders, 2);
+    assert.equal(exactLimit.rows.length, 2);
+    assert.equal(exactLimit.coverage.truncatedAtLimit, false,
+      'exactly two matching rows must not be reported as truncated');
+
+    store.createWorkOrder(ctx, { title: 'Third work order' });
+    const truncated = store.financialPortfolioReport(ctx, { limit: 2 });
+    assert.equal(truncated.coverage.workOrders, 2);
+    assert.equal(truncated.rows.length, 2);
+    assert.equal(truncated.coverage.truncatedAtLimit, true,
+      'a third matching row beyond the requested limit must be reported as truncated');
+  } finally { close(f); }
+});
+
+
 test('financial portfolio report is tenant scoped and validates filters', () => {
   const f = fixture(), store = new Store(f.db, { sessionTtlHours: 24 });
   try {
