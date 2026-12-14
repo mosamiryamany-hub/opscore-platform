@@ -404,3 +404,32 @@ The Team 1 evidence note's referenced main SHA `045fafc1fa64ea6b6414758b686ff505
 - Branch deletion approved/executed: **0 / 0**.
 - Main writes, ledger edits, feature transplants: **0**.
 - Batch status remains **BATCH_3_IN_PROGRESS** because full unique commit inventory, checks/artifact review, and final dependency sweep are not complete.
+
+
+### 11.10 Unique commit inventory (all branch-ahead commits, including merges)
+
+The compare endpoint reported the following exact ahead counts. The commit API page-one history was read from each live branch head and the first N entries were captured, where N equals the compare endpoint's ahead_by / total_commits. Merge commits are retained in the inventory rather than silently discarded.
+
+- **041 (8):** 99e6a51ff992 — merge origin/main; a23b1f561cfc — independent audit items 87–96 (#934); 10da0f8f976e — merge origin/main; eb177681a83c — self-hosted items 87–96 (#933); d5414127f5a1 — ledger metadata rebind (#932); 4aa1a72c9d31 — merge origin/main; 1543ee388297 — ledger projection parity test (#930); e68a5f3ad55b — cleanup residue test.
+- **042 (6):** 5dc70dd68988 — concurrent dump/WAL PITR revalidation; f9647f4c49a8 — archive acceptance revalidation; b2857e7f9d44 — post-restore business transaction; 38ff49b29f59 — explicit DB probe IP; e7c597638293 — isolated app network loss/recovery; 0e60b22728c5 — exact-main fault/resource acceptance.
+- **043 (6):** 8ab530439e22 — captured DB endpoint probe; f9ac21f1b69c — stopped DB service-IP probe; 02a0c96b46f8 — bounded DB outage detection; efe909a45ef3 — deterministic ENOSPC probe; d3a26e557af3 — explicit ENOSPC signature; 4e254fac7772 — isolated disk/DNS/DB/resource acceptance.
+- **044 (3):** a27357b57f95 — Markdown ledger projection; b7f108c79f10 — canonical ledger metadata sync; 9d46bae3068a — bind items 53/54 to PostgreSQL 18 acceptance.
+- **045 (2):** 58778e927341 — license inventory/bundle rebind; cadb8105d49a — deterministic SBOM regeneration.
+- **046 (5):** 19325b24be28 — bind license inventory to committed SBOM; 4ddd81901503 — deterministic SBOM/license regeneration; 64507a696bf4 — rebind license inventory; 4373d2ac504c — regenerate CycloneDX inventory; dd2e1a9471f8 — item 80/89/91 closure note.
+- **047 (1):** b4244d3c61b7 — ledger-only close 109/111.
+- **048 (3):** 3b5160c2072a — license inventory/bundle rebind; 44636e68f68b — deterministic SBOM regeneration; ca5a3d2becf4 — status/evidence report for 191/167/193/196.
+- **049 (1):** 71e3776c8c40 — item 195 ledger closure.
+- **050 (3):** 4b7bbe7439ff — Markdown projection sync; 1b3b73ce8578 — ledger rebind and eight item closures; cd0f5f28e5a7 — current-main recovery/RLS evidence note.
+- **051 (1):** 0699e5eb5e01 — rebind 191/167 evidence to run on 1646d39.
+- **052 (1):** a49419e5647e — remaining PARTIAL revalidation report.
+- **053 (3):** cc032e6d54ea — evidence-backed ledger status projection test; a938ddffca3b — Markdown projection sync; fb4839c6227c — close 111/116/124 evidence.
+- **054 (3):** 7e020afbc876 — merge main; aee2f605cb6c — reframe 87–96 as evidence revalidation; 8e64ebef8848 — ledger closure / engineering completion report (#936).
+- **055 (6):** 8e699e91817c — sync live read-only review; 5e3e4a7c6848 — sync live evidence notes; fd04b85da431 — attach live read-only evidence; e53822146659 — record live evidence review; 56c47c6f3791 — main pointer rebind; 0815021ae863 — ledger pointer rebind.
+- **056 (4):** 69cfc744be14 — item 81 documentation sync; 1b17ca646e51 — close item 81 evidence; 9d3b1a3b4c18 — Markdown projection sync; 7aeb0b9ebb6a — four in-repo partial closures.
+- **057 (3):** 54efff6d8a29 — ledger Markdown sync and SBOM/license regeneration; da64fd801eef — SBOM/license regeneration; 231781d7b5f2 — atomic registry/ledger update.
+- **058 (1):** 6c01fad70fc4 — item 195 status and item 148 blocker note.
+- **059 (4):** 00eb99782cb6 — correct self-hosted acceptance branch condition; 4d7db3f39c6e — enable full-stack restore acceptance for closure PR; d75403061ad7 — run full self-hosted restore acceptance; a35d18e86b95 — DR acceptance on main.
+- **060 (2):** 2990c9b0e945 — Team 1 evidence rebind; d11d326fb6ec — post-merge PostgreSQL 18 evidence note.
+
+**Inventory scope note:** this is the branch-ahead commit set relative to the current-main comparison (68 commits total), not the entire ancestry of each branch. Full reachable history contains shared ancestor commits and is not duplicated here. The complete aggregate changed-path inventory is captured by the 20 compare results and individual reports. All 20 branch refs still match their recorded head SHAs. A fresh main read still returns 7124c7992e77a95e8ee3d20df51f1be61e7bd766.
+
