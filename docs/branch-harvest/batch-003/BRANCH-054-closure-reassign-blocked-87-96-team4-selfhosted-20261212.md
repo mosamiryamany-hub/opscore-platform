@@ -29,3 +29,11 @@ Standalone 66-line assignment/reassignment document, not an implementation featu
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `HOLD_FOR_EVIDENCE / LOW_PRODUCT_VALUE`
+- PR / merge evidence: No associated PR was returned for this head. The only changed file is an assignment/reassignment document; no source, tests or workflow changes. Preserve only if it contains operational constraints not already superseded by later team assignments; otherwise candidate for deletion after dependency sweep.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
