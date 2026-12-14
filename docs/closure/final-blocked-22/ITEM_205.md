@@ -48,3 +48,12 @@ The current main `5161ee0...` is six commits ahead of `9b07728...`; the compare 
 - No migration, seed, credential, production branch, or application data was changed during this revalidation.
 
 **Still required:** merge/review the corrected workflow PR, run the Preview acceptance workflow from the exact resulting `main` head, pass migration + HTTP/RLS acceptance, and obtain owner acceptance of project scope. This evidence is read-only and does not close item 205.
+
+
+## Isolated current-project acceptance — 2026-12-14
+
+The old project/endpoint reference in this file was stale. The Vercel Development connection variables were rebound to the currently configured Neon project `summer-leaf-18448271`, on isolated branch `br-late-tooth-bct8gj8h`. The previous 194-user database was preserved as `opscore_acceptance_seed_backup_20261214`; a new empty `opscore_acceptance` database was created for acceptance. No inherited rows were deleted.
+
+Candidate-head workflow run [49230765899](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49230765899) passed migration dry-run/apply, exact hash verification for migrations 057/065/070, PostgreSQL HTTP acceptance (3 passed, 0 failed), and ephemeral HMAC cleanup. Post-run SQL confirmed 92 migrations, zero users, zero organizations, and zero ephemeral HMAC keys. Full evidence: [preview-acceptance-20261214.md](item-205/preview-acceptance-20261214.md).
+
+**Current state: PENDING_MAIN_HEAD_REPLAY — do not close yet.** PR #1025 configures this exact isolated acceptance to rerun after merge on the resulting `main` head. Close item 205 only after that main-head run passes.
