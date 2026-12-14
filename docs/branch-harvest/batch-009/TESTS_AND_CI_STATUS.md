@@ -12,7 +12,7 @@ Workflow runs below were queried for each exact full branch head SHA (pull_reque
 |166|OpsCore CI, Vercel, Closure Security/Observability, CodeQL, Section 7: SUCCESS|
 |167|Offhost S3 protocol, S3-S5, DR acceptance, OpsCore CI, Security, CodeQL: SUCCESS; Vercel: FAILURE|
 |168|OpsCore CI, Vercel: SUCCESS|
-|169|OpsCore CI: FAILURE; CodeQL and Vercel: SUCCESS|
+|169|OpsCore CI: FAILURE (run 49013477221); CodeQL and Vercel: SUCCESS. Failed job: `digital-twin-postgres-18-postgis-acceptance / isolated-postgres-rls-and-http-acceptance`; failing step: `Run Team-1 PostgreSQL 18 acceptance regression tests`; failing subtest: `item15: backend terminated mid-bind leaves no row and no tenant state`, uncaught `Connection terminated unexpectedly` (`ERR_TEST_FAILURE`). The main `verify` job succeeded. This is not evidence of a ReDoS matcher test failure.|
 |170|OpsCore CI, Vercel, Security, CodeQL: SUCCESS|
 |171|OpsCore CI, Vercel: SUCCESS|
 |172|OpsCore CI, Vercel, Closure Security/Observability, CodeQL, Section 7: SUCCESS|
@@ -25,4 +25,4 @@ Workflow runs below were queried for each exact full branch head SHA (pull_reque
 |179|OpsCore CI, Vercel, Closure Security/Observability, CodeQL, S3-S5: SUCCESS|
 |180|Same head and workflow evidence as 178; OpsCore CI, Vercel: SUCCESS|
 
-Local test execution in this inspection environment: **not run**. No missing workflow is labelled green. Branch 169 CI failure is preserved as a failure, not hidden.
+Local test execution in this inspection environment: **not run**. No missing workflow is labelled green. Branch 169 CI failure is preserved with the exact failing acceptance subtest; passing independent workflows do not override it.
