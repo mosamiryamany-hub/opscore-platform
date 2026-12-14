@@ -87,3 +87,8 @@ Compare ahead count: 22; merge-base was located in the branch history. The follo
 20. `bcc0562c30631bcc791387de7e93d3ed5d8021ea`
 21. `262ae59884cbb569b61e5e0492d28f8ef657a3b3`
 22. `443222f1e6d2301d69c0a7462e8fec3d326f84b2`
+
+
+## Direct blob comparison against current main
+
+The 5 merge-base changed paths were compared by blob SHA against main. The WAL/PITR workflow is byte-identical to main. Four paths differ: the protected ledger JSON/Markdown, the Team 1 post-merge acceptance note, and `tests/team1-concurrent-pg-dump-acceptance.sh`. The test script's only text difference is a main-only comment that explicitly keeps the path active on merge to rebind snapshot/WAL/PITR evidence to exact main; the executable test body is otherwise identical. The root acceptance note is historical. The ledger changes are outside this task's authority and must not be applied. Verdict remains `MAIN_STRONGER / ALREADY_MERGED_HISTORY`; no branch-only product feature.
