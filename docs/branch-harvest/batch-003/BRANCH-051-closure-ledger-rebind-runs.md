@@ -37,3 +37,7 @@ Only protected ledger JSON change; rebind-only metadata is explicitly outside th
 - PR / merge evidence: PR #913 merged 2026-12-11 (merge commit 3305e01a31c0c540c467b7c54e0cdff347e71c4e). The branch changes only the protected ledger JSON as a historical evidence rebind; no product feature.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. Historical ledger evidence rebind only; no product feature.
