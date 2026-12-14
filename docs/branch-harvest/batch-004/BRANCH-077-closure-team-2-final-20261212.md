@@ -35,3 +35,18 @@ Seven changed paths: self-hosted-local-acceptance workflow, backend server.js, n
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit enumeration — first-parent ancestry
+The GitHub commits collection was read from the branch head through the recorded merge-base; all 10 first-parent commits were returned, and the merge-base was found. Ordered oldest to newest:
+- 9ab59b21b7c455734d7e80a99aecee77e0620c1e — resilience scenarios for items 64/65/66/79/80/89
+- d768cab58d4d0189d21c5fc93e3c33baddcd9e84 — run installer from its own directory and constrained target
+- a2717c7a7bd8168bb3cf37f2a005b194ea4bcded — constrain backup target and count attempt artifacts
+- 57429e6a002b4ccade4f75f997660e942cb05329 — pipefail empty bundle handling
+- 7a9ca5cb98c9677aee6c718154ff0c9782cff280 — interrupted backup file-size limit
+- cdea0f9daa3bd9374ec4462321d838184602d980 — locate actual published concurrent bundle
+- 58303c0a31eacfc71c588c171555b1893d4627ff — installer/env directory alignment
+- c0df1f1f297c4cd38ceb855756006c1d86265058 — unavailable bundle recorded as skipped, not pass
+- 8a5a21877a5f913c404e75dde65b020bc821498f — health endpoint returns 503 on DB probe failure
+- ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7 — delivery report
+The health fix is a real unique code change on this branch and must be extracted/reviewed selectively. PR/push-event workflow queries for this exact head returned no runs. This list is first-parent ancestry; compare API ahead count is 10. No secondary merge-parent history was required for this branch (all commits listed have one parent).
