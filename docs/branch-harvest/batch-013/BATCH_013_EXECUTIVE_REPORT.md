@@ -20,7 +20,7 @@
 | 249 | team-3/white-label-tenant-demo-closure | 1/169 | 3 | DOCS_ONLY / partial evidence | retain evidence if needed |
 | 250 | team-4/release-legal-verification-closure | 7/165 | 0 | HISTORICAL_ONLY | dependency sweep |
 | 251 | test/dispatcher-map-tenant-b-readiness-diagnostics-20261213 | 1/38 | 1 | MAIN_STRONGER / incomplete diagnostic | do not port wholesale |
-| 252 | test/item53-54-postgres18-archive-acceptance-20261212 | 2/101 | 2 | UNIQUE_PARTIAL / test harness | preserve for isolated run |
+| 252 | test/item53-54-postgres18-archive-acceptance-20261212 | 2/101 | 2 | MAIN_STRONGER / integrated | historical only; no extraction |
 | 253 | test/mobile-mission-cache-scope-isolation-20261210 | 1/180 | 1 | UNIQUE_PARTIAL / regression test | compare/port test only |
 | 254 | test/mobile-sync-live-replay-conflicts-20261210 | 1/177 | 1 | UNIQUE_PARTIAL / acceptance test | selective test review |
 | 255 | test/release-attestation-exact-ref-20261214 | 1/5 | 2 | UNIQUE_PARTIAL / regression test | selective test review |
