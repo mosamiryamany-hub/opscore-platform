@@ -37,3 +37,7 @@ Single changed file is protected ledger JSON; no implementation, tests, or indep
 - PR / merge evidence: Only changed path observed is protected ledger JSON; no independent code, tests, workflow or evidence document. No associated PR was returned for the branch head. Confirm no external artifacts/dependent refs before deletion authorization.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. These are generic repository checks on a ledger-only branch and do not change its no-product-value disposition.
