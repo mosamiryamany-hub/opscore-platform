@@ -30,11 +30,18 @@ jobs:
           node-version: '22.23.4'
           cache: npm
           cache-dependency-path: mobile/package-lock.json
-      - name: Record Xcode toolchain
+      - name: Record and assert Xcode / Swift toolchain
         run: |
           set -euo pipefail
           xcodebuild -version
+          swift --version
+          SWIFT_VERSION="$(swift --version | head -n 1)"
+          if ! printf '%s' "$SWIFT_VERSION" | grep -Eq 'Swift version 6\\.2([ .]|$)'; then
+            echo "IOS_SWIFT_6_2_REQUIRED: $SWIFT_VERSION" >&2
+            exit 1
+          fi
           echo "XCODE_VERSION=$(xcodebuild -version | head -n 1)" >> "$GITHUB_ENV"
+          echo "SWIFT_VERSION=$SWIFT_VERSION" >> "$GITHUB_ENV"
           xcodebuild -showsdks
       - name: Install locked mobile dependencies
         working-directory: mobile
@@ -110,6 +117,7 @@ jobs:
             bundleIdentifier: expo.ios.bundleIdentifier,
             version: pkg.version,
             xcodeVersion: process.env.XCODE_VERSION || null,
+            swiftVersion: process.env.SWIFT_VERSION || null,
             archiveZipSha256: archiveSha256,
             signing: 'NOT_SIGNED_NO_OWNER_CERTIFICATE',
             truthBoundary: 'Compile/archive validation only; not an App Store or TestFlight distribution archive.'
