@@ -862,3 +862,14 @@ Completion basis:
 8. The documentation branch is based directly on current main with zero behind; no main, ledger, task branch, PR, deployment or artifact was modified.
 
 **Important boundary:** `BATCH_4_COMPLETE` means the branch-harvest inventory is complete. It does not mean every external acceptance, production restore, B2 off-host backup, mobile physical-device test, legal review or candidate code hardening is complete. These follow-up items are explicitly listed and must be resolved before any later extraction, closure claim, branch deletion or product release decision. No retention/deletion/merge decision is authorized by this batch.
+
+
+### 11.31 Second-pass feature validation — 077/080 and deletion-candidate limits — 2026-12-14
+
+- Branch 077 exact source/test review confirms `team2_item89_health_fail_closed.test.js` is regex/source-text inspection only; it does not run the server or make HTTP requests. The 503 candidate remains UNIQUE_PARTIAL pending real HTTP integration tests.
+- Branch 080 exact validator review confirms missing `debugBuild`/`testCertificate` booleans are accepted unless explicitly true; build ID/date/log path are presence-only; artifact/certificate hashes are not checked against real bytes/signatures; and item-130 metrics have no unit/threshold policy. The previously recorded adversarial false acceptance is a material blocker. The validator is not safe as a device acceptance certifier.
+- Current-main indexed code search found no exact-name hits for Batch 003 deletion candidates 047/056/057, and selected exact-name PR searches for Batch 004 candidates returned no PR records. These are not a complete consumer sweep; external automation, workflow references outside default-main indexing, artifacts, protections, and non-default branch consumers remain unproven. No deletion authorization.
+- Branch 079 raw ZIP and all 15 manifest hashes are verified. Branch 072 item 71 contradiction is confirmed and item 75 alternate-custodian evidence remains absent.
+- Updated the consolidated matrix and Branch 077 report on this documentation branch only. No main, product branch, PR, deployment, or closure-ledger mutation.
+
+Both Batch 003 and Batch 004 remain IN_PROGRESS; no candidate is approved for as-is extraction, and no deletion candidate is fully cleared.
