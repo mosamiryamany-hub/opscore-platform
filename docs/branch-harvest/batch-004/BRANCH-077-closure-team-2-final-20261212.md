@@ -50,3 +50,8 @@ The GitHub commits collection was read from the branch head through the recorded
 - 8a5a21877a5f913c404e75dde65b020bc821498f — health endpoint returns 503 on DB probe failure
 - ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7 — delivery report
 The health fix is a real unique code change on this branch and must be extracted/reviewed selectively. PR/push-event workflow queries for this exact head returned no runs. This list is first-parent ancestry; compare API ahead count is 10. No secondary merge-parent history was required for this branch (all commits listed have one parent).
+
+
+## Second-pass code/test review
+The branch's `backend/test/team2_item89_health_fail_closed.test.js` does not start the backend or issue an HTTP request. It reads `backend/src/server.js` as text and asserts regexes over the health-route block; it also regex-checks the Dockerfile and readiness test. This is useful source-contract coverage but not a runtime health endpoint acceptance test. Before extraction, add a route-level HTTP test with a failing database probe, assert status 503 and JSON body, assert healthy status 200, and run container healthcheck behavior. The branch server.js itself is older than main; transplant only the narrowly reviewed 503 branch, not the entire file.
+The exact branch head returned zero PR-event and zero push-event workflow runs. The test's own comments describe the operational rationale (container healthcheck/reverse proxy/uptime monitor can misclassify 200 degraded as healthy), but that rationale still needs runtime validation.
