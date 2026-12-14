@@ -1,8 +1,8 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-13 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-13T20:04:23.757Z
-**Main pointer after closure-ledger integrity audit:** 97648d84afd360d3e13b17db3595af77fd2dafed
+> Updated 2026-12-14 (canonical JSON projection): JSON is authoritative.
+**Generated (UTC):** 2026-12-14T05:27:00.000Z
+**Main pointer after closure-ledger rebind:** 97648d84afd360d3e13b17db3595af77fd2dafed
 **Current-main pointer:** 97648d84afd360d3e13b17db3595af77fd2dafed
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
@@ -28,9 +28,9 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 > **Historical provenance:** Team 3 PR #858 and Team 2 PR #860 are included in the inherited baseline history. The section-specific evidence and remaining customer, device, production, legal and independent-review gaps are recorded in the item register below. The historical baseline counts are intentionally not repeated here; the current ledger totals are shown in the scoreboard.
 
-## Scoreboard
+> **Integrity audit 2026-12-14:** Unsupported CLOSED claims were downgraded based on the ledger's own evidence. Exact item decisions and non-claims are recorded in JSON `integrityAudit`. CI green is not Production or buyer acceptance.
 
-> **Integrity audit 2026-12-14:** 58 previously CLOSED rows with contradictory gaps/results were reviewed. Unsupported rows were reclassified; existing evidence was not rewritten. See JSON `integrityAudit` for item IDs and rationale. CI green is not Production/buyer acceptance.
+## Scoreboard
 
 | Status | Count |
 |--------|------:|
@@ -60,11 +60,6 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 12 | 15 | 14 | 1 | 0 | 0 |
 | 13 | 15 | 0 | 0 | 0 | 15 |
 | 14 | 23 | 12 | 4 | 0 | 7 |
-
-- The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE` with two unclassified components; the `commercial-licensed` tag label needs legal review.
-- Buyer-host qualification, external backup recovery, and production/mobile-device acceptance are not established by the current CI evidence.
-- Item 120 remains PARTIAL: server-side expired-session rejection and 33/33 mobile contract tests pass, but physical-device encrypted queue preservation/recovery after reauthentication is not evidenced. Item 124 remains PARTIAL: scoped cache-key/AAD contracts and PWA private-API exclusions pass, but no runtime two-account SQLCipher cache-switch or shared intermediary-cache bleed test exists. Item 196 remains PARTIAL because, although CodeQL SARIF upload is green and the repository alert disposition is now complete (0 open Dependabot, 0 open code-scanning after two documented false-positive dismissals), an independent DAST/SAST attestation is still outstanding; items 231, 233, 234 and 241 require external independent/buyer evidence.
-
 ## Full register
 
 | ID | Section | Status | Item | Evidence / note |
