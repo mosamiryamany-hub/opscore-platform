@@ -666,3 +666,14 @@ Fresh live refs: main remains `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; docume
 3. **072 / backup evidence:** all seven unique commits are now enumerated merge-aware (five side-parent commits, one merge commit, one final head commit); the earlier incomplete enumeration note is superseded. Evidence checksum/provenance/expiry, item 71 count discrepancy, and external restore dependencies remain open. Item 64 remains process-kill only, not host power-loss proof; main backup implementation remains stronger/canonical.
 
 No product source, main, closure ledger, PR, branch ref, deployment or artifact was modified. Batch 004 remains `BATCH_4_IN_PROGRESS`; full content/artifact/dependency sweep and independent review are still required. This is not deletion or merge authorization.
+
+
+### 11.23 Batch 004 second-pass completion of 064 blob sweep and 079 provenance status — 2026-12-14
+
+Fresh live main remains 7124c7992e77a95e8ee3d20df51f1be61e7bd766; documentation branch head before this note was 44e122a1a7543a533eacb960d28ea9b2b9b7c927.
+
+1. **064 complete blob sweep:** all 13 changed paths compared by blob SHA; 12 are byte-identical to main (backup implementation, both migrations, all six backup/migration/real-PG tests, and audit report). Only .github/workflows/digital-twin-postgres-live.yml differs; main is more current and stronger, including additional current PR trigger refs, updated Neon branch target, and PostgreSQL apt-source setup. No branch-only implementation remains. ALREADY_IN_MAIN / NO_EXTRACTION confirmed. This does not claim fresh test execution or production migration application.
+2. **079 evidence package:** complete three-commit merge-aware inventory exists. The 15-file text/log/json manifest and raw ZIP checksum have not been recomputed from downloaded bytes. Expected ZIP digest is recorded in the branch report, but the package remains HOLD_FOR_EVIDENCE; preserve it and expiring workflow artifacts. No buyer/device acceptance is claimed.
+3. **Current extraction shortlist:** 077 remains a narrow health-status behavior candidate pending runtime HTTP tests and review; 080 remains a packet validator candidate pending fail-closed schema/provenance/crypto/performance corrections. Neither is approved for main.
+
+Batch 004 remains BATCH_4_IN_PROGRESS. Open gates are archive/hash verification and preservation, 072 external backup/restore evidence reconciliation, 079 artifact preservation and checksum recomputation, runtime acceptance for 077, validator hardening/test execution for 080, full dependency/branch-consumer sweep, and independent review. Main, closure ledger, product branches, PRs, deployments and artifacts were not modified.
