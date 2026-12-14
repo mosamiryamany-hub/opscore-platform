@@ -29,3 +29,8 @@
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — resolve main SHA chronology
+
+The referenced SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` is an ancestor of the currently observed main SHA `7124c7992e77a95e8ee3d20df51f1be61e7bd766`: GitHub compare reports main 98 commits ahead and 0 behind, with merge-base exactly `045fafc1...`. Therefore this is a valid historical post-merge evidence snapshot, not a chronology contradiction. It must still be labelled as evidence tied to the historical PR #955 merge head, not as proof of current-main behavior at 7124c799. Keep the document as a potential audit artifact; its paired Markdown ledger projection edit remains out of scope.
