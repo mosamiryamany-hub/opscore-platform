@@ -970,3 +970,8 @@ The available commit-fetch response returned full SHA, commit message and diff, 
 - Executive report: `docs/branch-harvest/batch-013/BATCH_013_EXECUTIVE_REPORT.md`.
 - No branch passed the deletion gate. Full external dependency sweep, direct blob review of all changed paths, and independent review of partial candidates remain open.
 - No main/product branch, PR state, deployment, or closure ledger was modified. This batch is an inventory/first-pass comparison, not merge, deletion, product closure, or release approval.
+
+
+### Batch 013 — complete ahead-commit inventory addendum
+
+The full `ahead_by` commit list (including merge commits) was fetched for all 14 exact branch heads and recorded in `docs/branch-harvest/batch-013/BATCH_013_COMMIT_INVENTORY.md`. Counts: 245=3, 246=7, 247=2, 248=3, 249=1, 250=7, 251=1, 252=2, 253=1, 254=1, 255=1, 256=1, 257=28, 258=1. These match the GitHub compare ahead counts. This completes the ahead-commit inventory; it does not complete the external dependency/deletion gate.
