@@ -99,7 +99,8 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /Authorization: Bearer \$NEON_API_KEY/);
   assert.doesNotMatch(previewApply, /echo[^\n]*\$NEON_API_KEY|add-mask[^\n]*NEON_API_KEY|reveal_password/);
   assert.match(previewApply, /sslmode.*verify-full/);
-  assert.match(previewApply, /PROJECT_ID='summer-leaf-18448271'/);\n  assert.doesNotMatch(previewApply, /sweet-union-58466913/);
+  assert.match(previewApply, /PROJECT_ID='summer-leaf-18448271'/);
+  assert.doesNotMatch(previewApply, /sweet-union-58466913/);
   assert.match(previewApply, /node-version: "22\.23\.4"/);
   assert.doesNotMatch(previewApply, /auto-detect|any\(k in lname|dry-run\.json" \|\| true/);
 });
