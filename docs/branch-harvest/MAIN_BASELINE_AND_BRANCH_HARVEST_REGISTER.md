@@ -146,3 +146,36 @@ These leads do not describe the first 20 branches unless a direct branch identit
 - Separate verified facts, historical observations, hypotheses and recommendations.
 - Any deletion decision must cite the report that satisfies every deletion gate.
 - Final closure is based on evidence present on `main` at a specific SHA, not on this documentation branch.
+
+---
+
+## الدفعة الثانية — الفروع 021–040 (2026-12-14)
+
+- مرجع المقارنة: `main` = `7124c7992e77a95e8ee3d20df51f1be61e7bd766` (تحقق قبل الجولة وبعدها: مطابق، لم يتحرك).
+- عدد التقارير: 20 (مجلد `docs/branch-harvest/batch-002/`).
+- لم يُحذف ولم يُدمج أي فرع في هذه الجولة.
+
+| # | الفرع | SHA | a/b | القرار |
+|---|---|---|---|---|
+| 021 | chore/revalidate-items-29-on-main-20261210 | 7a64933 | 2/188 | DELETE_CANDIDATE |
+| 022 | chore/wave2-evidence-workflow-branch-hygiene-20261214 | 7788d97 | 4/1 | DELETE_CANDIDATE |
+| 023 | chore/ws01-close-7-8-10-20261202 | 13c45a6 | 5/571 | HOLD_FOR_EVIDENCE |
+| 024 | ci/container-vuln-scan-195-20261211 | e369954 | 4/140 | DELETE_CANDIDATE |
+| 025 | ci/mobile-mainline-platform-builds-20261214 | a677cd9 | 19/2 | KEEP_EXTRACT |
+| 026 | ci/run-observability-runtime-evidence-main-sync-20261210 | c61a1d0 | 1/185 | DELETE_CANDIDATE |
+| 027 | ci/run-observability-runtime-evidence-on-main-20261210 | efd81e1 | 1/186 | DELETE_CANDIDATE |
+| 028 | closure/close-5-partials-main-evidence-20261212 | — | 3/102 | KEEP_EXTRACT |
+| 029 | closure/current-main-restore-fault-acceptance-20261213 | — | 5/44 | DELETE_CANDIDATE |
+| 030 | closure/direct-close-29-partial-20261211 | — | 4/95 | DELETE_CANDIDATE |
+| 031 | closure/direct-close-63-blocked-three-teams-20261211 | — | 5/94 | DELETE_CANDIDATE |
+| 032 | closure/final-blocked-22-item-205-evidence | — | 1/73 | DELETE_CANDIDATE |
+| 033 | closure/final-blocked-22-live-status-20261212 | — | 3/66 | DELETE_CANDIDATE |
+| 034 | closure/final-blocked-22-single-team | — | 1/74 | DELETE_CANDIDATE |
+| 035 | closure/item60-snapshot-id-evidence-20261212 | — | 2/102 | DELETE_CANDIDATE |
+| 036 | closure/item189-grafana-runtime-20261210 | — | 3/183 | DELETE_CANDIDATE |
+| 037 | closure/item-109-111-external-map-default | — | 1/124 | HOLD_FOR_EVIDENCE |
+| 038 | closure/item-193-licence-metadata | — | 9/130 | MAIN_STRONGER (مع بند معلق) |
+| 039 | closure/item-195-container-vulnerabilities | — | 4/127 | DELETE_CANDIDATE |
+| 040 | closure/items-80-89-91-current-main-revalidation-20261212 | — | 43/29 | MAIN_STRONGER (مع بند معلق) |
+
+**الحصيلة:** 15 مرشح حذف · 2 احتفاظ للاستخراج · 2 معلق لأدلة · 2 main أقوى مع بند معلق. **المحذوف فعليًا: 0.**
