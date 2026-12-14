@@ -45,3 +45,7 @@ The branch version of `docs/closure/items/ITEMS_80_89_91_CLOSURE_2026-12-13.md` 
 
 ## Final disposition override
 The earlier HOLD_FOR_EVIDENCE label is superseded by the later evidence-note comparison: item 80/89/91 PASS is already summarized on current main from PR #995. This branch has no unique product code or test. Final classification: HISTORICAL_EVIDENCE_NOTE_ONLY; optional retention for chronology, otherwise deletion candidate after dependency/artifact review. No branch deletion is authorized.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs: 3 SUCCESS, 2 FAILURE. OpsCore CI run 49093397400 failed Backend release regression suite at closure-forty-item-coverage.test.js: expected historical outstanding-item list omitted items 80, 89 and 91, while branch ledger state includes those statuses differently. Vercel run 49093397462 also failed. Section 7, Security and CodeQL passed. The later #995 main acceptance run 49091984445 is the authoritative PASS for items 80/89/91; PR #996 itself stayed unmerged.
