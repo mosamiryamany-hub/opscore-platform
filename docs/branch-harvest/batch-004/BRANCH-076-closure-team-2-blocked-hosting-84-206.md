@@ -40,3 +40,8 @@ All 1 commits after merge-base were returned; compare ahead count is 1. Oldest t
 Compare ahead count equals the number of commits listed; merge-base was located and no merge commits were present in this chain.
 
 1. `6d4f174574efee7f7edf14e93b2193862e204a58`
+
+
+## Direct blob comparison against current main
+
+The sole changed path is a dated execution-status note; it is absent from main. It adds no implementation, tests, workflow or acceptance artifact. Preserve only if its assignment/provenance history is needed; it is not buyer-hosting acceptance.
