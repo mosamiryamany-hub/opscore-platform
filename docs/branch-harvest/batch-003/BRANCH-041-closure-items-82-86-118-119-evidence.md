@@ -56,3 +56,16 @@ The branch's license inventory and SBOM files are not exact blob matches to curr
 
 ## PR-head workflow evidence snapshot
 11 PR-event workflow runs observed on the branch head; all 11 completed SUCCESS (OpsCore CI, Android release/preview, Closure Security, DR, Section 7, CodeQL, Self-hosted Docker, Team 3 mobile/deployment and Vercel). This confirms historical checks ran, not that every result remains valid on current main.
+
+
+
+## Live revalidation supplement — 2026-12-14
+
+- Live ref verification: branch head `99e6a51ff9929742ed45828c7bba534ebcbe4bae` matches the recorded SHA. Compared with main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`: merge-base `a23b1f561cfca990308b358ec8003c45dab2c131`; branch ahead 8 / behind 111.
+- Complete compare file inventory returned by GitHub: `.github/workflows/self-hosted-local-acceptance.yml`; `backend/test/item119_offline_resend_idempotency.test.js`; `docs/commercial/THIRD_PARTY_LICENSES.txt`; `docs/commercial/THIRD_PARTY_LICENSES_INDEX.json`; `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`; `docs/sbom/SBOM_GENERATION_RESULT.json`; `docs/sbom/opscore-v0.11.62.cyclonedx.json`; `mobile/package.json`; `mobile/scripts/sync-scope-isolation.test.mjs`; `mobile/src/sync-scope.js`; `tests/self-hosted-local-acceptance.sh`.
+- Corrected exact-blob check: `mobile/package.json` is identical on branch and main (blob `9fbe67f9c090a0c4565a66c6c884053f8cb082c9`). Existing prior blob findings remain: the mobile implementation/test and self-hosted workflow are already present on main; generated license/SBOM is older provenance. The one materially different shell script is branch blob `21c909d4fd52837c6812c9a6354e776c6037380c` (393 lines) vs main blob `f964d9096c6582aa3c5661c9617e3b3854375537` (730 lines). Main includes later post-restore authenticated customer/work-order transaction checks; the branch script is the shorter older variant. No extraction is recommended.
+- Exact-head PR-event runs: 11/11 success; run IDs include DR `48952887102` and S3-S5/PG18 `48952887159`. This historical CI result does not override the current-main script comparison.
+- PR #929 merged 2026-12-12 at `7ab7b04324dd73580e378510f4885766941052ab`. Submitted review endpoint returned zero formal PR reviews.
+- Artifact retention observed: DR artifact `16607781822` expires 2027-01-11; S3/S5 artifacts `16607549059`, `16607029476`, `16606929543`, `16606824887` expire 2026-12-26; `16607019382` expires 2027-01-11. They remain hosted on GitHub at this check; they were not downloaded or independently archived in this continuation.
+- Branch name remains indexed in main's `docs/architecture/BRANCH_HEAD_COMMIT_PROVENANCE.md` as `AUDIT_PENDING`. External deployment, local-clone, and external workflow dependency surfaces are not fully enumerable from this repository search.
+- Disposition remains `MAIN_STRONGER / ALREADY_MERGED`; deletion is not authorized.
