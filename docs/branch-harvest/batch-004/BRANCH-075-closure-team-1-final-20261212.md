@@ -135,3 +135,8 @@ Compare ahead count: 42; merge-base was located. Commits ordered oldest to newes
 40. `0a0136a0210a79bfe6ba2d27abd3c885c7f66e96`
 41. `9ac9069f61e26d1506c0e1c5984054d7ebe19fee`
 42. `16b7044ad4fd76e162104c5532d5d077265cb094`
+
+
+## Direct blob comparison against current main — precision correction
+
+The earlier phrase “migrations 088/089 are byte-identical to main” is too strong for this branch head. Direct blob SHAs differ for both migration files and their contract tests, but line-by-line comparison shows no differing content lines; the differences are trailing blank-line/EOF formatting only. These are semantically equivalent, not byte-identical. The branch's query-plan test differs materially: it uses a 20,000-row fixture/20 matches, while main uses a 1,000,000-row fixture/1,000 matches and stronger complete FK/type anomaly assertions. The branch's Digital Twin workflow is the older Neon target/trigger version. The remaining differing tests are whitespace-only; the dated final audit note is older than main. Classification remains `DUPLICATE / MAIN_STRONGER`; do not transplant.
