@@ -21,7 +21,7 @@ const ITEMS = [
   { id: 126, title: 'commercial Android signing', files: ['docs/closure/final-blocked-22/ITEM_126.md', 'mobile/scripts/android-release-config.test.js', '.github/workflows/mobile-android-commercial-release.yml'], mode: 'signing-policy-test-plus-owner-keystore-gap' },
   { id: 127, title: 'Android install and upgrade on device', files: ['docs/closure/final-blocked-22/ITEM_127.md', 'mobile/scripts/android-versioning.test.js', '.github/workflows/mobile-android-preview-apk.yml'], mode: 'artifact-version-test-plus-physical-device-gap' },
   { id: 128, title: 'iOS signing and real-device acceptance', files: ['docs/closure/final-blocked-22/ITEM_128.md', 'mobile/scripts/section7_closure_remaining.test.js', '.github/workflows/mobile-team3-acceptance.yml'], mode: 'mobile-contract-test-plus-apple-signing-gap' },
-  { id: 129, title: 'camera, location and storage permissions', files: ['docs/closure/final-blocked-22/ITEM_129.md', 'backend/test/mobile-verification-gate.test.js', 'mobile/scripts/section7_closure_remaining.test.js'], mode: 'declaration-test-plus-real-permission-prompt-gap' },
+  { id: 129, title: 'camera, location and storage permissions', files: ['docs/closure/final-blocked-22/ITEM_129.md', 'backend/test/mobile-verification-gate.test.js', 'mobile/scripts/section7_closure_remaining.test.js'], mode: 'declaration-test-plus-real-device-permission-prompt-gap' },
   { id: 130, title: 'low-end device and weak-network performance', files: ['docs/closure/final-blocked-22/ITEM_130.md', 'mobile/scripts/section7_closure_remaining.test.js', 'mobile/docs/VERIFICATION_SCOPE.md'], mode: 'mobile-contract-test-plus-measured-device-gap' },
 ];
 
