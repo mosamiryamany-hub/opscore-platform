@@ -16,11 +16,11 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   const workflowCallBranch = workflowCall.match(/branch:\n([\s\S]*?)(?=\n\s{6}database:)/)?.[1] || '';
   const workflowDispatchBranch = workflowDispatch.match(/branch:\n([\s\S]*?)(?=\n\s{6}database:)/)?.[1] || '';
   assert.match(workflowCallBranch, /required: false/);
-  assert.match(workflowCallBranch, /default: "br-muddy-pine-bbrexgxx"/);
+  assert.match(workflowCallBranch, /default: "br-late-tooth-bct8gj8h"/);
   assert.match(workflowDispatchBranch, /required: true/);
   assert.doesNotMatch(workflowDispatchBranch, /default:/);
-  assert.equal((previewApply.match(/default: "br-muddy-pine-bbrexgxx"/g) || []).length, 1);
-  assert.ok(previewApply.includes("INPUT_BRANCH: ${{ inputs.branch || github.event.inputs.branch || 'br-muddy-pine-bbrexgxx' }}"),
+  assert.equal((previewApply.match(/default: "br-late-tooth-bct8gj8h"/g) || []).length, 1);
+  assert.ok(previewApply.includes("INPUT_BRANCH: ${{ inputs.branch || github.event.inputs.branch || 'br-late-tooth-bct8gj8h' }}"),
     'pull-request acceptance must bind only the pinned isolated Neon Preview branch when no manual input exists');
   assert.match(previewApply, /BRANCH_ID="\$INPUT_BRANCH"/);
   assert.match(previewApply, /branch\.get\("id"\) != os\.environ\["BRANCH_ID"\]/);
@@ -79,7 +79,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /NEON_ACCEPTANCE_READ_WRITE_ENDPOINT_NOT_UNIQUE/);
   assert.match(previewApply, /branch_id.*BRANCH_ID/);
   assert.ok(previewApply.includes("EXPECTED_HOST: ${{ steps.neon.outputs.host }}"), "preview connection host must be API-resolved for the exact isolated branch");
-  assert.ok(previewApply.includes("SOURCE_HOST: ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech"), "Vercel source connection rebinding must accept only the exact source host");
+  assert.ok(previewApply.includes("SOURCE_HOST: ep-cold-pine-bc345jqk.c-16.us-east-1.aws.neon.tech"), "Vercel source connection rebinding must accept only the exact source host");
   assert.match(previewApply, /urlunsplit/);
   assert.ok(previewApply.includes('identity.get("verified") is not True'), "Neon identity must be verified from the live API response");
   assert.match(previewApply, /DRY_RUN_NEON_API_IDENTITY_NOT_VERIFIED/);
@@ -87,8 +87,8 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.ok(previewApply.includes("OPSC_MIGRATION_EXPECTED_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}"));
   assert.ok(previewApply.includes("OPSC_MIGRATION_CONFIRM_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}"));
   assert.match(previewApply, /identity\.get\("branchId"\) != os\.environ\["OPSC_MIGRATION_EXPECTED_BRANCH_ID"\]/);
-  assert.equal((previewApply.match(/br-muddy-pine-bbrexgxx/g) || []).length, 2, 'the exact isolated branch ID must appear only in the reusable-workflow default and its fail-closed job allowlist');
-  assert.match(previewApply, /PRIMARY_BRANCH_ID=\x27br-weathered-tree-bbha3dx4\x27/);
+  assert.equal((previewApply.match(/br-late-tooth-bct8gj8h/g) || []).length, 2, 'the exact isolated branch ID must appear only in the reusable-workflow default and its fail-closed job allowlist');
+  assert.match(previewApply, /PRIMARY_BRANCH_ID=\x27br-proud-salad-bcshhdap\x27/);
   assert.match(previewApply, /OPSC_MIGRATION_DATABASE_URL/);
   assert.match(previewApply, /OPSC_ACCEPTANCE_RUNTIME_DATABASE_URL/);
   assert.match(previewApply, /VERCEL_NEON_CONNECTION_IDENTITY_MISMATCH/);
@@ -99,7 +99,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /Authorization: Bearer \$NEON_API_KEY/);
   assert.doesNotMatch(previewApply, /echo[^\n]*\$NEON_API_KEY|add-mask[^\n]*NEON_API_KEY|reveal_password/);
   assert.match(previewApply, /sslmode.*verify-full/);
-  assert.doesNotMatch(previewApply, /summer-leaf-18448271/);
+  assert.match(previewApply, /PROJECT_ID='summer-leaf-18448271'/);\n  assert.doesNotMatch(previewApply, /sweet-union-58466913/);
   assert.match(previewApply, /node-version: "22\.23\.4"/);
   assert.doesNotMatch(previewApply, /auto-detect|any\(k in lname|dry-run\.json" \|\| true/);
 });
