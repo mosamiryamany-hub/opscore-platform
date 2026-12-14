@@ -26,7 +26,7 @@ Seven paths: four Team 3 handoff/matrix documents, mobile/package.json update, a
 `KEEP_EXTRACT / UNIQUE_PARTIAL — DEVICE ACCEPTANCE PACKET VALIDATOR`
 
 ## Remaining verification
-- Enumerate all commits after merge-base, including merge commits.
+- Commit graph enumeration is complete; continue the remaining content, artifact and dependency checks.
 - Validate every evidence artifact and checksum; tie to exact build/device/workflow run and expiry.
 - Finish security, permissions, dependency and external deployment checks.
 - Run the missing exact-head/mobile/device acceptance gates as applicable; do not infer acceptance from PR CI.
