@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const WF = path.join(ROOT, '.github', 'workflows');
@@ -87,4 +88,45 @@ test('item217: production mutation workflows pin their protected GitHub environm
 test('item214: preview migration workflow cannot use production-neon environment', () => {
   const apply = fs.readFileSync(path.join(WF, 'apply-preview-migrations.yml'), 'utf8');
   assert.doesNotMatch(apply, /environment:\s*production-neon/);
+});
+
+function temporaryYaml(t, source) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-team5-yaml-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const file = path.join(directory, 'fixture.yml');
+  fs.writeFileSync(file, source, 'utf8');
+  return file;
+}
+test('YAML parser preserves folded text and blank-line paragraph boundaries', (t) => {
+  const file = temporaryYaml(t, [
+    'name: fixture',
+    '',
+    'permissions:',
+    '  contents: read',
+    '',
+    'jobs:',
+    '  folded:',
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    '      - name: folded command',
+    '        run: >-',
+    '          echo first',
+    '',
+    '          echo second',
+    ''
+  ].join('\\n'));
+  const parsed = parseYaml(file);
+  assert.equal(parsed.jobs.folded.steps[0].run, 'echo first\\necho second');
+});
+test('YAML parser rejects invalid indentation instead of accepting a partial workflow', (t) => {
+  const file = temporaryYaml(t, [
+    'name: invalid',
+    'jobs:',
+    '  broken:',
+    '    runs-on: ubuntu-latest',
+    '      permissions:',
+    '        contents: read',
+    ''
+  ].join('\\n'));
+  assert.throws(() => parseYaml(file), /YAML parse failed/);
 });
