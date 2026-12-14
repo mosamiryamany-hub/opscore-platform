@@ -34,13 +34,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 233 |
-| PARTIAL | 0 |
+| CLOSED | 182 |
+| PARTIAL | 15 |
 | OPEN | 0 |
-| BLOCKED | 9 |
+| BLOCKED | 45 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 181/242
+**Closure progress (CLOSED only):** 182/242
 
 ## Section summary
 
@@ -160,7 +160,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 89 | 5 | BLOCKED | Disk full/DNS/network/DB down | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 90 | 5 | BLOCKED | Health checks restart policies | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 91 | 5 | BLOCKED | CPU/mem/disk/conn limits | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
-| 92 | 5 | BLOCKED | Pooling + RLS + txn context | Live PostgreSQL 18 acceptance passed run 48972084916/job 150624981848, including the step 'Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests'; Team-1 PostgreSQL 18 regression and tenant composite-FK gates also passed. Pool/RLS source and test blobs remain unchanged on current main 64896034787b65228904e93fcb862bae56788700. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
+| 92 | 5 | CLOSED | Pooling + RLS + txn context | Live PostgreSQL 18 acceptance passed run 48972084916/job 150624981848, including the step 'Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests'; Team-1 PostgreSQL 18 regression and tenant composite-FK gates also passed. Pool/RLS source and test blobs remain unchanged on current main 64896034787b65228904e93fcb862bae56788700. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md. |
 | 93 | 5 | BLOCKED | Resource limits log rotation | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 94 | 5 | BLOCKED | No mandatory Neon/Vercel for self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
 | 95 | 5 | BLOCKED | Separate hosted vs buyer self-hosted | No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof |
