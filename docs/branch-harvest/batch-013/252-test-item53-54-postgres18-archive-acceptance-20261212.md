@@ -9,3 +9,9 @@
 - Action: preserve for targeted workflow execution on an isolated PostgreSQL 18 target; verify empty-db behavior, artifact integrity and cleanup before considering selective port.
 - Dependencies: PostgreSQL 18, pg_dump/pg_restore, disposable DB credentials, workflow secrets and artifact retention.
 - No changes to main, PR state, deployment, or closure ledger.
+
+## Direct source review addendum
+
+The added workflow is deliberately narrow: PR/push path filters cover only the workflow, its shell harness and the encrypted-backup script; it also permits manual dispatch. The shell harness starts a disposable `postgres:18` Docker container, creates a genuinely empty database, produces a custom-format dump, checks it is non-zero, runs `pg_restore --list`, restores it, and verifies zero user tables. For item 53 it substitutes a fake `pg_dump` that exits zero but writes invalid bytes, then delegates validation to real PostgreSQL 18 `pg_restore`; it asserts failure and absence of published or temporary encrypted artifacts.
+
+This is meaningful, isolated regression coverage for two edge cases. Limits: the image is pinned only to major tag `postgres:18`, not an immutable digest; the positive path does not exercise a populated database through the production encryption pipeline; no dedicated workflow run was found for this branch head; and a successful general CI run is not execution evidence for this workflow. The capability is a **test harness only**, not a new backup product capability. Preserve pending a dedicated run and comparison of assertions with main.
