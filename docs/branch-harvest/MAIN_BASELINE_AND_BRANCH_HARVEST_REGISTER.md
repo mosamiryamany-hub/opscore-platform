@@ -574,3 +574,69 @@ Batch state: BATCH_3_IN_PROGRESS — CONSOLIDATED INVENTORY RECORDED; EXTERNAL D
 ### 11.17 Documentation branch head after consolidated matrix — 2026-12-14
 
 After committing §11.16, a fresh compare of main against docs/branch-harvest-main-baseline-20261214 returned merge-base 7124c7992e77a95e8ee3d20df51f1be61e7bd766, 149 commits ahead, 0 behind, and 20 paths under docs/branch-harvest/batch-003/. This supersedes the earlier documentation-branch ahead counts as a live snapshot; the 143 figure in §11.16 is the pre-matrix snapshot. The main baseline remains the recorded merge-base. Register blob after this note must be re-read before subsequent updates.
+
+
+### 11.18 Batch 004 — first-pass branch inventory and preliminary dispositions — 2026-12-14
+
+**Scope:** Team 4 / Batch 004 branches 061–080 only. Team 3 Batch 003 reports were not modified. Comparison baseline re-read at start: main = `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; `main...main` returned identical status. All 20 task branch refs were found and their live heads matched the supplied task SHAs at this checkpoint.
+
+**Important interpretation:** all ahead/behind values below are from `compare(main, branch)`, so `ahead` is commits unique to the branch and `behind` is commits main has beyond the branch. The merge-base is branch-specific. File counts are the compare API's changed-path set relative to the merge-base, not a claim that every branch-side blob differs from the current main blob. Direct blob comparisons are explicitly noted where performed.
+
+| No. | Branch | Verified head | Merge base | Ahead / behind | Changed paths | PR / workflow snapshot | Preliminary disposition |
+|---|---|---|---|---:|---:|---|---|
+| 061 | team1-final-evidence-rebind | 443222f1e6d2301d69c0a7462e8fec3d326f84b2 | 2daca252b12a385fde6fd689394d8949a185cba9 | 22 / 96 | 5 | #959 closed unmerged; 7/7 success | MAIN_STRONGER / historical evidence |
+| 062 | team1-ledger-json-rebind | eef2e16c63d29d0c337a640d50010bbcbe5a6c86 | 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8 | 4 / 97 | 2 | #957 closed unmerged; 5/5 success | DUPLICATE / ledger-only |
+| 063 | team1-main-evidence-reconciled-27796 | 91e878791ebe1aed7d53e214a70405e69ae919ed | 27796f61d9563c629b1590499be94eb2568a4b46 | 5 / 77 | 3 | #961 closed unmerged; 5/5 success | HOLD_FOR_EVIDENCE / ledger and status |
+| 064 | team1-main-rebased | 7ab4be232dc3854aae81f132ed87152ee1c157eb | fa5fcf79ebd69af4a79c6d0ab948255c2934977e | 19 / 99 | 13 | #955 merged; #958 merged; 10/11 success/skipped | ALREADY_IN_MAIN |
+| 065 | team1-partial-items-main | 4cdaa42d4c7943265219693edc7219bb0ccbbbef | 3961a98e248b28e7a7f07f9722a683e37bff2d4f | 13 / 106 | 13 | #944 closed unmerged; 9 success / 1 skipped | DUPLICATE / main contains core migrations |
+| 066 | team1-partial-items-rebased-20261212b | e444c088f779d419973cfce7d8f8718b95cfbb6e | 64896034787b65228904e93fcb862bae56788700 | 14 / 102 | 13 | #947 closed unmerged; 9 success / 1 skipped | DUPLICATE / superseded rebase |
+| 067 | team1-partial-items-rebased | 7a9cfbb21c656243e7b60fdea8b7373a09d96ea3 | 7a468ac2674bc151e8d631b949503e2e3bb0545d | 15 / 105 | 13 | #946/#947 closed unmerged; 9 success / 1 skipped | DUPLICATE / superseded rebase |
+| 068 | team1-partials-after-pr948 | 220916aa2a77e066c3adb99377751818e889675b | 12068522a746a410c4ea2c91bfba9ae149e03af3 | 5 / 101 | 5 | no matching PR or PR-event run | DUPLICATE / evidence check pending |
+| 069 | team1-snapshot-id-binding | dcebb15855d67ee1cbf0248bbcb51ec1a409f7e2 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 2 / 109 | 2 | #938 closed unmerged; 7 success / 1 failure | DUPLICATE / both blobs identical to main |
+| 070 | team1-wal-pitr-assertions | ef1e2169af05d9d64bf7a647359bfb615643518f | 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8 | 1 / 97 | 1 | #958 merged; 5/5 success | MAIN_STRONGER / merged history |
+| 071 | team-1-blocked-50-75 | f07d3b3656345e8dffc69e9e3c88cdac575d66dc | 27796f61d9563c629b1590499be94eb2568a4b46 | 1 / 77 | 1 | no matching PR or PR-event run | HOLD_FOR_EVIDENCE / document only |
+| 072 | team-1-blocked-backup-recovery | 08cc0d1d16d4438bacd83674d599526846069c75 | a9824016ca0dba913f85521b5ee2e0565b9c5154 | 7 / 123 | 109 | #919 closed unmerged; 7/7 success | main contains evidence; main backup code canonical |
+| 073 | team-1-dast-disposition | a830a6be026fd880402b7c57dae9eab9fb6faa29 | 6d062e336b42e618da21be700d1719780217f099 | 1 / 132 | 3 | #907 merged; 4/4 success | ALREADY_IN_MAIN |
+| 074 | team-1-database-recovery | e970d74feff198f1af42318459b93396e7a146c4 | f2007b93bf7e4b3c6a455df7546e2782c2714646 | 5 / 133 | 19 | #906/#902 merged; 9/9 success | ALREADY_IN_MAIN |
+| 075 | team-1-final | 16b7044ad4fd76e162104c5532d5d077265cb094 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 42 / 109 | 13 | #937 closed unmerged; 9 success / 1 skipped | DUPLICATE / superseded rebase |
+| 076 | team-2-blocked-hosting-84-206 | 6d4f174574efee7f7edf14e93b2193862e204a58 | 27796f61d9563c629b1590499be94eb2568a4b46 | 1 / 77 | 1 | no matching PR or PR-event run | HOLD_FOR_EVIDENCE / status document |
+| 077 | team-2-final | ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 10 / 109 | 7 | no matching PR or PR-event run | KEEP_EXTRACT / item 89 health fail-closed candidate |
+| 078 | team-2-product-deployment | b7ee6335a381881021ae1d0cbdde51613ca90052 | 0e2367b69afe1944ccf7d51d8f8873be59236e97 | 1 / 134 | 3 | #905 merged; 4/4 success | MERGED_HISTORY / docs only |
+| 079 | team-3-blocked-mobile-buyer | 669bcdbc7e5e712adde42ee4c7a2c08ec5d95718 | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 3 / 109 | 18 | #914 closed unmerged; 5/5 success | HOLD_FOR_EVIDENCE / audit package |
+| 080 | team-3-final | c4a67ee1b6d3dad5ac292ef36d8e20f95019e67c | 8e64ebef8848aedcb958f9404bd4b5c172676e8b | 4 / 109 | 7 | no matching PR or PR-event run | KEEP_EXTRACT / device packet validator candidate |
+
+#### Cross-branch findings and current-main content checks
+
+1. **Migrations 088 and 089:** both SQL blobs on branch 064 are byte-identical to main (blob SHAs 76f3c28c05e877a23b117e61717172b5a304e6c9 and 437aef3f7346fc1cc6af482a77efe0a37f86b2af). Related 065–068 and 075 are repeated/rebased variants. PR #955 merged the core migration/test work; do not reapply.
+2. **Snapshot-ID backup bundle (069):** implementation and test blobs are both byte-identical to main. PR #938 closed unmerged; no remaining extraction.
+3. **WAL/PITR workflow (070):** branch workflow blob is 2,689 bytes; main version is 4,189 bytes and includes additional concurrent pg_dump path/trigger coverage. Main is stronger; PR #958 merged.
+4. **Backup/recovery evidence (072):** EVIDENCE_INDEX.json and backup-workdir-sweep.test.js are byte-identical to main. The index says 27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (items 71 and 75); item 64 is a process-kill test, not proof of host power-loss resilience. Branch backup-postgres-encrypted.js differs from main (branch blob 032134a02ac11550a3f5b162eb79248325f2927e; main blob ab6fb7aeb747a163a088f04e7ea1a58b28b3af5f); main remains canonical.
+5. **Database recovery evidence (074):** team1-db-contract-evidence.js and TEAM1_PG18_DB_CONTRACT_BASELINE.json are byte-identical to main. The baseline records a disposable PostgreSQL 18 review of 87 migrations; it is not proof that current production has applied every migration. PRs #902/#906 merged.
+6. **DAST (073):** DAST_BASELINE_2026-12-11.md is byte-identical to main; PR #907 merged.
+7. **Team 2 health fail-closed (077):** concrete semantic difference: branch /api/health returns HTTP 503 when db.ping fails, while main returns HTTP 200 with `ok:false,status:"degraded"`. The branch includes a focused test absent from main. This is a minimal extraction candidate only; do not transplant its older full server.js. No PR/CI acceptance was returned for this head. Requires a focused runtime HTTP test and independent review.
+8. **Team 3 device acceptance validator (080):** two new mobile scripts are absent from main. The validator requires eight scoped items (118,119,125–130), SHA-256 and physical-device metadata, commercial signing/certificate for items 126/127, platform-specific constraints and measured performance for item 130. Its tests cover valid packet, BLOCKED-only packet, debug/test certificate rejection, signing evidence and missing/invalid performance. No exact-head CI was returned. Candidate for extraction after test-suite and independent semantic review; it does not prove any real device passed.
+9. **Team 3 buyer evidence package (079):** 18 docs-only files include Android preflight logs, mobile/source test logs, native acceptance audit JSON, generated interactive-element matrices, raw evidence ZIP and checksum. PR #914 closed unmerged. Validate checksums and provenance/build/device linkage before retention or use.
+10. **Team 2 ADR (078):** PR #905 merged; three docs only, no code delta.
+11. **061:** PR #959 closed unmerged; main's concurrent pg_dump shell script is longer and includes extra evidence rebinding guidance. Branch-only evidence note is historical, not a product feature.
+12. **062/063:** protected ledger and status/evidence note only; PRs #957/#961 closed unmerged. No ledger change is authorized here.
+13. **071/076:** one dated status/assignment document each; no implementation or tests.
+14. **CI interpretation:** green PR-event workflows are not production or buyer acceptance. Branches with no exact-head runs remain unverified, not assumed failed or passed.
+
+#### Current preliminary shortlist
+
+- **Potential code extraction candidates:** 077 (health endpoint HTTP 503 fail-closed behavior + focused test); 080 (device-acceptance packet validator + tests).
+- **Evidence to preserve/review:** 072 raw backup/recovery evidence (even though core index and test are already on main); 079 raw mobile buyer/device evidence package; 061 post-merge acceptance note only if it adds provenance not present in main.
+- **Already integrated / no extra code:** 064, 069, 070, 073, 074, 078.
+- **Likely redundant / history-only:** 062, 063, 065, 066, 067, 068, 071, 075, 076. This is not branch-deletion authorization.
+
+#### Explicit completion gaps
+
+- The compare connector returned commit counts and file inventories, but not the complete commit object array. Therefore the full SHA list for all commits after merge-base (including merge commits) has **not** yet been recorded; this is a mandatory open item, not a presumed completion.
+- Full file-by-file content/semantic comparison is not yet complete for all changed paths, especially the 109-path evidence set in 072 and the 18-file package in 079.
+- PR review comments/submitted reviews, external deployments, branch filters, downstream repositories, scheduled jobs, local clones, artifact checksums/expiry and external restore dependencies still need a dedicated sweep.
+- The main-domain baseline review across every domain in the task is not yet complete; current findings are branch-focused checks, not a full certification of main.
+- Independent second review has not been recorded.
+
+**Batch 004 report inventory:** 20/20 individual report files have been created on `docs/branch-harvest-main-baseline-20261214` under `docs/branch-harvest/batch-004/`. This confirms file creation; the reports remain first-pass records with open second-pass gates.
+
+**Batch state: `BATCH_4_IN_PROGRESS — 20/20 REPORTS CREATED; COMMIT ENUMERATION / FULL CONTENT SWEEP / EXTERNAL DEPENDENCY AND ARTIFACT REVIEW / INDEPENDENT REVIEW OPEN`.** Do not label `BATCH_4_COMPLETE` until those gates are resolved.
