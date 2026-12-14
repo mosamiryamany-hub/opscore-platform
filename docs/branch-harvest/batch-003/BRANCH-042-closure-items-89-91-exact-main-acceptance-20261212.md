@@ -38,3 +38,11 @@ The two other changed acceptance scripts are byte-for-byte present on main:
 - `tests/team1-concurrent-pg-dump-acceptance.sh`: blob `1ea872ce0d671da3e0ef589195cc589bab029f73`.
 
 These are not branch-unique and must not be counted as harvest value. The remaining candidate is the changed `tests/self-hosted-local-acceptance.sh` (branch blob `ec6d3c05d1a214ad00f9bee3b89be4fc4263ebf2`, main blob `f964d9096c6582aa3c5661c9617e3b3854375537`). Review the exact diff against branch 043 and main before deciding whether any distinct assertion/fault scenario is worth extracting.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MAIN_STRONGER / SUPERSEDED`
+- PR / merge evidence: PR #985 was closed unmerged; its comment says superseded by PR #987, which reapplied the acceptance changes to newer main. The #985 shell script is shorter than current main and omits the newer connection-exhaustion and authenticated post-restore business transaction coverage. PR #984 was also closed unmerged as superseded by #985. No unique feature is accepted from this branch.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
