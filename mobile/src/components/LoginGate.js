@@ -173,7 +173,7 @@ export default function LoginGate({ onLoggedIn }) {
   );
 }
 const S = StyleSheet.create({
-  screen:{flex:1,backgroundColor:T.bg},scroll:{flexGrow:1,paddingHorizontal:22,paddingTop:26,paddingBottom:30,maxWidth:620,width:'100%',alignSelf:'center'},
+  screen:{flex:1,backgroundColor:T.bg,overflow:'hidden'},scroll:{flexGrow:1,paddingHorizontal:22,paddingTop:26,paddingBottom:30,maxWidth:620,width:'100%',alignSelf:'center'},
   auraCyan:{position:'absolute',width:320,height:320,borderRadius:180,backgroundColor:'rgba(77,226,255,0.09)',top:-150,left:-130},
   auraViolet:{position:'absolute',width:300,height:300,borderRadius:170,backgroundColor:'rgba(155,123,255,0.09)',top:300,right:-180},
   topline:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:38},brandLine:{flexDirection:'row',alignItems:'center',gap:11},logo:{width:48,height:48,borderRadius:14},
