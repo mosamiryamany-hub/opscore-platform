@@ -1,6 +1,7 @@
 const fs=require('node:fs');const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const required=['App.js','src/api.js','src/auth.js','src/db.js','src/id.js','src/sync.js','src/sync-result.js','app.json','package.json','eas.json','backend-patch/server.mobile-login.diff'];
+// backend-patch removed: POST /api/v1/auth/mobile-login is integrated in backend/src/server.js
+const required=['App.js','src/api.js','src/auth.js','src/db.js','src/id.js','src/sync.js','src/sync-result.js','app.json','package.json','eas.json'];
 let fail=0;function check(name,ok){console.log(`${ok?'PASS':'FAIL'} ${name}`);if(!ok)fail++;}
 for(const f of required)check(`file:${f}`,fs.existsSync(path.join(root,f)));
 const app=fs.readFileSync(path.join(root,'App.js'),'utf8');const api=fs.readFileSync(path.join(root,'src/api.js'),'utf8');

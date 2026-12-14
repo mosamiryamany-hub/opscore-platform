@@ -18,3 +18,8 @@
 ## Not claimed
 
 This hygiene pass does not assert absence of every possible defect in 1.7k files. It removes proven noise, resolves contradictory root status authority, and records the live ledger as the single closure source of truth.
+
+## Follow-up
+
+- `INTEGRATED_PACKAGE_MANIFEST.json` / `INTEGRATED_SHA256SUMS.txt` still list removed `mobile/backend-patch/*` paths until the next integrated package regeneration job runs.
+- `mobile/scripts/verify-mobile.js` no longer requires the obsolete diff file.

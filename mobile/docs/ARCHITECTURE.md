@@ -21,7 +21,7 @@ A native Android/iOS field companion for OpsCore that keeps office dispatch, tec
 
 ## Required backend bridge
 
-The current web login intentionally returns the session token only through an HttpOnly cookie. The mobile source therefore includes `backend-patch/server.mobile-login.diff` which adds a native login endpoint that returns the same server-created token for SecureStore storage.
+The current web login intentionally returns the session token only through an HttpOnly cookie. Native clients use `POST /api/v1/auth/mobile-login` on the integrated backend (`backend/src/server.js`), which returns the server-created session token for SecureStore storage. The historical `backend-patch/` tree was removed after integration.
 
 The buyer must verify the patch is present in the target backend and exercise the mobile login contract against that exact backend before enabling a mobile release. Do not infer login connectivity from the presence of the diff alone.
 
