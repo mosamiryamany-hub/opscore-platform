@@ -37,3 +37,7 @@ No application source or test additions observed; central ledger edits conflict 
 - PR / merge evidence: PR #936 merged 2026-12-12 (merge commit 8e64ebef8848aedcb958f9404bd4b5c172676e8b). This branch has ledger JSON/Markdown and license/SBOM metadata only; no product implementation/test delta. The ledger changes are outside this harvest scope.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. Branch is historical ledger/license/SBOM metadata; its SBOM result and CycloneDX blobs are exact matches to current main, and no product implementation delta exists.
