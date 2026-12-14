@@ -87,7 +87,7 @@ The following is the ordered worklist supplied for the first inspection batch. L
 | # | Branch | Status |
 |---:|---|---|
 | 1 | `acceptance/restore-ownership-48-20261211` | INSPECTED — whole branch HOLD_FOR_EVIDENCE; cross-cluster restore UNIQUE_PARTIAL; main item-48 implementation MAIN_STRONGER; report [001](batch-001/001-acceptance-restore-ownership-48-20261211.md) |
-| 2 | `acceptance/revalidate-docker-224-225-20261211` | PENDING |
+| 2 | `acceptance/revalidate-docker-224-225-20261211` | INSPECTED — DUPLICATE; PR #893 merged; both trigger docs identical on main; CI 48796554881 and 48796554850 passed; B2 steps skipped; deletion candidate after dependency sweep; report [002](batch-001/002-acceptance-revalidate-docker-224-225-20261211.md) |
 | 3 | `audit/blocked-acceptance-20261211-r2` | PENDING |
 | 4 | `audit/blocked-acceptance-20261211` | PENDING |
 | 5 | `audit/ledger-integrity-final-projection-20261214` | PENDING |
@@ -125,17 +125,17 @@ These leads do not describe the first 20 branches unless a direct branch identit
 
 - Batch main start SHA: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Batch main end SHA (last verified snapshot): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Branches inspected: 1 / 20
+- Branches inspected: 2 / 20
 - Unique complete features: PENDING
 - Unique partial features: 1 (cross-cluster role/database restore acceptance on branch 001)
 - Features partially present on main: PENDING
 - Main-stronger comparisons: 1 (main's item-48 implementation and object/function ACL proof)
 - Exact duplicates: PENDING
 - Incomplete/conflicting branches: PENDING
-- Hold-for-evidence branches: 1 (branch 001)
+- Hold-for-evidence branches: 1 (branch 001); branch 002 is a deletion candidate pending dependency sweep
 - Branches approved for deletion: 0 (none until evidence gate passes)
 - Branches actually deleted: 0
-- Batch disposition: `BATCH_1_IN_PROGRESS`
+- Batch disposition: `BATCH_1_IN_PROGRESS` (2/20 individually reported)
 
 ## 9. Integrity rules
 
