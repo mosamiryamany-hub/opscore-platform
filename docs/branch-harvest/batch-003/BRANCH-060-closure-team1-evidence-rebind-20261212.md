@@ -42,3 +42,7 @@ The referenced SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` is an ancestor of 
 - PR / merge evidence: PR #956 merged 2026-12-12 at merge commit 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8. Evidence note is a historical post-merge record tied to ancestor SHA 045fafc1; not current-head acceptance evidence.
 - Branch deletion: NOT AUTHORIZED. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - No changes to main or the protected closure ledger are authorized by this audit.
+
+
+## Evidence-note verification correction
+The branch's `docs/closure/team-1/TEAM1_POST_MERGE_EVIDENCE_2026-12-12.md` is a detailed historical evidence artifact tied to PR #955 / merge SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` and run IDs 48980524334, 48980524359, 48980524456, etc. The PR #956 merge is a later ledger rebind, not a new implementation. The detailed note is not present at that exact path on current main; retain its historical evidence value for audit traceability, but it does not prove current-main acceptance at `7124c799` and does not represent a unique product feature.
