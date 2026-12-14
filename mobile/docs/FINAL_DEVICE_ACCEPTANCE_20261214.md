@@ -41,3 +41,9 @@ On the isolated Neon Preview branch, workflow run [49232230279](https://github.c
 - Exact-target fixture cleanup removed only the tracked synthetic users, organizations and throttle keys.
 
 This strengthens the server-side evidence for items 118 and 119, but it is not a substitute for two physical devices or an actual device network interruption. Those two items remain BLOCKED pending their stated device sessions.
+
+## Additional retained Android and cross-platform artifacts
+
+- Android candidate build [run 49231815020](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49231815020), artifact [opscore-android-ci-test](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49231815020/artifacts/16725254351): APK and AAB built and signature-verified with a one-run ephemeral CI certificate. Metadata explicitly says `EPHEMERAL_TEST_SIGNED_NOT_COMMERCIAL`; package `com.opscore.mobile`, version `0.1.17`, versionCode `10017`. This does not satisfy the owner-keystore requirement for item 126.
+- Native audit [run 49231815011](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49231815011), artifact [native acceptance report](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49231815011/artifacts/16724209946): 26 interactive elements classified; 16 PASS, 0 FAIL, 6 DEVICE_REQUIRED.
+- Reproducibility [run 49231815011](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49231815011), artifact [reproducible build report](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49231815011/artifacts/16725632766): two clean installs identical; Android, iOS and Web no-bytecode exports identical. Hermes bytecode differed and is explicitly not claimed reproducible.
