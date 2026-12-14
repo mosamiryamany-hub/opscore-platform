@@ -61,7 +61,7 @@ This is a feature-harvest classification, not a project-closure or production-ac
 | 076 | HOLD_FOR_EVIDENCE | Dated hosting status note only | Archive only if audit provenance requires |
 | 077 | UNIQUE_PARTIAL | Narrow /api/health behavior returns HTTP 503 on DB probe failure; branch-only source test is regex-based, not live HTTP. Optional resilience drill is weaker than main and contains correctness gaps | Keep only 503 design candidate for runtime integration test; do not transplant harness or server file wholesale |
 | 078 | MERGED_HISTORY / DOCS_ONLY | ADR/deployment variance documentation already merged | No extraction |
-| 079 | EVIDENCE_ONLY / DEVICE_REQUIRED | Mobile buyer/source/build evidence; 18/18 source/tooling tests and declared 48pt dimensions do not prove rendered/device/screen-reader acceptance. Raw ZIP content SHA and 15 internal manifest hashes were not recomputed | Preserve verified CI artifacts; raw ZIP remains unverified; no device acceptance claim |
+| 079 | EVIDENCE_ONLY / DEVICE_REQUIRED | Mobile buyer/source/build evidence; 18/18 source/tooling tests and declared 48pt dimensions do not prove rendered/device/screen-reader acceptance. Raw ZIP SHA-256 and all 15 manifest-listed file hashes have since been independently recomputed and matched | Preserve verified CI artifacts; raw ZIP remains unverified; no device acceptance claim |
 | 080 | UNIQUE_PARTIAL / HARDENING_CANDIDATE | New device-acceptance packet validator and tests absent from main. Five tests pass locally, but adversarial packet was falsely accepted (invalid buildSha, malformed timestamp, nonexistent log path, fabricated cert hash, implausible metrics) | Retain as redesign candidate only; fail-closed provenance, artifact, signature, and threshold checks required |
 
 ### Exact candidate decisions
@@ -84,7 +84,7 @@ This is a feature-harvest classification, not a project-closure or production-ac
 
 1. Complete external dependency/consumer checks for every deletion candidate, especially 047/056/057 and other superseded refs.
 2. Keep item 71 externally blocked in the harvest assessment until the contradictory summary/table/index are reconciled with item-specific scheduler and alert-delivery evidence; item 75 remains blocked pending a named alternate custodian. The B2 harness is scoped to items 68–70.
-3. Raw ZIP 079 SHA-256 and all 15 manifest-listed file hashes are now verified against the exact branch head; retain the archive and manifest as verified provenance evidence.
+3. Raw ZIP 079 SHA-256 and all 15 manifest-listed file hashes are verified against the exact branch head; retain the archive and manifest as verified provenance evidence. This closes archive integrity only, not device/buyer acceptance.
 4. Design and run exact-head runtime route tests for 077 if the execution environment permits; otherwise record blocked, not passed.
 5. Harden and adversarially test 080 in an isolated review; do not modify main.
 6. Obtain an actual independent review record; CI success is not independent human review.
@@ -109,3 +109,19 @@ Searched current-main indexed code for the exact branch-name tokens associated w
 ### Current boundary
 
 The verified raw ZIP and 15/15 manifest hashes for 079 close archive-integrity verification only. The 072 item-71 contradiction remains unresolved and item 75 lacks alternate custodian evidence. The 077 runtime HTTP test is not run. The 080 validator is demonstrably false-accepting. These are remaining blockers; do not convert them to PASS based on source inspection or prior CI.
+
+
+## Feature-only decision (user's requested scope)
+
+This inventory is intentionally limited to branch-only product capabilities, tests/tooling that materially improve product assurance, and demonstrably stronger implementations. It does not treat ledger edits, status notes, PR/CI success, or historical evidence as product features.
+
+| Candidate | What is genuinely branch-only | Is it complete/stronger than main? | Harvest decision |
+|---|---|---|---|
+| 053 | Concept of a ledger evidence-scope regression test | No. Current test is tied to historical main SHA, run IDs, exact ledger counts/IDs and brittle wording; a CI failure already demonstrated brittleness | Keep the invariant idea only; redesign from scratch against stable invariants; do not transplant the file |
+| 077 | Fail-closed HTTP 503 response when database probe fails | Partial. Existing branch test is source-regex inspection, not a live HTTP test; no runtime behavior proved in this pass | Preserve as a narrow candidate; require actual server+DB-failure HTTP integration tests and healthcheck verification |
+| 080 | Device-acceptance packet validator and its mobile test integration | Partial and unsafe. Five current tests pass, but an adversarial packet with malformed build ID/date, nonexistent log path, fabricated cert digest and implausible metrics was accepted as 8/8 PASS | Preserve only as a hardening candidate; require fail-closed schema, provenance/file/hash/signature checks, threshold policy and negative tests before any use |
+| 072 | DR operational evidence bundle, restore and key-failure evidence | Evidence, not a new product capability; item 71 contradictory and item 75 missing alternate custodian; external/offsite and host power-loss acceptance not proven | Preserve the verified evidence package as audit material; do not describe as a harvested feature |
+| 079 | Mobile build/source/device-readiness evidence and raw archive | Evidence only. ZIP and 15 listed file hashes now verify; physical device, screen-reader, commercial signing and buyer acceptance remain unproven | Preserve verified artifacts; do not call it a device acceptance feature |
+
+**No complete branch-only product feature has been demonstrated across branches 041–080.** The only two concrete implementation candidates are 077 and 080, both partial and blocked by missing runtime/security evidence. The 053 invariant idea is a test-design concept, not product functionality. No extraction, merge, or deletion is authorized by this matrix.
+
