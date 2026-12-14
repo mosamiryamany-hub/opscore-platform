@@ -59,3 +59,21 @@ Merge-base found. First-parent commits returned: 13; compare ahead count: 13. Ol
 - `4cdaa42d4c7943265219693edc7219bb0ccbbbef` — docs(closure): record Team 1 final audit evidence
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 13; merge-base was located in the branch history. The following commit SHAs are ordered oldest to newest and include every commit returned by the branch commits API before the merge-base. No merge commits were present in this chain.
+
+1. `71dad782636c2a53cc447c077f34af55b467bfc8`
+2. `319c8aa43eadc0541714aa896129389487d44526`
+3. `9da4d5ecf1c757e31650716d3e9028e56a3c33d4`
+4. `82910360a0907009853db8ccb56fe34905ea84b6`
+5. `352dc1a04fc9d100aafe4cf36a58e3b549e800ae`
+6. `67f04ae9d8f73cc08022ebde9c023419c80c6ec0`
+7. `168b130b06fef34f50ef16b413f2be84552fd7a3`
+8. `2e81d6ae8c990f0f12ebaa1c7cc0e9856e042bd9`
+9. `f007db81ec03ee2463a2c6e524303de38ab0a2b5`
+10. `74963edbfe266918a8bab5ffaa3fb59125c4714c`
+11. `1a3e354771e54982c32141422d410254a01bf4a4`
+12. `9031ae02abc1f1b50fca46165d10a4a1816b59f9`
+13. `4cdaa42d4c7943265219693edc7219bb0ccbbbef`
