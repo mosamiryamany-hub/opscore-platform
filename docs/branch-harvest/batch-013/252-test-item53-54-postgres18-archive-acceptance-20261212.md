@@ -1,17 +1,18 @@
 # Branch 252 — test/item53-54-postgres18-archive-acceptance-20261212
 
 - Batch: 013 · Main baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Head: `85a10ff70918d15dd116dad34f9ffc96f906616c` · Ahead/behind: **2 / 101** · 2 added files / 116 lines.
-- Classification: **UNIQUE_PARTIAL (ARCHIVE ACCEPTANCE HARNESS)**.
-- Added `.github/workflows/backup-archive-acceptance.yml` and `tests/backup-archive-acceptance.sh`. The script validates PostgreSQL 18 archive behavior including a populated dump artifact and an empty-database archive path.
-- Exact-head general runs: #48976234373 CodeQL SUCCESS; #48976234448 OpsCore CI SUCCESS; #48976234438 Vercel SUCCESS. These do not show a dedicated archive-acceptance workflow execution; no archive-specific run was confirmed.
-- Current main does not contain the two added paths in the inspected compare result. The workflow/script remain a potentially useful standalone acceptance harness, but execution and secret/environment dependencies are unverified.
-- Action: preserve for targeted workflow execution on an isolated PostgreSQL 18 target; verify empty-db behavior, artifact integrity and cleanup before considering selective port.
-- Dependencies: PostgreSQL 18, pg_dump/pg_restore, disposable DB credentials, workflow secrets and artifact retention.
-- No changes to main, PR state, deployment, or closure ledger.
+- Head: `85a10ff70918d15dd116dad34f9ffc96f906616c` · Ahead/behind: **2 / 101**.
+- Classification corrected after direct current-main tree review: **MAIN_STRONGER / INTEGRATED**.
+- Branch introduced `.github/workflows/backup-archive-acceptance.yml` and `tests/backup-archive-acceptance.sh`. Both paths now exist on current main. Direct file comparison:
+  - Shell harness: branch and main are identical except main adds one explanatory comment that the proof must be rebound to the resulting main SHA.
+  - Workflow: main retains the same workflow and adds `tests/team1-concurrent-pg-dump-acceptance.sh` to the pull-request path filter.
+- Current main has dedicated archive acceptance run **#48989812886 SUCCESS** documented in `docs/closure/items/PARTIAL25_CLOSURE_EVIDENCE_2026-12-12.md`, including PostgreSQL 18 execution for item 53 (invalid bytes despite pg_dump exit 0 rejected by pg_restore, no artifact published) and item 54 (genuine empty custom archive listed/restored, zero user tables). The same evidence package records the run's exact proof SHA as `27796f61d9563c629b1590499be94eb2568a4b46`.
+- Main's closure ledger currently records items 53 and 54 as CLOSED with current-main acceptance evidence. No branch-only product capability remains.
 
-## Direct source review addendum
+## Source-level test limits retained
 
-The added workflow is deliberately narrow: PR/push path filters cover only the workflow, its shell harness and the encrypted-backup script; it also permits manual dispatch. The shell harness starts a disposable `postgres:18` Docker container, creates a genuinely empty database, produces a custom-format dump, checks it is non-zero, runs `pg_restore --list`, restores it, and verifies zero user tables. For item 53 it substitutes a fake `pg_dump` that exits zero but writes invalid bytes, then delegates validation to real PostgreSQL 18 `pg_restore`; it asserts failure and absence of published or temporary encrypted artifacts.
+The harness exercises a real PostgreSQL 18 container for an empty-database custom archive and invalid-archive rejection. It uses the floating major image tag `postgres:18`, not an immutable image digest. The positive path does not exercise a populated database through the complete production encryption pipeline. These are test-scope limitations, not reasons to retain the old branch as a feature source.
 
-This is meaningful, isolated regression coverage for two edge cases. Limits: the image is pinned only to major tag `postgres:18`, not an immutable digest; the positive path does not exercise a populated database through the production encryption pipeline; no dedicated workflow run was found for this branch head; and a successful general CI run is not execution evidence for this workflow. The capability is a **test harness only**, not a new backup product capability. Preserve pending a dedicated run and comparison of assertions with main.
+## Decision
+
+No extraction or transplant is required. The branch's useful harness has been integrated and expanded on main. Classify as **MAIN_STRONGER / INTEGRATED**; preserve only as historical provenance until the global branch dependency audit is complete. Do not delete the branch in this harvest pass.
