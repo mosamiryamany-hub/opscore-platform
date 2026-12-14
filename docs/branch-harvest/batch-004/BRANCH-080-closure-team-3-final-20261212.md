@@ -35,3 +35,12 @@ Seven paths: four Team 3 handoff/matrix documents, mobile/package.json update, a
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit enumeration — first-parent ancestry
+The branch head through merge-base yielded all 4 commits, oldest to newest:
+- c9c3204ec92f8b5466f8cebb954de89b3c43d2a0 — add final device acceptance evidence gate
+- 9cb347bd691bab900bf22351dbdf07db8698eaf7 — include device evidence gate in mobile verify
+- b56ceb06d88be7784376075af5cc37510db314a3 — backend sync revalidation note
+- c4a67ee1b6d3dad5ac292ef36d8e20f95019e67c — hosted mobile acceptance runs note
+Compare ahead count is 4; all four commits have one parent. No PR-event or push-event runs were returned for this exact head. The two mobile scripts remain unique candidate code and require independent test execution/review before any extraction.
