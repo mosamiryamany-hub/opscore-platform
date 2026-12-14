@@ -101,4 +101,157 @@ if (require.main === module) {
   }
 }
 
-module.exports = { applyPatch, EXPECTED_VERSION };
+
+const EXPECTED_EXPO_NETWORK_VERSION = '58.0.6';
+const NETWORK_PACKAGE_PATH = path.join('node_modules', 'expo-network', 'package.json');
+const NETWORK_MODULE_PATH = path.join('node_modules', 'expo-network', 'ios', 'NetworkModule.swift');
+const NETWORK_TYPE_PATH = path.join('node_modules', 'expo-network', 'ios', 'NetworkType.swift');
+
+const NETWORK_ORIGINAL_HANDLER = `monitor.pathUpdateHandler = { [weak self] path in
+      guard let self else {
+        return
+      }
+      self.emitNetworkStateChange(path: path)
+    }`;
+const NETWORK_PATCHED_HANDLER = `let moduleReference = WeakNetworkModuleReference(self)
+    monitor.pathUpdateHandler = { path in
+      moduleReference.value?.emitNetworkStateChange(path: path)
+    }`;
+const NETWORK_ORIGINAL_TEMP_PATH = '    var tempPath: NWPath?';
+const NETWORK_PATCHED_TEMP_PATH = '    let tempPath = LockedNetworkPath()';
+const NETWORK_ORIGINAL_TEMP_ASSIGNMENT = '      tempPath = updatedPath';
+const NETWORK_PATCHED_TEMP_ASSIGNMENT = '      tempPath.set(updatedPath)';
+const NETWORK_ORIGINAL_TEMP_RETURN = '    return tempPath';
+const NETWORK_PATCHED_TEMP_RETURN = '    return tempPath.get()';
+const NETWORK_ORIGINAL_ALL_CASES = '  public static var allCases: [NWInterface.InterfaceType] = [';
+const NETWORK_PATCHED_ALL_CASES = '  public static let allCases: [NWInterface.InterfaceType] = [';
+
+const NETWORK_HELPERS = `import Foundation
+
+private final class WeakNetworkModuleReference: @unchecked Sendable {
+  private weak var storage: NetworkModule?
+
+  init(_ module: NetworkModule) {
+    storage = module
+  }
+
+  var value: NetworkModule? {
+    storage
+  }
+}
+
+private final class LockedNetworkPath: @unchecked Sendable {
+  private let lock = NSLock()
+  private var storage: NWPath?
+
+  func set(_ path: NWPath) {
+    lock.lock()
+    defer { lock.unlock() }
+    storage = path
+  }
+
+  func get() -> NWPath? {
+    lock.lock()
+    defer { lock.unlock() }
+    return storage
+  }
+}
+
+`;
+
+function applyExpoNetworkPatch(root = MOBILE_ROOT) {
+  const packageFile = path.join(root, NETWORK_PACKAGE_PATH);
+  const moduleFile = path.join(root, NETWORK_MODULE_PATH);
+  const typeFile = path.join(root, NETWORK_TYPE_PATH);
+
+  for (const [label, file] of [
+    ['EXPO_NETWORK_PACKAGE_NOT_FOUND', packageFile],
+    ['EXPO_NETWORK_MODULE_NOT_FOUND', moduleFile],
+    ['EXPO_NETWORK_TYPE_NOT_FOUND', typeFile]
+  ]) {
+    if (!fs.existsSync(file)) throw new Error(label + ': expected installed dependency file at ' + file);
+  }
+
+  let packageJson;
+  try {
+    packageJson = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
+  } catch (error) {
+    throw new Error('EXPO_NETWORK_PACKAGE_JSON_INVALID: ' + error.message);
+  }
+
+  if (packageJson.version !== EXPECTED_EXPO_NETWORK_VERSION) {
+    throw new Error(
+      'EXPO_NETWORK_VERSION_UNSUPPORTED: expected ' + EXPECTED_EXPO_NETWORK_VERSION +
+      ', found ' + String(packageJson.version)
+    );
+  }
+
+  let moduleSource = fs.readFileSync(moduleFile, 'utf8');
+  let typeSource = fs.readFileSync(typeFile, 'utf8');
+  const helperPresent = moduleSource.includes('private final class WeakNetworkModuleReference: @unchecked Sendable')
+    && moduleSource.includes('private final class LockedNetworkPath: @unchecked Sendable');
+  const handlerPatched = moduleSource.includes(NETWORK_PATCHED_HANDLER);
+  const tempPathPatched = moduleSource.includes(NETWORK_PATCHED_TEMP_PATH)
+    && moduleSource.includes(NETWORK_PATCHED_TEMP_ASSIGNMENT)
+    && moduleSource.includes(NETWORK_PATCHED_TEMP_RETURN);
+  const allCasesPatched = typeSource.includes(NETWORK_PATCHED_ALL_CASES);
+
+  if (helperPresent && handlerPatched && tempPathPatched && allCasesPatched) {
+    if (moduleSource.includes(NETWORK_ORIGINAL_HANDLER)
+      || moduleSource.includes(NETWORK_ORIGINAL_TEMP_PATH)
+      || moduleSource.includes(NETWORK_ORIGINAL_TEMP_ASSIGNMENT)
+      || moduleSource.includes(NETWORK_ORIGINAL_TEMP_RETURN)
+      || typeSource.includes(NETWORK_ORIGINAL_ALL_CASES)) {
+      throw new Error('EXPO_NETWORK_PARTIAL_PATCH: original and patched concurrency paths coexist');
+    }
+    return 'already-patched';
+  }
+
+  if (helperPresent || handlerPatched || tempPathPatched || allCasesPatched) {
+    throw new Error('EXPO_NETWORK_PARTIAL_PATCH: refusing to modify a partially patched dependency');
+  }
+
+  for (const [label, source, needle] of [
+    ['handler', moduleSource, NETWORK_ORIGINAL_HANDLER],
+    ['temp path declaration', moduleSource, NETWORK_ORIGINAL_TEMP_PATH],
+    ['temp path assignment', moduleSource, NETWORK_ORIGINAL_TEMP_ASSIGNMENT],
+    ['temp path return', moduleSource, NETWORK_ORIGINAL_TEMP_RETURN],
+    ['NetworkType.allCases', typeSource, NETWORK_ORIGINAL_ALL_CASES]
+  ]) {
+    if (countOccurrences(source, needle) !== 1) {
+      throw new Error('EXPO_NETWORK_SOURCE_SHAPE_UNSUPPORTED: expected exactly one ' + label);
+    }
+  }
+
+  const importAnchor = 'import Network\\n';
+  if (countOccurrences(moduleSource, importAnchor) !== 1) {
+    throw new Error('EXPO_NETWORK_IMPORT_SHAPE_UNSUPPORTED: expected one Network import');
+  }
+
+  moduleSource = moduleSource
+    .replace(importAnchor, importAnchor + NETWORK_HELPERS)
+    .replace(NETWORK_ORIGINAL_HANDLER, NETWORK_PATCHED_HANDLER)
+    .replace(NETWORK_ORIGINAL_TEMP_PATH, NETWORK_PATCHED_TEMP_PATH)
+    .replace(NETWORK_ORIGINAL_TEMP_ASSIGNMENT, NETWORK_PATCHED_TEMP_ASSIGNMENT)
+    .replace(NETWORK_ORIGINAL_TEMP_RETURN, NETWORK_PATCHED_TEMP_RETURN);
+  typeSource = typeSource.replace(NETWORK_ORIGINAL_ALL_CASES, NETWORK_PATCHED_ALL_CASES);
+
+  if (!moduleSource.includes(NETWORK_HELPERS.trim())
+    || !moduleSource.includes(NETWORK_PATCHED_HANDLER)
+    || !moduleSource.includes(NETWORK_PATCHED_TEMP_ASSIGNMENT)
+    || !moduleSource.includes(NETWORK_PATCHED_TEMP_RETURN)
+    || !typeSource.includes(NETWORK_PATCHED_ALL_CASES)
+    || moduleSource.includes(NETWORK_ORIGINAL_HANDLER)
+    || moduleSource.includes(NETWORK_ORIGINAL_TEMP_PATH)
+    || moduleSource.includes(NETWORK_ORIGINAL_TEMP_ASSIGNMENT)
+    || moduleSource.includes(NETWORK_ORIGINAL_TEMP_RETURN)
+    || typeSource.includes(NETWORK_ORIGINAL_ALL_CASES)) {
+    throw new Error('EXPO_NETWORK_PATCH_VALIDATION_FAILED: generated source did not match the expected transformation');
+  }
+
+  fs.writeFileSync(moduleFile, moduleSource, 'utf8');
+  fs.writeFileSync(typeFile, typeSource, 'utf8');
+  return 'patched';
+}
+
+module.exports = { applyPatch, applyExpoNetworkPatch, EXPECTED_VERSION, EXPECTED_EXPO_NETWORK_VERSION };
