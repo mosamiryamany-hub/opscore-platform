@@ -30,3 +30,10 @@ Three paths: DAST workflow modification, Team 1 recovery evidence note update, a
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+Merge-base found. First-parent commits returned: 1; compare ahead count: 1. Oldest to newest:
+- `a830a6be026fd880402b7c57dae9eab9fb6faa29` — fix(security): numeric DAST counters and per-warning disposition with measured run
+
+First-parent count matches compare ahead count.
