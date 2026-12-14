@@ -29,3 +29,11 @@ Contains one potentially useful evidence narrative (items 80/89/91), but ledger 
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `HOLD_FOR_EVIDENCE / DELETION_CANDIDATE_AFTER_REVIEW`
+- PR / merge evidence: PR #996 was closed unmerged (2026-12-13). The branch contains protected ledger changes plus a short item 80/89/91 evidence note; it has no implementation/test change. The PR body references run 49091984445 on PR #995, but the note and artifact provenance must be checked against current main before deciding whether the note is already superseded. Not eligible for merge as-is.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
