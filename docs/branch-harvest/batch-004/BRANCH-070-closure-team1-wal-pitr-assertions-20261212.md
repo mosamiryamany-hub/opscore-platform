@@ -40,3 +40,8 @@ Single parent; ahead count 1. Main workflow is larger and stronger.
 Compare ahead count: 1; merge-base was located in branch history. Commits ordered oldest to newest; no merge commits present in this chain.
 
 1. `ef1e2169af05d9d64bf7a647359bfb615643518f`
+
+
+## Direct blob comparison against current main
+
+The sole changed path is the WAL/PITR workflow. Main's workflow is 89 lines versus the branch's 62 and includes the same WAL/PITR evidence validation plus the concurrent PostgreSQL `pg_dump` snapshot acceptance script, validation of the 100,000-row snapshot versus 100,300 live rows, FK/audit orphan checks, SHA-256 and artifact upload of both results. The branch version uploads only the WAL result. Classification: `MAIN_STRONGER`; no extraction.
