@@ -37,3 +37,9 @@ Merge-base found. First-parent commits returned: 1; compare ahead count: 1. Olde
 - `a830a6be026fd880402b7c57dae9eab9fb6faa29` — fix(security): numeric DAST counters and per-warning disposition with measured run
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 1; merge-base was located. Commits ordered oldest to newest; no merge commits present in this chain.
+
+1. `a830a6be026fd880402b7c57dae9eab9fb6faa29`
