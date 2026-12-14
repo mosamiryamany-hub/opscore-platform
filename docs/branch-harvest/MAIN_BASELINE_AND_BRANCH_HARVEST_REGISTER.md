@@ -272,3 +272,70 @@ Until those steps pass, branch-level “deletion candidate” means **candidate 
 - [036](batch-002/036-closure-item189-grafana-runtime-20261210.md) · [037](batch-002/037-closure-item-109-111-external-map-default.md) · [038](batch-002/038-closure-item-193-licence-metadata.md) · [039](batch-002/039-closure-item-195-container-vulnerabilities.md) · [040](batch-002/040-closure-items-80-89-91-current-main-revalidation-20261212.md)
 
 **الخلاصة التنفيذية:** `BATCH_2_COMPLETE` من ناحية وجود التقارير العشرين وتوثيق نتائجها. أما نقل ميزات 025 والحسم النهائي للفروع الأربعة ذات فجوات الأدلة والحذف، فهي أعمال مستقلة لم تُنفذ بعد.
+
+
+## 11. Batch 003 — branches 041–060 (2026-12-14)
+
+- Comparison target: `main` SHA `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; re-read from GitHub immediately before this register update and unchanged.
+- Documentation branch: `docs/branch-harvest-main-baseline-20261214`.
+- Individual reports: 20/20 created under `docs/branch-harvest/batch-003/`.
+- No branch was deleted, merged, or modified. No product files were written to `main`.
+- Every report is explicitly `INITIAL_TRIAGE_ONLY`; this batch is **not** declared complete.
+
+| # | Branch | Head SHA (short) | Ahead/behind | Main changed-path summary | Initial assessment |
+|---:|---|---|---:|---|---|
+| 041 | `closure/items-82-86-118-119-evidence` | `99e6a51` | 8/111 | Offline resend test; mobile sync-scope helper/test; self-hosted acceptance script/workflow; license/SBOM metadata | `HOLD_FOR_EVIDENCE` — strongest potential unique code/test candidate |
+| 042 | `closure/items-89-91-exact-main-acceptance-20261212` | `5dc70dd` | 6/45 | Backup archive, self-hosted restore and concurrent pg_dump acceptance scripts | `HOLD_FOR_EVIDENCE` — expanded acceptance test candidate |
+| 043 | `closure/items-89-91-fault-stress-acceptance-20261212` | `8ab5304` | 6/46 | Self-hosted acceptance script (+108 lines) | `HOLD_FOR_EVIDENCE` — test refinement; overlap with 042 requires exact diff |
+| 044 | `closure/ledger-53-54-current-main-20261212` | `a27357b` | 3/100 | Protected ledger JSON/Markdown only | `CONFLICT` |
+| 045 | `closure/ledger-82-86-118-127` | `58778e9` | 2/110 | Protected ledger JSON/Markdown; license/SBOM metadata | `CONFLICT` |
+| 046 | `closure/ledger-close-80-89-91-20261213` | `19325b2` | 5/26 | Protected ledger; item 80/89/91 evidence note; license inventory | `CONFLICT` with a document requiring evidence review |
+| 047 | `closure/ledger-close-109-111` | `b4244d3` | 1/123 | Protected ledger JSON only | `CONFLICT`; no independent code/test change observed |
+| 048 | `closure/ledger-close-191-167-193-196` | `3b5160c` | 3/129 | Protected ledger; evidence-status note; license/SBOM metadata | `CONFLICT` with evidence-note review |
+| 049 | `closure/ledger-close-195` | `71e3776` | 1/126 | Protected ledger JSON only | `CONFLICT`; no scanner implementation/test observed |
+| 050 | `closure/ledger-current-main-evidence-20261212` | `4b7bbe7` | 3/102 | Protected ledger; item 59/60/66/67/74/77/81/92 evidence note | `CONFLICT` with evidence-note review |
+| 051 | `closure/ledger-rebind-runs` | `0699e5e` | 1/128 | Protected ledger JSON only | `CONFLICT`; metadata rebind not a product feature |
+| 052 | `closure/partial-18-current-main-revalidation-20261212` | `a49419e` | 1/76 | External-gates revalidation note | `HOLD_FOR_EVIDENCE` |
+| 053 | `closure/partial-items-111-116-124-evidence-20261210` | `cc032e6` | 3/176 | New evidence-scope test; protected ledger JSON/Markdown | `CONFLICT` + isolated test candidate |
+| 054 | `closure/reassign-blocked-87-96-team4-selfhosted-20261212` | `7e020af` | 3/109 | Team reassignment/technical scope note | `HOLD_FOR_EVIDENCE` |
+| 055 | `closure/rebind-main-pointer-after-834-20261210` | `8e699e9` | 6/182 | Item-10 evidence note; protected ledger JSON/Markdown | `CONFLICT` + evidence-note review |
+| 056 | `closure/rebind-partial-inrepo-evidence-20261212` | `69cfc74` | 4/102 | Protected ledger JSON/Markdown only | `CONFLICT` |
+| 057 | `closure/registry-atomic-20261212` | `54efff6` | 3/109 | Protected ledger JSON/Markdown; license inventory | `CONFLICT` |
+| 058 | `closure/status-doc-195` | `6c01fad` | 1/125 | Evidence-status note only | `HOLD_FOR_EVIDENCE` |
+| 059 | `closure/team1-dr-current-main-acceptance-20261212` | `00eb997` | 4/75 | DR operational acceptance workflow; OpsCore CI workflow | `HOLD_FOR_EVIDENCE` — workflow-only candidate |
+| 060 | `closure/team1-evidence-rebind-20261212` | `2990c9b` | 2/98 | Post-merge Team 1 evidence note; protected ledger projection | `HOLD_FOR_EVIDENCE` — evidence SHA chronology mismatch to resolve |
+
+### 11.1 First value signals — not final acceptance
+
+1. **Branch 041 — offline resend idempotency and mobile sync-scope isolation.** Candidate value is concentrated in `backend/test/item119_offline_resend_idempotency.test.js`, `mobile/src/sync-scope.js`, and `mobile/scripts/sync-scope-isolation.test.mjs`. The branch also extends self-hosted acceptance. The full source/test behavior, main-side equivalent implementation, package scripts, and exact-head CI must be compared before classifying any part `UNIQUE_COMPLETE`.
+2. **Branches 042/043 — self-hosted backup/restore and fault-injection acceptance.** Branch 042 adds 217 lines to `tests/self-hosted-local-acceptance.sh` and touches archive/concurrent dump tests; branch 043 adds 108 lines to the same self-hosted test. These are candidate test-quality improvements, not proof of successful execution. Compare their scripts against each other and main line-by-line; verify cleanup, fault injection, assertions, deterministic behavior and workflow binding.
+3. **Branch 053 — evidence-scope contract test.** `backend/test/closure-ledger-evidence-scope.test.js` is a standalone 42-line test candidate. Assess its assertions and whether it already exists on main. Its presence does not authorize the paired ledger changes.
+4. **Branch 059 — DR workflow wiring.** Workflow-only changes may improve automation, but inspect event filters, secret conditions, artifact retention and skipped-vs-passed jobs. Do not interpret workflow presence as a successful DR run.
+5. **Branch 060 — Team 1 post-merge evidence note.** The document claims PR #955 and tested main SHA `045fafc1...`, while the currently read main ref is `7124c799...`. Preserve the note for provenance analysis, but resolve chronology and commit ancestry before using it as current-main evidence.
+
+### 11.2 Protected-file conflict boundary
+
+Branches 044–051 and 055–057 include edits to `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json` and/or its Markdown projection. These changes are outside this harvest authorization. Do not transplant, reconcile, or use their ledger deltas to change item states. A separate evidence document or test in the same branch can still be inspected independently, but the branch as a whole remains conflict-marked until scope is separated.
+
+### 11.3 Current batch accounting
+
+- Individual initial reports created: 20/20.
+- Confirmed unique complete features: 0.
+- High-priority unique implementation/test candidates requiring deeper review: branch 041; branch 053 test candidate.
+- Acceptance/workflow candidates requiring deeper review: branches 042, 043, 059.
+- Evidence-document candidates requiring provenance review: branches 046, 048, 050, 052, 054, 055, 058, 060.
+- Branches with protected ledger conflicts: 044, 045, 046, 047, 048, 049, 050, 051, 053, 055, 056, 057.
+- Branches with no independent product-code change in the compare listing: 044–052 except evidence/test docs noted; 054–058 except evidence docs; 060. This is not sufficient to declare deletion.
+- Deletion approved: 0. Deletion executed: 0.
+- Batch status: `BATCH_3_IN_PROGRESS`.
+
+### 11.4 Required work before final batch disposition
+
+- Attach complete commit inventories including merge commits for all 20 refs; compare endpoint totals and ahead/behind are not substitutes for a full enumerated history.
+- Confirm every live branch ref still matches its recorded SHA immediately before final decision.
+- Inspect all changed files, complete diffs and main-side blobs; specifically compare 041–043 and 053/059.
+- Inspect all 20 PR states/reviews/checks/workflow runs and any artifacts or branch-filter references.
+- Review standalone evidence notes for provenance, exact commit/run/artifact binding, supersession and overlap with main.
+- Resolve branch 060's claimed main SHA chronology.
+- Re-read main SHA at the end and rerun comparisons if it changes.
+- Do not delete branches until independent dependency sweep and explicit deletion authorization.
