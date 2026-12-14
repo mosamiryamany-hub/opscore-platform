@@ -36,7 +36,7 @@ jobs:
           xcodebuild -version
           swift --version
           SWIFT_VERSION="$(swift --version | head -n 1)"
-          if ! printf '%s' "$SWIFT_VERSION" | grep -Eq 'Swift version 6\\.2([ .]|$)'; then
+          if ! printf '%s' "$SWIFT_VERSION" | grep -Eq 'Swift version 6\.2([ .]|$)'; then
             echo "IOS_SWIFT_6_2_REQUIRED: $SWIFT_VERSION" >&2
             exit 1
           fi
