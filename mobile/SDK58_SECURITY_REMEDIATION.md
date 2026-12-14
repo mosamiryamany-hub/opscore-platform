@@ -7,9 +7,9 @@ Status: security dependency graph resolved to zero findings in isolated CI. Expo
 - React Native: 0.88
 - React: 19.3
 - Expo modules: SDK 58-compatible versions pinned in `package.json`
-- `node-forge`: 1.4.3
-- `glob`: 14.0.4 (security fix for the 14.0.1-and-earlier affected range)
-- `minimatch`: 11.0.5 (security fix for the 11.0.0-and-earlier affected range)
+- `node-forge`: 1.4.4
+- `glob`: absent from the current dependency tree; the gate verifies absence or a fixed version
+- `minimatch`: 11.0.10 (fixed line pinned throughout the lockfile)
 - Zod: 4.6.7
 
 ## Required evidence before promotion
