@@ -1,13 +1,13 @@
 {
   "schemaVersion": "opscore.third-party-license-inventory.v1",
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-14",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "8e64ebef8848aedcb958f9404bd4b5c172676e8b",
+    "commit": "d0f6c90b1c3208ad3995aae7a366aed57f16e16e",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "5dcc2fb145d7bf72952d1d3fd7629fa0ce19191f",
-    "committedSbomBlobSha": "5dcc2fb145d7bf72952d1d3fd7629fa0ce19191f",
-    "workingTreeBlobSha": "5dcc2fb145d7bf72952d1d3fd7629fa0ce19191f",
+    "gitBlobSha": "0f1ff90bfdaf3e5db6649209a13defdcf75ca27f",
+    "committedSbomBlobSha": "0f1ff90bfdaf3e5db6649209a13defdcf75ca27f",
+    "workingTreeBlobSha": "0f1ff90bfdaf3e5db6649209a13defdcf75ca27f",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
