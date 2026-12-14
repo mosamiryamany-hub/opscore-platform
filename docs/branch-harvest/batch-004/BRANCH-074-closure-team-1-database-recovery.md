@@ -46,3 +46,11 @@
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+Merge-base found. First-parent commits returned: 2; compare ahead count: 5. Oldest to newest:
+- `b7c1c5fb192412d89a4434479af8ff85317eb2d9` — docs(team-1): measured PG18 evidence, reviewed baseline, ready-to-close and external dependency lists
+- `e970d74feff198f1af42318459b93396e7a146c4` — Merge branch 'main' into closure/team-1-database-recovery [merge commit]
+
+First-parent list differs from compare ahead count because a merge commit brings side-parent ancestry. The compare ahead count remains authoritative for total unique commits; secondary-parent SHAs are not yet fully enumerated.
