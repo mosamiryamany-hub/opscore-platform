@@ -40,3 +40,28 @@
 This is inventory only. No main, closure ledger, PR, branch ref, deployment, or artifact was modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_AND_COMMIT_ENUMERATION_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+The branch head to merge-base ancestry query found the merge-base and returned 19 commits on the first-parent history. Compare API ahead count: 19. Commits, oldest to newest:
+- `1874a9713e6730c181ea386b4fc7e81b5011f344` — chore(team1): rebase .github/workflows/digital-twin-postgres-live.yml onto current main
+- `18475797a312f08361cff944fc2bf755918b8246` — chore(team1): rebase backend/scripts/backup-postgres-encrypted.js onto current main
+- `04c2b4e8b98eb4c0483d7b4d8764e57aed77ebb0` — chore(team1): rebase backend/sql/postgres/088_financial_amounts_numeric.sql onto current main
+- `f3b71e5a1af0d573ea670b11320a253ac0937848` — chore(team1): rebase backend/sql/postgres/089_foreign_key_covering_indexes_complete.sql onto current main
+- `911dea82995f9b8a79e5738b2fd3b351f8ff4024` — chore(team1): rebase backend/test/backup_encrypted_compat_negative.test.js onto current main
+- `9d2c1c89ba60126561eaac2cd3b0489ee8fe7803` — chore(team1): rebase backend/test/backup_postgres_encrypted.test.js onto current main
+- `21519ba9e6005997b3ad81051edd8271a49efb02` — chore(team1): rebase backend/test/migration-088-financial-amounts-contract.test.js onto current main
+- `726cd6a4349a959c5daecae4a3878978bb1d78dc` — chore(team1): rebase backend/test/migration-089-foreign-key-index-contract.test.js onto current main
+- `965e6390f1ddd8ed9d10daa6bbbb4061baaa73f4` — chore(team1): rebase backend/test/team1_item41_financial_numeric_realpg.test.js onto current main
+- `d8a9fae986f95e780ee1c77d51c4d26f5a9235bb` — chore(team1): rebase backend/test/team1_item41_fk_index_coverage_realpg.test.js onto current main
+- `d214cfd13b2670526f0ce26d56dde4903abc9369` — chore(team1): rebase backend/test/team1_item41_query_plan_realpg.test.js onto current main
+- `5551dae02dee8cbd7612ea2ca18e04e6b9577e53` — chore(team1): rebase backend/test/team1_item54_empty_database_dump_realpg.test.js onto current main
+- `61c2c8b46e478238647dee09d6184fcde5c7847e` — chore(team1): rebase backend/test/migration-088-financial-amounts-contract.test.js onto current main
+- `455679df66e79f2ce1ad9ccf46afc5a5e00e311e` — chore(team1): rebase backend/test/migration-089-foreign-key-index-contract.test.js onto current main
+- `7b9a4819b1ad919e7a6fe0d715263aab0fd34e56` — chore(team1): rebase backend/test/team1_item41_financial_numeric_realpg.test.js onto current main
+- `000b5c43184cce10966274903b8e161cd40329a3` — chore(team1): rebase backend/test/team1_item41_fk_index_coverage_realpg.test.js onto current main
+- `720c5eae779404cc3a299350e12cb3c5495bb9e3` — chore(team1): rebase backend/test/team1_item41_query_plan_realpg.test.js onto current main
+- `5ca398d87512fd68e46b6ccdd763395ea385378f` — chore(team1): rebase backend/test/team1_item54_empty_database_dump_realpg.test.js onto current main
+- `7ab4be232dc3854aae81f132ed87152ee1c157eb` — docs(team1): add historical audit checkpoint for rebased PR
+
+First-parent count matches compare ahead count.
