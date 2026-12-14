@@ -569,3 +569,8 @@ Correction to §11.15: the documentation branch comparison was 142 commits ahead
 5. Update the main provenance inventory only in a separate authorized cleanup phase; no edits to it in this harvest authorization.
 
 Batch state: BATCH_3_IN_PROGRESS — CONSOLIDATED INVENTORY RECORDED; EXTERNAL DEPENDENCY / ARTIFACT RETENTION / INDEPENDENT REVIEW GATES OPEN. This is intentionally not BATCH_3_COMPLETE. The inventory supports preparing the next closeout plan, but branch deletion or product integration remains a separately approved execution phase.
+
+
+### 11.17 Documentation branch head after consolidated matrix — 2026-12-14
+
+After committing §11.16, a fresh compare of main against docs/branch-harvest-main-baseline-20261214 returned merge-base 7124c7992e77a95e8ee3d20df51f1be61e7bd766, 149 commits ahead, 0 behind, and 20 paths under docs/branch-harvest/batch-003/. This supersedes the earlier documentation-branch ahead counts as a live snapshot; the 143 figure in §11.16 is the pre-matrix snapshot. The main baseline remains the recorded merge-base. Register blob after this note must be re-read before subsequent updates.
