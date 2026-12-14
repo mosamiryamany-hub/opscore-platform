@@ -40,3 +40,22 @@
 This is inventory only. No main, closure ledger, PR, branch ref, deployment, or artifact was modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_AND_COMMIT_ENUMERATION_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+Merge-base found. First-parent commits returned: 13; compare ahead count: 13. Oldest to newest:
+- `71dad782636c2a53cc447c077f34af55b467bfc8` — feat(closure): rebase team 1 partial-item proof onto current main
+- `319c8aa43eadc0541714aa896129389487d44526` — feat(closure): rebase team 1 partial-item proof onto current main
+- `9da4d5ecf1c757e31650716d3e9028e56a3c33d4` — feat(closure): add financial numeric and covering-index migrations
+- `82910360a0907009853db8ccb56fe34905ea84b6` — feat(closure): add financial numeric and covering-index migrations
+- `352dc1a04fc9d100aafe4cf36a58e3b549e800ae` — test(closure): add Team 1 acceptance coverage on current main
+- `67f04ae9d8f73cc08022ebde9c023419c80c6ec0` — test(closure): add Team 1 acceptance coverage on current main
+- `168b130b06fef34f50ef16b413f2be84552fd7a3` — test(db): cover financial NUMERIC migration contract
+- `2e81d6ae8c990f0f12ebaa1c7cc0e9856e042bd9` — test(db): add Team 1 migration and live PostgreSQL acceptance tests
+- `f007db81ec03ee2463a2c6e524303de38ab0a2b5` — test(db): add Team 1 migration and live PostgreSQL acceptance tests
+- `74963edbfe266918a8bab5ffaa3fb59125c4714c` — test(db): add Team 1 migration and live PostgreSQL acceptance tests
+- `1a3e354771e54982c32141422d410254a01bf4a4` — test(closure): add Team 1 live acceptance proof on current main
+- `9031ae02abc1f1b50fca46165d10a4a1816b59f9` — docs(closure): record Team 1 final audit evidence
+- `4cdaa42d4c7943265219693edc7219bb0ccbbbef` — docs(closure): record Team 1 final audit evidence
+
+First-parent count matches compare ahead count.
