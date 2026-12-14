@@ -23,12 +23,11 @@ const ITEMS = [
   { id: 128, title: 'iOS signing and real-device acceptance', files: ['docs/closure/final-blocked-22/ITEM_128.md', 'mobile/scripts/section7_closure_remaining.test.js', '.github/workflows/mobile-team3-acceptance.yml'], mode: 'mobile-contract-test-plus-apple-signing-gap' },
   { id: 129, title: 'camera, location and storage permissions', files: ['docs/closure/final-blocked-22/ITEM_129.md', 'backend/test/mobile-verification-gate.test.js', 'mobile/scripts/section7_closure_remaining.test.js'], mode: 'declaration-test-plus-real-permission-prompt-gap' },
   { id: 130, title: 'low-end device and weak-network performance', files: ['docs/closure/final-blocked-22/ITEM_130.md', 'mobile/scripts/section7_closure_remaining.test.js', 'mobile/docs/VERIFICATION_SCOPE.md'], mode: 'mobile-contract-test-plus-measured-device-gap' },
-  { id: 205, title: 'Neon preview final-commit acceptance', files: ['docs/closure/final-blocked-22/ITEM_205.md', 'backend/test/neon-maintenance-workflow-guards.test.js'], mode: 'workflow-guard-test-plus-neon-owner-credentials-gap' },
 ];
 
 test('coverage matrix contains exactly the currently outstanding ledger items', () => {
-  assert.equal(ITEMS.length, 9);
-  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 9);
+  assert.equal(ITEMS.length, 8);
+  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 8);
   const ledger = JSON.parse(read('docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json'));
   const outstanding = ledger.items.filter((item) => item.status !== 'CLOSED').map((item) => item.id).sort((a, b) => a - b);
   assert.deepEqual(ITEMS.map((item) => item.id).sort((a, b) => a - b), outstanding);
