@@ -192,3 +192,83 @@ Until those steps pass, branch-level “deletion candidate” means **candidate 
 | 040 | closure/items-80-89-91-current-main-revalidation-20261212 | — | 43/29 | MAIN_STRONGER (مع بند معلق) |
 
 **الحصيلة:** 14 مرشح حذف · 2 احتفاظ للاستخراج · 2 معلق لأدلة · 2 main أقوى مع بند معلق. **المحذوف فعليًا: 0.**
+
+
+## 10. الدفعة الثانية — ملحق النتائج التفصيلية المؤكدة من تقارير 021–040
+
+**حالة التوثيق:** `BATCH_2_COMPLETE` — تم التحقق من وجود 20 تقريرًا مستقلًا في `docs/branch-harvest/batch-002/` على فرع التوثيق. هذا اكتمال تسليم التقارير، وليس تصريح حذف أو ادعاء اجتياز كل اختبارات التشغيل.
+
+### مرجع main وسلامة المستودع
+- SHA المقارنة وبداية/نهاية الجولة المبلغ عنها: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`.
+- تحقق GitHub API الحالي أثناء تسجيل هذا الملحق: main ما زال عند SHA نفسه.
+- رأس فرع التوثيق الذي أبلغت به الجولة: `279ea65adc2371f82d47225f802c1a1d1bc7af24`. هذا رأس سابق موثق في تقرير الجولة؛ commit هذا الملحق سيصبح أحدث منه.
+- لم يجر حذف أو دمج أي فرع في الجولة الثانية.
+- وفق تقرير الجولة، commit رفع التقارير غيّر 21 ملفًا ولم يتضمن `UNIFIED_CLOSURE_LEDGER_242.json` (`LEDGER_IN_COMMIT=0`).
+
+### المؤشرات المجمعة
+| المؤشر | النتيجة | التفسير |
+|---|---:|---|
+| تقارير الفروع | 20/20 | الملفات 021–040 موجودة على الفرع |
+| ميزات فريدة مكتملة | 4 | كلها في الفرع 025، ولم تُدمج بعد في main |
+| ميزات فريدة جزئية | 3 | واحدة في 025 واثنتان موثقتان ضمن 028 |
+| وظائف جزئية على main | 3 | منها بوابة الخادم وعلم dispatcher في 037، وbootstrap في 040 |
+| مقارنات main أقوى | 5 | 024 و029 و031 و032/033 و038/040 وفق التقرير التفصيلي |
+| فروع مكررة | 12 | حسب مطابقة blobs أو وصول المحتوى عبر squash |
+| مرشحو الحذف | 14 | توصية أولية فقط؛ ليست موافقة حذف |
+| فروع تحتاج أدلة إضافية | 4 | 023 و037 و038 و040 |
+| المحذوف/المدمج في الجولة | 0/0 | لا حذف ولا دمج |
+
+### القرارات الفردية — 021 إلى 040
+| # | الفرع | SHA مختصر | ahead/behind | PR | القرار |
+|---:|---|---|---:|---|---|
+| 021 | `chore/revalidate-items-29-on-main-20261210` | `7a64933` | 2/188 | #827 مغلق | `DELETE_CANDIDATE` |
+| 022 | `chore/wave2-evidence-workflow-branch-hygiene-20261214` | `7788d97` | 4/1 | #1035 مغلق | `DELETE_CANDIDATE` |
+| 023 | `chore/ws01-close-7-8-10-20261202` | `13c45a6` | 5/571 | #611 مغلق | `HOLD_FOR_EVIDENCE` |
+| 024 | `ci/container-vuln-scan-195-20261211` | `e369954` | 4/140 | #894 مغلق | `DELETE_CANDIDATE` |
+| 025 | `ci/mobile-mainline-platform-builds-20261214` | `a677cd9` | 19/2 | #1032 مفتوح | `KEEP_EXTRACT` |
+| 026 | `ci/run-observability-runtime-evidence-main-sync-20261210` | `c61a1d0` | 1/185 | #831 مغلق | `DELETE_CANDIDATE` |
+| 027 | `ci/run-observability-runtime-evidence-on-main-20261210` | `efd81e1` | 1/186 | #830 مغلق | `DELETE_CANDIDATE` |
+| 028 | `closure/close-5-partials-main-evidence-20261212` | — | 3/102 | #949 مغلق | `KEEP_EXTRACT` |
+| 029 | `closure/current-main-restore-fault-acceptance-20261213` | — | 5/44 | #988 مغلق | `DELETE_CANDIDATE` |
+| 030 | `closure/direct-close-29-partial-20261211` | — | 4/95 | #908 مغلق | `DELETE_CANDIDATE` |
+| 031 | `closure/direct-close-63-blocked-three-teams-20261211` | — | 5/94 | #912 مغلق | `DELETE_CANDIDATE` |
+| 032 | `closure/final-blocked-22-item-205-evidence` | — | 1/73 | #970 مغلق | `DELETE_CANDIDATE` |
+| 033 | `closure/final-blocked-22-live-status-20261212` | — | 3/66 | #971 مغلق | `DELETE_CANDIDATE` |
+| 034 | `closure/final-blocked-22-single-team` | — | 1/74 | #969 مدموج | `DELETE_CANDIDATE` |
+| 035 | `closure/item60-snapshot-id-evidence-20261212` | — | 2/102 | #951 مغلق | `DELETE_CANDIDATE` |
+| 036 | `closure/item189-grafana-runtime-20261210` | — | 3/183 | #834 مغلق | `DELETE_CANDIDATE` |
+| 037 | `closure/item-109-111-external-map-default` | — | 1/124 | #920 مغلق | `HOLD_FOR_EVIDENCE` |
+| 038 | `closure/item-193-licence-metadata` | — | 9/130 | #910 مغلق | `MAIN_STRONGER` مع بند معلق |
+| 039 | `closure/item-195-container-vulnerabilities` | — | 4/127 | #915 مغلق | `DELETE_CANDIDATE` |
+| 040 | `closure/items-80-89-91-current-main-revalidation-20261212` | — | 43/29 | #987 مغلق | `MAIN_STRONGER` مع بند معلق |
+
+### أهم حصاد الميزات — الفرع 025
+التقرير 025 يحدد أربع قدرات غير موجودة على main عند SHA المقارنة:
+1. `mobile/scripts/patch-expo-modules-jsi.js` مع اختبار `patch-expo-modules-jsi.test.js` لمعالجة توافق ExpoModulesJSI مع Swift 6 concurrency.
+2. Workflow `.github/workflows/mobile-ios-archive-validation.yml` للتحقق من أرشفة iOS على macOS/Xcode/Swift المحددة في التقرير.
+3. تشغيل Android commercial release workflow على push إلى main.
+4. ربط `postinstall` في `mobile/package.json` بسكربت التصحيح.
+
+هذه العناصر مصنفة `UNIQUE_COMPLETE` من حيث وجود ملفات/تكوين واختبار مرافق بحسب التقرير، لكنها **لم تُختبر محليًا في جولة الحصاد** ولم يثبت تنفيذ أرشفة iOS فعلية. كما أن PR #1032 كان مفتوحًا وقت الفحص. يوجد اختبار إضافي `patch-expo-network.test.js` بلا سكربت تنفيذ مرافق، وتصنيفه `UNIQUE_PARTIAL`. القرار: `KEEP_EXTRACT`، لا حذف ولا دمج تلقائي؛ يلزم تقييم واختبار ثم PR مستقل إلى main.
+
+### فجوات الأدلة التي تمنع الحذف النهائي
+1. **023:** قراءة `mobile/package.json` على main للتحقق من minimatch 11.0.10؛ لا يُحذف حتى حسمها.
+2. **037:** مقارنة diff كامل لـ`backend/web/dispatcher-map.js` و`backend/scripts/pwa-map-browser-audit.js` لتحديد ما إذا كان منطق منع الأصول الخارجية وتدقيق المتصفح مكتملاً على main.
+3. **038:** مقارنة `scripts/generate-sbom.js` نصيًا بين الفرع وmain.
+4. **040:** مقارنة `scripts/generate-sbom.js` و`install.sh` و`backend/scripts/bootstrap.js` نصيًا.
+5. لم تُشغّل اختبارات محلية على فروع الدفعة الثانية في هذه الجولة؛ بيانات CI وحدها لا تثبت نجاحًا وظيفيًا محليًا.
+6. ملفات Artifacts الثنائية القديمة، ومنها صور Grafana المشار إليها للبند 189، لم تكن قابلة للاسترجاع وقت الفحص؛ لا يُدعى امتلاكها لمجرد وجود وثائق نصية.
+
+### بوابة الحذف
+- عدد `DELETE_CANDIDATE` لا يعني أن الشروط السبعة للحذف اجتازت.
+- لا فرع من الدفعة الثانية معتمد للحذف بموجب هذا الملحق.
+- يجب إعادة فحص SHA الفرع وSHA main، ثم إتمام PR/workflow/deployment/restore dependency sweep، وحفظ الأدلة، والحصول على مراجعة مستقلة قبل حذف أي ref.
+- لا تغيير لحالات السجل أو `UNIFIED_CLOSURE_LEDGER_242.json` ضمن الحصاد.
+
+### روابط تقارير الدفعة الثانية
+- [021](batch-002/021-chore-revalidate-items-29-on-main-20261210.md) · [022](batch-002/022-chore-wave2-evidence-workflow-branch-hygiene-20261214.md) · [023](batch-002/023-chore-ws01-close-7-8-10-20261202.md) · [024](batch-002/024-ci-container-vuln-scan-195-20261211.md) · [025](batch-002/025-ci-mobile-mainline-platform-builds-20261214.md)
+- [026](batch-002/026-ci-run-observability-runtime-evidence-main-sync-20261210.md) · [027](batch-002/027-ci-run-observability-runtime-evidence-on-main-20261210.md) · [028](batch-002/028-closure-close-5-partials-main-evidence-20261212.md) · [029](batch-002/029-closure-current-main-restore-fault-acceptance-20261213.md) · [030](batch-002/030-closure-direct-close-29-partial-20261211.md)
+- [031](batch-002/031-closure-direct-close-63-blocked-three-teams-20261211.md) · [032](batch-002/032-closure-final-blocked-22-item-205-evidence.md) · [033](batch-002/033-closure-final-blocked-22-live-status-20261212.md) · [034](batch-002/034-closure-final-blocked-22-single-team.md) · [035](batch-002/035-closure-item60-snapshot-id-evidence-20261212.md)
+- [036](batch-002/036-closure-item189-grafana-runtime-20261210.md) · [037](batch-002/037-closure-item-109-111-external-map-default.md) · [038](batch-002/038-closure-item-193-licence-metadata.md) · [039](batch-002/039-closure-item-195-container-vulnerabilities.md) · [040](batch-002/040-closure-items-80-89-91-current-main-revalidation-20261212.md)
+
+**الخلاصة التنفيذية:** `BATCH_2_COMPLETE` من ناحية وجود التقارير العشرين وتوثيق نتائجها. أما نقل ميزات 025 والحسم النهائي للفروع الأربعة ذات فجوات الأدلة والحذف، فهي أعمال مستقلة لم تُنفذ بعد.
