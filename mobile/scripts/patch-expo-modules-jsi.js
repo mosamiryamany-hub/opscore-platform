@@ -110,7 +110,7 @@ const NETWORK_ORIGINAL_TEMP_PATH = '    var tempPath: NWPath?';
 const NETWORK_PATCHED_TEMP_PATH = '    let tempPath = LockedNetworkPath()';
 const NETWORK_ORIGINAL_TEMP_ASSIGNMENT = '      tempPath = updatedPath';
 const NETWORK_PATCHED_TEMP_ASSIGNMENT = '      tempPath.set(updatedPath)';
-const NETWORK_ORIGINAL_TEMP_RETURN = '    return tempPath';
+const NETWORK_ORIGINAL_TEMP_RETURN = '    return tempPath\n';
 const NETWORK_PATCHED_TEMP_RETURN = '    return tempPath.get()';
 const NETWORK_ORIGINAL_ALL_CASES = '  public static var allCases: [NWInterface.InterfaceType] = [';
 const NETWORK_PATCHED_ALL_CASES = '  public static let allCases: [NWInterface.InterfaceType] = [';
