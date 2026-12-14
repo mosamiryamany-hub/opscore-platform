@@ -49,3 +49,12 @@ Compare ahead count is 4; all four commits have one parent. No PR-event or push-
 ## Second-pass validator review
 The validator and test are genuinely new relative to main, but the implementation currently validates presence more than provenance. In a PASS entry, `buildSha`, `testRunAt`, and `logs` are only checked as non-empty strings; the code does not validate build SHA syntax, timestamp parseability, log-file existence/content, or a verifiable link to the artifact. The test fixture even uses a 64-character hex value for `buildSha`, not a proven source commit/build identifier. The performance checks require positive p95 and sync values but impose no acceptance thresholds or units beyond field names. Items 126/127 enforce commercial-signing flags and certificate SHA shape, but do not verify the certificate or signature cryptographically. These are material limitations: validator must be treated as a packet-shape gate, not a cryptographic/device evidence verifier.
 The test suite has five cases and no exact-head PR or push CI runs were returned. Recommended extraction gate: define and enforce a schema for commit/build IDs, ISO timestamps, artifact/log references; verify file hashes against actual files; apply documented performance thresholds; cryptographically verify signing metadata/artifact where possible; add negative tests for malformed timestamps, nonexistent logs, build ID mismatch, and threshold violations; run the full `npm run verify` on a fresh checkout and obtain independent review. Do not infer that any device passed.
+
+
+## Commit SHA inventory — branch API history (complete first-parent chain)
+Compare ahead count equals the number of commits listed; merge-base was located and no merge commits were present in this chain.
+
+1. `c9c3204ec92f8b5466f8cebb954de89b3c43d2a0`
+2. `9cb347bd691bab900bf22351dbdf07db8698eaf7`
+3. `b56ceb06d88be7784376075af5cc37510db314a3`
+4. `c4a67ee1b6d3dad5ac292ef36d8e20f95019e67c`
