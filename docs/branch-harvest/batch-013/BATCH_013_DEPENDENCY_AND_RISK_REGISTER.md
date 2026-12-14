@@ -9,7 +9,7 @@
 | 249 | Branding config, mobile server config, tenant/org settings, demo environment | External demo evidence incomplete | Retain only required evidence; verify contract test still useful |
 | 250 | Release/legal verification, PR #862, release evidence | Closed-unmerged PR and no diff do not prove no consumer | Search workflows, scripts, artifacts, signoff references and release automation |
 | 251 | Dispatcher map browser E2E, tenant-B fixtures, MapLibre/tile opt-in | CI green but no browser/runtime proof | Search workflow dispatch consumers; run authenticated browser E2E before reuse |
-| 252 | pg_dump/pg_restore 18, disposable database, workflow secrets, artifact retention | New harness not shown executing | Run dedicated archive workflow and validate artifacts/cleanup |
+| 252 | pg_dump/pg_restore 18, disposable database, workflow secrets, artifact retention | Harness integrated on main; floating postgres:18 image tag and empty-db positive path only are retained limitations | Keep main's workflow as authority; no port needed; branch dependency sweep only |
 | 253 | Mobile cache scope, server origin, user/org identity, Section 7 test harness | Test-only value may already be covered | Compare assertion with current mobile tests and verify run consumers |
 | 254 | Signed RLS session, PostgreSQL HTTP acceptance, mobile offline queue | Old test harness may be weaker than main | Selective assertion review and isolated replay run |
 | 255 | Release artifact writer, CI identity variables, signature and legal release policy | Test-only delta may already be in main | Confirm missing assertion before port; keep production certification boundary |
