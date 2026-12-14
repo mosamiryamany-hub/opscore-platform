@@ -225,3 +225,15 @@ A total preservation bundle contains all 25 downloaded artifact ZIPs for branche
 ## Direct blob comparison against current main — evidence package presence
 
 All 109 paths in the merge-base comparison were checked against the current-main recursive tree by path and blob SHA. Exactly **107/109** paths are already present and byte-identical on main, including the EVIDENCE_INDEX, workdir-sweep test, raw logs, harnesses, checksum manifest and supporting evidence files. The only two differing blobs are the root acceptance report (main's version is explicitly marked `SUPERSEDED (2026-12-14)`) and `backend/scripts/backup-postgres-encrypted.js` (main is stronger, see above). Thus the raw evidence package is not branch-only; it is already retained on main. Its provenance conflict/stale SHA remains a reason not to use it as current acceptance evidence, not a reason to preserve this branch for unique content.
+
+
+## Item 71/75 status reconciliation — 2026-12-14
+
+A direct re-read of the exact branch files confirms an internal contradiction for item 71:
+
+- `EVIDENCE_INDEX.json` declares `27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (71, 75)`.
+- The acceptance report's executive summary says item 71 was closed by a scheduled cron run and two owner-channel alerts, but its detailed item table still labels item 71 `EXTERNAL-BLOCKED` pending an independently live operational alert channel.
+- The evidence-index entries tagged with item 71 do not include a dedicated item-71 raw evidence record; the index's explicit item-71/75 linkage only shows the key custody plan for item 75.
+- The included `95-offsite-b2.py` harness is explicitly scoped to B2 round-trip and WORM evidence for items 68–70; it does not establish item 71 scheduler/alert delivery.
+
+Accordingly, item 71 is **not reconciled by the branch evidence package** and must remain treated as externally blocked for this harvest assessment. This is a documentation/evidence consistency finding only; no ledger state is changed. Item 75 remains externally blocked because the alternate key custodian and written delegation are blank in `KEY_CUSTODY_AND_ESCROW_PLAN.md`. The 27 PASS count is an aggregate claim in the index and is not sufficient to override these item-specific discrepancies.
