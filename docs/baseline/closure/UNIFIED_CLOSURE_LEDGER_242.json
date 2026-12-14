@@ -1,6 +1,6 @@
 {
   "main": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
-  "generatedAt": "2026-12-14T07:34:59.244Z",
+  "generatedAt": "2026-12-14T07:40:43.999Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -3267,7 +3267,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4; all item statuses and evidence rows remain unchanged.",
+  "rebindNote": "Ledger JSON and Markdown projection synchronized to verified main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d after item 205 closure; remaining eight blocked rows are unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3332,8 +3332,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Observed main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d; item 205 was closed from exact-main workflow run 49236343712. This ledger/evidence documentation update is a docs-only descendant; no other item status was changed.",
-  "updatedAt": "2026-12-14T07:34:59.244Z",
+  "mainHeadNote": "Observed main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d; item 205 closed from exact-main workflow run 49236343712. The ledger and Markdown projection are synchronized in this docs-only PR; the eight physical-device/signing items remain BLOCKED.",
+  "updatedAt": "2026-12-14T07:40:43.999Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3736,7 +3736,7 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields after item 205 closure, tested on main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d.",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d.",
   "repositoryHeadAtMetadataRefresh": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
