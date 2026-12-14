@@ -30,3 +30,14 @@ Three changed paths are ledger JSON/Markdown plus one closure evidence/status do
 This is inventory only. No main, closure ledger, PR, branch ref, deployment, or artifact was modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_AND_COMMIT_ENUMERATION_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+The branch head to merge-base ancestry query found the merge-base and returned 5 commits on the first-parent history. Compare API ahead count: 5. Commits, oldest to newest:
+- `8d1b51ac95dd365ef4fcddb9877428614d829725` — docs(closure): close five Team 1 items on exact main acceptance
+- `aca79be1db119bc392c9d18d35b2c79b21dae8f0` — docs(closure): update ledger projection for Team 1 main evidence
+- `27fb86f106a0690f30410d6ca0f78c2fb1d81273` — docs(closure): record Team 1 exact-main acceptance results
+- `65d6a4684918b697e6dd551cb7186b840dfd23b5` — docs(closure): mark historical Team 1 pending note superseded
+- `91e878791ebe1aed7d53e214a70405e69ae919ed` — docs(closure): repair and refresh ledger projection
+
+First-parent count matches compare ahead count.
