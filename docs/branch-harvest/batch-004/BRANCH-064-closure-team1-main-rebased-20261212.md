@@ -65,3 +65,27 @@ The branch head to merge-base ancestry query found the merge-base and returned 1
 - `7ab4be232dc3854aae81f132ed87152ee1c157eb` — docs(team1): add historical audit checkpoint for rebased PR
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 19; merge-base was located in the branch history. The following commit SHAs are ordered oldest to newest and include every commit returned by the branch commits API before the merge-base. No merge commits were present in this chain.
+
+1. `1874a9713e6730c181ea386b4fc7e81b5011f344`
+2. `18475797a312f08361cff944fc2bf755918b8246`
+3. `04c2b4e8b98eb4c0483d7b4d8764e57aed77ebb0`
+4. `f3b71e5a1af0d573ea670b11320a253ac0937848`
+5. `911dea82995f9b8a79e5738b2fd3b351f8ff4024`
+6. `9d2c1c89ba60126561eaac2cd3b0489ee8fe7803`
+7. `21519ba9e6005997b3ad81051edd8271a49efb02`
+8. `726cd6a4349a959c5daecae4a3878978bb1d78dc`
+9. `965e6390f1ddd8ed9d10daa6bbbb4061baaa73f4`
+10. `d8a9fae986f95e780ee1c77d51c4d26f5a9235bb`
+11. `d214cfd13b2670526f0ce26d56dde4903abc9369`
+12. `5551dae02dee8cbd7612ea2ca18e04e6b9577e53`
+13. `61c2c8b46e478238647dee09d6184fcde5c7847e`
+14. `455679df66e79f2ce1ad9ccf46afc5a5e00e311e`
+15. `7b9a4819b1ad919e7a6fe0d715263aab0fd34e56`
+16. `000b5c43184cce10966274903b8e161cd40329a3`
+17. `720c5eae779404cc3a299350e12cb3c5495bb9e3`
+18. `5ca398d87512fd68e46b6ccdd763395ea385378f`
+19. `7ab4be232dc3854aae81f132ed87152ee1c157eb`
