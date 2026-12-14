@@ -170,3 +170,15 @@ A line-level comparison of `backend/scripts/backup-postgres-encrypted.js` found 
 - Main routes this through `ensureBackupDir(outputDir)`, which is the stricter custody contract that rejects an unsafe directory type/owner/symlink before backup material is created.
 - Branch module exports `ensureBackupDir` and `sweepStaleWorkDirs` but does not export `run` or `assertNonEmptyRegularFile`; main exports the latter functions as well.
 This confirms main's backup script is the stronger canonical implementation; do not transplant the branch script. This is a source-level comparison, not a full test execution of the two versions.
+
+
+## Full commit graph inventory (including merge parents)
+Complete reachable commits unique to this branch relative to merge-base (7 total), oldest to newest:
+1. `cffe48d6e4d895ed3e72b452bf07ed93048a30d9`
+2. `c40005ca2229cf1860388bb62d06357ce8ecbacb`
+3. `9279bc0d9f7441c6a27b5deeebe69607000a445e`
+4. `56c02bdb2f424d54cf028bba194377f7383a0adc`
+5. `e17a4210f9f4e97727b192af03f71072e5f3b175`
+6. `03c10f329cbee3aabe1a8339e7509f49eeb53a9a` — merge commit, parents: `a9824016ca0dba913f85521b5ee2e0565b9c5154` and `e17a4210f9f4e97727b192af03f71072e5f3b175`.
+7. `08cc0d1d16d4438bacd83674d599526846069c75`
+The merge-base is `a9824016ca0dba913f85521b5ee2e0565b9c5154`. The 5 side-parent commits were independently enumerated from e17a4210 to base fdb8ff95; however the second-parent chain is an ancestor of main and not counted in ahead. The 7 unique commits listed reconcile with compare ahead=7.
