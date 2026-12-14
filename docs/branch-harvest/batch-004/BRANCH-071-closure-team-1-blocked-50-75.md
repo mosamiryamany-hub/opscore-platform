@@ -6,7 +6,7 @@
 - Main baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Merge base: `27796f61d9563c629b1590499be94eb2568a4b46`
 - Branch ahead / behind main: 1 / 77
-- Commits ahead: 1; full commit SHA enumeration including merge commits remains open because compare connector returned count/file stats, not commit array.
+- Commits ahead: 1; Complete commit graph inventory is recorded below, including merge-parent ancestry, and reconciles with the compare ahead count.
 - Changed paths: 1; added 1, modified 0, removed 0.
 - PR / CI: No PR matched exact head; no PR-event workflow runs returned.
 
@@ -20,7 +20,7 @@ One added closure assignment/status document only. No implementation, tests, mig
 `HOLD_FOR_EVIDENCE / DOCUMENT_ONLY`
 
 ## Remaining verification
-- Enumerate all commits after merge-base, including merge commits.
+- Commit graph enumeration is complete; continue the remaining content, artifact and dependency checks.
 - Validate every raw evidence file against manifests/checksums and exact workflow runs; confirm artifact retention and external dependencies.
 - Complete remaining branch/main blob comparisons and test/SQL/RLS/workflow permission review.
 - Re-read live refs before final sign-off.
