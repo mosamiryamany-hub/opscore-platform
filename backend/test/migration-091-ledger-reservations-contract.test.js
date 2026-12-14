@@ -152,10 +152,11 @@ test('091 lot/serial identity: NULL-safe uniqueness, no mixing', () => {
   assert.throws(() => db.run(ins, ['e', 'org1', 'it1', null, null]), /CHECK/i);
 });
 
-test('091 atomic reserve guard cannot over-reserve under concurrency', () => {
+test('091 atomic conditional reserve guard refuses requests above remaining stock', () => {
   const db = boot();
   db.run(`INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,bin_id,on_hand,reserved,updated_at)
           VALUES ('b1','org1','it1','wh1',NULL,5,0,datetime('now'))`);
+  // This is a single-connection serial contract test. Real concurrent execution must be proved by the PostgreSQL acceptance gate, not inferred from this SQLite fixture.
   const reserve = (q) => {
     try {
       const r = db.run(`UPDATE sc_stock_balances SET reserved = reserved + ?
