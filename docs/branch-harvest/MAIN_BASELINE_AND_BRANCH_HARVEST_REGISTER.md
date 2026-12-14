@@ -178,4 +178,4 @@ These leads do not describe the first 20 branches unless a direct branch identit
 | 039 | closure/item-195-container-vulnerabilities | — | 4/127 | DELETE_CANDIDATE |
 | 040 | closure/items-80-89-91-current-main-revalidation-20261212 | — | 43/29 | MAIN_STRONGER (مع بند معلق) |
 
-**الحصيلة:** 15 مرشح حذف · 2 احتفاظ للاستخراج · 2 معلق لأدلة · 2 main أقوى مع بند معلق. **المحذوف فعليًا: 0.**
+**الحصيلة:** 14 مرشح حذف · 2 احتفاظ للاستخراج · 2 معلق لأدلة · 2 main أقوى مع بند معلق. **المحذوف فعليًا: 0.**
