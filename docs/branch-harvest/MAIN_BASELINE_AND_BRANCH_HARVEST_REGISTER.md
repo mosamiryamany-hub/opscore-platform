@@ -96,16 +96,16 @@ The following is the ordered worklist supplied for the first inspection batch. L
 | 8 | `audit/unified-enterprise-baseline-20261214` | INSPECTED — 8 docs identical on main; 3 release/device docs superseded by stronger main versions; no product code; PR #1029 closed unmerged; deletion candidate; report [008](batch-001/008-audit-unified-enterprise-baseline-20261214.md) |
 | 9 | `chore/closure-gates-38-40-229-20261210` | INSPECTED — gates 38/229 exact on main; schema parser stronger on main; PR #824/#826 superseded by merged #833; deletion candidate; report [009](batch-001/009-chore-closure-gates-38-40-229-20261210.md) |
 | 10 | `chore/closure-ledger-main-rebind-3adf6cf-20261214` | INSPECTED — PR #1019 merged; historical metadata-only pointer change superseded by later main ledger; no product diff; deletion candidate; report [010](batch-001/010-chore-closure-ledger-main-rebind-3adf6cf-20261214.md) |
-| 11 | `chore/closure-ledger-post-848-pointer-20261210` | PENDING |
+| 11 | `chore/closure-ledger-post-848-pointer-20261210` | INSPECTED — PR #850 merged; 99/7/64/72 historical pointer snapshot superseded by main 234/8; report [011](batch-001/011-chore-closure-ledger-post-848-pointer-20261210.md) |
 | 12 | `chore/internal-cleanup-gaps` | PENDING |
-| 13 | `chore/ledger-main-pointer-rebind-20261213` | PENDING |
-| 14 | `chore/ledger-main-pointer-rebind-b1d2c2a` | PENDING |
-| 15 | `chore/ledger-rebind-048d5ffe` | PENDING |
-| 16 | `chore/ledger-rebind-after-813-20261210` | PENDING |
+| 13 | `chore/ledger-main-pointer-rebind-20261213` | INSPECTED — PR #1003 closed unmerged, superseded by #1013; historical 206/14/22 pointer; report [013](batch-001/013-chore-ledger-main-pointer-rebind-20261213.md) |
+| 14 | `chore/ledger-main-pointer-rebind-b1d2c2a` | INSPECTED — PR #1013 merged; historical 233/9 pointer superseded by #1031/current main; report [014](batch-001/014-chore-ledger-main-pointer-rebind-b1d2c2a.md) |
+| 15 | `chore/ledger-rebind-048d5ffe` | INSPECTED — PR #1031 merged; JSON and Markdown blobs exactly identical to current main; DUPLICATE; report [015](batch-001/015-chore-ledger-rebind-048d5ffe.md) |
+| 16 | `chore/ledger-rebind-after-813-20261210` | INSPECTED — PR #814 merged; 77/26/64/75 historical metadata-only snapshot; report [016](batch-001/016-chore-ledger-rebind-after-813-20261210.md) |
 | 17 | `chore/main-hygiene-deep-clean-20261214` | PENDING |
 | 18 | `chore/map-csp-contract-main-followup-20261114` | PENDING |
-| 19 | `chore/rebind-ledger-main-after-831-20261210` | PENDING |
-| 20 | `chore/rebind-mobile-selfhosted-ledger-20261212` | PENDING |
+| 19 | `chore/rebind-ledger-main-after-831-20261210` | INSPECTED — PR #832 merged; 95/11/64/72 historical metadata-only snapshot; report [019](batch-001/019-chore-rebind-ledger-main-after-831-20261210.md) |
+| 20 | `chore/rebind-mobile-selfhosted-ledger-20261212` | INSPECTED — PR #935 closed unmerged; buyer install + app/DB volume recreation checks present on main; ledger stale; PR #960 merged; report [020](batch-001/020-chore-rebind-mobile-selfhosted-ledger-20261212.md) |
 
 For each row, add a dedicated report under `docs/branch-harvest/batch-001/` named with a stable ordinal and sanitized branch slug. Do not overwrite prior reports; append dated addenda when new evidence appears.
 
@@ -125,12 +125,12 @@ These leads do not describe the first 20 branches unless a direct branch identit
 
 - Batch main start SHA: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Batch main end SHA (last verified snapshot): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Branches inspected: 10 / 20
+- Branches inspected: 17 / 20
 - Unique complete features: PENDING
 - Unique partial features: 2 (branch 001 cross-cluster role/database restore acceptance; branch 005 ledger-integrity audit/test candidate)
 - Features partially present on main: PENDING
-- Main-stronger comparisons: 4 (branch 001 item-48 implementation; branch 008 release/device records; branch 009 schema-constraint parser; branch 010 later main ledger metadata)
-- Exact duplicates: 6 branch-level candidates (002, 003, 004, 006, 007, 009; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
+- Main-stronger comparisons: 10 (001, 008, 009, 010, 011, 013, 014, 016, 019, 020)
+- Exact duplicates: 7 branch-level candidates (002, 003, 004, 006, 007, 009, 015; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
 - Incomplete/conflicting branches: PENDING
 - Hold-for-evidence branches: 2 (001, 005); branches 006/007 superseded; deletion candidates 002/003/004/006/007 pending final dependency sweep
 - Branches approved for deletion: 0 (none until evidence gate passes)
