@@ -253,3 +253,26 @@ test('service and digital marketplace items do not require physical stock reserv
     assert.equal(f.db.prepare('SELECT COUNT(*) n FROM sc_inventory_ledger WHERE organization_id=? AND reference_id=? AND entry_type IN (\'reservation\',\'consumption\')').get('org-a',order.id).n,0);
   } finally { f.db.close(); }
 });
+
+test('purchase order creation rolls back the header and prior lines when a later line insert fails', () => {
+  const f = fixture();
+  try {
+    const supplier = f.supply.createSupplier(f.ctx, { code: 'SUP-ATOMIC', name: 'Atomic Supplier' });
+    const first = f.supply.createItem(f.ctx, { sku: 'ATOMIC-1', name: 'First Item', itemType: 'material' });
+    const second = f.supply.createItem(f.ctx, { sku: 'ATOMIC-2', name: 'Second Item', itemType: 'material' });
+    f.db.exec("CREATE TRIGGER fail_second_purchase_order_line BEFORE INSERT ON sc_purchase_order_lines WHEN NEW.item_id='" + second.id + "' BEGIN SELECT RAISE(ABORT, 'INJECTED_LINE_FAILURE'); END");
+    assert.throws(() => f.supply.createPurchaseOrder(f.ctx, {
+      supplierId: supplier.id,
+      currency: 'USD',
+      poNumber: 'PO-ATOMIC-ROLLBACK',
+      lines: [
+        { itemId: first.id, quantity: 2, unitCost: 10 },
+        { itemId: second.id, quantity: 3, unitCost: 20 }
+      ]
+    }), /INJECTED_LINE_FAILURE/);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_purchase_orders WHERE organization_id=? AND po_number=?").get('org-a', 'PO-ATOMIC-ROLLBACK').n, 0);
+    assert.equal(f.db.prepare("SELECT COUNT(*) n FROM sc_purchase_order_lines WHERE organization_id=?").get('org-a').n, 0);
+  } finally {
+    f.db.close();
+  }
+});
