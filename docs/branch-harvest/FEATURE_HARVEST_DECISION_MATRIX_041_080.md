@@ -1,0 +1,92 @@
+# Feature Harvest Decision Matrix — Batches 003–004 (Branches 041–080)
+
+- Repository: `mosamiryamany-hub/opscore-platform`
+- Product reference: `main` at baseline `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
+- Documentation branch: `docs/branch-harvest-main-baseline-20261214`
+- Scope: compare branch-only value against the recorded main baseline; inventory and decision preparation only.
+- Explicit boundary: no main edits, cherry-picks, merges, PR creation, ledger changes, deployments, or branch deletions.
+
+## Executive result
+
+**No branch in Batches 003–004 has yet been established as a unique, complete product feature that is safe to transplant as-is.** The strongest candidates are incomplete or need runtime/security hardening. The rest are already in main, weaker than main, historical evidence, protected-ledger-only, or documentation-only.
+
+This is a feature-harvest classification, not a project-closure or production-acceptance statement.
+
+## Batch 003 — branches 041–060
+
+| Branch | Classification | Unique value relative to main | Decision |
+|---|---|---|---|
+| 041 | MAIN_STRONGER / ALREADY_MERGED | Existing mobile sync and self-hosted capabilities are already on main; branch harness is older/narrower | No extraction |
+| 042 | MAIN_STRONGER / SUPERSEDED | Older/narrower self-hosted acceptance scripts; exact-head checks had DB-role bootstrap failures | No extraction |
+| 043 | MAIN_STRONGER / SUPERSEDED | Fault probes exist, but main has stronger acceptance coverage and authenticated post-restore transaction | Preserve no code |
+| 044 | MERGED_HISTORY / NO_PRODUCT_VALUE | Protected ledger only | No extraction |
+| 045 | MERGED_HISTORY / NO_PRODUCT_VALUE | Ledger and historical inventory already represented on main | No extraction |
+| 046 | HOLD_FOR_EVIDENCE | Dated evidence note may have audit value; ledger attempt superseded | Preserve note only if provenance requires |
+| 047 | NO_PRODUCT_VALUE | Protected ledger only; no source, test, workflow, or independent evidence delta | Deletion candidate only after dependency sweep |
+| 048 | MERGED_HISTORY / NO_PRODUCT_VALUE | Main has newer evidence status and merged history | No extraction |
+| 049 | MERGED_HISTORY / NO_PRODUCT_VALUE | Protected ledger only; scanner implementation absent from delta | No extraction |
+| 050 | MERGED_HISTORY / NO_PRODUCT_VALUE | Historical note byte-identical to main | No extraction |
+| 051 | MERGED_HISTORY / NO_PRODUCT_VALUE | Ledger rebind only | No extraction |
+| 052 | MERGED_HISTORY / NO_PRODUCT_VALUE | Historical revalidation note byte-identical to main | No extraction |
+| 053 | DO_NOT_TRANSPLANT_AS_IS | Unique audit-invariant test is tied to historical SHA/run/counts and brittle exact-text assertion | Keep concept only; redesign before any future use |
+| 054 | HOLD_FOR_EVIDENCE / LOW_PRODUCT_VALUE | Dated team reassignment rationale, not product implementation or acceptance evidence | Archive only if still needed |
+| 055 | MERGED_HISTORY / HISTORICAL_AUDIT_ONLY | Old environment snapshot; current state has moved | Historical trace only |
+| 056 | NO_PRODUCT_VALUE | Protected ledger JSON/Markdown only; PR closed unmerged | Deletion candidate after dependency sweep |
+| 057 | NO_PRODUCT_VALUE | Ledger plus license inventory; inventory blob already byte-identical to main | Deletion candidate after dependency sweep |
+| 058 | MERGED_HISTORY / NO_PRODUCT_VALUE | Older status note; main has newer version | No extraction |
+| 059 | MAIN_STRONGER / SUPERSEDED | DR/CI workflow-only delta weaker than main | No extraction |
+| 060 | MERGED_HISTORY / HISTORICAL_EVIDENCE_ONLY | Evidence note tied to ancestor SHA/PR history | Retain as audit trace only |
+
+**Batch 003 conclusion:** no unique complete product feature identified. The three strongest no-product-value candidates are 047, 056, 057, but deletion is not authorized and remains conditional on dependency/artifact/PR/workflow/external-consumer checks. The 053 idea is not a safe test transplant.
+
+## Batch 004 — branches 061–080
+
+| Branch | Classification | Unique value relative to main | Decision |
+|---|---|---|---|
+| 061 | MAIN_STRONGER / HISTORICAL_EVIDENCE | Main backup script is stronger; branch evidence note is historical | No code extraction |
+| 062 | DUPLICATE / LEDGER_ONLY | Protected ledger rebind only | No extraction |
+| 063 | HOLD_FOR_EVIDENCE / LEDGER_STATUS | Reconciliation/status material only | No product extraction |
+| 064 | ALREADY_IN_MAIN / MAIN_STRONGER | 12/13 changed blobs byte-identical; remaining workflow is older/weaker than main | No extraction |
+| 065 | DUPLICATE | Migration family already represented on main | No extraction |
+| 066 | DUPLICATE / SUPERSEDED_REBASE | Rebased duplicate of migration family | No extraction |
+| 067 | DUPLICATE / SUPERSEDED_REBASE | Rebased duplicate of migration family | No extraction |
+| 068 | DUPLICATE / EVIDENCE_CHECK | Subset/rebase of migration family; no demonstrated unique feature | No extraction |
+| 069 | ALREADY_IN_MAIN | Snapshot bundle implementation and test byte-identical to main | No extraction |
+| 070 | MAIN_STRONGER / MERGED_HISTORY | Main WAL/PITR workflow is larger and stronger | No extraction |
+| 071 | HOLD_FOR_EVIDENCE | Dated blocked-status note only | Archive only if audit provenance requires |
+| 072 | EVIDENCE_ONLY / HOLD_FOR_EXTERNAL_PROOF | Valuable DR/backup operational artifacts; no proven off-site/WORM or host power-loss acceptance; item-71 inventory discrepancy remains | Preserve evidence; do not claim external acceptance |
+| 073 | ALREADY_IN_MAIN | DAST disposition document byte-identical to main | No extraction |
+| 074 | ALREADY_IN_MAIN | DB collector and PG18 baseline byte-identical to main; disposable DB review is not production migration proof | No extraction |
+| 075 | DUPLICATE / SUPERSEDED_REBASE | Rebased duplicate | No extraction |
+| 076 | HOLD_FOR_EVIDENCE | Dated hosting status note only | Archive only if audit provenance requires |
+| 077 | UNIQUE_PARTIAL | Narrow /api/health behavior returns HTTP 503 on DB probe failure; branch-only source test is regex-based, not live HTTP. Optional resilience drill is weaker than main and contains correctness gaps | Keep only 503 design candidate for runtime integration test; do not transplant harness or server file wholesale |
+| 078 | MERGED_HISTORY / DOCS_ONLY | ADR/deployment variance documentation already merged | No extraction |
+| 079 | EVIDENCE_ONLY / DEVICE_REQUIRED | Mobile buyer/source/build evidence; 18/18 source/tooling tests and declared 48pt dimensions do not prove rendered/device/screen-reader acceptance. Raw ZIP content SHA and 15 internal manifest hashes were not recomputed | Preserve verified CI artifacts; raw ZIP remains unverified; no device acceptance claim |
+| 080 | UNIQUE_PARTIAL / HARDENING_CANDIDATE | New device-acceptance packet validator and tests absent from main. Five tests pass locally, but adversarial packet was falsely accepted (invalid buildSha, malformed timestamp, nonexistent log path, fabricated cert hash, implausible metrics) | Retain as redesign candidate only; fail-closed provenance, artifact, signature, and threshold checks required |
+
+### Exact candidate decisions
+
+1. **077 health status:** unique behavior worth a narrow runtime test. Need live HTTP integration tests for healthy and failed DB probe, response status/body, and container healthcheck. The current source-regex test is insufficient. Main's larger resilience harness remains stronger; do not transplant branch harness.
+2. **080 device packet validator:** unique source/tooling concept, but demonstrably false-accepting. Require strict build/source linkage, parseable offset-aware timestamps, log/artifact existence and content hashes, cryptographic signature verification, explicit required booleans, units and policy thresholds, plus adversarial negative tests. It cannot certify real device acceptance today.
+3. **072 backup/DR evidence:** retain the independently hash-verified CI artifacts and their provenance. They do not prove off-site/WORM or host power-loss acceptance, and the item-71 evidence inventory conflict must remain visible.
+4. **079 mobile evidence:** 25 separate workflow artifacts were ZIP-integrity checked and SHA-256 matched to GitHub digest metadata. This does not verify the separate raw evidence ZIP; its declared SHA-256 remains unverified, as do its 15 manifest entries.
+
+## Final harvest status
+
+- Batch 003: 20/20 reports exist; consolidated feature inventory recorded; dependency/artifact/independent-review gates remain open.
+- Batch 004: 20/20 reports exist; 25 separate workflow artifacts preserved and digest-verified; raw ZIP, external-proof, runtime-test, validator-hardening, dependency, independent-review and final-ref gates remain open.
+- **Combined:** 40/40 per-branch reports exist; the final harvest decision matrix is now recorded. This does not mean either batch is formally complete.
+- No feature is authorized for extraction or merge by this document.
+- No branch is authorized for deletion by this document.
+- No closure-ledger state or main content is changed.
+
+## Remaining closeout work (documentation-only phase)
+
+1. Complete external dependency/consumer checks for every deletion candidate, especially 047/056/057 and other superseded refs.
+2. Reconcile 072 evidence inventory and external off-site/WORM proof boundary.
+3. Materialize and verify 079 raw ZIP bytes and all 15 manifest entries; if bytes cannot be obtained, keep the gate explicitly open.
+4. Design and run exact-head runtime route tests for 077 if the execution environment permits; otherwise record blocked, not passed.
+5. Harden and adversarially test 080 in an isolated review; do not modify main.
+6. Obtain an actual independent review record; CI success is not independent human review.
+7. Re-read live refs and refresh any moved-head comparisons before sign-off.
+
