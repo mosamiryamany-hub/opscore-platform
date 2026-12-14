@@ -67,3 +67,10 @@ PR #914 has zero submitted reviews and zero inline review threads. Five PR-event
 - Run 48965366439: no artifacts.
 - Run 48965366456: reproducible build (2.29 MB) and native acceptance (8.8 KB), expiry 2027-01-11.
 Artifacts are currently listed unexpired, but the short-lived 2026-12-26 artifacts require preservation before expiry. PR green checks are not physical device/buyer acceptance.
+
+
+## Commit SHA inventory — branch API history (partial; merge ancestry unresolved)
+The following is the only first-parent commit returned before the merge-base.
+
+1. `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718`
+The branch head is a merge commit with parents `e267b5475e727ff22f5be310877a738c1ae7ee89` and `8e64ebef8848aedcb958f9404bd4b5c172676e8b` (the recorded merge-base). The API's first-parent path shows only the merge commit, while compare reports 3 ahead. Full side-parent graph enumeration remains open; do not treat this single SHA as a complete commit inventory.
