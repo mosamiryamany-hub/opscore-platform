@@ -46,3 +46,7 @@ These are not branch-unique and must not be counted as harvest value. The remain
 - PR / merge evidence: PR #985 was closed unmerged; its comment says superseded by PR #987, which reapplied the acceptance changes to newer main. The #985 shell script is shorter than current main and omits the newer connection-exhaustion and authenticated post-restore business transaction coverage. PR #984 was also closed unmerged as superseded by #985. No unique feature is accepted from this branch.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+9 PR-event workflow runs: 7 SUCCESS, 2 FAILURE. Failed run 49032131538 (S3-S5 PostgreSQL 18/Self-hosted Closure Acceptance) failed its local-runtime-acceptance job; failed run 49032131294 (Self-hosted Docker acceptance) failed the same acceptance step. Job log ends with BOOTSTRAP_FAILED: BOOTSTRAP_DATABASE_ROLE_NOT_ALLOWED. Archive acceptance, WAL PITR, DR, CodeQL, Security, Vercel and OpsCore CI were successful. This is a concrete reason not to accept the branch variant.
