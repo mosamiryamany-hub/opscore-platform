@@ -17,7 +17,7 @@
 - Branches compared against one main head: **20/20**.
 - Ahead commits reported by compare API: **2 per branch** (40 branch-relative commit occurrences; overlapping commit ancestry has not been deduplicated by patch-id).
 - Distinct branch tip SHAs: **19** (178 and 180 are identical).
-- Per-branch changed-path appearances in compare results: **65**. This is a sum of branch diffs, not a unique-path count.
+- Per-branch changed-path appearances in compare results: **65**; distinct changed paths across the 20 compare results: **44**.
 - Unique commits after cross-branch ancestry/patch-id deduplication: **UNVERIFIED**; no false total is claimed.
 
 ## Deduplicated feature themes
@@ -47,7 +47,7 @@ Counts are feature-theme counts, not branch counts; validation overlays can coex
 
 ## Acceptance gaps
 
-- Cross-branch commit/patch-id deduplication and exact unique path count remain to be completed.
+- Cross-branch commit/patch-id deduplication remains outstanding; unique path count is **44** after unioning the 20 compare-file lists.
 - No local test suite was run in this connector-only inspection environment. CI evidence is recorded per branch; missing CI is not green.
 - Branch 163 requires execution of its focused tests and real Alertmanager channel receipt before any stronger claim.
 - Batch 007 report is present on harvest; the unified register now contains a Batch 007 entry and points to the preserved archive SHA `2444d4cab265093bddb82ebba93b454f5fb3de1e`.
