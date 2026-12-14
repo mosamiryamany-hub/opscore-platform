@@ -873,3 +873,16 @@ Completion basis:
 - Updated the consolidated matrix and Branch 077 report on this documentation branch only. No main, product branch, PR, deployment, or closure-ledger mutation.
 
 Both Batch 003 and Batch 004 remain IN_PROGRESS; no candidate is approved for as-is extraction, and no deletion candidate is fully cleared.
+
+
+### 11.32 Feature-only harvest conclusion for Batches 003–004 — 2026-12-14
+
+The consolidated matrix now explicitly separates product features from audit tests, operational evidence and historical documents. Across branches 041–080, **no complete branch-only product feature has been demonstrated that is both absent from main and stronger/ready to extract as-is**. The only implementation candidates are:
+
+- **077:** narrow fail-closed HTTP 503 behavior on database probe failure. Current test is source-regex inspection, not runtime HTTP integration; retain as a partial candidate pending a real server/database-failure test.
+- **080:** device-acceptance packet validator and mobile test integration. Five tests pass, but the validator accepted an adversarial packet and returned 8/8 PASS despite invalid build identifier/date, nonexistent log path, fabricated certificate digest and implausible metrics. Retain only as a hardening candidate; not safe to certify acceptance.
+- **053:** an audit-invariant test idea, not a product feature. Existing test is snapshot-coupled and brittle; redesign the concept, do not transplant the file.
+
+Branches 072 and 079 contain valuable operational/mobile evidence, not new product capabilities. For 079, raw ZIP SHA-256 and all 15 manifest-listed file hashes have now been independently recomputed and matched; this proves archive integrity only. For 072, item 71 remains unresolved/externally blocked due conflicting summary versus detailed table/index, and item 75 lacks alternate-custodian evidence.
+
+All other inspected branch deltas are already on main, weaker than main, duplicate/rebase/ledger-only, or dated documentation/evidence. The matrix corrects the earlier stale wording for 079 and records the feature-only decision. No main, ledger, product branch, PR, deployment or deletion was changed.
