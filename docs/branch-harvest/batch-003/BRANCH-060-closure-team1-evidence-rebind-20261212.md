@@ -7,7 +7,7 @@
 - Compare: 2 ahead / 98 behind; 2 commits ahead; diverged.
 - Changed paths: TEAM1_POST_MERGE_EVIDENCE_2026-12-12.md; UNIFIED_CLOSURE_LEDGER_242.md
 - Initial classification: HOLD_FOR_EVIDENCE
-- Review status: INITIAL_TRIAGE_ONLY — not a deletion authorization and not a feature acceptance.
+- Review status: SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING — not a deletion authorization and not a feature acceptance.
 
 ## Value and evidence assessment
 
@@ -28,7 +28,7 @@
 3. Inspect PR state, reviews, checks, workflow runs and artifact provenance.
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
-6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+6. Replace SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING only when every check above has a recorded result.
 
 
 ## Addendum — resolve main SHA chronology
