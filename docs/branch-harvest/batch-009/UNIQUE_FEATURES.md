@@ -14,8 +14,8 @@ The branch version of `observability/scripts/verify-alert-delivery.js` is a dist
 
 **Classification:** `BRANCH_UNIQUE_NOT_ON_MAIN`, with `NEEDS_RUNTIME_VALIDATION`.
 
-The branch's own report records 4/4 focused tests, but no GitHub Actions run was returned for the exact head and no live channel delivery receipt was provided. This is a candidate for a future focused port/review, not an accepted or completed feature.
+The exact branch head contains four focused tests covering transient retry, exhausted retries, no retry for 4xx, and timeout. No GitHub Actions run was returned for the exact head, these tests were not independently rerun in this inspection, and no live channel delivery receipt was provided. This is a candidate for a future focused port/review, not an accepted or completed feature.
 
 ## Test-only unique artifact — B9-F169
 
-Branch 169 adds `scripts/__tests__/license-file-pattern.test.mjs`, but does not change the production generator (generator blob identical to main). OpsCore CI on the branch head failed. This is not a product feature and is not a green test artifact; preserve as a review lead only.
+Branch 169 adds `scripts/__tests__/license-file-pattern.test.mjs`, but does not change the production generator or matcher. Its test replaces a frozen regex oracle with an explicit expected-classification map. Exact OpsCore CI run 49013477221 failed in Team-1 PostgreSQL acceptance subtest item15 due to an uncaught `Connection terminated unexpectedly` (`ERR_TEST_FAILURE`), not an observed license matcher failure. Preserve as a test-only review lead, not as a production ReDoS fix or a green test artifact.
