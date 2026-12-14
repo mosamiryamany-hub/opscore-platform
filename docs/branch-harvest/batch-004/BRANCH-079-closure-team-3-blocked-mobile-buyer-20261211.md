@@ -46,3 +46,11 @@
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Complete unique commit inventory — merge-aware
+Compare reports 3 commits ahead of main. The merge commit's side branch contains two evidence commits; together these are the complete unique set:
+1. `527e6a3cc1eb3ab4492f557c1b5c3a13c9d8a2ca` — add Team 3 mobile buyer acceptance evidence
+2. `e267b5475e727ff22f5be310877a738c1ae7ee89` — update Team 3 blocked mobile acceptance evidence
+3. `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718` — merge current main into Team 3 mobile buyer evidence (merge commit; parents e267b5475e727ff22f5be310877a738c1ae7ee89 and 8e64ebef8848aedcb958f9404bd4b5c172676e8b)
+The side branch was separately compared to main; merge-base `3305e01a31c0c540c467b7c54e0cdff347e71c4e`, ahead count 2. This accounts for all 3 unique commits.
