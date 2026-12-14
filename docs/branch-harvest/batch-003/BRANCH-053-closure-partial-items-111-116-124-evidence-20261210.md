@@ -46,3 +46,7 @@ The added file `backend/test/closure-ledger-evidence-scope.test.js` has blob `64
 
 ## Static assertion review — audit test quality
 The 42-line test is genuinely branch-only, but it is snapshot-coupled rather than a durable invariant test. It hard-codes the exact historical main SHA `64f0d58e...`, run `48648452757`, exact `CLOSED` evidence text for items 111/116/124, exact status counts, and the exact seven PARTIAL IDs. At its paired branch ledger snapshot the derived counts are 99 CLOSED / 7 PARTIAL / 64 OPEN / 72 BLOCKED, so the test is internally aligned to that historical snapshot. On later main it is expected to fail because the ledger and evidence have advanced. It also asserts Markdown count strings via regex but does not parse the projection structurally. Recommendation: do not transplant unchanged; reuse only the idea of checking JSON/Markdown parity and evidence-scope boundaries, after redesigning assertions around durable invariants and explicit fixture/snapshot inputs. No product feature value.
+
+
+## Final disposition override
+The earlier KEEP_EXTRACT label is narrowed by the assertion review. Final classification: DO_NOT_TRANSPLANT_AS_IS / AUDIT-INVARIANT IDEA ONLY. Its hard-coded historical SHA, run ID, ledger counts and exact PARTIAL IDs make it unsuitable as a durable current-main regression test. A future redesigned invariant test would be a new implementation, not a direct harvest of this branch file.
