@@ -3283,7 +3283,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-14",
-  "rebindNote": "Ledger rebound to main 135c17b3f89dacc723c9db0a6880647e1dd86fd3 after #1027 mobile overflow fix merge; 234 CLOSED, 8 BLOCKED classified DEVICE_REQUIRED only.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 135c17b3f89dacc723c9db0a6880647e1dd86fd3; all item statuses remain unchanged.",
   "previousMain": "2947c2fcefd222c966e23ebada4ba2846a713f0f",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3348,8 +3348,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Observed main 135c17b3f89dacc723c9db0a6880647e1dd86fd3; eight physical-device/signing items remain BLOCKED/DEVICE_REQUIRED.",
-  "updatedAt": "2026-12-14T10:43:24.946Z",
+  "mainHeadNote": "Rebound to observed main 135c17b3f89dacc723c9db0a6880647e1dd86fd3; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-14T10:43:42.143Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3752,7 +3752,7 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed from all 242 item status fields at main 135c17b3f89dacc723c9db0a6880647e1dd86fd3.",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 135c17b3f89dacc723c9db0a6880647e1dd86fd3.",
   "repositoryHeadAtMetadataRefresh": "135c17b3f89dacc723c9db0a6880647e1dd86fd3",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
