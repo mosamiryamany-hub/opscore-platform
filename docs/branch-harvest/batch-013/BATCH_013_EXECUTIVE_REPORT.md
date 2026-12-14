@@ -47,7 +47,7 @@
 4. **White-label (249):** branch adds docs and contract test, not a missing product implementation; external demo/branding acceptance remains partial.
 5. **Team-4 legal/release (250):** no changed paths against the baseline despite seven commits; PR #862 is closed unmerged. Preserve provenance until consumers are checked.
 6. **Dispatcher map (251):** only one diagnostic test file changed; no tenant-B browser runtime evidence was confirmed.
-7. **PostgreSQL archive acceptance (252):** new workflow/script are branch-only; general CI succeeded but a dedicated archive-acceptance run was not confirmed.
+7. **PostgreSQL archive acceptance (252):** branch workflow and harness are present on current main; main's harness is identical except an explanatory rebind comment and the workflow adds a concurrent-dump trigger. Dedicated main run #48989812886 succeeded; items 53/54 have current-main closure evidence. Branch 252 is integrated and has no remaining unique feature.
 8. **Mobile sync tests (253/254):** only test deltas; no new product implementation or physical-device evidence.
 9. **Release attestation (255):** narrow exact-ref regression test candidate; no production certification is implied.
 10. **Signed tenant gate (256):** current main's source-bound route manifest and route-specific proof requirements are stronger than this older script.
