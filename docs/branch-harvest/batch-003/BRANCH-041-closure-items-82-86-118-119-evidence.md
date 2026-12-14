@@ -52,3 +52,7 @@ Therefore these three proposed code/test assets and the workflow are already exa
 
 ## SBOM/license artifact correction
 The branch's license inventory and SBOM files are not exact blob matches to current main, but they are older generated snapshots, not new product functionality. The branch inventory references source commit cbc8ed688bfe... and SBOM blob cd467400...; current main's inventory references later source commit 8e64ebef... and SBOM blob 5dcc2fb.... Both report 534 components, 15 distinct license expressions and zero unclassified. SBOM generation result timestamps are 07:22:56Z on the branch versus 08:49:41Z on current main. mobile/package.json is an exact blob match. The license text/index and generated SBOM/inventory differences are therefore superseded provenance regeneration; do not transplant the branch copies.
+
+
+## PR-head workflow evidence snapshot
+11 PR-event workflow runs observed on the branch head; all 11 completed SUCCESS (OpsCore CI, Android release/preview, Closure Security, DR, Section 7, CodeQL, Self-hosted Docker, Team 3 mobile/deployment and Vercel). This confirms historical checks ran, not that every result remains valid on current main.
