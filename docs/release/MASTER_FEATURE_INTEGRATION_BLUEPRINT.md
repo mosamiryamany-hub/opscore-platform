@@ -39,3 +39,26 @@ Re-read the live `main` head before each subsequent phase and before every integ
 Use only evidence-accurate states: VERIFIED, PARTIAL, FAILED, BLOCKED, DEVICE_REQUIRED, OWNER_INPUT_REQUIRED. Feature deltas must additionally be classified as UNIQUE_FEATURE, STRONGER_THAN_MAIN, MORE_COMPLETE_THAN_MAIN, MAIN_STRONGER, ALREADY_IN_MAIN, NO_ADDITIONAL_VALUE, or UNVERIFIED.
 
 Zero Illusion — no closure without evidence, no approval without real execution, and no final release without one proven SHA.
+
+## V4 live execution update — 2026-12-14 22:00 UTC
+
+### Verified progress
+
+- The SBOM release gate now passes on PR #1032 head `3328b87b7ed1cdd9862450961984f46a71eb3e25`; the regenerated SBOM and committed bytes match, and the license inventory binds to the resulting SBOM blob `7f1a2aca838ae4467473ca93f31f09f8da889840`.
+- The iOS archive is not yet accepted. A prior head failed with concrete Swift 6.2 errors in `LocationModule`, `LocationModuleNext`, `PositionUpdatesSource` and `PositionWatcher`. The existing Expo Network patch also contains `@unchecked Sendable` declarations and must not be treated as an acceptable concurrency fix.
+- #1047 isolates purchase-order creation atomicity and has passed the recorded OpsCore CI, PostgreSQL 18/PostGIS acceptance, Vercel source verification, CodeQL and DR acceptance jobs. Independent review is still absent.
+- #1048 isolates the signed evidence-chunk proof-matrix escape correction. Its CI and independent review remain pending.
+- #1039 has been SHA-audited across all 43 changed files against current main: 28 are already byte-identical to main and 15 contain actual differences. No whole-PR merge is authorized.
+
+### Vercel Auto Deploy evidence
+
+A read-only Vercel team-context lookup returned no linked Git projects. A repository-filtered project lookup returned zero results, although the named project exists and its latest Production deployment reports source `cli` with matching Git metadata. This does not establish GitHub-triggered Auto Deploy. Keep the state **NOT VERIFIED** and do not change Vercel settings or Production without separate authorization.
+
+### Updated decision controls
+
+- Keep #1032 open until its current-head iOS archive, SBOM, source/contract gates and all required checks pass.
+- Keep #1045 open until independent review and final-head checks are recorded.
+- Keep #1047 and #1048 Draft until their exact-head checks and independent reviews complete.
+- Keep #1039 Draft. Do not transplant its PostgreSQL 091 trigger regression, weaker SQLite evidence, tenant-predicate removals, or stale 394-route acceptance baseline.
+- Any SQLite tenant-composite constraint improvement in #1039 requires a forward migration for already-versioned databases; editing the historical 091 migration alone would not upgrade databases already at schema version 32.
+- No final SHA, project closure, commercial mobile sign-off, physical-device acceptance or Buyer Acceptance is authorized by this update.
