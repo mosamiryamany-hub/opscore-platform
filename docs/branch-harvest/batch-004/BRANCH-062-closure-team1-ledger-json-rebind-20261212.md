@@ -29,3 +29,13 @@ Two changed paths are the protected UNIFIED_CLOSURE_LEDGER_242 JSON and Markdown
 This is inventory only. No main, closure ledger, PR, branch ref, deployment, or artifact was modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_AND_COMMIT_ENUMERATION_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+The branch head to merge-base ancestry query found the merge-base and returned 4 commits on the first-parent history. Compare API ahead count: 4. Commits, oldest to newest:
+- `4b809fb8f0f9da73bbfbfc6d30f9d505abe0a247` — docs(closure): rebind Team 1 JSON evidence to current main
+- `837c06dfdaad0b8bd1a71b7bd04853e19afb6a06` — docs(closure): sync Team 1 markdown evidence with JSON
+- `ac37c1c4fa5e1984e09269dfa62825be432e6cb1` — docs(closure): align canonical ledger main metadata
+- `eef2e16c63d29d0c337a640d50010bbcbe5a6c86` — docs(closure): align Markdown main pointers with canonical JSON
+
+First-parent count matches compare ahead count.
