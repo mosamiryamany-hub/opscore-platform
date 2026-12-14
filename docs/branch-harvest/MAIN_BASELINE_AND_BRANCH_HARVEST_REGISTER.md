@@ -86,7 +86,7 @@ The following is the ordered worklist supplied for the first inspection batch. L
 
 | # | Branch | Status |
 |---:|---|---|
-| 1 | `acceptance/restore-ownership-48-20261211` | INSPECTED — whole branch HOLD_FOR_EVIDENCE; cross-cluster restore UNIQUE_PARTIAL; main item-48 implementation MAIN_STRONGER; report [001](batch-001/001-acceptance-restore-ownership-48-20261211.md) |
+| 1 | `acceptance/restore-ownership-48-20261211` | TRIAGED — whole branch HOLD_FOR_EVIDENCE; cross-cluster restore UNIQUE_PARTIAL; main item-48 implementation MAIN_STRONGER; report [001](batch-001/001-acceptance-restore-ownership-48-20261211.md) |
 | 2 | `acceptance/revalidate-docker-224-225-20261211` | INSPECTED — DUPLICATE; PR #893 merged; both trigger docs identical on main; CI 48796554881 and 48796554850 passed; B2 steps skipped; deletion candidate after dependency sweep; report [002](batch-001/002-acceptance-revalidate-docker-224-225-20261211.md) |
 | 3 | `audit/blocked-acceptance-20261211-r2` | INSPECTED — DUPLICATE; PR #876 merged; 3 docs identical on main; DR/self-hosted CI passed, B2 skipped; deletion candidate; report [003](batch-001/003-audit-blocked-acceptance-20261211-r2.md) |
 | 4 | `audit/blocked-acceptance-20261211` | INSPECTED — DUPLICATE; PR #874 closed unmerged; 3 docs identical on main via branch 003; CI passed, B2 skipped; deletion candidate; report [004](batch-001/004-audit-blocked-acceptance-20261211.md) |
@@ -121,11 +121,24 @@ These are leads from earlier spot checks only. They must be revalidated against 
 
 These leads do not describe the first 20 branches unless a direct branch identity/path match is established.
 
+## 8A. Audit completeness boundary — mandatory before final batch closure
+
+The first 20 branches have received an initial branch-level triage and an individual report. This is **not** the final exhaustive inspection or deletion approval.
+
+Still required before `BATCH_1_COMPLETE`:
+- Attach the complete branch-only commit list (all commits after the exact merge-base, including merge commits) to each report. Head SHA, merge-base and ahead/behind were captured; the complete commit enumeration has not yet been attached.
+- Complete the cross-reference sweep for each candidate against open/closed PRs, workflow branch filters and dispatch inputs, deployment/release/rollback references, automation and recovery procedures.
+- Finish any deeper per-file/runtime/security/migration review explicitly left as a hold in reports 001, 005 and 012.
+- Recheck the branch head and main SHA immediately before any deletion decision.
+- Obtain a separate review of each deletion decision; delete none during this triage stage.
+
+Until those steps pass, branch-level “deletion candidate” means **candidate for the final gate only**, not eligible or approved for deletion. No branch has passed the deletion gate. Do not announce `BATCH_1_COMPLETE`.
+
 ## 8. Batch summary — fill only from verified reports
 
 - Batch main start SHA: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Batch main end SHA (last verified snapshot): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Branches inspected: 20 / 20
+- Branches triaged: 20 / 20 (full commit inventories and dependency sweep still pending)
 - Unique complete features: 0 confirmed
 - Unique partial features: 3 (branch 001 cross-cluster role/database restore acceptance; branch 005 ledger-integrity audit/test candidate; branch 012 native i18n review workflow)
 - Features partially present on main: 1 overlap (branch 001's object-level ownership/ACL coverage overlaps main; its cross-cluster role/database restore path remains branch-unique)
@@ -135,7 +148,7 @@ These leads do not describe the first 20 branches unless a direct branch identit
 - Hold-for-evidence branches: 3 (001, 005, 012); deletion candidates pending dependency sweep: 002/003/004/006/007/008/009/010/011/013/014/015/016/017/018/019/020
 - Branches approved for deletion: 0 (none until evidence gate passes)
 - Branches actually deleted: 0
-- Batch disposition: `BATCH_1_INSPECTED_PENDING_FINAL_DEPENDENCY_SWEEP` (20/20 reports created; no branch deletion executed)
+- Batch disposition: `BATCH_1_TRIAGE_COMPLETE_NOT_FINAL` (20/20 initial reports created; complete commit lists/dependency sweep pending; no deletion approved or executed)
 
 ## 9. Integrity rules
 
