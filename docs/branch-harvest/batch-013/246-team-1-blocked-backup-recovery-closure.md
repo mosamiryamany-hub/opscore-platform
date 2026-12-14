@@ -38,7 +38,7 @@ A recursive Git tree comparison was performed between the exact branch head and 
 ## Evidence and extraction disposition
 
 - The evidence package is integrated into main, but its old evidence index and missing external payloads remain limitations. Do not call all listed raw evidence independently verified.
-- Do not count item 69 as proof of retention-enforced delete denial until the test is repeated with a key that has adequate delete capability and the API returns a retention-specific denial.
+- Treat item 69 as evidence of version-level Compliance retention with a same-key delete control; do not overstate it as immutable object-name behavior or default retention for subsequent versions.
 - Do not treat item 71 as closed without independent scheduler/alert receipts.
 - Do not close item 75 without named alternate custodian, signed delegation and witnessed recovery test.
 - Do not port the branch backup script: current main's `ensureBackupDir` hardening is stronger.
