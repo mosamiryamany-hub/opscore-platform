@@ -452,3 +452,42 @@ All 20 individual Batch 003 reports now carry the review state SECOND_PASS_REVIE
 
 The 041 license/SBOM metadata correction is also recorded: branch-generated inventory points to earlier SBOM blob cd467400... and source commit cbc8ed688bfe..., while current main points to later SBOM blob 5dcc2fb... and source commit 8e64ebef.... Both inventories enumerate 534 components; the current-main provenance is later and authoritative.
 
+
+
+### 11.13 PR-head workflow, failure and artifact audit
+
+Workflow runs were fetched by exact branch-head SHA with event=pull_request. Counts below describe the observed first-page run set, not all historical reruns or current-main checks.
+
+| Branch | PR-event runs | Result | Material failure / artifact finding |
+|---|---:|---|---|
+| 041 | 11 | 11 SUCCESS | DR artifact 16607781822; S3/S5 acceptance artifacts 16607549059, 16607029476, 16607019382, 16606929543, 16606824887. Self-hosted Docker run had no artifact. |
+| 042 | 9 | 7 SUCCESS / 2 FAILURE | Runs 49032131538 and 49032131294 fail local runtime with BOOTSTRAP_DATABASE_ROLE_NOT_ALLOWED. |
+| 043 | 7 | 7 SUCCESS | Self-hosted Docker acceptance passed; no artifact returned. Does not overcome current-main semantic superiority. |
+| 044 | 5 | 5 SUCCESS | Generic checks only; ledger-only delta. |
+| 045 | 5 | 5 SUCCESS | Generic checks only; generated SBOM files match main. |
+| 046 | 5 | 3 SUCCESS / 2 FAILURE | OpsCore CI run 49093397400 failed closure-forty-item-coverage due stale expected outstanding IDs; Vercel run 49093397462 failed. |
+| 047 | 5 | 5 SUCCESS | Generic checks only; ledger-only delta. |
+| 048 | 5 | 5 SUCCESS | Generic checks only; branch evidence report superseded. |
+| 049 | 5 | 5 SUCCESS | Generic checks only; ledger-only delta. |
+| 050 | 5 | 5 SUCCESS | Evidence note is byte-identical to main. |
+| 051 | 5 | 5 SUCCESS | Ledger-only evidence rebind. |
+| 052 | 4 | 4 SUCCESS | Report blob already on main. |
+| 053 | 7 | 5 SUCCESS / 2 FAILURE | OpsCore CI run 48650638098 fails its own audit test on an exact phrase assertion; Vercel run 48650638245 fails. The audit test reports 2/3 subtests passing. |
+| 054 | 4 | 4 SUCCESS | Assignment document only. |
+| 055 | 5 | 5 SUCCESS | Historical read-only evidence note only. |
+| 056 | 5 | 5 SUCCESS | Ledger-only; PR #950 closed unmerged. |
+| 057 | 0 | NO RUNS RETURNED | No inference of success. |
+| 058 | 4 | 4 SUCCESS | Historical status note superseded. |
+| 059 | 5 | 5 SUCCESS | DR artifact 16625690904; PR #967 was superseded by merged #968. |
+| 060 | 4 | 4 SUCCESS | Historical Team 1 evidence note only. |
+
+**Failure detail — 042:** run 49032131538's local-runtime-acceptance job 150818371117 and run 49032131294 both terminate at BOOTSTRAP_FAILED: BOOTSTRAP_DATABASE_ROLE_NOT_ALLOWED; disposable cleanup reports CLEANUP_PASS. This is a test/runtime failure, not a missing artifact.
+
+**Failure detail — 046:** run 49093397400 job 151014781000 fails the coverage matrix contains exactly the 40 currently outstanding ledger items assertion. The log shows actual outstanding IDs include 80, 89 and 91, while the test's expected list omits them. The later current-main acceptance run 49091984445 (PR #995) has job 151010357997 SUCCESS and logs explicit PASS markers for item 80 post-restore authenticated customer/work-order transaction, item 89 ENOSPC/DNS/network/DB-down recovery with data intact, and item 91 cgroup bounds plus PostgreSQL connection exhaustion/recovery. The #995 run returned no uploaded artifact; its job log is the available evidence.
+
+**Failure detail — 053:** run 48650638098 job 149524775297 fails in closure-ledger-evidence-scope.test.js; item 116's current evidence text no longer contains the exact phrase CI acceptance scope although it clearly says repeatable CI server acceptance and explicitly disclaims production certification. This is a brittle exact-text assertion, not evidence that the underlying item-116 behavior failed.
+
+**Review evidence:** the GitHub PR review endpoint returned zero submitted review objects for merged PRs #929, #936, #953, #911, #917, #918, #948, #913, #965, #835, #956, #968 and #995. The inspected closed-unmerged PRs #984, #985, #996, #950 and #967 also had no submitted review objects. Green checks therefore must not be represented as independent human review.
+
+**Artifact retention:** artifact 16607549059 and related 041 S3/S5 artifacts expire 2026-12-26; DR artifacts 16607781822 and 16625690904 expire 2027-01-11. Preserve/download any artifact needed for long-term closure evidence before expiration. No artifact deletion or branch deletion was performed.
+
