@@ -60,6 +60,14 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 12 | 15 | 14 | 1 | 0 | 0 |
 | 13 | 15 | 0 | 0 | 0 | 15 |
 | 14 | 23 | 12 | 4 | 0 | 7 |
+## Why the project is NOT commercially closed
+
+- The license inventory remains `INVENTORY_ONLY_NOT_LEGAL_CLEARANCE`; independent legal clearance and the unresolved license classifications are not supplied.
+- Production is not certified on the current `main` head. The official Production release workflow has not been authorized/dispatched and approved; this PR does not deploy Production.
+- Off-site B2 recovery, WORM retention, key rotation, restore/PITR and the required operator/host acceptance remain outstanding.
+- Buyer-host installation and business-flow acceptance, physical Android/iOS accessibility and device testing, signing keys, hardware measurements, and external independent security/final review are not evidenced.
+- The corrected ledger records these as `PARTIAL` or `BLOCKED`; green repository CI is not buyer acceptance or commercial closure.
+
 ## Full register
 
 | ID | Section | Status | Item | Evidence / note |
