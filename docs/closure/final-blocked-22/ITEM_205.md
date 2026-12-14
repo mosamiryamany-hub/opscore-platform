@@ -1,59 +1,41 @@
-# Item 205 — Neon Preview acceptance and resource inventory
+# Item 205 — Neon Preview final-commit acceptance
 
-- **Current main at this status update:** `5161ee05140038365dbfc0d8a3a39bd798cfaf5d`
-- **Neon Preview acceptance tested:** `e90accc6a09f112228ac1aab63cde02c80ff65a9`
-- **Result:** `PARTIAL — EXTERNAL_INPUT_REQUIRED`; not CLOSED.
-- **Evidence date:** 2026-12-12.
+- **Current main before this PR:** `e3caf0e514c12d0fbc8d517254129f66be93e48b`
+- **Candidate PR:** [#1025](https://github.com/mosamiryamany-hub/opscore-platform/pull/1025)
+- **Candidate branch head tested:** `71053ba87faba902f1cc0b88217abba62c5b7fb2`
+- **Current status:** `PENDING_MAIN_HEAD_REPLAY` — not CLOSED yet.
 
-## Verified acceptance evidence
+## Correct isolated Neon target
 
-PR [#969](https://github.com/mosamiryamany-hub/opscore-platform/pull/969) fixed the auto-archived isolated acceptance branch handling and merged as `e90accc6a09f112228ac1aab63cde02c80ff65a9`.
+The stale `sweet-union-58466913` / old endpoint references were replaced with the currently configured Vercel Development target:
 
-On that main commit, workflow run [48996169728](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48996169728) passed:
-- Neon isolated branch was ready.
-- Migration dry run and apply passed.
-- Migration hashes 057, 065, and 070 matched.
-- PostgreSQL HTTP/RLS acceptance passed 3/3.
+- Vercel project: `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`.
+- Neon project: `summer-leaf-18448271`.
+- Acceptance branch: `br-late-tooth-bct8gj8h`, child of primary `br-proud-salad-bcshhdap`; non-primary, non-default, unprotected and ready.
+- Database: fresh `opscore_acceptance`, created on that isolated branch.
+- The inherited database with 194 user rows was preserved as `opscore_acceptance_seed_backup_20261214`; no inherited rows were deleted or modified.
+- Migration/runtime/bootstrap Vercel Development URLs point to the same exact branch/database and require `sslmode=verify-full` and `channel_binding=require`.
 
-Raw logs and SHA-256 manifest are retained in `docs/closure/final-blocked-22/item-205/`; PR [#970](https://github.com/mosamiryamany-hub/opscore-platform/pull/970) merged the evidence documentation as `9b07728c392a0e12c5a757d6750384750ef291d2`.
+## Candidate acceptance evidence
 
-## Inventory completed
+The initial candidate run [49230765899](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49230765899) passed migration dry-run/apply, exact hashes for migrations 057/065/070, PostgreSQL HTTP acceptance (3 passed, 0 failed), and HMAC cleanup.
 
-Read-only Neon hygiene run [48996204805](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48996204805) completed successfully on `e90accc6a09f112228ac1aab63cde02c80ff65a9`. Its log reports:
-- `branch_count 9`
-- `snapshot_count 1`
-- `list_only_done`
+The evidence-producing run [49232230279](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49232230279) also completed successfully on the PR merge ref for candidate head `71053ba87faba902f1cc0b88217abba62c5b7fb2`:
 
-The inventory targets Neon project `summer-leaf-18448271`. The migration/HTTP acceptance above targets a different Neon project, `sweet-union-58466913`. The owner must confirm which project is the contracted delivery scope and whether both belong to OpsCore.
+- Migration dry-run: PASS.
+- Migration apply: PASS.
+- Exact migration hashes 057, 065, and 070: PASS.
+- PostgreSQL 18.7 HTTP acceptance: **33 PASS, 0 FAIL**.
+- Runtime identity: `opscore_runtime`, non-superuser, no RLS bypass.
+- Two-tenant HTTP session binding, mobile offline sync replay/idempotency, PostGIS tenant isolation and 1,000-feature viewport cap: PASS.
+- Exact-target cleanup: PASS (3 tracked users, 2 organizations, 3 synthetic throttle keys).
+- Ephemeral HMAC cleanup: PASS.
+- Final gate: `PREVIEW_ACCEPTANCE=PASS`.
 
-## Additional failure observed
+The result is retained as artifact [opscore-preview-acceptance-49232230279](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49232230279/artifacts/16725089048). The JSON explicitly records `productionCertification: false`; this is isolated Preview evidence, not production certification.
 
-In workflow run [48997720030](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48997720030), the PITR job passed (see item 206), but the separate Neon Preview migration job failed at the owner connection diagnostic for branch `br-broad-cell-bbvg9x3j`: PostgreSQL returned `password authentication failed for user 'neondb_owner'`. No password is reproduced here. The Vercel-stored owner connection credential for this branch must be corrected by the account owner and then retested.
+Post-run read-only SQL confirmed 92 migrations, zero users, zero organizations, and zero remaining `ci-acceptance-*` HMAC keys. The old 194-user backup database remains untouched.
 
-## Scope and closure decision
+## Final closure gate
 
-The current main `5161ee0...` is six commits ahead of `9b07728...`; the compare reports changes only to the DR workflow, OpsCore CI workflow, and self-hosted Compose file. The Neon acceptance evidence remains useful, but the exact tested SHA is recorded above rather than misrepresented as a run on `5161ee0...`.
-
-**Still required:** owner confirmation of the Neon project(s) in scope, a successful corrected owner-connection acceptance for the second branch if it is in scope, and owner acceptance of the evidence. No credential pasted into chat was used. Independent review remains outstanding.
-
-**Zero Illusion:** do not mark item 205 CLOSED until the scope discrepancy and owner acceptance are resolved.
-
-
-## Current Neon Preview target revalidation — 2026-12-13 (read-only)
-
-- Neon project: `sweet-union-58466913` (`opscore-acceptance`); database: `opscore_acceptance`.
-- Target branch: `br-muddy-pine-bbrexgxx` (`acceptance-clean-security-2026-11-22`), `ready`, child of `br-weathered-tree-bbha3dx4`, non-primary, non-default, and unprotected.
-- Active read-write endpoint host: `ep-green-frog-bbyayuh5.c-15.us-east-1.aws.neon.tech`; it matches `SOURCE_HOST` pinned in `apply-preview-migrations.yml`.
-- Read-only SQL on the target branch confirms PostgreSQL `18.7`, **89 applied migrations** through `089_foreign_key_covering_indexes_complete.sql`, **139 public base tables**, **285 RLS policies**, and **138 public FORCE-RLS tables**; extensions are `pgcrypto 1.4`, `postgis 3.6.4`, and `vector 0.8.7`.
-- No migration, seed, credential, production branch, or application data was changed during this revalidation.
-
-**Still required:** merge/review the corrected workflow PR, run the Preview acceptance workflow from the exact resulting `main` head, pass migration + HTTP/RLS acceptance, and obtain owner acceptance of project scope. This evidence is read-only and does not close item 205.
-
-
-## Isolated current-project acceptance — 2026-12-14
-
-The old project/endpoint reference in this file was stale. The Vercel Development connection variables were rebound to the currently configured Neon project `summer-leaf-18448271`, on isolated branch `br-late-tooth-bct8gj8h`. The previous 194-user database was preserved as `opscore_acceptance_seed_backup_20261214`; a new empty `opscore_acceptance` database was created for acceptance. No inherited rows were deleted.
-
-Candidate-head workflow run [49230765899](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49230765899) passed migration dry-run/apply, exact hash verification for migrations 057/065/070, PostgreSQL HTTP acceptance (3 passed, 0 failed), and ephemeral HMAC cleanup. Post-run SQL confirmed 92 migrations, zero users, zero organizations, and zero ephemeral HMAC keys. Full evidence: [preview-acceptance-20261214.md](item-205/preview-acceptance-20261214.md).
-
-**Current state: PENDING_MAIN_HEAD_REPLAY — do not close yet.** PR #1025 configures this exact isolated acceptance to rerun after merge on the resulting `main` head. Close item 205 only after that main-head run passes.
+PR #1025 configures this same isolated acceptance workflow to run on pushes to `main`. Merge the PR only after its required checks pass, then require the post-merge run on the resulting exact `main` head to pass and upload its evidence artifact. Only then update the ledger item to CLOSED. No production database was targeted or modified.
