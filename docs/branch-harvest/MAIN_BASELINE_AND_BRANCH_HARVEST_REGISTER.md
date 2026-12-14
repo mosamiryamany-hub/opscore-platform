@@ -126,13 +126,13 @@ These leads do not describe the first 20 branches unless a direct branch identit
 - Batch main start SHA: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Batch main end SHA (last verified snapshot): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Branches inspected: 20 / 20
-- Unique complete features: PENDING
+- Unique complete features: 0 confirmed
 - Unique partial features: 3 (branch 001 cross-cluster role/database restore acceptance; branch 005 ledger-integrity audit/test candidate; branch 012 native i18n review workflow)
-- Features partially present on main: PENDING
+- Features partially present on main: 1 overlap (branch 001's object-level ownership/ACL coverage overlaps main; its cross-cluster role/database restore path remains branch-unique)
 - Main-stronger comparisons: 12 (001, 008, 009, 010, 011, 012, 013, 014, 016, 017, 019, 020)
-- Exact duplicates: 8 branch-level candidates (002, 003, 004, 006, 007, 009, 015, 018; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
-- Incomplete/conflicting branches: PENDING
-- Hold-for-evidence branches: 2 (001, 005); branches 006/007 superseded; deletion candidates 002/003/004/006/007 pending final dependency sweep
+- Exact duplicates: 7 branch-level candidates (002, 003, 004, 006, 007, 015, 018; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
+- Incomplete/conflicting branches: 3 ledger-projection branches (005, 006, 007) require separate authorization/revalidation; branch 005 also contains a unique partial audit/test candidate
+- Hold-for-evidence branches: 3 (001, 005, 012); deletion candidates pending dependency sweep: 002/003/004/006/007/008/009/010/011/013/014/015/016/017/018/019/020
 - Branches approved for deletion: 0 (none until evidence gate passes)
 - Branches actually deleted: 0
 - Batch disposition: `BATCH_1_INSPECTED_PENDING_FINAL_DEPENDENCY_SWEEP` (20/20 reports created; no branch deletion executed)
