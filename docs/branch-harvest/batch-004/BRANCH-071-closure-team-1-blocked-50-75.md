@@ -34,3 +34,9 @@ Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
 One commit after merge-base:
 - f07d3b3656345e8dffc69e9e3c88cdac575d66dc — record blocked items 50 and 75 execution gates
 Single parent; ahead count 1. Documentation-only.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 1; merge-base was located. Commits ordered oldest to newest; no merge commits present in this chain.
+
+1. `f07d3b3656345e8dffc69e9e3c88cdac575d66dc`
