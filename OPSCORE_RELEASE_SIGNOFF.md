@@ -1,3 +1,7 @@
+> **SUPERSEDED (2026-12-14)** — This root status snapshot is historical and is **not** the live closure authority.
+> Live authority: `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json` + `docs/release/UNIFIED_RELEASE_ACCEPTANCE_REPORT.md` on `main` `048d5ffef6b5785bf83b94fac32dacaf3a16e088`.
+> Current ledger posture: **234 CLOSED**, **8 BLOCKED (DEVICE_REQUIRED only)**. Do not treat numbers or SHAs in this file as current.
+
 # OpsCore release sign-off
 
 - Generated: 2026-12-11
