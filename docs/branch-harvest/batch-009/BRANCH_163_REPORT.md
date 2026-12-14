@@ -9,8 +9,8 @@
 
 The only distinct runtime candidate is the Alertmanager delivery verifier. Branch blob `eb3f35600ade030688355f65dac31345ae039338` differs from main blob `a2934cc6f685278b4315421aff937a8a6b447cbb`: branch adds 1–5 bounded attempts, AbortController timeout, bounded backoff, and no retry for 4xx. Its output carefully distinguishes Alertmanager API acceptance from actual channel receipt.
 
-The Team 4 report claims 4/4 focused tests, 7/7 tenant tests, and 12/12 self-hosted contract tests; it also explicitly says no real Telegram/Alertmanager receipt, no Docker CLI, and no production image digest proof. No workflow run was returned for this exact head, so these are reported—not independently rerun—results.
+The exact branch head contains four focused tests covering transient retry, retry exhaustion, 4xx no-retry, and timeout. These test source files were fetched and inspected directly from the exact branch head in this continuation. They were **not executed** in this inspection environment. The Team 4 report claims 4/4 focused tests, 7/7 tenant tests, and 12/12 self-hosted contract tests; those remain reported results, not independently rerun evidence. The report also explicitly says no real Telegram/Alertmanager receipt, no Docker CLI, and no production image digest proof.
 
 **Classification:** `BRANCH_UNIQUE_NOT_ON_MAIN` + `NEEDS_RUNTIME_VALIDATION`. This is a focused candidate only, not a certified feature.
 
-**CI:** no run returned for exact head. **External proof:** real Alertmanager channel receipt remains absent. **Decision:** preserve as a review lead; do not claim production delivery.
+**CI:** no workflow run returned for exact head. **External proof:** real Alertmanager channel receipt remains absent. **Decision:** preserve as a review lead; do not claim production delivery.
