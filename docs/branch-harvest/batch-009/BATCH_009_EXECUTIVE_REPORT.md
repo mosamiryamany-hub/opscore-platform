@@ -5,9 +5,9 @@
 ## Baselines
 
 - Main start: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Main end: to be re-read after documentation push.
+- Main end: `7124c7992e77a95e8ee3d20df51f1be61e7bd766` (rechecked after branch inspection; unchanged).
 - Harvest start: `db9b5efbe8b180d29740f23dfcb904666d8b7744`
-- Harvest end: to be re-read after documentation push.
+- Harvest documentation advanced during this continuation; final live SHA is reported after publication in the execution response.
 - Ledger: not edited by this batch.
 - Product branches: not merged or deleted.
 
@@ -50,5 +50,11 @@ Counts are feature-theme counts, not branch counts; validation overlays can coex
 - Cross-branch commit/patch-id deduplication and exact unique path count remain to be completed.
 - No local test suite was run in this connector-only inspection environment. CI evidence is recorded per branch; missing CI is not green.
 - Branch 163 requires execution of its focused tests and real Alertmanager channel receipt before any stronger claim.
-- Batch 007 report exists on harvest, but the unified register needs its missing Batch 007 summary restored.
-- Re-read main and harvest after writing to prove final heads and no main movement.
+- Batch 007 report is present on harvest; the unified register now contains a Batch 007 entry and points to the preserved archive SHA `2444d4cab265093bddb82ebba93b454f5fb3de1e`.
+- Main and harvest were re-read after the documentation updates; main remained unchanged. Harvest final SHA is stated in the execution response.
+
+## Continuation update
+
+- Added the remaining individual reports for branches 169–180 and the three domain feature reports (mobile/web/backend; database/infrastructure; security/release).
+- Batch 007 reconciliation: the Batch 007 report is present on `harvest`; the central register now records its status and retained archive reference. No archive ref was changed.
+- The report set remains `BATCH_9_PARTIAL`: cross-branch patch-id deduplication and local focused test execution have not been performed. No claims of local test success are made.
