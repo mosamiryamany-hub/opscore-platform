@@ -62,3 +62,19 @@ Compare ahead count equals the number of commits listed; merge-base was located 
 
 ## Second-pass validator semantic review — 2026-12-14
 Live refs re-read: main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; branch head `c4a67ee1b6d3dad5ac292ef36d8e20f95019e67c`. The validator is a genuine new packet-shape gate, not a device evidence verifier. Confirmed weaknesses: `buildSha` is only required to be a non-empty string (no commit/build identifier format or provenance check); `testRunAt` is not parsed as a timestamp; `logs` is only a non-empty string (no file existence/content/hash/link validation); `debugBuild` and `testCertificate` are rejected only when exactly `true`, so omitted/unknown values pass; certificate SHA-256 shape is checked but the certificate/signature is not cryptographically verified; artifact hash is shape-checked but not matched to an artifact; item 130 accepts any positive p95/sync numbers without units/threshold policy. The five tests exercise basic packet shape and selected flags but do not cover these bypasses. Package verify script adds this test, but no exact-head CI run was returned. Recommendation: retain as an extraction candidate only after fail-closed required booleans, schema/ID/timestamp/log/artifact provenance, documented performance thresholds, cryptographic verification where possible, negative tests, full mobile verify and independent review. Does not establish any real device passed; no main/ledger changes.
+
+
+## Independent local execution of the retrieved validator and tests
+
+The exact validator and test source retrieved from branch head `c4a67ee1b6d3dad5ac292ef36d8e20f95019e67c` were copied into an isolated temporary directory and run with Node's test runner: **5/5 tests passed, 0 failed**. This confirms the current five tests execute successfully; it does not close the identified validation gaps.
+
+An additional adversarial packet was then passed to the retrieved validator. All 8 entries were marked PASS while using:
+- `buildSha: "NOT_A_SHA"` (not a commit/build digest),
+- `testRunAt: "yesterday-ish"` (not a parseable timestamp),
+- `logs: "definitely/missing/device.log"` (nonexistent path),
+- a syntactically valid but fabricated certificate hash,
+- `p95FrameMs=0.001` and `syncDurationMs=0.001` with no minimum thresholds or units enforced.
+
+The validator accepted it and returned `{"total":8,"pass":8,"partial":0,"blocked":0}`. This is a demonstrated false-acceptance case, not merely a theoretical concern. It confirms that the validator currently checks packet shape and selected flags, not evidence authenticity, file existence, cryptographic signing or performance adequacy.
+
+**Revised feature verdict:** `UNIQUE_PARTIAL` and `KEEP_EXTRACT` only as a hardening candidate. Do not use the current validator to certify real device acceptance or promote any ledger item. Required remediation is unchanged: strict commit/build identifier syntax and provenance, parseable offset-aware timestamps, existence/content/hash verification for logs and artifacts, real certificate/signature verification, documented performance thresholds with units, and adversarial tests that must reject the packet above.
