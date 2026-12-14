@@ -74,3 +74,20 @@ Compare ahead count equals the number of commits listed; merge-base was located 
 
 ## Second-pass exact route and test review — 2026-12-14
 Live refs re-read: main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; branch head `ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7`. Direct extraction of the `/api/health` route confirms the only behavioral delta in that route: on `db.ping()` exception, main returns HTTP 200 with `ok:false,status:'degraded'`; branch returns HTTP 503 with the same body fields. Healthy and no-ping paths remain HTTP 200. The branch test is source-text/regex based: it does not boot the server, force a DB probe failure, issue HTTP requests, or assert a live response. It checks Dockerfile healthcheck and a readiness polling source pattern. Therefore the code delta is real and narrowly scoped, but test evidence is not runtime acceptance. Extraction gate: add a route-level HTTP integration test for healthy and failing DB probe, verify actual status/body and container healthcheck, then run exact-head CI and independent review. No change to main or ledger.
+
+
+## Additional second-pass: optional resilience drill versus stronger current-main acceptance
+
+The branch's other unique delta is not only the 503 health route. It adds a `resilience` workflow input and an optional shell section for items 64/65/66/79/80/89. The current main workflow has no `resilience` input, but its 730-line acceptance script is materially longer than this branch's 544-line version and already has a more complete mandatory item-89 fault matrix (isolated ENOSPC, DNS failure, captured DB-IP outage, app network disconnect/recovery) plus a real authenticated post-restore customer/work-order create-and-readback transaction. Thus the branch's optional harness is not a stronger replacement for the main harness.
+
+Specific defects/limitations in the branch-only drill:
+- Item 79 uses `ulimit -f 64` and correctly records SKIP if the runner does not actually interrupt the backup; it does not restore a resulting concurrent-write bundle and verify the concurrent rows are present in that restored snapshot.
+- Item 65 ignores individual writer failures with `|| true`; it only checks that some rows are present in the live DB after backup, not that the backup snapshot is internally consistent.
+- The `ORPHANS` SQL probe joins `pg_class` on `false` and filters `p.id IS NULL`, so it cannot detect the intended orphan condition.
+- Item 66 counts database names matching a prefix; it does not verify the retained database is the expected pre-restore generation.
+- Item 64 kills the background wrapper PID after a fixed sleep, without proving the actual restore child is in the destructive phase or was interrupted. This is not host loss/power loss evidence.
+- Item 80 calls `GET /api/health` and then inserts directly into a probe table; it does not execute the claimed authenticated business operation. Current main's script does perform authenticated customer/work-order creation and readback after restore.
+
+**Feature classification:** branch-only optional resilience harness is `UNIQUE_PARTIAL` but materially weaker than current main's broader item-89 and post-restore acceptance. Do not transplant the shell script or workflow as-is. The only narrowly interesting part is the proposed extra interruption/concurrent-write coverage; it requires redesign, true bundle restore/readback, reliable child-process interruption synchronization, and explicit skipped-vs-passed assertion accounting.
+
+The 503 health endpoint change remains a separate `UNIQUE_PARTIAL` candidate: its current test only searches source text and the optional shell drill expects non-200 during DB outage. Current main's Docker healthcheck expects HTTP 200 for a healthy app and current main script tests DB network failure separately. Before deciding semantics, define whether `/api/health` is liveness or readiness, then add real HTTP tests for healthy DB, DB-down, and DB-recovery behavior plus Compose healthcheck integration. Exact-head branch workflows were not returned, so neither branch-specific feature has acceptance evidence.
