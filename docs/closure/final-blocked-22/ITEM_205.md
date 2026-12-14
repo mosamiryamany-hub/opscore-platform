@@ -3,7 +3,7 @@
 - **Current main before this PR:** `e3caf0e514c12d0fbc8d517254129f66be93e48b`
 - **Candidate PR:** [#1025](https://github.com/mosamiryamany-hub/opscore-platform/pull/1025)
 - **Candidate branch head tested:** `71053ba87faba902f1cc0b88217abba62c5b7fb2`
-- **Current status:** `PENDING_MAIN_HEAD_REPLAY` — not CLOSED yet.
+- **Current status:** `CLOSED` — exact post-merge acceptance passed on `main`.
 
 ## Correct isolated Neon target
 
@@ -36,6 +36,20 @@ The result is retained as artifact [opscore-preview-acceptance-49232230279](http
 
 Post-run read-only SQL confirmed 92 migrations, zero users, zero organizations, and zero remaining `ci-acceptance-*` HMAC keys. The old 194-user backup database remains untouched.
 
-## Final closure gate
+## Final closure gate — fulfilled
 
-PR #1025 configures this same isolated acceptance workflow to run on pushes to `main`. Merge the PR only after its required checks pass, then require the post-merge run on the resulting exact `main` head to pass and upload its evidence artifact. Only then update the ledger item to CLOSED. No production database was targeted or modified.
+PR #1025 was merged after its required checks passed. The post-merge workflow then passed on the exact resulting `main` commit, with the evidence artifact and SHA-256 recorded below. Item 205 is now CLOSED for isolated Neon Preview acceptance only; production certification is not claimed.
+
+
+## Post-merge exact-main acceptance — CLOSED
+
+- **Tested main commit:** `6afeed77dd8dfc044d4570d57cd7f96b7400ea4d`.
+- **Workflow run:** [49236343712](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49236343712) — completed **success** on the exact main commit.
+- **Evidence artifact:** [16727228599](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49236343712/artifacts/16727228599).
+- **Artifact file:** `POSTGRES_HTTP_ACCEPTANCE_RESULT.json`.
+- **SHA-256:** `0776de7decc2645f2a2bb3c3373031f9215ccba76e294b0d80e559e36858fd2b`.
+- **Acceptance:** PostgreSQL 18.7, 33/33 HTTP checks PASS, 0 failed; exact migration hashes 057/065/070 verified; migration dry-run and apply pass; `opscore_runtime` is non-superuser and has no RLS bypass; tenant A/B HTTP and RLS isolation, mobile offline-sync replay/idempotency/conflict handling, PostGIS tenant viewport isolation and 1,000-feature bound, Digital Twin snapshot/history/hash-chain and concurrent writer checks all pass.
+- **Cleanup:** PASS; 3 synthetic users, 2 organizations and 3 throttle-key fixtures handled by exact-target cleanup; ephemeral HMAC key revoked and verified absent.
+- **Boundary:** the artifact records `productionCertification: false`. This closes the isolated Neon Preview acceptance item only; it does not claim production certification. Dispatcher Map browser E2E and 40k/250k/1m PostGIS scale checks were skipped in this specific Preview run and are covered by separate CI gates.
+
+No production database was targeted or modified. The inherited 194-user backup database remained preserved.

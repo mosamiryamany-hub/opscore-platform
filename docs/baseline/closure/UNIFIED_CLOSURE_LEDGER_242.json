@@ -1,6 +1,6 @@
 {
-  "main": "3adf6cfb529da8fbd6020a1ba4030c60b1b69a7c",
-  "generatedAt": "2026-12-13T20:04:23.757Z",
+  "main": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+  "generatedAt": "2026-12-14T07:40:43.999Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -92,10 +92,10 @@
     "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
   },
   "counts": {
-    "CLOSED": 233,
+    "CLOSED": 234,
     "PARTIAL": 0,
     "OPEN": 0,
-    "BLOCKED": 9
+    "BLOCKED": 8
   },
   "items": [
     {
@@ -2735,20 +2735,22 @@
       "id": 205,
       "section": 13,
       "title": "Neon preview acceptance final commit",
-      "status": "BLOCKED",
-      "evidence": "EXTERNAL: Neon preview acceptance live run requires NEON_ORG_ID + successful project/branch inventory",
-      "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_205.md — not CLOSED.",
-      "evidence_path": null,
-      "evidence_sha256": null,
-      "tested_main_sha": "8f3da4e9e07437199fa33ab35e1a03e4c579dd75",
-      "test_command": null,
-      "test_run_url": null,
-      "environment": "none",
-      "result": "NOT EXECUTED",
-      "remaining_gap": "requires NEON_API_KEY and NEON_PROJECT_ID; PITR also needs tenantAccessorUsesVerifier fixed",
-      "reviewed_at": null,
-      "revalidation_status": "NOT_REVALIDATED",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "status": "CLOSED",
+      "evidence": "CLOSED on exact post-merge main commit 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d. Workflow run 49236343712 passed on main: isolated Neon Preview PostgreSQL 18.7, migration dry-run/apply, exact hashes 057/065/070, and 33/33 HTTP acceptance checks. Runtime role opscore_runtime is non-superuser with no RLS bypass. Tenant A/B HTTP/RLS isolation, mobile offline-sync replay/idempotency/conflict handling, PostGIS viewport tenant isolation and 1,000-feature cap, Digital Twin snapshot/hash-chain/concurrent writer acceptance, exact-target cleanup and ephemeral HMAC revocation all passed.",
+      "evidenceNote": "CLOSED for isolated Neon Preview acceptance only. Artifact 16727228599 SHA-256 0776de7decc2645f2a2bb3c3373031f9215ccba76e294b0d80e559e36858fd2b. Artifact explicitly records productionCertification=false; no production database was targeted or modified.",
+      "evidence_path": "docs/closure/final-blocked-22/ITEM_205.md",
+      "evidence_sha256": "42a54ae3ba612a8fcbc3a91fda6f89a18139121e5131aeddb998f0c5b2a83286",
+      "tested_main_sha": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+      "test_command": "GitHub Actions .github/workflows/apply-preview-migrations.yml on push to main; migration dry-run/apply, hashes 057/065/070, PostgreSQL HTTP acceptance, exact-target cleanup and ephemeral HMAC revocation.",
+      "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49236343712",
+      "environment": "Neon Preview project summer-leaf-18448271; isolated branch br-late-tooth-bct8gj8h; database opscore_acceptance; PostgreSQL 18.7; Vercel Development project prj_55IixPihXfnI6YSlkmTC0Vh0sV3J.",
+      "result": "PASS — 33/33 HTTP checks; 0 failed; migration and cleanup gates passed.",
+      "remaining_gap": "None for isolated Neon Preview acceptance. Production certification is explicitly not claimed and was not part of this item’s accepted scope.",
+      "reviewed_at": "2026-12-14T07:34:59.244Z",
+      "revalidation_status": "CLOSED_ON_EXACT_MAIN_HEAD",
+      "evidenceMainHint": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+      "evidenceMainSha": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+      "closedAt": "2026-12-14T07:34:59.244Z"
     },
     {
       "id": 206,
@@ -3265,7 +3267,7 @@
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
   "reboundAt": "2026-12-11",
-  "rebindNote": "Metadata and Markdown projection synchronized to main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4; all item statuses and evidence rows remain unchanged.",
+  "rebindNote": "Ledger JSON and Markdown projection synchronized to verified main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d after item 205 closure; remaining eight blocked rows are unchanged.",
   "previousMain": "0510f43",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3292,7 +3294,7 @@
     },
     "6_item111": "CLOSED",
     "7_engineering": "CLOSED",
-    "7_device_external": "125-130 BLOCKED external",
+    "7_device_external": "118,119,125-130 BLOCKED external",
     "8_storage": {
       "items": "132-143",
       "status": "CLOSED",
@@ -3312,10 +3314,26 @@
       "evidence": "PR #711/#714/#719; runtime evidence run 47608676092 and 48600105888 at source commit 1b39d812126cc2afff032635d0445a2e8916506a.",
       "updatedAt": "2026-12-10",
       "note": "172-178 and 180-189 are CLOSED at repository/isolated-runtime CI boundary. Item 189 was completed by run 48600105888: Grafana 11.3.0 healthy; Loki/PostgreSQL/Prometheus data sources 3/3 healthy; both dashboards rendered 2/2; PostgreSQL outbox query returned queued/processing/delivered/failed; all 14 panels passed non-empty acceptance. Item 179 remains BLOCKED pending genuine alert-channel delivery. Isolated CI runtime is not Production or buyer-host certification."
+    },
+    "13_neon_preview": {
+      "items": "205",
+      "status": "CLOSED",
+      "counts": {
+        "CLOSED": 1,
+        "PARTIAL": 0,
+        "OPEN": 0,
+        "BLOCKED": 0,
+        "total": 1
+      },
+      "evidence": "docs/closure/final-blocked-22/ITEM_205.md",
+      "workflowRun": 49236343712,
+      "sourceMain": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+      "updatedAt": "2026-12-14T07:34:59.244Z",
+      "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4; no item status or evidence row was changed by this projection synchronization.",
-  "updatedAt": "2026-12-13T20:04:23.757Z",
+  "mainHeadNote": "Observed main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d; item 205 closed from exact-main workflow run 49236343712. The ledger and Markdown projection are synchronized in this docs-only PR; the eight physical-device/signing items remain BLOCKED.",
+  "updatedAt": "2026-12-14T07:40:43.999Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3673,6 +3691,24 @@
         "BLOCKED": 69
       },
       "note": "Items 200/202 closed on release workflow run 48776841317 (signed archive, provenance manifest, tamper rejection)."
+    },
+    {
+      "fromJson": "c24a9a8838444d070dc4b7f1acc80987b5131203",
+      "fromMarkdown": null,
+      "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+      "appliedAt": "2026-12-14T07:34:59.244Z",
+      "scope": "POST_PR_1025_NEON_PREVIEW_ITEM_205_CLOSURE_AND_MAIN_POINTER_REBIND",
+      "itemStatusesChanged": true,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 1,
+      "promotedItemCount": 1,
+      "counts": {
+        "CLOSED": 234,
+        "PARTIAL": 0,
+        "OPEN": 0,
+        "BLOCKED": 8
+      },
+      "note": "Item 205 closed only after workflow run 49236343712 passed on exact main; production certification not claimed."
     }
   ],
   "securityNote": {
@@ -3700,14 +3736,14 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4.",
-  "repositoryHeadAtMetadataRefresh": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d.",
+  "repositoryHeadAtMetadataRefresh": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
   "postMergePointerRebind": {
-    "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
-    "verifiedAt": "2026-12-11T16:00:00Z",
-    "reason": "Reconciled after PR #898 merged a ledger copy that predated the item 48 closure; item 48 restored and 224/225 evidence re-pointed at runs on this head.",
+    "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+    "verifiedAt": "2026-12-14T07:34:59.244Z",
+    "reason": "PR #1025 merged and item 205 passed the exact-main Neon Preview acceptance gate.",
     "itemStatusesChanged": [
-      48
+      205
     ]
   },
   "item189RuntimeEvidence": {
@@ -4093,6 +4129,19 @@
       "to": "CLOSED",
       "verifiedAt": "2026-12-12T09:00:00Z",
       "scope": "clean hosted-runner install and container lifecycle only"
+    },
+    {
+      "id": 205,
+      "from": "BLOCKED",
+      "to": "CLOSED",
+      "verifiedAt": "2026-12-14T07:34:59.244Z",
+      "evidenceRef": "docs/closure/final-blocked-22/ITEM_205.md",
+      "workflowRun": 49236343712,
+      "jobId": 151472023191,
+      "artifactId": 16727228599,
+      "artifactSha256": "0776de7decc2645f2a2bb3c3373031f9215ccba76e294b0d80e559e36858fd2b",
+      "sourceCommit": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+      "scope": "isolated Neon Preview PostgreSQL 18.7 HTTP acceptance only; 33/33 checks pass; not production certification"
     }
   ],
   "reconciliation": {
@@ -4115,152 +4164,50 @@
     "promotedToClosed": 0
   },
   "latestMainPointerRefresh": {
-    "from": "af0a49bacd6ba8fa53c55a9c017f2f7d5523ef8f",
-    "to": "8f2f0124095435a436fd74a6a3d80af25925debb",
-    "verifiedAt": "2026-12-11T10:46:41.665Z",
-    "reason": "PR #871 merged; metadata-only pointer rebind to exact current main head.",
-    "itemStatusesChanged": false,
-    "evidenceRowsChanged": false,
-    "revalidatedItemCount": 0,
-    "promotedItemCount": 0,
+    "from": "e3caf0e514c12d0fbc8d517254129f66be93e48b",
+    "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+    "verifiedAt": "2026-12-14T07:34:59.244Z",
+    "reason": "PR #1025 merged; exact Neon Preview acceptance passed on the resulting main head.",
+    "itemStatusesChanged": true,
+    "evidenceRowsChanged": true,
+    "revalidatedItemCount": 1,
+    "promotedItemCount": 1,
     "counts": {
-      "CLOSED": 122,
-      "PARTIAL": 51,
+      "CLOSED": 234,
+      "PARTIAL": 0,
       "OPEN": 0,
-      "BLOCKED": 69
+      "BLOCKED": 8
     }
   },
   "latestEvidenceRefresh": {
-    "verifiedAt": "2026-12-11T10:58:02.956Z",
-    "auditedSourceMain": "80ba270ba429d5441f4995b0c239271fb66addcb",
-    "metadataOnlyMainHead": "80ba270ba429d5441f4995b0c239271fb66addcb",
-    "runId": 48767891844,
-    "jobId": 149924189133,
-    "scope": "WEBHOOK_CODE_AND_CONTRACT_CLOSURES_ONLY",
+    "verifiedAt": "2026-12-14T07:34:59.244Z",
+    "auditedSourceMain": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+    "metadataOnlyMainHead": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+    "runId": 49236343712,
+    "jobId": 151472023191,
+    "artifactId": 16727228599,
+    "artifactSha256": "0776de7decc2645f2a2bb3c3373031f9215ccba76e294b0d80e559e36858fd2b",
+    "scope": "ISOLATED_NEON_PREVIEW_POST_MERGE_ACCEPTANCE_ONLY_NOT_PRODUCTION_CERTIFICATION",
     "promotedItemIds": [
-      144,
-      145,
-      147,
-      149,
-      150,
-      151,
-      152,
-      153,
-      156,
-      158
+      205
     ],
     "itemStatusesChanged": true,
     "counts": {
-      "CLOSED": 132,
-      "PARTIAL": 41,
+      "CLOSED": 234,
+      "PARTIAL": 0,
       "OPEN": 0,
-      "BLOCKED": 69
-    },
-    "residuals": {
-      "liveMultiTenantConcurrency": "PARTIAL item 148",
-      "telegramLiveRoundTrip": "PARTIAL item 159",
-      "transactionalOutboxLiveAtomicity": "PARTIAL item 146",
-      "signatureReplayResistance": "PARTIAL item 157"
+      "BLOCKED": 8
     }
   },
   "blockedDependencyRegister": {
-    "derivedAt": "2026-12-11T16:00:00Z",
+    "derivedAt": "2026-12-14T07:34:59.244Z",
     "derivedFrom": "status field of every one of the 242 ledger items",
-    "totalBlocked": 63,
-    "note": "Every BLOCKED item is conditioned on a dependency outside the repository source tree. Each needs a real environment, a real credential, real hardware, or a human signatory.",
-    "closedOn2026_12_11": [
-      47,
-      48,
-      222,
-      224,
-      225,
-      226
-    ],
+    "totalBlocked": 8,
+    "note": "After item 205 closure, the only BLOCKED rows are the eight physical-device and signing acceptance items. Their source/CI engineering evidence is recorded, but physical-device and owner-controlled signing evidence is still required.",
     "groups": [
       {
-        "id": "A_BACKUP_CYCLE_REAL_MEDIA",
-        "itemCount": 29,
-        "itemIds": [
-          50,
-          51,
-          52,
-          53,
-          54,
-          55,
-          56,
-          57,
-          58,
-          59,
-          60,
-          64,
-          65,
-          66,
-          67,
-          68,
-          69,
-          70,
-          71,
-          72,
-          73,
-          74,
-          75,
-          76,
-          77,
-          78,
-          79,
-          80,
-          81
-        ],
-        "dependency": "A host with Docker plus real backup media: a live B2 bucket with application key id, application key, versioning, Object Lock and retention, readback verification and an off-host restore target; or a full RPO/RTO drill.",
-        "existingImplementationInMain": [
-          "backend/scripts/backup.js",
-          "backend/scripts/restore.js",
-          "backend/scripts/backup-postgres-encrypted.js",
-          "backend/scripts/verify-encrypted-postgres-backup-restore.js",
-          "backend/scripts/offhost-backup-s3.js",
-          "backend/scripts/self-hosted-offhost-backup.js",
-          "backend/scripts/postgres-logical-restore-drill.js",
-          "backend/scripts/recovery-drill.js"
-        ],
-        "owner": "Repository owner (B2 account holder)",
-        "nextAction": "Supply the B2 application key and bucket to a Docker-capable host, run the documented backup/restore cycle and attach the produced evidence bundle."
-      },
-      {
-        "id": "B_SELF_HOSTED_REPROOF_AT_TIP",
-        "itemCount": 19,
-        "itemIds": [
-          82,
-          83,
-          84,
-          85,
-          86,
-          87,
-          88,
-          89,
-          90,
-          91,
-          92,
-          93,
-          94,
-          95,
-          96,
-          97,
-          98,
-          99,
-          100
-        ],
-        "dependency": "A Docker-capable runner bound to a self-hosted environment to re-prove each section-5 self-hosted task against the current main tip.",
-        "existingImplementationInMain": [
-          ".github/workflows/opscore-ci.yml (self-hosted-compose-fresh-db-acceptance)",
-          "backend/docker-compose.self-hosted.yml",
-          "install.sh"
-        ],
-        "owner": "Repository owner / CI administrator",
-        "nextAction": "Register a self-hosted runner for the self-hosted environment, dispatch the acceptance workflow at this main SHA and attach its run id per item."
-      },
-      {
         "id": "D_PHYSICAL_DEVICE_AND_SIGNING",
-        "itemCount": 9,
+        "itemCount": 8,
         "itemIds": [
           118,
           119,
@@ -4269,52 +4216,17 @@
           127,
           128,
           129,
-          130,
-          235
+          130
         ],
-        "dependency": "Physical devices and release signing: owner-controlled Android keystore and signed artifact, Apple signing identity with a physical iOS device, native screen-reader and keyboard/touch-target rig, measured low-end device on a throttled network, and hardware measurement for the minimum/recommended tier.",
+        "dependency": "Physical Android and iOS devices, owner-controlled Android signing identity, Apple signing identity, screen-reader/touch-target acceptance, live permission grant/deny/revoke, real network interruption, and measured low-end-device weak-network performance.",
         "existingImplementationInMain": [
-          "mobile/ (Android and iOS projects, accessibility declarations)",
+          "mobile/ (Android and iOS projects, accessibility declarations, offline sync contracts)",
           ".github/workflows/mobile-android-commercial-release.yml",
+          ".github/workflows/mobile-android-preview-apk.yml",
           ".github/workflows/mobile-section7-residual.yml"
         ],
-        "owner": "Repository owner (signing identities and hardware)",
-        "nextAction": "Sign and install the artifacts on real devices and record the acceptance runs; a keystore and an Apple identity cannot be produced by an agent."
-      },
-      {
-        "id": "E_EXTERNAL_ACCOUNT_OR_HUMAN",
-        "itemCount": 5,
-        "itemIds": [
-          179,
-          205,
-          206,
-          232,
-          242
-        ],
-        "dependency": "179: a real alert destination URL plus an operator confirming arrival. 205/206: Neon NEON_ORG_ID with a project/branch inventory and a PITR window on the hosted plan. 232: a buyer environment. 242: an independent human reviewer, who cannot be the agent that did the work.",
-        "existingImplementationInMain": [
-          "observability/ (Prometheus, Alertmanager, verify-alert-delivery.js)",
-          ".github/workflows/neon-primary-manual-snapshot.yml",
-          ".github/workflows/ops-primary-restore-proof.yml"
-        ],
-        "owner": "Repository owner and the external counterparties",
-        "nextAction": "Provide the Neon organisation id and API key, a receiver URL for alert delivery, buyer environment access, and appoint a human reviewer who signs off independently."
-      },
-      {
-        "id": "F_SECTION14_OPERATIONAL_ACCEPTANCE",
-        "itemCount": 1,
-        "itemIds": [
-          223
-        ],
-        "dependency": "223 only: an operator-run fresh install on a real self-hosted host.",
-        "existingImplementationInMain": [
-          "backend/scripts/twin-concurrency-postgis-gate.js",
-          "backend/scripts/postgres-live-rls-gate.js",
-          "backend/docker-compose.self-hosted.yml",
-          "backend/scripts/recovery-drill.js"
-        ],
-        "owner": "Repository owner / CI administrator",
-        "nextAction": "Run install.sh on a self-hosted host operated by a person and record the acceptance with host identity and run log."
+        "owner": "Repository owner (signing identities, hardware and device test accounts)",
+        "nextAction": "Provide Android/iOS devices and owner-controlled signing material; run the documented acceptance matrix and attach device/server logs, commercial signing evidence and measurements. CI preview builds and emulators do not replace physical-device acceptance."
       }
     ]
   },
@@ -4331,16 +4243,12 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
+  "mainHead": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
   "lastClosureBatch": {
-    "at": "2026-12-13T17:39:01Z",
-    "note": "human residual alternatives: genspark supersession, key custody, buyer kit, review dossier",
+    "at": "2026-12-14T07:34:59.244Z",
     "items": [
-      50,
-      75,
-      223,
-      232,
-      242
-    ]
+      205
+    ],
+    "note": "Item 205 closed after exact post-merge Neon Preview acceptance on main; remaining eight device/signing items remain BLOCKED pending owner hardware and signing inputs."
   }
 }
