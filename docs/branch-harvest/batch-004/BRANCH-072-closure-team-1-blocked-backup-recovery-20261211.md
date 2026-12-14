@@ -125,7 +125,7 @@
 109 changed paths: one Team 1 acceptance report, one modified encrypted-backup implementation, one backup workdir-sweep test, and 106 evidence/harness/raw-result paths under docs/closure/team-1/blocked-50-81. Direct checks: the workdir-sweep test and EVIDENCE_INDEX.json are byte-identical on main. The index records 27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (items 71 and 75); item 64 demonstrates process-kill, not host power loss. The backup implementation differs from main (branch blob 032134a02ac11550a3f5b162eb79248325f2927e; main blob ab6fb7aeb747a163a088f04e7ea1a58b28b3af5f); current main is canonical and appears newer. PR #919 closed unmerged and was superseded by later accepted evidence. Preserve provenance; no wholesale transplant.
 
 ## Preliminary disposition
-`MAIN_CONTAINS_EVIDENCE / MAIN_STRONGER_CODE`
+`HOLD_FOR_EVIDENCE / SELECTIVE_MAIN_BLOB_CONFIRMATION`
 
 ## Remaining verification
 - Enumerate all commits after merge-base, including merge commits.
