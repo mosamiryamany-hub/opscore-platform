@@ -60,7 +60,7 @@ The 14 individual reports and first-pass feature matrix are complete. This is **
 - direct blob-level review for every changed path (the ahead-commit inventory is now complete and recorded separately);
 - full consumer/dependency sweep across workflows, dispatch inputs, scripts, branch protections, deployment/release/rollback automation, artifacts, PRs and external processes;
 - independent review of the six partial candidates;
-- raw evidence authenticity/checksum verification for branch 246;
+- raw evidence authenticity/checksum verification for branch 246, including retrieval of all eight missing binary payloads and recomputation of SHA-256;
 - exact current-main recheck before any later action.
 
 **No branch is approved for deletion.** No extraction, merge, closure-state update or deployment is authorized by this report.
