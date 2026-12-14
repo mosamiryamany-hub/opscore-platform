@@ -10,7 +10,7 @@
 | Live SHA at inspection | `fe0b2f2e890b52454bfa57d17653084829ad234a` — **matches assignment** |
 | Merge-base with main | `272ec40dc95b` |
 | Commits not on main | 2 |
-| Ahead / behind main | 186/2 |
+| Ahead / behind main | 179/2 |
 | Diffstat vs main | 2 files, +14 / -16 |
 | `git cherry` result | 2 patch-unique (`+`), 0 patch-equivalent already on main (`-`) |
 | Focus area | Closure ledger pointer to main 272ec40 |

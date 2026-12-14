@@ -42,7 +42,7 @@ Batch 007 documentation is therefore committed to **`harvest/batch-007-docs`**, 
 | 132 | `fix/closure-forward-repair-sbom` | `53759e2f3052` | `53759e2f3052` | YES | 2 | 552/2 | `01f531a410f1` | 4 | +546 | -515 | FULLY_ON_MAIN |
 | 133 | `fix/closure-ledger-consistency-20261210` | `ead8f05fe2cd` | `ead8f05fe2cd` | YES | 5 | 192/5 | `5781fd7f51d2` | 5 | +27 | -20 | MAIN_STRONGER |
 | 134 | `fix/closure-ledger-main-pointer-20261210` | `8c825d729b40` | `8c825d729b40` | YES | 2 | 187/2 | `388baf46574c` | 2 | +14 | -5 | DUPLICATE(135) / MAIN_STRONGER |
-| 135 | `fix/closure-ledger-pointer-main-272ec40-20261210` | `fe0b2f2e890b` | `fe0b2f2e890b` | YES | 2 | 186/2 | `272ec40dc95b` | 2 | +14 | -16 | DUPLICATE(134) / MAIN_STRONGER |
+| 135 | `fix/closure-ledger-pointer-main-272ec40-20261210` | `fe0b2f2e890b` | `fe0b2f2e890b` | YES | 2 | 179/2 | `272ec40dc95b` | 2 | +14 | -16 | DUPLICATE(134) / MAIN_STRONGER |
 | 136 | `fix/closure-outbox-replay-20261211` | `d8a5e0403271` | `d8a5e0403271` | YES | 1 | 150/1 | `0510f43ac478` | 5 | +467 | -19 | FULLY_ON_MAIN |
 | 137 | `fix/closure-prod-migration-20261211` | `de484f8c452b` | `de484f8c452b` | YES | 2 | 154/2 | `32bfaca73b22` | 3 | +57 | -22 | FULLY_ON_MAIN |
 | 138 | `fix/closure-release-evidence-20261211` | `4717b32b285f` | `4717b32b285f` | YES | 1 | 156/1 | `ddd91aa4497a` | 2 | +57 | -17 | FULLY_ON_MAIN |
@@ -61,9 +61,9 @@ Column notes:
 | Branches inspected | 20 |
 | Distinct files touched across the batch | 85 |
 | Files touched by ≥3 branches | 6 |
-| Total unique commits analysed | 197 |
+| Total unique commits analysed | 191 |
 | Commit-equivalent patches already on main (`git cherry` `-`) | 9 |
-| Patch-unique commits (`git cherry` `+`) | 186 |
+| Patch-unique commits (`git cherry` `+`) | 179 |
 
 Most-shared paths across the batch (name-level overlap, not semantic duplication):
 

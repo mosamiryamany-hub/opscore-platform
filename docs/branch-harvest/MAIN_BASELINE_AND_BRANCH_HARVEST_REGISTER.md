@@ -45,7 +45,7 @@
 
 * Branches examined: 20 / 20
 * SHAs verified against the assignment: 20 / 20 (0 mismatches, 0 missing)
-* Unique commits analysed: 197
+* Unique commits analysed: 191
 * Distinct files touched: 85
 * Features after deduplication: **24**
 * Fully on main: 11 · Partially: 3 · Main stronger: 2 · Branch unique: 5 · Duplicate: 2 · Unverified: 1

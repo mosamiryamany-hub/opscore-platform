@@ -7,9 +7,9 @@ Every row below is a command that was executed against real git objects in this 
 |---|---|---|---|
 | E-01 | all | `git ls-remote origin refs/heads/main` | `7124c7992e77a95e8ee3d20df51f1be61e7bd766` |
 | E-02 | all | `git ls-remote origin refs/heads/<b>` × 20 | 20/20 match the assignment |
-| E-03 | all | `git rev-list --count main..<sha>` | 197 unique commits total |
+| E-03 | all | `git rev-list --count main..<sha>` | 191 unique commits total |
 | E-04 | all | `git rev-list --left-right --count main...<sha>` | per-branch ahead/behind in `BRANCH_INVENTORY.md` |
-| E-05 | all | `git cherry main <sha>` | 186 patch-unique, 9 patch-equivalent |
+| E-05 | all | `git cherry main <sha>` | 179 patch-unique, 9 patch-equivalent |
 | E-06 | all | `git diff --stat main...<sha>` | 85 distinct files, +3125 / -1958 |
 | E-07 | all | `git grep -F <line> <main>` over 40 sampled added lines per branch | content-presence column |
 | E-08 | 122,129,124 | `git cat-file -e <main>:<path>` | `signed-context-readiness.js` missing; `candidate-evidence-storage.js` missing; `postgres-ssl-config.test.js` missing |

@@ -11,7 +11,7 @@
 | Documentation ref | `harvest/batch-007-docs` (flat `harvest` impossible — ref conflict) |
 | Branches inspected | **20 / 20** |
 | SHAs matching assignment | **20 / 20** |
-| Unique commits analysed | **197** |
+| Unique commits analysed | **191** |
 | Distinct files touched | **85** |
 | Features after deduplication | **24** |
 | FULLY_ON_MAIN | 11 |
