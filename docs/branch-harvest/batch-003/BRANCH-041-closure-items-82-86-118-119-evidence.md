@@ -40,3 +40,11 @@ Verified Git blob SHA equality against main for:
 - `.github/workflows/self-hosted-local-acceptance.yml`: `31e472d5e2a8b73fcdfb878b7596459503f66ca5` on both refs.
 
 Therefore these three proposed code/test assets and the workflow are already exactly present on main; they are not branch-unique. The remaining distinct candidate is `tests/self-hosted-local-acceptance.sh` (branch blob `21c909d4fd52837c6812c9a6354e776c6037380c`, main blob `f964d9096c6582aa3c5661c9617e3b3854375537`). It needs full diff review and exact-head workflow evidence. The branch's apparent headline value (items 118/119) is therefore already on main; only the self-hosted script delta remains potentially extractable.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MAIN_STRONGER / ALREADY_MERGED`
+- PR / merge evidence: PR #929 merged 2026-12-12 at merge commit 7ab7b04324dd73580e378510f4885766941052ab. Its title covers host lifecycle, sync-scope isolation and offline resend evidence. The changed implementation/test/workflow blobs were also confirmed identical to current main; the branch's self-hosted shell script is an older, shorter version. No branch-exclusive product feature remains.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
