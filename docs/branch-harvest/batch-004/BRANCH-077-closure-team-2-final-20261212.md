@@ -91,3 +91,8 @@ Specific defects/limitations in the branch-only drill:
 **Feature classification:** branch-only optional resilience harness is `UNIQUE_PARTIAL` but materially weaker than current main's broader item-89 and post-restore acceptance. Do not transplant the shell script or workflow as-is. The only narrowly interesting part is the proposed extra interruption/concurrent-write coverage; it requires redesign, true bundle restore/readback, reliable child-process interruption synchronization, and explicit skipped-vs-passed assertion accounting.
 
 The 503 health endpoint change remains a separate `UNIQUE_PARTIAL` candidate: its current test only searches source text and the optional shell drill expects non-200 during DB outage. Current main's Docker healthcheck expects HTTP 200 for a healthy app and current main script tests DB network failure separately. Before deciding semantics, define whether `/api/health` is liveness or readiness, then add real HTTP tests for healthy DB, DB-down, and DB-recovery behavior plus Compose healthcheck integration. Exact-head branch workflows were not returned, so neither branch-specific feature has acceptance evidence.
+
+
+## Direct blob comparison against current main
+
+All 7 merge-base changed paths have distinct branch blobs relative to main: workflow, server.js, new item-89 test, protected ledger JSON/Markdown, resilience note and self-hosted acceptance script. The ledger changes are unauthorized and must not be applied. The workflow/test/shell/code deltas are assessed individually in the second-pass section above; the two documentation files are historical. No exact-head workflow run exists for this head.
