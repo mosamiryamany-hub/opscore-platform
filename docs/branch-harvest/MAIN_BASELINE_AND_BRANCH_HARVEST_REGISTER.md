@@ -813,3 +813,13 @@ A second comparison pass used the recursive Git tree at each exact branch head a
 The current-main ledger JSON was read without modification. Its authoritative `items` array contains 242 entries: **234 CLOSED / 8 BLOCKED / 0 PARTIAL / 0 OPEN**. The eight remaining BLOCKED items are 118, 119, 125, 126, 127, 128, 129 and 130 (mobile two-device/tenant sync, network-loss mid-send, accessibility keyboard/screen readers, Android commercial signing/install-upgrade, iOS signing, permissions and weak-network/performance acceptance).
 
 **Pointer discrepancy:** although this ledger file itself is present on main at the Batch 004 baseline, its `main` and `mainHead` fields still say `048d5ffef6b5785bf83b94fac32dacaf3a16e088`; `latestMainPointerRefresh.to` says `6afeed77dd8dfc044d4570d57cd7f96b7400ea4d`. Both are behind the actual main SHA `7124c7992e77a95e8ee3d20df51f1be61e7bd766`. Counts are computed directly from the 242 item status fields, but the metadata pointer requires a separate, narrowly authorized rebind. This Batch 004 task did not alter the ledger or any pointer.
+
+
+### 11.28 Batch 004 — final live-ref recheck before this note
+
+- Re-read all 20 live branch refs 061–080 by resolving the branch names; **20/20 still match the exact task SHAs**.
+- Re-read `main`: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; unchanged from Batch 004 start.
+- Re-read documentation branch before this note: `2c3d8419eb2c0cff1bf50fb1cb6e6725a87a951f`; merge-base is the current main SHA, ahead 282 / behind 0.
+- Recursive tree verification on that documentation head found exactly 20 report files under `docs/branch-harvest/batch-004/`.
+
+This entry itself is an additional documentation commit; a post-commit live recheck is still required for the final documentation head and ahead count. Main and all 20 task branch refs remain read-only.
