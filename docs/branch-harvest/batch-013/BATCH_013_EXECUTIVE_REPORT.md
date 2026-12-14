@@ -23,7 +23,7 @@
 | 252 | test/item53-54-postgres18-archive-acceptance-20261212 | 2/101 | 2 | MAIN_STRONGER / integrated | historical only; no extraction |
 | 253 | test/mobile-mission-cache-scope-isolation-20261210 | 1/180 | 1 | MAIN_STRONGER / superseded by #842 | historical only |
 | 254 | test/mobile-sync-live-replay-conflicts-20261210 | 1/177 | 1 | MAIN_STRONGER / Section 7 integrated | historical only |
-| 255 | test/release-attestation-exact-ref-20261214 | 1/5 | 2 | UNIQUE_PARTIAL / regression test | selective test review |
+| 255 | test/release-attestation-exact-ref-20261214 | 1/5 | 2 | MAIN_STRONGER / integrated exact blobs | historical only |
 | 256 | test/signed-tenant-context-67-operational-http-gate-20261116 | 1/1002 | 1 | MAIN_STRONGER / historical | do not port old gate |
 | 257 | verify/live-postgres-acceptance-ci-2026-11-27 | 28/573 | 14 | INCOMPLETE / main stronger | historical CI; stale env |
 | 258 | work/closure-ledger-consistency | 1/152 | 9 | CONFLICT / historical ledger snapshot | do not port ledger changes |
