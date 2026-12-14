@@ -397,7 +397,9 @@ test('Production flags cannot override a renewed hold or a missing independent e
 });
 
 test('server derives Production signed-context readiness from hasVerifiedProductionRelease and passes it to every signed route family', () => {
-  assert.match(server, /hasVerifiedProductionRelease\(env\) === true/);
+  assert.match(server, /resolveSignedContextProductionReadiness\(process\.env, \{/);
+  assert.match(server, /hasVerifiedProductionRelease,/);
+  assert.match(server, /createSelfHostedReleaseProof/);
   assert.match(server, /signedTenantContextRouteError\(req, process\.env, signedContextProductionReadiness\)/);
   assert.match(server, /isSignedContextRequested\(req, process\.env, signedContextProductionReadiness\)/);
   assert.match(server, /signedWorkOrdersReadEnabled\(req, process\.env, signedContextProductionReadiness\)/);
