@@ -39,3 +39,12 @@ The branch head to merge-base ancestry query found the merge-base and returned 4
 - `eef2e16c63d29d0c337a640d50010bbcbe5a6c86` — docs(closure): align Markdown main pointers with canonical JSON
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 4; merge-base was located in the branch history. The following commit SHAs are ordered oldest to newest and include every commit returned by the branch commits API before the merge-base. No merge commits were present in this chain.
+
+1. `4b809fb8f0f9da73bbfbfc6d30f9d505abe0a247`
+2. `837c06dfdaad0b8bd1a71b7bd04853e19afb6a06`
+3. `ac37c1c4fa5e1984e09269dfa62825be432e6cb1`
+4. `eef2e16c63d29d0c337a640d50010bbcbe5a6c86`
