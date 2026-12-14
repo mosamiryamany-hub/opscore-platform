@@ -177,12 +177,20 @@ function applyExpoNetworkPatch(root = MOBILE_ROOT) {
 
   let moduleSource = fs.readFileSync(moduleFile, 'utf8');
   let typeSource = fs.readFileSync(typeFile, 'utf8');
-  const helperPresent = moduleSource.includes('private final class WeakNetworkModuleReference: @unchecked Sendable')
-    && moduleSource.includes('private final class LockedNetworkPath: @unchecked Sendable');
+  const helperMarkers = [
+    'private final class WeakNetworkModuleReference: @unchecked Sendable',
+    'private final class LockedNetworkPath: @unchecked Sendable'
+  ];
+  const helperPresent = helperMarkers.every(marker => moduleSource.includes(marker));
+  const helperPartiallyPatched = helperMarkers.some(marker => moduleSource.includes(marker));
   const handlerPatched = moduleSource.includes(NETWORK_PATCHED_HANDLER);
-  const tempPathPatched = moduleSource.includes(NETWORK_PATCHED_TEMP_PATH)
-    && moduleSource.includes(NETWORK_PATCHED_TEMP_ASSIGNMENT)
-    && moduleSource.includes(NETWORK_PATCHED_TEMP_RETURN);
+  const tempPathMarkers = [
+    NETWORK_PATCHED_TEMP_PATH,
+    NETWORK_PATCHED_TEMP_ASSIGNMENT,
+    NETWORK_PATCHED_TEMP_RETURN
+  ];
+  const tempPathPatched = tempPathMarkers.every(marker => moduleSource.includes(marker));
+  const tempPathPartiallyPatched = tempPathMarkers.some(marker => moduleSource.includes(marker));
   const allCasesPatched = typeSource.includes(NETWORK_PATCHED_ALL_CASES);
 
   if (helperPresent && handlerPatched && tempPathPatched && allCasesPatched) {
@@ -196,7 +204,7 @@ function applyExpoNetworkPatch(root = MOBILE_ROOT) {
     return 'already-patched';
   }
 
-  if (helperPresent || handlerPatched || tempPathPatched || allCasesPatched) {
+  if (helperPartiallyPatched || handlerPatched || tempPathPartiallyPatched || allCasesPatched) {
     throw new Error('EXPO_NETWORK_PARTIAL_PATCH: refusing to modify a partially patched dependency');
   }
 
