@@ -90,3 +90,22 @@ This is a feature-harvest classification, not a project-closure or production-ac
 6. Obtain an actual independent review record; CI success is not independent human review.
 7. Re-read live refs and refresh any moved-head comparisons before sign-off.
 
+
+
+## Follow-up source-level verification — 2026-12-14
+
+### Branch 077 — exact source/test review
+
+At branch head `ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7`, the added test is `backend/test/team2_item89_health_fail_closed.test.js`. It reads `backend/src/server.js` and asserts regular-expression/source-text patterns for the health route, Docker HEALTHCHECK, and a readiness helper. It does **not** start the server, inject a failing database probe, make an HTTP request, or assert an actual response over a socket. Thus it is not a route-level integration test. The candidate remains a narrow source behavior worth a real test, but no runtime behavior has been independently demonstrated in this pass. No code or workflow was changed.
+
+### Branch 080 — exact source-level hardening review
+
+At branch head `c4a67ee1b6d3dad5ac292ef36d8e20f95019e67c`, the validator source confirms the gaps already recorded in the Branch 080 report: `buildSha`, `testRunAt`, and `logs` are non-empty-string checks; `debugBuild` and `testCertificate` are rejected only when exactly `true` (missing values are accepted); artifact/certificate digests are syntax-checked but not verified against bytes or signatures; and item 130 checks only positive numeric values, without units or thresholds. The previously recorded adversarial false-acceptance result (8/8 PASS with invalid build ID, malformed date, nonexistent log path, fabricated certificate digest and implausible metrics) is consistent with these source paths. The candidate is not fit to certify acceptance. No validator source was changed in this harvest phase.
+
+### Deletion-candidate consumer sweep — limited result
+
+Searched current-main indexed code for the exact branch-name tokens associated with Batch 003 deletion candidates 047, 056 and 057; no indexed current-main code hits were returned. Exact-name pull-request searches for several Batch 004 no-product-value/rebase branches also returned no PR records. These are useful negative signals only: GitHub code search indexes the default branch and is not a complete scan of all workflow refs, branch-protection settings, external automation, artifact retention links, or consumers on non-default branches. Therefore 047/056/057 remain **conditional deletion candidates**, not cleared for deletion. A full repository/workflow/organization/external-consumer sweep and independent sign-off remain outstanding.
+
+### Current boundary
+
+The verified raw ZIP and 15/15 manifest hashes for 079 close archive-integrity verification only. The 072 item-71 contradiction remains unresolved and item 75 lacks alternate custodian evidence. The 077 runtime HTTP test is not run. The 080 validator is demonstrably false-accepting. These are remaining blockers; do not convert them to PASS based on source inspection or prior CI.
