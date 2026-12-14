@@ -74,3 +74,11 @@ The following is the only first-parent commit returned before the merge-base.
 
 1. `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718`
 The branch head is a merge commit with parents `e267b5475e727ff22f5be310877a738c1ae7ee89` and `8e64ebef8848aedcb958f9404bd4b5c172676e8b` (the recorded merge-base). The API's first-parent path shows only the merge commit, while compare reports 3 ahead. Full side-parent graph enumeration remains open; do not treat this single SHA as a complete commit inventory.
+
+
+## Full commit graph inventory (including merge parents)
+Complete reachable commits unique to this branch relative to merge-base (3 total), oldest to newest:
+1. `527e6a3cc1eb3ab4492f557c1b5c3a13c9d8a2ca`
+2. `e267b5475e727ff22f5be310877a738c1ae7ee89`
+3. `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718` — merge commit, parents: `e267b5475e727ff22f5be310877a738c1ae7ee89` and `8e64ebef8848aedcb958f9404bd4b5c172676e8b`.
+Merge-base: `8e64ebef8848aedcb958f9404bd4b5c172676e8b`. The two side-parent commits were enumerated from e267b547 to base 3305e01a; compare ahead=3 is reconciled.
