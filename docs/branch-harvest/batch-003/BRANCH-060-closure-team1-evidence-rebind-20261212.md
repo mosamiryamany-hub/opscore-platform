@@ -34,3 +34,11 @@
 ## Addendum — resolve main SHA chronology
 
 The referenced SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` is an ancestor of the currently observed main SHA `7124c7992e77a95e8ee3d20df51f1be61e7bd766`: GitHub compare reports main 98 commits ahead and 0 behind, with merge-base exactly `045fafc1...`. Therefore this is a valid historical post-merge evidence snapshot, not a chronology contradiction. It must still be labelled as evidence tied to the historical PR #955 merge head, not as proof of current-main behavior at 7124c799. Keep the document as a potential audit artifact; its paired Markdown ledger projection edit remains out of scope.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MERGED_HISTORY / HISTORICAL_EVIDENCE_ONLY`
+- PR / merge evidence: PR #956 merged 2026-12-12 at merge commit 857fce6cbf8363da51ab37bdf2a9a9d0ba73bde8. Evidence note is a historical post-merge record tied to ancestor SHA 045fafc1; not current-head acceptance evidence.
+- Branch deletion: NOT AUTHORIZED. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- No changes to main or the protected closure ledger are authorized by this audit.
