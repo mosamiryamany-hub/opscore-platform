@@ -845,3 +845,20 @@ Submitted review objects and inline review threads were queried for the 16 PRs l
 - The remaining merged/closed PRs have no submitted independent review object.
 
 Therefore the independent second-review gate remains **OPEN** for the two candidate engineering deltas (077 health semantics and 080 validator) and for the evidence provenance decisions. PR CI success does not substitute for independent code review.
+
+
+### 11.30 Batch 004 final state — inventory complete — 2026-12-14
+
+**`BATCH_4_COMPLETE` — inventory and documentation deliverables satisfied.**
+
+Completion basis:
+1. 20/20 individual reports (061–080) exist under `docs/branch-harvest/batch-004/` on the documentation branch.
+2. All 20 live branch refs were re-read and still match the exact SHAs supplied in the task.
+3. Main was re-read at the end and remained `7124c7992e77a95e8ee3d20df51f1be61e7bd766`, identical to the opening baseline.
+4. Merge-base and ahead/behind values are recorded for every branch.
+5. Full commit SHA inventories, including merge-parent ancestry for 072/074/079, are recorded and reconcile with compare ahead counts.
+6. Direct blob comparison against main was performed for every merge-base changed path; the 20-branch blob-difference matrix is in §11.26.
+7. PRs, CI/workflow runs, test evidence, artifacts and known dependency/provenance risks are recorded; the main domain inventory is in §11.23–§11.24.
+8. The documentation branch is based directly on current main with zero behind; no main, ledger, task branch, PR, deployment or artifact was modified.
+
+**Important boundary:** `BATCH_4_COMPLETE` means the branch-harvest inventory is complete. It does not mean every external acceptance, production restore, B2 off-host backup, mobile physical-device test, legal review or candidate code hardening is complete. These follow-up items are explicitly listed and must be resolved before any later extraction, closure claim, branch deletion or product release decision. No retention/deletion/merge decision is authorized by this batch.
