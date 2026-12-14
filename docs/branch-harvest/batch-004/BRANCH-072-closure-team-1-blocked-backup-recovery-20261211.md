@@ -144,3 +144,15 @@ Merge-base found. First-parent commits returned: 2; compare ahead count: 7. Olde
 - `08cc0d1d16d4438bacd83674d599526846069c75` — docs(team-1): align backup acceptance with EVIDENCE_INDEX honesty
 
 First-parent list differs from compare ahead count because a merge commit brings side-parent ancestry. The compare ahead count remains authoritative for total unique commits; secondary-parent SHAs are not yet fully enumerated.
+
+
+## Complete unique commit inventory — merge-aware
+Compare reports 7 commits ahead of main. The first-parent route from head to merge-base exposed the merge commit and final follow-up (2 commits), while the merge's side parent is a separate 5-commit branch history. The union of the two paths is the complete 7-commit unique set, oldest to newest:
+1. `cffe48d6e4d895ed3e72b452bf07ed93048a30d9` — real restore evidence and workspace orphan sweep
+2. `c40005ca2229cf1860388bb62d06357ce8ecbacb` — B2 off-site and WORM evidence
+3. `9279bc0d9f7441c6a27b5deeebe69607000a445e` — key custody and escrow plan
+4. `56c02bdb2f424d54cf028bba194377f7383a0adc` — cron schedule and delivered alerts
+5. `e17a4210f9f4e97727b192af03f71072e5f3b175` — caveat correction
+6. `03c10f329cbee3aabe1a8339e7509f49eeb53a9a` — merge main into evidence branch (merge commit; parents a9824016ca0dba913f85521b5ee2e0565b9c5154 and e17a4210f9f4e97727b192af03f71072e5f3b175)
+7. `08cc0d1d16d4438bacd83674d599526846069c75` — final alignment with evidence index
+The five side-parent commits were separately compared against main; their merge-base is `fdb8ff95adac5268d5c5dedc1091943f1edffd6e`, and all five were enumerated. The two first-parent commits complete the seven unique commits ahead.
