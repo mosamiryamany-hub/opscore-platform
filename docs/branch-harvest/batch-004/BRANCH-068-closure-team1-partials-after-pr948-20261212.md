@@ -43,3 +43,13 @@ Merge-base found. First-parent commits returned: 5; compare ahead count: 5. Olde
 - `220916aa2a77e066c3adb99377751818e889675b` — feat(closure): rebase Team 1 acceptance onto current main
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 5; merge-base was located in branch history. Commits ordered oldest to newest; no merge commits present in this chain.
+
+1. `d1ad83a681a621b02ca3985650c9121d8514d2ce`
+2. `bea21d7217247b9176850378a0f5d0248d28c847`
+3. `eabe876695736c160ac3d8b3a2298e8cc8105728`
+4. `0c2f995cacffd704a489837dca3f28dbcfb2de40`
+5. `220916aa2a77e066c3adb99377751818e889675b`
