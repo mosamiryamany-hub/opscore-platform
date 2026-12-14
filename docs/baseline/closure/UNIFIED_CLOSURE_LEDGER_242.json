@@ -997,7 +997,7 @@
         "currentMainAtReview": "2daca252b12a385fde6fd689394d8949a185cba9",
         "postMergeMainAcceptanceRequired": true
       },
-      "evidenceNote": "CLOSED on main 27796f61d956: WAL PITR run 48989812875 concurrent pg_dump snapshot acceptance success + item65 unit concurrent writers PASS.",
+      "evidenceNote": "Historical evidence: run 48989812875 on main source 27796f61d956 passed the PostgreSQL 18 WAL/PITR and concurrent pg_dump acceptance. It is not bound to the current main tip 97648d84afd360d3e13b17db3595af77fd2dafed; rerun and bind after this reconciliation is merged.",
       "closedAt": "2026-12-12T15:23:12Z",
       "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
       "closureAudit": {
@@ -1079,7 +1079,7 @@
         "httpStatus": 403,
         "workflowHead": "3961a98e248b28e7a7f07f9722a683e37bff2d4f"
       },
-      "evidenceNote": "CLOSED on main 9bce1e46e843: live B2 upload+download Ops/closure-proof/item68.txt DOWNLOAD_MATCH=true; DR run 49092645820; WORM-capable buckets observed.",
+      "evidenceNote": "Correction: run 49092645820 is OpsCore Disaster Recovery Operational Acceptance, not a Backblaze B2 upload/download run. The recorded paired-B2 attempt 48971596528 failed with HTTP 403 InvalidAccessKeyId. No current paired B2 upload/readback/restore proof is established; key rotation and a successful protected paired-B2 run remain required.",
       "closedAt": "2026-12-13T09:57:11Z",
       "evidenceMainHint": "9bce1e46e843edf6306553b25d5fa50d6cc970f3",
       "closureAudit": {
@@ -1225,7 +1225,7 @@
         "artifactId": 16620002531,
         "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
       },
-      "evidenceNote": "CLOSED on main 27796f61d956: self-hosted-wal-pitr-acceptance run 48989812875 — real WAL archive + recovery drill success.",
+      "evidenceNote": "Historical evidence: run 48989812875 on main source 27796f61d956 passed isolated PostgreSQL 18 WAL archiving and recovery. It is not bound to current main tip 97648d84afd360d3e13b17db3595af77fd2dafed; rerun and bind after this reconciliation is merged. Production Neon PITR remains separate and NOT_CERTIFIED.",
       "closedAt": "2026-12-12T15:23:12Z",
       "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
       "closureAudit": {
@@ -1258,7 +1258,7 @@
         "artifactId": 16620002531,
         "artifactSha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95"
       },
-      "evidenceNote": "CLOSED on main 27796f61d956: same run 48989812875 — Validate WAL and point-in-time recovery evidence success.",
+      "evidenceNote": "Historical evidence: run 48989812875 on main source 27796f61d956 passed timestamp-targeted PITR on a disposable PostgreSQL 18 instance. It is not bound to current main tip 97648d84afd360d3e13b17db3595af77fd2dafed; rerun and bind after this reconciliation is merged. Production RPO/RTO remains NOT_CERTIFIED.",
       "closedAt": "2026-12-12T15:23:12Z",
       "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
       "closureAudit": {
@@ -1424,7 +1424,7 @@
         "rawEvidenceSha256": "e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc",
         "testedBaseMain": "fdb8ff95adac5268d5c5dedc1091943f1edffd6e"
       },
-      "evidenceNote": "CLOSED on main 27796f61d956 (engineering fail-closed): section4 item79 contracts + permission-denied/truncation/wrong-key unit PASS. Not a full durable-host disk-full drill.",
+      "evidenceNote": "Historical engineering evidence on main 27796f61d956 covers fail-closed fault injection and unit contracts. The raw disk-fault run retained one temporary workspace; a current-main rerun after workspace hardening is still required.",
       "closedAt": "2026-12-12T15:23:12Z",
       "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
       "closureAudit": {
@@ -1461,7 +1461,7 @@
         "currentMain": "2daca252b12a385fde6fd689394d8949a185cba9",
         "evidenceCommitIsAncestorOfCurrentMain": true
       },
-      "evidenceNote": "CLOSED on main 1da46431a95f via PR #995: Self-hosted Docker acceptance run 49091984445 — post-restore authenticated login + customer/work-order PASS after #994 tenant-context key provisioning.",
+      "evidenceNote": "Historical evidence: PR #995 / run 49091984445 on main source 1da46431a95 proved post-restore authenticated login and customer/work-order flow. The paired-bundle restore must be rerun against the current main tip and current application image before closure.",
       "closedAt": "2026-12-13T09:43:41Z",
       "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a",
       "closureAudit": {
@@ -1546,7 +1546,7 @@
       "revalidation_status": "REVALIDATED",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
       "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention.",
-      "evidenceNote": "CLOSED on 604f8d0ec393: compose declares restart:unless-stopped (>=2) + healthchecks for app/db; persistence contract tested in self-hosted Docker acceptance CI.",
+      "evidenceNote": "Historical evidence on commit 604f8d0ec393 proves restart policies, healthchecks and CI persistence contracts. It does not prove an actual kernel/host reboot; operator or buyer-host reboot acceptance remains outstanding.",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
       "closedAt": "2026-12-13T17:26:17Z",
       "closureAudit": {
@@ -3388,7 +3388,7 @@
       "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
       "reviewed_at": "2026-12-11T12:34:46Z",
       "revalidation_status": "REVALIDATED",
-      "evidenceNote": "CLOSED on 21a8e793fe00: buyer-acceptance-kit.js evaluates required self-hosted checks and produces hash-bound report for offline buyer attestation. Evidence: ITEM_223_232_BUYER_ACCEPTANCE_KIT_2026-12-13.md",
+      "evidenceNote": "Historical evidence: buyer-acceptance-kit.js and ITEM_223_232_BUYER_ACCEPTANCE_KIT_2026-12-13.md provide a hash-bound offline buyer acceptance package. They do not constitute an operator-run fresh install on a real self-hosted host.",
       "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
       "closedAt": "2026-12-13T17:39:01Z",
       "closureAudit": {
@@ -3402,12 +3402,12 @@
       "section": 14,
       "title": "Docker recreation persistence",
       "status": "PARTIAL",
-      "evidence": "Real destroy-and-recreate is exercised on the current main head. self-hosted-local-acceptance.yml run 48801016885 (job 150038740291), workflow_dispatch on main, completed success on source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc. The run did a real Compose install with a health gate, wrote an attachment sentinel outside the container layer, executed 'docker compose up -d --force-recreate --no-deps app', and proved the sentinel survived and is included in the paired backup and restore. Staged restore, retained rollback database and post-restore recovery also passed, followed by a cleanup pass.",
+      "evidence": "Real destroy-and-recreate is exercised on historical main source SHA 1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40. self-hosted-local-acceptance.yml run 48801016885 (job 150038740291), workflow_dispatch on main, completed success on source SHA 1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40. The run did a real Compose install with a health gate, wrote an attachment sentinel outside the container layer, executed 'docker compose up -d --force-recreate --no-deps app', and proved the sentinel survived and is included in the paired backup and restore. Staged restore, retained rollback database and post-restore recovery also passed, followed by a cleanup pass.",
       "remaining_gap": "requires a Docker host running a destroy/recreate cycle against retained volumes with post-recreate verification",
       "tested_main_sha": "1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40",
       "reviewed_at": "2026-12-11T16:00:00Z",
       "revalidation_status": "REVALIDATED",
-      "evidenceNote": "Closed on an executed acceptance at the current main head. Environment: GitHub-hosted ubuntu runner with a real Docker daemon (and real systemd for 225). This certifies the operational scenario, not a customer host or a production recovery.",
+      "evidenceNote": "Historical evidence: Self-hosted Docker acceptance run 48801016885 passed destroy/recreate and retained-volume checks on GitHub-hosted Docker runner source 1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40. This is not the current main tip or a buyer-host acceptance; rerun/bind at the reconciled main tip.",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48801016885/job/150038740291",
       "environment": "github-actions ubuntu runner, real Docker daemon",
       "result": "PASS",
@@ -3425,12 +3425,12 @@
       "section": 14,
       "title": "Backup restore fault injection",
       "status": "PARTIAL",
-      "evidence": "Restore fault injection is exercised on the current main head. disaster-recovery-operational-acceptance.yml run 48801021055 (job 150038750886), workflow_dispatch on main, completed success on source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc, printing DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS: attachment hashes and files survive named-volume recreation; real PostgreSQL dump plus attachment volume packed into an authenticated bundle; clean restore matches the database fixture and every attachment SHA-256; wrong-key and checksum/authentication failures preserve the active pointer and the prior generation; ROLLING_BACK interruption boundaries (resume from catalogue state, retry after a completed rename, rollback before the first compensating rename); real systemd service, checkpoint retention, watchdog alert and flock concurrency.",
+      "evidence": "Restore fault injection is exercised on historical main source SHA 1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40. disaster-recovery-operational-acceptance.yml run 48801021055 (job 150038750886), workflow_dispatch on main, completed success on source SHA 1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40, printing DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS: attachment hashes and files survive named-volume recreation; real PostgreSQL dump plus attachment volume packed into an authenticated bundle; clean restore matches the database fixture and every attachment SHA-256; wrong-key and checksum/authentication failures preserve the active pointer and the prior generation; ROLLING_BACK interruption boundaries (resume from catalogue state, retry after a completed rename, rollback before the first compensating rename); real systemd service, checkpoint retention, watchdog alert and flock concurrency.",
       "remaining_gap": "requires fault injection during backup/restore on a Docker host with real backup media",
       "tested_main_sha": "1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40",
       "reviewed_at": "2026-12-11T16:00:00Z",
       "revalidation_status": "REVALIDATED",
-      "evidenceNote": "Closed on an executed acceptance at the current main head. Environment: GitHub-hosted ubuntu runner with a real Docker daemon (and real systemd for 225). This certifies the operational scenario, not a customer host or a production recovery.",
+      "evidenceNote": "Historical evidence: Disaster Recovery Operational Acceptance run 48801021055 passed fault-injection and restore checks on GitHub-hosted Docker runner source 1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40. This is not the current main tip, paired off-host media proof, or buyer-host acceptance; rerun/bind at the reconciled main tip.",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48801021055/job/150038750886",
       "environment": "github-actions ubuntu runner, real Docker daemon + real systemd",
       "result": "PASS",
