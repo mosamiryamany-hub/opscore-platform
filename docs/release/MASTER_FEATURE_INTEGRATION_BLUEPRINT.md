@@ -47,7 +47,7 @@ Zero Illusion — no closure without evidence, no approval without real executio
 - The SBOM release gate now passes on PR #1032 head `3328b87b7ed1cdd9862450961984f46a71eb3e25`; the regenerated SBOM and committed bytes match, and the license inventory binds to the resulting SBOM blob `7f1a2aca838ae4467473ca93f31f09f8da889840`.
 - The iOS archive is not yet accepted. A prior head failed with concrete Swift 6.2 errors in `LocationModule`, `LocationModuleNext`, `PositionUpdatesSource` and `PositionWatcher`. The existing Expo Network patch also contains `@unchecked Sendable` declarations and must not be treated as an acceptable concurrency fix.
 - #1047 isolates purchase-order creation atomicity and has passed the recorded OpsCore CI, PostgreSQL 18/PostGIS acceptance, Vercel source verification, CodeQL and DR acceptance jobs. Independent review is still absent.
-- #1048 isolates the signed evidence-chunk proof-matrix escape correction. Its CI and independent review remain pending.
+- #1048 was closed without merge after CI proved the proposed one-backslash change broke the exact 67-route proof matrix. Main's two-backslash JavaScript source literal is correct; no mainline change was made.
 - #1039 has been SHA-audited across all 43 changed files against current main: 28 are already byte-identical to main and 15 contain actual differences. No whole-PR merge is authorized.
 
 ### Vercel Auto Deploy evidence
@@ -62,3 +62,66 @@ A read-only Vercel team-context lookup returned no linked Git projects. A reposi
 - Keep #1039 Draft. Do not transplant its PostgreSQL 091 trigger regression, weaker SQLite evidence, tenant-predicate removals, or stale 394-route acceptance baseline.
 - Any SQLite tenant-composite constraint improvement in #1039 requires a forward migration for already-versioned databases; editing the historical 091 migration alone would not upgrade databases already at schema version 32.
 - No final SHA, project closure, commercial mobile sign-off, physical-device acceptance or Buyer Acceptance is authorized by this update.
+
+
+### PR #1039 — file-by-file delta classification
+
+Baseline for this comparison: main `c8ac94786b8b4d94bb814f976a42c14ba0d0146b`; source branch head `ad267b66bb52c20d4ecd22adfbfff00e0868cc63`. All 43 listed paths were fetched from both refs and their Git blob SHAs compared.
+
+**28 files were byte-identical to current main** (`ALREADY_IN_MAIN`):
+
+- `backend/docs/API_INVENTORY.json`
+- `backend/docs/RED_TEAM_TRANSACTION_AUDIT_RESULT.json`
+- `backend/docs/openapi.json`
+- `backend/scripts/api-inventory.js`
+- `backend/scripts/postgres-signed-rls-purpose-acceptance.js`
+- `backend/scripts/red-team-transaction-audit.js`
+- `backend/sql/postgres/090_supply_chain_customer_marketplace.sql`
+- `backend/sql/postgres/092_supply_chain_force_rls_all.sql`
+- `backend/sql/sqlite/090_supply_chain_customer_marketplace.sql`
+- `backend/sql/sqlite/092_supply_chain_force_rls_all.sql`
+- `backend/src/db.js`
+- `backend/src/schema-version.js`
+- `backend/test/ai_contact_center.test.js`
+- `backend/test/api_inventory_contract.test.js`
+- `backend/test/migration-090-supply-chain-contract.test.js`
+- `backend/test/migration-092-supply-chain-rls-parity.test.js`
+- `backend/test/postgres-tenant-rls-live-isolation.test.js`
+- `backend/test/sector_neutral_contract.test.js`
+- `backend/test/supply-chain-http.test.js`
+- `backend/web/index.html`
+- `backend/web/portal-commerce.css`
+- `backend/web/portal.html`
+- `backend/web/portal.js`
+- `backend/web/supply-chain.css`
+- `backend/web/supply-chain.html`
+- `backend/web/supply-chain.js`
+- `docs/architecture/GLOBAL_SUPPLY_CHAIN_CUSTOMER_COMMERCE.md`
+- `docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`
+
+**15 paths had different blob SHAs** and were classified as follows:
+
+| Path | Classification | Evidence-based disposition |
+|---|---|---|
+| `.github/workflows/opscore-customer-demo-neon-migrations.yml` | ALREADY_IN_MAIN | The changed target `br-still-firefly-bcf423rm` and endpoint host are already in current main. Read-only Neon verification confirmed the branch is ready, non-primary, non-default, unprotected, parented to `br-dark-base-bcq85nh7`, and has one active read-write endpoint at the pinned host. |
+| `backend/docs/TRANSACTION_SCOPE_REVIEW.json` | UNVERIFIED | Four added findings rely on RLS for id-keyed updates, while the source service removes explicit tenant predicates; the review does not establish equivalent protection for SQLite. |
+| `backend/docs/verification/SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json` | MAIN_STRONGER | Branch manifest hash is stale relative to current main's route inventory/proof manifest. |
+| `backend/scripts/signed-tenant-context-postgres-gate.js` | MAIN_STRONGER | The branch's one-backslash source literal evaluates incorrectly and fails exact 67-route matrix tests. Main's two-backslash source literal is correct. |
+| `backend/sql/postgres/091_supply_chain_ledger_reservations_serials.sql` | MAIN_STRONGER | Branch narrows nested trigger allowance to DELETE only; main also permits nested UPDATE required by legitimate `ON DELETE SET NULL` referential actions while retaining direct mutation rejection. |
+| `backend/sql/sqlite/091_supply_chain_ledger_reservations_serials.sql` | MORE_COMPLETE_THAN_MAIN | Branch adds composite tenant FKs and indexes for lots, reservations and ledger rows. However, editing historical migration 091 does not upgrade databases already at schema version 32; adoption requires a forward migration and data-preserving upgrade tests. |
+| `backend/src/enterprise-supply-chain.js` | MAIN_STRONGER, with one extracted improvement | Branch removes explicit `organization_id` predicates from balance, transfer and receipt updates. Purchase-order atomicity was independently extracted into #1047 without importing those regressions. |
+| `backend/src/production-api-route-acceptance-policy.js` | MAIN_STRONGER | Current main enforces 396 routes; branch falls back to 394. |
+| `backend/src/server.js` | NO_ADDITIONAL_VALUE for reviewed Supply Chain routes | The Supply Chain HTTP surface is already present on current main; no additional safe route behavior was established from this branch delta. |
+| `backend/test/demo-neon-write-gates.test.js` | ALREADY_IN_MAIN | The exact recovered Demo branch confirmation is already present in current main. |
+| `backend/test/enterprise-supply-chain.test.js` | MORE_COMPLETE_THAN_MAIN | The fault-injection rollback test for atomic purchase-order creation was extracted into #1047. |
+| `backend/test/migration-091-ledger-reservations-contract.test.js` | MORE_COMPLETE_THAN_MAIN, pending forward migration | Cross-tenant/orphan reference tests are valuable for the SQLite composite-FK improvement, but cannot be transplanted alone while main's schema-32 migration lacks those constraints. |
+| `backend/test/next_value_2026.test.js` | MAIN_STRONGER | Branch changes operational-doctor schemaDbVersion expectation to 30 while the client contract and current schema are 32. |
+| `backend/test/production-api-route-acceptance-policy.test.js` | MAIN_STRONGER | Branch expects 394 routes; current main correctly asserts 396. |
+| `backend/test/red-team-route-contracts.test.js` | ALREADY_IN_MAIN | Current main already includes the six reviewed mutation contracts, including `supply_marketplace_mutations`. |
+
+### Harvest outcome
+
+- #1047 is the only code extraction created from this audit so far: atomic purchase-order creation plus a rollback regression test.
+- The SQLite composite-FK improvement remains a documented candidate only; it needs a forward migration beyond schema version 32 before it is safe for existing installations.
+- The Demo target refresh, red-team contract update, and all 28 byte-identical files are already represented in current main.
+- No part of #1039 is authorized for bulk merge.
