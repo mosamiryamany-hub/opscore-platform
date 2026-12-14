@@ -34,3 +34,11 @@ Potentially unique 42-line evidence-scope test. It must be examined independentl
 ## Addendum — exact blob comparison against current main
 
 The added file `backend/test/closure-ledger-evidence-scope.test.js` has blob `64f359ce4f4f1956a064926efb08c5abb0ec3de2` on this branch and is absent from the current main tree (GitHub contents lookup returned 404). It is an independent audit-contract test, not an application feature. It checks ledger status counts/projection, evidence references for items 111/116/124, and that seven other items remain PARTIAL. Because it reads the protected ledger and hard-codes historical evidence SHA/run IDs, its long-term value depends on whether that audit contract is still valid after current main evolves. Preserve as an audit-test candidate for review; do not transplant its paired ledger changes.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `KEEP_EXTRACT / AUDIT_TEST_CANDIDATE`
+- PR / merge evidence: No associated PR was returned for this head. The test file is absent from current main and is genuinely branch-only, but it asserts historical evidence SHA/run IDs and exact ledger status lists. Keep the test for a deliberate review/refactor; do not copy the ledger modifications. Its value is audit-contract regression coverage, not product functionality.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
