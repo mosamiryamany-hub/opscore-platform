@@ -1,0 +1,22 @@
+# Batch 013 — Dependency and Risk Register
+
+| Branch | Known dependencies / consumers | Risk | Required pre-deletion / pre-extraction action |
+|---|---|---|---|
+| 245 | GitHub Actions OIDC endpoints, Vercel production deploy workflow, org trust policy | Exact allowlist may reject rotating/regional hosts | Verify official current host inventory and runner behavior; independent security review |
+| 246 | Backup scripts, B2/WORM bucket, restore harness, key escrow, cron/alerts, raw artifacts | Item 71 contradiction; item 75 human custody; evidence tied to stale main SHA | Verify checksums/raw artifacts, scheduler receipts and custodian assignment; map all harness consumers |
+| 247 | PostgreSQL 18, Team-1 test env, OPSC_T1_PG_URL | Tests may skip; superseded by #863 | Compare all six tests with main and verify no unique evidence is lost |
+| 248 | Migration runner, PostgreSQL 18, self-hosted acceptance workflow | Preview migration skipped; merge does not prove production apply | Check migration state and workflow references; retain PR provenance |
+| 249 | Branding config, mobile server config, tenant/org settings, demo environment | External demo evidence incomplete | Retain only required evidence; verify contract test still useful |
+| 250 | Release/legal verification, PR #862, release evidence | Closed-unmerged PR and no diff do not prove no consumer | Search workflows, scripts, artifacts, signoff references and release automation |
+| 251 | Dispatcher map browser E2E, tenant-B fixtures, MapLibre/tile opt-in | CI green but no browser/runtime proof | Search workflow dispatch consumers; run authenticated browser E2E before reuse |
+| 252 | pg_dump/pg_restore 18, disposable database, workflow secrets, artifact retention | New harness not shown executing | Run dedicated archive workflow and validate artifacts/cleanup |
+| 253 | Mobile cache scope, server origin, user/org identity, Section 7 test harness | Test-only value may already be covered | Compare assertion with current mobile tests and verify run consumers |
+| 254 | Signed RLS session, PostgreSQL HTTP acceptance, mobile offline queue | Old test harness may be weaker than main | Selective assertion review and isolated replay run |
+| 255 | Release artifact writer, CI identity variables, signature and legal release policy | Test-only delta may already be in main | Confirm missing assertion before port; keep production certification boundary |
+| 256 | Signed tenant context, route manifest, PostgreSQL HTTP gate | Branch gate predates main manifest-driven validation | Do not port old script; search for historical workflow references |
+| 257 | Neon project/branch secrets, target validation, GIS schema, release runner | CI failure and stale Neon identifiers | Do not reuse credentials/identifiers; inspect every workflow consumer before cleanup |
+| 258 | Closure ledger JSON/MD, evidence index, exception register, release signoff, audit scripts | Scope conflict: closure ledger modification prohibited | No port/rebind/status edit; reconcile merged PR #882 only through current main authority |
+
+## Dependency audit status
+
+This is a first-pass source/PR/Actions sweep, not a complete deletion gate. The following remain unverified across all 14 branches: branch protection rules, external automation and connected services, release rollback consumers, artifact retention dependencies, non-default workflow references, scheduled jobs and downstream operators. Therefore **0/14 branches are approved for deletion**.
