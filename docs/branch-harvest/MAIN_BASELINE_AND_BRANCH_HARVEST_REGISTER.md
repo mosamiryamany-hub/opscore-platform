@@ -832,3 +832,16 @@ This entry itself is an additional documentation commit; a post-commit live rech
 **Branch 072 item 71 discrepancy was directly confirmed.** The exact branch `closure/team-1-blocked-backup-recovery-20261211` has an `EVIDENCE_INDEX.json` status of `27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (71, 75)`. Its acceptance report executive summary claims item 71 was closed by cron and two owner-channel alerts, while its detailed item table still labels item 71 EXTERNAL-BLOCKED. The evidence index has no dedicated raw item-71 evidence entry; the included B2 harness `95-offsite-b2.py` covers items 68–70, not scheduler/alert delivery. Therefore item 71 remains EXTERNAL-BLOCKED for harvest purposes until item-specific scheduler and alert-delivery evidence reconciles the contradiction. Item 75 remains blocked because the alternate custodian and delegation are blank. No ledger state was changed.
 
 The decision matrix was updated to reflect both findings. Batch 004 remains IN_PROGRESS. No main, PR, product branch, or closure-ledger mutation was performed.
+
+
+### 11.29 Batch 004 — PR review-object sweep
+
+Submitted review objects and inline review threads were queried for the 16 PRs linked to branches 061–080: #959, #957, #961, #955, #958, #944, #947, #946, #938, #919, #907, #902, #906, #937, #905 and #914.
+
+- **15/16 PRs have zero submitted review objects and zero inline review threads.**
+- PR #905 has two `COMMENTED` review objects from `github-advanced-security` and three review threads; these are automated security-bot comments on a docs-only PR, not an independent human engineering review.
+- PR #914 has zero submitted reviews and zero inline review threads despite five issue comments.
+- PR #919 has zero submitted reviews and zero inline review threads; its four issue comments contain substantive evidence-conflict feedback, but issue comments are not submitted PR reviews.
+- The remaining merged/closed PRs have no submitted independent review object.
+
+Therefore the independent second-review gate remains **OPEN** for the two candidate engineering deltas (077 health semantics and 080 validator) and for the evidence provenance decisions. PR CI success does not substitute for independent code review.
