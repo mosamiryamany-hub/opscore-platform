@@ -29,3 +29,11 @@ Potentially useful evidence-status note for items 167/191/193/196; central ledge
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE`
+- PR / merge evidence: PR #911 merged 2026-12-11 (merge commit 1646d39dd534d41034a9c44f195b35f6817da2db). Its evidence-status document and ledger update are historical closure records. No product implementation change was observed. The branch is not a feature source.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
