@@ -82,3 +82,7 @@ Complete reachable commits unique to this branch relative to merge-base (3 total
 2. `e267b5475e727ff22f5be310877a738c1ae7ee89`
 3. `669bcdbc7e5e712adde42ee4c7a2c08ec5d95718` — merge commit, parents: `e267b5475e727ff22f5be310877a738c1ae7ee89` and `8e64ebef8848aedcb958f9404bd4b5c172676e8b`.
 Merge-base: `8e64ebef8848aedcb958f9404bd4b5c172676e8b`. The two side-parent commits were enumerated from e267b547 to base 3305e01a; compare ahead=3 is reconciled.
+
+
+## Second-pass archive preservation and provenance gate — 2026-12-14
+The three unique commits are fully enumerated in the merge-aware inventory above. The audit package remains useful historical evidence, but no binary archive rehash was completed in this pass: the recorded expected ZIP SHA-256 is f066ce4ef8c76b6988e26de7ba75b6f67495cda0ca89f149a55dc277a547808e; the ZIP bytes and 15 manifest entries still require independent recomputation. Evidence claims remain explicitly EXTERNAL-BLOCKED for the targeted items; the environment inventory says device tooling was unavailable, and A11Y-03 did not measure every touch target. Preserve the package and near-expiry artifacts; do not promote its CI results into buyer/device acceptance. No binary artifact was altered or deleted.
