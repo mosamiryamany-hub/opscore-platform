@@ -41,3 +41,13 @@ Only observed changes are protected central ledger/projection edits. No independ
 
 ## PR-head workflow evidence snapshot
 5 PR-event workflow runs observed; all 5 completed SUCCESS. The branch changes only the protected ledger JSON/Markdown; green CI does not create a product feature or authorize reuse of ledger changes.
+
+
+
+## Live revalidation supplement — 2026-12-14
+
+- Live ref verification: branch head `a27357b57f950022ab8ec21d90ca1b44eb814db2` matches the recorded SHA. Compared with main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`: merge-base `fe9ed2b818c79c6fbb2e4d730ac0fc0f066e18c9`; branch ahead 3 / behind 100.
+- Complete compare file inventory: only `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json` and `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.md`. These are explicitly protected from edits by the harvest authorization. No product implementation, test, workflow, or standalone evidence asset is in the compare result.
+- Exact-head runs: 5/5 success; PR #953 merged 2026-12-12 at `fa5fcf79ebd69af4a79c6d0ab948255c2934977e`. Formal PR review endpoint returned zero submissions.
+- Main provenance inventory still lists this branch as `AUDIT_PENDING`. Do not delete while that dependency remains.
+- Disposition remains `MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE`; no ledger action, transplant, or deletion authorization.
