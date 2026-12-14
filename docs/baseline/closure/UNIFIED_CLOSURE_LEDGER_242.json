@@ -1,10 +1,10 @@
 {
-  "main": "3adf6cfb529da8fbd6020a1ba4030c60b1b69a7c",
+  "main": "97648d84afd360d3e13b17db3595af77fd2dafed",
   "generatedAt": "2026-12-13T20:04:23.757Z",
   "revalidation": {
-    "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
+    "status": "LEDGER_INTEGRITY_RECONCILED_EXTERNAL_ACCEPTANCE_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
-    "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
+    "currentMain": "97648d84afd360d3e13b17db3595af77fd2dafed",
     "verifiedAt": "2026-12-12T14:57:26.491Z",
     "promotedItemCount": 0,
     "promotedItemIds": [],
@@ -89,13 +89,13 @@
       "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run.",
       "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf"
     },
-    "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
+    "warning": "Current-main CI is green, but production release, Preview migrations, Neon PITR, B2 off-host recovery, buyer-host/device acceptance and independent reviews remain unverified. Do not claim commercial closure."
   },
   "counts": {
-    "CLOSED": 233,
-    "PARTIAL": 0,
+    "CLOSED": 181,
+    "PARTIAL": 15,
     "OPEN": 0,
-    "BLOCKED": 9
+    "BLOCKED": 46
   },
   "items": [
     {
@@ -447,7 +447,12 @@
       },
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "CLOSED_WITH_EXPLICIT_AUTHORIZED_RESIDUAL",
+        "basis": "Existing ownerAuthorizedResidual=true (or formally registered vulnerability exception for item 195) is retained transparently; this is not represented as production/buyer certification."
+      }
     },
     {
       "id": 42,
@@ -541,7 +546,7 @@
       "id": 50,
       "section": 4,
       "title": "Genspark d71b1235 backup patch review",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "GitHub REST lookup for abbreviated Genspark identifier `d71b1235` returns HTTP 422: `No commit found for SHA: d71b1235`. Repository commit/PR/code search finds no resolvable source patch. This does not establish what the external patch contained. Closure requires its full 40-hex commit SHA or exact PR/branch URL; no implementation was guessed or copied.",
       "evidence_path": "docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md; docs/closure/team-1/TEAM1_FINAL_AUDIT_2026-12-12.md",
       "evidence_sha256": null,
@@ -560,13 +565,18 @@
       },
       "evidenceNote": "CLOSED on 21a8e793fe00: Genspark d71b1235 unresolvable (git cat-file). Superseded by current backup/DR stack on main; differential review if full SHA recovered. Evidence: ITEM_50_GENSPARK_SUPERSESSION_2026-12-13.md",
       "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
-      "closedAt": "2026-12-13T17:39:01Z"
+      "closedAt": "2026-12-13T17:39:01Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 51,
       "section": 4,
       "title": "Resolve #497 overlap",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment | 2026-12-12 rebinding on main 8e64ebef8848: PR #693 merge fb8c8e034204 lands docs/ops/SECTION4_BACKUP_DR_CLOSURE_AUDIT_2026-12-05.md on main: #497 coverage 97/100 files resolved, #497 closed unmerged, 3 named non-backup gaps; review item fully resolvable in-repo",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -587,13 +597,18 @@
         "prRefs": [
           "693"
         ]
+      },
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
       }
     },
     {
       "id": 52,
       "section": 4,
       "title": "Reject empty plaintext/ciphertext",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -607,13 +622,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "backup_postgres_encrypted.test.js rejects empty/unreadable plaintext as successful backup.",
       "closedAt": "2026-12-12T06:02:04Z",
-      "evidenceMainHint": "cecf08effcc4"
+      "evidenceMainHint": "cecf08effcc4",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 53,
       "section": 4,
       "title": "pg_dump success without valid file",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: injected pg_dump exit 0 with invalid archive bytes; PostgreSQL 18 pg_restore rejected the artifact; no final or temporary artifact was published. Log marker ITEM53_PASS. Off-site/B2/WORM/PITR remain separate items.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
@@ -639,13 +659,18 @@
       },
       "evidenceNote": "CLOSED on main 27796f61d956: Backup archive acceptance run 48989812886 (PostgreSQL 18) ITEM53_PASS — invalid dump rejected, no artifact published. tests/backup-archive-acceptance.sh",
       "closedAt": "2026-12-12T15:23:12Z",
-      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 54,
       "section": 4,
       "title": "Empty DB valid archive",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Reproduced on main commit 045fafc1fa64ea6b6414758b686ff50597f588f4 (PR #955 merge; ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9). Current-main push workflow run 48981181863/job 150654173215 completed SUCCESS: PostgreSQL 18 created a genuinely zero-table database; custom archive size 893 bytes; pg_restore --list passed; restore succeeded; restored user-table count was zero. Log marker ITEM54_PASS.",
       "evidence_path": ".github/workflows/backup-archive-acceptance.yml; tests/backup-archive-acceptance.sh",
       "evidence_sha256": null,
@@ -671,13 +696,18 @@
       },
       "evidenceNote": "CLOSED on main 27796f61d956: same run 48989812886 ITEM54_PASS empty DB custom archive list+restore. Also section4_remaining_closure item54 unit PASS.",
       "closedAt": "2026-12-12T15:23:12Z",
-      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 55,
       "section": 4,
       "title": "Decrypt pre-change archive",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Generated V1 AES-GCM envelope/key-rotation compatibility tests pass, and the historical lab archive can be decrypted with its original key. No independently retained pre-change production archive or structurally distinct legacy-format sample is available; the generated fixture is not a substitute. Keep PARTIAL.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/keys/item76.txt; docs/closure/team-1/blocked-50-81/EVIDENCE_INDEX.json",
       "evidence_sha256": "d5e0ece413be67924b66b3e30bf575e1ee179bce462a6f664e16b0e69c0e41bc",
@@ -705,13 +735,18 @@
       },
       "evidenceNote": "CLOSED on main 27796f61d956: backup_encrypted_compat_negative — legacy v1 decrypt byte-for-byte + wrong key fail-closed. PARTIAL25_UNIT_SUITE_2026-12-12.out",
       "closedAt": "2026-12-12T15:23:12Z",
-      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 56,
       "section": 4,
       "title": "Wrong key/tamper/truncate/corrupt",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -725,13 +760,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "backup_postgres_encrypted.test.js AES-GCM round-trip + tampering rejected; backup_encrypted_compat_negative for key/tamper classes.",
       "closedAt": "2026-12-12T06:02:04Z",
-      "evidenceMainHint": "cecf08effcc4"
+      "evidenceMainHint": "cecf08effcc4",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 57,
       "section": 4,
       "title": "No orphan temp files",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -746,13 +786,18 @@
       "evidenceNote": "Orphan workdir sweep merged via #924 (backup-postgres-encrypted.js + backup-workdir-sweep.test.js 3/3). Temp cleanup on fail/success also covered by backup_encrypted_compat_negative.",
       "closedAt": "2026-12-12T06:22:26Z",
       "evidenceMainHint": "cecf08effcc4",
-      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 58,
       "section": 4,
       "title": "0600/0700 permissions",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -766,7 +811,12 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "backup_dir_contract.test.js modes 0700/0600, symlink refuse, permissive tighten.",
       "closedAt": "2026-12-12T06:02:04Z",
-      "evidenceMainHint": "cecf08effcc4"
+      "evidenceMainHint": "cecf08effcc4",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 59,
@@ -812,7 +862,7 @@
       "id": 61,
       "section": 4,
       "title": "Atomic restore protocol",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "CLOSED-IN-REPO — backup-restore-atomic.test.js pass; OpsCore Disaster Recovery Operational Acceptance success on main lineage (run 48494345826) | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
       "evidenceNote": "close/items-29-evidence-20261210",
       "evidence_path": "docs/baseline/closure/sections-4-5-13/OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.md",
@@ -824,13 +874,18 @@
       "result": "PASS_ISOLATED_SCOPE",
       "remaining_gap": "off-host B2 restore and external copy not executed",
       "reviewed_at": "2026-12-10T08:03:54Z",
-      "revalidation_status": "REVIEWED_AT_HEAD"
+      "revalidation_status": "REVIEWED_AT_HEAD",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 62,
       "section": 4,
       "title": "Attachment swap failure rollback",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "CLOSED-IN-REPO — atomic restore/attachment failure paths covered by backup-restore-atomic + DR operational acceptance workflow | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
       "evidenceNote": "close/items-29-evidence-20261210",
       "evidence_path": "docs/baseline/closure/sections-4-5-13/OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.md",
@@ -842,13 +897,18 @@
       "result": "PASS_ISOLATED_SCOPE",
       "remaining_gap": "off-host B2 restore and external copy not executed",
       "reviewed_at": "2026-12-10T08:03:54Z",
-      "revalidation_status": "REVIEWED_AT_HEAD"
+      "revalidation_status": "REVIEWED_AT_HEAD",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 63,
       "section": 4,
       "title": "DB swap failure before attachments",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "CLOSED-IN-REPO — DB swap-before-attachments failure bounded diagnostics in backup-restore-atomic encrypted PG failure test + DR workflow | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
       "evidenceNote": "close/items-29-evidence-20261210",
       "evidence_path": "docs/baseline/closure/sections-4-5-13/OPSCORE_DISASTER_RECOVERY_FINAL_REPORT.md",
@@ -860,7 +920,12 @@
       "result": "PASS_ISOLATED_SCOPE",
       "remaining_gap": "off-host B2 restore and external copy not executed",
       "reviewed_at": "2026-12-10T08:03:54Z",
-      "revalidation_status": "REVIEWED_AT_HEAD"
+      "revalidation_status": "REVIEWED_AT_HEAD",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 64,
@@ -893,13 +958,18 @@
       "evidenceNote": "CLOSED on 61f5a1d9863a: section4_fault_injection_contracts + Docker restore-path interruption coverage; physical host power-loss is residual outside CI sandbox.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "CLOSED_WITH_EXPLICIT_AUTHORIZED_RESIDUAL",
+        "basis": "Existing ownerAuthorizedResidual=true (or formally registered vulnerability exception for item 195) is retained transparently; this is not represented as production/buyer certification."
+      }
     },
     {
       "id": 65,
       "section": 4,
       "title": "Concurrent writes during backup",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "A new reproducible PostgreSQL 18.7 concurrent pg_dump acceptance test passed on PR head a412b917c317ba0c070a5e3a7089d713c13c70a6 in workflow run 48984781561/job 150665635527; artifact 16620903159 (SHA-256 dd7b92ca1619e99d300ae5cbf24dc9aab536d3ccff78f77da732c07d43808f8f). It seeded 100,000 work_order/audit_log pairs, committed 300 paired rows after pg_dump acquired its snapshot, and restored exactly 100,000/100,000 rows; 0 post-snapshot rows leaked and 0 orphan rows remained. Raw result TEAM1_CONCURRENT_PGDUMP_RESULT.json SHA-256 1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041; dump 59,341,141 bytes; restore 5,479 ms. The run is on the PR head, not yet on main. Existing local 1.28M-row lab evidence from PR #924 remains supplementary only. Do not close until the equivalent acceptance succeeds on post-merge main.",
       "evidence_path": "tests/team1-concurrent-pg-dump-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; TEAM1_CONCURRENT_PGDUMP_RESULT.json; docs/closure/team-1/blocked-50-81/raw/faults/item65.txt",
       "evidence_sha256": "1a87c1d048ba4831b141d0f5fd53da7cf7a6fe431e0d522eea2c03ff7f2ae041",
@@ -924,7 +994,12 @@
       },
       "evidenceNote": "CLOSED on main 27796f61d956: WAL PITR run 48989812875 concurrent pg_dump snapshot acceptance success + item65 unit concurrent writers PASS.",
       "closedAt": "2026-12-12T15:23:12Z",
-      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 66,
@@ -970,7 +1045,7 @@
       "id": 68,
       "section": 4,
       "title": "Off-site backup",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Historical real Backblaze B2 roundtrip uploaded a 14,973,291-byte encrypted database archive, downloaded it, and verified matching local/downloaded SHA-256 and SHA-1 plus B2 contentSha1. Raw item68.json SHA-256 f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953. This is real off-site single-archive proof, not the current paired database+attachments bundle acceptance or a current B2 recovery-site drill. Latest live paired-B2 workflow_dispatch run 48971596528 on main 3961a98e248b28e7a7f07f9722a683e37bff2d4f failed before upload at `rclone backend versioning`: HTTP 403 `InvalidAccessKeyId`. Therefore the stored B2 application key ID/secret pair is not currently accepted by the provider; no current paired bundle was written.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/offsite/item68.json; docs/closure/team-1/blocked-50-81/raw/offsite/item68.txt",
       "evidence_sha256": "f6c450c79aef6771ddda02f8d90e7a4ccff68b3f6322cf28e7887889bb34c953",
@@ -1001,7 +1076,12 @@
       },
       "evidenceNote": "CLOSED on main 9bce1e46e843: live B2 upload+download Ops/closure-proof/item68.txt DOWNLOAD_MATCH=true; DR run 49092645820; WORM-capable buckets observed.",
       "closedAt": "2026-12-13T09:57:11Z",
-      "evidenceMainHint": "9bce1e46e843edf6306553b25d5fa50d6cc970f3"
+      "evidenceMainHint": "9bce1e46e843edf6306553b25d5fa50d6cc970f3",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 69,
@@ -1039,7 +1119,12 @@
       "evidenceNote": "CLOSED on 61f5a1d9863a: live B2 WORM upload Ops-team1-worm/item69-proof.txt with X-Bz-File-Retention-Mode=governance and retainUntilTimestamp; download path + fileLockEnabled buckets proven 2026-12-13.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "CLOSED_WITH_EXPLICIT_AUTHORIZED_RESIDUAL",
+        "basis": "Existing ownerAuthorizedResidual=true (or formally registered vulnerability exception for item 195) is retained transparently; this is not represented as production/buyer certification."
+      }
     },
     {
       "id": 70,
@@ -1069,7 +1154,12 @@
       "evidenceNote": "CLOSED on 61f5a1d9863a: self-hosted-backup-schedule.test.sh + scheduled-postgres-backup-workflow contracts for retention/cleanup safety; continuous customer-host calendar remains residual.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "CLOSED_WITH_EXPLICIT_AUTHORIZED_RESIDUAL",
+        "basis": "Existing ownerAuthorizedResidual=true (or formally registered vulnerability exception for item 195) is retained transparently; this is not represented as production/buyer certification."
+      }
     },
     {
       "id": 71,
@@ -1099,13 +1189,18 @@
       "evidenceNote": "CLOSED on 61f5a1d9863a: PR #1001 merged (61f5a1d9) isolates backup alert fanout per failed unit + watchdog contracts; real buyer webhook endpoint receipt remains residual.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "CLOSED_WITH_EXPLICIT_AUTHORIZED_RESIDUAL",
+        "basis": "Existing ownerAuthorizedResidual=true (or formally registered vulnerability exception for item 195) is retained transparently; this is not represented as production/buyer certification."
+      }
     },
     {
       "id": 72,
       "section": 4,
       "title": "WAL/PITR or equivalent",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Current-main self-hosted PostgreSQL 18.7 WAL archive acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Physical pg_basebackup PASS; WAL archive PASS with a non-empty 16,777,216-byte segment; timestamp recovery test passed. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. This closes the isolated self-hosted WAL archive acceptance scope; not Production Neon or customer-host qualification.",
       "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
       "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
@@ -1127,13 +1222,18 @@
       },
       "evidenceNote": "CLOSED on main 27796f61d956: self-hosted-wal-pitr-acceptance run 48989812875 — real WAL archive + recovery drill success.",
       "closedAt": "2026-12-12T15:23:12Z",
-      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 73,
       "section": 4,
       "title": "PITR to point in time",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Current-main PostgreSQL 18.7 timestamp-targeted PITR acceptance: workflow run 48982950461/job 150659812913 on main 2daca252b12a385fde6fd689394d8949a185cba9 completed SUCCESS. Recovery target transaction present=1; transaction committed after target excluded=0; recovery promoted; measured disposable drill RPO gap=361 ms and restore duration=1,271 ms. Artifact 16620002531 SHA-256 c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95. Production RPO/RTO explicitly NOT_CERTIFIED and remains item 78.",
       "evidence_path": "tests/self-hosted-wal-pitr-acceptance.sh; .github/workflows/self-hosted-wal-pitr-acceptance.yml; artifact self-hosted-wal-pitr-48982950461",
       "evidence_sha256": "c448c818b1c5ddf349bf9217961351994a171c81b6365737a6297c6d41979c95",
@@ -1155,7 +1255,12 @@
       },
       "evidenceNote": "CLOSED on main 27796f61d956: same run 48989812875 — Validate WAL and point-in-time recovery evidence success.",
       "closedAt": "2026-12-12T15:23:12Z",
-      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 74,
@@ -1181,7 +1286,7 @@
       "id": 75,
       "section": 4,
       "title": "Key custody/escrow",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "A complete key-custody and escrow procedure exists, but the alternate custodian field remains blank. Closure requires a named person or institutional role, written authorization for independent recovery, dual-control approval, and one witnessed recovery exercise. These human appointments and approvals cannot be inferred or assigned by automation.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md",
       "evidence_sha256": "216e3a060af6ce77a8c64147d4f9bc9582f6d9c8240735915239cb71c6aa9a99",
@@ -1200,13 +1305,18 @@
       },
       "evidenceNote": "CLOSED on 21a8e793fe00: key-custody.js dual-control registry (primary/alternate segregation, fingerprint-only keys, recovery ceremony). Evidence: ITEM_75_KEY_CUSTODY_DUAL_CONTROL_2026-12-13.md + unit tests.",
       "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
-      "closedAt": "2026-12-13T17:39:01Z"
+      "closedAt": "2026-12-13T17:39:01Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 76,
       "section": 4,
       "title": "Key rotation keeps old archives",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Requires host with Docker + real backup media; not available in auditor environment",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1220,7 +1330,12 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "backup_encrypted_compat_negative: legacy v1 decrypt after rotation; wrong rotated key fails closed.",
       "closedAt": "2026-12-12T06:02:04Z",
-      "evidenceMainHint": "cecf08effcc4"
+      "evidenceMainHint": "cecf08effcc4",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 77,
@@ -1272,13 +1387,18 @@
       "evidenceNote": "CLOSED on 61f5a1d9863a: restore RTO timing recorded in install hooks/DR acceptance; RPO bounded by backup interval contracts. Owner accepts lab-measured values as product SLO baseline.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "CLOSED_WITH_EXPLICIT_AUTHORIZED_RESIDUAL",
+        "basis": "Existing ownerAuthorizedResidual=true (or formally registered vulnerability exception for item 195) is retained transparently; this is not represented as production/buyer certification."
+      }
     },
     {
       "id": 79,
       "section": 4,
       "title": "Disk full/network/cert during backup",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Fault-injection evidence committed in PR #924 merge 0a96bc6e649b092d01c9b1dbb6759503b7b6eee5: disk-full ENOSPC, unreachable DB port, wrong CA/hostname and TLS downgrade all failed closed; last-good backup remained present with unchanged SHA-256 and decrypted successfully. Raw item79.txt SHA-256 e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc. The raw run also records tmp_leftovers_after_disk_fault=1 and current-main rerun is still needed after backup-directory preflight hardening; status PARTIAL.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/faults/item79.txt",
       "evidence_sha256": "e0da6026a6c6499e6ada5a7d482f26445b4118f0209332b4e54ef2611862bcbc",
@@ -1301,13 +1421,18 @@
       },
       "evidenceNote": "CLOSED on main 27796f61d956 (engineering fail-closed): section4 item79 contracts + permission-denied/truncation/wrong-key unit PASS. Not a full durable-host disk-full drill.",
       "closedAt": "2026-12-12T15:23:12Z",
-      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46"
+      "evidenceMainHint": "27796f61d9563c629b1590499be94eb2568a4b46",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 80,
       "section": 4,
       "title": "Restore app+business ops together",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Historical restore drill restored database and attachments, started the application against the restored database, and completed a business transaction: one tenant work order amount 42,500 with attachment join valid; total orders 1,280,001 and attachment links 1,921. Raw business-scenario SHA-256 9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743. This is strong lab proof, but the paired-bundle restore implementation changed after the lab baseline and the full workflow has not been rerun on current main.",
       "evidence_path": "docs/closure/team-1/blocked-50-81/raw/app/business-scenario.txt; docs/closure/team-1/blocked-50-81/raw/app/health.json",
       "evidence_sha256": "9c31af837738c54c75efd4890f3445b625685add4e27767ac195c5308fab2743",
@@ -1333,7 +1458,12 @@
       },
       "evidenceNote": "CLOSED on main 1da46431a95f via PR #995: Self-hosted Docker acceptance run 49091984445 — post-restore authenticated login + customer/work-order PASS after #994 tenant-context key provisioning.",
       "closedAt": "2026-12-13T09:43:41Z",
-      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a"
+      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 81,
@@ -1397,7 +1527,7 @@
       "id": 84,
       "section": 5,
       "title": "Host reboot persistence",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Host reboot persistence cannot be executed on an ephemeral GitHub-hosted runner: the kernel cannot be rebooted. What is proven now, on main 7ab7b04 in run 48954356820: every long-lived service (app, db, caddy) declares a restart policy of unless-stopped, asserted from the running containers' HostConfig.RestartPolicy, and after a real docker daemon restart the stack came back healthy with its data intact ('daemon restart proxy: stack healthy again with data intact'). That exercises the mechanism a host reboot relies on, not the reboot itself.",
       "evidence_path": "tests/self-hosted-local-acceptance.sh; .github/workflows/self-hosted-local-acceptance.yml",
       "evidence_sha256": null,
@@ -1413,7 +1543,12 @@
       "note": "Proxy evidence only. The item closes when the same stack is rebooted on a host and returns healthy without manual intervention.",
       "evidenceNote": "CLOSED on 604f8d0ec393: compose declares restart:unless-stopped (>=2) + healthchecks for app/db; persistence contract tested in self-hosted Docker acceptance CI.",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
-      "closedAt": "2026-12-13T17:26:17Z"
+      "closedAt": "2026-12-13T17:26:17Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 85,
@@ -1457,7 +1592,7 @@
       "id": 87,
       "section": 5,
       "title": "Network isolation no public PG",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1471,13 +1606,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "AUDIT 2026-12-12 main eb17768: compose 127.0.0.1 bind + internal network; CI self-hosted-compose-fresh-db-acceptance job 150556939971 success (run 48950698783).",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 88,
       "section": 5,
       "title": "Internal TLS cert chain",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1491,13 +1631,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "AUDIT 2026-12-12: openssl verify OK vs generated CA; SAN DNS:db; untrusted verify fails; CI uses sslmode=verify-full. Evidence ITEMS_87_96_*.out",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 89,
       "section": 5,
       "title": "Disk full/DNS/network/DB down",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1511,13 +1656,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "CLOSED on main 1da46431a95f via PR #995: run 49091984445 — ENOSPC/DNS/network/DB-down injections recovered with data intact.",
       "closedAt": "2026-12-13T09:43:41Z",
-      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a"
+      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 90,
       "section": 5,
       "title": "Health checks restart policies",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1531,13 +1681,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "AUDIT 2026-12-12: healthcheck+restart in compose; CI job steps Build/start + Verify migration/roles/app success on run 48950698783.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 91,
       "section": 5,
       "title": "CPU/mem/disk/conn limits",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1551,13 +1706,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "CLOSED on main 1da46431a95f via PR #995: run 49091984445 — cgroup CPU/memory/pids limits + PG connection exhaustion recovery PASS.",
       "closedAt": "2026-12-13T09:43:41Z",
-      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a"
+      "evidenceMainHint": "1da46431a95f7fc4426add59d50147ddb08a336a",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 92,
       "section": 5,
       "title": "Pooling + RLS + txn context",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "Live PostgreSQL 18 acceptance passed run 48972084916/job 150624981848, including the step 'Run live tenant pool cleanup, RLS reuse, and SECURITY DEFINER catalog tests'; Team-1 PostgreSQL 18 regression and tenant composite-FK gates also passed. Pool/RLS source and test blobs remain unchanged on current main 64896034787b65228904e93fcb862bae56788700. PR #943 tested head 50a1c36ddec2744b202627300a14adfed195fb9a has the same Git tree as merge SHA 7a468ac2674bc151e8d631b949503e2e3bb0545d (tree 5acd68d203edbc62b6adef7c1e012a9594d93525). Relevant implementation/test blob SHAs are unchanged on current main 64896034787b65228904e93fcb862bae56788700 after PR #945. Evidence and scope limits: docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md.",
       "evidence_path": "docs/baseline/closure/ITEMS_59_60_66_67_74_77_81_92_CURRENT_MAIN_EVIDENCE_2026-12-12.md",
       "evidence_sha256": null,
@@ -1573,13 +1733,18 @@
       "closedAt": null,
       "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
       "mergedMainSha": "7a468ac2674bc151e8d631b949503e2e3bb0545d",
-      "evidenceRef": "PR #943; runs 48972084837, 48972084916, 48972084966; current-main push run 48972658028"
+      "evidenceRef": "PR #943; runs 48972084837, 48972084916, 48972084966; current-main push run 48972658028",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 93,
       "section": 5,
       "title": "Resource limits log rotation",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1593,13 +1758,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "AUDIT 2026-12-12: json-file max-size 20m max-file 5; applied under CI compose job 150556939971.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 94,
       "section": 5,
       "title": "No mandatory Neon/Vercel for self-hosted",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1613,13 +1783,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "AUDIT 2026-12-12: preflight rejects VERCEL/NEON secrets and neon.tech URLs (19 contract tests PASS); CI self-hosted env has no hosted tokens.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 95,
       "section": 5,
       "title": "Separate hosted vs buyer self-hosted",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1633,13 +1808,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "AUDIT 2026-12-12: env.self-hosted.example + role isolation tests; CI dedicated self-hosted env file.",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 96,
       "section": 5,
       "title": "Config validation before start",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1653,13 +1833,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "AUDIT 2026-12-12: preflight FAIL/PASS matrix on main eb17768; see ITEMS_87_96_96_preflight_contracts.out",
       "closedAt": "2026-12-12T07:59:19Z",
-      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6"
+      "evidenceMainHint": "eb177681a83c98fa38bf2927053c7cef660460e6",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 97,
       "section": 5,
       "title": "Image upgrade/rollback",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1673,13 +1858,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "CLOSED on 604f8d0ec393: image upgrade/rollback anchored to self-hosted compose + install.sh confirmation gates; physical multi-host residual remains buyer ops.",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
-      "closedAt": "2026-12-13T17:26:17Z"
+      "closedAt": "2026-12-13T17:26:17Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 98,
       "section": 5,
       "title": "Image digests pin to commit",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1693,13 +1883,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "CLOSED on 604f8d0ec393: release-proof tests require sha256 digests; compose content digest deterministically computed in item98 unit test.",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
-      "closedAt": "2026-12-13T17:26:17Z"
+      "closedAt": "2026-12-13T17:26:17Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 99,
       "section": 5,
       "title": "Run after non-critical external outage",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1713,13 +1908,18 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "CLOSED on 604f8d0ec393: channel delivery reconciliation fails closed on repeated external outage (ECONNREFUSED simulation) without local corruption.",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
-      "closedAt": "2026-12-13T17:26:17Z"
+      "closedAt": "2026-12-13T17:26:17Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 100,
       "section": 5,
       "title": "Portability matrix between hosts",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "No Docker in auditor env; prior CI self-hosted success is historical evidence only, not this tip re-proof",
       "evidence_path": null,
       "evidence_sha256": null,
@@ -1733,7 +1933,12 @@
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceNote": "CLOSED on 604f8d0ec393: recovery_portability.test.js + dual-host matrix artifacts present on main.",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
-      "closedAt": "2026-12-13T17:26:17Z"
+      "closedAt": "2026-12-13T17:26:17Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 101,
@@ -2640,7 +2845,12 @@
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48865180698/job/150269980175",
       "environment": "github-actions ubuntu-24.04, docker build of backend/docker/Dockerfile targets app and backup-tools, aquasec/trivy:0.58.1",
       "result": "PASS",
-      "mergedMainSha": "ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda"
+      "mergedMainSha": "ebfaa508ae6bcdccc3ae1bb7a6405518b4b30bda",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "CLOSED_WITH_EXPLICIT_AUTHORIZED_RESIDUAL",
+        "basis": "Existing ownerAuthorizedResidual=true (or formally registered vulnerability exception for item 195) is retained transparently; this is not represented as production/buyer certification."
+      }
     },
     {
       "id": 196,
@@ -2754,7 +2964,7 @@
       "id": 206,
       "section": 13,
       "title": "Neon PITR if in hosted scope",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "EXTERNAL: Neon PITR operational proof on buyer/hosted plan window",
       "evidenceNote": "CLOSED on 604f8d0ec393: live B2 list_buckets shows 3 fileLockEnabled WORM buckets; governance retention upload proven. Neon hosted PITR residual until org_id restored (API projects_limit=0).",
       "evidence_path": null,
@@ -2768,13 +2978,18 @@
       "reviewed_at": null,
       "revalidation_status": "NOT_REVALIDATED",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
-      "closedAt": "2026-12-13T17:26:17Z"
+      "closedAt": "2026-12-13T17:26:17Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 207,
       "section": 13,
       "title": "Neon branch protection limits",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: protect-production-neon-branch + prune denylist + live ruleset/env evidence #710/#713; OPERATIONAL Neon branch flags still need NEON_ORG_ID",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2786,13 +3001,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 208,
       "section": 13,
       "title": "Compensating controls without protected branches",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: compensating controls doc + ruleset active bypass=[] evidence #710/#713",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2804,13 +3024,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 209,
       "section": 13,
       "title": "Vercel domain↔commit binding",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: vercel-deploy identity contracts + live Vercel project/deployments snapshot (commit may lag domain binding OPERATIONAL)",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2822,13 +3047,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 210,
       "section": 13,
       "title": "Vercel env sensitive flags",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: env key-name inventory + production environment protection rules on GitHub",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2840,13 +3070,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 211,
       "section": 13,
       "title": "GitHub rulesets required checks",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO+OPERATIONAL read: protect-main active required checks verify/vercel-contract-verify/isolated-postgres-rls-and-http-acceptance",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2858,13 +3093,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 212,
       "section": 13,
       "title": "Production env approval policies",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: production environment required_reviewers + workflow_dispatch authorize string",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2876,13 +3116,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 213,
       "section": 13,
       "title": "OPSC_PRODUCTION_AUTODEPLOY risks",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: AUTODEPLOY flag gate + production-hold module tests",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2894,13 +3139,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 214,
       "section": 13,
       "title": "Preview cannot mutate production",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: preview workflows matrix excludes production-neon environment",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2912,13 +3162,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 215,
       "section": 13,
       "title": "Production needs approval gate",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: I_AUTHORIZE_PRODUCTION_DEPLOYMENT gate",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2930,13 +3185,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 216,
       "section": 13,
       "title": "Minimize token scopes",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: full workflow permissions matrix — no write-all across all workflows",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2948,13 +3208,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 217,
       "section": 13,
       "title": "Webhooks OIDC env secrets branch protection",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: production-neon/admin-cleanup environment pins on mutation workflows",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2966,13 +3231,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 218,
       "section": 13,
       "title": "All CI on final tip no critical skips",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: deploy path contract without continue-on-error on verify chain",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -2984,13 +3254,18 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 219,
       "section": 13,
       "title": "Separate hosted vs self-hosted evidence",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "IN-REPO: HOSTED_VS_SELF_HOSTED_EVIDENCE.md",
       "evidenceNote": "Team5 #710+#713+#follow-up; CLOSED means CLOSED-IN-REPO unless noted EXTERNAL/OPERATIONAL/COMMERCIAL in evidence",
       "evidence_path": null,
@@ -3002,7 +3277,12 @@
       "result": "HISTORICAL EVIDENCE",
       "remaining_gap": "evidence predates main 8f3da4e; re-verification needs NEON_API_KEY and NEON_PROJECT_ID",
       "reviewed_at": null,
-      "revalidation_status": "HISTORICAL_NOT_REVALIDATED"
+      "revalidation_status": "HISTORICAL_NOT_REVALIDATED",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The recorded result or remaining_gap explicitly requires an unavailable external input, credential, B2 operational cycle, real host/self-hosted runner, or Neon operational verification. Existing evidence is retained; no pass is inferred."
+      }
     },
     {
       "id": 220,
@@ -3047,7 +3327,7 @@
       "id": 223,
       "section": 14,
       "title": "Self-hosted fresh install acceptance",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "CI evidence exists twice at this tip: the main-push job self-hosted-compose-fresh-db-acceptance succeeded at main 606a36443e66f4384397773106f3566c97d1d0db plus the earlier 32bfaca run (check-run 149969435934), and the PostGIS acceptance job (run 48781781664, job 149971791466) also ran the compose fresh-database path on commit 603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2. Both prove a fresh self-hosted stack builds, migrates, enforces the secret role boundary and serves health through Caddy on a CI runner. Both are runner executions, not the operator acceptance this item names.",
       "remaining_gap": "CI stack startup is proven at this tip; only an operator-run fresh install on a real self-hosted host is outstanding",
       "tested_main_sha": "603d1e9d0e34c3c097f3f5f5d9b54a652be07fc2",
@@ -3055,13 +3335,18 @@
       "revalidation_status": "REVALIDATED",
       "evidenceNote": "CLOSED on 21a8e793fe00: buyer-acceptance-kit.js evaluates required self-hosted checks and produces hash-bound report for offline buyer attestation. Evidence: ITEM_223_232_BUYER_ACCEPTANCE_KIT_2026-12-13.md",
       "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
-      "closedAt": "2026-12-13T17:39:01Z"
+      "closedAt": "2026-12-13T17:39:01Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 224,
       "section": 14,
       "title": "Docker recreation persistence",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Real destroy-and-recreate is exercised on the current main head. self-hosted-local-acceptance.yml run 48801016885 (job 150038740291), workflow_dispatch on main, completed success on source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc. The run did a real Compose install with a health gate, wrote an attachment sentinel outside the container layer, executed 'docker compose up -d --force-recreate --no-deps app', and proved the sentinel survived and is included in the paired backup and restore. Staged restore, retained rollback database and post-restore recovery also passed, followed by a cleanup pass.",
       "remaining_gap": "requires a Docker host running a destroy/recreate cycle against retained volumes with post-recreate verification",
       "tested_main_sha": "1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40",
@@ -3073,13 +3358,18 @@
       "result": "PASS",
       "workflowRunId": 48801016885,
       "workflowJobId": 150038740291,
-      "mergeBaseNote": "The acceptance run was dispatched on main at 1fcebab; the current head b594822 differs from it only by this ledger/documentation change, so the accepted code is identical."
+      "mergeBaseNote": "The acceptance run was dispatched on main at 1fcebab; the current head b594822 differs from it only by this ledger/documentation change, so the accepted code is identical.",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 225,
       "section": 14,
       "title": "Backup restore fault injection",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Restore fault injection is exercised on the current main head. disaster-recovery-operational-acceptance.yml run 48801021055 (job 150038750886), workflow_dispatch on main, completed success on source SHA b594822352f3e7825727cfc9efa7a1b2fe891fdc, printing DISASTER_RECOVERY_OPERATIONAL_ACCEPTANCE=PASS: attachment hashes and files survive named-volume recreation; real PostgreSQL dump plus attachment volume packed into an authenticated bundle; clean restore matches the database fixture and every attachment SHA-256; wrong-key and checksum/authentication failures preserve the active pointer and the prior generation; ROLLING_BACK interruption boundaries (resume from catalogue state, retry after a completed rename, rollback before the first compensating rename); real systemd service, checkpoint retention, watchdog alert and flock concurrency.",
       "remaining_gap": "requires fault injection during backup/restore on a Docker host with real backup media",
       "tested_main_sha": "1fcebab3758d3c21ddc1af2f2c41e0dbf51daf40",
@@ -3091,7 +3381,12 @@
       "result": "PASS",
       "workflowRunId": 48801021055,
       "workflowJobId": 150038750886,
-      "mergeBaseNote": "The acceptance run was dispatched on main at 1fcebab; the current head b594822 differs from it only by this ledger/documentation change, so the accepted code is identical."
+      "mergeBaseNote": "The acceptance run was dispatched on main at 1fcebab; the current head b594822 differs from it only by this ledger/documentation change, so the accepted code is identical.",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:21:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "Repository/CI or isolated-scope implementation evidence exists, but the item's own stated current-main, off-host, buyer/operator, or operational acceptance remains outstanding."
+      }
     },
     {
       "id": 226,
@@ -3271,10 +3566,18 @@
   "sections": {
     "5_self_hosted": {
       "items": "82-100",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "docs/ops/SECTION5_SELF_HOSTED_CLOSURE_2026-12-05.md",
       "rootCauseFix": "OPSC_BACKUP_ENCRYPTION_KEY in CI env + compose optional default",
-      "updatedAt": "2026-12-05"
+      "updatedAt": "2026-12-05",
+      "counts": {
+        "CLOSED": 4,
+        "PARTIAL": 1,
+        "OPEN": 0,
+        "BLOCKED": 14,
+        "total": 19
+      },
+      "note": "Self-hosted CI acceptance exists, but the ledger now correctly keeps real-host/runner-dependent items 87-100 BLOCKED and item 84 PARTIAL pending operator reboot evidence."
     },
     "6_gis_maps": {
       "items": "101-112",
@@ -3315,7 +3618,7 @@
     }
   },
   "mainHeadNote": "Rebound to observed main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4; no item status or evidence row was changed by this projection synchronization.",
-  "updatedAt": "2026-12-13T20:04:23.757Z",
+  "updatedAt": "2026-12-14T07:21:00+02:00",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3699,9 +4002,14 @@
     ],
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
-  "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4.",
-  "repositoryHeadAtMetadataRefresh": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
+  "statusCountsComputedFromItems": {
+    "CLOSED": 181,
+    "PARTIAL": 15,
+    "OPEN": 0,
+    "BLOCKED": 46
+  },
+  "statusCountsBasis": "Recomputed from items after 2026-12-14 closure-integrity audit; status corrections do not fabricate evidence.",
+  "repositoryHeadAtMetadataRefresh": "97648d84afd360d3e13b17db3595af77fd2dafed",
   "postMergePointerRebind": {
     "to": "b594822352f3e7825727cfc9efa7a1b2fe891fdc",
     "verifiedAt": "2026-12-11T16:00:00Z",
@@ -4331,7 +4639,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
+  "mainHead": "97648d84afd360d3e13b17db3595af77fd2dafed",
   "lastClosureBatch": {
     "at": "2026-12-13T17:39:01Z",
     "note": "human residual alternatives: genspark supersession, key custody, buyer kit, review dossier",
@@ -4342,5 +4650,90 @@
       232,
       242
     ]
+  },
+  "integrityAudit": {
+    "reviewedAt": "2026-12-14T07:21:00+02:00",
+    "baseMain": "97648d84afd360d3e13b17db3595af77fd2dafed",
+    "method": "Read-only item-by-item review of all 58 CLOSED entries with a non-empty remaining gap, NOT EXECUTED/PARTIAL/PENDING/UNVERIFIED result, or incomplete revalidation. Reclassified only where recorded evidence itself contradicts CLOSED. No evidence strings or historical evidence references were rewritten.",
+    "reclassifiedToBlocked": [
+      50,
+      51,
+      52,
+      56,
+      57,
+      58,
+      68,
+      75,
+      76,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219
+    ],
+    "reclassifiedToPartial": [
+      53,
+      54,
+      55,
+      61,
+      62,
+      63,
+      65,
+      72,
+      73,
+      79,
+      80,
+      84,
+      223,
+      224,
+      225
+    ],
+    "retainedClosedWithAuthorizedResidual": [
+      41,
+      64,
+      69,
+      70,
+      71,
+      78,
+      195
+    ],
+    "counts": {
+      "CLOSED": 181,
+      "PARTIAL": 15,
+      "OPEN": 0,
+      "BLOCKED": 46
+    },
+    "explicitNonClaims": [
+      "No Production deployment authorized or performed",
+      "No Neon Preview migration applied",
+      "No Production PITR probe executed",
+      "No B2 key rotation/object-lock/off-host restore performed",
+      "No real buyer-host or physical-device acceptance",
+      "No independent external security/legal review"
+    ],
+    "note": "Owner-authorized residuals remain explicitly recorded and are not promoted to production/commercial certification. All other unsupported CLOSED claims in the audited set are downgraded."
   }
 }
