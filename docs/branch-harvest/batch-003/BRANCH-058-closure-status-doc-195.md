@@ -29,3 +29,11 @@ One modification to evidence-status note. No implementation/test change. Determi
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE`
+- PR / merge evidence: PR #918 merged 2026-12-11 at merge commit c23947f736ffbdb91cc5620d35bd1c64de9cd00a. Evidence-status document only; no product implementation/test delta.
+- Branch deletion: NOT AUTHORIZED. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- No changes to main or the protected closure ledger are authorized by this audit.
