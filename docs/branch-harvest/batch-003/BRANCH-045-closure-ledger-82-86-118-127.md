@@ -41,3 +41,13 @@ No application source or test additions observed; central ledger edits conflict 
 
 ## PR-head workflow evidence snapshot
 5 PR-event workflow runs observed; all 5 completed SUCCESS. Branch is historical ledger/license/SBOM metadata; its SBOM result and CycloneDX blobs are exact matches to current main, and no product implementation delta exists.
+
+
+
+## Live revalidation supplement — 2026-12-14
+
+- Live ref verification: branch head `58778e9273417ae69511b55d3b6bb0a370a2eb46` matches the recorded SHA. Compared with main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`: merge-base `7ab7b04324dd73580e378510f4885766941052ab`; branch ahead 2 / behind 110.
+- Complete compare file inventory: protected ledger JSON/Markdown plus `docs/commercial/THIRD_PARTY_LICENSES.txt`, `THIRD_PARTY_LICENSES_INDEX.json`, `THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json`, `docs/sbom/SBOM_GENERATION_RESULT.json`, and `docs/sbom/opscore-v0.11.62.cyclonedx.json`. No application implementation or test is changed. The existing report records the generated SBOM/license files as exact matches to current main; ledger modifications remain outside this task.
+- Exact-head runs: 5/5 success; PR #936 merged 2026-12-12 at `8e64ebef8848aedcb958f9404bd4b5c172676e8b`. Formal PR review endpoint returned zero submissions.
+- Main provenance inventory still lists this branch as `AUDIT_PENDING`; do not delete pending dependency/retention review.
+- Disposition remains `MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE`; no ledger action, transplant, or deletion authorization.
