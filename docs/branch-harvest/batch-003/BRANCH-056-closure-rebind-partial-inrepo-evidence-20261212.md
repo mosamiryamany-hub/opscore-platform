@@ -29,3 +29,11 @@ Only protected ledger artifacts changed; no independent code/test/doc evidence f
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `NO_PRODUCT_VALUE_OBSERVED / DELETION_CANDIDATE_AFTER_DEPENDENCY_SWEEP`
+- PR / merge evidence: PR #950 was closed unmerged. The compare listing shows only protected ledger JSON/Markdown changes and no source, tests, workflows or standalone evidence artifact. No merge/extract recommendation.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
