@@ -61,7 +61,16 @@ jobs:
         run: npx expo prebuild --platform ios --no-install
       - name: Install iOS CocoaPods
         working-directory: mobile
-        run: pod install --project-directory=ios --repo-update
+        env:
+          # CocoaPods parses the target definition's Swift version as a SemVer value.
+          # Keep the full Apple toolchain string in SWIFT_VERSION_INFO; pass only the
+          # supported language mode to CocoaPods so it never receives "Apple Swift version ...".
+          SWIFT_VERSION: '6.2'
+        run: |
+          set -euo pipefail
+          test "$SWIFT_VERSION" = "6.2"
+          pod --version
+          pod install --project-directory=ios --repo-update
       - name: Build unsigned iOS device archive
         working-directory: mobile
         shell: bash
