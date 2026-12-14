@@ -37,3 +37,7 @@ Standalone 66-line assignment/reassignment document, not an implementation featu
 - PR / merge evidence: No associated PR was returned for this head. The only changed file is an assignment/reassignment document; no source, tests or workflow changes. Preserve only if it contains operational constraints not already superseded by later team assignments; otherwise candidate for deletion after dependency sweep.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## Evidence-note verification correction
+`docs/closure/REASSIGN_BLOCKED_87_96_TEAM4_SELF_HOSTED_RUNTIME_2026-12-12.md` is absent from current main at the inspected head. Its own content correctly distinguishes 7 CLOSED, 3 PARTIAL (89/91/92), and 0 BLOCKED for items 87–96, and explicitly says it is a reassignment/revalidation instruction rather than proof. This is operationally useful historical context but not product code, test or acceptance evidence. Its assignment is date-bound; do not treat it as a current team assignment without revalidation.
