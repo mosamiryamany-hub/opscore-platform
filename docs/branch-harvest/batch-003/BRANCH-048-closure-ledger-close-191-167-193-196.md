@@ -37,3 +37,7 @@ Potentially useful evidence-status note for items 167/191/193/196; central ledge
 - PR / merge evidence: PR #911 merged 2026-12-11 (merge commit 1646d39dd534d41034a9c44f195b35f6817da2db). Its evidence-status document and ledger update are historical closure records. No product implementation change was observed. The branch is not a feature source.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## Evidence-note verification correction
+The branch copy of `docs/closure/PARTIAL_ITEMS_EVIDENCE_STATUS_2026-12-11.md` is superseded by a newer current-main version (different blob). Current main records a later baseline (`155 CLOSED / 24 PARTIAL / 0 OPEN / 63 BLOCKED`) and adds subsequent evidence/closures, including item 195. The branch copy's 154/25 counts and older item 195 PARTIAL status are stale. Do not use this branch copy as current status evidence; the document path on main is authoritative.
