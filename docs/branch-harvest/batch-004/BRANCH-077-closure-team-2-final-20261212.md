@@ -70,3 +70,7 @@ Compare ahead count equals the number of commits listed; merge-base was located 
 8. `c0df1f1f297c4cd38ceb855756006c1d86265058`
 9. `8a5a21877a5f913c404e75dde65b020bc821498f`
 10. `ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7`
+
+
+## Second-pass exact route and test review — 2026-12-14
+Live refs re-read: main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; branch head `ab3903785a4c1dddf809ce2ec7f5d04bee2e00b7`. Direct extraction of the `/api/health` route confirms the only behavioral delta in that route: on `db.ping()` exception, main returns HTTP 200 with `ok:false,status:'degraded'`; branch returns HTTP 503 with the same body fields. Healthy and no-ping paths remain HTTP 200. The branch test is source-text/regex based: it does not boot the server, force a DB probe failure, issue HTTP requests, or assert a live response. It checks Dockerfile healthcheck and a readiness polling source pattern. Therefore the code delta is real and narrowly scoped, but test evidence is not runtime acceptance. Extraction gate: add a route-level HTTP integration test for healthy and failing DB probe, verify actual status/body and container healthcheck, then run exact-head CI and independent review. No change to main or ledger.
