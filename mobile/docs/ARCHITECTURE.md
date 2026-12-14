@@ -1,45 +1,47 @@
-# OpsCore Mobile — Architecture
+# OpsCore Mobile — Current Native Architecture
 
-## Goal
+**Source baseline:** main at `dbe27a30a040ef722f343f28ccbd4cd06ec62a05` (mobile source inherited unchanged from `048d5ff`).  
+**Package:** `0.1.17`  
+**Runtime:** Expo SDK `^58.0.26`, React Native `0.88.1`, React `19.3.1`.
 
-A native Android/iOS field companion for OpsCore that keeps office dispatch, technicians, work-order execution and customer-facing evidence on the same operational model.
+## Product shape
 
-## Current source baseline
+OpsCore Mobile is a native Expo/React Native Android and iOS application, not a WebView wrapper. It uses platform-native secure storage, SQLite/SQLCipher, camera/location APIs and MapLibre, while the backend remains the authority for identity, tenant membership, authorization and persisted business state.
 
-- Expo SDK 58.0.23.
-- React Native 0.88.1.
-- React / React DOM 19.3.0.
-- Secure bearer-token storage through `expo-secure-store`.
-- Work-order list/detail using the existing OpsCore REST API.
-- Status transitions through the existing lifecycle endpoint.
-- GPS check-in using device location.
-- Field evidence capture using the device camera and the existing JSON/base64 attachment endpoint.
-- Offline queue for `status_update`, `comment`, `appointment_on_my_way`, `appointment_checkin`, `signoff`, and `attachment` events.
-- Idempotent client event IDs and synchronization through the existing `/api/v1/sync` contract.
-- Online/offline indicator and queued-event count.
-- Role/tenant context comes from the server's authenticated session.
+## Integrated backend contract
 
-## Required backend bridge
+Native sign-in uses `POST /api/v1/auth/mobile-login` in `backend/src/server.js`. The endpoint returns the server-created session token for storage in Expo SecureStore; web sign-in continues to use the HttpOnly session cookie. The historical `mobile/backend-patch/` diff was a reference-only bridge and has been removed because the route is integrated in the backend source. The mobile verification script checks the actual backend route so the contract cannot silently disappear.
 
-The current web login intentionally returns the session token only through an HttpOnly cookie. Native clients use `POST /api/v1/auth/mobile-login` on the integrated backend (`backend/src/server.js`), which returns the server-created session token for SecureStore storage. The historical `backend-patch/` tree was removed after integration.
+## Native client capabilities present in source
 
-The buyer must verify the patch is present in the target backend and exercise the mobile login contract against that exact backend before enabling a mobile release. Do not infer login connectivity from the presence of the diff alone.
+- Work orders, field-today missions, appointments and lifecycle transitions.
+- Appointment check-in, on-my-way and technician trail events.
+- Manual safety checklist acknowledgement and server-bound signoff challenge/assurance.
+- Camera evidence capture, chunked upload, server-provided chunk sizing, SHA-256 integrity verification and tenant-scoped evidence records.
+- Offline event queue, idempotent replay, Sync Center, retry/backoff and explicit conflict resolution.
+- Local SQLite persistence protected with SQLCipher and AES-GCM encrypted payload/evidence storage.
+- Sync scope bound to server origin, user and organization; changing server origin while authenticated requires sign-out.
+- QR/deep-link server invite and validated server-origin selection.
+- Native camera, foreground location and MapLibre integration.
 
-## Validation status
+These are source capabilities. A UI route or source check is not by itself a cross-platform runtime certificate.
 
-The exact-source Secure Release the current verified candidate run (commit `d940152d1428d82d9bb0c57695d929099a648ac3`) packages SDK 58 source. The SDK 58 resolver previously passed dependency alignment, Expo Doctor (20/20), project-specific verification, Android/iOS/web JavaScript exports, and a fresh npm audit with zero findings at all severities.
+## Shared security and data rules
 
-Those checks do not create signed APK/AAB/IPA binaries and do not substitute for physical-device QA or app-store review.
+- The backend is the source of truth for user, organization, role and tenant access.
+- Native apps never embed OAuth client secrets.
+- The client cannot assign its own tenant membership or roles.
+- Offline work remains pending until server acceptance; 401 and 403 states pause replay without deleting queued evidence.
+- Evidence upload uses stable idempotency, chunk hashes and server commitment checks.
+- Sensitive local data is encrypted; logging must not expose bearer tokens, evidence content or private coordinates.
 
-## Not claimed by this source package
+## Build and acceptance status at this baseline
 
-- Background GPS tracking.
-- Native push notifications.
-- Road routing/traffic ETA.
-- Full attachment download/viewer.
-- Customer digital signature UI.
-- Signed app-store binaries or store acceptance.
-- Production certification.
-- Buyer-environment PostgreSQL/mobile contract acceptance.
+- Android candidate APK/AAB artifacts previously observed were built from parent SHA `2947c2f`, not current main `dbe27a30`; they are not current-main release artifacts.
+- PR #1032 adds automatic Android candidate builds on main and an unsigned macOS/Xcode iOS archive workflow. Until that PR is merged and its main-push workflows pass, neither is a current-main certificate.
+- No owner-signed commercial Android package or signed iOS distribution archive is established here.
+- Real-device acceptance remains separate for camera, runtime permissions, GPS/background behavior, notifications, device performance, accessibility measurements and install/upgrade.
 
-These functions must only be added or claimed after implementation, live acceptance tests and evidence exist.
+## Acceptance boundary
+
+The source architecture is integrated, but release acceptance must be tied to one final main SHA and must include Android APK/AAB build and signature evidence, iOS Archive/export evidence, web production deployment, backend migration/rollback acceptance, provider round trips and physical-device evidence. Do not infer production readiness from this document.

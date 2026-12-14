@@ -36,10 +36,4 @@ backend/src/opscore-vercel-release-identity.json
 __pycache__/
 *.pyc
 
-# Local/CI residual noise (never commit)
-*.stderr
-*.out
-*.log
-!**/fixtures/**/*.log
-docs/**/raw/
-evidence-pack/**/*.log
+# Do not globally ignore logs or raw evidence: checked-in evidence must remain trackable.
