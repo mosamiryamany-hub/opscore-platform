@@ -42,3 +42,8 @@ All 1 commits after merge-base were returned; compare ahead count is 1. Oldest t
 Compare ahead count equals the number of commits listed; merge-base was located and no merge commits were present in this chain.
 
 1. `b7ee6335a381881021ae1d0cbdde51613ca90052`
+
+
+## Direct blob comparison against current main
+
+All 3 changed documentation paths are byte-identical to current main. PR #905 is merged. No branch-only delta remains.
