@@ -29,3 +29,12 @@ Expanded disposable Docker restore/backup acceptance (217 added lines in self-ho
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — exact blob comparison against current main
+
+The two other changed acceptance scripts are byte-for-byte present on main:
+- `tests/backup-archive-acceptance.sh`: blob `19d5a15eac1b4c53696cae9cdef97b94bd3fc641`.
+- `tests/team1-concurrent-pg-dump-acceptance.sh`: blob `1ea872ce0d671da3e0ef589195cc589bab029f73`.
+
+These are not branch-unique and must not be counted as harvest value. The remaining candidate is the changed `tests/self-hosted-local-acceptance.sh` (branch blob `ec6d3c05d1a214ad00f9bee3b89be4fc4263ebf2`, main blob `f964d9096c6582aa3c5661c9617e3b3854375537`). Review the exact diff against branch 043 and main before deciding whether any distinct assertion/fault scenario is worth extracting.
