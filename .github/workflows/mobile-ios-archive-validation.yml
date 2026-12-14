@@ -69,6 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$SWIFT_VERSION" = "6.2"
+          test -n "${SWIFT_VERSION_INFO:-}"
           pod --version
           pod install --project-directory=ios --repo-update
       - name: Build unsigned iOS device archive
@@ -131,6 +132,7 @@ jobs:
             version: pkg.version,
             xcodeVersion: process.env.XCODE_VERSION || null,
             swiftVersion: process.env.SWIFT_VERSION || null,
+            swiftVersionInfo: process.env.SWIFT_VERSION_INFO || null,
             archiveZipSha256: archiveSha256,
             signing: 'NOT_SIGNED_NO_OWNER_CERTIFICATE',
             truthBoundary: 'Compile/archive validation only; not an App Store or TestFlight distribution archive.'
