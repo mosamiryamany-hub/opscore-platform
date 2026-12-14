@@ -41,3 +41,7 @@ Potentially useful evidence-status note for items 167/191/193/196; central ledge
 
 ## Evidence-note verification correction
 The branch copy of `docs/closure/PARTIAL_ITEMS_EVIDENCE_STATUS_2026-12-11.md` is superseded by a newer current-main version (different blob). Current main records a later baseline (`155 CLOSED / 24 PARTIAL / 0 OPEN / 63 BLOCKED`) and adds subsequent evidence/closures, including item 195. The branch copy's 154/25 counts and older item 195 PARTIAL status are stale. Do not use this branch copy as current status evidence; the document path on main is authoritative.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. Green checks do not refresh the branch's historical partial-status note; current main has a later, different blob and newer counts/evidence.
