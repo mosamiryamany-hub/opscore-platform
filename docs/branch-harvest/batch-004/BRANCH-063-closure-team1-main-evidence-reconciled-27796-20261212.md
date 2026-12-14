@@ -41,3 +41,13 @@ The branch head to merge-base ancestry query found the merge-base and returned 5
 - `91e878791ebe1aed7d53e214a70405e69ae919ed` — docs(closure): repair and refresh ledger projection
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 5; merge-base was located in the branch history. The following commit SHAs are ordered oldest to newest and include every commit returned by the branch commits API before the merge-base. No merge commits were present in this chain.
+
+1. `8d1b51ac95dd365ef4fcddb9877428614d829725`
+2. `aca79be1db119bc392c9d18d35b2c79b21dae8f0`
+3. `27fb86f106a0690f30410d6ca0f78c2fb1d81273`
+4. `65d6a4684918b697e6dd551cb7186b840dfd23b5`
+5. `91e878791ebe1aed7d53e214a70405e69ae919ed`
