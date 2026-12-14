@@ -37,13 +37,15 @@ jobs:
           sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
           xcodebuild -version
           swift --version
-          SWIFT_VERSION="$(swift --version | head -n 1)"
-          if ! printf '%s' "$SWIFT_VERSION" | grep -Eq 'Swift version 6\.2([ .]|$)'; then
-            echo "IOS_SWIFT_6_2_REQUIRED: $SWIFT_VERSION" >&2
+          SWIFT_VERSION_INFO="$(swift --version | head -n 1)"
+          SWIFT_VERSION="$(printf '%s' "$SWIFT_VERSION_INFO" | sed -E 's/^.*version ([0-9]+(\.[0-9]+)+).*$/\1/')"
+          if ! printf '%s' "$SWIFT_VERSION" | grep -Eq '^6\.2(\.|$)'; then
+            echo "IOS_SWIFT_6_2_REQUIRED: $SWIFT_VERSION_INFO" >&2
             exit 1
           fi
           echo "XCODE_VERSION=$(xcodebuild -version | head -n 1)" >> "$GITHUB_ENV"
           echo "SWIFT_VERSION=$SWIFT_VERSION" >> "$GITHUB_ENV"
+          echo "SWIFT_VERSION_INFO=$SWIFT_VERSION_INFO" >> "$GITHUB_ENV"
           xcodebuild -showsdks
       - name: Install locked mobile dependencies
         working-directory: mobile
