@@ -46,3 +46,7 @@ The referenced SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` is an ancestor of 
 
 ## Evidence-note verification correction
 The branch's `docs/closure/team-1/TEAM1_POST_MERGE_EVIDENCE_2026-12-12.md` is a detailed historical evidence artifact tied to PR #955 / merge SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` and run IDs 48980524334, 48980524359, 48980524456, etc. The PR #956 merge is a later ledger rebind, not a new implementation. The detailed note is not present at that exact path on current main; retain its historical evidence value for audit traceability, but it does not prove current-main acceptance at `7124c799` and does not represent a unique product feature.
+
+
+## PR-head workflow evidence snapshot
+4 PR-event workflow runs observed; all 4 completed SUCCESS. They are historical checks for the Team 1 evidence rebind; the note is tied to ancestor 045fafc1, not current main head 7124c799.
