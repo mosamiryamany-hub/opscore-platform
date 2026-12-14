@@ -78,3 +78,8 @@ An additional adversarial packet was then passed to the retrieved validator. All
 The validator accepted it and returned `{"total":8,"pass":8,"partial":0,"blocked":0}`. This is a demonstrated false-acceptance case, not merely a theoretical concern. It confirms that the validator currently checks packet shape and selected flags, not evidence authenticity, file existence, cryptographic signing or performance adequacy.
 
 **Revised feature verdict:** `UNIQUE_PARTIAL` and `KEEP_EXTRACT` only as a hardening candidate. Do not use the current validator to certify real device acceptance or promote any ledger item. Required remediation is unchanged: strict commit/build identifier syntax and provenance, parseable offset-aware timestamps, existence/content/hash verification for logs and artifacts, real certificate/signature verification, documented performance thresholds with units, and adversarial tests that must reject the packet above.
+
+
+## Direct blob comparison against current main — full branch-only delta
+
+Of the 7 merge-base changed paths, 7 blobs differ from current main: two Team 3 handoff/matrix documents, the item-status JSON, `mobile/package.json`, and the two validator/test scripts. The source validator and test are genuinely absent from main; package.json adds the test to the verification script. Two documentation files are added, while the offline-sync note and item-status JSON are older/modified branch variants. No validator code has been merged into main. The candidate remains `UNIQUE_PARTIAL`, not complete, and the adversarial false-acceptance case above blocks use as a certification gate.
