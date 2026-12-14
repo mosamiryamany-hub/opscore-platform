@@ -1,0 +1,138 @@
+# Branch 072 — closure/team-1-blocked-backup-recovery-20261211
+
+## Snapshot
+- Repository: `mosamiryamany-hub/opscore-platform`
+- Verified branch head: `08cc0d1d16d4438bacd83674d599526846069c75`
+- Main baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
+- Merge base: `a9824016ca0dba913f85521b5ee2e0565b9c5154`
+- Branch ahead / behind main: 7 / 123
+- Commits ahead: 7; full commit SHA enumeration including merge commits remains open because compare connector returned count/file stats, not commit array.
+- Changed paths: 109; added 108, modified 1, removed 0.
+- PR / CI: #919 closed unmerged; 7/7 PR-event runs success (48939384965, 48939384929, 48939384949, 48939384936, 48939385110, 48939385024, 48939384977).
+
+## Complete changed-path inventory returned by compare
+- `TEAM1_BLOCKED_BACKUP_RECOVERY_ACCEPTANCE.md` — added; +572/-0
+- `backend/scripts/backup-postgres-encrypted.js` — modified; +42/-2
+- `backend/test/backup-workdir-sweep.test.js` — added; +64/-0
+- `docs/closure/team-1/blocked-50-81/EVIDENCE_INDEX.json` — added; +645/-0
+- `docs/closure/team-1/blocked-50-81/KEY_CUSTODY_AND_ESCROW_PLAN.md` — added; +36/-0
+- `docs/closure/team-1/blocked-50-81/harness/00-env.sh` — added; +16/-0
+- `docs/closure/team-1/blocked-50-81/harness/20-backup-restore.sh` — added; +44/-0
+- `docs/closure/team-1/blocked-50-81/harness/30-negative.js` — added; +110/-0
+- `docs/closure/team-1/blocked-50-81/harness/40-filesystem.sh` — added; +60/-0
+- `docs/closure/team-1/blocked-50-81/harness/50-faults.sh` — added; +107/-0
+- `docs/closure/team-1/blocked-50-81/harness/55-cutpoint.sh` — added; +44/-0
+- `docs/closure/team-1/blocked-50-81/harness/60-workdir-custody.sh` — added; +28/-0
+- `docs/closure/team-1/blocked-50-81/harness/70-paired-bundle.sh` — added; +105/-0
+- `docs/closure/team-1/blocked-50-81/harness/80-pitr.sh` — added; +64/-0
+- `docs/closure/team-1/blocked-50-81/harness/90-keys-retention.sh` — added; +66/-0
+- `docs/closure/team-1/blocked-50-81/harness/95-offsite-b2.py` — added; +221/-0
+- `docs/closure/team-1/blocked-50-81/harness/decrypt.js` — added; +24/-0
+- `docs/closure/team-1/blocked-50-81/harness/fingerprint.sql` — added; +20/-0
+- `docs/closure/team-1/blocked-50-81/harness/raw/restore-drill/backup.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/harness/raw/restore-drill/backup.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/harness/raw/restore-drill/rpo-newest-committed-tx.txt` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/harness/raw/restore-drill/source-fingerprint.txt` — added; +8/-0
+- `docs/closure/team-1/blocked-50-81/raw/SHA256SUMS.txt` — added; +8/-0
+- `docs/closure/team-1/blocked-50-81/raw/app/business-scenario.txt` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/app/health-after-writes.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/app/health.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/app/server.log` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/environment.txt` — added; +19/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item64-retry.txt` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item64.txt` — added; +11/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item65-backup.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item65-decrypt.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item65.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item65.txt` — added; +19/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item79-cert.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item79-decrypt.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item79-disk.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item79-net.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item79-tlsmode.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/faults/item79.txt` — added; +26/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item54-backup.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item54-backup.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item54-decrypt.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item54.dump` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item54.txt` — added; +3/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item57-backup.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item57-fail.json` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item57-fail.stderr` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item57-fix.txt` — added; +11/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item57.txt` — added; +14/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item58.txt` — added; +7/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item66-decrypt.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item66-fail.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/filesystem/item66.txt` — added; +7/-0
+- `docs/closure/team-1/blocked-50-81/raw/keys/backup-k2.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/keys/item68-probe.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/keys/item68.txt` — added; +5/-0
+- `docs/closure/team-1/blocked-50-81/raw/keys/item70-run.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/keys/item70.txt` — added; +7/-0
+- `docs/closure/team-1/blocked-50-81/raw/keys/item74.txt` — added; +7/-0
+- `docs/closure/team-1/blocked-50-81/raw/keys/item76.txt` — added; +7/-0
+- `docs/closure/team-1/blocked-50-81/raw/negative-battery.json` — added; +113/-0
+- `docs/closure/team-1/blocked-50-81/raw/negative-battery.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/offsite/item68.json` — added; +28/-0
+- `docs/closure/team-1/blocked-50-81/raw/offsite/item68.txt` — added; +16/-0
+- `docs/closure/team-1/blocked-50-81/raw/offsite/item69.json` — added; +107/-0
+- `docs/closure/team-1/blocked-50-81/raw/offsite/item69.txt` — added; +19/-0
+- `docs/closure/team-1/blocked-50-81/raw/offsite/owner-initial-probe.json` — added; +10/-0
+- `docs/closure/team-1/blocked-50-81/raw/offsite/owner-initial-probe.md` — added; +16/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/db-manifest.txt` — added; +1920/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/fs-manifest.txt` — added; +1920/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/item59.txt` — added; +19/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/item60.txt` — added; +2/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/layout-dst.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/layout-src.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/materialised-files.txt` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/pack.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/pg_restore.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/rto-bundle.json` — added; +8/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/rto-unpack.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/unpack.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/paired/verify-baseline.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/pitr/basebackup.log` — added; +4/-0
+- `docs/closure/team-1/blocked-50-81/raw/pitr/item72.txt` — added; +15/-0
+- `docs/closure/team-1/blocked-50-81/raw/pitr/pitr-start.log` — added; +2/-0
+- `docs/closure/team-1/blocked-50-81/raw/pitr/recovered-markers.txt` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/recon/pr497-backup-postgres-encrypted.js` — added; +170/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/artifact-sha256.txt` — added; +2/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/backup.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/backup.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/decrypt.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/decrypt.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/fingerprint.diff` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/pg_restore.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/restored-fingerprint.txt` — added; +8/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/rpo-newest-committed-tx.txt` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/source-fingerprint.txt` — added; +8/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill-after-fix/timings.json` — added; +11/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/artifact-sha256.txt` — added; +2/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/backup.json` — added; +12/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/backup.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/decrypt.json` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/decrypt.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/fingerprint.diff` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/pg_restore.stderr` — added; +0/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/restored-fingerprint.txt` — added; +8/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/rpo-newest-committed-tx.txt` — added; +1/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/source-fingerprint.txt` — added; +8/-0
+- `docs/closure/team-1/blocked-50-81/raw/restore-drill/timings.json` — added; +11/-0
+
+## Content-level findings
+109 changed paths: one Team 1 acceptance report, one modified encrypted-backup implementation, one backup workdir-sweep test, and 106 evidence/harness/raw-result paths under docs/closure/team-1/blocked-50-81. Direct checks: the workdir-sweep test and EVIDENCE_INDEX.json are byte-identical on main. The index records 27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (items 71 and 75); item 64 demonstrates process-kill, not host power loss. The backup implementation differs from main (branch blob 032134a02ac11550a3f5b162eb79248325f2927e; main blob ab6fb7aeb747a163a088f04e7ea1a58b28b3af5f); current main is canonical and appears newer. PR #919 closed unmerged and was superseded by later accepted evidence. Preserve provenance; no wholesale transplant.
+
+## Preliminary disposition
+`MAIN_CONTAINS_EVIDENCE / MAIN_STRONGER_CODE`
+
+## Remaining verification
+- Enumerate all commits after merge-base, including merge commits.
+- Validate every raw evidence file against manifests/checksums and exact workflow runs; confirm artifact retention and external dependencies.
+- Complete remaining branch/main blob comparisons and test/SQL/RLS/workflow permission review.
+- Re-read live refs before final sign-off.
+
+Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
+
+Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
