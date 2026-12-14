@@ -29,3 +29,14 @@ Strong candidate value: offline resend idempotency contract; mobile sync scope i
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+ 
+
+## Addendum — exact blob comparison against current main
+
+Verified Git blob SHA equality against main for:
+- `backend/test/item119_offline_resend_idempotency.test.js`: `23fae477d41aeb9fbfed5851169f9ab3c3ef79fb` on both refs.
+- `mobile/scripts/sync-scope-isolation.test.mjs`: `bc3337540c6f9c09f22fa945c4032c60ca67f5b9` on both refs.
+- `mobile/src/sync-scope.js`: `90cbb02143f4fff2d42ef70e3740218a1303f5af` on both refs.
+- `.github/workflows/self-hosted-local-acceptance.yml`: `31e472d5e2a8b73fcdfb878b7596459503f66ca5` on both refs.
+
+Therefore these three proposed code/test assets and the workflow are already exactly present on main; they are not branch-unique. The remaining distinct candidate is `tests/self-hosted-local-acceptance.sh` (branch blob `21c909d4fd52837c6812c9a6354e776c6037380c`, main blob `f964d9096c6582aa3c5661c9617e3b3854375537`). It needs full diff review and exact-head workflow evidence. The branch's apparent headline value (items 118/119) is therefore already on main; only the self-hosted script delta remains potentially extractable.
