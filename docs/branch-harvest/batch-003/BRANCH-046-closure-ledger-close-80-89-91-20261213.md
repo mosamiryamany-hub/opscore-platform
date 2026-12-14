@@ -41,3 +41,7 @@ Contains one potentially useful evidence narrative (items 80/89/91), but ledger 
 
 ## Evidence-note verification correction
 The branch version of `docs/closure/items/ITEMS_80_89_91_CLOSURE_2026-12-13.md` records run 49091984445 and main merge #995 (`1da46431a95f7fc4426add59d50147ddb08a336a`). The file exists on current main in a shorter form (different blob), preserving the three PASS outcomes. The detailed branch note adds historical context (prior failure and test scope) but is not the canonical current-main artifact. PR #996 itself was closed unmerged and its ledger-only attempt is superseded by #995. Classification: historical evidence note with some extra context, not a product feature; retain only if the extra failure chronology is useful, otherwise deletion candidate after dependency sweep.
+
+
+## Final disposition override
+The earlier HOLD_FOR_EVIDENCE label is superseded by the later evidence-note comparison: item 80/89/91 PASS is already summarized on current main from PR #995. This branch has no unique product code or test. Final classification: HISTORICAL_EVIDENCE_NOTE_ONLY; optional retention for chronology, otherwise deletion candidate after dependency/artifact review. No branch deletion is authorized.
