@@ -640,3 +640,8 @@ After committing §11.16, a fresh compare of main against docs/branch-harvest-ma
 **Batch 004 report inventory:** 20/20 individual report files have been created on `docs/branch-harvest-main-baseline-20261214` under `docs/branch-harvest/batch-004/`. This confirms file creation; the reports remain first-pass records with open second-pass gates.
 
 **Batch state: `BATCH_4_IN_PROGRESS — 20/20 REPORTS CREATED; COMMIT ENUMERATION / FULL CONTENT SWEEP / EXTERNAL DEPENDENCY AND ARTIFACT REVIEW / INDEPENDENT REVIEW OPEN`.** Do not label `BATCH_4_COMPLETE` until those gates are resolved.
+
+
+### 11.19 Batch 004 report-presence and baseline end check — 2026-12-14
+
+A fresh remote compare after creating the 20 Batch 004 report files confirms: main SHA remains `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; documentation branch merge-base is the same SHA; documentation branch is 171 commits ahead / 0 behind at this snapshot; exactly 20 paths exist under `docs/branch-harvest/batch-004/` and exactly 20 under `batch-003/`. All 20 Batch 004 refs had been independently re-read and matched their task SHAs. This is report-presence verification only; it does not close the full commit enumeration, content/semantic sweep, external dependency/artifact review, or independent review gates. State remains `BATCH_4_IN_PROGRESS`.
