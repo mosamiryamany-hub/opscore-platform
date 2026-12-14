@@ -37,3 +37,7 @@ Only observed change is protected ledger JSON; no scanner workflow, scan report,
 - PR / merge evidence: PR #917 merged 2026-12-11 (merge commit 66fe4ddf7c667af623dab4e0aa28bb1b655fe898); PR #918 subsequently merged the status statement. The branch only changed protected ledger JSON. No scanner implementation/test/workflow delta was observed.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. This is a ledger/status-only history with no scanner implementation or test delta.
