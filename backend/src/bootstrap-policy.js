@@ -20,13 +20,16 @@ function resolveBootstrapConfig(baseConfig, env = process.env) {
   return { ...baseConfig, databaseUrl: bootstrapUrl };
 }
 
-function assertBootstrapDatabaseRole(db, engine) {
+function assertBootstrapDatabaseRole(db, engine, env = process.env) {
   if (String(engine || '').trim().toLowerCase() !== 'postgres') return true;
   if (!db || typeof db.prepare !== 'function') throw new Error('BOOTSTRAP_DATABASE_ROLE_UNVERIFIED');
+  const selfHosted = String(env.OPSC_RELEASE_PROOF_MODE || 'vercel').trim().toLowerCase() === 'self-hosted';
+  const expectedRole = selfHosted ? 'opscore_migrator' : 'neondb_owner';
+  const expectedBypassRls = !selfHosted;
   const row = db.prepare(
     'SELECT current_user AS role, r.rolsuper AS superuser, r.rolbypassrls AS bypass_rls FROM pg_roles r WHERE r.rolname = current_user'
   ).get();
-  if (!row || row.role !== 'neondb_owner' || row.superuser !== false || row.bypass_rls !== true) {
+  if (!row || row.role !== expectedRole || row.superuser !== false || row.bypass_rls !== expectedBypassRls) {
     throw new Error('BOOTSTRAP_DATABASE_ROLE_NOT_ALLOWED');
   }
   return true;

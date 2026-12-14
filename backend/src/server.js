@@ -24,20 +24,15 @@ const {
 const { createDeploymentProof } = require('./deployment-proof');
 const { readEmbeddedBuildIdentity, hasVerifiedProductionRelease } = require('./release-proof');
 const { createPlatformReleaseProof } = require('./platform-release-proof');
+const { createSelfHostedReleaseProof } = require('./self-hosted-release-proof');
+const { resolveSignedContextProductionReadiness } = require('./signed-context-readiness');
 const { readDatabaseSecurityProof } = require('./database-security-proof');
 const { isHttpBootstrapAllowed } = require('./bootstrap-policy');
 
-function resolveSignedContextProductionReadiness(env = process.env) {
-  if (String(env.VERCEL_ENV || '').trim().toLowerCase() !== 'production') {
-    return Object.freeze({ productionReleaseVerified: false });
-  }
-  try {
-    return Object.freeze({ productionReleaseVerified: hasVerifiedProductionRelease(env) === true });
-  } catch (_) {
-    return Object.freeze({ productionReleaseVerified: false });
-  }
-}
-const signedContextProductionReadiness = resolveSignedContextProductionReadiness(process.env);
+const signedContextProductionReadiness = resolveSignedContextProductionReadiness(process.env, {
+  hasVerifiedProductionRelease,
+  createSelfHostedReleaseProof
+});
 
 
 // Commercial runtime: single engine. DATABASE_ENGINE=postgres → Store runs on Neon via sync helper.

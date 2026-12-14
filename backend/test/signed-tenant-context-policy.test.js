@@ -397,7 +397,9 @@ test('Production flags cannot override a renewed hold or a missing independent e
 });
 
 test('server derives Production signed-context readiness from hasVerifiedProductionRelease and passes it to every signed route family', () => {
-  assert.match(server, /hasVerifiedProductionRelease\(env\) === true/);
+  assert.match(server, /resolveSignedContextProductionReadiness\(process\.env, \{/);
+  assert.match(server, /hasVerifiedProductionRelease,/);
+  assert.match(server, /createSelfHostedReleaseProof/);
   assert.match(server, /signedTenantContextRouteError\(req, process\.env, signedContextProductionReadiness\)/);
   assert.match(server, /isSignedContextRequested\(req, process\.env, signedContextProductionReadiness\)/);
   assert.match(server, /signedWorkOrdersReadEnabled\(req, process\.env, signedContextProductionReadiness\)/);
@@ -612,3 +614,32 @@ test('signed read wrapper preserves only known tenant denials after confirmed ro
 });
 
 
+
+test('self-hosted signed tenant context requires an explicit mode, signed release proof and closed autobind', () => {
+  const env = {
+    OPSC_RELEASE_PROOF_MODE: 'self-hosted',
+    OPSC_PRODUCTION_HOLD: 'false',
+    OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'true',
+    OPSC_SIGNED_TENANT_CONTEXT_SELF_HOSTED_ENABLED: 'true',
+    OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'false'
+  };
+  const readiness = { productionReleaseVerified: false, selfHostedReleaseVerified: true };
+  assert.equal(policy.isSelfHosted(env), true);
+  assert.equal(policy.isSignedContextEnvironment(env, readiness), true);
+  assert.equal(policy.isSignedContextEnvironment(env, {
+    productionReleaseVerified: false, selfHostedReleaseVerified: false
+  }), false);
+  assert.equal(policy.isSignedContextEnvironment({
+    ...env, OPSC_PRODUCTION_HOLD: 'true'
+  }, readiness), false);
+  assert.equal(policy.isSignedContextEnvironment({
+    ...env, OPSC_SIGNED_TENANT_CONTEXT_SELF_HOSTED_ENABLED: 'false'
+  }, readiness), false);
+  assert.equal(policy.isSignedContextEnvironment({
+    ...env, OPSC_REQUIRE_SIGNED_TENANT_CONTEXT: 'false'
+  }, readiness), false);
+  assert.equal(policy.isSignedContextEnvironment({
+    ...env, OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'true'
+  }, readiness), false);
+  assert.equal(policy.isSelfHosted({ OPSC_RELEASE_PROOF_MODE: 'vercel' }), false);
+});
