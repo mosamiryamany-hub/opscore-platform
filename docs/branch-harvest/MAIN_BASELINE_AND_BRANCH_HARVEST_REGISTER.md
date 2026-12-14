@@ -886,3 +886,15 @@ The consolidated matrix now explicitly separates product features from audit tes
 Branches 072 and 079 contain valuable operational/mobile evidence, not new product capabilities. For 079, raw ZIP SHA-256 and all 15 manifest-listed file hashes have now been independently recomputed and matched; this proves archive integrity only. For 072, item 71 remains unresolved/externally blocked due conflicting summary versus detailed table/index, and item 75 lacks alternate-custodian evidence.
 
 All other inspected branch deltas are already on main, weaker than main, duplicate/rebase/ledger-only, or dated documentation/evidence. The matrix corrects the earlier stale wording for 079 and records the feature-only decision. No main, ledger, product branch, PR, deployment or deletion was changed.
+
+---
+
+## Batch 010 — الفروع 181–200 (تاريخ التنفيذ 2026-12-14)
+
+- `main` عند الفحص: `7124c7992e77a95e8ee3d20df51f1be61e7bd766` — مطابق لخط الأساس `7124c7992e77a95e8ee3d20df51f1be61e7bd766` (لا انحراف).
+- نطاق: 181–200 (20 فرعاً)، كلها LIVE، أسماء وSHAs مطابقة للسجل الأصلي.
+- النتيجة: `UNIQUE_COMPLETE=0` · `UNIQUE_PARTIAL=0` · `BRANCH_STRONGER=0` · `MAIN_STRONGER=5` · `DUPLICATE=13` · `DOCS_ONLY=1` · `HOLD_FOR_EVIDENCE=1`.
+- اختبارات: 5 حزم / 33 تأكيداً / 0 فاشل.
+- مرشحو الحذف: 19 بشرط `DELETE_CANDIDATE_PENDING_DEPENDENCY_AUDIT` — **لا حذف في هذه الدفعة**.
+- التفاصيل: `docs/branch-harvest/batch-010/`.
+- البنود السابقة (041–180) لم تُمس؛ لم يُحذف أي محتوى.
