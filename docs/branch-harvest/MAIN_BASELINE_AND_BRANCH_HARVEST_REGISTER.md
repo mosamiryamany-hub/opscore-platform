@@ -1020,3 +1020,16 @@ The following findings supersede their earlier per-branch classifications and th
 - UNIQUE_COMPLETE: 0
 
 These are source/tree and recorded-CI dispositions, not branch deletion approvals. No branch is deletion-approved. No main, PR state, deployment, or closure ledger was changed.
+
+
+## Batch 014 — branches 231, 233–244 (2026-12-14)
+
+- Main baseline: 7124c7992e77a95e8ee3d20df51f1be61e7bd766. Scope: 231 and 233–244 (13 branches); 232 is main and excluded.
+- Individual reports: 13/13 under docs/branch-harvest/batch-014/.
+- Executive report, feature parity matrix and dependency/risk register are present in the same directory.
+- Confirmed unique complete product features: 0; confirmed stronger-than-main product implementations: 0; one partial CI/test workflow candidate (244) remains unverified.
+- Confirmed already-in-main clusters: branch 235 migrations 078/079; branch 236 buyer evidence package scripts; branch 243 supply-chain core migrations/service/test.
+- Branch 231's inspected CRM migration/service portions are more defensive/current on main. Branches 237 and 239 are documentation/ledger-only; 234 is primarily historical evidence.
+- No local tests or exact-head workflow runs were collected. PR/review and external dependency sweeps remain open. No branch is approved for deletion.
+- No main/product branch, PR, deployment, release or closure ledger was modified. Ledger diffs on 235 and 238 were observed but not copied or edited.
+- Disposition: DOCUMENTATION_DELIVERED_WITH_OPEN_VERIFICATION_GAPS; not final harvest approval or deletion clearance.
