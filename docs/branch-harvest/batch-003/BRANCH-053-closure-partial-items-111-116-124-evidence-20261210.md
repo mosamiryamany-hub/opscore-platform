@@ -50,3 +50,7 @@ The 42-line test is genuinely branch-only, but it is snapshot-coupled rather tha
 
 ## Final disposition override
 The earlier KEEP_EXTRACT label is narrowed by the assertion review. Final classification: DO_NOT_TRANSPLANT_AS_IS / AUDIT-INVARIANT IDEA ONLY. Its hard-coded historical SHA, run ID, ledger counts and exact PARTIAL IDs make it unsuitable as a durable current-main regression test. A future redesigned invariant test would be a new implementation, not a direct harvest of this branch file.
+
+
+## PR-head workflow evidence snapshot
+7 PR-event workflow runs: 5 SUCCESS, 2 FAILURE. OpsCore CI run 48650638098 failed Backend release regression suite because closure-ledger-evidence-scope.test.js expected the literal phrase 'CI acceptance scope' but current item 116 evidence used a different, still explicitly CI-scoped wording. Vercel run 48650638245 also failed. The audit file had 2 subtests pass / 1 fail; this confirms the exact-text assertion is brittle and not safe to transplant unchanged.
