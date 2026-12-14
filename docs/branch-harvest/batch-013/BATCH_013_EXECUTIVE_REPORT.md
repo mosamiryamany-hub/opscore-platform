@@ -30,8 +30,8 @@
 
 ## Classification totals (primary branch disposition)
 
-- UNIQUE_PARTIAL: 6 (245, 246, 252, 253, 254, 255)
-- MAIN_STRONGER: 4 (247, 248, 251, 256)
+- UNIQUE_PARTIAL: 5 (245, 246, 253, 254, 255)
+- MAIN_STRONGER: 5 (247, 248, 251, 252, 256)
 - DOCS_ONLY: 1 (249)
 - HISTORICAL_ONLY: 1 (250)
 - INCOMPLETE: 1 (257)
