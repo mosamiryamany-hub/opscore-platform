@@ -60,3 +60,22 @@ Merge-base found. First-parent commits returned: 14; compare ahead count: 14. Ol
 - `e444c088f779d419973cfce7d8f8718b95cfbb6e` — docs(closure): reconcile Team 1 audit with latest main and B2 evidence
 
 First-parent count matches compare ahead count.
+
+
+## Commit SHA inventory — complete first-parent chain
+Compare ahead count: 14; merge-base was located in branch history. Commits ordered oldest to newest; no merge commits present in this chain.
+
+1. `562458521de51cbfe4b9c7db3102ac6a4c3a9730`
+2. `670f3b956d0d002b224763c3384409f500cda915`
+3. `95a8c3820edf5d4c09eaf638bd77c14c29266f4d`
+4. `870caefb51761e341a10e8c937c628614e5b69d8`
+5. `fcd66546da0d4d0667b2d2cd1be2a1b9c3a12ba3`
+6. `360bbdd80c07bd8eb31fceda5879472c91769919`
+7. `cdf35d7ec421e5001ab055e4a014981db5044e8f`
+8. `db270a71fd41252252a64df60a626d07aa022e45`
+9. `ef0bd9b531cee0ae5d26369e7621ee40f8f218af`
+10. `28be9ab455572de09c75cf07a876bf7de283496c`
+11. `6cc1cff3a8c61c9a34185d90f640c2e26f4bf3d0`
+12. `c21c63987fc7b94489a2a9777cc1784e0634bc4d`
+13. `471c8af6fd46eab9e5653d3c0dcac92f9f16db36`
+14. `e444c088f779d419973cfce7d8f8718b95cfbb6e`
