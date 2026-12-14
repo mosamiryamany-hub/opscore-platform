@@ -17,7 +17,7 @@
 | 246 | team-1/blocked-backup-recovery-closure | 7/123 | 109 | MAIN_STRONGER / integrated with evidence gaps | historical only; main has all 124 relevant paths |
 | 247 | team-1/security-database-closure | 2/169 | 7 | MAIN_STRONGER / superseded | historical |
 | 248 | team-1/security-database-closure-main-20261211 | 3/167 | 9 | MAIN_STRONGER / integrated | historical; PR #863 merged |
-| 249 | team-3/white-label-tenant-demo-closure | 1/169 | 3 | DOCS_ONLY / partial evidence | retain evidence if needed |
+| 249 | team-3/white-label-tenant-demo-closure | 1/169 | 3 | MAIN_STRONGER / superseded | historical evidence only |
 | 250 | team-4/release-legal-verification-closure | 7/165 | 0 | HISTORICAL_ONLY | dependency sweep |
 | 251 | test/dispatcher-map-tenant-b-readiness-diagnostics-20261213 | 1/38 | 1 | UNIQUE_PARTIAL / diagnostic-only candidate | selectively review instrumentation; no whole-file port |
 | 252 | test/item53-54-postgres18-archive-acceptance-20261212 | 2/101 | 2 | MAIN_STRONGER / integrated | historical only; no extraction |
@@ -31,8 +31,8 @@
 ## Classification totals (primary branch disposition)
 
 - UNIQUE_PARTIAL: 2 (245, 251)
-- MAIN_STRONGER: 8 (246, 247, 248, 252, 253, 254, 255, 256)
-- DOCS_ONLY: 1 (249)
+- MAIN_STRONGER: 9 (246, 247, 248, 249, 252, 253, 254, 255, 256)
+- DOCS_ONLY: 0
 - HISTORICAL_ONLY: 1 (250)
 - INCOMPLETE: 1 (257)
 - CONFLICT: 1 (258)
