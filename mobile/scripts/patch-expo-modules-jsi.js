@@ -91,17 +91,6 @@ function applyPatch(root = MOBILE_ROOT) {
   return 'patched';
 }
 
-if (require.main === module) {
-  try {
-    const result = applyPatch();
-    process.stdout.write('[opscore] expo-modules-jsi ' + EXPECTED_VERSION + ': ' + result + '\n');
-  } catch (error) {
-    process.stderr.write('[opscore] ' + error.message + '\n');
-    process.exitCode = 1;
-  }
-}
-
-
 const EXPECTED_EXPO_NETWORK_VERSION = '58.0.6';
 const NETWORK_PACKAGE_PATH = path.join('node_modules', 'expo-network', 'package.json');
 const NETWORK_MODULE_PATH = path.join('node_modules', 'expo-network', 'ios', 'NetworkModule.swift');
@@ -255,3 +244,15 @@ function applyExpoNetworkPatch(root = MOBILE_ROOT) {
 }
 
 module.exports = { applyPatch, applyExpoNetworkPatch, EXPECTED_VERSION, EXPECTED_EXPO_NETWORK_VERSION };
+
+if (require.main === module) {
+  try {
+    const jsiResult = applyPatch();
+    process.stdout.write('[opscore] expo-modules-jsi ' + EXPECTED_VERSION + ': ' + jsiResult + '\n');
+    const networkResult = applyExpoNetworkPatch();
+    process.stdout.write('[opscore] expo-network ' + EXPECTED_EXPO_NETWORK_VERSION + ': ' + networkResult + '\n');
+  } catch (error) {
+    process.stderr.write('[opscore] ' + error.message + '\n');
+    process.exitCode = 1;
+  }
+}
