@@ -89,3 +89,7 @@ Compare ahead count: 19; merge-base was located in the branch history. The follo
 17. `720c5eae779404cc3a299350e12cb3c5495bb9e3`
 18. `5ca398d87512fd68e46b6ccdd763395ea385378f`
 19. `7ab4be232dc3854aae81f132ed87152ee1c157eb`
+
+
+## Second-pass complete changed-blob comparison — 2026-12-14
+Live refs re-read: main 7124c7992e77a95e8ee3d20df51f1be61e7bd766; branch head 7ab4be232dc3854aae81f132ed87152ee1c157eb. All 13 changed paths were compared by fetched blob SHA. Twelve of thirteen are byte-identical between branch and main: backup implementation; migrations 088/089; backup compatibility and backup-postgres tests; migration contract tests 088/089; three Team-1 item-41 real-PostgreSQL tests; item-54 empty-database dump test; and final audit report. Only .github/workflows/digital-twin-postgres-live.yml differs. Main's workflow is newer/stronger: its PR trigger allowlist includes three additional current acceptance branches, its reusable workflow target is br-muddy-pine-bbrexgxx rather than branch's br-broad-cell-bbvg9x3j, and main contains an additional PostgreSQL client apt-source update step. Therefore the branch adds no remaining code/test/migration value; its workflow is stale and main is canonical. Disposition confirmed: ALREADY_IN_MAIN / NO_EXTRACTION. This is blob identity/content comparison, not a fresh execution of every test or proof of production migration application.
