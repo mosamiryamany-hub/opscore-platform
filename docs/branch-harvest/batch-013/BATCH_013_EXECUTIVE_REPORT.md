@@ -14,7 +14,7 @@
 | # | Branch | Ahead/behind | Changed paths | Classification | Disposition |
 |---:|---|---:|---:|---|---|
 | 245 | security/strict-github-oidc-host-allowlist-2026-11-13 | 3/1136 | 3 | UNIQUE_PARTIAL / security review | preserve candidate |
-| 246 | team-1/blocked-backup-recovery-closure | 7/123 | 109 | UNIQUE_PARTIAL / evidence hold | preserve raw evidence; reconcile |
+| 246 | team-1/blocked-backup-recovery-closure | 7/123 | 109 | MAIN_STRONGER / integrated with evidence gaps | historical only; main has all 124 relevant paths |
 | 247 | team-1/security-database-closure | 2/169 | 7 | MAIN_STRONGER / superseded | historical |
 | 248 | team-1/security-database-closure-main-20261211 | 3/167 | 9 | MAIN_STRONGER / integrated | historical; PR #863 merged |
 | 249 | team-3/white-label-tenant-demo-closure | 1/169 | 3 | DOCS_ONLY / partial evidence | retain evidence if needed |
