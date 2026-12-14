@@ -29,3 +29,11 @@ Only observed changes are protected central ledger/projection edits. No independ
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE`
+- PR / merge evidence: PR #953 merged 2026-12-12 (merge commit fa5fcf79ebd69af4a79c6d0ab948255c2934977e). Branch changes are ledger JSON/Markdown only; no product implementation or tests. The ledger mutation is not reusable harvest scope. The branch is a post-merge historical ref, not a product-feature candidate.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
