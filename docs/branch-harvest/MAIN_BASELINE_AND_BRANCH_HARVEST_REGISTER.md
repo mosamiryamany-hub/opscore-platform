@@ -764,3 +764,47 @@ The branch-079 raw evidence ZIP was fetched in GitHub base64 mode; its Git blob 
 ### 11.25 Branch 077 — resilience harness comparison correction
 
 The second-pass shell/workflow diff found a second unique branch delta: optional `resilience` workflow input plus a conditional drill for backup interruption, concurrent writes, retained restore DB, restore interruption, post-restore operation and DB outage. This is not a stronger replacement for main: current main's 730-line `tests/self-hosted-local-acceptance.sh` already has a more complete mandatory item-89 ENOSPC/DNS/DB-IP outage/network-recovery matrix and a real authenticated post-restore customer/work-order create/readback. Branch 077's 544-line script has weaknesses: ignored writer failures, no restore/readback of the concurrent-write bundle, an ineffective orphan query (`LEFT JOIN pg_class ON false`), a name-prefix count instead of retained-generation verification, a wrapper PID kill without confirming the restore child phase, and item 80 uses `GET /api/health` plus direct SQL rather than an authenticated business operation. Preserve only the design intent; classify the harness `UNIQUE_PARTIAL` and do not transplant as-is. The 503 health behavior is separate and still needs a decision whether the endpoint is liveness or readiness; add real HTTP and Compose healthcheck tests before extraction.
+
+
+## Batch 005 (2026-12-14) — branches 081–100: COMPLETE
+
+- Reference main at round start **and** round end: `7124c7992e77a95e8ee3d20df51f1be61e7bd766` (zero drift).
+- All 20 branch SHAs live-verified. Branch 100 mandate SHA is a 39-hex prefix; live 40-hex = `8a7fa5314ac3de4bc7078c70d344ae3c95dcb21c` (treated as MATCH).
+- Result: 20/20 examined; 11 deduplicated features (F-005-01…F-005-11); 4 FULLY_ON_MAIN · 2 PARTIALLY_ON_MAIN · 3 BRANCH_UNIQUE_NOT_ON_MAIN · 1 MAIN_STRONGER · 11 branches DUPLICATE-family.
+- Unique value found: branch 084 alert-delivery hardening + NEW test `observability/test/verify-alert-delivery.test.js`; branch 084 Team-4 final report; branch 092 owner-input requests register (stale-partial).
+- Reports: `docs/branch-harvest/batch-005/` (29 files: BRANCH_INVENTORY, BRANCH_081..100_REPORT ×20, FEATURE_PARITY_MATRIX, UNIQUE_FEATURES, STRONGER_THAN_MAIN, MAIN_ALREADY_CONTAINS, DUPLICATES_AND_OVERLAPS, DEPENDENCIES_AND_RISKS, EVIDENCE_INDEX, BATCH_005_EXECUTIVE_REPORT).
+- Batch verdict: **BATCH_5_COMPLETE**. Harvest-only writes; main/ledger/PRs untouched; no branch deleted; no closure status changed.
+
+### Batch 005 file digests (SHA-256)
+
+| File | sha256 |
+|---|---|
+| `BATCH_005_EXECUTIVE_REPORT.md` | `3cecfc0db3ef7dc96088d045c535d232402afd6f140735b7ccb812c860c18dc4` |
+| `BRANCH_081_REPORT.md` | `09c9e7bc8d0cde6669f6c3dd6eb481c93f784181077b6407af4a9750053ddbab` |
+| `BRANCH_082_REPORT.md` | `a1780027b92756b0074560eb776a73879ec1c71d4f84a46fc1f247258ad6070f` |
+| `BRANCH_083_REPORT.md` | `e144010ad2c7afeeefb010222a73deef7c7a404184a364e1f33f0fa4f65d6e73` |
+| `BRANCH_084_REPORT.md` | `8dfa77b343134018bd348eb0c72796f4f9d99515eccc7e95fc60d1d7e136b0f6` |
+| `BRANCH_085_REPORT.md` | `7943fd727c1c0b65c61223b8f646fa7ccb069b56c07c02886502a7e88e806bbc` |
+| `BRANCH_086_REPORT.md` | `346a50b322be32f6dcf676eba4feb69d3ddcd67f837d5a32a6d2c95699140c3b` |
+| `BRANCH_087_REPORT.md` | `9c3ca0e5358ae192fdbe040d80ac01a29f0edc2850f7746a827d3cac494ae547` |
+| `BRANCH_088_REPORT.md` | `6746e0ad61dfeba5d0e516ec385d7463f1f102c0ff1907be4a1a4b80e2b360d4` |
+| `BRANCH_089_REPORT.md` | `e48f64e71ed261ea4061e5e398addbcd8563279d394ff3870f9e22e7b5e65e60` |
+| `BRANCH_090_REPORT.md` | `0205af3923472069f43200078a20915c82f4ddba4f2a6143cc8b5d43abbd0d8b` |
+| `BRANCH_091_REPORT.md` | `2b9bb80eef03929f0ca20193e5ed7786932638a10410e2a21313cbdb5ca4d356` |
+| `BRANCH_092_REPORT.md` | `8027dd3da001828baea1f2dc87867e4fe7eb3bca26e06bbe8e6bcee5f1beef7c` |
+| `BRANCH_093_REPORT.md` | `e2848e47d1140838c3fa1315f7080f0bae4cedc7bda2018ae4ece38c92eb8a04` |
+| `BRANCH_094_REPORT.md` | `a43a108c53015968424111f60534ee068cb7b88b179b60ea1105a027aa583ad5` |
+| `BRANCH_095_REPORT.md` | `b26afb1869451332d9f64efbc011f75818466a1ed56754a57fe0a70a0c9d4235` |
+| `BRANCH_096_REPORT.md` | `84d0a15da679d3ad7c41cf1c3955f018e537829001f06776c324f7bcc8e32cc4` |
+| `BRANCH_097_REPORT.md` | `65b74609c89b8d35ba74acb7048ddb0bd61ca84cb988ed6473da4d09622c67d5` |
+| `BRANCH_098_REPORT.md` | `d0d3d56481e5e004ba743fd9e72b808eb21fbc3cbfb3a87d9bcbe3993b296f1e` |
+| `BRANCH_099_REPORT.md` | `795c989bd9e937c4f2012fb361478ccb64aa42e8720cd1f0c56edadec93e2750` |
+| `BRANCH_100_REPORT.md` | `556a39b7dcb7dc57c41bbc5c3058b60aee26f618fa0b0f3bde532e47b032cee4` |
+| `BRANCH_INVENTORY.md` | `c817735dfe307570fc09a8a4523a7bd98abe97864ed9f0007473b307a117999a` |
+| `DEPENDENCIES_AND_RISKS.md` | `5a3201dd3ae45c982ca0edb56738044567469dae492ae186b53e1c6a5be0ae73` |
+| `DUPLICATES_AND_OVERLAPS.md` | `62b4b88d83686af2aa17d0aa5eb9436c35e3fa3ec7181a44d0cc072284cb1832` |
+| `EVIDENCE_INDEX.md` | `46acf96c8cf97cf278ad982152f23426db72a0b0c78fed8fb1af8ee525b5fd69` |
+| `FEATURE_PARITY_MATRIX.md` | `57c8774976d9d42beec1b02e8a55ec592cf576c04bb1ec53bb88686f76984066` |
+| `MAIN_ALREADY_CONTAINS.md` | `171c0e492b8dff72e488c551d530b88d89622bf167f7c1400f7e38368139ddac` |
+| `STRONGER_THAN_MAIN.md` | `3d715769526639f08b90190eb37e6c99bd90df63339d90f4decb148d7689bb6c` |
+| `UNIQUE_FEATURES.md` | `b099d387916a34038b9fcdb948a5fe8dbfec734dc834599b63c9b5da741931f9` |
