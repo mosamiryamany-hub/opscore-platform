@@ -36,3 +36,9 @@ Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
 ## Commit SHA inventory
 All 1 commits after merge-base were returned; compare ahead count is 1. Oldest to newest:
 - `b7ee6335a381881021ae1d0cbdde51613ca90052` — docs(team-2): record the ADR-006 variance and the MapLibre self-hosting attempt
+
+
+## Commit SHA inventory — branch API history (complete first-parent chain)
+Compare ahead count equals the number of commits listed; merge-base was located and no merge commits were present in this chain.
+
+1. `b7ee6335a381881021ae1d0cbdde51613ca90052`
