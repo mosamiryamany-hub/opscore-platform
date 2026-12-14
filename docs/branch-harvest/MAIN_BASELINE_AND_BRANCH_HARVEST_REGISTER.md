@@ -441,7 +441,7 @@ The compare endpoint reported the following exact ahead counts. The commit API p
 - GitHub compare confirms current main 7124c7992e77a95e8ee3d20df51f1be61e7bd766 is exactly 8 commits ahead of 2947c2f..., 0 behind, with merge-base equal to 2947c2f.... Therefore the embedded inventory is an ancestor snapshot, not a conflicting live branch pointer.
 - The provenance inventory lists all 20 Batch 003 branch heads with AUDIT_PENDING. Its rules explicitly require exact-main comparison and feature-by-feature disposition; this batch's detailed reports now supply a separate, more specific review for these 20 heads. Do not edit the main-side provenance file under this harvest authorization.
 - GitHub code search for the 7 ledger-only / deletion-candidate branch names returned the provenance inventory as a matching reference; no workflow-file hit was returned in those searches. This is not a complete dependency proof because the provenance document itself deliberately retains the branch names.
-- Documentation branch final live head: 682e29029c40b244cc6dc638e3c0554120ad5b50. Live main at final verification: 7124c7992e77a95e8ee3d20df51f1be61e7bd766.
+- Documentation branch final live head: 6d64fd433d83c238ff5eb474e659bff9bcaf1503. Live main at final verification: 7124c7992e77a95e8ee3d20df51f1be61e7bd766.
 - No main writes, ledger edits, feature transplants, branch deletions, or PR merges were performed during this harvest.
 
 
@@ -490,4 +490,14 @@ Workflow runs were fetched by exact branch-head SHA with event=pull_request. Cou
 **Review evidence:** the GitHub PR review endpoint returned zero submitted review objects for merged PRs #929, #936, #953, #911, #917, #918, #948, #913, #965, #835, #956, #968 and #995. The inspected closed-unmerged PRs #984, #985, #996, #950 and #967 also had no submitted review objects. Green checks therefore must not be represented as independent human review.
 
 **Artifact retention:** artifact 16607549059 and related 041 S3/S5 artifacts expire 2026-12-26; DR artifacts 16607781822 and 16625690904 expire 2027-01-11. Preserve/download any artifact needed for long-term closure evidence before expiration. No artifact deletion or branch deletion was performed.
+
+
+
+### 11.14 Main-branch dependency search for all 20 Batch 003 refs
+
+GitHub code search was run against the repository's default branch for each of the 20 exact branch names. Every query returned only docs/architecture/BRANCH_HEAD_COMMIT_PROVENANCE.md as a text hit; no workflow file or additional tracked source reference was returned. This is a useful negative result for repository-text references, but it is not proof against external systems, GitHub Actions artifacts, PR links, local clones, deployment records, or unindexed/binary references. The provenance document itself is a deliberate branch-name dependency and must remain intact until a separate authorized update.
+
+**Deletion gate remains open:** no branch is authorized for deletion yet. Candidates 047 and 056 are strongest based on no product code/tests/workflows/evidence artifacts, but both remain referenced by the main provenance inventory. The remaining ledger/history-only candidates also require audit-retention decisions. Do not delete or rename any ref under this task.
+
+**Final observed heads at this update:** main 7124c7992e77a95e8ee3d20df51f1be61e7bd766; documentation branch 6d64fd433d83c238ff5eb474e659bff9bcaf1503.
 
