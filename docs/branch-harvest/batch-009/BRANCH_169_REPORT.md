@@ -7,8 +7,21 @@
 
 ## Finding
 
-The production license generator is unchanged in behavior at the compared tip; the substantive addition is a test-only ReDoS regression corpus adjustment. The branch's OpsCore CI run failed, while CodeQL and Vercel succeeded. A passing CI status must not be inferred from the latter two checks.
+The production license generator is unchanged in behavior at the compared tip (generator source blob identical to main). The test-only ReDoS regression test replaces a frozen copy of the prior regex matcher with an explicit filename-to-classification map for the test corpus. This changes the test oracle; it does not alter the production matcher or establish a runtime security fix.
 
-**Classification:** `BRANCH_UNIQUE_NOT_ON_MAIN` (test-only) + `NEEDS_RUNTIME_VALIDATION`; CI failure retained.
+## Exact CI failure investigation
 
-**Local tests:** not run in this inspection. Inspect the failing OpsCore CI job and run the focused test before considering this regression test reusable. No production runtime feature is added.
+The exact-head OpsCore CI run is **49013477221**. The top-level `verify` job completed successfully. The failing job was `digital-twin-postgres-18-postgis-acceptance / isolated-postgres-rls-and-http-acceptance`, specifically step `Run Team-1 PostgreSQL 18 acceptance regression tests`. Its failed subtest was:
+
+```text
+not ok 4 - item15: backend terminated mid-bind leaves no row and no tenant state
+failureType: uncaughtException
+error: Connection terminated unexpectedly
+code: ERR_TEST_FAILURE
+```
+
+The same job's other tenant, migration atomicity, signed-context, route-coverage and database checks shown in its log include numerous PASS results; the isolated failure above nevertheless makes the OpsCore CI run red. CodeQL and Vercel succeeded, but they do not override the failed PostgreSQL acceptance job. The log does **not** establish that the license ReDoS test caused the failure.
+
+**Classification:** `BRANCH_UNIQUE_NOT_ON_MAIN` (test-only corpus/oracle change) + `NEEDS_REVIEW`; CI failure retained as an unrelated observed acceptance failure unless further evidence links it.
+
+**Local tests:** not run in this inspection. No production runtime feature is added. Do not describe this branch as a ReDoS production fix or as a passing CI branch.
