@@ -94,7 +94,7 @@ The following is the ordered worklist supplied for the first inspection batch. L
 | 6 | `audit/ledger-integrity-reclassification-97648d8-20261214` | INSPECTED — DUPLICATE JSON of 007; superseded PR #1020; CONFLICT ledger rewrite; CI failures; report [006](batch-001/006-audit-ledger-integrity-reclassification-97648d8-20261214.md) |
 | 7 | `audit/ledger-integrity-reconciliation-final-20261214` | INSPECTED — DUPLICATE of 005 projection; superseded PR #1021; CONFLICT ledger rewrite; CI failures; report [007](batch-001/007-audit-ledger-integrity-reconciliation-final-20261214.md) |
 | 8 | `audit/unified-enterprise-baseline-20261214` | INSPECTED — 8 docs identical on main; 3 release/device docs superseded by stronger main versions; no product code; PR #1029 closed unmerged; deletion candidate; report [008](batch-001/008-audit-unified-enterprise-baseline-20261214.md) |
-| 9 | `chore/closure-gates-38-40-229-20261210` | PENDING |
+| 9 | `chore/closure-gates-38-40-229-20261210` | INSPECTED — gates 38/229 exact on main; schema parser stronger on main; PR #824/#826 superseded by merged #833; deletion candidate; report [009](batch-001/009-chore-closure-gates-38-40-229-20261210.md) |
 | 10 | `chore/closure-ledger-main-rebind-3adf6cf-20261214` | PENDING |
 | 11 | `chore/closure-ledger-post-848-pointer-20261210` | PENDING |
 | 12 | `chore/internal-cleanup-gaps` | PENDING |
@@ -125,12 +125,12 @@ These leads do not describe the first 20 branches unless a direct branch identit
 
 - Batch main start SHA: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Batch main end SHA (last verified snapshot): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Branches inspected: 8 / 20
+- Branches inspected: 9 / 20
 - Unique complete features: PENDING
 - Unique partial features: 2 (branch 001 cross-cluster role/database restore acceptance; branch 005 ledger-integrity audit/test candidate)
 - Features partially present on main: PENDING
-- Main-stronger comparisons: 2 (branch 001 item-48 implementation; branch 008 release/device records)
-- Exact duplicates: 5 branch-level candidates (002, 003, 004, 006, 007; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
+- Main-stronger comparisons: 3 (branch 001 item-48 implementation; branch 008 release/device records; branch 009 schema-constraint parser)
+- Exact duplicates: 6 branch-level candidates (002, 003, 004, 006, 007, 009; deletion still gated); branch 008's architecture docs are duplicate while its three release docs are superseded
 - Incomplete/conflicting branches: PENDING
 - Hold-for-evidence branches: 2 (001, 005); branches 006/007 superseded; deletion candidates 002/003/004/006/007 pending final dependency sweep
 - Branches approved for deletion: 0 (none until evidence gate passes)
