@@ -1,0 +1,29 @@
+# Batch 013 — Feature Parity Matrix (245–258)
+
+Reference: `main` at `7124c7992e77a95e8ee3d20df51f1be61e7bd766`.
+
+| Branch | Feature / layer | Present on branch | Current main comparison | Evidence gap | Feature decision |
+|---|---|---|---|---|---|
+| 245 | GitHub OIDC request-host validation | Exact allowlist for 3 named hosts + tests/workflow | Main uses constrained subdomain matching and allows push/workflow_dispatch | Official runner host inventory + regional compatibility test | UNIQUE_PARTIAL security candidate; review before port |
+| 246 | Encrypted backup/restore, PITR, B2/WORM evidence | 109-path harness, raw evidence and script delta | Some implementation/report content exists on main; branch evidence package is not proven wholly integrated | Item 71 narrative/index contradiction; item 75 custodian; checksum/provenance revalidation | UNIQUE_PARTIAL evidence; preserve |
+| 247 | Team-1 PG18 tests | Six tests + bootstrap | Main's merged #863 tests supersede; item14 main test causes real DB abort | Per-test comparison for all six | MAIN_STRONGER |
+| 248 | HMAC key table FORCE RLS + PG18 gates | Migration 086, six tests, workflow | PR #863 merged; integrated on main | Preview migration skipped; production apply not shown | INTEGRATED; no extraction |
+| 249 | White-label tenant/demo | Contract test + matrix/evidence docs | Branding config and organization-scoped behavior on main | External demo and buyer evidence | DOCS_ONLY / partial evidence |
+| 250 | Legal/release verification | Historical docs/commits | Compare endpoint reports zero changed paths | Complete consumer sweep for PR #862/release evidence | HISTORICAL_ONLY |
+| 251 | Dispatcher map tenant-B diagnostics | One HTTP acceptance test change | Main has broader explicit opt-in browser E2E setup | Real tenant-B browser screenshot/console/network evidence | Main stronger; diagnostic incomplete |
+| 252 | PG18 archive acceptance | New workflow + shell harness | Two paths absent from main compare | Dedicated workflow run, isolated DB, archive artifact validation | UNIQUE_PARTIAL test harness |
+| 253 | Mobile mission cache isolation | Test assertion for server/user/org scope | Capability exists on main; branch-only assertion may add coverage | Exact assertion-level comparison with main mobile tests | UNIQUE_PARTIAL test only |
+| 254 | Mobile sync/replay conflicts | Test delta in PG HTTP acceptance suite | Main test harness is newer/safer; branch has only test-layer delta | Assertion-level review and disposable DB replay run | UNIQUE_PARTIAL test only |
+| 255 | Exact-ref release attestation | Small test/doc delta | Main has broad attestation implementation; seven-line delta | Confirm assertions absent from current main | UNIQUE_PARTIAL regression test |
+| 256 | Signed tenant context, 67 operational routes | Older gate script | Main has source-bound route manifest, route-template matcher and per-route proof requirements | No branch Actions runs returned | MAIN_STRONGER |
+| 257 | Live PG acceptance CI | 14 paths / 28 commits | Main has newer target safety and acceptance evolution | CI failure; stale Neon identities; full per-file review | INCOMPLETE / historical |
+| 258 | Closure ledger consistency | 9 audit/ledger/signoff paths | Main remains sole authority; branch snapshot is historical and conflicts with harvest scope | Reconcile PR #882 effects against current main; do not copy ledger | CONFLICT / no port |
+
+## Extraction shortlist (not approval)
+
+- 245: evaluate only the OIDC host validation policy after verifying GitHub runner host coverage.
+- 246: preserve raw evidence and harness; reconcile item 71/75 and provenance before reuse.
+- 252: run the archive acceptance workflow against an isolated PostgreSQL 18 target.
+- 253/254/255: compare and potentially port isolated assertions only, never replace the newer main test files wholesale.
+
+No unique complete product feature is confirmed. This matrix does not authorize merge, extraction, deletion, ledger edits or release.
