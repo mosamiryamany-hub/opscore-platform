@@ -34,3 +34,9 @@ Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
 ## Commit SHA inventory
 All 1 commits after merge-base were returned; compare ahead count is 1. Oldest to newest:
 - `6d4f174574efee7f7edf14e93b2193862e204a58` — docs(closure): record blocked hosting and integration acceptance gates
+
+
+## Commit SHA inventory — branch API history (complete first-parent chain)
+Compare ahead count equals the number of commits listed; merge-base was located and no merge commits were present in this chain.
+
+1. `6d4f174574efee7f7edf14e93b2193862e204a58`
