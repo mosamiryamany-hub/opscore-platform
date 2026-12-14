@@ -999,3 +999,24 @@ This addendum supersedes the first-pass classification counts above. Direct curr
 - UNIQUE_COMPLETE: 0
 
 This second pass is still not a full external dependency audit or deletion authorization. No branches are approved for deletion. No main/product branch, PR state, deployment, or closure ledger was changed.
+
+
+### Batch 013 — third-pass refinements (branches 249 and 257)
+
+The following findings supersede their earlier per-branch classifications and the Batch 013 totals in the second-pass addendum:
+
+- **Branch 249 — white-label tenant demo:** direct blob comparison shows its test is superseded by current main's authenticated tenant-scoped branding contract. Main verifies org-specific branding values, rejects invalid tenant maps, and reads branding through `/api/v1/me`; branch 249's test instead asserts the old repository-global branding contract. Its evidence document is byte-identical on main, while its matrix is stale and has been replaced by the newer main matrix. Classify `MAIN_STRONGER / SUPERSEDED`; no port.
+- **Branch 257 — live PostgreSQL acceptance CI:** the broad 14-path CI/workflow/server/test implementation is older and must not replace current main. The branch's Neon automation and spatial-schema verifier hardcode historical project/branch identities and are not reusable. One narrow difference is retained: branch target validation explicitly rejects `-pooler` hostnames and adds a test for direct-connection enforcement; current main has exact-host and production-marker checks but no explicit pooler-host rejection. Its test also includes `opscore_matrix_test`, which current main no longer permits. Classify `UNIQUE_PARTIAL` guard/test candidate / `MAIN_STRONGER` overall; any future port must adapt to the current two-database allowlist and be tested against the current workflow's non-pooled connection contract. The branch's OpsCore CI failure remains recorded.
+- **Branch 245:** retain only the exact OIDC host allowlist idea for compatibility review. The branch additionally hard-codes `EXPECTED_EVENT='push'`, while current main accepts `push` and `workflow_dispatch`; do not port this event restriction. No official current runner endpoint inventory or live production OIDC telemetry was established.
+- **Branch 251:** retain only the additive tenant-B browser failure diagnostics; main's E2E/security assertions remain stronger and no run-generated browser diagnostic artifact was verified.
+
+**Corrected Batch 013 totals (14 branches, 245–258):**
+- UNIQUE_PARTIAL: 3 (245, 251, 257)
+- MAIN_STRONGER: 9 (246, 247, 248, 249, 252, 253, 254, 255, 256)
+- HISTORICAL_ONLY: 1 (250)
+- CONFLICT: 1 (258)
+- DOCS_ONLY: 0
+- INCOMPLETE: 0
+- UNIQUE_COMPLETE: 0
+
+These are source/tree and recorded-CI dispositions, not branch deletion approvals. No branch is deletion-approved. No main, PR state, deployment, or closure ledger was changed.
