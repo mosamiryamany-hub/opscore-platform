@@ -81,3 +81,8 @@ Compare ahead count: 15; merge-base was located in branch history. Commits order
 13. `945a0e258103b7f4c8a1723a4379cb14bc4d1941`
 14. `68c90748c7593557ee0a4cdb73b338d364bc143f`
 15. `7a9cfbb21c656243e7b60fdea8b7373a09d96ea3`
+
+
+## Direct blob comparison against current main
+
+Only two of the 13 merge-base changed paths differ from main: the older Digital Twin workflow and the dated Team 1 audit note. The workflow is superseded by main's later Neon target and PR guards; remaining SQL/tests are identical. Classification: `DUPLICATE / MAIN_STRONGER`; no extraction.
