@@ -43,3 +43,8 @@ Compare ahead count: 2; merge-base was located in branch history. Commits ordere
 
 1. `3d6110a04edf0ccdd506d89f2376fdf84af8d011`
 2. `dcebb15855d67ee1cbf0248bbcb51ec1a409f7e2`
+
+
+## Direct blob comparison against current main
+
+Both changed paths were compared directly by Git blob SHA and are byte-identical to current main. This confirms the snapshot-ID binding implementation and its compatibility test are already on main. Classification: `DUPLICATE / ALREADY_IN_MAIN`.
