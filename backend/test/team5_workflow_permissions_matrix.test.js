@@ -114,9 +114,9 @@ test('YAML parser preserves folded text and blank-line paragraph boundaries', (t
     '',
     '          echo second',
     ''
-  ].join('\\n'));
+  ].join('\n'));
   const parsed = parseYaml(file);
-  assert.equal(parsed.jobs.folded.steps[0].run, 'echo first\\necho second');
+  assert.equal(parsed.jobs.folded.steps[0].run, 'echo first\necho second');
 });
 test('YAML parser rejects invalid indentation instead of accepting a partial workflow', (t) => {
   const file = temporaryYaml(t, [
@@ -127,6 +127,6 @@ test('YAML parser rejects invalid indentation instead of accepting a partial wor
     '      permissions:',
     '        contents: read',
     ''
-  ].join('\\n'));
+  ].join('\n'));
   assert.throws(() => parseYaml(file), /YAML parse failed/);
 });
