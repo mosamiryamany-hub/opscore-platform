@@ -42,3 +42,7 @@ The only changed path is `tests/self-hosted-local-acceptance.sh` (branch blob `2
 - PR / merge evidence: PR #984 was closed unmerged and explicitly superseded by #985. The branch script is a shorter variant than current main and omits the authenticated post-restore business transaction and expanded connection/resource acceptance. Its network check is less diagnostic than main's reconnect verification. Do not extract this variant.
 - Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - This addendum does not authorize changes to main or to the protected closure ledger.
+
+
+## PR-head workflow evidence snapshot
+7 PR-event workflow runs observed; all 7 completed SUCCESS (Self-hosted Docker, OpsCore CI, S3-S5 acceptance, Security, DR, CodeQL, Vercel). Despite successful historical CI, the script is a shorter competing variant and current main contains stronger post-restore transaction and resource/connection checks.
