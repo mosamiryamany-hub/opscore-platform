@@ -49,7 +49,7 @@
 6. **Dispatcher map (251):** only one diagnostic test file changed; no tenant-B browser runtime evidence was confirmed.
 7. **PostgreSQL archive acceptance (252):** branch workflow and harness are present on current main; main's harness is identical except an explanatory rebind comment and the workflow adds a concurrent-dump trigger. Dedicated main run #48989812886 succeeded; items 53/54 have current-main closure evidence. Branch 252 is integrated and has no remaining unique feature.
 8. **Mobile sync tests (253/254):** main's prior mobile audit explicitly supersedes branch 253 via #842 and says replay-conflict coverage from 254 landed through Section 7; no port is needed and no physical-device acceptance is inferred.
-9. **Release attestation (255):** narrow exact-ref regression test candidate; no production certification is implied.
+9. **Release attestation (255):** both branch test/doc blobs are byte-identical to current main; integrated, no extraction. The test is not production certification.
 10. **Signed tenant gate (256):** current main's source-bound route manifest and route-specific proof requirements are stronger than this older script.
 11. **Live PostgreSQL CI (257):** broad older CI integration, OpsCore CI failed, and the script references legacy Neon project/branch identities.
 12. **Ledger consistency (258):** nine historical audit/ledger files differ; this task prohibits any ledger mutation, regardless of PR #882's merged status.
