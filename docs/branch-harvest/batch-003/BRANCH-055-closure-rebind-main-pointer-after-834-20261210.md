@@ -41,3 +41,7 @@ Evidence note may have item-10 operational observations; ledger pointer/status e
 
 ## Evidence-note review
 The standalone item-10 note is a historical read-only inspection tied to main `5a74138c...` and Neon/Vercel observations from 2026-12-10. It carefully distinguishes the `opscore_acceptance` database from production customer data and avoids treating empty operational tables or a `live=false` Vercel project as proof of successful production behavior. The note is not a product implementation and is not current-main proof. Preserve only as dated audit provenance if needed; do not reuse its old environment observations as current state.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. The branch's standalone item-10 document is a historical read-only evidence snapshot; successful CI does not update its old Neon/Vercel observations.
