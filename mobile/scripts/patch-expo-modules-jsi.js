@@ -212,7 +212,7 @@ function applyExpoNetworkPatch(root = MOBILE_ROOT) {
     }
   }
 
-  const importAnchor = 'import Network\\n';
+  const importAnchor = 'import Network\n';
   if (countOccurrences(moduleSource, importAnchor) !== 1) {
     throw new Error('EXPO_NETWORK_IMPORT_SHAPE_UNSUPPORTED: expected one Network import');
   }
