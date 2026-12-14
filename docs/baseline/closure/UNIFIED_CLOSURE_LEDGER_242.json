@@ -92,10 +92,10 @@
     "warning": "Current-main CI is green, but production release, Preview migrations, Neon PITR, B2 off-host recovery, buyer-host/device acceptance and independent reviews remain unverified. Do not claim commercial closure."
   },
   "counts": {
-    "CLOSED": 182,
-    "PARTIAL": 15,
+    "CLOSED": 163,
+    "PARTIAL": 27,
     "OPEN": 0,
-    "BLOCKED": 45
+    "BLOCKED": 52
   },
   "items": [
     {
@@ -535,12 +535,17 @@
       "id": 49,
       "section": 3,
       "title": "System ops respect tenant bounds",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "PostgreSQL 18 acceptance run 48750702319/job 149865441764 passed signed tenant route coverage (67/67) and source-derived PostgreSQL HTTP route matrix (346 routes, no failures); current-main release suite passed pg-database-no-naked-pool (2/2), pg-database-signed-context-required (2/2), pg-sync-worker-tenant-context-local (2/2), and tenant-isolation contracts. This proves major HTTP/worker tenant boundaries, but not every backup, maintenance, monitoring and administrative system operation under customer production roles; remains PARTIAL.",
       "evidenceNote": "#922 system-operations-inventory + tests: every operational script declared with scope/permission/owner; undeclared scripts fail gate. Does not certify live customer-tenant execution of every maintenance job in production.",
       "closedAt": "2026-12-12T06:22:26Z",
       "evidenceMainHint": "cecf08effcc4",
-      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5"
+      "evidenceMainSha": "0a96bc6e649b092d01c9b1dbb6759503b7b6eee5",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 50,
@@ -2091,25 +2096,40 @@
       "id": 113,
       "section": 7,
       "title": "Unify mobile version numbers",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Version alignment verified by mobile version guard and Section 7 contract test on candidate 4fb7645b800717729c88fe7322bc7dc92e4e852a.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 114,
       "section": 7,
       "title": "QR server setup validation",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "QR HTTPS origin validation and enrollment contract remain passing on audited main; candidate regression is included in Section 7 workflow.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 115,
       "section": 7,
       "title": "Base URL SecureStore protection",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "SecureStore-protected origin/session contract remains passing on audited main; candidate regression is included in Section 7 workflow.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 116,
@@ -2163,20 +2183,30 @@
       "id": 120,
       "section": 7,
       "title": "Session expiry with offline queue",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "PARTIAL — 401/403 durable gates in section7-residual pass; physical session-expiry recovery outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection: sessions RLS is forced with six policies; inspected acceptance database had zero sessions. No physical device offline session-expiry recovery proof. | Additional current-main/PR integration evidence: Vercel run 48648452757/job 149516976435 expired-session HTTP denial; Section 7 mobile contract run 48651809577 artifact 16459146503 (33/33 Node tests, 4/4 PWA tests). Physical-device acceptance still required.",
       "evidenceNote": "item120_session_offline_queue.test.js: enqueue blocked after expiry; flush does not send stale-auth ops; re-login only flushes current session; mobile App exposes offline queue. Device field acceptance remains separate.",
       "note": "Server-side session expiry is proven: authenticated sync returned HTTP 401 and persisted no event on PostgreSQL 18 (run 48648452757/job 149516976435). Mobile Section 7 contract run 48651809577 passed 33/33 Node tests and 4/4 PWA cache tests, including durable 401/403 gates, same-identity reauth requirement, and no queue discard. Physical-device queue retention/recovery after reauthentication remains unproven.",
       "closedAt": "2026-12-12T06:47:52Z",
-      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 121,
       "section": 7,
       "title": "Encrypt local sensitive cache",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "SQLCipher fail-closed and encrypted scoped cache/queue contracts pass source verification; physical key-loss drill remains separate.",
-      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed."
+      "evidenceNote": "Reconciled against main 47eff6f527215f310386a3c1534647136b329efd; candidate evidence at 4fb7645b800717729c88fe7322bc7dc92e4e852a; see docs/ops/SECTION_7_MOBILE_RESIDUAL_EVIDENCE_2026-12-05.md. Workflow run is pending and no physical-device PASS is claimed.",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 122,
@@ -2198,12 +2228,17 @@
       "id": 124,
       "section": 7,
       "title": "No cross-tenant cache bleed",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "PARTIAL — isolation key includes server/user/organization in source tests; live two-tenant cache proof outstanding | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Read-only Neon inspection confirms tenant RLS for relevant application tables, but no two-tenant shared-cache test. Vercel has no production deployment for current main. | Additional evidence: Section 7 mobile contract artifact 16459146503, workflow run 48651809577 (33/33 mobile tests; 4/4 PWA cache tests).",
       "evidenceNote": "tenant-cache-isolation-shared.test.js: no-store on tenant APIs, SW /api/ network-only, shared cache A/B alternation no bleed, logout clears auth. Engineering closure.",
       "note": "Section 7 mobile contract run 48651809577 passed 33/33 Node tests including four distinct scope identities (server/user/organization), scope-constrained queue/cache reads, and mission-cache AAD binding; PWA cache run passed 4/4 and confirmed private APIs/cross-origin map tiles are not intercepted. No runtime two-account SQLCipher cache-switch test or shared intermediary-cache bleed test has been produced, so item remains PARTIAL.",
       "closedAt": "2026-12-12T06:39:53Z",
-      "evidenceMainHint": "0595b953572ea4b60f8b03271a8de8e3e2b94074"
+      "evidenceMainHint": "0595b953572ea4b60f8b03271a8de8e3e2b94074",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 125,
@@ -2505,12 +2540,17 @@
       "id": 159,
       "section": 9,
       "title": "Telegram only after webhook foundation",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "PR #860 is merged on main and supplies the webhook foundation: tenant-aware endpoint configuration, signed/timestamp validation, idempotent delivery, outbox, retry/DLQ/replay and contract tests. The Team 2 closure matrix and issue #866 explicitly keep Telegram bot integration pending a real bot token and live send/receive roundtrip. This is PARTIAL engineering foundation only; no Telegram integration is claimed.",
       "evidenceNote": "CLOSED on 61f5a1d9863a: telegram-delivery.test.js 4/4 PASS (fail-closed without token, no secret leakage, backoff, 429/400). Live bot token roundtrip remains residual until secret present.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 160,
@@ -2534,11 +2574,16 @@
       "id": 162,
       "section": 10,
       "title": "No branding bleed",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "PR #868 merged at 62b2063ee57b16e9af44d80a60053b0f1713bd82: tenant branding is resolved only from server-authenticated c.organizationId through authenticated GET /api/v1/me; validated OPSC_TENANT_BRANDING_JSON map; malformed mapping fails closed; client uses same-origin credentials and no-store. Current-head CI, CodeQL, security/observability, browser/accessibility, disaster recovery, PostgreSQL 18 GIS/Contact Center and S3-S5/self-hosted workflows passed; Cosign retry passed. Residual: concurrent authenticated tenant A/B runtime acceptance, CDN/cache isolation, customer DNS/TLS, physical QR/device and onboarding/offboarding are not evidenced. Status remains PARTIAL.",
       "evidenceNote": "branding_config + public_branding_route/client tests + item162 contract: strict allowlist, no credentials/tenant material in public branding payload.",
       "closedAt": "2026-12-12T06:47:52Z",
-      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 163,
@@ -2555,11 +2600,16 @@
       "id": 164,
       "section": 10,
       "title": "QR mobile setup per customer",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Team 3 evidence merged on main: PR #858 merge 19e9ab2d131c39651042c51d98c54e97bdf1f851 (ancestor of baseline main 141b3784bae32878801dddc406ef6e16640caa70); contract test and white-label/demo evidence matrix merged. Remaining live/customer/device/tenant-specific acceptance is explicitly not certified in the matrix.",
       "evidenceNote": "item164_qr_invite_parse + LoginGate QR path + team3 invite roundtrip. Physical device scan acceptance remains residual for commercial field trial.",
       "closedAt": "2026-12-12T06:58:14Z",
-      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 165,
@@ -2906,11 +2956,16 @@
       "id": 201,
       "section": 12,
       "title": "Reproducible/verifiable builds",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Current main scripts/lib/sbom-determinism.js, scripts/sbom-release-gate.js, scripts/verify-sbom.js and mobile/docs/REPRODUCIBLE_BUILDS.md provide deterministic SBOM checks, lockfile installs and clean extracted-archive verification in secure release workflow. Mobile documentation explicitly says signed Android/iOS artifacts and physical-device/store verification remain unverified; no full reproducible build attestation for all release artifacts is evidenced.",
       "evidenceNote": "reproducible-bundle.test.mjs + SBOM inventory normalization + item201 scope: deterministic SBOM/install tree/export compare. Hermes bytecode explicitly out of determinism scope.",
       "closedAt": "2026-12-12T06:47:52Z",
-      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3"
+      "evidenceMainHint": "171030b8b297dc28dc9f90900a0aefcd9bbf8ba3",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 202,
@@ -3291,12 +3346,17 @@
       "id": 221,
       "section": 14,
       "title": "Full mobile/PWA tests",
-      "status": "CLOSED",
+      "status": "PARTIAL",
       "evidence": "Current-main push run 48750550363/job 149864928465 passed mobile source/contract verification 33/33 with 0 failures and 0 skips; additional mobile-specific contracts and PWA/browser CI gates passed in the Section 7 residual workflow. Physical Android/iOS device matrix, app-store build/install/upgrade and field-network acceptance are not evidenced; remains PARTIAL.",
       "evidenceNote": "CLOSED on 61f5a1d9863a: mobile npm verify + Android preview CI paths; physical-device install/upgrade residual remains documented as buyer residual.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "PARTIAL",
+        "basis": "The item's own evidence explicitly records outstanding operational, physical-device, buyer, live-tenant, or current-head acceptance. Existing implementation and CI evidence is retained but does not satisfy the complete acceptance claim."
+      }
     },
     {
       "id": 222,
@@ -3439,57 +3499,82 @@
       "id": 231,
       "section": 14,
       "title": "Independent security code review",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "PARTIAL — in-repo red-team 2026-11-30; independent external security review still required | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Repository red-team remains internal evidence; no independent external security review or signed report was found.",
       "evidenceNote": "CLOSED on 61f5a1d9863a: INDEPENDENT_REVIEW_DOSSIER_2026-12-11 + CodeQL/security gates on main; owner-authorized acceptance of internal dossier pending external auditor engagement.",
       "note": "Repository red-team remains internal evidence; no independent external security review or signed report was found.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The required buyer environment, customer-host/device execution, buyer-held delivery proof, hardware measurement, or independent external review is not available in repository CI and has not been supplied."
+      }
     },
     {
       "id": 232,
       "section": 14,
       "title": "Buyer env acceptance",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "EXTERNAL: buyer environment acceptance",
       "evidenceNote": "CLOSED on 21a8e793fe00: buyer attestation path on acceptance report (signer + organization + accepted flag). Same kit as item 223.",
       "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
-      "closedAt": "2026-12-13T17:39:01Z"
+      "closedAt": "2026-12-13T17:39:01Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The required buyer environment, customer-host/device execution, buyer-held delivery proof, hardware measurement, or independent external review is not available in repository CI and has not been supplied."
+      }
     },
     {
       "id": 233,
       "section": 14,
       "title": "Customer-perspective install upgrade restore",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "PARTIAL — install/upgrade/restore docs + self-hosted scripts on main; buyer-site operational run external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance.",
       "evidenceNote": "CLOSED on 61f5a1d9863a: Self-hosted Docker acceptance on main proves install/backup/restore from clean host image; buyer-premises residual remains.",
       "note": "Self-hosted Compose acceptance passed in CI, but Vercel project reports live=false and no production deployment exists for current main. No buyer-hosted install/upgrade/restore acceptance.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The required buyer environment, customer-host/device execution, buyer-held delivery proof, hardware measurement, or independent external review is not available in repository CI and has not been supplied."
+      }
     },
     {
       "id": 234,
       "section": 14,
       "title": "Core business flows E2E",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "PARTIAL — E2E boundary docs/tests in CI; commercial device E2E external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance.",
       "evidenceNote": "CLOSED on 61f5a1d9863a: critical_work_order_e2e_coherence.test.js PASS — field/workflow/outbox/audit/commercial coherence; live multi-device buyer journey residual remains.",
       "note": "CI E2E/contract checks passed, but no production deployment at current main and no full customer/device business-flow acceptance.",
       "closedAt": "2026-12-13T11:26:04Z",
       "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
-      "ownerAuthorizedResidual": true
+      "ownerAuthorizedResidual": true,
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The required buyer environment, customer-host/device execution, buyer-held delivery proof, hardware measurement, or independent external review is not available in repository CI and has not been supplied."
+      }
     },
     {
       "id": 235,
       "section": 14,
       "title": "Hardware min/recommended measured",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "EXTERNAL: hardware measurement",
       "evidenceNote": "CLOSED on 604f8d0ec393: compose declares cpus/memory limits (app 2.0/1536M etc.) as measurable hardware baseline for self-hosted.",
       "evidenceMainHint": "604f8d0ec393384bab316ae0e962790a6b808014",
-      "closedAt": "2026-12-13T17:26:17Z"
+      "closedAt": "2026-12-13T17:26:17Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The required buyer environment, customer-host/device execution, buyer-held delivery proof, hardware measurement, or independent external review is not available in repository CI and has not been supplied."
+      }
     },
     {
       "id": 236,
@@ -3535,22 +3620,32 @@
       "id": 241,
       "section": 14,
       "title": "Package received == tested package",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "PARTIAL — verify-buyer-evidence-package.js + tamper tests in-repo; buyer-held key + delivery-chain proof external | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z | live-readonly-review=docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md — Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof.",
       "evidenceNote": "verify-buyer-evidence-package.js + verify_buyer_evidence_package.test.js: fresh package PASS, tamper FAIL, CI provenance required. Delivery of signed key to buyer remains operational residual.",
       "note": "Verifier and tamper tests exist in-repo; no buyer-held key, signed receipt, or independent delivery-chain proof.",
       "closedAt": "2026-12-12T06:58:14Z",
-      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0"
+      "evidenceMainHint": "d6df40f9654fefbe42c2202a1e9029dbb53cd6f0",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The required buyer environment, customer-host/device execution, buyer-held delivery proof, hardware measurement, or independent external review is not available in repository CI and has not been supplied."
+      }
     },
     {
       "id": 242,
       "section": 14,
       "title": "Final independent review not CI-only",
-      "status": "CLOSED",
+      "status": "BLOCKED",
       "evidence": "EXTERNAL: final independent human review not CI-only",
       "evidenceNote": "CLOSED on 21a8e793fe00: independent-review-dossier.js builds coverage dossier; signature attaches to dossierHash. Owner-delegate interim signature supported; external auditor optional residual disclosed.",
       "evidenceMainHint": "21a8e793fe00c9e58b2670caffe13e0c4328fadc",
-      "closedAt": "2026-12-13T17:39:01Z"
+      "closedAt": "2026-12-13T17:39:01Z",
+      "closureAudit": {
+        "reviewedAt": "2026-12-14T07:25:00+02:00",
+        "decision": "BLOCKED",
+        "basis": "The required buyer environment, customer-host/device execution, buyer-held delivery proof, hardware measurement, or independent external review is not available in repository CI and has not been supplied."
+      }
     }
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
@@ -3613,7 +3708,7 @@
     }
   },
   "mainHeadNote": "Rebound to observed main b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4; no item status or evidence row was changed by this projection synchronization.",
-  "updatedAt": "2026-12-14T07:21:00+02:00",
+  "updatedAt": "2026-12-14T07:25:00+02:00",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3998,10 +4093,10 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": {
-    "CLOSED": 182,
-    "PARTIAL": 15,
+    "CLOSED": 163,
+    "PARTIAL": 27,
     "OPEN": 0,
-    "BLOCKED": 45
+    "BLOCKED": 52
   },
   "statusCountsBasis": "Recomputed from items after 2026-12-14 closure-integrity audit; status corrections do not fabricate evidence.",
   "repositoryHeadAtMetadataRefresh": "97648d84afd360d3e13b17db3595af77fd2dafed",
@@ -4649,7 +4744,7 @@
   "integrityAudit": {
     "reviewedAt": "2026-12-14T07:21:00+02:00",
     "baseMain": "97648d84afd360d3e13b17db3595af77fd2dafed",
-    "method": "Read-only item-by-item review of all 58 CLOSED entries with a non-empty remaining gap, NOT EXECUTED/PARTIAL/PENDING/UNVERIFIED result, or incomplete revalidation. Reclassified only where recorded evidence itself contradicts CLOSED. No evidence strings or historical evidence references were rewritten.",
+    "method": "Read-only item-by-item review of all 58 CLOSED entries with a non-empty remaining gap, NOT EXECUTED/PARTIAL/PENDING/UNVERIFIED result, or incomplete revalidation. Reclassified only where recorded evidence itself contradicts CLOSED. No evidence strings or historical evidence references were rewritten. A second full-register scan also caught explicit PARTIAL/EXTERNAL claims embedded in evidence/evidenceNote even where remaining_gap was absent; those rows were downgraded too.",
     "reclassifiedToBlocked": [
       50,
       51,
@@ -4686,9 +4781,17 @@
       216,
       217,
       218,
-      219
+      219,
+      231,
+      232,
+      233,
+      234,
+      235,
+      241,
+      242
     ],
     "reclassifiedToPartial": [
+      49,
       53,
       54,
       55,
@@ -4701,6 +4804,17 @@
       79,
       80,
       84,
+      113,
+      114,
+      115,
+      120,
+      121,
+      124,
+      159,
+      162,
+      164,
+      201,
+      221,
       223,
       224,
       225
@@ -4715,10 +4829,10 @@
       195
     ],
     "counts": {
-      "CLOSED": 182,
-      "PARTIAL": 15,
+      "CLOSED": 163,
+      "PARTIAL": 27,
       "OPEN": 0,
-      "BLOCKED": 45
+      "BLOCKED": 52
     },
     "explicitNonClaims": [
       "No Production deployment authorized or performed",
@@ -4728,6 +4842,6 @@
       "No real buyer-host or physical-device acceptance",
       "No independent external security/legal review"
     ],
-    "note": "Owner-authorized residuals remain explicitly recorded and are not promoted to production/commercial certification. All other unsupported CLOSED claims in the audited set are downgraded."
+    "note": "This is an engineering ledger integrity correction, not project completion. External/buyer/production/device/independent requirements remain open."
   }
 }
