@@ -29,3 +29,11 @@ Evidence note may have item-10 operational observations; ledger pointer/status e
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `MERGED_HISTORY / NO_BRANCH_ONLY_PRODUCT_VALUE`
+- PR / merge evidence: PR #835 merged 2026-12-10 (merge commit bffbd486ea5cbcfb809cb3d20a1206b5ba108906). The branch is a historical main-pointer rebind plus evidence note; no product implementation delta. Ledger modifications are outside this harvest scope.
+- Branch deletion: NOT AUTHORIZED by this audit. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- This addendum does not authorize changes to main or to the protected closure ledger.
