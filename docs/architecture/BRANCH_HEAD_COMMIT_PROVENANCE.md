@@ -312,3 +312,30 @@
 
 
 | `feat/three-enterprise-control-systems-blueprint-20261212` / PR #979 | Head `bf0e0031ffcf2142f63c673f553d8107d43866f4`; closed unmerged; branch tree has one file absent from current main: `docs/architecture/THREE_ENTERPRISE_CONTROL_SYSTEMS.md`. | Unique architecture/acceptance blueprint covering Contact Center, Digital Twin and GIS; preserved verbatim with updated provenance in this audit PR as `docs/architecture/THREE_ENTERPRISE_CONTROL_SYSTEMS.md`. It is a target architecture, not proof of implementation. |
+
+## Additional semantic/tree reconciliation — 2026-12-14
+
+The following candidate heads were compared against the current main tree by exact Git blob SHA. “No branch-only paths” means every file path in that candidate tree exists in main; it does not alone prove runtime equivalence.
+
+| Candidate branch | Branch-only paths | Main-only paths | Shared paths with different blobs | Initial result |
+|---|---:|---:|---:|---|
+| `feat/global-supply-warehouse-customer-marketplace-20261213` (PR #1008) | 0 | 3 | 33 | No file path is absent from main. Main and branch are byte-identical for migrations 090/092 and the supply-chain web UI JS. Main's `enterprise-supply-chain.js` adds organization-scoped predicates to four stock-balance updates; main's PostgreSQL 091 trigger permits safe nested FK UPDATE/DELETE actions while direct mutation remains blocked. Full semantic review of all 33 differing blobs and 117 unique commits is still pending. |
+| `feat/opscore-enterprise-complete-20261212` (PR #983) | 0 | 61 | 69 | Main contains every path from the feature branch and has substantial later additions, including supply-chain migrations/services, buyer acceptance, cryptographic receipts, agent runtime, MCP and key-custody modules. |
+| `feat/enterprise-strategic-completion-20261213` (PR #1009) | 0 | 31 | 48 | No branch-only paths; main contains later modules and updated implementations. |
+| `feat/mcp-contact-center-readonly-tools-20261213` (PR #1007 source branch) | 0 | 36 | 50 | No branch-only paths; later rebased PR #1016 is merged and main has further modules. |
+| `feat/three-enterprise-control-systems-blueprint-20261212` (PR #979) | 1 | 75 | 81 | One unique path, `docs/architecture/THREE_ENTERPRISE_CONTROL_SYSTEMS.md`, is preserved in this audit PR with historical/current provenance. |
+| `feat/contact-center-first-response-sla-20261212` | 0 | 74 | 77 | No branch-only paths. Main `ai-contact-center.js` adds provider-adapter readiness/status reporting and explicit `externalDeliveryVerified: false`; main adds `contact-center-channel-adapters.js`, absent from the candidate branch. |
+| `feat/digital-twin-snapshot-freshness-20261212` | 0 | 75 | 77 | No branch-only paths. The inspected `backend/web/digital-twin-room.js` blob is identical; main includes later additions. |
+| `feat/dispatcher-live-trails-provider-readiness-20261212` | 0 | 75 | 81 | No branch-only paths; main has later files and revisions. Specific runtime semantics still require targeted tests. |
+| `feat/enterprise-provider-readiness-contracts-20261212` | 0 | 75 | 79 | No branch-only paths. Main has a dedicated contact-center channel-adapter module; the inspected provider branch did not contain that module. |
+| `feat/financial-portfolio-report-20261212` | 0 | 77 | 84 | No branch-only paths; the inspected `backend/src/financial-portfolio-report.js` blob is identical between branch and main. |
+
+### Open PR #1027 review state
+
+- PR #1027 has **zero submitted reviews** at the snapshot.
+- Its 28 checks are complete: 21 SUCCESS, 7 SKIPPED, 0 failed.
+- It remains open. No merge was performed; an independent review and affected-check revalidation are still required.
+
+### Scope boundary
+
+These ten tree comparisons are targeted high-value branch checks, not a substitute for ancestry and semantic review of all 259 refs and all 1,000 PR records. All other branch refs remain listed above with `AUDIT_PENDING` until individually reconciled.
