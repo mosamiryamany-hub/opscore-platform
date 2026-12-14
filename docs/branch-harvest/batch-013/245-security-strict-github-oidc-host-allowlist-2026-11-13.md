@@ -21,3 +21,10 @@ CI success is branch-head evidence, not proof of production OIDC exchange or Ver
 
 ## Decision
 Preserve as a **security-hardening candidate**, not a merge instruction. Compare current official GitHub OIDC request host inventory and test regional runner behavior before porting. Dependency and workflow-consumer audit remains open; **not deletion-eligible**. Documentation-only harvest; no main/PR/production/ledger changes.
+
+
+## Direct source review addendum
+
+The source-level comparison confirms the host policy difference, and reveals a second behavioral restriction: branch 245 hard-codes `EXPECTED_EVENT='push'`, while current main explicitly accepts both `push` and `workflow_dispatch`. Thus this branch would reject a manually dispatched production workflow even if its OIDC request host is otherwise valid. The branch's exact host set is `pipelines.actions.githubusercontent.com`, `results-receiver.actions.githubusercontent.com`, and `token.actions.githubusercontent.com`; main uses a constrained hostname-suffix regular expression for subdomains of `actions.githubusercontent.com`.
+
+The branch test asserts rejection of an unlisted subdomain, but does not establish the complete currently used GitHub-hosted and self-hosted runner endpoint inventory or regional rotation behavior. Security posture is narrower, but not automatically superior: strict allowlisting needs an authoritative host inventory and a decision on manual dispatch. Do not port the branch's event restriction or replace main's URL validator without those compatibility checks.
