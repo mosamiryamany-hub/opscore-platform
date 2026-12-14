@@ -57,7 +57,7 @@
 ## Completion boundary
 
 The 14 individual reports and first-pass feature matrix are complete. This is **not** a final deletion or extraction approval. Still open:
-- complete branch-only commit inventories and direct blob-level review for all changed paths;
+- direct blob-level review for every changed path (the ahead-commit inventory is now complete and recorded separately);
 - full consumer/dependency sweep across workflows, dispatch inputs, scripts, branch protections, deployment/release/rollback automation, artifacts, PRs and external processes;
 - independent review of the six partial candidates;
 - raw evidence authenticity/checksum verification for branch 246;
