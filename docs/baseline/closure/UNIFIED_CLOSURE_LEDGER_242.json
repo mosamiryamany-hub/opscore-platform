@@ -1,6 +1,6 @@
 {
-  "main": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
-  "generatedAt": "2026-12-14T07:40:43.999Z",
+  "main": "135c17b3f89dacc723c9db0a6880647e1dd86fd3",
+  "generatedAt": "2026-12-14T10:43:24.946Z",
   "revalidation": {
     "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
     "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
@@ -1934,7 +1934,7 @@
       "section": 7,
       "title": "Two devices two tenants sync",
       "status": "BLOCKED",
-      "evidence": "Engineering half is complete and merged; the physical two-device run is not. PR #929 (main 7ab7b04) fixed a real defect and added tests: createLegacySyncScope joined user and organisation with a bare ':' so ('a:b','c') and ('a','b:c') produced the same scope key and two identities could share one offline queue - both components are percent-encoded now and legacySyncScopeMatches refuses to resume another identity's queue. mobile/scripts/sync-scope-isolation.test.mjs (7 tests, run by mobile npm run verify) proves organisation/user/server isolation, identity stability across repeated syncs, refusal to create an anonymous scope and cross-identity replay refusal. Server-side tenant isolation for the same paths is covered by the signed-context suite on every run.",
+      "evidence": "Engineering half is complete and merged; the physical two-device run is not. PR #929 (main 7ab7b04) fixed a real defect and added tests: createLegacySyncScope joined user and organisation with a bare ':' so ('a:b','c') and ('a','b:c') produced the same scope key and two identities could share one offline queue - both components are percent-encoded now and legacySyncScopeMatches refuses to resume another identity's queue. mobile/scripts/sync-scope-isolation.test.mjs (7 tests, run by mobile npm run verify) proves organisation/user/server isolation, identity stability across repeated syncs, refusal to create an anonymous scope and cross-identity replay refusal. Server-side tenant isolation for the same paths is covered by the signed-context suite on every run. | DEVICE_REQUIRED classification (2026-12-14): residual=two physical devices / two tenants concurrent offline sync. Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_118.md — not CLOSED.",
       "note": "No two-device, two-organisation sync has been performed on real hardware, so this stays blocked and no PASS is claimed for it.",
       "remaining_gap": "two physical devices signed into two different organisations performing a sync against a real server, with the device and server logs attached",
@@ -1942,14 +1942,16 @@
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 119,
       "section": 7,
       "title": "Network loss mid-send",
       "status": "BLOCKED",
-      "evidence": "Engineering half is complete and merged; the physical interruption is not. PR #929 added backend/test/item119_offline_resend_idempotency.test.js (5 tests): a retried upload under the same key stores exactly one file and one row; the same key with different content is refused with IDEMPOTENCY_KEY_REUSED; a critical write with no key stores nothing; a replayed sync batch after reconnect applies each event once and writes no second audit row; final state equals a single send. These sit on top of the existing store-level and HTTP-level idempotency tests, and the route /api/v1/work-orders/:id/attachments is wired through idempotentWrite with the client key.",
+      "evidence": "Engineering half is complete and merged; the physical interruption is not. PR #929 added backend/test/item119_offline_resend_idempotency.test.js (5 tests): a retried upload under the same key stores exactly one file and one row; the same key with different content is refused with IDEMPOTENCY_KEY_REUSED; a critical write with no key stores nothing; a replayed sync batch after reconnect applies each event once and writes no second audit row; final state equals a single send. These sit on top of the existing store-level and HTTP-level idempotency tests, and the route /api/v1/work-orders/:id/attachments is wired through idempotentWrite with the client key. | DEVICE_REQUIRED classification (2026-12-14): residual=physical radio network interruption mid-send. Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_119.md — not CLOSED.",
       "note": "The code path is proven. Cutting the network mid-send and reading the raw device logs needs a device.",
       "remaining_gap": "a live interruption on a physical device against a real server, with the device network log and the server request log for the same key",
@@ -1957,7 +1959,9 @@
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 120,
@@ -2010,7 +2014,7 @@
       "section": 7,
       "title": "A11y keyboard screen readers",
       "status": "BLOCKED",
-      "evidence": "Source-level accessibility is complete and merged in PR #916 (main 27b348f): every interactive element is classified (26 elements), all controls declare 48pt minimum width and height on both axes, A11Y-01..A11Y-05 pass, the 13 acceptance tests pass, and the mutation tests fail when a declared bound is lowered below 48pt - so a regression cannot slip through. Text alternatives and accessible names are exposed in the native acceptance matrix.",
+      "evidence": "Source-level accessibility is complete and merged in PR #916 (main 27b348f): every interactive element is classified (26 elements), all controls declare 48pt minimum width and height on both axes, A11Y-01..A11Y-05 pass, the 13 acceptance tests pass, and the mutation tests fail when a declared bound is lowered below 48pt - so a regression cannot slip through. Text alternatives and accessible names are exposed in the native acceptance matrix. | DEVICE_REQUIRED classification (2026-12-14): residual=TalkBack/VoiceOver + real keyboard focus dimensions. Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_125.md — not CLOSED.",
       "note": "TalkBack, VoiceOver and on-device touch-target measurement are the remaining criteria and need hardware.",
       "remaining_gap": "TalkBack on Android and VoiceOver on iOS with a documented focus order, plus measured touch targets on the two devices",
@@ -2018,14 +2022,16 @@
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 126,
       "section": 7,
       "title": "Android signed release artifact",
       "status": "BLOCKED",
-      "evidence": "The signing path is enforced in code and CI: .github/workflows/mobile-android-commercial-release.yml validates tag, source ancestry and versionCode, decodes the owner keystore only from secrets, pins the certificate fingerprint, builds and verifies with apksigner, and its candidate-validation job builds with an ephemeral test certificate marked truthBoundary 'Test-certificate evidence only; not a commercial signing or store-release artifact'. The debug certificate is rejected for the commercial path. No signed commercial artifact exists because the owner keystore has not been provided.",
+      "evidence": "The signing path is enforced in code and CI: .github/workflows/mobile-android-commercial-release.yml validates tag, source ancestry and versionCode, decodes the owner keystore only from secrets, pins the certificate fingerprint, builds and verifies with apksigner, and its candidate-validation job builds with an ephemeral test certificate marked truthBoundary 'Test-certificate evidence only; not a commercial signing or store-release artifact'. The debug certificate is rejected for the commercial path. No signed commercial artifact exists because the owner keystore has not been provided. | DEVICE_REQUIRED classification (2026-12-14): residual=owner commercial keystore signed APK/AAB (not CI ephemeral cert). Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_126.md — not CLOSED.",
       "note": "Nothing here claims a signed release. The remaining input is the owner keystore and its signing settings.",
       "remaining_gap": "owner-controlled keystore and its fingerprint in the build environment, then one signed AAB/APK produced by the release workflow",
@@ -2033,14 +2039,16 @@
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 127,
       "section": 7,
       "title": "Android install upgrade real device",
       "status": "BLOCKED",
-      "evidence": "Install and upgrade testing depends on the artifact from item 126 and on a device, so it stays blocked. The harness exists: the preview APK job produces an installable artifact per commit, and the versionCode is validated monotonically in the commercial release workflow, which is the precondition for an upgrade test.",
+      "evidence": "Install and upgrade testing depends on the artifact from item 126 and on a device, so it stays blocked. The harness exists: the preview APK job produces an installable artifact per commit, and the versionCode is validated monotonically in the commercial release workflow, which is the precondition for an upgrade test. | DEVICE_REQUIRED classification (2026-12-14): residual=physical Android install then upgrade with data retention. Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_127.md — not CLOSED.",
       "note": "No install or upgrade has been executed on hardware.",
       "remaining_gap": "a signed artifact (126), a previous valid release to upgrade from, and one physical Android device",
@@ -2048,34 +2056,42 @@
       "reviewed_at": "2026-12-12T09:00:00Z",
       "revalidation_status": "PARTIAL_ENGINEERING_COMPLETE",
       "mergedMainSha": "7ab7b04324dd73580e378510f4885766941052ab",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 128,
       "section": 7,
       "title": "iOS signing plan real device",
       "status": "BLOCKED",
-      "evidence": "Apple signing and physical iOS acceptance absent; external dependency remains explicit.",
+      "evidence": "Apple signing and physical iOS acceptance absent; external dependency remains explicit. | DEVICE_REQUIRED classification (2026-12-14): residual=Apple Developer signing + physical iPhone install. Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_128.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 129,
       "section": 7,
       "title": "Camera/location/storage permissions",
       "status": "BLOCKED",
-      "evidence": "Static permission declarations pass; real Android/iOS permission acceptance absent.",
+      "evidence": "Static permission declarations pass; real Android/iOS permission acceptance absent. | DEVICE_REQUIRED classification (2026-12-14): residual=runtime camera/location/photos grant-deny on devices. Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_129.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 130,
       "section": 7,
       "title": "Slow device weak network",
       "status": "BLOCKED",
-      "evidence": "Measured low-end device and weak-network acceptance absent.",
+      "evidence": "Measured low-end device and weak-network acceptance absent. | DEVICE_REQUIRED classification (2026-12-14): residual=low-end device + weak-network measured performance. Source/engineering evidence is on main; commercial physical acceptance only remains.",
       "evidenceNote": "EXTERNAL_INPUT_REQUIRED 2026-12-12 on main 191990f0205f: see docs/closure/final-blocked-22/ITEM_130.md — not CLOSED.",
-      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4"
+      "evidenceMainHint": "191990f0205fe341dd145a60d64fbb98c0fa65d4",
+      "classification": "DEVICE_REQUIRED",
+      "updatedAt": "2026-12-14T10:43:24.946Z"
     },
     {
       "id": 131,
@@ -3266,9 +3282,9 @@
     }
   ],
   "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
-  "reboundAt": "2026-12-11",
-  "rebindNote": "Ledger JSON and Markdown projection synchronized to verified main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d after item 205 closure; remaining eight blocked rows are unchanged.",
-  "previousMain": "0510f43",
+  "reboundAt": "2026-12-14",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 135c17b3f89dacc723c9db0a6880647e1dd86fd3; all item statuses remain unchanged.",
+  "previousMain": "2947c2fcefd222c966e23ebada4ba2846a713f0f",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -3332,8 +3348,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Observed main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d; item 205 closed from exact-main workflow run 49236343712. The ledger and Markdown projection are synchronized in this docs-only PR; the eight physical-device/signing items remain BLOCKED.",
-  "updatedAt": "2026-12-14T07:40:43.999Z",
+  "mainHeadNote": "Rebound to observed main 135c17b3f89dacc723c9db0a6880647e1dd86fd3; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-14T10:43:42.143Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3736,8 +3752,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 6afeed77dd8dfc044d4570d57cd7f96b7400ea4d.",
-  "repositoryHeadAtMetadataRefresh": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 135c17b3f89dacc723c9db0a6880647e1dd86fd3.",
+  "repositoryHeadAtMetadataRefresh": "135c17b3f89dacc723c9db0a6880647e1dd86fd3",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
@@ -4243,12 +4259,16 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
+  "mainHead": "135c17b3f89dacc723c9db0a6880647e1dd86fd3",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
       205
     ],
     "note": "Item 205 closed after exact post-merge Neon Preview acceptance on main; remaining eight device/signing items remain BLOCKED pending owner hardware and signing inputs."
+  },
+  "statusCounts": {
+    "CLOSED": 234,
+    "BLOCKED": 8
   }
 }

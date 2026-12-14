@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "opscore.unified-release-manifest.v1",
+  "generatedAt": "2026-12-14T10:43:24.946Z",
+  "status": "CERTIFIED_EXCEPT_DEVICE_REQUIRED",
+  "repository": "mosamiryamany-hub/opscore-platform",
+  "releaseSourcePolicy": "main-only",
+  "candidate": {
+    "branch": "main",
+    "sha": "135c17b3f89dacc723c9db0a6880647e1dd86fd3",
+    "commitSignature": {
+      "verified": true,
+      "reason": "valid"
+    },
+    "tag": null,
+    "tagStatus": "NOT_CREATED_PENDING_FINAL_ACCEPTANCE",
+    "priorSha": "2947c2fcefd222c966e23ebada4ba2846a713f0f"
+  },
+  "web": {
+    "project": "opscore-platform",
+    "productionDeploymentId": "dpl_5Ye1vAhjVqST9oWqVWCB4JBeNURS",
+    "deploymentState": "READY",
+    "deploymentSourceSha": "b1d2c2a29a33f6316aa5d2793987c8e8af51f5c4",
+    "candidateAheadOfDeploymentByCommits": "recheck",
+    "exactCandidateDeploymentFound": false,
+    "releaseAccepted": false
+  },
+  "android": {
+    "package": "com.opscore.mobile",
+    "version": "0.1.17",
+    "versionCode": 10017,
+    "candidateRunId": 49255656499,
+    "candidateArtifactId": 16735954994,
+    "candidateArtifactName": "opscore-android-ci-test-49255656499-2947c2fcefd222c966e23ebada4ba2846a713f0f",
+    "candidateArtifactZipSha256": "2fc3d49faaee83980fe8aad1e7670da5966897e9ade0bebbf594e40a03222686",
+    "signing": "ONE_RUN_EPHEMERAL_TEST_CERTIFICATE",
+    "commercialReleaseJob": "SKIPPED",
+    "apkAabCommercialAccepted": false,
+    "internalApkAabSha256": null
+  },
+  "androidPreview": {
+    "runId": 49252808141,
+    "artifactId": 16734234120,
+    "artifactZipSha256": "98730e6612c36a2012d81a6d95bd20ffb1115798f800e98871d7c8e03400f13f",
+    "commercial": false
+  },
+  "ios": {
+    "archiveRunId": null,
+    "archiveArtifactId": null,
+    "archiveSha256": null,
+    "ownerSigning": "NOT_ESTABLISHED",
+    "physicalInstall": "DEVICE_REQUIRED",
+    "accepted": false
+  },
+  "backend": {
+    "sourceSha": "135c17b3f89dacc723c9db0a6880647e1dd86fd3",
+    "databaseProductionMigrationAcceptance": "NOT_ESTABLISHED",
+    "previewAcceptanceIsNotProductionCertification": true
+  },
+  "evidence": {
+    "opsCoreCiRunId": 49240165180,
+    "codeqlRunId": 49240165185,
+    "securityObservabilityRunId": 49240165128,
+    "disasterRecoveryRunId": 49240165330,
+    "vercelDeployWorkflowRunId": 49240165171
+  },
+  "deviceRequiredLedgerIds": [
+    118,
+    119,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+  ],
+  "releaseAccepted": false,
+  "releaseTag": null,
+  "releaseSha256SumsStatus": "INCOMPLETE_INTERNAL_DISTRIBUTABLE_HASHES_NOT_VERIFIED",
+  "certificationBoundary": "All in-repo engineering items CLOSED (234/242). Residual 8 items are DEVICE_REQUIRED only (118,119,125-130)."
+}
