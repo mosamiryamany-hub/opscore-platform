@@ -50,3 +50,14 @@ These are not branch-unique and must not be counted as harvest value. The remain
 
 ## PR-head workflow evidence snapshot
 9 PR-event workflow runs: 7 SUCCESS, 2 FAILURE. Failed run 49032131538 (S3-S5 PostgreSQL 18/Self-hosted Closure Acceptance) failed its local-runtime-acceptance job; failed run 49032131294 (Self-hosted Docker acceptance) failed the same acceptance step. Job log ends with BOOTSTRAP_FAILED: BOOTSTRAP_DATABASE_ROLE_NOT_ALLOWED. Archive acceptance, WAL PITR, DR, CodeQL, Security, Vercel and OpsCore CI were successful. This is a concrete reason not to accept the branch variant.
+
+
+
+## Live revalidation supplement — 2026-12-14
+
+- Live ref verification: branch head `5dc70dd689885cc248c72579254505cb8505a6ef` matches the recorded SHA. Compared with main `7124c7992e77a95e8ee3d20df51f1be61e7bd766`: merge-base `bde3caae2a25900bf86ce2bedf858932e605d5e5`; branch ahead 6 / behind 45.
+- Complete compare file inventory: `tests/backup-archive-acceptance.sh` (+1); `tests/self-hosted-local-acceptance.sh` (+217); `tests/team1-concurrent-pg-dump-acceptance.sh` (+1). The two one-line script changes were previously verified exact-blob matches on main. The candidate self-hosted script is blob `ec6d3c05d1a214ad00f9bee3b89be4fc4263ebf2` (610 lines) vs main `f964d9096c6582aa3c5661c9617e3b3854375537` (730 lines); current main has broader connection/resource checks and the accepted post-restore authenticated transaction path. It is a competing older test variant, not additive harvest value.
+- Exact-head runs: 9 total, 7 success / 2 failure. Failures: run `49032131538`, job `150818371117`; run `49032131294`, job `150818369388`. Both terminate with `BOOTSTRAP_FAILED: BOOTSTRAP_DATABASE_ROLE_NOT_ALLOWED` after DNS/network fault probes. This is a failed acceptance execution; do not represent the run set as full acceptance.
+- PR #985 closed unmerged 2026-12-12 and comment explicitly says superseded by #987; #987 was separately closed unmerged after additional post-restore failure/fix attempts. No PR review submissions were returned for #985/#987.
+- Branch reference remains in main provenance inventory as `AUDIT_PENDING`; external dependencies remain outside the scope of repository indexed search.
+- Disposition remains `MAIN_STRONGER / SUPERSEDED`; no extract, merge, or deletion authorization.
