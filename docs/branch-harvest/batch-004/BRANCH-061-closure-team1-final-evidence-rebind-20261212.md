@@ -32,3 +32,31 @@ Branch delta: WAL/PITR workflow, protected ledger JSON/MD, added Team 1 post-mer
 This is inventory only. No main, closure ledger, PR, branch ref, deployment, or artifact was modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_AND_COMMIT_ENUMERATION_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+The branch head to merge-base ancestry query found the merge-base and returned 22 commits on the first-parent history. Compare API ahead count: 22. Commits, oldest to newest:
+- `37f4a6db0d805d15f4edc92b908d7d97ed4f0728` — docs(closure): reconcile Team 1 evidence and statuses on main
+- `c0ccd65278c077e407d38457964ceef54120493b` — docs(closure): regenerate Team 1 Markdown projection
+- `395fc6c49ae82480e089b873a255ffededa1e0a4` — docs(team1): record current-main acceptance reconciliation
+- `ad4715aed1057ed9cb9118bacb584e60ac6474fd` — docs(closure): correct item 78 evidence digest
+- `467ced9826816e7785e41d1033a4073575b8e554` — docs(closure): correct Team 1 lab evidence base SHA
+- `a3c2768d57b13d12bd9ca68fb82a0c0728058939` — docs(team1): clarify original lab test base SHA
+- `f40d9f8a8b11e4e1b127787a59171a6cf38cdff6` — docs(closure): clarify Team 1 remaining evidence and blockers
+- `5205a5db33b7639fddad6427b7f2b32302f7713b` — docs(closure): clarify Team 1 remaining evidence in Markdown
+- `fc99b82573f23e5dedfe48f65e6cf7f83078b0ad` — test(backup): add current-main concurrent pg_dump snapshot drill
+- `a7b9cb4cdfcc2984f6727d770601087eb19d33e6` — test(backup): make concurrent pg_dump runner detached and credentialed
+- `db17627a7fcce0792ba3048b855a9f9d83aa9ecf` — test(backup): run concurrent pg_dump consistency on PostgreSQL 18
+- `3b201a1fd1fecb3e1fd011fc455b4c3dd84555e6` — test(backup): guarantee concurrent commits overlap active pg_dump
+- `451af215a87372703915afe15949dbeffff2f5c1` — ci(backup): trigger concurrent pg_dump acceptance on main pushes
+- `b98d74ddb2c680caf2e348063795e3aa1d87f6dc` — test(backup): wait for PostgreSQL TCP readiness before seeding
+- `797002fc5f356ef0063aa4b9d5be2d34f92f5962` — ci(backup): assert 100k-row concurrent pg_dump snapshot fixture
+- `e328a42b4a91e184b30ae54c2e1da3dbedb4c7d3` — docs(closure): record live B2 credential failure for items 68 and 69
+- `366410dfd4490af45dc66d73e0ae156ff0ddba35` — docs(closure): reflect current B2 failure in Markdown ledger
+- `a412b917c317ba0c070a5e3a7089d713c13c70a6` — docs(team1): record current B2 credential failure and remediation
+- `98e281f2f1e070dff897a0c54fec4dad07d7ad99` — docs(closure): keep item 65 partial pending main acceptance
+- `bcc0562c30631bcc791387de7e93d3ed5d8021ea` — docs(closure): align markdown ledger with main evidence gate
+- `262ae59884cbb569b61e5e0492d28f8ef657a3b3` — docs(closure): bind item 65 to PR-head test and retain partial
+- `443222f1e6d2301d69c0a7462e8fec3d326f84b2` — fix(closure): regenerate ledger section summary from canonical statuses
+
+First-parent count matches compare ahead count.
