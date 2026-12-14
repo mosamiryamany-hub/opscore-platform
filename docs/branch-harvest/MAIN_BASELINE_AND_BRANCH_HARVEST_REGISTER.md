@@ -441,6 +441,14 @@ The compare endpoint reported the following exact ahead counts. The commit API p
 - GitHub compare confirms current main 7124c7992e77a95e8ee3d20df51f1be61e7bd766 is exactly 8 commits ahead of 2947c2f..., 0 behind, with merge-base equal to 2947c2f.... Therefore the embedded inventory is an ancestor snapshot, not a conflicting live branch pointer.
 - The provenance inventory lists all 20 Batch 003 branch heads with AUDIT_PENDING. Its rules explicitly require exact-main comparison and feature-by-feature disposition; this batch's detailed reports now supply a separate, more specific review for these 20 heads. Do not edit the main-side provenance file under this harvest authorization.
 - GitHub code search for the 7 ledger-only / deletion-candidate branch names returned the provenance inventory as a matching reference; no workflow-file hit was returned in those searches. This is not a complete dependency proof because the provenance document itself deliberately retains the branch names.
-- Documentation branch final live head: fa1d6f0c58f49775a9f7a0400f675571ee910402. Live main at final verification: 7124c7992e77a95e8ee3d20df51f1be61e7bd766.
+- Documentation branch final live head: 682e29029c40b244cc6dc638e3c0554120ad5b50. Live main at final verification: 7124c7992e77a95e8ee3d20df51f1be61e7bd766.
 - No main writes, ledger edits, feature transplants, branch deletions, or PR merges were performed during this harvest.
+
+
+
+### 11.12 Report-state normalization
+
+All 20 individual Batch 003 reports now carry the review state SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING. This replaces the earlier INITIAL_TRIAGE_ONLY marker while retaining each report's original initial classification as historical context. The status is intentionally not BATCH_3_COMPLETE: open workflow/artifact/dependency references and a final independent review sweep remain unresolved.
+
+The 041 license/SBOM metadata correction is also recorded: branch-generated inventory points to earlier SBOM blob cd467400... and source commit cbc8ed688bfe..., while current main points to later SBOM blob 5dcc2fb... and source commit 8e64ebef.... Both inventories enumerate 534 components; the current-main provenance is later and authoritative.
 
