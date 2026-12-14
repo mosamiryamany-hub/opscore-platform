@@ -84,3 +84,12 @@ The #1047 extraction preserves the mainline tenant predicates and adds a rollbac
 - No branch was deleted.
 - No Production deployment, Vercel setting, repository secret, or signing credential was changed.
 - `FINAL_RELEASE_SHA`, `PROJECT_CLOSED`, commercial mobile acceptance, physical-device acceptance and Buyer Acceptance remain unclaimed.
+
+
+## V4 correction — 2026-12-14 22:05 UTC
+
+- #1048 is **CLOSED — REJECTED**, not pending. Its one-backslash JavaScript literal failed the exact signed-route matrix and PostgreSQL acceptance; no mainline change was made.
+- #1047's recorded OpsCore CI, real PostgreSQL 18/PostGIS acceptance, Vercel source verification, Vercel contract verification, CodeQL, DR acceptance, and Docker backup/restore jobs all completed successfully. The self-hosted Compose job and Neon Preview/PITR sub-jobs were skipped, and no independent review is recorded. It remains Draft and unmerged.
+- #1045's latest Vercel workflow is still pending; no merge decision is made from the earlier successful checks alone.
+- #1032's SBOM gate passed on the refreshed head, but the iOS unsigned archive is still in progress at this snapshot. Swift 6.2 concurrency errors from the previous head remain unresolved; do not infer the current archive result.
+- #1039's 43-file audit is documented in the integration blueprint. Its SQLite composite-FK improvement requires a forward migration for schema-version-32 databases; it is not safe to copy the historical 091 edit alone.
