@@ -7,7 +7,7 @@
 - Compare: 5 ahead / 26 behind; 5 commits ahead; diverged.
 - Changed paths: UNIFIED_CLOSURE_LEDGER_242.json/.md; docs/closure/items/ITEMS_80_89_91_CLOSURE_2026-12-13.md; license inventory
 - Initial classification: CONFLICT
-- Review status: INITIAL_TRIAGE_ONLY — not a deletion authorization and not a feature acceptance.
+- Review status: SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING — not a deletion authorization and not a feature acceptance.
 
 ## Value and evidence assessment
 
@@ -28,7 +28,7 @@ Contains one potentially useful evidence narrative (items 80/89/91), but ledger 
 3. Inspect PR state, reviews, checks, workflow runs and artifact provenance.
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
-6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+6. Replace SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING only when every check above has a recorded result.
 
 
 ## Addendum — PR lifecycle and current disposition
