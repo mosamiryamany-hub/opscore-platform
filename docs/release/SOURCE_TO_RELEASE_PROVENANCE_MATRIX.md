@@ -93,3 +93,34 @@ The #1047 extraction preserves the mainline tenant predicates and adds a rollbac
 - #1045's latest Vercel workflow is still pending; no merge decision is made from the earlier successful checks alone.
 - #1032's SBOM gate passed on the refreshed head, but the iOS unsigned archive is still in progress at this snapshot. Swift 6.2 concurrency errors from the previous head remain unresolved; do not infer the current archive result.
 - #1039's 43-file audit is documented in the integration blueprint. Its SQLite composite-FK improvement requires a forward migration for schema-version-32 databases; it is not safe to copy the historical 091 edit alone.
+
+
+## V4 latest verification — 2026-12-14 22:08 UTC
+
+### Mobile gates on #1032 head `3328b87b7ed1cdd9862450961984f46a71eb3e25`
+
+| Gate | Result |
+|---|---|
+| SBOM release reproducibility | SUCCESS |
+| Vercel source verification | SUCCESS |
+| Vercel contract verification | SUCCESS |
+| PostgreSQL acceptance | SUCCESS |
+| iOS unsigned archive | FAILED — ten Swift 6.2 concurrency diagnostics |
+| Android Preview | IN_PROGRESS |
+| Android commercial candidate validation | SUCCESS |
+| Android `commercial-release` job | SKIPPED |
+| Section 7 / CodeQL / Team 3 / security-observability | SUCCESS |
+
+The Android candidate validation is not a signed commercial artifact. The iOS archive failure and skipped Android commercial-release job keep Mobile acceptance open.
+
+### Independent review availability
+
+Current `.github/CODEOWNERS` assigns all repository paths exclusively to `@mosamiryamany-hub`. The GitHub review lists for #1045 and #1047 are empty. A self-review cannot satisfy the independent-review requirement; these PRs remain unmerged until an independent reviewer is genuinely available.
+
+### Final boundary for this snapshot
+
+- #1045: latest `vercel-deploy` run pending; independent review absent.
+- #1047: required code and database gates passed; self-hosted Compose and Neon Preview/PITR sub-jobs skipped; independent review absent.
+- #1048: closed rejected, no merge.
+- #1039: audited; no whole-PR merge.
+- main remains `c8ac94786b8b4d94bb814f976a42c14ba0d0146b`.
