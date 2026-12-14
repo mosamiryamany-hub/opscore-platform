@@ -898,3 +898,56 @@ All other inspected branch deltas are already on main, weaker than main, duplica
 - مرشحو الحذف: 19 بشرط `DELETE_CANDIDATE_PENDING_DEPENDENCY_AUDIT` — **لا حذف في هذه الدفعة**.
 - التفاصيل: `docs/branch-harvest/batch-010/`.
 - البنود السابقة (041–180) لم تُمس؛ لم يُحذف أي محتوى.
+
+
+## 11.33 Batch 011 + Batch 012 Part 1 — feature-only harvest (201–230) — 2026-12-14
+
+**Scope:** Batch 011 branches 201–220 and Batch 012 part 1 branches 221–230. Compare all candidates against the single reference `main` head `7124c7992e77a95e8ee3d20df51f1be61e7bd766`. Documentation was written only to `docs/branch-harvest-main-baseline-20261214`.
+
+### Completion record
+
+- Batch 011: 20/20 individual reports published under `docs/branch-harvest/batch-011/`.
+- Batch 012 part 1: 10/10 individual reports published under `docs/branch-harvest/batch-012-part1/`.
+- Total: **30/30 individual reports**.
+- 30/30 live branch names resolved; 30/30 full head SHAs fetched and matched the 12-character prefixes in the original inventory.
+- Ahead/behind comparisons were measured against the same main SHA; per-branch counts and full SHAs are in each inventory.
+- `main` baseline remained unchanged during the pass.
+- No main, product branch, PR, deployment, or closure-ledger mutation occurred.
+
+### Feature-only outcome
+
+| Classification | Batch 011 (201–220) | Batch 012 part 1 (221–230) |
+|---|---:|---:|
+| `UNIQUE_COMPLETE` | 0 | 0 |
+| `UNIQUE_PARTIAL` | 0 | 0 |
+| `BRANCH_STRONGER` | 0 | 0 |
+| `MAIN_STRONGER` | 4 | 4 |
+| `DUPLICATE` | 1 overlap / see reports | 2 |
+| `DOCS_ONLY` | 8 | 1 |
+| `HISTORICAL_ONLY / CONFLICT` | 8 | 3 |
+| `INCOMPLETE` | 0 | 0 |
+
+The category counts are descriptive and may overlap where a branch contains both a duplicate implementation and historical documentation; the individual reports are authoritative.
+
+### Main-side stronger/equivalent findings
+
+- Branch 202: Neon archived-branch wake-up exists on main with current project/branch identity and broader triggers.
+- Branch 203: external map assets remain opt-in on main; regression test is byte-identical and main dispatcher-map/server code is newer.
+- Branch 213: main WAL/PITR workflow adds concurrent PostgreSQL 18 pg_dump acceptance and stronger assertions.
+- Branch 214: license attribution bundle/generator exists on main; main has stricter filename matching and newer workflow evidence.
+- Branch 222: PG migration/privilege gates are already present; main's schema-constraint parser is more robust than the branch's regex parser.
+- Branch 224: webhook receiver HMAC verification and replay tests are byte-identical to main.
+- Branch 227: main retains the CodeQL Advanced Setup guard that the branch removes.
+- Branch 228: main's CodeQL SARIF validation avoids false failures when diff-informed SARIF omits already-suppressed findings.
+- Branch 229: workflow blob is byte-identical to main.
+- Branch 230: rclone executable path correction is already present on main, whose DR workflow has broader triggers.
+
+### Tests and CI boundaries
+
+Exact-head workflow run IDs and their conclusions are recorded in the batch-specific `TESTS_AND_CI_STATUS.md` files and individual reports. Some Vercel runs failed (224–226); the reports retain those failures. No local tests were executed. CI results are not treated as production/runtime acceptance.
+
+### Metadata limitation
+
+The available commit-fetch response returned full SHA, commit message and diff, but did not expose author/committer timestamps. Last-commit dates were therefore left explicitly unavailable rather than inferred from branch-name suffixes. All full branch SHAs and ahead/behind counts were recorded.
+
+**Feature-only conclusion:** no complete or partial product feature missing from main, and no branch implementation stronger than main, was identified across branches 201–230. No extraction, merge, deletion, closure plan, or ledger status change was performed.
