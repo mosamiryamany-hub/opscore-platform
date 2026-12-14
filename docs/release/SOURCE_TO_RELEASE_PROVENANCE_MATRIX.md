@@ -52,3 +52,35 @@ The Vercel deployment record for `dpl_Fv2g6gnp8vaYFeSjSi4zvVSPLySa` reports stat
 Passing documentation or CI checks does not complete Production approval, commercial mobile signing, physical-device acceptance, or Buyer Acceptance. No final release certification is implied.
 
 Zero Illusion: every release claim must point to immutable evidence tied to the same source SHA.
+
+## V4 live follow-up — 2026-12-14 22:00 UTC
+
+### Read-only GitHub ↔ Vercel verification
+
+The connected Vercel team context returned no linked Git projects. A project search filtered by repository `mosamiryamany-hub/opscore-platform` returned zero projects, while the named `opscore-platform` project exists in the team. Reading its latest Production deployment with Git metadata returned:
+
+- Deployment `dpl_Fv2g6gnp8vaYFeSjSi4zvVSPLySa`: `READY`, target `production`, source `cli`.
+- Git metadata SHA: `c8ac94786b8b4d94bb814f976a42c14ba0d0146b`.
+- Git metadata identifies `mosamiryamany-hub/opscore-platform`.
+- The read-only project context exposed no linked Git project.
+
+This strengthens the Auto Deploy status to **NOT VERIFIED — no Git-linked project was visible in the connected Vercel team context**. It is not proof that no other Vercel team or external integration exists. No Vercel settings or Production resources were changed.
+
+### PR and extracted-harvest status
+
+| PR | Latest verified state | Decision |
+|---|---|---|
+| #1032 | SBOM release gate PASS on head `3328b87b7ed1cdd9862450961984f46a71eb3e25`; iOS unsigned archive revalidation still running at this snapshot. A prior iOS run on the preceding head failed with Swift 6.2 non-Sendable captures in ExpoLocation. | OPEN; do not merge until current iOS archive and all gates pass. |
+| #1039 | All 43 changed paths SHA-compared with current main: 28 byte-identical, 15 differing. Current main is stronger in the PostgreSQL 091 ledger-trigger behavior, service tenant predicates, and route acceptance policy (main expects 396 routes; source branch expects 394). | DRAFT; no bulk merge. |
+| #1047 | Isolated purchase-order atomicity change; OpsCore CI, PostgreSQL 18/PostGIS acceptance, Vercel source verification, CodeQL and DR acceptance all completed successfully on its recorded head. | DRAFT; independent review still absent. |
+| #1048 | Isolated one-line signed evidence-chunk proof-key correction; CI is running. | DRAFT; await checks and independent review. |
+
+The #1047 extraction preserves the mainline tenant predicates and adds a rollback test for a later purchase-order line insertion failure. The #1048 extraction does not include the source branch's trigger teardown changes or stale route manifest.
+
+### Current release boundary
+
+- Current main remains `c8ac94786b8b4d94bb814f976a42c14ba0d0146b`.
+- No PR from this follow-up was merged.
+- No branch was deleted.
+- No Production deployment, Vercel setting, repository secret, or signing credential was changed.
+- `FINAL_RELEASE_SHA`, `PROJECT_CLOSED`, commercial mobile acceptance, physical-device acceptance and Buyer Acceptance remain unclaimed.
