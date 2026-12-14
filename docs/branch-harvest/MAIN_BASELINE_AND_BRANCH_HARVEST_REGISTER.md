@@ -90,9 +90,9 @@ The following is the ordered worklist supplied for the first inspection batch. L
 | 2 | `acceptance/revalidate-docker-224-225-20261211` | INSPECTED — DUPLICATE; PR #893 merged; both trigger docs identical on main; CI 48796554881 and 48796554850 passed; B2 steps skipped; deletion candidate after dependency sweep; report [002](batch-001/002-acceptance-revalidate-docker-224-225-20261211.md) |
 | 3 | `audit/blocked-acceptance-20261211-r2` | INSPECTED — DUPLICATE; PR #876 merged; 3 docs identical on main; DR/self-hosted CI passed, B2 skipped; deletion candidate; report [003](batch-001/003-audit-blocked-acceptance-20261211-r2.md) |
 | 4 | `audit/blocked-acceptance-20261211` | INSPECTED — DUPLICATE; PR #874 closed unmerged; 3 docs identical on main via branch 003; CI passed, B2 skipped; deletion candidate; report [004](batch-001/004-audit-blocked-acceptance-20261211.md) |
-| 5 | `audit/ledger-integrity-final-projection-20261214` | PENDING |
-| 6 | `audit/ledger-integrity-reclassification-97648d8-20261214` | PENDING |
-| 7 | `audit/ledger-integrity-reconciliation-final-20261214` | PENDING |
+| 5 | `audit/ledger-integrity-final-projection-20261214` | INSPECTED — UNIQUE_PARTIAL integrity audit/test; CONFLICT ledger rewrite (task forbids); stale base 97648d8; PR #1022 closed unmerged; report [005](batch-001/005-audit-ledger-integrity-final-projection-20261214.md) |
+| 6 | `audit/ledger-integrity-reclassification-97648d8-20261214` | INSPECTED — DUPLICATE JSON of 007; superseded PR #1020; CONFLICT ledger rewrite; CI failures; report [006](batch-001/006-audit-ledger-integrity-reclassification-97648d8-20261214.md) |
+| 7 | `audit/ledger-integrity-reconciliation-final-20261214` | INSPECTED — DUPLICATE of 005 projection; superseded PR #1021; CONFLICT ledger rewrite; CI failures; report [007](batch-001/007-audit-ledger-integrity-reconciliation-final-20261214.md) |
 | 8 | `audit/unified-enterprise-baseline-20261214` | PENDING |
 | 9 | `chore/closure-gates-38-40-229-20261210` | PENDING |
 | 10 | `chore/closure-ledger-main-rebind-3adf6cf-20261214` | PENDING |
@@ -125,14 +125,14 @@ These leads do not describe the first 20 branches unless a direct branch identit
 
 - Batch main start SHA: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Batch main end SHA (last verified snapshot): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
-- Branches inspected: 4 / 20
+- Branches inspected: 7 / 20
 - Unique complete features: PENDING
-- Unique partial features: 1 (cross-cluster role/database restore acceptance on branch 001)
+- Unique partial features: 2 (branch 001 cross-cluster role/database restore acceptance; branch 005 ledger-integrity audit/test candidate)
 - Features partially present on main: PENDING
 - Main-stronger comparisons: 1 (main's item-48 implementation and object/function ACL proof)
-- Exact duplicates: 3 branches (002, 003, 004; deletion still gated)
+- Exact duplicates: 5 branch-level candidates (002, 003, 004, 006, 007; deletion still gated)
 - Incomplete/conflicting branches: PENDING
-- Hold-for-evidence branches: 1 (branch 001); deletion candidates: 002, 003, 004 pending final dependency sweep
+- Hold-for-evidence branches: 2 (001, 005); branches 006/007 superseded; deletion candidates 002/003/004/006/007 pending final dependency sweep
 - Branches approved for deletion: 0 (none until evidence gate passes)
 - Branches actually deleted: 0
 - Batch disposition: `BATCH_1_IN_PROGRESS` (2/20 individually reported)
