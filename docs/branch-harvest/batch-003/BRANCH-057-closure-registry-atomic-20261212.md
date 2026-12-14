@@ -29,3 +29,11 @@ Ledger/projection plus license inventory only. No product source/test change; ge
 4. Execute or verify relevant tests against this exact branch head where permitted.
 5. Re-read main SHA before final classification; rerun comparison if it changes.
 6. Replace INITIAL_TRIAGE_ONLY only when every check above has a recorded result.
+
+
+## Addendum — PR lifecycle and current disposition
+
+- Disposition: `NO_PRODUCT_VALUE_OBSERVED / DELETION_CANDIDATE_AFTER_DEPENDENCY_SWEEP`
+- PR / merge evidence: The branch is ledger JSON/Markdown plus a third-party license inventory only. No implementation or test delta is present in the inspected change set. Inventory usefulness depends on freshness and whether downstream checks consume it; validate before authorizing deletion.
+- Branch deletion: NOT AUTHORIZED. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
+- No changes to main or the protected closure ledger are authorized by this audit.
