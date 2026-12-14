@@ -162,3 +162,11 @@ The five side-parent commits were separately compared against main; their merge-
 The committed EVIDENCE_INDEX.json states `27 PASS / 0 FAIL / 2 EXTERNAL-BLOCKED (71,75)`, and explicitly says item 64 is process-kill only, not host power-loss evidence. Its generated timestamp is 2026-12-11T19:14Z and its mainSha is `fdb8ff95adac5268d5c5dedc1091943f1edffd6e`. The branch merge history also contains an earlier acceptance report commit whose summary says `28 PASS / 0 FAIL / 1 EXTERNAL-BLOCKED` and says item 71 passed; the later index says 71 remains external-blocked. This is a material evidence/status inconsistency. Treat the later index as the current branch's explicit summary for audit purposes, but do not promote either count into the authoritative ledger; reconcile raw cron/alert evidence and the 71 assertion before any closure decision.
 The branch includes a merge commit `03c10f329cbee3aabe1a8339e7509f49eeb53a9a` with parents `a9824016ca0dba913f85521b5ee2e0565b9c5154` and `e17a4210f9f4e97727b192af03f71072e5f3b175`. The five unique commits on the side-parent line are separately listed in the merge-aware commit inventory above. The index's evidence mainSha is older than current main; the artifacts must remain tied to that historical run/source snapshot.
 No submitted PR reviews or inline review threads were found for PR #919. Its 7 PR-event runs were green, but that is not independent review or proof of all 109 files being present on main.
+
+
+## Exact source diff: encrypted backup implementation
+A line-level comparison of `backend/scripts/backup-postgres-encrypted.js` found only three changed lines between this branch and main (same 308 lines):
+- Branch creates/chmods the output directory directly with `mkdir(..., {recursive:true, mode:0700})` and `chmod(...,0700)`.
+- Main routes this through `ensureBackupDir(outputDir)`, which is the stricter custody contract that rejects an unsafe directory type/owner/symlink before backup material is created.
+- Branch module exports `ensureBackupDir` and `sweepStaleWorkDirs` but does not export `run` or `assertNonEmptyRegularFile`; main exports the latter functions as well.
+This confirms main's backup script is the stronger canonical implementation; do not transplant the branch script. This is a source-level comparison, not a full test execution of the two versions.
