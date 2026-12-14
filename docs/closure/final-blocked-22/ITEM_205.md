@@ -36,9 +36,9 @@ The result is retained as artifact [opscore-preview-acceptance-49232230279](http
 
 Post-run read-only SQL confirmed 92 migrations, zero users, zero organizations, and zero remaining `ci-acceptance-*` HMAC keys. The old 194-user backup database remains untouched.
 
-## Final closure gate
+## Final closure gate — fulfilled
 
-PR #1025 configures this same isolated acceptance workflow to run on pushes to `main`. Merge the PR only after its required checks pass, then require the post-merge run on the resulting exact `main` head to pass and upload its evidence artifact. Only then update the ledger item to CLOSED. No production database was targeted or modified.
+PR #1025 was merged after its required checks passed. The post-merge workflow then passed on the exact resulting `main` commit, with the evidence artifact and SHA-256 recorded below. Item 205 is now CLOSED for isolated Neon Preview acceptance only; production certification is not claimed.
 
 
 ## Post-merge exact-main acceptance — CLOSED
