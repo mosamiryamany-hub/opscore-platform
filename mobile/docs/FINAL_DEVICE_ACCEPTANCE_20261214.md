@@ -32,3 +32,12 @@
 ## Truth boundary
 
 These eight items remain BLOCKED. Source/CI success is recorded as supporting evidence only; it is not substituted for physical-device, owner-signing or measured-performance acceptance. No ledger state is changed by this document.
+
+## Additional live PostgreSQL HTTP evidence
+
+On the isolated Neon Preview branch, workflow run [49232230279](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49232230279) passed all 33 PostgreSQL HTTP acceptance checks on PostgreSQL 18.7. In particular:
+- Two independent tenant sessions remained isolated.
+- The mobile offline-sync HTTP test applied an event once, replayed it as a duplicate, rejected altered-payload reuse as an idempotency conflict, and kept cross-tenant targets isolated.
+- Exact-target fixture cleanup removed only the tracked synthetic users, organizations and throttle keys.
+
+This strengthens the server-side evidence for items 118 and 119, but it is not a substitute for two physical devices or an actual device network interruption. Those two items remain BLOCKED pending their stated device sessions.
