@@ -32,3 +32,14 @@ Five paths: digital-twin workflow, encrypted-backup script, migrations 088/089 a
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+Merge-base found. First-parent commits returned: 5; compare ahead count: 5. Oldest to newest:
+- `d1ad83a681a621b02ca3985650c9121d8514d2ce` — feat(closure): rebase Team 1 acceptance onto current main
+- `bea21d7217247b9176850378a0f5d0248d28c847` — feat(closure): rebase Team 1 acceptance onto current main
+- `eabe876695736c160ac3d8b3a2298e8cc8105728` — feat(closure): rebase Team 1 acceptance onto current main
+- `0c2f995cacffd704a489837dca3f28dbcfb2de40` — feat(closure): rebase Team 1 acceptance onto current main
+- `220916aa2a77e066c3adb99377751818e889675b` — feat(closure): rebase Team 1 acceptance onto current main
+
+First-parent count matches compare ahead count.
