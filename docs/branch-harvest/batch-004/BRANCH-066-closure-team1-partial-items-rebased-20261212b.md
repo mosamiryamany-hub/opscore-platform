@@ -40,3 +40,23 @@
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit SHA inventory — first-parent chain
+Merge-base found. First-parent commits returned: 14; compare ahead count: 14. Oldest to newest:
+- `562458521de51cbfe4b9c7db3102ac6a4c3a9730` — feat(closure): rebase Team 1 partial-item tests onto latest main
+- `670f3b956d0d002b224763c3384409f500cda915` — feat(closure): rebase Team 1 partial-item tests onto latest main
+- `95a8c3820edf5d4c09eaf638bd77c14c29266f4d` — feat(db): add financial NUMERIC and FK covering-index migrations
+- `870caefb51761e341a10e8c937c628614e5b69d8` — feat(db): add financial NUMERIC and FK covering-index migrations
+- `fcd66546da0d4d0667b2d2cd1be2a1b9c3a12ba3` — test(closure): rebase Team 1 backup regressions onto latest main
+- `360bbdd80c07bd8eb31fceda5879472c91769919` — test(closure): rebase Team 1 backup regressions onto latest main
+- `cdf35d7ec421e5001ab055e4a014981db5044e8f` — test(db): add Team 1 financial schema and acceptance contracts
+- `db270a71fd41252252a64df60a626d07aa022e45` — test(db): add Team 1 financial schema and acceptance contracts
+- `ef0bd9b531cee0ae5d26369e7621ee40f8f218af` — test(db): add Team 1 financial schema and acceptance contracts
+- `28be9ab455572de09c75cf07a876bf7de283496c` — test(backup): add real PostgreSQL empty-database archive roundtrip
+- `6cc1cff3a8c61c9a34185d90f640c2e26f4bf3d0` — test(db): add Team 1 live query and index acceptance
+- `c21c63987fc7b94489a2a9777cc1784e0634bc4d` — test(backup): add real PostgreSQL empty-database archive roundtrip
+- `471c8af6fd46eab9e5653d3c0dcac92f9f16db36` — docs(closure): record Team 1 current-main audit checkpoint
+- `e444c088f779d419973cfce7d8f8718b95cfbb6e` — docs(closure): reconcile Team 1 audit with latest main and B2 evidence
+
+First-parent count matches compare ahead count.
