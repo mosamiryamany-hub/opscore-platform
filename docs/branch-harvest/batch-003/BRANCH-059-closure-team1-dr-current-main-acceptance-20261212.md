@@ -41,3 +41,7 @@ Workflow-only delta wires DR operational acceptance and CI self-hosted acceptanc
 
 ## Workflow verification correction
 The branch's DR workflow is not an improvement over current main: current main removes the branch-specific `opscore-ci.yml` path trigger, preserving a broader DR workflow trigger set. The branch's `opscore-ci.yml` removes main push/workflow-dispatch execution for the relevant job and removes the license filename matcher regression test; these are regressions relative to current main. PR #967 was superseded by #968, and #968 merged as `5161ee05140038365dbfc0d8a3a39bd798cfaf5d`. Do not harvest branch workflow files.
+
+
+## PR-head workflow evidence snapshot
+5 PR-event workflow runs observed; all 5 completed SUCCESS. PR #967 nevertheless closed unmerged and was superseded by PR #968, which merged. Branch workflow files are weaker than current main and must not be harvested.
