@@ -37,3 +37,7 @@ Workflow-only delta wires DR operational acceptance and CI self-hosted acceptanc
 - PR / merge evidence: PR #967 was closed unmerged and explicitly superseded by PR #968. PR #968 merged 2026-12-12 at merge commit 5161ee05140038365dbfc0d8a3a39bd798cfaf5d. Current-main DR workflow is broader; branch CI workflow omits current-main push/dispatch gates and a license filename regression test.
 - Branch deletion: NOT AUTHORIZED. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - No changes to main or the protected closure ledger are authorized by this audit.
+
+
+## Workflow verification correction
+The branch's DR workflow is not an improvement over current main: current main removes the branch-specific `opscore-ci.yml` path trigger, preserving a broader DR workflow trigger set. The branch's `opscore-ci.yml` removes main push/workflow-dispatch execution for the relevant job and removes the license filename matcher regression test; these are regressions relative to current main. PR #967 was superseded by #968, and #968 merged as `5161ee05140038365dbfc0d8a3a39bd798cfaf5d`. Do not harvest branch workflow files.
