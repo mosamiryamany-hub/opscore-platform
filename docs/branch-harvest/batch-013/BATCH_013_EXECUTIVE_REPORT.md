@@ -25,7 +25,7 @@
 | 254 | test/mobile-sync-live-replay-conflicts-20261210 | 1/177 | 1 | MAIN_STRONGER / Section 7 integrated | historical only |
 | 255 | test/release-attestation-exact-ref-20261214 | 1/5 | 2 | MAIN_STRONGER / integrated exact blobs | historical only |
 | 256 | test/signed-tenant-context-67-operational-http-gate-20261116 | 1/1002 | 1 | MAIN_STRONGER / historical | do not port old gate |
-| 257 | verify/live-postgres-acceptance-ci-2026-11-27 | 28/573 | 14 | INCOMPLETE / main stronger | historical CI; stale env |
+| 257 | verify/live-postgres-acceptance-ci-2026-11-27 | 28/573 | 14 | UNIQUE_PARTIAL pooler guard / MAIN_STRONGER overall | selective guard/test only; no transplant |
 | 258 | work/closure-ledger-consistency | 1/152 | 9 | CONFLICT / historical ledger snapshot | do not port ledger changes |
 
 ## Classification totals (primary branch disposition)
