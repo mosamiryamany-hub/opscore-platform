@@ -54,3 +54,13 @@ Merge-base found. First-parent commits returned: 2; compare ahead count: 5. Olde
 - `e970d74feff198f1af42318459b93396e7a146c4` — Merge branch 'main' into closure/team-1-database-recovery [merge commit]
 
 First-parent list differs from compare ahead count because a merge commit brings side-parent ancestry. The compare ahead count remains authoritative for total unique commits; secondary-parent SHAs are not yet fully enumerated.
+
+
+## Complete unique commit inventory — merge-aware
+Compare reports 5 commits ahead of main. The branch contains a merge of current main; the unique branch-side history is four commits and the merge commit is the fifth:
+1. `046726ff5f7e9d66c4ac3173f5a62ee4cef18ea4` — PostgreSQL 18 tenant-key, index coverage and system-ops gates
+2. `6ddfe9109e9c1e1425950ed34941cbaf3ca81b80` — accept pg int2[] catalogue arrays
+3. `a584a07a1cf0847a435793841d216397d52715dc` — record catalogue evidence and compare index coverage
+4. `b7c1c5fb192412d89a4434479af8ff85317eb2d9` — measured PG18 evidence and external dependency list
+5. `e970d74feff198f1af42318459b93396e7a146c4` — merge main into database recovery branch (merge commit; parents b7c1c5fb192412d89a4434479af8ff85317eb2d9 and f2007b93bf7e4b3c6a455df7546e2782c2714646)
+The four branch-side commits were separately compared to main from merge-base `0e2367b69afe1944ccf7d51d8f8873be59236e97`; all four were enumerated. Together with the merge commit this equals the compare ahead count of five.
