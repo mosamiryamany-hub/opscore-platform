@@ -40,6 +40,10 @@
 | CAP-INTEGRATION-019 | External identity, maps, payments, storage, KMS and communications | `backend/INTEGRATION_DEPENDENCIES.md`, `docs/release/INTEGRATION_CONTRACT.md` | EXTERNAL_DEPENDENCY | Source adapters are not proof of live account linkage or successful provider transactions. |
 | CAP-MANUS-020 | Manus workspace/agent integration | No verified repository-side source or deployment binding established in this snapshot | INCOMPLETE / EXTERNAL_DEPENDENCY | Must be evidenced by exact connected project/task, credentials scope and a successful authorized round trip; do not infer from a branch name. |
 
+## Preserved branch-only architecture source
+
+- PR #979 (`feat/three-enterprise-control-systems-blueprint-20261212`) contained the unique branch-only file `docs/architecture/THREE_ENTERPRISE_CONTROL_SYSTEMS.md`. Its Contact Center, Digital Twin and GIS acceptance contracts are preserved in this audit PR with historical and current source provenance; it is not treated as proof of implementation.
+
 ## Platform surface inventory
 
 - Web source is under `backend/web/`; it is not a separate root `web/` directory.

@@ -62,6 +62,10 @@ Parity means the same business contract and server-side authority, not identical
 
 A release candidate is a single `main` SHA. Web deployment, Android APK/AAB, iOS Archive, manifests, test certificates and checksums must all reference that SHA. A deployment from an older SHA is not the same release. A CI ephemeral certificate is not an owner-controlled production signing identity.
 
+## Preserved architecture source
+
+The separate target blueprint `THREE_ENTERPRISE_CONTROL_SYSTEMS.md` preserves the detailed three-system contracts for Contact Center, Operational Digital Twin and GIS/Field Operations, including adapter readiness states, provider acceptance, freshness/provenance, routing, geofence and offline acceptance. It is explicitly a target architecture, not production certification.
+
 ## Known architecture gaps at baseline
 
 - Production Vercel deployment is nine commits behind current main and no deployment record was found for the exact current main SHA.
