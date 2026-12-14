@@ -16,7 +16,7 @@ Reference: `main` at `7124c7992e77a95e8ee3d20df51f1be61e7bd766`.
 | 254 | Mobile sync/replay conflicts | Test-only delta in PG HTTP acceptance suite | Main prior mobile audit says replay-conflict coverage landed through Section 7; current main test harness is newer | No separate live replay/device evidence from branch | MAIN_STRONGER / SUPERSEDED |
 | 255 | Exact-ref release attestation | Narrow test/doc delta | Both branch paths have exactly identical blob SHAs on current main | Already integrated; no missing assertion identified | MAIN_STRONGER / INTEGRATED |
 | 256 | Signed tenant context, 67 operational routes | Older gate script | Main has source-bound route manifest, route-template matcher and per-route proof requirements | No branch Actions runs returned | MAIN_STRONGER |
-| 257 | Live PG acceptance CI | 14 paths / 28 commits | Main has newer target safety and acceptance evolution | CI failure; stale Neon identities; full per-file review | INCOMPLETE / historical |
+| 257 | Live PG acceptance CI | 14 paths / 28 commits | Main has newer CI and narrower two-DB allowlist; branch adds explicit `-pooler` host rejection and test | CI failure; stale Neon IDs; `matrix_test` no longer allowed | UNIQUE_PARTIAL pooler guard/test candidate; no full transplant |
 | 258 | Closure ledger consistency | 9 audit/ledger/signoff paths | Main remains sole authority; branch snapshot is historical and conflicts with harvest scope | Reconcile PR #882 effects against current main; do not copy ledger | CONFLICT / no port |
 
 ## Extraction shortlist (not approval)
