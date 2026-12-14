@@ -64,3 +64,13 @@ Compare reports 5 commits ahead of main. The branch contains a merge of current 
 4. `b7c1c5fb192412d89a4434479af8ff85317eb2d9` — measured PG18 evidence and external dependency list
 5. `e970d74feff198f1af42318459b93396e7a146c4` — merge main into database recovery branch (merge commit; parents b7c1c5fb192412d89a4434479af8ff85317eb2d9 and f2007b93bf7e4b3c6a455df7546e2782c2714646)
 The four branch-side commits were separately compared to main from merge-base `0e2367b69afe1944ccf7d51d8f8873be59236e97`; all four were enumerated. Together with the merge commit this equals the compare ahead count of five.
+
+
+## Full commit graph inventory (including merge parents)
+Complete reachable commits unique to this branch relative to merge-base (5 total), oldest to newest:
+1. `046726ff5f7e9d66c4ac3173f5a62ee4cef18ea4`
+2. `6ddfe9109e9c1e1425950ed34941cbaf3ca81b80`
+3. `a584a07a1cf0847a435793841d216397d52715dc`
+4. `b7c1c5fb192412d89a4434479af8ff85317eb2d9`
+5. `e970d74feff198f1af42318459b93396e7a146c4` — merge commit, parents: `b7c1c5fb192412d89a4434479af8ff85317eb2d9` and `f2007b93bf7e4b3c6a455df7546e2782c2714646`.
+Merge-base: `0e2367b69afe1944ccf7d51d8f8873be59236e97`. The four parent-chain commits were separately enumerated from b7c1c5fb to that merge-base; this reconciles compare ahead=5.
