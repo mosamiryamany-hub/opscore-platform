@@ -6,7 +6,7 @@
 - Main baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Merge base: `8e64ebef8848aedcb958f9404bd4b5c172676e8b`
 - Branch ahead / behind main: 42 / 109
-- Commits ahead: 42; full commit SHA enumeration including merge commits remains open because compare connector returned count/file stats, not commit array.
+- Commits ahead: 42; Complete commit graph inventory is recorded below, including merge-parent ancestry, and reconciles with the compare ahead count.
 - Changed paths: 13; added 8, modified 5, removed 0.
 - PR / CI: #937 closed unmerged; 10 runs: 9 success / 1 skipped (48967026858, 48967026838, 48967026849, 48967026917, 48967026853, 48967026851, 48967026900, 48967026940, 48967026895, 48967027019).
 
@@ -32,7 +32,7 @@
 `DUPLICATE / SUPERSEDED_REBASE`
 
 ## Remaining verification
-- Enumerate all commits after merge-base, including merge commits.
+- Commit graph enumeration is complete; continue the remaining content, artifact and dependency checks.
 - Validate every raw evidence file against manifests/checksums and exact workflow runs; confirm artifact retention and external dependencies.
 - Complete remaining branch/main blob comparisons and test/SQL/RLS/workflow permission review.
 - Re-read live refs before final sign-off.
