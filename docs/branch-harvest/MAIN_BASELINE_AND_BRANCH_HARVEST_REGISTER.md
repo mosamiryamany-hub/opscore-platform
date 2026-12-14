@@ -8,7 +8,7 @@
 - Default/reference branch: `main`
 - Documentation branch: `docs/branch-harvest-main-baseline-20261214`
 - Baseline rule: this branch was created directly from `main`. Its parent commit is therefore the authoritative snapshot of the complete tracked repository tree at branch creation.
-- Baseline commit: resolve from the first commit on this documentation branch / GitHub branch history and record the full SHA here before publishing any baseline-dependent conclusions.
+- Baseline commit (exact `main` parent): `7124c7992e77a95e8ee3d20df51f1be61e7bd766`.
 - Baseline tree: the Git tree at that parent commit is the complete machine-readable inventory of all tracked paths, file contents, executable bits, symlinks and subtrees. Do not substitute a hand-written feature list for this tree.
 - This documentation branch is a preservation/audit workspace. It is not a replacement for `main`, and nothing here is considered shipped or closed until independently integrated into `main`.
 
