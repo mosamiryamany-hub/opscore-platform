@@ -655,3 +655,14 @@ After committing §11.19, the live comparison `main...docs/branch-harvest-main-b
 ### 11.21 Precision correction — Batch 004 evidence and migration scope
 
 The preliminary table is deliberately narrowed after reviewing the scope of direct blob checks: for branch 072, only EVIDENCE_INDEX.json and backup-workdir-sweep.test.js were confirmed byte-identical to main; the other evidence/harness/raw-result files are not yet individually checksum-verified, so the branch disposition remains HOLD_FOR_EVIDENCE rather than claiming the entire package is on main. For branch 064, only migrations 088/089 were directly confirmed byte-identical to main; remaining test/workflow blobs remain an open sweep. This correction does not change any product or ledger state.
+
+
+### 11.22 Batch 004 second-pass code review and commit enumeration — 2026-12-14
+
+Fresh live refs: main remains `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; documentation branch head was `0444c0af0c33881b1660c87599f96909b293a56d` before this note. Branch heads 077/080/072 re-read and match the task SHAs. The three report appendices now record second-pass findings:
+
+1. **077 / item 89:** exact `/api/health` route diff verified. Main returns HTTP 200 with `ok:false,status:'degraded'` on DB ping failure; branch returns 503. Branch test is regex/source-contract only, not a runtime HTTP test. Keep as a minimal extraction candidate; require route-level healthy/failing HTTP tests, container healthcheck test, exact-head CI and independent review. Do not transplant old server.js wholesale.
+2. **080 / mobile packet validator:** implementation and tests are unique to branch, but fail-open/weak-provenance gaps remain: missing debug/test-certificate booleans are accepted; buildSha/logs/timestamp are not validated as provenance; artifact/certificate hashes are not verified against actual files/signatures; item 130 has no threshold/units policy. Five tests do not cover these bypasses. Candidate only after fail-closed schema, artifact/signature validation, thresholds, negative tests, full mobile verify and independent review. It does not prove device acceptance.
+3. **072 / backup evidence:** all seven unique commits are now enumerated merge-aware (five side-parent commits, one merge commit, one final head commit); the earlier incomplete enumeration note is superseded. Evidence checksum/provenance/expiry, item 71 count discrepancy, and external restore dependencies remain open. Item 64 remains process-kill only, not host power-loss proof; main backup implementation remains stronger/canonical.
+
+No product source, main, closure ledger, PR, branch ref, deployment or artifact was modified. Batch 004 remains `BATCH_4_IN_PROGRESS`; full content/artifact/dependency sweep and independent review are still required. This is not deletion or merge authorization.
