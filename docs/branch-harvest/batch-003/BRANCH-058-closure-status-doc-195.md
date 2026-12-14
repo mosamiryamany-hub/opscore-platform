@@ -37,3 +37,7 @@ One modification to evidence-status note. No implementation/test change. Determi
 - PR / merge evidence: PR #918 merged 2026-12-11 at merge commit c23947f736ffbdb91cc5620d35bd1c64de9cd00a. Evidence-status document only; no product implementation/test delta.
 - Branch deletion: NOT AUTHORIZED. A deletion recommendation remains conditional on checking open PRs, workflow branch filters, dependent branches, external run/artifact references, and confirming the branch head has no unharvested content.
 - No changes to main or the protected closure ledger are authorized by this audit.
+
+
+## PR-head workflow evidence snapshot
+4 PR-event workflow runs observed; all 4 completed SUCCESS. The branch is an older evidence-status document revision; current main has newer content.
