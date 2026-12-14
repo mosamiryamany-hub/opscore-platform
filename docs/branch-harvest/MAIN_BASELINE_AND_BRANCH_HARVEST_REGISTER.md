@@ -951,3 +951,7 @@ Exact-head workflow run IDs and their conclusions are recorded in the batch-spec
 The available commit-fetch response returned full SHA, commit message and diff, but did not expose author/committer timestamps. Last-commit dates were therefore left explicitly unavailable rather than inferred from branch-name suffixes. All full branch SHAs and ahead/behind counts were recorded.
 
 **Feature-only conclusion:** no complete or partial product feature missing from main, and no branch implementation stronger than main, was identified across branches 201–230. No extraction, merge, deletion, closure plan, or ledger status change was performed.
+
+
+- Central feature matrix for these 30 branches: `docs/branch-harvest/BATCH_011_012_FEATURE_PARITY_MATRIX.md`.
+- Batch reports: `docs/branch-harvest/batch-011/` and `docs/branch-harvest/batch-012-part1/`.
