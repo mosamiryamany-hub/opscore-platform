@@ -30,11 +30,10 @@
 
 ## Classification totals (primary branch disposition)
 
-- UNIQUE_PARTIAL: 2 (245, 251)
+- UNIQUE_PARTIAL: 3 (245, 251, 257)
 - MAIN_STRONGER: 9 (246, 247, 248, 249, 252, 253, 254, 255, 256)
 - DOCS_ONLY: 0
 - HISTORICAL_ONLY: 1 (250)
-- INCOMPLETE: 1 (257)
 - CONFLICT: 1 (258)
 - UNIQUE_COMPLETE: 0
 - BRANCH_STRONGER: 0 confirmed as a whole-branch product capability.
