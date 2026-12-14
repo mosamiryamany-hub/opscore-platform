@@ -501,3 +501,17 @@ GitHub code search was run against the repository's default branch for each of t
 
 **Final observed heads at this update:** main 7124c7992e77a95e8ee3d20df51f1be61e7bd766; documentation branch 6d64fd433d83c238ff5eb474e659bff9bcaf1503.
 
+
+
+### 11.15 Continuation verification — remote report presence and baseline recheck (2026-12-14 17:01Z)
+
+This addendum records a read-only verification performed while continuing Batch 003; it does not close the remaining audit gates.
+
+- Live `main` was re-read through the GitHub compare endpoint as `7124c7992e77a95e8ee3d20df51f1be61e7bd766`, matching the batch baseline. The comparison of `main` to `docs/branch-harvest-main-baseline-20261214` reports `main` as the base commit and the baseline SHA as the merge base; no newer main head was observed in this check.
+- The documentation branch was compared against `main`: 142 commits ahead, 0 behind, with merge base `7124c7992e77a95e8ee3d20df51f1be61e7bd766`. This is branch divergence metadata, not a count of Batch 003 reports or unique product changes.
+- The remote compare file inventory explicitly returned all 20 independent report paths under `docs/branch-harvest/batch-003/`, numbered 041 through 060. The exact report paths are `BRANCH-041-closure-items-82-86-118-119-evidence.md` through `BRANCH-060-closure-team1-evidence-rebind-20261212.md`, with the corresponding branch slugs in each filename.
+- Individual remote content was re-read successfully for reports 041, 053 and 060. Report 041 confirms the candidate implementation/test/workflow blobs are already on main and the branch shell script is older/shorter. Report 053 confirms the audit test is snapshot-coupled and must not be transplanted unchanged. Report 060 confirms its evidence note is historical and tied to ancestor SHA `045fafc1...`, not current-head acceptance proof.
+- The existing register and all 20 reports retain the state `SECOND_PASS_REVIEWED; FULL_DEPENDENCY_AND_ARTIFACT_SWEEP_PENDING`. That state is preserved: remote report presence does not satisfy the outstanding dependency/artifact/independent-review gate.
+- No branch head was deleted or moved; no PR was merged; no product file, `main`, or `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json` was modified by this verification. Only this documentation-branch register addendum is being recorded.
+
+**Current disposition:** `BATCH_3_IN_PROGRESS`. Report presence is verified at 20/20; final dependency/artifact sweep and independent final review remain open. No deletion is authorized.
