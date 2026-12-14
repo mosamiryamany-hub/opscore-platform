@@ -31,3 +31,8 @@ Three added documentation files (ADR-006 variance, README, security findings res
 Scope: inventory only; no main, closure ledger, PR, branch ref, deployment or artifact modified.
 
 Status: `FIRST_PASS_RECORDED — SECOND_PASS_PENDING`.
+
+
+## Commit SHA inventory
+All 1 commits after merge-base were returned; compare ahead count is 1. Oldest to newest:
+- `b7ee6335a381881021ae1d0cbdde51613ca90052` — docs(team-2): record the ADR-006 variance and the MapLibre self-hosting attempt
