@@ -16,6 +16,7 @@ on:
   push:
     branches:
       - ops/acceptance-neon-target-2026-11-19
+      - main
     paths:
       - '.github/workflows/apply-preview-migrations.yml'
       - 'backend/sql/postgres/**'
@@ -52,7 +53,7 @@ jobs:
   apply-preview-only:
     environment: preview-acceptance
     # This PR's Neon mutation gate stays disabled until security PR #766 is resolved.
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -412,7 +413,7 @@ jobs:
           PY
 
       - name: Apply migrations on Preview only
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
         id: preview_apply
         continue-on-error: true
         env:
@@ -453,7 +454,7 @@ jobs:
           PY
 
       - name: Verify exact Preview migration hashes for 057, 065, and 070
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
         id: preview_ledger_verify
         continue-on-error: true
         run: |
@@ -473,7 +474,7 @@ jobs:
           echo "PREVIEW_MIGRATION_HASHES_057_065_070=PASS"
 
       - name: Require Preview migration application and ledger verification
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
@@ -485,7 +486,7 @@ jobs:
           echo "PREVIEW_MIGRATION_APPLY=PASS"
 
       - name: Prepare ephemeral HMAC key for isolated Preview HTTP acceptance
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
         id: preview_hmac_prepare
         working-directory: backend
         run: |
@@ -558,7 +559,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC=PASS ttl_minutes=30"
 
       - name: Run PostgreSQL HTTP commercial acceptance against isolated Neon
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
         id: preview_http
         continue-on-error: true
         working-directory: backend
@@ -610,7 +611,7 @@ jobs:
           echo "PREVIEW_EPHEMERAL_TENANT_HMAC_CLEANUP=PASS"
 
       - name: Finalize Preview acceptance gate
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214'
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           apply_outcome="${{ steps.preview_apply.outcome }}"
