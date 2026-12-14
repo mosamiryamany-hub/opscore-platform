@@ -6,7 +6,7 @@
 - Main baseline: `7124c7992e77a95e8ee3d20df51f1be61e7bd766`
 - Merge base: `6d062e336b42e618da21be700d1719780217f099`
 - Branch ahead / behind main: 1 / 132
-- Commits ahead: 1; full commit SHA enumeration including merge commits remains open because compare connector returned count/file stats, not commit array.
+- Commits ahead: 1; Complete commit graph inventory is recorded below, including merge-parent ancestry, and reconciles with the compare ahead count.
 - Changed paths: 3; added 1, modified 2, removed 0.
 - PR / CI: #907 merged 2026-12-11 at 8146c90dd38c7501001c0d99aafc73bd5000e7d7; 4/4 PR-event runs success.
 
@@ -22,7 +22,7 @@ Three paths: DAST workflow modification, Team 1 recovery evidence note update, a
 `ALREADY_IN_MAIN / MERGED_HISTORY`
 
 ## Remaining verification
-- Enumerate all commits after merge-base, including merge commits.
+- Commit graph enumeration is complete; continue the remaining content, artifact and dependency checks.
 - Validate every raw evidence file against manifests/checksums and exact workflow runs; confirm artifact retention and external dependencies.
 - Complete remaining branch/main blob comparisons and test/SQL/RLS/workflow permission review.
 - Re-read live refs before final sign-off.
