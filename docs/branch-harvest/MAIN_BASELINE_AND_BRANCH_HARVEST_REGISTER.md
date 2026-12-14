@@ -645,3 +645,8 @@ After committing §11.16, a fresh compare of main against docs/branch-harvest-ma
 ### 11.19 Batch 004 report-presence and baseline end check — 2026-12-14
 
 A fresh remote compare after creating the 20 Batch 004 report files confirms: main SHA remains `7124c7992e77a95e8ee3d20df51f1be61e7bd766`; documentation branch merge-base is the same SHA; documentation branch is 171 commits ahead / 0 behind at this snapshot; exactly 20 paths exist under `docs/branch-harvest/batch-004/` and exactly 20 under `batch-003/`. All 20 Batch 004 refs had been independently re-read and matched their task SHAs. This is report-presence verification only; it does not close the full commit enumeration, content/semantic sweep, external dependency/artifact review, or independent review gates. State remains `BATCH_4_IN_PROGRESS`.
+
+
+### 11.20 Documentation branch head after Batch 004 verification note — 2026-12-14
+
+After committing §11.19, the live comparison `main...docs/branch-harvest-main-baseline-20261214` returned merge-base `7124c7992e77a95e8ee3d20df51f1be61e7bd766`, 172 commits ahead / 0 behind. This supersedes the 171-ahead pre-§11.19 snapshot. Batch 004 report count remains 20 in the remote compare inventory. The main head remains unchanged at `7124c7992e77a95e8ee3d20df51f1be61e7bd766`.
