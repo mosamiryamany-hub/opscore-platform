@@ -356,3 +356,51 @@ Consequently, the headline implementation candidates from 041 and the archive/co
 ### 11.6 Correction — branch 060 evidence ancestry
 
 The Team 1 evidence note's referenced main SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` is an ancestor of the currently observed main `7124c7992e77a95e8ee3d20df51f1be61e7bd766` (main is 98 commits ahead, 0 behind; merge-base is exactly 045fafc1). This resolves the chronology concern: the note is a valid historical post-merge record for PR #955, but not standalone proof of current-main behavior at the later 7124c799 head.
+
+
+## 11.7 Batch 003 — second-pass disposition correction (2026-12-14)
+
+**Rechecked reference point:** live main remains 7124c7992e77a95e8ee3d20df51f1be61e7bd766. All 20 branch refs were re-read from GitHub and their live heads still match the SHA recorded in the original batch roster. The 20 comparisons use main as the current comparison side; ahead/behind is relative to each branch's merge base and is not a count of unique features.
+
+| Branch | Ahead / behind | Verified PR lifecycle | Current harvest decision |
+|---|---:|---|---|
+| 041 | 8 / 111 | #929 merged | Already merged; core code/test/workflow blobs match main; old shell acceptance script is shorter. No unique product delta. |
+| 042 | 6 / 45 | #985 closed unmerged; superseded by #987; #987 later closed unmerged after failures | Competing/older self-hosted test variant. Current main has stronger post-restore business transaction and resource/connection checks. No transplant. |
+| 043 | 6 / 46 | #984 closed unmerged; superseded by #985 | Competing shorter variant; omits authenticated post-restore transaction. No transplant. |
+| 044 | 3 / 100 | #953 merged | Protected ledger JSON/Markdown only. No product feature. |
+| 045 | 2 / 110 | #936 merged | Protected ledger plus historical license/SBOM metadata; current main has the authoritative inventory. No product feature. |
+| 046 | 5 / 26 | #996 closed unmerged; item 80/89/91 acceptance was later completed by #995 | Ledger mutation not reusable. Detailed note adds chronology, but current main has a shorter authoritative PASS record. Historical-only / optional retention. |
+| 047 | 1 / 123 | No associated PR returned | Protected ledger JSON only. No independent code, test, workflow or evidence artifact. Strong deletion candidate after dependency sweep. |
+| 048 | 3 / 129 | #911 merged | Historical partial-status report is superseded by newer current-main version; branch copy has stale 154/25 counts and item 195 PARTIAL. No transplant. |
+| 049 | 1 / 126 | #917 and follow-up #918 merged | Protected ledger/status-only history; no scanner implementation or test. |
+| 050 | 3 / 102 | #948 merged | Evidence note blob is exactly present on current main; protected ledger changes excluded. No unique value. |
+| 051 | 1 / 128 | #913 merged | Protected ledger evidence rebind only. No product feature. |
+| 052 | 1 / 76 | #965 merged | Revalidation document blob is exactly present on current main. No unique value. |
+| 053 | 3 / 176 | No associated PR returned | Branch-only 42-line audit test, but it pins historical SHA/run/status counts and seven exact PARTIAL IDs. Snapshot-coupled and stale by design. Do not transplant unchanged; reuse only the parity/invariant concept after redesign. |
+| 054 | 3 / 109 | No associated PR returned | Date-bound reassignment/revalidation document only. It correctly says 87–96 contain 7 CLOSED, 3 PARTIAL, 0 BLOCKED; not a current assignment or product feature. |
+| 055 | 6 / 182 | #835 merged | Historical read-only item-10 evidence note tied to main 5a74138; carefully distinguishes acceptance DB from production. Not current-state evidence or product code. Optional audit retention only. |
+| 056 | 4 / 102 | #950 closed unmerged | Protected ledger JSON/Markdown only. No standalone product/test/workflow delta. Strong deletion candidate after dependency sweep. |
+| 057 | 3 / 109 | No associated PR returned | Branch license inventory blob is byte-identical to current main (7af75e9b...); remaining change is protected ledger. No unique value. |
+| 058 | 1 / 125 | #918 merged | Historical status document only; superseded by current-main content. No product code/test delta. |
+| 059 | 4 / 75 | #967 closed unmerged; superseded by merged #968 | DR workflow and CI workflow are older/weaker than current main; branch removes useful trigger coverage and the license filename matcher regression test. No transplant. |
+| 060 | 2 / 98 | #956 merged | Historical Team 1 evidence note tied to ancestor 045fafc1; valid as a historical record, not current-head proof. Ledger rebind only. |
+
+### 11.8 Additional technical determinations
+
+- **Self-hosted acceptance (041–043):** the branch scripts were compared against the complete current-main script. 041 adds no lines over main and omits sections present on main. 042/043 are shorter competing variants. 042 contains some network-probe/resource changes but loses stronger current-main acceptance coverage; 043 additionally omits the post-restore authenticated customer/work-order transaction. Current main's script includes the authenticated post-restore transaction and PostgreSQL connection exhaustion/recovery coverage. These variants are not net improvements.
+- **Workflow (059):** the DR workflow on main has broader trigger coverage. The branch's CI workflow narrows a relevant job to PRs and drops main push/dispatch paths; it also lacks the current-main license filename matcher regression test. Branch workflow is a regression, not a feature.
+- **Audit test (053):** its branch ledger snapshot has 99 CLOSED / 7 PARTIAL / 64 OPEN / 72 BLOCKED, with the three named evidence items 111/116/124 CLOSED and bound to historical main 64f0d58e... / run 48648452757. Those assertions are internally aligned to that snapshot, but hard-coded counts, IDs and run/SHA make it unsuitable as a long-lived current-main test.
+- **Evidence documents:** 046, 048, 050, 052, 054, 055, 058 and 060 were inspected beyond filenames. Current-main blob matches exist for 050 and 052; 046 and 048 have newer current-main versions; 054/055/060 are historical-only documents not present at the same path on current main.
+- **PR lifecycle is not equivalent to feature acceptance:** merged PRs that only rebind or change the protected ledger are classified as historical record, not product value. Closed-unmerged PRs #984/#985/#996/#967/#950 are not treated as merged work. #995 independently supplies the later PASS for items 80/89/91; #968 supersedes the old #967 workflow attempt.
+
+### 11.9 Updated harvest decision
+
+- Confirmed unique, complete product features from this batch: **0**.
+- Main-already-has / superseded: **041, 042, 043, 045, 048, 050, 052, 057, 059** (the last four include historical documents or protected-ledger deltas, not product features).
+- Historical-only evidence/assignment records: **046, 054, 055, 060**; preserve only if audit provenance is required.
+- Protected-ledger-only / no independent product value: **044, 047, 049, 051, 056, 058**.
+- Branch-only audit test candidate, not safe to transplant as-is: **053**.
+- Deletion candidates after dependency and external-artifact sweep: **047, 056**, with **044, 049, 051, 057, 058** potentially also removable once the merged-history and retention needs are checked. This is a recommendation only.
+- Branch deletion approved/executed: **0 / 0**.
+- Main writes, ledger edits, feature transplants: **0**.
+- Batch status remains **BATCH_3_IN_PROGRESS** because full unique commit inventory, checks/artifact review, and final dependency sweep are not complete.
