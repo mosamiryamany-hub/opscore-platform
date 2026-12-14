@@ -351,3 +351,8 @@ A second pass fetched the actual file contents/blob SHAs from both branch and ma
 - Branch 053's `backend/test/closure-ledger-evidence-scope.test.js` is genuinely branch-only in this snapshot (blob `64f359ce...`; absent from main). It is an audit-contract test that reads the protected ledger and pins specific historical evidence references; it is not a product feature and may become stale as the ledger changes.
 
 Consequently, the headline implementation candidates from 041 and the archive/concurrent-dump scripts from 042 should be marked `PARTIAL_ON_MAIN` or `DUPLICATE` at file level, not `UNIQUE_COMPLETE`. The remaining shell-script variants and branch 053's audit test require separate quality/provenance review. No deletion decision follows from this finding alone.
+
+
+### 11.6 Correction — branch 060 evidence ancestry
+
+The Team 1 evidence note's referenced main SHA `045fafc1fa64ea6b6414758b686ff50597f588f4` is an ancestor of the currently observed main `7124c7992e77a95e8ee3d20df51f1be61e7bd766` (main is 98 commits ahead, 0 behind; merge-base is exactly 045fafc1). This resolves the chronology concern: the note is a valid historical post-merge record for PR #955, but not standalone proof of current-main behavior at the later 7124c799 head.
