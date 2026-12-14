@@ -77,3 +77,8 @@ Compare ahead count: 13; merge-base was located in the branch history. The follo
 11. `1a3e354771e54982c32141422d410254a01bf4a4`
 12. `9031ae02abc1f1b50fca46165d10a4a1816b59f9`
 13. `4cdaa42d4c7943265219693edc7219bb0ccbbbef`
+
+
+## Direct blob comparison against current main
+
+Only three of the 13 merge-base changed paths differ from main: the older Digital Twin workflow, the Team 1 item-41 query-plan test, and the historical audit note. The branch query-plan test uses a 20,000-row fixture and asserts 20 matching rows; main uses a 1,000,000-row fixture and asserts 1,000 matching rows, with stronger assertions that all public foreign keys have leading-index coverage and no financial/time type anomalies remain. Migrations 088/089 and their contract tests are content-equivalent to main (the blob SHA differences on this branch are trailing blank-line/EOF formatting only). Main is stronger; do not transplant.
