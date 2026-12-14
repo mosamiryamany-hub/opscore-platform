@@ -21,7 +21,7 @@ Two modified files: self-hosted backup bundle implementation and its test. Direc
 `DUPLICATE / ALREADY_IN_MAIN`
 
 ## Remaining verification
-- Enumerate all commits after merge-base, including merge commits.
+- Commit graph enumeration is complete; continue the remaining content, artifact and dependency checks.
 - Finish exact blob/content comparisons for every listed path and inspect SQL/RLS, tests, workflow permissions and dependency references.
 - Review PR conversations/reviews and verify external deployment/backup dependencies and artifact retention.
 - Re-read live refs before final sign-off.
