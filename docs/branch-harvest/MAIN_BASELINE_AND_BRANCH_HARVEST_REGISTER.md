@@ -806,3 +806,10 @@ A second comparison pass used the recursive Git tree at each exact branch head a
 - Branch 064–068 and 070 workflow variants are identified as older than current main.
 
 **Resulting feature map:** no branch 061–076 contains a product feature that should be transplanted as-is. Branch 077 contains two partial design candidates (health readiness semantics and optional resilience scenarios) but current main's operational harness is stronger in several critical areas. Branch 079 is unique historical buyer/device evidence, not product implementation. Branch 080 contains a unique validator candidate, but the adversarial false-acceptance case blocks certification use. The only candidates for a later engineering extraction/hardening task remain 077's narrow health semantics (after liveness/readiness decision) and 080's validator (after provenance/signature/performance hardening).
+
+
+### 11.27 Read-only closure-ledger snapshot at Batch 004 baseline
+
+The current-main ledger JSON was read without modification. Its authoritative `items` array contains 242 entries: **234 CLOSED / 8 BLOCKED / 0 PARTIAL / 0 OPEN**. The eight remaining BLOCKED items are 118, 119, 125, 126, 127, 128, 129 and 130 (mobile two-device/tenant sync, network-loss mid-send, accessibility keyboard/screen readers, Android commercial signing/install-upgrade, iOS signing, permissions and weak-network/performance acceptance).
+
+**Pointer discrepancy:** although this ledger file itself is present on main at the Batch 004 baseline, its `main` and `mainHead` fields still say `048d5ffef6b5785bf83b94fac32dacaf3a16e088`; `latestMainPointerRefresh.to` says `6afeed77dd8dfc044d4570d57cd7f96b7400ea4d`. Both are behind the actual main SHA `7124c7992e77a95e8ee3d20df51f1be61e7bd766`. Counts are computed directly from the 242 item status fields, but the metadata pointer requires a separate, narrowly authorized rebind. This Batch 004 task did not alter the ledger or any pointer.
