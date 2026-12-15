@@ -1,8 +1,10 @@
 'use strict';
 
 /**
- * Injects a Podfile post_install hook that sets SWIFT_STRICT_CONCURRENCY=minimal
- * ONLY for the ExpoLocation pod. This accommodates upstream expo-location 58.x
+ * Injects a Podfile post_install hook that sets Swift 5 language compatibility
+ * and SWIFT_STRICT_CONCURRENCY=minimal ONLY for the ExpoLocation pod.
+ * Swift 6 language mode makes Sendable violations errors even with minimal checks.
+ * The Xcode 26.2 / Swift 6.2 compiler is retained. This accommodates expo-location 58.x
  * which is not yet Swift-6-complete, without using @unchecked Sendable in app code
  * and without disabling concurrency checks for the rest of the workspace.
  *
@@ -17,10 +19,12 @@ const MARKER_END = '# END opscore-expo-location-swift6-guard';
 const HOOK = `
 ${MARKER_BEGIN}
   # Third-party expo-location 58.x is not fully Swift-6 concurrency-clean.
-  # Scope the relaxation to ExpoLocation only — never the app target.
+  # Swift 6 compiler, Swift 5 language compatibility for this pod only.
+  # This is NOT Swift 6 concurrency certification. Never change the app/other pods.
   installer.pods_project.targets.each do |target|
     next unless target.name == 'ExpoLocation'
     target.build_configurations.each do |config|
+      config.build_settings['SWIFT_VERSION'] = '5.0'
       config.build_settings['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
     end
   end
@@ -34,6 +38,11 @@ function applyIosPodfileLocationGuard(root = path.resolve(__dirname, '..')) {
   }
   let src = fs.readFileSync(podfile, 'utf8');
   if (src.includes(MARKER_BEGIN) && src.includes(MARKER_END)) {
+    const beginCount = src.split(MARKER_BEGIN).length - 1;
+    const endCount = src.split(MARKER_END).length - 1;
+    if (beginCount !== 1 || endCount !== 1 || !src.includes(HOOK.trim())) {
+      throw new Error('IOS_PODFILE_GUARD_CONTENT_MISMATCH: refusing altered or duplicate guard');
+    }
     return 'already-applied';
   }
   if (src.includes(MARKER_BEGIN) || src.includes(MARKER_END)) {
