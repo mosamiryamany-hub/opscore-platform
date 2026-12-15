@@ -52,7 +52,14 @@ test('public pricing cards are removed; commercial terms require a written agree
   assert.doesNotMatch(proof, /101 SELECTABLE LOCALES|0\/101 selectable runtime locales/);
 });
 
-test('homepage product surfaces are included in browser and accessibility acceptance', () => {\n  const browserAudit = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ui-browser-audit.js'), 'utf8');\n  const accessibilityAudit = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ui-accessibility-audit.js'), 'utf8');\n  for (const page of ['supply-chain.html', 'digital-twin-room.html']) {\n    assert.match(browserAudit, new RegExp(`'${page}'`));\n    assert.match(accessibilityAudit, new RegExp(`'${page}'`));\n  }\n});\n\ntest('release proof distinguishes licensing options from the buyer-executed license without fixed amounts', () => {
+test('homepage product surfaces are included in browser and accessibility acceptance', () => {
+  const browserAudit = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ui-browser-audit.js'), 'utf8');
+  const accessibilityAudit = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ui-accessibility-audit.js'), 'utf8');
+  for (const page of ['supply-chain.html', 'digital-twin-room.html']) {
+    assert.match(browserAudit, new RegExp(`'${page}'`));
+    assert.match(accessibilityAudit, new RegExp(`'${page}'`));
+  }
+});\n\ntest('release proof distinguishes licensing options from the buyer-executed license without fixed amounts', () => {
   const proof = fs.readFileSync(path.join(__dirname, '..', 'web', 'verify', 'release.html'), 'utf8');
   assert.doesNotMatch(proof, /US\$\s?\d/);
   assert.match(proof, /written agreement/i);
