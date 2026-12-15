@@ -40,7 +40,7 @@ test('permissions are limited to foreground location and camera', () => {
   assert.ok(app.android.blockedPermissions.includes('android.permission.SYSTEM_ALERT_WINDOW'));
   assert.ok(app.android.blockedPermissions.includes('android.permission.ACCESS_BACKGROUND_LOCATION'));
   assert.doesNotMatch(application, /requestBackgroundPermissionsAsync|ACCESS_BACKGROUND_LOCATION/);
-  assert.doesNotMatch(application, /launchImageLibraryAsync|requestMediaLibraryPermissionsAsync/);
+  assert.match(application, /launchImageLibraryAsync/);\n  assert.doesNotMatch(application, /requestMediaLibraryPermissionsAsync/);
 });
 
 test('HTTPS-only origin validation and the OpsCore custom scheme are defined', () => {
