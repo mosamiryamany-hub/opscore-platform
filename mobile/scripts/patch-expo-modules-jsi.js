@@ -118,6 +118,7 @@ const NETWORK_PATCHED_ALL_CASES = '  public static let allCases: [NWInterface.In
 const NETWORK_HELPERS = `import Foundation
 
 private final class WeakNetworkModuleReference: @unchecked Sendable {
+  private let lock = NSLock()
   private weak var storage: NetworkModule?
 
   init(_ module: NetworkModule) {
@@ -125,7 +126,9 @@ private final class WeakNetworkModuleReference: @unchecked Sendable {
   }
 
   var value: NetworkModule? {
-    storage
+    lock.lock()
+    defer { lock.unlock() }
+    return storage
   }
 }
 
