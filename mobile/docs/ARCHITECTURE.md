@@ -38,8 +38,8 @@ These are source capabilities. A UI route or source check is not by itself a cro
 
 ## Build and acceptance status at this baseline
 
-- Android candidate APK/AAB artifacts previously observed were built from parent SHA `2947c2f`, not current main `dbe27a30`; they are not current-main release artifacts.
-- PR #1032 adds automatic Android candidate builds on main and an unsigned macOS/Xcode iOS archive workflow. Until that PR is merged and its main-push workflows pass, neither is a current-main certificate.
+- Android candidate APK/AAB artifacts previously observed at SHA `2947c2f` are historical and must not be presented as artifacts for a later main head; rebuild from the final approved main SHA.
+- PR #1032 is merged and provides automatic Android candidate builds on main plus an unsigned macOS/Xcode iOS archive workflow. Each run must still pass on the exact final main SHA; an unsigned iOS archive is compile/archive evidence, not a signed distribution build.
 - No owner-signed commercial Android package or signed iOS distribution archive is established here.
 - Real-device acceptance remains separate for camera, runtime permissions, GPS/background behavior, notifications, device performance, accessibility measurements and install/upgrade.
 
