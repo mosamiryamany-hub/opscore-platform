@@ -18,7 +18,7 @@ export default function AssetScanner({onClose}) {
   const locked=useRef(false);
   const start=async()=>{
     setError('');setResult(null);
-    if(!permission?.granted){const granted=await requestPermission();if(!granted.granted){setError('Camera permission is required to scan an asset label.');return;}}
+    if(!permission?.granted){const granted=await requestPermission();if(!granted.granted){setError('Camera permission is required to scan an asset or material label.');return;}}
     locked.current=false;setScanning(true);
   };
   const handleScan=async({data})=>{
@@ -38,7 +38,7 @@ export default function AssetScanner({onClose}) {
     </View>
     <Text style={{color:T.muted,fontSize:10,lineHeight:16}}>Scan an asset QR or material SKU barcode. The exact code is matched within the signed-in organization; scanning never creates, reserves or modifies inventory.</Text>
     {scanning?<View style={{height:250,borderRadius:12,overflow:'hidden',backgroundColor:'#000'}}><CameraView style={{flex:1}} facing="back" barcodeScannerSettings={{barcodeTypes:BARCODE_TYPES}} onBarcodeScanned={handleScan}/></View>:null}
-    {busy?<View style={{flexDirection:'row',alignItems:'center',gap:8}}><ActivityIndicator color={T.cyan}/><Text style={{color:T.cyan,fontSize:10}}>Checking organization asset register…</Text></View>:null}
+    {busy?<View style={{flexDirection:'row',alignItems:'center',gap:8}}><ActivityIndicator color={T.cyan}/><Text style={{color:T.cyan,fontSize:10}}>Checking organization asset and inventory register…</Text></View>:null}
     {error?<Text accessibilityRole="alert" style={{color:T.danger,fontSize:10,lineHeight:16}}>{error}</Text>:null}
     {result?.status==='matched'&&result.entityType==='asset'?<View style={{padding:12,borderRadius:12,borderWidth:1,borderColor:'rgba(77,255,166,.3)',backgroundColor:'rgba(77,255,166,.06)',gap:5}}>
       <Text style={{color:T.green,fontWeight:'900',fontSize:9}}>EXACT ASSET MATCH</Text><Text style={{color:T.text,fontWeight:'900',fontSize:14}}>{result.asset?.name||'Unnamed asset'}</Text>
