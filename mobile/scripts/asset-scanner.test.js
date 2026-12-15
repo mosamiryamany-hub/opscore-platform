@@ -25,6 +25,7 @@ test('operational scanner refuses server setup URLs and structured invitation pa
 test('scanner resolves both asset and material SKU records through the read-only operational lookup',()=>{
  const source=scanner();
  assert.match(source,/api\.operationalCodeLookup\(code\)/);
+ assert.doesNotMatch(source,/invitations\\/accept|mobile-start|mobile-exchange|server-enroll/i);
  assert.match(source,/entityType==='asset'/);
  assert.match(source,/entityType==='part'/);
  assert.match(source,/stock_by_location/);
