@@ -224,10 +224,11 @@
     "warning": "Current-main engineering evidence and source-equivalence were reconciled without changing any of the 242 item statuses. Counts remain 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED. The eight remaining BLOCKED items are device/owner-signing acceptance (118, 119, 125–130). Production, buyer, independent legal/security review and external-provider acceptance are not inferred."
   },
   "counts": {
-    "CLOSED": 234,
-    "PARTIAL": 0,
+    "CLOSED": 195,
+    "PARTIAL": 39,
     "OPEN": 0,
-    "BLOCKED": 8
+    "BLOCKED": 8,
+    "total": 242
   },
   "items": [
     {
@@ -298,9 +299,11 @@
       "id": 9,
       "section": 1,
       "title": "Remove unused packages/workflows after proof",
-      "status": "CLOSED",
-      "evidence": "Audited all 46 workflows and their reusable-workflow callers/triggers; no duplicate workflow blobs or proven-unused workflow. Reviewed root/backend pg and all 10 mobile direct dependencies against app/src imports and Expo web/native entry points; no dependency proven unused. No deletion justified.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; full workflow inventory and mobile dependency import map recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "Audited all 46 workflows and their reusable-workflow callers/triggers; no duplicate workflow blobs or proven-unused workflow. Reviewed root/backend pg and all 10 mobile direct dependencies against app/src imports and Expo web/native entry points; no dependency proven unused. No deletion justified. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Section 1 revalidation 2026-12-05; full workflow inventory and mobile dependency import map recorded in SECTION_1_REVALIDATION_2026-12-04.md",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 10,
@@ -322,17 +325,21 @@
       "id": 12,
       "section": 1,
       "title": "Prove integration branches rebased cleanly",
-      "status": "CLOSED",
-      "evidence": "Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import.",
-      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md"
+      "status": "PARTIAL",
+      "evidence": "Compared all changed paths/content in both integration branches against main: Contact Center 29 paths (10 identical/19 differing), GIS/CRM 48 paths (27 identical/21 differing); union 70 unique paths, all present on main. Reviewed representative security/runtime differences; disposition is retain both branches unchanged with no rebase/merge/import. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Section 1 revalidation 2026-12-05; detailed branch/tag inventory and integration disposition recorded in SECTION_1_REVALIDATION_2026-12-04.md",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 13,
       "section": 2,
       "title": "Tenant A/B isolation all paths",
-      "status": "CLOSED",
-      "evidence": "CLOSED — tenant isolation matrix + postgres-tenant-rls-live-isolation + red-team-tenant-boundary + digital-twin-postgres live gate in CI; head tests pass 2026-12-10 | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — tenant isolation matrix + postgres-tenant-rls-live-isolation + red-team-tenant-boundary + digital-twin-postgres live gate in CI; head tests pass 2026-12-10 | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 14,
@@ -354,56 +361,70 @@
       "id": 16,
       "section": 2,
       "title": "releaseTenantClient RESET ALL proven",
-      "status": "CLOSED",
-      "evidence": "CLOSED — releaseTenantClient / transaction-local cleanup covered by signed-tenant-context-transaction-only + adapters path; no session-scoped install on signed helper | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — releaseTenantClient / transaction-local cleanup covered by signed-tenant-context-transaction-only + adapters path; no session-scoped install on signed helper | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 17,
       "section": 2,
       "title": "Remove dangerous set_config session paths",
-      "status": "CLOSED",
-      "evidence": "CLOSED — signed RLS helper transaction-only tests; legacy cleanup never installs session-scoped tenant context (signed-tenant-context-transaction-only.test.js) | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — signed RLS helper transaction-only tests; legacy cleanup never installs session-scoped tenant context (signed-tenant-context-transaction-only.test.js) | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 18,
       "section": 2,
       "title": "Block withTransaction without signed context",
-      "status": "CLOSED",
-      "evidence": "pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added"
+      "status": "PARTIAL",
+      "evidence": "pg-database.js throws TENANT_SIGNED_CONTEXT_REQUIRED; test added [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 19,
       "section": 2,
       "title": "Audit pool.query/connect bypass ALS",
-      "status": "CLOSED",
-      "evidence": "CLOSED — section2-item19-pool-als-inventory-gate.test.js: 0 unreviewed raw pool sites; pg-database-no-naked-pool fail-closed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — section2-item19-pool-als-inventory-gate.test.js: 0 unreviewed raw pool sites; pg-database-no-naked-pool fail-closed | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 20,
       "section": 2,
       "title": "Invalid/expired/forged context tests",
-      "status": "CLOSED",
-      "evidence": "CLOSED — forged/invalid context covered by signed-tenant-context-* + postgres_rls_context_contract unit suite; live verifier in PG gates | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — forged/invalid context covered by signed-tenant-context-* + postgres_rls_context_contract unit suite; live verifier in PG gates | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 21,
       "section": 2,
       "title": "FORCE RLS all sensitive tables",
-      "status": "CLOSED",
-      "evidence": "CLOSED — stage2-force-rls-migration-contract + section2-item21-rls-catalog-live in digital-twin-postgres-live.yml | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — stage2-force-rls-migration-contract + section2-item21-rls-catalog-live in digital-twin-postgres-live.yml | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 22,
       "section": 2,
       "title": "Role privilege review runtime/worker/migrator",
-      "status": "CLOSED",
-      "evidence": "CLOSED — section2-item22-role-privileges-live.test.js wired in digital-twin-postgres-live.yml; compose role boundary on main | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — section2-item22-role-privileges-live.test.js wired in digital-twin-postgres-live.yml; compose role boundary on main | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 23,
@@ -417,17 +438,21 @@
       "id": 24,
       "section": 2,
       "title": "Pin search_path all DEFINER",
-      "status": "CLOSED",
-      "evidence": "CLOSED — audit-security-definer.js --strict: findings=[] on sql/postgres; security-definer-audit tests pass | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — audit-security-definer.js --strict: findings=[] on sql/postgres; security-definer-audit tests pass | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 25,
       "section": 2,
       "title": "A7 fail CI if unpinned",
-      "status": "CLOSED",
-      "evidence": "CLOSED — opscore-ci.yml runs node scripts/audit-security-definer.js --strict --json; strict fails on unpinned DEFINER | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — opscore-ci.yml runs node scripts/audit-security-definer.js --strict --json; strict fails on unpinned DEFINER | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 26,
@@ -441,17 +466,21 @@
       "id": 27,
       "section": 2,
       "title": "SQLi/IDOR/mass-assignment/priv-esc review",
-      "status": "CLOSED",
-      "evidence": "CLOSED-IN-REPO — red-team-tenant-boundary + security_cross_tenant tests pass; scope is automated red-team not full pentest | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED-IN-REPO — red-team-tenant-boundary + security_cross_tenant tests pass; scope is automated red-team not full pentest | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 28,
       "section": 2,
       "title": "CSRF/XSS/session/cookie/CORS/auth review",
-      "status": "CLOSED",
-      "evidence": "CLOSED — csrf-protection.test.js 8/8: Origin gate, cookie flags paths, bearer exemption | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — csrf-protection.test.js 8/8: Origin gate, cookie flags paths, bearer exemption | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 29,
@@ -527,9 +556,11 @@
       "id": 38,
       "section": 3,
       "title": "No migration numbering gaps",
-      "status": "CLOSED",
-      "evidence": "Applied the missing migrations to the production database on 2026-12-11 with the official runner (`backend/scripts/apply-postgres-migrations.js --apply`) after a dry run and an exact host/project/branch/database confirmation. Before: DRY_RUN_PASS listed 081, 081a, 082, 083, 084, 085 and 086 as pending. After: DRY_RUN_PASS lists `pending: []`. A direct catalog read on Neon project opscore-production (summer-leaf-18448271), primary branch br-proud-salad-bcshhdap, database opscore_acceptance, endpoint ep-mute-sun-bcahhoei.c-16.us-east-1.aws.neon.tech returns `schema_migrations` = 87 rows with last filename `087_technician_location_trail_fk_covering_indexes.sql` (86 after the 081–086 upgrade, 87 after the follow-up index migration) — every repository migration is applied and the numbering has no gap. A rollback branch `br-green-poetry-bc8jv4vb` was created from the primary before the change. Scope: production schema state; application and buyer acceptance remain separate.",
-      "evidenceNote": "Production ledger is complete and gap-free after the applied upgrade; application/buyer acceptance is separate."
+      "status": "PARTIAL",
+      "evidence": "Applied the missing migrations to the production database on 2026-12-11 with the official runner (`backend/scripts/apply-postgres-migrations.js --apply`) after a dry run and an exact host/project/branch/database confirmation. Before: DRY_RUN_PASS listed 081, 081a, 082, 083, 084, 085 and 086 as pending. After: DRY_RUN_PASS lists `pending: []`. A direct catalog read on Neon project opscore-production (summer-leaf-18448271), primary branch br-proud-salad-bcshhdap, database opscore_acceptance, endpoint ep-mute-sun-bcahhoei.c-16.us-east-1.aws.neon.tech returns `schema_migrations` = 87 rows with last filename `087_technician_location_trail_fk_covering_indexes.sql` (86 after the 081–086 upgrade, 87 after the follow-up index migration) — every repository migration is applied and the numbering has no gap. A rollback branch `br-green-poetry-bc8jv4vb` was created from the primary before the change. Scope: production schema state; application and buyer acceptance remain separate. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Production ledger is complete and gap-free after the applied upgrade; application/buyer acceptance is separate.",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 39,
@@ -585,9 +616,11 @@
       "id": 42,
       "section": 3,
       "title": "Ownership after install/upgrade/restore",
-      "status": "CLOSED",
-      "evidence": "Restore + upgrade drill executed on an isolated branch on 2026-12-11. The pre-change backup branch `br-green-poetry-bc8jv4vb` (created from the production primary before the 081–086 upgrade, read back as 79 migrations, last 080) was restored into an isolated branch `br-mute-salad-bctxfar3`, the pending set was applied to it with the official runner (081, 081a, 082, 083, 084, 085, 086, 087 → APPLIED_AND_VERIFIED), and the resulting schema was compared field by field with the production primary: migrations 87/87 (last 087), public tables 139 = 139, indexes 495 = 495, columns 1304 = 1304, tables with RLS enabled AND forced 138 = 138, foreign keys without a covering index 0 = 0, and the single non-neondb_owner table is the PostGIS `spatial_ref_sys` on both. Ownership and the RLS/tenant contract therefore survive restore and upgrade unchanged. Scope: branch-level restore of the pre-change backup into an isolated environment plus an in-place upgrade; it is not a restore from an independent backup file into a new project, and it is not a production failover test. The drill environment was deleted after the comparison.",
-      "evidenceNote": "Ownership/RLS verified identical after a restore-and-upgrade drill on an isolated branch. Backup-file restore and production failover remain separate operational items."
+      "status": "PARTIAL",
+      "evidence": "Restore + upgrade drill executed on an isolated branch on 2026-12-11. The pre-change backup branch `br-green-poetry-bc8jv4vb` (created from the production primary before the 081–086 upgrade, read back as 79 migrations, last 080) was restored into an isolated branch `br-mute-salad-bctxfar3`, the pending set was applied to it with the official runner (081, 081a, 082, 083, 084, 085, 086, 087 → APPLIED_AND_VERIFIED), and the resulting schema was compared field by field with the production primary: migrations 87/87 (last 087), public tables 139 = 139, indexes 495 = 495, columns 1304 = 1304, tables with RLS enabled AND forced 138 = 138, foreign keys without a covering index 0 = 0, and the single non-neondb_owner table is the PostGIS `spatial_ref_sys` on both. Ownership and the RLS/tenant contract therefore survive restore and upgrade unchanged. Scope: branch-level restore of the pre-change backup into an isolated environment plus an in-place upgrade; it is not a restore from an independent backup file into a new project, and it is not a production failover test. The drill environment was deleted after the comparison. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Ownership/RLS verified identical after a restore-and-upgrade drill on an isolated branch. Backup-file restore and production failover remain separate operational items.",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 43,
@@ -608,9 +641,11 @@
       "id": 45,
       "section": 3,
       "title": "Upgrade from prior versions",
-      "status": "CLOSED",
-      "evidence": "The production database was upgraded in place from its 79-migration state to 86 migrations on 2026-12-11 through the official runner with explicit target confirmation (dry run, then --apply). The applied set is exactly 081_attachment_legal_holds, 081a_attachment_legal_holds_signed_rls, 082_revoke_public_execute_on_app_functions, 083_migration_ledger_portable_owner_and_create, 084_transaction_only_signed_rls_context, 085_foreign_key_covering_indexes, 086_hmac_key_table_force_rls. Post-apply: 86 ledger rows with 086 last, then 087_technician_location_trail_fk_covering_indexes was added and applied the same day (87 rows), and a rollback branch exists from the pre-change primary. This is a verified upgrade of a live prior-version database, not a fresh install. Scope: schema upgrade only; 0.11.62 application acceptance against the upgraded database remains under the deployment item.",
-      "evidenceNote": "In-place upgrade of the live prior-version database completed and verified. Application acceptance against it is a separate item."
+      "status": "PARTIAL",
+      "evidence": "The production database was upgraded in place from its 79-migration state to 86 migrations on 2026-12-11 through the official runner with explicit target confirmation (dry run, then --apply). The applied set is exactly 081_attachment_legal_holds, 081a_attachment_legal_holds_signed_rls, 082_revoke_public_execute_on_app_functions, 083_migration_ledger_portable_owner_and_create, 084_transaction_only_signed_rls_context, 085_foreign_key_covering_indexes, 086_hmac_key_table_force_rls. Post-apply: 86 ledger rows with 086 last, then 087_technician_location_trail_fk_covering_indexes was added and applied the same day (87 rows), and a rollback branch exists from the pre-change primary. This is a verified upgrade of a live prior-version database, not a fresh install. Scope: schema upgrade only; 0.11.62 application acceptance against the upgraded database remains under the deployment item. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "In-place upgrade of the live prior-version database completed and verified. Application acceptance against it is a separate item.",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 46,
@@ -2237,85 +2272,109 @@
       "id": 132,
       "section": 8,
       "title": "Local vs S3 storage decision",
-      "status": "CLOSED",
-      "evidence": "PG durable evidence_uploads on serverless; local fileRoot on self-hosted — section8_storage_operational + store.js"
+      "status": "PARTIAL",
+      "evidence": "PG durable evidence_uploads on serverless; local fileRoot on self-hosted — section8_storage_operational + store.js [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 133,
       "section": 8,
       "title": "RustFS evaluation",
-      "status": "CLOSED",
-      "evidence": "DEFERRED_REJECT: RustFS not required; PG/local path adopted"
+      "status": "PARTIAL",
+      "evidence": "DEFERRED_REJECT: RustFS not required; PG/local path adopted [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 134,
       "section": 8,
       "title": "Bucket isolation per tenant",
-      "status": "CLOSED",
-      "evidence": "Cross-tenant read/list/initiate denied — section8_storage_operational.test.js"
+      "status": "PARTIAL",
+      "evidence": "Cross-tenant read/list/initiate denied — section8_storage_operational.test.js [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 135,
       "section": 8,
       "title": "Encryption in transit/rest",
-      "status": "CLOSED",
-      "evidence": "compose sslmode=verify-full; no claim of external CDN TLS matrix"
+      "status": "PARTIAL",
+      "evidence": "compose sslmode=verify-full; no claim of external CDN TLS matrix [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 136,
       "section": 8,
       "title": "Signed URL expiry",
-      "status": "CLOSED",
-      "evidence": "Session-scoped attachment read + cache-control no-store; no signed-URL path required"
+      "status": "PARTIAL",
+      "evidence": "Session-scoped attachment read + cache-control no-store; no signed-URL path required [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 137,
       "section": 8,
       "title": "Multipart interrupt resume",
-      "status": "CLOSED",
-      "evidence": "Chunk gap rejects complete; resume after putEvidenceChunk — operational test"
+      "status": "PARTIAL",
+      "evidence": "Chunk gap rejects complete; resume after putEvidenceChunk — operational test [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 138,
       "section": 8,
       "title": "Delete retention legal hold",
-      "status": "CLOSED",
-      "evidence": "attachment_legal_holds + purgeAttachment fail-closed — operational test"
+      "status": "PARTIAL",
+      "evidence": "attachment_legal_holds + purgeAttachment fail-closed — operational test [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 139,
       "section": 8,
       "title": "PG metadata vs files match",
-      "status": "CLOSED",
-      "evidence": "readAttachment integrityVerified + sha256 match — operational test"
+      "status": "PARTIAL",
+      "evidence": "readAttachment integrityVerified + sha256 match — operational test [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 140,
       "section": 8,
       "title": "Lost file/bucket recovery",
-      "status": "CLOSED",
-      "evidence": "Paired restore gates Section 4/5; integrity mismatch fail-closed on read"
+      "status": "PARTIAL",
+      "evidence": "Paired restore gates Section 4/5; integrity mismatch fail-closed on read [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 141,
       "section": 8,
       "title": "Backup includes all attachments",
-      "status": "CLOSED",
-      "evidence": "self-hosted-backup-bundle.js + attachment presence contract"
+      "status": "PARTIAL",
+      "evidence": "self-hosted-backup-bundle.js + attachment presence contract [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 142,
       "section": 8,
       "title": "Local to S3 migration",
-      "status": "CLOSED",
-      "evidence": "offhost-backup-s3.js adapter present; live provider bucket EXTERNAL"
+      "status": "PARTIAL",
+      "evidence": "offhost-backup-s3.js adapter present; live provider bucket EXTERNAL [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 143,
       "section": 8,
       "title": "Malware scan size/type limits",
-      "status": "CLOSED",
-      "evidence": "Size gate + PE/ELF first-chunk rejection EVIDENCE_MALWARE_SIGNATURE_REJECTED; full AV EXTERNAL"
+      "status": "PARTIAL",
+      "evidence": "Size gate + PE/ELF first-chunk rejection EVIDENCE_MALWARE_SIGNATURE_REJECTED; full AV EXTERNAL [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 144,
@@ -2411,17 +2470,21 @@
       "id": 154,
       "section": 9,
       "title": "SSRF DNS rebinding IPv6 redirects",
-      "status": "CLOSED",
-      "evidence": "CLOSED — security-ssrf-negative.test.js: loopback/RFC1918/link-local/IPv6 mapped, redirects refused, pinned HTTPS | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — security-ssrf-negative.test.js: loopback/RFC1918/link-local/IPv6 mapped, redirects refused, pinned HTTPS | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 155,
       "section": 9,
       "title": "DNS pinning no metadata",
-      "status": "CLOSED",
-      "evidence": "CLOSED — security-ssrf-negative.test.js: DNS resolution rejects reserved hosts, mixed answers, empty/malformed; pin hostname match | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — security-ssrf-negative.test.js: DNS resolution rejects reserved hosts, mixed answers, empty/malformed; pin hostname match | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 156,
@@ -2513,9 +2576,11 @@
       "id": 165,
       "section": 10,
       "title": "Demo sandbox isolated",
-      "status": "CLOSED",
-      "evidence": "Read-only Neon inventory confirms project opscore-customer-demo (delicate-lake-72003710) is separate from opscore-production (summer-leaf-18448271). Its non-default, non-primary branch demo-app-acceptance-2026-11-25 (br-divine-pine-bci896ws) is a child of the customer-demo project's own main branch and contains the dedicated opscore_demo database. Catalog inspection found only the synthetic demo workspace/accounts and demo records. This closes the sandbox-separation control; it does not certify current-main migration parity or buyer/production acceptance.",
-      "evidenceNote": "Separate Neon project and branch IDs verified by read-only project/branch inventory. Current demo branch migration lag is tracked under item 167; no production data or credentials were read."
+      "status": "PARTIAL",
+      "evidence": "Read-only Neon inventory confirms project opscore-customer-demo (delicate-lake-72003710) is separate from opscore-production (summer-leaf-18448271). Its non-default, non-primary branch demo-app-acceptance-2026-11-25 (br-divine-pine-bci896ws) is a child of the customer-demo project's own main branch and contains the dedicated opscore_demo database. Catalog inspection found only the synthetic demo workspace/accounts and demo records. This closes the sandbox-separation control; it does not certify current-main migration parity or buyer/production acceptance. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Separate Neon project and branch IDs verified by read-only project/branch inventory. Current demo branch migration lag is tracked under item 167; no production data or credentials were read.",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 166,
@@ -2547,17 +2612,21 @@
       "id": 168,
       "section": 10,
       "title": "Wipe/seed demo only",
-      "status": "CLOSED",
-      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). Team 3 source controls in backend/scripts/seed-demo.js, backend/scripts/clean-demo-data.js and the demo Neon write-gate contract require explicit confirmation and reject production targets; the cleanup script is constrained to demo attachment artifacts. This closes the repository-side Demo-only write/cleanup guard, not cloud IAM or a live customer operation.",
-      "evidenceNote": "Source and current-main CI guard evidence closes the in-repository control only. Cloud account permissions and actual live Demo write execution are not inferred."
+      "status": "PARTIAL",
+      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). Team 3 source controls in backend/scripts/seed-demo.js, backend/scripts/clean-demo-data.js and the demo Neon write-gate contract require explicit confirmation and reject production targets; the cleanup script is constrained to demo attachment artifacts. This closes the repository-side Demo-only write/cleanup guard, not cloud IAM or a live customer operation. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Source and current-main CI guard evidence closes the in-repository control only. Cloud account permissions and actual live Demo write execution are not inferred.",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 169,
       "section": 10,
       "title": "No global wipe to prod data",
-      "status": "CLOSED",
-      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). backend/scripts/clean-demo-data.js rejects NODE_ENV=production and requires explicit cleanup confirmation; buyer_demo_hardening and Team 3 contract tests are included in the current-main suite. The script removes only the local demo attachment artifact tree and is not a global production database wipe path.",
-      "evidenceNote": "Repository-level production-wipe guard is verified. This does not assert cloud IAM separation or authorize production data deletion."
+      "status": "PARTIAL",
+      "evidence": "Current-main run 48750550363/job 149864928465 passed the backend release test suite (290 files; 1,535 tests; 1,511 pass, 0 fail, 24 explicit skips). backend/scripts/clean-demo-data.js rejects NODE_ENV=production and requires explicit cleanup confirmation; buyer_demo_hardening and Team 3 contract tests are included in the current-main suite. The script removes only the local demo attachment artifact tree and is not a global production database wipe path. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Repository-level production-wipe guard is verified. This does not assert cloud IAM separation or authorize production data deletion.",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 170,
@@ -2684,22 +2753,28 @@
       "id": 186,
       "section": 11,
       "title": "Load/stress/chaos tests",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983 @810ae2a02e: k6 baseline 90s@20 iters/s -> 1801 requests, error_rate=0, p95=0.9097s; chaos collector-outage alertFired+routed+recovered. Artifacts: observability-load-evidence, observability-chaos-evidence."
+      "status": "PARTIAL",
+      "evidence": "Run 47579476983 @810ae2a02e: k6 baseline 90s@20 iters/s -> 1801 requests, error_rate=0, p95=0.9097s; chaos collector-outage alertFired+routed+recovered. Artifacts: observability-load-evidence, observability-chaos-evidence. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 187,
       "section": 11,
       "title": "CPU/RAM/disk/conn under load",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983: busy_cores=0.1015 under sustained 20 req/s, opscore_series=26 scraped, zero failed requests."
+      "status": "PARTIAL",
+      "evidence": "Run 47579476983: busy_cores=0.1015 under sustained 20 req/s, opscore_series=26 scraped, zero failed requests. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 188,
       "section": 11,
       "title": "Recovery after outage observability",
-      "status": "CLOSED",
-      "evidence": "Run 47579476983: collector stopped -> OpScoreCollectorDown fired and reached Alertmanager -> restart -> target re-scraped up only after the restart instant -> alert cleared in 5s."
+      "status": "PARTIAL",
+      "evidence": "Run 47579476983: collector stopped -> OpScoreCollectorDown fired and reached Alertmanager -> restart -> target re-scraped up only after the restart instant -> alert cleared in 5s. [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 189,
@@ -2875,9 +2950,11 @@
       "id": 204,
       "section": 12,
       "title": "Remove unproven certified claims",
-      "status": "CLOSED",
-      "evidence": "CLOSED — commercial docs (COMMERCIAL_CLOSEOUT_FINAL, PRODUCT_POSITIONING, BUYER_FINAL_VERIFICATION, i18n README) explicitly forbid ISO/SOC2/PCI/certified claims without third-party evidence | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z",
-      "evidenceNote": "close/items-29-evidence-20261210"
+      "status": "PARTIAL",
+      "evidence": "CLOSED — commercial docs (COMMERCIAL_CLOSEOUT_FINAL, PRODUCT_POSITIONING, BUYER_FINAL_VERIFICATION, i18n README) explicitly forbid ISO/SOC2/PCI/certified claims without third-party evidence | main@99f0b6e4e50e | verified=2026-12-10T13:11:51Z [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "close/items-29-evidence-20261210",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 205,
@@ -3283,9 +3360,11 @@
       "id": 229,
       "section": 14,
       "title": "No hide failures via skip",
-      "status": "CLOSED",
-      "evidence": "Current-main release test runner run 48750550363/job 149864928465 reconciled 290 backend test files and 1,535 tests: 1,511 passed, 0 failed, 24 explicitly skipped, 0 TODO/unaccounted; testAccountingValid=true and status PASS_WITH_SKIPS. All 24 skips remain visible and are not counted as passes. This closes the no-hidden-failures-via-skip control only; it does not claim a zero-skip/full-pass backend suite (item 220 remains PARTIAL).",
-      "evidenceNote": "Skip accounting is complete and transparent; 24 skips remain excluded from pass count."
+      "status": "PARTIAL",
+      "evidence": "Current-main release test runner run 48750550363/job 149864928465 reconciled 290 backend test files and 1,535 tests: 1,511 passed, 0 failed, 24 explicitly skipped, 0 TODO/unaccounted; testAccountingValid=true and status PASS_WITH_SKIPS. All 24 skips remain visible and are not counted as passes. This closes the no-hidden-failures-via-skip control only; it does not claim a zero-skip/full-pass backend suite (item 220 remains PARTIAL). [E-1 2026-12-15: narrative evidence only — no test path / run id / PR / SHA; demoted until a verifiable handle is attached.]",
+      "evidenceNote": "Skip accounting is complete and transparent; 24 skips remain excluded from pass count.",
+      "statusBeforeDemotion": "CLOSED",
+      "demotionRule": "E1-NO-VERIFIABLE-HANDLE: closed items must cite a test path, workflow run, PR number, commit or SHA"
     },
     {
       "id": 230,
@@ -4431,5 +4510,13 @@
     "PARTIAL": 0,
     "OPEN": 0,
     "BLOCKED": 8
+  },
+  "demotionAudit": {
+    "performedAt": "2026-12-15",
+    "rule": "E1-NO-VERIFIABLE-HANDLE",
+    "demoted": 39,
+    "from": "CLOSED",
+    "to": "PARTIAL",
+    "measuredAgainstMain": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6"
   }
 }
