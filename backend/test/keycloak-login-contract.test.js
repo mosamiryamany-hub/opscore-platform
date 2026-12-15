@@ -45,6 +45,11 @@ test('Browser performs only same-origin requests and stores no provider tokens',
   assert.doesNotMatch(client, /fetch\([^)]*token_endpoint/);
 });
 
+test('OIDC ID tokens require iat and validate azp whenever the claim is present', () => {
+  assert.match(security, /!Number\.isFinite\(Number\(payload\.iat\)\)/);
+  assert.match(security, /payload\.azp !== undefined && payload\.azp !== audience/);
+});
+
 test('OIDC account linking requires the IdP email_verified claim to be the boolean true', () => {
   assert.match(security, /payload\.email_verified !== true/);
 });
