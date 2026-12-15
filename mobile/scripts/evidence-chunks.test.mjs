@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describeEvidenceBase64, splitEvidenceBase64 } from '../src/evidence-chunks.mjs';
 
 function toBase64(buffer) {
@@ -12,11 +14,28 @@ function fromBase64(value) {
   return Buffer.from(value, 'base64');
 }
 
+const syncSource = fs.readFileSync(path.resolve(import.meta.dirname, '../src/sync.js'), 'utf8');
+
 test('evidence descriptor hashes decoded file bytes, not the base64 text', async () => {
   const source = randomBytes(1024 * 1024 + 37);
   const described = await describeEvidenceBase64(toBase64(source));
   assert.equal(described.totalBytes, source.length);
   assert.equal(described.sha256, createHash('sha256').update(source).digest('hex'));
+});
+
+test('evidence descriptor accepts the Expo native SHA-256 adapter used by mobile sync', async () => {
+  const source = randomBytes(4097);
+  const described = await describeEvidenceBase64(toBase64(source), async bytes => (
+    new Uint8Array(createHash('sha256').update(Buffer.from(bytes)).digest())
+  ));
+  assert.equal(described.totalBytes, source.length);
+  assert.equal(described.sha256, createHash('sha256').update(source).digest('hex'));
+});
+
+test('native mobile upload supplies Expo Crypto SHA-256 instead of relying on a WebCrypto global', () => {
+  assert.ok(syncSource.includes("import * as Crypto from 'expo-crypto';"));
+  assert.ok(syncSource.includes('describeEvidenceBase64(row.content_base64, async bytes =>'));
+  assert.ok(syncSource.includes('Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes)'));
 });
 
 test('evidence chunks obey the server-provided byte size and reassemble byte-for-byte', () => {
