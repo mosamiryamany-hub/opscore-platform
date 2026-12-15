@@ -40,6 +40,8 @@ if (lock.packages?.['']) lock.packages[''].version = nextVersion;
 app.expo.version = nextVersion;
 app.expo.android = app.expo.android || {};
 app.expo.android.versionCode = versionCode;
+app.expo.ios = app.expo.ios || {};
+app.expo.ios.buildNumber = nextVersion;
 const updatedApi = api.replace(/(export const MOBILE_VERSION\s*=\s*['"])[^'"]+(['"])/, `$1${nextVersion}$2`);
 
 const updates = [
