@@ -43,5 +43,6 @@ test('bump-version updates package, both lockfile versions, app and API in a tem
   assert.equal(lock.packages[''].version, nextVersion);
   assert.equal(app.version, nextVersion);
   assert.equal(app.android.versionCode, androidVersionCodeFor(nextVersion));
+  assert.equal(app.ios.buildNumber, nextVersion);
   assert.match(api, new RegExp("MOBILE_VERSION\\s*=\\s*'" + nextVersion.replaceAll('.', '\\.') + "'"));
 });
