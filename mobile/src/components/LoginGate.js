@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView,
-  StyleSheet, Text, TextInput, TouchableOpacity, View
+  Linking, StyleSheet, Text, TextInput, TouchableOpacity, View
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { api, loadServerBaseUrl, setServerBaseUrl } from '../api';
 import { saveAuth } from '../auth';
+import * as SecureStore from 'expo-secure-store';
+import { randomBase64Url, sha256Base64Url } from '../local-crypto';
 
+const OIDC_PENDING_KEY = 'opscore.mobile.oidc.pending.v1';
 const T = {
   bg: '#04060F', panel: '#0B1324', panel2: '#111C31', text: '#F0F6FC',
   muted: '#8B949E', cyan: '#4DE2FF', violet: '#9B7BFF', green: '#4DFFA6',
@@ -20,6 +23,8 @@ export default function LoginGate({ onLoggedIn }) {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const [organizations, setOrganizations] = useState([]);
+  const [oidcConfig, setOidcConfig] = useState(null);
+  const [oidcSelectionProvider, setOidcSelectionProvider] = useState(null);
   const [showSignup, setShowSignup] = useState(false);
   const [inviteToken, setInviteToken] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -27,8 +32,102 @@ export default function LoginGate({ onLoggedIn }) {
   const [signupConfirm, setSignupConfirm] = useState('');
   const [permission, requestPermission] = useCameraPermissions();
   const scanLocked = useRef(false);
+  const oidcPending = useRef(null);
+  const oidcCallbackLocked = useRef(false);
 
-  useEffect(() => { loadServerBaseUrl().then(setServerUrl).catch(() => {}); }, []);
+  useEffect(() => {
+    loadServerBaseUrl().then(async origin => {
+      setServerUrl(origin);
+      if (origin) { try { setOidcConfig(await api.oidcConfig()); } catch { /* Provider sign-in remains unavailable until server config can be read. */ } }
+    }).catch(() => {});
+  }, []);
+  const loadOidcConfig = async () => {
+    try {
+      if (serverUrl.trim()) await setServerBaseUrl(serverUrl.trim());
+      else await loadServerBaseUrl();
+      const config = await api.oidcConfig();
+      setOidcConfig(config);
+      if (!config.enabled || !config.mobileEnabled) setError('Native provider sign-in is not enabled on this OpsCore server yet.');
+      else setError('');
+      return config;
+    } catch (e) {
+      setError(e.message || 'Could not load native identity-provider configuration.');
+      return null;
+    }
+  };
+  const startOidc = async (provider, organizationId = null) => {
+    setBusy(true); setError('');
+    try {
+      const config = await loadOidcConfig();
+      if (!config?.enabled || !config?.mobileEnabled || !config.providers?.includes(provider)) {
+        throw new Error('NATIVE_PROVIDER_SIGN_IN_NOT_CONFIGURED');
+      }
+      const verifier = randomBase64Url(32);
+      const challenge = await sha256Base64Url(verifier);
+      const pending = {
+        verifier, state: randomBase64Url(32), nonce: randomBase64Url(32),
+        provider, organizationId
+      };
+      const start = await api.oidcMobileStart({
+        provider, state: pending.state, nonce: pending.nonce, codeChallenge: challenge
+      });
+      oidcPending.current = pending;
+      await SecureStore.setItemAsync(OIDC_PENDING_KEY, JSON.stringify(pending), {
+        keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+      });
+      await Linking.openURL(start.authorizationUrl);
+    } catch (e) {
+      oidcPending.current = null;
+      try { await SecureStore.deleteItemAsync(OIDC_PENDING_KEY); } catch { /* stale PKCE state is never reused */ }
+      setError(e.message || 'Could not start secure provider sign-in.');
+    } finally { setBusy(false); }
+  };
+  useEffect(() => {
+    const consumeCallback = async url => {
+      if (!url || oidcCallbackLocked.current) return;
+      let callback;
+      try { callback = new URL(url); } catch { return; }
+      if (callback.protocol !== 'opscore:' || callback.hostname !== 'auth' || callback.pathname !== '/callback') return;
+      oidcCallbackLocked.current = true;
+      let pending = oidcPending.current;
+      try {
+        if (!pending) {
+          const raw = await SecureStore.getItemAsync(OIDC_PENDING_KEY);
+          pending = raw ? JSON.parse(raw) : null;
+        }
+        if (!pending || callback.searchParams.get('state') !== pending.state) {
+          throw new Error('OIDC_STATE_MISMATCH');
+        }
+        if (callback.searchParams.has('error')) throw new Error('IDENTITY_PROVIDER_LOGIN_FAILED');
+        const code = String(callback.searchParams.get('code') || '');
+        if (!code) throw new Error('OIDC_AUTHORIZATION_CODE_MISSING');
+        await loadServerBaseUrl();
+        setBusy(true); setError('');
+        const result = await api.oidcMobileExchange({
+          code, codeVerifier: pending.verifier, nonce: pending.nonce,
+          ...(pending.organizationId ? { organizationId: pending.organizationId } : {})
+        });
+        const saved = await saveAuth(result);
+        setOrganizations([]); setOidcSelectionProvider(null);
+        await onLoggedIn(saved);
+      } catch (e) {
+        const choices = e?.data?.error?.details?.organizations || [];
+        if (choices.length && pending?.provider) {
+          setOrganizations(choices);
+          setOidcSelectionProvider(pending.provider);
+        }
+        setError(e.message || 'Provider sign-in failed. Verify the account is provisioned and linked.');
+      } finally {
+        oidcPending.current = null;
+        try { await SecureStore.deleteItemAsync(OIDC_PENDING_KEY); } catch { /* one-time PKCE transaction is discarded */ }
+        setBusy(false);
+        oidcCallbackLocked.current = false;
+      }
+    };
+    const subscription = Linking.addEventListener('url', event => { consumeCallback(event.url).catch(() => {}); });
+    Linking.getInitialURL().then(url => { if (url) consumeCallback(url).catch(() => {}); }).catch(() => {});
+    return () => subscription.remove();
+  }, [onLoggedIn]);
   const startScan = async () => {
     setError('');
     if (!permission?.granted) {
@@ -48,6 +147,7 @@ export default function LoginGate({ onLoggedIn }) {
     try {
       const origin = await setServerBaseUrl(data);
       setServerUrl(origin);
+      try { setOidcConfig(await api.oidcConfig()); } catch { setOidcConfig(null); }
       setScanning(false);
     } catch {
       setScanning(false);
