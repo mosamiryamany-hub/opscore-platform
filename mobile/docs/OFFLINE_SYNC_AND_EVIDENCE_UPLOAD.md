@@ -20,7 +20,7 @@
 ## Evidence upload and restart recovery
 
 1. Each locally captured evidence record has a stable local evidence ID that is also the server upload-initiation idempotency key.
-2. The mobile client computes file byte length and SHA-256 over decoded file bytes, not over the Base64 text.
+2. The mobile client computes file byte length and SHA-256 over decoded file bytes, not over the Base64 text. Android/iOS use Expo Crypto's native digest API for this hash; the WebCrypto fallback is retained for pure-module test environments.
 3. The client calls `POST /api/v1/work-orders/:id/evidence-uploads` with file name, media type, total byte length and expected SHA-256.
 4. The server returns `uploadId`, `chunkSize` and `totalChunks`; the client follows the server-provided chunk size.
 5. Each chunk uses its deterministic upload ID and chunk index. The server stores per-chunk SHA-256 and accepts an identical repeated chunk as `duplicate`; different bytes for an already-used index fail with a conflict.
