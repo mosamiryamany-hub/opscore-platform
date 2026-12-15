@@ -43,3 +43,18 @@ test('Browser performs only same-origin requests and stores no provider tokens',
   assert.doesNotMatch(client, /localStorage\.(setItem|getItem)\([^)]*(token|id_token)/i);
   assert.doesNotMatch(client, /fetch\([^)]*token_endpoint/);
 });
+
+test('Native mobile OIDC uses an exact custom redirect, S256 PKCE and server-side code exchange', () => {
+  assert.match(server, /mobileOidcRedirectUri/);
+  assert.match(server, /OIDC_MOBILE_REDIRECT_URI/);
+  assert.match(server, /callback\.protocol !== 'opscore:'/);
+  assert.match(server, /callback\.hostname !== 'auth'/);
+  assert.match(server, /callback\.pathname !== '\/callback'/);
+  assert.match(server, /oidc\/mobile-start/);
+  assert.match(server, /code_challenge_method: 'S256'/);
+  assert.match(server, /kc_idp_hint: provider/);
+  assert.match(server, /oidc\/mobile-exchange/);
+  assert.match(server, /code_verifier: codeVerifier/);
+  assert.match(server, /verifyOidcIdToken\(tokenPayload\.id_token, nonce\)/);
+  assert.match(server, /token: out\.token/);
+});
