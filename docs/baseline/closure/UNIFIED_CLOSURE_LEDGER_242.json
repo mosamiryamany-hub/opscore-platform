@@ -1,5 +1,5 @@
 {
-  "main": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+  "main": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
   "generatedAt": "2026-12-15T10:54:03.855Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -3415,7 +3415,7 @@
   ],
   "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "reboundAt": "2026-12-15",
-  "rebindNote": "Metadata-only pointer rebind and current-main engineering evidence reconciliation. No item status, item evidence row, or closure count was changed.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6; all item statuses remain unchanged.",
   "previousMain": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3480,8 +3480,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Metadata-only rebind to audited main 5b61bb29f8c55e7855110f4122c4d7388f756ab5. Item statuses and counts are unchanged; see docs/closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md.",
-  "updatedAt": "2026-12-15T10:54:03.855Z",
+  "mainHeadNote": "Rebound to observed main 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-15T14:03:55.710Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3902,8 +3902,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at audited main 5b61bb29f8c55e7855110f4122c4d7388f756ab5.",
-  "repositoryHeadAtMetadataRefresh": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6.",
+  "repositoryHeadAtMetadataRefresh": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
