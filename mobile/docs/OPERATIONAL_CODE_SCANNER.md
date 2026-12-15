@@ -24,7 +24,7 @@ For a material match, the response includes total stock and read-only quantities
 - The API is `GET /api/v1/operational-codes?code=...` and requires the read scope.
 - Lookup queries are constrained by the authenticated organization.
 - Duplicate asset references and asset/material code collisions fail closed as ambiguous.
-- Server-setup URLs, invitation payloads, JSON object/array payloads, control characters, and malformed/oversized codes are rejected; they are not interpreted as enrollment requests.
+- Server-setup/deep-link URLs, structured JSON payloads, control characters, and malformed/oversized codes are rejected. Plain text is treated only as an exact asset/SKU identifier; this scanner never calls invitation acceptance, account creation or server enrollment. An unknown invitation token therefore remains a lookup miss unless the same string is independently a valid operational code.
 - Scanning does not create records, reserve stock, change quantities, or write inventory events.
 - The endpoint uses the signed read path when the signed-assets read policy is enabled.
 
