@@ -98,6 +98,21 @@ export async function decryptLocalText(record, expectedAad = record?.aad ?? '') 
   return new TextDecoder().decode(plain);
 }
 
+
+export function randomBase64Url(byteLength = 32) {
+  ensureCrypto();
+  if (!Number.isInteger(byteLength) || byteLength < 16 || byteLength > 64) throw new Error('CRYPTO_RANDOM_LENGTH_INVALID');
+  const bytes = new Uint8Array(byteLength);
+  globalThis.crypto.getRandomValues(bytes);
+  return toB64(bytes).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+}
+
+export async function sha256Base64Url(value) {
+  ensureCrypto();
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(value)));
+  return toB64(hash).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+}
+
 export async function sha256Hex(value) {
   ensureCrypto();
   const hash = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(value)));
