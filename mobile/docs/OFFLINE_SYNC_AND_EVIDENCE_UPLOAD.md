@@ -47,3 +47,6 @@ The native Sync Center lists open server conflicts using only the conflict ID, o
 3. Expire the access token mid-upload; verify 401 moves the scope to `auth_required`, preserves the encrypted queue, and prevents replay until the same user and organization are reverified.
 4. Use a valid session lacking the required permission; verify 403 leaves the user signed in, sets `forbidden`, preserves evidence, and waits for explicit retry after permission restoration.
 5. Switch user or organization while queued; verify no prior-scope action is issued using the new identity.
+
+
+The Sync Center's **Test device encryption** action runs an in-memory AES-256-GCM encrypt/decrypt round-trip with the existing device key and checks the standard SHA-256 `abc` digest. It writes no test payload or queue item. A passing result validates the native cryptography primitives on that installed device; it does not replace end-to-end upload, restart/recovery, or physical-device workflow acceptance.
