@@ -249,8 +249,8 @@ async function verifyOidcIdToken(idToken, expectedNonce = null) {
   if (payload.nbf !== undefined && (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf) || payload.nbf > nowSec + skew)) throw new Error('OIDC_TOKEN_NOT_YET_VALID');
   if (typeof payload.iat !== 'number' || !Number.isFinite(payload.iat) || payload.iat > nowSec + skew) throw new Error('OIDC_ISSUED_AT_INVALID');
   if (expectedNonce !== null && String(payload.nonce || '') !== String(expectedNonce)) throw new Error('OIDC_NONCE_MISMATCH');
-  const emailClaim=String(payload.email||'').trim().toLowerCase();
-  if (!emailClaim || payload.email_verified !== true) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
+  if (typeof payload.email !== 'string' || !payload.email.trim() || payload.email_verified !== true) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
+  const emailClaim=payload.email.trim().toLowerCase();
   return { issuer, audience, subject:String(payload.sub), email:emailClaim, emailVerified:true, claims:payload };
 }
 function deriveKey(secret, purpose) {
