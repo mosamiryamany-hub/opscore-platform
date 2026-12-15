@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-15 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-15T14:15:00.000Z
-**Main pointer after closure-ledger rebind:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
-**Current-main pointer:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
+**Generated (UTC):** 2026-12-15T15:51:10Z
+**Main pointer after closure-ledger rebind:** d298532d71935a8aae81a4b0c357368fd260f301
+**Current-main pointer:** d298532d71935a8aae81a4b0c357368fd260f301
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -380,3 +380,12 @@ See `docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md
 - Vercel project reports `live=false`. The latest deployment is READY but target=null and points to a recovery branch; latest production-target deployment is on an older commit, and no production deployment exists for main `5a74138c7637252bf7611a05dda978a5954d3a8b`.
 - Read-only SQL/catalog inspection made no writes or migrations. No row-level customer data or credentials are included in the evidence document.
 - Items 111, 116, 117, 120, 124, 196, 231, 233, 234 and 241 remain PARTIAL; zero promoted in this review.
+
+
+## Post-PR #1053 / #1050 metadata-only pointer rebind — 2026-12-15
+
+- Exact current `main`: `d298532d71935a8aae81a4b0c357368fd260f301`.
+- PR #1053 and PR #1050 are merged. Mainline OpsCore CI, CodeQL, Security, and Vercel source/contract/PostgreSQL acceptance succeeded on this head.
+- This update changes only the JSON/Markdown main pointers and metadata. All 242 item records, status values, and item evidence rows are unchanged.
+- Production deployment, Neon Production migration/PITR, owner-controlled Android commercial signing, Apple signing, and physical-device acceptance are not claimed by this rebind.
+- Counts remain **234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED**.
