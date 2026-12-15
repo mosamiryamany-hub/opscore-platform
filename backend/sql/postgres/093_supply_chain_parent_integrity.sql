@@ -2,6 +2,55 @@
 -- PostgreSQL 091 already enforces tenant-composite foreign keys. This migration
 -- closes the remaining same-tenant parent gaps so PostgreSQL and SQLite expose
 -- the same schema-33 contract.
+-- Fail closed if pre-schema-33 data already contains inconsistent same-tenant parents.
+DO $preflight$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.sc_stock_reservations r
+    LEFT JOIN public.sc_bins b
+      ON b.id = r.bin_id AND b.organization_id = r.organization_id
+    WHERE r.bin_id IS NOT NULL
+      AND (b.id IS NULL OR b.warehouse_id IS DISTINCT FROM r.warehouse_id)
+  ) THEN
+    RAISE EXCEPTION 'SC_STOCK_RESERVATION_LEGACY_BIN_PARENT_MISMATCH';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.sc_stock_reservations r
+    LEFT JOIN public.sc_item_lots l
+      ON l.id = r.lot_id AND l.organization_id = r.organization_id
+    WHERE r.lot_id IS NOT NULL
+      AND (l.id IS NULL OR l.item_id IS DISTINCT FROM r.item_id)
+  ) THEN
+    RAISE EXCEPTION 'SC_STOCK_RESERVATION_LEGACY_LOT_PARENT_MISMATCH';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.sc_inventory_ledger e
+    LEFT JOIN public.sc_bins b
+      ON b.id = e.bin_id AND b.organization_id = e.organization_id
+    WHERE e.bin_id IS NOT NULL
+      AND (b.id IS NULL OR b.warehouse_id IS DISTINCT FROM e.warehouse_id)
+  ) THEN
+    RAISE EXCEPTION 'SC_INVENTORY_LEDGER_LEGACY_BIN_PARENT_MISMATCH';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.sc_inventory_ledger e
+    LEFT JOIN public.sc_item_lots l
+      ON l.id = e.lot_id AND l.organization_id = e.organization_id
+    WHERE e.lot_id IS NOT NULL
+      AND (l.id IS NULL OR (e.item_id IS NOT NULL AND l.item_id IS DISTINCT FROM e.item_id))
+  ) THEN
+    RAISE EXCEPTION 'SC_INVENTORY_LEDGER_LEGACY_LOT_PARENT_MISMATCH';
+  END IF;
+END;
+$preflight$;
+
 CREATE OR REPLACE FUNCTION public.opscore_sc_item_lots_parent_integrity()
 RETURNS trigger
 LANGUAGE plpgsql
