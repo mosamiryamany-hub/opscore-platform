@@ -23,6 +23,8 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  assert.match(api,/oidcMobileStart/);
  assert.match(api,/oidcMobileExchange/);
  assert.match(api,/authSnapshot: \{ token: '' \}/);
+ const app=JSON.parse(read('app.json'));
+ assert.equal(app.expo.scheme,'opscore');
 });
 test('native mobile UI exposes only the four requested identity providers',()=>{
  const login=read('src/components/LoginGate.js');
