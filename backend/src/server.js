@@ -3583,6 +3583,17 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }).catch(e => fail(res, e));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/assets') {
+    const scanCode = url.searchParams.get('code');
+    if (scanCode !== null) {
+      if (!scanCode.trim() || scanCode.length > 128 || /[\u0000-\u001f\u007f]/.test(scanCode)) {
+        return json(res, 422, { error: { code: 'ASSET_SCAN_CODE_INVALID' } }, { 'cache-control': 'no-store' });
+      }
+      const lookup = () => store.lookupAssetByCode(c, scanCode);
+      if (signedAssetsReadEnabled(req, process.env, signedContextProductionReadiness)) {
+        return runSignedWorkOrdersRead(req, res, c, lookup);
+      }
+      return json(res, 200, lookup(), { 'cache-control': 'no-store' });
+    }
     if (signedAssetsReadEnabled(req, process.env, signedContextProductionReadiness)) {
       return runSignedWorkOrdersRead(req, res, c, () => store.listAssets(c));
     }
