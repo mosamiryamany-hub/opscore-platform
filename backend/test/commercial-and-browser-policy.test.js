@@ -45,6 +45,11 @@ test('public pricing cards are removed; commercial terms require a written agree
   const proof = fs.readFileSync(path.join(__dirname, '..', 'web', 'verify', 'release.html'), 'utf8');
   assert.doesNotMatch(proof, /pricing\.html/);
   assert.match(proof, /written agreement/i);
+  assert.match(proof, /100 SELECTABLE LOCALES/);
+  assert.match(proof, /1 English source locale and 99 machine-assisted draft locales/);
+  assert.match(proof, /0\/99 machine-draft locales/);
+  assert.match(proof, /0\/100 selectable runtime locales/);
+  assert.doesNotMatch(proof, /101 SELECTABLE LOCALES|0\/101 selectable runtime locales/);
 });
 
 test('release proof distinguishes licensing options from the buyer-executed license without fixed amounts', () => {
