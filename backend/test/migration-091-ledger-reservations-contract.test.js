@@ -140,7 +140,7 @@ test('runtime SQLite open applies migrations 091, 092 and forward migration 093 
       assert.ok(found, 'runtime migration must create ' + table);
     }
     const triggers = db.prepare("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='sc_inventory_ledger'").all().map(x => x.name);
-    assert.deepEqual(triggers.sort(), ['trg_sc_ledger_no_delete','trg_sc_ledger_no_update']);
+    assert.deepEqual(triggers.sort(), ['trg_sc_inventory_ledger_tenant_refs_insert','trg_sc_ledger_no_delete','trg_sc_ledger_no_update']);
     assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_sc_ledger_item_time'").get());
   } finally { db.close(); }
 });
