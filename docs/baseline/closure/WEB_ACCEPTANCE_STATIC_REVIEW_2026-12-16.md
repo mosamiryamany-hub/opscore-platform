@@ -92,3 +92,32 @@ The matrix is still an older snapshot and does not replace a current-main functi
 - No feature was promoted to CLOSED by this report.
 - No migration, deployment, merge, release tag, or production mutation occurred.
 - PR #1087 is not approved or merged by this report.
+
+
+## 7. Second-pass audit coverage finding (2026-12-16)
+
+A complete enumeration of `backend/web/**/*.html` on current main found 23 HTML pages. The current-main browser and accessibility audit scripts each enumerate only 15 pages; eight are omitted:
+- `control-room.html`
+- `decision-simulation-room.html`
+- `digital-twin-room.html`
+- `dispatcher-map.html`
+- `executive-command-room.html`
+- `offline.html`
+- `supply-chain.html`
+- `workflow-command-room.html`
+
+PR #1087 adds Supply Chain and Digital Twin and removes Pricing, so its browser/accessibility lists cover 16 of 22 remaining HTML pages. Six remain omitted from both audits:
+- `control-room.html`
+- `decision-simulation-room.html`
+- `dispatcher-map.html`
+- `executive-command-room.html`
+- `offline.html`
+- `workflow-command-room.html`
+
+This means the PR improves coverage but does not make the browser/accessibility inventory exhaustive. Before web acceptance, classify each of the six omitted pages as either (a) a supported user-facing surface that must be scanned, or (b) intentionally excluded with a documented reason. Do not silently count them as covered.
+
+## 8. Runtime audit execution prerequisites
+
+The audit scripts launch Playwright Chromium and inject axe-core, using `OPSC_UI_BASE_URL` (default `http://127.0.0.1:4173`). The backend package scripts expose the general test runner and test:node, but the backend package manifest does not declare Playwright or axe-core dependencies. The actual workflow/runtime dependency provisioning must therefore be checked before interpreting a skipped or non-starting audit as a product pass.
+
+No browser process was launched during this static review. These are source-level coverage and dependency observations, not runtime test results.
