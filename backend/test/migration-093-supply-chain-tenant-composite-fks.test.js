@@ -109,13 +109,13 @@ test('093 upgrades version-32 rows without loss and enforces tenant-composite re
 
     assert.throws(() => db.prepare(
       'INSERT INTO sc_item_lots (id,organization_id,item_id,supplier_id,lot_code) VALUES (?,?,?,?,?)'
-    ).run('lot-cross-tenant','org-a','item-b','supplier-a','LOT-BAD'), /FOREIGN KEY/i);
+    ).run('lot-cross-tenant','org-a','item-b','supplier-a','LOT-BAD'), /SC_ITEM_LOT_TENANT_REFERENCE_MISMATCH/);
     assert.throws(() => db.prepare(
       'INSERT INTO sc_stock_reservations (id,organization_id,item_id,warehouse_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id) VALUES (?,?,?,?,?,?,?,?,?)'
-    ).run('reservation-cross','org-a','item-a','wh-b',1,'order','order-b','idem-cross','user-a'), /FOREIGN KEY/i);
+    ).run('reservation-cross','org-a','item-a','wh-b',1,'order','order-b','idem-cross','user-a'), /SC_STOCK_RESERVATION_TENANT_REFERENCE_MISMATCH/);
     assert.throws(() => db.prepare(
       'INSERT INTO sc_inventory_ledger (id,organization_id,item_id,entry_type,quantity_delta,balance_after,idempotency_key) VALUES (?,?,?,?,?,?,?)'
-    ).run('ledger-cross','org-a','item-b','receipt',1,1,'ledger-cross'), /FOREIGN KEY/i);
+    ).run('ledger-cross','org-a','item-b','receipt',1,1,'ledger-cross'), /SC_INVENTORY_LEDGER_TENANT_REFERENCE_MISMATCH/);
 
     // Same-tenant is not enough: a bin must belong to the selected warehouse,
     // and a reservation/ledger lot must belong to the selected item.
