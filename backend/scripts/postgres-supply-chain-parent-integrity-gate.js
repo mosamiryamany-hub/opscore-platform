@@ -227,14 +227,41 @@ async function main() {
       checks: outcomes
     }, null, 2) + '\n');
   } finally {
+    let cleanupError = null;
     try {
+      await client.query("ALTER TABLE public.sc_inventory_ledger DISABLE TRIGGER opscore_inventory_ledger_no_mutation");
+      try {
+        await client.query('DELETE FROM public.sc_inventory_ledger WHERE organization_id=$1', [org]);
+      } finally {
+        await client.query("ALTER TABLE public.sc_inventory_ledger ENABLE TRIGGER opscore_inventory_ledger_no_mutation");
+      }
+      await client.query('DELETE FROM public.sc_stock_reservations WHERE organization_id=$1', [org]);
+      await client.query('DELETE FROM public.sc_item_lots WHERE organization_id=$1', [org]);
       await client.query('DELETE FROM public.organizations WHERE id=$1', [org]);
-    } catch (_) {}
-    try {
       await client.query('DELETE FROM public.users WHERE id=$1', [user]);
-    } catch (_) {}
+
+      const residue = (await client.query(
+        `SELECT
+           (SELECT count(*)::int FROM public.organizations WHERE id=$1) AS organizations,
+           (SELECT count(*)::int FROM public.users WHERE id=$2) AS users,
+           (SELECT count(*)::int FROM public.sc_warehouses WHERE organization_id=$1) AS warehouses,
+           (SELECT count(*)::int FROM public.sc_bins WHERE organization_id=$1) AS bins,
+           (SELECT count(*)::int FROM public.sc_items WHERE organization_id=$1) AS items,
+           (SELECT count(*)::int FROM public.sc_suppliers WHERE organization_id=$1) AS suppliers,
+           (SELECT count(*)::int FROM public.sc_item_lots WHERE organization_id=$1) AS lots,
+           (SELECT count(*)::int FROM public.sc_stock_reservations WHERE organization_id=$1) AS reservations,
+           (SELECT count(*)::int FROM public.sc_inventory_ledger WHERE organization_id=$1) AS ledger`,
+        [org, user]
+      )).rows[0];
+      if (Object.values(residue).some(value => Number(value) !== 0)) {
+        throw new Error('SUPPLY_CHAIN_PARENT_GATE_CLEANUP_RESIDUE:' + JSON.stringify(residue));
+      }
+    } catch (error) {
+      cleanupError = error;
+    }
     client.release();
     await pool.end();
+    if (cleanupError) throw cleanupError;
   }
 }
 
