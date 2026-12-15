@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
+import * as Crypto from 'expo-crypto';
 import { canClearSyncScopeState } from './sync-access-policy.mjs';
 import { evidenceAad, assertEvidenceAad } from './evidence-aad.mjs';
 import {
@@ -33,7 +34,7 @@ async function ensureDatabaseKeyHex() {
       });
       if (!raw) {
         const bytes = new Uint8Array(32);
-        globalThis.crypto.getRandomValues(bytes);
+        Crypto.getRandomValues(bytes);
         raw = Array.from(bytes).map(byte => byte.toString(16).padStart(2, '0')).join('');
         await SecureStore.setItemAsync(DB_KEY_SERVICE, raw, {
           keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
