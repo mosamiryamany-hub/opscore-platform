@@ -33,5 +33,5 @@ test('backend notification list and read mutation remain scoped to the signed-in
  assert.match(server,/requireScope\(c, 'write'\)/);
  assert.match(store,/WHERE organization_id=\? AND user_id=\? ORDER BY created_at DESC LIMIT 100/);
  assert.match(store,/WHERE id=\? AND organization_id=\? AND user_id=\?/);
- assert.ok(store.includes("UPDATE notifications SET status='read',read_at=? WHERE id=? AND organization_id=? AND user_id=?"));
+ assert.match(store,/UPDATE notifications SET status=\\'read\\',read_at=\? WHERE id=\? AND organization_id=\? AND user_id=\?/);
 });
