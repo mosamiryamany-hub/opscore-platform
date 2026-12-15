@@ -63,7 +63,7 @@ test('Expo Crypto lock integrity and committed CycloneDX provenance match exact 
  const sbomBytes=fs.readFileSync(sbomPath);
  const sbom=JSON.parse(sbomBytes.toString('utf8'));
  const inventory=JSON.parse(fs.readFileSync(inventoryPath,'utf8'));
- const gitBlobSha=crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+sbomBytes.length+'\\0'),sbomBytes])).digest('hex');
+ const gitBlobSha=crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+sbomBytes.length),Buffer.from([0]),sbomBytes])).digest('hex');
  const packageHash=Buffer.from(lock.packages['node_modules/expo-crypto'].integrity.slice('sha512-'.length),'base64').toString('hex');
  const component=sbom.components.find(x=>x.name==='expo-crypto'&&x.version==='58.0.9');
  assert.equal(pkg.dependencies['expo-crypto'],'~58.0.9');
