@@ -29,6 +29,8 @@ if (compareReleaseVersions(nextVersion, pkg.version) <= 0) {
   throw new Error('NEXT_MOBILE_VERSION_MUST_INCREASE');
 }
 if (app.expo.version !== pkg.version) throw new Error('CURRENT_APP_PACKAGE_VERSION_DRIFT');
+if (app.expo.android?.versionCode !== androidVersionCodeFor(pkg.version)) throw new Error('CURRENT_ANDROID_VERSION_CODE_DRIFT');
+if (app.expo.ios?.buildNumber !== pkg.version) throw new Error('CURRENT_IOS_BUILD_NUMBER_DRIFT');
 if (lock.version !== pkg.version || lock.packages?.['']?.version !== pkg.version) {
   throw new Error('CURRENT_LOCKFILE_PACKAGE_VERSION_DRIFT');
 }
