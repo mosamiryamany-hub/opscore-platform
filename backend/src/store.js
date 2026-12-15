@@ -2767,8 +2767,8 @@ class Store {
     if (!code || code.length > 128 || /[\u0000-\u001f\u007f]/.test(code)) {
       throw new Error('ASSET_SCAN_CODE_INVALID');
     }
-    const rows = this.db.prepare(\`SELECT a.*,s.name site_name FROM assets a LEFT JOIN sites s ON s.id=a.site_id
-      WHERE a.organization_id=? AND (a.id=? OR a.external_ref=?) ORDER BY a.id LIMIT 2\`)
+    const rows = this.db.prepare('SELECT a.*,s.name site_name FROM assets a LEFT JOIN sites s ON s.id=a.site_id ' +
+      'WHERE a.organization_id=? AND (a.id=? OR a.external_ref=?) ORDER BY a.id LIMIT 2')
       .all(ctx.organizationId, code, code);
     if (!rows.length) return { status: 'not_found' };
     if (rows.length > 1) return { status: 'ambiguous' };
