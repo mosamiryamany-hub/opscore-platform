@@ -1,0 +1,44 @@
+import React, { useRef, useState } from 'react';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { api } from '../api';
+import { normalizeAssetScanCode } from '../asset-scan';
+const T={panel:'#0B1324',text:'#F0F6FC',muted:'#8B949E',cyan:'#4DE2FF',green:'#4DFFA6',amber:'#FFD166',danger:'#FF6B8A',line:'#26334A'};
+const BARCODE_TYPES=['qr','ean13','ean8','upc_a','upc_e','code39','code93','code128','itf14','pdf417','aztec','datamatrix','codabar'];
+export default function AssetScanner({onClose}) {
+  const [permission,requestPermission]=useCameraPermissions();
+  const [scanning,setScanning]=useState(false),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[error,setError]=useState('');
+  const locked=useRef(false);
+  const start=async()=>{
+    setError('');setResult(null);
+    if(!permission?.granted){const granted=await requestPermission();if(!granted.granted){setError('Camera permission is required to scan an asset or material label.');return;}}
+    locked.current=false;setScanning(true);
+  };
+  const handleScan=async({data})=>{
+    if(locked.current||busy)return;
+    locked.current=true;
+    const code=normalizeAssetScanCode(data);
+    if(!code){setError('This QR is not an asset label. Server setup links and invitation payloads are not accepted here.');setScanning(false);locked.current=false;return;}
+    setBusy(true);setError('');
+    try{const lookup=await api.assetByCode(code);setResult({code,...lookup});setScanning(false);}
+    catch(e){setError(e?.message||'Asset lookup failed. Check the connection and try again.');setScanning(false);}
+    finally{setBusy(false);locked.current=false;}
+  };
+  return <View style={{marginTop:12,padding:14,borderRadius:16,borderWidth:1,borderColor:T.line,backgroundColor:T.panel,gap:10}}>
+    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+      <Text style={{color:T.text,fontWeight:'900',fontSize:13}}>Asset & material scanner</Text>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close asset scanner" onPress={onClose} style={{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center'}}><Text style={{color:T.muted,fontSize:22}}>×</Text></TouchableOpacity>
+    </View>
+    <Text style={{color:T.muted,fontSize:10,lineHeight:16}}>Scan a printed QR or supported 1D/2D barcode. The code is looked up exactly within the signed-in organization; scanning never creates or modifies an asset.</Text>
+    {scanning?<View style={{height:250,borderRadius:12,overflow:'hidden',backgroundColor:'#000'}}><CameraView style={{flex:1}} facing="back" barcodeScannerSettings={{barcodeTypes:BARCODE_TYPES}} onBarcodeScanned={handleScan}/></View>:null}
+    {busy?<View style={{flexDirection:'row',alignItems:'center',gap:8}}><ActivityIndicator color={T.cyan}/><Text style={{color:T.cyan,fontSize:10}}>Checking organization asset register…</Text></View>:null}
+    {error?<Text accessibilityRole="alert" style={{color:T.danger,fontSize:10,lineHeight:16}}>{error}</Text>:null}
+    {result?.status==='matched'?<View style={{padding:12,borderRadius:12,borderWidth:1,borderColor:'rgba(77,255,166,.3)',backgroundColor:'rgba(77,255,166,.06)',gap:5}}>
+      <Text style={{color:T.green,fontWeight:'900',fontSize:9}}>EXACT ASSET MATCH</Text><Text style={{color:T.text,fontWeight:'900',fontSize:14}}>{result.asset?.name||'Unnamed asset'}</Text>
+      <Text style={{color:T.muted,fontSize:10}}>Code: {result.code} · ID: {result.asset?.id}</Text><Text style={{color:T.muted,fontSize:10}}>Type: {result.asset?.asset_type||'—'} · Status: {result.asset?.status||'—'}</Text><Text style={{color:T.muted,fontSize:10}}>Site: {result.asset?.site_name||'Not assigned'}</Text>
+    </View>:null}
+    {result?.status==='not_found'?<Text style={{color:T.amber,fontSize:10}}>No exact asset match was found in this organization. The code was not guessed or mapped to a similar record.</Text>:null}
+    {result?.status==='ambiguous'?<Text style={{color:T.danger,fontSize:10}}>This code is assigned to more than one asset in this organization. Resolve the duplicate identifier before using it.</Text>:null}
+    {!scanning?<TouchableOpacity accessibilityRole="button" onPress={start} disabled={busy} style={{minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:T.cyan,opacity:busy?0.6:1}}><Text style={{color:'#04101A',fontWeight:'900',fontSize:10}}>{result?'SCAN ANOTHER CODE':'START SCANNER'}</Text></TouchableOpacity>:<TouchableOpacity accessibilityRole="button" onPress={()=>setScanning(false)} style={{minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:11,borderWidth:1,borderColor:T.line}}><Text style={{color:T.text,fontWeight:'800',fontSize:10}}>CANCEL SCAN</Text></TouchableOpacity>}
+  </View>;
+}
