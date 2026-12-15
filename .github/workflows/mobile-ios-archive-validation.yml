@@ -1,0 +1,181 @@
+name: OpsCore iOS Native Archive Validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/mobile-ios-archive-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ios-archive-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ios-unsigned-archive:
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      OPSC_IOS_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Select the pinned Xcode 26.2 / Swift 6.2 toolchain
+        run: |
+          set -euo pipefail
+          test -d /Applications/Xcode_26.2.app/Contents/Developer
+          sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+          xcodebuild -version
+          swift --version
+          SWIFT_VERSION_INFO="$(swift --version | head -n 1)"
+          SWIFT_COMPILER_VERSION="$(printf '%s' "$SWIFT_VERSION_INFO" | sed -E 's/^.*version ([0-9]+(\.[0-9]+)+).*$/\1/')"
+          if ! printf '%s' "$SWIFT_COMPILER_VERSION" | grep -Eq '^6\.2(\.|$)'; then
+            echo "IOS_SWIFT_6_2_REQUIRED: $SWIFT_VERSION_INFO" >&2
+            exit 1
+          fi
+          echo "XCODE_VERSION=$(xcodebuild -version | head -n 1)" >> "$GITHUB_ENV"
+          # Do not export Xcode/CocoaPods' SWIFT_VERSION language-mode setting.
+          echo "SWIFT_COMPILER_VERSION=$SWIFT_COMPILER_VERSION" >> "$GITHUB_ENV"
+          echo "SWIFT_VERSION_INFO=$SWIFT_VERSION_INFO" >> "$GITHUB_ENV"
+          xcodebuild -showsdks
+      - name: Install locked mobile dependencies
+        working-directory: mobile
+        run: npm ci
+      - name: Run native source and dependency gates
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          npm run verify
+          npm run dependency:gate
+      - name: Generate iOS native project
+        working-directory: mobile
+        run: npx expo prebuild --platform ios --no-install
+      - name: Scope Swift 6 concurrency relaxation to ExpoLocation pod only
+        working-directory: mobile
+        run: node scripts/ios-podfile-swift6-location-guard.js
+      - name: Install iOS CocoaPods
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          # Podspecs retain their language modes; the location guard is target-scoped.
+          test -n "${SWIFT_COMPILER_VERSION:-}"
+          test -n "${SWIFT_VERSION_INFO:-}"
+          pod --version
+          pod install --project-directory=ios --repo-update
+      - name: Verify installed pod language settings and retain scope evidence
+        working-directory: mobile
+        env:
+          OUT: ${{ runner.temp }}/opscore-ios-archive-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT"
+          ruby -rjson -rxcodeproj - ios/Pods/Pods.xcodeproj "$OUT/pod-language-build-settings.json" <<'RUBY'
+          project = Xcodeproj::Project.open(ARGV.fetch(0))
+          targets = project.targets.map do |target|
+            { name: target.name, configurations: target.build_configurations.map do |config|
+              { name: config.name, swiftVersion: config.build_settings['SWIFT_VERSION'],
+                strictConcurrency: config.build_settings['SWIFT_STRICT_CONCURRENCY'] }
+            end }
+          end
+          location = targets.select { |target| target[:name] == 'ExpoLocation' }
+          abort 'IOS_LOCATION_TARGET_MISSING' unless location.length == 1
+          abort 'IOS_LOCATION_LANGUAGE_GUARD_NOT_EFFECTIVE' unless location.first[:configurations].all? do |config|
+            config[:swiftVersion] == '5.0' && config[:strictConcurrency] == 'minimal'
+          end
+          File.write(ARGV.fetch(1), JSON.pretty_generate({ sourceSha: ENV.fetch('OPSC_IOS_SOURCE_SHA'), targets: targets }) + "\n")
+          puts 'EXPO_LOCATION_TARGET_SCOPED_LANGUAGE_GUARD=PASS'
+          RUBY
+      - name: Build unsigned iOS device archive
+        working-directory: mobile
+        shell: bash
+        env:
+          ARCHIVE_PATH: ${{ runner.temp }}/OpsCore-unsigned.xcarchive
+        run: |
+          set -euo pipefail
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$workspace" && test -d "$workspace"
+          scheme="$(xcodebuild -list -json -workspace "$workspace" | node -e '
+            let input = "";
+            process.stdin.on("data", chunk => input += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(input);
+              const schemes = (data.workspace && data.workspace.schemes) || (data.project && data.project.schemes) || [];
+              if (!schemes.length) throw new Error("IOS_SCHEME_NOT_FOUND");
+              process.stdout.write(schemes.includes("OpsCoreMobile") ? "OpsCoreMobile" : schemes[0]);
+            });
+          ')"
+          test -n "$scheme"
+          echo "IOS_WORKSPACE=$workspace"
+          echo "IOS_SCHEME=$scheme"
+          xcodebuild \
+            -workspace "$workspace" \
+            -scheme "$scheme" \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            -archivePath "$ARCHIVE_PATH" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+          test -d "$ARCHIVE_PATH"
+          test -s "$ARCHIVE_PATH/Info.plist"
+      - name: Package archive and compute SHA-256
+        working-directory: mobile
+        env:
+          ARCHIVE_PATH: ${{ runner.temp }}/OpsCore-unsigned.xcarchive
+          OUT: ${{ runner.temp }}/opscore-ios-archive-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT"
+          ditto -c -k --sequesterRsrc --keepParent "$ARCHIVE_PATH" "$OUT/OpsCore-unsigned.xcarchive.zip"
+          ARCHIVE_SHA="$(shasum -a 256 "$OUT/OpsCore-unsigned.xcarchive.zip" | awk '{print $1}')"
+          node - "$OUT" "$ARCHIVE_SHA" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const out = process.argv[2];
+          const archiveSha256 = process.argv[3];
+          const checkoutSha = require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+          if (checkoutSha !== process.env.OPSC_IOS_SOURCE_SHA) throw new Error('IOS_ARCHIVE_SOURCE_SHA_MISMATCH');
+          const expo = JSON.parse(fs.readFileSync('app.json', 'utf8')).expo;
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const metadata = {
+            schemaVersion: 'opscore.ios-unsigned-archive.v1',
+            status: 'UNSIGNED_BUILD_VALIDATION_ONLY',
+            sourceSha: checkoutSha,
+            workflowSha: process.env.GITHUB_SHA,
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowRunAttempt: process.env.GITHUB_RUN_ATTEMPT,
+            bundleIdentifier: expo.ios.bundleIdentifier,
+            version: pkg.version,
+            xcodeVersion: process.env.XCODE_VERSION || null,
+            swiftVersion: process.env.SWIFT_COMPILER_VERSION || null,
+            expoLocationLanguageMode: '5.0',
+            expoLocationStrictConcurrency: 'minimal',
+            swiftVersionInfo: process.env.SWIFT_VERSION_INFO || null,
+            archiveZipSha256: archiveSha256,
+            signing: 'NOT_SIGNED_NO_OWNER_CERTIFICATE',
+            truthBoundary: 'Compile/archive validation only; not an App Store or TestFlight distribution archive.'
+          };
+          fs.writeFileSync(path.join(out, 'build-metadata.json'), JSON.stringify(metadata, null, 2) + '\n');
+          NODE
+          (cd "$OUT" && shasum -a 256 OpsCore-unsigned.xcarchive.zip build-metadata.json > SHA256SUMS)
+      - name: Upload unsigned iOS archive validation evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opscore-ios-unsigned-archive-${{ github.run_id }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/opscore-ios-archive-evidence
+          if-no-files-found: error
+          retention-days: 14
