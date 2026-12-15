@@ -10,7 +10,7 @@ function requiredUrl() {
   if (!raw) throw new Error('OPSC_PG_TEST_URL_REQUIRED');
   const url = new URL(raw);
   if (!/^postgres(?:ql)?:$/.test(url.protocol)) throw new Error('OPSC_PG_TEST_URL_INVALID');
-  const database = decodeURIComponent(url.pathname.replace(/^\\/+/, ''));
+  const database = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
   if (!/test|testing|ci|disposable|scratch|acceptance/i.test(database)) {
     throw new Error('DATABASE_NAME_NOT_MARKED_AS_DISPOSABLE');
   }
