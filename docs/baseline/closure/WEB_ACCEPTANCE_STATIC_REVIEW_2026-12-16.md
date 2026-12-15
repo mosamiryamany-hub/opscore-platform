@@ -140,3 +140,15 @@ The PR version of both audit scripts scans 16 of its 22 HTML pages. The followin
 - `workflow-command-room.html`
 
 The pages are present in the PR tree; no conclusion is made here that all six are production routes. The acceptance owner must either add supported surfaces to the scan or document why each is excluded.
+
+
+## 11. Existing API/functional test assets found (not executed in this review)
+
+The current main tree includes meaningful automated test assets, so the remaining task is to obtain and inspect their results rather than invent a new feature inventory:
+- `backend/test/portal-http.test.js`: starts the real Node server with an isolated SQLite database and exercises bootstrap, login, customer creation, one-time portal invitation exchange, HttpOnly portal cookie, overview access, and token replay/unauthenticated denial.
+- `backend/test/supply-chain-http.test.js`: starts the real server with isolated SQLite and exercises warehouse, supplier, item, stock adjustment/transfer, portal invitation, catalog and order/shipment lifecycle.
+- `backend/test/digital-twin-room-contract.test.js`: checks browser-to-server route wiring and auth/scope/anti-mock source contracts; it is not a live Digital Twin API/database acceptance.
+- `backend/test/contact-center-workbench.test.js`: checks Contact Center DOM selectors, consent/configuration gates, and room/API wiring; it is not a real voice-provider or telephony call.
+- `backend/test/admin-route-rbac-matrix.test.js`: is skipped unless `OPSC_ADMIN_ROUTE_MATRIX_ISOLATED=1`; the current `opscore-ci.yml` explicitly sets this variable and runs this matrix as a separate job step.
+
+The release test runner enumerates `backend/test/*.test.js`; the CI workflow invokes it. These test assets are useful evidence sources, but their existence or inclusion in a queued workflow is not a passing result. Their actual TAP/JUnit outputs must be inspected after the queued run executes. SQLite HTTP acceptance also does not replace the separate live PostgreSQL/PostGIS/RLS acceptance.
