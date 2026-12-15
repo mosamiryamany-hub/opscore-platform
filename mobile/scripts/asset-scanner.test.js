@@ -6,7 +6,7 @@ test('asset scanner trims and preserves opaque printed identifiers',()=>{assert.
 test('asset scanner rejects empty, oversized and control-character payloads',()=>{assert.equal(normalizeAssetScanCode('   '),null);assert.equal(normalizeAssetScanCode('x'.repeat(129)),null);assert.equal(normalizeAssetScanCode('ASSET\n001'),null)});
 test('asset scanner refuses server setup URLs and structured invitation payloads',()=>{assert.equal(normalizeAssetScanCode('https://ops.example.com'),null);assert.equal(normalizeAssetScanCode('{"invite":"secret"}'),null)});
 
-test('operational scanner controls have accessible names and 48-point targets',()=>{
+test('operational scanner describes asset lookup only and does not claim material resolution',()=>{\n const fs=require('node:fs');\n const path=require('node:path');\n const root=path.resolve(__dirname,'..');\n const scanner=fs.readFileSync(path.join(root,'src/components/AssetScanner.js'),'utf8');\n assert.doesNotMatch(scanner,/material/i);\n});\n\ntest('operational scanner controls have accessible names and 48-point targets',()=>{
  const fs=require('node:fs');
  const path=require('node:path');
  const root=path.resolve(__dirname,'..');
