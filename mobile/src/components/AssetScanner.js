@@ -18,7 +18,7 @@ export default function AssetScanner({onClose}) {
   const locked=useRef(false);
   const start=async()=>{
     setError('');setResult(null);
-    if(!permission?.granted){const granted=await requestPermission();if(!granted.granted){setError('Camera permission is required to scan an asset or material label.');return;}}
+    if(!permission?.granted){const granted=await requestPermission();if(!granted.granted){setError('Camera permission is required to scan an asset label.');return;}}
     locked.current=false;setScanning(true);
   };
   const handleScan=async({data})=>{
