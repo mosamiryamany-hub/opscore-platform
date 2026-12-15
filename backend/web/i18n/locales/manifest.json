@@ -5,7 +5,7 @@
   "keyCount": 89,
   "translationProvenance": "machine_assisted_draft",
   "nativeReviewStatus": "not_native_reviewed",
-  "note": "101 selectable locales: the English source plus 100 machine-assisted draft translations. The four English-fallback locales (din, nus, pau, ch) were removed per the PR #567 decision; no locale falls back to English. Machine translations are not native-speaker reviewed.",
+  "note": "100 selectable locales: 1 English source locale plus 99 machine-assisted draft translations. The four English-fallback locales (din, nus, pau, ch) were removed per the PR #567 decision; no locale silently falls back to English. None of the draft translations is native-speaker reviewed or production-qualified.",
   "locales": [
     {
       "code": "af",
