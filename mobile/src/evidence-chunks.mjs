@@ -21,11 +21,18 @@ function encodeBase64(bytes) {
   return globalThis.btoa(binary);
 }
 
-export async function describeEvidenceBase64(contentBase64) {
+export async function describeEvidenceBase64(contentBase64, digestSha256) {
   const bytes = decodeBase64(contentBase64);
-  if (!globalThis.crypto?.subtle) throw new Error('EVIDENCE_SHA256_UNAVAILABLE');
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
-  const sha256 = Array.from(new Uint8Array(digest)).map(value => value.toString(16).padStart(2, '0')).join('');
+  let digest;
+  if (typeof digestSha256 === 'function') {
+    digest = await digestSha256(bytes);
+  } else {
+    if (!globalThis.crypto?.subtle) throw new Error('EVIDENCE_SHA256_UNAVAILABLE');
+    digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  }
+  const digestBytes = digest instanceof Uint8Array ? digest : new Uint8Array(digest);
+  if (digestBytes.byteLength !== 32) throw new Error('EVIDENCE_SHA256_INVALID');
+  const sha256 = Array.from(digestBytes).map(value => value.toString(16).padStart(2, '0')).join('');
   return { totalBytes: bytes.byteLength, sha256 };
 }
 
