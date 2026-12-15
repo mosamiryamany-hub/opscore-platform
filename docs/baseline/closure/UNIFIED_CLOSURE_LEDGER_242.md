@@ -389,3 +389,12 @@ See `docs/baseline/closure/ITEMS_10_PARTIAL_LIVE_READONLY_EVIDENCE_2026-12-10.md
 - This update changes only the JSON/Markdown main pointers and metadata. All 242 item records, status values, and item evidence rows are unchanged.
 - Production deployment, Neon Production migration/PITR, owner-controlled Android commercial signing, Apple signing, and physical-device acceptance are not claimed by this rebind.
 - Counts remain **234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED**.
+
+
+## Production migration reconciliation — 2026-12-15
+
+- Read-only Neon catalog check: project `opscore-production` (`summer-leaf-18448271`), primary branch `br-proud-salad-bcshhdap`, database `opscore_acceptance` has 87 applied migration rows; latest is `087_technician_location_trail_fk_covering_indexes.sql`.
+- Current `main` contains migrations 088–093; they are not present in the production database ledger. No production migration was run during this review.
+- Item 38 and item 41 were reclassified from CLOSED to PARTIAL. Item 41 also retains its production query-plan evidence gap.
+- Recomputed from all 242 items: **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED**.
+- Production deployment remains behind current main; no deployment or production DDL is claimed.

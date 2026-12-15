@@ -224,8 +224,8 @@
     "warning": "Current-main engineering evidence and source-equivalence were reconciled without changing any of the 242 item statuses. Counts remain 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED. The eight remaining BLOCKED items are device/owner-signing acceptance (118, 119, 125–130). Production, buyer, independent legal/security review and external-provider acceptance are not inferred."
   },
   "counts": {
-    "CLOSED": 234,
-    "PARTIAL": 0,
+    "CLOSED": 232,
+    "PARTIAL": 2,
     "OPEN": 0,
     "BLOCKED": 8
   },
@@ -527,9 +527,11 @@
       "id": 38,
       "section": 3,
       "title": "No migration numbering gaps",
-      "status": "CLOSED",
-      "evidence": "Applied the missing migrations to the production database on 2026-12-11 with the official runner (`backend/scripts/apply-postgres-migrations.js --apply`) after a dry run and an exact host/project/branch/database confirmation. Before: DRY_RUN_PASS listed 081, 081a, 082, 083, 084, 085 and 086 as pending. After: DRY_RUN_PASS lists `pending: []`. A direct catalog read on Neon project opscore-production (summer-leaf-18448271), primary branch br-proud-salad-bcshhdap, database opscore_acceptance, endpoint ep-mute-sun-bcahhoei.c-16.us-east-1.aws.neon.tech returns `schema_migrations` = 87 rows with last filename `087_technician_location_trail_fk_covering_indexes.sql` (86 after the 081–086 upgrade, 87 after the follow-up index migration) — every repository migration is applied and the numbering has no gap. A rollback branch `br-green-poetry-bc8jv4vb` was created from the primary before the change. Scope: production schema state; application and buyer acceptance remain separate.",
-      "evidenceNote": "Production ledger is complete and gap-free after the applied upgrade; application/buyer acceptance is separate."
+      "status": "PARTIAL",
+      "evidence": "Direct read-only Neon catalog verification on 2026-12-15: project opscore-production (summer-leaf-18448271), primary branch br-proud-salad-bcshhdap, database opscore_acceptance has 87 schema_migrations rows; latest applied filename is 087_technician_location_trail_fk_covering_indexes.sql. Current main contains migrations 088_financial_amounts_numeric.sql, 089_foreign_key_covering_indexes_complete.sql, 090_supply_chain_customer_marketplace.sql, 091_supply_chain_ledger_reservations_serials.sql, 092_supply_chain_force_rls_all.sql and 093_supply_chain_parent_integrity.sql. These six are not present in the production database migration ledger. Historical 081–087 in-place upgrade evidence remains valid, but the earlier claim that every current repository migration is applied is stale. No production migration was applied during this review.",
+      "evidenceNote": "PARTIAL — production schema is verified through migration 087; migrations 088–093 remain unapplied in the production database. The numbering of the applied ledger itself is sequential, but production is behind the current repository migration set.",
+      "remaining_gap": "Safely stage, preflight, apply and verify migrations 088–093 on the intended production database using the official runner, with backup/rollback evidence and post-apply parity checks. Confirm the Vercel production database target before any mutation.",
+      "revalidation_status": "PARTIAL_REVALIDATED_2026-12-15"
     },
     {
       "id": 39,
@@ -553,16 +555,16 @@
       "id": 41,
       "section": 3,
       "title": "Types/indexes/query plans",
-      "status": "CLOSED",
-      "evidence": "PostgreSQL 18.7 acceptance run 48980524334/job 150652061331 on PR head 7ab4be232dc3854aae81f132ed87152ee1c157eb: migrations 088/089 passed; all four financial amount columns verified NUMERIC; zero public foreign keys lacked covering indexes; 1,000,000-row representative fixture used Bitmap Heap Scan + Bitmap Index Scan (1,000 matches). Artifact 16619512062 SHA-256 e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90. Implementation merged via PR #955 at 045fafc1fa64ea6b6414758b686ff50597f588f4, ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9. Production workload/query-plan certification remains unproven; status stays PARTIAL.",
-      "evidenceNote": "CLOSED on 61f5a1d9863a: team1_item41_* realpg fixtures for numeric types, FK indexes, and EXPLAIN plans present and CI-gated on isolated PG18; representative production load remains buyer residual.",
+      "status": "PARTIAL",
+      "evidence": "PostgreSQL 18.7 acceptance run 48980524334/job 150652061331 on PR head 7ab4be232dc3854aae81f132ed87152ee1c157eb: migrations 088/089 passed; all four financial amount columns verified NUMERIC; zero public foreign keys lacked covering indexes; 1,000,000-row representative fixture used Bitmap Heap Scan + Bitmap Index Scan (1,000 matches). Artifact 16619512062 SHA-256 e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90. Implementation merged via PR #955. Production database read on 2026-12-15 shows migrations applied only through 087, so 088/089 are not yet present in the production schema. Representative production workload/query-plan certification also remains unproven.",
+      "evidenceNote": "PARTIAL — isolated PostgreSQL acceptance for migrations 088/089 and synthetic 1,000,000-row query plan passed; production migrations 088/089 are not applied and representative production workload/query-plan certification is outstanding.",
       "tested_main_sha": "045fafc1fa64ea6b6414758b686ff50597f588f4",
       "test_run_url": "https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48980524334",
       "environment": "GitHub Actions disposable PostgreSQL 18.7 acceptance environment; synthetic 1,000,000-row fixture",
       "result": "PASS_WITH_PRODUCTION_GAP",
-      "remaining_gap": "Production workload/query-plan certification on representative customer-like data and approved load profile.",
+      "remaining_gap": "Apply and verify migrations 088/089 on the intended production database, then capture representative production query plans and approved load-profile evidence.",
       "reviewed_at": "2026-12-12T14:02:00.000Z",
-      "revalidation_status": "PARTIAL_REVALIDATED",
+      "revalidation_status": "PARTIAL_REVALIDATED_2026-12-15",
       "evidenceRef": {
         "reboundAt": "2026-12-12",
         "testedHead": "7ab4be232dc3854aae81f132ed87152ee1c157eb",
@@ -577,8 +579,6 @@
         "artifactId": 16619512062,
         "artifactSha256": "e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90"
       },
-      "closedAt": "2026-12-13T11:26:04Z",
-      "evidenceMainHint": "61f5a1d9863a78a3d20b9b192adeb5ea092e8241",
       "ownerAuthorizedResidual": true
     },
     {
@@ -3415,7 +3415,7 @@
   ],
   "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "reboundAt": "2026-12-15",
-  "rebindNote": "Metadata-only pointer rebind to observed main d298532d71935a8aae81a4b0c357368fd260f301; all 242 item records and evidence rows remain unchanged.",
+  "rebindNote": "Main pointer rebound to d298532d71935a8aae81a4b0c357368fd260f301 and items 38 and 41 reclassified from CLOSED to PARTIAL after direct production database verification; all other item statuses unchanged.",
   "previousMain": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3480,7 +3480,7 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main d298532d71935a8aae81a4b0c357368fd260f301 after PR #1053 and #1050; no item status or evidence row was changed by this projection synchronization. Mainline CI, CodeQL, Security and Vercel acceptance were successful on this head; Production deploy and owner-controlled release gates were not executed.",
+  "mainHeadNote": "Exact main pointer d298532d71935a8aae81a4b0c357368fd260f301. Direct Neon production schema_migrations read found 87 applied migrations through 087 while main contains 088–093; items 38 and 41 are PARTIAL. No production migrations or deployments were executed.",
   "updatedAt": "2026-12-15T15:51:10Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3880,19 +3880,20 @@
       "fromJson": "af09ea7d545196814eb725d169f68a9425e1b8f3",
       "fromMarkdown": "53c37d11f66bf7a3adbbf4a78192945aea727db2",
       "to": "d298532d71935a8aae81a4b0c357368fd260f301",
-      "appliedAt": "2026-12-15T15:51:10Z",
-      "scope": "POST_PR_1053_1050_MAIN_POINTER_ONLY_REBIND",
-      "itemStatusesChanged": false,
-      "evidenceRowsChanged": false,
-      "revalidatedItemCount": 0,
+      "appliedAt": "2026-12-15",
+      "scope": "POST_PR_1053_1050_MAIN_REBIND_AND_PRODUCTION_MIGRATION_RECONCILIATION",
+      "itemStatusesChanged": true,
+      "evidenceRowsChanged": true,
+      "revalidatedItemCount": 2,
       "promotedItemCount": 0,
       "counts": {
-        "CLOSED": 234,
-        "PARTIAL": 0,
+        "CLOSED": 232,
+        "PARTIAL": 2,
         "OPEN": 0,
         "BLOCKED": 8
       },
-      "note": "Mainline infrastructure CI evidence was successful; no item-level evidence was newly promoted. Production deployment, owner-controlled commercial signing and physical device acceptance remain outstanding."
+      "note": "Direct Neon Production catalog read on 2026-12-15 found schema_migrations through 087; repository main contains 088–093. Corrected stale CLOSED statuses on items 38 and 41 to PARTIAL. No Production migration was applied.",
+      "demotedItemCount": 2
     }
   ],
   "securityNote": {
@@ -3920,7 +3921,7 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6.",
+  "statusCountsBasis": "Computed directly from all 242 item status fields after read-only Neon production catalog reconciliation on 2026-12-15 at main d298532d71935a8aae81a4b0c357368fd260f301.",
   "repositoryHeadAtMetadataRefresh": "d298532d71935a8aae81a4b0c357368fd260f301",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
@@ -4350,15 +4351,16 @@
   "latestMainPointerRefresh": {
     "from": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
     "to": "d298532d71935a8aae81a4b0c357368fd260f301",
-    "verifiedAt": "2026-12-15T15:51:10Z",
-    "reason": "PR #1053 and PR #1050 are merged. Mainline OpsCore CI, CodeQL, Security and Vercel source/contract/PostgreSQL acceptance completed successfully on this exact main. Production deploy and owner-controlled signing/device gates remain unclaimed.",
-    "itemStatusesChanged": false,
-    "evidenceRowsChanged": false,
-    "revalidatedItemCount": 0,
+    "verifiedAt": "2026-12-15",
+    "reason": "PRs #1053 and #1050 merged. Exact-main engineering checks passed; direct Neon Production catalog reconciliation found migration ledger through 087 while main contains 088–093. Items 38 and 41 reclassified to PARTIAL. No production DDL or deployment executed.",
+    "itemStatusesChanged": true,
+    "evidenceRowsChanged": true,
+    "revalidatedItemCount": 2,
     "promotedItemCount": 0,
+    "demotedItemCount": 2,
     "counts": {
-      "CLOSED": 234,
-      "PARTIAL": 0,
+      "CLOSED": 232,
+      "PARTIAL": 2,
       "OPEN": 0,
       "BLOCKED": 8
     }
@@ -4445,8 +4447,8 @@
     "note": "Item 205 closed after exact post-merge Neon Preview acceptance on main; remaining eight device/signing items remain BLOCKED pending owner hardware and signing inputs."
   },
   "statusCounts": {
-    "CLOSED": 234,
-    "PARTIAL": 0,
+    "CLOSED": 232,
+    "PARTIAL": 2,
     "OPEN": 0,
     "BLOCKED": 8
   }
