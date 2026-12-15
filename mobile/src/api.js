@@ -54,7 +54,7 @@ async function request(path, options = {}) {
   if (auth?.token)
     headers.authorization = `Bearer ${ auth.token }`;
   const method = String(options.method || 'GET').toUpperCase();
-  const criticalWrite = /^\/api\/v1\/work-orders\/[^/]+(?:\/transition|\/comments|\/attachments|\/evidence-uploads)?$/.test(path) || /^\/api\/v1\/appointments\/[^/]+$/.test(path) || path === '/api/v1/safety-acknowledgements';
+  const criticalWrite = /^\/api\/v1\/work-orders\/[^/]+(?:\/transition|\/comments|\/attachments|\/evidence-uploads)?$/.test(path) || /^\/api\/v1\/appointments\/[^/]+$/.test(path) || path === '/api/v1/safety-acknowledgements' || /^\/api\/v1\/notifications\/[^/]+\/read$/.test(path);
   if (method !== 'GET' && criticalWrite && !headers['Idempotency-Key'] && !headers['idempotency-key'])
     headers['Idempotency-Key'] = clientEventId();
   const controller = new AbortController();
