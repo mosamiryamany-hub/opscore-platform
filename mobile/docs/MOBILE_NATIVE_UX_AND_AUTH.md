@@ -21,9 +21,16 @@ This change set is a source-level release candidate. It is not a signed producti
 
 Password-only fallback is allowed only as a foreground app session when the OS cannot protect the credential; in that case the token is not persisted as a usable biometric session and the next app launch requires email/password.
 
+### Server-side OIDC prerequisites
+
+The provider buttons are intentionally hidden unless the server advertises native OIDC as enabled. Before real sign-in testing, configure `AUTH_MODE=oidc`, `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_CLIENT_SECRET`, `OIDC_STATE_SECRET`, and the exact `OIDC_MOBILE_REDIRECT_URI=opscore://auth/callback` on the server. Register that redirect URI with the Keycloak client and configure the Google, Apple, Microsoft and GitHub identity-provider aliases. The client secret stays server-side and is never embedded in the mobile app.
+
+Existing identities must already be linked by issuer/subject, or the owner must explicitly enable the server's verified-email auto-link policy. That policy is off by default; do not enable it merely to make the buttons appear.
+
+
 ## Native permission posture
 
-- Camera permission is requested only when the user opens the QR scanner.
+- Camera permission is requested only when the user opens either the server-enrollment QR scanner or the operational asset/material scanner.
 - Camera recording/audio permissions are not requested.
 - Existing foreground location permission remains separate.
 - Android cleartext traffic remains disabled and OS backup remains disabled.
@@ -36,6 +43,7 @@ The Command dashboard, Mission workspace and Sync Center share the web system's 
 - Daily mission counts and completion progress
 - Current assigned work, priority attention and appointment detail
 - Encrypted offline queue, failed events, server conflicts and account-scope gates
+- Read-only operational asset/material QR and barcode lookup with exact tenant-scoped IDs/SKUs and stock by location
 
 The web control-plane / digital-twin / contact-center admin rooms are not falsely represented as mobile features where there is no mobile API contract and role-scoped data source.
 
