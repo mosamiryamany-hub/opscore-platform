@@ -1,11 +1,23 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-14 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-14T10:52:22.879Z
+**Generated (UTC):** 2026-12-15T10:54:33.195Z
 **Main pointer after closure-ledger rebind:** 048d5ffef6b5785bf83b94fac32dacaf3a16e088
 **Current-main pointer:** 048d5ffef6b5785bf83b94fac32dacaf3a16e088
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
+
+## Current-main evidence reconciliation — 2026-12-15
+
+Audited source SHA: `5b61bb29f8c55e7855110f4122c4d7388f756ab5`. The JSON/Markdown pointer was rebound as metadata only. No item status, item evidence row, or closure count changed.
+
+- Exact-main OpsCore CI run [49499480112](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49499480112) passed. Its PostgreSQL 18 acceptance job revalidated items 42, 46, 47, 48 and 54.
+- Item 48 has a separate uploaded result [artifact 16858789006](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49499480112/artifacts/16858789006): six checks PASS, covering ownership/ACL catalogue equality, no PUBLIC privilege widening, and tenant-scoped reader visibility.
+- Items 53, 54 and 65 were source-equivalence checked against their earlier successful main runs: only explanatory comments were added to the scripts; their executable lines remain identical, and the corresponding workflow files are unchanged. Item 54 also passed on the exact audited main SHA in run 49499480112.
+- Items 72 and 73 were source-identical at the workflow and test-file blob level to the successful PostgreSQL 18 WAL/PITR run [48989812875](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48989812875). The run proves isolated self-hosted WAL/PITR only, not Production Neon.
+- Detailed run/job IDs, blob SHA values, result markers, and limitations are in [MAIN_REVALIDATION_CURRENT_2026-12-15.md](../../closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md).
+
+**Counts remain 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED.** Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred from disposable CI.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
