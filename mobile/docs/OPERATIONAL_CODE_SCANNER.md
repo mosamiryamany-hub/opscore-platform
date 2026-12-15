@@ -1,0 +1,37 @@
+# Operational Asset and Material Code Scanner
+
+## Purpose
+
+The operational scanner is a read-only inventory lookup inside the mobile Mission Room. It is intentionally separate from the server-enrollment QR/deep-link flow in `LoginGate`.
+
+## Supported identifiers
+
+The scanner accepts an exact operational identifier and resolves it only within the signed-in organization:
+
+- **Assets:** internal asset ID or exact external reference.
+- **Materials:** internal part ID or exact material SKU.
+
+The backend returns one of three explicit outcomes:
+
+- `matched`: exactly one asset or material record was found.
+- `not_found`: no exact active record exists in the current organization.
+- `ambiguous`: the code identifies more than one record; the UI does not guess.
+
+For a material match, the response includes total stock and read-only quantities by storage location.
+
+## Security and data behavior
+
+- The API is `GET /api/v1/operational-codes?code=...` and requires the read scope.
+- Lookup queries are constrained by the authenticated organization.
+- Duplicate asset references and asset/material code collisions fail closed as ambiguous.
+- Server-setup URLs, invitation payloads, arbitrary JSON, control characters, and malformed/oversized codes are rejected; they are not interpreted as enrollment requests.
+- Scanning does not create records, reserve stock, change quantities, or write inventory events.
+- The endpoint uses the signed read path when the signed-assets read policy is enabled.
+
+## Verification
+
+Automated coverage includes exact asset ID/reference lookup, exact material SKU lookup, tenant isolation, asset/material collisions, malformed input rejection, and route read-scope enforcement. Mobile source tests cover scanner controls and the operational lookup contract.
+
+## Device acceptance still required
+
+The source and automated tests do not prove camera behavior on physical devices. Android and iOS acceptance must still verify camera permission prompts, QR and supported 1D/2D barcode recognition, app resume/cancel behavior, and the lookup experience on a real device. Network-loss behavior is currently explicit: lookup requires a server connection; offline operational-code lookup is not claimed or certified.
