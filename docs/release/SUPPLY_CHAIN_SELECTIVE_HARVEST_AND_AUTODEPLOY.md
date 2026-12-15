@@ -104,3 +104,99 @@ The 15 targeted paths below were re-fetched from both refs. All 15 have differen
 - **#1064 SQLite forward migration:** candidate PR #1064 adds schema version 33 and migration 093 without modifying historical 091. It performs a transactional rebuild and rejects legacy cross-tenant/orphan rows before commit. Initial CI exposed stale schema-version assertions and a retry fixture that deleted a referenced lot; both were corrected on the latest head. Current-head CI is pending; no merge is claimed.
 - **Expo Network concurrency:** source review found two `@unchecked Sendable` helper types in `mobile/scripts/patch-expo-modules-jsi.js`. `WeakNetworkModuleReference` has no explicit lock around its weak storage; that observation alone is not proof of a data race because Swift ARC weak-reference load/zeroing has runtime synchronization semantics. Acceptance still requires evidence for weak-reference lifetime behavior and safe module event delivery/lifecycle interaction across the monitor queue. Existing JavaScript fixture tests verify source transformation only, not runtime concurrency. This remains OPEN despite the owner waiver of the independent-review prerequisite.
 - **Production / Vercel boundaries:** Production remains on CLI source at the previously observed SHA; GitHub App OAuth / Git Integration, Production configuration, secrets and deployment were not changed. Neon Preview and PITR remain SKIPPED.
+
+
+---
+
+## V6 final execution evidence — 2026-12-15
+
+This section supersedes earlier execution statements in this document wherever a prior status conflicts with the verified merge and workflow results below. Historical branch comparisons and decisions above remain preserved.
+
+### Mainline merges verified
+
+| PR | Result | Merge SHA | Verified result |
+|---|---|---|---|
+| #1032 | MERGED | `b79f16a1202dbdb693326b81eaa695bda72d33bb` | Mobile login overflow correction |
+| #1063 | MERGED | `dc9cad4dd9567ed60921807fc442187d39e2a093` | SBOM provenance and third-party license inventory rebind |
+| #1062 | MERGED | `8accee1d6c83483dde3df88998918307aa3da8c5` | Purchase-order creation atomicity and rollback regression |
+| #1064 | MERGED | `94f75123125b13ee18572e09c8cc47545c144756` | SQLite/PostgreSQL tenant-parent integrity, forward migration 093, PostgreSQL enforcement and gates |
+| #1065 | MERGED | `df632218078735163cfb0d9985b90f7864962b18` | Expo Network weak module reference synchronization |
+
+**Current main at this addendum:** `df632218078735163cfb0d9985b90f7864962b18`.
+
+### PR #1065 exact-head acceptance
+
+The PR head was `8f97fe54f477752d547670487b8388d08b1ef5bb`, with zero commits behind current main before merge. Its final changed-file set was limited to:
+
+- `mobile/scripts/patch-expo-modules-jsi.js`
+- `mobile/scripts/patch-expo-network.test.js`
+
+The required strict-mainline checks passed on that exact head: `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance`. Additional exact-head results passed: CodeQL, Vercel source verification, PostgreSQL 18/PostGIS/RLS/HTTP acceptance, Section 7, Closure Security and Observability, Team 3 reproducibility, Android Preview, Android Candidate Validation, iOS unsigned archive, and keyless Cosign PR signature acceptance. Cosign passed after one retry following a transient HTTP 403 while retrieving its pinned binary.
+
+Artifacts retained from the exact PR head (GitHub artifact ZIP SHA-256 values, not claims about the inner APK/archive binary hashes):
+
+| Platform evidence | Artifact ID | ZIP SHA-256 | Size |
+|---|---:|---|---:|
+| Android Preview APK | 16857668702 | `7f45bef55ed20d44f3daaf57e0ac0438d994a920f1d6411feb9a544bfe612248` | 66,287,744 bytes |
+| Android CI candidate validation | 16859280052 | `36c0852ea12987c002a6e9e8d18033f968a3682c728598b1e6c5cf3d6c2b72f6` | 165,209,801 bytes |
+| iOS unsigned device archive evidence | 16857304538 | `39a4e1a88960dfc1bf62cd83b5e53a6558e185706eef466bb76723f87098ad02` | 30,955,236 bytes |
+
+These are CI-generated artifacts. They do not establish a signed Android store release, signed iOS distribution archive, installation on physical devices, or real-device login/permission/network acceptance.
+
+### Post-merge main validation
+
+Post-merge workflows were triggered against `df632218078735163cfb0d9985b90f7864962b18`. At the time of this addendum:
+
+- SUCCESS: main `verify`; self-hosted compose fresh-database acceptance; CodeQL; Closure Security and Observability; Push on main; Vercel source verification.
+- IN PROGRESS: post-merge Android candidate validation, iOS unsigned archive, and the PostgreSQL 18/PostGIS HTTP/browser acceptance jobs.
+- SKIPPED: Android `commercial-release`; no commercial signing is claimed.
+- The pre-merge exact-head Android Preview, Android Candidate Validation, iOS unsigned archive and PostgreSQL acceptance on #1065 all passed; post-merge main runs remain the authoritative final confirmation for main.
+
+### Production provenance and database boundaries
+
+- Latest observed Vercel Production deployment: `dpl_Fv2g6gnp8vaYFeSjSi4zvVSPLySa`, READY, source commit `c8ac94786b8b4d94bb814f976a42c14ba0d0146b`, source type CLI. This is behind current main `df632218078735163cfb0d9985b90f7864962b18`.
+- Vercel team context returned no linked Git projects and no Origin connections. Production Git auto-deploy therefore remains **BLOCKED / OWNER_ACTION_REQUIRED** until the owner completes the appropriate GitHub App OAuth/Git Integration link. No project link, deployment, domain, environment variable, or secret was changed in this execution.
+- Production migration-parity workflow run `49492368973` remained pending with zero jobs and targeted the prior main SHA `94f75123125b13ee18572e09c8cc47545c144756`; it is not production parity evidence for current main.
+- Neon Preview migration/HTTP acceptance and Production Neon PITR historical restore probes were **SKIPPED** by the workflow's branch/environment gates. Read-only branch inventory and the presence of snapshot/PITR-named branches do not prove migration application or PITR restoration. These remain **NOT_CERTIFIED / OWNER_ACTION_REQUIRED**; no Neon migration or branch mutation was performed.
+
+### Remaining release certification boundaries
+
+- Android commercial signing and store submission: **NOT_CERTIFIED** (`commercial-release` skipped).
+- iOS distribution signing: **NOT_CERTIFIED** (archive is unsigned).
+- Physical-device installation/login, camera/location permission prompts and weak-device/weak-network acceptance: **DEVICE_REQUIRED**. Previously registered device-required items 118, 119 and 125–130 remain open until real device evidence is supplied.
+- Buyer-environment evidence items 232, 233, 234 and 241 remain environment-dependent and are not closed by CI.
+- The ten open Dependabot PRs #1050–#1059 remain separate dependency-maintenance work. They are not feature-harvest candidates; their bases are behind current main and multiple mobile/CodeQL PR checks failed. No bulk merge was attempted.
+- PR #1039 remains unmerged; the documented per-file decisions stand. No blanket harvest was performed.
+- The closure ledger was not modified.
+
+### V6 disposition
+
+**IMPLEMENTATION_HARVEST_MERGES_COMPLETE** for the verified V6 feature set listed above.
+
+**FINAL_RELEASE_CLOSURE: BLOCKED / NOT_CERTIFIED** until current-main post-merge checks complete, Production Vercel Git provenance and source alignment are corrected by the owner, production migration parity and Neon Preview/PITR evidence are authorized and proven, and the applicable commercial-signing, physical-device and buyer-environment evidence is completed.
+
+No `PROJECT_CLOSED` or `FINAL_RELEASE_SHA` is asserted by this addendum.
+
+
+### Post-merge main validation completion — 2026-12-15
+
+The follow-up mainline workflows have now completed on `df632218078735163cfb0d9985b90f7864962b18`:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| OpsCore CI | 49496780614 | **SUCCESS** — verify, self-hosted fresh DB and PostgreSQL 18/PostGIS HTTP acceptance |
+| Vercel verification | 49496780774 | **SUCCESS** — source verification, contract verification and bound PostgreSQL HTTP acceptance; deploy job remained SKIPPED |
+| iOS Native Archive Validation | 49496780627 | **SUCCESS** — unsigned archive evidence uploaded |
+| Android Candidate Validation | 49496780550 | **SUCCESS** — release variants built using a one-run ephemeral test certificate; commercial-release remained SKIPPED |
+| Closure Security and Observability | 49496780589 | **SUCCESS** |
+| CodeQL | 49496780645 | **SUCCESS** |
+| Push on main | 49496780037 | **SUCCESS** |
+
+Post-merge main artifacts:
+
+| Evidence | Artifact ID | ZIP SHA-256 | Size |
+|---|---:|---|---:|
+| iOS unsigned archive | 16858671336 | `c2f5103cd2313031130663d64dc2b6943cbbb9f3cd021514473c5363dc4fa0d9` | 30,955,274 bytes |
+| Android CI candidate validation | 16859001632 | `d34e0ce3f6c2e95757dd64ac990d08462eedb991d1b2c81c84685d86bda48d41` | 165,209,784 bytes |
+
+The artifact digests are for the GitHub Actions ZIP bundles, not the inner APK or archive binaries. These results certify CI candidate generation only: they do not replace signed commercial distribution, physical-device acceptance or buyer-environment proof. Production remains on the older CLI deployment SHA recorded above; the successful Vercel workflow did not deploy because its deploy job was skipped.

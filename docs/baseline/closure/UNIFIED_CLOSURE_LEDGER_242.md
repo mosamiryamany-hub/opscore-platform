@@ -1,11 +1,32 @@
 # OpsCore Unified Closure Ledger (242)
 
-> Updated 2026-12-14 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-14T10:52:22.879Z
-**Main pointer after closure-ledger rebind:** 048d5ffef6b5785bf83b94fac32dacaf3a16e088
-**Current-main pointer:** 048d5ffef6b5785bf83b94fac32dacaf3a16e088
+> Updated 2026-12-15 (canonical JSON projection): JSON is authoritative.
+**Generated (UTC):** 2026-12-15T14:15:00.000Z
+**Main pointer after closure-ledger rebind:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
+**Current-main pointer:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
+
+
+## V7 documentation-only pointer rebind — 2026-12-15
+
+- Current `main` pointer: `9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6` (PR #1069).
+- PR #1069 added documentation only; no executable source changed from the exact-main evidence baseline `285bc205d9b8a15a4472c923a8472cdfa37b0feb`.
+- This is a metadata-only pointer rebind. No item status or item evidence row changed; no item was promoted. The latest exact-main test addendum remains `docs/closure/POST_MERGE_MAIN_EVIDENCE_2026-12-15.md`.
+- New-head CI was still running at pointer-rebind time. This note does not treat queued, in-progress, or skipped jobs as successful.
+- Counts remain **234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED**.
+
+## Current-main evidence reconciliation — 2026-12-15
+
+Evidence baseline SHA: `285bc205d9b8a15a4472c923a8472cdfa37b0feb`; current documentation-only main pointer: `9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6`. PR #1069 changed evidence documentation only. This pointer synchronization changes no item status, item evidence row, or closure count. Mainline CI, CodeQL, closure gates, Android candidate validation, and iOS unsigned archive validation completed successfully; commercial Android signing, iOS distribution signing/device acceptance, Neon Preview migration/PITR probes, and Production deployment are not claimed.
+
+- Exact-main OpsCore CI run [49499480112](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49499480112) passed. Its PostgreSQL 18 acceptance job revalidated items 42, 46, 47, 48 and 54.
+- Item 48 has a separate uploaded result [artifact 16858789006](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49499480112/artifacts/16858789006): six checks PASS, covering ownership/ACL catalogue equality, no PUBLIC privilege widening, and tenant-scoped reader visibility.
+- Items 53, 54 and 65 were source-equivalence checked against their earlier successful main runs: only explanatory comments were added to the scripts; their executable lines remain identical, and the corresponding workflow files are unchanged. Item 54 also passed on the exact audited main SHA in run 49499480112.
+- Items 72 and 73 were source-identical at the workflow and test-file blob level to the successful PostgreSQL 18 WAL/PITR run [48989812875](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48989812875). The run proves isolated self-hosted WAL/PITR only, not Production Neon.
+- Detailed run/job IDs, blob SHA values, result markers, and limitations are in [MAIN_REVALIDATION_CURRENT_2026-12-15.md](../../closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md).
+
+**Counts remain 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED.** Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred from disposable CI.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
