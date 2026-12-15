@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-15 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-15T19:00:10.882Z
+**Generated (UTC):** 2026-12-15T19:07:11.908Z
 **Main pointer after closure-ledger rebind:** 3478b0526d77ba698a4ea402474d7f1feeb51629
 **Current-main pointer:** 3478b0526d77ba698a4ea402474d7f1feeb51629
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
