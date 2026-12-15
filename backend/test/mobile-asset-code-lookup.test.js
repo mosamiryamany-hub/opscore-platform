@@ -37,9 +37,9 @@ test('asset code lookup is tenant-scoped and fails closed on duplicate external 
   const f=fixture();
   try{
     const a=org(f.store,'asset-b@example.test','Asset B');
-    const b=org(f.store,'asset-c@example.test','Asset C');
+    const otherTenant={organizationId:'org-outside-current-tenant'};
     f.store.createAsset(a,{name:'Tenant A pump',assetType:'pump',externalRef:'SHARED-CODE'});
-    assert.deepEqual(f.store.lookupAssetByCode(b,'SHARED-CODE'),{status:'not_found'});
+    assert.deepEqual(f.store.lookupAssetByCode(otherTenant,'SHARED-CODE'),{status:'not_found'});
     f.store.createAsset(a,{name:'Duplicate pump',assetType:'pump',externalRef:'SHARED-CODE'});
     assert.deepEqual(f.store.lookupAssetByCode(a,'SHARED-CODE'),{status:'ambiguous'});
   }finally{close(f)}
