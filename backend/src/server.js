@@ -3583,6 +3583,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     }).catch(e => fail(res, e));
   }
   if (req.method === 'GET' && url.pathname === '/api/v1/assets') {
+    try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
     const scanCode = url.searchParams.get('code');
     if (scanCode !== null) {
       if (!scanCode.trim() || scanCode.length > 128 || /[\u0000-\u001f\u007f]/.test(scanCode) || /^[a-z][a-z0-9+.-]*:/i.test(scanCode) || scanCode.startsWith('{') || scanCode.startsWith('[')) {
