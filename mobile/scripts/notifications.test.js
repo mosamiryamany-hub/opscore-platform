@@ -12,6 +12,7 @@ test('mobile notifications use the authenticated user-scoped API and explicit re
  const screen=read('src/components/NotificationsCenter.js');
  const app=read('App.js');
  const dashboard=read('src/components/CommandDashboard.js');
+ const server=backend('src/server.js');
  assert.match(api,/notifications: \(\) => request\('\/api\/v1\/notifications'\)/);
  assert.match(api,/markNotificationRead: id => request\(.*\/read/);
  assert.ok(server.includes(String.raw`const nr = url.pathname.match(/^\/api\/v1\/notifications\/([^/]+)\/read$/);`));
