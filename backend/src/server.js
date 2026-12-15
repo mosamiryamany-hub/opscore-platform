@@ -3789,7 +3789,7 @@ if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{require
     try { requireScope(c, 'read'); } catch (e) { return fail(res, e); }
     return json(res, 200, store.notifications(c), { 'cache-control': 'no-store', pragma: 'no-cache' });
   }
-  const nr = url.pathname.match(/^\\/api\\/v1\\/notifications\\/([^/]+)\\/read$/);
+  const nr = url.pathname.match(/^\/api\/v1\/notifications\/([^/]+)\/read$/);
   if (nr && req.method === 'POST') {
     try {
       requireScope(c, 'write');
