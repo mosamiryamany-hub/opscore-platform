@@ -64,7 +64,7 @@ async function main() {
               r.rolsuper AS superuser, r.rolbypassrls AS bypass_rls
          FROM pg_catalog.pg_roles r WHERE r.rolname = current_user`
     )).rows[0];
-    if (!identity || identity.database !== database || !identity.rolbypassrls) {
+    if (!identity || identity.database !== database || (!identity.superuser && !identity.bypass_rls)) {
       throw new Error('SUPPLY_CHAIN_PARENT_GATE_REQUIRES_RLS_BYPASS_OWNER');
     }
 
