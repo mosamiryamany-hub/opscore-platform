@@ -33,10 +33,10 @@ export default function AssetScanner({onClose}) {
   };
   return <View style={{marginTop:12,padding:14,borderRadius:16,borderWidth:1,borderColor:T.line,backgroundColor:T.panel,gap:10}}>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-      <Text style={{color:T.text,fontWeight:'900',fontSize:13}}>Asset & material scanner</Text>
+      <Text style={{color:T.text,fontWeight:'900',fontSize:13}}>Asset scanner</Text>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close asset scanner" onPress={onClose} style={S.closeButton}><Text style={{color:T.muted,fontSize:22}}>×</Text></TouchableOpacity>
     </View>
-    <Text style={{color:T.muted,fontSize:10,lineHeight:16}}>Scan a printed QR or supported 1D/2D barcode. The code is looked up exactly within the signed-in organization; scanning never creates or modifies an asset.</Text>
+    <Text style={{color:T.muted,fontSize:10,lineHeight:16}}>Scan a printed asset QR or supported 1D/2D barcode. The code is matched exactly within the signed-in organization; scanning never creates or modifies an asset.</Text>
     {scanning?<View style={{height:250,borderRadius:12,overflow:'hidden',backgroundColor:'#000'}}><CameraView style={{flex:1}} facing="back" barcodeScannerSettings={{barcodeTypes:BARCODE_TYPES}} onBarcodeScanned={handleScan}/></View>:null}
     {busy?<View style={{flexDirection:'row',alignItems:'center',gap:8}}><ActivityIndicator color={T.cyan}/><Text style={{color:T.cyan,fontSize:10}}>Checking organization asset register…</Text></View>:null}
     {error?<Text accessibilityRole="alert" style={{color:T.danger,fontSize:10,lineHeight:16}}>{error}</Text>:null}
