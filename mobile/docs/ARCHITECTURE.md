@@ -19,7 +19,7 @@ Native sign-in supports the existing `POST /api/v1/auth/mobile-login` password f
 - Manual safety checklist acknowledgement and server-bound signoff challenge/assurance.
 - Camera evidence capture, chunked upload, server-provided chunk sizing, SHA-256 integrity verification and tenant-scoped evidence records.
 - Offline event queue, idempotent replay, Sync Center, retry/backoff and explicit conflict resolution.
-- Local SQLite persistence protected with SQLCipher and AES-256-GCM encrypted payload/evidence storage using the native Expo Crypto module; SHA-256 and cryptographic random generation also use Expo Crypto. The persisted `aes-256-gcm:v1` envelope and device-only SecureStore key remain compatible.
+- Local SQLite persistence protected with SQLCipher and AES-256-GCM encrypted payload/evidence storage using the native Expo Crypto module; SHA-256 and cryptographic random generation also use Expo Crypto. The persisted `aes-256-gcm:v1` envelope and device-only SecureStore key remain compatible. The Sync Center exposes a non-persistent on-device AES-GCM round-trip and SHA-256 known-vector self-test for physical-device acceptance.
 - Sync scope bound to server origin, user and organization; changing server origin while authenticated requires sign-out.
 - QR/deep-link server invite and validated server-origin selection, kept separate from the tenant-scoped operational asset QR/barcode scanner.
 - User-initiated camera and gallery evidence capture into the same encrypted, chunked, hash-verified upload pipeline.
