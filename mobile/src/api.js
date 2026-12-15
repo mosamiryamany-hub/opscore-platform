@@ -116,6 +116,7 @@ export const api = {
   },
   oidcMobileExchange: payload => request('/api/v1/auth/oidc/mobile-exchange', {
     method: 'POST',
+    authSnapshot: { token: '' },
     body: JSON.stringify(payload)
   }),
 
