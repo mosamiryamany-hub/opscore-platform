@@ -1717,6 +1717,7 @@ function route(req, res) {
   }
 
   if (req.method === 'GET' && url.pathname === '/api/v1/auth/oidc/mobile-start') {
+    try { loginRateLimit(req); } catch (error) { return fail(res, error); }
     return (async () => {
       try {
         if (authProviderGate() !== 'oidc') throw new Error('AUTH_MODE_OIDC_REQUIRED');
