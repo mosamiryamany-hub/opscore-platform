@@ -2762,6 +2762,18 @@ class Store {
   listComments(ctx, idv) {
     return this.db.prepare(`SELECT c.*,u.email actor_email FROM comments c JOIN users u ON u.id=c.actor_user_id WHERE c.organization_id=? AND c.work_order_id=? ORDER BY c.created_at LIMIT 500`).all(ctx.organizationId, idv);
   }
+  lookupAssetByCode(ctx, rawCode) {
+    const code = String(rawCode || '').trim();
+    if (!code || code.length > 128 || /[\u0000-\u001f\u007f]/.test(code)) {
+      throw new Error('ASSET_SCAN_CODE_INVALID');
+    }
+    const rows = this.db.prepare('SELECT a.*,s.name site_name FROM assets a LEFT JOIN sites s ON s.id=a.site_id ' +
+      'WHERE a.organization_id=? AND (a.id=? OR a.external_ref=?) ORDER BY a.id LIMIT 2')
+      .all(ctx.organizationId, code, code);
+    if (!rows.length) return { status: 'not_found' };
+    if (rows.length > 1) return { status: 'ambiguous' };
+    return { status: 'matched', asset: rows[0] };
+  }
   listAssets(ctx) {
     return this.db.prepare(`SELECT a.*,s.name site_name FROM assets a LEFT JOIN sites s ON s.id=a.site_id WHERE a.organization_id=? ORDER BY a.updated_at DESC LIMIT 500`).all(ctx.organizationId);
   }
