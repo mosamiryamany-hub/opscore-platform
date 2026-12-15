@@ -34,6 +34,7 @@ export default function LoginGate({ onLoggedIn }) {
   const scanLocked = useRef(false);
   const oidcPending = useRef(null);
   const oidcCallbackLocked = useRef(false);
+  const oidcCallbackUrl = useRef('');
 
   useEffect(() => {
     loadServerBaseUrl().then(async origin => {
@@ -72,6 +73,7 @@ export default function LoginGate({ onLoggedIn }) {
         provider, state: pending.state, nonce: pending.nonce, codeChallenge: challenge
       });
       oidcPending.current = pending;
+      oidcCallbackUrl.current = '';
       await SecureStore.setItemAsync(OIDC_PENDING_KEY, JSON.stringify(pending), {
         keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
       });
@@ -84,10 +86,11 @@ export default function LoginGate({ onLoggedIn }) {
   };
   useEffect(() => {
     const consumeCallback = async url => {
-      if (!url || oidcCallbackLocked.current) return;
+      if (!url || oidcCallbackLocked.current || oidcCallbackUrl.current === url) return;
       let callback;
       try { callback = new URL(url); } catch { return; }
       if (callback.protocol !== 'opscore:' || callback.hostname !== 'auth' || callback.pathname !== '/callback') return;
+      oidcCallbackUrl.current = url;
       oidcCallbackLocked.current = true;
       let pending = oidcPending.current;
       try {
