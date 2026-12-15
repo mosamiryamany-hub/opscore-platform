@@ -38,6 +38,8 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  assert.match(api,/authSnapshot: \{ token: '' \}/);
  const app=JSON.parse(read('app.json'));
  assert.equal(app.expo.scheme,'opscore');
+ assert.doesNotMatch(JSON.stringify(app.expo.ios.infoPlist||{}),/material/i);
+ assert.match(JSON.stringify(app.expo.ios.infoPlist||{}),/operational asset QR\/barcodes/);
  assert.match(backend,/new Set\(\['google','github','microsoft','apple'\]\)/);
  assert.match(backend,/OIDC_MOBILE_REDIRECT_URI/);
  assert.match(backend,/verifyOidcIdToken\(tokenPayload\.id_token, nonce\)/);
