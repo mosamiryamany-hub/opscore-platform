@@ -16,10 +16,12 @@ const packagePath = path.join(root, 'package.json');
 const lockPath = path.join(root, 'package-lock.json');
 const appPath = path.join(root, 'app.json');
 const apiPath = path.join(root, 'src', 'api.js');
+const readmePath = path.join(root, 'README.md');
 const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
 const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
 const app = JSON.parse(fs.readFileSync(appPath, 'utf8'));
 const api = fs.readFileSync(apiPath, 'utf8');
+let readme = fs.readFileSync(readmePath, 'utf8');
 
 if (compareReleaseVersions(nextVersion, pkg.version) <= 0) {
   throw new Error('NEXT_MOBILE_VERSION_MUST_INCREASE');
@@ -43,12 +45,24 @@ app.expo.android.versionCode = versionCode;
 app.expo.ios = app.expo.ios || {};
 app.expo.ios.buildNumber = nextVersion;
 const updatedApi = api.replace(/(export const MOBILE_VERSION\s*=\s*['"])[^'"]+(['"])/, `$1${nextVersion}$2`);
+const readmePatterns = [
+  [/^# OpsCore Mobile v\\d+\\.\\d+\\.\\d+$/m, `# OpsCore Mobile v${nextVersion}`],
+  [/^- Mobile source version: \\\*\\\\*\\d+\\.\\d+\\.\\d+\\\\*\\\*$/m, `- Mobile source version: **${nextVersion}**`],
+  [/^- Android version code: \\\*\\\\*\\d+\\\\*\\\*$/m, `- Android version code: **${versionCode}**`]
+];
+for (const [pattern, replacement] of readmePatterns) {
+  const matches = readme.match(pattern);
+  if (!matches || matches.length !== 1) throw new Error('MOBILE_README_VERSION_METADATA_MISMATCH');
+  readme = readme.replace(pattern, replacement);
+}
+
 
 const updates = [
   [packagePath, `${JSON.stringify(pkg, null, 2)}\n`],
   [lockPath, `${JSON.stringify(lock, null, 2)}\n`],
   [appPath, `${JSON.stringify(app, null, 2)}\n`],
   [apiPath, updatedApi],
+  [readmePath, readme],
 ];
 const staged = [];
 try {
@@ -68,5 +82,5 @@ try {
 console.log(JSON.stringify({
   version: nextVersion,
   androidVersionCode: versionCode,
-  changed: ['package.json', 'package-lock.json', 'app.json', 'src/api.js'],
+  changed: ['package.json', 'package-lock.json', 'app.json', 'src/api.js', 'README.md'],
 }, null, 2));
