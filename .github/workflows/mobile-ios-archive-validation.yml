@@ -59,6 +59,9 @@ jobs:
       - name: Generate iOS native project
         working-directory: mobile
         run: npx expo prebuild --platform ios --no-install
+      - name: Scope Swift 6 concurrency relaxation to ExpoLocation pod only
+        working-directory: mobile
+        run: node scripts/ios-podfile-swift6-location-guard.js
       - name: Install iOS CocoaPods
         working-directory: mobile
         env:
