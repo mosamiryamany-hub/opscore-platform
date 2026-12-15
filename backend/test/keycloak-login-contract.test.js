@@ -55,6 +55,7 @@ test('OIDC ID tokens require iat and validate azp whenever the claim is present'
 });
 
 test('OIDC account linking requires the IdP email_verified claim to be the boolean true', () => {
+  assert.match(security, /typeof payload\.email !== 'string'/);
   assert.match(security, /payload\.email_verified !== true/);
 });
 
