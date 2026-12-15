@@ -57,7 +57,7 @@ export default function NotificationsCenter({onBack}){
       <Text style={S.copy}>Messages issued to your signed-in account inside the active organization.</Text>
       <View style={S.countRow}><Text style={S.count}>{items.length} TOTAL</Text><Text style={S.unread}>{unread} UNREAD</Text></View>
     </View>
-    {error?<View accessibilityRole="alert" style={S.error}><Text style={S.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={load} style={S.retry}><Text style={S.retryText}>RETRY</Text></TouchableOpacity></View>:null}
+    {error?<View accessibilityRole="alert" style={S.error}><Text style={S.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry notification load" onPress={load} style={S.retry}><Text style={S.retryText}>RETRY</Text></TouchableOpacity></View>:null}
     {loading?<View style={S.empty}><Text style={S.emptyTitle}>Loading notifications…</Text></View>:items.length?items.map(item=>{
       const isRead=item.status==='read';
       return <View key={item.id} style={[S.card,isRead&&S.readCard]}>
