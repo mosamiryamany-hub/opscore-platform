@@ -5,6 +5,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const backend=fs.readFileSync(path.resolve(__dirname,'../../backend/src/server.js'),'utf8');
 test('native OIDC uses cryptographic PKCE, persisted state and nonce validation before session save',()=>{
  const login=read('src/components/LoginGate.js');
  const crypto=read('src/local-crypto.js');
@@ -25,6 +26,10 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  assert.match(api,/authSnapshot: \{ token: '' \}/);
  const app=JSON.parse(read('app.json'));
  assert.equal(app.expo.scheme,'opscore');
+ assert.match(backend,/new Set\(\['google','github','microsoft','apple'\]\)/);
+ assert.match(backend,/OIDC_MOBILE_REDIRECT_URI/);
+ assert.match(backend,/verifyOidcIdToken\(tokenPayload\.id_token, nonce\)/);
+ assert.match(backend,/store\.loginOidc\(identity, b\.organizationId \|\| null\)/);
 });
 test('native mobile UI exposes only the four requested identity providers',()=>{
  const login=read('src/components/LoginGate.js');
