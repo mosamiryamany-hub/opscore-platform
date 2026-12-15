@@ -57,3 +57,11 @@ test('asset code lookup rejects malformed scanner input',()=>{
     assert.throws(()=>f.store.lookupAssetByCode(owner,'{"invite":"x"}'),/ASSET_SCAN_CODE_INVALID/);
   }finally{close(f)}
 });
+test('asset code lookup route enforces the read scope before returning tenant data',()=>{
+  const server=fs.readFileSync(path.resolve(__dirname,'../src/server.js'),'utf8');
+  const start=server.indexOf("if (req.method === 'GET' && url.pathname === '/api/v1/assets')");
+  const end=server.indexOf("const pm = url.pathname.match",start);
+  assert.ok(start>=0&&end>start,'asset route must remain discoverable');
+  const route=server.slice(start,end);
+  assert.match(route,/requireScope\(c, 'read'\)/);
+});
