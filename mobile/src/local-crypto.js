@@ -123,3 +123,18 @@ export async function sha256Hex(value) {
   const hash = await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, new TextEncoder().encode(String(value)));
   return Array.from(new Uint8Array(hash)).map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
+
+/** Runs a non-persistent device crypto round-trip for Android/iOS acceptance. */
+export async function runLocalCryptoSelfTest() {
+  ensureCrypto();
+  const value = 'OpsCore native crypto self-test v1';
+  const aad = 'opscore:mobile:crypto-self-test:v1';
+  const record = await encryptBytes(new TextEncoder().encode(value), aad);
+  const plain = await decryptBytes(record, aad);
+  if (new TextDecoder().decode(plain) !== value) throw new Error('LOCAL_EVIDENCE_AES_GCM_SELF_TEST_FAILED');
+  const digest = await sha256Hex('abc');
+  if (digest !== 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') {
+    throw new Error('LOCAL_EVIDENCE_SHA256_SELF_TEST_FAILED');
+  }
+  return { aesGcm: 'passed', sha256: 'passed', cryptoVersion: CRYPTO_VERSION };
+}
