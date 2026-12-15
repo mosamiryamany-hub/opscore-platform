@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const backend=fs.readFileSync(path.resolve(__dirname,'../../backend/src/server.js'),'utf8');
@@ -52,4 +53,24 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
 test('native mobile UI exposes only the four requested identity providers',()=>{
  const login=read('src/components/LoginGate.js');
  for(const provider of ['google','apple','microsoft','github']) assert.ok(login.includes("'"+provider+"'"));
+});
+
+test('Expo Crypto lock integrity and committed CycloneDX provenance match exact bytes',()=>{
+ const pkg=JSON.parse(read('package.json'));
+ const lock=JSON.parse(read('package-lock.json'));
+ const sbomPath=path.resolve(__dirname,'../../docs/sbom/opscore-v0.11.62.cyclonedx.json');
+ const inventoryPath=path.resolve(__dirname,'../../docs/commercial/THIRD_PARTY_LICENSE_INVENTORY_2026-11-24.json');
+ const sbomBytes=fs.readFileSync(sbomPath);
+ const sbom=JSON.parse(sbomBytes.toString('utf8'));
+ const inventory=JSON.parse(fs.readFileSync(inventoryPath,'utf8'));
+ const gitBlobSha=crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+sbomBytes.length+'\\0'),sbomBytes])).digest('hex');
+ const packageHash=Buffer.from(lock.packages['node_modules/expo-crypto'].integrity.slice('sha512-'.length),'base64').toString('hex');
+ const component=sbom.components.find(x=>x.name==='expo-crypto'&&x.version==='58.0.9');
+ assert.equal(pkg.dependencies['expo-crypto'],'~58.0.9');
+ assert.equal(packageHash,component.hashes.find(x=>x.alg==='SHA-512').content);
+ assert.equal(gitBlobSha,inventory.source.gitBlobSha);
+ assert.equal(gitBlobSha,inventory.source.committedSbomBlobSha);
+ assert.equal(gitBlobSha,inventory.source.workingTreeBlobSha);
+ assert.equal(inventory.source.commit,'324ec430ed116320382607d01ca067be0faf82bf');
+ assert.equal(inventory.source.components,540);
 });
