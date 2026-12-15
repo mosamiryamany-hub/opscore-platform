@@ -209,6 +209,15 @@ jobs:
             migration_url="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/${db}"
             OPSC_MIGRATION_DATABASE_URL="${migration_url}" OPSC_MIGRATION_TARGET_CLASS=test OPSC_MIGRATION_EXPECTED_DATABASE="${db}" OPSC_MIGRATION_CONFIRM_DATABASE="${db}" OPSC_PG_SSL_MODE=disable npm run db:migrate:postgres -- --apply
           done
+      - name: Prove PostgreSQL schema 33 supply-chain parent integrity
+        working-directory: backend
+        env:
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          export OPSC_TENANT_CONTEXT_OWNER_URL="postgresql://neondb_owner:${OPSC_CI_MIGRATION_OWNER_PASSWORD}@127.0.0.1:5432/opscore_http_acceptance"
+          node scripts/postgres-supply-chain-parent-integrity-gate.js
+
       - name: Inject a live migration failure and verify DDL plus ledger rollback
         working-directory: backend
         env:
@@ -459,6 +468,16 @@ jobs:
           set -euo pipefail
           node --check scripts/twin-concurrency-postgis-gate.js
           node scripts/twin-concurrency-postgis-gate.js
+      - name: Run PostgreSQL Purchase Order atomicity gate
+        working-directory: backend
+        env:
+          OPSC_PG_TEST_URL: postgresql://postgres:postgres@127.0.0.1:5432/opscore_test
+          OPSC_PG_SSL_MODE: disable
+        run: |
+          set -euo pipefail
+          node --check test/enterprise-supply-chain-atomicity-postgres.test.js
+          node --test test/enterprise-supply-chain-atomicity-postgres.test.js
+
       - name: Run large-data deadlock gate
         working-directory: backend
         env:
