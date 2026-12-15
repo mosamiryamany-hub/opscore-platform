@@ -5,7 +5,7 @@ function Metric({label,value,detail,tone=T.cyan}) {
  return <View style={S.metric}><View style={[S.metricOrb,{backgroundColor:tone+'18'}]}><View style={[S.metricDot,{backgroundColor:tone}]}/></View><Text style={S.metricValue}>{String(value)}</Text><Text style={S.metricLabel}>{label}</Text>{detail?<Text style={S.metricDetail}>{detail}</Text>:null}<View style={[S.metricAccent,{backgroundColor:tone}]}/></View>;
 }
 function RoomTile({symbol,title,detail,tag,onPress,tone=T.cyan}) {
- return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={S.roomTile}><View style={[S.roomSymbol,{borderColor:tone+'55',backgroundColor:tone+'12'}]}><Text style={[S.roomSymbolText,{color:tone}]}>{symbol}</Text></View><View style={{flex:1}}><Text style={S.roomTitle}>{title}</Text><Text style={S.roomDetail}>{detail}</Text><Text style={[S.roomTag,{color:tone}]}>{tag}  ↗</Text></View></TouchableOpacity>;
+ return <TouchableOpacity accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={S.roomTile}><View style={[S.roomSymbol,{borderColor:tone+'55',backgroundColor:tone+'12'}]}><Text style={[S.roomSymbolText,{color:tone}]}>{symbol}</Text></View><View style={{flex:1}}><Text style={S.roomTitle}>{title}</Text><Text style={S.roomDetail}>{detail}</Text><Text style={[S.roomTag,{color:tone}]}>{tag}  ↗</Text></View></TouchableOpacity>;
 }
 export default function CommandDashboard({mission,me,online,onOpenWorkOrder,onOpenMission,onOpenSync,onOpenNotifications}) {
  const stats=mission?.stats||{};
