@@ -3022,7 +3022,7 @@ class Store {
     const n = this.db.prepare("SELECT id FROM notifications WHERE id=? AND organization_id=? AND user_id=? AND channel='in_app'").get(idv, ctx.organizationId, ctx.userId);
     if (!n)
       throw new Error('NOT_FOUND');
-    this.db.prepare('UPDATE notifications SET status=\'read\',read_at=? WHERE id=? AND organization_id=? AND user_id=? AND channel=\'in_app\'').run(now(), idv, ctx.organizationId, ctx.userId);
+    this.db.prepare("UPDATE notifications SET status='read',read_at=? WHERE id=? AND organization_id=? AND user_id=? AND channel='in_app'").run(now(), idv, ctx.organizationId, ctx.userId);
     return { ok: true };
   }
   createWebhook(ctx, d) {
