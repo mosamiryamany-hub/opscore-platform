@@ -242,11 +242,11 @@ async function verifyOidcIdToken(idToken, expectedNonce = null) {
   if (String(payload.iss||'').replace(/\/$/,'') !== issuer) throw new Error('OIDC_CLAIM_ISS_INVALID');
   const audiences=Array.isArray(payload.aud)?payload.aud:[payload.aud];
   if (!audiences.includes(audience)) throw new Error('OIDC_CLAIM_AUD_INVALID');
-  if (audiences.length>1 && payload.azp !== audience) throw new Error('OIDC_CLAIM_AZP_INVALID');
+  if (payload.azp !== undefined && payload.azp !== audience) throw new Error('OIDC_CLAIM_AZP_INVALID');
   if (!payload.sub || !String(payload.sub).trim()) throw new Error('OIDC_SUBJECT_MISSING');
   if (!Number.isFinite(Number(payload.exp)) || Number(payload.exp) <= nowSec - skew) throw new Error('OIDC_TOKEN_EXPIRED');
   if (payload.nbf !== undefined && Number(payload.nbf) > nowSec + skew) throw new Error('OIDC_TOKEN_NOT_YET_VALID');
-  if (payload.iat !== undefined && Number(payload.iat) > nowSec + skew) throw new Error('OIDC_ISSUED_AT_INVALID');
+  if (!Number.isFinite(Number(payload.iat)) || Number(payload.iat) > nowSec + skew) throw new Error('OIDC_ISSUED_AT_INVALID');
   if (expectedNonce !== null && String(payload.nonce || '') !== String(expectedNonce)) throw new Error('OIDC_NONCE_MISMATCH');
   const emailClaim=String(payload.email||'').trim().toLowerCase();
   if (!emailClaim || payload.email_verified !== true) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
