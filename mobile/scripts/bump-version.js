@@ -45,15 +45,14 @@ app.expo.android.versionCode = versionCode;
 app.expo.ios = app.expo.ios || {};
 app.expo.ios.buildNumber = nextVersion;
 const updatedApi = api.replace(/(export const MOBILE_VERSION\s*=\s*['"])[^'"]+(['"])/, `$1${nextVersion}$2`);
-const readmePatterns = [
-  [/^# OpsCore Mobile v\\d+\\.\\d+\\.\\d+$/m, `# OpsCore Mobile v${nextVersion}`],
-  [/^- Mobile source version: \\\*\\\\*\\d+\\.\\d+\\.\\d+\\\\*\\\*$/m, `- Mobile source version: **${nextVersion}**`],
-  [/^- Android version code: \\\*\\\\*\\d+\\\\*\\\*$/m, `- Android version code: **${versionCode}**`]
+const readmeReplacements = [
+  [`# OpsCore Mobile v${pkg.version}`, `# OpsCore Mobile v${nextVersion}`],
+  [`- Mobile source version: **${pkg.version}**`, `- Mobile source version: **${nextVersion}**`],
+  [`- Android version code: **${app.expo.android.versionCode}**`, `- Android version code: **${versionCode}**`]
 ];
-for (const [pattern, replacement] of readmePatterns) {
-  const matches = readme.match(pattern);
-  if (!matches || matches.length !== 1) throw new Error('MOBILE_README_VERSION_METADATA_MISMATCH');
-  readme = readme.replace(pattern, replacement);
+for (const [before, after] of readmeReplacements) {
+  if (readme.split(before).length - 1 !== 1) throw new Error('MOBILE_README_VERSION_METADATA_MISMATCH');
+  readme = readme.replace(before, after);
 }
 
 
