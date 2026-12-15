@@ -258,6 +258,12 @@ export default function LoginGate({ onLoggedIn }) {
               <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="name@company.com" placeholderTextColor="#65748B" value={email} onChangeText={setEmail} style={S.input} accessibilityLabel="Work email"/>
               <Text style={[S.fieldLabel,{marginTop:15}]}>PASSWORD</Text>
               <TextInput secureTextEntry placeholder="Enter your password" placeholderTextColor="#65748B" value={password} onChangeText={setPassword} style={S.input} accessibilityLabel="Password"/>
+              {oidcConfig?.enabled && oidcConfig?.mobileEnabled ? <View style={S.providerSection}>
+                <Text style={S.providerHeading}>OR CONTINUE SECURELY WITH</Text>
+                <View style={S.providerGrid}>
+                  {['google','apple','microsoft','github'].map(provider => <TouchableOpacity key={provider} accessibilityRole="button" disabled={busy} onPress={()=>startOidc(provider)} style={[S.providerButton,busy&&{opacity:.55}]}><Text style={S.providerButtonText}>{provider.toUpperCase()}</Text></TouchableOpacity>)}
+                </View>
+              </View> : null}
               {error ? <Text accessibilityRole="alert" style={S.error}>{error}</Text> : null}
               <TouchableOpacity disabled={busy || !email.trim() || !password} style={[S.submit,busy&&{opacity:.65}]} onPress={() => submit(null)} accessibilityRole="button">
                 {busy ? <ActivityIndicator color="#04101C"/> : <><Text style={S.submitText}>Authenticate & enter</Text><Text style={S.submitArrow}>↗</Text></>}
