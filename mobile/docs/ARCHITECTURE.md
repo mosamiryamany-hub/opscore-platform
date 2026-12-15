@@ -23,6 +23,7 @@ Native sign-in uses `POST /api/v1/auth/mobile-login` in `backend/src/server.js`.
 - Sync scope bound to server origin, user and organization; changing server origin while authenticated requires sign-out.
 - QR/deep-link server invite and validated server-origin selection.
 - Native camera, foreground location and MapLibre integration.
+- Read-only operational QR/barcode scanner that resolves exact tenant-scoped asset identifiers and active inventory part SKUs, returning stock by location without reserving or mutating inventory.
 
 These are source capabilities. A UI route or source check is not by itself a cross-platform runtime certificate.
 
