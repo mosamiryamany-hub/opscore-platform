@@ -49,6 +49,10 @@ test('OIDC account linking requires the IdP email_verified claim to be the boole
   assert.match(security, /payload\.email_verified !== true/);
 });
 
+test('OIDC verified-email claim must be a strict boolean true before identity acceptance',()=>{
+  assert.match(security,/payload\.email_verified !== true/);
+});
+
 test('Native mobile OIDC uses an exact custom redirect, S256 PKCE and server-side code exchange', () => {
   assert.match(server, /mobileOidcRedirectUri/);
   assert.match(server, /OIDC_MOBILE_REDIRECT_URI/);
