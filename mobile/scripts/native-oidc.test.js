@@ -16,6 +16,8 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  assert.match(login,/api\.oidcMobileExchange/);
  assert.match(login,/saveAuth\(result\)/);
  assert.match(login,/Linking\.addEventListener\('url'/);
+ assert.match(login,/oidcCallbackUrl/);
+ assert.doesNotMatch(login+api,/OIDC_CLIENT_SECRET|client_secret/);
  assert.match(crypto,/crypto\.getRandomValues/);
  assert.match(crypto,/subtle\.digest\('SHA-256'/);
  assert.match(api,/oidcMobileStart/);
