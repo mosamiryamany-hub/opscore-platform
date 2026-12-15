@@ -96,6 +96,8 @@ test('patches the pinned Expo Network Sendable, captured-path and CaseIterable i
   const type = fs.readFileSync(f.typePath, 'utf8');
 
   assert.match(module, /WeakNetworkModuleReference: @unchecked Sendable/);
+  assert.match(module, /private let lock = NSLock\(\)[\s\S]*?private weak var storage: NetworkModule\?/);
+  assert.match(module, /var value: NetworkModule\? \{\s*lock\.lock\(\)\s*defer \{ lock\.unlock\(\) \}\s*return storage\s*\}/);
   assert.match(module, /LockedNetworkPath: @unchecked Sendable/);
   assert.match(module, /let moduleReference = WeakNetworkModuleReference\(self\)/);
   assert.doesNotMatch(module, /\[weak self\] path in/);
