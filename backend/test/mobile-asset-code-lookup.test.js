@@ -9,13 +9,13 @@ const {openDb}=require('../src/db');
 const {Store}=require('../src/store');
 
 function fixture(){
-  const file=path.join(os.tmpdir(),\`opscore-asset-scan-\${crypto.randomUUID()}.db\`);
+  const file=path.join(os.tmpdir(),'opscore-asset-scan-'+crypto.randomUUID()+'.db');
   const db=openDb(file);
   return {db,file,store:new Store(db,{sessionTtlHours:24})};
 }
 function close(f){
   f.db.close();
-  for(const file of [f.file,\`\${f.file}-wal\`,\`\${f.file}-shm\`])try{fs.unlinkSync(file)}catch{}
+  for(const file of [f.file,f.file+'-wal',f.file+'-shm'])try{fs.unlinkSync(file)}catch{}
 }
 function org(store,email,name){
   store.bootstrap({orgName:name,email,password:'Strong-pass-2026'});
