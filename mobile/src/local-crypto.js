@@ -89,8 +89,11 @@ export async function encryptLocalEvidence(contentBase64, aad = '') {
   return encryptBytes(fromB64(contentBase64), aad);
 }
 
-export async function decryptLocalEvidence(record) {
-  return toB64(await decryptBytes(record));
+export async function decryptLocalEvidence(record, expectedAad) {
+  if (typeof expectedAad !== 'string' || !expectedAad || record?.aad !== expectedAad) {
+    throw new Error('LOCAL_EVIDENCE_SCOPE_MISMATCH');
+  }
+  return toB64(await decryptBytes(record, expectedAad));
 }
 
 /** Encrypts small textual records such as offline mutations and cached mission data. */
