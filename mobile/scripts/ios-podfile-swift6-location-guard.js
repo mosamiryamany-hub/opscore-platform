@@ -4,7 +4,7 @@
  * Injects a Podfile post_install hook that sets Swift 5 language compatibility
  * and SWIFT_STRICT_CONCURRENCY=minimal ONLY for the ExpoLocation pod.
  * Swift 6 language mode makes Sendable violations errors even with minimal checks.
- * The Xcode 26.4.1 / Swift 6.3 compiler is retained. This accommodates expo-location 58.x
+ * The Xcode 26.2 / Swift 6.2 compiler is retained. This accommodates expo-location 58.x
  * which is not yet Swift-6-complete, without using @unchecked Sendable in app code
  * and without disabling concurrency checks for the rest of the workspace.
  *
