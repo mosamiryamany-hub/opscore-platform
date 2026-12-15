@@ -60,6 +60,9 @@ test('operational code lookup resolves inventory material SKU and read-only stoc
     assert.equal(bySku.part.total_quantity,7);
     assert.deepEqual(bySku.part.stock_by_location,[{location_name:'Main store',quantity:7}]);
     assert.equal(f.store.lookupOperationalCode(owner,part.id).entityType,'part');
+    const other=org(f.store,'material-b@example.test','Material B');
+    f.store.createPart(other,{sku:'PRIVATE-002',name:'Other tenant valve'});
+    assert.deepEqual(f.store.lookupOperationalCode(owner,'PRIVATE-002'),{status:'not_found'});
   }finally{close(f)}
 });
 
