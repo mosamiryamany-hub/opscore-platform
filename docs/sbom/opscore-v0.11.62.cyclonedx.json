@@ -218,17 +218,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/helper-create-class-features-plugin/-/helper-create-class-features-plugin-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/helper-create-class-features-plugin/-/helper-create-class-features-plugin-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c0de34da7e5b4ca85dc3e0d8d15804f9153b7af3f3acb8221695b5d32a34668db872e3cb1a680f5525a88df700957b3c164ced59d7bcabef29a24bb5cc00849f"
+          "content": "9d021914f350baf291441ad19b306e3c3994e64111a61a232c8aa43db8ae0367f980749a8313f24f9cc1223e0905211b7468bc73176a2aa37a40416189bd7846"
         }
       ],
       "licenses": [
@@ -249,9 +249,9 @@
           "value": "node_modules/@babel/helper-create-class-features-plugin"
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+      "purl": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
       "bom-ref": "pkg:npm/%40babel/helper-create-regexp-features-plugin@7.29.17",
@@ -362,17 +362,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/helper-member-expression-to-functions/-/helper-member-expression-to-functions-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/helper-member-expression-to-functions/-/helper-member-expression-to-functions-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "fe64e8e36a43143c737d80822f6e2ac6530f287733e3b8945ebf467e16d5fc21e716439a00539bb6c250db2dc6ddedaa3f7791aef950dbd42a05f56594e8689d"
+          "content": "a3aa6f287eb66b084c2978234c35df29d50133a64868aa1ea8a1ee6620035909ce9771fe2fcbcba7909d2f90603120f9b1c51edb6d1181d159de37cab1684481"
         }
       ],
       "licenses": [
@@ -393,9 +393,9 @@
           "value": "node_modules/@babel/helper-member-expression-to-functions"
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.17",
+      "purl": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
       "bom-ref": "pkg:npm/%40babel/helper-module-imports@7.29.17",
@@ -758,17 +758,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/helper-wrap-function@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/helper-wrap-function@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/helper-wrap-function/-/helper-wrap-function-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/helper-wrap-function/-/helper-wrap-function-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "da4a47eff6242f568740a04e29137981d4a45109af55b5e5d19231eaae6f4e7d979fa8a27ef643005272bcf7ef35289804940dd25315f729f865519a1aa35d63"
+          "content": "af0e763335b6848f9c5bc5d35d9b6d4dc89b5f3bc4845a6ca63c512c0f1a16904da486e8034283177d6e0eb4012b2e5ef29d3ce6871df6e04474d1486daf5a9b"
         }
       ],
       "licenses": [
@@ -789,9 +789,9 @@
           "value": "node_modules/@babel/helper-wrap-function"
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-wrap-function@7.29.17",
+      "purl": "pkg:npm/%40babel/helper-wrap-function@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
       "bom-ref": "pkg:npm/%40babel/helpers@7.29.13",
@@ -830,17 +830,17 @@
       "version": "7.29.13"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/parser@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/parser@7.29.19",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.19.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "23ed28955a96326f5b8a640973fe41de39f59e2bcd0d7b6732d0d5b34ed7747cd92dc59ad8dfe69424cf980b1083de5070aa174ae143d98cf87f076da3293b0d"
+          "content": "ccb16863c202213db9c992c037ecba4f013a076b42a92d0debc10a96c208685fbb976b98b75d1acada3372bcfcadddcd2326122660cfc357069ac1e3d1e3e9ae"
         }
       ],
       "licenses": [
@@ -861,9 +861,9 @@
           "value": "node_modules/@babel/parser"
         }
       ],
-      "purl": "pkg:npm/%40babel/parser@7.29.17",
+      "purl": "pkg:npm/%40babel/parser@7.29.19",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.19"
     },
     {
       "bom-ref": "pkg:npm/%40babel/plugin-proposal-decorators@7.29.17",
@@ -1226,17 +1226,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-async-generator-functions/-/plugin-transform-async-generator-functions-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-async-generator-functions/-/plugin-transform-async-generator-functions-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1988728c02bfb171acf07f78d661551fe67af67b5af6348dd6d198e3c309076c7049ce2340f9cd0ec44685c1c1149f2e477a2cdb9b02debf7376f1611f6e05bd"
+          "content": "166204f384c7291fd2493439b09abe63286337824ea8910970f204148ae2816736a949e61ff3de0aa3719065866c3e999bd814c7b3af5525bbdc4d0ccf651848"
         }
       ],
       "licenses": [
@@ -1257,9 +1257,9 @@
           "value": "node_modules/@babel/plugin-transform-async-generator-functions"
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.17",
+      "purl": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
       "bom-ref": "pkg:npm/%40babel/plugin-transform-async-to-generator@7.29.17",
@@ -1298,17 +1298,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-block-scoping/-/plugin-transform-block-scoping-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-block-scoping/-/plugin-transform-block-scoping-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "9d44ac731695d2a32f4bf651e0b73b757056733fcfc08495d69c92b39c61c51bae5a4446847ed6d3f864ffc2e88d93e01b8af7fab30814653cfa86910c147a46"
+          "content": "adaa05e4415e333d658f1a485b8c5b0df27f628bca837cb3b0118904bcaf99e39b3f6505f7a078d67a0d435d19d779e59952ed0b87af174b13eb8ee8abb9b289"
         }
       ],
       "licenses": [
@@ -1329,9 +1329,9 @@
           "value": "node_modules/@babel/plugin-transform-block-scoping"
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.17",
+      "purl": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
       "bom-ref": "pkg:npm/%40babel/plugin-transform-class-properties@7.29.17",
@@ -1406,17 +1406,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/plugin-transform-classes@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/plugin-transform-classes@7.29.19",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-classes/-/plugin-transform-classes-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-classes/-/plugin-transform-classes-7.29.19.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "049652ca1f31e4174d5782ccee0c94f22dbdbdbd7c47d8e9030fe12cf3963d19e69876e516794d7aefc5fb3abadfcfc1aadd7f1a9ec112899053ed78d9c91b6d"
+          "content": "6608dd16b0cebda40b413d7105d4baa193ec0d7c7f408901444e30edbc1fc212e6b1bb4350fad095144a7951a7dd7ab2c0b232687fd7612731f738cc5edd32da"
         }
       ],
       "licenses": [
@@ -1437,9 +1437,9 @@
           "value": "node_modules/@babel/plugin-transform-classes"
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-classes@7.29.17",
+      "purl": "pkg:npm/%40babel/plugin-transform-classes@7.29.19",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.19"
     },
     {
       "bom-ref": "pkg:npm/%40babel/plugin-transform-destructuring@7.29.17",
@@ -2090,17 +2090,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/plugin-transform-runtime@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/plugin-transform-runtime@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-runtime/-/plugin-transform-runtime-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-runtime/-/plugin-transform-runtime-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1cae7c5425750b6494c67ea75540842c7a59f30b32ef0e294a86784e49852de3753f81f366945da2af6ff43311601643e3eb720e84ea932bd4fac55b6a232b10"
+          "content": "32c44a6a525ad31841787c3dcd52bdfb36f4d39ab4d4ae1bf7bb767063fb7228baa40eb75c03388a8cb8eb0faa598b875c008bbd8aad33f4930d889be122c749"
         }
       ],
       "licenses": [
@@ -2121,22 +2121,22 @@
           "value": "node_modules/@babel/plugin-transform-runtime"
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-runtime@7.29.17",
+      "purl": "pkg:npm/%40babel/plugin-transform-runtime@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/plugin-transform-typescript@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/plugin-transform-typescript@7.29.19",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-typescript/-/plugin-transform-typescript-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-typescript/-/plugin-transform-typescript-7.29.19.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "9face388388a670208d22a92bf9a3da96f76632e11fb9fafaf2ae4a7745cc790106d058e8bc5c5e150d8cdf0420d67ff943edbd61ee91b10d74763918a86c156"
+          "content": "10e7f6fc5ea3f84bd524f1714de5d04a0a7f49119a82ae5f0b3490168453a3027affac32c217c0c6139e05c7198818047eff6cb684dc6aae487e6c8ecf5a6a90"
         }
       ],
       "licenses": [
@@ -2157,9 +2157,9 @@
           "value": "node_modules/@babel/plugin-transform-typescript"
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-typescript@7.29.17",
+      "purl": "pkg:npm/%40babel/plugin-transform-typescript@7.29.19",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.19"
     },
     {
       "bom-ref": "pkg:npm/%40babel/plugin-transform-unicode-regex@7.29.17",
@@ -2306,17 +2306,17 @@
       "version": "7.29.17"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/traverse@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/traverse@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "abe0a77d072635f0dd39401192df455ad751d073ce09cc90063d59ee5d923a91487d407f5c8ddd5d2d01e543a5656c100ae9fcd3156181cbf88a9eb0d76f2ef6"
+          "content": "e1df5b106049a9698902287bf9f9124102337279b3857864e18eecde204d8fe10c04dfc89265ffff7c1ad071b4847e2fcdfd2825f6ea8341560a6567eeb4c501"
         }
       ],
       "licenses": [
@@ -2337,22 +2337,22 @@
           "value": "node_modules/@babel/traverse"
         }
       ],
-      "purl": "pkg:npm/%40babel/traverse@7.29.17",
+      "purl": "pkg:npm/%40babel/traverse@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
-      "bom-ref": "pkg:npm/%40babel/types@7.29.17",
+      "bom-ref": "pkg:npm/%40babel/types@7.29.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.17.tgz"
+          "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "933a3795951b234800440e10be198e4c7fdac2cd92ad9f3cd040904488cf3d2add7c13346d90a48f553b50dd9f07418d7976b2a8288b5576b6fb58c0867dfbed"
+          "content": "984ec29da0f0f1de9865e002bbd37a395008fd72741b842658605f4348c2fb550ebd985e0303deca02e10d9d6c09c7bd951e2afcdb827dae2be89aacf3a32072"
         }
       ],
       "licenses": [
@@ -2373,22 +2373,22 @@
           "value": "node_modules/@babel/types"
         }
       ],
-      "purl": "pkg:npm/%40babel/types@7.29.17",
+      "purl": "pkg:npm/%40babel/types@7.29.18",
       "type": "library",
-      "version": "7.29.17"
+      "version": "7.29.18"
     },
     {
-      "bom-ref": "pkg:npm/%40expo/cli@58.1.23",
+      "bom-ref": "pkg:npm/%40expo/cli@58.1.25",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@expo/cli/-/cli-58.1.23.tgz"
+          "url": "https://registry.npmjs.org/@expo/cli/-/cli-58.1.25.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "31ab0444013687dada69c62f4c91f098d03a9721fd6fe117761ac71e9569a9b2677224f40319cedfc63e0de891bc703a31c72115371d9bee08901256d234d030"
+          "content": "7324f8846038cd82778ba3a1ef4bd1bc0ead90809049cb4ec0c6b3a615876c392bae5de8b59530f6a41f066fb4e099733b5c40fc0c6552589551ef83a4fa251e"
         }
       ],
       "licenses": [
@@ -2406,12 +2406,12 @@
         },
         {
           "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/@expo/cli"
+          "value": "node_modules/@expo/cli"
         }
       ],
-      "purl": "pkg:npm/%40expo/cli@58.1.23",
+      "purl": "pkg:npm/%40expo/cli@58.1.25",
       "type": "library",
-      "version": "58.1.23"
+      "version": "58.1.25"
     },
     {
       "bom-ref": "pkg:npm/%40expo/code-signing-certificates@0.0.7",
@@ -2918,17 +2918,17 @@
       "version": "58.0.2"
     },
     {
-      "bom-ref": "pkg:npm/%40expo/log-box@58.0.15",
+      "bom-ref": "pkg:npm/%40expo/log-box@58.0.16",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@expo/log-box/-/log-box-58.0.15.tgz"
+          "url": "https://registry.npmjs.org/@expo/log-box/-/log-box-58.0.16.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "201a5a25c4dd2654aa9a212dc88f570e234f4915193697967516f313889ce88e24d7b9a9cb42f1589e0ccf6841ec1e3c6fd06b95e50a15e67ee95b1e8259af19"
+          "content": "e3fd0db93c737a008c96f08292e78a19279a60308dd38e279a757a493ec19611f9ec3380afa6a609b054ea0e61d2053ffea285f1285eb9a5cde883d447fb0905"
         }
       ],
       "licenses": [
@@ -2949,22 +2949,22 @@
           "value": "node_modules/@expo/log-box"
         }
       ],
-      "purl": "pkg:npm/%40expo/log-box@58.0.15",
+      "purl": "pkg:npm/%40expo/log-box@58.0.16",
       "type": "library",
-      "version": "58.0.15"
+      "version": "58.0.16"
     },
     {
-      "bom-ref": "pkg:npm/%40expo/metro-config@58.0.25",
+      "bom-ref": "pkg:npm/%40expo/metro-config@58.0.27",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@expo/metro-config/-/metro-config-58.0.25.tgz"
+          "url": "https://registry.npmjs.org/@expo/metro-config/-/metro-config-58.0.27.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "7fef58fd6bb8ab1e1dc5fce803331958a009acf4c826c036e211859dfa77d7ef868a66d7ad4dda34737c6d910f7aa7a8552de04160321e7aa54546a9d0353ce7"
+          "content": "3fa7db13f3bf601d20b5bf60ee605f1dd24adfd528e9d0eedc566c72d82975ec09458741e8559c19101ddc058179fe1683fc76f644f1e54cc47e7597a5616ded"
         }
       ],
       "licenses": [
@@ -2985,22 +2985,22 @@
           "value": "node_modules/@expo/metro-config"
         }
       ],
-      "purl": "pkg:npm/%40expo/metro-config@58.0.25",
+      "purl": "pkg:npm/%40expo/metro-config@58.0.27",
       "type": "library",
-      "version": "58.0.25"
+      "version": "58.0.27"
     },
     {
-      "bom-ref": "pkg:npm/%40expo/metro-file-map@58.0.8",
+      "bom-ref": "pkg:npm/%40expo/metro-file-map@58.0.10",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@expo/metro-file-map/-/metro-file-map-58.0.8.tgz"
+          "url": "https://registry.npmjs.org/@expo/metro-file-map/-/metro-file-map-58.0.10.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1ee19e3da8dc4174e2277ca716fa5fc3f3b78106ac87108ee286ff08132639b6c137899b62aff63a1b67165202a8b372dae711520590d57de9ba6c9f7d192010"
+          "content": "18c1bdfda28f36c9be3554a53803d660ec1b384fb3a4fdc4e91d2119534200ef994a28843ef74a68bdc97663482f763f0338c3f062d79b4b08246d6775611dc2"
         }
       ],
       "licenses": [
@@ -3021,22 +3021,22 @@
           "value": "node_modules/@expo/metro-file-map"
         }
       ],
-      "purl": "pkg:npm/%40expo/metro-file-map@58.0.8",
+      "purl": "pkg:npm/%40expo/metro-file-map@58.0.10",
       "type": "library",
-      "version": "58.0.8"
+      "version": "58.0.10"
     },
     {
-      "bom-ref": "pkg:npm/%40expo/metro@58.1.0",
+      "bom-ref": "pkg:npm/%40expo/metro@58.1.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@expo/metro/-/metro-58.1.0.tgz"
+          "url": "https://registry.npmjs.org/@expo/metro/-/metro-58.1.1.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "26586bdcd901d600c89e08f2d24ab8c93e53c9042f38b4e397c159c3ac0e550e1133f5dda9ccbc0368756e59add23d93741a3a15070bb1198387c966c73726a4"
+          "content": "13aa92f95a16d04368343fb511857e2c6bdf957c0581607b668c908fba3a8dd4e5d4d9699967f8273fd07aed72ae635dd8212e5109713938c9e38277da8a9215"
         }
       ],
       "licenses": [
@@ -3057,9 +3057,9 @@
           "value": "node_modules/@expo/metro"
         }
       ],
-      "purl": "pkg:npm/%40expo/metro@58.1.0",
+      "purl": "pkg:npm/%40expo/metro@58.1.1",
       "type": "library",
-      "version": "58.1.0"
+      "version": "58.1.1"
     },
     {
       "bom-ref": "pkg:npm/%40expo/modules-macros-linux-arm64@0.33.0",
@@ -3422,17 +3422,17 @@
       "version": "58.0.6"
     },
     {
-      "bom-ref": "pkg:npm/%40expo/router-server@58.0.25",
+      "bom-ref": "pkg:npm/%40expo/router-server@58.0.27",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@expo/router-server/-/router-server-58.0.25.tgz"
+          "url": "https://registry.npmjs.org/@expo/router-server/-/router-server-58.0.27.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0bb7bbf50a55b28174d662e1f2b62662790658a39bde76d50557cc981459b4a46def9524ab61d89ba5ab911e85f7f0144587409148a63ad894dfe648cb0e3d38"
+          "content": "f5a89ae2de9591c69bf9c65ad7dc29c5410c02f528b4b5924a4a5a1b75e03cf065ef00986ffc0943a562cee5692c8e31694650923abdfa53b5eb1620b184b723"
         }
       ],
       "licenses": [
@@ -3450,12 +3450,12 @@
         },
         {
           "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server"
+          "value": "node_modules/@expo/router-server"
         }
       ],
-      "purl": "pkg:npm/%40expo/router-server@58.0.25",
+      "purl": "pkg:npm/%40expo/router-server@58.0.27",
       "type": "library",
-      "version": "58.0.25"
+      "version": "58.0.27"
     },
     {
       "bom-ref": "pkg:npm/%40expo/schema-utils@58.0.3",
@@ -3602,17 +3602,17 @@
       "version": "9.3.2"
     },
     {
-      "bom-ref": "pkg:npm/%40expo/ws-tunnel@2.1.1",
+      "bom-ref": "pkg:npm/%40expo/ws-tunnel@2.1.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@expo/ws-tunnel/-/ws-tunnel-2.1.1.tgz"
+          "url": "https://registry.npmjs.org/@expo/ws-tunnel/-/ws-tunnel-2.1.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "361f404b42ef28da0eede5db5cbe524804af0c7c33b68b04744c02020e347d46019fbbc3fe33b5bf904235c4c2233baf8f4f2532f9be5412dcbd83e39afd99f7"
+          "content": "acbd66e85a28da7b208d3d854d7189bf6f5cb4da2909f37188fd53467b48e1926ddbe095022e12f75fbd7911f2a01769ff4b0033d5c6144b79a6855a8873f389"
         }
       ],
       "licenses": [
@@ -3630,12 +3630,12 @@
         },
         {
           "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/@expo/ws-tunnel"
+          "value": "node_modules/@expo/cli/node_modules/@expo/ws-tunnel"
         }
       ],
-      "purl": "pkg:npm/%40expo/ws-tunnel@2.1.1",
+      "purl": "pkg:npm/%40expo/ws-tunnel@2.1.2",
       "type": "library",
-      "version": "2.1.1"
+      "version": "2.1.2"
     },
     {
       "bom-ref": "pkg:npm/%40expo/xcpretty@4.4.7",
@@ -4538,17 +4538,53 @@
       "version": "0.88.1"
     },
     {
-      "bom-ref": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.1",
+      "bom-ref": "pkg:npm/%40react-native/asset-utils@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@react-native/babel-plugin-codegen/-/babel-plugin-codegen-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/@react-native/asset-utils/-/asset-utils-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "dabeda784ddd5eede16b01cd60781acd6425f4c24d8dc9c0fe0c4b02914ada03ccc4108b89038755449a7a60d0cf898a3ece6cbee95b86d0de871a3a2f34f3a5"
+          "content": "a600b1013805b39ad1edfeb5665bb01085b8583737a87f47945a98f4dc413b4d928283bda5f84c1bf4660eedd39552e9aec7d718b6f9852b5b7765449e70110a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@react-native/asset-utils",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@expo/cli/node_modules/@react-native/asset-utils"
+        }
+      ],
+      "purl": "pkg:npm/%40react-native/asset-utils@0.88.2",
+      "type": "library",
+      "version": "0.88.2"
+    },
+    {
+      "bom-ref": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.2",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@react-native/babel-plugin-codegen/-/babel-plugin-codegen-0.88.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "62d24229fcc59c628e00646b261353becfde4650fe16cf13201ef899697d65659d33aaeb7de6da61bfcfb4dbea2bc669c2f069264f5444ec371c236ea7d50562"
         }
       ],
       "licenses": [
@@ -4569,9 +4605,9 @@
           "value": "node_modules/@react-native/babel-plugin-codegen"
         }
       ],
-      "purl": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.1",
+      "purl": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/%40react-native/codegen@0.88.1",
@@ -4608,6 +4644,42 @@
       "purl": "pkg:npm/%40react-native/codegen@0.88.1",
       "type": "library",
       "version": "0.88.1"
+    },
+    {
+      "bom-ref": "pkg:npm/%40react-native/codegen@0.88.2",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@react-native/codegen/-/codegen-0.88.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "82152d37ccacce951d3100f4e6f7814cf0b5ba4d267400802f5e973dc28ee076c381a64fc4c0f4da33e86f10c66a84046c0da8d528d3a80061ed9d2ab35cd00a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@react-native/codegen",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@react-native/babel-plugin-codegen/node_modules/@react-native/codegen"
+        }
+      ],
+      "purl": "pkg:npm/%40react-native/codegen@0.88.2",
+      "type": "library",
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/%40react-native/community-cli-plugin@0.88.1",
@@ -4682,6 +4754,42 @@
       "version": "0.88.1"
     },
     {
+      "bom-ref": "pkg:npm/%40react-native/debugger-frontend@0.88.2",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@react-native/debugger-frontend/-/debugger-frontend-0.88.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "af9caba3671ab24b541bbbc16b3081ac423c31d0c94d17c43b847e070d47cac2e07463a1f5bab96a38512bb5611c176d684609cd9a5a87a22bbf95001b242bf6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "@react-native/debugger-frontend",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@expo/cli/node_modules/@react-native/debugger-frontend"
+        }
+      ],
+      "purl": "pkg:npm/%40react-native/debugger-frontend@0.88.2",
+      "type": "library",
+      "version": "0.88.2"
+    },
+    {
       "bom-ref": "pkg:npm/%40react-native/debugger-shell@0.88.1",
       "externalReferences": [
         {
@@ -4716,6 +4824,42 @@
       "purl": "pkg:npm/%40react-native/debugger-shell@0.88.1",
       "type": "library",
       "version": "0.88.1"
+    },
+    {
+      "bom-ref": "pkg:npm/%40react-native/debugger-shell@0.88.2",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@react-native/debugger-shell/-/debugger-shell-0.88.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "935077465647934a905105e10874a3e1b8651854516c2f15e82ac0942ee1d5d239106690c7091148d953c09d1caaf4417264955b6a4bf76a2b99a69e42cf640d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@react-native/debugger-shell",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@expo/cli/node_modules/@react-native/debugger-shell"
+        }
+      ],
+      "purl": "pkg:npm/%40react-native/debugger-shell@0.88.2",
+      "type": "library",
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/%40react-native/dev-middleware@0.88.1",
@@ -4754,6 +4898,42 @@
       "version": "0.88.1"
     },
     {
+      "bom-ref": "pkg:npm/%40react-native/dev-middleware@0.88.2",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@react-native/dev-middleware/-/dev-middleware-0.88.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "fc1df6fc6a89530dd51a6b25481d161d8b8d31b731d38b24fc565bdf28e4ab323fc814a29003f91498c1168a9f518f1962baa5b5d4fb805b6670dc1ababc76ef"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "@react-native/dev-middleware",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@expo/cli/node_modules/@react-native/dev-middleware"
+        }
+      ],
+      "purl": "pkg:npm/%40react-native/dev-middleware@0.88.2",
+      "type": "library",
+      "version": "0.88.2"
+    },
+    {
       "bom-ref": "pkg:npm/%40react-native/gradle-plugin@0.88.1",
       "externalReferences": [
         {
@@ -4790,17 +4970,17 @@
       "version": "0.88.1"
     },
     {
-      "bom-ref": "pkg:npm/%40react-native/js-polyfills@0.88.1",
+      "bom-ref": "pkg:npm/%40react-native/js-polyfills@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@react-native/js-polyfills/-/js-polyfills-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/@react-native/js-polyfills/-/js-polyfills-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "07ad8eeb354c616ee42bc77122e0b0a5d279458708bc44fa22d49c9b4b1fb1389b26cfa5952d24ad455200e1e71149f795b14c7f0fa8fac35d59110e01ce857d"
+          "content": "a9d9ab5adab06f2c1351452420e18d616426fd90067693044150a3638a0196f3dd685f122f12a1bea4d7f23a4f513709d82e962210e498b127eba27469a78104"
         }
       ],
       "licenses": [
@@ -4821,9 +5001,9 @@
           "value": "node_modules/@react-native/js-polyfills"
         }
       ],
-      "purl": "pkg:npm/%40react-native/js-polyfills@0.88.1",
+      "purl": "pkg:npm/%40react-native/js-polyfills@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/%40react-native/normalize-colors@0.74.89",
@@ -5222,17 +5402,17 @@
       "version": "7.20.5"
     },
     {
-      "bom-ref": "pkg:npm/%40types/babel__generator@7.27.0",
+      "bom-ref": "pkg:npm/%40types/babel__generator@7.27.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@types/babel__generator/-/babel__generator-7.27.0.tgz"
+          "url": "https://registry.npmjs.org/@types/babel__generator/-/babel__generator-7.27.1.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b9f15dd978bdd8e0153d8b32f8fe27eff53b7baf1f7b1d3e11ef20486f4a5fb7a8d3ce025a2438b1dc64b6f765d1b38fba95ed5493d8d7dce4e84c16a9443c96"
+          "content": "2909a927916b7daae21d591383ca0ddc01a611a24b5d72cb1da8a7e93332d98e8ff8b6a4fca8eba344d952c7251e7358c5956bf5df7a68f549e1d8fa9d3421da"
         }
       ],
       "licenses": [
@@ -5253,9 +5433,9 @@
           "value": "node_modules/@types/babel__generator"
         }
       ],
-      "purl": "pkg:npm/%40types/babel__generator@7.27.0",
+      "purl": "pkg:npm/%40types/babel__generator@7.27.1",
       "type": "library",
-      "version": "7.27.0"
+      "version": "7.27.1"
     },
     {
       "bom-ref": "pkg:npm/%40types/babel__template@7.4.4",
@@ -5870,17 +6050,17 @@
       "version": "1.0.1"
     },
     {
-      "bom-ref": "pkg:npm/accepts@1.3.8",
+      "bom-ref": "pkg:npm/accepts@1.3.9",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz"
+          "url": "https://registry.npmjs.org/accepts/-/accepts-1.3.9.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3d802d8536b69b654ac6ebd20f70cf0bf1b2f94fac380d4b02e4fc9a4991bafc3e34009269e5c443e34771517bace365eaa71ac55dd4b9e9b06b093eefe4892f"
+          "content": "ac4f79dd84c4ad40e32062d224b7f43974fc02c740158f2623a82136d27158b373e4ba8d61608827c41f219943408f90b66554386079f54af1315759d4a9e2f5"
         }
       ],
       "licenses": [
@@ -5898,12 +6078,12 @@
         },
         {
           "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/accepts"
+          "value": "node_modules/@expo/cli/node_modules/accepts"
         }
       ],
-      "purl": "pkg:npm/accepts@1.3.8",
+      "purl": "pkg:npm/accepts@1.3.9",
       "type": "library",
-      "version": "1.3.8"
+      "version": "1.3.9"
     },
     {
       "bom-ref": "pkg:npm/accepts@2.0.0",
@@ -6698,17 +6878,17 @@
       "version": "0.0.2"
     },
     {
-      "bom-ref": "pkg:npm/babel-preset-expo@58.0.28",
+      "bom-ref": "pkg:npm/babel-preset-expo@58.0.30",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/babel-preset-expo/-/babel-preset-expo-58.0.28.tgz"
+          "url": "https://registry.npmjs.org/babel-preset-expo/-/babel-preset-expo-58.0.30.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3646d2bd846a253488f73dd98320fde1f48f9059e0c934c7461e6eeb2d44fd51a6b19b44dbdf816515f927728f298a420f607cc3953bd6f409f0044a1ef10610"
+          "content": "68d61b592850abb09e08ec517fcc2019c7b8cd3c6f92c6ab7c84e8ec856f638204dbc7f6c4051a92949725bac33d832c8862f1eb2ffc49ac3fe1e8ad009b0d0e"
         }
       ],
       "licenses": [
@@ -6729,9 +6909,9 @@
           "value": "node_modules/babel-preset-expo"
         }
       ],
-      "purl": "pkg:npm/babel-preset-expo@58.0.28",
+      "purl": "pkg:npm/babel-preset-expo@58.0.30",
       "type": "library",
-      "version": "58.0.28"
+      "version": "58.0.30"
     },
     {
       "bom-ref": "pkg:npm/balanced-match@4.0.4",
@@ -8894,17 +9074,17 @@
       "version": "58.0.21"
     },
     {
-      "bom-ref": "pkg:npm/expo-camera@58.0.14",
+      "bom-ref": "pkg:npm/expo-camera@58.0.15",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo-camera/-/expo-camera-58.0.14.tgz"
+          "url": "https://registry.npmjs.org/expo-camera/-/expo-camera-58.0.15.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c8488cb89d9dec0f84aac3fcae5188be0694cdd93fad6f425d1e91ed62aa96e7715371fe25c4946cf0b795daf766999a6258173f7c7ea0e3bd05f432ef228ad8"
+          "content": "8a369c89f5f77fc4e0092b9569791de88fd374e1d7c1b89c10ad98f25efe4e87bf07b5888310ac422be91fa37a07cca599162b682bd374b699faba16c5e39339"
         }
       ],
       "licenses": [
@@ -8925,9 +9105,9 @@
           "value": "node_modules/expo-camera"
         }
       ],
-      "purl": "pkg:npm/expo-camera@58.0.14",
+      "purl": "pkg:npm/expo-camera@58.0.15",
       "type": "library",
-      "version": "58.0.14"
+      "version": "58.0.15"
     },
     {
       "bom-ref": "pkg:npm/expo-constants@58.0.16",
@@ -8966,17 +9146,17 @@
       "version": "58.0.16"
     },
     {
-      "bom-ref": "pkg:npm/expo-file-system@58.0.16",
+      "bom-ref": "pkg:npm/expo-file-system@58.0.18",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo-file-system/-/expo-file-system-58.0.16.tgz"
+          "url": "https://registry.npmjs.org/expo-file-system/-/expo-file-system-58.0.18.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ec42aca17c354044eeede98c874f4b5f635ae072c566fe758c154dd668558b3001397e1338e04772061096e7c2222ddf1876642491fb47dec7bdcc0e5dd6cb5c"
+          "content": "c7c80c97c4415d7c89410d4b6108f7433209130c322aebb7152cdb513790472939a818c067c05f8834f6a89a1be3998fc7988108fcc2890926c38c5e237491e1"
         }
       ],
       "licenses": [
@@ -8997,9 +9177,9 @@
           "value": "node_modules/expo-file-system"
         }
       ],
-      "purl": "pkg:npm/expo-file-system@58.0.16",
+      "purl": "pkg:npm/expo-file-system@58.0.18",
       "type": "library",
-      "version": "58.0.16"
+      "version": "58.0.18"
     },
     {
       "bom-ref": "pkg:npm/expo-font@58.0.12",
@@ -9290,17 +9470,17 @@
       "version": "0.5.0"
     },
     {
-      "bom-ref": "pkg:npm/expo-modules-core@58.2.1",
+      "bom-ref": "pkg:npm/expo-modules-core@58.2.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo-modules-core/-/expo-modules-core-58.2.1.tgz"
+          "url": "https://registry.npmjs.org/expo-modules-core/-/expo-modules-core-58.2.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3b18da274feff8f6e7018d140cd6b9318d96392b7ecbf99ad5cb50658c492069c0122e4025a859df9de694ba1b94235b24310d6dcc44c054645dca9a979a8693"
+          "content": "0a8d99e59d5c96d994ac8d506b55247e966de925a69780463c34b171fed19c481d1bd042d3895f080721d9dc0359b402dae05ff3fc2f544b95dad26537ba7ec2"
         }
       ],
       "licenses": [
@@ -9321,9 +9501,9 @@
           "value": "node_modules/expo-modules-core"
         }
       ],
-      "purl": "pkg:npm/expo-modules-core@58.2.1",
+      "purl": "pkg:npm/expo-modules-core@58.2.2",
       "type": "library",
-      "version": "58.2.1"
+      "version": "58.2.2"
     },
     {
       "bom-ref": "pkg:npm/expo-modules-jsi@58.0.24",
@@ -9434,17 +9614,17 @@
       "version": "58.0.6"
     },
     {
-      "bom-ref": "pkg:npm/expo-secure-store@58.0.3",
+      "bom-ref": "pkg:npm/expo-secure-store@58.0.4",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo-secure-store/-/expo-secure-store-58.0.3.tgz"
+          "url": "https://registry.npmjs.org/expo-secure-store/-/expo-secure-store-58.0.4.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "469b9b65fa8944411cc0a6f1dc716859bb43777d6dfb2112323ec48b9fe6190a79bd58b0501ccbe275026512c5cadf8eebdd264fc59eedd0ed21465e224e8b6d"
+          "content": "34eb1c7049483fa03fb95962d2a2ca80ce0b25fbc982bcfb7c5815ef61757403e02a7603a621b9a6934af3c935319c706f50c20d2298280faa308e24c4f3f332"
         }
       ],
       "licenses": [
@@ -9465,9 +9645,9 @@
           "value": "node_modules/expo-secure-store"
         }
       ],
-      "purl": "pkg:npm/expo-secure-store@58.0.3",
+      "purl": "pkg:npm/expo-secure-store@58.0.4",
       "type": "library",
-      "version": "58.0.3"
+      "version": "58.0.4"
     },
     {
       "bom-ref": "pkg:npm/expo-server@58.1.1",
@@ -9506,17 +9686,17 @@
       "version": "58.1.1"
     },
     {
-      "bom-ref": "pkg:npm/expo-sqlite@58.0.18",
+      "bom-ref": "pkg:npm/expo-sqlite@58.0.19",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo-sqlite/-/expo-sqlite-58.0.18.tgz"
+          "url": "https://registry.npmjs.org/expo-sqlite/-/expo-sqlite-58.0.19.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "11b446fed6f843e336f2c65463ee7c4d246b8ff6cadd104ea061bcc577a86ce26732e042321b2da0a6654c9a6eefdc9dcea5113b94d775b561aa4f6cba1dfdad"
+          "content": "87d0474d7405765feee355ba27c7ed1507310a7d83f00592762de104339ea0c73e75af9e984556c10649f7ccfc4382cfc98b7f89c8187075009abdc57c8821ca"
         }
       ],
       "licenses": [
@@ -9537,22 +9717,22 @@
           "value": "node_modules/expo-sqlite"
         }
       ],
-      "purl": "pkg:npm/expo-sqlite@58.0.18",
+      "purl": "pkg:npm/expo-sqlite@58.0.19",
       "type": "library",
-      "version": "58.0.18"
+      "version": "58.0.19"
     },
     {
-      "bom-ref": "pkg:npm/expo@58.1.1",
+      "bom-ref": "pkg:npm/expo@58.1.3",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/expo/-/expo-58.1.1.tgz"
+          "url": "https://registry.npmjs.org/expo/-/expo-58.1.3.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "825f80a4dcc6149cf91850401b2f16da17842b1f9a02ae91123f0fc28456b67e034624f924b1cb8bf330270ea5565c3e38f2819b029786523b4834ae12a41d44"
+          "content": "3cfc49324989197a12e0274a0a4ae4316c104121a23f9b6f87beff08b7f81287e3243de56b5fb587bee202f7b690c14132aa3bdb134a9e87eeceb2ae4fafeb93"
         }
       ],
       "licenses": [
@@ -9573,9 +9753,9 @@
           "value": "node_modules/expo"
         }
       ],
-      "purl": "pkg:npm/expo@58.1.1",
+      "purl": "pkg:npm/expo@58.1.3",
       "type": "library",
-      "version": "58.1.1"
+      "version": "58.1.3"
     },
     {
       "bom-ref": "pkg:npm/exponential-backoff@3.1.3",
@@ -9794,17 +9974,17 @@
       "version": "6.5.0"
     },
     {
-      "bom-ref": "pkg:npm/fetch-nodeshim@0.4.11",
+      "bom-ref": "pkg:npm/fetch-nodeshim@0.4.12",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/fetch-nodeshim/-/fetch-nodeshim-0.4.11.tgz"
+          "url": "https://registry.npmjs.org/fetch-nodeshim/-/fetch-nodeshim-0.4.12.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "99d2a4299b4d7cbdcf00af78d054a74e00395e1b063f62194c4e26bfa5282718b13e7b254b6a06d363b3d3a0731fcf10c03389b5745a16a001209d9985aea1d8"
+          "content": "0f1ae36cc7d82f1557ea3c510dec339cae4ba917ed19656df815829b3ff4ee2419e18b3038e8887259b259fcc0082f7f7ff95286706a564cbe1c1312ad5bf2d2"
         }
       ],
       "licenses": [
@@ -9825,9 +10005,9 @@
           "value": "node_modules/fetch-nodeshim"
         }
       ],
-      "purl": "pkg:npm/fetch-nodeshim@0.4.11",
+      "purl": "pkg:npm/fetch-nodeshim@0.4.12",
       "type": "library",
-      "version": "0.4.11"
+      "version": "0.4.12"
     },
     {
       "bom-ref": "pkg:npm/fill-range@7.1.1",
@@ -11270,17 +11450,17 @@
       "version": "4.0.0"
     },
     {
-      "bom-ref": "pkg:npm/js-yaml@4.3.2",
+      "bom-ref": "pkg:npm/js-yaml@4.3.3",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz"
+          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "48534ebd227e0e07fff409fdd38631f828129483c2908a5aa38aa8e7596979edb94c845e8dd1f7ae1478119306a0dc77fd33f73bec335ae893165e2ca9b96dcc"
+          "content": "05af2a0ac357c6f7e7189c84c5bab0b2d9f9205c2af170b61e4cd69896acb6d0f2d01fb00cf859e827f0712a5251c8230a189cf1504f406d32ba6161a1f4f4ad"
         }
       ],
       "licenses": [
@@ -11301,9 +11481,9 @@
           "value": "node_modules/js-yaml"
         }
       ],
-      "purl": "pkg:npm/js-yaml@4.3.2",
+      "purl": "pkg:npm/js-yaml@4.3.3",
       "type": "library",
-      "version": "4.3.2"
+      "version": "4.3.3"
     },
     {
       "bom-ref": "pkg:npm/jsc-safe-url@0.2.4",
@@ -12350,17 +12530,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-babel-transformer@0.88.1",
+      "bom-ref": "pkg:npm/metro-babel-transformer@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-babel-transformer/-/metro-babel-transformer-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-babel-transformer/-/metro-babel-transformer-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "51852a0d2eb32f650cd3d1e4b71ad5e27632350c630281235b4078cc8156332f95e14ddc9968665c2f8f2c831de93c76e19370ea695742746e4c0680b6ef0809"
+          "content": "4394bcbd1b1dc29477e68024723c44d8d6715eb6080493d22aaeeea6d3e7fd8746ee2283f9098de6b825147afb76d1ae4411048a65b26b7b92bb250b77ede70e"
         }
       ],
       "licenses": [
@@ -12381,9 +12561,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-babel-transformer"
         }
       ],
-      "purl": "pkg:npm/metro-babel-transformer@0.88.1",
+      "purl": "pkg:npm/metro-babel-transformer@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-cache-key@0.87.1",
@@ -12422,17 +12602,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-cache-key@0.88.1",
+      "bom-ref": "pkg:npm/metro-cache-key@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-cache-key/-/metro-cache-key-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-cache-key/-/metro-cache-key-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "bd2658a5385a4cc7a796935855617649036a9273704b930a2346036af3389bf5ff8183e6e5177039e1dd8a8450f6212f74801b84d4aa2c637e5cfe53a3a083a4"
+          "content": "aea16de3b7ef28f545503ab107ef2f655ee7baaccb493256979ea227d40c08436ccd69767f97dfee39a7c47e213976fcf197dfd4dfa39c2683ef53225f580cf1"
         }
       ],
       "licenses": [
@@ -12453,9 +12633,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-cache-key"
         }
       ],
-      "purl": "pkg:npm/metro-cache-key@0.88.1",
+      "purl": "pkg:npm/metro-cache-key@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-cache@0.87.1",
@@ -12494,17 +12674,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-cache@0.88.1",
+      "bom-ref": "pkg:npm/metro-cache@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-cache/-/metro-cache-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-cache/-/metro-cache-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "02309f185a669efd0f85d91b8e8f402d067e23dbbd77c13ddaf4ad31225c14ec788ac2b3647bde8f8e833a5885e17c7c1c40bcbf1d9ec9658e94aff1cb15a4c4"
+          "content": "1959246c88b79c30740510ba846b2858e3d1c8622c4f7898e38a8620ec0d2591a75c6ea2fb0ce5be232ee5ac19ea3feef4fd44b13ba4a66218b143bf652530ab"
         }
       ],
       "licenses": [
@@ -12525,9 +12705,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-cache"
         }
       ],
-      "purl": "pkg:npm/metro-cache@0.88.1",
+      "purl": "pkg:npm/metro-cache@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-config@0.87.1",
@@ -12566,17 +12746,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-config@0.88.1",
+      "bom-ref": "pkg:npm/metro-config@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-config/-/metro-config-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-config/-/metro-config-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3cc3cf352397fa748136c01fd57e64f9591094c1ae4ce21869be5ee8a987f6f88cc11a432e4646fa906c24533ea6d58278665ca4238442c28bf50e2d0b6cc6db"
+          "content": "7dbf35e09a6443debc5a738ab8afca1366ad3efaa86da74223046ef04960f866ff1288962d316572ee2b78b739165ab6b5cb0c48970aa930e1041a813abe868a"
         }
       ],
       "licenses": [
@@ -12597,9 +12777,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-config"
         }
       ],
-      "purl": "pkg:npm/metro-config@0.88.1",
+      "purl": "pkg:npm/metro-config@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-core@0.87.1",
@@ -12638,17 +12818,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-core@0.88.1",
+      "bom-ref": "pkg:npm/metro-core@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-core/-/metro-core-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-core/-/metro-core-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f91888f05a5648de5c82eee632607aa1b3e1b39c08ec72f6f83e0a1bbeb95da6d5c3caa1725819ba95b2182dae7f990684aeaa29fce4483caa6f805fc3112415"
+          "content": "affd1f286ac32cc3c9b6e2c4faa47dfdafa0a77b27975f70814a347ca13aee0ec20cc6f2f4fefa37e2d95ec069bf69d8a680f42c43b075be2c1dfa5fe11072a2"
         }
       ],
       "licenses": [
@@ -12669,9 +12849,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-core"
         }
       ],
-      "purl": "pkg:npm/metro-core@0.88.1",
+      "purl": "pkg:npm/metro-core@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-file-map@0.87.1",
@@ -12710,17 +12890,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-file-map@0.88.1",
+      "bom-ref": "pkg:npm/metro-file-map@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-file-map/-/metro-file-map-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-file-map/-/metro-file-map-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "fdb89c723b4294d148f072d5e47d770e8c1f87bff1ed2560ed1d4a56c773c8bdc29213d310772dc4c95af92a1a613a067763fb319b604ba4345fdfffd471c5e1"
+          "content": "d31134abccdf86aed70403822cb2c3d5341ef8e4a4a5e95b7a151fffc9f8a2a2a43f0682b96349e0d0206c0aa09dd38b159107670c59947498d2782a27ecedaf"
         }
       ],
       "licenses": [
@@ -12741,9 +12921,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-file-map"
         }
       ],
-      "purl": "pkg:npm/metro-file-map@0.88.1",
+      "purl": "pkg:npm/metro-file-map@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-minify-terser@0.87.1",
@@ -12782,17 +12962,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-minify-terser@0.88.1",
+      "bom-ref": "pkg:npm/metro-minify-terser@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-minify-terser/-/metro-minify-terser-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-minify-terser/-/metro-minify-terser-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8177e7bfe286d67c9faa81dc622e5f92927b5c58d89f7bbbe3780f6f5e1115a4c476fd4a726ca2df763aa6ca3c8096a1ae2807d883933abfd6a76d8b819a2482"
+          "content": "90483ca0329e21405b9dcb4da73727af83e190875013f31c4c3199a678d0eb6d8691a7122a371899891f87298d0a495c8afdfca2ffdfda7aa7759aeabdfeb572"
         }
       ],
       "licenses": [
@@ -12813,9 +12993,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-minify-terser"
         }
       ],
-      "purl": "pkg:npm/metro-minify-terser@0.88.1",
+      "purl": "pkg:npm/metro-minify-terser@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-resolver@0.87.1",
@@ -12854,17 +13034,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-resolver@0.88.1",
+      "bom-ref": "pkg:npm/metro-resolver@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-resolver/-/metro-resolver-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-resolver/-/metro-resolver-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ca85fd67de8815f234cb4a45bfc346ac741e764401751bc69fca10b7c63df41c7483611ed3a1544b97aa2d384372f71ab908ef42472c43d942b16327c8a329eb"
+          "content": "3fa9fce45d43dfc590a8d5beff70cbf2f3701f46d7cddfbae67f84fd25f7e47ea07c58a0027de4079d661d9f1e12fa7dbc2bba5d46c1ca7fef59474c01d45b32"
         }
       ],
       "licenses": [
@@ -12885,9 +13065,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-resolver"
         }
       ],
-      "purl": "pkg:npm/metro-resolver@0.88.1",
+      "purl": "pkg:npm/metro-resolver@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-runtime@0.87.1",
@@ -12926,17 +13106,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-runtime@0.88.1",
+      "bom-ref": "pkg:npm/metro-runtime@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-runtime/-/metro-runtime-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-runtime/-/metro-runtime-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "86e9d1f3186c524ceffc51110c33838a39d234008b100020d4babeadd78e30c0281574914fe0e162269275f7eea50b3bf90bd9b5078a6581e207fe5c832b3919"
+          "content": "0456592eb74b0d66eef7676d442bacddacecfee2945b297c47096e9555dcf7da4a150baeaf25eba87b40105270de1affff29831272056e0dcbeaba9720f6d0b2"
         }
       ],
       "licenses": [
@@ -12957,9 +13137,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-runtime"
         }
       ],
-      "purl": "pkg:npm/metro-runtime@0.88.1",
+      "purl": "pkg:npm/metro-runtime@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-source-map@0.87.1",
@@ -12998,17 +13178,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-source-map@0.88.1",
+      "bom-ref": "pkg:npm/metro-source-map@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-source-map/-/metro-source-map-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-source-map/-/metro-source-map-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ba80abe6377f20ab4229dc2c09c574b48149ee413323d3a6207adbbebc96a3c5a736ddbaa5c43fd58695be4f384920f4d19544ebab456b4e86c6b20a1110a971"
+          "content": "578b8f77fad6156c323e8dfdafc222a121ce3d6a6137d9e4fb70d8206c511325ea05e39a22a1f7d8f4a82419f2b8cb44bc88e5753ad9c20da8e0f26b603c75ac"
         }
       ],
       "licenses": [
@@ -13029,9 +13209,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-source-map"
         }
       ],
-      "purl": "pkg:npm/metro-source-map@0.88.1",
+      "purl": "pkg:npm/metro-source-map@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-symbolicate@0.87.1",
@@ -13070,17 +13250,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-symbolicate@0.88.1",
+      "bom-ref": "pkg:npm/metro-symbolicate@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-symbolicate/-/metro-symbolicate-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-symbolicate/-/metro-symbolicate-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2e66407e670516e7b332debfe8100aa32c03eff60829b811d000ad469015bd7fd12523f54a128c10f19061a6bda7a7e5e6fd847e42a08d2461f042aabbf47be0"
+          "content": "fc5ac58c8f14475411fc5383f94260127e423274ff8c603c5eeb27d7d2edd59809ad3b7d17d1ede37edc2e71ee76c411cbbda35f30c6b9a65d006e90fd03c04b"
         }
       ],
       "licenses": [
@@ -13101,9 +13281,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-symbolicate"
         }
       ],
-      "purl": "pkg:npm/metro-symbolicate@0.88.1",
+      "purl": "pkg:npm/metro-symbolicate@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-transform-plugins@0.87.1",
@@ -13142,17 +13322,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-transform-plugins@0.88.1",
+      "bom-ref": "pkg:npm/metro-transform-plugins@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-transform-plugins/-/metro-transform-plugins-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-transform-plugins/-/metro-transform-plugins-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2f975b55acb3306ef7d776b799f4fc1537062acce892a5b53df7456ed9f7ef9da8579a345e6ab202eac6b16ee93c39c3a5483ded8c956850ec2505005dd7b849"
+          "content": "912a8c09c1d950c9d97b36fdbe6334168c9aa24db9fce4608e07036f1a8b45b18d1b6187301e688ac9552a4eca3d7a952fdaa9e1366fd3f86bf1a6b0d2dfb93e"
         }
       ],
       "licenses": [
@@ -13173,9 +13353,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-transform-plugins"
         }
       ],
-      "purl": "pkg:npm/metro-transform-plugins@0.88.1",
+      "purl": "pkg:npm/metro-transform-plugins@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro-transform-worker@0.87.1",
@@ -13214,17 +13394,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro-transform-worker@0.88.1",
+      "bom-ref": "pkg:npm/metro-transform-worker@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro-transform-worker/-/metro-transform-worker-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro-transform-worker/-/metro-transform-worker-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "cfbdafe111b8181e596ef228c7ed21f5f967fcf205f2e66135cbb4cc74eb6abba9eb61ac36d8ed6cd65396fb0c14953171f6c166f2141f1de05bc7860540fe09"
+          "content": "2426b5aefa0d3312089aea615c21035f880c0fd1fef80aab320ea513e4b9cd1599e1cd72cb39a2e6b1326a18b5381c077cda9eae93fde7cfae020aa9867acb16"
         }
       ],
       "licenses": [
@@ -13245,9 +13425,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro-transform-worker"
         }
       ],
-      "purl": "pkg:npm/metro-transform-worker@0.88.1",
+      "purl": "pkg:npm/metro-transform-worker@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/metro@0.87.1",
@@ -13286,17 +13466,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/metro@0.88.1",
+      "bom-ref": "pkg:npm/metro@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/metro/-/metro-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/metro/-/metro-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "d3d0ab15c8b2ea9e860f4659445b38452d832315583aee3d75d6a0a7b50655dfcd93567b1897e1a2e89992b9ebb1658d07d122c5b6d954f57fe46e83975c0fca"
+          "content": "e74ce062d11d57847d5d29f9cdb7ccfc15ab6ed40b7298fa061a7bdddb8e465809cc75f72c390dc10ca514f5765e8a595f304eb13d38eaf91ca0f3fd74970400"
         }
       ],
       "licenses": [
@@ -13317,9 +13497,9 @@
           "value": "node_modules/@expo/metro/node_modules/metro"
         }
       ],
-      "purl": "pkg:npm/metro@0.88.1",
+      "purl": "pkg:npm/metro@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/micromatch@4.0.8",
@@ -13386,7 +13566,7 @@
         },
         {
           "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/mime-db"
+          "value": "node_modules/@expo/cli/node_modules/mime-db"
         }
       ],
       "purl": "pkg:npm/mime-db@1.52.0",
@@ -13458,7 +13638,7 @@
         },
         {
           "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/mime-types"
+          "value": "node_modules/@expo/cli/node_modules/mime-types"
         }
       ],
       "purl": "pkg:npm/mime-types@2.1.35",
@@ -13718,17 +13898,17 @@
       "version": "2.1.3"
     },
     {
-      "bom-ref": "pkg:npm/multitars@1.0.3",
+      "bom-ref": "pkg:npm/multitars@1.0.6",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/multitars/-/multitars-1.0.3.tgz"
+          "url": "https://registry.npmjs.org/multitars/-/multitars-1.0.6.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e5ed9acb2f518e2c458ac0927cf2faa4e8022610d760b2f1ef7a6e6049c84f4e40eb4ab7930dead22a67a9c0a09a0e8401270bc1ab463012441d898fec148463"
+          "content": "799ff78c6ac090e53c37890945d0bbb2522e62dbff078d1da94eb0a72cbb66125ca0b2f13d9c2ce17c7c344e0aede0059915cb21e57f7097b1dfb95b79b055be"
         }
       ],
       "licenses": [
@@ -13749,9 +13929,9 @@
           "value": "node_modules/multitars"
         }
       ],
-      "purl": "pkg:npm/multitars@1.0.3",
+      "purl": "pkg:npm/multitars@1.0.6",
       "type": "library",
-      "version": "1.0.3"
+      "version": "1.0.6"
     },
     {
       "bom-ref": "pkg:npm/nanoid@3.3.20",
@@ -13790,53 +13970,17 @@
       "version": "3.3.20"
     },
     {
-      "bom-ref": "pkg:npm/negotiator@0.6.3",
+      "bom-ref": "pkg:npm/negotiator@0.6.5",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.3.tgz"
+          "url": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.5.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f8452ca863cbb0cfa3ff37428598ec9d7e758385eb1c53885f07e70953c695093f9398226a470ab2ec4239b051bba0d29bda29c3f3bab2559b25d82140ce1b06"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT"
-          }
-        }
-      ],
-      "name": "negotiator",
-      "properties": [
-        {
-          "name": "opscore:source-lockfile",
-          "value": "mobile/package-lock.json"
-        },
-        {
-          "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/negotiator"
-        }
-      ],
-      "purl": "pkg:npm/negotiator@0.6.3",
-      "type": "library",
-      "version": "0.6.3"
-    },
-    {
-      "bom-ref": "pkg:npm/negotiator@0.6.4",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.4.tgz"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "9b2453dc38963c7aa1a393eb25a211c9a32fda48187f499456004d39832e087e4a8b5c8489069ffd926e43ada7be9738e302f95836d35fbc86262d4d79ebf0f3"
+          "content": "bd6f631e8121e61f4b845ab5b72e541e44ca8f8d40e0a5c5c4d846b7d3632e07ed83ef74cccd09ced103d7a8116bda7e6fff11dfa002c014e89a5b105605e715"
         }
       ],
       "licenses": [
@@ -13857,9 +14001,9 @@
           "value": "node_modules/compression/node_modules/negotiator"
         }
       ],
-      "purl": "pkg:npm/negotiator@0.6.4",
+      "purl": "pkg:npm/negotiator@0.6.5",
       "type": "library",
-      "version": "0.6.4"
+      "version": "0.6.5"
     },
     {
       "bom-ref": "pkg:npm/negotiator@1.1.0",
@@ -14186,17 +14330,17 @@
       "version": "0.87.1"
     },
     {
-      "bom-ref": "pkg:npm/ob1@0.88.1",
+      "bom-ref": "pkg:npm/ob1@0.88.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ob1/-/ob1-0.88.1.tgz"
+          "url": "https://registry.npmjs.org/ob1/-/ob1-0.88.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "82fcb55dbb5b1923fe576f89a9c0a5785f084dab7ee6ddc8f5c8a60d0701c443d28cf7a11e0babecb8c77e07a6a48596568d51cb0c729304811c80bc8e88c12e"
+          "content": "7c94eb74bcb11c80a7dea488ea8ce5d5f88cb9e26deff2448eed6d81330b2a2eae94f6197ca2026bbc5c95481efa30ed309a2c279c22198056ec3e765a30c2b2"
         }
       ],
       "licenses": [
@@ -14217,9 +14361,9 @@
           "value": "node_modules/@expo/metro/node_modules/ob1"
         }
       ],
-      "purl": "pkg:npm/ob1@0.88.1",
+      "purl": "pkg:npm/ob1@0.88.2",
       "type": "library",
-      "version": "0.88.1"
+      "version": "0.88.2"
     },
     {
       "bom-ref": "pkg:npm/object-assign@4.1.1",
@@ -15162,17 +15306,17 @@
       "version": "4.2.0"
     },
     {
-      "bom-ref": "pkg:npm/postcss@8.5.34",
+      "bom-ref": "pkg:npm/postcss@8.5.35",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz"
+          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3f54338f45d766331d6bbe02eea8959c11bdd1428d6f235400e7904415bc5fadd1b08315e7b81ebd1aa39e410b770b59fd2dbfb90164b09866c2e37cc5284b3f"
+          "content": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c"
         }
       ],
       "licenses": [
@@ -15193,9 +15337,9 @@
           "value": "node_modules/postcss"
         }
       ],
-      "purl": "pkg:npm/postcss@8.5.34",
+      "purl": "pkg:npm/postcss@8.5.35",
       "type": "library",
-      "version": "8.5.34"
+      "version": "8.5.35"
     },
     {
       "bom-ref": "pkg:npm/postgres-array@2.0.0",
@@ -18798,17 +18942,17 @@
       "version": "7.5.14"
     },
     {
-      "bom-ref": "pkg:npm/ws@8.23.1",
+      "bom-ref": "pkg:npm/ws@7.5.15",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz"
+          "url": "https://registry.npmjs.org/ws/-/ws-7.5.15.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "d6bcd60d237434e8b7b69c201ec404c63591a0a506b630a427681945a691b738582dba0ccad388f698fd3d4ef20a0637edabaa75de0ec8ba1f6436e47ae6663c"
+          "content": "0499eaa49b97f7e25ce2f5905e8a8a4fbae3af993991ce8f7c58ed73c31e32064645a10155c3303a95ea8792487d29e6dbb3c39659711e083252f07c09230cd6"
         }
       ],
       "licenses": [
@@ -18826,12 +18970,48 @@
         },
         {
           "name": "opscore:lock-path",
-          "value": "node_modules/expo/node_modules/ws"
+          "value": "node_modules/@expo/cli/node_modules/@react-native/dev-middleware/node_modules/ws"
         }
       ],
-      "purl": "pkg:npm/ws@8.23.1",
+      "purl": "pkg:npm/ws@7.5.15",
       "type": "library",
-      "version": "8.23.1"
+      "version": "7.5.15"
+    },
+    {
+      "bom-ref": "pkg:npm/ws@8.23.2",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/ws/-/ws-8.23.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "93c65cec7b2aa513876caa501ca2ebc219b10a3b508e29d068cd3ef4a4e632fc25fa42af2ca4b70d95af25870155c7356d15f4968f53d33815c2699c950f55ee"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "ws",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/@expo/cli/node_modules/ws"
+        }
+      ],
+      "purl": "pkg:npm/ws@8.23.2",
+      "type": "library",
+      "version": "8.23.2"
     },
     {
       "bom-ref": "pkg:npm/xcode@4.0.0",
@@ -19210,10 +19390,10 @@
         "pkg:npm/%40babel/helper-compilation-targets@7.29.17",
         "pkg:npm/%40babel/helper-module-transforms@7.29.17",
         "pkg:npm/%40babel/helpers@7.29.13",
-        "pkg:npm/%40babel/parser@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/%40jridgewell/remapping@2.3.5",
         "pkg:npm/convert-source-map@2.0.0",
         "pkg:npm/debug@4.4.3",
@@ -19225,8 +19405,8 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/parser@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/%40jridgewell/gen-mapping@0.3.13",
         "pkg:npm/%40jridgewell/trace-mapping@0.3.31",
         "pkg:npm/jsesc@3.1.0"
@@ -19235,7 +19415,7 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helper-annotate-as-pure@7.29.17"
     },
@@ -19252,14 +19432,14 @@
     {
       "dependsOn": [
         "pkg:npm/%40babel/helper-annotate-as-pure@7.29.17",
-        "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.17",
+        "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.18",
         "pkg:npm/%40babel/helper-optimise-call-expression@7.29.17",
         "pkg:npm/%40babel/helper-replace-supers@7.29.17",
         "pkg:npm/%40babel/helper-skip-transparent-expression-wrappers@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
         "pkg:npm/semver@7.8.6"
       ],
-      "ref": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17"
+      "ref": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18"
     },
     {
       "dependsOn": [
@@ -19282,15 +19462,15 @@
     {
       "dependsOn": [
         "pkg:npm/%40babel/helper-skip-transparent-expression-wrappers@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18"
       ],
-      "ref": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.17"
+      "ref": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.18"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helper-module-imports@7.29.17"
     },
@@ -19298,63 +19478,63 @@
       "dependsOn": [
         "pkg:npm/%40babel/helper-module-imports@7.29.17",
         "pkg:npm/%40babel/helper-validator-identifier@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helper-module-transforms@7.29.17"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helper-optimise-call-expression@7.29.17"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/helper-annotate-as-pure@7.29.17",
-        "pkg:npm/%40babel/helper-wrap-function@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17"
+        "pkg:npm/%40babel/helper-wrap-function@7.29.18",
+        "pkg:npm/%40babel/traverse@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helper-remap-async-to-generator@7.29.17"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.17",
+        "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.18",
         "pkg:npm/%40babel/helper-optimise-call-expression@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helper-replace-supers@7.29.17"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helper-skip-transparent-expression-wrappers@7.29.17"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18"
       ],
-      "ref": "pkg:npm/%40babel/helper-wrap-function@7.29.17"
+      "ref": "pkg:npm/%40babel/helper-wrap-function@7.29.18"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/helpers@7.29.13"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
-      "ref": "pkg:npm/%40babel/parser@7.29.17"
+      "ref": "pkg:npm/%40babel/parser@7.29.19"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17",
         "pkg:npm/%40babel/plugin-syntax-decorators@7.29.17"
       ],
@@ -19418,9 +19598,9 @@
       "dependsOn": [
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17",
         "pkg:npm/%40babel/helper-remap-async-to-generator@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18"
       ],
-      "ref": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.17"
+      "ref": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.18"
     },
     {
       "dependsOn": [
@@ -19434,18 +19614,18 @@
       "dependsOn": [
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17"
       ],
-      "ref": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.17"
+      "ref": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.18"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17"
       ],
       "ref": "pkg:npm/%40babel/plugin-transform-class-properties@7.29.17"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17"
       ],
       "ref": "pkg:npm/%40babel/plugin-transform-class-static-block@7.29.17"
@@ -19457,14 +19637,14 @@
         "pkg:npm/%40babel/helper-globals@7.29.17",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17",
         "pkg:npm/%40babel/helper-replace-supers@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18"
       ],
-      "ref": "pkg:npm/%40babel/plugin-transform-classes@7.29.17"
+      "ref": "pkg:npm/%40babel/plugin-transform-classes@7.29.19"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/plugin-transform-destructuring@7.29.17"
     },
@@ -19520,7 +19700,7 @@
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17",
         "pkg:npm/%40babel/plugin-transform-destructuring@7.29.17",
         "pkg:npm/%40babel/plugin-transform-parameters@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17"
+        "pkg:npm/%40babel/traverse@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/plugin-transform-object-rest-spread@7.29.17"
     },
@@ -19545,7 +19725,7 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17"
       ],
       "ref": "pkg:npm/%40babel/plugin-transform-private-methods@7.29.17"
@@ -19553,7 +19733,7 @@
     {
       "dependsOn": [
         "pkg:npm/%40babel/helper-annotate-as-pure@7.29.17",
-        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17"
       ],
       "ref": "pkg:npm/%40babel/plugin-transform-private-property-in-object@7.29.17"
@@ -19576,7 +19756,7 @@
         "pkg:npm/%40babel/helper-module-imports@7.29.17",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17",
         "pkg:npm/%40babel/plugin-syntax-jsx@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/plugin-transform-react-jsx@7.29.17"
     },
@@ -19596,17 +19776,17 @@
         "pkg:npm/babel-plugin-polyfill-regenerator@0.6.8",
         "pkg:npm/semver@7.8.6"
       ],
-      "ref": "pkg:npm/%40babel/plugin-transform-runtime@7.29.17"
+      "ref": "pkg:npm/%40babel/plugin-transform-runtime@7.29.18"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/helper-annotate-as-pure@7.29.17",
-        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+        "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
         "pkg:npm/%40babel/helper-plugin-utils@7.29.17",
         "pkg:npm/%40babel/helper-skip-transparent-expression-wrappers@7.29.17",
         "pkg:npm/%40babel/plugin-syntax-typescript@7.29.17"
       ],
-      "ref": "pkg:npm/%40babel/plugin-transform-typescript@7.29.17"
+      "ref": "pkg:npm/%40babel/plugin-transform-typescript@7.29.19"
     },
     {
       "dependsOn": [
@@ -19621,15 +19801,15 @@
         "pkg:npm/%40babel/helper-validator-option@7.29.17",
         "pkg:npm/%40babel/plugin-syntax-jsx@7.29.17",
         "pkg:npm/%40babel/plugin-transform-modules-commonjs@7.29.17",
-        "pkg:npm/%40babel/plugin-transform-typescript@7.29.17"
+        "pkg:npm/%40babel/plugin-transform-typescript@7.29.19"
       ],
       "ref": "pkg:npm/%40babel/preset-typescript@7.29.17"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/code-frame@7.29.17",
-        "pkg:npm/%40babel/parser@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/parser@7.29.19",
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40babel/template@7.29.17"
     },
@@ -19638,19 +19818,19 @@
         "pkg:npm/%40babel/code-frame@7.29.17",
         "pkg:npm/%40babel/generator@7.29.17",
         "pkg:npm/%40babel/helper-globals@7.29.17",
-        "pkg:npm/%40babel/parser@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/debug@4.4.3"
       ],
-      "ref": "pkg:npm/%40babel/traverse@7.29.17"
+      "ref": "pkg:npm/%40babel/traverse@7.29.18"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/helper-string-parser@7.29.17",
         "pkg:npm/%40babel/helper-validator-identifier@7.29.17"
       ],
-      "ref": "pkg:npm/%40babel/types@7.29.17"
+      "ref": "pkg:npm/%40babel/types@7.29.18"
     },
     {
       "dependsOn": [
@@ -19663,22 +19843,23 @@
         "pkg:npm/%40expo/inline-modules@0.2.11",
         "pkg:npm/%40expo/json-file@11.2.1",
         "pkg:npm/%40expo/log-box-utils@58.0.2",
-        "pkg:npm/%40expo/log-box@58.0.15",
-        "pkg:npm/%40expo/metro-config@58.0.25",
-        "pkg:npm/%40expo/metro-file-map@58.0.8",
-        "pkg:npm/%40expo/metro@58.1.0",
+        "pkg:npm/%40expo/log-box@58.0.16",
+        "pkg:npm/%40expo/metro-config@58.0.27",
+        "pkg:npm/%40expo/metro-file-map@58.0.10",
+        "pkg:npm/%40expo/metro@58.1.1",
         "pkg:npm/%40expo/osascript@2.8.1",
         "pkg:npm/%40expo/package-manager@1.14.2",
         "pkg:npm/%40expo/platforms@58.0.1",
         "pkg:npm/%40expo/plist@0.10.2",
         "pkg:npm/%40expo/prebuild-config@58.0.21",
         "pkg:npm/%40expo/require-utils@58.0.6",
+        "pkg:npm/%40expo/router-server@58.0.27",
         "pkg:npm/%40expo/schema-utils@58.0.3",
         "pkg:npm/%40expo/spawn-async@1.8.0",
         "pkg:npm/%40expo/xcpretty@4.4.7",
         "pkg:npm/%40react-native/asset-utils@0.88.1",
         "pkg:npm/%40react-native/dev-middleware@0.88.1",
-        "pkg:npm/%40react-native/js-polyfills@0.88.1",
+        "pkg:npm/%40react-native/js-polyfills@0.88.2",
         "pkg:npm/2g@1.0.1",
         "pkg:npm/accepts@2.0.0",
         "pkg:npm/agent-cli-detector@0.1.8",
@@ -19691,9 +19872,9 @@
         "pkg:npm/connect@3.7.0",
         "pkg:npm/dnssd-advertise@1.1.6",
         "pkg:npm/expo-server@58.1.1",
-        "pkg:npm/fetch-nodeshim@0.4.11",
+        "pkg:npm/fetch-nodeshim@0.4.12",
         "pkg:npm/lan-network@0.2.1",
-        "pkg:npm/multitars@1.0.3",
+        "pkg:npm/multitars@1.0.6",
         "pkg:npm/node-forge@1.4.4",
         "pkg:npm/npm-package-arg@11.0.3",
         "pkg:npm/ora@3.4.0",
@@ -19714,7 +19895,7 @@
         "pkg:npm/wrap-ansi@7.0.0",
         "pkg:npm/ws@7.5.14"
       ],
-      "ref": "pkg:npm/%40expo/cli@58.1.23"
+      "ref": "pkg:npm/%40expo/cli@58.1.25"
     },
     {
       "dependsOn": [
@@ -19824,7 +20005,7 @@
         "pkg:npm/anser@1.4.10",
         "pkg:npm/stacktrace-parser@0.1.11"
       ],
-      "ref": "pkg:npm/%40expo/log-box@58.0.15"
+      "ref": "pkg:npm/%40expo/log-box@58.0.16"
     },
     {
       "dependsOn": [
@@ -19834,7 +20015,7 @@
         "pkg:npm/%40expo/config@58.0.13",
         "pkg:npm/%40expo/env@2.6.0",
         "pkg:npm/%40expo/json-file@11.2.1",
-        "pkg:npm/%40expo/metro@58.1.0",
+        "pkg:npm/%40expo/metro@58.1.1",
         "pkg:npm/%40expo/platforms@58.0.1",
         "pkg:npm/%40expo/require-utils@58.0.6",
         "pkg:npm/%40expo/spawn-async@1.8.0",
@@ -19842,7 +20023,7 @@
         "pkg:npm/%40jridgewell/remapping@2.3.5",
         "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
         "pkg:npm/%40jridgewell/trace-mapping@0.3.31",
-        "pkg:npm/%40react-native/js-polyfills@0.88.1",
+        "pkg:npm/%40react-native/js-polyfills@0.88.2",
         "pkg:npm/2g@1.0.1",
         "pkg:npm/browserslist@4.29.5",
         "pkg:npm/chalk@4.1.2",
@@ -19852,11 +20033,11 @@
         "pkg:npm/lightningcss@1.33.0",
         "pkg:npm/noxcturnal@0.2.2",
         "pkg:npm/picomatch@4.0.7",
-        "pkg:npm/postcss@8.5.34",
+        "pkg:npm/postcss@8.5.35",
         "pkg:npm/resolve-from@5.0.0",
         "pkg:npm/tinyglobby@0.2.17"
       ],
-      "ref": "pkg:npm/%40expo/metro-config@58.0.25"
+      "ref": "pkg:npm/%40expo/metro-config@58.0.27"
     },
     {
       "dependsOn": [
@@ -19866,7 +20047,7 @@
         "pkg:npm/invariant@2.2.4",
         "pkg:npm/jest-worker@29.7.0"
       ],
-      "ref": "pkg:npm/%40expo/metro-file-map@58.0.8"
+      "ref": "pkg:npm/%40expo/metro-file-map@58.0.10"
     },
     {
       "dependsOn": [
@@ -19885,7 +20066,7 @@
         "pkg:npm/metro-transform-worker@0.87.1",
         "pkg:npm/metro@0.87.1"
       ],
-      "ref": "pkg:npm/%40expo/metro@58.1.0"
+      "ref": "pkg:npm/%40expo/metro@58.1.1"
     },
     {
       "dependsOn": [
@@ -19938,7 +20119,7 @@
       "dependsOn": [
         "pkg:npm/debug@4.4.3"
       ],
-      "ref": "pkg:npm/%40expo/router-server@58.0.25"
+      "ref": "pkg:npm/%40expo/router-server@58.0.27"
     },
     {
       "dependsOn": [
@@ -19949,15 +20130,15 @@
     {
       "dependsOn": [
         "pkg:npm/2g@1.0.1",
-        "pkg:npm/fetch-nodeshim@0.4.11"
+        "pkg:npm/fetch-nodeshim@0.4.12"
       ],
-      "ref": "pkg:npm/%40expo/ws-tunnel@2.1.1"
+      "ref": "pkg:npm/%40expo/ws-tunnel@2.1.2"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/code-frame@7.29.17",
         "pkg:npm/chalk@4.1.2",
-        "pkg:npm/js-yaml@4.3.2"
+        "pkg:npm/js-yaml@4.3.3"
       ],
       "ref": "pkg:npm/%40expo/xcpretty@4.4.7"
     },
@@ -20029,15 +20210,15 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/traverse@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
         "pkg:npm/%40react-native/codegen@0.88.1"
       ],
-      "ref": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.1"
+      "ref": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.2"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/core@7.29.13",
-        "pkg:npm/%40babel/parser@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
         "pkg:npm/flow-parser@0.327.0",
         "pkg:npm/invariant@2.2.4",
         "pkg:npm/nullthrows@1.1.1",
@@ -20045,6 +20226,18 @@
         "pkg:npm/yargs@17.7.3"
       ],
       "ref": "pkg:npm/%40react-native/codegen@0.88.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40babel/core@7.29.13",
+        "pkg:npm/%40babel/parser@7.29.19",
+        "pkg:npm/flow-parser@0.327.0",
+        "pkg:npm/invariant@2.2.4",
+        "pkg:npm/nullthrows@1.1.1",
+        "pkg:npm/tinyglobby@0.2.17",
+        "pkg:npm/yargs@17.7.3"
+      ],
+      "ref": "pkg:npm/%40react-native/codegen@0.88.2"
     },
     {
       "dependsOn": [
@@ -20068,6 +20261,14 @@
     },
     {
       "dependsOn": [
+        "pkg:npm/cross-spawn@7.1.2",
+        "pkg:npm/debug@4.4.3",
+        "pkg:npm/fb-dotslash@0.5.8"
+      ],
+      "ref": "pkg:npm/%40react-native/debugger-shell@0.88.2"
+    },
+    {
+      "dependsOn": [
         "pkg:npm/%40isaacs/ttlcache@1.4.1",
         "pkg:npm/%40react-native/debugger-frontend@0.88.1",
         "pkg:npm/%40react-native/debugger-shell@0.88.1",
@@ -20080,6 +20281,21 @@
         "pkg:npm/ws@7.5.14"
       ],
       "ref": "pkg:npm/%40react-native/dev-middleware@0.88.1"
+    },
+    {
+      "dependsOn": [
+        "pkg:npm/%40isaacs/ttlcache@1.4.1",
+        "pkg:npm/%40react-native/debugger-frontend@0.88.1",
+        "pkg:npm/%40react-native/debugger-shell@0.88.1",
+        "pkg:npm/connect@3.7.0",
+        "pkg:npm/debug@4.4.3",
+        "pkg:npm/invariant@2.2.4",
+        "pkg:npm/nullthrows@1.1.1",
+        "pkg:npm/open@8.4.2",
+        "pkg:npm/serve-static@1.16.3",
+        "pkg:npm/ws@7.5.14"
+      ],
+      "ref": "pkg:npm/%40react-native/dev-middleware@0.88.2"
     },
     {
       "dependsOn": [
@@ -20143,9 +20359,9 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/parser@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
-        "pkg:npm/%40types/babel__generator@7.27.0",
+        "pkg:npm/%40babel/parser@7.29.19",
+        "pkg:npm/%40babel/types@7.29.18",
+        "pkg:npm/%40types/babel__generator@7.27.1",
         "pkg:npm/%40types/babel__template@7.4.4",
         "pkg:npm/%40types/babel__traverse@7.28.0"
       ],
@@ -20153,20 +20369,20 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
-      "ref": "pkg:npm/%40types/babel__generator@7.27.0"
+      "ref": "pkg:npm/%40types/babel__generator@7.27.1"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/parser@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/parser@7.29.19",
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40types/babel__template@7.4.4"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/%40types/babel__traverse@7.28.0"
     },
@@ -20211,7 +20427,7 @@
         "pkg:npm/mime-types@3.0.2",
         "pkg:npm/negotiator@1.1.0"
       ],
-      "ref": "pkg:npm/accepts@1.3.8"
+      "ref": "pkg:npm/accepts@1.3.9"
     },
     {
       "dependsOn": [
@@ -20261,7 +20477,7 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/types@7.29.17"
+        "pkg:npm/%40babel/types@7.29.18"
       ],
       "ref": "pkg:npm/babel-plugin-react-compiler@1.0.0"
     },
@@ -20287,12 +20503,12 @@
         "pkg:npm/%40babel/plugin-syntax-export-default-from@7.29.17",
         "pkg:npm/%40babel/plugin-syntax-nullish-coalescing-operator@7.8.3",
         "pkg:npm/%40babel/plugin-syntax-optional-chaining@7.8.3",
-        "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.17",
+        "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.18",
         "pkg:npm/%40babel/plugin-transform-async-to-generator@7.29.17",
-        "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.17",
+        "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.18",
         "pkg:npm/%40babel/plugin-transform-class-properties@7.29.17",
         "pkg:npm/%40babel/plugin-transform-class-static-block@7.29.17",
-        "pkg:npm/%40babel/plugin-transform-classes@7.29.17",
+        "pkg:npm/%40babel/plugin-transform-classes@7.29.19",
         "pkg:npm/%40babel/plugin-transform-destructuring@7.29.17",
         "pkg:npm/%40babel/plugin-transform-export-namespace-from@7.29.17",
         "pkg:npm/%40babel/plugin-transform-flow-strip-types@7.29.17",
@@ -20311,18 +20527,18 @@
         "pkg:npm/%40babel/plugin-transform-react-jsx-development@7.29.17",
         "pkg:npm/%40babel/plugin-transform-react-jsx@7.29.17",
         "pkg:npm/%40babel/plugin-transform-react-pure-annotations@7.29.17",
-        "pkg:npm/%40babel/plugin-transform-runtime@7.29.17",
-        "pkg:npm/%40babel/plugin-transform-typescript@7.29.17",
+        "pkg:npm/%40babel/plugin-transform-runtime@7.29.18",
+        "pkg:npm/%40babel/plugin-transform-typescript@7.29.19",
         "pkg:npm/%40babel/plugin-transform-unicode-regex@7.29.17",
         "pkg:npm/%40babel/preset-typescript@7.29.17",
-        "pkg:npm/%40react-native/babel-plugin-codegen@0.88.1",
+        "pkg:npm/%40react-native/babel-plugin-codegen@0.88.2",
         "pkg:npm/babel-plugin-react-compiler@1.0.0",
         "pkg:npm/babel-plugin-react-native-web@0.21.4",
         "pkg:npm/babel-plugin-syntax-hermes-parser@0.36.1",
         "pkg:npm/babel-plugin-transform-flow-enums@0.0.2",
         "pkg:npm/debug@4.4.3"
       ],
-      "ref": "pkg:npm/babel-preset-expo@58.0.28"
+      "ref": "pkg:npm/babel-preset-expo@58.0.30"
     },
     {
       "dependsOn": [
@@ -20512,7 +20728,7 @@
       "dependsOn": [
         "pkg:npm/barcode-detector@3.2.5"
       ],
-      "ref": "pkg:npm/expo-camera@58.0.14"
+      "ref": "pkg:npm/expo-camera@58.0.15"
     },
     {
       "dependsOn": [
@@ -20551,7 +20767,7 @@
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/parser@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
         "pkg:npm/arg@5.0.2"
       ],
       "ref": "pkg:npm/expo-modules-cli@0.5.0"
@@ -20562,17 +20778,18 @@
         "pkg:npm/expo-modules-macros@0.33.0",
         "pkg:npm/invariant@2.2.4"
       ],
-      "ref": "pkg:npm/expo-modules-core@58.2.1"
+      "ref": "pkg:npm/expo-modules-core@58.2.2"
     },
     {
       "dependsOn": [
         "pkg:npm/await-lock@2.2.2"
       ],
-      "ref": "pkg:npm/expo-sqlite@58.0.18"
+      "ref": "pkg:npm/expo-sqlite@58.0.19"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/runtime@7.29.7",
+        "pkg:npm/%40expo/cli@58.1.25",
         "pkg:npm/%40expo/config-plugins@58.0.14",
         "pkg:npm/%40expo/config@58.0.13",
         "pkg:npm/%40expo/devtools@58.0.2",
@@ -20580,24 +20797,24 @@
         "pkg:npm/%40expo/fingerprint@0.22.0",
         "pkg:npm/%40expo/local-build-cache-provider@58.0.13",
         "pkg:npm/%40expo/log-box-utils@58.0.2",
-        "pkg:npm/%40expo/log-box@58.0.15",
-        "pkg:npm/%40expo/metro-config@58.0.25",
-        "pkg:npm/%40expo/metro@58.1.0",
+        "pkg:npm/%40expo/log-box@58.0.16",
+        "pkg:npm/%40expo/metro-config@58.0.27",
+        "pkg:npm/%40expo/metro@58.1.1",
         "pkg:npm/%40ungap/structured-clone@1.4.0",
-        "pkg:npm/babel-preset-expo@58.0.28",
+        "pkg:npm/babel-preset-expo@58.0.30",
         "pkg:npm/expo-asset@58.0.21",
         "pkg:npm/expo-constants@58.0.16",
-        "pkg:npm/expo-file-system@58.0.16",
+        "pkg:npm/expo-file-system@58.0.18",
         "pkg:npm/expo-font@58.0.12",
         "pkg:npm/expo-keep-awake@58.0.4",
         "pkg:npm/expo-modules-autolinking@58.1.0",
         "pkg:npm/expo-modules-cli@0.5.0",
-        "pkg:npm/expo-modules-core@58.2.1",
+        "pkg:npm/expo-modules-core@58.2.2",
         "pkg:npm/pretty-format@29.7.0",
         "pkg:npm/react-refresh@0.14.2",
         "pkg:npm/whatwg-url-minimum@0.2.0"
       ],
-      "ref": "pkg:npm/expo@58.1.1"
+      "ref": "pkg:npm/expo@58.1.3"
     },
     {
       "dependsOn": [
@@ -20747,7 +20964,7 @@
       "dependsOn": [
         "pkg:npm/argparse@2.0.1"
       ],
-      "ref": "pkg:npm/js-yaml@4.3.2"
+      "ref": "pkg:npm/js-yaml@4.3.3"
     },
     {
       "dependsOn": [
@@ -20786,14 +21003,14 @@
     {
       "dependsOn": [
         "pkg:npm/%40babel/core@7.29.13",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/%40types/babel__core@7.20.5",
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/flow-parser@0.327.0",
         "pkg:npm/metro-cache-key@0.87.1",
         "pkg:npm/nullthrows@1.1.1"
       ],
-      "ref": "pkg:npm/metro-babel-transformer@0.88.1"
+      "ref": "pkg:npm/metro-babel-transformer@0.88.2"
     },
     {
       "dependsOn": [
@@ -20805,7 +21022,7 @@
       "dependsOn": [
         "pkg:npm/flow-enums-runtime@0.0.6"
       ],
-      "ref": "pkg:npm/metro-cache-key@0.88.1"
+      "ref": "pkg:npm/metro-cache-key@0.88.2"
     },
     {
       "dependsOn": [
@@ -20823,7 +21040,7 @@
         "pkg:npm/https-proxy-agent@7.0.6",
         "pkg:npm/metro-core@0.87.1"
       ],
-      "ref": "pkg:npm/metro-cache@0.88.1"
+      "ref": "pkg:npm/metro-cache@0.88.2"
     },
     {
       "dependsOn": [
@@ -20847,7 +21064,7 @@
         "pkg:npm/metro-core@0.87.1",
         "pkg:npm/metro@0.87.1"
       ],
-      "ref": "pkg:npm/metro-config@0.88.1"
+      "ref": "pkg:npm/metro-config@0.88.2"
     },
     {
       "dependsOn": [
@@ -20862,7 +21079,7 @@
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/metro-resolver@0.87.1"
       ],
-      "ref": "pkg:npm/metro-core@0.88.1"
+      "ref": "pkg:npm/metro-core@0.88.2"
     },
     {
       "dependsOn": [
@@ -20886,7 +21103,7 @@
         "pkg:npm/jest-worker@29.7.0",
         "pkg:npm/nullthrows@1.1.1"
       ],
-      "ref": "pkg:npm/metro-file-map@0.88.1"
+      "ref": "pkg:npm/metro-file-map@0.88.2"
     },
     {
       "dependsOn": [
@@ -20900,7 +21117,7 @@
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/terser@5.51.4"
       ],
-      "ref": "pkg:npm/metro-minify-terser@0.88.1"
+      "ref": "pkg:npm/metro-minify-terser@0.88.2"
     },
     {
       "dependsOn": [
@@ -20912,7 +21129,7 @@
       "dependsOn": [
         "pkg:npm/flow-enums-runtime@0.0.6"
       ],
-      "ref": "pkg:npm/metro-resolver@0.88.1"
+      "ref": "pkg:npm/metro-resolver@0.88.2"
     },
     {
       "dependsOn": [
@@ -20926,12 +21143,12 @@
         "pkg:npm/%40babel/runtime@7.29.7",
         "pkg:npm/flow-enums-runtime@0.0.6"
       ],
-      "ref": "pkg:npm/metro-runtime@0.88.1"
+      "ref": "pkg:npm/metro-runtime@0.88.2"
     },
     {
       "dependsOn": [
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/invariant@2.2.4",
         "pkg:npm/metro-symbolicate@0.87.1",
@@ -20945,8 +21162,8 @@
     {
       "dependsOn": [
         "pkg:npm/%40babel/core@7.29.13",
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/%40types/babel__core@7.20.5",
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/invariant@2.2.4",
@@ -20955,7 +21172,7 @@
         "pkg:npm/ob1@0.87.1",
         "pkg:npm/source-map@0.5.7"
       ],
-      "ref": "pkg:npm/metro-source-map@0.88.1"
+      "ref": "pkg:npm/metro-source-map@0.88.2"
     },
     {
       "dependsOn": [
@@ -20978,14 +21195,14 @@
         "pkg:npm/source-map@0.5.7",
         "pkg:npm/vlq@1.0.1"
       ],
-      "ref": "pkg:npm/metro-symbolicate@0.88.1"
+      "ref": "pkg:npm/metro-symbolicate@0.88.2"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/core@7.29.13",
         "pkg:npm/%40babel/generator@7.29.17",
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/nullthrows@1.1.1"
       ],
@@ -20996,21 +21213,21 @@
         "pkg:npm/%40babel/core@7.29.13",
         "pkg:npm/%40babel/generator@7.29.17",
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/%40types/babel__core@7.20.5",
         "pkg:npm/%40types/babel__traverse@7.28.0",
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/nullthrows@1.1.1"
       ],
-      "ref": "pkg:npm/metro-transform-plugins@0.88.1"
+      "ref": "pkg:npm/metro-transform-plugins@0.88.2"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/core@7.29.13",
         "pkg:npm/%40babel/generator@7.29.17",
-        "pkg:npm/%40babel/parser@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/metro-babel-transformer@0.87.1",
         "pkg:npm/metro-cache-key@0.87.1",
@@ -21027,8 +21244,8 @@
       "dependsOn": [
         "pkg:npm/%40babel/core@7.29.13",
         "pkg:npm/%40babel/generator@7.29.17",
-        "pkg:npm/%40babel/parser@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
         "pkg:npm/flow-enums-runtime@0.0.6",
         "pkg:npm/metro-babel-transformer@0.87.1",
@@ -21040,17 +21257,17 @@
         "pkg:npm/metro@0.87.1",
         "pkg:npm/nullthrows@1.1.1"
       ],
-      "ref": "pkg:npm/metro-transform-worker@0.88.1"
+      "ref": "pkg:npm/metro-transform-worker@0.88.2"
     },
     {
       "dependsOn": [
         "pkg:npm/%40babel/code-frame@7.29.17",
         "pkg:npm/%40babel/core@7.29.13",
         "pkg:npm/%40babel/generator@7.29.17",
-        "pkg:npm/%40babel/parser@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/accepts@2.0.0",
         "pkg:npm/connect@3.7.0",
         "pkg:npm/debug@4.4.3",
@@ -21089,10 +21306,10 @@
         "pkg:npm/%40babel/code-frame@7.29.17",
         "pkg:npm/%40babel/core@7.29.13",
         "pkg:npm/%40babel/generator@7.29.17",
-        "pkg:npm/%40babel/parser@7.29.17",
+        "pkg:npm/%40babel/parser@7.29.19",
         "pkg:npm/%40babel/template@7.29.17",
-        "pkg:npm/%40babel/traverse@7.29.17",
-        "pkg:npm/%40babel/types@7.29.17",
+        "pkg:npm/%40babel/traverse@7.29.18",
+        "pkg:npm/%40babel/types@7.29.18",
         "pkg:npm/%40types/babel__core@7.20.5",
         "pkg:npm/%40types/babel__traverse@7.28.0",
         "pkg:npm/%40types/connect@3.4.38",
@@ -21127,7 +21344,7 @@
         "pkg:npm/ws@7.5.14",
         "pkg:npm/yargs@17.7.3"
       ],
-      "ref": "pkg:npm/metro@0.88.1"
+      "ref": "pkg:npm/metro@0.88.2"
     },
     {
       "dependsOn": [
@@ -21193,7 +21410,7 @@
       "dependsOn": [
         "pkg:npm/flow-enums-runtime@0.0.6"
       ],
-      "ref": "pkg:npm/ob1@0.88.1"
+      "ref": "pkg:npm/ob1@0.88.2"
     },
     {
       "dependsOn": [
@@ -21224,14 +21441,14 @@
     {
       "dependsOn": [
         "pkg:npm/%40maplibre/maplibre-react-native@11.5.2",
-        "pkg:npm/expo-camera@58.0.14",
+        "pkg:npm/expo-camera@58.0.15",
         "pkg:npm/expo-image-picker@58.0.10",
         "pkg:npm/expo-local-authentication@58.0.3",
         "pkg:npm/expo-location@58.0.24",
         "pkg:npm/expo-network@58.0.6",
-        "pkg:npm/expo-secure-store@58.0.3",
-        "pkg:npm/expo-sqlite@58.0.18",
-        "pkg:npm/expo@58.1.1",
+        "pkg:npm/expo-secure-store@58.0.4",
+        "pkg:npm/expo-sqlite@58.0.19",
+        "pkg:npm/expo@58.1.3",
         "pkg:npm/react-dom@19.3.1",
         "pkg:npm/react-native-web@0.21.4",
         "pkg:npm/react-native@0.88.1",
@@ -21302,7 +21519,7 @@
         "pkg:npm/picocolors@1.1.1",
         "pkg:npm/source-map-js@1.3.0"
       ],
-      "ref": "pkg:npm/postcss@8.5.34"
+      "ref": "pkg:npm/postcss@8.5.35"
     },
     {
       "dependsOn": [
@@ -21661,7 +21878,7 @@
         "value": "0.1.17"
       }
     ],
-    "timestamp": "2026-12-15T06:16:44.000Z",
+    "timestamp": "2026-12-15T15:52:18.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",
@@ -21670,7 +21887,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:2ab8db88-add1-4c79-bc4b-748cb9ce0e41",
+  "serialNumber": "urn:uuid:d9af7964-6451-4449-af44-fb2be803d089",
   "specVersion": "1.6",
   "version": 1
 }
