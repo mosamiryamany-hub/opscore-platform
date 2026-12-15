@@ -252,6 +252,7 @@ export default function LoginGate({ onLoggedIn }) {
               <View style={S.orRow}><View style={S.rule}/><Text style={S.orText}>OR ENTER SERVER ADDRESS</Text><View style={S.rule}/></View>
               <Text style={S.fieldLabel}>SERVER HTTPS ORIGIN</Text>
               <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://ops.your-company.com" placeholderTextColor="#65748B" value={serverUrl} onChangeText={setServerUrl} style={S.input} accessibilityLabel="Server HTTPS origin"/>
+              <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={loadOidcConfig} style={S.providerLoad}><Text style={S.providerLoadText}>LOAD IDENTITY PROVIDER OPTIONS</Text></TouchableOpacity>
               <View style={S.formDivider}/>
               <Text style={S.fieldLabel}>WORK EMAIL</Text>
               <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="name@company.com" placeholderTextColor="#65748B" value={email} onChangeText={setEmail} style={S.input} accessibilityLabel="Work email"/>
