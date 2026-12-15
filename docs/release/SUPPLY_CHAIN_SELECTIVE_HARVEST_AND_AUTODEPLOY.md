@@ -81,7 +81,7 @@ The 15 targeted paths below were re-fetched from both refs. All 15 have differen
 
 - No whole-PR merge of #1039.
 - PostgreSQL 091 remains **MAIN_STRONGER**.
-- SQLite 091 remains a **BRANCH_STRONGER candidate only**, not an approved migration.
+- SQLite 091's tenant-FK improvement is being carried forward as migration 093 in #1064; historical 091 remains unchanged. #1064 is not approved until current-head old-data upgrade, rollback/retry and tenant-isolation tests pass.
 - The service file remains **MAIN_STRONGER overall**; no wholesale replacement.
 - The purchase-order atomicity test remains unchanged as a regression test; #1062 is the isolated implementation candidate.
 - The 15 decisions above are a SHA-verified re-audit. Migration adoption and runtime behavior still require the specific acceptance tests stated above.
@@ -92,6 +92,15 @@ The 15 targeted paths below were re-fetched from both refs. All 15 have differen
 - The repository owner explicitly authorized continuation of V6 without waiting for an independent GitHub reviewer. This waiver applies only to the review prerequisite; it does not convert the owner into an independent reviewer and does not waive technical acceptance gates.
 - Mobile PR #1032 was squash-merged after its current-head CI, CodeQL, Android preview/candidate validation, iOS unsigned archive, Team 3 acceptance, and Section 7 checks passed. Merge commit: `b79f16a1202dbdb693326b81eaa695bda72d33bb`.
 - Mobile evidence remains validation-only: Android commercial-release job was SKIPPED, iOS archive is unsigned, and physical-device acceptance remains DEVICE_REQUIRED.
-- Purchase-order implementation PR #1062 remains separate from the rejected bulk harvest. Its dedicated PostgreSQL purchase-order atomicity gate passed in run `49477096263`; overall OpsCore CI and Vercel-bound acceptance were still running at the time this addendum was prepared. No merge is claimed until those runs complete successfully.
+- Purchase-order implementation PR #1062 remains separate from the rejected bulk harvest. It is rebased onto current main `b79f16a1202dbdb693326b81eaa695bda72d33bb` at head `93d2dabe4473ee815c93a9b6b45e5bef5ad8e5b1` to satisfy the active strict-mainline ruleset. The prior head's SQLite tests and dedicated PostgreSQL atomicity gate passed; current-head `verify` and CodeQL have passed, while PostgreSQL, Vercel-bound and remaining operational gates are still running. It is not merged.
 - PR #1039 remains Draft and is not eligible for bulk merge. SQLite Migration 091 requires a forward migration for already-versioned databases and separate data-preserving upgrade/rollback/retry/tenant-isolation evidence.
 - Vercel GitHub App OAuth / Git Integration remains owner-controlled and untouched. No Production, secrets, environment variables, or closure ledger were changed.
+
+
+## Current execution update — 2026-12-15
+
+- **#1032 post-merge checks:** mainline Android candidate validation and iOS unsigned archive both succeeded. Android `commercial-release` remained SKIPPED; no signed commercial artifact or physical-device acceptance is claimed.
+- **SBOM regression on main:** the #1032 squash merge changed `mobile/package.json`, moving the source-derived timestamp to `2026-12-15T06:16:44Z`; the committed SBOM still used `05:24:57Z`. Main's `vercel-source-verify` failed with `SBOM_BYTES_NOT_REPRODUCIBLE`, and `vercel-contract-verify` consequently failed. PR #1063 updates the SBOM timestamp and binds the license inventory to the exact updated SBOM blob; canonical Vercel verification is pending.
+- **#1064 SQLite forward migration:** candidate PR #1064 adds schema version 33 and migration 093 without modifying historical 091. It performs a transactional rebuild and rejects legacy cross-tenant/orphan rows before commit. Initial CI exposed stale schema-version assertions and a retry fixture that deleted a referenced lot; both were corrected on the latest head. Current-head CI is pending; no merge is claimed.
+- **Expo Network concurrency:** source review found two `@unchecked Sendable` helper types in `mobile/scripts/patch-expo-modules-jsi.js`. The weak module reference is not internally synchronized. An unsigned archive passing does not establish race safety. This remains OPEN despite the owner waiver of the independent-review prerequisite.
+- **Production / Vercel boundaries:** Production remains on CLI source at the previously observed SHA; GitHub App OAuth / Git Integration, Production configuration, secrets and deployment were not changed. Neon Preview and PITR remain SKIPPED.
