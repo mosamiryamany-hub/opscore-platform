@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const server = fs.readFileSync(path.join(root, 'src/server.js'), 'utf8');
+const security = fs.readFileSync(path.join(root, 'src/security.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'web/control-plane.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'web/control-plane.js'), 'utf8');
 
@@ -42,6 +43,10 @@ test('Browser performs only same-origin requests and stores no provider tokens',
   assert.match(client, /request\('\/api\/v1\/auth\/oidc\/config'/);
   assert.doesNotMatch(client, /localStorage\.(setItem|getItem)\([^)]*(token|id_token)/i);
   assert.doesNotMatch(client, /fetch\([^)]*token_endpoint/);
+});
+
+test('OIDC account linking requires the IdP email_verified claim to be the boolean true', () => {
+  assert.match(security, /payload\.email_verified !== true/);
 });
 
 test('Native mobile OIDC uses an exact custom redirect, S256 PKCE and server-side code exchange', () => {
