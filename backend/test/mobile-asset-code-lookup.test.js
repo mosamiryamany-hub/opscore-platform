@@ -52,5 +52,8 @@ test('asset code lookup rejects malformed scanner input',()=>{
     assert.throws(()=>f.store.lookupAssetByCode(owner,' '),/ASSET_SCAN_CODE_INVALID/);
     assert.throws(()=>f.store.lookupAssetByCode(owner,'x'.repeat(129)),/ASSET_SCAN_CODE_INVALID/);
     assert.throws(()=>f.store.lookupAssetByCode(owner,'BAD\nCODE'),/ASSET_SCAN_CODE_INVALID/);
+    assert.throws(()=>f.store.lookupAssetByCode(owner,'https://ops.example.com'),/ASSET_SCAN_CODE_INVALID/);
+    assert.throws(()=>f.store.lookupAssetByCode(owner,'opscore://auth/callback?code=abc'),/ASSET_SCAN_CODE_INVALID/);
+    assert.throws(()=>f.store.lookupAssetByCode(owner,'{"invite":"x"}'),/ASSET_SCAN_CODE_INVALID/);
   }finally{close(f)}
 });
