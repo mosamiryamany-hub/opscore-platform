@@ -47,6 +47,13 @@ function seedLegacyDatabase(file, invalidTenantReference = false) {
         .run(id,org,code,code,user,now,now);
     }
 
+    db.prepare('INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
+      .run('warehouse-a2','org-a','WH-A2','WH-A2','user-a',now,now);
+    db.prepare('INSERT INTO sc_bins (id,organization_id,warehouse_id,bin_code,created_at) VALUES (?,?,?,?,?)')
+      .run('bin-a2','org-a','warehouse-a2','A-02',now);
+    db.prepare('INSERT INTO sc_items (id,organization_id,sku,name,item_type,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)')
+      .run('item-a2','org-a','SKU-A2','SKU-A2','material','user-a',now,now);
+
     const lotId = invalidTenantReference ? 'lot-bad' : 'lot-a';
     const lotItem = invalidTenantReference ? 'item-b' : 'item-a';
     db.prepare('INSERT INTO sc_item_lots (id,organization_id,item_id,supplier_id,lot_code) VALUES (?,?,?,?,?)')
@@ -109,6 +116,27 @@ test('093 upgrades version-32 rows without loss and enforces tenant-composite re
     assert.throws(() => db.prepare(
       'INSERT INTO sc_inventory_ledger (id,organization_id,item_id,entry_type,quantity_delta,balance_after,idempotency_key) VALUES (?,?,?,?,?,?,?)'
     ).run('ledger-cross','org-a','item-b','receipt',1,1,'ledger-cross'), /FOREIGN KEY/i);
+
+    // Same-tenant is not enough: a bin must belong to the selected warehouse,
+    // and a reservation/ledger lot must belong to the selected item.
+    assert.throws(() => db.prepare(
+      'INSERT INTO sc_stock_reservations (id,organization_id,item_id,warehouse_id,bin_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id) VALUES (?,?,?,?,?,?,?,?,?,?)'
+    ).run('reservation-wrong-bin-parent','org-a','item-a','warehouse-a2','bin-a',1,'order','order-parent','idem-parent','user-a'),
+      /SC_STOCK_RESERVATION_TENANT_REFERENCE_MISMATCH/);
+    assert.throws(() => db.prepare(
+      'INSERT INTO sc_stock_reservations (id,organization_id,item_id,warehouse_id,lot_id,quantity,reference_type,reference_id,idempotency_key,actor_user_id) VALUES (?,?,?,?,?,?,?,?,?,?)'
+    ).run('reservation-wrong-lot-parent','org-a','item-a2','warehouse-a','lot-a',1,'order','order-parent-2','idem-parent-2','user-a'),
+      /SC_STOCK_RESERVATION_TENANT_REFERENCE_MISMATCH/);
+    assert.throws(() => db.prepare(
+      'INSERT INTO sc_inventory_ledger (id,organization_id,item_id,warehouse_id,bin_id,entry_type,quantity_delta,balance_after,idempotency_key) VALUES (?,?,?,?,?,?,?,?,?)'
+    ).run('ledger-wrong-bin-parent','org-a','item-a','warehouse-a2','bin-a','receipt',1,1,'ledger-parent'),
+      /SC_INVENTORY_LEDGER_TENANT_REFERENCE_MISMATCH/);
+    assert.throws(() => db.prepare(
+      'INSERT INTO sc_inventory_ledger (id,organization_id,item_id,warehouse_id,lot_id,entry_type,quantity_delta,balance_after,idempotency_key) VALUES (?,?,?,?,?,?,?,?,?)'
+    ).run('ledger-wrong-lot-parent','org-a','item-a2','warehouse-a','lot-a','receipt',1,1,'ledger-parent-2'),
+      /SC_INVENTORY_LEDGER_TENANT_REFERENCE_MISMATCH/);
+    assert.throws(() => db.prepare("UPDATE sc_stock_reservations SET item_id='item-a2' WHERE id='reservation-a'").run(),
+      /SC_STOCK_RESERVATION_TENANT_REFERENCE_MISMATCH/);
     assert.throws(() => db.prepare("UPDATE sc_inventory_ledger SET balance_after=9 WHERE id='ledger-a'").run(), /SC_LEDGER_APPEND_ONLY/);
   } finally {
     db.close();
