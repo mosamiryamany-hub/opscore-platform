@@ -12,7 +12,7 @@
       "buildNumber": "0.1.17",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "OpsCore uses your location to support technician check-in and field operations.",
-        "NSCameraUsageDescription": "OpsCore uses the camera to capture work-order evidence and scan server, asset and material QR/barcodes.",
+        "NSCameraUsageDescription": "OpsCore uses the camera to capture work-order evidence and scan server and operational asset QR/barcodes.",
         "NSPhotoLibraryUsageDescription": "OpsCore uses photo access to attach field evidence to work orders.",
         "NSFaceIDUsageDescription": "OpsCore uses Face ID to securely unlock your signed-in account."
       }
