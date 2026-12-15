@@ -10,6 +10,9 @@ const backend=fs.readFileSync(path.resolve(__dirname,'../../backend/src/server.j
 test('native OIDC uses cryptographic PKCE, persisted state and nonce validation before session save',()=>{
  const login=read('src/components/LoginGate.js');
  const crypto=read('src/local-crypto.js');
+ const db=read('src/db.js');
+ const ids=read('src/id.js');
+ const sync=read('src/sync.js');
  const api=read('src/api.js');
  assert.match(login,/randomBase64Url\(32\)/);
  assert.match(login,/sha256Base64Url\(verifier\)/);
@@ -28,6 +31,14 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  assert.match(crypto,/Crypto\.digest\(Crypto\.CryptoDigestAlgorithm\.SHA256/);
  assert.match(crypto,/CRYPTO_VERSION = 'aes-256-gcm:v1'/);
  assert.doesNotMatch(crypto,/globalThis\.crypto|subtle\.digest/);
+ assert.match(db,/import \\* as Crypto from 'expo-crypto'/);
+ assert.match(db,/Crypto\\.getRandomValues\\(bytes\\)/);
+ assert.doesNotMatch(db,/globalThis\\.crypto/);
+ assert.match(ids,/import \\* as Crypto from 'expo-crypto'/);
+ assert.match(ids,/Crypto\\.randomUUID\\(\\)/);
+ assert.match(ids,/Crypto\\.getRandomValues\\(bytes\\)/);
+ assert.doesNotMatch(ids,/globalThis\\.crypto/);
+ assert.match(sync,/Crypto\\.digest\\(Crypto\\.CryptoDigestAlgorithm\\.SHA256, bytes\\)/);
  assert.match(crypto,/runLocalCryptoSelfTest/);
  const appSource=read('App.js');
  assert.match(appSource,/Test device encryption/);
