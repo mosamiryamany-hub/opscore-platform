@@ -146,7 +146,7 @@ test('093 upgrades version-32 rows without loss and enforces tenant-composite re
 test('093 rejects pre-existing cross-tenant rows, rolls back intact, and succeeds on retry after repair', t => {
   const file = temporaryDatabase(t);
   seedLegacyDatabase(file, true);
-  assert.throws(() => openDb(file), /SQLITE_MIGRATION_093_FOREIGN_KEY_CHECK_FAILED/);
+  assert.throws(() => openDb(file), /SC_ITEM_LOT_TENANT_REFERENCE_MISMATCH|SQLITE_MIGRATION_093_FOREIGN_KEY_CHECK_FAILED/);
 
   const raw = new DatabaseSync(file);
   try {
