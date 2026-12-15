@@ -5,7 +5,7 @@
 ## Identity and queue ownership
 
 - Every local queue/evidence row is scoped to the normalized `userId:organizationId`.
-- Generic sync payloads, mission cache and evidence bytes are encrypted locally; the native SQLite database requires SQLCipher and a device-only SecureStore key.
+- Generic sync payloads, mission cache and evidence bytes are encrypted locally; the native SQLite database requires SQLCipher and a device-only SecureStore key. Encryption, secure random values and SHA-256 use Expo Crypto's native Android/iOS implementations. The current `aes-256-gcm:v1` record format and existing SecureStore raw-key value are preserved when switching the cryptographic implementation, so already-encrypted queue/evidence rows remain readable.
 - A queue created by one identity is never replayed with another identity. A scope change stops new network operations from starting for the previous scope.
 - Offline actions use stable client event identifiers and server idempotency.
 
