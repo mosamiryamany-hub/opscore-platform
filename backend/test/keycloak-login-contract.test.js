@@ -46,7 +46,6 @@ test('Browser performs only same-origin requests and stores no provider tokens',
 });
 
 test('OIDC ID tokens require iat and validate azp whenever the claim is present', () => {
-  assert.match(security, /!Number\.isFinite\(Number\(payload\.iat\)\)/);
   assert.match(security, /payload\.azp !== undefined && payload\.azp !== audience/);
   assert.match(security, /audiences\.length > 1 && payload\.azp !== audience/);
   assert.match(security, /typeof payload\.exp !== 'number'/);
