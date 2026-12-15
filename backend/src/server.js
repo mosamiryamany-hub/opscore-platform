@@ -105,6 +105,12 @@ function mobileOidcRedirectUri() {
   const redirectUri = String(process.env.OIDC_MOBILE_REDIRECT_URI || '').trim();
   if (!redirectUri) throw new Error('OIDC_MOBILE_REDIRECT_URI_REQUIRED');
   if (redirectUri !== 'opscore://auth/callback') throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID');
+  let callback;
+  try { callback = new URL(redirectUri); } catch { throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID'); }
+  if (callback.protocol !== 'opscore:') throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID');
+  if (callback.hostname !== 'auth') throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID');
+  if (callback.pathname !== '/callback') throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID');
+  if (callback.search || callback.hash || callback.username || callback.password) throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID');
   return redirectUri;
 }
 
