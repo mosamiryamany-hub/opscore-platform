@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 import { canClearSyncScopeState } from './sync-access-policy.mjs';
+import { evidenceAad, assertEvidenceAad } from './evidence-aad.mjs';
 import {
   decryptLocalEvidence,
   decryptLocalText,
@@ -136,12 +137,13 @@ async function migrateLegacyAttachmentEvents(db) {
       let duplicate = null;
       for (const candidate of candidates) {
         try {
+          const expectedAad = assertEvidenceAad(candidate, scope, workOrderId, candidate.id);
           const existingBase64 = await decryptLocalEvidence({
             cryptoVersion: candidate.crypto_version,
             ciphertext: candidate.content_ciphertext,
             iv: candidate.content_iv,
-            aad: candidate.aad
-          });
+            aad: expectedAad
+          }, expectedAad);
           if (existingBase64 === payload.contentBase64) {
             duplicate = candidate;
             break;
@@ -164,7 +166,7 @@ async function migrateLegacyAttachmentEvents(db) {
         }
       } else {
         const id = `legacy-${String(row.client_event_id).slice(0, 180)}`;
-        const aad = `${scope}|${workOrderId}|${id}`;
+        const aad = evidenceAad(scope, workOrderId, id);
         const encrypted = await encryptLocalEvidence(payload.contentBase64, aad);
         await db.runAsync(
           `INSERT INTO evidence_local_v3(id,scope,work_order_id,file_name,media_type,content_ciphertext,content_iv,crypto_version,aad,status,last_error,created_at,updated_at)
@@ -278,7 +280,7 @@ export async function initDb() {
     }
     for (const row of legacyEvidence) {
       const scope = String(row.scope || 'legacy');
-      const aad = `${scope}|${row.work_order_id}|${row.id}`;
+      const aad = evidenceAad(scope, row.work_order_id, row.id);
       const encrypted = await encryptLocalEvidence(row.content_base64, aad);
       await db.runAsync(
         `INSERT OR REPLACE INTO evidence_local_v3(id,scope,work_order_id,file_name,media_type,content_ciphertext,content_iv,crypto_version,aad,status,last_error,created_at,updated_at)
@@ -515,7 +517,7 @@ export async function evidenceEnqueue({ id, workOrderId, fileName, mediaType, co
   if (!itemId || !woId || typeof contentBase64 !== 'string' || !contentBase64.length) {
     throw new Error('LOCAL_EVIDENCE_INPUT_INVALID');
   }
-  const aad = `${scope}|${woId}|${itemId}`;
+  const aad = evidenceAad(scope, woId, itemId);
   const encrypted = await encryptLocalEvidence(contentBase64, aad);
   const timestamp = new Date().toISOString();
   return withDb(async db => db.runAsync(
@@ -551,14 +553,17 @@ export async function evidencePending(scopeValue = activeScope) {
       "SELECT * FROM evidence_local_v3 WHERE scope=? AND status IN ('local','queued') ORDER BY created_at LIMIT 20",
       scope
     );
-    return Promise.all(rows.map(async row => ({
-      ...row,
-      content_base64: await decryptLocalEvidence({
-        cryptoVersion: row.crypto_version,
-        ciphertext: row.content_ciphertext,
-        iv: row.content_iv,
-        aad: row.aad
-      })
-    })));
+    return Promise.all(rows.map(async row => {
+      const expectedAad = assertEvidenceAad(row, scope, row.work_order_id, row.id);
+      return {
+        ...row,
+        content_base64: await decryptLocalEvidence({
+          cryptoVersion: row.crypto_version,
+          ciphertext: row.content_ciphertext,
+          iv: row.content_iv,
+          aad: expectedAad
+        }, expectedAad)
+      };
+    }));
   });
 }
