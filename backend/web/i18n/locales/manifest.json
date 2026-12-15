@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.contact-center-i18n-manifest.v1",
-  "localeCount": 101,
+  "localeCount": 100,
   "baseLocale": "en",
   "keyCount": 89,
   "translationProvenance": "machine_assisted_draft",
@@ -67,13 +67,6 @@
       "code": "bg",
       "englishName": "Bulgarian",
       "nativeName": "Български",
-      "dir": "ltr",
-      "status": "machine_draft"
-    },
-    {
-      "code": "bi",
-      "englishName": "Bislama",
-      "nativeName": "Bislama",
       "dir": "ltr",
       "status": "machine_draft"
     },

@@ -3,10 +3,10 @@
   "baseLocale": "en",
   "keyCount": 89,
   "dataKeyCount": 88,
-  "catalogueLanguages": 101,
+  "catalogueLanguages": 100,
   "translationProvenance": "machine_assisted_draft",
   "nativeReviewStatus": "not_native_reviewed",
-  "note": "Canonical coverage: 1 English source locale plus 100 machine-assisted draft translations (101 selectable). The four English-fallback locales (din, nus, pau, ch) were removed from the product per the PR #567 decision; no locale silently falls back to English. None is native-speaker reviewed or production-qualified.",
+  "note": "Canonical coverage: 1 English source locale plus 99 machine-assisted draft translations (100 selectable). The four English-fallback locales (din, nus, pau, ch) were removed from the product per the PR #567 decision; no locale silently falls back to English. None is native-speaker reviewed or production-qualified.",
   "locales": {
     "ar": {
       "englishName": "Arabic",
@@ -1106,17 +1106,6 @@
       "translationProvenance": "machine_assisted_draft",
       "nativeReviewStatus": "not_native_reviewed",
       "approvalRequired": true
-    },
-    "bi": {
-      "englishName": "Bislama",
-      "nativeName": "Bislama",
-      "dir": "ltr",
-      "status": "draft_translation_pending_native_review",
-      "englishFallbackKeys": [],
-      "englishFallbackCount": 0,
-      "translationProvenance": "machine_assisted_draft",
-      "nativeReviewStatus": "not_native_reviewed",
-      "approvalRequired": true
     }
   },
   "summary": {
@@ -1129,7 +1118,7 @@
       "ur"
     ],
     "englishFallbackLocales": 0,
-    "draftTranslationLocales": 100,
+    "draftTranslationLocales": 99,
     "draftTranslationLocaleCodes": [
       "af",
       "am",
@@ -1140,7 +1129,6 @@
       "be",
       "ber",
       "bg",
-      "bi",
       "bm",
       "bn",
       "bs",
@@ -1232,8 +1220,8 @@
       "zh",
       "zu"
     ],
-    "catalogue": 101,
-    "machineDrafted": 100,
+    "catalogue": 100,
+    "machineDrafted": 99,
     "untranslated": 0,
     "productionQualified": 0
   },
@@ -1243,7 +1231,7 @@
     "status": "REQUIRES_CURRENT_CI_REPORT",
     "resultPath": "backend/docs/verification/I18N_FORENSIC_AUDIT_RESULT.json",
     "roundsDescription": [
-      "all 101 active locale files: strict JSON and duplicate-key integrity",
+      "all 100 active locale files: strict JSON and duplicate-key integrity",
       "exact 89-key parity, non-empty string leaves, and placeholder parity",
       "server catalogue, loader allow-list, manifest, and provenance-register reconciliation; 1 source, 100 drafts, 0 English fallbacks",
       "visible notice wiring, script order, textContent rendering, and no innerHTML assignment"
@@ -1259,7 +1247,7 @@
       "code": "ms",
       "englishName": "Malay",
       "status": "withdrawn_pending_native_review",
-      "finding": "Not included in the current 101-locale selectable set pending native-speaker review. No decisive semantic defect was confirmed in the inspected high-risk sample; native-speaker review remains outstanding."
+      "finding": "Not included in the current 100-locale selectable set pending native-speaker review. No decisive semantic defect was confirmed in the inspected high-risk sample; native-speaker review remains outstanding."
     },
     {
       "code": "sw",
@@ -1295,7 +1283,7 @@
       "code": "es",
       "englishName": "Spanish",
       "status": "withdrawn_pending_native_review",
-      "finding": "Not included in the current 101-locale selectable set pending native-speaker review. No decisive semantic defect was confirmed in the inspected high-risk sample; native-speaker review remains outstanding."
+      "finding": "Not included in the current 100-locale selectable set pending native-speaker review. No decisive semantic defect was confirmed in the inspected high-risk sample; native-speaker review remains outstanding."
     },
     {
       "code": "sr",

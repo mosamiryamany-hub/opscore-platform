@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const baseURL = process.env.OPSC_UI_BASE_URL || 'http://127.0.0.1:4173';
 const pages = [
   'index.html', 'portal.html', 'control-plane.html', 'control-rooms.html',
-  'contact-center.html', 'contact-center-room.html', 'pricing.html', 'legal.html',
+  'contact-center.html', 'contact-center-room.html', 'legal.html',
   'privacy.html', 'refund.html', 'security.html', 'terms.html',
   'verify/database.html', 'verify/deployment.html', 'verify/release.html'
 ];

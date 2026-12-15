@@ -3,7 +3,7 @@
 /**
  * OpsCore FIELD contact-centre language catalogue.
  *
- * 101 selectable language targets, sector-neutral field operations (utilities, facilities,
+ * 100 selectable language targets, sector-neutral field operations (utilities, facilities,
  * logistics, maintenance, telecom, construction - not one vertical only).
  * Registration in this catalogue is a *rollout target*, NOT provider
  * certification: every locale stays machine-assisted and unverified until text,
@@ -115,7 +115,6 @@ const CATALOGUE = [
   { code: 'fj', name: "Fijian", nativeName: "Na Vosa Vakaviti", dir: 'ltr' },
   { code: 'sm', name: "Samoan", nativeName: "Gagana Sāmoa", dir: 'ltr' },
   { code: 'to', name: "Tongan", nativeName: "Lea Faka-Tonga", dir: 'ltr' },
-  { code: 'bi', name: "Bislama", nativeName: "Bislama", dir: 'ltr' },
 ];
 
 const RTL_CODES = new Set(CATALOGUE.filter(item => item.dir === 'rtl').map(item => item.code));
