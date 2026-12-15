@@ -104,12 +104,7 @@ function externalDispatcherMapAssetsEnabled() {
 function mobileOidcRedirectUri() {
   const redirectUri = String(process.env.OIDC_MOBILE_REDIRECT_URI || '').trim();
   if (!redirectUri) throw new Error('OIDC_MOBILE_REDIRECT_URI_REQUIRED');
-  let callback;
-  try { callback = new URL(redirectUri); } catch { throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID'); }
-  if (callback.protocol !== 'opscore:' || callback.hostname !== 'auth' || callback.pathname !== '/callback'
-      || callback.username || callback.password || callback.search || callback.hash) {
-    throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID');
-  }
+  if (redirectUri !== 'opscore://auth/callback') throw new Error('OIDC_MOBILE_REDIRECT_URI_INVALID');
   return redirectUri;
 }
 
