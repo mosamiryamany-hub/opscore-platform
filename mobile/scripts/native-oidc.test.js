@@ -32,6 +32,11 @@ test('native OIDC uses cryptographic PKCE, persisted state and nonce validation 
  const appSource=read('App.js');
  assert.match(appSource,/Test device encryption/);
  assert.match(appSource,/runLocalCryptoSelfTest\(\)/);
+ const deviceDoc=read('docs/M1_DEVICE_ACCEPTANCE.md');
+ assert.match(deviceDoc,/Google, Apple, Microsoft and GitHub/);
+ assert.match(deviceDoc,/Test device encryption/);
+ assert.match(deviceDoc,/airplane-mode\/reconnect/);
+ assert.match(deviceDoc,/push remains a separate provider-configured test/);
  const pkg=JSON.parse(read('package.json'));
  const lock=JSON.parse(read('package-lock.json'));
  assert.equal(pkg.dependencies['expo-crypto'],'~58.0.9');
