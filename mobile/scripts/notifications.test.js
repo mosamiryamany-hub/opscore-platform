@@ -27,7 +27,7 @@ test('backend notification list and read mutation remain scoped to the signed-in
  const server=backend('src/server.js');
  const store=backend('src/store.js');
  assert.match(server,/url\.pathname === '\/api\/v1\/notifications'[\s\S]{0,120}store\.notifications\(c\)/);
- assert.match(server,/const nr = url\\.pathname\\.match/);
+ assert.match(server,/const nr = url\.pathname\.match/);
  assert.ok(server.includes('store.markNotificationRead(c, nr[1])'));
  assert.match(server,/requireScope\(c, 'write'\)/);
  assert.match(store,/WHERE organization_id=\? AND user_id=\? ORDER BY created_at DESC LIMIT 100/);
