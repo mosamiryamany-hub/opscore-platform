@@ -113,7 +113,7 @@ Item 128 remains blocked pending Apple Developer signing and real-device evidenc
 
 ## 5. Production and external-device boundary
 
-No Production deploy occurred in this workflow run: the `deploy` job was SKIPPED. Production Neon PITR and Preview migration acceptance were also SKIPPED. This addendum does not claim a current Production source commit, database branch binding, applied Production migrations, PITR recovery, or Production RPO/RTO certification.
+No Production deploy occurred in this workflow run: the `deploy` job was SKIPPED. Production Neon PITR and Preview migration acceptance were also SKIPPED.\n\nA read-only Vercel deployment-history check found the latest Production deployment as `dpl_6DJHxdrGgZ4wTBo3kUaUfdNt1Yh3`, state `READY`, with alias `opscore-platform.vercel.app`. Its source commit is `135c17b3f89dacc723c9db0a6880647e1dd86fd3` (PR #1027), created at `2026-12-14T10:45:30.340Z`. GitHub's comparison of that deployed commit to the exact current main SHA reports `main` ahead by 22 commits, `behind_by: 0`, with 74 changed files in the comparison. This establishes that Production has a ready deployment but is not deployed from the audited current `main` SHA. No deployment was initiated in this audit.\n\nThis addendum does not claim a verified runtime database branch binding, applied Production migrations, PITR recovery, or Production RPO/RTO certification.
 
 The remaining BLOCKED ledger items remain 118, 119, 125, 126, 127, 128, 129 and 130. Residual acceptance still requires the physical device/network sessions, owner commercial Android signing material, Apple signing/device evidence, runtime permission grant/deny/revoke tests, and low-end-device/weak-network measurements described in their item records.
 
