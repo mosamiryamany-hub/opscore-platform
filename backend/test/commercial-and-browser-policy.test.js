@@ -59,7 +59,9 @@ test('homepage product surfaces are included in browser and accessibility accept
     assert.match(browserAudit, new RegExp(`'${page}'`));
     assert.match(accessibilityAudit, new RegExp(`'${page}'`));
   }
-});\n\ntest('release proof distinguishes licensing options from the buyer-executed license without fixed amounts', () => {
+});
+
+test('release proof distinguishes licensing options from the buyer-executed license without fixed amounts', () => {
   const proof = fs.readFileSync(path.join(__dirname, '..', 'web', 'verify', 'release.html'), 'utf8');
   assert.doesNotMatch(proof, /US\$\s?\d/);
   assert.match(proof, /written agreement/i);
