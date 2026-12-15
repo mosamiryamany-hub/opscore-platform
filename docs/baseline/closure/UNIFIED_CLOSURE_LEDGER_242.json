@@ -1,21 +1,15 @@
 {
-  "main": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
-  "generatedAt": "2026-12-14T10:43:24.946Z",
+  "main": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+  "generatedAt": "2026-12-15T10:54:03.855Z",
   "revalidation": {
-    "status": "TEAM1_EVIDENCE_RECONCILED_CURRENT_MAIN_REVALIDATION_PENDING",
-    "previousBaseline": "fa58eb19bb8f55c7e94139b9a22df43b679d5707",
-    "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf",
-    "verifiedAt": "2026-12-12T14:57:26.491Z",
+    "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
+    "previousBaseline": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
+    "currentMain": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+    "verifiedAt": "2026-12-15T10:54:03.855Z",
     "promotedItemCount": 0,
     "promotedItemIds": [],
-    "heldPartialItemIds": [
-      53,
-      54,
-      65,
-      72,
-      73
-    ],
-    "team1Scope": {
+    "heldPartialItemIds": [],
+    "historicalTeam1ScopeAsOf2026_12_12": {
       "closed": 0,
       "partial": 15,
       "blocked": 2
@@ -86,10 +80,148 @@
         234,
         241
       ],
-      "warning": "Items 53, 54, 72 and 73 passed on ancestor main commits but are PARTIAL pending acceptance on the exact resulting current main SHA. Item 65 remains PARTIAL pending its own post-merge main run.",
+      "warning": "Historical warning from the 2026-12-10/12 review snapshot. It is superseded for items 53, 54, 65, 72 and 73 by currentMainEvidence below; the old IDs and SHA values are retained for audit history.",
       "currentMain": "a93fae7d45cf747d17d3e8f4847e07ff091cfebf"
     },
-    "warning": "This reconciliation changes no item to CLOSED. Items 53, 54, 72 and 73 have passing evidence only on ancestor main commits; item 65 passed on a PR head. All five remain PARTIAL pending reproducible acceptance on the exact resulting main SHA. No production, buyer, device, legal or independent-review closure is inferred."
+    "currentMainEvidence": {
+      "sourceSha": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+      "workflowRuns": [
+        {
+          "id": 49499480112,
+          "name": "OpsCore CI",
+          "conclusion": "success",
+          "scope": "PostgreSQL 18 / isolated acceptance"
+        },
+        {
+          "id": 49499480045,
+          "name": "OpsCore Closure Security and Observability Gates",
+          "conclusion": "success"
+        },
+        {
+          "id": 49499480050,
+          "name": "CodeQL",
+          "conclusion": "success"
+        }
+      ],
+      "exactHeadItems": [
+        {
+          "itemId": 42,
+          "runId": 49499480112,
+          "jobId": 152385988242,
+          "result": "PASS",
+          "detail": "team1_item42_ownership_contract_realpg.test.js; TAP subtest passed within the Team-1 database regression step, with zero skips."
+        },
+        {
+          "itemId": 46,
+          "runId": 49499480112,
+          "jobId": 152385988242,
+          "result": "PASS",
+          "step": 14,
+          "detail": "Live migration failure verified DDL and migration-ledger rollback on disposable PostgreSQL 18."
+        },
+        {
+          "itemId": 47,
+          "runId": 49499480112,
+          "jobId": 152385988242,
+          "result": "PASS",
+          "step": 33,
+          "detail": "Opposite-order and bulk-range deadlocks detected; atomic rollback path passed."
+        },
+        {
+          "itemId": 48,
+          "runId": 49499480112,
+          "jobId": 152385988242,
+          "result": "PASS",
+          "step": 25,
+          "artifactId": 16858789006,
+          "artifactName": "postgres-restore-owner-acl-49499480112",
+          "artifactResult": "PASS",
+          "artifactPassedChecks": 6,
+          "artifactSkipped": false,
+          "detail": "Dedicated restore test matched owner/ACL/RLS catalogue and verified no PUBLIC grant widening and tenant-scoped reader visibility."
+        },
+        {
+          "itemId": 54,
+          "runId": 49499480112,
+          "jobId": 152385988242,
+          "result": "PASS",
+          "step": 19,
+          "test": "team1_item54_empty_database_dump_realpg.test.js",
+          "detail": "Real PostgreSQL 18 zero-table custom dump/list/restore regression passed in the Team-1 regression suite."
+        }
+      ],
+      "sourceEquivalentItems": [
+        {
+          "itemId": 53,
+          "priorRunId": 48989812886,
+          "priorJobId": 150681523004,
+          "priorTestedMainSha": "27796f61d9563c629b1590499be94eb2568a4b46",
+          "currentMainTestPath": "tests/backup-archive-acceptance.sh",
+          "priorTestBlobSha": "d78e64ed3524695a4fc7261040a34705ac4bbb0f",
+          "currentTestBlobSha": "19d5a15eac1b4c53696cae9cdef97b94bd3fc641",
+          "currentWorkflowBlobSha": "3923aa65f902f7e39c655ff0d701411d6a8fb02c",
+          "nonCommentExecutableLinesIdentical": true,
+          "workflowUnchanged": true,
+          "result": "SOURCE_EQUIVALENT_TO_SUCCESSFUL_MAIN_RUN",
+          "detail": "Only an explanatory comment differs; executable test lines are unchanged from the successful PostgreSQL 18 archive acceptance run."
+        },
+        {
+          "itemId": 54,
+          "priorRunId": 48989812886,
+          "priorJobId": 150681523004,
+          "priorTestedMainSha": "27796f61d9563c629b1590499be94eb2568a4b46",
+          "currentMainTestPath": "tests/backup-archive-acceptance.sh",
+          "priorTestBlobSha": "d78e64ed3524695a4fc7261040a34705ac4bbb0f",
+          "currentTestBlobSha": "19d5a15eac1b4c53696cae9cdef97b94bd3fc641",
+          "currentWorkflowBlobSha": "3923aa65f902f7e39c655ff0d701411d6a8fb02c",
+          "nonCommentExecutableLinesIdentical": true,
+          "workflowUnchanged": true,
+          "result": "SOURCE_EQUIVALENT_PLUS_EXACT_HEAD_TEAM1_TEST_PASS",
+          "detail": "Archive workflow and executable acceptance logic are unchanged; item 54 also passed independently in run 49499480112 on current main."
+        },
+        {
+          "itemId": 65,
+          "priorRunId": 48989812875,
+          "priorJobId": 150681522968,
+          "priorTestedMainSha": "27796f61d9563c629b1590499be94eb2568a4b46",
+          "currentMainTestPath": "tests/team1-concurrent-pg-dump-acceptance.sh",
+          "priorTestBlobSha": "ba121a2c1a36c170ccd4e0cf3d21a335b5ebb982",
+          "currentTestBlobSha": "1ea872ce0d671da3e0ef589195cc589bab029f73",
+          "currentWorkflowBlobSha": "b87366594fdfa009c05ac6c4974cca37dd497bc3",
+          "nonCommentExecutableLinesIdentical": true,
+          "workflowUnchanged": true,
+          "result": "SOURCE_EQUIVALENT_TO_SUCCESSFUL_MAIN_RUN",
+          "detail": "Only an explanatory comment was added; concurrent pg_dump executable content is unchanged and steps 5–6 passed in the recorded main run."
+        },
+        {
+          "itemId": 72,
+          "priorRunId": 48989812875,
+          "priorJobId": 150681522968,
+          "priorTestedMainSha": "27796f61d9563c629b1590499be94eb2568a4b46",
+          "currentMainTestPath": "tests/self-hosted-wal-pitr-acceptance.sh",
+          "currentTestBlobSha": "390f4c4edd2710ebb4830b2340500711e4908b46",
+          "currentWorkflowBlobSha": "b87366594fdfa009c05ac6c4974cca37dd497bc3",
+          "testAndWorkflowByteIdentical": true,
+          "result": "SOURCE_IDENTICAL_TO_SUCCESSFUL_MAIN_RUN",
+          "detail": "WAL archive acceptance step 4 passed on byte-identical current-main test and workflow files."
+        },
+        {
+          "itemId": 73,
+          "priorRunId": 48989812875,
+          "priorJobId": 150681522968,
+          "priorTestedMainSha": "27796f61d9563c629b1590499be94eb2568a4b46",
+          "currentMainTestPath": "tests/self-hosted-wal-pitr-acceptance.sh",
+          "currentTestBlobSha": "390f4c4edd2710ebb4830b2340500711e4908b46",
+          "currentWorkflowBlobSha": "b87366594fdfa009c05ac6c4974cca37dd497bc3",
+          "testAndWorkflowByteIdentical": true,
+          "result": "SOURCE_IDENTICAL_TO_SUCCESSFUL_MAIN_RUN",
+          "detail": "Timestamp recovery/PITR evidence step 7 passed on byte-identical current-main test and workflow files."
+        }
+      ],
+      "scopeBoundary": "The evidence above uses disposable PostgreSQL 18 CI databases and synthetic data. It does not certify Production Neon migrations/PITR, buyer-host recovery, commercial signing, physical devices or external-provider acceptance.",
+      "statusCountsUnchanged": true
+    },
+    "warning": "Current-main engineering evidence and source-equivalence were reconciled without changing any of the 242 item statuses. Counts remain 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED. The eight remaining BLOCKED items are device/owner-signing acceptance (118, 119, 125–130). Production, buyer, independent legal/security review and external-provider acceptance are not inferred."
   },
   "counts": {
     "CLOSED": 234,
@@ -3281,10 +3413,10 @@
       "closedAt": "2026-12-13T17:39:01Z"
     }
   ],
-  "reboundFrom": "4ec500ccf7671262b28813d11fdf4e70d55943e5",
-  "reboundAt": "2026-12-14",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 048d5ffef6b5785bf83b94fac32dacaf3a16e088; all item statuses remain unchanged.",
-  "previousMain": "2947c2fcefd222c966e23ebada4ba2846a713f0f",
+  "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
+  "reboundAt": "2026-12-15",
+  "rebindNote": "Metadata-only pointer rebind and current-main engineering evidence reconciliation. No item status, item evidence row, or closure count was changed.",
+  "previousMain": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -3348,8 +3480,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main 048d5ffef6b5785bf83b94fac32dacaf3a16e088; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-14T10:52:22.879Z",
+  "mainHeadNote": "Metadata-only rebind to audited main 5b61bb29f8c55e7855110f4122c4d7388f756ab5. Item statuses and counts are unchanged; see docs/closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md.",
+  "updatedAt": "2026-12-15T10:54:03.855Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3420,22 +3552,22 @@
     "note": "Only CLOSED where automated tests/CI/code gates re-verified. External buyer/device/legal remain PARTIAL."
   },
   "latestPointerRebind": {
-    "fromJson": "3dd7a6951ab713f801ceb4c8cbe3cdf3c7ee87c6",
-    "fromMarkdown": "4f1d3f58e0b6b380776c2339b898e66cd9246b9e",
-    "to": "979a9b812ac8c4de836d0d436c208a970fe05b7d",
-    "appliedAt": "2026-12-11",
-    "scope": "POST_PR_854_EVIDENCE_RECONCILIATION_AND_MAIN_POINTER_REBIND",
-    "itemStatusesChanged": true,
-    "evidenceRowsChanged": true,
-    "revalidatedItemCount": 5,
-    "promotedItemCount": 5,
+    "fromJson": "6e5796e5e1e5081535457c5a91433ac832f8be59",
+    "fromMarkdown": "1cc6ff666205e536dc5b0edb365a55ad1c3a1af2",
+    "to": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+    "appliedAt": "2026-12-15T10:54:03.855Z",
+    "scope": "CURRENT_MAIN_2026-12-15_METADATA_REBIND_AND_SOURCE_EQUIVALENT_CI_REVALIDATION",
+    "itemStatusesChanged": false,
+    "evidenceRowsChanged": false,
+    "revalidatedItemCount": 8,
+    "promotedItemCount": 0,
     "counts": {
-      "CLOSED": 104,
-      "PARTIAL": 7,
-      "OPEN": 62,
-      "BLOCKED": 69
+      "CLOSED": 234,
+      "PARTIAL": 0,
+      "OPEN": 0,
+      "BLOCKED": 8
     },
-    "note": "PR #854 reconciled items 36, 37, 39, 43 and 46 using isolated PostgreSQL 18/PostGIS CI evidence. Not production or buyer acceptance."
+    "note": "Exact-main PostgreSQL 18 CI revalidated items 42, 46, 47, 48 and 54. Items 53, 65, 72 and 73 were source-equivalence checked against successful earlier main runs; 53/54/65 test scripts differ only by added comments and their workflows are unchanged; 72/73 test and workflow blobs are unchanged. No status promotion."
   },
   "pointerHistory": [
     {
@@ -3725,6 +3857,24 @@
         "BLOCKED": 8
       },
       "note": "Item 205 closed only after workflow run 49236343712 passed on exact main; production certification not claimed."
+    },
+    {
+      "fromJson": "6e5796e5e1e5081535457c5a91433ac832f8be59",
+      "fromMarkdown": "1cc6ff666205e536dc5b0edb365a55ad1c3a1af2",
+      "to": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+      "appliedAt": "2026-12-15T10:54:03.855Z",
+      "scope": "CURRENT_MAIN_POINTER_REBIND_AND_ENGINEERING_EVIDENCE_RECONCILIATION",
+      "itemStatusesChanged": false,
+      "evidenceRowsChanged": false,
+      "revalidatedItemCount": 8,
+      "promotedItemCount": 0,
+      "counts": {
+        "CLOSED": 234,
+        "PARTIAL": 0,
+        "OPEN": 0,
+        "BLOCKED": 8
+      },
+      "note": "See docs/closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md. No closure count changed."
     }
   ],
   "securityNote": {
@@ -3752,8 +3902,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 048d5ffef6b5785bf83b94fac32dacaf3a16e088.",
-  "repositoryHeadAtMetadataRefresh": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at audited main 5b61bb29f8c55e7855110f4122c4d7388f756ab5.",
+  "repositoryHeadAtMetadataRefresh": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
@@ -4180,14 +4330,14 @@
     "promotedToClosed": 0
   },
   "latestMainPointerRefresh": {
-    "from": "e3caf0e514c12d0fbc8d517254129f66be93e48b",
-    "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
-    "verifiedAt": "2026-12-14T07:34:59.244Z",
-    "reason": "PR #1025 merged; exact Neon Preview acceptance passed on the resulting main head.",
-    "itemStatusesChanged": true,
-    "evidenceRowsChanged": true,
-    "revalidatedItemCount": 1,
-    "promotedItemCount": 1,
+    "from": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
+    "to": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+    "verifiedAt": "2026-12-15T10:54:03.855Z",
+    "reason": "Read-only verification of current main plus mainline PostgreSQL 18 acceptance run 49499480112; item statuses preserved.",
+    "itemStatusesChanged": false,
+    "evidenceRowsChanged": false,
+    "revalidatedItemCount": 8,
+    "promotedItemCount": 0,
     "counts": {
       "CLOSED": 234,
       "PARTIAL": 0,
@@ -4196,24 +4346,33 @@
     }
   },
   "latestEvidenceRefresh": {
-    "verifiedAt": "2026-12-14T07:34:59.244Z",
-    "auditedSourceMain": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
-    "metadataOnlyMainHead": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
-    "runId": 49236343712,
-    "jobId": 151472023191,
-    "artifactId": 16727228599,
-    "artifactSha256": "0776de7decc2645f2a2bb3c3373031f9215ccba76e294b0d80e559e36858fd2b",
-    "scope": "ISOLATED_NEON_PREVIEW_POST_MERGE_ACCEPTANCE_ONLY_NOT_PRODUCTION_CERTIFICATION",
-    "promotedItemIds": [
-      205
+    "verifiedAt": "2026-12-15T10:54:03.855Z",
+    "auditedSourceMain": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+    "mainWorkflowRun": 49499480112,
+    "mainWorkflowResult": "SUCCESS",
+    "mainPostgresJobId": 152385988242,
+    "exactHeadItems": [
+      42,
+      46,
+      47,
+      48,
+      54
     ],
-    "itemStatusesChanged": true,
+    "sourceEquivalentItems": [
+      53,
+      65,
+      72,
+      73
+    ],
+    "promotedItemIds": [],
+    "itemStatusesChanged": false,
     "counts": {
       "CLOSED": 234,
       "PARTIAL": 0,
       "OPEN": 0,
       "BLOCKED": 8
-    }
+    },
+    "scope": "POSTGRESQL_18_DISPOSABLE_CI_ONLY_NOT_PRODUCTION_BUYER_OR_DEVICE_ACCEPTANCE"
   },
   "blockedDependencyRegister": {
     "derivedAt": "2026-12-14T07:34:59.244Z",
@@ -4259,7 +4418,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
+  "mainHead": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
@@ -4269,6 +4428,8 @@
   },
   "statusCounts": {
     "CLOSED": 234,
+    "PARTIAL": 0,
+    "OPEN": 0,
     "BLOCKED": 8
   }
 }
