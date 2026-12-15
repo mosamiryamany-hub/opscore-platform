@@ -71,7 +71,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow OpsCore to scan server QR codes and operational asset and material barcodes.",
+          "cameraPermission": "Allow OpsCore to capture work-order evidence and scan server QR codes and operational asset and material barcodes.",
           "barcodeScannerEnabled": true,
           "recordAudioAndroid": false
         }
