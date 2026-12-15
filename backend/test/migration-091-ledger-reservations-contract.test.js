@@ -130,11 +130,11 @@ test('091 atomic reserve guard cannot over-reserve under concurrency', () => {
 });
 
 
-test('runtime SQLite open applies migrations 091 and 092 instead of leaving them as inert SQL files', () => {
+test('runtime SQLite open applies migrations 091, 092 and forward migration 093 instead of leaving them as inert SQL files', () => {
   const db = openDb(':memory:');
   try {
     const version = db.prepare('PRAGMA user_version').get().user_version;
-    assert.equal(version, 32);
+    assert.equal(version, 33);
     for (const table of ['sc_item_lots', 'sc_stock_reservations', 'sc_inventory_ledger']) {
       const found = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
       assert.ok(found, 'runtime migration must create ' + table);
