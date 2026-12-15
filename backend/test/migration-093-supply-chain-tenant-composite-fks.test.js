@@ -124,7 +124,7 @@ test('093 rejects pre-existing cross-tenant rows, rolls back intact, and succeed
   try {
     assert.equal(raw.prepare("SELECT COUNT(*) n FROM sc_item_lots WHERE id='lot-bad'").get().n, 1);
     assert.equal(raw.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sc_item_lots_legacy_v32'").get(), undefined);
-    raw.prepare("DELETE FROM sc_item_lots WHERE id='lot-bad'").run();
+    raw.prepare("UPDATE sc_item_lots SET item_id='item-a' WHERE id='lot-bad'").run();
   } finally {
     raw.close();
   }
@@ -132,7 +132,7 @@ test('093 rejects pre-existing cross-tenant rows, rolls back intact, and succeed
   const retried = openDb(file);
   try {
     assert.equal(retried.prepare('PRAGMA user_version').get().user_version, 33);
-    assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_item_lots').get().n, 0);
+    assert.equal(retried.prepare('SELECT COUNT(*) n FROM sc_item_lots').get().n, 1);
     assert.deepEqual(retried.prepare('PRAGMA foreign_key_check').all(), []);
   } finally {
     retried.close();
