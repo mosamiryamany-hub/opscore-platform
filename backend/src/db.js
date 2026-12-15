@@ -621,6 +621,87 @@ function migrate32(db, storedVersion) {
   db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/092_supply_chain_force_rls_all.sql'), 'utf8'));
 }
 
+
+function migrate33(db, storedVersion) {
+  if (storedVersion >= 33) return;
+  const tables = ['sc_item_lots', 'sc_stock_reservations', 'sc_inventory_ledger'];
+  for (const table of tables) {
+    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table)) {
+      throw new Error('SQLITE_MIGRATION_093_REQUIRED_TABLE_MISSING:' + table);
+    }
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table + '_legacy_v32')) {
+      throw new Error('SQLITE_MIGRATION_093_LEGACY_TABLE_COLLISION:' + table);
+    }
+  }
+  const foreignKeysEnabled = Number(db.prepare('PRAGMA foreign_keys').get().foreign_keys || 0) === 1;
+  let inTransaction = false;
+  let failure = null;
+  try {
+    db.exec('PRAGMA foreign_keys = OFF');
+    db.exec('BEGIN IMMEDIATE');
+    inTransaction = true;
+
+    db.exec('ALTER TABLE sc_inventory_ledger RENAME TO sc_inventory_ledger_legacy_v32');
+    db.exec('ALTER TABLE sc_stock_reservations RENAME TO sc_stock_reservations_legacy_v32');
+    db.exec('ALTER TABLE sc_item_lots RENAME TO sc_item_lots_legacy_v32');
+
+    for (const index of [
+      'uq_sc_item_lots_identity',
+      'idx_fk_sc_item_lots_item_id',
+      'idx_fk_sc_item_lots_supplier_id',
+      'idx_fk_sc_stock_reservations_item_id',
+      'idx_fk_sc_stock_reservations_warehouse_id',
+      'idx_fk_sc_stock_reservations_bin_id',
+      'idx_fk_sc_stock_reservations_lot_id',
+      'idx_fk_sc_stock_reservations_actor_user_id',
+      'idx_fk_sc_inventory_ledger_item_id',
+      'idx_fk_sc_inventory_ledger_warehouse_id',
+      'idx_fk_sc_inventory_ledger_bin_id',
+      'idx_fk_sc_inventory_ledger_lot_id',
+      'idx_fk_sc_inventory_ledger_actor_user_id',
+      'idx_sc_ledger_org_time',
+      'idx_sc_ledger_item_time',
+      'idx_sc_reservations_ref'
+    ]) db.exec('DROP INDEX IF EXISTS ' + index);
+    db.exec('DROP TRIGGER IF EXISTS trg_sc_ledger_no_update');
+    db.exec('DROP TRIGGER IF EXISTS trg_sc_ledger_no_delete');
+
+    db.exec(fs.readFileSync(path.resolve(__dirname, '../sql/sqlite/093_supply_chain_tenant_composite_foreign_keys.sql'), 'utf8'));
+    db.exec('INSERT INTO sc_item_lots SELECT * FROM sc_item_lots_legacy_v32');
+    db.exec('INSERT INTO sc_stock_reservations SELECT * FROM sc_stock_reservations_legacy_v32');
+    db.exec('INSERT INTO sc_inventory_ledger SELECT * FROM sc_inventory_ledger_legacy_v32');
+    db.exec('DROP TABLE sc_inventory_ledger_legacy_v32');
+    db.exec('DROP TABLE sc_stock_reservations_legacy_v32');
+    db.exec('DROP TABLE sc_item_lots_legacy_v32');
+
+    for (const table of tables) {
+      const violations = db.prepare('PRAGMA foreign_key_check(' + table + ')').all();
+      if (violations.length) {
+        throw new Error('SQLITE_MIGRATION_093_FOREIGN_KEY_CHECK_FAILED:' + table + ':' + JSON.stringify(violations.slice(0, 10)));
+      }
+    }
+    db.exec('COMMIT');
+    inTransaction = false;
+  } catch (error) {
+    failure = error;
+    if (inTransaction) {
+      try { db.exec('ROLLBACK'); }
+      catch (rollbackError) {
+        failure = new AggregateError([error, rollbackError], 'SQLite migration 093 failed and rollback also failed', { cause: error });
+      }
+    }
+  }
+  if (foreignKeysEnabled) {
+    try { db.exec('PRAGMA foreign_keys = ON'); }
+    catch (restoreError) {
+      failure = failure
+        ? new AggregateError([failure, restoreError], 'SQLite migration 093 failed and foreign-key enforcement could not be restored', { cause: failure })
+        : restoreError;
+    }
+  }
+  if (failure) throw failure;
+}
+
 function openDb(dbPath = config.sqlitePath) {
   if (dbPath !== ':memory:') ensureDir(dbPath);
   const lifecycleLease = dbPath === ':memory:' ? null : require('./sqlite-lifecycle').acquireDatabaseLease(dbPath);
@@ -670,6 +751,7 @@ function openDb(dbPath = config.sqlitePath) {
   migrate30(db, storedVersion);
   migrate31(db, storedVersion);
   migrate32(db, storedVersion);
+  migrate33(db, storedVersion);
   // Existing very old/imported databases may not have reached migration 15 yet.
   // Add the housekeeping index only after the shared limiter table exists.
   const rateBucketsTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='firewall_rate_buckets'").get();
