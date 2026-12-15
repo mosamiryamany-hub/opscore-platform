@@ -101,7 +101,8 @@ test('actual Ruby hook evaluation changes ExpoLocation configurations only', () 
 });
 test('workflow preserves compiler identity without global Swift language override', () => {
   const workflow = fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/mobile-ios-archive-validation.yml'), 'utf8');
-  assert.match(workflow, /Xcode_26\.2/);
+  assert.match(workflow, /Xcode_26\.4\.1/);
+  assert.ok(workflow.includes("grep -Eq '^6\.3(\.|$)'"));
   assert.match(workflow, /SWIFT_COMPILER_VERSION/);
   assert.doesNotMatch(workflow, /echo\s+"SWIFT_VERSION=|^\s+SWIFT_VERSION:\s/m);
   assert.match(workflow, /swiftVersion: process\.env\.SWIFT_COMPILER_VERSION/);
