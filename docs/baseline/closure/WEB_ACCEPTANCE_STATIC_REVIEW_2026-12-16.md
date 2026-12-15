@@ -118,6 +118,25 @@ This means the PR improves coverage but does not make the browser/accessibility 
 
 ## 8. Runtime audit execution prerequisites
 
-The audit scripts launch Playwright Chromium and inject axe-core, using `OPSC_UI_BASE_URL` (default `http://127.0.0.1:4173`). The backend package scripts expose the general test runner and test:node, but the backend package manifest does not declare Playwright or axe-core dependencies. The actual workflow/runtime dependency provisioning must therefore be checked before interpreting a skipped or non-starting audit as a product pass.
+The audit scripts launch Playwright Chromium and inject axe-core, using `OPSC_UI_BASE_URL` (default `http://127.0.0.1:4173`). The backend package manifest does not declare Playwright or axe-core, but both UI workflows explicitly install pinned versions (`playwright@1.65.1`, `axe-core@4.14.1`) and install Chromium. Dependency provisioning is therefore present in those workflows; the absence from the application manifest is not, by itself, a CI defect.
 
-No browser process was launched during this static review. These are source-level coverage and dependency observations, not runtime test results.
+No browser process was launched during this static review. These are source-level coverage observations, not runtime test results.
+
+
+## 9. Important boundary of the current browser/accessibility workflow
+
+The UI workflow starts `python3 -m http.server 4173 --directory backend/web` and runs the browser audit against that static file server. It does not start `backend/src/server.js`, connect an acceptance database, seed a tenant, or authenticate a session. The audit script checks page HTTP status, a single main landmark and skip link, keyboard focus on the skip link, horizontal overflow at three viewports, one RTL layout case, page JavaScript errors, and axe violations.
+
+Therefore, even a green browser/accessibility workflow is evidence for static-page rendering, responsive layout, keyboard skip-link behavior, and the scanned accessibility rules only. It does not prove login, API-backed workflows, permissions, tenant isolation, marketplace ordering, contact-center calls, GIS operations, Digital Twin persistence, or database writes. Those require a separate authenticated end-to-end acceptance environment.
+
+## 10. Six remaining page-coverage exclusions on PR #1087
+
+The PR version of both audit scripts scans 16 of its 22 HTML pages. The following six remain omitted and need an explicit decision:
+- `control-room.html`
+- `decision-simulation-room.html`
+- `dispatcher-map.html`
+- `executive-command-room.html`
+- `offline.html`
+- `workflow-command-room.html`
+
+The pages are present in the PR tree; no conclusion is made here that all six are production routes. The acceptance owner must either add supported surfaces to the scan or document why each is excluded.
