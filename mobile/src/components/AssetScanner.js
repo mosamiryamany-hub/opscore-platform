@@ -1,10 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { api } from '../api';
 import { normalizeAssetScanCode } from '../asset-scan';
 const T={panel:'#0B1324',text:'#F0F6FC',muted:'#8B949E',cyan:'#4DE2FF',green:'#4DFFA6',amber:'#FFD166',danger:'#FF6B8A',line:'#26334A'};
 const BARCODE_TYPES=['qr','ean13','ean8','upc_a','upc_e','code39','code93','code128','itf14','pdf417','aztec','datamatrix','codabar'];
+
+const S=StyleSheet.create({
+  closeButton:{width:48,height:48,minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center'},
+  primaryButton:{width:'100%',minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:T.cyan},
+  cancelButton:{width:'100%',minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:11,borderWidth:1,borderColor:T.line}
+});
+
 export default function AssetScanner({onClose}) {
   const [permission,requestPermission]=useCameraPermissions();
   const [scanning,setScanning]=useState(false),[busy,setBusy]=useState(false),[result,setResult]=useState(null),[error,setError]=useState('');
@@ -27,7 +34,7 @@ export default function AssetScanner({onClose}) {
   return <View style={{marginTop:12,padding:14,borderRadius:16,borderWidth:1,borderColor:T.line,backgroundColor:T.panel,gap:10}}>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
       <Text style={{color:T.text,fontWeight:'900',fontSize:13}}>Asset & material scanner</Text>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close asset scanner" onPress={onClose} style={{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center'}}><Text style={{color:T.muted,fontSize:22}}>×</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close asset scanner" onPress={onClose} style={S.closeButton}><Text style={{color:T.muted,fontSize:22}}>×</Text></TouchableOpacity>
     </View>
     <Text style={{color:T.muted,fontSize:10,lineHeight:16}}>Scan a printed QR or supported 1D/2D barcode. The code is looked up exactly within the signed-in organization; scanning never creates or modifies an asset.</Text>
     {scanning?<View style={{height:250,borderRadius:12,overflow:'hidden',backgroundColor:'#000'}}><CameraView style={{flex:1}} facing="back" barcodeScannerSettings={{barcodeTypes:BARCODE_TYPES}} onBarcodeScanned={handleScan}/></View>:null}
@@ -39,6 +46,6 @@ export default function AssetScanner({onClose}) {
     </View>:null}
     {result?.status==='not_found'?<Text style={{color:T.amber,fontSize:10}}>No exact asset match was found in this organization. The code was not guessed or mapped to a similar record.</Text>:null}
     {result?.status==='ambiguous'?<Text style={{color:T.danger,fontSize:10}}>This code is assigned to more than one asset in this organization. Resolve the duplicate identifier before using it.</Text>:null}
-    {!scanning?<TouchableOpacity accessibilityRole="button" onPress={start} disabled={busy} style={{minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:T.cyan,opacity:busy?0.6:1}}><Text style={{color:'#04101A',fontWeight:'900',fontSize:10}}>{result?'SCAN ANOTHER CODE':'START SCANNER'}</Text></TouchableOpacity>:<TouchableOpacity accessibilityRole="button" onPress={()=>setScanning(false)} style={{minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:11,borderWidth:1,borderColor:T.line}}><Text style={{color:T.text,fontWeight:'800',fontSize:10}}>CANCEL SCAN</Text></TouchableOpacity>}
+    {!scanning?<TouchableOpacity accessibilityRole="button" accessibilityLabel={result ? "Scan another asset code" : "Start asset scanner"} onPress={start} disabled={busy} style={[S.primaryButton,busy&&{opacity:0.6}]}><Text style={{color:'#04101A',fontWeight:'900',fontSize:10}}>{result?'SCAN ANOTHER CODE':'START SCANNER'}</Text></TouchableOpacity>:<TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel asset scan" onPress={()=>setScanning(false)} style={S.cancelButton}><Text style={{color:T.text,fontWeight:'800',fontSize:10}}>CANCEL SCAN</Text></TouchableOpacity>}
   </View>;
 }
