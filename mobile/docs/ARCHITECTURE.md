@@ -23,6 +23,7 @@ Native sign-in uses `POST /api/v1/auth/mobile-login` in `backend/src/server.js`.
 - Sync scope bound to server origin, user and organization; changing server origin while authenticated requires sign-out.
 - QR/deep-link server invite and validated server-origin selection.
 - Native camera, foreground location and MapLibre integration.
+- In-app notification inbox backed by the authenticated `GET /api/v1/notifications` and explicit `POST /api/v1/notifications/:id/read` contracts; records are scoped server-side to the signed-in user and organization.
 
 These are source capabilities. A UI route or source check is not by itself a cross-platform runtime certificate.
 
@@ -45,3 +46,7 @@ These are source capabilities. A UI route or source check is not by itself a cro
 ## Acceptance boundary
 
 The source architecture is integrated, but release acceptance must be tied to one final main SHA and must include Android APK/AAB build and signature evidence, iOS Archive/export evidence, web production deployment, backend migration/rollback acceptance, provider round trips and physical-device evidence. Do not infer production readiness from this document.
+
+## Notification boundary
+
+The native inbox displays persisted in-app notification records returned for the current signed-in user and organization. Mark-as-read uses the backend's write-scoped, user/organization-bound mutation. This surface does not register Expo push tokens or claim APNs/FCM/Expo push delivery; push delivery and email/SMS/WhatsApp provider acceptance remain separate external integration work.
