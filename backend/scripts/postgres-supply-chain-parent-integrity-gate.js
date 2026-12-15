@@ -44,7 +44,7 @@ async function main() {
     application_name: 'opscore-supply-chain-parent-integrity-gate'
   });
 
-  const client = await pool.connect();
+  const client = pool;
   const suffix = crypto.randomUUID().replace(/-/g, '');
   const org = 'sc_parent_org_' + suffix;
   const user = 'sc_parent_user_' + suffix;
@@ -259,7 +259,6 @@ async function main() {
     } catch (error) {
       cleanupError = error;
     }
-    client.release();
     await pool.end();
     if (cleanupError) throw cleanupError;
   }
