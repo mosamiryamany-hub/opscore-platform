@@ -4330,13 +4330,13 @@
     "promotedToClosed": 0
   },
   "latestMainPointerRefresh": {
-    "from": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
-    "to": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
-    "verifiedAt": "2026-12-15T10:54:03.855Z",
-    "reason": "Read-only verification of current main plus mainline PostgreSQL 18 acceptance run 49499480112; item statuses preserved.",
+    "from": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+    "to": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
+    "verifiedAt": "2026-12-15T13:55:00Z",
+    "reason": "Metadata-only pointer rebind after PR #1069 merged documentation-only evidence at 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6. Executable code remains unchanged from the 285bc205d9b8a15a4472c923a8472cdfa37b0feb evidence baseline; no item status or evidence row changed. Mainline workflows on the new documentation commit were still running at verification time.",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
-    "revalidatedItemCount": 8,
+    "revalidatedItemCount": 0,
     "promotedItemCount": 0,
     "counts": {
       "CLOSED": 234,
@@ -4418,7 +4418,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
+  "mainHead": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
