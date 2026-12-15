@@ -97,3 +97,77 @@ test('purchase order creation rejects cross-tenant suppliers and items before wr
     f.db.close();
   }
 });
+
+
+test('concurrent connections serialize purchase-order writes and leave no partial failed order', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { spawn } = require('node:child_process');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opscore-po-concurrency-'));
+  const dbPath = path.join(root, 'supply.sqlite');
+  let db;
+  try {
+    db = openDb(dbPath);
+    const now = new Date().toISOString();
+    db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-a','Sector Group',now);
+    db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-a','owner-concurrent@example.test','not-a-login-hash','active',now);
+    db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-a','org-a','owner',now);
+    const store = new Store(db,{storageProvider:'local'});
+    const supply = new EnterpriseSupplyChain(store);
+    const supplier = supply.createSupplier({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'},{code:'SUP-CONCURRENT',name:'Concurrent Supplier'});
+    const first = supply.createItem({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'},{sku:'CONCURRENT-1',name:'Concurrent First',itemType:'material'});
+    const failing = supply.createItem({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'},{sku:'CONCURRENT-2',name:'Concurrent Failing',itemType:'material'});
+    db.exec("CREATE TRIGGER fail_concurrent_second_line BEFORE INSERT ON sc_purchase_order_lines WHEN NEW.item_id='" + failing.id + "' BEGIN SELECT RAISE(ABORT, 'INJECTED_CONCURRENT_FAILURE'); END");
+    db.close();
+    db = null;
+
+    const worker = `
+      const { DatabaseSync } = require('node:sqlite');
+      const { Store } = require('./src/store');
+      const { EnterpriseSupplyChain } = require('./src/enterprise-supply-chain');
+      const db = new DatabaseSync(process.env.DB_PATH);
+      db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 10000;');
+      const supply = new EnterpriseSupplyChain(new Store(db,{storageProvider:'local'}));
+      try {
+        supply.createPurchaseOrder({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'}, JSON.parse(process.env.ORDER));
+        process.stdout.write('SUCCESS');
+      } catch (error) {
+        process.stdout.write(String(error.message || error));
+        process.exitCode = 1;
+      } finally { db.close(); }
+    `;
+    const launch = (order) => new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, ['-e', worker], {
+        cwd: path.resolve(__dirname, '..'),
+        env: {...process.env, DB_PATH:dbPath, ORDER:JSON.stringify(order)},
+        stdio:['ignore','pipe','pipe']
+      });
+      let stdout='',stderr='';
+      child.stdout.on('data',chunk=>{stdout+=chunk;});
+      child.stderr.on('data',chunk=>{stderr+=chunk;});
+      child.on('error',reject);
+      child.on('close',code=>resolve({code,stdout,stderr}));
+    });
+    const ctxSupplier = supplier.id;
+    const results = await Promise.all([
+      launch({supplierId:ctxSupplier,poNumber:'PO-CONCURRENT-FAIL',lines:[
+        {itemId:first.id,quantity:1,unitCost:5},
+        {itemId:failing.id,quantity:1,unitCost:7}
+      ]}),
+      launch({supplierId:ctxSupplier,poNumber:'PO-CONCURRENT-OK',lines:[
+        {itemId:first.id,quantity:2,unitCost:5}
+      ]})
+    ]);
+    assert.equal(results.filter(result=>result.code===0).length,1,JSON.stringify(results));
+    assert.ok(results.some(result=>result.stdout.includes('INJECTED_CONCURRENT_FAILURE')),JSON.stringify(results));
+
+    db = openDb(dbPath);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM sc_purchase_orders WHERE organization_id='org-a' AND po_number='PO-CONCURRENT-FAIL'").get().n,0);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM sc_purchase_order_lines WHERE organization_id='org-a'").get().n,1);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM sc_purchase_orders WHERE organization_id='org-a' AND po_number='PO-CONCURRENT-OK'").get().n,1);
+  } finally {
+    if (db) db.close();
+    fs.rmSync(root,{recursive:true,force:true});
+  }
+});
