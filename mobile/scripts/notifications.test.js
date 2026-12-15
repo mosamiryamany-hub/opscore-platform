@@ -14,7 +14,7 @@ test('mobile notifications use the authenticated user-scoped API and explicit re
  const dashboard=read('src/components/CommandDashboard.js');
  assert.match(api,/notifications: \(\) => request\('\/api\/v1\/notifications'\)/);
  assert.match(api,/markNotificationRead: id => request\(.*\/read/);
- assert.match(api,/notifications\\/\\[\^/\]\\+\\/read/);
+ assert.ok(api.includes("/^\\/api\\/v1\\/notifications\\/[^/]+\\/read$/.test(path)"));
  assert.match(screen,/api\.notifications\(\)/);
  assert.match(screen,/api\.markNotificationRead\(id\)/);
  assert.match(screen,/status:'read'/);
