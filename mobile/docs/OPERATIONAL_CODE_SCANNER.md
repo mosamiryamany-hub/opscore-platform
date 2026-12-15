@@ -14,7 +14,7 @@ The scanner accepts an exact operational identifier and resolves it only within 
 The backend returns one of three explicit outcomes:
 
 - `matched`: exactly one asset or material record was found.
-- `not_found`: no exact active record exists in the current organization.
+- `not_found`: no exact record exists in the current organization.
 - `ambiguous`: the code identifies more than one record; the UI does not guess.
 
 For a material match, the response includes total stock and read-only quantities by storage location.
@@ -24,7 +24,7 @@ For a material match, the response includes total stock and read-only quantities
 - The API is `GET /api/v1/operational-codes?code=...` and requires the read scope.
 - Lookup queries are constrained by the authenticated organization.
 - Duplicate asset references and asset/material code collisions fail closed as ambiguous.
-- Server-setup URLs, invitation payloads, arbitrary JSON, control characters, and malformed/oversized codes are rejected; they are not interpreted as enrollment requests.
+- Server-setup URLs, invitation payloads, JSON object/array payloads, control characters, and malformed/oversized codes are rejected; they are not interpreted as enrollment requests.
 - Scanning does not create records, reserve stock, change quantities, or write inventory events.
 - The endpoint uses the signed read path when the signed-assets read policy is enabled.
 
