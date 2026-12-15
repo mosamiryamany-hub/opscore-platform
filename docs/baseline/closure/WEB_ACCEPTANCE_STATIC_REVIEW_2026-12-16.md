@@ -1,0 +1,94 @@
+# OpsCore Web Acceptance — Current-main Static Review
+
+- Review date: 2026-12-16
+- Repository: `mosamiryamany-hub/opscore-platform`
+- Reviewed base: `main@b9cd2fc328fa3f7cba758f57c55ff1cdff62ce44`
+- Related candidate: [PR #1087](https://github.com/mosamiryamany-hub/opscore-platform/pull/1087)
+- Candidate head reviewed: `2f0ffb9a8774c865e955fee0fc313ce5a9ac9199`
+- Result: `STATIC_REVIEW_COMPLETE_FOR_SCOPE / RUNTIME_ACCEPTANCE_NOT_RUN`
+- Change policy: no main write, merge, production migration, deployment, branch deletion, or CI bypass.
+
+## 1. Baseline and evidence freshness
+
+The live GitHub main ref resolves to `b9cd2fc328fa3f7cba758f57c55ff1cdff62ce44`.
+
+The existing acceptance documents do not share this baseline:
+- `docs/baseline/closure/FEATURE_RECONCILIATION_MATRIX.json` declares baseline `db9733f2920045c506aede7aba14f0965c46ebba`.
+- `docs/architecture/UNIFIED_PRODUCT_CAPABILITY_INVENTORY.md` declares snapshot baseline `2947c2fcefd222c966e23ebada4ba2846a713f0f`.
+- `docs/release/UNIFIED_RELEASE_ACCEPTANCE_REPORT.md` declares `135c17b3f89dacc723c9db0a6880647e1dd86fd3` and includes older deployment/PR observations.
+- `docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json` records counts 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED, but its revalidation `currentMain` is `5b61bb29f8c55e7855110f4122c4d7388f756ab5`, not the live main SHA. Its top-level `main` field is a ledger pointer, not the current branch ref.
+
+Therefore the 234/8 status is retained as the recorded ledger state, but it is not treated here as fresh feature-by-feature acceptance on `b9cd2fc`.
+
+## 2. Directly reproduced current-main web discrepancies
+
+### 2.1 Public pricing route and links remain on main
+
+Verified on `main@b9cd2fc`:
+- `backend/web/pricing.html` exists.
+- `backend/web/index.html` contains one `/pricing.html` link.
+- `backend/web/verify/release.html` contains three `pricing.html` references, including two links.
+- The browser and accessibility audit page lists include `pricing.html`.
+
+This conflicts with the stated commercial-surface direction in PR #1087: no public pricing page; buyer-specific commercial terms only by executed written agreement.
+
+### 2.2 Locale package is internally consistent at 101, not the proposed 100
+
+A direct static count on current main found:
+- locale JSON files excluding manifest: 101
+- server catalogue entries: 101
+- loader supported codes: 101
+- manifest localeCount and entries: 101
+- duplicate catalogue codes: 0
+- catalogue codes missing from loader or manifest: 0
+- validator hard-codes 101 in both file-count and manifest-count checks.
+
+The 101 set includes Bislama (`bi`). Thus the current main package is internally aligned at 101; it is not a broken 100-locale package. The policy decision to reduce it to 100 is represented by PR #1087, not yet present on main.
+
+### 2.3 Browser/accessibility route coverage misses two important web surfaces
+
+On main, both:
+- `backend/scripts/ui-browser-audit.js`
+- `backend/scripts/ui-accessibility-audit.js`
+
+include `pricing.html` but omit `supply-chain.html` and `digital-twin-room.html`, despite both pages existing in the current web tree and being linked from the home page.
+
+## 3. PR #1087 static review
+
+PR #1087 is open, targets main, and its reviewed head is `2f0ffb9a8774c865e955fee0fc313ce5a9ac9199`. Its 16-file change set directly addresses the three discrepancies above:
+- removes `backend/web/pricing.html` and removes pricing references from home and release proof;
+- changes the catalogue, loader, manifest, locale files, validator and completion register from 101 to 100 by removing `bi`;
+- updates browser/accessibility page coverage to include Supply Chain and Digital Twin instead of Pricing;
+- adds/updates regression assertions for pricing removal and the 100-locale contract.
+
+Independent static comparison of the PR branch confirmed:
+- locale files/catalogue/loader/manifest all count 100;
+- no duplicate catalogue codes;
+- no catalogue code missing from loader or manifest;
+- validator hard-codes 100 consistently;
+- pricing page is absent and no pricing reference remains in home or release proof;
+- browser/accessibility scripts include Supply Chain and Digital Twin.
+
+This is static consistency evidence only. No CI job, browser automation, accessibility scan, or runtime test was executed by this review. PR #1087 must remain unmerged until its required protected checks pass.
+
+## 4. Feature-anchor presence check
+
+The existing feature reconciliation matrix contains 11 capability records. The declared implementation anchors were checked against the current main Git tree. All declared file anchors were present; the only apparent non-match was the directory anchor `backend/web/`, which exists as a directory (the check was file-path based). Presence does not establish behavior, route health, tenant isolation, or runtime acceptance.
+
+The matrix is still an older snapshot and does not replace a current-main functional review.
+
+## 5. Work still required before web acceptance
+
+1. Run the current-main web test suite and targeted tests after the CI queue becomes usable.
+2. Run browser and accessibility acceptance against the actual built web application, including home, portal, control plane/rooms, Contact Center, Supply Chain, Digital Twin, legal/policy pages, and release proof.
+3. Verify authentication, session lifecycle, RBAC/tenant boundaries, core CRUD/workflows, evidence upload, notifications, maps, and API error paths using a controlled acceptance tenant.
+4. Verify the current production deployment source SHA and bind runtime evidence to that exact deployment. Do not infer deployment acceptance from HTTP health alone.
+5. Reconcile the feature register and ledger against `b9cd2fc` using item-specific evidence; do not change CLOSED/BLOCKED statuses merely because source files exist.
+6. Keep Production Neon migrations blocked until the exact application database is proven; `neondb` must not be selected by default.
+
+## 6. Explicit non-claims
+
+- No browser, Playwright, axe, API, end-to-end, or production functional acceptance was run in this static review.
+- No feature was promoted to CLOSED by this report.
+- No migration, deployment, merge, release tag, or production mutation occurred.
+- PR #1087 is not approved or merged by this report.
