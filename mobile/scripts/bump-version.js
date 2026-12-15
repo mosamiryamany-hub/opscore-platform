@@ -18,8 +18,10 @@ const appPath = path.join(root, 'app.json');
 const apiPath = path.join(root, 'src', 'api.js');
 const readmePath = path.join(root, 'README.md');
 const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+const currentVersion = pkg.version;
 const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
 const app = JSON.parse(fs.readFileSync(appPath, 'utf8'));
+const currentAndroidVersionCode = app.expo.android?.versionCode;
 const api = fs.readFileSync(apiPath, 'utf8');
 let readme = fs.readFileSync(readmePath, 'utf8');
 
@@ -46,9 +48,9 @@ app.expo.ios = app.expo.ios || {};
 app.expo.ios.buildNumber = nextVersion;
 const updatedApi = api.replace(/(export const MOBILE_VERSION\s*=\s*['"])[^'"]+(['"])/, `$1${nextVersion}$2`);
 const readmeReplacements = [
-  [`# OpsCore Mobile v${pkg.version}`, `# OpsCore Mobile v${nextVersion}`],
-  [`- Mobile source version: **${pkg.version}**`, `- Mobile source version: **${nextVersion}**`],
-  [`- Android version code: **${app.expo.android.versionCode}**`, `- Android version code: **${versionCode}**`]
+  [`# OpsCore Mobile v${currentVersion}`, `# OpsCore Mobile v${nextVersion}`],
+  [`- Mobile source version: **${currentVersion}**`, `- Mobile source version: **${nextVersion}**`],
+  [`- Android version code: **${currentAndroidVersionCode}**`, `- Android version code: **${versionCode}**`]
 ];
 for (const [before, after] of readmeReplacements) {
   if (readme.split(before).length - 1 !== 1) throw new Error('MOBILE_README_VERSION_METADATA_MISMATCH');
