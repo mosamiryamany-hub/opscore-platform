@@ -163,6 +163,8 @@ export const api = {
     headers: { 'X-Sync-Block-Id': block?.blockId || '' },
     body: JSON.stringify(block?.events ? block : { blockId: clientEventId(), blockVersion: 1, events: block })
   }),
+  notifications: () => request('/api/v1/notifications'),
+  markNotificationRead: id => request(`/api/v1/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', body: '{}' }),
   doctor: () => request('/api/v1/operations/doctor'),
   timeEntries: (params = {}) => { const q = new URLSearchParams(Object.entries(params).filter(([,v])=>v!==undefined&&v!==null&&v!=='')); return request(`/api/v1/time-entries${q.toString()?`?${q}`:''}`); },
   startTimeEntry: (workOrderId, payload = {}) => request('/api/v1/time-entries/start', { method:'POST', body:JSON.stringify({workOrderId,...payload}) }),
