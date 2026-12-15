@@ -134,3 +134,45 @@ The current open PR query returned ten PRs, #1050–#1059, all Dependabot depend
 ## Safety boundary
 
 This report is a read-only evidence update. No Production deployment, Vercel configuration, repository secret, Neon migration, production database row, branch deletion, or closure-ledger mutation was performed.
+
+
+---
+
+## 9. Revalidation addendum — 2026-12-16
+
+This addendum supersedes stale "current" labels above where observations have changed. Historical measurements in sections 1–8 are retained as historical evidence and must not be read as current-main certification.
+
+### GitHub main and mobile closure PRs
+
+- Current observed `main`: `b9cd2fc328fa3f7cba758f57c55ff1cdff62ce44`.
+- The main branch API reports `protected: true`, while the protection summary reports enforcement disabled and no required status-check contexts. The connected GitHub integration cannot read the detailed protection endpoint (403), so no claim is made about repository-admin policy beyond the visible API response.
+- PRs #1077, #1083, #1085, #1086 and #1088 are all OPEN, non-draft, and reported mergeable at the time of revalidation.
+- #1077 head: `74d6ef2edcb36bc854289038ef1eaf5da69b6376`.
+- #1083 head: `53bc652e7b40a2e1814c83854dfc6a1cd264a1bf`.
+- #1085 head: `46331b55c578cf784fee8985d80450799f9e7aa9`.
+- #1086 head: `6919eac04fb1ba5530a09f2a8ce4b236a0ce20a2`.
+- #1088 head before this addendum: `ac5bcf4ed83e991b2cc927e1cbfd90bce9cda834`.
+- New CI runs for these heads were still QUEUED or PENDING at revalidation. Android `commercial-release` was SKIPPED for #1083/#1085/#1086; self-hosted fresh-database acceptance was also SKIPPED on the observed runs. A skipped job is not a pass. No PR was merged during this revalidation.
+- Two test defects were corrected on the feature branches: the iOS Swift 6.3 literal-match assertion on #1083/#1085/#1086, and an undefined `server` reference in the notifications contract test on #1086. These corrections have not yet received completed CI results.
+
+### Vercel production
+
+- Existing project: `opscore-platform`, project ID `prj_55IixPihXfnI6YSlkmTC0Vh0sV3J`.
+- Re-read Production deployment: `dpl_HrK6d3ZWyAMADyBYZADKtRhYvu6W`, state READY, source CLI, branch `main`, source SHA `b9cd2fc328fa3f7cba758f57c55ff1cdff62ce44`.
+- Production alias observed on that deployment includes `opscore-platform.vercel.app`.
+- Vercel team context still reports `linkedProjects: []`; GitHub Auto Deploy is NOT VERIFIED. The existing project was not replaced or recreated. GitHub App Write permission and linking remain owner/admin action.
+
+### Neon production branch — read-only recheck
+
+- Project `opscore-production`, ID `summer-leaf-18448271`.
+- Primary/default branch `main`, ID `br-proud-salad-bcshhdap`, state READY, currently not protected.
+- A read-only query against database `opscore_acceptance` on that branch returned latest migration record `087_technician_location_trail_fk_covering_indexes.sql`; records 086 through 083 were also present.
+- Preview branch `opscore-preview-acceptance-final-20261214` remains a separate branch with prior evidence through migration 093. Production-to-Preview parity is therefore NOT ESTABLISHED.
+- Production branch history retention is 21,600 seconds (6 hours). Snapshot listing returned one manual snapshot dated `2026-12-10T07:05:10Z`; automatic snapshot schedule query returned an empty schedule.
+- No production migration, data mutation, snapshot schedule change, snapshot restore finalization, or branch replacement was performed.
+
+### Current release boundary
+
+The following remain NOT CERTIFIED until their specific evidence exists: live Production RLS and signed tenant-route acceptance against the verified runtime database binding; a successful PITR restore drill; scheduled snapshot policy if required by the owner; Android commercial signing; iOS distribution signing; physical-device acceptance; buyer/store review; and GitHub-to-Vercel Auto Deploy. Do not mark these CLOSED based on code presence, skipped jobs, unsigned archives, branch existence, or a healthy older deployment.
+
+No final release certificate or PROJECT_CLOSED declaration is authorized by this addendum.
