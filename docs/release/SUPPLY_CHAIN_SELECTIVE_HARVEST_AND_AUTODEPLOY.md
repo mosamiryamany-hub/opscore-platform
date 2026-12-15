@@ -176,3 +176,27 @@ Post-merge workflows were triggered against `df632218078735163cfb0d9985b90f78649
 **FINAL_RELEASE_CLOSURE: BLOCKED / NOT_CERTIFIED** until current-main post-merge checks complete, Production Vercel Git provenance and source alignment are corrected by the owner, production migration parity and Neon Preview/PITR evidence are authorized and proven, and the applicable commercial-signing, physical-device and buyer-environment evidence is completed.
 
 No `PROJECT_CLOSED` or `FINAL_RELEASE_SHA` is asserted by this addendum.
+
+
+### Post-merge main validation completion — 2026-12-15
+
+The follow-up mainline workflows have now completed on `df632218078735163cfb0d9985b90f7864962b18`:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| OpsCore CI | 49496780614 | **SUCCESS** — verify, self-hosted fresh DB and PostgreSQL 18/PostGIS HTTP acceptance |
+| Vercel verification | 49496780774 | **SUCCESS** — source verification, contract verification and bound PostgreSQL HTTP acceptance; deploy job remained SKIPPED |
+| iOS Native Archive Validation | 49496780627 | **SUCCESS** — unsigned archive evidence uploaded |
+| Android Candidate Validation | 49496780550 | **SUCCESS** — release variants built using a one-run ephemeral test certificate; commercial-release remained SKIPPED |
+| Closure Security and Observability | 49496780589 | **SUCCESS** |
+| CodeQL | 49496780645 | **SUCCESS** |
+| Push on main | 49496780037 | **SUCCESS** |
+
+Post-merge main artifacts:
+
+| Evidence | Artifact ID | ZIP SHA-256 | Size |
+|---|---:|---|---:|
+| iOS unsigned archive | 16858671336 | `c2f5103cd2313031130663d64dc2b6943cbbb9f3cd021514473c5363dc4fa0d9` | 30,955,274 bytes |
+| Android CI candidate validation | 16859001632 | `d34e0ce3f6c2e95757dd64ac990d08462eedb991d1b2c81c84685d86bda48d41` | 165,209,784 bytes |
+
+The artifact digests are for the GitHub Actions ZIP bundles, not the inner APK or archive binaries. These results certify CI candidate generation only: they do not replace signed commercial distribution, physical-device acceptance or buyer-environment proof. Production remains on the older CLI deployment SHA recorded above; the successful Vercel workflow did not deploy because its deploy job was skipped.
