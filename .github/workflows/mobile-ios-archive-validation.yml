@@ -36,8 +36,8 @@ jobs:
       - name: Select the pinned Xcode 26.4.1 / Swift 6.2.3 toolchain
         run: |
           set -euo pipefail
-          test -d /Applications/Xcode_26.2.app/Contents/Developer
-          sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+          test -d /Applications/Xcode_26.4.1.app/Contents/Developer
+          sudo xcode-select --switch /Applications/Xcode_26.4.1.app/Contents/Developer
           xcodebuild -version
           swift --version
           SWIFT_VERSION_INFO="$(swift --version | head -n 1)"
