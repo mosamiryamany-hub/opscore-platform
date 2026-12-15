@@ -10,5 +10,3 @@ test('sync center exposes actual queue, failed, conflict and account scope state
  const s=fs.readFileSync(path.join(root,'App.js'),'utf8');
  assert.match(s,/DATA ASSURANCE \/ OFFLINE-FIRST/);assert.match(s,/rows\.length/);assert.match(s,/failed\.length/);assert.match(s,/conflicts\.length/);assert.match(s,/legacyTotal/);
 });
-
-require('./asset-scanner.test.js');
