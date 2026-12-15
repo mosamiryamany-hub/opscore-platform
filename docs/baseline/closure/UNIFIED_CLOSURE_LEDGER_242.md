@@ -1,11 +1,20 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-15 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-15T10:54:03.855Z
-**Main pointer after closure-ledger rebind:** 5b61bb29f8c55e7855110f4122c4d7388f756ab5
-**Current-main pointer:** 5b61bb29f8c55e7855110f4122c4d7388f756ab5
+**Generated (UTC):** 2026-12-15T13:55:00Z
+**Main pointer after closure-ledger rebind:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
+**Current-main pointer:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
+
+
+## V7 documentation-only pointer rebind — 2026-12-15
+
+- Current `main` pointer: `9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6` (PR #1069).
+- PR #1069 added documentation only; no executable source changed from the exact-main evidence baseline `285bc205d9b8a15a4472c923a8472cdfa37b0feb`.
+- This is a metadata-only pointer rebind. No item status or item evidence row changed; no item was promoted. The latest exact-main test addendum remains `docs/closure/POST_MERGE_MAIN_EVIDENCE_2026-12-15.md`.
+- New-head CI was still running at pointer-rebind time. This note does not treat queued, in-progress, or skipped jobs as successful.
+- Counts remain **234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED**.
 
 ## Current-main evidence reconciliation — 2026-12-15
 
