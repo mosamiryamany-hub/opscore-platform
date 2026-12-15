@@ -1,7 +1,7 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-15 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-15T14:03:55.710Z
+**Generated (UTC):** 2026-12-15T14:15:00.000Z
 **Main pointer after closure-ledger rebind:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
 **Current-main pointer:** 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
@@ -18,7 +18,7 @@
 
 ## Current-main evidence reconciliation — 2026-12-15
 
-Audited source SHA: `5b61bb29f8c55e7855110f4122c4d7388f756ab5`. The JSON/Markdown pointer was rebound as metadata only. No item status, item evidence row, or closure count changed.
+Evidence baseline SHA: `285bc205d9b8a15a4472c923a8472cdfa37b0feb`; current documentation-only main pointer: `9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6`. PR #1069 changed evidence documentation only. This pointer synchronization changes no item status, item evidence row, or closure count. Mainline CI, CodeQL, closure gates, Android candidate validation, and iOS unsigned archive validation completed successfully; commercial Android signing, iOS distribution signing/device acceptance, Neon Preview migration/PITR probes, and Production deployment are not claimed.
 
 - Exact-main OpsCore CI run [49499480112](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49499480112) passed. Its PostgreSQL 18 acceptance job revalidated items 42, 46, 47, 48 and 54.
 - Item 48 has a separate uploaded result [artifact 16858789006](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/49499480112/artifacts/16858789006): six checks PASS, covering ownership/ACL catalogue equality, no PUBLIC privilege widening, and tenant-scoped reader visibility.
