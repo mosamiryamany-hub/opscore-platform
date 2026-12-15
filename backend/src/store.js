@@ -2764,7 +2764,7 @@ class Store {
   }
   lookupAssetByCode(ctx, rawCode) {
     const code = String(rawCode || '').trim();
-    if (!code || code.length > 128 || /[\u0000-\u001f\u007f]/.test(code)) {
+    if (!code || code.length > 128 || /[\u0000-\u001f\u007f]/.test(code) || /^[a-z][a-z0-9+.-]*:/i.test(code) || code.startsWith('{') || code.startsWith('[')) {
       throw new Error('ASSET_SCAN_CODE_INVALID');
     }
     const rows = this.db.prepare('SELECT a.*,s.name site_name FROM assets a LEFT JOIN sites s ON s.id=a.site_id ' +
