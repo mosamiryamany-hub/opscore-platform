@@ -249,7 +249,7 @@ async function verifyOidcIdToken(idToken, expectedNonce = null) {
   if (payload.iat !== undefined && Number(payload.iat) > nowSec + skew) throw new Error('OIDC_ISSUED_AT_INVALID');
   if (expectedNonce !== null && String(payload.nonce || '') !== String(expectedNonce)) throw new Error('OIDC_NONCE_MISMATCH');
   const emailClaim=String(payload.email||'').trim().toLowerCase();
-  if (!emailClaim || !payload.email_verified) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
+  if (!emailClaim || payload.email_verified !== true) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
   return { issuer, audience, subject:String(payload.sub), email:emailClaim, emailVerified:true, claims:payload };
 }
 function deriveKey(secret, purpose) {
