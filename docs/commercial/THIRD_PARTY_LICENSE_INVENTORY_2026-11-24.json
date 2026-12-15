@@ -3,18 +3,18 @@
   "generatedAt": "2026-12-15",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "c23e08ade8bc6f503ffdf233470f762c032c86e5",
+    "commit": "eccd2cc29ffe6473dd5aa9a4c3e4279ec6dce32e",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "51d60d3a9809495ffd42f8e0cc73b1258bc015de",
-    "committedSbomBlobSha": "51d60d3a9809495ffd42f8e0cc73b1258bc015de",
-    "workingTreeBlobSha": "51d60d3a9809495ffd42f8e0cc73b1258bc015de",
+    "gitBlobSha": "558e3b3067ca29c128d914518d68ae520cb91654",
+    "committedSbomBlobSha": "558e3b3067ca29c128d914518d68ae520cb91654",
+    "workingTreeBlobSha": "558e3b3067ca29c128d914518d68ae520cb91654",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
-    "components": 534
+    "components": 539
   },
   "totals": {
-    "components": 534,
+    "components": 539,
     "distinctLicenseExpressions": 15,
     "licenseExpressionCounts": {
       "(BSD-3-Clause OR GPL-2.0)": 1,
@@ -24,10 +24,10 @@
       "Apache-2.0": 4,
       "BlueOak-1.0.0": 3,
       "BSD-2-Clause": 4,
-      "BSD-3-Clause": 5,
+      "BSD-3-Clause": 6,
       "CC-BY-4.0": 1,
       "ISC": 28,
-      "MIT": 466,
+      "MIT": 470,
       "MPL-2.0": 12,
       "Python-2.0": 1,
       "Unlicense": 2,
@@ -134,8 +134,8 @@
     },
     {
       "name": "@babel/helper-create-class-features-plugin",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -186,8 +186,8 @@
     },
     {
       "name": "@babel/helper-member-expression-to-functions",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/helper-member-expression-to-functions@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -329,8 +329,8 @@
     },
     {
       "name": "@babel/helper-wrap-function",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/helper-wrap-function@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/helper-wrap-function@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -355,8 +355,8 @@
     },
     {
       "name": "@babel/parser",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/parser@7.29.17",
+      "version": "7.29.19",
+      "purl": "pkg:npm/%40babel/parser@7.29.19",
       "licenses": [
         {
           "id": null,
@@ -498,8 +498,8 @@
     },
     {
       "name": "@babel/plugin-transform-async-generator-functions",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/plugin-transform-async-generator-functions@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -524,8 +524,8 @@
     },
     {
       "name": "@babel/plugin-transform-block-scoping",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -563,8 +563,8 @@
     },
     {
       "name": "@babel/plugin-transform-classes",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/plugin-transform-classes@7.29.17",
+      "version": "7.29.19",
+      "purl": "pkg:npm/%40babel/plugin-transform-classes@7.29.19",
       "licenses": [
         {
           "id": null,
@@ -810,8 +810,8 @@
     },
     {
       "name": "@babel/plugin-transform-runtime",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/plugin-transform-runtime@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/plugin-transform-runtime@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -823,8 +823,8 @@
     },
     {
       "name": "@babel/plugin-transform-typescript",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/plugin-transform-typescript@7.29.17",
+      "version": "7.29.19",
+      "purl": "pkg:npm/%40babel/plugin-transform-typescript@7.29.19",
       "licenses": [
         {
           "id": null,
@@ -888,8 +888,8 @@
     },
     {
       "name": "@babel/traverse",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/traverse@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/traverse@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -901,8 +901,8 @@
     },
     {
       "name": "@babel/types",
-      "version": "7.29.17",
-      "purl": "pkg:npm/%40babel/types@7.29.17",
+      "version": "7.29.18",
+      "purl": "pkg:npm/%40babel/types@7.29.18",
       "licenses": [
         {
           "id": null,
@@ -914,8 +914,8 @@
     },
     {
       "name": "@expo/cli",
-      "version": "58.1.23",
-      "purl": "pkg:npm/%40expo/cli@58.1.23",
+      "version": "58.1.25",
+      "purl": "pkg:npm/%40expo/cli@58.1.25",
       "licenses": [
         {
           "id": null,
@@ -1109,8 +1109,8 @@
     },
     {
       "name": "@expo/log-box",
-      "version": "58.0.15",
-      "purl": "pkg:npm/%40expo/log-box@58.0.15",
+      "version": "58.0.16",
+      "purl": "pkg:npm/%40expo/log-box@58.0.16",
       "licenses": [
         {
           "id": null,
@@ -1122,8 +1122,8 @@
     },
     {
       "name": "@expo/metro-config",
-      "version": "58.0.25",
-      "purl": "pkg:npm/%40expo/metro-config@58.0.25",
+      "version": "58.0.27",
+      "purl": "pkg:npm/%40expo/metro-config@58.0.27",
       "licenses": [
         {
           "id": null,
@@ -1135,8 +1135,8 @@
     },
     {
       "name": "@expo/metro-file-map",
-      "version": "58.0.8",
-      "purl": "pkg:npm/%40expo/metro-file-map@58.0.8",
+      "version": "58.0.10",
+      "purl": "pkg:npm/%40expo/metro-file-map@58.0.10",
       "licenses": [
         {
           "id": null,
@@ -1148,8 +1148,8 @@
     },
     {
       "name": "@expo/metro",
-      "version": "58.1.0",
-      "purl": "pkg:npm/%40expo/metro@58.1.0",
+      "version": "58.1.1",
+      "purl": "pkg:npm/%40expo/metro@58.1.1",
       "licenses": [
         {
           "id": null,
@@ -1291,8 +1291,8 @@
     },
     {
       "name": "@expo/router-server",
-      "version": "58.0.25",
-      "purl": "pkg:npm/%40expo/router-server@58.0.25",
+      "version": "58.0.27",
+      "purl": "pkg:npm/%40expo/router-server@58.0.27",
       "licenses": [
         {
           "id": null,
@@ -1356,8 +1356,8 @@
     },
     {
       "name": "@expo/ws-tunnel",
-      "version": "2.1.1",
-      "purl": "pkg:npm/%40expo/ws-tunnel@2.1.1",
+      "version": "2.1.2",
+      "purl": "pkg:npm/%40expo/ws-tunnel@2.1.2",
       "licenses": [
         {
           "id": null,
@@ -1693,9 +1693,22 @@
       "licenseExpression": "MIT"
     },
     {
+      "name": "@react-native/asset-utils",
+      "version": "0.88.2",
+      "purl": "pkg:npm/%40react-native/asset-utils@0.88.2",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
       "name": "@react-native/babel-plugin-codegen",
-      "version": "0.88.1",
-      "purl": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/%40react-native/babel-plugin-codegen@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -1709,6 +1722,19 @@
       "name": "@react-native/codegen",
       "version": "0.88.1",
       "purl": "pkg:npm/%40react-native/codegen@0.88.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@react-native/codegen",
+      "version": "0.88.2",
+      "purl": "pkg:npm/%40react-native/codegen@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -1745,6 +1771,19 @@
       "licenseExpression": "BSD-3-Clause"
     },
     {
+      "name": "@react-native/debugger-frontend",
+      "version": "0.88.2",
+      "purl": "pkg:npm/%40react-native/debugger-frontend@0.88.2",
+      "licenses": [
+        {
+          "id": null,
+          "name": "BSD-3-Clause",
+          "url": null
+        }
+      ],
+      "licenseExpression": "BSD-3-Clause"
+    },
+    {
       "name": "@react-native/debugger-shell",
       "version": "0.88.1",
       "purl": "pkg:npm/%40react-native/debugger-shell@0.88.1",
@@ -1758,9 +1797,35 @@
       "licenseExpression": "MIT"
     },
     {
+      "name": "@react-native/debugger-shell",
+      "version": "0.88.2",
+      "purl": "pkg:npm/%40react-native/debugger-shell@0.88.2",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
       "name": "@react-native/dev-middleware",
       "version": "0.88.1",
       "purl": "pkg:npm/%40react-native/dev-middleware@0.88.1",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "@react-native/dev-middleware",
+      "version": "0.88.2",
+      "purl": "pkg:npm/%40react-native/dev-middleware@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -1785,8 +1850,8 @@
     },
     {
       "name": "@react-native/js-polyfills",
-      "version": "0.88.1",
-      "purl": "pkg:npm/%40react-native/js-polyfills@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/%40react-native/js-polyfills@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -1941,8 +2006,8 @@
     },
     {
       "name": "@types/babel__generator",
-      "version": "7.27.0",
-      "purl": "pkg:npm/%40types/babel__generator@7.27.0",
+      "version": "7.27.1",
+      "purl": "pkg:npm/%40types/babel__generator@7.27.1",
       "licenses": [
         {
           "id": null,
@@ -2175,8 +2240,8 @@
     },
     {
       "name": "accepts",
-      "version": "1.3.8",
-      "purl": "pkg:npm/accepts@1.3.8",
+      "version": "1.3.9",
+      "purl": "pkg:npm/accepts@1.3.9",
       "licenses": [
         {
           "id": null,
@@ -2474,8 +2539,8 @@
     },
     {
       "name": "babel-preset-expo",
-      "version": "58.0.28",
-      "purl": "pkg:npm/babel-preset-expo@58.0.28",
+      "version": "58.0.30",
+      "purl": "pkg:npm/babel-preset-expo@58.0.30",
       "licenses": [
         {
           "id": null,
@@ -3267,8 +3332,8 @@
     },
     {
       "name": "expo-camera",
-      "version": "58.0.14",
-      "purl": "pkg:npm/expo-camera@58.0.14",
+      "version": "58.0.15",
+      "purl": "pkg:npm/expo-camera@58.0.15",
       "licenses": [
         {
           "id": null,
@@ -3293,8 +3358,8 @@
     },
     {
       "name": "expo-file-system",
-      "version": "58.0.16",
-      "purl": "pkg:npm/expo-file-system@58.0.16",
+      "version": "58.0.18",
+      "purl": "pkg:npm/expo-file-system@58.0.18",
       "licenses": [
         {
           "id": null,
@@ -3410,8 +3475,8 @@
     },
     {
       "name": "expo-modules-core",
-      "version": "58.2.1",
-      "purl": "pkg:npm/expo-modules-core@58.2.1",
+      "version": "58.2.2",
+      "purl": "pkg:npm/expo-modules-core@58.2.2",
       "licenses": [
         {
           "id": null,
@@ -3462,8 +3527,8 @@
     },
     {
       "name": "expo-secure-store",
-      "version": "58.0.3",
-      "purl": "pkg:npm/expo-secure-store@58.0.3",
+      "version": "58.0.4",
+      "purl": "pkg:npm/expo-secure-store@58.0.4",
       "licenses": [
         {
           "id": null,
@@ -3488,8 +3553,8 @@
     },
     {
       "name": "expo-sqlite",
-      "version": "58.0.18",
-      "purl": "pkg:npm/expo-sqlite@58.0.18",
+      "version": "58.0.19",
+      "purl": "pkg:npm/expo-sqlite@58.0.19",
       "licenses": [
         {
           "id": null,
@@ -3501,8 +3566,8 @@
     },
     {
       "name": "expo",
-      "version": "58.1.1",
-      "purl": "pkg:npm/expo@58.1.1",
+      "version": "58.1.3",
+      "purl": "pkg:npm/expo@58.1.3",
       "licenses": [
         {
           "id": null,
@@ -3592,8 +3657,8 @@
     },
     {
       "name": "fetch-nodeshim",
-      "version": "0.4.11",
-      "purl": "pkg:npm/fetch-nodeshim@0.4.11",
+      "version": "0.4.12",
+      "purl": "pkg:npm/fetch-nodeshim@0.4.12",
       "licenses": [
         {
           "id": null,
@@ -4125,8 +4190,8 @@
     },
     {
       "name": "js-yaml",
-      "version": "4.3.2",
-      "purl": "pkg:npm/js-yaml@4.3.2",
+      "version": "4.3.3",
+      "purl": "pkg:npm/js-yaml@4.3.3",
       "licenses": [
         {
           "id": null,
@@ -4515,8 +4580,8 @@
     },
     {
       "name": "metro-babel-transformer",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-babel-transformer@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-babel-transformer@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4541,8 +4606,8 @@
     },
     {
       "name": "metro-cache-key",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-cache-key@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-cache-key@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4567,8 +4632,8 @@
     },
     {
       "name": "metro-cache",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-cache@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-cache@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4593,8 +4658,8 @@
     },
     {
       "name": "metro-config",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-config@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-config@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4619,8 +4684,8 @@
     },
     {
       "name": "metro-core",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-core@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-core@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4645,8 +4710,8 @@
     },
     {
       "name": "metro-file-map",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-file-map@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-file-map@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4671,8 +4736,8 @@
     },
     {
       "name": "metro-minify-terser",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-minify-terser@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-minify-terser@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4697,8 +4762,8 @@
     },
     {
       "name": "metro-resolver",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-resolver@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-resolver@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4723,8 +4788,8 @@
     },
     {
       "name": "metro-runtime",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-runtime@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-runtime@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4749,8 +4814,8 @@
     },
     {
       "name": "metro-source-map",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-source-map@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-source-map@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4775,8 +4840,8 @@
     },
     {
       "name": "metro-symbolicate",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-symbolicate@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-symbolicate@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4801,8 +4866,8 @@
     },
     {
       "name": "metro-transform-plugins",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-transform-plugins@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-transform-plugins@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4827,8 +4892,8 @@
     },
     {
       "name": "metro-transform-worker",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro-transform-worker@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro-transform-worker@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -4853,8 +4918,8 @@
     },
     {
       "name": "metro",
-      "version": "0.88.1",
-      "purl": "pkg:npm/metro@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/metro@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -5009,8 +5074,8 @@
     },
     {
       "name": "multitars",
-      "version": "1.0.3",
-      "purl": "pkg:npm/multitars@1.0.3",
+      "version": "1.0.6",
+      "purl": "pkg:npm/multitars@1.0.6",
       "licenses": [
         {
           "id": null,
@@ -5035,21 +5100,8 @@
     },
     {
       "name": "negotiator",
-      "version": "0.6.3",
-      "purl": "pkg:npm/negotiator@0.6.3",
-      "licenses": [
-        {
-          "id": null,
-          "name": "MIT",
-          "url": null
-        }
-      ],
-      "licenseExpression": "MIT"
-    },
-    {
-      "name": "negotiator",
-      "version": "0.6.4",
-      "purl": "pkg:npm/negotiator@0.6.4",
+      "version": "0.6.5",
+      "purl": "pkg:npm/negotiator@0.6.5",
       "licenses": [
         {
           "id": null,
@@ -5178,8 +5230,8 @@
     },
     {
       "name": "ob1",
-      "version": "0.88.1",
-      "purl": "pkg:npm/ob1@0.88.1",
+      "version": "0.88.2",
+      "purl": "pkg:npm/ob1@0.88.2",
       "licenses": [
         {
           "id": null,
@@ -5542,8 +5594,8 @@
     },
     {
       "name": "postcss",
-      "version": "8.5.34",
-      "purl": "pkg:npm/postcss@8.5.34",
+      "version": "8.5.35",
+      "purl": "pkg:npm/postcss@8.5.35",
       "licenses": [
         {
           "id": null,
@@ -6855,8 +6907,21 @@
     },
     {
       "name": "ws",
-      "version": "8.23.1",
-      "purl": "pkg:npm/ws@8.23.1",
+      "version": "7.5.15",
+      "purl": "pkg:npm/ws@7.5.15",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "ws",
+      "version": "8.23.2",
+      "purl": "pkg:npm/ws@8.23.2",
       "licenses": [
         {
           "id": null,
