@@ -1,3 +1,16 @@
+# UNIFIED CLOSURE LEDGER 242
+
+- **main**: `2f85002c6d6a285f37a06377dea817d2a5f621a9`
+- **previousMain**: `9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6`
+- **updatedAt**: 2026-12-16T09:35:05Z
+- **counts**: CLOSED=234 · BLOCKED=8 · total=242
+- **rebindNote**: Pointer rebind only — no automatic CLOSED promotions. Remaining BLOCKED require devices, buyer acceptance, or independent review.
+
+> Full item table remains in `UNIFIED_CLOSURE_LEDGER_242.json`.
+
+
+---
+
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-15 (canonical JSON projection): JSON is authoritative.
