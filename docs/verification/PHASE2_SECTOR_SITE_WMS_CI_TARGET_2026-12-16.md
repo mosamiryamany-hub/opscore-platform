@@ -7,7 +7,7 @@ PR: #1104 (Draft)
 Base: `architecture/three-surface-separation-20261216`
 
 ## Focused tests required
-- `node --test backend/test/sector-authorization-schema.test.js backend/test/sector-authorization.test.js`
+- `node --test backend/test/sector-authorization-schema.test.js backend/test/sector-authorization.test.js backend/test/sector-authorization-postgres-migration.test.js`
 - `node --test backend/test/supply-chain-http.test.js`
 - Full repository OpsCore CI regression suite.
 
