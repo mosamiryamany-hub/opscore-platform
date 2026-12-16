@@ -84,6 +84,9 @@ class EnterpriseSupplyChain {
 
   reserveOrder(ctx,orderId) {
     return this._atomic(()=>{
+      const allowedWarehouses=this._authorizedWarehouses(ctx);
+      const allowedWarehouseIds=new Set(allowedWarehouses.map(row=>row.id));
+      if(!allowedWarehouseIds.size) throw new Error('WAREHOUSE_ACCESS_REQUIRED');
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
       if(!order) throw new Error('ORDER_NOT_FOUND');
       const lines=this.db.prepare('SELECT item_id, SUM(quantity) quantity FROM sc_customer_order_lines WHERE order_id=? AND organization_id=? GROUP BY item_id ORDER BY item_id').all(orderId,ctx.organizationId);
@@ -96,13 +99,18 @@ class EnterpriseSupplyChain {
         if(remaining<=0) continue;
         let slots;
         if(item.track_lot||item.track_serial) {
-          const identities=this.db.prepare('SELECT DISTINCT lot_id,warehouse_id,bin_id FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND lot_id IS NOT NULL ORDER BY warehouse_id,bin_id,lot_id').all(ctx.organizationId,line.item_id);
+          const identities=this.db.prepare('SELECT DISTINCT lot_id,warehouse_id,bin_id FROM sc_inventory_ledger WHERE organization_id=? AND item_id=? AND lot_id IS NOT NULL ORDER BY warehouse_id,bin_id,lot_id').all(ctx.organizationId,line.item_id).filter(identity=>allowedWarehouseIds.has(identity.warehouse_id));
           slots=identities.map(identity=>{
             const balance=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?)').get(ctx.organizationId,line.item_id,identity.warehouse_id,identity.bin_id||null,identity.bin_id||null);
-            return balance?{...balance,lotId:identity.lot_id,lotAvailable:this._lotAvailable(ctx,line.item_id,identity.lot_id,identity.warehouse_id,identity.bin_id)}:null;
+            if(!balance) return null;
+            const warehouse=this._warehouse(ctx,identity.warehouse_id);
+            if(warehouse.sector_code!==item.sector_code) return null;
+            return {...balance,lotId:identity.lot_id,lotAvailable:this._lotAvailable(ctx,line.item_id,identity.lot_id,identity.warehouse_id,identity.bin_id)};
           }).filter(slot=>slot&&slot.lotAvailable>0);
         } else {
           slots=this.db.prepare('SELECT * FROM sc_stock_balances WHERE organization_id=? AND item_id=? AND on_hand>reserved ORDER BY warehouse_id,bin_id,id').all(ctx.organizationId,line.item_id)
+            .filter(slot=>allowedWarehouseIds.has(slot.warehouse_id))
+            .filter(slot=>{ const warehouse=this._warehouse(ctx,slot.warehouse_id); return warehouse.sector_code===item.sector_code; })
             .map(slot=>({...slot,lotId:null,lotAvailable:Number(slot.on_hand)-Number(slot.reserved)}));
         }
         for(const slot of slots) {
@@ -122,6 +130,8 @@ class EnterpriseSupplyChain {
     return this._atomic(()=>{
       const rows=this.db.prepare("SELECT * FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all(ctx.organizationId,orderId);
       for(const row of rows) {
+        const warehouse=this._warehouse(ctx,row.warehouse_id),item=this._item(ctx,row.item_id);
+        if(warehouse.sector_code!==item.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
         const stateChange=this.db.prepare("UPDATE sc_stock_reservations SET status='released',released_at=? WHERE id=? AND organization_id=? AND status='active'").run(stamp(),row.id,ctx.organizationId);
         if(stateChange.changes!==1) throw new Error('RESERVATION_STATE_CHANGED');
         const changed=this.db.prepare("UPDATE sc_stock_balances SET reserved=reserved-?,updated_at=? WHERE organization_id=? AND item_id=? AND warehouse_id=? AND ((bin_id IS NULL AND ? IS NULL) OR bin_id=?) AND reserved>=?").run(row.quantity,stamp(),ctx.organizationId,row.item_id,row.warehouse_id,row.bin_id||null,row.bin_id||null,row.quantity);
@@ -137,6 +147,8 @@ class EnterpriseSupplyChain {
     return this._atomic(()=>{
       const rows=this.db.prepare("SELECT * FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND status='active' ORDER BY id").all(ctx.organizationId,orderId);
       for(const row of rows) {
+        const warehouse=this._warehouse(ctx,row.warehouse_id),item=this._item(ctx,row.item_id);
+        if(warehouse.sector_code!==item.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
         const lot=this.db.prepare('SELECT lot_code,serial_number FROM sc_item_lots WHERE id=? AND organization_id=?').get(row.lot_id,ctx.organizationId);
         const stateChange=this.db.prepare("UPDATE sc_stock_reservations SET status='consumed',released_at=? WHERE id=? AND organization_id=? AND status='active'").run(stamp(),row.id,ctx.organizationId);
         if(stateChange.changes!==1) throw new Error('RESERVATION_STATE_CHANGED');
