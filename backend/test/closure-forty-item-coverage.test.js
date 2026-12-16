@@ -15,6 +15,8 @@ const exists = (file) => fs.existsSync(path.join(ROOT, file));
  * This is a coverage and anti-overclaim contract, not a status promotion.
  */
 const ITEMS = [
+  { id: 38, title: 'Production migration parity', files: ['backend/test/migration-sequence-integrity.test.js', 'backend/test/production-migration-parity.test.js', '.github/workflows/verify-production-migration-parity.yml'], mode: 'repository-migration-contract-plus-production-owner-application-gap' },
+  { id: 41, title: 'Production numeric types, indexes and query plans', files: ['backend/test/team1_item41_financial_numeric_realpg.test.js', 'backend/test/team1_item41_fk_index_coverage_realpg.test.js', 'backend/test/team1_item41_query_plan_realpg.test.js', '.github/workflows/verify-production-migration-parity.yml'], mode: 'isolated-postgres-acceptance-plus-production-migration-and-workload-gap' },
   { id: 118, title: 'two-device/two-tenant sync isolation', files: ['docs/closure/final-blocked-22/ITEM_118.md', 'backend/test/item120_session_offline_queue.test.js', 'mobile/scripts/sync-scope-isolation.test.mjs'], mode: 'identity-contract-plus-physical-device-gap' },
   { id: 119, title: 'network loss mid-send and idempotent replay', files: ['docs/closure/final-blocked-22/ITEM_119.md', 'backend/test/item119_offline_resend_idempotency.test.js'], mode: 'repository-idempotency-regression-plus-device-gap' },
   { id: 125, title: 'keyboard and screen-reader accessibility', files: ['docs/closure/final-blocked-22/ITEM_125.md', 'backend/test/ui-browser-accessibility-policy.test.js', '.github/workflows/ui-accessibility-acceptance.yml'], mode: 'browser-accessibility-test-plus-native-device-gap' },
@@ -26,8 +28,8 @@ const ITEMS = [
 ];
 
 test('coverage matrix contains exactly the currently outstanding ledger items', () => {
-  assert.equal(ITEMS.length, 8);
-  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 8);
+  assert.equal(ITEMS.length, 10);
+  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 10);
   const ledger = JSON.parse(read('docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json'));
   const outstanding = ledger.items.filter((item) => item.status !== 'CLOSED').map((item) => item.id).sort((a, b) => a - b);
   assert.deepEqual(ITEMS.map((item) => item.id).sort((a, b) => a - b), outstanding);
@@ -46,8 +48,8 @@ for (const item of ITEMS) {
 }
 
 test('external and human acceptance items are never represented as CI-only sign-off', () => {
-  const externalModes = ITEMS.filter((item) => /external|human|owner|customer|buyer|device|host|legal|receiver|credential|signing|review|hardware|physical|bot-token|neon/i.test(item.mode));
-  assert.ok(externalModes.length >= 8, 'external dependencies remain explicitly classified');
+  const externalModes = ITEMS.filter((item) => /external|human|owner|customer|buyer|device|host|legal|receiver|credential|signing|review|hardware|physical|bot-token|neon|production/i.test(item.mode));
+  assert.ok(externalModes.length >= 10, 'external dependencies remain explicitly classified');
   for (const item of externalModes) {
     assert.ok(item.mode.length > 8);
     assert.ok(item.files.length > 0);
