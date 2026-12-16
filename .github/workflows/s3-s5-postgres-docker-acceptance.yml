@@ -59,6 +59,12 @@ jobs:
   postgres18-isolated-acceptance:
     name: Real PostgreSQL 18 + PostGIS + pgvector migration, RLS and restore drill
     uses: ./.github/workflows/digital-twin-postgres-live.yml
+    # Forward only the credentials required for isolated Neon Preview acceptance.
+    # Do not inherit the repository's full secret set into this acceptance job.
+    secrets:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
   self-hosted-docker-acceptance:
     name: Clean Docker install, backup/restore and attachment persistence

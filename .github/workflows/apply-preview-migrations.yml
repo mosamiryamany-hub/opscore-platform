@@ -53,7 +53,7 @@ jobs:
   apply-preview-only:
     environment: preview-acceptance
     # This PR's Neon mutation gate stays disabled until security PR #766 is resolved.
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/preview-bootstrap-no-redundant-owner-alter-20261216' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -252,18 +252,12 @@ jobs:
             END IF;
           END $$;
           SQL
+          # The dedicated bootstrap role cannot ALTER the separately owned neondb_owner
+          # role unless it has ADMIN OPTION on that role. The migration owner already
+          # exists with the exact required attributes and owns the acceptance database.
+          # Do not rewrite its attributes/password or re-grant its existing privileges
+          # from opscore_owner; verify them and let the owner URI prove login below.
           psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
-          -- PostgreSQL restricts changing the SUPERUSER option (even to false)
-          -- to a superuser. Keep existing roles' attribute fail-closed below.
-          ALTER ROLE neondb_owner WITH LOGIN BYPASSRLS CREATEDB CREATEROLE;
-          SQL
-          node backend/scripts/render-preview-migration-role-password-sql.js "$RUNNER_TEMP/owner.uri" | psql "$PGURI" -v ON_ERROR_STOP=1 -q
-          echo "NEON_PREVIEW_ROLE_PASSWORD_RECONCILIATION=PASS"
-          psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
-          GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner;
-          GRANT CREATE, USAGE ON SCHEMA public TO neondb_owner;
-          GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO neondb_owner;
-          GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO neondb_owner;
           DO $$
           DECLARE
             migration_role record;

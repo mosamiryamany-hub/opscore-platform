@@ -10,12 +10,15 @@ function readWorkflow(relativePath) {
   return fs.readFileSync(path.join(repoRoot, relativePath), 'utf8');
 }
 
-test('S3-S5 acceptance orchestration is read-only and never inherits repository secrets', () => {
+test('S3-S5 acceptance forwards only the required Neon/Vercel secrets to PostgreSQL Preview acceptance', () => {
   const workflow = readWorkflow('.github/workflows/s3-s5-postgres-docker-acceptance.yml');
   assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
   assert.doesNotMatch(workflow, /^\s*secrets:\s*inherit\s*$/m);
-  assert.match(workflow, /uses:\s*\.\/\.github\/workflows\/digital-twin-postgres-live\.yml/);
+  assert.match(workflow, /postgres18-isolated-acceptance:[\s\S]*?uses:\s*\.\/\.github\/workflows\/digital-twin-postgres-live\.yml[\s\S]*?secrets:\s*\n\s+NEON_API_KEY:\s*\$\{\{\s*secrets\.NEON_API_KEY\s*\}\}[\s\S]*?VERCEL_TOKEN:\s*\$\{\{\s*secrets\.VERCEL_TOKEN\s*\}\}[\s\S]*?VERCEL_PROJECT_ID:\s*\$\{\{\s*secrets\.VERCEL_PROJECT_ID\s*\}\}/);
   assert.match(workflow, /uses:\s*\.\/\.github\/workflows\/self-hosted-local-acceptance\.yml/);
+  assert.doesNotMatch(workflow, /self-hosted-docker-acceptance:[\s\S]*?secrets:/);
+  const reusable = readWorkflow('.github/workflows/digital-twin-postgres-live.yml');
+  assert.match(reusable, /workflow_call:[\s\S]*?NEON_API_KEY:[\s\S]*?VERCEL_TOKEN:[\s\S]*?VERCEL_PROJECT_ID:/);
 });
 
 test('self-hosted Docker acceptance does not require Neon, Vercel, or injected repository secrets', () => {

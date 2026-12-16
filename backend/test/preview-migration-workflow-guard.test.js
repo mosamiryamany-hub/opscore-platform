@@ -44,11 +44,15 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   assert.match(previewApply, /checks=[\s\S]*?OPSC_PREVIEW_BOOTSTRAP_DATABASE_URL','opscore_owner','bootstrap\.uri'/);
   assert.match(previewApply, /PREVIEW_BOOTSTRAP_LOGIN_ROLE_MUST_BE_OPSCORE_OWNER/);
   assert.match(previewApply, /PREVIEW_MIGRATION_OWNER_PRIVILEGES_INVALID/);
-  assert.match(previewApply, /GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner/);
+  assert.match(previewApply, /has_database_privilege\('neondb_owner',current_database\(\),'CREATE'\)/);
   assert.match(previewApply, /has_database_privilege\('neondb_owner',current_database\(\),'CREATE'\)/);
   assert.doesNotMatch(previewApply, /CREATE ROLE opscore_app/);
   assert.doesNotMatch(previewApply, /OPSC_MIGRATION_PREVIEW_ALLOW_UNREVOCABLE_APP_MEMBERS/);
-  assert.match(previewApply, /GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO neondb_owner/);
+  assert.match(previewApply, /has_schema_privilege\('neondb_owner','public','CREATE'\)/);
+  assert.doesNotMatch(previewApply, /GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner/);
+  assert.doesNotMatch(previewApply, /GRANT CREATE, USAGE ON SCHEMA public TO neondb_owner/);
+  assert.doesNotMatch(previewApply, /GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO neondb_owner/);
+  assert.doesNotMatch(previewApply, /GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO neondb_owner/);
   assert.doesNotMatch(previewApply, /has_sequence_privilege\('neondb_owner'/);
   const previewApplyLines = previewApply.split(/\r?\n/);
   assert.equal(previewApplyLines.some(line => line.trim() === 'DO $'), false);
@@ -68,7 +72,7 @@ test('Preview migrations require one exact isolated non-primary branch, API-reso
   // The canonical migration-owner contract requires these capabilities, but
   // must never grant SUPERUSER; runtime-role restrictions are checked separately.
   assert.match(previewApply, /CREATE ROLE neondb_owner WITH LOGIN NOSUPERUSER BYPASSRLS CREATEDB CREATEROLE/);
-  assert.match(previewApply, /ALTER ROLE neondb_owner WITH LOGIN BYPASSRLS CREATEDB CREATEROLE/);
+  assert.doesNotMatch(previewApply, /ALTER ROLE neondb_owner/);
   assert.doesNotMatch(previewApply, /ALTER ROLE neondb_owner WITH LOGIN NOSUPERUSER/);
   assert.match(previewApply, /migration_role\.rolsuper IS NOT FALSE/);
   assert.match(previewApply, /migration_role\.rolbypassrls IS NOT TRUE/);
