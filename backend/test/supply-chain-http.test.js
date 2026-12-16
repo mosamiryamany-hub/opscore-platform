@@ -10,13 +10,13 @@ const { spawn } = require('node:child_process');
 
 async function waitForServer(child) {
   return new Promise((resolve,reject)=>{
-    let output='';
-    const timeout=setTimeout(()=>{cleanup();child.kill('SIGTERM');reject(new Error('server startup timed out: '+output));},15000);
+    let output='',errorOutput='';
+    const timeout=setTimeout(()=>{cleanup();child.kill('SIGTERM');reject(new Error('server startup timed out: '+output+' STDERR: '+errorOutput));},15000);
     const cleanup=()=>{clearTimeout(timeout);child.stdout.off('data',onData);child.off('error',onError);child.off('exit',onExit);};
     const onData=chunk=>{output+=chunk.toString();const match=output.match(/OpsCore Starter: http:\/\/[^:]+:(\d+)/);if(match){cleanup();resolve(Number(match[1]));}};
     const onError=error=>{cleanup();reject(error);};
-    const onExit=code=>{cleanup();reject(new Error('server exited '+code+': '+output));};
-    child.stdout.on('data',onData);child.once('error',onError);child.once('exit',onExit);
+    const onExit=code=>{cleanup();reject(new Error('server exited '+code+': '+output+' STDERR: '+errorOutput));};
+    child.stdout.on('data',onData);child.stderr.on('data',chunk=>{errorOutput+=chunk.toString();});child.once('error',onError);child.once('exit',onExit);
   });
 }
 function cookieFrom(header) { return String(header||'').split(';')[0]; }
