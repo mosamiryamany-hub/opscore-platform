@@ -107,3 +107,17 @@ test('disabling a tenant sector revokes all active grants and disables its sites
   assert.equal(db.prepare('SELECT status FROM membership_sector_site_grants WHERE id=?').get(grant.id).status,'revoked');
   assert.throws(()=>store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}),{code:'SECTOR_NOT_ENABLED_FOR_TENANT'});
 });
+
+test('disabling a sector site revokes only that site grant', t => {
+  const {db,store,admin,member}=fixture(t);
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_b_test'});
+  const grantA=store.grantMembershipSectorSite(admin,{userId:member.userId,sectorCode:'manufacturing_industrial',siteId:'site_a_test',reason:'Site A grant'});
+  const grantB=store.grantMembershipSectorSite(admin,{userId:member.userId,sectorCode:'manufacturing_industrial',siteId:'site_b_test',reason:'Site B grant'});
+  store.disableOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_a_test',reason:'Site A decommissioned'});
+  assert.equal(db.prepare('SELECT status FROM membership_sector_site_grants WHERE id=?').get(grantA.id).status,'revoked');
+  assert.equal(db.prepare('SELECT status FROM membership_sector_site_grants WHERE id=?').get(grantB.id).status,'active');
+  assert.throws(()=>store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}),{code:'SECTOR_GRANT_MISSING'});
+  assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_b_test'}).grantVerified,true);
+});
