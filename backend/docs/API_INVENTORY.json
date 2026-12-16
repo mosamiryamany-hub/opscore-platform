@@ -220,7 +220,7 @@
       "route": "/api/v1/assets/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4071,
+      "sourceLine": 4073,
       "patternVariable": "asr"
     },
     {
@@ -260,7 +260,7 @@
       "route": "/api/v1/attachments/{id}",
       "auth": "required",
       "scope": null,
-      "sourceLine": 4079,
+      "sourceLine": 4081,
       "patternVariable": "ar"
     },
     {
@@ -873,7 +873,7 @@
       "route": "/api/v1/customers/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4055,
+      "sourceLine": 4057,
       "patternVariable": "cur"
     },
     {
@@ -1051,21 +1051,21 @@
       "route": "/api/v1/export/customers.csv",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4117
+      "sourceLine": 4119
     },
     {
       "method": "GET",
       "route": "/api/v1/export/organization.json",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4099
+      "sourceLine": 4101
     },
     {
       "method": "GET",
       "route": "/api/v1/export/work-orders.csv",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4130
+      "sourceLine": 4132
     },
     {
       "method": "POST",
@@ -1215,42 +1215,42 @@
       "route": "/api/v1/hierarchy",
       "auth": "required",
       "scope": null,
-      "sourceLine": 4012
+      "sourceLine": 4014
     },
     {
       "method": "POST",
       "route": "/api/v1/hierarchy/memberships",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4022
+      "sourceLine": 4024
     },
     {
       "method": "POST",
       "route": "/api/v1/hierarchy/units",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4014
+      "sourceLine": 4016
     },
     {
       "method": "POST",
       "route": "/api/v1/import/customers",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4088
+      "sourceLine": 4090
     },
     {
       "method": "POST",
       "route": "/api/v1/import/customers.json",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4047
+      "sourceLine": 4049
     },
     {
       "method": "POST",
       "route": "/api/v1/import/customers/dry-run",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4039
+      "sourceLine": 4041
     },
     {
       "method": "GET",
@@ -1474,7 +1474,7 @@
       "route": "/api/v1/memberships/{id}",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4030,
+      "sourceLine": 4032,
       "patternVariable": "mr"
     },
     {
@@ -1482,7 +1482,7 @@
       "route": "/api/v1/memberships/{id}",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 4030,
+      "sourceLine": 4032,
       "patternVariable": "mr"
     },
     {
@@ -1503,7 +1503,7 @@
       "method": "GET",
       "route": "/api/v1/notifications",
       "auth": "required",
-      "scope": null,
+      "scope": "read",
       "sourceLine": 3896
     },
     {
@@ -1519,7 +1519,7 @@
       "route": "/api/v1/notifications/{id}/read",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 3898,
+      "sourceLine": 3900,
       "patternVariable": "nr"
     },
     {
@@ -2191,7 +2191,7 @@
       "route": "/api/v1/sites/{id}",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4063,
+      "sourceLine": 4065,
       "patternVariable": "sir"
     },
     {
@@ -2506,14 +2506,14 @@
       "route": "/api/v1/webhook-deliveries",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3917
+      "sourceLine": 3919
     },
     {
       "method": "POST",
       "route": "/api/v1/webhook-deliveries/{deliveryId}/replay",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3962,
+      "sourceLine": 3964,
       "patternVariable": "webhookReplay"
     },
     {
@@ -2521,28 +2521,28 @@
       "route": "/api/v1/webhook-deliveries/deliver",
       "auth": "required",
       "scope": "write",
-      "sourceLine": 4004
+      "sourceLine": 4006
     },
     {
       "method": "GET",
       "route": "/api/v1/webhook-deliveries/health",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3919
+      "sourceLine": 3921
     },
     {
       "method": "GET",
       "route": "/api/v1/webhooks",
       "auth": "required",
       "scope": null,
-      "sourceLine": 3907
+      "sourceLine": 3909
     },
     {
       "method": "POST",
       "route": "/api/v1/webhooks",
       "auth": "required",
       "scope": "admin",
-      "sourceLine": 3909
+      "sourceLine": 3911
     },
     {
       "method": "POST",
@@ -2737,7 +2737,7 @@
       "route": "/api/v1/work-orders/{id}/first-time-right",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4096,
+      "sourceLine": 4098,
       "patternVariable": "ftr"
     },
     {
@@ -2745,7 +2745,7 @@
       "route": "/api/v1/work-orders/{id}/first-time-right",
       "auth": "required",
       "scope": "read",
-      "sourceLine": 4096,
+      "sourceLine": 4098,
       "patternVariable": "ftr"
     },
     {
