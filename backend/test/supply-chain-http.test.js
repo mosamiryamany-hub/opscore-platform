@@ -101,6 +101,14 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     const restrictedWarehouse=x.data;
     x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(siteBGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Temporary access removed'}});
     assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/warehouses',{cookie:staffCookie});
+    assert.equal(x.response.status,200);
+    assert.ok(!x.data.some(w=>w.id===restrictedWarehouse.id),'revoked site warehouse must disappear from list results');
+    x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(restrictedWarehouse.id),{cookie:staffCookie});
+    assert.equal(x.response.status,403,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/stock',{cookie:staffCookie});
+    assert.equal(x.response.status,200);
+    assert.ok(!x.data.some(row=>row.warehouse_id===restrictedWarehouse.id),'revoked site stock must not appear in inventory results');
 
     x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'PUMP-E2E',name:'Industrial Pump',itemType:'equipment',sectorCode:'manufacturing_industrial',categoryCode:'pumps',unitCode:'unit',currency:'USD',listPrice:100,reorderPoint:2,published:true}});
     assert.equal(x.response.status,201);
