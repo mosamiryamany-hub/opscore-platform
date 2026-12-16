@@ -177,7 +177,7 @@ test('Vercel production deploy requires same-run disposable PostgreSQL HTTP acce
   assert.match(workflow, /acceptance_pipeline_mismatch/);
   assert.ok(workflow.includes("data['productionCertification'] = False"));
   assert.match(postgresWorkflow, /OPSC_PG_ACCEPTANCE_URL:/);
-  assert.match(postgresWorkflow, /workflow_call:\s*\n\s+outputs:/);
+  assert.match(postgresWorkflow, /workflow_call:\s*\n\s+(?:secrets:[\s\S]*?\n\s+)?outputs:/);
   assert.doesNotMatch(postgresWorkflow, /^\s+pull_request:/m, 'PR execution is centralized through the required caller gate');
   assert.match(postgresWorkflow, /postgres-commercial-acceptance-http\.test\.js/);
   assert.match(postgresWorkflow, /CI_COMMIT_SHA:\s*\$\{\{ github\.sha \}\}/);
