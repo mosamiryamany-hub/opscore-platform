@@ -92,7 +92,6 @@ class EnterpriseSupplyChain {
     return this._atomic(()=>{
       const allowedWarehouses=this._authorizedWarehouses(ctx);
       const allowedWarehouseIds=new Set(allowedWarehouses.map(row=>row.id));
-      if(!allowedWarehouseIds.size) throw new Error('WAREHOUSE_ACCESS_REQUIRED');
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
       if(!order) throw new Error('ORDER_NOT_FOUND');
       const lines=this.db.prepare('SELECT item_id, SUM(quantity) quantity FROM sc_customer_order_lines WHERE order_id=? AND organization_id=? GROUP BY item_id ORDER BY item_id').all(orderId,ctx.organizationId);
@@ -100,6 +99,7 @@ class EnterpriseSupplyChain {
       for(const line of lines) {
         const item=this._item(ctx,line.item_id);
         if(['service','digital'].includes(item.item_type)) continue;
+        if(!allowedWarehouseIds.size) throw new Error('WAREHOUSE_ACCESS_REQUIRED');
         const active=this.db.prepare("SELECT COALESCE(SUM(quantity),0) quantity FROM sc_stock_reservations WHERE organization_id=? AND reference_type='customer_order' AND reference_id=? AND item_id=? AND status='active'").get(ctx.organizationId,orderId,line.item_id);
         let remaining=Math.max(0,Number(line.quantity)-Number(active.quantity||0));
         if(remaining<=0) continue;
