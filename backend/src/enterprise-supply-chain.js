@@ -24,7 +24,13 @@ class EnterpriseSupplyChain {
       return value;
     } catch(error) {
       this.store._txDepth=Math.max(0,Number(this.store._txDepth||1)-1);
-      if(outer) { try { this.db.exec('ROLLBACK'); } catch(rollbackError) { error.rollbackCode=rollbackError.code||rollbackError.message; } }
+      if(outer) {
+        try { this.db.exec('ROLLBACK'); } catch(rollbackError) { error.rollbackCode=rollbackError.code||rollbackError.message; }
+        if(error && error.authorizationDecision) {
+          try { require('./authorization-evidence').recordAuthorizationDecision(this.db,this.store._currentContext || {},error.authorizationDecision); }
+          catch(evidenceError) { error.authorizationEvidenceError=String(evidenceError?.message||evidenceError).slice(0,120); }
+        }
+      }
       throw error;
     }
   }
