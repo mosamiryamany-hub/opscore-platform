@@ -1,0 +1,49 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { openDb } = require('../src/db');
+const { CURRENT_SCHEMA_VERSION } = require('../src/schema-version');
+
+test('schema 34 persists tenant sector, site-sector and membership grants with tenant-safe keys', t => {
+  const db = openDb(':memory:');
+  t.after(() => db.close());
+
+  assert.equal(CURRENT_SCHEMA_VERSION, 34);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), 34);
+  for (const table of [
+    'organization_sector_assignments',
+    'organization_sector_site_assignments',
+    'membership_sector_site_grants'
+  ]) {
+    assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table), table);
+  }
+
+  const now = '2026-12-16T00:00:00.000Z';
+  db.prepare('INSERT INTO organizations(id,name,created_at) VALUES(?,?,?)').run('org_sector_test','Sector Test',now);
+  db.prepare('INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)').run('usr_sector_test','sector@example.invalid','test-hash',now);
+  db.prepare('INSERT INTO memberships(user_id,organization_id,role,created_at) VALUES(?,?,?,?)').run('usr_sector_test','org_sector_test','member',now);
+  db.prepare('INSERT INTO sites(id,organization_id,name,created_at,updated_at) VALUES(?,?,?,?,?)').run('site_sector_test','org_sector_test','Sector Site',now,now);
+  db.prepare(`INSERT INTO organization_sector_assignments
+    (id,organization_id,sector_code,status,created_at,updated_at)
+    VALUES(?,?,?,?,?,?)`).run('osa_sector_test','org_sector_test','manufacturing_industrial','active',now,now);
+  db.prepare(`INSERT INTO organization_sector_site_assignments
+    (id,organization_id,sector_code,site_id,status,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?)`).run('ossa_sector_test','org_sector_test','manufacturing_industrial','site_sector_test','active',now,now);
+
+  db.prepare(`INSERT INTO membership_sector_site_grants
+    (id,organization_id,user_id,sector_code,site_id,status,reason,granted_at)
+    VALUES(?,?,?,?,?,?,?,?)`).run('msg_sector_test','org_sector_test','usr_sector_test','manufacturing_industrial','site_sector_test','active','initial test grant',now);
+
+  assert.equal(db.prepare("SELECT count(*) AS n FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active'").get('org_sector_test','usr_sector_test').n,1);
+  assert.throws(() => db.prepare(`INSERT INTO membership_sector_site_grants
+    (id,organization_id,user_id,sector_code,site_id,status,reason,granted_at)
+    VALUES(?,?,?,?,?,?,?,?)`).run('msg_sector_duplicate','org_sector_test','usr_sector_test','manufacturing_industrial','site_sector_test','active','duplicate',now), /UNIQUE constraint failed/);
+  assert.throws(() => db.prepare(`INSERT INTO membership_sector_site_grants
+    (id,organization_id,user_id,sector_code,site_id,status,reason,granted_at)
+    VALUES(?,?,?,?,?,?,?,?)`).run('msg_sector_forged','org_sector_test','usr_sector_test','retail_distribution','site_sector_test','active','forged sector',now), /FOREIGN KEY constraint failed/);
+
+  db.prepare("UPDATE membership_sector_site_grants SET status='revoked',revoked_at=? WHERE id=?").run(now,'msg_sector_test');
+  assert.equal(db.prepare("SELECT status FROM membership_sector_site_grants WHERE id=?").get('msg_sector_test').status,'revoked');
+  assert.equal(db.prepare("SELECT count(*) AS n FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active'").get('org_sector_test','usr_sector_test').n,0);
+});
