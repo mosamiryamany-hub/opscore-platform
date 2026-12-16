@@ -26,5 +26,8 @@ test('registry rejects duplicate identifiers, malformed capability versions and 
   const duplicate = JSON.parse(JSON.stringify(registry));
   duplicate.sectors.push({ ...duplicate.sectors[0] });
   assert.throws(() => validateRegistry(duplicate), { code: 'SECTOR_REGISTRY_DUPLICATE' });
+  const malformedVersion = JSON.parse(JSON.stringify(registry));
+  malformedVersion.sectors[0].version = 'latest';
+  assert.throws(() => validateRegistry(malformedVersion), { code: 'SECTOR_REGISTRY_ENTRY_INVALID' });
   assert.throws(() => assertSectorEnabled('general', null, registry), { code: 'SECTOR_ASSIGNMENTS_REQUIRED' });
 });
