@@ -349,7 +349,7 @@ class EnterpriseSupplyChain {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!ids.length) return [];
     const marks=ids.map(()=>'?').join(',');
-    return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') AND i.sector_code=w.sector_code AND i.sector_binding_status='assigned' ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId,...ids);
+    return this.db.prepare(`SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN (${marks}) AND i.sector_code=w.sector_code AND i.sector_binding_status='assigned' ORDER BY i.sku,w.name,bin.bin_code`).all(ctx.organizationId,...ids);
   }
   createPurchaseOrder(ctx,d) {
     return this._atomic(() => {
@@ -373,13 +373,13 @@ class EnterpriseSupplyChain {
   }
   listPurchaseOrders(ctx) {
     const sectors=this._authorizedSectorCodes(ctx); if(!sectors.length) return [];
-    return this.db.prepare('SELECT p.*,s.name supplier_name,(SELECT COUNT(*) FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id AND i.sector_binding_status='assigned' AND i.sector_code=p.sector_code WHERE l.purchase_order_id=p.id AND l.organization_id=p.organization_id) line_count FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.sector_code IN ('+sectors.map(()=>'?').join(',')+') ORDER BY p.created_at DESC LIMIT 200').all(ctx.organizationId,...sectors);
+    return this.db.prepare(`SELECT p.*,s.name supplier_name,(SELECT COUNT(*) FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id AND i.sector_binding_status='assigned' AND i.sector_code=p.sector_code WHERE l.purchase_order_id=p.id AND l.organization_id=p.organization_id) line_count FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.sector_code IN (${sectors.map(()=>'?').join(',')}) ORDER BY p.created_at DESC LIMIT 200`).all(ctx.organizationId,...sectors);
   }
   purchaseOrderDetails(ctx,poId) {
     const purchaseOrder=this.db.prepare('SELECT p.*,s.name supplier_name,s.supplier_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
     if(!purchaseOrder) throw new Error('PURCHASE_ORDER_NOT_FOUND');
     this._sector(ctx,purchaseOrder.sector_code);
-    const lines=this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id JOIN sc_purchase_orders p ON p.id=l.purchase_order_id AND p.organization_id=l.organization_id AND p.sector_code=i.sector_code WHERE l.purchase_order_id=? AND l.organization_id=? AND i.sector_binding_status='assigned' ORDER BY i.sku').all(poId,ctx.organizationId);
+    const lines=this.db.prepare(`SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id JOIN sc_purchase_orders p ON p.id=l.purchase_order_id AND p.organization_id=l.organization_id AND p.sector_code=i.sector_code WHERE l.purchase_order_id=? AND l.organization_id=? AND i.sector_binding_status='assigned' ORDER BY i.sku`).all(poId,ctx.organizationId);
     return {purchaseOrder,lines};
   }
   approvePurchaseOrder(ctx,poId) {
