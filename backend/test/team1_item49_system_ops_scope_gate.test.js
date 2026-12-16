@@ -112,19 +112,19 @@ test('item49: route additions since the bound evidence are reported, not silentl
     // /api/v1/admin/sectors/ branch applies requireScope(c, 'admin') before dispatch.
     'GET /api/v1/admin/sectors/assignments',
     'POST /api/v1/admin/sectors/assignments',
-    'POST /api/v1/admin/sectors/assignments/{id}/disable',
+    'POST /api/v1/admin/sectors/assignments/{sectorCode}/disable',
     'GET /api/v1/admin/sectors/decisions',
     'GET /api/v1/admin/sectors/grants',
     'POST /api/v1/admin/sectors/grants',
-    'POST /api/v1/admin/sectors/grants/{id}/revoke',
-    'POST /api/v1/admin/sectors/items/{id}/map',
-    'POST /api/v1/admin/sectors/purchase-orders/{id}/map',
+    'POST /api/v1/admin/sectors/grants/{grantId}/revoke',
+    'POST /api/v1/admin/sectors/items/{itemId}/map',
+    'POST /api/v1/admin/sectors/purchase-orders/{purchaseOrderId}/map',
     'GET /api/v1/admin/sectors/sites',
     'POST /api/v1/admin/sectors/sites',
-    'POST /api/v1/admin/sectors/sites/{id}/{id}/disable',
-    'POST /api/v1/admin/sectors/suppliers/{id}/map',
+    'POST /api/v1/admin/sectors/sites/{sectorCode}/{siteId}/disable',
+    'POST /api/v1/admin/sectors/suppliers/{supplierId}/map',
     'GET /api/v1/admin/sectors/unassigned-resources',
-    'POST /api/v1/admin/sectors/warehouses/{id}/map'
+    'POST /api/v1/admin/sectors/warehouses/{warehouseId}/map'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],
