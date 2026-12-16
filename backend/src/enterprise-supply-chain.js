@@ -171,6 +171,12 @@ class EnterpriseSupplyChain {
     this.store.authorizeSectorSite(ctx,{sectorCode:code,siteId:null});
     return code;
   }
+  _authorizedSectorCodes(ctx) {
+    const rows=this.db.prepare("SELECT DISTINCT sector_code FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active' AND site_id IS NULL ORDER BY sector_code").all(ctx.organizationId,ctx.userId);
+    const allowed=[];
+    for(const row of rows){ try { allowed.push(this._sector(ctx,row.sector_code)); } catch {} }
+    return allowed;
+  }
   _authorizedWarehouses(ctx) {
     const rows=this.db.prepare("SELECT * FROM sc_warehouses WHERE organization_id=? AND status='active' AND site_id IS NOT NULL ORDER BY name").all(ctx.organizationId);
     return rows.filter(row=>{
@@ -231,15 +237,21 @@ class EnterpriseSupplyChain {
     return this.db.prepare(`SELECT i.*,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 250`).all(...params);
   }
   createSupplier(ctx,d) {
+    const sectorCode=this._sector(ctx,d.sectorCode);
     const t=stamp(),id=makeId('sup');
-    this.db.prepare("INSERT INTO sc_suppliers (id,organization_id,supplier_code,name,email,phone,country_code,tax_reference,status,metadata_json,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,'active',?,?,?,?)")
-      .run(id,ctx.organizationId,text(d.code,60).toUpperCase(),text(d.name),d.email?String(d.email).toLowerCase():null,d.phone?String(d.phone):null,String(d.countryCode||'EG').toUpperCase(),d.taxReference?String(d.taxReference):null,json(d.metadata),ctx.userId,t,t);
+    this.db.prepare("INSERT INTO sc_suppliers (id,organization_id,supplier_code,name,email,phone,country_code,tax_reference,status,metadata_json,created_by,created_at,updated_at,sector_code) VALUES (?,?,?,?,?,?,?,?,'active',?,?,?,?,?)")
+      .run(id,ctx.organizationId,text(d.code,60).toUpperCase(),text(d.name),d.email?String(d.email).toLowerCase():null,d.phone?String(d.phone):null,String(d.countryCode||'EG').toUpperCase(),d.taxReference?String(d.taxReference):null,json(d.metadata),ctx.userId,t,t,sectorCode);
     return this.db.prepare('SELECT * FROM sc_suppliers WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
-  listSuppliers(ctx) { return this.db.prepare("SELECT s.*,COUNT(si.id) AS offered_items FROM sc_suppliers s LEFT JOIN sc_supplier_items si ON si.supplier_id=s.id AND si.organization_id=s.organization_id AND si.active=1 WHERE s.organization_id=? GROUP BY s.id ORDER BY s.name").all(ctx.organizationId); }
+  listSuppliers(ctx) {
+    const sectors=this._authorizedSectorCodes(ctx); if(!sectors.length) return [];
+    return this.db.prepare("SELECT s.*,COUNT(si.id) AS offered_items FROM sc_suppliers s LEFT JOIN sc_supplier_items si ON si.supplier_id=s.id AND si.organization_id=s.organization_id AND si.active=1 WHERE s.organization_id=? AND s.sector_code IN ("+sectors.map(()=>'?').join(',')+") GROUP BY s.id ORDER BY s.name").all(ctx.organizationId,...sectors);
+  }
   addSupplierOffer(ctx,d) {
-    const supplier=this.db.prepare("SELECT id FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
-    if(!supplier) throw new Error('SUPPLIER_NOT_FOUND'); this._item(ctx,d.itemId);
+    const supplier=this.db.prepare("SELECT id,sector_code FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
+    if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
+    const item=this._item(ctx,d.itemId); this._sector(ctx,item.sector_code);
+    if(supplier.sector_code!==item.sector_code) throw new Error('SUPPLIER_ITEM_SECTOR_MISMATCH');
     const t=stamp(),id=makeId('offer');
     this.db.prepare("INSERT INTO sc_supplier_items (id,organization_id,supplier_id,item_id,supplier_sku,unit_price,currency,lead_days,minimum_order_qty,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,1,?,?)")
       .run(id,ctx.organizationId,d.supplierId,d.itemId,d.supplierSku?text(d.supplierSku,80):null,nonnegative(d.unitPrice),String(d.currency||'USD').toUpperCase(),Math.floor(nonnegative(d.leadDays??0)),positive(d.minimumOrderQty??1),t,t);
@@ -308,12 +320,14 @@ class EnterpriseSupplyChain {
     });
   }
   listReservations(ctx,orderId=null) {
-    const params=[ctx.organizationId],filter=orderId?" AND reference_type='customer_order' AND reference_id= ?":'';
+    const ids=this._authorizedWarehouses(ctx).map(w=>w.id); if(!ids.length) return [];
+    const params=[ctx.organizationId,...ids],filter=orderId?" AND r.reference_type='customer_order' AND r.reference_id= ?":'';
     if(orderId) params.push(orderId);
-    return this.db.prepare("SELECT r.*,i.sku,i.name item_name,w.warehouse_code,w.name warehouse_name,l.lot_code,l.serial_number FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id LEFT JOIN sc_item_lots l ON l.id=r.lot_id AND l.organization_id=r.organization_id WHERE r.organization_id=?"+filter+" ORDER BY r.created_at DESC,r.id LIMIT 250").all(...params);
+    return this.db.prepare("SELECT r.*,i.sku,i.name item_name,w.warehouse_code,w.name warehouse_name,l.lot_code,l.serial_number FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id LEFT JOIN sc_item_lots l ON l.id=r.lot_id AND l.organization_id=r.organization_id WHERE r.organization_id=? AND r.warehouse_id IN ("+ids.map(()=>'?').join(',')+")"+filter+" ORDER BY r.created_at DESC,r.id LIMIT 250").all(...params);
   }
   listInventoryLedger(ctx,filters={}) {
-    const params=[ctx.organizationId],where=['organization_id=?'];
+    const ids=this._authorizedWarehouses(ctx).map(w=>w.id); if(!ids.length) return [];
+    const params=[ctx.organizationId,...ids],where=['organization_id=?','warehouse_id IN ('+ids.map(()=>'?').join(',')+')'];
     if(filters.itemId){where.push('item_id=?');params.push(String(filters.itemId));}
     if(filters.orderId){where.push("reference_type='customer_order' AND reference_id=?");params.push(String(filters.orderId));}
     const raw=Number(filters.limit||100),limit=Number.isSafeInteger(raw)?Math.max(1,Math.min(250,raw)):100;
@@ -327,31 +341,41 @@ class EnterpriseSupplyChain {
   }
   createPurchaseOrder(ctx,d) {
     return this._atomic(() => {
-      const supplier=this.db.prepare("SELECT id FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
+      const supplier=this.db.prepare("SELECT id,sector_code FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
     if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
     if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_ORDER_LINES');
     const currency=String(d.currency||'USD').toUpperCase(),t=stamp(),id=makeId('po'),number=text(d.poNumber||('PO-'+Date.now()),60).toUpperCase();
-    let subtotal=0; const prepared=[];
-    for(const line of d.lines){this._item(ctx,line.itemId);const qty=positive(line.quantity),cost=nonnegative(line.unitCost);subtotal+=qty*cost;prepared.push({itemId:line.itemId,qty,cost});}
-    this.db.prepare("INSERT INTO sc_purchase_orders (id,organization_id,po_number,supplier_id,status,currency,expected_delivery_at,notes,subtotal,created_by,approved_by,created_at,updated_at) VALUES (?,?,?,?,'draft',?,?,?,?,?,NULL,?,?)")
-      .run(id,ctx.organizationId,number,d.supplierId,currency,d.expectedDeliveryAt||null,String(d.notes||'').slice(0,4000),subtotal,ctx.userId,t,t);
+    let subtotal=0,sectorCode=null; const prepared=[];
+    for(const line of d.lines){
+      const item=this._item(ctx,line.itemId); this._sector(ctx,item.sector_code);
+      if(sectorCode && sectorCode!==item.sector_code) throw new Error('PURCHASE_ORDER_CROSS_SECTOR_FORBIDDEN');
+      sectorCode=item.sector_code;
+      const qty=positive(line.quantity),cost=nonnegative(line.unitCost);subtotal+=qty*cost;prepared.push({itemId:line.itemId,qty,cost});
+    }
+    if(!sectorCode || supplier.sector_code!==sectorCode) throw new Error('PURCHASE_ORDER_SUPPLIER_SECTOR_MISMATCH');
+    this.db.prepare("INSERT INTO sc_purchase_orders (id,organization_id,po_number,supplier_id,status,currency,expected_delivery_at,notes,subtotal,created_by,approved_by,created_at,updated_at,sector_code) VALUES (?,?,?,?,'draft',?,?,?,?,?,NULL,?,?,?)")
+      .run(id,ctx.organizationId,number,d.supplierId,currency,d.expectedDeliveryAt||null,String(d.notes||'').slice(0,4000),subtotal,ctx.userId,t,t,sectorCode);
     for(const line of prepared)this.db.prepare('INSERT INTO sc_purchase_order_lines (id,organization_id,purchase_order_id,item_id,quantity_ordered,quantity_received,unit_cost,currency,created_at) VALUES (?,?,?,?,?,0,?,?,?)').run(makeId('pol'),ctx.organizationId,id,line.itemId,line.qty,line.cost,currency,t);
       return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
     });
   }
   listPurchaseOrders(ctx) {
-    return this.db.prepare('SELECT p.*,s.name supplier_name,(SELECT COUNT(*) FROM sc_purchase_order_lines l WHERE l.purchase_order_id=p.id AND l.organization_id=p.organization_id) line_count FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? ORDER BY p.created_at DESC LIMIT 200').all(ctx.organizationId);
+    const sectors=this._authorizedSectorCodes(ctx); if(!sectors.length) return [];
+    return this.db.prepare('SELECT p.*,s.name supplier_name,(SELECT COUNT(*) FROM sc_purchase_order_lines l WHERE l.purchase_order_id=p.id AND l.organization_id=p.organization_id) line_count FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.sector_code IN ('+sectors.map(()=>'?').join(',')+') ORDER BY p.created_at DESC LIMIT 200').all(ctx.organizationId,...sectors);
   }
   purchaseOrderDetails(ctx,poId) {
     const purchaseOrder=this.db.prepare('SELECT p.*,s.name supplier_name,s.supplier_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
     if(!purchaseOrder) throw new Error('PURCHASE_ORDER_NOT_FOUND');
+    this._sector(ctx,purchaseOrder.sector_code);
     const lines=this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.purchase_order_id=? AND l.organization_id=? ORDER BY i.sku').all(poId,ctx.organizationId);
     return {purchaseOrder,lines};
   }
   approvePurchaseOrder(ctx,poId) {
     if(!['owner','admin'].includes(ctx.role)) throw new Error('FORBIDDEN');
     const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
-    if(!po||!['draft','submitted'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_APPROVABLE');
+    if(!po) throw new Error('PURCHASE_ORDER_NOT_FOUND');
+    this._sector(ctx,po.sector_code);
+    if(!['draft','submitted'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_APPROVABLE');
     this.db.prepare("UPDATE sc_purchase_orders SET status='approved',approved_by=?,updated_at=? WHERE id=? AND organization_id=?").run(ctx.userId,stamp(),poId,ctx.organizationId);
     return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
   }
@@ -359,7 +383,9 @@ class EnterpriseSupplyChain {
     return this._atomic(()=>{
       const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
       if(!po||!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
+      this._sector(ctx,po.sector_code);
       const warehouse=this._warehouse(ctx,d.warehouseId);
+      if(warehouse.sector_code!==po.sector_code) throw new Error('PURCHASE_ORDER_WAREHOUSE_SECTOR_MISMATCH');
       if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_RECEIPT_LINES');
       const t=stamp(),receiptId=makeId('grn'),receiptNo=text(d.receiptNumber||('GRN-'+Date.now()),60).toUpperCase();
       this.db.prepare("INSERT INTO sc_goods_receipts (id,organization_id,receipt_number,purchase_order_id,warehouse_id,status,received_by,created_at) VALUES (?,?,?,?,?,'posted',?,?)").run(receiptId,ctx.organizationId,receiptNo,poId,warehouse.id,ctx.userId,t);
