@@ -120,6 +120,10 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/supply/supplier-offers',{method:'POST',cookie:staffCookie,body:{supplierId:supplier.id,itemId:item.id,unitPrice:65,currency:'USD',leadDays:10,minimumOrderQty:1}});
     assert.equal(x.response.status,201);
 
+    x=await call('/api/v1/supply/purchase-orders',{method:'POST',cookie:staffCookie,body:{supplierId:supplier.id,currency:'USD',lines:[{itemId:item.id,quantity:2,unitCost:65}]}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const purchaseOrder=x.data;
+
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:central.id,quantityDelta:20,reason:'Opening balance'}});
     assert.equal(x.response.status,200);
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:restrictedWarehouse.id,quantityDelta:100,reason:'Restricted site stock fixture'}});
@@ -372,6 +376,18 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       assert.equal(x.response.status,200,JSON.stringify(x.data));
       assert.deepEqual(x.data.map(w=>w.id),[tenantWarehouse.id],'Tenant B principal must see only its own warehouse despite forged Tenant A headers');
 
+      x=await call('/api/v1/supply/purchase-orders/'+encodeURIComponent(purchaseOrder.id),{headers:{
+        authorization:'Bearer '+tenantSession.token,
+        'x-opscore-organization-id':site.organization_id
+      }});
+      assert.equal(x.response.status,404,'Tenant B cannot read a Tenant A purchase order by guessed identifier');
+
+      x=await call('/api/v1/supply/supplier-offers',{method:'POST',headers:{
+        authorization:'Bearer '+tenantSession.token,
+        'x-opscore-organization-id':site.organization_id
+      },body:{supplierId:supplier.id,itemId:item.id,unitPrice:1,currency:'USD',leadDays:1,minimumOrderQty:1}});
+      assert.equal(x.response.status,404,'Tenant B cannot attach an offer to a Tenant A supplier');
+
       x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(central.id),{headers:{
         authorization:'Bearer '+tenantSession.token,
         'x-opscore-organization-id':site.organization_id,
@@ -404,6 +420,10 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
         'cross-tenant warehouse identifier denial must be auditable without disclosing the owning tenant');
       assert.ok(x.data.some(d=>d.actorUserId===tenantUserId&&d.resourceType==='item'&&d.resourceId===item.id&&d.decision==='deny'&&d.reasonCode==='RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'),
         'cross-tenant item identifier denial must be auditable without disclosing the owning tenant');
+      assert.ok(x.data.some(d=>d.actorUserId===tenantUserId&&d.resourceType==='purchase_order'&&d.resourceId===purchaseOrder.id&&d.decision==='deny'&&d.reasonCode==='RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'),
+        'cross-tenant purchase order identifier denial must be auditable without disclosing the owning tenant');
+      assert.ok(x.data.some(d=>d.actorUserId===tenantUserId&&d.resourceType==='supplier'&&d.resourceId===supplier.id&&d.decision==='deny'&&d.reasonCode==='RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'),
+        'cross-tenant supplier identifier denial must be auditable without disclosing the owning tenant');
     } finally {
       tenantDb.close();
     }
