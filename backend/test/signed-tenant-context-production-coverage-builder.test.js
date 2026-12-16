@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 let coverageBuilder;
@@ -266,4 +267,99 @@ test('manifest bytes must bind to exact current API inventory', () => {
   });
   assert.equal(evidence.status, 'NOT_VERIFIED');
   assert.equal(evidence.summary.manifestBound, false);
+});
+
+
+test('API inventory may grow independently while the signed manifest remains exactly 68 routes', () => {
+  assert.ok(inventory.routes.length > manifest.routes.length,
+    'the full API inventory must remain larger than the signed-context subset');
+  const routeEvidenceMap = syntheticCompleteRouteEvidenceMap();
+  const candidate = makeCandidate(routeEvidenceMap);
+  const expandedInventory = {
+    ...inventory,
+    routes: [...inventory.routes, {
+      method: 'GET',
+      route: '/api/v1/audit/export-status',
+      auth: 'required',
+      scope: 'read',
+      sourceLine: 999999
+    }]
+  };
+  expandedInventory.routeCount = expandedInventory.routes.length;
+  const nextInventoryBytes = Buffer.from(JSON.stringify(expandedInventory));
+  const nextManifest = {
+    ...manifest,
+    routeInventorySha256: crypto.createHash('sha256').update(nextInventoryBytes).digest('hex')
+  };
+  const evidence = build(candidate, {
+    routeEvidenceMap,
+    inventory: expandedInventory,
+    inventoryBytes: nextInventoryBytes,
+    manifest: nextManifest,
+    manifestBytes: Buffer.from(JSON.stringify(nextManifest))
+  });
+  assert.equal(expandedInventory.routeCount, inventory.routeCount + 1);
+  assert.equal(evidence.expectedRouteCount, 68);
+  assert.equal(evidence.coveredRouteCount, 68);
+  assert.equal(evidence.status, 'PASS');
+});
+
+test('a manifest route removed from the API inventory cannot be certified even with a recomputed inventory hash', () => {
+  const routeEvidenceMap = syntheticCompleteRouteEvidenceMap();
+  const candidate = makeCandidate(routeEvidenceMap);
+  const first = manifest.routes[0];
+  const reducedInventory = {
+    ...inventory,
+    routes: inventory.routes.filter(row => !(row.method === first.method && row.route === first.path))
+  };
+  reducedInventory.routeCount = reducedInventory.routes.length;
+  const reducedInventoryBytes = Buffer.from(JSON.stringify(reducedInventory));
+  const reducedManifest = {
+    ...manifest,
+    routeInventorySha256: crypto.createHash('sha256').update(reducedInventoryBytes).digest('hex')
+  };
+  const evidence = build(candidate, {
+    routeEvidenceMap,
+    inventory: reducedInventory,
+    inventoryBytes: reducedInventoryBytes,
+    manifest: reducedManifest,
+    manifestBytes: Buffer.from(JSON.stringify(reducedManifest))
+  });
+  assert.equal(evidence.status, 'NOT_VERIFIED');
+  assert.equal(evidence.summary.manifestBound, false);
+});
+
+test('duplicate signed manifest routes are rejected even if the declared count is changed', () => {
+  const routeEvidenceMap = syntheticCompleteRouteEvidenceMap();
+  const candidate = makeCandidate(routeEvidenceMap);
+  const duplicated = {
+    ...manifest,
+    routeCount: manifest.routeCount + 1,
+    routes: [...manifest.routes, manifest.routes[0]]
+  };
+  const evidence = build(candidate, {
+    routeEvidenceMap,
+    manifest: duplicated,
+    manifestBytes: Buffer.from(JSON.stringify(duplicated))
+  });
+  assert.equal(evidence.status, 'NOT_VERIFIED');
+  assert.equal(evidence.summary.manifestBound, false);
+});
+
+test('a protected manifest route with no signed tenant context observation stays unverified', () => {
+  const routeEvidenceMap = syntheticCompleteRouteEvidenceMap();
+  const candidate = makeCandidate(routeEvidenceMap);
+  const observation = candidate.checks.candidateRouteObservations.find(row =>
+    row.method === 'GET' && row.path === '/api/v1/customers'
+  );
+  observation.tenantA.signed = 0;
+  observation.tenantA.tamperApplied = 0;
+  const evidence = build(candidate, { routeEvidenceMap });
+  const target = evidence.routes.find(row =>
+    row.method === 'GET' && row.path === '/api/v1/customers'
+  );
+  assert.equal(target.tenantARead, false);
+  assert.equal(target.signedContextBound, false);
+  assert.equal(target.status, 'NOT_VERIFIED');
+  assert.equal(evidence.status, 'NOT_VERIFIED');
 });
