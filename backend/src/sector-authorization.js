@@ -224,6 +224,21 @@ function attach(Store) {
     return this.db.prepare('SELECT * FROM membership_sector_site_grants WHERE organization_id=? AND id=?').get(ctx.organizationId,grantId);
   };
 
+  p.assertSectorSession = function(ctx) {
+    try {
+      requireTenantPrincipal(ctx);
+      return true;
+    } catch(error) {
+      if(ctx && ctx.organizationId) {
+        const evidence={action:'sector_site_access',resourceType:'principal',resourceId:ctx.apiKeyId||'non_session_principal',decision:'deny',reasonCode:'SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'};
+        try { recordAuthorizationDecision(this.db,ctx,evidence); } catch(evidenceError) { error.authorizationEvidenceError=String(evidenceError?.message||evidenceError).slice(0,120); }
+        error.authorizationDecision=evidence;
+        error.authorizationContext=ctx;
+      }
+      throw error;
+    }
+  };
+
   p.listOrganizationSectorAssignments = function(ctx) {
     requireTenantPrincipal(ctx); requireAdmin(ctx);
     return this.db.prepare('SELECT * FROM organization_sector_assignments WHERE organization_id=? ORDER BY sector_code').all(ctx.organizationId);
