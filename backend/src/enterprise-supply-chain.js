@@ -189,6 +189,10 @@ class EnterpriseSupplyChain {
     this.store.authorizeSectorSite(ctx,{sectorCode:code,siteId:null});
     return code;
   }
+  _assertPurchaseOrderSector(ctx,po) {
+    const mismatch=this.db.prepare("SELECT 1 FROM sc_purchase_order_lines l LEFT JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=? AND (i.id IS NULL OR i.sector_binding_status<>'assigned' OR i.sector_code<>?) LIMIT 1").get(ctx.organizationId,po.id,po.sector_code);
+    if(mismatch) throw new Error('PURCHASE_ORDER_ITEM_SECTOR_MISMATCH');
+  }
   _authorizedSectorCodes(ctx) {
     const rows=this.db.prepare("SELECT DISTINCT sector_code FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active' AND site_id IS NULL ORDER BY sector_code").all(ctx.organizationId,ctx.userId);
     const allowed=[];
@@ -385,6 +389,7 @@ class EnterpriseSupplyChain {
     const purchaseOrder=this.db.prepare('SELECT p.*,s.name supplier_name,s.supplier_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id AND s.sector_code=p.sector_code WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
     if(!purchaseOrder) throw new Error('PURCHASE_ORDER_NOT_FOUND');
     this._sector(ctx,purchaseOrder.sector_code);
+    this._assertPurchaseOrderSector(ctx,purchaseOrder);
     const lines=this.db.prepare(`SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id JOIN sc_purchase_orders p ON p.id=l.purchase_order_id AND p.organization_id=l.organization_id AND p.sector_code=i.sector_code WHERE l.purchase_order_id=? AND l.organization_id=? AND i.sector_binding_status='assigned' ORDER BY i.sku`).all(poId,ctx.organizationId);
     return {purchaseOrder,lines};
   }
@@ -393,6 +398,7 @@ class EnterpriseSupplyChain {
     const po=this.db.prepare('SELECT p.*,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id AND s.sector_code=p.sector_code WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
     if(!po) throw new Error('PURCHASE_ORDER_NOT_FOUND');
     this._sector(ctx,po.sector_code);
+    this._assertPurchaseOrderSector(ctx,po);
     if(!['draft','submitted'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_APPROVABLE');
     this.db.prepare("UPDATE sc_purchase_orders SET status='approved',approved_by=?,updated_at=? WHERE id=? AND organization_id=?").run(ctx.userId,stamp(),poId,ctx.organizationId);
     return this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
@@ -402,6 +408,7 @@ class EnterpriseSupplyChain {
       const po=this.db.prepare('SELECT p.*,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id AND s.sector_code=p.sector_code WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
       if(!po||!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
       this._sector(ctx,po.sector_code);
+      this._assertPurchaseOrderSector(ctx,po);
       const warehouse=this._warehouse(ctx,d.warehouseId);
       if(warehouse.sector_code!==po.sector_code) throw new Error('PURCHASE_ORDER_WAREHOUSE_SECTOR_MISMATCH');
       if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_RECEIPT_LINES');
@@ -412,6 +419,7 @@ class EnterpriseSupplyChain {
         if(!poLine) throw new Error('PURCHASE_ORDER_LINE_NOT_FOUND');
         const qty=positive(line.quantity); if(qty>Number(poLine.quantity_ordered)-Number(poLine.quantity_received)) throw new Error('RECEIPT_EXCEEDS_ORDER');
         const bin=this._bin(ctx,line.binId,warehouse.id),item=this._item(ctx,poLine.item_id);
+        if(item.sector_code!==po.sector_code||item.sector_code!==warehouse.sector_code) throw new Error('PURCHASE_ORDER_ITEM_SECTOR_MISMATCH');
         const lot=this._resolveLot(ctx,item,{...line,quantity:qty,supplierId:po.supplier_id,unitCost:poLine.unit_cost,currency:po.currency});
         if(item.track_lot&&(!lot||!lot.lot_code)) throw new Error('LOT_TRACKING_REQUIRED');
         if(item.track_serial&&(!lot||!lot.serial_number||qty!==1)) throw new Error('SERIAL_TRACKING_REQUIRED');
