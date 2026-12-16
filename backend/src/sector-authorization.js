@@ -16,12 +16,20 @@ function clean(value) { return value == null ? '' : String(value).trim(); }
 function requireTenantPrincipal(ctx) {
   if (!ctx || !ctx.organizationId || !ctx.userId || !ctx.sessionId || ctx.apiKeyId) throw fail('SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED', 401);
 }
+function requireAdmin(ctx) {
+  try {
+    requireAdmin(ctx);
+  } catch (error) {
+    if (error && error.message === 'FORBIDDEN') throw fail('FORBIDDEN', 403);
+    throw error;
+  }
+}
 function attach(Store) {
   const p = Store.prototype;
 
   p.assignOrganizationSector = function(ctx, input = {}) {
     requireTenantPrincipal(ctx);
-    requireRole(ctx.role, 'admin');
+    requireAdmin(ctx);
     const sector = getSector(clean(input.sectorCode));
     const timestamp = now();
     const assignmentId = id('osa');
@@ -38,7 +46,7 @@ function attach(Store) {
 
   p.assignOrganizationSectorSite = function(ctx, input = {}) {
     requireTenantPrincipal(ctx);
-    requireRole(ctx.role, 'admin');
+    requireAdmin(ctx);
     const sector = getSector(clean(input.sectorCode));
     const siteId = clean(input.siteId);
     if (!siteId) throw fail('SECTOR_SITE_REQUIRED', 400);
@@ -61,7 +69,7 @@ function attach(Store) {
 
   p.grantMembershipSectorSite = function(ctx, input = {}) {
     requireTenantPrincipal(ctx);
-    requireRole(ctx.role, 'admin');
+    requireAdmin(ctx);
     const sector = getSector(clean(input.sectorCode));
     const userId = clean(input.userId);
     const siteId = clean(input.siteId) || null;
@@ -93,7 +101,7 @@ function attach(Store) {
 
   p.revokeMembershipSectorSiteGrant = function(ctx, input = {}) {
     requireTenantPrincipal(ctx);
-    requireRole(ctx.role, 'admin');
+    requireAdmin(ctx);
     const grantId = clean(input.grantId);
     const reason = clean(input.reason);
     if (!grantId || reason.length < 3) throw fail('SECTOR_GRANT_REVOCATION_INPUT_INVALID',400);
