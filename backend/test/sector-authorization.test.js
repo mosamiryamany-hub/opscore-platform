@@ -159,3 +159,24 @@ test('catalogue stock quantity excludes warehouses outside the caller site grant
   assert.equal(listed.length,1);
   assert.equal(listed[0].available_quantity,5);
 });
+
+test('supplier and procurement lookups do not disclose an unauthorized sector', t => {
+  const {db,store,admin} = fixture(t);
+  const supply=new EnterpriseSupplyChain(store);
+  const sectorA='manufacturing_industrial',sectorB='retail_distribution';
+  const timestamp='2026-12-16T00:00:00.000Z';
+  store.assignOrganizationSector(admin,{sectorCode:sectorA});
+  store.assignOrganizationSector(admin,{sectorCode:sectorB});
+  store.grantMembershipSectorSite(admin,{userId:admin.userId,sectorCode:sectorA,reason:'Sector A procurement'});
+  const item=supply.createItem(admin,{sku:'ITEM-A',name:'Sector A Item',sectorCode:sectorA,itemType:'material'});
+  db.prepare("INSERT INTO sc_suppliers (id,organization_id,supplier_code,name,country_code,status,metadata_json,created_by,created_at,updated_at,sector_code) VALUES (?,?,?,?,?,'active','{}',?,?,?,?)")
+    .run('supplier_sector_b_test','org_authz_test','SUP-B','Sector B Supplier','EG',admin.userId,timestamp,timestamp,sectorB);
+  assert.throws(
+    ()=>supply.addSupplierOffer(admin,{supplierId:'supplier_sector_b_test',itemId:item.id,unitPrice:10}),
+    {code:'SECTOR_GRANT_MISSING'}
+  );
+  assert.throws(
+    ()=>supply.createPurchaseOrder(admin,{supplierId:'supplier_sector_b_test',lines:[{itemId:item.id,quantity:1,unitCost:10}]}),
+    {code:'SECTOR_GRANT_MISSING'}
+  );
+});
