@@ -53,7 +53,7 @@ jobs:
   apply-preview-only:
     environment: preview-acceptance
     # This PR's Neon mutation gate stays disabled until security PR #766 is resolved.
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ops/acceptance-neon-target-2026-11-19' || github.head_ref == 'fix/neon-preview-sequence-acl-check-2026-11-22' || github.head_ref == 'test/dispatcher-map-postgres-browser-e2e-20261127' || github.head_ref == 'fix/gis-antimeridian-viewport-20261129' || github.head_ref == 'fix/migration-071-078-forward-repair-20261203' || github.head_ref == 'replay/supply-chain-main-20261214' || github.head_ref == 'fix/neon-preview-empty-http-db-20261214' || github.head_ref == 'fix/preview-bootstrap-no-redundant-owner-alter-20261216' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
