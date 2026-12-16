@@ -24,7 +24,7 @@ test('release proof locale claims stay aligned with the canonical runtime manife
   assert.equal(localeRegister.summary.englishFallbackLocales, 0);
   assert.equal(localeRegister.withdrawnLocales.length, 9);
   assert.match(html, /100 SELECTABLE LOCALES/);
-  assert.match(html, /native-speaker review remains 0\/99 machine-draft locales/);
+  assert.match(html, /Native-speaker review remains 0\/99 machine-draft locales/);
   assert.doesNotMatch(html, /114 INTERFACE \/ 105 CONVERSATION|13 explicit English-fallback locales|0 \/ 114 REVIEWED/);
 });
 
