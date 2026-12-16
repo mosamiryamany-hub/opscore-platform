@@ -2,11 +2,12 @@
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
+// SBOM dependency content is derived from npm lockfiles. Package scripts and
+// other non-dependency manifest edits must not move the SBOM timestamp; any
+// dependency/name/version/license change is represented in the corresponding lockfile.
 const SOURCE_PATHS = [
   'backend/package-lock.json',
-  'backend/package.json',
-  'mobile/package-lock.json',
-  'mobile/package.json'
+  'mobile/package-lock.json'
 ];
 
 function repoRoot() {
