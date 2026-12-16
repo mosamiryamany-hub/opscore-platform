@@ -174,10 +174,14 @@ test('catalog and inventory queries remain isolated by organization',()=>{
   const f=fixture();
   try {
     f.supply.createItem(f.ctx,{sku:'ORG-A-ITEM',name:'Tenant A Item',itemType:'material',published:true});
-    f.db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-b','Other Tenant',new Date().toISOString());
-    assert.equal(f.supply.listItems({organizationId:'org-b'}).length,0);
-    assert.equal(f.supply.marketplaceCatalog({organizationId:'org-b'}).length,0);
-    assert.equal(f.supply.listStock({organizationId:'org-b'}).length,0);
+    const now = new Date().toISOString();
+    f.db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-b','Other Tenant',now);
+    f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','owner-b@example.test','not-a-login-hash','active',now);
+    f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-b','owner',now);
+    const tenantB = {organizationId:'org-b',userId:'user-b',role:'owner',sessionId:'session-b',source:'api'};
+    assert.equal(f.supply.listItems(tenantB).length,0);
+    assert.equal(f.supply.marketplaceCatalog(tenantB).length,0);
+    assert.equal(f.supply.listStock(tenantB).length,0);
   } finally { f.db.close(); }
 });
 
