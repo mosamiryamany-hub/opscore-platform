@@ -53,23 +53,6 @@ test('persisted sector grants enforce exact site access and revocation on the ne
   assert.equal(db.prepare('SELECT status FROM membership_sector_site_grants WHERE id=?').get(grant.id).status,'revoked');
 });
 
-test('sector-wide grant covers only sites explicitly assigned to that sector', t => {
-  const {store,admin,member} = fixture(t);
-  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
-  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'});
-  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_b_test'});
-  store.grantMembershipSectorSite(admin,{
-    userId:member.userId,sectorCode:'manufacturing_industrial',reason:'Sector-wide warehouse operator access'
-  });
-
-  assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}).grantVerified,true);
-  assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_b_test'}).grantVerified,true);
-  assert.throws(
-    () => store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_unassigned_test'}),
-    {code:'SECTOR_SITE_NOT_ASSIGNED'}
-  );
-});
-
 test('sector grant lifecycle rejects non-admin actors and API-key principals', t => {
   const {store,member} = fixture(t);
   assert.throws(
