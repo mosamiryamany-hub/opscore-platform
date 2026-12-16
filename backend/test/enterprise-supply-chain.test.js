@@ -17,33 +17,33 @@ function fixture() {
   const store = new Store(db,{storageProvider:'local'});
   const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
   const ctx={organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'};
-  store.assignOrganizationSector(admin,{sectorCode:'industrial'});
-  store.assignOrganizationSectorSite(admin,{sectorCode:'industrial',siteId:'site-a'});
-  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:null,reason:'Test sector grant'});
-  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:'site-a',reason:'Test site grant'});
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site-a'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:null,reason:'Test sector grant'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Test site grant'});
   const supply = new EnterpriseSupplyChain(store);
   const createWarehouse=supply.createWarehouse.bind(supply);
-  supply.createWarehouse=(actor,data)=>createWarehouse(actor,{...data,sectorCode:data.sectorCode||'industrial',siteId:data.siteId||'site-a'});
+  supply.createWarehouse=(actor,data)=>createWarehouse(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial',siteId:data.siteId||'site-a'});
   const createItem=supply.createItem.bind(supply);
-  supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
   const createSupplier=supply.createSupplier.bind(supply);
-  supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
   return {db,store,supply,ctx};
 }
 
 test('enterprise supply chain provisions warehouse, bin, catalog item and vendor offer',()=>{
   const f=fixture();
   try {
-    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-EG-01',name:'Cairo Central',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'});
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-EG-01',name:'Cairo Central',sectorCode:'manufacturing_industrial',countryCode:'EG',timezone:'Africa/Cairo'});
     const bin=f.supply.createBin(f.ctx,{warehouseId:wh.id,code:'A-01-01',zone:'A',capacityUnits:500});
-    const item=f.supply.createItem(f.ctx,{sku:'PUMP-001',name:'Industrial Pump',itemType:'equipment',sectorCode:'industrial',categoryCode:'pumps',currency:'USD',listPrice:1250,reorderPoint:3,published:true,trackSerial:true,attributes:{voltage:'400V'}});
+    const item=f.supply.createItem(f.ctx,{sku:'PUMP-001',name:'Industrial Pump',itemType:'equipment',sectorCode:'manufacturing_industrial',categoryCode:'pumps',currency:'USD',listPrice:1250,reorderPoint:3,published:true,trackSerial:true,attributes:{voltage:'400V'}});
     const supplier=f.supply.createSupplier(f.ctx,{code:'SUP-001',name:'Global Equipment Ltd',countryCode:'DE'});
     const offer=f.supply.addSupplierOffer(f.ctx,{supplierId:supplier.id,itemId:item.id,unitPrice:1100,currency:'USD',leadDays:14,minimumOrderQty:1});
     assert.equal(wh.warehouse_code,'WH-EG-01');
     assert.equal(bin.bin_code,'A-01-01');
     assert.equal(item.item_type,'equipment');
     assert.equal(offer.supplier_id,supplier.id);
-    assert.equal(f.supply.marketplaceCatalog(f.ctx,{sectorCode:'industrial'}).length,1);
+    assert.equal(f.supply.marketplaceCatalog(f.ctx,{sectorCode:'manufacturing_industrial'}).length,1);
   } finally { f.db.close(); }
 });
 
