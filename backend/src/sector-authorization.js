@@ -104,6 +104,9 @@ function attach(Store) {
     if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
     const item=this.db.prepare('SELECT id,sector_code,sector_binding_status FROM sc_items WHERE organization_id=? AND id=?').get(ctx.organizationId,itemId);
     if(!item) throw fail('ITEM_NOT_FOUND',404);
+    if(item.sector_binding_status==='assigned') throw fail('ITEM_ALREADY_SECTOR_ASSIGNED',409);
+    const poConflict=this.db.prepare("SELECT 1 FROM sc_purchase_order_lines l JOIN sc_purchase_orders p ON p.id=l.purchase_order_id AND p.organization_id=l.organization_id WHERE l.organization_id=? AND l.item_id=? AND p.sector_code IS NOT NULL AND p.sector_code<>? LIMIT 1").get(ctx.organizationId,itemId,sector.sectorCode);
+    if(poConflict) throw fail('ITEM_PURCHASE_ORDER_SECTOR_CONFLICT',409);
     const supplierConflict=this.db.prepare("SELECT 1 FROM sc_supplier_items si JOIN sc_suppliers s ON s.id=si.supplier_id AND s.organization_id=si.organization_id WHERE si.organization_id=? AND si.item_id=? AND si.active=1 AND s.sector_code IS NOT NULL AND s.sector_code<>? LIMIT 1").get(ctx.organizationId,itemId,sector.sectorCode);
     if(supplierConflict) throw fail('ITEM_SUPPLIER_SECTOR_CONFLICT',409);
     this.db.prepare("UPDATE sc_items SET sector_code=?,sector_binding_status='assigned',updated_at=? WHERE organization_id=? AND id=?")
@@ -120,6 +123,7 @@ function attach(Store) {
     if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
     const supplier=this.db.prepare('SELECT id,sector_code FROM sc_suppliers WHERE organization_id=? AND id=?').get(ctx.organizationId,supplierId);
     if(!supplier) throw fail('SUPPLIER_NOT_FOUND',404);
+    if(supplier.sector_code) throw fail('SUPPLIER_ALREADY_SECTOR_ASSIGNED',409);
     const offerState=this.db.prepare("SELECT COUNT(*) total,COUNT(CASE WHEN i.sector_binding_status='assigned' THEN 1 END) assigned FROM sc_supplier_items si JOIN sc_items i ON i.id=si.item_id AND i.organization_id=si.organization_id WHERE si.organization_id=? AND si.supplier_id=? AND si.active=1").get(ctx.organizationId,supplierId);
     if(Number(offerState.total)!==Number(offerState.assigned)) throw fail('SUPPLIER_OFFERS_REQUIRE_ITEM_MAPPING_FIRST',409);
     const other=this.db.prepare("SELECT DISTINCT i.sector_code FROM sc_supplier_items si JOIN sc_items i ON i.id=si.item_id AND i.organization_id=si.organization_id WHERE si.organization_id=? AND si.supplier_id=? AND si.active=1 AND i.sector_binding_status='assigned' AND i.sector_code<>?").get(ctx.organizationId,supplierId,sector.sectorCode);
@@ -137,6 +141,7 @@ function attach(Store) {
     if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
     const po=this.db.prepare('SELECT p.id,p.sector_code,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.id=?').get(ctx.organizationId,purchaseOrderId);
     if(!po) throw fail('PURCHASE_ORDER_NOT_FOUND',404);
+    if(po.sector_code) throw fail('PURCHASE_ORDER_ALREADY_SECTOR_ASSIGNED',409);
     if(po.supplier_sector_code!==sector.sectorCode) throw fail('PURCHASE_ORDER_SUPPLIER_SECTOR_MISMATCH',409);
     const lineState=this.db.prepare("SELECT COUNT(*) total,COUNT(CASE WHEN i.sector_binding_status='assigned' THEN 1 END) assigned FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=?").get(ctx.organizationId,purchaseOrderId);
     const lineSectors=this.db.prepare("SELECT DISTINCT i.sector_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=? AND i.sector_binding_status='assigned'").all(ctx.organizationId,purchaseOrderId).map(row=>row.sector_code);
@@ -162,6 +167,7 @@ function attach(Store) {
     if (!siteAssignment) throw fail('SECTOR_SITE_NOT_ASSIGNED',404);
     const warehouse = this.db.prepare('SELECT id,sector_code,site_id FROM sc_warehouses WHERE organization_id=? AND id=?').get(ctx.organizationId,warehouseId);
     if (!warehouse) throw fail('WAREHOUSE_NOT_FOUND',404);
+    if (warehouse.site_id) throw fail('WAREHOUSE_ALREADY_SITE_ASSIGNED',409);
     this.db.prepare('UPDATE sc_warehouses SET sector_code=?,site_id=?,updated_at=? WHERE organization_id=? AND id=?')
       .run(sector.sectorCode,siteId,now(),ctx.organizationId,warehouseId);
     audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'warehouse_sector_site_mapped',resourceType:'warehouse',resourceId:warehouseId,metadata:{previousSectorCode:warehouse.sector_code,previousSiteId:warehouse.site_id,sectorCode:sector.sectorCode,siteId,reason}});
