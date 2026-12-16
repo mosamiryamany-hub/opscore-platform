@@ -43,6 +43,22 @@ test('schema 36 persists tenant sector grants and explicit WMS sector/site bindi
     (id,organization_id,user_id,sector_code,site_id,status,reason,granted_at)
     VALUES(?,?,?,?,?,?,?,?)`).run('msg_sector_test','org_sector_test','usr_sector_test','manufacturing_industrial','site_sector_test','active','initial test grant',now);
 
+  db.prepare('INSERT INTO organizations(id,name,created_at) VALUES(?,?,?)').run('org_other_sector_test','Other Tenant',now);
+  db.prepare('INSERT INTO sites(id,organization_id,name,created_at,updated_at) VALUES(?,?,?,?,?)')
+    .run('site_other_sector_test','org_other_sector_test','Other Tenant Site',now,now);
+  assert.throws(() => db.prepare(`INSERT INTO sc_warehouses
+    (id,organization_id,warehouse_code,name,sector_code,created_by,created_at,updated_at,site_id)
+    VALUES(?,?,?,?,?,?,?,?,?)`).run('wh_cross_tenant_test','org_sector_test','WH-X','Cross Tenant','manufacturing_industrial','usr_sector_test',now,now,'site_other_sector_test'),
+    /WAREHOUSE_SECTOR_SITE_TENANT_MISMATCH/);
+  assert.throws(() => db.prepare(`INSERT INTO sc_items
+    (id,organization_id,sku,name,sector_code,item_type,sector_binding_status,created_by,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?)`).run('item_unassigned_sector_test','org_sector_test','SKU-X','Wrong Sector','retail_distribution','material','assigned','usr_sector_test',now,now),
+    /ITEM_SECTOR_NOT_ASSIGNED/);
+  assert.throws(() => db.prepare(`INSERT INTO sc_suppliers
+    (id,organization_id,supplier_code,name,sector_code,created_by,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?,?)`).run('supplier_unassigned_sector_test','org_sector_test','SUP-X','Wrong Sector Supplier','retail_distribution','usr_sector_test',now,now),
+    /SUPPLIER_SECTOR_NOT_ASSIGNED/);
+
   assert.equal(db.prepare("SELECT count(*) AS n FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active'").get('org_sector_test','usr_sector_test').n,1);
   assert.throws(() => db.prepare(`INSERT INTO membership_sector_site_grants
     (id,organization_id,user_id,sector_code,site_id,status,reason,granted_at)
