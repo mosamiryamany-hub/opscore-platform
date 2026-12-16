@@ -95,3 +95,14 @@ test('Expo Crypto lock integrity and committed CycloneDX provenance match exact 
  assert.equal(sourceBlob,gitBlobSha,'inventory source commit must contain the exact SBOM blob');
  assert.equal(inventory.source.components,sbom.components.length);
 });
+
+
+test('mobile build/check workflows retain history needed for committed SBOM provenance',()=>{
+ const wfRoot=path.resolve(__dirname,'../../.github/workflows');
+ for(const name of ['mobile-ios-archive-validation.yml','mobile-android-commercial-release.yml','mobile-android-preview-apk.yml','mobile-team3-acceptance.yml']){
+  const source=fs.readFileSync(path.join(wfRoot,name),'utf8');
+  const blocks=source.split(/uses: actions\/checkout@/).slice(1);
+  assert.ok(blocks.length,name);
+  for(const block of blocks)assert.match(block.split(/\n      -/)[0],/fetch-depth: 0/,name+' must fetch provenance commit objects');
+ }
+});
