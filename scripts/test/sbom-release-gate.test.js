@@ -223,3 +223,19 @@ test('inventory normalization fails closed for missing or malformed source.commi
     false
   );
 });
+
+
+test('script-only package manifest changes do not perturb the lockfile-derived SBOM', () => {
+  const dir = fixture();
+  try {
+    const p = path.join(dir, 'mobile', 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(p, 'utf8'));
+    pkg.scripts = { ...pkg.scripts, 'ci:script-only-fixture': 'node scripts/verify-mobile.js' };
+    fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + '\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'change package script only']);
+    const out = node(dir, 'sbom-release-gate.js');
+    assert.equal(out.code, 0, out.out);
+    assert.match(out.out, /SBOM_RELEASE_GATE_RESULT=PASS/);
+  } finally { clean(dir); }
+});
