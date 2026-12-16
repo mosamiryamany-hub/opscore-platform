@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-16 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-16T13:15:35.355Z
-**Main pointer after closure-ledger rebind:** 8908803b0b28f87de250b3ef90f995b17b53d4c2
-**Current-main pointer:** 8908803b0b28f87de250b3ef90f995b17b53d4c2
+**Generated (UTC):** 2026-12-16T14:00:00.000Z
+**Main pointer after closure-ledger rebind:** b87f42d1aa9e8d4fe13abb172d175a019668063d
+**Current-main pointer:** b87f42d1aa9e8d4fe13abb172d175a019668063d
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -14,7 +14,7 @@
 - PR #1069 added documentation only; no executable source changed from the exact-main evidence baseline `285bc205d9b8a15a4472c923a8472cdfa37b0feb`.
 - This is a metadata-only pointer rebind. No item status or item evidence row changed; no item was promoted. The latest exact-main test addendum remains `docs/closure/POST_MERGE_MAIN_EVIDENCE_2026-12-15.md`.
 - New-head CI was still running at pointer-rebind time. This note does not treat queued, in-progress, or skipped jobs as successful.
-- Counts remain **234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED**.
+- Historical pre-Production-reconciliation count: **234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED**. Superseded by the 2026-12-16 Production read-only reconciliation below.
 
 ## Current-main evidence reconciliation — 2026-12-15
 
@@ -26,7 +26,7 @@ Evidence baseline SHA: `285bc205d9b8a15a4472c923a8472cdfa37b0feb`; current docum
 - Items 72 and 73 were source-identical at the workflow and test-file blob level to the successful PostgreSQL 18 WAL/PITR run [48989812875](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48989812875). The run proves isolated self-hosted WAL/PITR only, not Production Neon.
 - Detailed run/job IDs, blob SHA values, result markers, and limitations are in [MAIN_REVALIDATION_CURRENT_2026-12-15.md](../../closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md).
 
-**Counts remain 234 CLOSED / 0 PARTIAL / 0 OPEN / 8 BLOCKED.** Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred from disposable CI.
+**Current reconciled counts: 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED.** Items 38 and 41 are PARTIAL because Production Neon remains at migration 087 and lacks 088–093. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production migration application remains pending owner authorization; no device, buyer-host, legal, external-provider, or commercial release acceptance is inferred. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred from disposable CI.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
