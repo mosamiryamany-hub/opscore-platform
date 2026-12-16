@@ -200,10 +200,25 @@ class EnterpriseSupplyChain {
     return allowed;
   }
   _authorizedWarehouses(ctx) {
-    const rows=this.db.prepare("SELECT * FROM sc_warehouses WHERE organization_id=? AND status='active' AND site_id IS NOT NULL ORDER BY name").all(ctx.organizationId);
+    // Filter by persisted grants in SQL before authorization evidence is written.
+    // Calling the denial-recording guard for every warehouse in the tenant would
+    // generate false denial noise on ordinary list operations.
+    const rows=this.db.prepare(`SELECT w.* FROM sc_warehouses w
+      JOIN organization_sector_assignments osa
+        ON osa.organization_id=w.organization_id AND osa.sector_code=w.sector_code AND osa.status='active'
+      JOIN organization_sector_site_assignments ossa
+        ON ossa.organization_id=w.organization_id AND ossa.sector_code=w.sector_code
+       AND ossa.site_id=w.site_id AND ossa.status='active'
+      WHERE w.organization_id=? AND w.status='active' AND w.site_id IS NOT NULL
+        AND EXISTS (
+          SELECT 1 FROM membership_sector_site_grants g
+          WHERE g.organization_id=w.organization_id AND g.user_id=?
+            AND g.sector_code=w.sector_code AND g.site_id=w.site_id AND g.status='active'
+        )
+      ORDER BY w.name`).all(ctx.organizationId,ctx.userId);
     return rows.filter(row=>{
-      try { this.store.authorizeSectorSite(ctx,{sectorCode:row.sector_code,siteId:row.site_id}); return true; }
-      catch { return false; }
+      this.store.authorizeSectorSite(ctx,{sectorCode:row.sector_code,siteId:row.site_id});
+      return true;
     });
   }
   _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND sector_binding_status='assigned'").get(id,ctx.organizationId); if(!r) throw new Error('ITEM_NOT_FOUND'); return r; }
