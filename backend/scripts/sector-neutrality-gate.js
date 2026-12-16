@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { loadSectorRegistry } = require('../src/sector-registry');
 
 const root = path.resolve(__dirname, '..');
 const project = path.resolve(root, '..');
@@ -128,7 +129,11 @@ for (const rel0 of currentFacing) {
 }
 
 const store = fs.readFileSync(path.join(root, 'src', 'store.js'), 'utf8');
+const sectorRegistry = loadSectorRegistry();
 const checks = {
+  governedMultiSectorRegistry: sectorRegistry.sectors.length >= 8
+    && new Set(sectorRegistry.sectors.map(x => x.sectorCode)).size === sectorRegistry.sectors.length
+    && sectorRegistry.sectors.every(x => x.capabilityPack && x.version && x.status),
   runtimeNoIndustrySpecificTokens: runtimeHits.length === 0,
   commercialNoSingleIndustryTargeting: commercialHits.length === 0,
   genericCustomFields: /customFields|custom_fields/.test(store) && /customer/.test(store) && /work_order/.test(store),
@@ -154,7 +159,7 @@ const result = {
     isolatedToCompatibilityMigration: unexpectedNetworkRef.length === 0
   },
   notes: [
-    'This gate establishes source-level sector neutrality and generic extension points across backend runtime, web console, mobile source, and shipped operational scripts.',
+    'This gate establishes source-level sector neutrality, generic extension points, and a validated governed multi-sector capability registry across the backend runtime and shipped operational scripts.',
     'The only permitted legacy industry-adjacent identifier is network_ref, and only inside the explicit SQLite v23 -> v24 compatibility migration; current contracts use service_ref.',
     'This gate does not certify any external provider, live database, production network edge, or deployment environment.'
   ],
