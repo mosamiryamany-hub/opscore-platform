@@ -131,7 +131,7 @@ for (const rel0 of currentFacing) {
 const store = fs.readFileSync(path.join(root, 'src', 'store.js'), 'utf8');
 const sectorRegistry = loadSectorRegistry();
 const checks = {
-  governedMultiSectorRegistry: sectorRegistry.sectors.length >= 9
+  governedMultiSectorRegistry: sectorRegistry.sectors.length >= 10
     && sectorRegistry.sectors.some(x => x.sectorCode === 'education_training')
     && sectorRegistry.sectors.some(x => x.sectorCode === 'public_government')
     && new Set(sectorRegistry.sectors.map(x => x.sectorCode)).size === sectorRegistry.sectors.length
