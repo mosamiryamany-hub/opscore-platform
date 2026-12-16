@@ -76,3 +76,18 @@ test('legacy warehouse records remain unassigned until an administrator explicit
   assert.equal(mapped.sector_code,'manufacturing_industrial');
   assert.equal(mapped.site_id,'site_a_test');
 });
+
+test('legacy catalogue items stay quarantined until explicit admin sector mapping', t => {
+  const {db,store,admin} = fixture(t);
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  const timestamp='2026-12-16T00:00:00.000Z';
+  db.prepare("INSERT INTO sc_items (id,organization_id,sku,name,sector_code,item_type,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
+    .run('item_legacy_test','org_authz_test','LEGACY-ITEM','Legacy Item','general','material',admin.userId,timestamp,timestamp);
+  assert.equal(db.prepare('SELECT sector_binding_status FROM sc_items WHERE id=?').get('item_legacy_test').sector_binding_status,'unassigned');
+  const mapped=store.mapLegacyItemSector(admin,{
+    itemId:'item_legacy_test',sectorCode:'manufacturing_industrial',
+    reason:'Verified catalogue ownership and sector classification'
+  });
+  assert.equal(mapped.sector_code,'manufacturing_industrial');
+  assert.equal(mapped.sector_binding_status,'assigned');
+});
