@@ -30,11 +30,12 @@ Legacy rows are not silently classified:
 
 ## Current enforcement coverage
 
-The Warehouse API and its Store operations now enforce persisted sector/site grants for warehouse creation and access, bins, stock balances, inventory ledger, reservations, adjustments, transfers, goods receipt, and reservation lifecycle operations. Catalog items, supplier offers, and purchase orders are sector-bound; cross-sector PO lines and warehouse/item mismatches fail closed.
+Rejected write transactions preserve denial evidence after rollback; administrators can inspect the tenant-scoped decision history. The Warehouse API and its Store operations now enforce persisted sector/site grants for warehouse creation and access, bins, stock balances, inventory ledger, reservations, adjustments, transfers, goods receipt, and reservation lifecycle operations. Catalog items, supplier offers, and purchase orders are sector-bound; cross-sector PO lines and warehouse/item mismatches fail closed.
 
 Admin mapping endpoints:
 - `POST /api/v1/admin/sectors/assignments`
 - `POST /api/v1/admin/sectors/sites`
+- `GET /api/v1/admin/sectors/decisions` (tenant-scoped authorization decision history)
 - `POST /api/v1/admin/sectors/grants`
 - `POST /api/v1/admin/sectors/grants/:id/revoke`
 - `POST /api/v1/admin/sectors/warehouses/:id/map`
