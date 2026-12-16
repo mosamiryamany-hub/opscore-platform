@@ -13,9 +13,20 @@ function fixture() {
   db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-a','owner@example.test','not-a-login-hash','active',now);
   db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-a','org-a','owner',now);
   db.prepare('INSERT INTO customers (id,organization_id,name,email,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)').run('customer-a','org-a','Buyer A','buyer@example.test','active',now,now);
+  db.prepare('INSERT INTO sites (id,organization_id,name,created_at,updated_at) VALUES (?,?,?,?,?)').run('site-a','org-a','Test Site',now,now);
   const store = new Store(db,{storageProvider:'local'});
+  const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
+  const ctx={organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'};
+  store.assignOrganizationSector(admin,{sectorCode:'industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'industrial',siteId:'site-a'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:null,reason:'Test sector grant'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:'site-a',reason:'Test site grant'});
   const supply = new EnterpriseSupplyChain(store);
-  return {db,store,supply,ctx:{organizationId:'org-a',userId:'user-a',role:'owner',source:'api'}};
+  const createItem=supply.createItem.bind(supply);
+  supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  const createSupplier=supply.createSupplier.bind(supply);
+  supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  return {db,store,supply,ctx};
 }
 
 test('purchase order creation rolls back the header and prior lines when a later line insert fails', () => {
@@ -113,11 +124,22 @@ test('concurrent connections serialize purchase-order writes and leave no partia
     db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-a','Sector Group',now);
     db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-a','owner-concurrent@example.test','not-a-login-hash','active',now);
     db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-a','org-a','owner',now);
+    db.prepare('INSERT INTO sites (id,organization_id,name,created_at,updated_at) VALUES (?,?,?,?,?)').run('site-a','org-a','Test Site',now,now);
     const store = new Store(db,{storageProvider:'local'});
+    const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
+    const ctx={organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'};
+    store.assignOrganizationSector(admin,{sectorCode:'industrial'});
+    store.assignOrganizationSectorSite(admin,{sectorCode:'industrial',siteId:'site-a'});
+    store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:null,reason:'Test sector grant'});
+    store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:'site-a',reason:'Test site grant'});
     const supply = new EnterpriseSupplyChain(store);
-    const supplier = supply.createSupplier({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'},{code:'SUP-CONCURRENT',name:'Concurrent Supplier'});
-    const first = supply.createItem({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'},{sku:'CONCURRENT-1',name:'Concurrent First',itemType:'material'});
-    const failing = supply.createItem({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'},{sku:'CONCURRENT-2',name:'Concurrent Failing',itemType:'material'});
+    const createItem=supply.createItem.bind(supply);
+    supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+    const createSupplier=supply.createSupplier.bind(supply);
+    supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+    const supplier = supply.createSupplier(ctx,{code:'SUP-CONCURRENT',name:'Concurrent Supplier'});
+    const first = supply.createItem(ctx,{sku:'CONCURRENT-1',name:'Concurrent First',itemType:'material'});
+    const failing = supply.createItem(ctx,{sku:'CONCURRENT-2',name:'Concurrent Failing',itemType:'material'});
     db.exec("CREATE TRIGGER fail_concurrent_second_line BEFORE INSERT ON sc_purchase_order_lines WHEN NEW.item_id='" + failing.id + "' BEGIN SELECT RAISE(ABORT, 'INJECTED_CONCURRENT_FAILURE'); END");
     db.close();
     db = null;
