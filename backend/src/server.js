@@ -3289,11 +3289,11 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
         const rawLimit=Number(url.searchParams.get('limit')||100);
         return json(res,200,store.listUnassignedSectorResources(c,type,rawLimit));
       }
-      const disableSector = url.pathname.match(/^\\/api\\/v1\\/admin\\/sectors\\/assignments\\/([^/]+)\\/disable$/);
+      const disableSector = url.pathname.match(/^\/api\/v1\/admin\/sectors\/assignments\/([^/]+)\/disable$/);
       if (req.method === 'POST' && disableSector) {
         return body(req).then(b => { const input={...b,sectorCode:decodeURIComponent(disableSector[1])}; return json(res,200,adminWrite('sector_assignment_disable',input,()=>store.disableOrganizationSector(c,input))); }).catch(e => fail(res,e));
       }
-      const disableSectorSite = url.pathname.match(/^\\/api\\/v1\\/admin\\/sectors\\/sites\\/([^/]+)\\/([^/]+)\\/disable$/);
+      const disableSectorSite = url.pathname.match(/^\/api\/v1\/admin\/sectors\/sites\/([^/]+)\/([^/]+)\/disable$/);
       if (req.method === 'POST' && disableSectorSite) {
         return body(req).then(b => { const input={...b,sectorCode:decodeURIComponent(disableSectorSite[1]),siteId:decodeURIComponent(disableSectorSite[2])}; return json(res,200,adminWrite('sector_site_disable',input,()=>store.disableOrganizationSectorSite(c,input))); }).catch(e => fail(res,e));
       }
