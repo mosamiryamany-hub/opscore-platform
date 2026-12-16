@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.signed-tenant-context-route-manifest.v1",
   "routeCount": 68,
-  "sourceCommit": "0a3d05f953f87583bae75f91d47832c4d37c240b",
+  "sourceCommit": "866b7f75331ec564f6814e10c03a11a8544b9f7f",
   "routeInventorySha256": "1b93c5d2a797f54b90aeb454c9fa4a558ffd8a7e1ce19b4da878918ab3fc515b",
   "routes": [
     {
