@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "opscore.web-production-evidence-manifest.v1",
+  "recordedAt": "2026-12-16T05:13:02Z",
+  "mainSha": "6c366d7b9842ca693ee7b68c325b3132c3f86cc7",
+  "production": {
+    "sourceCommit": "6c366d7b9842ca693ee7b68c325b3132c3f86cc7",
+    "deploymentId": "dpl_BMtE4NSyFdxShg2cNtWVXrEXkNG8",
+    "domain": "https://opscore-platform.vercel.app",
+    "verifyReleaseStatus": "UNVERIFIED",
+    "health": {
+      "branding": {
+        "schemaVersion": "opscore.branding.v1",
+        "platformName": "OpsCore",
+        "tagline": "Operations, connected.",
+        "logoPath": "/icons/opscore-mark.svg",
+        "primaryColor": "#155EEF",
+        "supportEmail": "",
+        "supportUrl": "",
+        "welcomeText": "Welcome to your operations workspace."
+      },
+      "ok": true,
+      "service": "opscore",
+      "status": "healthy",
+      "version": "0.11.62",
+      "engine": "postgres",
+      "time": "2026-12-16T05:13:02.506Z"
+    }
+  },
+  "w1Certificates": "NOT_VERIFIED",
+  "w2GitAutoDeploy": "BLOCKED_REPO_NO_ACCESS",
+  "w3AnonymousSmoke": "PARTIAL",
+  "verdict": "WEB_DEPLOYED_NOT_FULLY_CERTIFIED"
+}
