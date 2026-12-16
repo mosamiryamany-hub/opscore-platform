@@ -67,6 +67,28 @@ function attach(Store) {
     return this.db.prepare('SELECT * FROM organization_sector_site_assignments WHERE organization_id=? AND sector_code=? AND site_id=?').get(ctx.organizationId,sector.sectorCode,siteId);
   };
 
+  p.mapWarehouseSectorSite = function(ctx, input = {}) {
+    requireTenantPrincipal(ctx);
+    requireAdmin(ctx);
+    const warehouseId = clean(input.warehouseId);
+    const sector = getSector(clean(input.sectorCode));
+    const siteId = clean(input.siteId);
+    const reason = clean(input.reason);
+    if (!warehouseId || !siteId || reason.length < 3) throw fail('WAREHOUSE_MAPPING_INPUT_INVALID',400);
+    const site = this.db.prepare('SELECT id FROM sites WHERE organization_id=? AND id=?').get(ctx.organizationId,siteId);
+    if (!site) throw fail('SECTOR_SITE_NOT_FOUND',404);
+    const sectorAssignment = this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
+    if (!sectorAssignment) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
+    const siteAssignment = this.db.prepare("SELECT id FROM organization_sector_site_assignments WHERE organization_id=? AND sector_code=? AND site_id=? AND status='active'").get(ctx.organizationId,sector.sectorCode,siteId);
+    if (!siteAssignment) throw fail('SECTOR_SITE_NOT_ASSIGNED',404);
+    const warehouse = this.db.prepare('SELECT id,sector_code,site_id FROM sc_warehouses WHERE organization_id=? AND id=?').get(ctx.organizationId,warehouseId);
+    if (!warehouse) throw fail('WAREHOUSE_NOT_FOUND',404);
+    this.db.prepare('UPDATE sc_warehouses SET sector_code=?,site_id=?,updated_at=? WHERE organization_id=? AND id=?')
+      .run(sector.sectorCode,siteId,now(),ctx.organizationId,warehouseId);
+    audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'warehouse_sector_site_mapped',resourceType:'warehouse',resourceId:warehouseId,metadata:{previousSectorCode:warehouse.sector_code,previousSiteId:warehouse.site_id,sectorCode:sector.sectorCode,siteId,reason}});
+    return this.db.prepare('SELECT * FROM sc_warehouses WHERE organization_id=? AND id=?').get(ctx.organizationId,warehouseId);
+  };
+
   p.grantMembershipSectorSite = function(ctx, input = {}) {
     requireTenantPrincipal(ctx);
     requireAdmin(ctx);
