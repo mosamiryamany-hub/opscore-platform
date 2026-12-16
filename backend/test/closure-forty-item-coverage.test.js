@@ -15,6 +15,8 @@ const exists = (file) => fs.existsSync(path.join(ROOT, file));
  * This is a coverage and anti-overclaim contract, not a status promotion.
  */
 const ITEMS = [
+  { id: 38, title: 'Production migration parity', files: ['backend/test/migration-sequence-integrity.test.js', 'backend/test/production-migration-parity.test.js', '.github/workflows/verify-production-migration-parity.yml'], mode: 'repository-migration-contract-plus-production-owner-application-gap' },
+  { id: 41, title: 'Production numeric types, indexes and query plans', files: ['backend/test/team1_item41_financial_numeric_realpg.test.js', 'backend/test/team1_item41_fk_index_coverage_realpg.test.js', 'backend/test/team1_item41_query_plan_realpg.test.js', '.github/workflows/verify-production-migration-parity.yml'], mode: 'isolated-postgres-acceptance-plus-production-migration-and-workload-gap' },
   { id: 118, title: 'two-device/two-tenant sync isolation', files: ['docs/closure/final-blocked-22/ITEM_118.md', 'backend/test/item120_session_offline_queue.test.js', 'mobile/scripts/sync-scope-isolation.test.mjs'], mode: 'identity-contract-plus-physical-device-gap' },
   { id: 119, title: 'network loss mid-send and idempotent replay', files: ['docs/closure/final-blocked-22/ITEM_119.md', 'backend/test/item119_offline_resend_idempotency.test.js'], mode: 'repository-idempotency-regression-plus-device-gap' },
   { id: 125, title: 'keyboard and screen-reader accessibility', files: ['docs/closure/final-blocked-22/ITEM_125.md', 'backend/test/ui-browser-accessibility-policy.test.js', '.github/workflows/ui-accessibility-acceptance.yml'], mode: 'browser-accessibility-test-plus-native-device-gap' },
