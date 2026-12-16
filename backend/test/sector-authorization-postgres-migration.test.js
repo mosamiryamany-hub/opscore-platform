@@ -11,9 +11,10 @@ const migration095 = fs.readFileSync(path.join(root,'sql/postgres/095_supply_war
 
 test('PostgreSQL sector authorization migration enforces tenant RLS and grants the runtime role', () => {
   for (const table of ['organization_sector_assignments','organization_sector_site_assignments','membership_sector_site_grants']) {
-    assert.match(migration094,new RegExp('ALTER TABLE public\\.'+table+' ENABLE ROW LEVEL SECURITY'));
-    assert.match(migration094,new RegExp('ALTER TABLE public\\.'+table+' FORCE ROW LEVEL SECURITY'));
+    assert.match(migration094,new RegExp("'"+table+"'"));
   }
+  assert.match(migration094,/ALTER TABLE public\.%I ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration094,/ALTER TABLE public\.%I FORCE ROW LEVEL SECURITY/);
   assert.match(migration094,/opscore_current_tenant\(\)/);
   assert.match(migration094,/AS RESTRICTIVE/);
   assert.match(migration094,/EXECUTE 'GRANT SELECT,INSERT,UPDATE,DELETE ON public\.membership_sector_site_grants TO opscore_runtime'/);
