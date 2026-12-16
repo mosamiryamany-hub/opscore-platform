@@ -753,8 +753,8 @@ function readProductionSignedTenantRouteCoverageEvidence(
 
   const manifestRows = Array.isArray(manifest.routes) ? manifest.routes : [];
   const expectedRoutes = new Map();
-  let manifestRoutesValid = manifestRows.length === 67
-    && Number(manifest.routeCount) === 67
+  let manifestRoutesValid = manifestRows.length === 68
+    && Number(manifest.routeCount) === 68
     && inventoryRows.length > 0
     && Number(inventory.routeCount) === inventoryRows.length
     && manifest.routeInventorySha256 === inventorySha256;
@@ -781,13 +781,13 @@ function readProductionSignedTenantRouteCoverageEvidence(
   }
   const manifestBound = manifest.schemaVersion === 'opscore.signed-tenant-context-route-manifest.v1'
     && manifestRoutesValid
-    && expectedRoutes.size === 67;
+    && expectedRoutes.size === 68;
   const inventoryBound = manifest.routeInventorySha256 === inventorySha256
     && Number(inventory.routeCount) === inventoryRows.length;
 
   const routes = Array.isArray(evidence.routes) ? evidence.routes : [];
   const seen = new Set();
-  let routeResultsValid = routes.length === 67;
+  let routeResultsValid = routes.length === 68;
   for (const route of routes) {
     if (!route || typeof route !== 'object' || Array.isArray(route)) {
       routeResultsValid = false;
@@ -822,14 +822,14 @@ function readProductionSignedTenantRouteCoverageEvidence(
     && evidence.environment === 'production'
     && evidence.status === 'PASS'
     && evidence.databaseName === expectedDatabaseName
-    && Number(evidence.expectedRouteCount) === 67
-    && Number(evidence.coveredRouteCount) === 67
+    && Number(evidence.expectedRouteCount) === 68
+    && Number(evidence.coveredRouteCount) === 68
     && Number(evidence.failedRouteCount) === 0
     && evidence.routeManifestSha256 === manifestSha256
     && evidence.routeInventorySha256 === inventorySha256
     && manifestBound
     && inventoryBound
-    && seen.size === 67
+    && seen.size === 68
     && routeResultsValid
     && commitBound
     && pipelineBound
@@ -981,7 +981,7 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     noteParts.push('Release archive signing is NOT_VERIFIED: production release proof remains blocked until the exact source archive has a valid HMAC attestation and a same-run Cosign verify-blob receipt bound to the approved workflow identity and OIDC issuer.');
   }
   if (sessionIsolation.status === 'PASS') {
-    noteParts.push('Production session probe scope passed for explicit dual-tenant asset creation, reads, event writes, cross-tenant denial, and cleanup. This does not replace the 67-route signed-session coverage gate.');
+    noteParts.push('Production session probe scope passed for explicit dual-tenant asset creation, reads, event writes, cross-tenant denial, and cleanup. This does not replace the 68-route signed-session coverage gate.');
   } else {
     noteParts.push('Tenant session boundary remains test-scope unless production dual-tenant HTTP session evidence is present and activated.');
   }
@@ -1001,11 +1001,11 @@ function createPublicReleaseProof(env = process.env, now = () => new Date(), ide
     noteParts.push('Production evidence is NOT_VERIFIED for the exact held probe deployment and current release identity; mismatched, stale, or rebound evidence is rejected, and the legacy OPSC_PRODUCTION_ISOLATION_CERTIFICATION text flag is ignored.');
   }
   if (isolationCertified) {
-    noteParts.push('productionIsolationCertification is CERTIFIED only when the v2 live probes, v2 recovery-point evidence, all 67 signed-session route results, full Production HTTP route acceptance, same-commit/same-pipeline identity, and exact held probe deployment ID all pass together.');
+    noteParts.push('productionIsolationCertification is CERTIFIED only when the v2 live probes, v2 recovery-point evidence, all 68 signed-session route results, full Production HTTP route acceptance, same-commit/same-pipeline identity, and exact held probe deployment ID all pass together.');
   } else {
     noteParts.push('productionIsolationCertification remains NOT_CERTIFIED until all required behavioral and recovery evidence is verified against the exact held probe deployment ID.');
   }
-  noteParts.push(signedTenantRouteCoverage.status === 'PASS' ? 'All 67 signed-session tenant routes passed the independent production route matrix on this exact commit and pipeline.' : 'Signed tenant-session coverage across all 67 required routes remains NOT_VERIFIED; this blocks production isolation certification and release verification.');
+  noteParts.push(signedTenantRouteCoverage.status === 'PASS' ? 'All 68 signed-session tenant routes passed the independent production route matrix on this exact commit and pipeline.' : 'Signed tenant-session coverage across all 68 required routes remains NOT_VERIFIED; this blocks production isolation certification and release verification.');
   if (apiRouteAcceptance.status === 'PASS_PRODUCTION_FUNCTIONAL_SCOPE') {
     noteParts.push('Full API route and business-flow acceptance passed against the exact Production deployment and PostgreSQL database, with source commit, pipeline, deployment identity, route inventory and flow inventory bound together.');
   } else {

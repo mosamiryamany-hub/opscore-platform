@@ -59,10 +59,10 @@
     const signedRoutesVerified =
       gates.signedTenantSessionRouteCoverage === 'PASS_PRODUCTION_ROUTE_SCOPE' &&
       signed.status === 'PASS' &&
-      Number(signed.expectedRouteCount) === 67 &&
-      Number(signed.coveredRouteCount) === 67 &&
+      Number(signed.expectedRouteCount) === 68 &&
+      Number(signed.coveredRouteCount) === 68 &&
       Number(signed.failedRouteCount) === 0 &&
-      signed.testedRoutes === 67 &&
+      signed.testedRoutes === 68 &&
       signed.commitBound === true &&
       signed.pipelineBound === true &&
       signed.parentBranchBound === true &&
@@ -73,8 +73,8 @@
     set(
       'signedRoutesEvidence',
       signedRoutesVerified
-        ? 'PASS — 67/67 production-candidate signed-session routes; source commit, pipeline, candidate deployment, manifest and inventory bound'
-        : 'NOT VERIFIED — ' + (Number(signed.testedRoutes) || 0) + '/67 validated; required production bindings or route results are incomplete',
+        ? 'PASS — 68/68 production-candidate signed-session routes; source commit, pipeline, candidate deployment, manifest and inventory bound'
+        : 'NOT VERIFIED — ' + (Number(signed.testedRoutes) || 0) + '/68 validated; required production bindings or route results are incomplete',
       signedRoutesVerified ? 'ok' : 'warn'
     );
 

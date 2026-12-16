@@ -42,3 +42,8 @@ The source and automated tests do not prove camera behavior on physical devices.
 Expo Camera 58's upstream iOS image scanner uses a QR-only CIDetector even when other barcode types are requested. The deterministic postinstall adapter `scripts/patch-expo-camera-gallery.js` replaces only that native image-scan handler with Apple Vision, requests the selected symbologies, preserves image orientation, normalizes UPC-A, and rejects remote URLs. Camera view, permissions, and concurrency settings are not changed. Unknown upstream structure or modified adapter output fails closed; repeated application is idempotent.
 
 Camera and gallery now request the same barcode list on both platforms. Empty, corrupt, unsupported, multiple-code, denied-permission and cancelled selections do not invent results or mutate inventory. Native compilation and physical-device barcode fixtures remain separate evidence gates; source assertions are not device acceptance.
+
+
+## Signed transaction coverage extension
+
+The previous signed-assets predicate did not admit `/api/v1/operational-codes`, so merely calling that predicate did not enable the wrapper. V8 explicitly adds this exact GET to the policy and inventory, extends the bounded proof matrix from 67 to 68, and adds real per-tenant HTTP lookups of owned and foreign asset IDs, asserting the signed-transaction header and foreign-row non-disclosure. The new route cannot gain a PASS from a counter or an assets-list result. Production remains NOT_VERIFIED until this extended matrix is executed on its exact deployment; historical 67-route measurements are not rewritten or reused.

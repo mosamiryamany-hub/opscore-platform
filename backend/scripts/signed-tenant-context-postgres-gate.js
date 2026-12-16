@@ -70,6 +70,7 @@ const CANDIDATE_ROUTE_PROOF_REQUIREMENTS = Object.freeze({
   'POST /api/v1/appointments/{id}/on-my-way': { a: ['session.appointmentOnMyWayTenantA'], b: ['session.appointmentOnMyWayTenantB'], cross: ['session.appointmentOnMyWayCrossTenantDenied'] },
   'POST /api/v1/appointments/{id}/reschedule': { a: ['session.appointmentRescheduleTenantA'], b: ['session.appointmentRescheduleManagerTenantB'], cross: ['session.appointmentRescheduleCrossTenantDenied'] },
   'POST /api/v1/appointments/{id}/unreachable': { a: ['session.appointmentUnreachableTenantA'], b: ['session.appointmentUnreachableTenantB'], cross: ['session.appointmentUnreachableCrossTenantDenied'] },
+  'GET /api/v1/operational-codes': { a: ['session.operationalCodeTenantA'], b: ['session.operationalCodeTenantB'], cross: ['session.operationalCodeForeignRowsHidden'] },
   'GET /api/v1/assets': { a: ['session.assetsTenantA'], b: ['session.assetsTenantB'], cross: ['session.assetsTenantA', 'session.assetsTenantB'] },
   'POST /api/v1/assets': { a: ['session.assetsCreateTenantA'], b: ['session.assetsCreateTenantB'], cross: ['session.assetsCreateIgnoresClientTenantClaim'] },
   'PATCH /api/v1/assets/{id}': { a: ['session.assetsUpdateTenantA'], b: ['session.assetsUpdateTenantB'], cross: ['session.assetsCrossTenantUpdateDenied'] },
@@ -211,14 +212,14 @@ function buildCandidateSignedTenantRouteCoverage({
   });
 
   const unique = new Set(routes.map(route => route.method + ' ' + route.path));
-  const manifestComplete = rows.length === 67 && Number(manifest && manifest.routeCount) === 67
-    && unique.size === 67 && manifestSha256 !== null && inventorySha256 !== null
+  const manifestComplete = rows.length === 68 && Number(manifest && manifest.routeCount) === 68
+    && unique.size === 68 && manifestSha256 !== null && inventorySha256 !== null
     && Number(inventory && inventory.routeCount) === inventoryRows.length
     && inventoryRows.length > 0
     && manifest.routeInventorySha256 === inventorySha256;
   const coveredRouteCount = routes.filter(route => route.status === 'PASS').length;
   const failedRouteCount = routes.length - coveredRouteCount;
-  const status = manifestComplete && routes.length === 67 && coveredRouteCount === 67 ? 'PASS' : 'NOT_VERIFIED';
+  const status = manifestComplete && routes.length === 68 && coveredRouteCount === 68 ? 'PASS' : 'NOT_VERIFIED';
 
   return {
     schemaVersion: isCiEvidence
@@ -231,9 +232,9 @@ function buildCandidateSignedTenantRouteCoverage({
     status,
     databaseName: databaseName || null,
     verificationScope: isCiEvidence
-      ? '67-route-dual-tenant-session-transaction-guc-tamper-and-cross-tenant-denial-on-disposable-postgresql-18'
-      : '67-route-dual-tenant-session-transaction-guc-tamper-and-cross-tenant-denial',
-    expectedRouteCount: 67,
+      ? '68-route-dual-tenant-session-transaction-guc-tamper-and-cross-tenant-denial-on-disposable-postgresql-18'
+      : '68-route-dual-tenant-session-transaction-guc-tamper-and-cross-tenant-denial',
+    expectedRouteCount: 68,
     coveredRouteCount,
     failedRouteCount,
     routeManifestSha256: manifestSha256,
@@ -1705,6 +1706,25 @@ async function main() {
     signedSessionAutobindHttpProof.assetsTenantB = 'PASS';
     signedSessionAutobindHttpProof.assetsSiteJoinTenantScoped = 'PASS';
     signedSessionAutobindHttpProof.assetsRawGucTamperingIgnored = 'PASS';
+
+    // Real asset fixtures, real HTTP responses and verified signed transaction
+    // headers. A route counter or policy membership cannot supply these PASSes.
+    for (const [label, token, ownId, foreignId] of [
+      ['TenantA', tokenA, synthetic.assetIds[0], synthetic.assetIds[1]],
+      ['TenantB', tokenB, synthetic.assetIds[1], synthetic.assetIds[0]]
+    ]) {
+      const own = await queryHttp(port, '/api/v1/operational-codes?code=' + encodeURIComponent(ownId), token);
+      const foreign = await queryHttp(port, '/api/v1/operational-codes?code=' + encodeURIComponent(foreignId), token);
+      if (own.status !== 200 || own.headers?.['x-opscore-signed-tenant-context'] !== 'verified'
+          || own.body?.status !== 'matched' || own.body?.entityType !== 'asset' || own.body?.asset?.id !== ownId
+          || foreign.status !== 200 || foreign.headers?.['x-opscore-signed-tenant-context'] !== 'verified'
+          || foreign.body?.status !== 'not_found' || foreign.body?.asset || foreign.body?.part) {
+        throw new Error('SIGNED_OPERATIONAL_CODE_TENANT_ISOLATION_FAILED:' + label + ':' + own.status + ':' + foreign.status);
+      }
+      signedSessionAutobindHttpProof['operationalCode' + label] = 'PASS';
+    }
+    signedSessionAutobindHttpProof.operationalCodeForeignRowsHidden = 'PASS';
+
 
 
     // Exercise signed asset creation, update, and event writes for both tenants.
@@ -3283,7 +3303,7 @@ async function main() {
     }
     signedSessionAutobindHttpProof.dynamicGeofenceCrossTenantDenied = 'PASS';
 
-    // Custom-domain resolve is outside the signed 67-route candidate allowlist, so HOLD
+    // Custom-domain resolve is outside the signed 68-route candidate allowlist, so HOLD
     // correctly blocks it on held candidate deployments. Prove it only outside candidate mode.
     if (!candidateMode) {
       const customDomainA = await queryHttp(
@@ -4992,7 +5012,7 @@ async function main() {
       process.stdout.write('SIGNED_TENANT_ROUTE_COVERAGE '
         + candidateProofReport.signedTenantRouteCoverage.status
         + ' covered=' + candidateProofReport.signedTenantRouteCoverage.coveredRouteCount
-        + '/67 failed=' + candidateProofReport.signedTenantRouteCoverage.failedRouteCount + '\\n');
+        + '/68 failed=' + candidateProofReport.signedTenantRouteCoverage.failedRouteCount + '\\n');
       if (candidateProofReport.signedTenantRouteCoverage.status !== 'PASS') {
         const unresolved = candidateProofReport.signedTenantRouteCoverage.routes
           .filter(route => route.status !== 'PASS')
@@ -5576,7 +5596,7 @@ async function main() {
             resultPath: path.basename(resultPath),
             cleanup: finalCleanupStatus,
             coveredRoutes: finalReport.signedTenantRouteCoverage?.coveredRouteCount || 0,
-            failedRoutes: finalReport.signedTenantRouteCoverage?.failedRouteCount ?? 67
+            failedRoutes: finalReport.signedTenantRouteCoverage?.failedRouteCount ?? 68
           }) + '\\n');
         }
       } else {
@@ -5619,7 +5639,7 @@ async function main() {
             pipelineId: expectedPipeline
           });
           if (coverage.status !== 'PASS' || coverage.manifestComplete !== true
-              || coverage.expectedRouteCount !== 67 || coverage.coveredRouteCount !== 67
+              || coverage.expectedRouteCount !== 68 || coverage.coveredRouteCount !== 68
               || coverage.failedRouteCount !== 0
               || coverage.routes.some(route => route.status !== 'PASS'
                 || route.signedContextBound !== true || route.sessionBound !== true
@@ -5646,7 +5666,7 @@ async function main() {
             sha256: digest,
             evidencePath: path.basename(outputPath)
           };
-          process.stdout.write('SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE=PASS 67/67\n');
+          process.stdout.write('SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE=PASS 68/68\n');
           process.stdout.write('SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE_SHA256=' + digest + '\n');
         }
         process.stdout.write(JSON.stringify(finalReport) + '\\n');

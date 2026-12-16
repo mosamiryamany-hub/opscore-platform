@@ -103,7 +103,7 @@ test('staged production promotion remains fail-closed even after explicit manual
   assert.doesNotMatch(deploy, /production_preflight/);
 });
 
-test('a missing 67-route Production matrix is never replaced with synthetic deferred evidence', () => {
+test('a missing 68-route Production matrix is never replaced with synthetic deferred evidence', () => {
   const embed = step('Embed acceptance and behavioral evidence into serverless bundle');
   assert.doesNotMatch(embed, /DEFERRED_POST_PROMOTE|GENERATED_SIGNED_COVERAGE_PLACEHOLDER/);
   assert.match(embed, /SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE=NOT_VERIFIED/);
@@ -166,13 +166,13 @@ test('Runtime diagnostic requires explicit read-only zero-write and full product
 });
 
 
-test('Production promotion requires exact 67-route signed-session evidence before any Vercel environment mutation', () => {
+test('Production promotion requires exact 68-route signed-session evidence before any Vercel environment mutation', () => {
   const certification = step('Resolve production isolation certification from exact candidate evidence');
   const earlyGate = step('Require current-commit production evidence before creating staged deployment');
   const publish = step('Publish exact certified release evidence and enable signed tenant context');
   const proof = fs.readFileSync(path.join(__dirname, '..', 'src', 'release-proof.js'), 'utf8');
   assert.ok(certification.includes('SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json'));
-  assert.ok(certification.includes('routeRows.length === 67'));
+  assert.ok(certification.includes('routeRows.length === 68'));
   assert.ok(certification.includes('exactPipeline(session)'));
   assert.ok(certification.includes('exactPipeline(recovery)'));
   assert.ok(certification.includes('expectedPipeline'));

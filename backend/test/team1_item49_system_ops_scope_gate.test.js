@@ -5,7 +5,7 @@
 // backend/src/server.js on every run, so a newly added system/ops route cannot
 // ship unclassified. It never edits the committed inventory; instead it asserts
 // that the committed evidence inventory is a subset of the source (no fabricated
-// routes) and reports additions that need the 67-route manifest rebind.
+// routes) and reports additions that need the 68-route manifest rebind.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -91,7 +91,7 @@ test('item49: route additions since the bound evidence are reported, not silentl
   const added = inventory.routes.map(key).filter((entry) => !committedKeys.has(entry));
   // Baseline accepted at the time of this gate: the additions must be the ones
   // already reviewed in docs/closure/team-1/. A new addition fails here so the
-  // 67-route manifest rebind is never skipped without notice.
+  // 68-route manifest rebind is never skipped without notice.
   const REVIEWED = new Set([
     'GET /api/v1/auth/oidc/callback',
     'GET /api/v1/auth/oidc/config',

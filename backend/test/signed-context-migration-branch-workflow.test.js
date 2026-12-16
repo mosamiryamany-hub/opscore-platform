@@ -68,7 +68,7 @@ test('migration branch runner requires a direct endpoint and exact target identi
   assert.ok(runner.includes('APPLIED_AND_VERIFIED'));
 });
 
-test('migration branch runner includes every schema prerequisite for the signed 67-route surface', () => {
+test('migration branch runner includes every schema prerequisite for the signed 68-route surface', () => {
   for (const filename of [
     '063_signed_tenant_context_verifier.sql',
     '064_signed_tenant_context_work_orders_routing.sql',

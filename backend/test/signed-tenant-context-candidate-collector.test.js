@@ -478,7 +478,7 @@ test('candidate request observations are tenant-labelled, route-bound, and count
   assert.equal(getCandidateRouteObservations().length, 0);
 });
 
-test('complete candidate-mode proofs pass the full 67-route matrix', () => {
+test('complete candidate-mode proofs pass the full 68-route matrix', () => {
   const evidence = buildCandidateSignedTenantRouteCoverage({
     proof: completeCandidateProofFixture(),
     manifest: signedRouteManifest,
@@ -489,10 +489,10 @@ test('complete candidate-mode proofs pass the full 67-route matrix', () => {
   });
   assert.equal(evidence.status, 'PASS',
     'complete candidate-mode proofs for every approved route may pass the mapper contract');
-  assert.equal(evidence.expectedRouteCount, 67);
-  assert.equal(evidence.coveredRouteCount, 67);
+  assert.equal(evidence.expectedRouteCount, 68);
+  assert.equal(evidence.coveredRouteCount, 68);
   assert.equal(evidence.failedRouteCount, 0);
-  assert.equal(evidence.routes.length, 67);
+  assert.equal(evidence.routes.length, 68);
   assert.equal(evidence.routes.every(route => route.status === 'PASS'), true);
   assert.equal(evidence.routes.every(route =>
     route.signedContextBound === true
@@ -522,7 +522,7 @@ test('missing per-route proof reduces the covered count and keeps the affected r
     inventoryBytes,
     candidateMode: true
   });
-  assert.equal(baseline.coveredRouteCount, 67);
+  assert.equal(baseline.coveredRouteCount, 68);
   const partial = JSON.parse(JSON.stringify(proof));
   partial.session.customersTenantA = 'FAIL';
   const reduced = buildCandidateSignedTenantRouteCoverage({
@@ -534,14 +534,14 @@ test('missing per-route proof reduces the covered count and keeps the affected r
     candidateMode: true
   });
   assert.equal(reduced.status, 'NOT_VERIFIED');
-  assert.equal(reduced.coveredRouteCount, 66);
+  assert.equal(reduced.coveredRouteCount, 67);
   assert.equal(reduced.failedRouteCount, 1);
   const affected = reduced.routes.find(route => route.method === 'GET' && route.path === '/api/v1/customers');
   assert.equal(affected.status, 'NOT_VERIFIED');
   assert.deepEqual(affected.unresolvedReasons, ['TENANT_A_ROUTE_PROOF_MISSING','CROSS_TENANT_READ_DENIAL_PROOF_MISSING']);
 });
 
-test('manifest or inventory drift prevents the 67-route matrix from passing', () => {
+test('manifest or inventory drift prevents the 68-route matrix from passing', () => {
   const driftedManifest = {
     ...signedRouteManifest,
     routes: signedRouteManifest.routes.slice(0, 66),

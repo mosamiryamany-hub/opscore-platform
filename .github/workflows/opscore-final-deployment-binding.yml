@@ -24,7 +24,7 @@ on:
         required: true
         type: string
       signed_tenant_artifact_id:
-        description: Artifact ID containing the separate 67-route disposable PostgreSQL CI evidence
+        description: Artifact ID containing the separate 68-route disposable PostgreSQL CI evidence
         required: true
         type: string
       final_deployment_id:
@@ -335,7 +335,7 @@ jobs:
           console.log('CANDIDATE_ROUTE_EVIDENCE=PASS tested=' + e.testedRoutes + ' deployment=' + e.deploymentId);
           NODE
 
-      - name: Verify the separate 67-route signed-tenant evidence is CI-only
+      - name: Verify the separate 68-route signed-tenant evidence is CI-only
         env:
           EXPECTED_COMMIT: ${{ steps.validate_runs.outputs.source_commit }}
           EXPECTED_PIPELINE: ${{ inputs.deploy_run_id }}
@@ -345,7 +345,7 @@ jobs:
           const fs = require('node:fs');
           const e = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           const routes = Array.isArray(e.routes) ? e.routes : [];
-          const allRoutesProven = routes.length === 67 && routes.every(route => {
+          const allRoutesProven = routes.length === 68 && routes.every(route => {
             const common = route.status === 'PASS' &&
               route.signedContextBound === true &&
               route.sessionBound === true &&
@@ -366,8 +366,8 @@ jobs:
           if (e.schemaVersion !== 'opscore.signed-tenant-context-ci-route-coverage.v1' ||
               e.evidenceClass !== 'DISPOSABLE_POSTGRESQL_18_CI_ROUTE_PROBES' ||
               e.environment !== 'ci' || e.status !== 'PASS' ||
-              Number(e.expectedRouteCount) !== 67 ||
-              Number(e.coveredRouteCount) !== 67 ||
+              Number(e.expectedRouteCount) !== 68 ||
+              Number(e.coveredRouteCount) !== 68 ||
               Number(e.failedRouteCount) !== 0 ||
               String(e.pipelineId || '') !== process.env.EXPECTED_PIPELINE ||
               String(e.sourceCommitHint || '').toLowerCase() !== process.env.EXPECTED_COMMIT.toLowerCase() ||
@@ -375,9 +375,9 @@ jobs:
               e.manifestComplete !== true || !allRoutesProven ||
               !/^[a-f0-9]{64}$/.test(String(e.routeManifestSha256 || '')) ||
               !/^[a-f0-9]{64}$/.test(String(e.routeInventorySha256 || ''))) {
-            throw new Error('SIGNED_TENANT_67_CI_EVIDENCE_SCOPE_OR_COUNTS_INVALID');
+            throw new Error('SIGNED_TENANT_68_CI_EVIDENCE_SCOPE_OR_COUNTS_INVALID');
           }
-          console.log('SIGNED_TENANT_CI_EVIDENCE=PASS expected=67 covered=67 failed=0 deploymentId=null environment=ci');
+          console.log('SIGNED_TENANT_CI_EVIDENCE=PASS expected=68 covered=68 failed=0 deploymentId=null environment=ci');
           NODE
 
       - name: Verify final Vercel deployment and public alias identity

@@ -164,8 +164,8 @@ function buildFinalProductionCoverage({
       || originalMatrix.evidenceClass !== 'LIVE_PRODUCTION_CANDIDATE_ROUTE_PROBES'
       || originalMatrix.environment !== 'production'
       || originalMatrix.databaseName !== expected.databaseName
-      || Number(originalMatrix.expectedRouteCount) !== 67
-      || Number(originalMatrix.coveredRouteCount) !== 67
+      || Number(originalMatrix.expectedRouteCount) !== 68
+      || Number(originalMatrix.coveredRouteCount) !== 68
       || Number(originalMatrix.failedRouteCount) !== 0
       || originalMatrix.sourceCommitHint !== expected.commit
       || String(originalMatrix.pipelineId) !== expected.pipelineId
@@ -193,8 +193,8 @@ function buildFinalProductionCoverage({
   if (stableJson(rebuilt) !== stableJson(originalMatrix)) {
     fail('CANDIDATE_MATRIX_DOES_NOT_MATCH_REBUILT_ROUTE_PROOFS');
   }
-  if (rebuilt.status !== 'PASS' || rebuilt.coveredRouteCount !== 67
-      || rebuilt.failedRouteCount !== 0 || rebuilt.routes.length !== 67) {
+  if (rebuilt.status !== 'PASS' || rebuilt.coveredRouteCount !== 68
+      || rebuilt.failedRouteCount !== 0 || rebuilt.routes.length !== 68) {
     fail('REBUILT_ROUTE_MATRIX_NOT_COMPLETE_PASS');
   }
 
@@ -253,8 +253,8 @@ function writeAndVerifyCoverage({
       inventoryPath
     );
     if (proof.status !== 'PASS'
-        || proof.testedRoutes !== 67
-        || proof.coveredRouteCount !== 67
+        || proof.testedRoutes !== 68
+        || proof.coveredRouteCount !== 68
         || proof.failedRouteCount !== 0
         || proof.commitBound !== true
         || proof.pipelineBound !== true

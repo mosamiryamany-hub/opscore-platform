@@ -129,18 +129,18 @@ function options(f) {
   };
 }
 
-test('finalizer accepts only the candidate collector’s exact 67-route matrix and preserves its deployment pin', () => {
+test('finalizer accepts only the candidate collector’s exact 68-route matrix and preserves its deployment pin', () => {
   const f = fixture();
-  assert.equal(f.manifest.routes.length, 67);
-  assert.equal(Object.keys(CANDIDATE_ROUTE_PROOF_REQUIREMENTS).length, 67);
+  assert.equal(f.manifest.routes.length, 68);
+  assert.equal(Object.keys(CANDIDATE_ROUTE_PROOF_REQUIREMENTS).length, 68);
   assert.equal(f.candidate.signedTenantRouteCoverage.status, 'PASS');
 
   const evidence = buildFinalProductionCoverage(options(f));
   assert.equal(evidence.status, 'PASS');
-  assert.equal(evidence.expectedRouteCount, 67);
-  assert.equal(evidence.coveredRouteCount, 67);
+  assert.equal(evidence.expectedRouteCount, 68);
+  assert.equal(evidence.coveredRouteCount, 68);
   assert.equal(evidence.failedRouteCount, 0);
-  assert.equal(evidence.routes.length, 67);
+  assert.equal(evidence.routes.length, 68);
   assert.equal(evidence.deploymentId, DEPLOYMENT_ID);
   assert.equal(evidence.sourceCommitHint, COMMIT);
   assert.equal(evidence.pipelineId, PIPELINE);
@@ -202,8 +202,8 @@ test('finalizer writes only after the production release-proof reader accepts al
       inventoryPath: INVENTORY_PATH
     });
     assert.equal(result.status, 'PASS');
-    assert.equal(result.testedRoutes, 67);
-    assert.equal(result.coveredRouteCount, 67);
+    assert.equal(result.testedRoutes, 68);
+    assert.equal(result.coveredRouteCount, 68);
     assert.equal(result.failedRouteCount, 0);
     const persisted = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
     assert.equal(persisted.deploymentId, DEPLOYMENT_ID);

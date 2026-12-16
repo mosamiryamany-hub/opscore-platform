@@ -46,6 +46,10 @@ const ROUTE_EVIDENCE = new Map([
     a: session('appointmentUnreachableTenantA'), b: session('appointmentUnreachableTenantB')
   }],
 
+  [routeKey('GET', '/api/v1/operational-codes'), {
+    a: session('operationalCodeTenantA'), b: session('operationalCodeTenantB'),
+    crossRead: [session('operationalCodeForeignRowsHidden')]
+  }],
   [routeKey('GET', '/api/v1/assets'), {
     a: session('assetsTenantA'), b: session('assetsTenantB'),
     crossRead: [session('assetsTenantA'), session('assetsTenantB')]
@@ -370,8 +374,8 @@ function buildSignedTenantContextProductionCoverage({
     .filter(row => row && typeof row === 'object' && row.auth !== 'public')
     .map(row => routeKey(row.method, row.route)));
   let manifestBound = manifest.schemaVersion === 'opscore.signed-tenant-context-route-manifest.v1'
-    && Number(manifest.routeCount) === 67
-    && manifestRoutes.length === 67
+    && Number(manifest.routeCount) === 68
+    && manifestRoutes.length === 68
     && Number(inventory.routeCount) === inventoryRoutes.length
     && inventoryRoutes.length > 0
     && manifest.routeInventorySha256 === inventorySha256;
@@ -472,16 +476,16 @@ function buildSignedTenantContextProductionCoverage({
     && /^[a-z0-9-]{8,80}$/.test(String(expectedParentBranchId || '').trim())
     && String(parentBranchId) === String(expectedParentBranchId)
     && String(databaseName) === runtime.databaseName
-    && manifestRoutes.length === 67;
+    && manifestRoutes.length === 68;
   const inventoryBound = manifestBound
-    && manifestKeys.size === 67
+    && manifestKeys.size === 68
     && inventoryKeys.size > 0
     && manifest.routeInventorySha256 === inventorySha256;
   const complete = exactIdentity && inventoryBound && observationsUnique
-    && coveredRouteCount === 67 && failedRouteCount === 0
-    && rows.length === 67
-    && observations.length === 67
-    && observationByKey.size === 67
+    && coveredRouteCount === 68 && failedRouteCount === 0
+    && rows.length === 68
+    && observations.length === 68
+    && observationByKey.size === 68
     && rows.every(row => row.status === 'PASS');
 
   return {
@@ -489,7 +493,7 @@ function buildSignedTenantContextProductionCoverage({
     environment: 'production',
     status: complete ? 'PASS' : 'NOT_VERIFIED',
     databaseName: runtime.databaseName,
-    expectedRouteCount: 67,
+    expectedRouteCount: 68,
     coveredRouteCount,
     failedRouteCount,
     routeManifestSha256: manifestSha256,

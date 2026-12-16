@@ -130,8 +130,8 @@ function build(candidate, options = {}) {
 }
 
 test('route evidence map defines every approved manifest row exactly once', () => {
-  assert.equal(manifest.routes.length, 67);
-  assert.equal(ROUTE_EVIDENCE.size, 67);
+  assert.equal(manifest.routes.length, 68);
+  assert.equal(ROUTE_EVIDENCE.size, 68);
   for (const route of manifest.routes) {
     const key = route.method.toUpperCase() + ' ' + route.path;
     assert.ok(ROUTE_EVIDENCE.has(key), 'missing explicit route evidence mapping: ' + key);
@@ -143,14 +143,14 @@ test('route evidence map defines every approved manifest row exactly once', () =
   }
 });
 
-test('all-green synthetic candidate fixture builds 67 fully bound rows with exact route and identity pins', () => {
+test('all-green synthetic candidate fixture builds 68 fully bound rows with exact route and identity pins', () => {
   const routeEvidenceMap = syntheticCompleteRouteEvidenceMap();
   const evidence = build(makeCandidate(routeEvidenceMap), { routeEvidenceMap });
   assert.equal(evidence.status, 'PASS');
-  assert.equal(evidence.expectedRouteCount, 67);
-  assert.equal(evidence.coveredRouteCount, 67);
+  assert.equal(evidence.expectedRouteCount, 68);
+  assert.equal(evidence.coveredRouteCount, 68);
   assert.equal(evidence.failedRouteCount, 0);
-  assert.equal(evidence.routes.length, 67);
+  assert.equal(evidence.routes.length, 68);
   assert.equal(evidence.sourceCommitHint, COMMIT);
   assert.equal(evidence.pipelineId, PIPELINE);
   assert.equal(evidence.parentBranchId, BRANCH);
@@ -222,7 +222,7 @@ test('a missing tenant B successful signed request blocks only that exact route'
   assert.equal(target.status, 'NOT_VERIFIED');
 });
 
-test('duplicate or foreign observations cannot certify the 67-route manifest', () => {
+test('duplicate or foreign observations cannot certify the 68-route manifest', () => {
   const routeEvidenceMap = syntheticCompleteRouteEvidenceMap();
   const candidate = makeCandidate(routeEvidenceMap);
   candidate.checks.candidateRouteObservations[1] = {

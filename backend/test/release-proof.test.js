@@ -948,7 +948,7 @@ test('Production signed-session route validator rejects structurally consistent 
     OPSC_PRODUCTION_DATABASE_NAME: 'opscore_acceptance',
     VERCEL_DEPLOYMENT_ID: 'dpl_ProductionFixture123'
   };
-  const routes = Array.from({ length: 67 }, (_, index) => ({
+  const routes = Array.from({ length: 68 }, (_, index) => ({
     method: index < 34 ? 'GET' : 'POST',
     path: '/api/v1/signed-route-' + String(index + 1),
     operation: index < 34 ? 'read' : 'write',
@@ -962,7 +962,7 @@ test('Production signed-session route validator rejects structurally consistent 
       : { tenantAWrite: true, tenantBWrite: true, crossTenantWriteDenied: true })
   }));
   const inventory = {
-    routeCount: 67,
+    routeCount: 68,
     routes: routes.map(route => ({
       method: route.method,
       route: route.path,
@@ -973,7 +973,7 @@ test('Production signed-session route validator rejects structurally consistent 
   const inventorySha256 = crypto.createHash('sha256').update(inventoryBytes).digest('hex');
   const manifest = {
     schemaVersion: 'opscore.signed-tenant-context-route-manifest.v1',
-    routeCount: 67,
+    routeCount: 68,
     routeInventorySha256: inventorySha256,
     routes: routes.map(route => ({
       method: route.method,
@@ -992,8 +992,8 @@ test('Production signed-session route validator rejects structurally consistent 
     deploymentId: 'dpl_ProductionFixture123',
     pipelineId: '3099988776',
     parentBranchId: 'br-current-production',
-    expectedRouteCount: 67,
-    coveredRouteCount: 67,
+    expectedRouteCount: 68,
+    coveredRouteCount: 68,
     failedRouteCount: 0,
     routeManifestSha256: manifestSha256,
     routeInventorySha256: inventorySha256,

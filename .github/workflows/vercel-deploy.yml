@@ -538,11 +538,11 @@ jobs:
           });
           NODE
 
-      - name: Request scoped OIDC identity for 67-route candidate probes
+      - name: Request scoped OIDC identity for 68-route candidate probes
         id: vercel_oidc_candidate
         run: node scripts/request-vercel-trusted-oidc.js
 
-      - name: Run signed-tenant candidate collector for all 67 routes
+      - name: Run signed-tenant candidate collector for all 68 routes
         env:
           CI: 'true'
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -597,14 +597,14 @@ jobs:
           if (identity.environment !== 'production') mismatches.push('identity.environment');
           if (identity.databaseName !== 'opscore_acceptance') mismatches.push('identity.databaseName');
           if (coverage.status !== 'PASS') mismatches.push('coverage.status');
-          if (coverage.coveredRouteCount !== 67) mismatches.push('coverage.coveredRouteCount=' + String(coverage.coveredRouteCount));
+          if (coverage.coveredRouteCount !== 68) mismatches.push('coverage.coveredRouteCount=' + String(coverage.coveredRouteCount));
           if (coverage.failedRouteCount !== 0) mismatches.push('coverage.failedRouteCount');
           if (coverage.deploymentId !== expectedDeployment) mismatches.push('coverage.deploymentId');
           if (coverage.evidenceRebind !== null && coverage.evidenceRebind !== undefined) mismatches.push('coverage.evidenceRebind');
           if (mismatches.length) {
-            throw new Error('CANDIDATE_67_ROUTE_EVIDENCE_NOT_EXACT:' + mismatches.join(','));
+            throw new Error('CANDIDATE_68_ROUTE_EVIDENCE_NOT_EXACT:' + mismatches.join(','));
           }
-          console.log('SIGNED_TENANT_CONTEXT_CANDIDATE_67_OF_67=PASS');
+          console.log('SIGNED_TENANT_CONTEXT_CANDIDATE_68_OF_67=PASS');
           NODE
 
       - name: Install PostgreSQL client for candidate session and recovery collectors
@@ -664,7 +664,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: node backend/scripts/collect-production-recovery-point.js
 
-      - name: Finalize signed-tenant 67-route Production coverage with exact deployment binding
+      - name: Finalize signed-tenant 68-route Production coverage with exact deployment binding
         env:
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
@@ -696,7 +696,7 @@ jobs:
                 d.status !== "PASS" ||
                 d.candidateRuntimeIdentity?.sourceCommit !== process.env.GITHUB_SHA ||
                 String(d.candidateRuntimeIdentity?.pipelineId) !== process.env.GITHUB_RUN_ID ||
-                Number(d.signedTenantRouteCoverage?.coveredRouteCount) !== 67 ||
+                Number(d.signedTenantRouteCoverage?.coveredRouteCount) !== 68 ||
                 Number(d.signedTenantRouteCoverage?.failedRouteCount) !== 0 ||
                 d.cleanup?.status !== "PASS") {
               throw new Error("SIGNED_TENANT_CANDIDATE_COPY_IDENTITY_OR_COVERAGE_INVALID");
@@ -772,7 +772,7 @@ jobs:
 
               const routeRows = Array.isArray(signedRoutes.routes) ? signedRoutes.routes : [];
               const routeKeys = new Set(routeRows.map(route => route && String(route.method || '').toUpperCase() + ' ' + String(route.path || '')));
-              const routeAssertionsPass = routeRows.length === 67 && routeKeys.size === 67 && routeRows.every(route => {
+              const routeAssertionsPass = routeRows.length === 68 && routeKeys.size === 68 && routeRows.every(route => {
                 if (!route || !['GET','POST','PUT','PATCH','DELETE'].includes(String(route.method || '').toUpperCase())
                     || !String(route.path || '').startsWith('/api/') || String(route.path || '').includes('?')
                     || route.status !== 'PASS' || route.signedContextBound !== true || route.sessionBound !== true
@@ -784,8 +784,8 @@ jobs:
               const signedRoutesOk = signedRoutes.schemaVersion === 'opscore.signed-tenant-context-production-coverage.v1'
                 && signedRoutes.environment === 'production' && signedRoutes.status === 'PASS'
                 && signedRoutes.databaseName === 'opscore_acceptance'
-                && Number(signedRoutes.expectedRouteCount) === 67
-                && Number(signedRoutes.coveredRouteCount) === 67
+                && Number(signedRoutes.expectedRouteCount) === 68
+                && Number(signedRoutes.coveredRouteCount) === 68
                 && Number(signedRoutes.failedRouteCount) === 0
                 && sourceCommitMatches(signedRoutes) && exactPipeline(signedRoutes)
                 && sourceBranchMatches(signedRoutes) && exactDeployment(signedRoutes)
@@ -1216,7 +1216,7 @@ jobs:
             cp "$signed_coverage" "backend/src/embedded-evidence/SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
             echo "EMBEDDED SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json"
           else
-            echo "SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE=NOT_VERIFIED (no 67-route production evidence; no file synthesized)"
+            echo "SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE=NOT_VERIFIED (no 68-route production evidence; no file synthesized)"
           fi
 
           cp backend/docs/API_INVENTORY.json backend/src/embedded-evidence/API_INVENTORY.json
@@ -1485,7 +1485,7 @@ jobs:
           const apiRoutes = read('apiRouteProbeAcceptance');
           if (routes.schemaVersion !== 'opscore.signed-tenant-context-production-coverage.v1' ||
               routes.status !== 'PASS' || routes.environment !== 'production' ||
-              Number(routes.expectedRouteCount) !== 67 || Number(routes.coveredRouteCount) !== 67 ||
+              Number(routes.expectedRouteCount) !== 68 || Number(routes.coveredRouteCount) !== 68 ||
               Number(routes.failedRouteCount) !== 0 || routes.manifestComplete !== true || !exact(routes)) {
             throw new Error('CANDIDATE_SIGNED_TENANT_ROUTE_EVIDENCE_INVALID');
           }
@@ -1599,7 +1599,7 @@ jobs:
             productionEnvironmentRestored: true,
             generatedAt: new Date().toISOString(),
             ...expected,
-            routeCoverage: { expected: 67, covered: 67, failed: 0 },
+            routeCoverage: { expected: 68, covered: 68, failed: 0 },
             apiRouteProbeCoverage: {
               status: 'PASS',
               scope: 'inventory-aligned HTTP probes and business-flow checks; not full authenticated functional acceptance for every route',

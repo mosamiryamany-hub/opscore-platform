@@ -52,17 +52,17 @@ function buildCiCoverage(proof = completeProof()) {
   });
 }
 
-test('the signed-tenant proof matrix maps every one of the 67 manifest routes exactly once', () => {
+test('the signed-tenant proof matrix maps every one of the 68 manifest routes exactly once', () => {
   const keys = Object.keys(CANDIDATE_ROUTE_PROOF_REQUIREMENTS);
   const manifestKeys = manifest.routes.map(route => route.method + ' ' + route.path);
-  assert.equal(keys.length, 67);
-  assert.equal(manifest.routeCount, 67);
-  assert.equal(manifest.routes.length, 67);
-  assert.equal(new Set(keys).size, 67);
+  assert.equal(keys.length, 68);
+  assert.equal(manifest.routeCount, 68);
+  assert.equal(manifest.routes.length, 68);
+  assert.equal(new Set(keys).size, 68);
   assert.deepEqual([...keys].sort(), [...manifestKeys].sort());
 });
 
-test('complete two-tenant session, transaction, GUC-tamper, and cross-tenant proofs yield CI-only 67/67 evidence', () => {
+test('complete two-tenant session, transaction, GUC-tamper, and cross-tenant proofs yield CI-only 68/68 evidence', () => {
   const coverage = buildCiCoverage();
 
   assert.equal(coverage.schemaVersion, 'opscore.signed-tenant-context-ci-route-coverage.v1');
@@ -70,8 +70,8 @@ test('complete two-tenant session, transaction, GUC-tamper, and cross-tenant pro
   assert.equal(coverage.environment, 'ci');
   assert.equal(coverage.status, 'PASS');
   assert.equal(coverage.databaseName, 'opscore_http_acceptance');
-  assert.equal(coverage.expectedRouteCount, 67);
-  assert.equal(coverage.coveredRouteCount, 67);
+  assert.equal(coverage.expectedRouteCount, 68);
+  assert.equal(coverage.coveredRouteCount, 68);
   assert.equal(coverage.failedRouteCount, 0);
   assert.equal(coverage.manifestComplete, true);
   assert.equal(coverage.runtimeRole, 'opscore_runtime');
@@ -81,7 +81,7 @@ test('complete two-tenant session, transaction, GUC-tamper, and cross-tenant pro
   assert.equal(coverage.deploymentId, null);
   assert.equal(coverage.sourceCommitHint, 'a'.repeat(40));
   assert.equal(coverage.pipelineId, '44509999123');
-  assert.equal(coverage.routes.length, 67);
+  assert.equal(coverage.routes.length, 68);
   assert.ok(coverage.routes.every(route => route.status === 'PASS'
     && route.signedContextBound === true
     && route.sessionBound === true
@@ -101,7 +101,7 @@ test('one missing cross-tenant denial proof fails the entire CI route matrix clo
 
   const coverage = buildCiCoverage(proof);
   assert.equal(coverage.status, 'NOT_VERIFIED');
-  assert.equal(coverage.coveredRouteCount, 66);
+  assert.equal(coverage.coveredRouteCount, 67);
   assert.equal(coverage.failedRouteCount, 1);
   const failed = coverage.routes.find(route => route.method === firstRoute.method && route.path === firstRoute.path);
   assert.equal(failed.status, 'NOT_VERIFIED');
