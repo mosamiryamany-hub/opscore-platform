@@ -9146,6 +9146,42 @@
       "version": "58.0.16"
     },
     {
+      "bom-ref": "pkg:npm/expo-crypto@58.0.9",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/expo-crypto/-/expo-crypto-58.0.9.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "fb720541f1d92a9181c5db4a42e086076e077e72fb64fab51c05538e53b92d7c2ef9caade1dbe04480eb0acd3b1cf323f9af994509d5aca0db5e8a3562af8fc5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "name": "expo-crypto",
+      "properties": [
+        {
+          "name": "opscore:source-lockfile",
+          "value": "mobile/package-lock.json"
+        },
+        {
+          "name": "opscore:lock-path",
+          "value": "node_modules/expo-crypto"
+        }
+      ],
+      "purl": "pkg:npm/expo-crypto@58.0.9",
+      "type": "library",
+      "version": "58.0.9"
+    },
+    {
       "bom-ref": "pkg:npm/expo-file-system@58.0.18",
       "externalReferences": [
         {
@@ -21442,6 +21478,7 @@
       "dependsOn": [
         "pkg:npm/%40maplibre/maplibre-react-native@11.5.2",
         "pkg:npm/expo-camera@58.0.15",
+        "pkg:npm/expo-crypto@58.0.9",
         "pkg:npm/expo-image-picker@58.0.10",
         "pkg:npm/expo-local-authentication@58.0.3",
         "pkg:npm/expo-location@58.0.24",
@@ -21878,7 +21915,7 @@
         "value": "0.1.17"
       }
     ],
-    "timestamp": "2026-12-15T17:19:03.000Z",
+    "timestamp": "2026-12-16T05:28:35.000Z",
     "tools": [
       {
         "name": "opscore-sbom-generator",
@@ -21887,7 +21924,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:d9af7964-6451-4449-af44-fb2be803d089",
+  "serialNumber": "urn:uuid:dc7a2b5b-f98b-40e2-b116-75836cd4c39e",
   "specVersion": "1.6",
   "version": 1
 }

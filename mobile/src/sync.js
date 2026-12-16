@@ -1,4 +1,5 @@
 import { api, apiBase } from './api';
+import * as Crypto from 'expo-crypto';
 import { loadAuth } from './auth';
 import {
   evidencePending,
@@ -53,7 +54,7 @@ async function recordAccessGate(error, scope) {
 
 async function uploadEvidenceResumably(row, scope, auth) {
   if (getLocalScope() !== scope) throw new Error('MOBILE_SYNC_SCOPE_CHANGED');
-  const descriptor = await describeEvidenceBase64(row.content_base64);
+  const descriptor = await describeEvidenceBase64(row.content_base64, async bytes => new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes)));
   if (!descriptor.totalBytes || descriptor.totalBytes > 5 * 1024 * 1024) {
     throw new Error('ATTACHMENT_SIZE_INVALID');
   }

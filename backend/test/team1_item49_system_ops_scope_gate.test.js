@@ -103,7 +103,10 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'POST /api/v1/webhook-deliveries/{id}/replay',
     'GET /api/v1/webhook-deliveries/health',
     // Reviewed PR #993 route: authenticated tenant context + read scope, with optional signed-session pgvector retrieval.
-    'GET /api/v1/assets/{id}/predictive-maintenance'
+    'GET /api/v1/assets/{id}/predictive-maintenance',
+    // Reviewed mobile OIDC PKCE start/exchange (native multi-provider).
+    'GET /api/v1/auth/oidc/mobile-start',
+    'POST /api/v1/auth/oidc/mobile-exchange'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],

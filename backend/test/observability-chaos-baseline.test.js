@@ -1,0 +1,21 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+test('collector chaos establishes real up/down scrapes and requires actual routed delivery',()=>{
+ const s=fs.readFileSync(path.join(root,'observability/chaos/run.js'),'utf8');
+ const start=s.indexOf('async function collectorOutage()');
+ const initial=s.indexOf("'COLLECTOR_INITIAL_SCRAPE'",start);
+ const stop=s.indexOf("compose(['stop', 'collector'])",start);
+ const down=s.indexOf("'COLLECTOR_DOWN_SCRAPE'",start);
+ const alert=s.indexOf("'COLLECTOR_DOWN_ALERT'",start);
+ const delivery=s.indexOf("'COLLECTOR_ALERTMANAGER_DELIVERY'",start);
+ const restart=s.indexOf("compose(['start', 'collector'])",start);
+ assert.ok(start<initial&&initial<stop&&stop<down&&down<alert&&alert<delivery&&delivery<restart);
+ assert.match(s,/target\.lastScrapeMs >= stoppedAt/);
+ assert.match(s,/target\.lastScrapeMs >= restartedAt/);
+ const rule=fs.readFileSync(path.join(root,'observability/prometheus/rules/alerts-runtime.yml'),'utf8');
+ assert.match(rule,/alert: OpscoreCollectorDown[\s\S]{0,160}for: 5m/,'real alert duration must not be lowered for CI');
+ assert.doesNotMatch(s,/const routed = delivered\.some/,'routing must be awaited, not silently false');
+});
