@@ -391,6 +391,10 @@ class EnterpriseSupplyChain {
     return this._atomic(() => {
       const supplier=this.db.prepare("SELECT id,sector_code FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
     if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
+    // Authorize the supplier's sector before validating PO lines or comparing
+    // sector codes; otherwise a caller with access to another sector's item
+    // could distinguish a supplier-sector mismatch from a missing grant.
+    this._sector(ctx,supplier.sector_code);
     if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>100) throw new Error('INVALID_ORDER_LINES');
     const currency=String(d.currency||'USD').toUpperCase(),t=stamp(),id=makeId('po'),number=text(d.poNumber||('PO-'+Date.now()),60).toUpperCase();
     let subtotal=0,sectorCode=null; const prepared=[];
