@@ -8,6 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const migration094 = fs.readFileSync(path.join(root,'sql/postgres/094_persisted_sector_site_authorization.sql'),'utf8');
 const migration095 = fs.readFileSync(path.join(root,'sql/postgres/095_supply_warehouse_site_binding.sql'),'utf8');
+const migration096 = fs.readFileSync(path.join(root,'sql/postgres/096_sector_site_authorization_fk_indexes.sql'),'utf8');
 
 test('PostgreSQL sector authorization migration enforces tenant RLS and grants the runtime role', () => {
   for (const table of ['organization_sector_assignments','organization_sector_site_assignments','membership_sector_site_grants']) {
@@ -28,4 +29,21 @@ test('PostgreSQL warehouse binding migration quarantines legacy records without 
   assert.doesNotMatch(migration095,/UPDATE public\.sc_warehouses SET site_id/);
   assert.doesNotMatch(migration095,/UPDATE public\.sc_suppliers SET sector_code/);
   assert.doesNotMatch(migration095,/UPDATE public\.sc_purchase_orders SET sector_code/);
+});
+
+
+test('PostgreSQL sector authorization index migration covers all new foreign keys and tenant grant identity', () => {
+  assert.match(migration096,/UNIQUE \(organization_id,id\)/);
+  for (const index of [
+    'idx_organization_sector_assignments_created_by',
+    'idx_organization_sector_site_assignments_created_by',
+    'idx_organization_sector_site_assignments_org_site',
+    'idx_membership_sector_site_grants_granted_by',
+    'idx_membership_sector_site_grants_revoked_by',
+    'idx_membership_sector_site_grants_org_sector',
+    'idx_membership_sector_site_grants_org_sector_site',
+    'idx_sc_warehouses_org_site'
+  ]) assert.ok(migration096.includes(index), 'missing FK coverage index ' + index);
+  assert.match(migration096,/CREATE INDEX IF NOT EXISTS/);
+  assert.doesNotMatch(migration096,/WHERE\s+[^;]+;/i, 'FK coverage indexes must not be partial');
 });
