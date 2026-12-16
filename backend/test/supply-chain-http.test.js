@@ -78,9 +78,11 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201);
     const customer=x.data;
 
-    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-CENTRAL',name:'Central Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{organizationId:'org_forged_tenant',code:'WH-CENTRAL',name:'Central Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
     const central=x.data;
+    assert.equal(central.organization_id,site.organization_id,'client-supplied tenant identifiers must not override the authenticated tenant');
+    assert.equal(central.site_id,site.id);
     x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-REGIONAL',name:'Regional Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
     const regional=x.data;
