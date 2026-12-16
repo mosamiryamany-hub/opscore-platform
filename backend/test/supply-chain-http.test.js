@@ -307,6 +307,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(restrictedWarehouse.id),{cookie:siteBOperatorCookie});
     assert.equal(x.response.status,403,'revoked exact-site grant must deny the next request immediately');
 
+    x=await call('/api/v1/admin/sectors/decisions?limit=500',{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.ok(x.data.some(d=>d.actorUserId===siteBOperatorId&&d.decision==='deny'&&d.reasonCode==='SECTOR_GRANT_MISSING'&&d.resourceId===site.id),
+      'Site A guessed-ID denial for the manufacturing member must be attributed and auditable');
+    assert.ok(x.data.some(d=>d.actorUserId===siteBOperatorId&&d.decision==='deny'&&d.reasonCode==='SECTOR_GRANT_MISSING'&&d.resourceId===restrictedSite.id),
+      'cross-sector denial for the manufacturing member must be auditable');
+    assert.ok(x.data.some(d=>d.actorUserId===retailOperatorId&&d.decision==='deny'&&d.reasonCode==='SECTOR_GRANT_MISSING'&&d.resourceId===restrictedSite.id),
+      'cross-sector denial for the retail member must be auditable');
+
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);});
