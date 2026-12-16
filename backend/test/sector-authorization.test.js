@@ -60,3 +60,19 @@ test('sector grant lifecycle rejects non-admin actors and API-key principals', t
     {code:'SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'}
   );
 });
+
+test('legacy warehouse records remain unassigned until an administrator explicitly maps sector and site', t => {
+  const {db,store,admin} = fixture(t);
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'});
+  const timestamp='2026-12-16T00:00:00.000Z';
+  db.prepare("INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,sector_code,country_code,timezone,address_json,status,created_by,created_at,updated_at,site_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NULL)")
+    .run('wh_legacy_test','org_authz_test','LEGACY','Legacy Warehouse','general','EG','UTC','{}','active',admin.userId,timestamp,timestamp);
+  assert.equal(db.prepare('SELECT site_id FROM sc_warehouses WHERE id=?').get('wh_legacy_test').site_id,null);
+  const mapped=store.mapWarehouseSectorSite(admin,{
+    warehouseId:'wh_legacy_test',sectorCode:'manufacturing_industrial',siteId:'site_a_test',
+    reason:'Verified legacy warehouse ownership and site mapping'
+  });
+  assert.equal(mapped.sector_code,'manufacturing_industrial');
+  assert.equal(mapped.site_id,'site_a_test');
+});
