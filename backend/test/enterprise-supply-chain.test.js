@@ -13,9 +13,22 @@ function fixture() {
   db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-a','owner@example.test','not-a-login-hash','active',now);
   db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-a','org-a','owner',now);
   db.prepare('INSERT INTO customers (id,organization_id,name,email,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)').run('customer-a','org-a','Buyer A','buyer@example.test','active',now,now);
+  db.prepare('INSERT INTO sites (id,organization_id,name,created_at,updated_at) VALUES (?,?,?,?,?)').run('site-a','org-a','Test Site',now,now);
   const store = new Store(db,{storageProvider:'local'});
+  const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
+  const ctx={organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'};
+  store.assignOrganizationSector(admin,{sectorCode:'industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'industrial',siteId:'site-a'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:null,reason:'Test sector grant'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:'site-a',reason:'Test site grant'});
   const supply = new EnterpriseSupplyChain(store);
-  return {db,store,supply,ctx:{organizationId:'org-a',userId:'user-a',role:'owner',source:'api'}};
+  const createWarehouse=supply.createWarehouse.bind(supply);
+  supply.createWarehouse=(actor,data)=>createWarehouse(actor,{...data,sectorCode:data.sectorCode||'industrial',siteId:data.siteId||'site-a'});
+  const createItem=supply.createItem.bind(supply);
+  supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  const createSupplier=supply.createSupplier.bind(supply);
+  supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  return {db,store,supply,ctx};
 }
 
 test('enterprise supply chain provisions warehouse, bin, catalog item and vendor offer',()=>{
