@@ -19,9 +19,11 @@ test('schema 35 persists tenant sector grants and explicit WMS sector/site bindi
     assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table), table);
   }
   const warehouseColumns = db.prepare('PRAGMA table_info(sc_warehouses)').all().map(row => row.name);
+  const itemColumns = db.prepare('PRAGMA table_info(sc_items)').all().map(row => row.name);
   const supplierColumns = db.prepare('PRAGMA table_info(sc_suppliers)').all().map(row => row.name);
   const purchaseOrderColumns = db.prepare('PRAGMA table_info(sc_purchase_orders)').all().map(row => row.name);
   assert.ok(warehouseColumns.includes('site_id'));
+  assert.ok(itemColumns.includes('sector_binding_status'));
   assert.ok(supplierColumns.includes('sector_code'));
   assert.ok(purchaseOrderColumns.includes('sector_code'));
 
