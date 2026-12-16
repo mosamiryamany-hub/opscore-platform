@@ -207,21 +207,21 @@ function signedAttachmentDownloadContextEnabled(req, env = process.env, readines
 }
 
 const SIGNED_SECTOR_AUTHZ_PREVIEW_ROUTES = [
-  ['GET', /^\\/api\\/v1\\/admin\\/sectors\\/assignments$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/assignments$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/assignments\\/[^/]+\\/disable$/],
-  ['GET', /^\\/api\\/v1\\/admin\\/sectors\\/decisions$/],
-  ['GET', /^\\/api\\/v1\\/admin\\/sectors\\/grants$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/grants$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/grants\\/[^/]+\\/revoke$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/items\\/[^/]+\\/map$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/purchase-orders\\/[^/]+\\/map$/],
-  ['GET', /^\\/api\\/v1\\/admin\\/sectors\\/sites$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/sites$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/sites\\/[^/]+\\/[^/]+\\/disable$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/suppliers\\/[^/]+\\/map$/],
-  ['GET', /^\\/api\\/v1\\/admin\\/sectors\\/unassigned-resources$/],
-  ['POST', /^\\/api\\/v1\\/admin\\/sectors\\/warehouses\\/[^/]+\\/map$/]
+  ['GET', /^\/api\/v1\/admin\/sectors\/assignments$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/assignments$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/assignments\/[^/]+\/disable$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/decisions$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/grants$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/grants$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/grants\/[^/]+\/revoke$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/items\/[^/]+\/map$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/purchase-orders\/[^/]+\/map$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/sites$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/sites$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/sites\/[^/]+\/[^/]+\/disable$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/suppliers\/[^/]+\/map$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/unassigned-resources$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/warehouses\/[^/]+\/map$/]
 ];
 
 function signedSectorAuthorizationPreviewEnabled(req, env = process.env) {
