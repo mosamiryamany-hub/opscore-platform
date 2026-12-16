@@ -7310,6 +7310,8 @@ const {attach: attach2026Additions} = require('./enterprise-2026-additions');
 attach2026Additions(Store);
 const {install: installFinancialPortfolioReport} = require('./financial-portfolio-report');
 installFinancialPortfolioReport(Store);
+const {attach: attachSectorAuthorization} = require('./sector-authorization');
+attachSectorAuthorization(Store);
 module.exports = {
   Store,
   MAX_ATTACHMENT_BYTES
