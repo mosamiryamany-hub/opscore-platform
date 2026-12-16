@@ -86,7 +86,6 @@ function migrate35(db, storedVersion) {
 function migrate36(db, storedVersion) {
   if (storedVersion >= 36) return;
   db.exec(`
-`
     CREATE TRIGGER IF NOT EXISTS trg_sc_warehouses_sector_site_insert
     BEFORE INSERT ON sc_warehouses
     WHEN NEW.site_id IS NOT NULL AND (
