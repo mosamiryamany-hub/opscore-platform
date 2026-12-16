@@ -252,18 +252,12 @@ jobs:
             END IF;
           END $$;
           SQL
+          # The dedicated bootstrap role cannot ALTER the separately owned neondb_owner
+          # role unless it has ADMIN OPTION on that role. The migration owner already
+          # exists with the exact required attributes and owns the acceptance database.
+          # Do not rewrite its attributes/password or re-grant its existing privileges
+          # from opscore_owner; verify them and let the owner URI prove login below.
           psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
-          -- PostgreSQL restricts changing the SUPERUSER option (even to false)
-          -- to a superuser. Keep existing roles' attribute fail-closed below.
-          ALTER ROLE neondb_owner WITH LOGIN BYPASSRLS CREATEDB CREATEROLE;
-          SQL
-          node backend/scripts/render-preview-migration-role-password-sql.js "$RUNNER_TEMP/owner.uri" | psql "$PGURI" -v ON_ERROR_STOP=1 -q
-          echo "NEON_PREVIEW_ROLE_PASSWORD_RECONCILIATION=PASS"
-          psql "$PGURI" -v ON_ERROR_STOP=1 -q <<'SQL'
-          GRANT CREATE ON DATABASE opscore_acceptance TO neondb_owner;
-          GRANT CREATE, USAGE ON SCHEMA public TO neondb_owner;
-          GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO neondb_owner;
-          GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO neondb_owner;
           DO $$
           DECLARE
             migration_role record;
