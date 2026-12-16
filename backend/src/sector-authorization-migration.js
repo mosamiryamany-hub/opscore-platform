@@ -71,7 +71,13 @@ function migrate35(db, storedVersion) {
   if (!columns.includes('site_id')) {
     db.exec('ALTER TABLE sc_warehouses ADD COLUMN site_id TEXT REFERENCES sites(id) ON DELETE RESTRICT');
   }
+  const supplierColumns = db.prepare('PRAGMA table_info(sc_suppliers)').all().map(row => row.name);
+  if (!supplierColumns.includes('sector_code')) db.exec('ALTER TABLE sc_suppliers ADD COLUMN sector_code TEXT');
+  const purchaseOrderColumns = db.prepare('PRAGMA table_info(sc_purchase_orders)').all().map(row => row.name);
+  if (!purchaseOrderColumns.includes('sector_code')) db.exec('ALTER TABLE sc_purchase_orders ADD COLUMN sector_code TEXT');
   db.exec('CREATE INDEX IF NOT EXISTS idx_sc_warehouses_org_sector_site ON sc_warehouses(organization_id,sector_code,site_id,status)');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_sc_suppliers_org_sector ON sc_suppliers(organization_id,sector_code,status)');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_sc_purchase_orders_org_sector ON sc_purchase_orders(organization_id,sector_code,status)');
 }
 
 module.exports = { migrate34, migrate35 };
