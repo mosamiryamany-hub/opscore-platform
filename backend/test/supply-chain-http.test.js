@@ -72,7 +72,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-CENTRAL',name:'Central Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
     const central=x.data;
-    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-REGIONAL',name:'Regional Warehouse',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'}});
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-REGIONAL',name:'Regional Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
     const regional=x.data;
 
