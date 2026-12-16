@@ -213,7 +213,7 @@ class EnterpriseSupplyChain {
     const ids=warehouseId?[this._warehouse(ctx,warehouseId).id]:this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!ids.length) return [];
     const marks=ids.map(()=>'?').join(',');
-    return this.db.prepare('SELECT b.*,w.warehouse_code,w.name warehouse_name FROM sc_bins b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') ORDER BY w.name,b.bin_code').all(ctx.organizationId,...ids);
+    return this.db.prepare('SELECT b.*,w.warehouse_code,w.name warehouse_name FROM sc_bins b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') AND i.sector_code=w.sector_code ORDER BY w.name,b.bin_code').all(ctx.organizationId,...ids);
   }
   createItem(ctx,d) {
     const sectorCode=this._sector(ctx,d.sectorCode);
@@ -323,15 +323,15 @@ class EnterpriseSupplyChain {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id); if(!ids.length) return [];
     const params=[ctx.organizationId,...ids],filter=orderId?" AND r.reference_type='customer_order' AND r.reference_id= ?":'';
     if(orderId) params.push(orderId);
-    return this.db.prepare("SELECT r.*,i.sku,i.name item_name,w.warehouse_code,w.name warehouse_name,l.lot_code,l.serial_number FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id LEFT JOIN sc_item_lots l ON l.id=r.lot_id AND l.organization_id=r.organization_id WHERE r.organization_id=? AND r.warehouse_id IN ("+ids.map(()=>'?').join(',')+")"+filter+" ORDER BY r.created_at DESC,r.id LIMIT 250").all(...params);
+    return this.db.prepare("SELECT r.*,i.sku,i.name item_name,w.warehouse_code,w.name warehouse_name,l.lot_code,l.serial_number FROM sc_stock_reservations r JOIN sc_items i ON i.id=r.item_id AND i.organization_id=r.organization_id JOIN sc_warehouses w ON w.id=r.warehouse_id AND w.organization_id=r.organization_id LEFT JOIN sc_item_lots l ON l.id=r.lot_id AND l.organization_id=r.organization_id WHERE r.organization_id=? AND r.warehouse_id IN ("+ids.map(()=>'?').join(',')+") AND i.sector_code=w.sector_code"+filter+" ORDER BY r.created_at DESC,r.id LIMIT 250").all(...params);
   }
   listInventoryLedger(ctx,filters={}) {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id); if(!ids.length) return [];
-    const params=[ctx.organizationId,...ids],where=['organization_id=?','warehouse_id IN ('+ids.map(()=>'?').join(',')+')'];
-    if(filters.itemId){where.push('item_id=?');params.push(String(filters.itemId));}
-    if(filters.orderId){where.push("reference_type='customer_order' AND reference_id=?");params.push(String(filters.orderId));}
+    const params=[ctx.organizationId,...ids],where=['l.organization_id=?','l.warehouse_id IN ('+ids.map(()=>'?').join(',')+')','i.sector_code=w.sector_code'];
+    if(filters.itemId){where.push('l.item_id=?');params.push(String(filters.itemId));}
+    if(filters.orderId){where.push("l.reference_type='customer_order' AND l.reference_id=?");params.push(String(filters.orderId));}
     const raw=Number(filters.limit||100),limit=Number.isSafeInteger(raw)?Math.max(1,Math.min(250,raw)):100;
-    return this.db.prepare('SELECT * FROM sc_inventory_ledger WHERE '+where.join(' AND ')+' ORDER BY created_at DESC,id DESC LIMIT '+limit).all(...params);
+    return this.db.prepare('SELECT l.* FROM sc_inventory_ledger l JOIN sc_warehouses w ON w.id=l.warehouse_id AND w.organization_id=l.organization_id JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE '+where.join(' AND ')+' ORDER BY l.created_at DESC,l.id DESC LIMIT '+limit).all(...params);
   }
   listStock(ctx) {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id);
