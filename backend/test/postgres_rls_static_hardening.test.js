@@ -83,7 +83,7 @@ test('GitHub Actions: a real PostgreSQL 18 service runs the live digital-twin RL
   assert.match(workflow, /- name: Install backend package\s+working-directory: backend\s+run: npm ci --ignore-scripts --omit=peer/);
   assert.doesNotMatch(workflow, /npm install --no-save --package-lock=false --ignore-scripts pg@8\.23\.0/);
   assert.match(workflow, /npm run db:postgres-live-rls/);
-  assert.match(workflow, /workflow_call:\s*\n\s+outputs:/);
+  assert.match(workflow, /workflow_call:\s*\n\s+(?:secrets:[\s\S]*?\n\s+)?outputs:/);
   assert.match(workflow, /acceptance_evidence_b64/);
   assert.doesNotMatch(workflow, /^\s+push:/m, 'main deploy invokes this workflow; do not start a duplicate push-triggered run');
   assert.doesNotMatch(workflow, /^\s+pull_request:/m, 'the reusable workflow must not create a duplicate PR run');
