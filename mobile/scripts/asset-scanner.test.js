@@ -40,3 +40,19 @@ test('operational scanner controls have accessible names and 48-point targets',(
  assert.match(source,/minWidth:48,minHeight:48/);
  assert.match(missionSource,/scanButton:\{minWidth:48,minHeight:48/);
 });
+
+
+test('camera and gallery request the same barcode formats; gallery failures never guess a code',()=>{
+ const s=scanner();
+ assert.match(s,/Camera\.scanFromURLAsync\(uri,BARCODE_TYPES\)/);
+ assert.match(s,/barcodeScannerSettings=\{\{barcodeTypes:BARCODE_TYPES\}\}/);
+ assert.doesNotMatch(s,/Platform\.OS==='ios'\?\['qr'\]/);
+ assert.match(s,/matches\.length!==1/);
+ assert.match(s,/selection\.canceled/);
+ assert.match(s,/if\(!uri\)/);
+ assert.match(s,/mime&&!mime\.startsWith\('image\/'\)/);
+ assert.match(s,/finally\{setBusy\(false\);locked\.current=false;/);
+ assert.match(s,/if\(!granted\.granted\)/);
+ const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
+ assert.match(pkg.scripts.postinstall,/patch-expo-camera-gallery\.js/);
+});

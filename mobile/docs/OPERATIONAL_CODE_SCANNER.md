@@ -35,3 +35,10 @@ Automated coverage includes exact asset ID/reference lookup, exact material SKU 
 ## Device acceptance still required
 
 The source and automated tests do not prove camera behavior on physical devices. Android and iOS acceptance must still verify camera permission prompts, QR and supported 1D/2D barcode recognition, app resume/cancel behavior, and the lookup experience on a real device. Network-loss behavior is currently explicit: lookup requires a server connection; offline operational-code lookup is not claimed or certified.
+
+
+## V8 native gallery correction
+
+Expo Camera 58's upstream iOS image scanner uses a QR-only CIDetector even when other barcode types are requested. The deterministic postinstall adapter `scripts/patch-expo-camera-gallery.js` replaces only that native image-scan handler with Apple Vision, requests the selected symbologies, preserves image orientation, normalizes UPC-A, and rejects remote URLs. Camera view, permissions, and concurrency settings are not changed. Unknown upstream structure or modified adapter output fails closed; repeated application is idempotent.
+
+Camera and gallery now request the same barcode list on both platforms. Empty, corrupt, unsupported, multiple-code, denied-permission and cancelled selections do not invent results or mutate inventory. Native compilation and physical-device barcode fixtures remain separate evidence gates; source assertions are not device acceptance.
