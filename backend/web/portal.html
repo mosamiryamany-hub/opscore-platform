@@ -1,3 +1,54 @@
-<!doctype html><html lang="en" dir="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpsCore Customer Portal</title><meta name="theme-color" content="#04060f"><link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml" data-branding-favicon><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/portal-commerce.css">  <link rel="stylesheet" href="/design-tokens.css">
-</head><body data-branding-page="portal">
-<a class="skip" href="#main">Skip to content</a><header><div class="brand"><span class="mark" data-branding-logo aria-hidden="true"></span><span><span data-branding-platform>OpsCore</span><small data-branding-tagline>Command Fabric</small></span></div><span class="badge">Customer Portal</span></header><main id="main"><section class="hero"><div><p class="eyebrow">SCOPED CUSTOMER ACCESS</p><h1>Your service & supply hub</h1><p class="lead">A secure customer workspace for service delivery, equipment and material sourcing, orders, appointments and live evidence — all scoped to your organization relationship.</p></div></section><section class="panel"><h2 id="customer">Loading…</h2><div class="portal-stats" id="portalStats" aria-live="polite"></div><section class="commerce-panel" aria-labelledby="catalogTitle"><div class="commerce-head"><div><p class="eyebrow">PROCUREMENT MARKETPLACE</p><h2 id="catalogTitle">Equipment & materials catalog</h2><p class="muted">Browse published products across the sectors enabled for your organization.</p></div><div class="commerce-filters"><input id="catalogSearch" type="search" placeholder="Search SKU or product" aria-label="Search catalog"><select id="catalogSector" aria-label="Filter by sector"><option value="">All sectors</option></select></div></div><div id="catalogGrid" class="catalog-grid" aria-live="polite"></div><div class="cart-panel"><div><h3>Order basket <span id="cartCount" class="badge">0</span></h3><div id="cartLines" class="cart-lines">Your basket is empty.</div></div><div class="cart-checkout"><label for="orderNotes">Delivery notes</label><textarea id="orderNotes" rows="2" placeholder="Delivery instructions, site or contact details"></textarea><button id="placeOrder" class="btn btn--primary" type="button" disabled>Submit purchase request</button><p id="cartMessage" class="msg" role="status"></p></div></div></section><section class="commerce-panel"><div class="commerce-head"><div><p class="eyebrow">ORDER MANAGEMENT</p><h2>Your marketplace orders</h2></div><button id="refreshOrders" class="btn btn--sm" type="button">Refresh orders</button></div><div id="portalOrders" class="orders-list">Loading orders…</div><div id="portalOrderDetails" class="order-details" aria-live="polite"></div></section><div class="split"><div><h3>Work orders</h3><div id="workOrders"></div><div id="liveJob" class="panel-soft"></div></div><div><h3>Appointments</h3><div id="appointments"></div></div></div><div id="msg" class="msg"></div></section></main><footer><a data-branding-support hidden>Support</a></footer><script src="/branding.js"></script><script src="/portal.js"></script></body></html>
+<!doctype html>
+<html lang="en" dir="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#04060f">
+  <meta name="description" content="OpsCore Customer Service Portal — service requests, work orders and appointments.">
+  <title>OpsCore Customer Service Portal</title>
+  <link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml" data-branding-favicon>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/design-tokens.css">
+</head>
+<body data-branding-page="portal">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="brand">
+      <span class="mark" data-branding-logo aria-hidden="true"></span>
+      <span><span data-branding-platform>OpsCore</span><small>Customer Service Portal</small></span>
+    </div>
+    <nav aria-label="Customer navigation">
+      <a class="btn btn--sm btn--primary" href="/store.html">Visit Commerce Store</a>
+      <a class="btn btn--sm" href="/">Home</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">YOUR CUSTOMER WORKSPACE</p>
+        <h1>Service, support and delivery visibility.</h1>
+        <p class="lead">A private workspace for your service activity, work orders, appointments and evidence. Shopping and purchase requests are handled in the separate OpsCore Store.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <h2 id="customer">Loading customer account…</h2>
+      <div class="portal-stats" id="portalStats" aria-live="polite"></div>
+      <div class="split">
+        <section aria-labelledby="workOrdersTitle">
+          <h3 id="workOrdersTitle">Your work orders</h3>
+          <div id="workOrders"></div>
+          <div id="liveJob" class="panel-soft"></div>
+        </section>
+        <section aria-labelledby="appointmentsTitle">
+          <h3 id="appointmentsTitle">Your appointments</h3>
+          <div id="appointments"></div>
+        </section>
+      </div>
+      <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer><a data-branding-support hidden>Support</a></footer>
+  <script src="/branding.js"></script>
+  <script src="/portal.js"></script>
+</body>
+</html>

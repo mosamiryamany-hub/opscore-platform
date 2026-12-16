@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const baseURL = process.env.OPSC_UI_BASE_URL || 'http://127.0.0.1:4173';
 const pages = [
-  'index.html', 'portal.html', 'control-plane.html', 'control-rooms.html',
+  'index.html', 'portal.html', 'store.html', 'customer-admin.html', 'control-plane.html', 'control-rooms.html',
   'contact-center.html', 'contact-center-room.html', 'control-room.html', 'decision-simulation-room.html', 'dispatcher-map.html', 'executive-command-room.html', 'offline.html', 'workflow-command-room.html', 'supply-chain.html', 'digital-twin-room.html', 'legal.html',
   'privacy.html', 'refund.html', 'security.html', 'terms.html',
   'verify/database.html', 'verify/deployment.html', 'verify/release.html'
@@ -16,7 +16,7 @@ const viewports = [
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'desktop', width: 1440, height: 900 }
 ];
-const screenshotPages = new Set(['index.html', 'control-rooms.html', 'contact-center.html', 'contact-center-room.html']);
+const screenshotPages = new Set(['index.html', 'store.html', 'portal.html', 'customer-admin.html', 'control-rooms.html', 'contact-center.html', 'contact-center-room.html']);
 
 (async () => {
   const browser = await chromium.launch({ headless: true });

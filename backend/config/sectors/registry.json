@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "opscore.sector-registry.v1",
+  "status": "governed-catalogue-foundation",
+  "sectors": [
+    {
+      "sectorId": "sector_general",
+      "sectorCode": "general",
+      "name": "General Operations",
+      "capabilityPack": "core-operations",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "assets",
+        "work-orders",
+        "custom-fields",
+        "workflows"
+      ]
+    },
+    {
+      "sectorId": "sector_retail_distribution",
+      "sectorCode": "retail_distribution",
+      "name": "Retail & Distribution",
+      "capabilityPack": "retail-distribution",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "catalogue",
+        "variants",
+        "promotions",
+        "checkout",
+        "fulfilment",
+        "returns",
+        "inventory",
+        "lots",
+        "serials"
+      ]
+    },
+    {
+      "sectorId": "sector_manufacturing_industrial",
+      "sectorCode": "manufacturing_industrial",
+      "name": "Manufacturing & Industrial",
+      "capabilityPack": "manufacturing-industrial",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "raw-materials",
+        "bill-of-materials",
+        "work-in-progress",
+        "quality-holds",
+        "production-consumption",
+        "finished-goods",
+        "mro",
+        "traceability"
+      ]
+    },
+    {
+      "sectorId": "sector_construction_contracting",
+      "sectorCode": "construction_contracting",
+      "name": "Construction & Contracting",
+      "capabilityPack": "construction-contracting",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "projects",
+        "project-sites",
+        "equipment-custody",
+        "site-stock",
+        "material-consumption",
+        "rfq",
+        "submittals",
+        "work-orders"
+      ]
+    },
+    {
+      "sectorId": "sector_healthcare_laboratory",
+      "sectorCode": "healthcare_laboratory",
+      "name": "Healthcare & Laboratory",
+      "capabilityPack": "healthcare-laboratory",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "restricted-catalogue",
+        "batch-traceability",
+        "expiry",
+        "fefo",
+        "quarantine",
+        "equipment-maintenance",
+        "controlled-approvals"
+      ]
+    },
+    {
+      "sectorId": "sector_logistics_transport",
+      "sectorCode": "logistics_transport",
+      "name": "Logistics & Transport",
+      "capabilityPack": "logistics-transport",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "depots",
+        "fleet-assets",
+        "parts-inventory",
+        "custody",
+        "shipment-visibility",
+        "incident-cases"
+      ]
+    },
+    {
+      "sectorId": "sector_professional_field_services",
+      "sectorCode": "professional_field_services",
+      "name": "Professional & Field Services",
+      "capabilityPack": "professional-field-services",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "service-catalogue",
+        "quotations",
+        "appointments",
+        "cases",
+        "deliverables",
+        "sla",
+        "knowledge-base"
+      ]
+    },
+    {
+      "sectorId": "sector_hospitality_facilities",
+      "sectorCode": "hospitality_facilities",
+      "name": "Hospitality & Facilities",
+      "capabilityPack": "hospitality-facilities",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "multi-site",
+        "consumables",
+        "site-replenishment",
+        "asset-maintenance",
+        "recurring-work",
+        "facilities-cases"
+      ]
+    },
+    {
+      "sectorId": "sector_education_public",
+      "sectorCode": "education_public",
+      "name": "Education & Public Sector",
+      "capabilityPack": "education-public",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "institutions",
+        "campuses",
+        "controlled-assets",
+        "procurement-approvals",
+        "service-requests",
+        "document-workflows"
+      ]
+    }
+  ]
+}
