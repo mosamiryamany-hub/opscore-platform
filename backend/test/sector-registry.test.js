@@ -6,7 +6,7 @@ const { loadSectorRegistry, validateRegistry, getSector, assertSectorEnabled } =
 
 test('governed registry exposes multiple independently versioned sector capability packs', () => {
   const registry = loadSectorRegistry();
-  assert.ok(registry.sectors.length >= 9);
+  assert.ok(registry.sectors.length >= 10);
   assert.ok(registry.sectors.some(x => x.sectorCode === 'retail_distribution'));
   assert.ok(registry.sectors.some(x => x.sectorCode === 'manufacturing_industrial'));
   assert.ok(registry.sectors.some(x => x.sectorCode === 'healthcare_laboratory'));
