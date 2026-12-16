@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { openDb } = require('../src/db');
 
 const root = path.resolve(__dirname, '..');
 const migration094 = fs.readFileSync(path.join(root,'sql/postgres/094_persisted_sector_site_authorization.sql'),'utf8');
@@ -46,4 +47,27 @@ test('PostgreSQL sector authorization index migration covers all new foreign key
   ]) assert.ok(migration096.includes(index), 'missing FK coverage index ' + index);
   assert.match(migration096,/CREATE INDEX IF NOT EXISTS/);
   assert.doesNotMatch(migration096,/ON public\.[a-z_]+\([^;]+\)\s+WHERE/i, 'FK coverage indexes must not be partial');
+});
+
+
+test('SQLite schema migration 37 mirrors sector authorization tenant key and FK indexes', () => {
+  const db = openDb(':memory:');
+  try {
+    assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version),37);
+    const expected = [
+      'uq_membership_sector_site_grants_org_id',
+      'idx_organization_sector_assignments_created_by',
+      'idx_organization_sector_site_assignments_created_by',
+      'idx_organization_sector_site_assignments_org_site',
+      'idx_membership_sector_site_grants_granted_by',
+      'idx_membership_sector_site_grants_revoked_by',
+      'idx_membership_sector_site_grants_org_sector',
+      'idx_membership_sector_site_grants_org_sector_site',
+      'idx_sc_warehouses_org_site'
+    ];
+    const present = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='index'").all().map(row => row.name));
+    for (const name of expected) assert.ok(present.has(name), 'missing SQLite migration 37 index ' + name);
+  } finally {
+    db.close();
+  }
 });
