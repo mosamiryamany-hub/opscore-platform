@@ -3177,6 +3177,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     const supplyApi = new EnterpriseSupplyChain(store);
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
+      if (url.pathname.startsWith('/api/v1/supply/')) store.assertSectorSession(c);
       if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'read'); return json(res,200,supplyApi.listWarehouses(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'read'); return json(res,200,supplyApi.listBins(c,url.searchParams.get('warehouseId'))); }
