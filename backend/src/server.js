@@ -3240,6 +3240,27 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   const wparts = url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/parts$/);
   if (wparts && req.method === 'GET')
     return sendWorkOrderRead(req, res, c, () => store.listWorkOrderParts(c, wparts[1]));
+  if (url.pathname.startsWith('/api/v1/admin/sectors/')) {
+    try {
+      requireScope(c, 'admin');
+      if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/assignments') {
+        return body(req).then(b => json(res, 201, store.assignOrganizationSector(c, b))).catch(e => fail(res, e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/sites') {
+        return body(req).then(b => json(res, 201, store.assignOrganizationSectorSite(c, b))).catch(e => fail(res, e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/grants') {
+        return body(req).then(b => json(res, 201, store.grantMembershipSectorSite(c, b))).catch(e => fail(res, e));
+      }
+      const revokeSectorGrant = url.pathname.match(/^\/api\/v1\/admin\/sectors\/grants\/([^/]+)\/revoke$/);
+      if (req.method === 'POST' && revokeSectorGrant) {
+        return body(req).then(b => json(res, 200, store.revokeMembershipSectorSiteGrant(c, { ...b, grantId: revokeSectorGrant[1] }))).catch(e => fail(res, e));
+      }
+      return json(res, 405, { error: { code: 'METHOD_NOT_ALLOWED' } }, { allow: 'POST', 'cache-control': 'no-store' });
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/access') {
     try {
       requireScope(c, 'admin');
