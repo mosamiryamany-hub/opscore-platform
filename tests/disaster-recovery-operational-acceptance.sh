@@ -211,8 +211,23 @@ if cat "$TMP/bundle.aesgcm" | node "$BUNDLE" unpack > /dev/null 2> "$TMP/wrong-k
 [ ! -e "$TMP/failure-root/.opscore/restore-journal.json" ] || fail "wrong-key restore left a journal"
 export OPSC_BACKUP_ENCRYPTION_KEY="$KEY"
 cp "$TMP/bundle.aesgcm" "$TMP/tampered.aesgcm"
-printf X | dd of="$TMP/tampered.aesgcm" bs=1 seek=64 conv=notrunc status=none
-if cat "$TMP/tampered.aesgcm" | node "$BUNDLE" unpack > /dev/null 2> "$TMP/tamper.log"; then fail "tampered restore unexpectedly succeeded"; fi
+node - "$TMP/tampered.aesgcm" <<'NODE'
+const fs = require('node:fs');
+const file = process.argv[2];
+const bytes = fs.readFileSync(file);
+const encryptedPrefixBytes = Buffer.byteLength('OPSCORE-BACKUP-AESGCM-V1\\n', 'utf8') + 12;
+const authTagBytes = 16;
+const offset = bytes.length - authTagBytes - 1;
+if (offset < encryptedPrefixBytes || offset >= bytes.length - authTagBytes) {
+  throw new Error('DR_ACCEPTANCE_TAMPER_FIXTURE_TOO_SMALL');
+}
+bytes[offset] ^= 0x01;
+fs.writeFileSync(file, bytes, { mode: 0o600 });
+NODE
+if cat "$TMP/tampered.aesgcm" | node "$BUNDLE" unpack > /dev/null 2> "$TMP/tamper.log"; then
+  cat "$TMP/tamper.log" >&2
+  fail "tampered restore unexpectedly succeeded";
+fi
 [ ! -e "$TMP/failure-root/.opscore/restore-journal.json" ] || fail "tampered restore left a journal"
 pass "wrong-key and checksum/authentication failures preserve active pointer and prior generation"
 
