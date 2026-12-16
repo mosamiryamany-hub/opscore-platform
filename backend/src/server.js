@@ -3893,8 +3893,10 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   if(req.method==='POST'&&url.pathname==='/api/v1/billing/reconcile-provider'){try{requireScope(c,'write')}catch(e){return fail(res,e)}return body(req).then(b=>store.reconcileViaBillingProvider(c,{...b,idempotencyKey:idempotencyKey(req)}).then(out=>json(res,200,out))).catch(e=>fail(res,e));}
   if(req.method==='GET'&&url.pathname==='/api/v1/reconciliation/latest')return json(res,200,store.latestReconciliation(c));
 if(req.method==='POST'&&url.pathname==='/api/v1/reconciliation/run'){try{requireScope(c,'write')}catch(e){return fail(res,e)}const provider=url.searchParams.get('provider')||'local';if(provider==='stripe')return store.idempotentAsyncWrite(c,'commercial_reconciliation_stripe',idempotencyKey(req),{provider},()=>store.reconcileCommercialStripe(c,{})).then(out=>idemJson(res,out,200)).catch(e=>fail(res,e));return idemJson(res,store.idempotentWrite(c,'commercial_reconciliation',idempotencyKey(req),{provider},()=>store.reconcileCommercial(c,{provider})),200);}
-  if (req.method === 'GET' && url.pathname === '/api/v1/notifications')
-    return json(res, 200, store.notifications(c));
+  if (req.method === 'GET' && url.pathname === '/api/v1/notifications') {
+    try { requireScope(c, 'read'); } catch (scopeError) { return fail(res, scopeError); }
+    return json(res, 200, store.notifications(c), { 'cache-control': 'no-store', pragma: 'no-cache' });
+  }
   const nr = url.pathname.match(/^\/api\/v1\/notifications\/([^/]+)\/read$/);
   if (nr && req.method === 'POST') {
     try {

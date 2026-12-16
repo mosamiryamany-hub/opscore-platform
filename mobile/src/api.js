@@ -134,6 +134,8 @@ export const api = {
   }),
   logout: () => request('/api/v1/auth/logout', { method: 'POST', timeoutMs: 5000 }),
   me: () => request('/api/v1/me'),
+  notifications: () => request('/api/v1/notifications'),
+  markNotificationRead: id => request(`/api/v1/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', body: '{}' }),
   contract: () => request(`/api/v1/client-contract?mobileVersion=${ encodeURIComponent(MOBILE_VERSION) }`),
   metrics: () => request('/api/v1/metrics'),
   operationalCodeLookup: code => request(`/api/v1/operational-codes?code=${encodeURIComponent(code)}`),

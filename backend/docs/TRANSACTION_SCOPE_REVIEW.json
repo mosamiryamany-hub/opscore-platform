@@ -1,7 +1,7 @@
 {
   "schemaVersion": "opscore.transaction-scope-review.v2",
   "scope": "pre-infrastructure-static-semantic-review-sha-bound-with-line-drift-tolerance",
-  "reviewedFindingCount": 30,
+  "reviewedFindingCount": 29,
   "entries": [
     {
       "file": "backend/src/operational-enhancements.js",
@@ -119,12 +119,6 @@
       "line": 1291,
       "sha256": "3059bde2e7cba59fe9e145be4ab11fc53290dd3a063373521906f09769b7c67e",
       "reason": "Deleted-record restore operates on a record already loaded under authenticated organization scope; deleted record id is globally unique."
-    },
-    {
-      "file": "backend/src/store.js",
-      "line": 2325,
-      "sha256": "36fcceddc5c732a337be8bc3de868e845f4f4d2a7ea6897c3099f92ee584b1de",
-      "reason": "Notification read operates on a notification already loaded under tenant scope; notification id is globally unique."
     },
     {
       "file": "backend/src/store.js",

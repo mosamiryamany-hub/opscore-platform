@@ -1,98 +1,62 @@
 {
   "schemaVersion": "opscore.red-team-transaction-audit.v2",
   "scope": "pre-infrastructure-static-independent",
-  "generatedAt": "2026-12-13T17:55:14.672Z",
+  "generatedAt": "2026-12-16T10:26:11.762Z",
   "checks": {
-    "sourceFiles": 100,
+    "sourceFiles": 104,
     "mutationRoutes": 45,
     "unwrappedMutationRoutes": 0,
     "reviewedMutationRouteContracts": 6,
     "unverifiedMutationRouteContracts": 0,
-    "semanticallyReviewedScopeFindings": 34,
+    "semanticallyReviewedScopeFindings": 29,
     "staleSemanticReviewEntries": 0
   },
   "reviewedMutationContracts": [
     {
       "id": "portal_self_schedule_booking",
       "verified": true,
-      "startLine": 1896,
-      "endLine": 1907,
+      "startLine": 1994,
+      "endLine": 2005,
       "missing": []
     },
     {
       "id": "customer_service_line_assignment",
       "verified": true,
-      "startLine": 3695,
-      "endLine": 3705,
+      "startLine": 3808,
+      "endLine": 3818,
       "missing": []
     },
     {
       "id": "geofence_create",
       "verified": true,
-      "startLine": 3719,
-      "endLine": 3727,
+      "startLine": 3832,
+      "endLine": 3840,
       "missing": []
     },
     {
       "id": "geofence_technician_assignment",
       "verified": true,
-      "startLine": 3727,
-      "endLine": 3737,
+      "startLine": 3840,
+      "endLine": 3850,
       "missing": []
     },
     {
       "id": "supply_marketplace_mutations",
       "verified": true,
-      "startLine": 3036,
-      "endLine": 3070,
+      "startLine": 3134,
+      "endLine": 3170,
       "missing": []
     },
     {
       "id": "geofence_dynamic_event",
       "verified": true,
-      "startLine": 3751,
-      "endLine": 3759,
+      "startLine": 3864,
+      "endLine": 3872,
       "missing": []
     }
   ],
   "findings": [],
   "semanticallyReviewed": [
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 72,
-      "currentLine": 72,
-      "sha256": "aaf137480e063c9a306d6aa9696c77a8f0845c465eda2aeda90c49ba3fa17a40",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Stock adjust: balance row is resolved through an organization_id-scoped SELECT before the UPDATE; the UPDATE guard (on_hand+delta>=reserved, changes!==1 raises INSUFFICIENT_STOCK) plus RLS+FORCE RLS on sc_stock_balances (migration 092) bounds the write to the caller tenant."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 94,
-      "currentLine": 94,
-      "sha256": "c314ee41901e4013745b7acbcdde75aa9472f128ac841eb6037fecf203156b42",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Stock transfer debit: source slot resolved tenant-scoped via organization_id predicates; UPDATE guarded by on_hand-qty>=reserved with changes!==1 raising INSUFFICIENT_STOCK; sc_stock_balances carries RLS+FORCE RLS from migration 092."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 98,
-      "currentLine": 98,
-      "sha256": "413b42fb512ec81637f18692dfdca49a52d020b60539ae219a32690def2dbfba",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Stock transfer credit: target slot resolved tenant-scoped inside the same signed-tenant transaction; UPDATE touches only the caller-tenant row previously resolved through organization_id predicates."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 152,
-      "currentLine": 152,
-      "sha256": "e6393bd1974734013601d2666ba29b7dbb4607ff20a444de07a710706c660c58",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Supply balance credit: balance row resolved with organization_id predicates before the id-keyed UPDATE; no cross-tenant write is reachable under sc_stock_balances RLS+FORCE RLS (migration 092)."
-    },
     {
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/operational-enhancements.js",
@@ -123,11 +87,11 @@
     {
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/owner-approval-login.js",
-      "originalLine": 258,
-      "currentLine": 258,
-      "sha256": "56e229853ee754799965712151c6e85f3583006dd04167c83197fbb88d521d6a",
+      "originalLine": 259,
+      "currentLine": 259,
+      "sha256": "e490536d3855243f7752be6fb290fdada72f59ab11807220a30f74f17f71885b",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Platform-level login approval ledger: the row is addressed by its random primary key lar_<32 hex> generated in createRequest(), and the UPDATE is additionally guarded by status='approved' AND consumed_at IS NULL to make consumption exactly-once. The table carries no tenant column by design (an approval authorizes an identity, not a tenant resource), so an organization_id predicate would be incorrect rather than missing."
+      "reason": "Platform-level login approval ledger fingerprint write: the row is addressed by the random request primary key generated by createRequest() and additionally guarded by status='consumed'. This ledger row authorizes one identity and has no tenant-owned resource, so organization_id scoping would be incorrect. The exact source-line SHA binding automatically reopens review if this statement changes."
     },
     {
       "code": "UNSCOPED_UPDATE",
@@ -285,17 +249,8 @@
     {
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
-      "originalLine": 2325,
-      "currentLine": 3025,
-      "sha256": "36fcceddc5c732a337be8bc3de868e845f4f4d2a7ea6897c3099f92ee584b1de",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Notification read operates on a notification already loaded under tenant scope; notification id is globally unique."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/store.js",
       "originalLine": 2376,
-      "currentLine": 3089,
+      "currentLine": 3110,
       "sha256": "ab0ed2e751a133a25032864b4722084196ca7c7253181008b2b8028ea4c96487",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Webhook delivery state follows prior tenant-scoped delivery validation; delivery id is globally unique."
@@ -304,7 +259,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 2387,
-      "currentLine": 3100,
+      "currentLine": 3121,
       "sha256": "072b32de5232a100d53fbad5f0a28415fc36fdabe6d96c4ec67aa5c1d7c5b9a0",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Webhook delivery state follows prior tenant-scoped delivery validation; delivery id is globally unique."
@@ -313,7 +268,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 2396,
-      "currentLine": 3109,
+      "currentLine": 3130,
       "sha256": "197451999ecc15eec89d99164c2d34ed4300d03294aa9ad0db416116f5a44772",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Webhook delivery failure state follows prior tenant-scoped delivery validation; delivery id is globally unique."
@@ -322,7 +277,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 3583,
-      "currentLine": 4690,
+      "currentLine": 4711,
       "sha256": "652d69ef5e885463158e6d3934966ae6a16f4c9e7f5515e65c7ae6eab7edef08",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Inventory stock is loaded through tenant-scoped location/stock validation before this atomic quantity decrement; quantity>=requested prevents negative inventory."
@@ -331,7 +286,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 3840,
-      "currentLine": 4949,
+      "currentLine": 4970,
       "sha256": "df0ccfabd5723c451f71198a0429bfa47187964440873eb5e1190fc355ccc0e5",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Portal token rotation follows tenant-scoped token validation; token id is globally unique and single-use guarded."
@@ -340,7 +295,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 3852,
-      "currentLine": 4961,
+      "currentLine": 4982,
       "sha256": "a398d97a13b9e9a5d2328584e3c67a4ca9f63bb748293dfeaed711ddee8b57ee",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Portal token usage follows tenant-scoped token validation; token id is globally unique."
@@ -349,7 +304,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 4886,
-      "currentLine": 6029,
+      "currentLine": 6050,
       "sha256": "49258d897bef8e33c0cc88b0d060b8dfa7c1095530f3dab78849de80252d1100",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Procedure run is loaded through tenant-scoped procedure/run validation before state advancement; run id is globally unique."
@@ -358,7 +313,7 @@
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/store.js",
       "originalLine": 5133,
-      "currentLine": 6280,
+      "currentLine": 6301,
       "sha256": "f378e92eaa07a47188ee6deab29b3e2dd65f0e59d835387fe86b7ec03a332987",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Maintenance plan is loaded through tenant-scoped maintenance validation before advancing due state; plan id is globally unique."
