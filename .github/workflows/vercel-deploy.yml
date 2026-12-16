@@ -604,7 +604,7 @@ jobs:
           if (mismatches.length) {
             throw new Error('CANDIDATE_68_ROUTE_EVIDENCE_NOT_EXACT:' + mismatches.join(','));
           }
-          console.log('SIGNED_TENANT_CONTEXT_CANDIDATE_68_OF_67=PASS');
+          console.log('SIGNED_TENANT_CONTEXT_CANDIDATE_68_OF_68=PASS');
           NODE
 
       - name: Install PostgreSQL client for candidate session and recovery collectors
