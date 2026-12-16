@@ -47,7 +47,7 @@ class EnterpriseSupplyChain {
   _resolveLot(ctx,item,d={}) {
     if(d.lotId) {
       const lot=this.db.prepare('SELECT * FROM sc_item_lots WHERE id=? AND organization_id=? AND item_id=?').get(d.lotId,ctx.organizationId,item.id);
-      if(!lot) throw new Error('LOT_NOT_FOUND');
+      if(!lot) throw this._tenantScopedNotFound(ctx,'lot',d.lotId,'LOT_NOT_FOUND');
       return lot;
     }
     if(!d.lotCode&&!d.serialNumber) return null;
@@ -311,7 +311,7 @@ class EnterpriseSupplyChain {
     });
   }
   _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND sector_binding_status='assigned'").get(id,ctx.organizationId); if(!r) throw this._tenantScopedNotFound(ctx,'item',id,'ITEM_NOT_FOUND'); return r; }
-  _bin(ctx,id,warehouseId) { if(!id) return null; const r=this.db.prepare("SELECT * FROM sc_bins WHERE id=? AND organization_id=? AND warehouse_id=? AND status='active'").get(id,ctx.organizationId,warehouseId); if(!r) throw new Error('BIN_NOT_FOUND'); return r; }
+  _bin(ctx,id,warehouseId) { if(!id) return null; const r=this.db.prepare("SELECT * FROM sc_bins WHERE id=? AND organization_id=? AND warehouse_id=? AND status='active'").get(id,ctx.organizationId,warehouseId); if(!r) throw this._tenantScopedNotFound(ctx,'bin',id,'BIN_NOT_FOUND'); return r; }
 
   createWarehouse(ctx,d) {
     const sectorCode=String(d.sectorCode||'').trim().toLowerCase(),siteId=String(d.siteId||'').trim();
@@ -385,7 +385,7 @@ class EnterpriseSupplyChain {
   }
   addSupplierOffer(ctx,d) {
     const supplier=this.db.prepare("SELECT id,sector_code FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
-    if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
+    if(!supplier) throw this._tenantScopedNotFound(ctx,'supplier',d.supplierId,'SUPPLIER_NOT_FOUND');
     this._sector(ctx,supplier.sector_code);
     const item=this._item(ctx,d.itemId); this._sector(ctx,item.sector_code);
     if(supplier.sector_code!==item.sector_code) throw new Error('SUPPLIER_ITEM_SECTOR_MISMATCH');
@@ -479,7 +479,7 @@ class EnterpriseSupplyChain {
   createPurchaseOrder(ctx,d) {
     return this._atomic(() => {
       const supplier=this.db.prepare("SELECT id,sector_code FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
-    if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
+    if(!supplier) throw this._tenantScopedNotFound(ctx,'supplier',d.supplierId,'SUPPLIER_NOT_FOUND');
     // Authorize the supplier's sector before validating PO lines or comparing
     // sector codes; otherwise a caller with access to another sector's item
     // could distinguish a supplier-sector mismatch from a missing grant.
@@ -506,7 +506,7 @@ class EnterpriseSupplyChain {
   }
   purchaseOrderDetails(ctx,poId) {
     const purchaseOrder=this.db.prepare('SELECT p.*,s.name supplier_name,s.supplier_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id AND s.sector_code=p.sector_code WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
-    if(!purchaseOrder) throw new Error('PURCHASE_ORDER_NOT_FOUND');
+    if(!purchaseOrder) throw this._tenantScopedNotFound(ctx,'purchase_order',poId,'PURCHASE_ORDER_NOT_FOUND');
     this._sector(ctx,purchaseOrder.sector_code);
     this._assertPurchaseOrderSector(ctx,purchaseOrder);
     const lines=this.db.prepare(`SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id JOIN sc_purchase_orders p ON p.id=l.purchase_order_id AND p.organization_id=l.organization_id AND p.sector_code=i.sector_code WHERE l.purchase_order_id=? AND l.organization_id=? AND i.sector_binding_status='assigned' ORDER BY i.sku`).all(poId,ctx.organizationId);
@@ -515,7 +515,7 @@ class EnterpriseSupplyChain {
   approvePurchaseOrder(ctx,poId) {
     if(!['owner','admin'].includes(ctx.role)) throw new Error('FORBIDDEN');
     const po=this.db.prepare('SELECT p.*,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id AND s.sector_code=p.sector_code WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
-    if(!po) throw new Error('PURCHASE_ORDER_NOT_FOUND');
+    if(!po) throw this._tenantScopedNotFound(ctx,'purchase_order',poId,'PURCHASE_ORDER_NOT_FOUND');
     this._sector(ctx,po.sector_code);
     this._assertPurchaseOrderSector(ctx,po);
     if(!['draft','submitted'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_APPROVABLE');
@@ -525,7 +525,8 @@ class EnterpriseSupplyChain {
   receivePurchaseOrder(ctx,poId,d) {
     return this._atomic(()=>{
       const po=this.db.prepare('SELECT p.*,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id AND s.sector_code=p.sector_code WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
-      if(!po||!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
+      if(!po) throw this._tenantScopedNotFound(ctx,'purchase_order',poId,'PURCHASE_ORDER_NOT_RECEIVABLE');
+      if(!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
       this._sector(ctx,po.sector_code);
       this._assertPurchaseOrderSector(ctx,po);
       const warehouse=this._warehouse(ctx,d.warehouseId);
@@ -535,7 +536,7 @@ class EnterpriseSupplyChain {
       this.db.prepare("INSERT INTO sc_goods_receipts (id,organization_id,receipt_number,purchase_order_id,warehouse_id,status,received_by,created_at) VALUES (?,?,?,?,?,'posted',?,?)").run(receiptId,ctx.organizationId,receiptNo,poId,warehouse.id,ctx.userId,t);
       for(const line of d.lines){
         const poLine=this.db.prepare('SELECT * FROM sc_purchase_order_lines WHERE id=? AND purchase_order_id=? AND organization_id=?').get(line.poLineId,poId,ctx.organizationId);
-        if(!poLine) throw new Error('PURCHASE_ORDER_LINE_NOT_FOUND');
+        if(!poLine) throw this._tenantScopedNotFound(ctx,'purchase_order_line',line.poLineId,'PURCHASE_ORDER_LINE_NOT_FOUND');
         const qty=positive(line.quantity); if(qty>Number(poLine.quantity_ordered)-Number(poLine.quantity_received)) throw new Error('RECEIPT_EXCEEDS_ORDER');
         const bin=this._bin(ctx,line.binId,warehouse.id),item=this._item(ctx,poLine.item_id);
         if(item.sector_code!==po.sector_code||item.sector_code!==warehouse.sector_code) throw new Error('PURCHASE_ORDER_ITEM_SECTOR_MISMATCH');
