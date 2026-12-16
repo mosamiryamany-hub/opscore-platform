@@ -215,7 +215,7 @@ node - "$TMP/tampered.aesgcm" <<'NODE'
 const fs = require('node:fs');
 const file = process.argv[2];
 const bytes = fs.readFileSync(file);
-const encryptedPrefixBytes = Buffer.byteLength('OPSCORE-BACKUP-AESGCM-V1\\n', 'utf8') + 12;
+const encryptedPrefixBytes = Buffer.byteLength('OPSCORE-BACKUP-AESGCM-V1', 'utf8') + 1 + 12;
 const authTagBytes = 16;
 const offset = bytes.length - authTagBytes - 1;
 if (offset < encryptedPrefixBytes || offset >= bytes.length - authTagBytes) {
