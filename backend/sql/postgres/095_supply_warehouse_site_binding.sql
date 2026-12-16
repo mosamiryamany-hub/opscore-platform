@@ -11,9 +11,7 @@ DO $fk$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
     WHERE conrelid='public.sc_warehouses'::regclass AND conname='fk_sc_warehouses_org_site') THEN
-    ALTER TABLE public.sc_warehouses ADD CONSTRAINT fk_sc_warehouses_org_site
-      FOREIGN KEY (organization_id,site_id)
-      REFERENCES public.sites(organization_id,id) ON DELETE RESTRICT;
+    EXECUTE 'ALTER TABLE public.sc_warehouses ADD CONSTRAINT fk_sc_warehouses_org_site FOREIGN KEY (organization_id,site_id) REFERENCES public.sites(organization_id,id) ON DELETE RESTRICT';
   END IF;
 END
 $fk$;
