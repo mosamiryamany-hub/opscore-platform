@@ -31,6 +31,9 @@ test('persisted sector grants enforce exact site access and revocation on the ne
   const grant = store.grantMembershipSectorSite(admin,{
     userId:member.userId,sectorCode:'manufacturing_industrial',siteId:'site_a_test',reason:'Assigned to site A'
   });
+  assert.ok(store.listOrganizationSectorAssignments(admin).some(row=>row.sector_code==='manufacturing_industrial'));
+  assert.ok(store.listOrganizationSectorSiteAssignments(admin,'manufacturing_industrial').some(row=>row.site_id==='site_a_test'));
+  assert.ok(store.listMembershipSectorSiteGrants(admin,member.userId).some(row=>row.id===grant.id));
 
   assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}).grantVerified,true);
   assert.throws(
