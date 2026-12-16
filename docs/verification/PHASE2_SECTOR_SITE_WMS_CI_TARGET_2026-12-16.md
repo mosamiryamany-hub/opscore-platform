@@ -1,13 +1,13 @@
 # Phase 2 CI target — 2026-12-16
 
-Code target before this evidence manifest: `49dd7882971e8491d9590a3704b3700ba929c591`.
+Code target before this evidence manifest: `a8d80f6aa5195f6ac07e65ab7a6edb2bae1be63f`.
 
 Branch: `security/persisted-sector-site-authorization-20261216`  
 PR: #1104 (Draft)  
 Base: `architecture/three-surface-separation-20261216`
 
 ## Focused tests required
-- `node --test backend/test/sector-authorization-schema.test.js backend/test/sector-authorization.test.js backend/test/sector-authorization-postgres-migration.test.js`
+- `node --test backend/test/sector-authorization-schema.test.js backend/test/sector-authorization.test.js backend/test/sector-authorization-postgres-migration.test.js backend/test/supply-chain-error-map.test.js`
 - `node --test backend/test/supply-chain-http.test.js`
 - Full repository OpsCore CI regression suite.
 
