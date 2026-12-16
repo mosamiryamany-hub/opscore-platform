@@ -224,7 +224,7 @@ function attach(Store) {
     const queries={
       warehouses:"SELECT id,warehouse_code code,name,sector_code,site_id,status,created_at FROM sc_warehouses WHERE organization_id=? AND site_id IS NULL ORDER BY created_at,id LIMIT ? OFFSET ?",
       items:"SELECT id,sku code,name,sector_code,sector_binding_status binding_status,active,published,created_at FROM sc_items WHERE organization_id=? AND sector_binding_status='unassigned' ORDER BY created_at,id LIMIT ? OFFSET ?",
-      suppliers:"SELECT id,supplier_code code,name,sector_code,status,created_at FROM sc_suppliers WHERE organization_id=? AND sector_code IS NULL ORDER BY created_at,id LIMIT ?",
+      suppliers:"SELECT id,supplier_code code,name,sector_code,status,created_at FROM sc_suppliers WHERE organization_id=? AND sector_code IS NULL ORDER BY created_at,id LIMIT ? OFFSET ?",
       purchase_orders:"SELECT p.id,p.po_number code,s.name supplier_name,p.sector_code,p.status,p.created_at FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.sector_code IS NULL ORDER BY p.created_at,p.id LIMIT ? OFFSET ?"
     };
     const query=queries[String(type||'')];
