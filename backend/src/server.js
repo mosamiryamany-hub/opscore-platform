@@ -3249,6 +3249,18 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/sites') {
         return body(req).then(b => json(res, 201, store.assignOrganizationSectorSite(c, b))).catch(e => fail(res, e));
       }
+      const itemMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/items\/([^/]+)\/map$/);
+      if (req.method === 'POST' && itemMapping) {
+        return body(req).then(b => json(res, 200, store.mapLegacyItemSector(c, { ...b, itemId: decodeURIComponent(itemMapping[1]) }))).catch(e => fail(res, e));
+      }
+      const supplierMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/suppliers\/([^/]+)\/map$/);
+      if (req.method === 'POST' && supplierMapping) {
+        return body(req).then(b => json(res, 200, store.mapLegacySupplierSector(c, { ...b, supplierId: decodeURIComponent(supplierMapping[1]) }))).catch(e => fail(res, e));
+      }
+      const purchaseOrderMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/purchase-orders\/([^/]+)\/map$/);
+      if (req.method === 'POST' && purchaseOrderMapping) {
+        return body(req).then(b => json(res, 200, store.mapLegacyPurchaseOrderSector(c, { ...b, purchaseOrderId: decodeURIComponent(purchaseOrderMapping[1]) }))).catch(e => fail(res, e));
+      }
       const warehouseMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/warehouses\/([^/]+)\/map$/);
       if (req.method === 'POST' && warehouseMapping) {
         return body(req).then(b => json(res, 200, store.mapWarehouseSectorSite(c, { ...b, warehouseId: decodeURIComponent(warehouseMapping[1]) }))).catch(e => fail(res, e));
