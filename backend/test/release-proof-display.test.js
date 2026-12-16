@@ -24,7 +24,7 @@ test('release proof locale claims stay aligned with the canonical runtime manife
   assert.equal(localeRegister.summary.englishFallbackLocales, 0);
   assert.equal(localeRegister.withdrawnLocales.length, 9);
   assert.match(html, /100 SELECTABLE LOCALES/);
-  assert.match(html, /0 \/ 100 REVIEWED/);
+  assert.match(html, /native-speaker review remains 0\/99 machine-draft locales/);
   assert.doesNotMatch(html, /114 INTERFACE \/ 105 CONVERSATION|13 explicit English-fallback locales|0 \/ 114 REVIEWED/);
 });
 
@@ -52,7 +52,7 @@ test('release proof page publishes successful CI evidence separately from Produc
   assert.match(html, /1 English source locale and 99 machine-assisted draft locales/);
   assert.match(html, /nine withdrawn codes \(ms, sw, hy, uz, my, ml, es, sr, te\) are also excluded/);
   assert.match(html, /No fallback-only locale is selectable/);
-  assert.match(html, /0 \/ 100 REVIEWED/);
+  assert.match(html, /production language qualification remains 0\/100 selectable runtime locales/);
 });
 
 test('release proof renderer distinguishes native deployment identity and live catalog configuration from Action attestation', async () => {
