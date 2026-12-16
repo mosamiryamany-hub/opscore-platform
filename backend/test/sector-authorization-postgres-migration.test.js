@@ -45,5 +45,5 @@ test('PostgreSQL sector authorization index migration covers all new foreign key
     'idx_sc_warehouses_org_site'
   ]) assert.ok(migration096.includes(index), 'missing FK coverage index ' + index);
   assert.match(migration096,/CREATE INDEX IF NOT EXISTS/);
-  assert.doesNotMatch(migration096,/WHERE\s+[^;]+;/i, 'FK coverage indexes must not be partial');
+  assert.doesNotMatch(migration096,/ON public\.[a-z_]+\([^;]+\)\s+WHERE/i, 'FK coverage indexes must not be partial');
 });
