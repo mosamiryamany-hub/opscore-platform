@@ -36,6 +36,7 @@ Admin mapping endpoints:
 - `POST /api/v1/admin/sectors/assignments`
 - `POST /api/v1/admin/sectors/sites`
 - `GET /api/v1/admin/sectors/decisions` (tenant-scoped authorization decision history)
+- `GET /api/v1/admin/sectors/unassigned-resources?type=warehouses|items|suppliers|purchase_orders` (legacy mapping inventory)
 - `POST /api/v1/admin/sectors/grants`
 - `POST /api/v1/admin/sectors/grants/:id/revoke`
 - `POST /api/v1/admin/sectors/warehouses/:id/map`
