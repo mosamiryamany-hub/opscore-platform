@@ -216,7 +216,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/api-keys',{method:'POST',cookie:staffCookie,body:{name:'WMS boundary read-only test key',scopes:['read']}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
-    x=await call('/api/v1/supply/warehouses',{headers:{authorization:'Bearer '+x.data.secret}});
+    const storeApiKey=x.data;
+    x=await call('/api/v1/supply/warehouses',{headers:{authorization:'Bearer '+storeApiKey.secret}});
     assert.equal(x.response.status,401,'a valid read-scoped Store API key must not authenticate as a WMS employee session');
 
     x=await call('/api/v1/portal/catalog');
@@ -329,6 +330,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       'cross-sector denial for the manufacturing member must be auditable');
     assert.ok(x.data.some(d=>d.actorUserId===retailOperatorId&&d.decision==='deny'&&d.reasonCode==='SECTOR_GRANT_MISSING'&&d.resourceId===restrictedSite.id),
       'cross-sector denial for the retail member must be auditable');
+    assert.ok(x.data.some(d=>d.actorUserId===ownerId&&d.resourceType==='principal'&&d.resourceId===storeApiKey.id&&d.decision==='deny'&&d.reasonCode==='SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'),
+      'a valid read-only Store API key denial at WMS must be auditable');
 
     // A second persisted tenant exercises the HTTP boundary with a real
     // principal, sector/site grant, and warehouse owned by another organization.
