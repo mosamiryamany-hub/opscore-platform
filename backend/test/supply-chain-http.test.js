@@ -116,6 +116,10 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,200);
     x=await call('/api/v1/supply/stock/transfer',{method:'POST',cookie:staffCookie,body:{itemId:item.id,fromWarehouseId:central.id,toWarehouseId:restrictedWarehouse.id,quantity:1,reason:'Forged cross-site transfer attempt'}});
     assert.equal(x.response.status,403,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/decisions?limit=250',{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.ok(x.data.some(d=>d.decision==='deny'&&d.reasonCode==='SECTOR_GRANT_MISSING'&&d.resourceId===restrictedSite.id),
+      'cross-site denial must remain auditable after the rejected stock transaction rolls back');
     x=await call('/api/v1/supply/stock/transfer',{method:'POST',cookie:staffCookie,body:{itemId:item.id,fromWarehouseId:central.id,toWarehouseId:regional.id,quantity:5,reason:'Regional replenishment'}});
     assert.equal(x.response.status,201);
     assert.equal(x.data.sourceBalance.on_hand,15);
