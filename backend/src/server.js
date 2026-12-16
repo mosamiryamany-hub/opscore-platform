@@ -180,6 +180,8 @@ function fail(res, err) {
     ],
     SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED: [401, 'SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'],
     UNASSIGNED_RESOURCE_TYPE_INVALID: [422, 'UNASSIGNED_RESOURCE_TYPE_INVALID'],
+    SECTOR_DISABLE_REASON_INVALID: [422, 'SECTOR_DISABLE_REASON_INVALID'],
+    SECTOR_SITE_DISABLE_INPUT_INVALID: [422, 'SECTOR_SITE_DISABLE_INPUT_INVALID'],
     SECTOR_CONTEXT_REQUIRED: [422, 'SECTOR_CONTEXT_REQUIRED'],
     SECTOR_NOT_ACTIVE_OR_UNKNOWN: [422, 'SECTOR_NOT_ACTIVE_OR_UNKNOWN'],
     SECTOR_NOT_ENABLED_FOR_TENANT: [403, 'SECTOR_NOT_ENABLED_FOR_TENANT'],
@@ -3286,6 +3288,14 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
         const type=url.searchParams.get('type')||'';
         const rawLimit=Number(url.searchParams.get('limit')||100);
         return json(res,200,store.listUnassignedSectorResources(c,type,rawLimit));
+      }
+      const disableSector = url.pathname.match(/^\\/api\\/v1\\/admin\\/sectors\\/assignments\\/([^/]+)\\/disable$/);
+      if (req.method === 'POST' && disableSector) {
+        return body(req).then(b => { const input={...b,sectorCode:decodeURIComponent(disableSector[1])}; return json(res,200,adminWrite('sector_assignment_disable',input,()=>store.disableOrganizationSector(c,input))); }).catch(e => fail(res,e));
+      }
+      const disableSectorSite = url.pathname.match(/^\\/api\\/v1\\/admin\\/sectors\\/sites\\/([^/]+)\\/([^/]+)\\/disable$/);
+      if (req.method === 'POST' && disableSectorSite) {
+        return body(req).then(b => { const input={...b,sectorCode:decodeURIComponent(disableSectorSite[1]),siteId:decodeURIComponent(disableSectorSite[2])}; return json(res,200,adminWrite('sector_site_disable',input,()=>store.disableOrganizationSectorSite(c,input))); }).catch(e => fail(res,e));
       }
       if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/assignments') {
         return body(req).then(b => json(res, 201, adminWrite('sector_assignment',b,()=>store.assignOrganizationSector(c,b)))).catch(e => fail(res, e));
