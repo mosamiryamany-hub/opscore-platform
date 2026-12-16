@@ -10,7 +10,7 @@ const MIGRATION = path.resolve(__dirname, '..', 'sql', 'postgres', '093_supply_c
 const read = () => fs.readFileSync(MIGRATION, 'utf8');
 
 test('schema 36 includes PostgreSQL same-parent integrity triggers', () => {
-  assert.equal(CURRENT_SCHEMA_VERSION, 33);
+  assert.equal(CURRENT_SCHEMA_VERSION, 36);
   const sql = read();
   for (const token of [
     'opscore_sc_item_lots_parent_integrity',
