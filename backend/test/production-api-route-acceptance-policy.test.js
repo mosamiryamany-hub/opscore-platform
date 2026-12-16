@@ -90,6 +90,9 @@ function passingEvidence() {
     databaseName: 'opscore_acceptance',
     databaseBranchId: 'br-proud-salad-bcshhdap',
     inventorySha256: crypto.createHash('sha256').update(inventoryBytes).digest('hex'),
+    testedRoutes: 399,
+    inventoryRouteCount: 399,
+    passed: 399,
     failed: 0,
     unknownRouteProbe: {
       path: policy.buildUnknownRoutePath(COMMIT),
@@ -103,6 +106,9 @@ function passingEvidence() {
 
 test('source-derived Production route plan is exact, unique, and safe for all scoped writes', () => {
   const plan = policy.buildRouteProbePlan(inventory);
+  assert.equal(plan.length, 399);
+  assert.equal(new Set(plan.map(row => row.key)).size, 399);
+  assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 23);
   const bootstrap = plan.find(row => row.key === 'POST /api/v1/auth/bootstrap');
   assert.ok(bootstrap);
   assert.equal(bootstrap.contract.body, null, 'production bootstrap is never given a payload');
@@ -239,6 +245,7 @@ test('scoped write probes require their exact no-token guard rather than arbitra
   assert.equal(policy.evaluateRouteObservation(route, { ...good, responseCode: 'NOT_FOUND' }, UNKNOWN).ok, false);
 });
 
+test('full evidence accepts exactly 399 real route result records and exact flow inventory', () => {
   const evidence = passingEvidence();
   const result = policy.validateProductionApiRouteAcceptanceEvidence(
     evidence, inventory, inventoryBytes, NOW
