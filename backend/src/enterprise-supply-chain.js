@@ -297,6 +297,7 @@ class EnterpriseSupplyChain {
   addSupplierOffer(ctx,d) {
     const supplier=this.db.prepare("SELECT id,sector_code FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
     if(!supplier) throw new Error('SUPPLIER_NOT_FOUND');
+    this._sector(ctx,supplier.sector_code);
     const item=this._item(ctx,d.itemId); this._sector(ctx,item.sector_code);
     if(supplier.sector_code!==item.sector_code) throw new Error('SUPPLIER_ITEM_SECTOR_MISMATCH');
     const t=stamp(),id=makeId('offer');
