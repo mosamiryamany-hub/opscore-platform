@@ -220,6 +220,7 @@ function attach(Store) {
     if (decision !== 'allow') {
       const error=fail(reasonCode);
       error.authorizationDecision=evidence;
+      error.authorizationContext=ctx;
       throw error;
     }
     return { organizationId:ctx.organizationId,userId:ctx.userId,sectorCode,siteId,grantVerified:true };
