@@ -99,7 +99,7 @@ function attach(Store) {
   p.mapLegacyItemSector = function(ctx, input = {}) {
     requireTenantPrincipal(ctx); requireAdmin(ctx);
     const itemId=clean(input.itemId),sector=getSector(clean(input.sectorCode)),reason=clean(input.reason);
-    if(!itemId||reason.length<3) throw fail('ITEM_MAPPING_INPUT_INVALID',400);
+    if(!itemId||reason.length<3||reason.length>500) throw fail('ITEM_MAPPING_INPUT_INVALID',422);
     const enabled=this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
     if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
     const item=this.db.prepare('SELECT id,sector_code,sector_binding_status FROM sc_items WHERE organization_id=? AND id=?').get(ctx.organizationId,itemId);
@@ -118,7 +118,7 @@ function attach(Store) {
   p.mapLegacySupplierSector = function(ctx, input = {}) {
     requireTenantPrincipal(ctx); requireAdmin(ctx);
     const supplierId=clean(input.supplierId),sector=getSector(clean(input.sectorCode)),reason=clean(input.reason);
-    if(!supplierId||reason.length<3) throw fail('SUPPLIER_MAPPING_INPUT_INVALID',400);
+    if(!supplierId||reason.length<3||reason.length>500) throw fail('SUPPLIER_MAPPING_INPUT_INVALID',422);
     const enabled=this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
     if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
     const supplier=this.db.prepare('SELECT id,sector_code FROM sc_suppliers WHERE organization_id=? AND id=?').get(ctx.organizationId,supplierId);
@@ -136,7 +136,7 @@ function attach(Store) {
   p.mapLegacyPurchaseOrderSector = function(ctx, input = {}) {
     requireTenantPrincipal(ctx); requireAdmin(ctx);
     const purchaseOrderId=clean(input.purchaseOrderId),sector=getSector(clean(input.sectorCode)),reason=clean(input.reason);
-    if(!purchaseOrderId||reason.length<3) throw fail('PURCHASE_ORDER_MAPPING_INPUT_INVALID',400);
+    if(!purchaseOrderId||reason.length<3||reason.length>500) throw fail('PURCHASE_ORDER_MAPPING_INPUT_INVALID',422);
     const enabled=this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
     if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
     const po=this.db.prepare('SELECT p.id,p.sector_code,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.id=?').get(ctx.organizationId,purchaseOrderId);
@@ -158,7 +158,7 @@ function attach(Store) {
     const sector = getSector(clean(input.sectorCode));
     const siteId = clean(input.siteId);
     const reason = clean(input.reason);
-    if (!warehouseId || !siteId || reason.length < 3) throw fail('WAREHOUSE_MAPPING_INPUT_INVALID',400);
+    if (!warehouseId || !siteId || reason.length < 3 || reason.length > 500) throw fail('WAREHOUSE_MAPPING_INPUT_INVALID',422);
     const site = this.db.prepare('SELECT id FROM sites WHERE organization_id=? AND id=?').get(ctx.organizationId,siteId);
     if (!site) throw fail('SECTOR_SITE_NOT_FOUND',404);
     const sectorAssignment = this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
@@ -181,7 +181,7 @@ function attach(Store) {
     const userId = clean(input.userId);
     const siteId = clean(input.siteId) || null;
     const reason = clean(input.reason);
-    if (!userId || reason.length < 3) throw fail('SECTOR_GRANT_INPUT_INVALID',400);
+    if (!userId || reason.length < 3 || reason.length > 500) throw fail('SECTOR_GRANT_INPUT_INVALID',422);
     const member = this.db.prepare('SELECT user_id FROM memberships WHERE organization_id=? AND user_id=?').get(ctx.organizationId,userId);
     if (!member) throw fail('SECTOR_GRANT_MEMBER_NOT_FOUND',404);
     const assignment = this.db.prepare(`SELECT id FROM organization_sector_assignments
@@ -211,7 +211,7 @@ function attach(Store) {
     requireAdmin(ctx);
     const grantId = clean(input.grantId);
     const reason = clean(input.reason);
-    if (!grantId || reason.length < 3) throw fail('SECTOR_GRANT_REVOCATION_INPUT_INVALID',400);
+    if (!grantId || reason.length < 3 || reason.length > 500) throw fail('SECTOR_GRANT_REVOCATION_INPUT_INVALID',422);
     const current = this.db.prepare(`SELECT id,user_id,sector_code,site_id,status FROM membership_sector_site_grants
       WHERE organization_id=? AND id=?`).get(ctx.organizationId,grantId);
     if (!current) throw fail('SECTOR_GRANT_NOT_FOUND',404);
