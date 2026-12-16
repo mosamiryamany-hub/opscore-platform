@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 396;
+const EXPECTED_ROUTE_COUNT = 398;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -54,6 +54,20 @@ const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
     body: {},
     statusCodes: [400],
     responseCodes: ['AUTH_MODE_OIDC_REQUIRED', 'OIDC_NONCE_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'POST /api/v1/auth/oidc/mobile-exchange': Object.freeze({
+    id: 'oidc-mobile-exchange-without-payload',
+    body: {},
+    statusCodes: [400],
+    responseCodes: ['AUTH_MODE_OIDC_REQUIRED', 'OIDC_MOBILE_REQUEST_INVALID', 'OIDC_SERVER_CONFIGURATION_REQUIRED'],
+    bodyAssertion: null
+  }),
+  'GET /api/v1/auth/oidc/mobile-start': Object.freeze({
+    id: 'oidc-mobile-start-without-params',
+    body: null,
+    statusCodes: [400],
+    responseCodes: ['AUTH_MODE_OIDC_REQUIRED', 'OIDC_PROVIDER_UNSUPPORTED', 'OIDC_MOBILE_REQUEST_INVALID', 'OIDC_SERVER_CONFIGURATION_REQUIRED'],
     bodyAssertion: null
   }),
   'POST /api/v1/auth/password-reset': Object.freeze({
@@ -322,7 +336,7 @@ function buildRouteProbePlan(inventory) {
       contract
     };
   });
-  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 20) {
+  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 22) {
     throw new Error('API_ROUTE_ACCEPTANCE_INVENTORY_NOT_EXACT');
   }
   return plan;
