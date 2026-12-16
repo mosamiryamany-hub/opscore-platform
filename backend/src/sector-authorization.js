@@ -310,8 +310,8 @@ function attach(Store) {
       else {
         const grant = this.db.prepare(`SELECT id FROM membership_sector_site_grants
           WHERE organization_id=? AND user_id=? AND sector_code=? AND status='active'
-            AND ((site_id IS NULL AND ? IS NULL) OR site_id=?)
-          ORDER BY granted_at DESC LIMIT 1`).get(ctx.organizationId,ctx.userId,sector.sectorCode,siteId,siteId);
+            AND (site_id IS NULL OR site_id=?)
+          ORDER BY granted_at DESC LIMIT 1`).get(ctx.organizationId,ctx.userId,sector.sectorCode,siteId);
         if (!grant) reasonCode = 'SECTOR_GRANT_MISSING';
         else if (siteId) {
           const site = this.db.prepare(`SELECT id FROM organization_sector_site_assignments
