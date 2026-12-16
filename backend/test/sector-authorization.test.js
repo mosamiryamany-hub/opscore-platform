@@ -1,0 +1,62 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { openDb } = require('../src/db');
+const { Store } = require('../src/store');
+
+function fixture(t) {
+  const db = openDb(':memory:');
+  t.after(() => db.close());
+  const store = new Store(db);
+  const timestamp = '2026-12-16T00:00:00.000Z';
+  db.prepare('INSERT INTO organizations(id,name,created_at) VALUES(?,?,?)').run('org_authz_test','Authz Test',timestamp);
+  for (const [userId,email] of [['usr_admin_test','admin@example.invalid'],['usr_member_test','member@example.invalid']]) {
+    db.prepare('INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)').run(userId,email,'test-hash',timestamp);
+    db.prepare('INSERT INTO memberships(user_id,organization_id,role,created_at) VALUES(?,?,?,?)').run(userId,'org_authz_test',userId==='usr_admin_test'?'admin':'member',timestamp);
+  }
+  for (const siteId of ['site_a_test','site_b_test']) {
+    db.prepare('INSERT INTO sites(id,organization_id,name,created_at,updated_at) VALUES(?,?,?,?,?)').run(siteId,'org_authz_test',siteId,timestamp,timestamp);
+  }
+  const admin = {organizationId:'org_authz_test',userId:'usr_admin_test',role:'admin',sessionId:'session_admin_test',source:'test'};
+  const member = {organizationId:'org_authz_test',userId:'usr_member_test',role:'member',sessionId:'session_member_test',source:'test'};
+  return {db,store,admin,member};
+}
+
+test('persisted sector grants enforce exact site access and revocation on the next check', t => {
+  const {db,store,admin,member} = fixture(t);
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_b_test'});
+  const grant = store.grantMembershipSectorSite(admin,{
+    userId:member.userId,sectorCode:'manufacturing_industrial',siteId:'site_a_test',reason:'Assigned to site A'
+  });
+
+  assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}).grantVerified,true);
+  assert.throws(
+    () => store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_b_test'}),
+    {code:'SECTOR_GRANT_MISSING'}
+  );
+  const denied = db.prepare("SELECT decision,reason_code FROM authorization_decisions WHERE organization_id=? AND actor_user_id=? ORDER BY created_at DESC LIMIT 1").get(member.organizationId,member.userId);
+  assert.equal(denied.decision,'deny');
+  assert.equal(denied.reason_code,'SECTOR_GRANT_MISSING');
+
+  store.revokeMembershipSectorSiteGrant(admin,{grantId:grant.id,reason:'Access removed'});
+  assert.throws(
+    () => store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}),
+    {code:'SECTOR_GRANT_MISSING'}
+  );
+  assert.equal(db.prepare('SELECT status FROM membership_sector_site_grants WHERE id=?').get(grant.id).status,'revoked');
+});
+
+test('sector grant lifecycle rejects non-admin actors and API-key principals', t => {
+  const {store,member} = fixture(t);
+  assert.throws(
+    () => store.assignOrganizationSector(member,{sectorCode:'manufacturing_industrial'}),
+    {code:'FORBIDDEN'}
+  );
+  assert.throws(
+    () => store.assignOrganizationSector({...member,role:'admin',apiKeyId:'key_test',sessionId:null},{sectorCode:'manufacturing_industrial'}),
+    {code:'SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'}
+  );
+});
