@@ -10,6 +10,7 @@ Issue: https://github.com/mosamiryamany-hub/opscore-platform/issues/1103
 - Tenant sector enablement is persisted in `organization_sector_assignments`.
 - Tenant site-to-sector mapping is persisted in `organization_sector_site_assignments`.
 - A membership receives explicit sector-wide (`site_id IS NULL`) or exact-site grants in `membership_sector_site_grants`.
+- Every `/api/v1/supply/*` request requires a session principal; API-key principals are rejected and the denial is recorded.
 - A client-provided sector/site identifier may select a context, but cannot create a grant. Every authorization decision is re-evaluated from the authenticated session and persisted rows.
 - API-key principals are not accepted by the sector/site authorization methods.
 - Grant, revocation, assignment, mapping, allow, and denial operations emit authorization/audit evidence.
