@@ -1,5 +1,5 @@
 {
-  "main": "2f85002c6d6a285f37a06377dea817d2a5f621a9",
+  "main": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
   "generatedAt": "2026-12-15T14:15:00.000Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -227,7 +227,8 @@
     "CLOSED": 234,
     "PARTIAL": 0,
     "OPEN": 0,
-    "BLOCKED": 8
+    "BLOCKED": 8,
+    "total": 242
   },
   "items": [
     {
@@ -3415,8 +3416,8 @@
   ],
   "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "reboundAt": "2026-12-16T09:35:05Z",
-  "rebindNote": "Metadata and Markdown projection synchronized to main 2f85002c6d6a285f37a06377dea817d2a5f621a9; all item statuses remain unchanged.",
-  "previousMain": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
+  "rebindNote": "Pointer rebind to current main; statuses unchanged. Vercel native Git link still blocked (repo_no_access). Bridge workflow added for SHA-aligned production deploys.",
+  "previousMain": "2f85002c6d6a285f37a06377dea817d2a5f621a9",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
     "5_self_hosted": {
@@ -3481,7 +3482,7 @@
     }
   },
   "mainHeadNote": "Rebound to observed main 2f85002c6d6a285f37a06377dea817d2a5f621a9; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-16T09:38:39.051Z",
+  "updatedAt": "2026-12-16T12:08:13Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
