@@ -3,7 +3,7 @@
 const { id, now } = require('./security');
 const { requireRole } = require('./rbac');
 const { audit } = require('./audit');
-const { recordAuthorizationDecision } = require('./authorization-evidence');
+const { recordAuthorizationDecision, listAuthorizationDecisions } = require('./authorization-evidence');
 const { getSector } = require('./sector-registry');
 
 function fail(code, status = 403) {
@@ -187,6 +187,11 @@ function attach(Store) {
       WHERE organization_id=? AND id=? AND status='active'`).run(ctx.userId,timestamp,reason,ctx.organizationId,grantId);
     audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'membership_sector_site_grant_revoked',resourceType:'membership',resourceId:current.user_id,metadata:{grantId,sectorCode:current.sector_code,siteId:current.site_id,reason}});
     return this.db.prepare('SELECT * FROM membership_sector_site_grants WHERE organization_id=? AND id=?').get(ctx.organizationId,grantId);
+  };
+
+  p.listSectorAuthorizationDecisions = function(ctx, limit = 100) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    return listAuthorizationDecisions(this.db,ctx,limit);
   };
 
   p.authorizeSectorSite = function(ctx, input = {}) {
