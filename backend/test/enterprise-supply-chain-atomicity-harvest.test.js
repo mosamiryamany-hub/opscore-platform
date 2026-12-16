@@ -88,7 +88,7 @@ test('purchase order creation rejects cross-tenant suppliers and items before wr
     f.db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-b','Other Group',now);
     f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','owner-b@example.test','not-a-login-hash','active',now);
     f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-b','owner',now);
-    db.prepare('INSERT INTO sites (id,organization_id,name,created_at,updated_at) VALUES (?,?,?,?,?)').run('site-b','org-b','Tenant B Site',now,now);
+    f.db.prepare('INSERT INTO sites (id,organization_id,name,created_at,updated_at) VALUES (?,?,?,?,?)').run('site-b','org-b','Tenant B Site',now,now);
     const adminB={organizationId:'org-b',userId:'user-b',role:'admin',sessionId:'session-b',source:'test'};
     const ctxB = { organizationId: 'org-b', userId: 'user-b', role: 'owner', sessionId:'session-b', source: 'api' };
     f.store.assignOrganizationSector(adminB,{sectorCode:'manufacturing_industrial'});
@@ -156,7 +156,7 @@ test('concurrent connections serialize purchase-order writes and leave no partia
       db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 10000;');
       const supply = new EnterpriseSupplyChain(new Store(db,{storageProvider:'local'}));
       try {
-        supply.createPurchaseOrder({organizationId:'org-a',userId:'user-a',role:'owner',source:'api'}, JSON.parse(process.env.ORDER));
+        supply.createPurchaseOrder({organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'}, JSON.parse(process.env.ORDER));
         process.stdout.write('SUCCESS');
       } catch (error) {
         process.stdout.write(String(error.message || error));
