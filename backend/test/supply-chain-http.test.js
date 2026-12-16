@@ -94,6 +94,9 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     const central=x.data;
     assert.equal(central.organization_id,site.organization_id,'client-supplied tenant identifiers must not override the authenticated tenant');
     assert.equal(central.site_id,site.id);
+    x=await call('/api/v1/supply/bins',{method:'POST',cookie:staffCookie,body:{warehouseId:central.id,code:'A-FOREIGN-BIN',zone:'A'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const centralBin=x.data;
     x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-REGIONAL',name:'Regional Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
     const regional=x.data;
@@ -360,13 +363,19 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       const tenantContext={organizationId:tenantOrganizationId,userId:tenantUserId,role:'owner',sessionId:'session_http_isolation_b',source:'test'};
       tenantStore.assignOrganizationSector(tenantContext,{sectorCode:'manufacturing_industrial'});
       tenantStore.assignOrganizationSectorSite(tenantContext,{sectorCode:'manufacturing_industrial',siteId:tenantSiteId});
+      tenantStore.grantMembershipSectorSite(tenantContext,{userId:tenantUserId,sectorCode:'manufacturing_industrial',reason:'Tenant B manufacturing sector access'});
       tenantStore.grantMembershipSectorSite(tenantContext,{userId:tenantUserId,sectorCode:'manufacturing_industrial',siteId:tenantSiteId,reason:'Tenant B isolated WMS site'});
-      const tenantWarehouse=new EnterpriseSupplyChain(tenantStore).createWarehouse(tenantContext,{
+      const tenantSupply=new EnterpriseSupplyChain(tenantStore);
+      const tenantWarehouse=tenantSupply.createWarehouse(tenantContext,{
         code:'WH-TENANT-B',name:'Tenant B Warehouse',sectorCode:'manufacturing_industrial',siteId:tenantSiteId,countryCode:'EG',timezone:'Africa/Cairo'
       });
       const tenantSession=tenantStore._createSessionForUser({id:tenantUserId,email:'owner@tenant-b.supply.test'},tenantOrganizationId,{source:'http_test'});
       assert.equal(tenantSession.organizationId,tenantOrganizationId);
       assert.equal(tenantWarehouse.organization_id,tenantOrganizationId);
+      const tenantItem=tenantSupply.createItem(tenantContext,{sku:'TENANT-B-ITEM',name:'Tenant B Item',sectorCode:'manufacturing_industrial'});
+      const tenantBin=tenantSupply.createBin(tenantContext,{warehouseId:tenantWarehouse.id,code:'B-OWN-BIN',zone:'B'});
+      assert.equal(tenantItem.organization_id,tenantOrganizationId);
+      assert.equal(tenantBin.organization_id,tenantOrganizationId);
       x=await call('/api/v1/supply/warehouses',{headers:{
         authorization:'Bearer '+tenantSession.token,
         'x-opscore-organization-id':site.organization_id,
@@ -410,6 +419,18 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
         reason:'Cross-tenant HTTP mutation attempt against Tenant B warehouse'
       }});
       assert.equal(x.response.status,404,'Tenant B cannot mutate inventory using a Tenant A item ID even when its own warehouse is authorized');
+
+      x=await call('/api/v1/supply/stock/adjust',{method:'POST',headers:{
+        authorization:'Bearer '+tenantSession.token
+      },body:{
+        itemId:tenantItem.id,
+        warehouseId:tenantWarehouse.id,
+        binId:centralBin.id,
+        quantityDelta:1,
+        reason:'Cross-tenant bin identifier attempt'
+      }});
+      assert.equal(x.response.status,404,'Tenant B cannot use a Tenant A bin identifier with its own tenant warehouse and item');
+
       x=await call('/api/v1/supply/stock',{cookie:staffCookie});
       assert.equal(x.response.status,200);
       assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),15,
@@ -424,6 +445,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
         'cross-tenant purchase order identifier denial must be auditable without disclosing the owning tenant');
       assert.ok(x.data.some(d=>d.actorUserId===tenantUserId&&d.resourceType==='supplier'&&d.resourceId===supplier.id&&d.decision==='deny'&&d.reasonCode==='RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'),
         'cross-tenant supplier identifier denial must be auditable without disclosing the owning tenant');
+      assert.ok(x.data.some(d=>d.actorUserId===tenantUserId&&d.resourceType==='bin'&&d.resourceId===centralBin.id&&d.decision==='deny'&&d.reasonCode==='RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'),
+        'cross-tenant bin identifier denial must be auditable without disclosing the owning tenant');
     } finally {
       tenantDb.close();
     }
