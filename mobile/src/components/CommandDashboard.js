@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View }  from 'react-native';
 const T={bg:'#04060F',panel:'#0B1324',panel2:'#111C31',text:'#F0F6FC',muted:'#8B949E',cyan:'#4DE2FF',violet:'#9B7BFF',green:'#4DFFA6',amber:'#FFD166',danger:'#FF6B8A',line:'#26334A'};
 function Metric({label,value,detail,tone=T.cyan}) {
  return <View style={S.metric}><View style={[S.metricOrb,{backgroundColor:tone+'18'}]}><View style={[S.metricDot,{backgroundColor:tone}]}/></View><Text style={S.metricValue}>{String(value)}</Text><Text style={S.metricLabel}>{label}</Text>{detail?<Text style={S.metricDetail}>{detail}</Text>:null}<View style={[S.metricAccent,{backgroundColor:tone}]}/></View>;
@@ -7,7 +7,7 @@ function Metric({label,value,detail,tone=T.cyan}) {
 function RoomTile({symbol,title,detail,tag,onPress,tone=T.cyan}) {
  return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={S.roomTile}><View style={[S.roomSymbol,{borderColor:tone+'55',backgroundColor:tone+'12'}]}><Text style={[S.roomSymbolText,{color:tone}]}>{symbol}</Text></View><View style={{flex:1}}><Text style={S.roomTitle}>{title}</Text><Text style={S.roomDetail}>{detail}</Text><Text style={[S.roomTag,{color:tone}]}>{tag}  ↗</Text></View></TouchableOpacity>;
 }
-export default function CommandDashboard({mission,me,online,onOpenWorkOrder,onOpenMission,onOpenSync}) {
+export default function CommandDashboard({mission,me,online,onOpenWorkOrder,onOpenMission,onOpenSync,onOpenNotifications}) {
  const stats=mission?.stats||{};
  const appointments=Array.isArray(mission?.appointments)?mission.appointments:[];
  const attention=Array.isArray(mission?.attention)?mission.attention:[];
@@ -31,7 +31,11 @@ export default function CommandDashboard({mission,me,online,onOpenWorkOrder,onOp
   <View style={S.sectionHead}><View><Text style={S.sectionKicker}>FIELD EXECUTION</Text><Text style={S.sectionTitle}>Next assignments</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="View all assignments" onPress={onOpenMission} style={S.viewAllButton}><Text style={S.viewAll}>VIEW ALL  ›</Text></TouchableOpacity></View>
   {next.length?next.map(a=><TouchableOpacity accessibilityRole="button" accessibilityLabel={`${a.number||'Work order'}: ${a.title||'assigned work order'}`} key={a.id} onPress={()=>onOpenWorkOrder(a.work_order_id,a)} style={S.assignment}><View style={S.timeColumn}><Text style={S.time}>{a.start_at?new Date(a.start_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}</Text><View style={S.timeLine}/></View><View style={S.assignmentBody}><View style={S.assignmentTop}><Text style={S.assignmentNumber}>{a.number||'WORK ORDER'}</Text><Text style={S.assignmentState}>{String(a.status||'scheduled').toUpperCase()}</Text></View><Text style={S.assignmentTitle}>{a.title||'Assigned work order'}</Text><Text style={S.assignmentSub}>{a.customer_name||'Customer'} · {a.site_name||'Site not specified'}</Text></View><Text style={S.assignmentArrow}>›</Text></TouchableOpacity>):<View style={S.emptyCard}><Text style={S.emptyTitle}>Mission queue is clear</Text><Text style={S.emptyCopy}>No open appointments were returned by the server.</Text></View>}
   <View style={S.sectionHead}><View><Text style={S.sectionKicker}>CONNECTED WORKSPACES</Text><Text style={S.sectionTitle}>Control surfaces</Text></View></View>
-  <View style={S.rooms}><RoomTile symbol="⌘" title="Field execution" detail="Assigned work, on-my-way, GPS check-in and completion." tag="OPEN MISSION" onPress={onOpenMission} tone={T.cyan}/><RoomTile symbol="⇄" title="Evidence & sync" detail="Encrypted offline actions, uploads, retries and conflicts." tag="OPEN SYNC CENTER" onPress={onOpenSync} tone={T.violet}/></View>
+  <View style={S.rooms}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Open notifications inbox" onPress={onOpenNotifications} style={{padding:12,borderRadius:12,borderWidth:1,borderColor:'#26334A',marginBottom:8}}>
+        <Text style={{color:'#4DE2FF',fontWeight:'800'}}>OPEN INBOX</Text>
+        <Text style={{color:'#8B949E',marginTop:4}}>In-app alerts for this user and tenant only.</Text>
+      </TouchableOpacity>
+      <RoomTile symbol="⌘" title="Field execution" detail="Assigned work, on-my-way, GPS check-in and completion." tag="OPEN MISSION" onPress={onOpenMission} tone={T.cyan}/><RoomTile symbol="⇄" title="Evidence & sync" detail="Encrypted offline actions, uploads, retries and conflicts." tag="OPEN SYNC CENTER" onPress={onOpenSync} tone={T.violet}/></View>
   <Text style={S.disclaimer}>Operational metrics are read from the authenticated OpsCore API. No simulated controls, synthetic KPIs or fabricated activity are shown.</Text>
  </ScrollView>;
 }

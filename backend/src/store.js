@@ -3037,13 +3037,13 @@ class Store {
     };
   }
   notifications(ctx) {
-    return this.db.prepare('SELECT * FROM notifications WHERE organization_id=? AND user_id=? ORDER BY created_at DESC LIMIT 100').all(ctx.organizationId, ctx.userId);
+    return this.db.prepare("SELECT id,channel,event_type,title,body,status,created_at,read_at FROM notifications WHERE organization_id=? AND user_id=? AND channel='in_app' ORDER BY created_at DESC LIMIT 100").all(ctx.organizationId, ctx.userId);
   }
   markNotificationRead(ctx, idv) {
-    const n = this.db.prepare('SELECT * FROM notifications WHERE id=? AND organization_id=? AND user_id=?').get(idv, ctx.organizationId, ctx.userId);
+    const n = this.db.prepare("SELECT id FROM notifications WHERE id=? AND organization_id=? AND user_id=? AND channel='in_app'").get(idv, ctx.organizationId, ctx.userId);
     if (!n)
       throw new Error('NOT_FOUND');
-    this.db.prepare('UPDATE notifications SET status=\'read\',read_at=? WHERE id=?').run(now(), idv);
+    this.db.prepare("UPDATE notifications SET status='read',read_at=? WHERE id=? AND organization_id=? AND user_id=? AND channel='in_app'").run(now(), idv, ctx.organizationId, ctx.userId);
     return { ok: true };
   }
   createWebhook(ctx, d) {
