@@ -156,4 +156,28 @@ function migrate36(db, storedVersion) {
   `);
 }
 
-module.exports = { migrate34, migrate35, migrate36 };
+function migrate37(db, storedVersion) {
+  if (storedVersion >= 37) return;
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_membership_sector_site_grants_org_id
+      ON membership_sector_site_grants(organization_id,id);
+    CREATE INDEX IF NOT EXISTS idx_organization_sector_assignments_created_by
+      ON organization_sector_assignments(created_by);
+    CREATE INDEX IF NOT EXISTS idx_organization_sector_site_assignments_created_by
+      ON organization_sector_site_assignments(created_by);
+    CREATE INDEX IF NOT EXISTS idx_organization_sector_site_assignments_org_site
+      ON organization_sector_site_assignments(organization_id,site_id);
+    CREATE INDEX IF NOT EXISTS idx_membership_sector_site_grants_granted_by
+      ON membership_sector_site_grants(granted_by);
+    CREATE INDEX IF NOT EXISTS idx_membership_sector_site_grants_revoked_by
+      ON membership_sector_site_grants(revoked_by);
+    CREATE INDEX IF NOT EXISTS idx_membership_sector_site_grants_org_sector
+      ON membership_sector_site_grants(organization_id,sector_code);
+    CREATE INDEX IF NOT EXISTS idx_membership_sector_site_grants_org_sector_site
+      ON membership_sector_site_grants(organization_id,sector_code,site_id);
+    CREATE INDEX IF NOT EXISTS idx_sc_warehouses_org_site
+      ON sc_warehouses(organization_id,site_id);
+  `);
+}
+
+module.exports = { migrate34, migrate35, migrate36, migrate37 };
