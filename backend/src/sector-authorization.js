@@ -215,8 +215,13 @@ function attach(Store) {
     } catch (error) {
       reasonCode = error.code || 'SECTOR_CONTEXT_INVALID';
     }
-    recordAuthorizationDecision(this.db,ctx,{action:'sector_site_access',resourceType:siteId?'site':'sector',resourceId:siteId || sectorCode,decision,reasonCode});
-    if (decision !== 'allow') throw fail(reasonCode);
+    const evidence={action:'sector_site_access',resourceType:siteId?'site':'sector',resourceId:siteId || sectorCode,decision,reasonCode};
+    recordAuthorizationDecision(this.db,ctx,evidence);
+    if (decision !== 'allow') {
+      const error=fail(reasonCode);
+      error.authorizationDecision=evidence;
+      throw error;
+    }
     return { organizationId:ctx.organizationId,userId:ctx.userId,sectorCode,siteId,grantVerified:true };
   };
 }
