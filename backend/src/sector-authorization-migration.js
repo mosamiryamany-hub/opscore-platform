@@ -81,9 +81,12 @@ function migrate35(db, storedVersion) {
   db.exec('CREATE INDEX IF NOT EXISTS idx_sc_suppliers_org_sector ON sc_suppliers(organization_id,sector_code,status)');
   db.exec('CREATE INDEX IF NOT EXISTS idx_sc_purchase_orders_org_sector ON sc_purchase_orders(organization_id,sector_code,status)');
 
-  // SQLite cannot add composite foreign keys with ALTER TABLE. These triggers
-  // preserve the same tenant/sector invariants as the PostgreSQL composite FKs.
+}
+
+function migrate36(db, storedVersion) {
+  if (storedVersion >= 36) return;
   db.exec(`
+`
     CREATE TRIGGER IF NOT EXISTS trg_sc_warehouses_sector_site_insert
     BEFORE INSERT ON sc_warehouses
     WHEN NEW.site_id IS NOT NULL AND (
@@ -154,4 +157,4 @@ function migrate35(db, storedVersion) {
   `);
 }
 
-module.exports = { migrate34, migrate35 };
+module.exports = { migrate34, migrate35, migrate36 };
