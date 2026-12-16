@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "opscore.final.release.manifest.v1",
+  "generatedAt": "2026-12-16",
+  "repository": "mosamiryamany-hub/opscore-platform",
+  "mainHead": "26f19b68c24eecc6e156bb462949dca01b1fb9d5",
+  "mainHeadSources": [
+    "gh api repos/{owner}/{repo}/git/ref/heads/main",
+    "git ls-remote origin refs/heads/main"
+  ],
+  "ci": {
+    "success": 12,
+    "skipped": 3,
+    "failure": 0,
+    "skippedChecks": [
+      "digital-twin-postgres-18-postgis-acceptance / Production Neon PITR historical branch probe (read-only)",
+      "digital-twin-postgres-18-postgis-acceptance / Isolated Neon Preview migration and HTTP acceptance",
+      "commercial-release"
+    ]
+  },
+  "production": {
+    "deploymentId": "dpl_AnvqxRtpE9RgvWQrKsvna2A5bG7P",
+    "state": "READY",
+    "sourceCommit": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
+    "mainParity": false,
+    "commitsBehind": [
+      "b87f42d1aa",
+      "275c6ec602",
+      "26f19b68c2"
+    ],
+    "health": "HTTP 200 healthy 0.11.62",
+    "releaseProof": "HTTP 200 status=UNVERIFIED"
+  },
+  "database": {
+    "targetMigration": 93,
+    "productionApplied": 87,
+    "accepted": false,
+    "dryRunBase": "opscore_clean (3 tables \u2014 not a valid 087 baseline)",
+    "dryRunVerdict": "inconclusive"
+  },
+  "ledger": {
+    "path": "docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json",
+    "counts": {
+      "CLOSED": 232,
+      "PARTIAL": 2,
+      "BLOCKED": 8,
+      "total": 242
+    },
+    "ledgerMainField": "275c6ec60276ed52bae02e6c326c8520d2f240d0",
+    "revalidationCurrentMain": "5b61bb29f8c55e7855110f4122c4d7388f756ab5"
+  },
+  "status": "OPEN",
+  "blockedStatuses": {
+    "OWNER_REQUIRED": 9,
+    "DEVICE_REQUIRED": 4
+  },
+  "claimsNotMade": [
+    "Production database migrated",
+    "Production deployed on main SHA",
+    "signed APK",
+    "signed AAB",
+    "signed IPA",
+    "TestFlight build",
+    "Play Store upload",
+    "browser E2E executed",
+    "load testing",
+    "backup restore drill on Production"
+  ]
+}
