@@ -24,6 +24,27 @@ function requireAdmin(ctx) {
     throw error;
   }
 }
+function withAtomicStore(store, operation) {
+  const depth=Number(store._txDepth||0), outer=depth===0;
+  if(outer) store.db.exec(store.db.engine==='postgres'?'BEGIN':'BEGIN IMMEDIATE');
+  store._txDepth=depth+1;
+  try {
+    const result=operation();
+    store._txDepth=Math.max(0,Number(store._txDepth||1)-1);
+    if(outer) store.db.exec('COMMIT');
+    return result;
+  } catch(error) {
+    store._txDepth=Math.max(0,Number(store._txDepth||1)-1);
+    if(outer) {
+      try { store.db.exec('ROLLBACK'); } catch(rollbackError) { error.rollbackCode=rollbackError.code||rollbackError.message; }
+      if(error && error.authorizationDecision) {
+        try { recordAuthorizationDecision(store.db,error.authorizationContext,error.authorizationDecision); }
+        catch(evidenceError) { error.authorizationEvidenceError=String(evidenceError?.message||evidenceError).slice(0,120); }
+      }
+    }
+    throw error;
+  }
+}
 function attach(Store) {
   const p = Store.prototype;
 
@@ -312,5 +333,25 @@ function attach(Store) {
     }
     return { organizationId:ctx.organizationId,userId:ctx.userId,sectorCode,siteId,grantVerified:true };
   };
+
+  // Make authorization changes and their audit-chain entries indivisible.
+  // These methods also nest safely inside Store.idempotentWrite transactions.
+  for (const method of [
+    'assignOrganizationSector',
+    'disableOrganizationSector',
+    'assignOrganizationSectorSite',
+    'disableOrganizationSectorSite',
+    'grantMembershipSectorSite',
+    'revokeMembershipSectorSiteGrant',
+    'mapLegacyItemSector',
+    'mapLegacySupplierSector',
+    'mapLegacyPurchaseOrderSector',
+    'mapWarehouseSectorSite'
+  ]) {
+    const original=p[method];
+    p[method]=function(...args) {
+      return withAtomicStore(this,()=>original.apply(this,args));
+    };
+  }
 }
 module.exports = { attach };
