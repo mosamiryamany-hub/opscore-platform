@@ -71,6 +71,8 @@ function migrate35(db, storedVersion) {
   if (!columns.includes('site_id')) {
     db.exec('ALTER TABLE sc_warehouses ADD COLUMN site_id TEXT REFERENCES sites(id) ON DELETE RESTRICT');
   }
+  const itemColumns = db.prepare('PRAGMA table_info(sc_items)').all().map(row => row.name);
+  if (!itemColumns.includes('sector_binding_status')) db.exec("ALTER TABLE sc_items ADD COLUMN sector_binding_status TEXT NOT NULL DEFAULT 'unassigned' CHECK(sector_binding_status IN ('unassigned','assigned'))");
   const supplierColumns = db.prepare('PRAGMA table_info(sc_suppliers)').all().map(row => row.name);
   if (!supplierColumns.includes('sector_code')) db.exec('ALTER TABLE sc_suppliers ADD COLUMN sector_code TEXT');
   const purchaseOrderColumns = db.prepare('PRAGMA table_info(sc_purchase_orders)').all().map(row => row.name);
