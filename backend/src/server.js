@@ -3276,34 +3276,35 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   if (url.pathname.startsWith('/api/v1/admin/sectors/')) {
     try {
       requireScope(c, 'admin');
+      const adminWrite = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
       if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/assignments') {
-        return body(req).then(b => json(res, 201, store.assignOrganizationSector(c, b))).catch(e => fail(res, e));
+        return body(req).then(b => json(res, 201, adminWrite('sector_assignment',b,()=>store.assignOrganizationSector(c,b)))).catch(e => fail(res, e));
       }
       if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/sites') {
-        return body(req).then(b => json(res, 201, store.assignOrganizationSectorSite(c, b))).catch(e => fail(res, e));
+        return body(req).then(b => json(res, 201, adminWrite('sector_site_assignment',b,()=>store.assignOrganizationSectorSite(c,b)))).catch(e => fail(res, e));
       }
       const itemMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/items\/([^/]+)\/map$/);
       if (req.method === 'POST' && itemMapping) {
-        return body(req).then(b => json(res, 200, store.mapLegacyItemSector(c, { ...b, itemId: decodeURIComponent(itemMapping[1]) }))).catch(e => fail(res, e));
+        return body(req).then(b => { const input={...b,itemId:decodeURIComponent(itemMapping[1])}; return json(res,200,adminWrite('sector_item_mapping',input,()=>store.mapLegacyItemSector(c,input))); }).catch(e => fail(res, e));
       }
       const supplierMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/suppliers\/([^/]+)\/map$/);
       if (req.method === 'POST' && supplierMapping) {
-        return body(req).then(b => json(res, 200, store.mapLegacySupplierSector(c, { ...b, supplierId: decodeURIComponent(supplierMapping[1]) }))).catch(e => fail(res, e));
+        return body(req).then(b => { const input={...b,supplierId:decodeURIComponent(supplierMapping[1])}; return json(res,200,adminWrite('sector_supplier_mapping',input,()=>store.mapLegacySupplierSector(c,input))); }).catch(e => fail(res, e));
       }
       const purchaseOrderMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/purchase-orders\/([^/]+)\/map$/);
       if (req.method === 'POST' && purchaseOrderMapping) {
-        return body(req).then(b => json(res, 200, store.mapLegacyPurchaseOrderSector(c, { ...b, purchaseOrderId: decodeURIComponent(purchaseOrderMapping[1]) }))).catch(e => fail(res, e));
+        return body(req).then(b => { const input={...b,purchaseOrderId:decodeURIComponent(purchaseOrderMapping[1])}; return json(res,200,adminWrite('sector_purchase_order_mapping',input,()=>store.mapLegacyPurchaseOrderSector(c,input))); }).catch(e => fail(res, e));
       }
       const warehouseMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/warehouses\/([^/]+)\/map$/);
       if (req.method === 'POST' && warehouseMapping) {
-        return body(req).then(b => json(res, 200, store.mapWarehouseSectorSite(c, { ...b, warehouseId: decodeURIComponent(warehouseMapping[1]) }))).catch(e => fail(res, e));
+        return body(req).then(b => { const input={...b,warehouseId:decodeURIComponent(warehouseMapping[1])}; return json(res,200,adminWrite('sector_warehouse_mapping',input,()=>store.mapWarehouseSectorSite(c,input))); }).catch(e => fail(res, e));
       }
       if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/grants') {
-        return body(req).then(b => json(res, 201, store.grantMembershipSectorSite(c, b))).catch(e => fail(res, e));
+        return body(req).then(b => json(res, 201, adminWrite('sector_membership_grant',b,()=>store.grantMembershipSectorSite(c,b)))).catch(e => fail(res, e));
       }
       const revokeSectorGrant = url.pathname.match(/^\/api\/v1\/admin\/sectors\/grants\/([^/]+)\/revoke$/);
       if (req.method === 'POST' && revokeSectorGrant) {
-        return body(req).then(b => json(res, 200, store.revokeMembershipSectorSiteGrant(c, { ...b, grantId: revokeSectorGrant[1] }))).catch(e => fail(res, e));
+        return body(req).then(b => { const input={...b,grantId:revokeSectorGrant[1]}; return json(res,200,adminWrite('sector_membership_revoke',input,()=>store.revokeMembershipSectorSiteGrant(c,input))); }).catch(e => fail(res, e));
       }
       return json(res, 405, { error: { code: 'METHOD_NOT_ALLOWED' } }, { allow: 'POST', 'cache-control': 'no-store' });
     } catch (e) {
