@@ -90,9 +90,9 @@ function passingEvidence() {
     databaseName: 'opscore_acceptance',
     databaseBranchId: 'br-proud-salad-bcshhdap',
     inventorySha256: crypto.createHash('sha256').update(inventoryBytes).digest('hex'),
-    testedRoutes: 396,
-    inventoryRouteCount: 396,
-    passed: 396,
+    testedRoutes: 397,
+    inventoryRouteCount: 397,
+    passed: 397,
     failed: 0,
     unknownRouteProbe: {
       path: policy.buildUnknownRoutePath(COMMIT),
@@ -106,8 +106,8 @@ function passingEvidence() {
 
 test('source-derived Production route plan is exact, unique, and safe for all scoped writes', () => {
   const plan = policy.buildRouteProbePlan(inventory);
-  assert.equal(plan.length, 396);
-  assert.equal(new Set(plan.map(row => row.key)).size, 396);
+  assert.equal(plan.length, 397);
+  assert.equal(new Set(plan.map(row => row.key)).size, 397);
   assert.equal(Object.keys(policy.SAFE_SCOPED_ROUTE_PROBES).length, 20);
   const bootstrap = plan.find(row => row.key === 'POST /api/v1/auth/bootstrap');
   assert.ok(bootstrap);
@@ -136,7 +136,7 @@ test('all regex and parameter routes materialize to deterministic safe paths', (
 
 test('route plan fails closed on inventory count drift and duplicate entries', () => {
   assert.throws(() => policy.buildRouteProbePlan({ routeCount: 393, routes: inventory.routes.slice(0, 393) }), /COUNT_MISMATCH/);
-  const duplicate = { routeCount: 396, routes: inventory.routes.slice(0, 395).concat(inventory.routes[0]) };
+  const duplicate = { routeCount: inventory.routes.length, routes: inventory.routes.slice(0, inventory.routes.length - 1).concat(inventory.routes[0]) };
   assert.throws(() => policy.buildRouteProbePlan(duplicate), /DUPLICATE_INVENTORY_ROUTE/);
 });
 
@@ -245,7 +245,7 @@ test('scoped write probes require their exact no-token guard rather than arbitra
   assert.equal(policy.evaluateRouteObservation(route, { ...good, responseCode: 'NOT_FOUND' }, UNKNOWN).ok, false);
 });
 
-test('full evidence accepts exactly 396 real route result records and exact flow inventory', () => {
+test('full evidence accepts exactly 397 real route result records and exact flow inventory', () => {
   const evidence = passingEvidence();
   const result = policy.validateProductionApiRouteAcceptanceEvidence(
     evidence, inventory, inventoryBytes, NOW
