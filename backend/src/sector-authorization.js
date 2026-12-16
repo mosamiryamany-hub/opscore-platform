@@ -67,6 +67,50 @@ function attach(Store) {
     return this.db.prepare('SELECT * FROM organization_sector_site_assignments WHERE organization_id=? AND sector_code=? AND site_id=?').get(ctx.organizationId,sector.sectorCode,siteId);
   };
 
+  p.mapLegacyItemSector = function(ctx, input = {}) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    const itemId=clean(input.itemId),sector=getSector(clean(input.sectorCode)),reason=clean(input.reason);
+    if(!itemId||reason.length<3) throw fail('ITEM_MAPPING_INPUT_INVALID',400);
+    const enabled=this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
+    if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
+    const item=this.db.prepare('SELECT id,sector_code,sector_binding_status FROM sc_items WHERE organization_id=? AND id=?').get(ctx.organizationId,itemId);
+    if(!item) throw fail('ITEM_NOT_FOUND',404);
+    this.db.prepare("UPDATE sc_items SET sector_code=?,sector_binding_status='assigned',updated_at=? WHERE organization_id=? AND id=?")
+      .run(sector.sectorCode,now(),ctx.organizationId,itemId);
+    audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'legacy_item_sector_mapped',resourceType:'supply_item',resourceId:itemId,metadata:{previousSectorCode:item.sector_code,previousBindingStatus:item.sector_binding_status,sectorCode:sector.sectorCode,reason}});
+    return this.db.prepare('SELECT id,sector_code,sector_binding_status FROM sc_items WHERE organization_id=? AND id=?').get(ctx.organizationId,itemId);
+  };
+
+  p.mapLegacySupplierSector = function(ctx, input = {}) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    const supplierId=clean(input.supplierId),sector=getSector(clean(input.sectorCode)),reason=clean(input.reason);
+    if(!supplierId||reason.length<3) throw fail('SUPPLIER_MAPPING_INPUT_INVALID',400);
+    const enabled=this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
+    if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
+    const supplier=this.db.prepare('SELECT id,sector_code FROM sc_suppliers WHERE organization_id=? AND id=?').get(ctx.organizationId,supplierId);
+    if(!supplier) throw fail('SUPPLIER_NOT_FOUND',404);
+    const other=this.db.prepare("SELECT DISTINCT i.sector_code FROM sc_supplier_items si JOIN sc_items i ON i.id=si.item_id AND i.organization_id=si.organization_id WHERE si.organization_id=? AND si.supplier_id=? AND si.active=1 AND i.sector_binding_status='assigned' AND i.sector_code<>?").get(ctx.organizationId,supplierId,sector.sectorCode);
+    if(other) throw fail('SUPPLIER_CROSS_SECTOR_MAPPING_FORBIDDEN',409);
+    this.db.prepare('UPDATE sc_suppliers SET sector_code=? WHERE organization_id=? AND id=?').run(sector.sectorCode,ctx.organizationId,supplierId);
+    audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'legacy_supplier_sector_mapped',resourceType:'supplier',resourceId:supplierId,metadata:{previousSectorCode:supplier.sector_code,sectorCode:sector.sectorCode,reason}});
+    return this.db.prepare('SELECT id,sector_code FROM sc_suppliers WHERE organization_id=? AND id=?').get(ctx.organizationId,supplierId);
+  };
+
+  p.mapLegacyPurchaseOrderSector = function(ctx, input = {}) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    const purchaseOrderId=clean(input.purchaseOrderId),sector=getSector(clean(input.sectorCode)),reason=clean(input.reason);
+    if(!purchaseOrderId||reason.length<3) throw fail('PURCHASE_ORDER_MAPPING_INPUT_INVALID',400);
+    const enabled=this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
+    if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
+    const po=this.db.prepare('SELECT id,sector_code FROM sc_purchase_orders WHERE organization_id=? AND id=?').get(ctx.organizationId,purchaseOrderId);
+    if(!po) throw fail('PURCHASE_ORDER_NOT_FOUND',404);
+    const lineSectors=this.db.prepare("SELECT DISTINCT i.sector_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=? AND i.sector_binding_status='assigned'").all(ctx.organizationId,purchaseOrderId).map(row=>row.sector_code);
+    if(lineSectors.length!==1||lineSectors[0]!==sector.sectorCode) throw fail('PURCHASE_ORDER_SECTOR_MAPPING_AMBIGUOUS',409);
+    this.db.prepare('UPDATE sc_purchase_orders SET sector_code=? WHERE organization_id=? AND id=?').run(sector.sectorCode,ctx.organizationId,purchaseOrderId);
+    audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'legacy_purchase_order_sector_mapped',resourceType:'purchase_order',resourceId:purchaseOrderId,metadata:{previousSectorCode:po.sector_code,sectorCode:sector.sectorCode,reason}});
+    return this.db.prepare('SELECT id,sector_code FROM sc_purchase_orders WHERE organization_id=? AND id=?').get(ctx.organizationId,purchaseOrderId);
+  };
+
   p.mapWarehouseSectorSite = function(ctx, input = {}) {
     requireTenantPrincipal(ctx);
     requireAdmin(ctx);
