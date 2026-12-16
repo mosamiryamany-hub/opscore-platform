@@ -214,6 +214,11 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/supply/warehouses',{headers:{authorization:'Bearer '+portalBearer}});
     assert.equal(x.response.status,401,'a customer Portal bearer token must be rejected by WMS employee authentication');
 
+    x=await call('/api/v1/api-keys',{method:'POST',cookie:staffCookie,body:{name:'WMS boundary read-only test key',scopes:['read']}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/warehouses',{headers:{authorization:'Bearer '+x.data.secret}});
+    assert.equal(x.response.status,401,'a valid read-scoped Store API key must not authenticate as a WMS employee session');
+
     x=await call('/api/v1/portal/catalog');
     assert.equal(x.response.status,401,'customer catalog is not anonymously accessible');
     x=await call('/api/v1/marketplace/orders');
