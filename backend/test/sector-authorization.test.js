@@ -69,6 +69,7 @@ test('legacy warehouse records remain unassigned until an administrator explicit
   db.prepare("INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,sector_code,country_code,timezone,address_json,status,created_by,created_at,updated_at,site_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NULL)")
     .run('wh_legacy_test','org_authz_test','LEGACY','Legacy Warehouse','general','EG','UTC','{}','active',admin.userId,timestamp,timestamp);
   assert.equal(db.prepare('SELECT site_id FROM sc_warehouses WHERE id=?').get('wh_legacy_test').site_id,null);
+  assert.ok(store.listUnassignedSectorResources(admin,'warehouses').some(row=>row.id==='wh_legacy_test'));
   const mapped=store.mapWarehouseSectorSite(admin,{
     warehouseId:'wh_legacy_test',sectorCode:'manufacturing_industrial',siteId:'site_a_test',
     reason:'Verified legacy warehouse ownership and site mapping'
@@ -84,6 +85,7 @@ test('legacy catalogue items stay quarantined until explicit admin sector mappin
   db.prepare("INSERT INTO sc_items (id,organization_id,sku,name,sector_code,item_type,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
     .run('item_legacy_test','org_authz_test','LEGACY-ITEM','Legacy Item','general','material',admin.userId,timestamp,timestamp);
   assert.equal(db.prepare('SELECT sector_binding_status FROM sc_items WHERE id=?').get('item_legacy_test').sector_binding_status,'unassigned');
+  assert.ok(store.listUnassignedSectorResources(admin,'items').some(row=>row.id==='item_legacy_test'));
   const mapped=store.mapLegacyItemSector(admin,{
     itemId:'item_legacy_test',sectorCode:'manufacturing_industrial',
     reason:'Verified catalogue ownership and sector classification'
