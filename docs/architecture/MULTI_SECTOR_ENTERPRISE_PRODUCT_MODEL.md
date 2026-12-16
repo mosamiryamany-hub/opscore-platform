@@ -59,7 +59,8 @@ The platform must be extensible for, but not hard-coded to, these representative
 | Logistics & transport | depots, fleets, consumables, shipment units | depot stock, fleet parts, custody and movement | service/parts ordering if enabled | shipment/service visibility and incident cases |
 | Professional & field services | service catalogue, people, appointments, deliverables | optional consumables/tools/assets | service packages, quote and booking where applicable | cases, appointments, contracts, deliverables and SLA |
 | Hospitality & facilities | locations, consumables, equipment, recurring services | site replenishment, expiry, asset maintenance | optional B2B procurement catalogue | facilities requests, recurring work, SLA and feedback |
-| Education & public sector | institutions, campuses, procurement controls | campus stock, controlled assets, approvals | approved procurement catalogue if enabled | institution cases, service requests, documents and approvals |
+| Education & training | institutions, campuses, training programmes and enrolment | campus stock, controlled assets, approvals | approved procurement catalogue if enabled | learner/institution cases, training services, documents and approvals |
+| Public sector & government | agencies, departments, public facilities and regulated procurement | public-facility stock, controlled assets, approvals and traceability | approved procurement catalogue where legally enabled | citizen/institution services, records, cases, documents and audit |
 
 This table is a coverage model, not a claim that all sector workflows or regulatory controls are already implemented. New sectors must be added through reviewed capability packs, not custom conditionals scattered across the application.
 
@@ -214,9 +215,9 @@ The current Store frontend contains a sector filter and renders `sector_code` on
 ## 11. First code foundation in PR #1102
 
 The branch now includes:
-- `backend/config/sectors/registry.json`: an initial versioned registry with nine sector families and capability-pack metadata.
+- `backend/config/sectors/registry.json`: a versioned registry with a general-operations baseline plus nine separately governed business-sector packs, including distinct Education & Training and Public Sector & Government entries.
 - `backend/src/sector-registry.js`: registry validation, active-sector lookup and an explicit assignment guard that rejects a sector absent from the caller-supplied enabled-sector set.
 - `backend/test/sector-registry.test.js`: regression coverage for unique identifiers, multiple sector packs, explicit assignment denial and malformed pack versions.
-- `backend/scripts/sector-neutrality-gate.js`: the existing source-neutrality gate now also requires a valid registry with at least eight unique sector codes and capability-pack metadata.
+- `backend/scripts/sector-neutrality-gate.js`: the source-neutrality gate requires at least ten unique registry entries, including distinct Education & Training and Public Sector & Government packs, with capability-pack metadata.
 
-**Scope limitation:** this is a governed catalogue and validation foundation only. It is not yet wired to persisted per-tenant sector enablement, membership grants, API request context, WMS/Store/Portal routes, PostgreSQL/SQLite constraints, or sector-specific runtime workflows. The supplied enabled-sector list is an explicit input to the guard, not yet an authoritative database lookup. No sector should be described as enabled for a tenant until those runtime and persistence controls are implemented and tested.
+**Scope limitation:** the registry is a governed catalogue foundation. PR #1104 adds persisted tenant-sector/site assignments, membership grants, server-side WMS authorization, legacy-record quarantine and PostgreSQL RLS migrations; those controls remain pending merge and successful acceptance on `main`. The current branch does not yet establish independent Store and Customer Portal data-plane/session boundaries or sector-specific end-to-end workflows. No sector should be described as fully operational for a tenant until the relevant persistence, route enforcement, negative tests and sector workflow acceptance are verified on `main`.
