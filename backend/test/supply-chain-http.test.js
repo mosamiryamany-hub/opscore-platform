@@ -60,6 +60,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     x=await call('/api/v1/admin/sectors/sites',{method:'POST',cookie:staffCookie,body:{sectorCode,siteId:site.id}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
+    // A tenant-enabled second sector is still denied until this member receives its own grant.
+    x=await call('/api/v1/admin/sectors/assignments',{method:'POST',cookie:staffCookie,body:{sectorCode:'retail_distribution'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/sites',{method:'POST',cookie:staffCookie,body:{sectorCode:'retail_distribution',siteId:site.id}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'UNAUTHORIZED-RETAIL',name:'Unauthorized Retail Item',sectorCode:'retail_distribution'}});
+    assert.equal(x.response.status,403,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-UNAUTHORIZED',name:'Unauthorized Retail Warehouse',sectorCode:'retail_distribution',siteId:site.id}});
+    assert.equal(x.response.status,403,JSON.stringify(x.data));
     x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode,reason:'Warehouse sector administration grant'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode,siteId:site.id,reason:'Warehouse site operations grant'}});
