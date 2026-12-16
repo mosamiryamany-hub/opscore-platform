@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" dir="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#04060f">
+  <meta name="description" content="OpsCore Store — customer commerce for eligible products and services.">
+  <title>OpsCore Store</title>
+  <link rel="icon" href="/icons/opscore-mark.svg" type="image/svg+xml" data-branding-favicon>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/portal-commerce.css">
+  <link rel="stylesheet" href="/design-tokens.css">
+</head>
+<body data-branding-page="store">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="brand">
+      <span class="mark" data-branding-logo aria-hidden="true"></span>
+      <span><span data-branding-platform>OpsCore</span><small>Commerce Store</small></span>
+    </div>
+    <nav aria-label="Customer navigation">
+      <a class="btn btn--sm" href="/portal.html">Customer service portal</a>
+      <a class="btn btn--sm" href="/">Home</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">OPSCORE COMMERCE</p>
+        <h1>Products, sourcing and orders.</h1>
+        <p class="lead">A dedicated customer shopping experience. Warehouse controls and internal stock records are not exposed in this storefront.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="commerce-panel" aria-labelledby="catalogTitle">
+        <div class="commerce-head">
+          <div>
+            <p class="eyebrow">PRODUCT DISCOVERY</p>
+            <h2 id="catalogTitle">Explore the catalogue</h2>
+            <p class="muted">Only customer-published products eligible for your account are shown.</p>
+          </div>
+          <div class="commerce-filters">
+            <input id="catalogSearch" type="search" placeholder="Search products or SKU" aria-label="Search products">
+            <select id="catalogSector" aria-label="Filter by sector"><option value="">All sectors</option></select>
+          </div>
+        </div>
+        <div id="storeMessage" class="msg" role="status" aria-live="polite"></div>
+        <div id="catalogGrid" class="catalog-grid" aria-live="polite"><p class="empty">Loading catalogue…</p></div>
+      </div>
+      <section class="commerce-panel" aria-labelledby="basketTitle">
+        <div class="commerce-head">
+          <div><p class="eyebrow">SECURE ORDER REQUEST</p><h2 id="basketTitle">Your basket <span id="cartCount" class="badge">0</span></h2></div>
+        </div>
+        <div class="cart-panel">
+          <div id="cartLines" class="cart-lines">Your basket is empty.</div>
+          <div class="cart-checkout">
+            <label for="orderNotes">Delivery and sourcing notes</label>
+            <textarea id="orderNotes" rows="3" maxlength="2000" placeholder="Delivery instructions, site or contact details"></textarea>
+            <button id="placeOrder" class="btn btn--primary" type="button" disabled>Submit purchase request</button>
+            <p id="cartMessage" class="msg" role="status" aria-live="polite"></p>
+            <p class="muted small">Submitting a request is not a payment capture. Availability is confirmed by the inventory reservation workflow.</p>
+          </div>
+        </div>
+      </section>
+      <section class="commerce-panel" aria-labelledby="ordersTitle">
+        <div class="commerce-head">
+          <div><p class="eyebrow">ORDER HISTORY</p><h2 id="ordersTitle">Your orders</h2></div>
+          <button id="refreshOrders" class="btn btn--sm" type="button">Refresh orders</button>
+        </div>
+        <div id="portalOrders" class="orders-list">Loading orders…</div>
+        <div id="portalOrderDetails" class="order-details" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+  <footer><a data-branding-support hidden>Support</a></footer>
+  <script src="/branding.js"></script>
+  <script src="/store.js"></script>
+</body>
+</html>
