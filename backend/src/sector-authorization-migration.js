@@ -3,6 +3,8 @@ function migrate34(db, storedVersion) {
   db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS uq_sites_organization_id_id
       ON sites(organization_id,id);
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_memberships_organization_user
+      ON memberships(organization_id,user_id);
 
     CREATE TABLE IF NOT EXISTS organization_sector_assignments (
       id TEXT PRIMARY KEY,
@@ -62,3 +64,5 @@ function migrate34(db, storedVersion) {
       ON organization_sector_site_assignments(organization_id,sector_code,status,site_id);
   `);
 }
+
+module.exports = { migrate34 };
