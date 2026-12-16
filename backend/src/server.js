@@ -3242,7 +3242,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     return sendWorkOrderRead(req, res, c, () => store.listWorkOrderParts(c, wparts[1]));
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/access') {
     try {
-      requireScope(c, 'write');
+      requireScope(c, 'admin');
     } catch (e) {
       return fail(res, e);
     }
