@@ -27,7 +27,7 @@ class EnterpriseSupplyChain {
       if(outer) {
         try { this.db.exec('ROLLBACK'); } catch(rollbackError) { error.rollbackCode=rollbackError.code||rollbackError.message; }
         if(error && error.authorizationDecision) {
-          try { require('./authorization-evidence').recordAuthorizationDecision(this.db,this.store._currentContext || {},error.authorizationDecision); }
+          try { require('./authorization-evidence').recordAuthorizationDecision(this.db,error.authorizationContext,error.authorizationDecision); }
           catch(evidenceError) { error.authorizationEvidenceError=String(evidenceError?.message||evidenceError).slice(0,120); }
         }
       }
@@ -170,11 +170,11 @@ class EnterpriseSupplyChain {
   }
 
   _denyUnassignedWarehouse(ctx, warehouse) {
-    this.store.recordAuthorizationDecision(ctx,{
-      action:'warehouse_site_access',resourceType:'warehouse',resourceId:warehouse.id,
-      decision:'deny',reasonCode:'WAREHOUSE_SITE_ASSIGNMENT_REQUIRED'
-    });
-    throw new Error('WAREHOUSE_SITE_ASSIGNMENT_REQUIRED');
+    const evidence={action:'warehouse_site_access',resourceType:'warehouse',resourceId:warehouse.id,decision:'deny',reasonCode:'WAREHOUSE_SITE_ASSIGNMENT_REQUIRED'};
+    this.store.recordAuthorizationDecision(ctx,evidence);
+    const error=new Error('WAREHOUSE_SITE_ASSIGNMENT_REQUIRED');
+    error.authorizationDecision=evidence; error.authorizationContext=ctx;
+    throw error;
   }
   _warehouse(ctx,id) {
     const r=this.db.prepare("SELECT * FROM sc_warehouses WHERE id=? AND organization_id=? AND status='active'").get(id,ctx.organizationId);
