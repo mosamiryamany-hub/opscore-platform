@@ -106,8 +106,9 @@ function attach(Store) {
     if(!purchaseOrderId||reason.length<3) throw fail('PURCHASE_ORDER_MAPPING_INPUT_INVALID',400);
     const enabled=this.db.prepare("SELECT id FROM organization_sector_assignments WHERE organization_id=? AND sector_code=? AND status='active'").get(ctx.organizationId,sector.sectorCode);
     if(!enabled) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
-    const po=this.db.prepare('SELECT id,sector_code FROM sc_purchase_orders WHERE organization_id=? AND id=?').get(ctx.organizationId,purchaseOrderId);
+    const po=this.db.prepare('SELECT p.id,p.sector_code,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.id=?').get(ctx.organizationId,purchaseOrderId);
     if(!po) throw fail('PURCHASE_ORDER_NOT_FOUND',404);
+    if(po.supplier_sector_code!==sector.sectorCode) throw fail('PURCHASE_ORDER_SUPPLIER_SECTOR_MISMATCH',409);
     const lineState=this.db.prepare("SELECT COUNT(*) total,COUNT(CASE WHEN i.sector_binding_status='assigned' THEN 1 END) assigned FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=?").get(ctx.organizationId,purchaseOrderId);
     const lineSectors=this.db.prepare("SELECT DISTINCT i.sector_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=? AND i.sector_binding_status='assigned'").all(ctx.organizationId,purchaseOrderId).map(row=>row.sector_code);
     if(Number(lineState.total)!==Number(lineState.assigned)||lineSectors.length!==1||lineSectors[0]!==sector.sectorCode) throw fail('PURCHASE_ORDER_SECTOR_MAPPING_AMBIGUOUS',409);
