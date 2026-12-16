@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "opscore.commercial-status.v1",
+  "recordedAt": "2026-12-16T10:40:28Z",
+  "mainSha": "233ffe6f4d73b93eaeb80ae1e43aeed0c2291976",
+  "productionDeploymentId": "dpl_HEMGTmXqehxHp9HZMEfhNJa5adUp",
+  "verifyReleaseStatus": "UNVERIFIED",
+  "ledger": {
+    "CLOSED": 234,
+    "BLOCKED": 8,
+    "OPEN": 0,
+    "PARTIAL": 0
+  },
+  "verdict": "NOT_FULLY_CLOSED",
+  "mergedPrs": [
+    1093,
+    1094
+  ]
+}
