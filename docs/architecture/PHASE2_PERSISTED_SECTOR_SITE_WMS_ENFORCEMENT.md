@@ -51,6 +51,14 @@ Admin management and mapping endpoints:
 - `POST /api/v1/admin/sectors/suppliers/:id/map`
 - `POST /api/v1/admin/sectors/purchase-orders/:id/map`
 
+## Commerce and customer Portal sector boundary
+
+- Staff Marketplace catalogue, order creation, order listing, order details, and order transitions must enforce the caller's persisted sector grants. A request filter cannot add a sector.
+- Marketplace availability aggregates only stock in warehouses covered by the caller's exact active site grants and only where the warehouse sector matches the item sector.
+- Customer Portal sector visibility is derived from explicit active sector-to-site assignments on sites owned by that customer. A customer with no active mapped site receives no sector catalogue and cannot place a commerce order.
+- Portal catalogue availability is limited to active warehouses at those customer-owned sites and matching sector-site assignments. Portal order creation, order list, and order details must enforce the same customer sector scope.
+- This customer mapping is not inferred from names, labels, legacy records, or a requested sector query parameter.
+
 ## Acceptance still required
 
 1. Run focused SQLite tests and full OpsCore CI against the final PR head; record exact SHA and workflow/job IDs.

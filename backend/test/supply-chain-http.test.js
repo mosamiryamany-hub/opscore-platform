@@ -50,9 +50,13 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     const ownerId=x.data.user?.id;
     assert.ok(ownerId,'login response must expose the authenticated owner ID');
 
+    x=await call('/api/v1/customers',{method:'POST',cookie:staffCookie,body:{name:'Buyer E2E',email:'buyer@supply.test'}});
+    assert.equal(x.response.status,201);
+    const customer=x.data;
+
     // Explicit tenant-sector/site configuration and grants are required before
     // Warehouse Intelligence can create or access a warehouse.
-    x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Central Operations Site',address:'Test Site'}}); 
+    x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Central Operations Site',address:'Test Site',customerId:customer.id}}); 
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     const site=x.data;
     const sectorCode='manufacturing_industrial';
@@ -63,8 +67,6 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     // A tenant-enabled second sector is still denied until this member receives its own grant.
     x=await call('/api/v1/admin/sectors/assignments',{method:'POST',cookie:staffCookie,body:{sectorCode:'retail_distribution'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
-    x=await call('/api/v1/admin/sectors/sites',{method:'POST',cookie:staffCookie,body:{sectorCode:'retail_distribution',siteId:site.id}});
-    assert.equal(x.response.status,201,JSON.stringify(x.data));
     x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'UNAUTHORIZED-RETAIL',name:'Unauthorized Retail Item',sectorCode:'retail_distribution'}});
     assert.equal(x.response.status,403,JSON.stringify(x.data));
     x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-UNAUTHORIZED',name:'Unauthorized Retail Warehouse',sectorCode:'retail_distribution',siteId:site.id}});
@@ -74,9 +76,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode,siteId:site.id,reason:'Warehouse site operations grant'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
 
-    x=await call('/api/v1/customers',{method:'POST',cookie:staffCookie,body:{name:'Buyer E2E',email:'buyer@supply.test'}});
-    assert.equal(x.response.status,201);
-    const customer=x.data;
+    // Seed a published item in a second tenant sector, then revoke the staff grant.
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode:'retail_distribution',reason:'Temporary retail catalogue setup'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const retailGrant=x.data;
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'RETAIL-ONLY',name:'Retail Only Item',sectorCode:'retail_distribution',itemType:'material',currency:'USD',listPrice:25,published:true}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const retailItem=x.data;
+    x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(retailGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Retail setup complete; sector access removed'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
 
     x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{organizationId:'org_forged_tenant',code:'WH-CENTRAL',name:'Central Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
@@ -99,17 +107,6 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-RESTRICTED',name:'Restricted Warehouse',sectorCode,siteId:restrictedSite.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     const restrictedWarehouse=x.data;
-    x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(siteBGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Temporary access removed'}});
-    assert.equal(x.response.status,200,JSON.stringify(x.data));
-    x=await call('/api/v1/supply/warehouses',{cookie:staffCookie});
-    assert.equal(x.response.status,200);
-    assert.ok(!x.data.some(w=>w.id===restrictedWarehouse.id),'revoked site warehouse must disappear from list results');
-    x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(restrictedWarehouse.id),{cookie:staffCookie});
-    assert.equal(x.response.status,403,JSON.stringify(x.data));
-    x=await call('/api/v1/supply/stock',{cookie:staffCookie});
-    assert.equal(x.response.status,200);
-    assert.ok(!x.data.some(row=>row.warehouse_id===restrictedWarehouse.id),'revoked site stock must not appear in inventory results');
-
     x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'PUMP-E2E',name:'Industrial Pump',itemType:'equipment',sectorCode:'manufacturing_industrial',categoryCode:'pumps',unitCode:'unit',currency:'USD',listPrice:100,reorderPoint:2,published:true}});
     assert.equal(x.response.status,201);
     const item=x.data;
@@ -122,6 +119,18 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:central.id,quantityDelta:20,reason:'Opening balance'}});
     assert.equal(x.response.status,200);
+    x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:restrictedWarehouse.id,quantityDelta:100,reason:'Restricted site stock fixture'}});
+    assert.equal(x.response.status,200);
+    x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(siteBGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Temporary access removed'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/warehouses',{cookie:staffCookie});
+    assert.equal(x.response.status,200);
+    assert.ok(!x.data.some(w=>w.id===restrictedWarehouse.id),'revoked site warehouse must disappear from list results');
+    x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(restrictedWarehouse.id),{cookie:staffCookie});
+    assert.equal(x.response.status,403,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/stock',{cookie:staffCookie});
+    assert.equal(x.response.status,200);
+    assert.ok(!x.data.some(row=>row.warehouse_id===restrictedWarehouse.id),'revoked site stock must not appear in inventory results');
     x=await call('/api/v1/supply/stock/transfer',{method:'POST',cookie:staffCookie,body:{itemId:item.id,fromWarehouseId:central.id,toWarehouseId:restrictedWarehouse.id,quantity:1,reason:'Forged cross-site transfer attempt'}});
     assert.equal(x.response.status,403,JSON.stringify(x.data));
     x=await call('/api/v1/admin/sectors/decisions?limit=250',{cookie:staffCookie});
@@ -132,6 +141,15 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201);
     assert.equal(x.data.sourceBalance.on_hand,15);
     assert.equal(x.data.destinationBalance.on_hand,5);
+
+    x=await call('/api/v1/marketplace/catalog',{cookie:staffCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.length,1,'staff Marketplace catalogue must exclude sectors without an active sector grant');
+    assert.equal(x.data[0].id,item.id);
+    assert.equal(x.data[0].available_quantity,20,'Marketplace stock must exclude a warehouse outside the caller site grant');
+    x=await call('/api/v1/marketplace/catalog?sector=retail_distribution',{cookie:staffCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.length,0,'a forged sector filter must not bypass sector grants');
 
     x=await call('/api/v1/portal/access',{method:'POST',cookie:staffCookie,body:{customerId:customer.id,ttlHours:24}});
     assert.equal(x.response.status,201);
@@ -144,9 +162,16 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/portal/catalog',{cookie:portalCookie});
     assert.equal(x.response.status,200);
-    assert.equal(x.data.length,1);
+    assert.equal(x.data.length,1,'Portal catalogue must be limited to sectors explicitly mapped to customer-owned sites');
+    assert.equal(x.data[0].id,item.id);
+    assert.equal(x.data[0].available_quantity,20,'Portal availability must exclude warehouses outside the customer site-sector mapping');
     assert.equal(Object.hasOwn(x.data[0],'best_supplier_price'),false);
     assert.equal(Object.hasOwn(x.data[0],'attributes_json'),false);
+    x=await call('/api/v1/portal/catalog?sector=retail_distribution',{cookie:portalCookie});
+    assert.equal(x.response.status,200);
+    assert.equal(x.data.length,0,'Portal query parameters cannot expand the customer sector scope');
+    x=await call('/api/v1/portal/orders',{method:'POST',cookie:portalCookie,body:{currency:'USD',lines:[{itemId:retailItem.id,quantity:1}],notes:'Cross-sector order must be denied'}});
+    assert.equal(x.response.status,403,'Portal must not order an item outside the customer sector scope');
 
     x=await call('/api/v1/portal/orders',{method:'POST',cookie:portalCookie,body:{currency:'USD',lines:[{itemId:item.id,quantity:3}],notes:'Deliver to receiving desk'}});
     assert.equal(x.response.status,201);

@@ -206,6 +206,60 @@ class EnterpriseSupplyChain {
     }
     return allowed;
   }
+  _commerceSectorCodes(ctx) {
+    if (Array.isArray(ctx.allowedSectorCodes)) {
+      return [...new Set(ctx.allowedSectorCodes
+        .map(value => String(value || '').trim().toLowerCase())
+        .filter(Boolean))];
+    }
+    return this._authorizedSectorCodes(ctx);
+  }
+
+  _customerSectorScope(organizationId, customerId) {
+    const rows = this.db.prepare(`SELECT DISTINCT a.sector_code,a.site_id
+      FROM sites s
+      JOIN customers c ON c.id=s.customer_id AND c.organization_id=s.organization_id AND c.status='active'
+      JOIN organization_sector_site_assignments a
+        ON a.organization_id=s.organization_id AND a.site_id=s.id AND a.status='active'
+      JOIN organization_sector_assignments osa
+        ON osa.organization_id=a.organization_id AND osa.sector_code=a.sector_code AND osa.status='active'
+      WHERE s.organization_id=? AND s.customer_id=?
+        AND NOT EXISTS (
+          SELECT 1 FROM deleted_records d
+          WHERE d.organization_id=s.organization_id AND d.entity_type='site'
+            AND d.entity_id=s.id AND d.restored_at IS NULL
+        )
+      ORDER BY a.sector_code,a.site_id`).all(organizationId,customerId);
+    const warehouses = this.db.prepare(`SELECT DISTINCT w.id
+      FROM sc_warehouses w
+      JOIN sites s ON s.id=w.site_id AND s.organization_id=w.organization_id AND s.customer_id=?
+      JOIN organization_sector_site_assignments a
+        ON a.organization_id=w.organization_id AND a.sector_code=w.sector_code
+       AND a.site_id=w.site_id AND a.status='active'
+      JOIN organization_sector_assignments osa
+        ON osa.organization_id=a.organization_id AND osa.sector_code=a.sector_code AND osa.status='active'
+      WHERE w.organization_id=? AND w.status='active' AND w.site_id IS NOT NULL
+      ORDER BY w.id`).all(customerId,organizationId).map(row => row.id);
+    return {
+      sectorCodes: [...new Set(rows.map(row => row.sector_code))],
+      siteIds: [...new Set(rows.map(row => row.site_id))],
+      warehouseIds: warehouses
+    };
+  }
+
+  _portalScope(raw) {
+    const portal = this.store.portalContext(raw);
+    if (!portal) throw new Error('PORTAL_TOKEN_INVALID');
+    return { ...portal, ...this._customerSectorScope(portal.organizationId,portal.customerId) };
+  }
+
+  _forbidden() {
+    const error = new Error('FORBIDDEN');
+    error.code = 'FORBIDDEN';
+    error.status = 403;
+    return error;
+  }
+
   _authorizedWarehouses(ctx) {
     // Filter by persisted grants in SQL before authorization evidence is written.
     // Calling the denial-recording guard for every warehouse in the tenant would
@@ -478,19 +532,44 @@ class EnterpriseSupplyChain {
     });
   }
   marketplaceCatalog(ctx,filters={}) {
+    const sectors=this._commerceSectorCodes(ctx);
+    if(!sectors.length) return [];
     const params=[ctx.organizationId],where=['i.organization_id=?','i.active=1','i.published=1',"i.sector_binding_status='assigned'"];
-    if(filters.sectorCode){where.push('i.sector_code=?');params.push(String(filters.sectorCode).toLowerCase());}
+    where.push('i.sector_code IN ('+sectors.map(()=>'?').join(',')+')');
+    params.push(...sectors);
+    if(filters.sectorCode){
+      const requested=String(filters.sectorCode).trim().toLowerCase();
+      if(!sectors.includes(requested)) return [];
+      where.push('i.sector_code=?');params.push(requested);
+    }
     if(filters.categoryCode){where.push('i.category_code=?');params.push(String(filters.categoryCode).toLowerCase());}
     if(filters.search){where.push('(LOWER(i.name) LIKE ? OR LOWER(i.sku) LIKE ?)');const q='%'+String(filters.search).toLowerCase().slice(0,80)+'%';params.push(q,q);}
-    return this.db.prepare(`SELECT i.id,i.sku,i.name,i.description,i.sector_code,i.category_code,i.item_type,i.unit_code,i.currency,i.list_price,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 200`).all(...params);
+    const warehouseIds=Array.isArray(ctx.allowedWarehouseIds)
+      ? [...new Set(ctx.allowedWarehouseIds.map(value=>String(value||'').trim()).filter(Boolean))]
+      : this._authorizedWarehouses(ctx).map(row=>row.id);
+    const stockQuantity=warehouseIds.length
+      ? `COALESCE((SELECT SUM(b.on_hand-b.reserved)
+          FROM sc_stock_balances b
+          JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id
+          WHERE b.organization_id=i.organization_id AND b.item_id=i.id
+            AND b.warehouse_id IN (${warehouseIds.map(()=>'?').join(',')})
+            AND w.sector_code=i.sector_code AND w.site_id IS NOT NULL AND w.status='active'),0)`
+      : '0';
+    return this.db.prepare(`SELECT i.id,i.sku,i.name,i.description,i.sector_code,i.category_code,i.item_type,i.unit_code,i.currency,i.list_price,${stockQuantity} available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 200`).all(...warehouseIds,...params);
   }
   createOrder(ctx,d,source='marketplace',customerId=null) {
     const cid=customerId||d.customerId; if(!cid||!this.db.prepare('SELECT id FROM customers WHERE id=? AND organization_id=? AND status=\'active\'').get(cid,ctx.organizationId)) throw new Error('CUSTOMER_NOT_FOUND');
     if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>50) throw new Error('INVALID_ORDER_LINES');
+    const allowedSectorCodes=this._commerceSectorCodes(ctx);
+    if(!allowedSectorCodes.length) throw this._forbidden();
     const currency=String(d.currency||'USD').toUpperCase(),prepared=[];let subtotal=0;
     for(const line of d.lines){
       const item=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND published=1 AND sector_binding_status='assigned'").get(line.itemId,ctx.organizationId);
       if(!item) throw new Error('MARKETPLACE_ITEM_UNAVAILABLE');
+      if(!allowedSectorCodes.includes(item.sector_code)){
+        if(ctx.portalCustomerId) throw this._forbidden();
+        this._sector(ctx,item.sector_code);
+      }
       const qty=positive(line.quantity);
       if(source!=='admin' && line.supplierId) throw new Error('SUPPLIER_SELECTION_NOT_ALLOWED');
       let supplierId=null, price=Number(item.list_price);
@@ -512,17 +591,41 @@ class EnterpriseSupplyChain {
       .run(makeId('ordevt'),ctx.organizationId,id,'order_submitted',null,'submitted',source==='customer_portal'?'customer':'staff',ctx.userId||null,'Order submitted',json({source}),t);
     return this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
-  listOrders(ctx,customerId=null) {
-    const params=[ctx.organizationId],filter=customerId?' AND o.customer_id=?':'';
+  listOrders(ctx,customerId=null,allowedSectorCodes=null) {
+    const sectors=allowedSectorCodes || this._commerceSectorCodes(ctx);
+    if(!sectors.length) return [];
+    const marks=sectors.map(()=>'?').join(',');
+    const params=[ctx.organizationId,...sectors];
+    const filter=customerId?' AND o.customer_id=?':'';
     if(customerId)params.push(customerId);
-    return this.db.prepare(`SELECT o.*,c.name customer_name,(SELECT COUNT(*) FROM sc_customer_order_lines l WHERE l.order_id=o.id AND l.organization_id=o.organization_id) line_count FROM sc_customer_orders o JOIN customers c ON c.id=o.customer_id AND c.organization_id=o.organization_id WHERE o.organization_id=?${filter} ORDER BY o.created_at DESC LIMIT 200`).all(...params);
+    return this.db.prepare(`SELECT o.*,c.name customer_name,(SELECT COUNT(*) FROM sc_customer_order_lines l WHERE l.order_id=o.id AND l.organization_id=o.organization_id) line_count
+      FROM sc_customer_orders o
+      JOIN customers c ON c.id=o.customer_id AND c.organization_id=o.organization_id
+      WHERE o.organization_id=?
+        AND EXISTS (SELECT 1 FROM sc_customer_order_lines l WHERE l.order_id=o.id AND l.organization_id=o.organization_id)
+        AND NOT EXISTS (
+          SELECT 1 FROM sc_customer_order_lines l
+          LEFT JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+          WHERE l.order_id=o.id AND l.organization_id=o.organization_id
+            AND (i.id IS NULL OR i.sector_binding_status<>'assigned' OR i.sector_code NOT IN (${marks}))
+        )${filter}
+      ORDER BY o.created_at DESC LIMIT 200`).all(...params);
   }
-  orderDetails(ctx,orderId,customerId=null) {
+  orderDetails(ctx,orderId,customerId=null,allowedSectorCodes=null) {
+    const sectors=allowedSectorCodes || this._commerceSectorCodes(ctx);
+    if(!sectors.length) throw new Error('ORDER_NOT_FOUND');
     const args=[orderId,ctx.organizationId];
     let ownerFilter='';
     if(customerId){ownerFilter=' AND o.customer_id=?';args.push(customerId);}
     const order=this.db.prepare('SELECT o.*,c.name customer_name FROM sc_customer_orders o JOIN customers c ON c.id=o.customer_id AND c.organization_id=o.organization_id WHERE o.id=? AND o.organization_id=?'+ownerFilter).get(...args);
     if(!order) throw new Error('ORDER_NOT_FOUND');
+    const outsideScope=this.db.prepare(`SELECT 1
+      FROM sc_customer_order_lines l
+      LEFT JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id
+      WHERE l.order_id=? AND l.organization_id=?
+        AND (i.id IS NULL OR i.sector_binding_status<>'assigned' OR i.sector_code NOT IN (${sectors.map(()=>'?').join(',')}))
+      LIMIT 1`).get(orderId,ctx.organizationId,...sectors);
+    if(outsideScope) throw new Error('ORDER_NOT_FOUND');
     const lines=customerId
       ? this.db.prepare('SELECT l.id,l.item_id,l.quantity,l.unit_price,l.line_total,l.currency,i.sku,i.name item_name,i.item_type,i.unit_code FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId)
       : this.db.prepare('SELECT l.*,i.sku,i.name item_name,s.name supplier_name FROM sc_customer_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id LEFT JOIN sc_suppliers s ON s.id=l.supplier_id AND s.organization_id=l.organization_id WHERE l.order_id=? AND l.organization_id=? ORDER BY i.sku').all(orderId,ctx.organizationId);
@@ -535,6 +638,8 @@ class EnterpriseSupplyChain {
   transitionOrder(ctx,orderId,d) {
     requireRole(ctx.role,'write');
     return this._atomic(()=>{
+      // Authorize every order line before reserving, consuming, or exposing a transition.
+      this.orderDetails(ctx,orderId);
       const order=this.db.prepare('SELECT * FROM sc_customer_orders WHERE id=? AND organization_id=?').get(orderId,ctx.organizationId);
       if(!order) throw new Error('ORDER_NOT_FOUND');
       const target=String(d.targetStatus||'');
@@ -568,13 +673,38 @@ class EnterpriseSupplyChain {
     });
   }
   portalOrderDetails(raw,orderId) {
-    const p=this.store.portalContext(raw);
-    if(!p) throw new Error('PORTAL_TOKEN_INVALID');
-    return this.orderDetails({organizationId:p.organizationId},orderId,p.customerId);
+    const p=this._portalScope(raw);
+    if(!p.sectorCodes.length) throw new Error('ORDER_NOT_FOUND');
+    return this.orderDetails({organizationId:p.organizationId,portalCustomerId:p.customerId,allowedSectorCodes:p.sectorCodes},orderId,p.customerId,p.sectorCodes);
   }
-  portalCatalog(raw,filters={}) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.marketplaceCatalog({organizationId:p.organizationId},filters); }
-  createPortalOrder(raw,d) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.createOrder({organizationId:p.organizationId,userId:null},d,'customer_portal',p.customerId); }
-  portalOrders(raw) { const p=this.store.portalContext(raw);if(!p)throw new Error('PORTAL_TOKEN_INVALID');return this.listOrders({organizationId:p.organizationId},p.customerId); }
+  portalCatalog(raw,filters={}) {
+    const p=this._portalScope(raw);
+    if(!p.sectorCodes.length) return [];
+    return this.marketplaceCatalog({
+      organizationId:p.organizationId,
+      portalCustomerId:p.customerId,
+      allowedSectorCodes:p.sectorCodes,
+      allowedWarehouseIds:p.warehouseIds
+    },filters);
+  }
+  createPortalOrder(raw,d) {
+    const p=this._portalScope(raw);
+    if(!p.sectorCodes.length) throw this._forbidden();
+    return this.createOrder({
+      organizationId:p.organizationId,
+      userId:null,
+      portalCustomerId:p.customerId,
+      allowedSectorCodes:p.sectorCodes
+    },d,'customer_portal',p.customerId);
+  }
+  portalOrders(raw) {
+    const p=this._portalScope(raw);
+    return this.listOrders({
+      organizationId:p.organizationId,
+      portalCustomerId:p.customerId,
+      allowedSectorCodes:p.sectorCodes
+    },p.customerId,p.sectorCodes);
+  }
 }
 
 module.exports={EnterpriseSupplyChain};
