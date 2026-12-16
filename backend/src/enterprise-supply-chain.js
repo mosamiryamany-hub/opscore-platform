@@ -213,7 +213,7 @@ class EnterpriseSupplyChain {
     const ids=warehouseId?[this._warehouse(ctx,warehouseId).id]:this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!ids.length) return [];
     const marks=ids.map(()=>'?').join(',');
-    return this.db.prepare('SELECT b.*,w.warehouse_code,w.name warehouse_name FROM sc_bins b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') AND i.sector_code=w.sector_code ORDER BY w.name,b.bin_code').all(ctx.organizationId,...ids);
+    return this.db.prepare('SELECT b.*,w.warehouse_code,w.name warehouse_name FROM sc_bins b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') ORDER BY w.name,b.bin_code').all(ctx.organizationId,...ids);
   }
   createItem(ctx,d) {
     const sectorCode=this._sector(ctx,d.sectorCode);
@@ -337,7 +337,7 @@ class EnterpriseSupplyChain {
     const ids=this._authorizedWarehouses(ctx).map(w=>w.id);
     if(!ids.length) return [];
     const marks=ids.map(()=>'?').join(',');
-    return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId,...ids);
+    return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') AND i.sector_code=w.sector_code ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId,...ids);
   }
   createPurchaseOrder(ctx,d) {
     return this._atomic(() => {
