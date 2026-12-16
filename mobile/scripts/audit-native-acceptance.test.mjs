@@ -31,8 +31,10 @@ test('the mobile source tree passes every static native acceptance check', () =>
   assert.match(report.sourceDigest, /^[a-f0-9]{64}$/);
   const touchTargets = report.checks.find(check => check.id === 'A11Y-03');
   assert.equal(touchTargets.status, 'PASS');
-  assert.match(touchTargets.detail, /interactiveElements=26 declaredStylesChecked=20 minimumWidthAndHeight=48pt/);
-  assert.equal(report.interactiveElements.length, 26);
+  assert.ok(report.interactiveElements.length >= 26, 'existing controls cannot disappear from the audit');
+  assert.equal(report.interactiveElementCount, report.interactiveElements.length);
+  assert.ok(touchTargets.detail.includes(`interactiveElements=${report.interactiveElements.length} `));
+  assert.match(touchTargets.detail, /declaredStylesChecked=\d+ minimumWidthAndHeight=48pt/);
   for (const element of report.interactiveElements) {
     assert.ok(element.componentFile && element.sourceLine && element.elementType);
     assert.ok(element.accessibilityRole);
@@ -125,7 +127,7 @@ test('device, signing, store, rendered touch-target and measured-performance acc
   assert.equal(screenReader.status, 'DEVICE_REQUIRED');
   const renderedTargets = report.checks.find(check => check.id === 'A11Y-07');
   assert.equal(renderedTargets.status, 'DEVICE_REQUIRED');
-  assert.match(renderedTargets.detail, /all 26 interactive elements/);
+  assert.ok(renderedTargets.detail.includes(`all ${report.interactiveElements.length} interactive elements`));
 });
 
 test('a widened permission set fails the audit instead of passing silently', () => {

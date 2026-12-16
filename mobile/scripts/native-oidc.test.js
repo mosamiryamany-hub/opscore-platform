@@ -87,6 +87,11 @@ test('Expo Crypto lock integrity and committed CycloneDX provenance match exact 
  assert.equal(gitBlobSha,inventory.source.gitBlobSha);
  assert.equal(gitBlobSha,inventory.source.committedSbomBlobSha);
  assert.equal(gitBlobSha,inventory.source.workingTreeBlobSha);
- assert.equal(inventory.source.commit,'324ec430ed116320382607d01ca067be0faf82bf');
- assert.equal(inventory.source.components,540);
+ assert.match(inventory.source.commit,/^[a-f0-9]{40}$/);
+ const {execFileSync}=require('node:child_process');
+ const repoRoot=path.resolve(__dirname,'../..');
+ execFileSync('git',['merge-base','--is-ancestor',inventory.source.commit,'HEAD'],{cwd:repoRoot});
+ const sourceBlob=execFileSync('git',['rev-parse',inventory.source.commit+':docs/sbom/opscore-v0.11.62.cyclonedx.json'],{cwd:repoRoot,encoding:'utf8'}).trim();
+ assert.equal(sourceBlob,gitBlobSha,'inventory source commit must contain the exact SBOM blob');
+ assert.equal(inventory.source.components,sbom.components.length);
 });

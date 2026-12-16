@@ -4,10 +4,11 @@ import {
   Linking, StyleSheet, Text, TextInput, TouchableOpacity, View
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { api, loadServerBaseUrl, setServerBaseUrl } from '../api';
+import { api, apiBase, loadServerBaseUrl, setServerBaseUrl } from '../api';
 import { saveAuth } from '../auth';
 import * as SecureStore from 'expo-secure-store';
 import { randomBase64Url, sha256Base64Url } from '../local-crypto';
+import { assertOidcTransaction } from '../oidc-transaction';
 
 const OIDC_PENDING_KEY = 'opscore.mobile.oidc.pending.v1';
 const T = {
@@ -37,9 +38,8 @@ export default function LoginGate({ onLoggedIn }) {
   const oidcCallbackUrl = useRef('');
 
   useEffect(() => {
-    loadServerBaseUrl().then(async origin => {
-      setServerUrl(origin);
-      if (origin) { try { setOidcConfig(await api.oidcConfig()); } catch { /* Provider sign-in remains unavailable until server config can be read. */ } }
+    loadServerBaseUrl().then(setServerUrl).then(async () => {
+      try { setOidcConfig(await api.oidcConfig()); } catch { /* Provider sign-in stays unavailable until the validated server can be read. */ }
     }).catch(() => {});
   }, []);
   const loadOidcConfig = async () => {
@@ -67,7 +67,7 @@ export default function LoginGate({ onLoggedIn }) {
       const challenge = await sha256Base64Url(verifier);
       const pending = {
         verifier, state: randomBase64Url(32), nonce: randomBase64Url(32),
-        provider, organizationId
+        provider, organizationId, serverOrigin: apiBase(), createdAt: Date.now()
       };
       const start = await api.oidcMobileStart({
         provider, state: pending.state, nonce: pending.nonce, codeChallenge: challenge
@@ -104,7 +104,8 @@ export default function LoginGate({ onLoggedIn }) {
         if (callback.searchParams.has('error')) throw new Error('IDENTITY_PROVIDER_LOGIN_FAILED');
         const code = String(callback.searchParams.get('code') || '');
         if (!code) throw new Error('OIDC_AUTHORIZATION_CODE_MISSING');
-        await loadServerBaseUrl();
+        const callbackOrigin = await loadServerBaseUrl();
+        assertOidcTransaction(pending, callback.searchParams.get('state'), callbackOrigin);
         setBusy(true); setError('');
         const result = await api.oidcMobileExchange({
           code, codeVerifier: pending.verifier, nonce: pending.nonce,
@@ -301,7 +302,7 @@ const S = StyleSheet.create({
   scanTitle:{color:T.text,fontSize:13,fontWeight:'800'},scanSub:{color:T.muted,fontSize:10,marginTop:4},arrow:{color:T.cyan,fontSize:27,fontWeight:'400'},
   orRow:{flexDirection:'row',alignItems:'center',gap:9,marginVertical:19},rule:{height:1,flex:1,backgroundColor:T.line},orText:{fontSize:8,color:'#74829A',fontWeight:'800',letterSpacing:1.1},
   fieldLabel:{color:'#9AA9BF',fontSize:9,fontWeight:'900',letterSpacing:1.25,marginBottom:7},input:{height:51,borderRadius:12,borderWidth:1,borderColor:'#293750',backgroundColor:'#070D19',color:T.text,paddingHorizontal:14,fontSize:14},
-  providerLoad:{minHeight:42,minWidth:48,justifyContent:'center',alignItems:'center',marginTop:7,marginBottom:4},providerLoadText:{color:T.cyan,fontSize:8,fontWeight:'900',letterSpacing:1},providerSection:{marginTop:16,paddingTop:14,borderTopWidth:1,borderTopColor:T.line},providerHeading:{color:'#8FA1BA',fontSize:8,fontWeight:'900',letterSpacing:1.1,textAlign:'center',marginBottom:10},providerGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},providerButton:{flexGrow:1,flexBasis:'46%',minHeight:48,minWidth:48,alignItems:'center',justifyContent:'center',paddingHorizontal:10,borderRadius:11,borderWidth:1,borderColor:'rgba(77,226,255,.28)',backgroundColor:'rgba(77,226,255,.06)'},providerButtonText:{color:T.text,fontSize:10,fontWeight:'900',letterSpacing:.7},
+  providerLoad:{minHeight:48,minWidth:48,justifyContent:'center',alignItems:'center',marginTop:7,marginBottom:4},providerLoadText:{color:T.cyan,fontSize:8,fontWeight:'900',letterSpacing:1},providerSection:{marginTop:16,paddingTop:14,borderTopWidth:1,borderTopColor:T.line},providerHeading:{color:'#8FA1BA',fontSize:8,fontWeight:'900',letterSpacing:1.1,textAlign:'center',marginBottom:10},providerGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},providerButton:{flexGrow:1,flexBasis:'46%',minHeight:48,minWidth:48,alignItems:'center',justifyContent:'center',paddingHorizontal:10,borderRadius:11,borderWidth:1,borderColor:'rgba(77,226,255,.28)',backgroundColor:'rgba(77,226,255,.06)'},providerButtonText:{color:T.text,fontSize:10,fontWeight:'900',letterSpacing:.7},
   formDivider:{height:1,backgroundColor:T.line,marginVertical:20},error:{color:T.danger,fontSize:11,lineHeight:17,marginTop:12},
   submit:{minWidth:48,height:54,borderRadius:13,backgroundColor:T.cyan,marginTop:20,paddingHorizontal:17,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   submitText:{color:'#04101C',fontSize:13,fontWeight:'900',letterSpacing:.2},submitArrow:{color:'#04101C',fontSize:20,fontWeight:'800'},
