@@ -651,3 +651,23 @@ test('operational-code GET is a real signed read; similar paths and unsafe metho
  assert.equal(policy.isSignedTenantContextRouteDefinition('GET','/api/v1/operational-codes-extra','read'),false);
  assert.ok(signedTenantRouteManifest.routes.some(r=>r.method==='GET'&&r.path==='/api/v1/operational-codes'&&r.operation==='read'));
 });
+
+test('sector authorization admin routes require an explicit Preview-only signed-context flag', () => {
+  const request={method:'POST',url:'/api/v1/admin/sectors/warehouses/warehouse-1/map'};
+  assert.equal(policy.signedSectorAuthorizationPreviewEnabled(request,{
+    VERCEL_ENV:'preview',
+    OPSC_SIGNED_TENANT_CONTEXT_SECTOR_AUTHZ_PREVIEW_ENABLED:'true'
+  }),true);
+  assert.equal(policy.signedSectorAuthorizationPreviewEnabled(request,{
+    VERCEL_ENV:'preview'
+  }),false);
+  assert.equal(policy.signedSectorAuthorizationPreviewEnabled(request,{
+    VERCEL_ENV:'production',
+    OPSC_SIGNED_TENANT_CONTEXT_SECTOR_AUTHZ_PREVIEW_ENABLED:'true'
+  }),false);
+  assert.equal(policy.signedTenantContextRouteError(request,{
+    VERCEL_ENV:'production',
+    OPSC_REQUIRE_SIGNED_TENANT_CONTEXT:'true',
+    OPSC_SIGNED_TENANT_CONTEXT_SECTOR_AUTHZ_PREVIEW_ENABLED:'true'
+  }), 'SIGNED_TENANT_CONTEXT_ROUTE_NOT_ENABLED');
+});
