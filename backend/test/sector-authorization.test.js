@@ -124,3 +124,14 @@ test('disabling a sector site revokes only that site grant', t => {
   assert.throws(()=>store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}),{code:'SECTOR_GRANT_MISSING'});
   assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_b_test'}).grantVerified,true);
 });
+
+test('WMS session gate rejects and audits API-key principals', t => {
+  const {db,store,member}=fixture(t);
+  const apiKeyContext={organizationId:member.organizationId,userId:member.userId,role:'member',apiKeyId:'api_key_test',sessionId:null,source:'api_key'};
+  assert.throws(()=>store.assertSectorSession(apiKeyContext),{code:'SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'});
+  const decision=db.prepare("SELECT decision,reason_code,resource_type,resource_id FROM authorization_decisions WHERE organization_id=? AND actor_user_id=? ORDER BY created_at DESC LIMIT 1").get(member.organizationId,member.userId);
+  assert.equal(decision.decision,'deny');
+  assert.equal(decision.reason_code,'SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED');
+  assert.equal(decision.resource_type,'principal');
+  assert.equal(decision.resource_id,'api_key_test');
+});
