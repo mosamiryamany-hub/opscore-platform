@@ -76,6 +76,21 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,201);
     const regional=x.data;
 
+    // A warehouse in another site is inaccessible immediately after its grant is revoked.
+    x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Restricted Site B',address:'Test Site B'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const restrictedSite=x.data;
+    x=await call('/api/v1/admin/sectors/sites',{method:'POST',cookie:staffCookie,body:{sectorCode,siteId:restrictedSite.id}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode,siteId:restrictedSite.id,reason:'Temporary Site B warehouse setup'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const siteBGrant=x.data;
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-RESTRICTED',name:'Restricted Warehouse',sectorCode,siteId:restrictedSite.id,countryCode:'EG',timezone:'Africa/Cairo'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const restrictedWarehouse=x.data;
+    x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(siteBGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Temporary access removed'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+
     x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'PUMP-E2E',name:'Industrial Pump',itemType:'equipment',sectorCode:'manufacturing_industrial',categoryCode:'pumps',unitCode:'unit',currency:'USD',listPrice:100,reorderPoint:2,published:true}});
     assert.equal(x.response.status,201);
     const item=x.data;
@@ -88,6 +103,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
 
     x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:staffCookie,body:{itemId:item.id,warehouseId:central.id,quantityDelta:20,reason:'Opening balance'}});
     assert.equal(x.response.status,200);
+    x=await call('/api/v1/supply/stock/transfer',{method:'POST',cookie:staffCookie,body:{itemId:item.id,fromWarehouseId:central.id,toWarehouseId:restrictedWarehouse.id,quantity:1,reason:'Forged cross-site transfer attempt'}});
+    assert.equal(x.response.status,403,JSON.stringify(x.data));
     x=await call('/api/v1/supply/stock/transfer',{method:'POST',cookie:staffCookie,body:{itemId:item.id,fromWarehouseId:central.id,toWarehouseId:regional.id,quantity:5,reason:'Regional replenishment'}});
     assert.equal(x.response.status,201);
     assert.equal(x.data.sourceBalance.on_hand,15);
