@@ -390,6 +390,12 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       assert.equal(x.response.status,200);
       assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),15,
         'Tenant A inventory balance must remain unchanged after Tenant B mutation attempt');
+      x=await call('/api/v1/admin/sectors/decisions?limit=500',{headers:{authorization:'Bearer '+tenantSession.token}});
+      assert.equal(x.response.status,200,JSON.stringify(x.data));
+      assert.ok(x.data.some(d=>d.actorUserId===tenantUserId&&d.resourceType==='warehouse'&&d.resourceId===central.id&&d.decision==='deny'&&d.reasonCode==='RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'),
+        'cross-tenant warehouse identifier denial must be auditable without disclosing the owning tenant');
+      assert.ok(x.data.some(d=>d.actorUserId===tenantUserId&&d.resourceType==='item'&&d.resourceId===item.id&&d.decision==='deny'&&d.reasonCode==='RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'),
+        'cross-tenant item identifier denial must be auditable without disclosing the owning tenant');
     } finally {
       tenantDb.close();
     }
