@@ -256,7 +256,7 @@ class EnterpriseSupplyChain {
     }
     if(filters.itemType){where.push('i.item_type=?');params.push(filters.itemType);}
     if(filters.publishedOnly) where.push('i.published=1');
-    return this.db.prepare(`SELECT i.*,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 250`).all(...params);
+    return this.db.prepare(`SELECT i.*,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id JOIN organization_sector_assignments osa ON osa.organization_id=w.organization_id AND osa.sector_code=w.sector_code AND osa.status='active' JOIN organization_sector_site_assignments ossa ON ossa.organization_id=w.organization_id AND ossa.sector_code=w.sector_code AND ossa.site_id=w.site_id AND ossa.status='active' WHERE b.organization_id=i.organization_id AND b.item_id=i.id AND w.site_id IS NOT NULL AND w.sector_code=i.sector_code),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 250`).all(...params);
   }
   createSupplier(ctx,d) {
     const sectorCode=this._sector(ctx,d.sectorCode);
