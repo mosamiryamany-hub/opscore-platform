@@ -44,6 +44,21 @@ function attach(Store) {
     return this.db.prepare('SELECT * FROM organization_sector_assignments WHERE organization_id=? AND sector_code=?').get(ctx.organizationId,sector.sectorCode);
   };
 
+  p.disableOrganizationSector = function(ctx, input = {}) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    const sector=getSector(clean(input.sectorCode)),reason=clean(input.reason);
+    if(reason.length<3||reason.length>500) throw fail('SECTOR_DISABLE_REASON_INVALID',422);
+    const current=this.db.prepare('SELECT id,status FROM organization_sector_assignments WHERE organization_id=? AND sector_code=?').get(ctx.organizationId,sector.sectorCode);
+    if(!current) throw fail('SECTOR_NOT_ENABLED_FOR_TENANT');
+    const timestamp=now();
+    this.db.prepare("UPDATE organization_sector_assignments SET status='disabled',updated_at=? WHERE organization_id=? AND sector_code=?").run(timestamp,ctx.organizationId,sector.sectorCode);
+    this.db.prepare("UPDATE organization_sector_site_assignments SET status='disabled',updated_at=? WHERE organization_id=? AND sector_code=?").run(timestamp,ctx.organizationId,sector.sectorCode);
+    this.db.prepare("UPDATE membership_sector_site_grants SET status='revoked',revoked_at=?,revoked_by=?,reason=CASE WHEN reason='' THEN ? ELSE reason || ' | ' || ? END WHERE organization_id=? AND sector_code=? AND status='active'")
+      .run(timestamp,ctx.userId,reason,reason,ctx.organizationId,sector.sectorCode);
+    audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'sector_assignment_disabled',resourceType:'sector',resourceId:sector.sectorCode,metadata:{reason}});
+    return this.db.prepare('SELECT * FROM organization_sector_assignments WHERE organization_id=? AND sector_code=?').get(ctx.organizationId,sector.sectorCode);
+  };
+
   p.assignOrganizationSectorSite = function(ctx, input = {}) {
     requireTenantPrincipal(ctx);
     requireAdmin(ctx);
@@ -64,6 +79,20 @@ function attach(Store) {
       id('ossa'),ctx.organizationId,sector.sectorCode,siteId,ctx.userId,timestamp,timestamp
     );
     audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'sector_site_assignment_enabled',resourceType:'site',resourceId:siteId,metadata:{sectorCode:sector.sectorCode,siteId}});
+    return this.db.prepare('SELECT * FROM organization_sector_site_assignments WHERE organization_id=? AND sector_code=? AND site_id=?').get(ctx.organizationId,sector.sectorCode,siteId);
+  };
+
+  p.disableOrganizationSectorSite = function(ctx, input = {}) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    const sector=getSector(clean(input.sectorCode)),siteId=clean(input.siteId),reason=clean(input.reason);
+    if(!siteId||reason.length<3||reason.length>500) throw fail('SECTOR_SITE_DISABLE_INPUT_INVALID',422);
+    const current=this.db.prepare('SELECT id,status FROM organization_sector_site_assignments WHERE organization_id=? AND sector_code=? AND site_id=?').get(ctx.organizationId,sector.sectorCode,siteId);
+    if(!current) throw fail('SECTOR_SITE_NOT_FOUND',404);
+    const timestamp=now();
+    this.db.prepare("UPDATE organization_sector_site_assignments SET status='disabled',updated_at=? WHERE organization_id=? AND sector_code=? AND site_id=?").run(timestamp,ctx.organizationId,sector.sectorCode,siteId);
+    this.db.prepare("UPDATE membership_sector_site_grants SET status='revoked',revoked_at=?,revoked_by=?,reason=CASE WHEN reason='' THEN ? ELSE reason || ' | ' || ? END WHERE organization_id=? AND sector_code=? AND site_id=? AND status='active'")
+      .run(timestamp,ctx.userId,reason,reason,ctx.organizationId,sector.sectorCode,siteId);
+    audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'sector_site_assignment_disabled',resourceType:'site',resourceId:siteId,metadata:{sectorCode:sector.sectorCode,reason}});
     return this.db.prepare('SELECT * FROM organization_sector_site_assignments WHERE organization_id=? AND sector_code=? AND site_id=?').get(ctx.organizationId,sector.sectorCode,siteId);
   };
 
