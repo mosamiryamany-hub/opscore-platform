@@ -176,9 +176,28 @@ class EnterpriseSupplyChain {
     error.authorizationDecision=evidence; error.authorizationContext=ctx;
     throw error;
   }
+  _tenantScopedNotFound(ctx, resourceType, resourceId, code) {
+    const decision={
+      action:'supply_resource_lookup',
+      resourceType,
+      resourceId:String(resourceId||'').slice(0,200),
+      decision:'deny',
+      reasonCode:'RESOURCE_NOT_FOUND_OR_TENANT_MISMATCH'
+    };
+    const error=new Error(code);
+    error.authorizationDecision=decision;
+    error.authorizationContext=ctx;
+    // For read paths there is no enclosing write transaction. For write paths,
+    // _atomic/idempotentWrite re-append the evidence after rollback.
+    if(Number(this.store._txDepth||0)===0) {
+      this.store.recordAuthorizationDecision(ctx,decision);
+    }
+    return error;
+  }
+
   _warehouse(ctx,id) {
     const r=this.db.prepare("SELECT * FROM sc_warehouses WHERE id=? AND organization_id=? AND status='active'").get(id,ctx.organizationId);
-    if(!r) throw new Error('WAREHOUSE_NOT_FOUND');
+    if(!r) throw this._tenantScopedNotFound(ctx,'warehouse',id,'WAREHOUSE_NOT_FOUND');
     if(!r.site_id) this._denyUnassignedWarehouse(ctx,r);
     this.store.authorizeSectorSite(ctx,{sectorCode:r.sector_code,siteId:r.site_id});
     return r;
@@ -287,7 +306,7 @@ class EnterpriseSupplyChain {
       return true;
     });
   }
-  _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND sector_binding_status='assigned'").get(id,ctx.organizationId); if(!r) throw new Error('ITEM_NOT_FOUND'); return r; }
+  _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND sector_binding_status='assigned'").get(id,ctx.organizationId); if(!r) throw this._tenantScopedNotFound(ctx,'item',id,'ITEM_NOT_FOUND'); return r; }
   _bin(ctx,id,warehouseId) { if(!id) return null; const r=this.db.prepare("SELECT * FROM sc_bins WHERE id=? AND organization_id=? AND warehouse_id=? AND status='active'").get(id,ctx.organizationId,warehouseId); if(!r) throw new Error('BIN_NOT_FOUND'); return r; }
 
   createWarehouse(ctx,d) {
