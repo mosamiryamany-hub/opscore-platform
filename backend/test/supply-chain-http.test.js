@@ -224,6 +224,61 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.deepEqual(x.data,[],'customers without active sector-site assignments must have no Portal catalogue');
     x=await call('/api/v1/portal/orders',{method:'POST',cookie:unmappedPortalCookie,body:{currency:'USD',lines:[{itemId:item.id,quantity:1}]}});
     assert.equal(x.response.status,403,'customers without an explicit site-sector mapping cannot create commerce orders');
+    // Adversarial multi-user site isolation: owner operates Site A while a
+    // separately authenticated member is granted the same two tenant sectors
+    // but only Site B. A sector grant must never widen that member to Site A.
+    x=await call('/api/v1/invitations',{method:'POST',cookie:staffCookie,body:{email:'site-b-operator@supply.test',role:'member'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const memberInvite=x.data;
+    x=await call('/api/v1/auth/invitations/accept',{method:'POST',body:{inviteToken:memberInvite.inviteToken,password:'Strong-pass-2026'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/auth/login',{method:'POST',body:{email:'site-b-operator@supply.test',password:'Strong-pass-2026'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const siteBOperatorCookie=cookieFrom(x.response.headers.get('set-cookie'));
+    const siteBOperatorId=x.data.user?.id;
+    assert.ok(siteBOperatorId,'second authenticated membership must expose its principal ID');
+
+    // The tenant has two enabled sectors and two sites. Map its second sector
+    // to Site B, then give the second member explicit sector + exact-site grants.
+    x=await call('/api/v1/admin/sectors/sites',{method:'POST',cookie:staffCookie,body:{sectorCode:'retail_distribution',siteId:restrictedSite.id}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    let memberManufacturingSiteGrant;
+    for (const code of ['manufacturing_industrial','retail_distribution']) {
+      x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:siteBOperatorId,sectorCode:code,reason:'Site B operator sector-level access'}});
+      assert.equal(x.response.status,201,JSON.stringify(x.data));
+      x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:siteBOperatorId,sectorCode:code,siteId:restrictedSite.id,reason:'Site B operator exact-site access'}});
+      assert.equal(x.response.status,201,JSON.stringify(x.data));
+      if (code==='manufacturing_industrial') memberManufacturingSiteGrant=x.data;
+    }
+
+    x=await call('/api/v1/supply/warehouses',{cookie:siteBOperatorCookie,headers:{
+      'x-opscore-organization-id':'org_forged_tenant',
+      'x-opscore-sector-code':'manufacturing_industrial',
+      'x-opscore-site-id':site.id
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.ok(x.data.length>0,'Site B member should see warehouses at the granted Site B');
+    assert.ok(x.data.every(w=>w.site_id===restrictedSite.id),'forged tenant/sector/site headers must not widen warehouse scope to Site A');
+    assert.ok(!x.data.some(w=>w.id===central.id||w.id===regional.id),'Site A warehouses must remain invisible to Site B member');
+
+    x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(central.id),{cookie:siteBOperatorCookie});
+    assert.equal(x.response.status,403,'a Site B member cannot read Site A warehouse bins by guessing its identifier');
+    x=await call('/api/v1/supply/stock/adjust',{method:'POST',cookie:siteBOperatorCookie,body:{
+      organizationId:site.organization_id,
+      sectorCode:'retail_distribution',
+      siteId:site.id,
+      itemId:item.id,
+      warehouseId:central.id,
+      quantityDelta:1,
+      reason:'forged Site A adjustment attempt'
+    }});
+    assert.equal(x.response.status,403,'forged body tenant/sector/site identifiers must not authorize a Site A stock mutation');
+
+    x=await call('/api/v1/admin/sectors/grants/'+encodeURIComponent(memberManufacturingSiteGrant.id)+'/revoke',{method:'POST',cookie:staffCookie,body:{reason:'Remove Site B manufacturing access for immediate revocation test'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(restrictedWarehouse.id),{cookie:siteBOperatorCookie});
+    assert.equal(x.response.status,403,'revoked exact-site grant must deny the next request immediately');
+
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);});
