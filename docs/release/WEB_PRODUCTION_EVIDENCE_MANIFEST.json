@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "opscore.web-production-evidence-manifest.v2",
+  "classification": "PARTIAL",
+  "recordedAt": "2026-12-16T05:23:46.651637+00:00",
+  "mainObservedAfterReviewedMerges": "3c6d52bb33c3e6531de6a29b8ebdf88fbdaaaf7e",
+  "mainAtProductionObservation": "6c366d7b9842ca693ee7b68c325b3132c3f86cc7",
+  "production": {
+    "sourceCommit": "6c366d7b9842ca693ee7b68c325b3132c3f86cc7",
+    "deploymentId": "dpl_BMtE4NSyFdxShg2cNtWVXrEXkNG8",
+    "source": "cli",
+    "gitSource": null,
+    "domain": "https://opscore-platform.vercel.app",
+    "health": {
+      "branding": {
+        "schemaVersion": "opscore.branding.v1",
+        "platformName": "OpsCore",
+        "tagline": "Operations, connected.",
+        "logoPath": "/icons/opscore-mark.svg",
+        "primaryColor": "#155EEF",
+        "supportEmail": "",
+        "supportUrl": "",
+        "welcomeText": "Welcome to your operations workspace."
+      },
+      "ok": true,
+      "service": "opscore",
+      "status": "healthy",
+      "version": "0.11.62",
+      "engine": "postgres",
+      "time": "2026-12-16T05:23:48.018Z"
+    },
+    "verifyReleaseStatus": "UNVERIFIED"
+  },
+  "httpEvidence": [
+    {
+      "url": "https://opscore-platform.vercel.app/api/health",
+      "http": 200,
+      "observedAt": "2026-12-16T05:23:48.876388+00:00",
+      "sha256": "1ffe0c4970b2cd0643223e60285379b12092b38537deb17c9fb1ec9f5dc80bfb"
+    },
+    {
+      "url": "https://opscore-platform.vercel.app/api/verify/release",
+      "http": 200,
+      "observedAt": "2026-12-16T05:23:49.166417+00:00",
+      "sha256": "0f81afa0304fbd407c8b868e486f6d91075c29a4d98f8a000e3190f39c80660a"
+    },
+    {
+      "url": "https://opscore-platform.vercel.app/api/v1/operational-codes",
+      "http": 401,
+      "observedAt": "2026-12-16T05:23:49.461733+00:00",
+      "sha256": "511cc395a23f99d96f0b87e30a72afa29abf9b921f2933272fe5a596b660cc83"
+    },
+    {
+      "url": "https://opscore-platform.vercel.app/api/v1/me",
+      "http": 401,
+      "observedAt": "2026-12-16T05:23:49.769336+00:00",
+      "sha256": "511cc395a23f99d96f0b87e30a72afa29abf9b921f2933272fe5a596b660cc83"
+    },
+    {
+      "url": "https://opscore-platform.vercel.app/api/v1/notifications",
+      "http": 401,
+      "observedAt": "2026-12-16T05:23:49.938143+00:00",
+      "sha256": "511cc395a23f99d96f0b87e30a72afa29abf9b921f2933272fe5a596b660cc83"
+    },
+    {
+      "url": "https://opscore-platform.vercel.app/api/v1/auth/keycloak/status",
+      "http": 401,
+      "observedAt": "2026-12-16T05:23:50.108398+00:00",
+      "sha256": "511cc395a23f99d96f0b87e30a72afa29abf9b921f2933272fe5a596b660cc83"
+    }
+  ],
+  "productionEvidenceDeploymentBinding": {
+    "status": "NOT_VERIFIED",
+    "currentDeploymentId": "dpl_BMtE4NSyFdxShg2cNtWVXrEXkNG8",
+    "configuredProbeDeploymentId": "dpl_28Fgc8eccF2uyTRgSuzVp5AyjKcL",
+    "evidenceDeploymentId": "dpl_28Fgc8eccF2uyTRgSuzVp5AyjKcL",
+    "configuredProbeMatchesCurrent": false,
+    "evidenceBindingSource": "EXACT_HELD_PROBE_DEPLOYMENT_ID_AND_RUNTIME_DEPLOYMENT_ID"
+  },
+  "w1Certificates": "NOT_VERIFIED",
+  "w2GitAutoDeploy": {
+    "classification": "BLOCKED",
+    "ownerInputRequired": true,
+    "http": 400,
+    "code": "repo_no_access",
+    "link": null,
+    "githubInstallationEnumeration": 403
+  },
+  "reviewedMerges": [
+    {
+      "pr": 1077,
+      "mergeSha": "e186edb5d7d2062f4344d29827831f6b9b947ce6",
+      "tests": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "workflowPermissionDifferentialFiles": 66,
+        "differentialMismatches": 0
+      }
+    },
+    {
+      "pr": 1088,
+      "mergeSha": "3c6d52bb33c3e6531de6a29b8ebdf88fbdaaaf7e",
+      "note": "Historical claims replaced; no prior proof promoted to current certification."
+    }
+  ],
+  "publicApiAcceptance": "ANONYMOUS_REJECTION_ONLY_NOT_TENANT_ISOLATION",
+  "commercialCertification": false,
+  "releaseCertificateIssued": false,
+  "verdict": "WEB_DEPLOYED_NOT_FULLY_CERTIFIED"
+}
