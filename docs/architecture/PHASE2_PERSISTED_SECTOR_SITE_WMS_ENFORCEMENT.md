@@ -10,6 +10,7 @@ Issue: https://github.com/mosamiryamany-hub/opscore-platform/issues/1103
 - Tenant sector enablement is persisted in `organization_sector_assignments`.
 - Tenant site-to-sector mapping is persisted in `organization_sector_site_assignments`.
 - A membership receives explicit sector-wide (`site_id IS NULL`) or exact-site grants in `membership_sector_site_grants`.
+- A sector-wide grant authorizes sector-scoped resources only; every site-scoped warehouse, bin, stock, movement, receipt or reservation operation still requires an exact active grant for that site. A sector-wide grant never implies access to all sites.
 - Every `/api/v1/supply/*` request requires a session principal; API-key principals are rejected and the denial is recorded.
 - A client-provided sector/site identifier may select a context, but cannot create a grant. Every authorization decision is re-evaluated from the authenticated session and persisted rows.
 - API-key principals are not accepted by the sector/site authorization methods.
@@ -57,6 +58,7 @@ Admin management and mapping endpoints:
 3. Add/execute full HTTP negative tests for tenant substitution, forged sector/site IDs in path/query/body/header, guessed resource IDs, cross-sector access, revoked grants, and denial audit evidence.
 4. Complete the route-to-data lineage inventory for every WMS and internal fulfillment path; do not infer global coverage from this partial route set.
 5. Establish a separately certified WMS audience/identity boundary and private network boundary. Shared backend/database runtime is not domain isolation.
-6. Do not run migrations on Production, update `main`, or deploy from this draft.
+6. Verify that sector-wide grants permit sector-level catalogue operations but never satisfy site-scoped WMS authorization; exact-site grants and revocation must take effect on the next request.
+7. Do not run migrations on Production, update `main`, or deploy from this draft.
 
 A successful build, static route scan, or SQLite-only test does not satisfy the PostgreSQL or end-to-end acceptance gates.
