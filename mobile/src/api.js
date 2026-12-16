@@ -109,6 +109,17 @@ async function request(path, options = {}) {
   return data;
 }
 export const api = {
+  oidcConfig: () => request('/api/v1/auth/oidc/config'),
+  oidcMobileStart: ({ provider, state, nonce, codeChallenge }) => {
+    const q = new URLSearchParams({ provider, state, nonce, codeChallenge });
+    return request(`/api/v1/auth/oidc/mobile-start?${q.toString()}`);
+  },
+  oidcMobileExchange: payload => request('/api/v1/auth/oidc/mobile-exchange', {
+    method: 'POST',
+    authSnapshot: { token: '' },
+    body: JSON.stringify(payload)
+  }),
+
   login: (email, password, organizationId) => request('/api/v1/auth/mobile-login', {
     method: 'POST',
     body: JSON.stringify({

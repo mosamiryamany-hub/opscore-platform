@@ -1,9 +1,10 @@
+import * as Crypto from 'expo-crypto';
+
 export function clientEventId() {
-  const crypto = globalThis.crypto;
-  if (typeof crypto?.randomUUID === 'function') return `mob_${crypto.randomUUID()}`;
-  if (typeof crypto?.getRandomValues === 'function') {
+  if (typeof Crypto.randomUUID === 'function') return `mob_${Crypto.randomUUID()}`;
+  if (typeof Crypto.getRandomValues === 'function') {
     const bytes = new Uint8Array(16);
-    crypto.getRandomValues(bytes);
+    Crypto.getRandomValues(bytes);
     // RFC 4122 UUID v4 bit layout, generated from a cryptographically secure RNG.
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;

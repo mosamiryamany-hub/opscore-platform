@@ -3,18 +3,18 @@
   "generatedAt": "2026-12-16",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "9606122c945e34ca45d2b44a2d4cc52ce2cb5ce9",
+    "commit": "60233209e5ba770acbbe2fb5db8a26a20e7ce04b",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "4be83e11bf2b44a78caf25f4768cc5c8a0d53a77",
-    "committedSbomBlobSha": "4be83e11bf2b44a78caf25f4768cc5c8a0d53a77",
-    "workingTreeBlobSha": "4be83e11bf2b44a78caf25f4768cc5c8a0d53a77",
+    "gitBlobSha": "37069092744b40ae60f0b8ce5cbe470f885fdaab",
+    "committedSbomBlobSha": "37069092744b40ae60f0b8ce5cbe470f885fdaab",
+    "workingTreeBlobSha": "37069092744b40ae60f0b8ce5cbe470f885fdaab",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
-    "components": 539
+    "components": 540
   },
   "totals": {
-    "components": 539,
+    "components": 540,
     "distinctLicenseExpressions": 15,
     "licenseExpressionCounts": {
       "(BSD-3-Clause OR GPL-2.0)": 1,
@@ -27,7 +27,7 @@
       "BSD-3-Clause": 6,
       "CC-BY-4.0": 1,
       "ISC": 28,
-      "MIT": 470,
+      "MIT": 471,
       "MPL-2.0": 12,
       "Python-2.0": 1,
       "Unlicense": 2,
@@ -3347,6 +3347,19 @@
       "name": "expo-constants",
       "version": "58.0.16",
       "purl": "pkg:npm/expo-constants@58.0.16",
+      "licenses": [
+        {
+          "id": null,
+          "name": "MIT",
+          "url": null
+        }
+      ],
+      "licenseExpression": "MIT"
+    },
+    {
+      "name": "expo-crypto",
+      "version": "58.0.9",
+      "purl": "pkg:npm/expo-crypto@58.0.9",
       "licenses": [
         {
           "id": null,

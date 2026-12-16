@@ -55,3 +55,14 @@ This flow does not auto-create OpsCore users, organizations, memberships or role
 7. Keep `AUTH_MODE=local` until all checks pass. Do not enable OIDC in Production merely because the buttons render.
 
 The Keycloak service/realm and upstream provider credentials/callback registrations are external prerequisites; they are not provisioned by this repository change.
+
+
+## Native mobile sign-in (Android and iOS)
+
+For native Google, Apple, Microsoft and GitHub sign-in, configure this additional server-side value in the same environment as the OIDC settings:
+
+- `OIDC_MOBILE_REDIRECT_URI=opscore://auth/callback`
+
+Register that exact custom-scheme callback URI on the same confidential Keycloak client alongside the web callback. The mobile application already declares the `opscore` scheme. The native flow uses the system browser, Authorization Code + PKCE (S256), cryptographically random state and nonce, and the exact redirect URI above. The app persists only the short-lived PKCE transaction in OS secure storage, verifies returned state, and sends the authorization code, verifier and nonce to the OpsCore server. The server—not the app—exchanges the code using the confidential client secret, verifies the ID token signature/issuer/audience/expiry/nonce, and creates the normal OpsCore session. Keycloak ID/access tokens and the client secret are never returned to the mobile app; only the OpsCore session bearer credential is returned and saved through the existing biometric-protected SecureStore flow.
+
+The native start endpoint is enabled only when `OIDC_MOBILE_REDIRECT_URI` is exactly `opscore://auth/callback`. Keep `AUTH_MODE=local` until the Preview environment has the mobile redirect configured, the Keycloak redirect is registered, and each provider is tested end-to-end against a pre-provisioned and linked account. Multiple organization memberships require an explicit organization selection; no role or membership is created by provider sign-in.
