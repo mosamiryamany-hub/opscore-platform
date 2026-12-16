@@ -9,7 +9,7 @@ const { CURRENT_SCHEMA_VERSION } = require('../src/schema-version');
 const MIGRATION = path.resolve(__dirname, '..', 'sql', 'postgres', '093_supply_chain_parent_integrity.sql');
 const read = () => fs.readFileSync(MIGRATION, 'utf8');
 
-test('schema 33 includes PostgreSQL same-parent integrity triggers', () => {
+test('schema 36 includes PostgreSQL same-parent integrity triggers', () => {
   assert.equal(CURRENT_SCHEMA_VERSION, 33);
   const sql = read();
   for (const token of [
