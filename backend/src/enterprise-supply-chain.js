@@ -151,17 +151,52 @@ class EnterpriseSupplyChain {
     });
   }
 
-  _warehouse(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_warehouses WHERE id=? AND organization_id=? AND status='active'").get(id,ctx.organizationId); if(!r) throw new Error('WAREHOUSE_NOT_FOUND'); return r; }
+  _denyUnassignedWarehouse(ctx, warehouse) {
+    this.store.recordAuthorizationDecision(ctx,{
+      action:'warehouse_site_access',resourceType:'warehouse',resourceId:warehouse.id,
+      decision:'deny',reasonCode:'WAREHOUSE_SITE_ASSIGNMENT_REQUIRED'
+    });
+    throw new Error('WAREHOUSE_SITE_ASSIGNMENT_REQUIRED');
+  }
+  _warehouse(ctx,id) {
+    const r=this.db.prepare("SELECT * FROM sc_warehouses WHERE id=? AND organization_id=? AND status='active'").get(id,ctx.organizationId);
+    if(!r) throw new Error('WAREHOUSE_NOT_FOUND');
+    if(!r.site_id) this._denyUnassignedWarehouse(ctx,r);
+    this.store.authorizeSectorSite(ctx,{sectorCode:r.sector_code,siteId:r.site_id});
+    return r;
+  }
+  _sector(ctx,sectorCode) {
+    const code=String(sectorCode||'').trim().toLowerCase();
+    if(!code) throw new Error('SECTOR_CONTEXT_REQUIRED');
+    this.store.authorizeSectorSite(ctx,{sectorCode:code,siteId:null});
+    return code;
+  }
+  _authorizedWarehouses(ctx) {
+    const rows=this.db.prepare("SELECT * FROM sc_warehouses WHERE organization_id=? AND status='active' AND site_id IS NOT NULL ORDER BY name").all(ctx.organizationId);
+    return rows.filter(row=>{
+      try { this.store.authorizeSectorSite(ctx,{sectorCode:row.sector_code,siteId:row.site_id}); return true; }
+      catch { return false; }
+    });
+  }
   _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1").get(id,ctx.organizationId); if(!r) throw new Error('ITEM_NOT_FOUND'); return r; }
   _bin(ctx,id,warehouseId) { if(!id) return null; const r=this.db.prepare("SELECT * FROM sc_bins WHERE id=? AND organization_id=? AND warehouse_id=? AND status='active'").get(id,ctx.organizationId,warehouseId); if(!r) throw new Error('BIN_NOT_FOUND'); return r; }
 
   createWarehouse(ctx,d) {
+    const sectorCode=String(d.sectorCode||'').trim().toLowerCase(),siteId=String(d.siteId||'').trim();
+    if(!siteId) throw new Error('WAREHOUSE_SITE_REQUIRED');
+    this.store.authorizeSectorSite(ctx,{sectorCode,siteId});
     const t=stamp(), id=makeId('wh');
-    this.db.prepare("INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,sector_code,country_code,timezone,address_json,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
-      .run(id,ctx.organizationId,text(d.code,40).toUpperCase(),text(d.name),String(d.sectorCode||'general').toLowerCase(),String(d.countryCode||'EG').toUpperCase(),String(d.timezone||'UTC'),json(d.address), 'active',ctx.userId,t,t);
+    this.db.prepare("INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,sector_code,country_code,timezone,address_json,status,created_by,created_at,updated_at,site_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .run(id,ctx.organizationId,text(d.code,40).toUpperCase(),text(d.name),sectorCode,String(d.countryCode||'EG').toUpperCase(),String(d.timezone||'UTC'),json(d.address), 'active',ctx.userId,t,t,siteId);
     return this.db.prepare('SELECT * FROM sc_warehouses WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
-  listWarehouses(ctx) { return this.db.prepare('SELECT w.*, (SELECT COUNT(*) FROM sc_bins b WHERE b.warehouse_id=w.id AND b.organization_id=w.organization_id) bin_count, (SELECT COALESCE(SUM(s.on_hand),0) FROM sc_stock_balances s WHERE s.warehouse_id=w.id AND s.organization_id=w.organization_id) stock_units FROM sc_warehouses w WHERE w.organization_id=? ORDER BY w.name').all(ctx.organizationId); }
+  listWarehouses(ctx) {
+    const rows=this._authorizedWarehouses(ctx);
+    return rows.map(w=>({...w,
+      bin_count:this.db.prepare('SELECT COUNT(*) n FROM sc_bins WHERE warehouse_id=? AND organization_id=?').get(w.id,ctx.organizationId).n,
+      stock_units:this.db.prepare('SELECT COALESCE(SUM(on_hand),0) n FROM sc_stock_balances WHERE warehouse_id=? AND organization_id=?').get(w.id,ctx.organizationId).n
+    }));
+  }
   createBin(ctx,d) {
     this._warehouse(ctx,d.warehouseId); const t=stamp(),id=makeId('bin');
     this.db.prepare("INSERT INTO sc_bins (id,organization_id,warehouse_id,bin_code,zone,capacity_units,status,created_at) VALUES (?,?,?,?,?,?,'active',?)")
@@ -169,19 +204,28 @@ class EnterpriseSupplyChain {
     return this.db.prepare('SELECT * FROM sc_bins WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
   listBins(ctx,warehouseId=null) {
-    if(warehouseId) this._warehouse(ctx,warehouseId);
-    return this.db.prepare('SELECT b.*,w.warehouse_code,w.name warehouse_name FROM sc_bins b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=?'+(warehouseId?' AND b.warehouse_id=?':'')+' ORDER BY w.name,b.bin_code').all(...(warehouseId?[ctx.organizationId,warehouseId]:[ctx.organizationId]));
+    const ids=warehouseId?[this._warehouse(ctx,warehouseId).id]:this._authorizedWarehouses(ctx).map(w=>w.id);
+    if(!ids.length) return [];
+    const marks=ids.map(()=>'?').join(',');
+    return this.db.prepare('SELECT b.*,w.warehouse_code,w.name warehouse_name FROM sc_bins b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') ORDER BY w.name,b.bin_code').all(ctx.organizationId,...ids);
   }
   createItem(ctx,d) {
+    const sectorCode=this._sector(ctx,d.sectorCode);
     const t=stamp(),id=makeId('item'),types=['equipment','material','spare_part','consumable','service','digital'];
     const type=String(d.itemType||'material'); if(!types.includes(type)) throw new Error('INVALID_ITEM_TYPE');
     this.db.prepare("INSERT INTO sc_items (id,organization_id,sku,name,description,sector_code,category_code,item_type,unit_code,currency,list_price,reorder_point,track_lot,track_serial,attributes_json,published,active,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-      .run(id,ctx.organizationId,text(d.sku,80).toUpperCase(),text(d.name),String(d.description||'').slice(0,4000),String(d.sectorCode||'general').toLowerCase(),String(d.categoryCode||'general').toLowerCase(),type,String(d.unitCode||'unit').toLowerCase(),String(d.currency||'USD').toUpperCase(),nonnegative(d.listPrice??0),nonnegative(d.reorderPoint??0),d.trackLot?1:0,d.trackSerial?1:0,json(d.attributes),d.published?1:0,1,ctx.userId,t,t);
+      .run(id,ctx.organizationId,text(d.sku,80).toUpperCase(),text(d.name),String(d.description||'').slice(0,4000),sectorCode,String(d.categoryCode||'general').toLowerCase(),type,String(d.unitCode||'unit').toLowerCase(),String(d.currency||'USD').toUpperCase(),nonnegative(d.listPrice??0),nonnegative(d.reorderPoint??0),d.trackLot?1:0,d.trackSerial?1:0,json(d.attributes),d.published?1:0,1,ctx.userId,t,t);
     return this.db.prepare('SELECT * FROM sc_items WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
   listItems(ctx,filters={}) {
     const params=[ctx.organizationId], where=['i.organization_id=?','i.active=1'];
-    if(filters.sectorCode){where.push('i.sector_code=?');params.push(String(filters.sectorCode).toLowerCase());}
+    if(filters.sectorCode){where.push('i.sector_code=?');params.push(this._sector(ctx,filters.sectorCode));}
+    else {
+      const sectors=this.db.prepare("SELECT DISTINCT sector_code FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active' AND site_id IS NULL").all(ctx.organizationId,ctx.userId).map(r=>r.sector_code);
+      if(!sectors.length) return [];
+      where.push('i.sector_code IN ('+sectors.map(()=>'?').join(',')+')');
+      for(const sector of sectors){ this._sector(ctx,sector); params.push(sector); }
+    }
     if(filters.itemType){where.push('i.item_type=?');params.push(filters.itemType);}
     if(filters.publishedOnly) where.push('i.published=1');
     return this.db.prepare(`SELECT i.*,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b WHERE b.organization_id=i.organization_id AND b.item_id=i.id),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 250`).all(...params);
@@ -204,7 +248,9 @@ class EnterpriseSupplyChain {
   adjustStock(ctx,d) {
     requireRole(ctx.role,'write');
     return this._atomic(()=>{
-      const item=this._item(ctx,d.itemId), warehouse=this._warehouse(ctx,d.warehouseId), bin=this._bin(ctx,d.binId,warehouse.id);
+      const warehouse=this._warehouse(ctx,d.warehouseId), item=this._item(ctx,d.itemId);
+      if(item.sector_code!==warehouse.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
+      const bin=this._bin(ctx,d.binId,warehouse.id);
       const delta=Number(d.quantityDelta); if(!Number.isFinite(delta)||delta===0) throw new Error('INVALID_QUANTITY');
       const lot=this._resolveLot(ctx,item,{...d,quantity:Math.abs(delta),requireExisting:delta<0});
       if(item.track_lot&&(!lot||!lot.lot_code)) throw new Error('LOT_TRACKING_REQUIRED');
@@ -230,7 +276,8 @@ class EnterpriseSupplyChain {
   transferStock(ctx,d) {
     requireRole(ctx.role,'write');
     return this._atomic(()=>{
-      const item=this._item(ctx,d.itemId),fromWarehouse=this._warehouse(ctx,d.fromWarehouseId),toWarehouse=this._warehouse(ctx,d.toWarehouseId);
+      const fromWarehouse=this._warehouse(ctx,d.fromWarehouseId),toWarehouse=this._warehouse(ctx,d.toWarehouseId),item=this._item(ctx,d.itemId);
+      if(item.sector_code!==fromWarehouse.sector_code||item.sector_code!==toWarehouse.sector_code) throw new Error('WAREHOUSE_ITEM_SECTOR_MISMATCH');
       const fromBin=this._bin(ctx,d.fromBinId,fromWarehouse.id),toBin=this._bin(ctx,d.toBinId,toWarehouse.id);
       if(fromWarehouse.id===toWarehouse.id&&(fromBin?.id||null)===(toBin?.id||null)) throw new Error('TRANSFER_DESTINATION_MUST_DIFFER');
       const qty=positive(d.quantity),t=stamp();
@@ -273,7 +320,10 @@ class EnterpriseSupplyChain {
     return this.db.prepare('SELECT * FROM sc_inventory_ledger WHERE '+where.join(' AND ')+' ORDER BY created_at DESC,id DESC LIMIT '+limit).all(...params);
   }
   listStock(ctx) {
-    return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId);
+    const ids=this._authorizedWarehouses(ctx).map(w=>w.id);
+    if(!ids.length) return [];
+    const marks=ids.map(()=>'?').join(',');
+    return this.db.prepare('SELECT b.*,i.sku,i.name item_name,i.sector_code,w.warehouse_code,w.name warehouse_name,bin.bin_code FROM sc_stock_balances b JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id LEFT JOIN sc_bins bin ON bin.id=b.bin_id AND bin.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ('+marks+') ORDER BY i.sku,w.name,bin.bin_code').all(ctx.organizationId,...ids);
   }
   createPurchaseOrder(ctx,d) {
     return this._atomic(() => {
