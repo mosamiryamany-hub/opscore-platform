@@ -270,3 +270,19 @@ Until all required tests pass, status remains **OPEN / PARTIAL / OWNER_REQUIRED 
 - No new production isolation, independent store, DNS, WAF, firewall or payment-provider configuration is claimed in this change.
 
 **Review requirement:** each implementation PR must name the domain boundary changed, the API/data contract, threat model, positive tests, negative tests, migration/rollback plan (if any), and the exact main SHA against which it was validated.
+
+
+## 11. First implementation slice in branch `architecture/three-surface-separation-20261216`
+
+The following source changes are included in this branch, subject to PR review and CI:
+
+- Added `backend/web/store.html` and `backend/web/store.js` as a dedicated customer commerce surface for catalogue discovery, basket, purchase requests and order tracking.
+- Refactored `backend/web/portal.html` and `backend/web/portal.js` into a service-first customer workspace for work orders, appointments and service evidence; commerce widgets were removed from this surface.
+- Renamed the employee supply-chain screen to Warehouse Operations and removed its catalogue price/publish controls and customer invitation form.
+- Moved employee customer-invitation administration to a separate privileged `customer-admin.html` / `customer-admin.js` surface, with an explicit owner/admin role check in the client.
+- Added distinct homepage navigation entries for Warehouse Operations, Commerce Store and Customer Service Portal.
+- Added structural and JavaScript-parse tests in `backend/test/three-surface-separation.test.js`.
+
+**Important limitation:** this is the first *presentation and workflow separation* slice, not completed security or data-plane isolation. The Store currently calls the existing scoped `/api/v1/portal/catalog` and `/api/v1/portal/orders` contracts, and warehouse fulfilment still consumes the existing marketplace order transition API. The current runtime and database remain shared. The employee WMS page still contains the legacy fulfilment hand-off; it must be replaced with a narrow inventory fulfilment command/event contract before claiming bounded-context separation. Customer-service cases, full omnichannel routing and dedicated support workflows also remain unimplemented or unverified.
+
+Accordingly, after this PR the UI surfaces may be described as **separated in source**, but the systems must remain **OPEN — backend/API/data/network isolation NOT YET ACCEPTED** until the remaining sections and adversarial tests are delivered. No production firewall, DNS, database, role grant or deployment change is made here.
