@@ -135,3 +135,25 @@ test('WMS session gate rejects and audits API-key principals', t => {
   assert.equal(decision.resource_type,'principal');
   assert.equal(decision.resource_id,'api_key_test');
 });
+
+test('catalogue stock quantity excludes warehouses outside the caller site grants', t => {
+  const {db,store,admin} = fixture(t);
+  const sectorCode='manufacturing_industrial';
+  const timestamp='2026-12-16T00:00:00.000Z';
+  store.assignOrganizationSector(admin,{sectorCode});
+  store.assignOrganizationSectorSite(admin,{sectorCode,siteId:'site_a_test'});
+  store.assignOrganizationSectorSite(admin,{sectorCode,siteId:'site_b_test'});
+  store.grantMembershipSectorSite(admin,{userId:admin.userId,sectorCode,reason:'Sector catalogue access'});
+  store.grantMembershipSectorSite(admin,{userId:admin.userId,sectorCode,siteId:'site_a_test',reason:'Site A stock access'});
+  const warehouseA=store.createWarehouse(admin,{code:'WH-A',name:'Warehouse A',sectorCode,siteId:'site_a_test',countryCode:'EG'});
+  db.prepare("INSERT INTO sc_warehouses (id,organization_id,warehouse_code,name,sector_code,country_code,timezone,address_json,status,created_by,created_at,updated_at,site_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run('wh_site_b_test','org_authz_test','WH-B','Warehouse B',sectorCode,'EG','UTC','{}','active',admin.userId,timestamp,timestamp,'site_b_test');
+  const item=store.createItem(admin,{sku:'SKU-AUTHZ',name:'Authorized Item',sectorCode,itemType:'material',unitCode:'unit',currency:'EGP'});
+  db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,?)')
+    .run('balance_a_test','org_authz_test',item.id,warehouseA.id,5,0,timestamp);
+  db.prepare('INSERT INTO sc_stock_balances (id,organization_id,item_id,warehouse_id,on_hand,reserved,updated_at) VALUES (?,?,?,?,?,?,?)')
+    .run('balance_b_test','org_authz_test',item.id,'wh_site_b_test',100,0,timestamp);
+  const listed=store.listItems(admin,{sectorCode});
+  assert.equal(listed.length,1);
+  assert.equal(listed[0].available_quantity,5);
+});
