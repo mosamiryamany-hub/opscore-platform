@@ -10,7 +10,7 @@ test('schema 36 persists tenant sector grants and explicit WMS sector/site bindi
   t.after(() => db.close());
 
   assert.equal(CURRENT_SCHEMA_VERSION, 36);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), 35);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), 36);
   for (const table of [
     'organization_sector_assignments',
     'organization_sector_site_assignments',
