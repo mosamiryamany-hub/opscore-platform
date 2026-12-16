@@ -393,7 +393,7 @@ class EnterpriseSupplyChain {
   }
   receivePurchaseOrder(ctx,poId,d) {
     return this._atomic(()=>{
-      const po=this.db.prepare('SELECT * FROM sc_purchase_orders WHERE id=? AND organization_id=?').get(poId,ctx.organizationId);
+      const po=this.db.prepare('SELECT p.*,s.sector_code supplier_sector_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id AND s.sector_code=p.sector_code WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
       if(!po||!['approved','partially_received'].includes(po.status)) throw new Error('PURCHASE_ORDER_NOT_RECEIVABLE');
       this._sector(ctx,po.sector_code);
       const warehouse=this._warehouse(ctx,d.warehouseId);
