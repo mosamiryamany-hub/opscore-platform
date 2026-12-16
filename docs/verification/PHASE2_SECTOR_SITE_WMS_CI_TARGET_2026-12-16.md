@@ -1,6 +1,6 @@
 # Phase 2 CI target — 2026-12-16
 
-Code target before this evidence manifest: `de01e5902fbf1499420fdc168cbb2d12b0c544cd`.
+Code target before this evidence manifest: `49dd7882971e8491d9590a3704b3700ba929c591`.
 
 Branch: `security/persisted-sector-site-authorization-20261216`  
 PR: #1104 (Draft)  
@@ -16,6 +16,7 @@ Base: `architecture/three-surface-separation-20261216`
 - Grant lifecycle denies ungranted sites and applies revocation on the next authorization check.
 - Legacy warehouse and item records remain unassigned until explicit, audited admin mapping.
 - HTTP flow requires tenant sector/site setup and membership grants before WMS operations.
+- API-key principals are denied by the WMS session gate and the denial is recorded.
 - A tenant-enabled sector without a membership grant is denied.
 - A client-supplied organization identifier cannot replace the authenticated tenant.
 - A revoked site grant blocks a cross-site stock transfer.
