@@ -88,7 +88,11 @@ test('purchase order creation rejects cross-tenant suppliers and items before wr
     f.db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-b','Other Group',now);
     f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','owner-b@example.test','not-a-login-hash','active',now);
     f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-b','owner',now);
-    const ctxB = { organizationId: 'org-b', userId: 'user-b', role: 'owner', source: 'api' };
+    db.prepare('INSERT INTO sites (id,organization_id,name,created_at,updated_at) VALUES (?,?,?,?,?)').run('site-b','org-b','Tenant B Site',now,now);
+    const adminB={organizationId:'org-b',userId:'user-b',role:'admin',sessionId:'session-b',source:'test'};
+    const ctxB = { organizationId: 'org-b', userId: 'user-b', role: 'owner', sessionId:'session-b', source: 'api' };
+    f.store.assignOrganizationSector(adminB,{sectorCode:'industrial'});
+    f.store.grantMembershipSectorSite(adminB,{userId:'user-b',sectorCode:'industrial',siteId:null,reason:'Tenant B sector grant'});
     const supplierA = f.supply.createSupplier(f.ctx, { code: 'SUP-A', name: 'Tenant A Supplier' });
     const supplierB = f.supply.createSupplier(ctxB, { code: 'SUP-B', name: 'Tenant B Supplier' });
     const itemA = f.supply.createItem(f.ctx, { sku: 'TENANT-A', name: 'Tenant A Item', itemType: 'material' });
