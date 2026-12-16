@@ -17,6 +17,16 @@ function waitForServer(child){
 }
 function cookieFrom(setCookie){return String(setCookie||'').split(';')[0];}
 
+test('customer invitation issuance is guarded by the server-side admin scope',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'..','src','server.js'),'utf8');
+  const start=source.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/portal/access')");
+  const end=source.indexOf("if (req.method === 'POST' && url.pathname === '/api/v1/work-order-signoffs')",start);
+  assert.ok(start>=0&&end>start,'portal access route must exist');
+  const route=source.slice(start,end);
+  assert.match(route,/requireScope\(c,\s*'admin'\)/);
+  assert.doesNotMatch(route,/requireScope\(c,\s*'write'\)/);
+});
+
 test('customer portal bootstrap works through the real HTTP route and establishes scoped HttpOnly cookie',async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'opscore-portal-http-'));
   const db=path.join(dir,'portal.sqlite');
