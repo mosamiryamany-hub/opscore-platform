@@ -17,15 +17,15 @@ function fixture() {
   const store = new Store(db,{storageProvider:'local'});
   const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
   const ctx={organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'};
-  store.assignOrganizationSector(admin,{sectorCode:'industrial'});
-  store.assignOrganizationSectorSite(admin,{sectorCode:'industrial',siteId:'site-a'});
-  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:null,reason:'Test sector grant'});
-  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:'site-a',reason:'Test site grant'});
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site-a'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:null,reason:'Test sector grant'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Test site grant'});
   const supply = new EnterpriseSupplyChain(store);
   const createItem=supply.createItem.bind(supply);
-  supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
   const createSupplier=supply.createSupplier.bind(supply);
-  supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+  supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
   return {db,store,supply,ctx};
 }
 
@@ -91,8 +91,8 @@ test('purchase order creation rejects cross-tenant suppliers and items before wr
     db.prepare('INSERT INTO sites (id,organization_id,name,created_at,updated_at) VALUES (?,?,?,?,?)').run('site-b','org-b','Tenant B Site',now,now);
     const adminB={organizationId:'org-b',userId:'user-b',role:'admin',sessionId:'session-b',source:'test'};
     const ctxB = { organizationId: 'org-b', userId: 'user-b', role: 'owner', sessionId:'session-b', source: 'api' };
-    f.store.assignOrganizationSector(adminB,{sectorCode:'industrial'});
-    f.store.grantMembershipSectorSite(adminB,{userId:'user-b',sectorCode:'industrial',siteId:null,reason:'Tenant B sector grant'});
+    f.store.assignOrganizationSector(adminB,{sectorCode:'manufacturing_industrial'});
+    f.store.grantMembershipSectorSite(adminB,{userId:'user-b',sectorCode:'manufacturing_industrial',siteId:null,reason:'Tenant B sector grant'});
     const supplierA = f.supply.createSupplier(f.ctx, { code: 'SUP-A', name: 'Tenant A Supplier' });
     const supplierB = f.supply.createSupplier(ctxB, { code: 'SUP-B', name: 'Tenant B Supplier' });
     const itemA = f.supply.createItem(f.ctx, { sku: 'TENANT-A', name: 'Tenant A Item', itemType: 'material' });
@@ -132,15 +132,15 @@ test('concurrent connections serialize purchase-order writes and leave no partia
     const store = new Store(db,{storageProvider:'local'});
     const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
     const ctx={organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'};
-    store.assignOrganizationSector(admin,{sectorCode:'industrial'});
-    store.assignOrganizationSectorSite(admin,{sectorCode:'industrial',siteId:'site-a'});
-    store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:null,reason:'Test sector grant'});
-    store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'industrial',siteId:'site-a',reason:'Test site grant'});
+    store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+    store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site-a'});
+    store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:null,reason:'Test sector grant'});
+    store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Test site grant'});
     const supply = new EnterpriseSupplyChain(store);
     const createItem=supply.createItem.bind(supply);
-    supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+    supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
     const createSupplier=supply.createSupplier.bind(supply);
-    supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'industrial'});
+    supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
     const supplier = supply.createSupplier(ctx,{code:'SUP-CONCURRENT',name:'Concurrent Supplier'});
     const first = supply.createItem(ctx,{sku:'CONCURRENT-1',name:'Concurrent First',itemType:'material'});
     const failing = supply.createItem(ctx,{sku:'CONCURRENT-2',name:'Concurrent Failing',itemType:'material'});
