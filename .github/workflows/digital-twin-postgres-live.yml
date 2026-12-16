@@ -335,7 +335,7 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
-      - name: Validate exact disposable PostgreSQL 18 signed-tenant 67-route evidence
+      - name: Validate exact disposable PostgreSQL 18 signed-tenant 68-route evidence
         env:
           COVERAGE_PATH: ${{ runner.temp }}/SIGNED_TENANT_CONTEXT_CI_ROUTE_COVERAGE.json
           EXPECTED_COMMIT: ${{ github.sha }}
@@ -364,8 +364,8 @@ jobs:
               evidence.status !== 'PASS' ||
               evidence.databaseName !== 'opscore_http_acceptance' ||
               evidence.runtimeRole !== 'opscore_runtime' ||
-              evidence.expectedRouteCount !== 67 ||
-              evidence.coveredRouteCount !== 67 ||
+              evidence.expectedRouteCount !== 68 ||
+              evidence.coveredRouteCount !== 68 ||
               evidence.failedRouteCount !== 0 ||
               evidence.manifestComplete !== true ||
               evidence.productionCertification !== false ||
@@ -374,16 +374,16 @@ jobs:
               evidence.deploymentId !== null ||
               String(evidence.sourceCommitHint || '').toLowerCase() !== String(process.env.EXPECTED_COMMIT || '').toLowerCase() ||
               String(evidence.pipelineId || '') !== String(process.env.EXPECTED_PIPELINE || '') ||
-              expectedKeys.length !== 67 || actual.length !== 67 ||
-              new Set(actualKeys).size !== 67 ||
+              expectedKeys.length !== 68 || actual.length !== 68 ||
+              new Set(actualKeys).size !== 68 ||
               JSON.stringify(actualKeys) !== JSON.stringify(expectedKeys) ||
               actual.some(route => route.status !== 'PASS' ||
                 route.signedContextBound !== true || route.sessionBound !== true ||
                 route.transactionBound !== true || route.rawGucTamperDenied !== true) ||
               sidecar !== digest + '  ' + path.basename(file) + '\n') {
-            throw new Error('DISPOSABLE_PG18_SIGNED_TENANT_67_ROUTE_EVIDENCE_INVALID');
+            throw new Error('DISPOSABLE_PG18_SIGNED_TENANT_68_ROUTE_EVIDENCE_INVALID');
           }
-          console.log('DISPOSABLE_POSTGRESQL_18_SIGNED_TENANT_ROUTE_COVERAGE=PASS 67/67');
+          console.log('DISPOSABLE_POSTGRESQL_18_SIGNED_TENANT_ROUTE_COVERAGE=PASS 68/68');
           console.log('PRODUCTION_CERTIFICATION=false');
           console.log('SIGNED_TENANT_CI_ROUTE_COVERAGE_SHA256=' + digest);
           NODE

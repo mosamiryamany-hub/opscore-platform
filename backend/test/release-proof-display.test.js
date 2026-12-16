@@ -140,7 +140,7 @@ test('release proof renderer distinguishes native deployment identity and live c
 });
 
 
-test('release proof renderer requires all 67 live route bindings and does not confuse branch-point recovery with PITR', async () => {
+test('release proof renderer requires all 68 live route bindings and does not confuse branch-point recovery with PITR', async () => {
   const elements = new Map();
   const getElement = (id) => {
     if (!elements.has(id)) {
@@ -174,10 +174,10 @@ test('release proof renderer requires all 67 live route bindings and does not co
     },
     signedTenantRouteCoverage: {
       status: 'PASS',
-      expectedRouteCount: 67,
-      coveredRouteCount: 67,
+      expectedRouteCount: 68,
+      coveredRouteCount: 68,
       failedRouteCount: 0,
-      testedRoutes: 67,
+      testedRoutes: 68,
       commitBound: true,
       pipelineBound: true,
       parentBranchBound: true,
@@ -201,7 +201,7 @@ test('release proof renderer requires all 67 live route bindings and does not co
   await execution;
   await new Promise(resolve => setImmediate(resolve));
 
-  assert.match(getElement('signedRoutesEvidence').textContent, /^PASS — 67\/67 production-candidate/);
+  assert.match(getElement('signedRoutesEvidence').textContent, /^PASS — 68\/68 production-candidate/);
   assert.match(getElement('pitrEvidence').textContent, /BRANCH-POINT PASS ONLY/);
   assert.match(getElement('archiveEvidence').textContent, /package fingerprint alone is not a signed archive/);
 

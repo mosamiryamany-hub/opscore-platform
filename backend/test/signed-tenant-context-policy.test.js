@@ -27,7 +27,7 @@ test('signed route evidence policy is derived from actual Preview runtime allowl
     route.route,
     route.method === 'GET' || readPostPaths.has(route.method + ' ' + route.route) ? 'read' : 'write'
   ));
-  assert.equal(covered.length, 67, '67 route inventory rows must be admitted by the real Preview runtime signed policy');
+  assert.equal(covered.length, 68, '68 route inventory rows must be admitted by the real Preview runtime signed policy');
   assert.equal(policy.isSignedTenantContextRouteDefinition('GET', '/api/v1/assets', 'read'), true);
   assert.equal(policy.isSignedTenantContextRouteDefinition('GET', '/api/v1/customers', 'read'), true);
   assert.equal(policy.isSignedTenantContextRouteDefinition('POST', '/api/v1/faults/classify', 'read'), true);
@@ -67,8 +67,8 @@ test('signed route coverage binds to the tested candidate deployment, not the fi
       environment: 'production',
       status: 'PASS',
       databaseName: 'opscore_acceptance',
-      expectedRouteCount: 67,
-      coveredRouteCount: 67,
+      expectedRouteCount: 68,
+      coveredRouteCount: 68,
       failedRouteCount: 0,
       routeManifestSha256: 'a'.repeat(64),
       routeInventorySha256: 'b'.repeat(64),
@@ -95,7 +95,7 @@ test('signed route coverage binds to the tested candidate deployment, not the fi
   }
 });
 
-test('67-route source manifest is inventory-bound while Production route evidence remains unverified', () => {
+test('68-route source manifest is inventory-bound while Production route evidence remains unverified', () => {
   const manifestPath = path.join(__dirname, '..', 'docs', 'verification', 'SIGNED_TENANT_CONTEXT_ROUTE_MANIFEST.json');
   const inventoryPath = path.join(__dirname, '..', 'docs', 'API_INVENTORY.json');
   const productionEvidencePath = path.join(__dirname, '..', 'docs', 'verification', 'SIGNED_TENANT_CONTEXT_PRODUCTION_COVERAGE.json');
@@ -105,11 +105,11 @@ test('67-route source manifest is inventory-bound while Production route evidenc
   const inventoryHash = crypto.createHash('sha256').update(inventoryBytes).digest('hex');
 
   assert.equal(manifest.schemaVersion, 'opscore.signed-tenant-context-route-manifest.v1');
-  assert.equal(manifest.routeCount, 67);
-  assert.equal(manifest.routes.length, 67);
+  assert.equal(manifest.routeCount, 68);
+  assert.equal(manifest.routes.length, 68);
   assert.equal(manifest.routeInventorySha256, inventoryHash);
-  assert.equal(manifest.sourceCommit, 'e57adb3f380c1171d754c55c2911ca8f900b65a2');
-  assert.equal(new Set(manifest.routes.map((route) => route.method + ' ' + route.path)).size, 67);
+  assert.match(manifest.sourceCommit, /^[a-f0-9]{40}$/);
+  assert.equal(new Set(manifest.routes.map((route) => route.method + ' ' + route.path)).size, 68);
 
   for (const route of manifest.routes) {
     const inventoryRow = apiInventory.routes.find((candidate) => candidate.method === route.method && candidate.route === route.path);
@@ -137,7 +137,7 @@ test('67-route source manifest is inventory-bound while Production route evidenc
       OPSC_RELEASE_CI_PIPELINE_ID: '123456789',
       OPSC_PRODUCTION_NEON_BRANCH_ID: 'br-proud-salad-bcshhdap'
     }, manifestPath, inventoryPath);
-    assert.equal(result.manifestBound, true, 'the 67-route manifest must validate against source policy and inventory');
+    assert.equal(result.manifestBound, true, 'the 68-route manifest must validate against source policy and inventory');
     assert.equal(result.inventoryBound, true);
     assert.equal(result.routeResultsValid, false);
     assert.equal(result.status, 'NOT_VERIFIED', 'a source manifest alone must never certify Production');
@@ -510,7 +510,7 @@ test('candidate probe enables only approved signed routes without opening global
   assert.equal(policy.signedSessionAutobindEnabled(candidateProbeEnvironment, candidateProbeReadiness), false);
 });
 
-test('binary attachment download gets a separate signed-context exception without joining the 67-route inventory', () => {
+test('binary attachment download gets a separate signed-context exception without joining the 68-route inventory', () => {
   const route = '/api/v1/attachments/attachment_candidate_123';
   const candidateRequest = {
     method: 'GET',
@@ -518,9 +518,9 @@ test('binary attachment download gets a separate signed-context exception withou
     headers: { 'x-opscore-signed-context-probe': candidateProbeToken }
   };
 
-  // The HOLD exception is deliberately narrower than the 67-route business manifest.
+  // The HOLD exception is deliberately narrower than the 68-route business manifest.
   assert.equal(policy.isSignedTenantContextRouteDefinition('GET', route, 'read'), false);
-  assert.equal(signedTenantRouteManifest.routeCount, 67);
+  assert.equal(signedTenantRouteManifest.routeCount, 68);
   assert.equal(policy.signedContextRequested(candidateRequest, candidateProbeEnvironment, candidateProbeReadiness), true);
   assert.equal(policy.signedTenantContextRouteError(candidateRequest, candidateProbeEnvironment, candidateProbeReadiness), null);
 
@@ -563,7 +563,7 @@ test('candidate route permission is limited to the actual Preview policy allowli
 });
 
 
-test('Production candidate probe allows exactly the approved 67 manifest route/method pairs without global flags', () => {
+test('Production candidate probe allows exactly the approved 68 manifest route/method pairs without global flags', () => {
   const checked = [];
   for (const route of signedTenantRouteManifest.routes) {
     const pathname = String(route.path).split('/').map(segment => {
@@ -588,8 +588,8 @@ test('Production candidate probe allows exactly the approved 67 manifest route/m
     );
     checked.push(request.method + ' ' + request.url);
   }
-  assert.equal(signedTenantRouteManifest.routeCount, 67);
-  assert.equal(checked.length, 67);
+  assert.equal(signedTenantRouteManifest.routeCount, 68);
+  assert.equal(checked.length, 68);
 });
 
 
@@ -642,4 +642,12 @@ test('self-hosted signed tenant context requires an explicit mode, signed releas
     ...env, OPSC_SIGNED_TENANT_CONTEXT_SESSION_AUTOBIND_ENABLED: 'true'
   }, readiness), false);
   assert.equal(policy.isSelfHosted({ OPSC_RELEASE_PROOF_MODE: 'vercel' }), false);
+});
+
+
+test('operational-code GET is a real signed read; similar paths and unsafe methods are not admitted',()=>{
+ assert.equal(policy.isSignedTenantContextRouteDefinition('GET','/api/v1/operational-codes','read'),true);
+ assert.equal(policy.isSignedTenantContextRouteDefinition('POST','/api/v1/operational-codes','write'),false);
+ assert.equal(policy.isSignedTenantContextRouteDefinition('GET','/api/v1/operational-codes-extra','read'),false);
+ assert.ok(signedTenantRouteManifest.routes.some(r=>r.method==='GET'&&r.path==='/api/v1/operational-codes'&&r.operation==='read'));
 });

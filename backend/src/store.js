@@ -2762,6 +2762,27 @@ class Store {
   listComments(ctx, idv) {
     return this.db.prepare(`SELECT c.*,u.email actor_email FROM comments c JOIN users u ON u.id=c.actor_user_id WHERE c.organization_id=? AND c.work_order_id=? ORDER BY c.created_at LIMIT 500`).all(ctx.organizationId, idv);
   }
+  lookupOperationalCode(ctx, rawCode) {
+    const code = String(rawCode || '').trim();
+    if (!code || code.length > 128 || /[\u0000-\u001f\u007f]/.test(code) || /^[a-z][a-z0-9+.-]*:/i.test(code) || code.startsWith('{') || code.startsWith('[')) {
+      throw new Error('OPERATIONAL_CODE_INVALID');
+    }
+    const assets = this.db.prepare('SELECT a.id,a.name,a.asset_type,a.external_ref,a.status,a.site_id,s.name site_name FROM assets a LEFT JOIN sites s ON s.id=a.site_id ' +
+      "WHERE a.organization_id=? AND (a.id=? OR a.external_ref=?) AND NOT EXISTS (SELECT 1 FROM deleted_records d WHERE d.organization_id=a.organization_id AND d.entity_type='asset' AND d.entity_id=a.id AND d.restored_at IS NULL) ORDER BY a.id LIMIT 2")
+      .all(ctx.organizationId, code, code);
+    const parts = this.db.prepare('SELECT p.id,p.sku,p.name,p.unit,p.active,COALESCE(SUM(st.quantity),0) total_quantity FROM parts p LEFT JOIN inventory_stock st ON st.organization_id=p.organization_id AND st.part_id=p.id ' +
+      'WHERE p.organization_id=? AND (p.id=? OR p.sku=?) AND p.active=1 GROUP BY p.id ORDER BY p.id LIMIT 2')
+      .all(ctx.organizationId, code, code);
+    if (assets.length + parts.length > 1) return { status: 'ambiguous' };
+    if (assets.length === 1) return { status: 'matched', entityType: 'asset', asset: assets[0] };
+    if (parts.length === 1) {
+      const part = parts[0];
+      const stockByLocation = this.db.prepare('SELECT l.name location_name,st.quantity FROM inventory_stock st JOIN inventory_locations l ON l.id=st.location_id WHERE st.organization_id=? AND st.part_id=? ORDER BY l.name')
+        .all(ctx.organizationId, part.id).map(row => ({ location_name: row.location_name, quantity: Number(row.quantity) }));
+      return { status: 'matched', entityType: 'part', part: { ...part, total_quantity: Number(part.total_quantity || 0), stock_by_location: stockByLocation } };
+    }
+    return { status: 'not_found' };
+  }
   listAssets(ctx) {
     return this.db.prepare(`SELECT a.*,s.name site_name FROM assets a LEFT JOIN sites s ON s.id=a.site_id WHERE a.organization_id=? ORDER BY a.updated_at DESC LIMIT 500`).all(ctx.organizationId);
   }

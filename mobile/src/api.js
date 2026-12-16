@@ -136,6 +136,7 @@ export const api = {
   me: () => request('/api/v1/me'),
   contract: () => request(`/api/v1/client-contract?mobileVersion=${ encodeURIComponent(MOBILE_VERSION) }`),
   metrics: () => request('/api/v1/metrics'),
+  operationalCodeLookup: code => request(`/api/v1/operational-codes?code=${encodeURIComponent(code)}`),
   workOrders: () => request('/api/v1/work-orders'),
   workOrder: id => request(`/api/v1/work-orders/${ encodeURIComponent(id) }`),
   updateWorkOrder: (id, payload) => request(`/api/v1/work-orders/${ encodeURIComponent(id) }`, {

@@ -25,6 +25,7 @@ Native sign-in supports the existing `POST /api/v1/auth/mobile-login` password f
 - User-initiated camera and gallery evidence capture into the same encrypted, chunked, hash-verified upload pipeline.
 - Tenant/user-scoped in-app notification inbox with explicit mark-as-read; this does not claim APNs/FCM/Expo push delivery.
 - Native camera, foreground location and MapLibre integration.
+- Read-only operational QR/barcode scanner that resolves exact tenant-scoped asset identifiers and active inventory part SKUs, returning stock by location without reserving or mutating inventory.
 
 These are source capabilities. A UI route or source check is not by itself a cross-platform runtime certificate.
 

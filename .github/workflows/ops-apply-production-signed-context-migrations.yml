@@ -57,4 +57,4 @@ jobs:
           echo "No Vercel deployment was started."
           echo "No HMAC key was rotated."
           echo "No signed-route or traffic-hold flag was changed."
-          echo "Signed-route activation requires a separate exact-deployment Production 67-route proof."
+          echo "Signed-route activation requires a separate exact-deployment Production 68-route proof."

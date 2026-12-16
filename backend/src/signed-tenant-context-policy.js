@@ -16,7 +16,7 @@ function isSelfHosted(env = process.env) {
 
 // Production signed tenant context is deliberately a second, independent gate.
 // A Production environment switch is insufficient: the deployment's immutable
-// release proof must already certify the exact 67-route Production evidence,
+// release proof must already certify the exact 68-route Production evidence,
 // and the global traffic hold must be explicitly open.
 function candidateProbeDenialReason(req, env = process.env, readiness = {}, options = {}) {
   const allowConfiguredReleaseFlagsForIdentityRead = options.allowConfiguredReleaseFlagsForIdentityRead === true;
@@ -176,12 +176,12 @@ function signedWorkOrdersContextEnabled(req, env = process.env, readiness = {}) 
 function signedAssetsReadEnabled(req, env = process.env, readiness = {}) {
   const pathname = String(req && req.url || '').split('?')[0];
   return (String(req && req.method || '').toUpperCase() === 'GET'
-      && pathname === '/api/v1/assets'
+      && (pathname === '/api/v1/assets' || pathname === '/api/v1/operational-codes')
       && candidateProbeRouteEnabled(req, env, readiness, 'read'))
     || (isSignedContextEnvironment(env, readiness, req)
       && enabled(env.OPSC_SIGNED_TENANT_CONTEXT_ASSETS_READ_ENABLED)
       && String(req && req.method || '').toUpperCase() === 'GET'
-      && pathname === '/api/v1/assets');
+      && (pathname === '/api/v1/assets' || pathname === '/api/v1/operational-codes'));
 }
 
 function signedSessionAutobindEnabled(env = process.env, readiness = {}) {
@@ -194,7 +194,7 @@ function signedTenantContextRequired(env = process.env) {
 }
 
 // Binary attachment download is intentionally a separate, single-route
-// authorization exception. It is NOT part of the 67-route certification inventory,
+// authorization exception. It is NOT part of the 68-route certification inventory,
 // but it must still bind the authenticated session to signed PostgreSQL context.
 // Candidate probes require the same per-request secret while Production is held;
 // a real released Production runtime requires the full production signed-context gate.

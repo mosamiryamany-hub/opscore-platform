@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 
-const EXPECTED_ROUTE_COUNT = 398;
+const EXPECTED_ROUTE_COUNT = 399;
 const MAX_EVIDENCE_AGE_MS = 6 * 60 * 60 * 1000;
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -28,6 +28,13 @@ const SSO_PROTECTED_PUBLIC_ROUTES = new Set([
 ]);
 
 const SAFE_SCOPED_ROUTE_PROBES = Object.freeze({
+  'GET /api/v1/operational-codes': Object.freeze({
+    id: 'operational-code-lookup-requires-signed-tenant-context',
+    body: null,
+    statusCodes: [400, 401, 403, 404, 422],
+    responseCodes: [],
+    bodyAssertion: null
+  }),
   'POST /api/v1/auth/bootstrap': Object.freeze({
     id: 'production-bootstrap-disabled',
     body: null,
@@ -336,7 +343,7 @@ function buildRouteProbePlan(inventory) {
       contract
     };
   });
-  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 22) {
+  if (seen.size !== EXPECTED_ROUTE_COUNT || Object.keys(SAFE_SCOPED_ROUTE_PROBES).length !== 23) {
     throw new Error('API_ROUTE_ACCEPTANCE_INVENTORY_NOT_EXACT');
   }
   return plan;
