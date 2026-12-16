@@ -107,7 +107,24 @@ test('item49: route additions since the bound evidence are reported, not silentl
     'GET /api/v1/operational-codes',
     // Reviewed mobile OIDC PKCE start/exchange (native multi-provider).
     'GET /api/v1/auth/oidc/mobile-start',
-    'POST /api/v1/auth/oidc/mobile-exchange'
+    'POST /api/v1/auth/oidc/mobile-exchange',
+    // Reviewed persisted sector/site authorization administration routes; the enclosing
+    // /api/v1/admin/sectors/ branch applies requireScope(c, 'admin') before dispatch.
+    'GET /api/v1/admin/sectors/assignments',
+    'POST /api/v1/admin/sectors/assignments',
+    'POST /api/v1/admin/sectors/assignments/{id}/disable',
+    'GET /api/v1/admin/sectors/decisions',
+    'GET /api/v1/admin/sectors/grants',
+    'POST /api/v1/admin/sectors/grants',
+    'POST /api/v1/admin/sectors/grants/{id}/revoke',
+    'POST /api/v1/admin/sectors/items/{id}/map',
+    'POST /api/v1/admin/sectors/purchase-orders/{id}/map',
+    'GET /api/v1/admin/sectors/sites',
+    'POST /api/v1/admin/sectors/sites',
+    'POST /api/v1/admin/sectors/sites/{id}/{id}/disable',
+    'POST /api/v1/admin/sectors/suppliers/{id}/map',
+    'GET /api/v1/admin/sectors/unassigned-resources',
+    'POST /api/v1/admin/sectors/warehouses/{id}/map'
   ]);
   const unreviewed = added.filter((entry) => !REVIEWED.has(entry));
   assert.deepEqual(unreviewed, [],
