@@ -128,7 +128,7 @@ function attach(Store) {
     if(Number(offerState.total)!==Number(offerState.assigned)) throw fail('SUPPLIER_OFFERS_REQUIRE_ITEM_MAPPING_FIRST',409);
     const other=this.db.prepare("SELECT DISTINCT i.sector_code FROM sc_supplier_items si JOIN sc_items i ON i.id=si.item_id AND i.organization_id=si.organization_id WHERE si.organization_id=? AND si.supplier_id=? AND si.active=1 AND i.sector_binding_status='assigned' AND i.sector_code<>?").get(ctx.organizationId,supplierId,sector.sectorCode);
     if(other) throw fail('SUPPLIER_CROSS_SECTOR_MAPPING_FORBIDDEN',409);
-    this.db.prepare('UPDATE sc_suppliers SET sector_code=? WHERE organization_id=? AND id=?').run(sector.sectorCode,ctx.organizationId,supplierId);
+    this.db.prepare('UPDATE sc_suppliers SET sector_code=?,updated_at=? WHERE organization_id=? AND id=?').run(sector.sectorCode,now(),ctx.organizationId,supplierId);
     audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'legacy_supplier_sector_mapped',resourceType:'supplier',resourceId:supplierId,metadata:{previousSectorCode:supplier.sector_code,sectorCode:sector.sectorCode,reason}});
     return this.db.prepare('SELECT id,sector_code FROM sc_suppliers WHERE organization_id=? AND id=?').get(ctx.organizationId,supplierId);
   };
@@ -146,7 +146,7 @@ function attach(Store) {
     const lineState=this.db.prepare("SELECT COUNT(*) total,COUNT(CASE WHEN i.sector_binding_status='assigned' THEN 1 END) assigned FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=?").get(ctx.organizationId,purchaseOrderId);
     const lineSectors=this.db.prepare("SELECT DISTINCT i.sector_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.organization_id=? AND l.purchase_order_id=? AND i.sector_binding_status='assigned'").all(ctx.organizationId,purchaseOrderId).map(row=>row.sector_code);
     if(Number(lineState.total)!==Number(lineState.assigned)||lineSectors.length!==1||lineSectors[0]!==sector.sectorCode) throw fail('PURCHASE_ORDER_SECTOR_MAPPING_AMBIGUOUS',409);
-    this.db.prepare('UPDATE sc_purchase_orders SET sector_code=? WHERE organization_id=? AND id=?').run(sector.sectorCode,ctx.organizationId,purchaseOrderId);
+    this.db.prepare('UPDATE sc_purchase_orders SET sector_code=?,updated_at=? WHERE organization_id=? AND id=?').run(sector.sectorCode,now(),ctx.organizationId,purchaseOrderId);
     audit(this.db,{organizationId:ctx.organizationId,actorUserId:ctx.userId,action:'legacy_purchase_order_sector_mapped',resourceType:'purchase_order',resourceId:purchaseOrderId,metadata:{previousSectorCode:po.sector_code,sectorCode:sector.sectorCode,reason}});
     return this.db.prepare('SELECT id,sector_code FROM sc_purchase_orders WHERE organization_id=? AND id=?').get(ctx.organizationId,purchaseOrderId);
   };
