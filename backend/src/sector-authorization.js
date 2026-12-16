@@ -18,7 +18,7 @@ function requireTenantPrincipal(ctx) {
 }
 function requireAdmin(ctx) {
   try {
-    requireAdmin(ctx);
+    requireRole(ctx.role, 'admin');
   } catch (error) {
     if (error && error.message === 'FORBIDDEN') throw fail('FORBIDDEN', 403);
     throw error;
