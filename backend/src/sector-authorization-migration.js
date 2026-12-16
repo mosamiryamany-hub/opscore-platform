@@ -65,4 +65,13 @@ function migrate34(db, storedVersion) {
   `);
 }
 
-module.exports = { migrate34 };
+function migrate35(db, storedVersion) {
+  if (storedVersion >= 35) return;
+  const columns = db.prepare('PRAGMA table_info(sc_warehouses)').all().map(row => row.name);
+  if (!columns.includes('site_id')) {
+    db.exec('ALTER TABLE sc_warehouses ADD COLUMN site_id TEXT REFERENCES sites(id) ON DELETE RESTRICT');
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_sc_warehouses_org_sector_site ON sc_warehouses(organization_id,sector_code,site_id,status)');
+}
+
+module.exports = { migrate34, migrate35 };
