@@ -231,7 +231,7 @@ test('script-only package manifest changes do not perturb the lockfile-derived S
     const p = path.join(dir, 'mobile', 'package.json');
     const pkg = JSON.parse(fs.readFileSync(p, 'utf8'));
     pkg.scripts = { ...pkg.scripts, 'ci:script-only-fixture': 'node scripts/verify-mobile.js' };
-    fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + '\\n');
+    fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + '\n');
     git(dir, ['add', '-A']);
     git(dir, ['-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'change package script only']);
     const out = node(dir, 'sbom-release-gate.js');
