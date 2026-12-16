@@ -196,7 +196,14 @@ class EnterpriseSupplyChain {
   _authorizedSectorCodes(ctx) {
     const rows=this.db.prepare("SELECT DISTINCT sector_code FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active' AND site_id IS NULL ORDER BY sector_code").all(ctx.organizationId,ctx.userId);
     const allowed=[];
-    for(const row of rows){ try { allowed.push(this._sector(ctx,row.sector_code)); } catch {} }
+    for(const row of rows){
+      try { allowed.push(this._sector(ctx,row.sector_code)); }
+      catch(error) {
+        // A revoked or absent sector grant is an expected filtered result;
+        // unexpected storage/runtime errors must not be silently swallowed.
+        if(error?.code!=='SECTOR_GRANT_MISSING' && error?.message!=='SECTOR_GRANT_MISSING') throw error;
+      }
+    }
     return allowed;
   }
   _authorizedWarehouses(ctx) {
