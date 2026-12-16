@@ -93,3 +93,17 @@ test('legacy catalogue items stay quarantined until explicit admin sector mappin
   assert.equal(mapped.sector_code,'manufacturing_industrial');
   assert.equal(mapped.sector_binding_status,'assigned');
 });
+
+test('disabling a tenant sector revokes all active grants and disables its sites', t => {
+  const {db,store,admin,member}=fixture(t);
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'});
+  const grant=store.grantMembershipSectorSite(admin,{
+    userId:member.userId,sectorCode:'manufacturing_industrial',siteId:'site_a_test',reason:'Temporary access'
+  });
+  const disabled=store.disableOrganizationSector(admin,{sectorCode:'manufacturing_industrial',reason:'Sector decommissioned by tenant admin'});
+  assert.equal(disabled.status,'disabled');
+  assert.equal(db.prepare('SELECT status FROM organization_sector_site_assignments WHERE organization_id=? AND sector_code=? AND site_id=?').get(admin.organizationId,'manufacturing_industrial','site_a_test').status,'disabled');
+  assert.equal(db.prepare('SELECT status FROM membership_sector_site_grants WHERE id=?').get(grant.id).status,'revoked');
+  assert.throws(()=>store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}),{code:'SECTOR_NOT_ENABLED_FOR_TENANT'});
+});
