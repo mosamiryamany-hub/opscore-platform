@@ -83,6 +83,14 @@ $rls$;
 
 DO $grants$
 BEGIN
+  -- The deployed application connects as opscore_runtime. Grant it the
+  -- persisted authorization tables explicitly; opscore_app is optional and
+  -- is retained only for installations that still use that role.
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_runtime') THEN
+    GRANT SELECT,INSERT,UPDATE,DELETE ON public.organization_sector_assignments TO opscore_runtime;
+    GRANT SELECT,INSERT,UPDATE,DELETE ON public.organization_sector_site_assignments TO opscore_runtime;
+    GRANT SELECT,INSERT,UPDATE,DELETE ON public.membership_sector_site_grants TO opscore_runtime;
+  END IF;
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='opscore_app') THEN
     GRANT SELECT,INSERT,UPDATE,DELETE ON public.organization_sector_assignments TO opscore_app;
     GRANT SELECT,INSERT,UPDATE,DELETE ON public.organization_sector_site_assignments TO opscore_app;
