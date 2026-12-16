@@ -256,6 +256,15 @@ class Store {
       if (outerTx) {
         try { this.db.exec('ROLLBACK'); } catch (rollbackError) { warn('transaction.rollback_failed', { operation: 'idempotent_write', error: rollbackError }); }
       }
+      // Authorization denials must survive rollback of the rejected business
+      // write. Re-append the decision and audit-chain event after rollback.
+      if (outerTx && e && e.authorizationDecision) {
+        try {
+          require('./authorization-evidence').recordAuthorizationDecision(this.db,ctx,e.authorizationDecision);
+        } catch (evidenceError) {
+          e.authorizationEvidenceError = String(evidenceError?.message || evidenceError).slice(0,120);
+        }
+      }
       throw e;
     }
   }
