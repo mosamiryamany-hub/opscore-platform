@@ -5,12 +5,12 @@ const assert = require('node:assert/strict');
 const { openDb } = require('../src/db');
 const { CURRENT_SCHEMA_VERSION } = require('../src/schema-version');
 
-test('schema 34 persists tenant sector, site-sector and membership grants with tenant-safe keys', t => {
+test('schema 35 persists tenant sector grants and explicit WMS sector/site bindings', t => {
   const db = openDb(':memory:');
   t.after(() => db.close());
 
-  assert.equal(CURRENT_SCHEMA_VERSION, 34);
-  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), 34);
+  assert.equal(CURRENT_SCHEMA_VERSION, 35);
+  assert.equal(Number(db.prepare('PRAGMA user_version').get().user_version), 35);
   for (const table of [
     'organization_sector_assignments',
     'organization_sector_site_assignments',
@@ -18,6 +18,12 @@ test('schema 34 persists tenant sector, site-sector and membership grants with t
   ]) {
     assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table), table);
   }
+  const warehouseColumns = db.prepare('PRAGMA table_info(sc_warehouses)').all().map(row => row.name);
+  const supplierColumns = db.prepare('PRAGMA table_info(sc_suppliers)').all().map(row => row.name);
+  const purchaseOrderColumns = db.prepare('PRAGMA table_info(sc_purchase_orders)').all().map(row => row.name);
+  assert.ok(warehouseColumns.includes('site_id'));
+  assert.ok(supplierColumns.includes('sector_code'));
+  assert.ok(purchaseOrderColumns.includes('sector_code'));
 
   const now = '2026-12-16T00:00:00.000Z';
   db.prepare('INSERT INTO organizations(id,name,created_at) VALUES(?,?,?)').run('org_sector_test','Sector Test',now);
