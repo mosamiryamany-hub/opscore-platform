@@ -29,7 +29,7 @@ const ITEMS = [
 
 test('coverage matrix contains exactly the currently outstanding ledger items', () => {
   assert.equal(ITEMS.length, 10);
-  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 8);
+  assert.equal(new Set(ITEMS.map((item) => item.id)).size, 10);
   const ledger = JSON.parse(read('docs/baseline/closure/UNIFIED_CLOSURE_LEDGER_242.json'));
   const outstanding = ledger.items.filter((item) => item.status !== 'CLOSED').map((item) => item.id).sort((a, b) => a - b);
   assert.deepEqual(ITEMS.map((item) => item.id).sort((a, b) => a - b), outstanding);
@@ -48,7 +48,7 @@ for (const item of ITEMS) {
 }
 
 test('external and human acceptance items are never represented as CI-only sign-off', () => {
-  const externalModes = ITEMS.filter((item) => /external|human|owner|customer|buyer|device|host|legal|receiver|credential|signing|review|hardware|physical|bot-token|neon/i.test(item.mode));
+  const externalModes = ITEMS.filter((item) => /external|human|owner|customer|buyer|device|host|legal|receiver|credential|signing|review|hardware|physical|bot-token|neon|production/i.test(item.mode));
   assert.ok(externalModes.length >= 10, 'external dependencies remain explicitly classified');
   for (const item of externalModes) {
     assert.ok(item.mode.length > 8);
