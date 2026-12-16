@@ -43,6 +43,7 @@ test('warehouse console does not expose commerce publishing or customer invitati
   assert.doesNotMatch(html, /portalInviteForm|tab-customers/);
   assert.doesNotMatch(js, /portalInviteForm|portalCustomer|data-copy-portal/);
   assert.match(js, /\/api\/v1\/supply\/warehouses/);
+  assert.doesNotMatch(js, /\/api\/v1\/marketplace\/orders/);
 });
 
 test('customer invitation administration is a separate privileged employee surface', () => {
