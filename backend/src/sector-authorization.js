@@ -218,6 +218,24 @@ function attach(Store) {
     return this.db.prepare('SELECT * FROM membership_sector_site_grants WHERE organization_id=? AND id=?').get(ctx.organizationId,grantId);
   };
 
+  p.listOrganizationSectorAssignments = function(ctx) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    return this.db.prepare('SELECT * FROM organization_sector_assignments WHERE organization_id=? ORDER BY sector_code').all(ctx.organizationId);
+  };
+
+  p.listOrganizationSectorSiteAssignments = function(ctx, sectorCode = null) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    const code=sectorCode?getSector(clean(sectorCode)).sectorCode:null;
+    if(code) return this.db.prepare('SELECT a.*,s.name site_name FROM organization_sector_site_assignments a JOIN sites s ON s.id=a.site_id AND s.organization_id=a.organization_id WHERE a.organization_id=? AND a.sector_code=? ORDER BY s.name').all(ctx.organizationId,code);
+    return this.db.prepare('SELECT a.*,s.name site_name FROM organization_sector_site_assignments a JOIN sites s ON s.id=a.site_id AND s.organization_id=a.organization_id WHERE a.organization_id=? ORDER BY a.sector_code,s.name').all(ctx.organizationId);
+  };
+
+  p.listMembershipSectorSiteGrants = function(ctx, userId = null) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    if(userId) return this.db.prepare('SELECT g.*,u.email FROM membership_sector_site_grants g JOIN users u ON u.id=g.user_id WHERE g.organization_id=? AND g.user_id=? ORDER BY g.granted_at DESC').all(ctx.organizationId,clean(userId));
+    return this.db.prepare('SELECT g.*,u.email FROM membership_sector_site_grants g JOIN users u ON u.id=g.user_id WHERE g.organization_id=? ORDER BY g.granted_at DESC LIMIT 500').all(ctx.organizationId);
+  };
+
   p.listUnassignedSectorResources = function(ctx, type, limit = 100, offset = 0) {
     requireTenantPrincipal(ctx); requireAdmin(ctx);
     const n=Math.max(1,Math.min(250,Number(limit)||100)),skip=Math.max(0,Math.min(1000000,Number(offset)||0));
