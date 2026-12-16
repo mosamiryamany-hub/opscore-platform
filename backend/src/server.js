@@ -3287,7 +3287,8 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method === 'GET' && url.pathname === '/api/v1/admin/sectors/unassigned-resources') {
         const type=url.searchParams.get('type')||'';
         const rawLimit=Number(url.searchParams.get('limit')||100);
-        return json(res,200,store.listUnassignedSectorResources(c,type,rawLimit));
+        const offset=Number(url.searchParams.get('offset')||0);
+        return json(res,200,store.listUnassignedSectorResources(c,type,rawLimit,offset));
       }
       const disableSector = url.pathname.match(/^\/api\/v1\/admin\/sectors\/assignments\/([^/]+)\/disable$/);
       if (req.method === 'POST' && disableSector) {
