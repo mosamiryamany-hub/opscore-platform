@@ -3,6 +3,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const { DatabaseSync } = require('node:sqlite');
+const { Store } = require('../src/store');
+const { EnterpriseSupplyChain } = require('../src/enterprise-supply-chain');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -321,6 +324,75 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       'cross-sector denial for the manufacturing member must be auditable');
     assert.ok(x.data.some(d=>d.actorUserId===retailOperatorId&&d.decision==='deny'&&d.reasonCode==='SECTOR_GRANT_MISSING'&&d.resourceId===restrictedSite.id),
       'cross-sector denial for the retail member must be auditable');
+
+    // A second persisted tenant exercises the HTTP boundary with a real
+    // principal, sector/site grant, and warehouse owned by another organization.
+    const tenantDb=new DatabaseSync(db);
+    try {
+      tenantDb.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
+      const tenantStore=new Store(tenantDb,{storageProvider:'local',sessionTtlHours:2});
+      const tenantNow=new Date().toISOString();
+      const tenantOrganizationId='org_http_isolation_b';
+      const tenantUserId='user_http_isolation_b';
+      const tenantSiteId='site_http_isolation_b';
+      tenantDb.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)')
+        .run(tenantOrganizationId,'HTTP Isolation Tenant B',tenantNow);
+      tenantDb.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)')
+        .run(tenantUserId,'owner@tenant-b.supply.test','not-a-login-hash','active',tenantNow);
+      tenantDb.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)')
+        .run(tenantUserId,tenantOrganizationId,'owner',tenantNow);
+      tenantDb.prepare("INSERT INTO organization_governance (organization_id,status,reason,changed_by,changed_at,version) VALUES (?,'active','isolated HTTP tenant fixture',?,?,1)")
+        .run(tenantOrganizationId,tenantUserId,tenantNow);
+      tenantDb.prepare('INSERT INTO sites (id,organization_id,name,address,created_at,updated_at) VALUES (?,?,?,?,?,?)')
+        .run(tenantSiteId,tenantOrganizationId,'Tenant B Receiving Site','Isolated test site',tenantNow,tenantNow);
+      const tenantContext={organizationId:tenantOrganizationId,userId:tenantUserId,role:'owner',sessionId:'session_http_isolation_b',source:'test'};
+      tenantStore.assignOrganizationSector(tenantContext,{sectorCode:'manufacturing_industrial'});
+      tenantStore.assignOrganizationSectorSite(tenantContext,{sectorCode:'manufacturing_industrial',siteId:tenantSiteId});
+      tenantStore.grantMembershipSectorSite(tenantContext,{userId:tenantUserId,sectorCode:'manufacturing_industrial',siteId:tenantSiteId,reason:'Tenant B isolated WMS site'});
+      const tenantWarehouse=new EnterpriseSupplyChain(tenantStore).createWarehouse(tenantContext,{
+        code:'WH-TENANT-B',name:'Tenant B Warehouse',sectorCode:'manufacturing_industrial',siteId:tenantSiteId,countryCode:'EG',timezone:'Africa/Cairo'
+      });
+      const tenantSession=tenantStore._createSessionForUser({id:tenantUserId,email:'owner@tenant-b.supply.test'},tenantOrganizationId,{source:'http_test'});
+      assert.equal(tenantSession.organizationId,tenantOrganizationId);
+      assert.equal(tenantWarehouse.organization_id,tenantOrganizationId);
+      x=await call('/api/v1/supply/warehouses',{headers:{
+        authorization:'Bearer '+tenantSession.token,
+        'x-opscore-organization-id':site.organization_id,
+        'x-opscore-sector-code':'manufacturing_industrial',
+        'x-opscore-site-id':site.id
+      }});
+      assert.equal(x.response.status,200,JSON.stringify(x.data));
+      assert.deepEqual(x.data.map(w=>w.id),[tenantWarehouse.id],'Tenant B principal must see only its own warehouse despite forged Tenant A headers');
+
+      x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(central.id),{headers:{
+        authorization:'Bearer '+tenantSession.token,
+        'x-opscore-organization-id':site.organization_id,
+        'x-opscore-site-id':site.id
+      }});
+      assert.equal(x.response.status,404,'Tenant B must not distinguish or read a guessed Tenant A warehouse identifier');
+
+      x=await call('/api/v1/supply/stock/adjust',{method:'POST',headers:{
+        authorization:'Bearer '+tenantSession.token,
+        'x-opscore-organization-id':site.organization_id,
+        'x-opscore-sector-code':'manufacturing_industrial',
+        'x-opscore-site-id':site.id
+      },body:{
+        organizationId:site.organization_id,
+        sectorCode:'manufacturing_industrial',
+        siteId:site.id,
+        itemId:item.id,
+        warehouseId:central.id,
+        quantityDelta:500,
+        reason:'Cross-tenant HTTP mutation attempt'
+      }});
+      assert.equal(x.response.status,404,'Tenant B cannot mutate Tenant A inventory using forged tenant, item and warehouse IDs');
+      x=await call('/api/v1/supply/stock',{cookie:staffCookie});
+      assert.equal(x.response.status,200);
+      assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),15,
+        'Tenant A inventory balance must remain unchanged after Tenant B mutation attempt');
+    } finally {
+      tenantDb.close();
+    }
 
   } finally {
     child.kill('SIGTERM');
