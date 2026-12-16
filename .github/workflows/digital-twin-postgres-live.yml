@@ -4,6 +4,16 @@ on:
   # PRs are invoked by vercel-deploy.yml so the existing protected contract
   # check is gated by this reusable PostgreSQL 18 acceptance workflow once.
   workflow_call:
+    secrets:
+      NEON_API_KEY:
+        description: Neon API access limited to the isolated Preview acceptance branch.
+        required: false
+      VERCEL_TOKEN:
+        description: Vercel API access used to resolve Preview connection secrets.
+        required: false
+      VERCEL_PROJECT_ID:
+        description: Exact Vercel project identifier for Preview connection resolution.
+        required: false
     outputs:
       acceptance_evidence_b64:
         description: "Validated PostgreSQL HTTP acceptance evidence bound to the caller commit and run"
