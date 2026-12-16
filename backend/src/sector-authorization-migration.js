@@ -80,6 +80,78 @@ function migrate35(db, storedVersion) {
   db.exec('CREATE INDEX IF NOT EXISTS idx_sc_warehouses_org_sector_site ON sc_warehouses(organization_id,sector_code,site_id,status)');
   db.exec('CREATE INDEX IF NOT EXISTS idx_sc_suppliers_org_sector ON sc_suppliers(organization_id,sector_code,status)');
   db.exec('CREATE INDEX IF NOT EXISTS idx_sc_purchase_orders_org_sector ON sc_purchase_orders(organization_id,sector_code,status)');
+
+  // SQLite cannot add composite foreign keys with ALTER TABLE. These triggers
+  // preserve the same tenant/sector invariants as the PostgreSQL composite FKs.
+  db.exec(`
+    CREATE TRIGGER IF NOT EXISTS trg_sc_warehouses_sector_site_insert
+    BEFORE INSERT ON sc_warehouses
+    WHEN NEW.site_id IS NOT NULL AND (
+      NOT EXISTS (SELECT 1 FROM sites s WHERE s.id=NEW.site_id AND s.organization_id=NEW.organization_id)
+      OR NOT EXISTS (SELECT 1 FROM organization_sector_site_assignments a
+        WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code
+          AND a.site_id=NEW.site_id AND a.status='active')
+    )
+    BEGIN SELECT RAISE(ABORT,'WAREHOUSE_SECTOR_SITE_TENANT_MISMATCH'); END;
+
+    CREATE TRIGGER IF NOT EXISTS trg_sc_warehouses_sector_site_update
+    BEFORE UPDATE OF organization_id,sector_code,site_id ON sc_warehouses
+    WHEN NEW.site_id IS NOT NULL AND (
+      NOT EXISTS (SELECT 1 FROM sites s WHERE s.id=NEW.site_id AND s.organization_id=NEW.organization_id)
+      OR NOT EXISTS (SELECT 1 FROM organization_sector_site_assignments a
+        WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code
+          AND a.site_id=NEW.site_id AND a.status='active')
+    )
+    BEGIN SELECT RAISE(ABORT,'WAREHOUSE_SECTOR_SITE_TENANT_MISMATCH'); END;
+
+    CREATE TRIGGER IF NOT EXISTS trg_sc_suppliers_sector_insert
+    BEFORE INSERT ON sc_suppliers
+    WHEN NEW.sector_code IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM organization_sector_assignments a
+      WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code AND a.status='active'
+    )
+    BEGIN SELECT RAISE(ABORT,'SUPPLIER_SECTOR_NOT_ASSIGNED'); END;
+
+    CREATE TRIGGER IF NOT EXISTS trg_sc_suppliers_sector_update
+    BEFORE UPDATE OF organization_id,sector_code ON sc_suppliers
+    WHEN NEW.sector_code IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM organization_sector_assignments a
+      WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code AND a.status='active'
+    )
+    BEGIN SELECT RAISE(ABORT,'SUPPLIER_SECTOR_NOT_ASSIGNED'); END;
+
+    CREATE TRIGGER IF NOT EXISTS trg_sc_purchase_orders_sector_insert
+    BEFORE INSERT ON sc_purchase_orders
+    WHEN NEW.sector_code IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM organization_sector_assignments a
+      WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code AND a.status='active'
+    )
+    BEGIN SELECT RAISE(ABORT,'PURCHASE_ORDER_SECTOR_NOT_ASSIGNED'); END;
+
+    CREATE TRIGGER IF NOT EXISTS trg_sc_purchase_orders_sector_update
+    BEFORE UPDATE OF organization_id,sector_code ON sc_purchase_orders
+    WHEN NEW.sector_code IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM organization_sector_assignments a
+      WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code AND a.status='active'
+    )
+    BEGIN SELECT RAISE(ABORT,'PURCHASE_ORDER_SECTOR_NOT_ASSIGNED'); END;
+
+    CREATE TRIGGER IF NOT EXISTS trg_sc_items_sector_binding_insert
+    BEFORE INSERT ON sc_items
+    WHEN NEW.sector_binding_status='assigned' AND NOT EXISTS (
+      SELECT 1 FROM organization_sector_assignments a
+      WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code AND a.status='active'
+    )
+    BEGIN SELECT RAISE(ABORT,'ITEM_SECTOR_NOT_ASSIGNED'); END;
+
+    CREATE TRIGGER IF NOT EXISTS trg_sc_items_sector_binding_update
+    BEFORE UPDATE OF organization_id,sector_code,sector_binding_status ON sc_items
+    WHEN NEW.sector_binding_status='assigned' AND NOT EXISTS (
+      SELECT 1 FROM organization_sector_assignments a
+      WHERE a.organization_id=NEW.organization_id AND a.sector_code=NEW.sector_code AND a.status='active'
+    )
+    BEGIN SELECT RAISE(ABORT,'ITEM_SECTOR_NOT_ASSIGNED'); END;
+  `);
 }
 
 module.exports = { migrate34, migrate35 };
