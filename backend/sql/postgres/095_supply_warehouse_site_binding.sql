@@ -6,6 +6,7 @@ BEGIN;
 ALTER TABLE public.sc_warehouses ADD COLUMN IF NOT EXISTS site_id text;
 ALTER TABLE public.sc_suppliers ADD COLUMN IF NOT EXISTS sector_code text;
 ALTER TABLE public.sc_purchase_orders ADD COLUMN IF NOT EXISTS sector_code text;
+ALTER TABLE public.sc_items ADD COLUMN IF NOT EXISTS sector_binding_status text NOT NULL DEFAULT 'unassigned' CHECK (sector_binding_status IN ('unassigned','assigned'));
 DO $fk$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
