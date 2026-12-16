@@ -47,23 +47,40 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,200);
     const staffCookie=cookieFrom(x.response.headers.get('set-cookie'));
     assert.match(staffCookie,/^__Host-opscore_session=/);
+    const ownerId=x.data.user?.id;
+    assert.ok(ownerId,'login response must expose the authenticated owner ID');
+
+    // Explicit tenant-sector/site configuration and grants are required before
+    // Warehouse Intelligence can create or access a warehouse.
+    x=await call('/api/v1/sites',{method:'POST',cookie:staffCookie,body:{name:'Central Operations Site',address:'Test Site'}}); 
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const site=x.data;
+    const sectorCode='manufacturing_industrial';
+    x=await call('/api/v1/admin/sectors/assignments',{method:'POST',cookie:staffCookie,body:{sectorCode}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/sites',{method:'POST',cookie:staffCookie,body:{sectorCode,siteId:site.id}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode,reason:'Warehouse sector administration grant'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:ownerId,sectorCode,siteId:site.id,reason:'Warehouse site operations grant'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
 
     x=await call('/api/v1/customers',{method:'POST',cookie:staffCookie,body:{name:'Buyer E2E',email:'buyer@supply.test'}});
     assert.equal(x.response.status,201);
     const customer=x.data;
 
-    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-CENTRAL',name:'Central Warehouse',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'}});
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-CENTRAL',name:'Central Warehouse',sectorCode:'manufacturing_industrial',siteId:site.id,countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
     const central=x.data;
     x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:staffCookie,body:{code:'WH-REGIONAL',name:'Regional Warehouse',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'}});
     assert.equal(x.response.status,201);
     const regional=x.data;
 
-    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'PUMP-E2E',name:'Industrial Pump',itemType:'equipment',sectorCode:'industrial',categoryCode:'pumps',unitCode:'unit',currency:'USD',listPrice:100,reorderPoint:2,published:true}});
+    x=await call('/api/v1/supply/items',{method:'POST',cookie:staffCookie,body:{sku:'PUMP-E2E',name:'Industrial Pump',itemType:'equipment',sectorCode:'manufacturing_industrial',categoryCode:'pumps',unitCode:'unit',currency:'USD',listPrice:100,reorderPoint:2,published:true}});
     assert.equal(x.response.status,201);
     const item=x.data;
 
-    x=await call('/api/v1/supply/suppliers',{method:'POST',cookie:staffCookie,body:{code:'SUP-E2E',name:'Supplier E2E',countryCode:'DE'}});
+    x=await call('/api/v1/supply/suppliers',{method:'POST',cookie:staffCookie,body:{code:'SUP-E2E',name:'Supplier E2E',sectorCode:'manufacturing_industrial',countryCode:'DE'}});
     assert.equal(x.response.status,201);
     const supplier=x.data;
     x=await call('/api/v1/supply/supplier-offers',{method:'POST',cookie:staffCookie,body:{supplierId:supplier.id,itemId:item.id,unitPrice:65,currency:'USD',leadDays:10,minimumOrderQty:1}});
