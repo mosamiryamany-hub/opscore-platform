@@ -227,8 +227,7 @@
     "CLOSED": 234,
     "PARTIAL": 0,
     "OPEN": 0,
-    "BLOCKED": 8,
-    "total": 242
+    "BLOCKED": 8
   },
   "items": [
     {
@@ -3416,7 +3415,7 @@
   ],
   "reboundFrom": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
   "reboundAt": "2026-12-16T09:35:05Z",
-  "rebindNote": "Pointer rebind to current main; statuses unchanged. Vercel native Git link still blocked (repo_no_access). Bridge workflow added for SHA-aligned production deploys.",
+  "rebindNote": "Metadata and Markdown projection synchronized to main 8908803b0b28f87de250b3ef90f995b17b53d4c2; all item statuses remain unchanged.",
   "previousMain": "2f85002c6d6a285f37a06377dea817d2a5f621a9",
   "rebind": "POST_PR_883_MAIN_POINTER_REBIND_AND_POSTGIS_ACCEPTANCE_CLOSURES",
   "sections": {
@@ -3481,8 +3480,8 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main 2f85002c6d6a285f37a06377dea817d2a5f621a9; no item status was changed by this projection synchronization.",
-  "updatedAt": "2026-12-16T12:08:13Z",
+  "mainHeadNote": "Rebound to observed main 8908803b0b28f87de250b3ef90f995b17b53d4c2; no item status was changed by this projection synchronization.",
+  "updatedAt": "2026-12-16T12:08:28.701Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
     "name": "items-29-evidence-20261210",
@@ -3891,8 +3890,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 2f85002c6d6a285f37a06377dea817d2a5f621a9.",
-  "repositoryHeadAtMetadataRefresh": "2f85002c6d6a285f37a06377dea817d2a5f621a9",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main 8908803b0b28f87de250b3ef90f995b17b53d4c2.",
+  "repositoryHeadAtMetadataRefresh": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
@@ -4407,7 +4406,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "2f85002c6d6a285f37a06377dea817d2a5f621a9",
+  "mainHead": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [

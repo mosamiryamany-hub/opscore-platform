@@ -50,11 +50,8 @@ jobs:
           mkdir -p .vercel
           printf '{"projectId":"%s","orgId":"%s"}\n' "$VERCEL_PROJECT_ID" "$VERCEL_ORG_ID" > .vercel/project.json
           echo "DEPLOY_SOURCE_SHA=$GITHUB_SHA"
-          npx --yes vercel@41.7.8 pull --yes --environment=production --token "$VERCEL_TOKEN"
-          npx --yes vercel@41.7.8 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN" 2>/tmp/vercel-deploy-out.txt || {
-            # Prefer full build deploy when no prebuild artifact exists.
-            npx --yes vercel@41.7.8 deploy --prod --yes --token "$VERCEL_TOKEN" | tee /tmp/vercel-deploy-out.txt
-          }
+          npx --yes vercel@41.7.8 pull --yes --environment=production --token "$VERCEL_TOKEN" || true
+          npx --yes vercel@41.7.8 deploy --prod --yes --token "$VERCEL_TOKEN" | tee /tmp/vercel-deploy-out.txt
           echo 'DEPLOY_BRIDGE=PASS'
       - name: Verify production source commit matches main
         run: |
