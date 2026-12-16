@@ -1,12 +1,18 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-16 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-16T14:00:00.000Z
-**Main pointer after closure-ledger rebind:** b87f42d1aa9e8d4fe13abb172d175a019668063d
-**Current-main pointer:** b87f42d1aa9e8d4fe13abb172d175a019668063d
+**Generated (UTC):** 2026-12-16T14:59:25.146Z
+**Main pointer after closure-ledger rebind:** 275c6ec60276ed52bae02e6c326c8520d2f240d0
+**Current-main pointer:** 275c6ec60276ed52bae02e6c326c8520d2f240d0
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
+
+## Post-#1099 pointer refresh — 2026-12-16
+
+- PR #1099 merged to `main` at `275c6ec60276ed52bae02e6c326c8520d2f240d0` after all seven required PR validation workflows completed successfully.
+- This refresh rebinds the ledger pointer only. It changes no item status and adds no new item evidence; counts remain **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED**.
+- The Production Neon read-only reconciliation remains measured against pre-merge `8908803b0b28f87de250b3ef90f995b17b53d4c2`: Production had 87 applied migrations through 087; Preview had 93 through 093. Production migrations 088–093 remain pending owner-authorized release and post-apply verification. No Production writes were performed by this refresh.
 
 ## V7 documentation-only pointer rebind — 2026-12-15
 
