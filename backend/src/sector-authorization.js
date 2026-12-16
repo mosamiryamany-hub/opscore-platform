@@ -189,6 +189,20 @@ function attach(Store) {
     return this.db.prepare('SELECT * FROM membership_sector_site_grants WHERE organization_id=? AND id=?').get(ctx.organizationId,grantId);
   };
 
+  p.listUnassignedSectorResources = function(ctx, type, limit = 100) {
+    requireTenantPrincipal(ctx); requireAdmin(ctx);
+    const n=Math.max(1,Math.min(250,Number(limit)||100));
+    const queries={
+      warehouses:"SELECT id,warehouse_code code,name,sector_code,site_id,status,created_at FROM sc_warehouses WHERE organization_id=? AND site_id IS NULL ORDER BY created_at,id LIMIT ?",
+      items:"SELECT id,sku code,name,sector_code,sector_binding_status binding_status,active,published,created_at FROM sc_items WHERE organization_id=? AND sector_binding_status='unassigned' ORDER BY created_at,id LIMIT ?",
+      suppliers:"SELECT id,supplier_code code,name,sector_code,status,created_at FROM sc_suppliers WHERE organization_id=? AND sector_code IS NULL ORDER BY created_at,id LIMIT ?",
+      purchase_orders:"SELECT p.id,p.po_number code,s.name supplier_name,p.sector_code,p.status,p.created_at FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.organization_id=? AND p.sector_code IS NULL ORDER BY p.created_at,p.id LIMIT ?"
+    };
+    const query=queries[String(type||'')];
+    if(!query) throw fail('UNASSIGNED_RESOURCE_TYPE_INVALID',422);
+    return this.db.prepare(query).all(ctx.organizationId,n);
+  };
+
   p.listSectorAuthorizationDecisions = function(ctx, limit = 100) {
     requireTenantPrincipal(ctx); requireAdmin(ctx);
     return listAuthorizationDecisions(this.db,ctx,limit);
