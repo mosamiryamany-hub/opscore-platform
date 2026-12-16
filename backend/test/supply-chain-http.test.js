@@ -389,11 +389,11 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
         sectorCode:'manufacturing_industrial',
         siteId:site.id,
         itemId:item.id,
-        warehouseId:central.id,
+        warehouseId:tenantWarehouse.id,
         quantityDelta:500,
-        reason:'Cross-tenant HTTP mutation attempt'
+        reason:'Cross-tenant HTTP mutation attempt against Tenant B warehouse'
       }});
-      assert.equal(x.response.status,404,'Tenant B cannot mutate Tenant A inventory using forged tenant, item and warehouse IDs');
+      assert.equal(x.response.status,404,'Tenant B cannot mutate inventory using a Tenant A item ID even when its own warehouse is authorized');
       x=await call('/api/v1/supply/stock',{cookie:staffCookie});
       assert.equal(x.response.status,200);
       assert.equal(Number(x.data.find(row=>row.item_id===item.id&&row.warehouse_id===central.id)?.on_hand),15,
