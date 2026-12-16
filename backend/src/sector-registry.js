@@ -6,7 +6,7 @@ const path = require('node:path');
 const REGISTRY_PATH = path.resolve(__dirname, '../config/sectors/registry.json');
 const CODE = /^[a-z][a-z0-9_]{1,63}$/;
 const ID = /^sector_[a-z0-9_]{2,64}$/;
-const VERSION = /^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/;
+const VERSION = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
 function fail(code) {
   const error = new Error(code);
