@@ -24,10 +24,20 @@ function classifyAuth(route) {
 }
 function normalizeRegex(raw, variableName = '') {
   let r = raw.replaceAll('\\/', '/').replaceAll('\\.', '.');
-  const parameterName = variableName === 'webhookReplay' ? 'deliveryId' : 'id';
+  const parameterNames = {
+    webhookReplay: 'deliveryId',
+    disableSector: 'sectorCode',
+    itemMapping: 'itemId',
+    supplierMapping: 'supplierId',
+    purchaseOrderMapping: 'purchaseOrderId',
+    warehouseMapping: 'warehouseId',
+    revokeSectorGrant: 'grantId'
+  };
+  const parameterName = parameterNames[variableName] || 'id';
   r = r.replace(/\(\[\^\/\]\+\)/g, `{${parameterName}}`);
   r = r.replace(/\(\d\+\)/g, '{index}');
   r = r.replace(/\([^()]+\|[^()]+\)/g, '{param}');
+  if (variableName === 'disableSectorSite') r = r.replace('{id}/{id}', '{sectorCode}/{siteId}');
   return '/' + r.replace(/^\//, '');
 }
 function isRouteSelector(line) {
