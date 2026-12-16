@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const { spawnSync } = require('node:child_process');
+const { parseWorkflow } = require('../scripts/lib/yaml-subset');
 const ROOT = path.resolve(__dirname, '..', '..');
 const WF = path.join(ROOT, '.github', 'workflows');
 const ALLOWED_WRITES = new Map([
@@ -17,10 +17,7 @@ const ALLOWED_WRITES = new Map([
   ['team5-live-platform-evidence.yml:actions', 'workflow uploads and downloads its retained buyer evidence artifact']
 ]);
 function parseYaml(file) {
-  const ruby = "require 'yaml'; require 'json'; d=YAML.safe_load(File.read(ARGV[0]), aliases: true); abort('workflow root must be a mapping') unless d.is_a?(Hash); puts JSON.generate({'workflow'=>d['permissions'], 'jobs'=>d.fetch('jobs', {})})";
-  const r = spawnSync('ruby', ['-e', ruby, file], { encoding: 'utf8' });
-  assert.equal(r.status, 0, 'YAML parse failed for ' + file + ': ' + r.stderr);
-  return JSON.parse(r.stdout);
+  return parseWorkflow(fs.readFileSync(file, 'utf8'), file);
 }
 function permissionMap(value, label) {
   if (value === 'read-all') return { __all: 'read' };
@@ -54,10 +51,13 @@ test('item216 semantic matrix parses every workflow and resolves job-level permi
 });
 test('item216 inheritance semantics: job without permissions inherits workflow map; job map replaces it', () => {
   const fixture = ['name: fixture','permissions:','  contents: read','  actions: read','jobs:','  inherited:','    runs-on: ubuntu-latest','  override:','    runs-on: ubuntu-latest','    permissions:','      contents: none','      checks: write'].join('\n');
-  const ruby = "require 'yaml'; require 'json'; d=YAML.safe_load(STDIN.read, aliases: true); w=d['permissions']; puts JSON.generate(d['jobs'].transform_values { |j| j.key?('permissions') ? j['permissions'] : w })";
-  const r = spawnSync('ruby', ['-e', ruby], { input: fixture, encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stderr);
-  const effective = JSON.parse(r.stdout);
+  const parsedFixture = parseWorkflow(fixture, 'fixture.yml');
+  const effective = {};
+  for (const [jobName, job] of Object.entries(parsedFixture.jobs || {})) {
+    effective[jobName] = job && Object.prototype.hasOwnProperty.call(job, 'permissions')
+      ? job.permissions
+      : parsedFixture.workflow;
+  }
   assert.deepEqual(effective.inherited, { contents: 'read', actions: 'read' });
   assert.deepEqual(effective.override, { contents: 'none', checks: 'write' });
 });
