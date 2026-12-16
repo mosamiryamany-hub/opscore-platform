@@ -9,7 +9,7 @@ function migrate34(db, storedVersion) {
     CREATE TABLE IF NOT EXISTS organization_sector_assignments (
       id TEXT PRIMARY KEY,
       organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-      sector_code TEXT NOT NULL CHECK(sector_code GLOB '[a-z]*' AND sector_code NOT GLOB '*[^a-z0-9_]*'),
+      sector_code TEXT NOT NULL CHECK(length(sector_code) BETWEEN 2 AND 64 AND sector_code GLOB '[a-z]*' AND sector_code NOT GLOB '*[^a-z0-9_]*'),
       status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','disabled')),
       created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
       created_at TEXT NOT NULL,
