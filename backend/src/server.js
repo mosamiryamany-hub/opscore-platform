@@ -3249,7 +3249,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
       if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/sites') {
         return body(req).then(b => json(res, 201, store.assignOrganizationSectorSite(c, b))).catch(e => fail(res, e));
       }
-      const warehouseMapping = url.pathname.match(/^\\/api\\/v1\\/admin\\/sectors\\/warehouses\\/([^/]+)\\/map$/);
+      const warehouseMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/warehouses\/([^/]+)\/map$/);
       if (req.method === 'POST' && warehouseMapping) {
         return body(req).then(b => json(res, 200, store.mapWarehouseSectorSite(c, { ...b, warehouseId: decodeURIComponent(warehouseMapping[1]) }))).catch(e => fail(res, e));
       }
