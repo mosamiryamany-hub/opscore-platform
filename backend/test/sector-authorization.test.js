@@ -53,6 +53,26 @@ test('persisted sector grants enforce exact site access and revocation on the ne
   assert.equal(db.prepare('SELECT status FROM membership_sector_site_grants WHERE id=?').get(grant.id).status,'revoked');
 });
 
+test('sector-wide grants do not implicitly authorize site-scoped warehouse access', t => {
+  const {store,admin,member} = fixture(t);
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'});
+  store.grantMembershipSectorSite(admin,{
+    userId:member.userId,sectorCode:'manufacturing_industrial',reason:'Sector-level catalogue access only'
+  });
+
+  assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial'}).grantVerified,true);
+  assert.throws(
+    () => store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}),
+    {code:'SECTOR_GRANT_MISSING'}
+  );
+
+  store.grantMembershipSectorSite(admin,{
+    userId:member.userId,sectorCode:'manufacturing_industrial',siteId:'site_a_test',reason:'Explicit warehouse site access'
+  });
+  assert.equal(store.authorizeSectorSite(member,{sectorCode:'manufacturing_industrial',siteId:'site_a_test'}).grantVerified,true);
+});
+
 test('sector grant lifecycle rejects non-admin actors and API-key principals', t => {
   const {store,member} = fixture(t);
   assert.throws(
