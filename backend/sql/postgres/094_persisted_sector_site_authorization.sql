@@ -5,6 +5,8 @@ BEGIN;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sites_organization_id_id
   ON public.sites(organization_id,id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_memberships_organization_user
+  ON public.memberships(organization_id,user_id);
 
 CREATE TABLE IF NOT EXISTS public.organization_sector_assignments (
   id text PRIMARY KEY,
