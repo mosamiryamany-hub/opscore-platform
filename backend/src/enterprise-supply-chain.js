@@ -249,14 +249,24 @@ class EnterpriseSupplyChain {
     const params=[ctx.organizationId], where=['i.organization_id=?','i.active=1',"i.sector_binding_status='assigned'"];
     if(filters.sectorCode){where.push('i.sector_code=?');params.push(this._sector(ctx,filters.sectorCode));}
     else {
-      const sectors=this.db.prepare("SELECT DISTINCT sector_code FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active' AND site_id IS NULL").all(ctx.organizationId,ctx.userId).map(r=>r.sector_code);
+      const sectors=this.db.prepare("SELECT DISTINCT sector_code FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active' AND site_id IS NULL ORDER BY sector_code").all(ctx.organizationId,ctx.userId).map(r=>r.sector_code);
       if(!sectors.length) return [];
       where.push('i.sector_code IN ('+sectors.map(()=>'?').join(',')+')');
       for(const sector of sectors){ this._sector(ctx,sector); params.push(sector); }
     }
     if(filters.itemType){where.push('i.item_type=?');params.push(filters.itemType);}
     if(filters.publishedOnly) where.push('i.published=1');
-    return this.db.prepare(`SELECT i.*,COALESCE((SELECT SUM(b.on_hand-b.reserved) FROM sc_stock_balances b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id JOIN organization_sector_assignments osa ON osa.organization_id=w.organization_id AND osa.sector_code=w.sector_code AND osa.status='active' JOIN organization_sector_site_assignments ossa ON ossa.organization_id=w.organization_id AND ossa.sector_code=w.sector_code AND ossa.site_id=w.site_id AND ossa.status='active' WHERE b.organization_id=i.organization_id AND b.item_id=i.id AND w.site_id IS NOT NULL AND w.sector_code=i.sector_code),0) available_quantity FROM sc_items i WHERE ${where.join(' AND ')} ORDER BY i.name LIMIT 250`).all(...params);
+    const items=this.db.prepare('SELECT i.* FROM sc_items i WHERE '+where.join(' AND ')+' ORDER BY i.name LIMIT 250').all(...params);
+    // Stock quantity is site-sensitive. Never aggregate a warehouse that is
+    // outside the caller's persisted site grants, even when the item itself is
+    // visible at sector level.
+    const warehouseIds=this._authorizedWarehouses(ctx).map(row=>row.id);
+    if(!warehouseIds.length) return items.map(item=>({...item,available_quantity:0}));
+    const marks=warehouseIds.map(()=>'?').join(',');
+    return items.map(item=>{
+      const stock=this.db.prepare("SELECT COALESCE(SUM(b.on_hand-b.reserved),0) quantity FROM sc_stock_balances b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id IN ("+marks+") AND w.sector_code=? AND w.site_id IS NOT NULL").get(ctx.organizationId,item.id,...warehouseIds,item.sector_code);
+      return {...item,available_quantity:Number(stock?.quantity||0)};
+    });
   }
   createSupplier(ctx,d) {
     const sectorCode=this._sector(ctx,d.sectorCode);
