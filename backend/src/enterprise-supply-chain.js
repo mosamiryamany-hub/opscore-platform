@@ -257,7 +257,7 @@ class EnterpriseSupplyChain {
   }
   listSuppliers(ctx) {
     const sectors=this._authorizedSectorCodes(ctx); if(!sectors.length) return [];
-    return this.db.prepare("SELECT s.*,COUNT(si.id) AS offered_items FROM sc_suppliers s LEFT JOIN sc_supplier_items si ON si.supplier_id=s.id AND si.organization_id=s.organization_id AND si.active=1 WHERE s.organization_id=? AND s.sector_code IN ("+sectors.map(()=>'?').join(',')+") GROUP BY s.id ORDER BY s.name").all(ctx.organizationId,...sectors);
+    return this.db.prepare("SELECT s.*,COUNT(i.id) AS offered_items FROM sc_suppliers s LEFT JOIN sc_supplier_items si ON si.supplier_id=s.id AND si.organization_id=s.organization_id AND si.active=1 LEFT JOIN sc_items i ON i.id=si.item_id AND i.organization_id=si.organization_id AND i.sector_binding_status='assigned' AND i.sector_code=s.sector_code WHERE s.organization_id=? AND s.sector_code IN ("+sectors.map(()=>'?').join(',')+") GROUP BY s.id ORDER BY s.name").all(ctx.organizationId,...sectors);
   }
   addSupplierOffer(ctx,d) {
     const supplier=this.db.prepare("SELECT id,sector_code FROM sc_suppliers WHERE id=? AND organization_id=? AND status='active'").get(d.supplierId,ctx.organizationId);
@@ -379,7 +379,7 @@ class EnterpriseSupplyChain {
     const purchaseOrder=this.db.prepare('SELECT p.*,s.name supplier_name,s.supplier_code FROM sc_purchase_orders p JOIN sc_suppliers s ON s.id=p.supplier_id AND s.organization_id=p.organization_id WHERE p.id=? AND p.organization_id=?').get(poId,ctx.organizationId);
     if(!purchaseOrder) throw new Error('PURCHASE_ORDER_NOT_FOUND');
     this._sector(ctx,purchaseOrder.sector_code);
-    const lines=this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id WHERE l.purchase_order_id=? AND l.organization_id=? ORDER BY i.sku').all(poId,ctx.organizationId);
+    const lines=this.db.prepare('SELECT l.*,i.sku,i.name item_name,i.unit_code FROM sc_purchase_order_lines l JOIN sc_items i ON i.id=l.item_id AND i.organization_id=l.organization_id JOIN sc_purchase_orders p ON p.id=l.purchase_order_id AND p.organization_id=l.organization_id AND p.sector_code=i.sector_code WHERE l.purchase_order_id=? AND l.organization_id=? AND i.sector_binding_status='assigned' ORDER BY i.sku').all(poId,ctx.organizationId);
     return {purchaseOrder,lines};
   }
   approvePurchaseOrder(ctx,poId) {
