@@ -209,3 +209,14 @@ Until then, report sector coverage as **NOT IMPLEMENTED**, **PARTIAL**, **TESTED
 The current Store frontend contains a sector filter and renders `sector_code` on product cards. This is only a presentation-level indication that the existing catalogue response contains a sector value. It does not prove a governed sector registry, tenant/business-unit/sector authorization, sector-specific workflows, cross-sector transfer controls, or isolation across database, search, cache and AI. The WMS and Portal sector capabilities must be measured from backend contracts and adversarial tests before being described as implemented.
 
 **Release status remains OPEN — NOT CERTIFIED.**
+
+
+## 11. First code foundation in PR #1102
+
+The branch now includes:
+- `backend/config/sectors/registry.json`: an initial versioned registry with nine sector families and capability-pack metadata.
+- `backend/src/sector-registry.js`: registry validation, active-sector lookup and an explicit assignment guard that rejects a sector absent from the caller-supplied enabled-sector set.
+- `backend/test/sector-registry.test.js`: regression coverage for unique identifiers, multiple sector packs, explicit assignment denial and malformed pack versions.
+- `backend/scripts/sector-neutrality-gate.js`: the existing source-neutrality gate now also requires a valid registry with at least eight unique sector codes and capability-pack metadata.
+
+**Scope limitation:** this is a governed catalogue and validation foundation only. It is not yet wired to persisted per-tenant sector enablement, membership grants, API request context, WMS/Store/Portal routes, PostgreSQL/SQLite constraints, or sector-specific runtime workflows. The supplied enabled-sector list is an explicit input to the guard, not yet an authoritative database lookup. No sector should be described as enabled for a tenant until those runtime and persistence controls are implemented and tested.
