@@ -150,6 +150,8 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/marketplace/catalog?sector=retail_distribution',{cookie:staffCookie});
     assert.equal(x.response.status,200);
     assert.equal(x.data.length,0,'a forged sector filter must not bypass sector grants');
+    x=await call('/api/v1/marketplace/orders',{method:'POST',cookie:staffCookie,body:{customerId:customer.id,currency:'USD',lines:[{itemId:retailItem.id,quantity:1}],notes:'Staff cross-sector order must be denied'}});
+    assert.equal(x.response.status,403,'Marketplace write path must enforce the same sector grant as catalogue reads');
 
     x=await call('/api/v1/portal/access',{method:'POST',cookie:staffCookie,body:{customerId:customer.id,ttlHours:24}});
     assert.equal(x.response.status,201);
@@ -207,6 +209,21 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,401,'customer catalog is not anonymously accessible');
     x=await call('/api/v1/marketplace/orders');
     assert.equal(x.response.status,401,'back-office marketplace data is not anonymously accessible');
+
+    // A customer with no explicitly sector-mapped site receives an empty Portal scope.
+    x=await call('/api/v1/customers',{method:'POST',cookie:staffCookie,body:{name:'Unmapped Buyer',email:'unmapped-buyer@supply.test'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const unmappedCustomer=x.data;
+    x=await call('/api/v1/portal/access',{method:'POST',cookie:staffCookie,body:{customerId:unmappedCustomer.id,ttlHours:24}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/portal/exchange',{method:'POST',body:{token:x.data.token}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const unmappedPortalCookie=cookieFrom(x.response.headers.get('set-cookie'));
+    x=await call('/api/v1/portal/catalog',{cookie:unmappedPortalCookie});
+    assert.equal(x.response.status,200);
+    assert.deepEqual(x.data,[],'customers without active sector-site assignments must have no Portal catalogue');
+    x=await call('/api/v1/portal/orders',{method:'POST',cookie:unmappedPortalCookie,body:{currency:'USD',lines:[{itemId:item.id,quantity:1}]}});
+    assert.equal(x.response.status,403,'customers without an explicit site-sector mapping cannot create commerce orders');
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);});
