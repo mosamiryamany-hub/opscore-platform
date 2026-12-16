@@ -239,17 +239,18 @@ async function verifyOidcIdToken(idToken, expectedNonce = null) {
   if (!verifier.verify(key, signature)) throw new Error('OIDC_SIGNATURE_INVALID');
   const {issuer,audience}=meta, skew=Math.max(0,Math.min(300,Number(process.env.OIDC_CLOCK_SKEW_SECONDS||60)));
   const nowSec=Math.floor(Date.now()/1000);
-  if (String(payload.iss||'').replace(/\/$/,'') !== issuer) throw new Error('OIDC_CLAIM_ISS_INVALID');
+  if (typeof payload.iss !== 'string' || payload.iss.replace(/\/$/,'') !== issuer) throw new Error('OIDC_CLAIM_ISS_INVALID');
   const audiences=Array.isArray(payload.aud)?payload.aud:[payload.aud];
-  if (!audiences.includes(audience)) throw new Error('OIDC_CLAIM_AUD_INVALID');
-  if (audiences.length>1 && payload.azp !== audience) throw new Error('OIDC_CLAIM_AZP_INVALID');
-  if (!payload.sub || !String(payload.sub).trim()) throw new Error('OIDC_SUBJECT_MISSING');
-  if (!Number.isFinite(Number(payload.exp)) || Number(payload.exp) <= nowSec - skew) throw new Error('OIDC_TOKEN_EXPIRED');
-  if (payload.nbf !== undefined && Number(payload.nbf) > nowSec + skew) throw new Error('OIDC_TOKEN_NOT_YET_VALID');
-  if (payload.iat !== undefined && Number(payload.iat) > nowSec + skew) throw new Error('OIDC_ISSUED_AT_INVALID');
+  if (!audiences.length || !audiences.every(value => typeof value === 'string' && value.trim()) || !audiences.includes(audience)) throw new Error('OIDC_CLAIM_AUD_INVALID');
+  if (audiences.length > 1 && payload.azp !== audience) throw new Error('OIDC_CLAIM_AZP_INVALID');
+  if (payload.azp !== undefined && payload.azp !== audience) throw new Error('OIDC_CLAIM_AZP_INVALID');
+  if (typeof payload.sub !== 'string' || !payload.sub.trim()) throw new Error('OIDC_SUBJECT_MISSING');
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp <= nowSec - skew) throw new Error('OIDC_TOKEN_EXPIRED');
+  if (payload.nbf !== undefined && (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf) || payload.nbf > nowSec + skew)) throw new Error('OIDC_TOKEN_NOT_YET_VALID');
+  if (typeof payload.iat !== 'number' || !Number.isFinite(payload.iat) || payload.iat > nowSec + skew) throw new Error('OIDC_ISSUED_AT_INVALID');
   if (expectedNonce !== null && String(payload.nonce || '') !== String(expectedNonce)) throw new Error('OIDC_NONCE_MISMATCH');
-  const emailClaim=String(payload.email||'').trim().toLowerCase();
-  if (!emailClaim || !payload.email_verified) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
+  if (typeof payload.email !== 'string' || !payload.email.trim() || payload.email_verified !== true) throw new Error('OIDC_VERIFIED_EMAIL_REQUIRED');
+  const emailClaim=payload.email.trim().toLowerCase();
   return { issuer, audience, subject:String(payload.sub), email:emailClaim, emailVerified:true, claims:payload };
 }
 function deriveKey(secret, purpose) {

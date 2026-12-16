@@ -10,7 +10,7 @@ OpsCore Mobile is a native Expo/React Native Android and iOS application, not a 
 
 ## Integrated backend contract
 
-Native sign-in uses `POST /api/v1/auth/mobile-login` in `backend/src/server.js`. The endpoint returns the server-created session token for storage in Expo SecureStore; web sign-in continues to use the HttpOnly session cookie. The historical `mobile/backend-patch/` diff was a reference-only bridge and has been removed because the route is integrated in the backend source. The mobile verification script checks the actual backend route so the contract cannot silently disappear.
+Native sign-in supports the existing `POST /api/v1/auth/mobile-login` password flow and, when explicitly configured, system-browser OIDC for Google, Apple, Microsoft and GitHub using Authorization Code + PKCE (S256). The native OIDC flow requires the exact `opscore://auth/callback` redirect, stores the short-lived PKCE transaction in SecureStore, and exchanges the code server-side; client secrets and upstream ID/access tokens never enter the app. Both native paths return the OpsCore session token for storage in Expo SecureStore; web sign-in continues to use the HttpOnly session cookie. The historical `mobile/backend-patch/` diff was a reference-only bridge and has been removed because the route is integrated in the backend source. The mobile verification script checks the actual backend route so the contract cannot silently disappear.
 
 ## Native client capabilities present in source
 
@@ -19,9 +19,11 @@ Native sign-in uses `POST /api/v1/auth/mobile-login` in `backend/src/server.js`.
 - Manual safety checklist acknowledgement and server-bound signoff challenge/assurance.
 - Camera evidence capture, chunked upload, server-provided chunk sizing, SHA-256 integrity verification and tenant-scoped evidence records.
 - Offline event queue, idempotent replay, Sync Center, retry/backoff and explicit conflict resolution.
-- Local SQLite persistence protected with SQLCipher and AES-GCM encrypted payload/evidence storage.
+- Local SQLite persistence protected with SQLCipher and AES-256-GCM encrypted payload/evidence storage using the native Expo Crypto module; SHA-256 and cryptographic random generation also use Expo Crypto. The persisted `aes-256-gcm:v1` envelope and device-only SecureStore key remain compatible. The Sync Center exposes a non-persistent on-device AES-GCM round-trip and SHA-256 known-vector self-test for physical-device acceptance.
 - Sync scope bound to server origin, user and organization; changing server origin while authenticated requires sign-out.
-- QR/deep-link server invite and validated server-origin selection.
+- QR/deep-link server invite and validated server-origin selection, kept separate from the tenant-scoped operational asset QR/barcode scanner.
+- User-initiated camera and gallery evidence capture into the same encrypted, chunked, hash-verified upload pipeline.
+- Tenant/user-scoped in-app notification inbox with explicit mark-as-read; this does not claim APNs/FCM/Expo push delivery.
 - Native camera, foreground location and MapLibre integration.
 - Read-only operational QR/barcode scanner that resolves exact tenant-scoped asset identifiers and active inventory part SKUs, returning stock by location without reserving or mutating inventory.
 

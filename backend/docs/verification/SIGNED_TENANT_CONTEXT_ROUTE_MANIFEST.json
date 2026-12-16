@@ -1,8 +1,8 @@
 {
   "schemaVersion": "opscore.signed-tenant-context-route-manifest.v1",
-  "routeCount": 68,
-  "sourceCommit": "866b7f75331ec564f6814e10c03a11a8544b9f7f",
-  "routeInventorySha256": "1b93c5d2a797f54b90aeb454c9fa4a558ffd8a7e1ce19b4da878918ab3fc515b",
+  "routeCount": 394,
+  "sourceCommit": "__PENDING_MERGE__",
+  "routeInventorySha256": "afff6b0a8400da6dbf02c879e60c4ca9ace22c41b3df4923d6691e08063b06a0",
   "routes": [
     {
       "method": "GET",

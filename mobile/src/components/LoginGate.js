@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView,
-  StyleSheet, Text, TextInput, TouchableOpacity, View
+  Linking, StyleSheet, Text, TextInput, TouchableOpacity, View
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { api, loadServerBaseUrl, setServerBaseUrl } from '../api';
+import { api, apiBase, loadServerBaseUrl, setServerBaseUrl } from '../api';
 import { saveAuth } from '../auth';
+import * as SecureStore from 'expo-secure-store';
+import { randomBase64Url, sha256Base64Url } from '../local-crypto';
+import { assertOidcTransaction } from '../oidc-transaction';
 
+const OIDC_PENDING_KEY = 'opscore.mobile.oidc.pending.v1';
 const T = {
   bg: '#04060F', panel: '#0B1324', panel2: '#111C31', text: '#F0F6FC',
   muted: '#8B949E', cyan: '#4DE2FF', violet: '#9B7BFF', green: '#4DFFA6',
@@ -20,6 +24,8 @@ export default function LoginGate({ onLoggedIn }) {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const [organizations, setOrganizations] = useState([]);
+  const [oidcConfig, setOidcConfig] = useState(null);
+  const [oidcSelectionProvider, setOidcSelectionProvider] = useState(null);
   const [showSignup, setShowSignup] = useState(false);
   const [inviteToken, setInviteToken] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -27,8 +33,105 @@ export default function LoginGate({ onLoggedIn }) {
   const [signupConfirm, setSignupConfirm] = useState('');
   const [permission, requestPermission] = useCameraPermissions();
   const scanLocked = useRef(false);
+  const oidcPending = useRef(null);
+  const oidcCallbackLocked = useRef(false);
+  const oidcCallbackUrl = useRef('');
 
-  useEffect(() => { loadServerBaseUrl().then(setServerUrl).catch(() => {}); }, []);
+  useEffect(() => {
+    loadServerBaseUrl().then(setServerUrl).then(async () => {
+      try { setOidcConfig(await api.oidcConfig()); } catch { /* Provider sign-in stays unavailable until the validated server can be read. */ }
+    }).catch(() => {});
+  }, []);
+  const loadOidcConfig = async () => {
+    try {
+      if (serverUrl.trim()) await setServerBaseUrl(serverUrl.trim());
+      else await loadServerBaseUrl();
+      const config = await api.oidcConfig();
+      setOidcConfig(config);
+      if (!config.enabled || !config.mobileEnabled) setError('Native provider sign-in is not enabled on this OpsCore server yet.');
+      else setError('');
+      return config;
+    } catch (e) {
+      setError(e.message || 'Could not load native identity-provider configuration.');
+      return null;
+    }
+  };
+  const startOidc = async (provider, organizationId = null) => {
+    setBusy(true); setError('');
+    try {
+      const config = await loadOidcConfig();
+      if (!config?.enabled || !config?.mobileEnabled || !config.providers?.includes(provider)) {
+        throw new Error('NATIVE_PROVIDER_SIGN_IN_NOT_CONFIGURED');
+      }
+      const verifier = randomBase64Url(32);
+      const challenge = await sha256Base64Url(verifier);
+      const pending = {
+        verifier, state: randomBase64Url(32), nonce: randomBase64Url(32),
+        provider, organizationId, serverOrigin: apiBase(), createdAt: Date.now()
+      };
+      const start = await api.oidcMobileStart({
+        provider, state: pending.state, nonce: pending.nonce, codeChallenge: challenge
+      });
+      oidcPending.current = pending;
+      oidcCallbackUrl.current = '';
+      await SecureStore.setItemAsync(OIDC_PENDING_KEY, JSON.stringify(pending), {
+        keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+      });
+      await Linking.openURL(start.authorizationUrl);
+    } catch (e) {
+      oidcPending.current = null;
+      try { await SecureStore.deleteItemAsync(OIDC_PENDING_KEY); } catch { /* stale PKCE state is never reused */ }
+      setError(e.message || 'Could not start secure provider sign-in.');
+    } finally { setBusy(false); }
+  };
+  useEffect(() => {
+    const consumeCallback = async url => {
+      if (!url || oidcCallbackLocked.current || oidcCallbackUrl.current === url) return;
+      let callback;
+      try { callback = new URL(url); } catch { return; }
+      if (callback.protocol !== 'opscore:' || callback.hostname !== 'auth' || callback.pathname !== '/callback') return;
+      oidcCallbackUrl.current = url;
+      oidcCallbackLocked.current = true;
+      let pending = oidcPending.current;
+      try {
+        if (!pending) {
+          const raw = await SecureStore.getItemAsync(OIDC_PENDING_KEY);
+          pending = raw ? JSON.parse(raw) : null;
+        }
+        if (!pending || callback.searchParams.get('state') !== pending.state) {
+          throw new Error('OIDC_STATE_MISMATCH');
+        }
+        if (callback.searchParams.has('error')) throw new Error('IDENTITY_PROVIDER_LOGIN_FAILED');
+        const code = String(callback.searchParams.get('code') || '');
+        if (!code) throw new Error('OIDC_AUTHORIZATION_CODE_MISSING');
+        const callbackOrigin = await loadServerBaseUrl();
+        assertOidcTransaction(pending, callback.searchParams.get('state'), callbackOrigin);
+        setBusy(true); setError('');
+        const result = await api.oidcMobileExchange({
+          code, codeVerifier: pending.verifier, nonce: pending.nonce,
+          ...(pending.organizationId ? { organizationId: pending.organizationId } : {})
+        });
+        const saved = await saveAuth(result);
+        setOrganizations([]); setOidcSelectionProvider(null);
+        await onLoggedIn(saved);
+      } catch (e) {
+        const choices = e?.data?.error?.details?.organizations || [];
+        if (choices.length && pending?.provider) {
+          setOrganizations(choices);
+          setOidcSelectionProvider(pending.provider);
+        }
+        setError(e.message || 'Provider sign-in failed. Verify the account is provisioned and linked.');
+      } finally {
+        oidcPending.current = null;
+        try { await SecureStore.deleteItemAsync(OIDC_PENDING_KEY); } catch { /* one-time PKCE transaction is discarded */ }
+        setBusy(false);
+        oidcCallbackLocked.current = false;
+      }
+    };
+    const subscription = Linking.addEventListener('url', event => { consumeCallback(event.url).catch(() => {}); });
+    Linking.getInitialURL().then(url => { if (url) consumeCallback(url).catch(() => {}); }).catch(() => {});
+    return () => subscription.remove();
+  }, [onLoggedIn]);
   const startScan = async () => {
     setError('');
     if (!permission?.granted) {
@@ -48,6 +151,7 @@ export default function LoginGate({ onLoggedIn }) {
     try {
       const origin = await setServerBaseUrl(data);
       setServerUrl(origin);
+      try { setOidcConfig(await api.oidcConfig()); } catch { setOidcConfig(null); }
       setScanning(false);
     } catch {
       setScanning(false);
@@ -152,17 +256,24 @@ export default function LoginGate({ onLoggedIn }) {
               <View style={S.orRow}><View style={S.rule}/><Text style={S.orText}>OR ENTER SERVER ADDRESS</Text><View style={S.rule}/></View>
               <Text style={S.fieldLabel}>SERVER HTTPS ORIGIN</Text>
               <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://ops.your-company.com" placeholderTextColor="#65748B" value={serverUrl} onChangeText={setServerUrl} style={S.input} accessibilityLabel="Server HTTPS origin"/>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Load identity provider options" disabled={busy} onPress={loadOidcConfig} style={S.providerLoad}><Text style={S.providerLoadText}>LOAD IDENTITY PROVIDER OPTIONS</Text></TouchableOpacity>
               <View style={S.formDivider}/>
               <Text style={S.fieldLabel}>WORK EMAIL</Text>
               <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="name@company.com" placeholderTextColor="#65748B" value={email} onChangeText={setEmail} style={S.input} accessibilityLabel="Work email"/>
               <Text style={[S.fieldLabel,{marginTop:15}]}>PASSWORD</Text>
               <TextInput secureTextEntry placeholder="Enter your password" placeholderTextColor="#65748B" value={password} onChangeText={setPassword} style={S.input} accessibilityLabel="Password"/>
+              {oidcConfig?.enabled && oidcConfig?.mobileEnabled ? <View style={S.providerSection}>
+                <Text style={S.providerHeading}>OR CONTINUE SECURELY WITH</Text>
+                <View style={S.providerGrid}>
+                  {['google','apple','microsoft','github'].map(provider => <TouchableOpacity key={provider} accessibilityRole="button" accessibilityLabel={`Continue with ${provider}`} disabled={busy} onPress={()=>startOidc(provider)} style={[S.providerButton,busy&&{opacity:.55}]}><Text style={S.providerButtonText}>{provider.toUpperCase()}</Text></TouchableOpacity>)}
+                </View>
+              </View> : null}
               {error ? <Text accessibilityRole="alert" style={S.error}>{error}</Text> : null}
               <TouchableOpacity disabled={busy || !email.trim() || !password} style={[S.submit,busy&&{opacity:.65}]} onPress={() => submit(null)} accessibilityRole="button">
                 {busy ? <ActivityIndicator color="#04101C"/> : <><Text style={S.submitText}>Authenticate & enter</Text><Text style={S.submitArrow}>↗</Text></>}
               </TouchableOpacity>
               <TouchableOpacity disabled={busy} style={S.signupLink} onPress={() => { setShowSignup(true); setError(''); }} accessibilityRole="button"><Text style={S.signupLinkText}>Create account with invitation</Text></TouchableOpacity>
-              {organizations.length ? <View style={S.orgPicker}><Text style={S.fieldLabel}>SELECT AUTHORIZED ORGANIZATION</Text>{organizations.map(org => <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Sign in to ${org.name}`} key={org.id} onPress={() => submit(org.id)} disabled={busy} style={S.orgRow}><Text style={S.orgName}>{org.name}</Text><Text style={S.orgRole}>{org.role}</Text></TouchableOpacity>)}</View> : null}
+              {organizations.length ? <View style={S.orgPicker}><Text style={S.fieldLabel}>SELECT AUTHORIZED ORGANIZATION</Text>{organizations.map(org => <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Sign in to ${org.name}`} key={org.id} onPress={() => oidcSelectionProvider ? startOidc(oidcSelectionProvider,org.id) : submit(org.id)} disabled={busy} style={S.orgRow}><Text style={S.orgName}>{org.name}</Text><Text style={S.orgRole}>{org.role}</Text></TouchableOpacity>)}</View> : null}
               <Text style={S.securityFoot}>Credentials are verified by your OpsCore server. Biometric unlock is enabled when this device supports an enrolled fingerprint or Face ID.</Text>
             </View>
           </>
@@ -191,6 +302,7 @@ const S = StyleSheet.create({
   scanTitle:{color:T.text,fontSize:13,fontWeight:'800'},scanSub:{color:T.muted,fontSize:10,marginTop:4},arrow:{color:T.cyan,fontSize:27,fontWeight:'400'},
   orRow:{flexDirection:'row',alignItems:'center',gap:9,marginVertical:19},rule:{height:1,flex:1,backgroundColor:T.line},orText:{fontSize:8,color:'#74829A',fontWeight:'800',letterSpacing:1.1},
   fieldLabel:{color:'#9AA9BF',fontSize:9,fontWeight:'900',letterSpacing:1.25,marginBottom:7},input:{height:51,borderRadius:12,borderWidth:1,borderColor:'#293750',backgroundColor:'#070D19',color:T.text,paddingHorizontal:14,fontSize:14},
+  providerLoad:{minHeight:48,minWidth:48,justifyContent:'center',alignItems:'center',marginTop:7,marginBottom:4},providerLoadText:{color:T.cyan,fontSize:8,fontWeight:'900',letterSpacing:1},providerSection:{marginTop:16,paddingTop:14,borderTopWidth:1,borderTopColor:T.line},providerHeading:{color:'#8FA1BA',fontSize:8,fontWeight:'900',letterSpacing:1.1,textAlign:'center',marginBottom:10},providerGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},providerButton:{flexGrow:1,flexBasis:'46%',minHeight:48,minWidth:48,alignItems:'center',justifyContent:'center',paddingHorizontal:10,borderRadius:11,borderWidth:1,borderColor:'rgba(77,226,255,.28)',backgroundColor:'rgba(77,226,255,.06)'},providerButtonText:{color:T.text,fontSize:10,fontWeight:'900',letterSpacing:.7},
   formDivider:{height:1,backgroundColor:T.line,marginVertical:20},error:{color:T.danger,fontSize:11,lineHeight:17,marginTop:12},
   submit:{minWidth:48,height:54,borderRadius:13,backgroundColor:T.cyan,marginTop:20,paddingHorizontal:17,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   submitText:{color:'#04101C',fontSize:13,fontWeight:'900',letterSpacing:.2},submitArrow:{color:'#04101C',fontSize:20,fontWeight:'800'},

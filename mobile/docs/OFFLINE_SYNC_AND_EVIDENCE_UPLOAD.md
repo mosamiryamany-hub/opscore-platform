@@ -5,7 +5,7 @@
 ## Identity and queue ownership
 
 - Every local queue/evidence row is scoped to the normalized `userId:organizationId`.
-- Generic sync payloads, mission cache and evidence bytes are encrypted locally; the native SQLite database requires SQLCipher and a device-only SecureStore key.
+- Generic sync payloads, mission cache and evidence bytes are encrypted locally; the native SQLite database requires SQLCipher and a device-only SecureStore key. Each evidence envelope authenticates an expected AAD derived from the active server/user scope, work-order ID and evidence ID; a metadata-only rebind is rejected before replay. Encryption, secure random values and SHA-256 use Expo Crypto's native Android/iOS implementations. The current `aes-256-gcm:v1` record format and existing SecureStore raw-key value are preserved when switching the cryptographic implementation, so already-encrypted queue/evidence rows remain readable.
 - A queue created by one identity is never replayed with another identity. A scope change stops new network operations from starting for the previous scope.
 - Offline actions use stable client event identifiers and server idempotency.
 
@@ -20,7 +20,7 @@
 ## Evidence upload and restart recovery
 
 1. Each locally captured evidence record has a stable local evidence ID that is also the server upload-initiation idempotency key.
-2. The mobile client computes file byte length and SHA-256 over decoded file bytes, not over the Base64 text.
+2. The mobile client computes file byte length and SHA-256 over decoded file bytes, not over the Base64 text. Android/iOS use Expo Crypto's native digest API for this hash; the WebCrypto fallback is retained for pure-module test environments.
 3. The client calls `POST /api/v1/work-orders/:id/evidence-uploads` with file name, media type, total byte length and expected SHA-256.
 4. The server returns `uploadId`, `chunkSize` and `totalChunks`; the client follows the server-provided chunk size.
 5. Each chunk uses its deterministic upload ID and chunk index. The server stores per-chunk SHA-256 and accepts an identical repeated chunk as `duplicate`; different bytes for an already-used index fail with a conflict.
@@ -47,3 +47,6 @@ The native Sync Center lists open server conflicts using only the conflict ID, o
 3. Expire the access token mid-upload; verify 401 moves the scope to `auth_required`, preserves the encrypted queue, and prevents replay until the same user and organization are reverified.
 4. Use a valid session lacking the required permission; verify 403 leaves the user signed in, sets `forbidden`, preserves evidence, and waits for explicit retry after permission restoration.
 5. Switch user or organization while queued; verify no prior-scope action is issued using the new identity.
+
+
+The Sync Center's **Test device encryption** action runs an in-memory AES-256-GCM encrypt/decrypt round-trip with the existing device key and checks the standard SHA-256 `abc` digest. It writes no test payload or queue item. A passing result validates the native cryptography primitives on that installed device; it does not replace end-to-end upload, restart/recovery, or physical-device workflow acceptance.

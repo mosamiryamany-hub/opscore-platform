@@ -71,13 +71,30 @@ async function collectorTarget() {
 }
 
 async function collectorOutage() {
+  // A ready HTTP API does not imply the collector has ever been scraped.
+  // Establish the actual time-series baseline before injecting the outage.
+  await waitFor(async function () {
+    const target = await collectorTarget();
+    return Boolean(target && target.health === 'up' && target.lastScrapeMs > 0);
+  }, 180 * 1000, 'COLLECTOR_INITIAL_SCRAPE');
+  const stoppedAt = Date.now();
   compose(['stop', 'collector']);
+  await waitFor(async function () {
+    const target = await collectorTarget();
+    return Boolean(target && target.health === 'down' && target.lastScrapeMs >= stoppedAt);
+  }, 120 * 1000, 'COLLECTOR_DOWN_SCRAPE');
   await waitFor(async function () {
     const alerts = await promAlerts();
     return alerts.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown' && alert.state === 'firing'; });
-  }, 6 * 60 * 1000, 'COLLECTOR_DOWN_ALERT');
-  const delivered = await amAlerts();
-  const routed = delivered.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown'; });
+  }, 8 * 60 * 1000, 'COLLECTOR_DOWN_ALERT');
+  // The production rule still requires five minutes. Allow scrape/evaluation
+  // alignment, then require actual Alertmanager delivery rather than recording
+  // routed=false inside a supposedly successful report.
+  await waitFor(async function () {
+    const delivered = await amAlerts();
+    return delivered.some(function (alert) { return alert.labels.alertname === 'OpscoreCollectorDown'; });
+  }, 120 * 1000, 'COLLECTOR_ALERTMANAGER_DELIVERY');
+  const routed = true;
   compose(['start', 'collector']);
   // A health value recorded before the outage is not proof of recovery: the target must have been
   // scraped successfully *after* the restart instant. Waiting only on the alert hid whether the
