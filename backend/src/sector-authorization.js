@@ -14,7 +14,7 @@ function fail(code, status = 403) {
 }
 function clean(value) { return value == null ? '' : String(value).trim(); }
 function requireTenantPrincipal(ctx) {
-  if (!ctx || !ctx.organizationId || !ctx.userId) throw fail('SECTOR_AUTHZ_PRINCIPAL_REQUIRED', 401);
+  if (!ctx || !ctx.organizationId || !ctx.userId || !ctx.sessionId || ctx.apiKeyId) throw fail('SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED', 401);
 }
 function attach(Store) {
   const p = Store.prototype;
