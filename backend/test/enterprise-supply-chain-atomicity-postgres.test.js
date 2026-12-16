@@ -24,18 +24,32 @@ test('PostgreSQL adapter rolls back a purchase-order header and prior lines afte
   t.after(() => db.close());
 
   runWithRequest(() => {
-    db.exec('CREATE TEMP TABLE sc_suppliers (id text PRIMARY KEY, organization_id text NOT NULL, status text NOT NULL) ON COMMIT PRESERVE ROWS');
-    db.exec('CREATE TEMP TABLE sc_items (id text PRIMARY KEY, organization_id text NOT NULL, active integer NOT NULL) ON COMMIT PRESERVE ROWS');
-    db.exec('CREATE TEMP TABLE sc_purchase_orders (id text PRIMARY KEY, organization_id text NOT NULL, po_number text NOT NULL, supplier_id text NOT NULL, status text NOT NULL, currency text NOT NULL, expected_delivery_at text, notes text, subtotal numeric NOT NULL, created_by text, approved_by text, created_at text, updated_at text, UNIQUE(organization_id,po_number)) ON COMMIT PRESERVE ROWS');
+    db.exec('CREATE TEMP TABLE sc_suppliers (id text PRIMARY KEY, organization_id text NOT NULL, status text NOT NULL, sector_code text NOT NULL) ON COMMIT PRESERVE ROWS');
+    db.exec('CREATE TEMP TABLE sc_items (id text PRIMARY KEY, organization_id text NOT NULL, active integer NOT NULL, sector_code text NOT NULL, sector_binding_status text NOT NULL) ON COMMIT PRESERVE ROWS');
+    db.exec('CREATE TEMP TABLE sc_purchase_orders (id text PRIMARY KEY, organization_id text NOT NULL, po_number text NOT NULL, supplier_id text NOT NULL, status text NOT NULL, currency text NOT NULL, expected_delivery_at text, notes text, subtotal numeric NOT NULL, created_by text, approved_by text, created_at text, updated_at text, sector_code text NOT NULL, UNIQUE(organization_id,po_number)) ON COMMIT PRESERVE ROWS');
     db.exec('CREATE TEMP TABLE sc_purchase_order_lines (id text PRIMARY KEY, organization_id text NOT NULL, purchase_order_id text NOT NULL, item_id text NOT NULL, quantity_ordered numeric NOT NULL, quantity_received numeric NOT NULL, unit_cost numeric NOT NULL, currency text NOT NULL, created_at text NOT NULL) ON COMMIT PRESERVE ROWS');
 
-    db.prepare('INSERT INTO sc_suppliers (id,organization_id,status) VALUES (?,?,?)').run('supplier-a','org-a','active');
-    db.prepare('INSERT INTO sc_suppliers (id,organization_id,status) VALUES (?,?,?)').run('supplier-b','org-b','active');
-    db.prepare('INSERT INTO sc_items (id,organization_id,active) VALUES (?,?,?)').run('item-first','org-a',1);
-    db.prepare('INSERT INTO sc_items (id,organization_id,active) VALUES (?,?,?)').run('item-fail','org-a',1);
-    db.prepare('INSERT INTO sc_items (id,organization_id,active) VALUES (?,?,?)').run('item-b','org-b',1);
+    db.prepare('INSERT INTO sc_suppliers (id,organization_id,status,sector_code) VALUES (?,?,?,?)').run('supplier-a','org-a','active','manufacturing_industrial');
+    db.prepare('INSERT INTO sc_suppliers (id,organization_id,status,sector_code) VALUES (?,?,?,?)').run('supplier-b','org-b','active','manufacturing_industrial');
+    db.prepare('INSERT INTO sc_items (id,organization_id,active,sector_code,sector_binding_status) VALUES (?,?,?,?,?)').run('item-first','org-a',1,'manufacturing_industrial','assigned');
+    db.prepare('INSERT INTO sc_items (id,organization_id,active,sector_code,sector_binding_status) VALUES (?,?,?,?,?)').run('item-fail','org-a',1,'manufacturing_industrial','assigned');
+    db.prepare('INSERT INTO sc_items (id,organization_id,active,sector_code,sector_binding_status) VALUES (?,?,?,?,?)').run('item-b','org-b',1,'manufacturing_industrial','assigned');
 
-    const supply = new EnterpriseSupplyChain({ db, _txDepth: 0 });
+    // The service now enforces persisted sector grants before every supplier/item
+    // read. Keep the atomicity test focused on transaction behavior while using
+    // a minimal explicit grant adapter for its isolated temporary tables.
+    const store = {
+      db,
+      _txDepth: 0,
+      authorizeSectorSite(context, { sectorCode, siteId }) {
+        assert.equal(context.organizationId, 'org-a');
+        assert.equal(context.userId, 'user-a');
+        assert.equal(sectorCode, 'manufacturing_industrial');
+        assert.equal(siteId, null);
+        return { allowed: true };
+      }
+    };
+    const supply = new EnterpriseSupplyChain(store);
     const ctx = { organizationId: 'org-a', userId: 'user-a', role: 'owner' };
     const input = {
       supplierId: 'supplier-a',
