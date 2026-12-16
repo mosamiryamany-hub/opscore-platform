@@ -106,7 +106,7 @@ add('deep security regression suite exists', fs.existsSync(path.join(root, 'test
 add('portal HTTP exchange route wired', /url\.pathname\s*===\s*'\/api\/v1\/portal\/exchange'/.test(fs.readFileSync(path.join(root, 'src', 'server.js'), 'utf8')));
 add('portal HTTP regression test exists', fs.existsSync(path.join(root, 'test', 'portal-http.test.js')));
 add('portal exchange documented in OpenAPI', /"\/api\/v1\/portal\/exchange"/.test(fs.readFileSync(path.join(root, 'docs', 'openapi.json'), 'utf8')));
-add('portal uses HttpOnly cookie exchange', /__opscore_portal/.test(fs.readFileSync(path.join(root, 'src', 'server.js'), 'utf8')) && /credentials:'include'/.test(fs.readFileSync(path.join(root, 'web', 'portal.js'), 'utf8')));
+add('portal uses HttpOnly cookie exchange', /__opscore_portal/.test(fs.readFileSync(path.join(root, 'src', 'server.js'), 'utf8')) && /credentials\\s*:\\s*['\"]include['\"]/.test(fs.readFileSync(path.join(root, 'web', 'portal.js'), 'utf8')));
 add('Stripe billing adapter implementation', fs.existsSync(path.join(root, 'src', 'stripe-billing.js')) && /Stripe-Signature|STRIPE_SIGNATURE_INVALID/.test(fs.readFileSync(path.join(root, 'src', 'stripe-billing.js'), 'utf8')));
 add('Stripe webhook route wired', /\/api\/v1\/billing\/stripe\/webhook/.test(fs.readFileSync(path.join(root, 'src', 'server.js'), 'utf8')));
 add('Stripe billing paths documented in OpenAPI', /\/api\/v1\/billing\/stripe/.test(fs.readFileSync(path.join(root, 'docs', 'openapi.json'), 'utf8')));
