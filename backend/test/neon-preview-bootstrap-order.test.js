@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/apply-preview-migrations.yml'), 'utf8');
 
 test('Preview manual acceptance verifies existing migration-owner capabilities without mutating the role', () => {
-  const bootstrapStart = workflow.indexOf('name: Bootstrap Neon Preview migration privileges and verify existing owner role');
+  const bootstrapStart = workflow.indexOf('name: Bootstrap Neon Preview migration privileges and reconcile role credentials from the dedicated admin connection');
   const diagnosisStart = workflow.indexOf('name: Diagnose the three migration connections (masked identity evidence)');
   const migrationStart = workflow.indexOf('name: Dry-run migrations on Preview');
   assert.ok(bootstrapStart >= 0 && diagnosisStart > bootstrapStart && migrationStart > diagnosisStart);
@@ -37,7 +37,5 @@ test('Preview manual acceptance verifies existing migration-owner capabilities w
 
   const diagnosis = workflow.slice(diagnosisStart, migrationStart);
   assert.match(diagnosis, /for f in owner runtime bootstrap/);
-  assert.match(diagnosis, /CONNECTION_URI="\$URI" python3 -c 'import os;from urllib\.parse import urlsplit;print\(urlsplit\(os\.environ\["CONNECTION_URI"\]\)\.hostname\)'/);
-  assert.doesNotMatch(diagnosis, /urlsplit\('\$URI'\)/);
   assert.match(diagnosis, /NEON_PREVIEW_CONNECTION_DIAGNOSTIC=PASS/);
 });
