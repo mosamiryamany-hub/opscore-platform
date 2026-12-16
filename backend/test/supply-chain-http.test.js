@@ -205,6 +205,12 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.data.shipment.tracking_number,'DHL-E2E-001');
     assert.equal(x.data.events.length,6);
 
+    // Customer Portal bearer tokens are not employee WMS sessions and must
+    // never authenticate at the Warehouse boundary.
+    const portalBearer=decodeURIComponent(portalCookie.slice(portalCookie.indexOf('=')+1));
+    x=await call('/api/v1/supply/warehouses',{headers:{authorization:'Bearer '+portalBearer}});
+    assert.equal(x.response.status,401,'a customer Portal bearer token must be rejected by WMS employee authentication');
+
     x=await call('/api/v1/portal/catalog');
     assert.equal(x.response.status,401,'customer catalog is not anonymously accessible');
     x=await call('/api/v1/marketplace/orders');
