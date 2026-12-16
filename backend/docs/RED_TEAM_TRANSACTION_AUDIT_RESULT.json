@@ -1,98 +1,62 @@
 {
   "schemaVersion": "opscore.red-team-transaction-audit.v2",
   "scope": "pre-infrastructure-static-independent",
-  "generatedAt": "2026-12-13T17:55:14.672Z",
+  "generatedAt": "2026-12-16T05:32:18.747Z",
   "checks": {
-    "sourceFiles": 100,
+    "sourceFiles": 104,
     "mutationRoutes": 45,
     "unwrappedMutationRoutes": 0,
     "reviewedMutationRouteContracts": 6,
     "unverifiedMutationRouteContracts": 0,
-    "semanticallyReviewedScopeFindings": 34,
+    "semanticallyReviewedScopeFindings": 29,
     "staleSemanticReviewEntries": 0
   },
   "reviewedMutationContracts": [
     {
       "id": "portal_self_schedule_booking",
       "verified": true,
-      "startLine": 1896,
-      "endLine": 1907,
+      "startLine": 1899,
+      "endLine": 1910,
       "missing": []
     },
     {
       "id": "customer_service_line_assignment",
       "verified": true,
-      "startLine": 3695,
-      "endLine": 3705,
+      "startLine": 3700,
+      "endLine": 3710,
       "missing": []
     },
     {
       "id": "geofence_create",
       "verified": true,
-      "startLine": 3719,
-      "endLine": 3727,
+      "startLine": 3724,
+      "endLine": 3732,
       "missing": []
     },
     {
       "id": "geofence_technician_assignment",
       "verified": true,
-      "startLine": 3727,
-      "endLine": 3737,
+      "startLine": 3732,
+      "endLine": 3742,
       "missing": []
     },
     {
       "id": "supply_marketplace_mutations",
       "verified": true,
-      "startLine": 3036,
-      "endLine": 3070,
+      "startLine": 3039,
+      "endLine": 3075,
       "missing": []
     },
     {
       "id": "geofence_dynamic_event",
       "verified": true,
-      "startLine": 3751,
-      "endLine": 3759,
+      "startLine": 3756,
+      "endLine": 3764,
       "missing": []
     }
   ],
   "findings": [],
   "semanticallyReviewed": [
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 72,
-      "currentLine": 72,
-      "sha256": "aaf137480e063c9a306d6aa9696c77a8f0845c465eda2aeda90c49ba3fa17a40",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Stock adjust: balance row is resolved through an organization_id-scoped SELECT before the UPDATE; the UPDATE guard (on_hand+delta>=reserved, changes!==1 raises INSUFFICIENT_STOCK) plus RLS+FORCE RLS on sc_stock_balances (migration 092) bounds the write to the caller tenant."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 94,
-      "currentLine": 94,
-      "sha256": "c314ee41901e4013745b7acbcdde75aa9472f128ac841eb6037fecf203156b42",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Stock transfer debit: source slot resolved tenant-scoped via organization_id predicates; UPDATE guarded by on_hand-qty>=reserved with changes!==1 raising INSUFFICIENT_STOCK; sc_stock_balances carries RLS+FORCE RLS from migration 092."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 98,
-      "currentLine": 98,
-      "sha256": "413b42fb512ec81637f18692dfdca49a52d020b60539ae219a32690def2dbfba",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Stock transfer credit: target slot resolved tenant-scoped inside the same signed-tenant transaction; UPDATE touches only the caller-tenant row previously resolved through organization_id predicates."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/enterprise-supply-chain.js",
-      "originalLine": 152,
-      "currentLine": 152,
-      "sha256": "e6393bd1974734013601d2666ba29b7dbb4607ff20a444de07a710706c660c58",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Supply balance credit: balance row resolved with organization_id predicates before the id-keyed UPDATE; no cross-tenant write is reachable under sc_stock_balances RLS+FORCE RLS (migration 092)."
-    },
     {
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/operational-enhancements.js",
@@ -123,11 +87,11 @@
     {
       "code": "UNSCOPED_UPDATE",
       "file": "backend/src/owner-approval-login.js",
-      "originalLine": 258,
-      "currentLine": 258,
-      "sha256": "56e229853ee754799965712151c6e85f3583006dd04167c83197fbb88d521d6a",
+      "originalLine": 259,
+      "currentLine": 259,
+      "sha256": "e490536d3855243f7752be6fb290fdada72f59ab11807220a30f74f17f71885b",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Platform-level login approval ledger: the row is addressed by its random primary key lar_<32 hex> generated in createRequest(), and the UPDATE is additionally guarded by status='approved' AND consumed_at IS NULL to make consumption exactly-once. The table carries no tenant column by design (an approval authorizes an identity, not a tenant resource), so an organization_id predicate would be incorrect rather than missing."
+      "reason": "Platform-level login approval ledger fingerprint write: the row is addressed by the random request primary key generated by createRequest() and additionally guarded by status='consumed'. This ledger row authorizes one identity and has no tenant-owned resource, so organization_id scoping would be incorrect. The exact source-line SHA binding automatically reopens review if this statement changes."
     },
     {
       "code": "UNSCOPED_UPDATE",
@@ -281,15 +245,6 @@
       "sha256": "3059bde2e7cba59fe9e145be4ab11fc53290dd3a063373521906f09769b7c67e",
       "classification": "ACCEPTED_SEMANTIC_SCOPE",
       "reason": "Deleted-record restore operates on a record already loaded under authenticated organization scope; deleted record id is globally unique."
-    },
-    {
-      "code": "UNSCOPED_UPDATE",
-      "file": "backend/src/store.js",
-      "originalLine": 2325,
-      "currentLine": 3025,
-      "sha256": "36fcceddc5c732a337be8bc3de868e845f4f4d2a7ea6897c3099f92ee584b1de",
-      "classification": "ACCEPTED_SEMANTIC_SCOPE",
-      "reason": "Notification read operates on a notification already loaded under tenant scope; notification id is globally unique."
     },
     {
       "code": "UNSCOPED_UPDATE",

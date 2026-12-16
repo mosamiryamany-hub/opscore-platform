@@ -122,9 +122,10 @@
     },
     {
       "file": "backend/src/store.js",
-      "line": 2325,
-      "sha256": "36fcceddc5c732a337be8bc3de868e845f4f4d2a7ea6897c3099f92ee584b1de",
-      "reason": "Notification read operates on a notification already loaded under tenant scope; notification id is globally unique."
+      "line": 3025,
+      "sha256": "de03ce2366492b150a655f25ad7c84035426d8aa21baf222110b58c99313a660",
+      "reason": "Notification read UPDATE itself requires notification id, current organization id, current user id and in_app channel; prior lookup has the same predicates. This binding records the strengthened SQL, not a waiver of tenant enforcement.",
+      "updatedDuringAudit": "V8 2026-12-16: inspected strengthened notification statement; source-bound runtime regressions cover foreign tenant, foreign user and non-in_app channels."
     },
     {
       "file": "backend/src/store.js",
