@@ -1,7 +1,7 @@
 # OpsCore Enterprise — Warehouse, Store & Customer Portal Separation
 
 **Decision record:** OPSC-ADR-2026-12-16-01  
-**Status:** PROPOSED FOR REVIEW — NOT IMPLEMENTED / NOT CERTIFIED  
+**Status:** IMPLEMENTATION IN PROGRESS — FIRST UI/WORKFLOW SLICE IN PR #1102; NOT CERTIFIED  
 **Baseline:** `main` at `26f19b68c24eecc6e156bb462949dca01b1fb9d5`  
 **Scope:** Enterprise architecture and staged delivery for three independently governed product surfaces.
 
@@ -279,7 +279,7 @@ The following source changes are included in this branch, subject to PR review a
 - Added `backend/web/store.html` and `backend/web/store.js` as a dedicated customer commerce surface for catalogue discovery, basket, purchase requests and order tracking.
 - Refactored `backend/web/portal.html` and `backend/web/portal.js` into a service-first customer workspace for work orders, appointments and service evidence; commerce widgets were removed from this surface.
 - Renamed the employee supply-chain screen to Warehouse Operations and removed its catalogue price/publish controls and customer invitation form.
-- Moved employee customer-invitation administration to a separate privileged `customer-admin.html` / `customer-admin.js` surface, with an explicit owner/admin role check in the client.
+- Moved employee customer-invitation administration to a separate `customer-admin.html` / `customer-admin.js` surface, with a client-side owner/admin visibility check and a server-side `requireScope(c, 'admin')` gate on invitation issuance.
 - Added distinct homepage navigation entries for Warehouse Operations, Commerce Store and Customer Service Portal.
 - Added structural and JavaScript-parse tests in `backend/test/three-surface-separation.test.js`.
 
@@ -287,6 +287,14 @@ The following source changes are included in this branch, subject to PR review a
 
 Accordingly, after this PR the UI surfaces may be described as **separated in source**, but the systems must remain **OPEN — backend/API/data/network isolation NOT YET ACCEPTED** until the remaining sections and adversarial tests are delivered. No production firewall, DNS, database, role grant or deployment change is made here.
 
-- The new Customer Access Administration page's owner/admin role check is a client-side navigation guard only. Server-side `requireScope(c, 'write')` and the underlying RBAC policy remain authoritative; a separate server-enforced customer-admin permission and negative-role test are still required before this admin surface is security-certified.
+- The Customer Access Administration page uses a client-side owner/admin visibility check and the invitation endpoint now enforces the server-side admin scope through the existing RBAC policy. The added regression test asserts that this endpoint requires admin rather than generic write scope. A full negative-role HTTP test with a non-admin principal is still required before this admin surface is security-certified.
 - The Store UI uses the existing customer-scoped portal session and legacy portal commerce routes as a migration bridge. A distinct Store token audience and Store BFF/API are still required.
 
+
+
+## 12. Follow-up security hardening in the same implementation PR
+
+- Customer invitation issuance at `POST /api/v1/portal/access` now requires the server-side `admin` scope rather than generic `write` scope.
+- `backend/test/portal-http.test.js` includes a regression assertion for the route's server-side admin gate; full non-admin principal HTTP denial remains a follow-up acceptance test.
+- `backend/scripts/verify.js` now accepts whitespace formatting around the portal client's `credentials: 'include'` option. The previous verifier check failed on formatting despite the cookie exchange being implemented; this is a verifier correction, not a relaxation of the cookie requirement.
+- The first UI browser/accessibility audit passed after the new Store and Customer Access Administration pages were added to the audit page set. The current head is undergoing a fresh complete CI/acceptance cycle.
