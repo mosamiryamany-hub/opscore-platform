@@ -276,12 +276,12 @@ class EnterpriseSupplyChain {
     // outside the caller's persisted site grants, even when the item itself is
     // visible at sector level.
     const warehouseIds=this._authorizedWarehouses(ctx).map(row=>row.id);
-    if(!warehouseIds.length) return items.map(item=>({...item,available_quantity:0}));
-    const marks=warehouseIds.map(()=>'?').join(',');
-    return items.map(item=>{
-      const stock=this.db.prepare("SELECT COALESCE(SUM(b.on_hand-b.reserved),0) quantity FROM sc_stock_balances b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id WHERE b.organization_id=? AND b.item_id=? AND b.warehouse_id IN ("+marks+") AND w.sector_code=? AND w.site_id IS NOT NULL").get(ctx.organizationId,item.id,...warehouseIds,item.sector_code);
-      return {...item,available_quantity:Number(stock?.quantity||0)};
-    });
+    if(!warehouseIds.length||!items.length) return items.map(item=>({...item,available_quantity:0}));
+    const warehouseMarks=warehouseIds.map(()=>'?').join(',');
+    const itemMarks=items.map(()=>'?').join(',');
+    const stockRows=this.db.prepare("SELECT b.item_id,SUM(b.on_hand-b.reserved) quantity FROM sc_stock_balances b JOIN sc_warehouses w ON w.id=b.warehouse_id AND w.organization_id=b.organization_id JOIN sc_items i ON i.id=b.item_id AND i.organization_id=b.organization_id WHERE b.organization_id=? AND b.warehouse_id IN ("+warehouseMarks+") AND b.item_id IN ("+itemMarks+") AND w.sector_code=i.sector_code AND w.site_id IS NOT NULL GROUP BY b.item_id").all(ctx.organizationId,...warehouseIds,...items.map(item=>item.id));
+    const quantities=new Map(stockRows.map(row=>[row.item_id,Number(row.quantity||0)]));
+    return items.map(item=>({...item,available_quantity:quantities.get(item.id)||0}));
   }
   createSupplier(ctx,d) {
     const sectorCode=this._sector(ctx,d.sectorCode);
