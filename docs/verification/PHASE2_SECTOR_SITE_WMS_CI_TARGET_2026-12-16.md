@@ -1,6 +1,6 @@
 # Phase 2 CI target — 2026-12-16
 
-Code target before this evidence manifest: `e9891077979bc687683904bc0bca8bd907e073f7`.
+Code target before this evidence manifest: `b57767f6fae636e89da85987fe260a850eb917e5`.
 
 Branch: `security/persisted-sector-site-authorization-20261216`  
 PR: #1104 (Draft)  
