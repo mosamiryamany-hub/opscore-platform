@@ -184,7 +184,7 @@ class EnterpriseSupplyChain {
       catch { return false; }
     });
   }
-  _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1").get(id,ctx.organizationId); if(!r) throw new Error('ITEM_NOT_FOUND'); return r; }
+  _item(ctx,id) { const r=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND sector_binding_status='assigned'").get(id,ctx.organizationId); if(!r) throw new Error('ITEM_NOT_FOUND'); return r; }
   _bin(ctx,id,warehouseId) { if(!id) return null; const r=this.db.prepare("SELECT * FROM sc_bins WHERE id=? AND organization_id=? AND warehouse_id=? AND status='active'").get(id,ctx.organizationId,warehouseId); if(!r) throw new Error('BIN_NOT_FOUND'); return r; }
 
   createWarehouse(ctx,d) {
@@ -219,12 +219,12 @@ class EnterpriseSupplyChain {
     const sectorCode=this._sector(ctx,d.sectorCode);
     const t=stamp(),id=makeId('item'),types=['equipment','material','spare_part','consumable','service','digital'];
     const type=String(d.itemType||'material'); if(!types.includes(type)) throw new Error('INVALID_ITEM_TYPE');
-    this.db.prepare("INSERT INTO sc_items (id,organization_id,sku,name,description,sector_code,category_code,item_type,unit_code,currency,list_price,reorder_point,track_lot,track_serial,attributes_json,published,active,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    this.db.prepare("INSERT INTO sc_items (id,organization_id,sku,name,description,sector_code,sector_binding_status,category_code,item_type,unit_code,currency,list_price,reorder_point,track_lot,track_serial,attributes_json,published,active,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,'assigned',?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
       .run(id,ctx.organizationId,text(d.sku,80).toUpperCase(),text(d.name),String(d.description||'').slice(0,4000),sectorCode,String(d.categoryCode||'general').toLowerCase(),type,String(d.unitCode||'unit').toLowerCase(),String(d.currency||'USD').toUpperCase(),nonnegative(d.listPrice??0),nonnegative(d.reorderPoint??0),d.trackLot?1:0,d.trackSerial?1:0,json(d.attributes),d.published?1:0,1,ctx.userId,t,t);
     return this.db.prepare('SELECT * FROM sc_items WHERE id=? AND organization_id=?').get(id,ctx.organizationId);
   }
   listItems(ctx,filters={}) {
-    const params=[ctx.organizationId], where=['i.organization_id=?','i.active=1'];
+    const params=[ctx.organizationId], where=['i.organization_id=?','i.active=1',"i.sector_binding_status='assigned'"];
     if(filters.sectorCode){where.push('i.sector_code=?');params.push(this._sector(ctx,filters.sectorCode));}
     else {
       const sectors=this.db.prepare("SELECT DISTINCT sector_code FROM membership_sector_site_grants WHERE organization_id=? AND user_id=? AND status='active' AND site_id IS NULL").all(ctx.organizationId,ctx.userId).map(r=>r.sector_code);
@@ -415,7 +415,7 @@ class EnterpriseSupplyChain {
     });
   }
   marketplaceCatalog(ctx,filters={}) {
-    const params=[ctx.organizationId],where=['i.organization_id=?','i.active=1','i.published=1'];
+    const params=[ctx.organizationId],where=['i.organization_id=?','i.active=1','i.published=1',"i.sector_binding_status='assigned'"];
     if(filters.sectorCode){where.push('i.sector_code=?');params.push(String(filters.sectorCode).toLowerCase());}
     if(filters.categoryCode){where.push('i.category_code=?');params.push(String(filters.categoryCode).toLowerCase());}
     if(filters.search){where.push('(LOWER(i.name) LIKE ? OR LOWER(i.sku) LIKE ?)');const q='%'+String(filters.search).toLowerCase().slice(0,80)+'%';params.push(q,q);}
@@ -426,7 +426,7 @@ class EnterpriseSupplyChain {
     if(!Array.isArray(d.lines)||!d.lines.length||d.lines.length>50) throw new Error('INVALID_ORDER_LINES');
     const currency=String(d.currency||'USD').toUpperCase(),prepared=[];let subtotal=0;
     for(const line of d.lines){
-      const item=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND published=1").get(line.itemId,ctx.organizationId);
+      const item=this.db.prepare("SELECT * FROM sc_items WHERE id=? AND organization_id=? AND active=1 AND published=1 AND sector_binding_status='assigned'").get(line.itemId,ctx.organizationId);
       if(!item) throw new Error('MARKETPLACE_ITEM_UNAVAILABLE');
       const qty=positive(line.quantity);
       if(source!=='admin' && line.supplierId) throw new Error('SUPPLIER_SELECTION_NOT_ALLOWED');
