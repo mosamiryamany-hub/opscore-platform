@@ -4,7 +4,7 @@
  */
 'use strict';
 (() => {
-  const SUPPORTED = ['ar','fa','tr','ku','am','om','so','ti','ha','yo','ig','zu','xh','af','ff','wo','bm','mg','rw','rn','st','tn','ss','ts','ve','nr','sn','ny','ln','ktu','sg','tig','ber','zh','yue','ja','ko','hi','ur','bn','pa','ta','mr','gu','kn','as','or','sat','ks','ne','si','dv','ps','id','th','vi','km','lo','tl','az','ka','mn','en','fr','ru','de','it','pt','nl','el','sq','hr','bs','mk','bg','ro','hu','cs','sk','pl','uk','be','lt','lv','et','fi','sv','no','da','is','kk','tk','tg','qu','ay','gn','mi','fj','sm','to','bi'];
+  const SUPPORTED = ['ar','fa','tr','ku','am','om','so','ti','ha','yo','ig','zu','xh','af','ff','wo','bm','mg','rw','rn','st','tn','ss','ts','ve','nr','sn','ny','ln','ktu','sg','tig','ber','zh','yue','ja','ko','hi','ur','bn','pa','ta','mr','gu','kn','as','or','sat','ks','ne','si','dv','ps','id','th','vi','km','lo','tl','az','ka','mn','en','fr','ru','de','it','pt','nl','el','sq','hr','bs','mk','bg','ro','hu','cs','sk','pl','uk','be','lt','lv','et','fi','sv','no','da','is','kk','tk','tg','qu','ay','gn','mi','fj','sm','to'];
   const RTL = new Set(['ar','fa','ur','ks','dv','ps']);
   // Localized provenance notice. Machine translation must never look hand-approved.
   const MACHINE_NOTICE = {
@@ -70,7 +70,7 @@
     "az": "Maşın tərcüməsi — hələ ana dili daşıyıcısı tərəfindən yoxlanmayıb.",
     "ka": "მანქანური თარგმანი — ჯერ არ შემოწმებულა მშობლიური მოსაუბრეს მიერ.",
     "mn": "Машины орчуулга — төрөлх хэлтэн хянаагүй байна.",
-    "en": "Machine translation — not yet reviewed by a native speaker.",
+    "en": "Translations in this interface are machine-generated and are not human-certified. Operators must verify critical operational wording with a native reviewer before production use.",
     "fr": "Traduction automatique — pas encore relue par un locuteur natif.",
     "ru": "Машинный перевод — ещё не проверен носителем языка.",
     "de": "Maschinenübersetzung — noch nicht von einem Muttersprachler geprüft.",
@@ -108,7 +108,6 @@
     "fj": "Vakadewa ni misini — e se bera ni raica e dua na dauvosavosa dina.",
     "sm": "Faaliliuga faʻamasini — e lei iloiloina e se tagata tautala moni.",
     "to": "Liliu lea ʻaki e misini — ʻoku teʻeki sivi ʻe ha tokotaha lea ʻiloa.",
-    "bi": "Masin translesen — i no gat man we i tok long lanwis ya i jekem yet."
   };
   const scriptUrl = document.currentScript && document.currentScript.src;
   const LOADER_BASE = new URL('.', scriptUrl || location.href);

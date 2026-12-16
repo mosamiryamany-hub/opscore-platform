@@ -37,14 +37,28 @@ test('browser voice signaling allows only the required OpenAI API origin on Cont
   assert.match(csp, /frame-ancestors 'none'/);
 });
 
-test('commercial pricing publishes the two licensing options with no fixed amounts and preserves IP ownership boundary', () => {
-  const pricing = fs.readFileSync(path.join(__dirname, '..', 'web', 'pricing.html'), 'utf8');
-  assert.doesNotMatch(pricing, /US\$\s?\d/);
-  assert.doesNotMatch(pricing, /\b(?:USD|EUR|EGP)\s?\d/i);
-  assert.match(pricing, /written agreement/i);
-  assert.match(pricing, /resale and sublicensing rights/i);
-  assert.match(pricing, /Neither option transfers ownership/i);
-  assert.doesNotMatch(pricing, /\[(?:ENTITY_LEGAL_NAME|PRICE|CURRENCY|UPDATE_DATE)\]/);
+test('public pricing cards are removed; commercial terms require a written agreement only', () => {
+  const pricingPath = path.join(__dirname, '..', 'web', 'pricing.html');
+  assert.equal(fs.existsSync(pricingPath), false, 'pricing.html must not be published on main');
+  const index = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+  assert.doesNotMatch(index, /pricing\.html/);
+  const proof = fs.readFileSync(path.join(__dirname, '..', 'web', 'verify', 'release.html'), 'utf8');
+  assert.doesNotMatch(proof, /pricing\.html/);
+  assert.match(proof, /written agreement/i);
+  assert.match(proof, /100 SELECTABLE LOCALES/);
+  assert.match(proof, /1 English source locale and 99 machine-assisted draft locales/);
+  assert.match(proof, /0\/99 machine-draft locales/);
+  assert.match(proof, /0\/100 selectable runtime locales/);
+  assert.doesNotMatch(proof, /101 SELECTABLE LOCALES|0\/101 selectable runtime locales/);
+});
+
+test('homepage product surfaces are included in browser and accessibility acceptance', () => {
+  const browserAudit = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ui-browser-audit.js'), 'utf8');
+  const accessibilityAudit = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ui-accessibility-audit.js'), 'utf8');
+  for (const page of ['supply-chain.html', 'digital-twin-room.html']) {
+    assert.match(browserAudit, new RegExp(`'${page}'`));
+    assert.match(accessibilityAudit, new RegExp(`'${page}'`));
+  }
 });
 
 test('release proof distinguishes licensing options from the buyer-executed license without fixed amounts', () => {

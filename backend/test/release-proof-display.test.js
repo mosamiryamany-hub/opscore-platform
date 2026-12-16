@@ -18,13 +18,13 @@ const localeRegister = JSON.parse(fs.readFileSync(
 ));
 
 test('release proof locale claims stay aligned with the canonical runtime manifest', () => {
-  assert.equal(localeManifest.localeCount, 101);
-  assert.equal(localeManifest.locales.length, 101);
-  assert.equal(localeRegister.summary.draftTranslationLocales, 100);
+  assert.equal(localeManifest.localeCount, 100);
+  assert.equal(localeManifest.locales.length, 100);
+  assert.equal(localeRegister.summary.draftTranslationLocales, 99);
   assert.equal(localeRegister.summary.englishFallbackLocales, 0);
   assert.equal(localeRegister.withdrawnLocales.length, 9);
-  assert.match(html, /101 SELECTABLE LOCALES/);
-  assert.match(html, /0 \/ 100 REVIEWED/);
+  assert.match(html, /100 SELECTABLE LOCALES/);
+  assert.match(html, /Native-speaker review remains 0\/99 machine-draft locales/);
   assert.doesNotMatch(html, /114 INTERFACE \/ 105 CONVERSATION|13 explicit English-fallback locales|0 \/ 114 REVIEWED/);
 });
 
@@ -48,11 +48,11 @@ test('release proof page publishes successful CI evidence separately from Produc
   assert.match(html, /Automated Neon backup schedule/);
   assert.match(html, /CRS \/ BOT RULES LOG-ONLY/);
   assert.match(html, /NO LICENSE GRANT/);
-  assert.match(html, /101 SELECTABLE LOCALES/);
-  assert.match(html, /1 English source locale and 100 machine-assisted draft locales/);
+  assert.match(html, /100 SELECTABLE LOCALES/);
+  assert.match(html, /1 English source locale and 99 machine-assisted draft locales/);
   assert.match(html, /nine withdrawn codes \(ms, sw, hy, uz, my, ml, es, sr, te\) are also excluded/);
   assert.match(html, /No fallback-only locale is selectable/);
-  assert.match(html, /0 \/ 100 REVIEWED/);
+  assert.match(html, /production language qualification remains 0\/100 selectable runtime locales/);
 });
 
 test('release proof renderer distinguishes native deployment identity and live catalog configuration from Action attestation', async () => {

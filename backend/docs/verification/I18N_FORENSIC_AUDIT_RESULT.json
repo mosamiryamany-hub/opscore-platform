@@ -1,6 +1,6 @@
 {
   "schemaVersion": "opscore.i18n-forensic-audit.v1",
-  "generatedAt": "2026-12-11T13:58:26.215Z",
+  "generatedAt": "2026-12-15T21:00:50.362Z",
   "release": "0.11.62",
   "auditScope": "locale file integrity, structural completeness, registry alignment, and runtime-safe notice wiring",
   "explicitNonClaims": [
@@ -12,7 +12,7 @@
   "passedRounds": 4,
   "failedRounds": 0,
   "status": "PASS",
-  "localeFiles": 101,
+  "localeFiles": 100,
   "productionQualifiedLocales": 0,
   "rounds": [
     {
@@ -20,10 +20,10 @@
       "title": "Active locale files parse without duplicate keys",
       "status": "PASS",
       "detail": {
-        "localeFiles": 101,
-        "validJson": 101,
+        "localeFiles": 100,
+        "validJson": 100,
         "duplicateKeyCount": 0,
-        "manifestLocaleCount": 101
+        "manifestLocaleCount": 100
       }
     },
     {
@@ -32,7 +32,7 @@
       "status": "PASS",
       "detail": {
         "keysPerLocale": 89,
-        "localesChecked": 101,
+        "localesChecked": 100,
         "keySetMismatches": 0,
         "emptyOrNonStringValues": 0,
         "placeholderMismatches": 0
@@ -43,10 +43,10 @@
       "title": "Server catalogue, loader, manifest and review register agree",
       "status": "PASS",
       "detail": {
-        "catalogueCodes": 101,
-        "manifestCodes": 101,
+        "catalogueCodes": 100,
+        "manifestCodes": 100,
         "sourceLocales": 1,
-        "machineDrafts": 100,
+        "machineDrafts": 99,
         "nativeSpeakerReviewedLocales": 0,
         "productionQualifiedLocales": 0
       }
