@@ -239,6 +239,11 @@ class EnterpriseSupplyChain {
       JOIN organization_sector_assignments osa
         ON osa.organization_id=a.organization_id AND osa.sector_code=a.sector_code AND osa.status='active'
       WHERE w.organization_id=? AND w.status='active' AND w.site_id IS NOT NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM deleted_records d
+          WHERE d.organization_id=s.organization_id AND d.entity_type='site'
+            AND d.entity_id=s.id AND d.restored_at IS NULL
+        )
       ORDER BY w.id`).all(customerId,organizationId).map(row => row.id);
     return {
       sectorCodes: [...new Set(rows.map(row => row.sector_code))],
