@@ -243,13 +243,30 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     x=await call('/api/v1/admin/sectors/sites',{method:'POST',cookie:staffCookie,body:{sectorCode:'retail_distribution',siteId:restrictedSite.id}});
     assert.equal(x.response.status,201,JSON.stringify(x.data));
     let memberManufacturingSiteGrant;
-    for (const code of ['manufacturing_industrial','retail_distribution']) {
-      x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:siteBOperatorId,sectorCode:code,reason:'Site B operator sector-level access'}});
-      assert.equal(x.response.status,201,JSON.stringify(x.data));
-      x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:siteBOperatorId,sectorCode:code,siteId:restrictedSite.id,reason:'Site B operator exact-site access'}});
-      assert.equal(x.response.status,201,JSON.stringify(x.data));
-      if (code==='manufacturing_industrial') memberManufacturingSiteGrant=x.data;
-    }
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:siteBOperatorId,sectorCode:'manufacturing_industrial',reason:'Manufacturing operator sector-level access'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:siteBOperatorId,sectorCode:'manufacturing_industrial',siteId:restrictedSite.id,reason:'Manufacturing operator exact Site B access'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    memberManufacturingSiteGrant=x.data;
+
+    // A separate retail operator receives only the second sector at Site B.
+    x=await call('/api/v1/invitations',{method:'POST',cookie:staffCookie,body:{email:'retail-site-b-operator@supply.test',role:'member'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const retailInvite=x.data;
+    x=await call('/api/v1/auth/invitations/accept',{method:'POST',body:{inviteToken:retailInvite.inviteToken,password:'Strong-pass-2026'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    x=await call('/api/v1/auth/login',{method:'POST',body:{email:'retail-site-b-operator@supply.test',password:'Strong-pass-2026'}});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const retailOperatorCookie=cookieFrom(x.response.headers.get('set-cookie'));
+    const retailOperatorId=x.data.user?.id;
+    assert.ok(retailOperatorId,'retail operator must have a distinct authenticated principal');
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:retailOperatorId,sectorCode:'retail_distribution',reason:'Retail operator sector-level access'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/admin/sectors/grants',{method:'POST',cookie:staffCookie,body:{userId:retailOperatorId,sectorCode:'retail_distribution',siteId:restrictedSite.id,reason:'Retail operator exact Site B access'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    x=await call('/api/v1/supply/warehouses',{method:'POST',cookie:retailOperatorCookie,body:{code:'WH-RETAIL-B',name:'Site B Retail Warehouse',sectorCode:'retail_distribution',siteId:restrictedSite.id,countryCode:'EG',timezone:'Africa/Cairo'}});
+    assert.equal(x.response.status,201,JSON.stringify(x.data));
+    const retailWarehouse=x.data;
 
     x=await call('/api/v1/supply/warehouses',{cookie:siteBOperatorCookie,headers:{
       'x-opscore-organization-id':'org_forged_tenant',
@@ -260,6 +277,17 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.ok(x.data.length>0,'Site B member should see warehouses at the granted Site B');
     assert.ok(x.data.every(w=>w.site_id===restrictedSite.id),'forged tenant/sector/site headers must not widen warehouse scope to Site A');
     assert.ok(!x.data.some(w=>w.id===central.id||w.id===regional.id),'Site A warehouses must remain invisible to Site B member');
+
+    x=await call('/api/v1/supply/items?sector=retail_distribution',{cookie:siteBOperatorCookie,headers:{'x-opscore-sector-code':'retail_distribution'}});
+    assert.equal(x.response.status,403,'a manufacturing-only member cannot request the second sector through query or header values');
+    x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(retailWarehouse.id),{cookie:siteBOperatorCookie});
+    assert.equal(x.response.status,403,'a manufacturing-only member cannot read a retail warehouse at the same site');
+
+    x=await call('/api/v1/supply/warehouses',{cookie:retailOperatorCookie});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.deepEqual(x.data.map(w=>w.id),[retailWarehouse.id],'retail-only member sees only the retail warehouse at Site B');
+    x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(restrictedWarehouse.id),{cookie:retailOperatorCookie});
+    assert.equal(x.response.status,403,'a retail-only member cannot read a manufacturing warehouse at the same site');
 
     x=await call('/api/v1/supply/bins?warehouseId='+encodeURIComponent(central.id),{cookie:siteBOperatorCookie});
     assert.equal(x.response.status,403,'a Site B member cannot read Site A warehouse bins by guessing its identifier');
