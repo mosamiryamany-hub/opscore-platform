@@ -3277,6 +3277,10 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     try {
       requireScope(c, 'admin');
       const adminWrite = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
+      if (req.method === 'GET' && url.pathname === '/api/v1/admin/sectors/decisions') {
+        const rawLimit=Number(url.searchParams.get('limit')||100);
+        return json(res,200,store.listSectorAuthorizationDecisions(c,rawLimit));
+      }
       if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/assignments') {
         return body(req).then(b => json(res, 201, adminWrite('sector_assignment',b,()=>store.assignOrganizationSector(c,b)))).catch(e => fail(res, e));
       }
