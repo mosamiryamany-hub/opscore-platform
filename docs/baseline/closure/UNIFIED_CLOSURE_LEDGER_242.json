@@ -1,6 +1,6 @@
 {
-  "main": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
-  "generatedAt": "2026-12-15T14:15:00.000Z",
+  "main": "b87f42d1aa9e8d4fe13abb172d175a019668063d",
+  "generatedAt": "2026-12-16T14:00:00.000Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
     "previousBaseline": "048d5ffef6b5785bf83b94fac32dacaf3a16e088",
@@ -3481,7 +3481,7 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main 2f85002c6d6a285f37a06377dea817d2a5f621a9; no item status was changed by this projection synchronization.",
+  "mainHeadNote": "Rebound to observed main b87f42d1aa9e8d4fe13abb172d175a019668063d. Items 38 and 41 are PARTIAL because Production Neon remains at migration 087; no other item status is promoted.",
   "updatedAt": "2026-12-16T13:15:35.355Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3891,8 +3891,8 @@
     "note": "No item promoted to CLOSED. Historical section-13 closures flagged, not re-approved."
   },
   "statusCountsComputedFromItems": true,
-  "statusCountsBasis": "Computed directly from all 242 item status fields measured against main 8908803b0b28f87de250b3ef90f995b17b53d4c2; Production Neon read-only catalog confirms migrations 088–093 are not applied.",
-  "repositoryHeadAtMetadataRefresh": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
+  "statusCountsBasis": "Computed directly from all 242 item status fields measured against main b87f42d1aa9e8d4fe13abb172d175a019668063d; Production Neon read-only catalog confirms migrations 088–093 are not applied.",
+  "repositoryHeadAtMetadataRefresh": "b87f42d1aa9e8d4fe13abb172d175a019668063d",
   "postMergePointerRebind": {
     "to": "6afeed77dd8dfc044d4570d57cd7f96b7400ea4d",
     "verifiedAt": "2026-12-14T07:34:59.244Z",
@@ -4319,17 +4319,17 @@
     "promotedToClosed": 0
   },
   "latestMainPointerRefresh": {
-    "from": "5b61bb29f8c55e7855110f4122c4d7388f756ab5",
-    "to": "9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6",
-    "verifiedAt": "2026-12-15T13:55:00Z",
-    "reason": "Metadata-only pointer rebind after PR #1069 merged documentation-only evidence at 9e63f5ca93fe317cf8a2dd4b391610bc6bab44a6. Executable code remains unchanged from the 285bc205d9b8a15a4472c923a8472cdfa37b0feb evidence baseline; no item status or evidence row changed. Mainline workflows on the new documentation commit were still running at verification time.",
+    "from": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
+    "to": "b87f42d1aa9e8d4fe13abb172d175a019668063d",
+    "verifiedAt": "2026-12-16T14:00:00Z",
+    "reason": "Metadata-only pointer rebind after PR #1098 merged; items 38 and 41 remain PARTIAL on read-only Production migration evidence.",
     "itemStatusesChanged": false,
     "evidenceRowsChanged": false,
     "revalidatedItemCount": 0,
     "promotedItemCount": 0,
     "counts": {
-      "CLOSED": 234,
-      "PARTIAL": 0,
+      "CLOSED": 232,
+      "PARTIAL": 2,
       "OPEN": 0,
       "BLOCKED": 8
     }
@@ -4407,7 +4407,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "8908803b0b28f87de250b3ef90f995b17b53d4c2",
+  "mainHead": "b87f42d1aa9e8d4fe13abb172d175a019668063d",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
@@ -4416,8 +4416,8 @@
     "note": "Item 205 closed after exact post-merge Neon Preview acceptance on main; remaining eight device/signing items remain BLOCKED pending owner hardware and signing inputs."
   },
   "statusCounts": {
-    "CLOSED": 234,
-    "PARTIAL": 0,
+    "CLOSED": 232,
+    "PARTIAL": 2,
     "OPEN": 0,
     "BLOCKED": 8
   },
