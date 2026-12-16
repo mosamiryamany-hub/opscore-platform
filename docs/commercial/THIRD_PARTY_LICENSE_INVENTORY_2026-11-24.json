@@ -3,11 +3,11 @@
   "generatedAt": "2026-12-16",
   "status": "INVENTORY_ONLY_NOT_LEGAL_CLEARANCE",
   "source": {
-    "commit": "60233209e5ba770acbbe2fb5db8a26a20e7ce04b",
+    "commit": "1241b0b1ab33d448eafda3daaa2b8128bd100127",
     "path": "docs/sbom/opscore-v0.11.62.cyclonedx.json",
-    "gitBlobSha": "37069092744b40ae60f0b8ce5cbe470f885fdaab",
-    "committedSbomBlobSha": "37069092744b40ae60f0b8ce5cbe470f885fdaab",
-    "workingTreeBlobSha": "37069092744b40ae60f0b8ce5cbe470f885fdaab",
+    "gitBlobSha": "241257f000c2a661d6205ff33f31585c4ac4c99d",
+    "committedSbomBlobSha": "241257f000c2a661d6205ff33f31585c4ac4c99d",
+    "workingTreeBlobSha": "241257f000c2a661d6205ff33f31585c4ac4c99d",
     "uncommittedSbom": false,
     "format": "CycloneDX",
     "specVersion": "1.6",
@@ -36,22 +36,22 @@
     "unclassifiedCount": 0
   },
   "interpretations": {
-    "NONE": "No license expression was supplied in the SBOM. The first-party packages opscore-starter and opscore-mobile must remain explicitly unlicensed/proprietary unless the rights holder changes package metadata and the legal grant.",
-    "MPL-2.0": "File-level copyleft obligations may apply to modifications and distribution; confirm exact package license files and applicable notices before distribution.",
-    "CC-BY-4.0": "Attribution obligations may apply; retrieve the exact upstream attribution and notices.",
     "Apache-2.0": "Review and preserve applicable NOTICE and license texts.",
     "BSD-2-Clause": "Preserve copyright and license notices.",
     "BSD-3-Clause": "Preserve copyright, license notices, and conditions.",
     "BlueOak-1.0.0": "Review the exact upstream license text and package version before distribution.",
+    "CC-BY-4.0": "Attribution obligations may apply; retrieve the exact upstream attribution and notices.",
     "GPL-2.0": "An OR expression is not a conclusion that GPL was selected; confirm the chosen alternative and distribution obligations.",
-    "MIT OR CC0-1.0; MIT OR Apache-2.0; BSD-3-Clause OR GPL-2.0": "Alternative license expression; do not treat the alternatives as cumulative obligations or select an alternative without legal review."
+    "MIT OR CC0-1.0; MIT OR Apache-2.0; BSD-3-Clause OR GPL-2.0": "Alternative license expression; do not treat the alternatives as cumulative obligations or select an alternative without legal review.",
+    "MPL-2.0": "File-level copyleft obligations may apply to modifications and distribution; confirm exact package license files and applicable notices before distribution.",
+    "NONE": "No license expression was supplied in the SBOM. The first-party packages opscore-starter and opscore-mobile must remain explicitly unlicensed/proprietary unless the rights holder changes package metadata and the legal grant."
   },
   "releaseRestrictions": {
-    "licenseGrant": "NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
-    "thirdPartyNotice": "NOTICE and upstream license text collection NOT COMPLETE.",
     "commercialClearance": "NOT ESTABLISHED.",
     "externalLegalReview": "NOT PERFORMED.",
-    "prohibitedInference": "This inventory does not grant use, modification, distribution, resale, sublicensing, hosting, or commercial exploitation rights."
+    "licenseGrant": "NO LICENSE GRANT BY DEFAULT — ALL RIGHTS RESERVED; root NO_LICENSE_GRANT_NOTICE.txt remains authoritative.",
+    "prohibitedInference": "This inventory does not grant use, modification, distribution, resale, sublicensing, hosting, or commercial exploitation rights.",
+    "thirdPartyNotice": "NOTICE and upstream license text collection NOT COMPLETE."
   },
   "components": [
     {
