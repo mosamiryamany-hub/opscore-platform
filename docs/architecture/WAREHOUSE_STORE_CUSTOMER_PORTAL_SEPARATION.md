@@ -300,3 +300,8 @@ Accordingly, after this PR the UI surfaces may be described as **separated in so
 - The first UI browser/accessibility audit passed after the new Store and Customer Access Administration pages were added to the audit page set. The current head is undergoing a fresh complete CI/acceptance cycle.
 
 - Removed the warehouse browser client's direct `GET /api/v1/marketplace/orders` and `POST /api/v1/marketplace/orders/:id/transition` calls and removed the customer sales-order console from the WMS UI. This avoids giving the warehouse browser surface direct commerce-order authority; the private fulfilment command/event contract is still pending.
+
+
+## 13. Multi-sector operating model
+
+The companion decision record [`MULTI_SECTOR_ENTERPRISE_PRODUCT_MODEL.md`](./MULTI_SECTOR_ENTERPRISE_PRODUCT_MODEL.md) is normative for sector-aware delivery across WMS, Store and Customer Portal. It defines the tenant/business-unit/sector/site hierarchy, governed sector registry, capability packs, representative sector families, cross-sector workflows, authorization boundaries, data/event context and acceptance criteria. A sector selector or `sector_code` display is not multi-sector certification. Every implementation increment must validate tenant, sector and site scope server-side and prove isolation in negative tests.
