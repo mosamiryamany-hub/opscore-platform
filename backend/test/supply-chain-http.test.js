@@ -330,7 +330,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     const tenantDb=new DatabaseSync(db);
     try {
       tenantDb.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
-      const tenantStore=new Store(tenantDb,{storageProvider:'local',sessionTtlHours:2});
+      const tenantStore=new Store(tenantDb,{storageProvider:'local',databaseEngine:'sqlite',sessionTtlHours:2});
       const tenantNow=new Date().toISOString();
       const tenantOrganizationId='org_http_isolation_b';
       const tenantUserId='user_http_isolation_b';
