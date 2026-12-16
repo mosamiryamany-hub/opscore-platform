@@ -26,7 +26,7 @@
   msg('Supply data refreshed. All records are scoped to '+(state.identity?.organization?.name||'the active organization')+'.','success');
  }
  function render(){
-  $('metrics').innerHTML=[['Warehouses',state.warehouses.length],['Catalog items',state.items.length],['Suppliers',state.suppliers.length],['Tracked stock lines',state.stock.length],['Open purchase orders',state.orders.filter(x=>!['received','cancelled'].includes(x.status)).length]].map(([k,v])=>'<div class="sc-metric"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  $('metrics').innerHTML=[['Warehouses',state.warehouses.length],['Inventory items',state.items.length],['Suppliers',state.suppliers.length],['Tracked stock lines',state.stock.length],['Open purchase orders',state.orders.filter(x=>!['received','cancelled'].includes(x.status)).length]].map(([k,v])=>'<div class="sc-metric"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
   $('stockCount').textContent=state.stock.length+' lines';$('itemCount').textContent=state.items.length+' items';
   $('stockRows').innerHTML=state.stock.length?state.stock.map(x=>'<tr><td><b>'+esc(x.sku)+'</b><small>'+esc(x.item_name)+'</small></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.warehouse_code)+' / '+esc(x.bin_code||'—')+'</td><td>'+Number(x.on_hand)+'</td><td>'+Number(x.reserved)+'</td><td><b>'+Math.max(0,Number(x.on_hand)-Number(x.reserved))+'</b></td></tr>').join(''):'<tr><td colspan="6">No stock recorded.</td></tr>';
   $('itemRows').innerHTML=state.items.map(x=>'<tr><td>'+esc(x.sku)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.sector_code)+'</td><td>'+esc(x.item_type)+'</td></tr>').join('')||'<tr><td colspan="4">No inventory items.</td></tr>';
