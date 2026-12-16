@@ -658,6 +658,10 @@ test('sector authorization admin routes require an explicit Preview-only signed-
     VERCEL_ENV:'preview',
     OPSC_SIGNED_TENANT_CONTEXT_SECTOR_AUTHZ_PREVIEW_ENABLED:'true'
   }),true);
+  assert.equal(policy.signedContextRequested(request,{
+    VERCEL_ENV:'preview',
+    OPSC_SIGNED_TENANT_CONTEXT_SECTOR_AUTHZ_PREVIEW_ENABLED:'true'
+  }),true);
   assert.equal(policy.signedSectorAuthorizationPreviewEnabled(request,{
     VERCEL_ENV:'preview'
   }),false);
