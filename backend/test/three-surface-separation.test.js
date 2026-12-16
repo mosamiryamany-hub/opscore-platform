@@ -37,7 +37,7 @@ test('warehouse console does not expose commerce publishing or customer invitati
   const html = read('supply-chain.html');
   const js = read('supply-chain.js');
   assert.match(html, /Warehouse Operations/);
-  assert.match(html, /Fulfilment queue/);
+  assert.doesNotMatch(html, /Fulfilment queue|Customer sales orders|tab-sales/);
   assert.doesNotMatch(html, /name="published"/);
   assert.doesNotMatch(html, /name="listPrice"/);
   assert.doesNotMatch(html, /portalInviteForm|tab-customers/);
