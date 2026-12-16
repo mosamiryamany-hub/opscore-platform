@@ -190,7 +190,11 @@ class EnterpriseSupplyChain {
     // For read paths there is no enclosing write transaction. For write paths,
     // _atomic/idempotentWrite re-append the evidence after rollback.
     if(Number(this.store._txDepth||0)===0) {
-      this.store.recordAuthorizationDecision(ctx,decision);
+      if(typeof this.store.recordAuthorizationDecision==='function') {
+        this.store.recordAuthorizationDecision(ctx,decision);
+      } else {
+        require('./authorization-evidence').recordAuthorizationDecision(this.db,ctx,decision);
+      }
     }
     return error;
   }
