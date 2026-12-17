@@ -1,18 +1,32 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-17T16:52:26.428Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T16:42:00Z",
-    "success": 3,
+    "observedAt": "2026-12-17T16:52:26.428Z",
+    "workflowRuns": {
+      "success": 4,
+      "inProgress": 1,
+      "queued": 1,
+      "pending": 1,
+      "failure": 0
+    },
+    "checkRuns": {
+      "success": 10,
+      "skipped": 1,
+      "inProgress": 2,
+      "queued": 1,
+      "failure": 0
+    },
+    "success": 4,
     "skipped": 1,
-    "inProgress": 3,
+    "inProgress": 1,
     "queued": 1,
     "pending": 1,
     "failure": 0,
-    "notes": "Exact main-head snapshot after PR #1121 merge: CodeQL, Closure Security and DR succeeded; OpsCore CI verify passed while isolated PostgreSQL acceptance remained in progress; Android candidate validation was in progress; iOS archive was queued; Android commercial-release was skipped; Vercel deploy remained pending. PR #1121's own required checks all passed. No Production deployment or migration is inferred."
+    "notes": "Main-head workflow snapshot: OpsCore CI (including PostgreSQL 18/Dispatcher Map and disposable 68-route acceptance) SUCCESS; CodeQL SUCCESS; Closure Security SUCCESS; DR Operational Acceptance SUCCESS with B2 steps skipped; Android candidate validation IN_PROGRESS with ephemeral test certificate and commercial-release SKIPPED; iOS archive QUEUED; Vercel deploy PENDING. Main-head Neon PITR and isolated Neon Preview jobs were SKIPPED. These are not Production migration/deployment, Production route certification, B2, signed mobile, store, buyer, or device acceptance."
   },
   "pullRequests": {
     "1097": {
@@ -55,8 +69,9 @@
       "state": "OPEN",
       "merged": false,
       "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
-      "scope": "metadata/evidence-only ledger pointer refresh and exact Production 088–098 / FK index reconciliation; no status promotions",
-      "ci": "PR checks queued/in progress at snapshot.",
+      "head": "231ed5e0a851d76080c9a21a1a78d8802c187ae0",
+      "scope": "documentation-only ledger pointer/projection, execution report, release manifest, and M-01 parity/progress reconciliation; no item status promotions",
+      "ci": "Current head check suite: Security and Section 7 passed; OpsCore CI, CodeQL, Android preview/candidate, Team 3 bundle reproducibility and Vercel checks were still running in the latest observed snapshot; iOS was pending. These checks must complete on the final branch head before merge.",
       "branch": "docs/closure-final-reconcile-20261217"
     }
   },
@@ -115,7 +130,9 @@
       "branchName": "opscore-final-migration-rehearsal-20261217",
       "ledgerRows": 98,
       "migrations088to098Applied": 11,
-      "catalogChecks": "PASS"
+      "catalogChecks": "PASS",
+      "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 400,
+      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 0
     },
     "rollbackClone": {
       "branchId": "br-soft-paper-bcpy8flr",
@@ -153,8 +170,7 @@
       "rlsEnabledTablesWithoutPolicy": 0,
       "publicForeignKeys": 296,
       "foreignKeysCoveredByMigration089ExactOrderedBtreePrefix": 203,
-      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 93,
-      "note": "Read-only Production catalogue audit; exact same predicate on PostgreSQL 18 rehearsal after 088–098 returned 400/400 covered and zero uncovered. No Production writes."
+      "foreignKeysMissingMigration089ExactOrderedBtreePrefix": 93
     }
   },
   "ledger": {
@@ -180,9 +196,12 @@
       130
     ],
     "latestPointerRebindPR": 1122,
-    "merged": true,
-    "evidencePointer": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
-    "statusChanges": 0
+    "merged": false,
+    "evidencePointer": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+    "statusChanges": 0,
+    "proposedEvidencePointer": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
+    "authoritativeMainPointerBeforeMerge": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
+    "mergeStatus": "OPEN_PR_NOT_MERGED"
   },
   "buyerResiduals": [
     "Production migrations 088–098 and exact catalog/hash postconditions",
