@@ -138,10 +138,21 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
       itemId:sparePartItem.id,warehouseId:central.id,binId:centralBin.id,quantityDelta:10,reason:'WMS spare part opening stock'
     }});
     assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const receiptHeaders={'idempotency-key':'legacy-spare-receipt-e2e-001'};
+    x=await call('/api/v1/inventory/receive',{method:'POST',cookie:staffCookie,headers:receiptHeaders,body:{
+      partId:legacyPartId,locationId:legacyLocationId,quantity:3,reason:'Legacy receipt through WMS adapter'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    const firstLegacyReceipt=x.data;
+    x=await call('/api/v1/inventory/receive',{method:'POST',cookie:staffCookie,headers:receiptHeaders,body:{
+      partId:legacyPartId,locationId:legacyLocationId,quantity:3,reason:'Legacy receipt through WMS adapter'
+    }});
+    assert.equal(x.response.status,200,JSON.stringify(x.data));
+    assert.equal(x.data.id,firstLegacyReceipt.id,'same receipt idempotency key must not create a second WMS receipt');
     x=await call('/api/v1/inventory',{cookie:staffCookie});
     assert.equal(x.response.status,200,JSON.stringify(x.data));
-    assert.equal(x.data.find(row=>row.part_id===legacyPartId)?.quantity,10,
-      'legacy inventory compatibility read must project the authoritative WMS balance');
+    assert.equal(x.data.find(row=>row.part_id===legacyPartId)?.quantity,13,
+      'legacy inventory compatibility read must project the authoritative WMS balance including the single receipt');
     x=await call('/api/v1/work-order-parts/reserve',{method:'POST',cookie:staffCookie,body:{
       workOrderId:legacyWorkOrderId,partId:legacyPartId,locationId:legacyLocationId,quantity:2
     }});
@@ -157,7 +168,7 @@ test('HTTP: warehouse, supplier, marketplace, customer portal and shipment lifec
     assert.equal(x.response.status,200,JSON.stringify(x.data));
     assert.equal(x.data.status,'returned');
     x=await call('/api/v1/supply/stock',{cookie:staffCookie});
-    assert.equal(Number(x.data.find(row=>row.item_id===sparePartItem.id&&row.warehouse_id===central.id&&row.bin_id===centralBin.id)?.on_hand),10,
+    assert.equal(Number(x.data.find(row=>row.item_id===sparePartItem.id&&row.warehouse_id===central.id&&row.bin_id===centralBin.id)?.on_hand),13,
       'WMS on-hand must return to its pre-reservation quantity after consumption and return');
 
     // A warehouse in another site is inaccessible immediately after its grant is revoked.
