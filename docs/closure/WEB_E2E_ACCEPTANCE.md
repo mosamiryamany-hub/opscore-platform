@@ -8,7 +8,7 @@ Status: **PARTIAL — live health proven; release and authenticated business-flo
 | `GET https://opscore-platform.vercel.app/api/health` | **HTTP 200**; `status=healthy`; version `0.11.62`; engine `postgres`. |
 | `GET https://opscore-platform.vercel.app/api/verify/release` | **HTTP 200**, status **UNVERIFIED**; `sourceCommitIdentitySource=unverified`; source commit `9acf609578270f6f8f0c96fb3e418f36d411ef07`. |
 | Current Production deployment | `dpl_7AxBaq4DqBxBVr4qsweQBMP5Ci5h`; state `READY`; source `cli`; commit `9acf609...`. |
-| Current measured repository main | `0b6d5dd6cbede460b352fbfafa76f5383c82ac2f`. |
+| Current measured repository main | `86f5d9c6541321cdd47d483cd25963619233c728` (current main; application evidence base `0b6d5dd6...`). |
 | Production evidence binding | **NOT_VERIFIED**; held probe deployment `dpl_28Fgc8eccF2uyTRgSuzVp5AyjKcL` does not match current deployment. |
 | Signed tenant-route coverage | **0/68** routes verified; Production isolation certification **NOT_CERTIFIED**. |
 
