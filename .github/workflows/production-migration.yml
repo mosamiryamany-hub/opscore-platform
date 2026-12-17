@@ -164,6 +164,12 @@ jobs:
           pending=$(node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/dry.json','utf8')); const p=d.pending||[]; console.log(p.map(x=>typeof x==='string'?x:x.filename).filter(Boolean).join(','))")
           echo "pending=$pending" >> "$GITHUB_OUTPUT"
           echo "DRY_RUN_OK pending=$pending"
+          expected='088_financial_amounts_numeric.sql,089_foreign_key_covering_indexes_complete.sql,090_supply_chain_customer_marketplace.sql,091_supply_chain_ledger_reservations_serials.sql,092_supply_chain_force_rls_all.sql,093_supply_chain_parent_integrity.sql,094_persisted_sector_site_authorization.sql,095_supply_warehouse_site_binding.sql,096_sector_site_authorization_fk_indexes.sql,097_wms_legacy_parts_mappings.sql,098_commerce_order_inbox.sql'
+          if [ "$pending" != "$expected" ]; then
+            echo "UNEXPECTED_PRODUCTION_PENDING_SET actual=$pending expected=$expected" >&2
+            exit 1
+          fi
+          echo "PRODUCTION_PENDING_SET_088_098=EXACT"
           case ",$pending," in
             *,068_opscore_app_role_privilege_lockdown.sql,*)
               echo "MIGRATION_068_REQUIRES_SEPARATE_AUTHORIZED_WINDOW (app-role privilege repair must be scheduled deliberately)"; exit 1;;
@@ -206,7 +212,7 @@ jobs:
             echo "host=$(node -e "const u=new URL(process.argv[1]); if(!u.hostname) process.exit(1); console.log(u.hostname)" "$uri")"
           } >> "$GITHUB_OUTPUT"
           echo "URI_HOST_SET=PASS"
-      - name: Apply pending migrations (06x batch, 068 excluded by design)
+      - name: Apply exact pending migrations 088–098 (068 excluded by design)
         working-directory: backend
         env:
           OPSC_MIGRATION_DATABASE_URL: ${{ steps.uri.outputs.uri }}
@@ -253,9 +259,23 @@ jobs:
             if(missing.length)throw new Error('MIGRATION_LEDGER_MISSING:'+missing.join(','));
             // 068 may already exist from a prior authorized window; this job still refuses to *apply* it via the dry-run gate.
             const crypto=require('crypto');
-            const evidence={schemaVersion:'opscore.production-migration-evidence.v1',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,verified:true};
+            const need088=['088_financial_amounts_numeric.sql','089_foreign_key_covering_indexes_complete.sql','090_supply_chain_customer_marketplace.sql','091_supply_chain_ledger_reservations_serials.sql','092_supply_chain_force_rls_all.sql','093_supply_chain_parent_integrity.sql','094_persisted_sector_site_authorization.sql','095_supply_warehouse_site_binding.sql','096_sector_site_authorization_fk_indexes.sql','097_wms_legacy_parts_mappings.sql','098_commerce_order_inbox.sql'];
+            const rows088=(await c.query('SELECT filename,lower(sha256) AS sha256,applied_at FROM public.schema_migrations WHERE filename = ANY($1::text[]) ORDER BY filename',[need088])).rows;
+            const byName=new Map(rows088.map(r=>[r.filename,r]));
+            const bad=[];
+            for(const filename of need088){
+              const source=fs.readFileSync('sql/postgres/'+filename);
+              const expected=crypto.createHash('sha256').update(source).digest('hex');
+              const actual=byName.get(filename);
+              if(!actual)bad.push(filename+':missing');
+              else if(actual.sha256!==expected)bad.push(filename+':sha256-mismatch');
+            }
+            if(rows088.length!==need088.length || bad.length)throw new Error('PRODUCTION_MIGRATION_088_098_LEDGER_MISMATCH:'+bad.join(','));
+            const evidence={schemaVersion:'opscore.production-migration-evidence.v2',generatedAt:new Date().toISOString(),database:process.env.MIGRATION_DATABASE_URL.replace(/\/\/[^@]+@/,'//***@'),migrations06x:rows,migrations088to098:rows088,verified:true};
             fs.mkdirSync('docs/verification',{recursive:true});
             fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
+            fs.writeFileSync('docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json',JSON.stringify(evidence,null,2)+'\n');
+            console.log('MIGRATION_LEDGER_088_098_VERIFIED',rows088.length);
             console.log('MIGRATION_LEDGER_VERIFIED',have.join(','));
             await c.end();
           })().catch(e=>{console.error(e.message);process.exit(1)});
@@ -301,6 +321,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: production-migration-evidence-${{ github.run_id }}
-          path: backend/docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json
+          path: |
+            backend/docs/verification/PRODUCTION_MIGRATION_06x_EVIDENCE.json
+            backend/docs/verification/PRODUCTION_MIGRATION_088_098_EVIDENCE.json
           if-no-files-found: error
           retention-days: 30

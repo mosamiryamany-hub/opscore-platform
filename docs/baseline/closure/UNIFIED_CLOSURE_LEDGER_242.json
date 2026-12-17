@@ -1,5 +1,5 @@
 {
-  "main": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+  "main": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "generatedAt": "2026-12-17T14:18:16.911Z",
   "revalidation": {
     "status": "CURRENT_MAIN_ENGINEERING_EVIDENCE_RECONCILED",
@@ -3481,7 +3481,7 @@
       "note": "Isolated Neon Preview PostgreSQL 18.7 acceptance passed 33/33 HTTP checks on exact main; production certification is not claimed."
     }
   },
-  "mainHeadNote": "Rebound to observed main c98d5fa9e3b21f535da28d430d5963731d99f733; no item status or item evidence classification was promoted by this metadata/evidence reconciliation.",
+  "mainHeadNote": "Rebound to observed main c9cbbeb71e4ae9577543a410a6dcf57223b9b32e; no item status or item evidence classification was promoted by this metadata/evidence reconciliation.",
   "updatedAt": "2026-12-17T14:18:16.911Z",
   "team5Note": "CLOSED on Team5 rows means CLOSED-IN-REPO engineering evidence only; EXTERNAL/OPERATIONAL/COMMERCIAL called out in evidence text.",
   "closureRun": {
@@ -3555,7 +3555,7 @@
   "latestPointerRebind": {
     "at": "2026-12-17",
     "from": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
-    "to": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+    "to": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
     "promotions": 0,
     "pr": 1122
   },
@@ -3903,7 +3903,7 @@
     "OPEN": 0,
     "BLOCKED": 8
   },
-  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main c98d5fa9e3b21f535da28d430d5963731d99f733.",
+  "statusCountsBasis": "Computed directly from all 242 item status fields in this ledger at main c9cbbeb71e4ae9577543a410a6dcf57223b9b32e.",
   "repositoryHeadAtMetadataRefresh": "0b6d5dd6cbede460b352fbfafa76f5383c82ac2f",
   "postMergePointerRebind": {
     "mergedPr": 1116,
@@ -4417,7 +4417,7 @@
     ],
     "note": "Internal unit/gate evidence only; no host-power/B2/buyer claims"
   },
-  "mainHead": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+  "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "lastClosureBatch": {
     "at": "2026-12-14T07:34:59.244Z",
     "items": [
@@ -4432,7 +4432,7 @@
     "BLOCKED": 8
   },
   "productionReadOnlyReconciliation": {
-    "measuredMain": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+    "measuredMain": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
     "verifiedAt": "2026-12-17",
     "production": {
       "projectId": "summer-leaf-18448271",
@@ -4478,7 +4478,7 @@
     "note": "Read-only Production and isolated rehearsal reconciliation on 2026-12-17. No Production DDL or data writes were performed. Production remains at 87/98; the rehearsal reached 98/98."
   },
   "countCorrectionAudit": {
-    "measuredAgainstMain": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+    "measuredAgainstMain": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
     "recount": {
       "CLOSED": 232,
       "PARTIAL": 2,

@@ -2,17 +2,17 @@
   "schemaVersion": "opscore.final.release.manifest.v2",
   "generatedAt": "2026-12-17",
   "repository": "mosamiryamany-hub/opscore-platform",
-  "mainHead": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+  "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T16:31:49Z",
-    "success": 6,
+    "observedAt": "2026-12-17T16:42:00Z",
+    "success": 3,
     "skipped": 1,
     "inProgress": 3,
-    "queued": 0,
+    "queued": 1,
     "pending": 1,
     "failure": 0,
-    "notes": "Exact main-head snapshot after PR #1115 merge: OpsCore CI, CodeQL, Closure Security/Observability, DR, Self-hosted Docker and push-on-main succeeded; Android candidate validation, iOS unsigned archive and Observability chaos evidence were still running; Vercel deploy remained pending; Android commercial-release was skipped. Isolated PostgreSQL 18 acceptance passed. These are not commercial/device/Production certification."
+    "notes": "Exact main-head snapshot after PR #1121 merge: CodeQL, Closure Security and DR succeeded; OpsCore CI verify passed while isolated PostgreSQL acceptance remained in progress; Android candidate validation was in progress; iOS archive was queued; Android commercial-release was skipped; Vercel deploy remained pending. PR #1121's own required checks all passed. No Production deployment or migration is inferred."
   },
   "pullRequests": {
     "1097": {
@@ -45,12 +45,19 @@
       "scope": "isolated PostgreSQL 18 rehearsal evidence for migrations 088–098 and read-only Production database acceptance; no Production migration or deployment."
     },
     "1121": {
+      "state": "MERGED",
+      "merged": true,
+      "mergeCommit": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
+      "scope": "fail-closed exact Production migration 088–098 pending-set and post-apply SHA-256 evidence; PR-only superseded-run cancellation; no Production migration or deployment",
+      "ci": "Required verify, vercel-contract-verify and isolated-postgres-rls-and-http-acceptance PASS; CodeQL, DR, Closure Security and Vercel source verification PASS; no Production workflow dispatched."
+    },
+    "1122": {
       "state": "OPEN",
       "merged": false,
-      "head": "f4efa7dc98e72452fc2bc5ccb72149f99fad38f7",
-      "base": "c98d5fa9e3b21f535da28d430d5963731d99f733",
-      "scope": "fail-closed exact Production migration 088–098 set, post-apply SHA-256 evidence and PR-only Vercel run cancellation",
-      "ci": "verify, CodeQL, DR, Closure Security and Vercel source verification passed; isolated PostgreSQL 18 acceptance and Vercel contract acceptance still in progress; no Production workflow dispatched."
+      "head": "87429caa8eaf724db98c58e06b08b703902af0be",
+      "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
+      "scope": "metadata/evidence-only ledger pointer refresh and exact Production 088–098 / FK index reconciliation; no status promotions",
+      "ci": "PR checks queued/in progress at snapshot."
     }
   },
   "production": {
@@ -174,7 +181,7 @@
     ],
     "latestPointerRebindPR": 1122,
     "merged": true,
-    "evidencePointer": "c98d5fa9e3b21f535da28d430d5963731d99f733",
+    "evidencePointer": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
     "statusChanges": 0
   },
   "buyerResiduals": [

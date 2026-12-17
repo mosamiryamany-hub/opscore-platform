@@ -28,7 +28,7 @@ The current main SHA was read from the live GitHub branch ref. Main-head workflo
 - Live health was measured as HTTP 200 / healthy, version `0.11.62`, engine `postgres`.
 - `/api/verify/release` is HTTP 200 but **UNVERIFIED**. Source identity is unverified; evidence deployment binding does not match the current deployment; Production isolation certification is not certified; signed tenant-route coverage is **0/68**.
 - Vercel Git context still reports no linked project/origin connection. Native GitHub App integration is not verified.
-- Main is `c98d5fa9e3b21f535da28d430d5963731d99f733`; Production deployment source remains `9acf609578270f6f8f0c96fb3e418f36d411ef07`. The intervening main commits are documentation-only, but exact release-source identity is still not verified.
+- Main is `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`; Production deployment source remains `9acf609578270f6f8f0c96fb3e418f36d411ef07`. The intervening main commits are documentation-only, but exact release-source identity is still not verified.
 
 ## Production database and migration rehearsal
 
@@ -80,15 +80,17 @@ Still outstanding:
 **Closure decision:** remain **OPEN — NOT CLOSED**. Repository CI success and isolated migration rehearsal are real progress, but they do not replace Production migration/release approval, production tenant certification, physical devices, commercial signing or buyer acceptance.
 
 
-## Latest revalidation — 2026-12-17 after PR #1115 merge
+## Latest revalidation — 2026-12-17 after PR #1121 merge
 
-- Exact current main at this reconciliation: `c98d5fa9e3b21f535da28d430d5963731d99f733`. Main-head OpsCore CI, CodeQL, Closure Security/Observability, DR acceptance and self-hosted Docker acceptance passed. PostgreSQL 18 isolated tenant/RLS/HTTP acceptance passed. Android candidate validation and iOS unsigned archive were still running at the time of this snapshot; the Android commercial-release step was skipped. Main Vercel workflow remained pending.
+- Exact current main at this reconciliation: `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`. Main-head CodeQL, Closure Security and DR acceptance passed. The main-head `verify` job passed; PostgreSQL 18 isolated acceptance was in progress. Android candidate validation was in progress, iOS unsigned archive queued, Android commercial-release skipped, and main Vercel workflow pending.
 - PR #1115 is merged. It is a first implementation increment only; the web/mobile parity matrix remains INCOMPLETE and does not close any ledger row.
 - PR #1120 is merged and records migrations 088–098 rehearsal evidence only.
-- PR #1121 remains OPEN at `f4efa7dc98e72452fc2bc5ccb72149f99fad38f7`; its CI verification and CodeQL passed, while isolated PostgreSQL 18 acceptance and Vercel contract verification remained in progress. It adds a fail-closed exact 088–098 pending-set check, post-apply SHA-256 verification, dedicated evidence artifact, and PR-only superseded-run cancellation. No Production workflow was dispatched.
+- PR #1121 is **MERGED** at `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`. All required checks passed: `verify`, `vercel-contract-verify`, and `isolated-postgres-rls-and-http-acceptance`; CodeQL, DR, Closure Security and Vercel source verification also passed. It adds a fail-closed exact 088–098 pending-set check, post-apply SHA-256 verification, a dedicated evidence artifact, and PR-only superseded-run cancellation. The Production workflow was not dispatched.
 - Production remains at 87 migration rows through 087; 088–098 (11 migrations) remain pending. The exact FK index audit is 203/296 covered and 93 uncovered. The isolated rehearsal is 98/98 and 400/400 FK index coverage. No Production DDL/data writes were performed.
 - Ledger status totals remain unchanged: **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED**. PARTIAL items 38 and 41 are retained. BLOCKED device/signing items are 118, 119 and 125–130. This reconciliation changes evidence text and the metadata pointer only; it promotes no item.
 - Latest Production Vercel deployment remains READY on source `9acf609578270f6f8f0c96fb3e418f36d411ef07`, behind current main. Release proof remains UNVERIFIED, evidence binding NOT_VERIFIED, Production isolation NOT_CERTIFIED and Production signed-route coverage NOT_VERIFIED (0/68). No Production deployment is claimed.
 - DR's Docker volume, paired restore, rollback and systemd acceptance passed; Backblaze B2 upload/readback/restore remained skipped, so external recovery is not certified.
 
 **Remaining work only:** protected Production migrations and postconditions; approved current-main Production deployment and exact release binding; Production 68/68 signed-tenant acceptance; Backblaze B2 external restore; full Web/Android/iOS page/control parity and provider round trips; physical-device tests and owner-controlled Android/Apple signing; native-speaker and licensed map/telephony/provider acceptance. These remain open or externally blocked and are not repeated as completed work.
+
+- PR #1122 is the documentation-only reconciliation PR for this snapshot; it rebinds the ledger metadata pointer to `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e` and corrects the Production 088–098 / FK coverage evidence without changing item statuses.
