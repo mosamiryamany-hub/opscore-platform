@@ -1,11 +1,11 @@
 {
   "schemaVersion": "opscore.final.release.manifest.v2",
-  "generatedAt": "2026-12-17T17:45:00Z",
+  "generatedAt": "2026-12-17T18:07:50.796Z",
   "repository": "mosamiryamany-hub/opscore-platform",
   "mainHead": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
   "mainHeadSource": "GitHub refs/heads/main",
   "ci": {
-    "observedAt": "2026-12-17T18:07:00Z",
+    "observedAt": "2026-12-17T18:07:50.796Z",
     "workflowRuns": {
       "success": 5,
       "inProgress": 0,
@@ -69,9 +69,9 @@
       "state": "OPEN",
       "merged": false,
       "base": "c9cbbeb71e4ae9577543a410a6dcf57223b9b32e",
-      "head": "3f206ecce582d0ae22839209407d91fc852cef08",
+      "head": "b05fd13ca46eedd1503a6b41cf9db769db648221",
       "scope": "Documentation/evidence reconciliation; item 38 closed strictly for Production migration parity, item 41 remains partial for Production workload/query-plan acceptance.",
-      "ci": "Latest metadata/ledger/report/M-01 reconciliation was updated after Production migration run #50112295157 and the check suite restarted; only checks on this exact head count for merge.",
+      "ci": "Latest docs/evidence refresh updated the final report status totals after Production migration verification; check suite is running on this exact head. Merge only after required checks pass.",
       "branch": "docs/closure-final-reconcile-20261217"
     }
   },
@@ -145,13 +145,13 @@
       "state": "ready",
       "postgresVersion": "18.7",
       "productionAndRestoreComparison": {
-        "productionMigrationRows": 98,
+        "productionMigrationRows": 87,
         "restoredMigrationRows": 87,
-        "latestMigration": "098_commerce_order_inbox.sql",
+        "latestMigration": "087_technician_location_trail_fk_covering_indexes.sql",
         "invalidSha256Entries": 0,
         "publicTablesWithRlsEnabled": 138,
         "publicTablesWithForceRls": 138,
-        "note": "PITR branch restore was captured before the 088–098 migration. It is not a post-migration restore comparison."
+        "note": "Historical PITR comparison was executed before migrations 088–098 were applied to Production. It remains a valid pre-migration restore comparison, not a post-migration restore test."
       },
       "scope": "branch-level PITR restore and read-only schema/security comparison; not full application/data restore acceptance or production cutover",
       "productionWritesPerformed": false
