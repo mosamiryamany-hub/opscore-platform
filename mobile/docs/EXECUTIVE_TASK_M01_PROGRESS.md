@@ -83,3 +83,11 @@ The initial route/page matrix is recorded in `mobile/docs/WEB_MOBILE_PARITY_MATR
 ## Acceptance rule
 
 A route client, screen, green build or source-level assertion is not functional parity. Each capability is certified only with positive and negative workflow evidence on the exact release SHA and platform. Device-only and external-provider requirements remain separately classified; this document does not close them.
+
+
+## Web route inventory correction — 2026-12-17
+
+- Re-read the live `backend/web` directory on `main` and found 21 HTML entry pages.
+- The initial parity matrix omitted five explicit routes: `control-room.html`, `executive-command-room.html`, `workflow-command-room.html`, `decision-simulation-room.html` and `offline.html`.
+- Added these routes to the matrix with honest OPEN/PARTIAL states and concrete acceptance requirements. The existing Command Dashboard, workflow catalogue and Sync Center are treated as related surfaces, not proof of full page parity.
+- This is a documentation-scope correction only; it does not close any mobile capability or establish Android/iOS device acceptance.
