@@ -42,6 +42,10 @@
 - **Digital Twin:** persisted snapshot listing, integrity read and explicit user-triggered snapshot creation. The UI does not label a snapshot valid unless the API returns a positive integrity result.
 - **AI / Autopilot:** governed copilot instruction can create a pending proposal; proposal listing, approval and rejection are available. The mobile client does not expose an automatic execution action.
 
+## Web-to-mobile parity matrix
+
+The initial route/page matrix is recorded in `mobile/docs/WEB_MOBILE_PARITY_MATRIX_M01.md`. It is intentionally marked INCOMPLETE: current page routes are mapped to the new and pre-existing native surfaces, but all controls, page variants, provider round trips and both-platform workflow evidence have not yet been accepted.
+
 ## Tests added
 - `mobile/scripts/native-commerce-portal-api.test.mjs`: cookie-only portal exchange, session separation, route and idempotency contract assertions.
 - `mobile/scripts/enterprise-workspace.test.mjs`: Store/WMS/Portal workspace and API contract assertions.
