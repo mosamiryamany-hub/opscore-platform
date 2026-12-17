@@ -138,18 +138,38 @@
       ]
     },
     {
-      "sectorId": "sector_education_public",
-      "sectorCode": "education_public",
-      "name": "Education & Public Sector",
-      "capabilityPack": "education-public",
+      "sectorId": "sector_education_training",
+      "sectorCode": "education_training",
+      "name": "Education & Training",
+      "capabilityPack": "education-training",
       "version": "1.0.0",
       "status": "active",
       "capabilities": [
         "institutions",
         "campuses",
+        "student-services",
         "controlled-assets",
-        "procurement-approvals",
+        "training-programmes",
+        "course-enrolment",
         "service-requests",
+        "document-workflows"
+      ]
+    },
+    {
+      "sectorId": "sector_public_government",
+      "sectorCode": "public_government",
+      "name": "Public Sector & Government",
+      "capabilityPack": "public-government",
+      "version": "1.0.0",
+      "status": "active",
+      "capabilities": [
+        "government-agencies",
+        "departments",
+        "public-facilities",
+        "regulated-procurement",
+        "citizen-services",
+        "records-management",
+        "public-audit",
         "document-workflows"
       ]
     }

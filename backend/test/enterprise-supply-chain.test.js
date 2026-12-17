@@ -13,24 +13,37 @@ function fixture() {
   db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-a','owner@example.test','not-a-login-hash','active',now);
   db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-a','org-a','owner',now);
   db.prepare('INSERT INTO customers (id,organization_id,name,email,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)').run('customer-a','org-a','Buyer A','buyer@example.test','active',now,now);
+  db.prepare('INSERT INTO sites (id,organization_id,name,customer_id,created_at,updated_at) VALUES (?,?,?,?,?,?)').run('site-a','org-a','Test Site','customer-a',now,now);
   const store = new Store(db,{storageProvider:'local'});
+  const admin={organizationId:'org-a',userId:'user-a',role:'admin',sessionId:'session-a',source:'test'};
+  const ctx={organizationId:'org-a',userId:'user-a',role:'owner',sessionId:'session-a',source:'api'};
+  store.assignOrganizationSector(admin,{sectorCode:'manufacturing_industrial'});
+  store.assignOrganizationSectorSite(admin,{sectorCode:'manufacturing_industrial',siteId:'site-a'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:null,reason:'Test sector grant'});
+  store.grantMembershipSectorSite(admin,{userId:'user-a',sectorCode:'manufacturing_industrial',siteId:'site-a',reason:'Test site grant'});
   const supply = new EnterpriseSupplyChain(store);
-  return {db,store,supply,ctx:{organizationId:'org-a',userId:'user-a',role:'owner',source:'api'}};
+  const createWarehouse=supply.createWarehouse.bind(supply);
+  supply.createWarehouse=(actor,data)=>createWarehouse(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial',siteId:data.siteId||'site-a'});
+  const createItem=supply.createItem.bind(supply);
+  supply.createItem=(actor,data)=>createItem(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
+  const createSupplier=supply.createSupplier.bind(supply);
+  supply.createSupplier=(actor,data)=>createSupplier(actor,{...data,sectorCode:data.sectorCode||'manufacturing_industrial'});
+  return {db,store,supply,ctx};
 }
 
 test('enterprise supply chain provisions warehouse, bin, catalog item and vendor offer',()=>{
   const f=fixture();
   try {
-    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-EG-01',name:'Cairo Central',sectorCode:'industrial',countryCode:'EG',timezone:'Africa/Cairo'});
+    const wh=f.supply.createWarehouse(f.ctx,{code:'WH-EG-01',name:'Cairo Central',sectorCode:'manufacturing_industrial',countryCode:'EG',timezone:'Africa/Cairo'});
     const bin=f.supply.createBin(f.ctx,{warehouseId:wh.id,code:'A-01-01',zone:'A',capacityUnits:500});
-    const item=f.supply.createItem(f.ctx,{sku:'PUMP-001',name:'Industrial Pump',itemType:'equipment',sectorCode:'industrial',categoryCode:'pumps',currency:'USD',listPrice:1250,reorderPoint:3,published:true,trackSerial:true,attributes:{voltage:'400V'}});
+    const item=f.supply.createItem(f.ctx,{sku:'PUMP-001',name:'Industrial Pump',itemType:'equipment',sectorCode:'manufacturing_industrial',categoryCode:'pumps',currency:'USD',listPrice:1250,reorderPoint:3,published:true,trackSerial:true,attributes:{voltage:'400V'}});
     const supplier=f.supply.createSupplier(f.ctx,{code:'SUP-001',name:'Global Equipment Ltd',countryCode:'DE'});
     const offer=f.supply.addSupplierOffer(f.ctx,{supplierId:supplier.id,itemId:item.id,unitPrice:1100,currency:'USD',leadDays:14,minimumOrderQty:1});
     assert.equal(wh.warehouse_code,'WH-EG-01');
     assert.equal(bin.bin_code,'A-01-01');
     assert.equal(item.item_type,'equipment');
     assert.equal(offer.supplier_id,supplier.id);
-    assert.equal(f.supply.marketplaceCatalog(f.ctx,{sectorCode:'industrial'}).length,1);
+    assert.equal(f.supply.marketplaceCatalog(f.ctx,{sectorCode:'manufacturing_industrial'}).length,1);
   } finally { f.db.close(); }
 });
 
@@ -161,10 +174,14 @@ test('catalog and inventory queries remain isolated by organization',()=>{
   const f=fixture();
   try {
     f.supply.createItem(f.ctx,{sku:'ORG-A-ITEM',name:'Tenant A Item',itemType:'material',published:true});
-    f.db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-b','Other Tenant',new Date().toISOString());
-    assert.equal(f.supply.listItems({organizationId:'org-b'}).length,0);
-    assert.equal(f.supply.marketplaceCatalog({organizationId:'org-b'}).length,0);
-    assert.equal(f.supply.listStock({organizationId:'org-b'}).length,0);
+    const now = new Date().toISOString();
+    f.db.prepare('INSERT INTO organizations (id,name,created_at) VALUES (?,?,?)').run('org-b','Other Tenant',now);
+    f.db.prepare('INSERT INTO users (id,email,password_hash,status,created_at) VALUES (?,?,?,?,?)').run('user-b','owner-b@example.test','not-a-login-hash','active',now);
+    f.db.prepare('INSERT INTO memberships (user_id,organization_id,role,created_at) VALUES (?,?,?,?)').run('user-b','org-b','owner',now);
+    const tenantB = {organizationId:'org-b',userId:'user-b',role:'owner',sessionId:'session-b',source:'api'};
+    assert.equal(f.supply.listItems(tenantB).length,0);
+    assert.equal(f.supply.marketplaceCatalog(tenantB).length,0);
+    assert.equal(f.supply.listStock(tenantB).length,0);
   } finally { f.db.close(); }
 });
 

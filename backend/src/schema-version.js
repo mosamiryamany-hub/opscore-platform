@@ -2,6 +2,6 @@
 
 // Shared schema metadata must stay independent of the local SQLite adapter so
 // PostgreSQL runtime imports never load node:sqlite just to read this constant.
-const CURRENT_SCHEMA_VERSION = 33;
+const CURRENT_SCHEMA_VERSION = 37;
 
 module.exports = { CURRENT_SCHEMA_VERSION };

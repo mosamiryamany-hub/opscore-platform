@@ -178,6 +178,82 @@ function fail(res, err) {
       403,
       'FORBIDDEN'
     ],
+    SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED: [401, 'SECTOR_AUTHZ_SESSION_PRINCIPAL_REQUIRED'],
+    DATABASE_REQUIRED: [500, 'DATABASE_REQUIRED'],
+    INVALID_INPUT: [422, 'INVALID_INPUT'],
+    INVALID_ITEM_TYPE: [422, 'INVALID_ITEM_TYPE'],
+    INVALID_ORDER_LINES: [422, 'INVALID_ORDER_LINES'],
+    INVALID_RECEIPT_LINES: [422, 'INVALID_RECEIPT_LINES'],
+    INVALID_TRACKING_URL: [422, 'INVALID_TRACKING_URL'],
+    LOT_TRACKING_REQUIRED: [422, 'LOT_TRACKING_REQUIRED'],
+    SERIAL_TRACKING_REQUIRED: [422, 'SERIAL_TRACKING_REQUIRED'],
+    SERIAL_QUANTITY_MUST_BE_ONE: [422, 'SERIAL_QUANTITY_MUST_BE_ONE'],
+    TRANSFER_DESTINATION_MUST_DIFFER: [422, 'TRANSFER_DESTINATION_MUST_DIFFER'],
+    MINIMUM_ORDER_QUANTITY: [422, 'MINIMUM_ORDER_QUANTITY'],
+    ORDER_CURRENCY_MISMATCH: [422, 'ORDER_CURRENCY_MISMATCH'],
+    ITEM_LOT_TRACKING_DISABLED: [422, 'ITEM_LOT_TRACKING_DISABLED'],
+    ITEM_SERIAL_TRACKING_DISABLED: [422, 'ITEM_SERIAL_TRACKING_DISABLED'],
+    BIN_NOT_FOUND: [404, 'BIN_NOT_FOUND'],
+    LOT_NOT_FOUND: [404, 'LOT_NOT_FOUND'],
+    PURCHASE_ORDER_LINE_NOT_FOUND: [404, 'PURCHASE_ORDER_LINE_NOT_FOUND'],
+    CUSTOMER_NOT_FOUND: [404, 'CUSTOMER_NOT_FOUND'],
+    SUPPLIER_OFFER_UNAVAILABLE: [404, 'SUPPLIER_OFFER_UNAVAILABLE'],
+    MARKETPLACE_ITEM_UNAVAILABLE: [404, 'MARKETPLACE_ITEM_UNAVAILABLE'],
+    INSUFFICIENT_STOCK_FOR_ORDER: [409, 'INSUFFICIENT_STOCK_FOR_ORDER'],
+    INSUFFICIENT_LOT_STOCK: [409, 'INSUFFICIENT_LOT_STOCK'],
+    SERIAL_ALREADY_IN_STOCK: [409, 'SERIAL_ALREADY_IN_STOCK'],
+    RESERVATION_STATE_CHANGED: [409, 'RESERVATION_STATE_CHANGED'],
+    RESERVATION_BALANCE_INVARIANT_FAILED: [500, 'RESERVATION_BALANCE_INVARIANT_FAILED'],
+    RESERVATION_CONSUMPTION_INVARIANT_FAILED: [500, 'RESERVATION_CONSUMPTION_INVARIANT_FAILED'],
+    PURCHASE_ORDER_NOT_APPROVABLE: [409, 'PURCHASE_ORDER_NOT_APPROVABLE'],
+    RECEIPT_EXCEEDS_ORDER: [409, 'RECEIPT_EXCEEDS_ORDER'],
+    INVALID_ORDER_TRANSITION: [409, 'INVALID_ORDER_TRANSITION'],
+    SHIPMENT_NOT_IN_TRANSIT: [409, 'SHIPMENT_NOT_IN_TRANSIT'],
+    ORDER_STATE_CHANGED: [409, 'ORDER_STATE_CHANGED'],
+    SUPPLIER_SELECTION_NOT_ALLOWED: [403, 'SUPPLIER_SELECTION_NOT_ALLOWED'],
+    PORTAL_TOKEN_INVALID: [401, 'PORTAL_TOKEN_INVALID'],
+
+    UNASSIGNED_RESOURCE_TYPE_INVALID: [422, 'UNASSIGNED_RESOURCE_TYPE_INVALID'],
+    SECTOR_DISABLE_REASON_INVALID: [422, 'SECTOR_DISABLE_REASON_INVALID'],
+    SECTOR_SITE_DISABLE_INPUT_INVALID: [422, 'SECTOR_SITE_DISABLE_INPUT_INVALID'],
+    SECTOR_CONTEXT_REQUIRED: [422, 'SECTOR_CONTEXT_REQUIRED'],
+    SECTOR_NOT_ACTIVE_OR_UNKNOWN: [422, 'SECTOR_NOT_ACTIVE_OR_UNKNOWN'],
+    SECTOR_NOT_ENABLED_FOR_TENANT: [403, 'SECTOR_NOT_ENABLED_FOR_TENANT'],
+    SECTOR_SITE_REQUIRED: [422, 'SECTOR_SITE_REQUIRED'],
+    SECTOR_SITE_NOT_FOUND: [404, 'SECTOR_SITE_NOT_FOUND'],
+    SECTOR_SITE_NOT_ASSIGNED: [403, 'SECTOR_SITE_NOT_ASSIGNED'],
+    SECTOR_GRANT_MISSING: [403, 'SECTOR_GRANT_MISSING'],
+    SECTOR_GRANT_INPUT_INVALID: [422, 'SECTOR_GRANT_INPUT_INVALID'],
+    SECTOR_GRANT_MEMBER_NOT_FOUND: [404, 'SECTOR_GRANT_MEMBER_NOT_FOUND'],
+    SECTOR_GRANT_ALREADY_ACTIVE: [409, 'SECTOR_GRANT_ALREADY_ACTIVE'],
+    SECTOR_GRANT_REVOCATION_INPUT_INVALID: [422, 'SECTOR_GRANT_REVOCATION_INPUT_INVALID'],
+    SECTOR_GRANT_NOT_FOUND: [404, 'SECTOR_GRANT_NOT_FOUND'],
+    WAREHOUSE_SITE_REQUIRED: [422, 'WAREHOUSE_SITE_REQUIRED'],
+    WAREHOUSE_SITE_ASSIGNMENT_REQUIRED: [403, 'WAREHOUSE_SITE_ASSIGNMENT_REQUIRED'],
+    WAREHOUSE_ACCESS_REQUIRED: [403, 'WAREHOUSE_ACCESS_REQUIRED'],
+    WAREHOUSE_NOT_FOUND: [404, 'WAREHOUSE_NOT_FOUND'],
+    WAREHOUSE_ITEM_SECTOR_MISMATCH: [403, 'WAREHOUSE_ITEM_SECTOR_MISMATCH'],
+    WAREHOUSE_MAPPING_INPUT_INVALID: [422, 'WAREHOUSE_MAPPING_INPUT_INVALID'],
+    WAREHOUSE_ALREADY_SITE_ASSIGNED: [409, 'WAREHOUSE_ALREADY_SITE_ASSIGNED'],
+    ITEM_MAPPING_INPUT_INVALID: [422, 'ITEM_MAPPING_INPUT_INVALID'],
+    ITEM_NOT_FOUND: [404, 'ITEM_NOT_FOUND'],
+    ITEM_ALREADY_SECTOR_ASSIGNED: [409, 'ITEM_ALREADY_SECTOR_ASSIGNED'],
+    ITEM_PURCHASE_ORDER_SECTOR_CONFLICT: [409, 'ITEM_PURCHASE_ORDER_SECTOR_CONFLICT'],
+    ITEM_SUPPLIER_SECTOR_CONFLICT: [409, 'ITEM_SUPPLIER_SECTOR_CONFLICT'],
+    SUPPLIER_MAPPING_INPUT_INVALID: [422, 'SUPPLIER_MAPPING_INPUT_INVALID'],
+    SUPPLIER_NOT_FOUND: [404, 'SUPPLIER_NOT_FOUND'],
+    SUPPLIER_ALREADY_SECTOR_ASSIGNED: [409, 'SUPPLIER_ALREADY_SECTOR_ASSIGNED'],
+    SUPPLIER_ITEM_SECTOR_MISMATCH: [409, 'SUPPLIER_ITEM_SECTOR_MISMATCH'],
+    SUPPLIER_OFFERS_REQUIRE_ITEM_MAPPING_FIRST: [409, 'SUPPLIER_OFFERS_REQUIRE_ITEM_MAPPING_FIRST'],
+    SUPPLIER_CROSS_SECTOR_MAPPING_FORBIDDEN: [409, 'SUPPLIER_CROSS_SECTOR_MAPPING_FORBIDDEN'],
+    PURCHASE_ORDER_MAPPING_INPUT_INVALID: [422, 'PURCHASE_ORDER_MAPPING_INPUT_INVALID'],
+    PURCHASE_ORDER_ALREADY_SECTOR_ASSIGNED: [409, 'PURCHASE_ORDER_ALREADY_SECTOR_ASSIGNED'],
+    PURCHASE_ORDER_SECTOR_MAPPING_AMBIGUOUS: [409, 'PURCHASE_ORDER_SECTOR_MAPPING_AMBIGUOUS'],
+    PURCHASE_ORDER_CROSS_SECTOR_FORBIDDEN: [409, 'PURCHASE_ORDER_CROSS_SECTOR_FORBIDDEN'],
+    PURCHASE_ORDER_SUPPLIER_SECTOR_MISMATCH: [409, 'PURCHASE_ORDER_SUPPLIER_SECTOR_MISMATCH'],
+    PURCHASE_ORDER_WAREHOUSE_SECTOR_MISMATCH: [403, 'PURCHASE_ORDER_WAREHOUSE_SECTOR_MISMATCH'],
+    PURCHASE_ORDER_ITEM_SECTOR_MISMATCH: [403, 'PURCHASE_ORDER_ITEM_SECTOR_MISMATCH'],
+    PURCHASE_ORDER_NOT_RECEIVABLE: [409, 'PURCHASE_ORDER_NOT_RECEIVABLE'],
     NOT_FOUND: [
       404,
       'NOT_FOUND'
@@ -3135,6 +3211,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     const supplyApi = new EnterpriseSupplyChain(store);
     const writeOnce = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
+      if (url.pathname.startsWith('/api/v1/supply/')) store.assertSectorSession(c);
       if (req.method==='GET' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'read'); return json(res,200,supplyApi.listWarehouses(c)); }
       if (req.method==='POST' && url.pathname==='/api/v1/supply/warehouses') { requireScope(c,'write'); return body(req).then(b=>json(res,201,writeOnce('supply_warehouse_create',b,()=>supplyApi.createWarehouse(c,b)))).catch(e=>fail(res,e)); }
       if (req.method==='GET' && url.pathname==='/api/v1/supply/bins') { requireScope(c,'read'); return json(res,200,supplyApi.listBins(c,url.searchParams.get('warehouseId'))); }
@@ -3240,6 +3317,71 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
   const wparts = url.pathname.match(/^\/api\/v1\/work-orders\/([^/]+)\/parts$/);
   if (wparts && req.method === 'GET')
     return sendWorkOrderRead(req, res, c, () => store.listWorkOrderParts(c, wparts[1]));
+  if (url.pathname.startsWith('/api/v1/admin/sectors/')) {
+    try {
+      requireScope(c, 'admin');
+      if (req.method === 'GET' && url.pathname === '/api/v1/admin/sectors/assignments') {
+        return json(res,200,store.listOrganizationSectorAssignments(c));
+      }
+      if (req.method === 'GET' && url.pathname === '/api/v1/admin/sectors/sites') {
+        return json(res,200,store.listOrganizationSectorSiteAssignments(c,url.searchParams.get('sectorCode')));
+      }
+      if (req.method === 'GET' && url.pathname === '/api/v1/admin/sectors/grants') {
+        return json(res,200,store.listMembershipSectorSiteGrants(c,url.searchParams.get('userId')));
+      }
+      const adminWrite = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
+      if (req.method === 'GET' && url.pathname === '/api/v1/admin/sectors/decisions') {
+        const rawLimit=Number(url.searchParams.get('limit')||100);
+        return json(res,200,store.listSectorAuthorizationDecisions(c,rawLimit));
+      }
+      if (req.method === 'GET' && url.pathname === '/api/v1/admin/sectors/unassigned-resources') {
+        const type=url.searchParams.get('type')||'';
+        const rawLimit=Number(url.searchParams.get('limit')||100);
+        const offset=Number(url.searchParams.get('offset')||0);
+        return json(res,200,store.listUnassignedSectorResources(c,type,rawLimit,offset));
+      }
+      const disableSector = url.pathname.match(/^\/api\/v1\/admin\/sectors\/assignments\/([^/]+)\/disable$/);
+      if (req.method === 'POST' && disableSector) {
+        return body(req).then(b => { const input={...b,sectorCode:decodeURIComponent(disableSector[1])}; return json(res,200,adminWrite('sector_assignment_disable',input,()=>store.disableOrganizationSector(c,input))); }).catch(e => fail(res,e));
+      }
+      const disableSectorSite = url.pathname.match(/^\/api\/v1\/admin\/sectors\/sites\/([^/]+)\/([^/]+)\/disable$/);
+      if (req.method === 'POST' && disableSectorSite) {
+        return body(req).then(b => { const input={...b,sectorCode:decodeURIComponent(disableSectorSite[1]),siteId:decodeURIComponent(disableSectorSite[2])}; return json(res,200,adminWrite('sector_site_disable',input,()=>store.disableOrganizationSectorSite(c,input))); }).catch(e => fail(res,e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/assignments') {
+        return body(req).then(b => json(res, 201, adminWrite('sector_assignment',b,()=>store.assignOrganizationSector(c,b)))).catch(e => fail(res, e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/sites') {
+        return body(req).then(b => json(res, 201, adminWrite('sector_site_assignment',b,()=>store.assignOrganizationSectorSite(c,b)))).catch(e => fail(res, e));
+      }
+      const itemMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/items\/([^/]+)\/map$/);
+      if (req.method === 'POST' && itemMapping) {
+        return body(req).then(b => { const input={...b,itemId:decodeURIComponent(itemMapping[1])}; return json(res,200,adminWrite('sector_item_mapping',input,()=>store.mapLegacyItemSector(c,input))); }).catch(e => fail(res, e));
+      }
+      const supplierMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/suppliers\/([^/]+)\/map$/);
+      if (req.method === 'POST' && supplierMapping) {
+        return body(req).then(b => { const input={...b,supplierId:decodeURIComponent(supplierMapping[1])}; return json(res,200,adminWrite('sector_supplier_mapping',input,()=>store.mapLegacySupplierSector(c,input))); }).catch(e => fail(res, e));
+      }
+      const purchaseOrderMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/purchase-orders\/([^/]+)\/map$/);
+      if (req.method === 'POST' && purchaseOrderMapping) {
+        return body(req).then(b => { const input={...b,purchaseOrderId:decodeURIComponent(purchaseOrderMapping[1])}; return json(res,200,adminWrite('sector_purchase_order_mapping',input,()=>store.mapLegacyPurchaseOrderSector(c,input))); }).catch(e => fail(res, e));
+      }
+      const warehouseMapping = url.pathname.match(/^\/api\/v1\/admin\/sectors\/warehouses\/([^/]+)\/map$/);
+      if (req.method === 'POST' && warehouseMapping) {
+        return body(req).then(b => { const input={...b,warehouseId:decodeURIComponent(warehouseMapping[1])}; return json(res,200,adminWrite('sector_warehouse_mapping',input,()=>store.mapWarehouseSectorSite(c,input))); }).catch(e => fail(res, e));
+      }
+      if (req.method === 'POST' && url.pathname === '/api/v1/admin/sectors/grants') {
+        return body(req).then(b => json(res, 201, adminWrite('sector_membership_grant',b,()=>store.grantMembershipSectorSite(c,b)))).catch(e => fail(res, e));
+      }
+      const revokeSectorGrant = url.pathname.match(/^\/api\/v1\/admin\/sectors\/grants\/([^/]+)\/revoke$/);
+      if (req.method === 'POST' && revokeSectorGrant) {
+        return body(req).then(b => { const input={...b,grantId:revokeSectorGrant[1]}; return json(res,200,adminWrite('sector_membership_revoke',input,()=>store.revokeMembershipSectorSiteGrant(c,input))); }).catch(e => fail(res, e));
+      }
+      return json(res, 405, { error: { code: 'METHOD_NOT_ALLOWED' } }, { allow: 'POST', 'cache-control': 'no-store' });
+    } catch (e) {
+      return fail(res, e);
+    }
+  }
   if (req.method === 'POST' && url.pathname === '/api/v1/portal/access') {
     try {
       requireScope(c, 'admin');

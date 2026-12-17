@@ -54,6 +54,10 @@ jobs:
             test/stage2-force-rls-migration-contract.test.js \
             test/signed-tenant-context-search-path.test.js \
             test/s3-s5-acceptance-workflow-contract.test.js \
+            test/sector-authorization-schema.test.js \
+            test/sector-authorization.test.js \
+            test/signed-tenant-context-policy.test.js \
+            test/supply-chain-http.test.js \
             test/team1_item49_system_ops_scope_gate.test.js
 
   postgres18-isolated-acceptance:

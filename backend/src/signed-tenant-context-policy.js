@@ -206,11 +206,36 @@ function signedAttachmentDownloadContextEnabled(req, env = process.env, readines
     || (String(env.VERCEL_ENV || '') === 'production' && isSignedContextEnvironment(env, readiness, req));
 }
 
+const SIGNED_SECTOR_AUTHZ_PREVIEW_ROUTES = [
+  ['GET', /^\/api\/v1\/admin\/sectors\/assignments$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/assignments$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/assignments\/[^/]+\/disable$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/decisions$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/grants$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/grants$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/grants\/[^/]+\/revoke$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/items\/[^/]+\/map$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/purchase-orders\/[^/]+\/map$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/sites$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/sites$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/sites\/[^/]+\/[^/]+\/disable$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/suppliers\/[^/]+\/map$/],
+  ['GET', /^\/api\/v1\/admin\/sectors\/unassigned-resources$/],
+  ['POST', /^\/api\/v1\/admin\/sectors\/warehouses\/[^/]+\/map$/]
+];
+
+function signedSectorAuthorizationPreviewEnabled(req, env = process.env) {
+  return isPreview(env)
+    && enabled(env.OPSC_SIGNED_TENANT_CONTEXT_SECTOR_AUTHZ_PREVIEW_ENABLED)
+    && routeAllowed(req, SIGNED_SECTOR_AUTHZ_PREVIEW_ROUTES);
+}
+
 function signedContextRequested(req, env = process.env, readiness = {}) {
   return signedAttachmentDownloadContextEnabled(req, env, readiness)
     || signedSessionAutobindEnabled(env, readiness)
     || signedWorkOrdersContextEnabled(req, env, readiness)
-    || signedAssetsReadEnabled(req, env, readiness);
+    || signedAssetsReadEnabled(req, env, readiness)
+    || signedSectorAuthorizationPreviewEnabled(req, env);
 }
 
 // The worker rejects unsigned field-mode setSession calls when the hard cutover
@@ -267,6 +292,7 @@ module.exports = {
   isCandidateProbeAuthorized,
   candidateProbeDenialReason,
   signedContextRequested,
+  signedSectorAuthorizationPreviewEnabled,
   signedTenantContextRouteError,
   isSignedTenantContextRouteDefinition
 };

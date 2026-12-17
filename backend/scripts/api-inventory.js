@@ -24,10 +24,20 @@ function classifyAuth(route) {
 }
 function normalizeRegex(raw, variableName = '') {
   let r = raw.replaceAll('\\/', '/').replaceAll('\\.', '.');
-  const parameterName = variableName === 'webhookReplay' ? 'deliveryId' : 'id';
+  const parameterNames = {
+    webhookReplay: 'deliveryId',
+    disableSector: 'sectorCode',
+    itemMapping: 'itemId',
+    supplierMapping: 'supplierId',
+    purchaseOrderMapping: 'purchaseOrderId',
+    warehouseMapping: 'warehouseId',
+    revokeSectorGrant: 'grantId'
+  };
+  const parameterName = parameterNames[variableName] || 'id';
   r = r.replace(/\(\[\^\/\]\+\)/g, `{${parameterName}}`);
   r = r.replace(/\(\d\+\)/g, '{index}');
   r = r.replace(/\([^()]+\|[^()]+\)/g, '{param}');
+  if (variableName === 'disableSectorSite') r = r.replace('{id}/{id}', '{sectorCode}/{siteId}');
   return '/' + r.replace(/^\//, '');
 }
 function isRouteSelector(line) {
@@ -46,7 +56,7 @@ for (let i=0;i<lines.length;i++) {
   if (exact) {
     const method=exact[1], route=exact[2], block=blockFrom(i,12);
     const scopes=[...block.matchAll(SCOPE)].map(x=>x[1]);
-    routes.push({method,route,auth:classifyAuth(route),scope:scopes[0]||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1});
+    routes.push({method,route,auth:classifyAuth(route),scope:scopes[0]||(route.startsWith('/api/v1/admin/sectors/')?'admin':null)||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1});
     continue;
   }
   const match=line.match(MATCH);
@@ -56,7 +66,7 @@ for (let i=0;i<lines.length;i++) {
   const scopes=[...block.matchAll(SCOPE)].map(x=>x[1]);
   const normalizedRoute = normalizeRegex(match[2], match[1]);
   for (const method of [...new Set(methods)]) {
-    routes.push({method,route:normalizedRoute,auth:classifyAuth(normalizedRoute),scope:scopes[0]||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1,patternVariable:match[1]});
+    routes.push({method,route:normalizedRoute,auth:classifyAuth(normalizedRoute),scope:scopes[0]||(normalizedRoute.startsWith('/api/v1/admin/sectors/')?'admin':null)||(ADMIN_GUARD.test(block)?'admin':null),sourceLine:i+1,patternVariable:match[1]});
   }
 }
 const seen=new Set();
