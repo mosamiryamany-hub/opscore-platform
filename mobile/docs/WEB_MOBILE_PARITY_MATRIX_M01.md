@@ -15,7 +15,7 @@
 | `contact-center-room.html` | Handoff queue, claim, transcript, assigned reply and resolve | Same shared source | PARTIAL | Supervisor analytics, reassignment, CRM profile/linking, audit events, complete failure paths and omnichannel devices. |
 | `supply-chain.html` | WMS stock/warehouse/PO screens | Same shared source | PARTIAL | Cycle counts, returns, picking/packing, receiving edge cases, supplier lifecycle, offline operation and barcode scanning. |
 | `store.html` | Customer-scoped catalogue, cart and order submission | Same shared source | PARTIAL | Categories/promotions, payment, cancellation/refund, shipment events, checkout retries and provider webhooks. |
-| `portal.html` | Separate customer sign-in, overview and order history | Same shared source | PARTIAL | Cases, conversations, appointments, service evidence, documents/invoices, shipment/returns and notification preferences. |
+| `portal.html` | Separate customer sign-in, overview, work orders, appointments, order history and appointment reschedule | Same shared source | PARTIAL | Cases, conversations, service evidence, documents/invoices, shipment/returns and notification preferences. |
 | `customer-admin.html` | No equivalent native admin workflow | No equivalent native admin workflow | OPEN | Invite/revoke/customer-access administration with owner/admin authorization and audit. |
 | `dispatcher-map.html` | Existing native MapLibre map is a related surface | Same shared source | PARTIAL | Exact dispatcher layers, assignments, geofences, route contracts, location permission and offline map behavior. |
 | `verify/release.html` | No native release verification surface | No native release verification surface | OPEN | Signed release identity, SBOM/provenance and evidence navigation. |
