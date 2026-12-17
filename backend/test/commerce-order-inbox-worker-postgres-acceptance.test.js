@@ -133,7 +133,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       'INSERT INTO organizations (id,name,created_at) VALUES ($1,$2,$3)',
       [tenant.organizationId, 'Inbox Acceptance ' + tenant.suffix, new Date().toISOString()]
     );
-    return withSystemScope(tenant.organizationId, () => {
+    return withSystemScope(tenant.organizationId, async () => {
       const now = new Date().toISOString();
       const org = tenant.organizationId;
       const userId = 'owner-' + tenant.suffix + '-' + crypto.randomUUID();
