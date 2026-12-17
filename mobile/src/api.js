@@ -44,7 +44,7 @@ export function apiBase() {
 }
 async function request(path, options = {}) {
   const authSnapshot = options.authSnapshot || null;
-  const portalToken = options.portalToken || null;
+  const portalToken = Object.prototype.hasOwnProperty.call(options, 'portalToken') ? String(options.portalToken || '') : null;
   const fetchOptions = { ...options };
   delete fetchOptions.authSnapshot;
   delete fetchOptions.portalToken;
@@ -54,8 +54,10 @@ async function request(path, options = {}) {
     'content-type': 'application/json',
     ...options.headers || {}
   };
-  if (portalToken) headers.authorization = `Bearer ${portalToken}`;
-  else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
+  if (portalToken !== null) {
+    delete headers.authorization;
+    if (portalToken) headers.authorization = `Bearer ${portalToken}`;
+  } else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
   const method = String(options.method || 'GET').toUpperCase();
   const criticalWrite = /^\/api\/v1\/work-orders\/[^/]+(?:\/transition|\/comments|\/attachments|\/evidence-uploads)?$/.test(path) || /^\/api\/v1\/appointments\/[^/]+$/.test(path) || path === '/api/v1/safety-acknowledgements';
   if (method !== 'GET' && criticalWrite && !headers['Idempotency-Key'] && !headers['idempotency-key'])
@@ -96,7 +98,7 @@ async function request(path, options = {}) {
     const e = new Error(data?.error?.code || `HTTP_${ r.status }`);
     e.status = r.status;
     e.data = data;
-    if (r.status === 401) {
+    if (r.status === 401 && portalToken === null) {
       // Notify the application once for every API surface, not only network
       // reconnect handlers, so in-screen writes cannot leave an expired session
       // looking authenticated while local mutations continue to queue.
