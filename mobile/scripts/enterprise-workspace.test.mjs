@@ -12,6 +12,7 @@ const api=fs.readFileSync(path.join(root,'src','api.js'),'utf8');
 test('native application exposes distinct Store, Warehouse and Customer Portal workspaces',()=>{
   for(const id of ["['store','Commerce Store']","['warehouse','Warehouse']","['customer','Customer Portal']"]) assert.ok(workspace.includes(id), 'missing workspace '+id);
   assert.ok(app.includes("screen==='enterprise'"));
+  assert.match(app, /\[portalMode,setPortalMode\]=useState\(false\)/, 'customer portal entry state must be declared');
   assert.ok(app.includes('Customer Portal Sign In'));
   assert.ok(app.includes("initialTab=\"customer\""));
   assert.ok(workspace.includes("standalone?tabs.filter(([v])=>v==='customer'||v==='store'):tabs"));
