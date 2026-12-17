@@ -115,3 +115,15 @@ A route client, screen, green build or source-level assertion is not functional 
 - Supported QR/EAN/UPC/Code128/Code39 formats. A scanned value only selects an item when it exactly matches an item ID/SKU/barcode/GTIN/EAN/UPC in the already-authorized item master; unknown values fail closed and do not submit a stock operation.
 - Camera permission is requested at runtime and scanner can be cancelled. Physical Android/iOS camera and permission acceptance remains DEVICE_REQUIRED until tested on real devices.
 - WMS cycle count remains open; no claim of full warehouse parity.
+
+## 17 December 2026 — current-main revalidation appendix
+
+**Measured main:** `c9cbbeb71e4ae9577543a410a6dcf57223b9b32e`.
+
+- PR #1115 is merged at `c98d5fa9e3b21f535da28d430d5963731d99f733`; this is the first native increment across Commerce, WMS, Customer Portal, Contact Center, Control Plane, Workflow, Digital Twin and AI, not complete parity.
+- Main-head OpsCore CI passed PostgreSQL 18 signed-tenant/RLS checks, authenticated Dispatcher Map browser acceptance, PostGIS/Digital Twin checks and disposable 68-route acceptance. This is not Production 68/68 certification.
+- CodeQL, Security/Observability and DR operational acceptance passed; Backblaze B2 upload/readback/restore was skipped.
+- Android candidate validation uses an ephemeral test certificate; commercial-release was skipped. Main-head iOS archive run #50103797786 ended cancelled. No owner-signed APK/AAB/IPA, store submission or physical-device acceptance is claimed.
+- PR #1122 is a documentation/evidence reconciliation only. Its proposed ledger counts are 233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED: item 38 is CLOSED for verified Production migration parity; item 41 remains PARTIAL pending representative Production workload/query-plan acceptance. Counts remain proposed until the PR merges.
+
+**Current verdict: OPEN — NOT CLOSED.** Remaining device, signing, store, full parity and live-provider evidence stays open until independently verifiable evidence is attached.

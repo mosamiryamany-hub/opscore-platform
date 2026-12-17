@@ -1,9 +1,9 @@
 # OpsCore Unified Closure Ledger (242)
 
 > Updated 2026-12-17 (canonical JSON projection): JSON is authoritative.
-**Generated (UTC):** 2026-12-17T14:18:16.911Z
-**Main pointer after closure-ledger rebind:** 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f
-**Current-main pointer:** 0b6d5dd6cbede460b352fbfafa76f5383c82ac2f
+**Generated (UTC):** 2026-12-17T20:30:00.000Z
+**Main pointer after closure-ledger rebind:** c9cbbeb71e4ae9577543a410a6dcf57223b9b32e
+**Current-main pointer:** c9cbbeb71e4ae9577543a410a6dcf57223b9b32e
 **Section 6 audited head:** 4dd8fe63b47c4aab7aca741c0f828e5c5f9e0adb  
 **Rule:** Zero Illusion - CLOSED only with evidence. CI green is not commercial closure.
 
@@ -11,8 +11,8 @@
 ## Post-#1099 pointer refresh — 2026-12-16
 
 - PR #1099 merged to `main` at `275c6ec60276ed52bae02e6c326c8520d2f240d0` after all seven required PR validation workflows completed successfully.
-- This refresh rebinds the ledger pointer only. It changes no item status and adds no new item evidence; counts remain **232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED**.
-- The Production Neon read-only reconciliation remains measured against pre-merge `8908803b0b28f87de250b3ef90f995b17b53d4c2`: Production had 87 applied migrations through 087; Preview had 93 through 093. Production migrations 088–093 remain pending owner-authorized release and post-apply verification. No Production writes were performed by this refresh.
+- The initial pointer reconciliation preserved all statuses. A subsequent protected Production migration run (#50112295157) applied 088–098; read-only Neon verification confirmed 98/98 ledger rows. Item 38 is now CLOSED for migration parity only; counts are **233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED**.
+- Production Neon primary `br-proud-salad-bcshhdap` / `opscore_acceptance` now has 98 applied migrations through `098_commerce_order_inbox.sql`, confirmed by a direct read-only query after protected workflow #50112295157. The same catalog predicate now finds 400/400 public foreign keys covered and zero uncovered. Item 41 remains PARTIAL until representative Production workload/query-plan acceptance; no device, buyer-host, legal, external-provider, or commercial release acceptance is inferred.
 
 ## V7 documentation-only pointer rebind — 2026-12-15
 
@@ -32,7 +32,7 @@ Evidence baseline SHA: `285bc205d9b8a15a4472c923a8472cdfa37b0feb`; current docum
 - Items 72 and 73 were source-identical at the workflow and test-file blob level to the successful PostgreSQL 18 WAL/PITR run [48989812875](https://github.com/mosamiryamany-hub/opscore-platform/actions/runs/48989812875). The run proves isolated self-hosted WAL/PITR only, not Production Neon.
 - Detailed run/job IDs, blob SHA values, result markers, and limitations are in [MAIN_REVALIDATION_CURRENT_2026-12-15.md](../../closure/MAIN_REVALIDATION_CURRENT_2026-12-15.md).
 
-**Current reconciled counts: 232 CLOSED / 2 PARTIAL / 0 OPEN / 8 BLOCKED.** Items 38 and 41 are PARTIAL because Production Neon remains at migration 087 and lacks 088–093. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production migration application remains pending owner authorization; no device, buyer-host, legal, external-provider, or commercial release acceptance is inferred. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred from disposable CI.
+**Current reconciled counts: 233 CLOSED / 1 PARTIAL / 0 OPEN / 8 BLOCKED.** Item 38 is CLOSED for Production migration parity: protected workflow #50112295157 applied 088–098 and read-only verification confirmed 98/98 migration records. Item 41 remains PARTIAL: Production catalog now shows 400/400 public FK indexes covered and zero uncovered, but representative Production workload/query-plan acceptance is still outstanding. Items 118, 119, 125–130 still require physical devices and/or owner signing inputs. Production, buyer-host, legal, external-provider, and commercial release acceptance are not inferred.
 
 This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The JSON is authoritative.
 
@@ -59,13 +59,13 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 
 | Status | Count |
 |--------|------:|
-| CLOSED | 232 |
-| PARTIAL | 2 |
+| CLOSED | 233 |
+| PARTIAL | 1 |
 | OPEN | 0 |
 | BLOCKED | 8 |
 | **Total** | **242** |
 
-**Closure progress (CLOSED only):** 232/242
+**Closure progress (CLOSED only):** 233/242
 
 ## Section summary
 
@@ -73,7 +73,7 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 |--------:|------:|-------:|--------:|-----:|--------:|
 | 1 | 12 | 12 | 0 | 0 | 0 |
 | 2 | 23 | 23 | 0 | 0 | 0 |
-| 3 | 14 | 12 | 2 | 0 | 0 |
+| 3 | 14 | 13 | 1 | 0 | 0 |
 | 4 | 32 | 32 | 0 | 0 | 0 |
 | 5 | 19 | 19 | 0 | 0 | 0 |
 | 6 | 12 | 12 | 0 | 0 | 0 |
@@ -132,10 +132,10 @@ This Markdown projection is rendered from `UNIFIED_CLOSURE_LEDGER_242.json`. The
 | 35 | 2 | CLOSED | Admin entrypoints RBAC audit trail | Current-main run 48750550363/job 149864928465: isolated matrix denied member sessions on 43/43 admin routes, recorded 43/43 authorization decisions, and verified audit chain; 1/1 test pass, 0 skipped. CI isolated SQLite scope. |
 | 36 | 3 | CLOSED | Clean install empty DB | CLOSED-IN-REPO — new disposable PostgreSQL 18/PostGIS acceptance database; full migrations applied successfully (PR #853 run 48661103095, job 149561936652). Isolated CI only. |
 | 37 | 3 | CLOSED | Apply all migrations ledger | CLOSED-IN-REPO — full migrations applied to disposable PostgreSQL 18 databases; runtime-only migration ledger attestation passed (run 48661103095, job 149561936652). |
-| 38 | 3 | PARTIAL | No migration numbering gaps | Applied the missing migrations to the production database on 2026-12-11 with the official runner (`backend/scripts/apply-postgres-migrations.js --apply`) after a dry run and an exact host/project/branch/database confirmation. Before: DRY_RUN_PASS listed 081, 081a, 082, 083, 084, 085 and 086 as pending. After: DRY_RUN_PASS lists `pending: []`. A direct catalog read on Neon project opscore-production (summer-leaf-18448271), primary branch br-proud-salad-bcshhdap, database opscore_acceptance, endpoint ep-mute-sun-bcahhoei.c-16.us-east-1.aws.neon.tech returns `schema_migrations` = 87 rows with last filename `087_technician_location_trail_fk_covering_indexes.sql` (86 after the 081–086 upgrade, 87 after the follow-up index migration) — every repository migration is applied and the numbering has no gap. A rollback branch `br-green-poetry-bc8jv4vb` was created from the primary before the change. Scope: production schema state; application and buyer acceptance remain separate. |
+| 38 | 3 | CLOSED | No migration numbering gaps | Protected Production workflow #50112295157 applied migrations 088–098. Direct read-only Neon verification confirms 98/98 records, latest `098_commerce_order_inbox.sql`; evidence artifact #17143384820 SHA-256 `2223f82519738a2a2922bef5a8a0c33d2e27068615e36756d515c506149315cf`. Scope is migration parity only. |
 | 39 | 3 | CLOSED | Mid-migration failure consistency | CLOSED-IN-REPO — injected live migration failure; DDL and migration-ledger rollback verified (run 48661103095, job 149561936652). |
 | 40 | 3 | CLOSED | FK/composite/unique/check review | PostgreSQL 18 live acceptance run 48750702319/job 149865441764 passed backend/test/team1_item40_fk_integrity_realpg.test.js: all public foreign keys validated, organization_id columns present, and composite UNIQUE plus CHECK constraints exist. The test does not yet prove the correct composite/unique/check disposition for every individual tenant table; a per-table constraint matrix remains required. Source main base 62b2063ee57b16e9af44d80a60053b0f1713bd82. |
-| 41 | 3 | PARTIAL | Types/indexes/query plans | PostgreSQL 18.7 acceptance run 48980524334/job 150652061331 on PR head 7ab4be232dc3854aae81f132ed87152ee1c157eb: migrations 088/089 passed; all four financial amount columns verified NUMERIC; zero public foreign keys lacked covering indexes; 1,000,000-row representative fixture used Bitmap Heap Scan + Bitmap Index Scan (1,000 matches). Artifact 16619512062 SHA-256 e92e3deae1381345e253df9c3794221a545cf7135c637e5b2f46ff5427e09e90. Implementation merged via PR #955 at 045fafc1fa64ea6b6414758b686ff50597f588f4, ancestor of current main 2daca252b12a385fde6fd689394d8949a185cba9. Production workload/query-plan certification remains unproven; status stays PARTIAL. |
+| 41 | 3 | PARTIAL | Types/indexes/query plans | Post-migration Production catalog query using the exact valid/ready/live, non-partial, non-expression B-tree ordered-prefix predicate: 400/400 public FKs covered, zero uncovered. Representative Production workload/query-plan acceptance remains outstanding; the prior 1M-row query-plan run is synthetic CI evidence. |
 | 42 | 3 | CLOSED | Ownership after install/upgrade/restore | Restore + upgrade drill executed on an isolated branch on 2026-12-11. The pre-change backup branch `br-green-poetry-bc8jv4vb` (created from the production primary before the 081–086 upgrade, read back as 79 migrations, last 080) was restored into an isolated branch `br-mute-salad-bctxfar3`, the pending set was applied to it with the official runner (081, 081a, 082, 083, 084, 085, 086, 087 → APPLIED_AND_VERIFIED), and the resulting schema was compared field by field with the production primary: migrations 87/87 (last 087), public tables 139 = 139, indexes 495 = 495, columns 1304 = 1304, tables with RLS enabled AND forced 138 = 138, foreign keys without a covering index 0 = 0, and the single non-neondb_owner table is the PostGIS `spatial_ref_sys` on both. Ownership and the RLS/tenant contract therefore survive restore and upgrade unchanged. Scope: branch-level restore of the pre-change backup into an isolated environment plus an in-place upgrade; it is not a restore from an independent backup file into a new project, and it is not a production failover test. The drill environment was deleted after the comparison. |
 | 43 | 3 | CLOSED | PG18 PostGIS real env | CLOSED-IN-REPO — disposable postgis/postgis:18-3.7 service with PostGIS 3.7.0; Digital Twin/PostGIS gates passed (run 48661103095, job 149561936652). Not production. |
 | 44 | 3 | CLOSED | Migration 063 schema ownership | PostgreSQL 18 run 48750702319/job 149865441764 applied migration 063; live ownership contract verified opscore_security schema owner is opscore_auth_definer. Subsequent migration 086 ownership/RLS checks passed. Source main 62b2063ee57b16e9af44d80a60053b0f1713bd82. |
