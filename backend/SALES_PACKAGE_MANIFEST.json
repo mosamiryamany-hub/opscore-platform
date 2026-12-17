@@ -151,8 +151,8 @@
     },
     {
       "path": "contracts/openapi/v1/customer-experience.openapi.json",
-      "sha256": "2404f45462927196f46f7adf34c0c72e94cf489a3f675d1ae3ef506073050bf3",
-      "bytes": 9565
+      "sha256": "d3755649b11c1e3706423e6f06bd882eb3219a43644d5fcf86e1484b287e485a",
+      "bytes": 10004
     },
     {
       "path": "contracts/openapi/v1/global-commerce.openapi.json",
