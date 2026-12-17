@@ -3282,7 +3282,7 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
     } catch(e) { return fail(res,e); }
   }
 
-  if (url.pathname.startsWith('/api/v1/inventory') || url.pathname.startsWith('/api/v1/work-order-parts/') || /^\\/api\\/v1\\/work-orders\\/[^/]+\\/parts$/.test(url.pathname)) {
+  if (url.pathname.startsWith('/api/v1/inventory') || url.pathname.startsWith('/api/v1/work-order-parts/') || (url.pathname.startsWith('/api/v1/work-orders/') && url.pathname.endsWith('/parts'))) {
     const legacyWms = new EnterpriseSupplyChain(store);
     const legacyWrite = (operation,b,fn) => store.idempotentWrite(c,operation,idempotencyKey(req),b,fn).payload;
     try {
@@ -3320,25 +3320,27 @@ if (req.method === 'GET' && url.pathname === '/api/v1/operations-health') {
         requireScope(c,'write');
         return body(req).then(b=>json(res,201,legacyWrite('legacy_work_order_part_wms_reserve',b,()=>legacyWms.reserveLegacyWorkOrderPart(c,b)))).catch(e=>fail(res,e));
       }
-      const consumePart = url.pathname.match(/^\\/api\\/v1\\/work-order-parts\\/([^/]+)\\/consume$/);
-      if (req.method === 'POST' && consumePart) {
+
+      const partPath = url.pathname.split('/').filter(Boolean);
+      if (req.method === 'POST' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-order-parts' && partPath[4]==='consume') {
         requireScope(c,'write');
-        return json(res,200,legacyWrite('legacy_work_order_part_wms_consume',{workOrderPartId:consumePart[1]},()=>legacyWms.consumeLegacyWorkOrderPart(c,decodeURIComponent(consumePart[1]))));
+        const workOrderPartId=decodeURIComponent(partPath[3]);
+        return json(res,200,legacyWrite('legacy_work_order_part_wms_consume',{workOrderPartId},()=>legacyWms.consumeLegacyWorkOrderPart(c,workOrderPartId)));
       }
-      const releasePart = url.pathname.match(/^\\/api\\/v1\\/work-order-parts\\/([^/]+)\\/release$/);
-      if (req.method === 'POST' && releasePart) {
+      if (req.method === 'POST' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-order-parts' && partPath[4]==='release') {
         requireScope(c,'write');
-        return body(req).then(b=>json(res,200,legacyWrite('legacy_work_order_part_wms_release',{workOrderPartId:releasePart[1],...b},()=>legacyWms.releaseLegacyWorkOrderPart(c,decodeURIComponent(releasePart[1]),b.reason)))).catch(e=>fail(res,e));
+        const workOrderPartId=decodeURIComponent(partPath[3]);
+        return body(req).then(b=>json(res,200,legacyWrite('legacy_work_order_part_wms_release',{workOrderPartId,...b},()=>legacyWms.releaseLegacyWorkOrderPart(c,workOrderPartId,b.reason)))).catch(e=>fail(res,e));
       }
-      const returnPart = url.pathname.match(/^\\/api\\/v1\\/work-order-parts\\/([^/]+)\\/return$/);
-      if (req.method === 'POST' && returnPart) {
+      if (req.method === 'POST' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-order-parts' && partPath[4]==='return') {
         requireScope(c,'write');
-        return body(req).then(b=>json(res,200,legacyWrite('legacy_work_order_part_wms_return',{workOrderPartId:returnPart[1],...b},()=>legacyWms.returnLegacyWorkOrderPart(c,decodeURIComponent(returnPart[1]),b.reason,idempotencyKey(req))))).catch(e=>fail(res,e));
+        const workOrderPartId=decodeURIComponent(partPath[3]);
+        return body(req).then(b=>json(res,200,legacyWrite('legacy_work_order_part_wms_return',{workOrderPartId,...b},()=>legacyWms.returnLegacyWorkOrderPart(c,workOrderPartId,b.reason,idempotencyKey(req))))).catch(e=>fail(res,e));
       }
-      const workOrderParts = url.pathname.match(/^\\/api\\/v1\\/work-orders\\/([^/]+)\\/parts$/);
-      if (req.method === 'GET' && workOrderParts) {
+      if (req.method === 'GET' && partPath.length===5 && partPath[0]==='api' && partPath[1]==='v1' && partPath[2]==='work-orders' && partPath[4]==='parts') {
         requireScope(c,'read');
-        return sendWorkOrderRead(req,res,c,()=>legacyWms.listLegacyWorkOrderParts(c,decodeURIComponent(workOrderParts[1])));
+        const workOrderId=decodeURIComponent(partPath[3]);
+        return sendWorkOrderRead(req,res,c,()=>legacyWms.listLegacyWorkOrderParts(c,workOrderId));
       }
       return json(res,404,{error:{code:'NOT_FOUND'}});
     } catch(e) { return fail(res,e); }
