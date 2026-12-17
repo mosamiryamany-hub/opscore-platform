@@ -1,0 +1,104 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpsCore Global Commerce API",
+    "version": "1.0.0",
+    "description": "Commerce employee-facing API contract. Commerce owns merchandising, catalogue and commercial orders; WMS owns physical inventory."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "x-product-id": "global-commerce",
+  "x-implementation-status": "shared-runtime-compatibility-contract",
+  "paths": {
+    "/marketplace/catalog": {
+      "get": {
+        "operationId": "listCommerceCatalog",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tenant/sector-scoped commerce catalogue."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Sector/site grant denied."
+          }
+        }
+      }
+    },
+    "/marketplace/orders": {
+      "get": {
+        "operationId": "listCommerceOrders",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commerce-owned order list."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCommerceOrder",
+        "security": [
+          {
+            "employeeSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Commercial order created; physical inventory remains WMS-owned."
+          },
+          "401": {
+            "description": "Employee session required."
+          },
+          "403": {
+            "description": "Write scope or sector/site grant denied."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "employeeSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-opscore_session"
+      }
+    }
+  }
+}
