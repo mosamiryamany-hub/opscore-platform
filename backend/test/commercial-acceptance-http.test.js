@@ -261,6 +261,7 @@ test('commercial HTTP acceptance: auth/session, cross-tenant boundaries, passwor
 
     x = await request('/api/v1/control-plane/safe-mode', {
       method: 'POST',
+      headers: { 'idempotency-key': 'commercial-safe-mode-cleanup-' + Date.now() },
       body: JSON.stringify({ enabled: false, reason: 'acceptance-test-cleanup' })
     }, ownerCookie);
     assert.equal(x.response.status, 200);
