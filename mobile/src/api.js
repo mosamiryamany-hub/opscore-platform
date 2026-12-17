@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { validateServerBaseUrl, assertServerOriginChangeAllowed, parseServerInviteLink } from './server-config';
 export const MOBILE_VERSION = '0.1.17';
 const SERVER_URL_KEY = 'opscore.mobile.serverurl.v1';
+const PORTAL_TOKEN_KEY = 'opscore.mobile.portal-token.v1';
 let runtimeServerUrl = '';
 // Dynamic Base URL (no rebuild): persist an https-origin override in the OS
 // secure store. Accepts a raw origin or an opscore://server/<origin> invite
@@ -43,16 +44,18 @@ export function apiBase() {
 }
 async function request(path, options = {}) {
   const authSnapshot = options.authSnapshot || null;
+  const portalToken = options.portalToken || null;
   const fetchOptions = { ...options };
   delete fetchOptions.authSnapshot;
+  delete fetchOptions.portalToken;
   const base = apiBase();
   const auth = authSnapshot || await loadAuth();
   const headers = {
     'content-type': 'application/json',
     ...options.headers || {}
   };
-  if (auth?.token)
-    headers.authorization = `Bearer ${ auth.token }`;
+  if (portalToken) headers.authorization = `Bearer ${portalToken}`;
+  else if (auth?.token) headers.authorization = `Bearer ${ auth.token }`;
   const method = String(options.method || 'GET').toUpperCase();
   const criticalWrite = /^\/api\/v1\/work-orders\/[^/]+(?:\/transition|\/comments|\/attachments|\/evidence-uploads)?$/.test(path) || /^\/api\/v1\/appointments\/[^/]+$/.test(path) || path === '/api/v1/safety-acknowledgements';
   if (method !== 'GET' && criticalWrite && !headers['Idempotency-Key'] && !headers['idempotency-key'])
@@ -217,5 +220,66 @@ export const api = {
   signoffAssuranceComplete: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/signoff-assurance/complete`, { method:'POST', body:JSON.stringify(payload) }),
   signoffAssurance: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/signoff-assurance`, { method:'POST', body:JSON.stringify(payload) }),
   fieldInvoice: (id, payload) => request(`/api/v1/work-orders/${encodeURIComponent(id)}/field-invoice`, { method:'POST', body:JSON.stringify(payload) }),
-  dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) })
+  dynamicGeofenceEvaluate: payload => request('/api/v1/geofences/dynamic-evaluate', { method:'POST', body:JSON.stringify(payload) }),
+
+  // Native customer portal uses a separate scoped bearer token, never the employee session.
+  portalExchange: async token => {
+    const result = await request('/api/v1/portal/exchange', {
+      method: 'POST', authSnapshot: { token: '' },
+      headers: { 'x-opscore-native-client': '1' },
+      body: JSON.stringify({ token })
+    });
+    if (!result?.accessToken) throw new Error('PORTAL_NATIVE_TOKEN_NOT_RETURNED');
+    await SecureStore.setItemAsync(PORTAL_TOKEN_KEY, result.accessToken, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+    return result;
+  },
+  portalLogout: async () => SecureStore.deleteItemAsync(PORTAL_TOKEN_KEY),
+  portalOverview: async () => request('/api/v1/portal/overview', { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
+  portalCatalog: async filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/portal/catalog' + (q.toString() ? '?' + q : ''), { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' });
+  },
+  portalOrders: async () => request('/api/v1/portal/orders', { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
+  portalOrder: async id => request('/api/v1/portal/orders/' + encodeURIComponent(id), { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
+  portalCreateOrder: async payload => request('/api/v1/portal/orders', {
+    method: 'POST', portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '',
+    headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
+  }),
+  portalWorkOrder: async id => request('/api/v1/portal/work-orders/' + encodeURIComponent(id), { portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '' }),
+  portalReschedule: async (id,payload) => request('/api/v1/portal/appointments/' + encodeURIComponent(id), {
+    method: 'PATCH', portalToken: await SecureStore.getItemAsync(PORTAL_TOKEN_KEY) || '',
+    headers: { 'Idempotency-Key': clientEventId() }, body: JSON.stringify(payload)
+  }),
+  marketplaceCatalog: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/marketplace/catalog' + (q.toString() ? '?' + q : ''));
+  },
+  marketplaceOrders: () => request('/api/v1/marketplace/orders'),
+  marketplaceOrder: id => request('/api/v1/marketplace/orders/' + encodeURIComponent(id)),
+  marketplaceCreateOrder: payload => request('/api/v1/marketplace/orders', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  marketplaceTransitionOrder: (id,payload) => request('/api/v1/marketplace/orders/' + encodeURIComponent(id) + '/transition', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyWarehouses: () => request('/api/v1/supply/warehouses'),
+  supplyBins: warehouseId => request('/api/v1/supply/bins' + (warehouseId ? '?warehouseId=' + encodeURIComponent(warehouseId) : '')),
+  supplyItems: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/supply/items' + (q.toString() ? '?' + q : ''));
+  },
+  supplyStock: () => request('/api/v1/supply/stock'),
+  supplyStockLedger: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/supply/stock/ledger' + (q.toString() ? '?' + q : ''));
+  },
+  supplyReservations: filters => {
+    const q = new URLSearchParams(Object.entries(filters || {}).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
+    return request('/api/v1/supply/stock/reservations' + (q.toString() ? '?' + q : ''));
+  },
+  supplyAdjustStock: payload => request('/api/v1/supply/stock/adjust', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyTransferStock: payload => request('/api/v1/supply/stock/transfer', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplySuppliers: () => request('/api/v1/supply/suppliers'),
+  supplyCreateSupplier: payload => request('/api/v1/supply/suppliers', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyPurchaseOrders: () => request('/api/v1/supply/purchase-orders'),
+  supplyPurchaseOrder: id => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id)),
+  supplyCreatePurchaseOrder: payload => request('/api/v1/supply/purchase-orders', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) }),
+  supplyApprovePurchaseOrder: id => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id) + '/approve', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:'{}' }),
+  supplyReceivePurchaseOrder: (id,payload) => request('/api/v1/supply/purchase-orders/' + encodeURIComponent(id) + '/receive', { method:'POST', headers:{'Idempotency-Key':clientEventId()}, body:JSON.stringify(payload) })
 };
