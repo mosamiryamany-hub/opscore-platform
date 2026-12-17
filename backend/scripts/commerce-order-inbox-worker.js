@@ -57,18 +57,9 @@ function withTenantScope(organizationId, fn) {
 function organizationsWithPendingEvents() {
   if (orgArg) return [orgArg];
   if (isPostgres) {
-    // Worker enumeration uses a field session; prefer --organization when possible.
-    return runWithRequest(() => {
-      db.setSession({
-        tenantId: '',
-        userId: 'system-inbox-worker',
-        sessionId: 'inbox-worker:enumerator',
-        accessMode: 'field'
-      });
-      return db.prepare(
-        "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"
-      ).all().map(r => r.organization_id);
-    });
+    // A PostgreSQL worker must be pinned to exactly one organization. Do not
+    // enumerate tenants through a broad background credential.
+    throw new Error('OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED');
   }
   return db.prepare(
     "SELECT DISTINCT organization_id FROM integration_outbox WHERE event_type='commerce.order.submitted.v1' AND status IN ('queued','failed')"
