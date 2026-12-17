@@ -36,6 +36,24 @@ function runWorker(organizationId) {
   assert.ok(Array.isArray(payload.report));
   return payload;
 }
+function runWorkerWithoutOrganization() {
+  const result = spawnSync(process.execPath, [workerPath, '--once'], {
+    cwd: root,
+    env: {
+      ...process.env,
+      DATABASE_ENGINE: 'postgres',
+      DATABASE_URL: url,
+      OPSC_DATABASE_URL: url,
+      NODE_ENV: 'test'
+    },
+    encoding: 'utf8',
+    timeout: 60000
+  });
+  assert.equal(result.status, 1, 'PostgreSQL worker must fail closed without an explicit tenant');
+  assert.match(String(result.stderr || ''), /OPSC_INBOX_WORKER_ORGANIZATION_REQUIRED/);
+  assert.equal(String(result.stdout || ''), '');
+}
+
 function runWorkerAsync(organizationId) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [workerPath, '--once', '--organization=' + organizationId], {
@@ -189,6 +207,7 @@ test('postgres worker --once consumes real tenant-scoped outbox events and suppr
       "SELECT current_setting('server_version') AS server_version, current_database() AS database_name"
     ).get());
     assert.match(String(server.server_version), /^18\./, 'acceptance server must be PostgreSQL 18');
+    runWorkerWithoutOrganization();
 
     const a = seedTenant(tenants[0]);
     const b = seedTenant(tenants[1]);
